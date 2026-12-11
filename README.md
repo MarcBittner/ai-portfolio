@@ -9,7 +9,7 @@
 [![Projects: 836](https://img.shields.io/badge/projects-836-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 838 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 840 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -160,7 +160,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 838 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 840 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1007,6 +1007,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 833 | **research-job-scheduling-desk** | A job scheduling desk for the platform team that research and trading workloads run on. Submit a job in plain words, see how three prioritization and resource-allocation policies handle the same week of work, triage a failing server, and decide what the platform builds next from measured numbers. | FastAPI · UI · LLM | [open ↗](https://research-job-scheduling-desk.demo.tanglement.ai) | [README](projects/research-job-scheduling-desk/README.md) |
 | 834 | **soc-buildout-workbench** | The detection side of standing up an in-house security operations center, as one small app. | FastAPI · UI · LLM | [open ↗](https://soc-buildout-workbench.demo.tanglement.ai) | [README](projects/soc-buildout-workbench/README.md) |
 | 835 | **virtual-phone-fleet-capacity-lab** | A capacity and cost lab for a secure cloud that runs virtual phones and streams only encrypted pixels to each user's device. | FastAPI · UI · LLM | [open ↗](https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai) | [README](projects/virtual-phone-fleet-capacity-lab/README.md) |
+| 836 | **regulated-estate-cloud-migration-planner** | Plans the move of an on-premises data center to the cloud. You give it a server inventory: hosts, roles, ports, what depends on what, and the owners' free-text notes. | FastAPI · UI · LLM | [open ↗](https://regulated-estate-cloud-migration-planner.demo.tanglement.ai) | [README](projects/regulated-estate-cloud-migration-planner/README.md) |
+| 837 | **two-cloud-discovery-review** | Production AI for legal discovery, run the way an engineering team should run it. A first-pass document review (hot, privileged, responsive, not responsive) calls an Amazon Bedrock model first and fails over to an Azure OpenAI model, then to keyword rules. | FastAPI · UI · LLM | [open ↗](https://two-cloud-discovery-review.demo.tanglement.ai) | [README](projects/two-cloud-discovery-review/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
