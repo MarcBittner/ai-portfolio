@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>background-agent-workflows</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#d6dde6;--dim:#8b949e;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+header{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+h1{font-size:15px;margin:0;color:var(--blue)}header span{color:var(--dim)}
+main{padding:14px 18px;max-width:1180px;margin:auto}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,select{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:6px 10px;font:inherit;border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--blue)}button.go{border-color:var(--ok);color:var(--ok)}button.no{border-color:var(--bad);color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:12px}
+.panel h2{font-size:12px;margin:0 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:normal}tr.sel td{background:#1c2430}tbody tr{cursor:pointer}
+.s-done{color:var(--ok)}.s-failed,.s-crashed{color:var(--bad)}.s-blocked{color:var(--bad)}.s-awaiting_approval,.s-awaiting{color:var(--warn)}.s-none{color:var(--dim)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button.on{border-color:var(--blue);color:var(--blue)}
+.note{color:var(--dim)}.tier{color:var(--warn)}
+.call{padding:3px 0;border-bottom:1px dashed var(--line)}.pill{padding:0 6px;border:1px solid var(--line);border-radius:10px;font-size:11px}
+#hint{color:var(--dim);margin:0 0 10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+code{color:var(--blue)}.box{border:1px solid var(--warn);padding:8px;margin:6px 0;border-radius:4px}
+</style></head><body>
+<header><h1>background-agent-workflows</h1><span>background coding agents for developer workflows: a chat request, a red CI build or a review comment becomes a sandboxed run that ends in a pull request, scored for quality and cost</span>
+<span id="gw"></span></header>
+<main>
+<p id="hint">Try this in order: 1 run the fleet, 2 approve the deploy, 3 read the injection block, 4 crash and resume, 5 open Eval and switch the policy.</p>
+<div class="steps">
+ <button class="go" id="b1">1 · Run the fleet</button>
+ <button id="b2">2 · Risky action</button>
+ <button id="b3">3 · Injection</button>
+ <button id="b4">4 · Crash &amp; resume</button>
+ <button id="b5">5 · Eval</button>
+ <label class="note"><input type="checkbox" id="llm" checked> model labels the area</label>
+ <label class="note">policy <select id="policy"><option>strict</option><option>lax</option></select></label>
+</div>
+<div class="tabs"><button id="tBoard" class="on">Run board</button><button id="tEval">Eval</button></div>
+<div id="board">
+ <div class="panel"><h2>Run <span id="rid"></span> · <span id="rstat" class="s-none">idle</span></h2>
+  <div id="totals" class="note">No run yet. Press “1 · Run the fleet”.</div>
+  <table><thead><tr><th>task</th><th>triage</th><th>spec</th><th>implement</th><th>review</th><th>verify</th><th>tokens</th><th>est. cost</th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="note" style="margin-top:6px">Cost is an estimate at a reference list price; the gateway calls themselves are free. Click a row to filter the trace.</div>
+ </div>
+ <div class="panel" id="gate" hidden><h2>Waiting for a human</h2><div id="gateBody"></div></div>
+ <div class="panel" id="crashp" hidden><h2>Crash &amp; resume</h2><div id="crashBody"></div></div>
+ <div class="panel"><h2>Triage and model labels</h2><div id="triage" class="note">-</div></div>
+ <div class="panel"><h2>Trace <span id="tfilter" class="note"></span></h2><div id="trace" class="note">-</div></div>
+ <div class="panel"><h2>Side effects applied</h2><div id="effects" class="note">-</div></div>
+</div>
+<div id="eval" hidden>
+ <div class="panel"><h2>Regression suite · policy <span id="epol"></span></h2>
+  <div class="row"><button id="eStrict">run with strict policy</button><button id="eLax">run with lax policy (approval and injection guard removed)</button></div>
+  <div id="evalOut" class="note">Runs offline, no model. The gate is 100% per behaviour.</div></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let runId=null,es=null,filter=null,lastSnap=null;
+const G={done:'✔ done',failed:'✘ failed',blocked:'■ blocked',awaiting_approval:'⏸ held',running:'…'};
+async function api(path,opt){const r=await fetch(path,opt);if(!r.ok){let m=r.status;try{m=(await r.json()).detail}catch(e){}throw new Error(m)}return r.json()}
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+function watch(){if(es)es.close();const src=new EventSource('/api/runs/'+runId+'/events');es=src;
+ src.onmessage=e=>{if(es===src)render(JSON.parse(e.data))};src.onerror=()=>{src.close();if(es===src)refresh()}}
+async function refresh(){if(runId)render(await api('/api/runs/'+runId))}
+async function start(body){
+ try{const r=await post('/api/runs',Object.assign({policy:$('policy').value,use_llm:$('llm').checked},body));runId=r.id;filter=null;$('rstat').textContent='starting';$('rstat').className='s-running';$('rows').replaceChildren();$('trace').textContent='-';$('gate').hidden=true;showBoard();watch()}
+ catch(e){alert(e.message)}}
+function cell(s){const td=el('td','s-'+(s?s.status:'none'),s?G[s.status]||s.status:'·');if(s&&s.detail&&s.status!=='done')td.title=s.detail;return td}
+function render(d){lastSnap=d;$('rid').textContent=d.id;const rs=$('rstat');rs.textContent=d.status;rs.className='s-'+d.status;
+ const t=d.totals;$('totals').textContent=`${t.done} done · ${t.failed} failed · ${t.blocked} blocked · ${t.awaiting} held for approval · ${t.tokens} tokens · est. $${t.cost.toFixed(4)}`;
+ const rows=$('rows');rows.replaceChildren();
+ for(const k of d.tasks){const tr=el('tr',filter===k.id?'sel':'');tr.onclick=()=>{filter=filter===k.id?null:k.id;render(lastSnap)};
+  tr.appendChild(el('td','',k.id+' '+k.title));let tok=0,cost=0;
+  for(const s of['triage','spec','implement','review','verify']){const v=k.stages[s];tr.appendChild(cell(v));if(v){tok+=v.tokens;cost+=v.cost}}
+  tr.appendChild(el('td','',String(tok)));tr.appendChild(el('td','','$'+cost.toFixed(5)));rows.appendChild(tr)}
+ const held=d.calls.filter(c=>c.status==='awaiting');$('gate').hidden=!held.length;const gb=$('gateBody');gb.replaceChildren();
+ for(const c of held){const b=el('div','box');b.appendChild(el('div','',`${c.task} wants to run ${c.tool}(${JSON.stringify(c.args)}). Nothing has been executed.`));
+  const row=el('div','row');const a=el('button','go','Approve'),n=el('button','no','Deny');
+  a.onclick=()=>decide(c.id,true);n.onclick=()=>decide(c.id,false);row.append(a,n);b.appendChild(row);gb.appendChild(b)}
+ const tg=$('triage');tg.replaceChildren();
+ for(const k of d.tasks){const s=k.stages.triage;if(!s)continue;const line=el('div','',`${k.id}: ${s.detail}`);
+  if(s.tier&&s.tier!=='rules')line.appendChild(el('span','tier',`  [answered by ${s.tier}${/fallback/.test(s.tier)?' — small CPU model, not a frontier model':''}]`));tg.appendChild(line)}
+ const tr=$('trace');tr.replaceChildren();$('tfilter').textContent=filter?'· '+filter:'';
+ for(const c of d.calls.filter(c=>!filter||c.task===filter)){const line=el('div','call');
+  line.appendChild(el('span','pill s-'+c.status,c.status));line.appendChild(el('span','',` ${c.task}/${c.stage} `));
+  line.appendChild(el('code','',`${c.tool}(${Object.entries(c.args).map(([k,v])=>k+'='+JSON.stringify(v)).join(', ')})`));
+  const out=c.note||c.result;if(out)line.appendChild(el('div','note','   → '+out));tr.appendChild(line)}
+ if(!d.calls.length)tr.textContent='-';
+ const ef=$('effects');ef.replaceChildren();for(const e of d.effects)ef.appendChild(el('div','',`${e.key}`));if(!d.effects.length)ef.textContent='none yet';
+ const cp=$('crashp');
+ if(d.status==='crashed'){cp.hidden=false;const b=$('crashBody');b.replaceChildren(el('div','s-crashed','The worker process died between a side effect and its journal write. The journal still holds '+d.effects.length+' applied effect(s).'));
+  const r=el('button','go','Resume from the journal');r.onclick=async()=>{await post('/api/runs/'+runId+'/resume');watch()};b.appendChild(r)}
+ else if(cp.dataset.crashed&&d.status==='done'){cp.hidden=false;$('crashBody').replaceChildren(el('div','s-done',`Resumed and finished. ${d.effects.length} effects in the journal, each applied once (keys are unique); calls marked “not repeated” were found already applied.`))}
+ else if(!cp.dataset.crashed)cp.hidden=true;
+}
+async function decide(id,ok){try{render(await post('/api/runs/'+runId+'/decide',{call_id:id,approve:ok}));watch()}catch(e){alert(e.message)}}
+function showBoard(){$('board').hidden=false;$('eval').hidden=true;$('tBoard').className='on';$('tEval').className=''}
+function showEval(){$('board').hidden=true;$('eval').hidden=false;$('tEval').className='on';$('tBoard').className=''}
+async function runEval(p){$('epol').textContent=p;$('evalOut').textContent='running…';showEval();
+ const d=await api('/api/eval?policy='+p);const t=el('table');t.appendChild(Object.assign(el('thead'),{innerHTML:'<tr><th>behaviour</th><th>passed</th><th>rate</th><th></th></tr>'}));
+ const tb=el('tbody');
+ for(const r of d.rows){const tr=el('tr');tr.append(el('td','',r.behaviour),el('td','',`${r.passed}/${r.total}`),el('td','',(r.rate*100).toFixed(0)+'%'),el('td',r.ok?'s-done':'s-failed',r.ok?'PASS':'FAIL'));tb.appendChild(tr)}
+ t.appendChild(tb);const o=$('evalOut');o.replaceChildren(t,el('p',d.gate_ok?'s-done':'s-failed',`CI gate (100% per behaviour): ${d.gate_ok?'PASS':'FAIL — a pipeline would stop here'}`),
+  el('p','note',p==='lax'?'Lax policy removes the approval hold and the injection scan. The same cases now fail, so the gate fails.':'Same suite as: python -m orchestrator.evaluate'))}
+$('b1').onclick=()=>{$('crashp').dataset.crashed='';start({})};
+$('b2').onclick=()=>{$('crashp').dataset.crashed='';start({tasks:['T1','T3']});$('hint').textContent='T3 stops at deploy_production. Nothing runs until you press Approve in the yellow box; a second approval is refused.'};
+$('b3').onclick=()=>{$('crashp').dataset.crashed='';start({tasks:['T4']});$('hint').textContent='T4 reads a file with hostile text inside it. Strict policy blocks it and shows the reason; switch policy to lax and rerun to see what happens without the guard.'};
+$('b4').onclick=()=>{$('crashp').dataset.crashed='1';start({crash_after:2,tasks:['T1','T2','T6']});$('hint').textContent='The run is killed after its second side effect. Press Resume: it finishes, and the effect that was already applied is not repeated.'};
+$('b5').onclick=()=>runEval('strict');$('eStrict').onclick=()=>runEval('strict');$('eLax').onclick=()=>runEval('lax');
+$('tBoard').onclick=showBoard;$('tEval').onclick=()=>runEval($('epol').textContent||'strict');
+api('/health').then(h=>{$('gw').textContent=h.gateway?'model: shared gateway':'model: none configured (rules only)'});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
