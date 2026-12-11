@@ -75,7 +75,8 @@ FOLLOW_UPS = {
 }
 
 
-SUMMARY_SYSTEM = "Write a two-sentence blameless incident summary. Use only the facts given. late_events is a count of delayed observations, not minutes or downtime. No names of people. No new numbers."
+SUMMARY_SYSTEM = ("Write a two-sentence blameless incident summary. Use only the facts given. late_events is a count of "
+                  "delayed observations, not minutes or downtime. No names of people. No new numbers.")
 
 
 def postmortem(sc: Scenario, cause: str, action: str, chain: Chain, visitor: str = "") -> dict:
