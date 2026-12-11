@@ -70,3 +70,10 @@ def test_gateway_offline_tier_uses_template(monkeypatch):
 
 def test_json_roundtrip_of_review():
     json.dumps(review(SCENARIOS["risky-service"].text))
+
+
+def test_managed_kubernetes_names_pick_clouds():
+    from refenv.intake import by_rules
+
+    assert by_rules("Run it on GKE and AKS.")["clouds"] == ["gcp", "azure"]
+    assert by_rules("Our EKS cluster only.")["clouds"] == ["aws"]

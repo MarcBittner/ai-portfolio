@@ -47,7 +47,7 @@ def by_rules(brief: str) -> dict:
         f["port"] = int(m.group(1))
     if m := re.search(r"\b([a-z0-9-]+(?:\.[a-z0-9-]+)+\.(?:com|io|dev|app|net|org))\b", t):
         f["host"] = m.group(1)
-    named = [c for c in CLOUDS if re.search(rf"\b{'aws|amazon' if c == 'aws' else 'gcp|google cloud' if c == 'gcp' else 'azure'}\b", t, re.I)]
+    named = [c for c in CLOUDS if re.search(rf"\b{'aws|amazon|eks' if c == 'aws' else 'gcp|google cloud|gke' if c == 'gcp' else 'azure|aks'}\b", t, re.I)]
     if re.search(r"\b(all three|three clouds|multi-?cloud|every cloud)\b", t, re.I):
         f["clouds"] = list(CLOUDS)
     elif named:
