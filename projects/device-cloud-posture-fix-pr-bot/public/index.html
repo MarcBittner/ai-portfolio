@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Shift-left AWS security for a connected therapy device: IaC gaps mapped to HIPAA, SOC 2 and CIS, each with a gated fix PR</h1>
-  <p>A maker of wearable prescription therapy devices keeps device telemetry and therapy session data on AWS, deployed from Terraform through a CI pipeline. This is the IaC security gate in that pipeline: a scanner reads the Terraform before deploy, finds IAM, S3, network, KMS and GuardDuty problems, maps each to HIPAA, SOC 2 and CIS, ranks the ones touching patient and device data first, and drafts a small least-privilege fix PR for each, with audit evidence a SOC 2 Type II or HIPAA reviewer can read. A scanner reads its Terraform, finds IAM, S3, network, key and GuardDuty problems, maps each to HIPAA and CIS, ranks the ones touching patient data first, and drafts a small fix PR for each. Code decides and checks every change; the model only writes the reviewer note. Nothing here touches a real AWS account or repository.</p>
+  <p>A maker of wearable prescription therapy devices keeps device telemetry and therapy session data on AWS, deployed from Terraform through a CI pipeline. This is the IaC security gate in that pipeline: a scanner reads the Terraform before deploy, finds IAM, S3, network, KMS and GuardDuty problems, maps each to HIPAA, SOC 2 and CIS, ranks the ones touching patient and device data first, and drafts a small least-privilege fix PR for each, with audit evidence a SOC 2 Type II or HIPAA reviewer can read. Code decides and checks every change; the model only writes the reviewer note. Nothing here touches a real AWS account or repository.</p>
 </header>
 <main>
   <section id="guide">
