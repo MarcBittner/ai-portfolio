@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 812 demos run as free
+environment variables. All 820 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 812 demos run as **free live demos on Render**. The LLM-backed demos route
+All 820 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -997,6 +997,13 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 808 | **secops-detection-tuning-desk** | A security operations desk for crafting alerts for specific adversarial behavior, tuning them until false positives are rare, and running the triage playbook on what fires. | FastAPI · UI · LLM | [open ↗](https://secops-detection-tuning-desk.demo.tanglement.ai) | [README](projects/secops-detection-tuning-desk/README.md) |
 | 809 | **device-cloud-posture-fix-pr-bot** | For a team that ships wearable therapy devices and keeps their telemetry and therapy session data on AWS, as the IaC security gate in the CI pipeline: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each. | Python · UI · LLM | [open ↗](https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai) | [README](projects/device-cloud-posture-fix-pr-bot/README.md) |
 | 810 | **vendor-ai-adoption-review-board** | An Architecture Review Board intake queue for new apps, vendors and AI tools: written standards checked in code, a model explains each finding, the board approves, consolidates or declines. | Python · UI · LLM | [open ↗](https://vendor-ai-adoption-review-board.demo.tanglement.ai) | [README](projects/vendor-ai-adoption-review-board/README.md) |
+| 811 | **care-agent-taint-firewall** | A guardrail gate for a health-plan member-services agent. The agent answers refill questions using policy pages it retrieves from a knowledge base (RAG) and messages members send in. | FastAPI · UI · LLM | [open ↗](https://care-agent-taint-firewall.demo.tanglement.ai) | [README](projects/care-agent-taint-firewall/README.md) |
+| 812 | **dictation-api-burn-pager** | Alerting for the backend of a voice dictation app. It decides whether a failure is worth waking someone for, helps find the cause, and only lets the matching fix run. | FastAPI · UI · LLM | [open ↗](https://dictation-api-burn-pager.demo.tanglement.ai) | [README](projects/dictation-api-burn-pager/README.md) |
+| 813 | **digital-banking-error-budget-desk** | An SRE manager's desk for a cloud-native digital banking platform that serves credit unions. | FastAPI · UI · LLM | [open ↗](https://digital-banking-error-budget-desk.demo.tanglement.ai) | [README](projects/digital-banking-error-budget-desk/README.md) |
+| 814 | **payments-platform-slo-program** | A regulated payments platform has to run one SLO program across every service in its platform pillar: stablecoin mint and redeem, cross-border payouts, wallet webhooks, reserve reports. | FastAPI · UI · LLM | [open ↗](https://payments-platform-slo-program.demo.tanglement.ai) | [README](projects/payments-platform-slo-program/README.md) |
+| 815 | **platform-product-adoption-desk** | A platform team's work only counts once product teams use it. This desk treats Platform as a product whose customers are six product engineering teams on a made-up supply chain stack (orders, warehouse, transport, commerce, checkout and AI), spread over 16 environments. | FastAPI · UI · LLM | [open ↗](https://platform-product-adoption-desk.demo.tanglement.ai) | [README](projects/platform-product-adoption-desk/README.md) |
+| 816 | **property-platform-slo-rollout** | A shared reliability standard has to reach every shifted-left team behind a property management platform: rent payments, the tenant portal, maintenance requests and owner statements. | FastAPI · UI · LLM | [open ↗](https://property-platform-slo-rollout.demo.tanglement.ai) | [README](projects/property-platform-slo-rollout/README.md) |
+| 817 | **truck-injury-claim-model-gate** | In a commercial trucking bodily-injury claim, the first 72 hours decide most of the cost: once plaintiff counsel is involved, settlements multiply. | FastAPI · UI · LLM | [open ↗](https://truck-injury-claim-model-gate.demo.tanglement.ai) | [README](projects/truck-injury-claim-model-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -799,5 +799,13 @@
  "reader-subscription-checkout": "https://reader-subscription-checkout.demo.tanglement.ai",
  "brand-comment-triage-desk": "https://brand-comment-triage-desk.demo.tanglement.ai",
  "secops-detection-tuning-desk": "https://secops-detection-tuning-desk.demo.tanglement.ai",
- "device-cloud-posture-fix-pr-bot": "https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai"
+ "device-cloud-posture-fix-pr-bot": "https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai",
+ "care-agent-taint-firewall": "https://care-agent-taint-firewall.demo.tanglement.ai",
+ "dictation-api-burn-pager": "https://dictation-api-burn-pager.demo.tanglement.ai",
+ "digital-banking-error-budget-desk": "https://digital-banking-error-budget-desk.demo.tanglement.ai",
+ "payments-platform-slo-program": "https://payments-platform-slo-program.demo.tanglement.ai",
+ "platform-product-adoption-desk": "https://platform-product-adoption-desk.demo.tanglement.ai",
+ "property-platform-slo-rollout": "https://property-platform-slo-rollout.demo.tanglement.ai",
+ "truck-injury-claim-model-gate": "https://truck-injury-claim-model-gate.demo.tanglement.ai",
+ "vendor-ai-adoption-review-board": "https://vendor-ai-adoption-review-board.demo.tanglement.ai"
 }
