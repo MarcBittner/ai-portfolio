@@ -39,7 +39,7 @@ const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
 const usd=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2});
 $('#go').onclick=async()=>{
  const r=await post('/api/run',{flaky:$('#flaky').checked,double_submit:$('#dbl').checked,idempotent:$('#idem').checked}),s=r.summary;
- $('#run').innerHTML=`<div class="card"><p><b>${s.payments} payments created</b>: ${s.paid} paid, ${s.rejected} rejected by the provider (bad account), ${s.held.length} held for fraud review (${s.held.join(', ')}). ${s.retried} needed a retry after a timeout; ${s.rail_calls} rail calls in all.</p>
+ $('#run').innerHTML=`<div class="card"><p><b>${s.payments} payouts created</b>: ${s.paid} paid, ${s.rejected} rejected by the provider (bad account), ${s.held.length} held for fraud review (${s.held.join(', ')}). ${s.retried} needed a retry after a timeout; ${s.rail_calls} provider calls in all.</p>
  <p>Duplicate submissions blocked: <b>${s.replays_blocked}</b>. Paid out: <b>${usd(s.paid_cents)}</b>. ${s.double_paid_cents?`<span class="bad">Paid twice: ${usd(s.double_paid_cents)}.</span>`:'<span class="ok">Nobody paid twice.</span>'} Ledger: ${s.ledger_ok?'<span class="ok">funded = paid out + in flight, nothing stuck in flight.</span>':'<span class="bad">does not balance</span>'}</p>
  <table><tr><th>Payment</th><th>Recipient</th><th>Redemption</th><th>Country</th><th>Amount</th><th>Attempts</th><th>Status</th></tr>`+r.payments.map(p=>`<tr><td>${p.id}</td><td>${p.recipient}</td><td>${p.rail.replace('_',' ')}</td><td>${p.country}</td><td>${usd(p.cents)}</td><td>${p.attempts}</td><td>${tag(p.status,p.status)}</td></tr>`).join('')+`</table></div>`;
  $('#recon').hidden=false;$('#rec').innerHTML='';
