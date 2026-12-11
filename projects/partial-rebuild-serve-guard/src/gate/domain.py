@@ -35,7 +35,7 @@ CASES = [
     _case("clean", "A clean rebuild", "Every page built and every new price matches the source: serve all of them.", "nightly 02:00, completed",
           [("p-201", "30.00", "29.00", 23, "ok", "30.00"), ("p-202", "11.75", "11.75", 23, "ok", "11.75"), ("p-203", "64.00", "70.00", 23, "ok", "64.00")]),
     _case("built-but-wrong", "Built, but from a stale index", "The build says ok, but one page rendered last week's price. A green build is a claim, not proof.", "nightly 02:00, completed",
-          [("p-301", "15.00", "15.00", 20, "ok", "17.00"), ("p-302", "9.99", "12.99", 20, "ok", "12.99"), ("p-303", "3.40", "3.40", 20, "ok", "3.40")]),
+          [("p-301", "15.00", "15.00", 20, "ok", "17.00"), ("p-302", "9.99", "12.99", 20, "ok", "9.99"), ("p-303", "3.40", "3.40", 20, "ok", "3.40")]),
     _case("old-cache", "Second night in a row", "Yesterday's rebuild failed too, so the cache is past its 48 h limit. Unchanged price or not, those pages come down.", "nightly 02:00, failed at start",
           [("p-401", "22.00", "22.00", 50, "failed", None), ("p-402", "6.00", "6.00", 26, "not-reached", None), ("p-403", "18.00", None, None, "not-reached", None)]),
     _case("no-source", "The price feed itself is missing", "The rebuild cannot be checked against anything: the source snapshot did not load.", "nightly 02:00, source snapshot missing",
