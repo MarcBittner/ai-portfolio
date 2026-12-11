@@ -146,7 +146,7 @@ def validate(inp: dict, prop: dict) -> list[dict]:
 
 def rule_proposal(inp: dict) -> dict:
     canary = inp["canary_pct"]
-    if not MIN_SIGNAL <= reporting(inp) or canary > CANARY_MAX:
+    if not reporting(inp) >= MIN_SIGNAL or canary > CANARY_MAX:
         canary = next((c for c in CANARY_STEPS if reporting({**inp, "canary_pct": c}) >= MIN_SIGNAL), CANARY_MAX)
     wave = inp["wave_pct"]
     if burn_pct(inp) > BURN_LIMIT_PCT or total_min({**inp, "canary_pct": canary}) > inp["window_h"] * 60:
