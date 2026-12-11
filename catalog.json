@@ -4068,5 +4068,40 @@
     "name": "vendor-ai-adoption-review-board",
     "tag": "An Architecture Review Board intake queue for new apps, vendors and AI tools: written standards checked in code, a model explains each finding, the board approves, consolidates or declines.",
     "url": "https://vendor-ai-adoption-review-board.demo.tanglement.ai"
+  },
+  {
+    "name": "care-agent-taint-firewall",
+    "tag": "A guardrail gate for a health-plan member-services agent. The agent answers refill questions using policy pages it retrieves from a knowledge base (RAG) and messages members send in.",
+    "url": "https://care-agent-taint-firewall.demo.tanglement.ai"
+  },
+  {
+    "name": "dictation-api-burn-pager",
+    "tag": "Alerting for the backend of a voice dictation app. It decides whether a failure is worth waking someone for, helps find the cause, and only lets the matching fix run.",
+    "url": "https://dictation-api-burn-pager.demo.tanglement.ai"
+  },
+  {
+    "name": "digital-banking-error-budget-desk",
+    "tag": "An SRE manager's desk for a cloud-native digital banking platform that serves credit unions.",
+    "url": "https://digital-banking-error-budget-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payments-platform-slo-program",
+    "tag": "A regulated payments platform has to run one SLO program across every service in its platform pillar: stablecoin mint and redeem, cross-border payouts, wallet webhooks, reserve reports.",
+    "url": "https://payments-platform-slo-program.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-product-adoption-desk",
+    "tag": "A platform team's work only counts once product teams use it. This desk treats Platform as a product whose customers are six product engineering teams on a made-up supply chain stack (orders, warehouse, transport, commerce, checkout and AI), spread over 16 environments.",
+    "url": "https://platform-product-adoption-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "property-platform-slo-rollout",
+    "tag": "A shared reliability standard has to reach every shifted-left team behind a property management platform: rent payments, the tenant portal, maintenance requests and owner statements.",
+    "url": "https://property-platform-slo-rollout.demo.tanglement.ai"
+  },
+  {
+    "name": "truck-injury-claim-model-gate",
+    "tag": "In a commercial trucking bodily-injury claim, the first 72 hours decide most of the cost: once plaintiff counsel is involved, settlements multiply.",
+    "url": "https://truck-injury-claim-model-gate.demo.tanglement.ai"
   }
 ]
