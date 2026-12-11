@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 793 demos run as free
+environment variables. All 795 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 793 demos run as **free live demos on Render**. The LLM-backed demos route
+All 795 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -977,6 +977,8 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 788 | **mesh-canary-judge** | A progressive-delivery gate for a service that sits in the customer path behind an Istio service mesh. | FastAPI · UI · LLM | [open ↗](https://mesh-canary-judge.demo.tanglement.ai) | [README](projects/mesh-canary-judge/README.md) |
 | 789 | **repair-shop-day-board** | An auto repair shop's day board, and the release gate for the engineering team that builds it. | FastAPI · UI · LLM | [open ↗](https://repair-shop-day-board.demo.tanglement.ai) | [README](projects/repair-shop-day-board/README.md) |
 | 790 | **ad-creative-learning-loop** | An agent that gets better at writing ads by reading its own results: it writes three ads, they run, it proposes lessons, a person approves what it keeps, and the next batch is written from them. | TypeScript · UI · LLM | [open ↗](https://ad-creative-learning-loop.demo.tanglement.ai) | [README](projects/ad-creative-learning-loop/README.md) |
+| 791 | **multi-silicon-gpu-cloud-console** | A console for an AI cloud that runs Kubernetes GPU clusters across regions, cloud providers and its own data center, on mixed silicon (H100, A100, MI300X). | Go · UI · LLM | [open ↗](https://multi-silicon-gpu-cloud-console.demo.tanglement.ai) | [README](projects/multi-silicon-gpu-cloud-console/README.md) |
+| 792 | **regulated-ai-practice-gate** | A governance and production-safety gate for an AI engineering practice that delivers LLM features, agents and data pipelines inside its clients' cloud environments, for clients in healthcare, life sciences, hospitality and the public sector. | FastAPI · UI · LLM | [open ↗](https://regulated-ai-practice-gate.demo.tanglement.ai) | [README](projects/regulated-ai-practice-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
