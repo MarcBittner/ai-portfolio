@@ -4208,5 +4208,10 @@
     "name": "two-cloud-discovery-review",
     "tag": "Production AI for legal discovery, run the way an engineering team should run it. A first-pass document review (hot, privileged, responsive, not responsive) calls an Amazon Bedrock model first and fails over to an Azure OpenAI model, then to keyword rules.",
     "url": "https://two-cloud-discovery-review.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-mcp-prelaunch-review",
+    "tag": "An AI agent is about to ship. Before it does, someone has to answer: which tools may it call, which MCP servers and connectors stand behind those tools, what data can it see, and what happens when it reads text written by an attacker.",
+    "url": "https://agent-mcp-prelaunch-review.demo.tanglement.ai"
   }
 ]
