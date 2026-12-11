@@ -4108,5 +4108,20 @@
     "name": "real-estate-cloud-ai-guardrails",
     "tag": "Secure-by-design guardrails for a real-estate cloud and AI platform: policy rules over Terraform-style AWS resources (IAM, property isolation, KMS, CloudTrail, a Bedrock-hosted assistant), findings with owners and due dates, fix-PR options behind a blast-radius gate and a pipeline that rolls back a bad apply.",
     "url": "https://real-estate-cloud-ai-guardrails.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-workload-onboarding-gate",
+    "tag": "Every project that wants a foundation model is onboarded through one enterprise AI platform.",
+    "url": "https://ai-workload-onboarding-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "drive-thru-voice-order-lab",
+    "tag": "An AI agent that takes a real-time order at a drive-thru speaker, and the backend around it that keeps it fast, correct and safe under live traffic.",
+    "url": "https://drive-thru-voice-order-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "legal-ai-api-agentic-ops",
+    "tag": "A legal AI platform exposes research, drafting and citation-check agents through one API. This is the operations side: an ops agent triages each alert, gathers evidence from the model and tool traces, names the release or prompt version at fault, and runs the matching runbook skill only when it is safe to undo.",
+    "url": "https://legal-ai-api-agentic-ops.demo.tanglement.ai"
   }
 ]
