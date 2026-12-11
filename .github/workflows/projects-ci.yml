@@ -911,6 +911,23 @@ jobs:
       - run: bundle exec rails test
       - run: bundle exec rails eval
 
+  fund-flyer-claim-review-rails:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/fund-flyer-claim-review-rails
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: projects/fund-flyer-claim-review-rails
+      - run: bundle exec rails test
+      - run: bundle exec rails db:schema:load eval
+
   jobsite-offline-sync-desk:
     runs-on: ubuntu-latest
     defaults:
