@@ -1,0 +1,23 @@
+title: Online store API, three clouds, tight budget
+blurb: A client brief turned into a spec. Image tag is "latest", memory limit is missing, and the three-cloud bill is over the budget.
+guided: true
+brief: >-
+  Client brief: a small online shop called storefront-api. Image ghcr.io/acme-shop/storefront-api, port 8000, host shop.acme-demo.com.
+  Three replicas, 99.95% uptime, and they said "we do not want to be locked in to one cloud, use all three clouds".
+  Orders go through a background queue and the catalogue needs 20 GB of storage. Budget is $600 a month.
+spec:
+  name: storefront-api
+  image: ghcr.io/acme-shop/storefront-api
+  tag: latest
+  port: 8000
+  replicas: 3
+  cpu_request: 0.5
+  cpu_limit: 1.0
+  mem_request_mb: 512
+  health_path: /health
+  host: shop.acme-demo.com
+  queue: true
+  storage_gb: 20
+  slo: 99.95
+  budget_usd: 600
+  clouds: [aws, gcp, azure]
