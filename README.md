@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 803 demos run as free
+environment variables. All 809 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 803 demos run as **free live demos on Render**. The LLM-backed demos route
+All 809 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -988,6 +988,11 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 799 | **voice-ai-feature-release-gate** | A release gate for AI features built on a speech-to-text API. Before a feature ships, the gate tries three things against it: words a caller speaks that try to hijack the AI once speech-to-text turns them into transcript text (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether transcript search can show one customer another customer's calls. | FastAPI · UI · LLM | [open ↗](https://voice-ai-feature-release-gate.demo.tanglement.ai) | [README](projects/voice-ai-feature-release-gate/README.md) |
 | 800 | **vuln-platform-runbook-agent** | A page fires on a vulnerability-management platform: the services that ingest scanner results, de-duplicate findings, search assets and sync remediation tickets, running on Kubernetes in AWS and GCP. | FastAPI · UI · LLM | [open ↗](https://vuln-platform-runbook-agent.demo.tanglement.ai) | [README](projects/vuln-platform-runbook-agent/README.md) |
 | 801 | **pre-service-patient-estimate-desk** | Before a scheduled visit, a model summarises the payer's X12 271 eligibility response, code rejects any number the segments do not support, and the patient's out-of-pocket estimate is computed from the verified fields. | FastAPI · UI · LLM | [open ↗](https://pre-service-patient-estimate-desk.demo.tanglement.ai) | [README](projects/pre-service-patient-estimate-desk/README.md) |
+| 802 | **analysis-claim-reviewer** | An AI reviewer for high-stakes analysis: it reads a document's claims and the data behind them, re-computes every figure with tested code, and reports which claims hold, which are wrong, which need review and which the data cannot answer. | FastAPI · UI · LLM | [open ↗](https://analysis-claim-reviewer.demo.tanglement.ai) | [README](projects/analysis-claim-reviewer/README.md) |
+| 803 | **commission-run-slo-watch** | A commission platform runs one job per customer every night: sync deals from the customer's CRM, credit them to reps and territories, calculate every rep's commission, and publish the payout file to that customer's payroll system before its cutoff. | FastAPI · UI · LLM | [open ↗](https://commission-run-slo-watch.demo.tanglement.ai) | [README](projects/commission-run-slo-watch/README.md) |
+| 804 | **continuous-controls-monitor** | Continuous controls monitoring for a governance, risk and compliance (GRC) program: compliance checks that run like tests. | FastAPI · UI · LLM | [open ↗](https://continuous-controls-monitor.demo.tanglement.ai) | [README](projects/continuous-controls-monitor/README.md) |
+| 805 | **multicloud-agent-platform-installer** | Hand it a plain-language client brief and it builds the same small service on three clouds: Terraform for Amazon EKS, Google GKE and Azure AKS, one Helm chart with a values file per cloud, and an Argo CD file that keeps all three in sync from Git. | FastAPI · UI · LLM | [open ↗](https://multicloud-agent-platform-installer.demo.tanglement.ai) | [README](projects/multicloud-agent-platform-installer/README.md) |
+| 806 | **reader-subscription-checkout** | A reader subscribes to a writer's publication for $8 a month. This demo follows that Subscribe button from the click to the first card charge, shows what goes wrong when the network misbehaves, measures how fast three designs stay under load, and includes the written proposal for moving from one design to the next. | Python · UI · LLM | [open ↗](https://reader-subscription-checkout.demo.tanglement.ai) | [README](projects/reader-subscription-checkout/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
