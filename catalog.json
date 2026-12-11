@@ -4123,5 +4123,15 @@
     "name": "legal-ai-api-agentic-ops",
     "tag": "A legal AI platform exposes research, drafting and citation-check agents through one API. This is the operations side: an ops agent triages each alert, gathers evidence from the model and tool traces, names the release or prompt version at fault, and runs the matching runbook skill only when it is safe to undo.",
     "url": "https://legal-ai-api-agentic-ops.demo.tanglement.ai"
+  },
+  {
+    "name": "devprod-agent-run-host",
+    "tag": "The hosting layer for engineering teams' agents, small enough to try in three minutes. Teams run build-triage, flaky-test cleanup, code-review and ticket-resolution agents unattended on shared machines.",
+    "url": "https://devprod-agent-run-host.demo.tanglement.ai"
+  },
+  {
+    "name": "staking-agent-redteam-arena",
+    "tag": "An adversarial testing harness for the controls around a tool-using AI agent. The agent is a support assistant for a fictional liquid-staking protocol: it holds an internal escalation code and three tools (look up a stake account, unstake SOL, send email).",
+    "url": "https://staking-agent-redteam-arena.demo.tanglement.ai"
   }
 ]
