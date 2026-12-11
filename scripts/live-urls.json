@@ -828,5 +828,7 @@
  "virtual-phone-fleet-capacity-lab": "https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai",
  "regulated-estate-cloud-migration-planner": "https://regulated-estate-cloud-migration-planner.demo.tanglement.ai",
  "two-cloud-discovery-review": "https://two-cloud-discovery-review.demo.tanglement.ai",
- "agent-mcp-prelaunch-review": "https://agent-mcp-prelaunch-review.demo.tanglement.ai"
+ "agent-mcp-prelaunch-review": "https://agent-mcp-prelaunch-review.demo.tanglement.ai",
+ "fund-flyer-claim-review-rails": "https://fund-flyer-claim-review-rails.demo.tanglement.ai",
+ "payments-slo-desk-azure": "https://payments-slo-desk-azure.demo.tanglement.ai"
 }
