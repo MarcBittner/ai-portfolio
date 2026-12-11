@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtual phone fleet capacity lab</title>
+<style>
+:root{--bg:#0f1419;--card:#171e26;--line:#2a3441;--tx:#e6edf3;--mut:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:1040px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--mut);margin:0 0 14px}
+.tabs{display:flex;gap:6px;margin:14px 0;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;color:var(--mut);padding:8px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--tx);border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+button.b{background:var(--acc);color:#04111f;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.b.alt{background:#2a3441;color:var(--tx)}button.b:disabled{opacity:.5}
+.sc{display:flex;gap:8px;flex-wrap:wrap}.sc button{background:#222c38;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+.sc button.on{border-color:var(--acc);background:#1b3350}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700}.pill.ok{background:#12351c;color:var(--ok)}.pill.bad{background:#41191a;color:var(--bad)}.pill.warn{background:#3a2e10;color:var(--warn)}
+.mut{color:var(--mut)}.plan{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.plan label{font-size:12px;color:var(--mut);display:block}
+.plan input{width:76px;background:#0f1419;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:5px}
+.guide{border-left:3px solid var(--acc);padding:6px 12px;color:var(--mut);margin:10px 0}.guide b{color:var(--tx)}
+.memo li{margin:4px 0}.memo li.ok{color:var(--tx)}.memo li.no{color:var(--bad)}.tag{font-size:12px;background:#222c38;border-radius:4px;padding:1px 6px;margin-left:4px;color:var(--acc)}
+svg{display:block}.err{color:var(--bad)}.hide{display:none}.eng{display:flex;gap:14px;align-items:center;margin:8px 0}
+footer{color:var(--mut);font-size:13px;margin:24px 0}
+</style></head><body><main>
+<h1>Virtual phone fleet capacity lab</h1>
+<p class="sub">A simulated secure cloud of virtual phones streamed as encrypted pixels, in two regions, plus GPU hosts for approved AI workspaces. Capacity planning, autoscaling headroom and cost against utilization, in one place. Load-test a fleet plan, see where it breaks, model the capacity, then let a model propose and explain a plan that the simulator grades. All numbers are invented.</p>
+<div class="guide"><b>Try it (3 minutes):</b> 1) press <b>Agency onboarding</b> then <b>Run load test</b> and read the red rows. 2) open <b>Capacity model</b> and move growth. 3) open <b>Planner</b>, press <b>Propose a plan</b> and <b>Write the memo</b>.</div>
+<div class="tabs"><button data-t="load" class="on">1 Load test</button><button data-t="cap">2 Capacity model</button><button data-t="ai">3 Planner (model)</button></div>
+
+<section id="load">
+  <div class="sc" id="scs"></div><p class="mut" id="sctext"></p>
+  <div class="card"><div class="plan" id="planf"></div><p style="margin:10px 0 0"><button class="b" id="run">Run load test</button> <button class="b alt" id="reset">Reset plan</button> <span class="mut" id="ldn"></span></p></div>
+  <div class="card" id="res"></div>
+</section>
+
+<section id="cap" class="hide">
+  <div class="card"><label>Monthly demand growth: <b id="gv">25</b>%</label><br><input type="range" id="g" min="0" max="80" value="25" style="width:320px">
+  <p class="mut">Ties growth to the current fleet with a closed-form queueing model (Erlang C, target: 5% of sessions wait over 30 s) and the time it takes to get hosts. A negative order date means it is already late.</p></div>
+  <div class="card" id="road"></div>
+  <div class="card"><b>Does the model match the simulator?</b> <span class="mut">Hosts needed so p95 wait stays under 30 s.</span><div id="mvs"></div></div>
+</section>
+
+<section id="ai" class="hide">
+  <div class="sc" id="scs2"></div>
+  <div class="eng"><label><input type="radio" name="eng" value="offline" checked> Offline (code only, deterministic)</label><label><input type="radio" name="eng" value="llm"> Shared model through the gateway</label></div>
+  <div class="card"><button class="b" id="prop">Propose a plan</button> <span class="mut">The model suggests hosts and a warm pool; code checks the bounds and the simulator grades it.</span><div id="propout"></div></div>
+  <div class="card"><label>Growth for the memo: <b id="mg">25</b>% a month</label> <input type="range" id="mgs" min="0" max="80" value="25"><br>
+  <button class="b" id="memo">Write the memo</button> <span class="mut">Three lines naming what breaks first. Code rejects any line that cites an unknown finding or a number the finding does not contain.</span><div id="memoout"></div></div>
+</section>
+<footer>Why it is built this way and the limits: see the project README, section "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);let CFG,SC='launch',PLAN;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const pill=ok=>`<span class="pill ${ok?'ok':'bad'}">${ok?'meets target':'misses target'}</span>`;
+function spark(q){const w=220,h=34,m=Math.max(1,...q);const pts=q.map((v,i)=>`${(i/(q.length-1)*w).toFixed(1)},${(h-2-(v/m)*(h-6)).toFixed(1)}`).join(' ');
+ return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="#58a6ff" stroke-width="1.5" points="${pts}"/></svg><span class="mut" style="font-size:11px">queue peak ${m}</span>`}
+function table(r){return `<table><tr><th>Pool</th><th class="n">Hosts</th><th class="n">Sessions</th><th class="n">p50 wait</th><th class="n">p95 wait</th><th class="n">Rejected/timed out</th><th class="n">Busy</th><th class="n">Cold boots</th><th>Queue over 90 min</th><th></th></tr>`+
+ r.pools.map(p=>`<tr><td>${esc(p.label)}</td><td class="n">${p.hosts}</td><td class="n">${p.offered}</td><td class="n">${p.p50_wait_s} s</td><td class="n">${p.p95_wait_s} s</td><td class="n">${p.rejected+p.timed_out} (${p.failed_pct}%)</td><td class="n">${p.util_pct}%</td><td class="n">${p.cold_pct}%</td><td>${spark(p.queue)}</td><td>${pill(p.slo_ok)}</td></tr>`).join('')+
+ `</table><p>Fleet cost <b>$${r.cost_h}/h</b>. ${r.pass?'<span class="pill ok">every pool meets the target</span>':'<span class="pill bad">'+r.fails.length+' pool(s) miss: '+r.fails.join(', ')+'</span>'}</p>`}
+function planForm(){$('#planf').innerHTML=Object.entries(CFG.bounds).map(([k,[lo,hi]])=>`<div><label>${k.replace(/_/g,' ')}</label><input type="number" id="p_${k}" min="${lo}" max="${hi}" value="${PLAN[k]}"></div>`).join('')}
+const curPlan=()=>Object.fromEntries(Object.keys(CFG.bounds).map(k=>[k,+$('#p_'+k).value]));
+function scButtons(el,cb){el.innerHTML=Object.entries(CFG.scenarios).map(([k,v])=>`<button data-k="${k}" class="${k===SC?'on':''}">${esc(v.label)}</button>`).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{SC=b.dataset.k;document.querySelectorAll('.sc').forEach(e=>e.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.k===SC)));$('#sctext').textContent=CFG.scenarios[SC].text;cb&&cb()})}
+async function run(){$('#ldn').textContent='running…';try{const r=await post('/api/simulate',{scenario:SC,plan:curPlan()});$('#res').innerHTML=table(r);$('#ldn').textContent=''}catch(e){$('#res').innerHTML='<span class="err">'+esc(e.message)+'</span>';$('#ldn').textContent=''}}
+async function cap(){const g=$('#g').value;$('#gv').textContent=g;const d=await j('/api/capacity?growth='+g);
+ $('#road').innerHTML='<table><tr><th>Pool</th><th class="n">Hosts</th><th class="n">Breaks in</th><th class="n">Host lead time</th><th class="n">Order by</th><th></th></tr>'+d.roadmap.map(r=>`<tr><td>${esc(r.label)}</td><td class="n">${r.hosts}</td><td class="n">${r.breach_month===null?'not within 3 years':r.breach_month+' mo'}</td><td class="n">${r.lead_weeks} wk</td><td class="n">${r.order_by_month===null?'-':r.order_by_month+' mo'}</td><td>${r.late?'<span class="pill bad">late</span>':r.breach_month===null?'<span class="pill ok">fine</span>':'<span class="pill warn">order soon</span>'}</td></tr>`).join('')+'</table>';
+ $('#mvs').innerHTML='<table><tr><th>Load</th><th>Pool</th><th class="n">Erlangs</th><th class="n">Model hosts</th><th class="n">Simulator hosts</th></tr>'+d.model_vs_sim.map(r=>`<tr><td>${r.scenario==='steady'?'1x':'2x'}</td><td>${r.pool}</td><td class="n">${r.offered_erlangs}</td><td class="n">${r.erlang_hosts}</td><td class="n">${r.sim_hosts}</td></tr>`).join('')+'</table><p class="mut">The simulator needs about one more host than the formula because it includes boot time and recycling.</p>'}
+const eng=()=>document.querySelector('input[name=eng]:checked').value;
+async function prop(){const o=$('#propout');o.innerHTML='<p class="mut">asking…</p>';$('#prop').disabled=true;
+ try{const d=await post('/api/propose',{scenario:SC,engine:eng()});let h=`<p><b>${esc(CFG.scenarios[SC].label)}</b>: the current plan ${d.baseline.pass?'passes':'fails'}.</p><h4>Current plan</h4>`+table(d.baseline);
+  const t=d.code_tuner;if(t.plan)h+=`<h4>Cheapest plan found by code search (${t.tried} candidates)</h4><p class="mut">${JSON.stringify(t.plan)}</p>`+table(t);
+  h+=`<p class="mut">Answered by: <b>${esc(d.proposal.source)}</b>, tier <b>${esc(d.proposal.tier)}</b> (${esc(d.proposal.label)})</p>`;
+  if(d.proposal.note)h+=`<p class="err">${esc(d.proposal.note)}</p>`;
+  if(d.model)h+=`<h4>Model's plan, graded by the simulator</h4><p class="mut">${esc(d.proposal.raw||'')}</p>`+table(d.model);
+  o.innerHTML=h}catch(e){o.innerHTML='<span class="err">'+esc(e.message)+'</span>'}$('#prop').disabled=false}
+async function memo(){const o=$('#memoout');o.innerHTML='<p class="mut">writing…</p>';$('#memo').disabled=true;
+ try{const d=await post('/api/memo',{scenario:SC,growth:+$('#mgs').value,engine:eng()});const m=d.memo;
+  let h=`<ol class="memo">`+(m.lines||[]).map(l=>`<li class="${l.ok?'ok':'no'}">${esc(l.text.replace(/\[F\d+\]/g,''))}${l.cited.map(c=>`<span class="tag">${c}</span>`).join('')}</li>`).join('')+'</ol>';
+  h+=`<p class="mut">Answered by: <b>${esc(m.source)}</b>, tier <b>${esc(m.tier)}</b> (${esc(m.label)}). Check: ${m.valid?'<span class="pill ok">every cited id and number verified</span>':'<span class="pill bad">'+esc(m.reason)+'</span>'}</p>`;
+  if(m.note)h+=`<p class="err">${esc(m.note)}</p>`;
+  h+='<details><summary class="mut">Findings the memo may cite</summary><ul>'+d.findings.map(f=>`<li><span class="tag">${f.id}</span> ${esc(f.text)}</li>`).join('')+'</ul></details>';
+  o.innerHTML=h}catch(e){o.innerHTML='<span class="err">'+esc(e.message)+'</span>'}$('#memo').disabled=false}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['load','cap','ai'].forEach(t=>$('#'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='cap')cap()});
+(async()=>{CFG=await j('/api/config');PLAN={...CFG.default_plan};planForm();scButtons($('#scs'));scButtons($('#scs2'));$('#sctext').textContent=CFG.scenarios[SC].text;
+ $('#run').onclick=run;$('#reset').onclick=()=>{planForm()};$('#g').oninput=cap;$('#mgs').oninput=()=>$('#mg').textContent=$('#mgs').value;$('#prop').onclick=prop;$('#memo').onclick=memo;
+ if(!CFG.llm_gateway){document.querySelector('input[value=llm]').disabled=true}
+ run()})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
