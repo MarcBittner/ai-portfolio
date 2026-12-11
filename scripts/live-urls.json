@@ -819,5 +819,11 @@
  "practice-waitlist-automation": "https://practice-waitlist-automation.demo.tanglement.ai",
  "self-serve-progressive-delivery": "https://self-serve-progressive-delivery.demo.tanglement.ai",
  "cyber-incident-commander-desk": "https://cyber-incident-commander-desk.demo.tanglement.ai",
- "partial-rebuild-serve-guard": "https://partial-rebuild-serve-guard.demo.tanglement.ai"
+ "partial-rebuild-serve-guard": "https://partial-rebuild-serve-guard.demo.tanglement.ai",
+ "care-device-fleet-sync-lab": "https://care-device-fleet-sync-lab.demo.tanglement.ai",
+ "lab-result-access-monitor": "https://lab-result-access-monitor.demo.tanglement.ai",
+ "member-api-change-desk": "https://member-api-change-desk.demo.tanglement.ai",
+ "research-job-scheduling-desk": "https://research-job-scheduling-desk.demo.tanglement.ai",
+ "soc-buildout-workbench": "https://soc-buildout-workbench.demo.tanglement.ai",
+ "virtual-phone-fleet-capacity-lab": "https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai"
 }
