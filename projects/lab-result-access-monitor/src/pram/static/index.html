@@ -57,9 +57,10 @@ function caseView(a){
     el('ul',{},a.signals.map(s=>el('li',{},s.evidence,el('span',{class:'mut small'},` (+${s.weight}: ${s.meaning})`)))),
     el('details',{},el('summary',{},`${a.events.length} log line(s)`),table(['Event','Day','Time','Patient','Action','Section'],a.events.map(e=>[e.id,e.day,e.time,e.patient,e.action,e.section]))),
     el('p',{},a.explanation),btn,out)}
+let seq=0;
 async function replay(){
   const on=[...document.querySelectorAll('#controls input:checked')].map(i=>i.value);
-  const r=await post('/api/replay',{controls:on});
+  const my=++seq;const r=await post('/api/replay',{controls:on});if(my!==seq)return;
   $('#replay').replaceChildren(el('p',{class:'big'},el('span',{class:r.blocked?'good':'bad'},`${r.blocked} accesses refused`),' · ',el('span',{class:r.legit_blocked?'bad':'good'},`${r.legit_blocked} legitimate ones blocked`),el('span',{class:'mut small'},` out of ${r.total}`)),
     table(['Case','Refused'],r.cases.map(c=>[c.id+'. '+c.title,el('span',{class:c.blocked?'good':'mut'},`${c.blocked} of ${c.events}`)])))}
 (async()=>{
