@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing compliance review for financial institutions</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1b2330;--mute:#5d6879;--line:#dde2ea;--bg:#f5f6f8;--ok:#13713d;--no:#a8231c;--accent:#214e9c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 4px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13.5px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+button{font:inherit;padding:6px 12px;border-radius:7px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer}
+button.on,button.primary{background:var(--accent);color:#fff}button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:7px;padding:7px;background:#fff}
+textarea{width:100%;min-height:56px}
+.claim{border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:10px 12px;margin:10px 0}
+.claim.flag{border-left-color:var(--no)}.claim.done{border-left-color:var(--accent)}
+.rule{background:#fbf4f3;border-radius:6px;padding:5px 9px;margin:6px 0;font-size:14px}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.msg{font-weight:700;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:7px;font:inherit}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Marketing compliance review, claim by claim</h1>
+<p>AI makes it easy to produce more marketing than a compliance team can read. Here every sentence of an asset manager's flyer is checked against the marketing policy: each flag cites its rule, a reviewer decides, and nothing is approved while a flag is open. A model can propose wording, but only wording that passes the same checks is accepted. Every step goes into an audit trail that shows if anyone edits it.</p>
+<p class="mute">All firms, funds and rules are fictional. Try <b>Approve flyer</b> before fixing anything to see the block.</p>
+
+<section>
+<h2>1. Pick a flyer</h2>
+<div class="row" id="flyers"></div>
+<details><summary class="mute">Or paste your own text</summary>
+<textarea id="own" aria-label="Your flyer text">Our fund will deliver steady growth. It returned 15% gross last year.</textarea>
+<div class="row"><button id="ownRun">Review this text</button></div></details>
+</section>
+
+<section>
+<h2 id="title">2. Review</h2>
+<div class="row"><label>Reviewer <input id="reviewer" value="Demo Reviewer" maxlength="60"></label>
+<button class="primary" id="approve">Approve flyer</button><span id="status" class="mute"></span></div>
+<div id="message" role="status"></div>
+<div id="claims"></div>
+</section>
+
+<section>
+<h2>3. Audit trail</h2>
+<p class="mute" id="chain"></p>
+<div class="scroll"><table id="audit"></table></div>
+</section>
+
+<section>
+<h2>4. How good are the checks?</h2>
+<p class="mute">Labelled sentences scored per rule. The build fails if any rule drops below its baseline. The misses are shown, not hidden: they are why a person signs off.</p>
+<div class="row"><button id="evalRun">Run the evaluation</button></div>
+<div id="eval" class="scroll"></div>
+</section>
+<p class="mute">A Rails API with ActiveRecord storage behind a plain JavaScript page. The checks are plain code, so the same flyer always gets the same flags. "Ask the model for wording" calls a small real model; its sentence is used only if it passes the same checks and adds no new number.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const button = (text, fn, cls) => { const b = el("button", text, cls); b.onclick = fn; return b; };
+let review;
+
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? undefined : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(typeof d.detail === "string" ? d.detail : r.status === 422 ? "Check the reviewer name and text length." : "Request failed (" + r.status + ")");
+    e.review = d.review; throw e;
+  }
+  return d;
+}
+
+function say(text, good) { $("message").replaceChildren(el("div", text, "msg " + (good ? "ok" : "no"))); }
+
+async function act(url, body, done) {
+  try { review = await call(url, body); render(); say(done, true); }
+  catch (e) {
+    say(e.message, false);
+    review = e.review || await call("/api/reviews/" + review.id).catch(() => review); render();
+  }
+  $("message").scrollIntoView({block: "nearest"});
+}
+
+function claimCard(c) {
+  const flagged = c.findings.length > 0;
+  const card = el("div", undefined, "claim" + (c.decision ? " done" : flagged ? " flag" : ""));
+  card.id = "claim-" + (c.n + 1);
+  card.append(el("div", `${c.n + 1}. ${c.text}`));
+  if (!flagged) { card.append(el("div", "No rule broken", "mute ok")); return card; }
+  for (const f of c.findings) {
+    const d = el("div", undefined, "rule");
+    d.append(el("b", `Rule ${f.section} · ${f.title}`), el("div", f.text), el("div", `Triggered by “${f.words}”${f.waivable ? "" : " · cannot be waived"}`, "mute"));
+    card.append(d);
+  }
+  const d = c.decision;
+  if (d) {
+    const what = d.action === "rewrite" ? `Rewritten: ${d.text}` : d.action === "remove" ? "Removed from the flyer" : `Waived: ${d.reason}`;
+    card.append(el("div", `${what} (${d.by})`, "ok"));
+  }
+  if (review.status !== "in review") return card;
+  const box = el("textarea"); box.value = d && d.text ? d.text : c.suggestion; box.placeholder = "New wording, or the reason for a waiver"; box.setAttribute("aria-label", "Wording for claim " + (c.n + 1));
+  const note = el("div", undefined, "mute");
+  const url = `/api/reviews/${review.id}/claims/${c.n}`;
+  const send = (action, extra, done) => () => act(url + "/decision", {action, reviewer: $("reviewer").value, ...extra()}, done);
+  const ask = button("Ask the model for wording", async () => {
+    ask.disabled = true; note.textContent = "Asking a small model on a free server. This can take 30 seconds.";
+    try {
+      const m = await call(url + "/propose", {});
+      if (!m.available) note.textContent = m.note;
+      else if (m.problems.length) note.textContent = `${m.note} Its suggestion “${m.text}” was rejected: ${m.problems.join("; ")}.`;
+      else { box.value = m.text; note.textContent = `${m.note} Passed the checks; read it, then accept.`; }
+    } catch (e) { note.textContent = e.message; }
+    ask.disabled = false;
+  });
+  const row = el("div", undefined, "row");
+  row.append(button("Accept wording", send("rewrite", () => ({text: box.value}), `Claim ${c.n + 1} rewritten.`), "primary"),
+    button("Remove claim", send("remove", () => ({}), `Claim ${c.n + 1} removed.`)),
+    button("Waive with reason", send("waive", () => ({reason: box.value === c.suggestion ? "" : box.value}), `Claim ${c.n + 1} waived.`)), ask);
+  card.append(box, row, note);
+  return card;
+}
+
+function render() {
+  const open = review.claims.filter(c => c.findings.length && !c.decision).length;
+  $("title").textContent = "2. Review: " + review.title;
+  $("status").textContent = review.status === "approved" ? "Approved" : `${open} flagged claim${open === 1 ? "" : "s"} open`;
+  $("approve").disabled = review.status === "approved";
+  $("claims").replaceChildren(...review.claims.map(claimCard));
+  if (review.status === "approved") {
+    const d = el("div"); d.append(el("h2", "Approved text (locked)"), el("pre", review.final_text)); $("claims").prepend(d);
+  }
+  $("chain").textContent = review.audit_intact ? `${review.audit.length} entries. Each one carries a hash of the one before it; the chain checks out.` : "The audit chain is broken.";
+  const t = $("audit"); t.replaceChildren();
+  const head = el("tr"); ["#", "When", "Who", "What", "Detail", "Hash"].forEach(h => head.append(el("th", h))); t.append(head);
+  for (const e of review.audit) {
+    const tr = el("tr"); [e.seq, e.at, e.actor, e.action, e.detail, e.hash.slice(0, 10)].forEach(v => tr.append(el("td", String(v)))); t.append(tr);
+  }
+}
+
+async function open_(body, key) {
+  for (const b of $("flyers").children) b.classList.toggle("on", b.dataset.k === key);
+  $("message").replaceChildren();
+  try { review = await call("/api/reviews", body); render(); } catch (e) { say(e.message, false); }
+}
+
+async function runEval() {
+  const d = await call("/api/eval");
+  const t = el("table"), head = el("tr");
+  ["Rule", "Examples", "Flags that were right", "Violations caught", "Gate"].forEach(h => head.append(el("th", h))); t.append(head);
+  for (const r of d.rows) {
+    const tr = el("tr"), caught = el("td", Math.round(r.recall * 100) + "%");
+    for (const m of r.misses) caught.append(el("div", `Missed: ${m}`, "mute"));
+    tr.append(el("td", `${r.section} ${r.title}`), el("td", String(r.cases)), el("td", Math.round(r.precision * 100) + "%"), caught, el("td", r.passed ? "Pass" : "Fail", r.passed ? "ok" : "no"));
+    t.append(tr);
+  }
+  $("eval").replaceChildren(el("p", `${d.cases} labelled sentences. Gate: ${d.passed ? "pass" : "fail"}.`, "msg " + (d.passed ? "ok" : "no")), t);
+}
+
+(async () => {
+  const meta = await call("/api/meta");
+  for (const [key, title] of Object.entries(meta.flyers)) {
+    const b = button(title, () => open_({flyer: key}, key)); b.dataset.k = key; $("flyers").append(b);
+  }
+  $("ownRun").onclick = () => open_({text: $("own").value}, "");
+  $("approve").onclick = () => act(`/api/reviews/${review.id}/approve`, {reviewer: $("reviewer").value}, "Flyer approved. The text is locked and recorded.");
+  $("evalRun").onclick = runEval;
+  await open_({flyer: "income"}, "income");
+})();
+</script>
+</body>
+</html>
