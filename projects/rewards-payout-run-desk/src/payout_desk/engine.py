@@ -145,6 +145,6 @@ def reconcile(run: Run, rows: list[dict]) -> list[dict]:
 def facts(breaks: list[dict], matched: int) -> str:
     if not breaks:
         return f"no breaks: all {matched} settled payments match the provider settlement file."
-    parts = [f"{b['type'].replace('_', ' ')} on {b['pay']} (ours {b['ours'] / 100:.2f}, "
+    parts = [f"{b['type'].replace('_', ' ').replace('bank', 'provider')} on {b['pay']} (ours {b['ours'] / 100:.2f}, "
              f"provider {b['bank'] / 100:.2f})" for b in breaks]
     return f"{len(breaks)} breaks out of {matched} settled payments: " + "; ".join(parts) + "."
