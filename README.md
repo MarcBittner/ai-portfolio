@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 820 demos run as free
+environment variables. All 823 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 820 demos run as **free live demos on Render**. The LLM-backed demos route
+All 823 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -1004,6 +1004,9 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 815 | **platform-product-adoption-desk** | A platform team's work only counts once product teams use it. This desk treats Platform as a product whose customers are six product engineering teams on a made-up supply chain stack (orders, warehouse, transport, commerce, checkout and AI), spread over 16 environments. | FastAPI · UI · LLM | [open ↗](https://platform-product-adoption-desk.demo.tanglement.ai) | [README](projects/platform-product-adoption-desk/README.md) |
 | 816 | **property-platform-slo-rollout** | A shared reliability standard has to reach every shifted-left team behind a property management platform: rent payments, the tenant portal, maintenance requests and owner statements. | FastAPI · UI · LLM | [open ↗](https://property-platform-slo-rollout.demo.tanglement.ai) | [README](projects/property-platform-slo-rollout/README.md) |
 | 817 | **truck-injury-claim-model-gate** | In a commercial trucking bodily-injury claim, the first 72 hours decide most of the cost: once plaintiff counsel is involved, settlements multiply. | FastAPI · UI · LLM | [open ↗](https://truck-injury-claim-model-gate.demo.tanglement.ai) | [README](projects/truck-injury-claim-model-gate/README.md) |
+| 818 | **ai-workload-onboarding-gate** | Every project that wants a foundation model is onboarded through one enterprise AI platform. | FastAPI · UI · LLM | [open ↗](https://ai-workload-onboarding-gate.demo.tanglement.ai) | [README](projects/ai-workload-onboarding-gate/README.md) |
+| 819 | **drive-thru-voice-order-lab** | An AI agent that takes a real-time order at a drive-thru speaker, and the backend around it that keeps it fast, correct and safe under live traffic. | FastAPI · UI · LLM | [open ↗](https://drive-thru-voice-order-lab.demo.tanglement.ai) | [README](projects/drive-thru-voice-order-lab/README.md) |
+| 820 | **legal-ai-api-agentic-ops** | A legal AI platform exposes research, drafting and citation-check agents through one API. This is the operations side: an ops agent triages each alert, gathers evidence from the model and tool traces, names the release or prompt version at fault, and runs the matching runbook skill only when it is safe to undo. | FastAPI · UI · LLM | [open ↗](https://legal-ai-api-agentic-ops.demo.tanglement.ai) | [README](projects/legal-ai-api-agentic-ops/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
