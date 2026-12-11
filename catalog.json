@@ -3968,5 +3968,15 @@
     "name": "ad-creative-learning-loop",
     "tag": "An agent writes three ads for a brand, reads its own simulated results, proposes lessons a person approves, and writes the next batch from them; brand-fact checks on every line, per-channel playbooks, eval",
     "url": "https://ad-creative-learning-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-silicon-gpu-cloud-console",
+    "tag": "A console for an AI cloud that runs Kubernetes GPU clusters across regions, cloud providers and its own data center, on mixed silicon (H100, A100, MI300X).",
+    "url": "https://multi-silicon-gpu-cloud-console.demo.tanglement.ai"
+  },
+  {
+    "name": "regulated-ai-practice-gate",
+    "tag": "A governance and production-safety gate for an AI engineering practice that delivers LLM features, agents and data pipelines inside its clients' cloud environments, for clients in healthcare, life sciences, hospitality and the public sector.",
+    "url": "https://regulated-ai-practice-gate.demo.tanglement.ai"
   }
 ]
