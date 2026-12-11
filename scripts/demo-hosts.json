@@ -262,6 +262,7 @@
  "register-payment-outage-desk": "B",
  "relaytoken": "A",
  "research-agent-tenant-gateway": "B",
+ "research-job-scheduling-desk": "B",
  "restricted-network-control-evidence": "B",
  "rl-env-platform": "B",
  "roadside-sensor-gap-watch": "B",
