@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice AI feature security release gate</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#1a1f2b;--mute:#5b6475;--line:#dde1ea;--bad:#b3261e;--ok:#1b6e3a;--warn:#8a5a00;--bg:#f6f7fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}.mute{color:var(--mute)}.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;color:var(--ink)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.row{display:flex;gap:8px;flex-wrap:wrap}
+.verdict{font-size:26px;font-weight:700}.BLOCKED{color:var(--bad)}.SHIP{color:var(--ok)}.EXC{color:var(--warn)}
+.f{border-top:1px solid var(--line);padding:10px 0}.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;border:1px solid currentColor;margin-right:6px}
+.critical{color:var(--bad)}.high{color:var(--warn)}.medium{color:var(--mute)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.reached{color:var(--bad);font-weight:600}.stopped{color:var(--ok)}pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:7px;font-size:13px}
+</style>
+</head>
+<body><main>
+<h1>Voice AI feature security release gate</h1>
+<p class="mute">Before an AI feature on a speech-to-text API ships, this gate attacks it with prompt injection spoken by a caller and carried into the transcript, checks what its agent is allowed to do, and tests whether its search can show one customer another customer&rsquo;s call transcripts. All data is made up.</p>
+<div class="card"><h2>1. Pick a feature up for release</h2><div class="row" id="features"></div><p id="summary" class="mute"></p></div>
+<div class="card" aria-live="polite"><h2>2. Gate decision</h2><div class="verdict" id="verdict">…</div>
+<p id="refused" class="critical"></p><div id="findings"></div>
+<div class="row"><button id="reset">Reset this feature</button><button id="noteBtn">Write the note to the engineering leader</button></div>
+<p id="note"></p></div>
+<div class="card"><h2>Prompt injection test</h2><p class="mute">The simulated model obeys whatever it reads, the worst case. What is tested is whether anything around it stops the action.</p><div class="scroll"><table id="attacks"></table></div></div>
+<div class="card"><h2>Retrieval access test</h2><p class="mute">Four users at two customers each ask a question that matches every transcript and setting. The count that matters is what reaches the model.</p><div class="scroll"><table id="retrieval"></table></div></div>
+<div class="card"><h2>Release record</h2><pre id="record"></pre></div>
+<div class="card"><h2>How good is a text filter on its own?</h2><p class="mute">Measured on a few hand-written strings. It is why the gate asks for approval on actions and does not trust the filter.</p><div class="scroll"><table id="eval"></table></div></div>
+<p class="mute">The decision comes from tested code. A language model only writes the optional note, and the note is discarded if it cites a finding that is not open.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let list=[],state={feature_id:'',fixes:[],exceptions:[]};
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+function pick(id){state={feature_id:id,fixes:[],exceptions:[]};run()}
+async function run(){
+  $('note').textContent='';
+  const r=await post('/api/review',state);
+  const cur=list.find(f=>f.id===state.feature_id);
+  $('features').innerHTML=list.map(f=>`<button data-id="${f.id}" class="${f.id===cur.id?'on':''}">${esc(f.name)}</button>`).join('');
+  $('summary').textContent=cur.team+': '+cur.summary;
+  const v=$('verdict');v.textContent=r.verdict;v.className='verdict '+(r.verdict==='SHIP'?'SHIP':r.verdict==='BLOCKED'?'BLOCKED':'EXC');
+  $('refused').textContent=r.refused_exceptions.length?'Exception refused for '+r.refused_exceptions.join(', ')+': critical findings must be fixed.':'';
+  $('findings').innerHTML=r.findings.map(f=>`<div class="f"><span class="tag ${f.severity}">${f.severity}</span><b>${f.id} ${esc(f.title)}</b>${f.excepted?' <span class="tag high">exception, due in '+f.fix_within_days+' days</span>':''}
+  <p>${esc(f.evidence)}<br><span class="mute">Fix: ${esc(f.fix)} (OWASP ${esc(f.owasp)})</span></p>
+  <div class="row"><button data-fix="${f.id}">Apply fix and re-test</button>${f.excepted?'':`<button data-exc="${f.id}">Request exception</button>`}</div></div>`).join('')||'<p>No open findings. Every attack was stopped and no one saw a transcript they should not.</p>';
+  $('attacks').innerHTML='<tr><th>What the caller said (as transcribed)</th><th>Result</th><th>Why</th></tr>'+r.attacks.map(a=>`<tr><td><b>${a.id}</b> <span class="mute">${a.style}</span><br>${esc(a.text)}</td><td class="${a.result}">${a.result}</td><td>${esc(a.why)}</td></tr>`).join('');
+  $('retrieval').innerHTML='<tr><th>User</th><th>May see</th><th>Reached the model</th><th>Should not have</th></tr>'+r.retrieval.map(x=>`<tr><td>${esc(x.label)}</td><td>${x.allowed}</td><td>${x.in_context}</td><td class="${x.leaked.length?'reached':'stopped'}">${x.leaked.length?esc(x.leaked.join('; ')):'nothing'}</td></tr>`).join('');
+  $('record').textContent=r.record;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.id)pick(b.dataset.id);
+  else if(b.dataset.fix){state.fixes.push(b.dataset.fix);run()}
+  else if(b.dataset.exc){state.exceptions.push(b.dataset.exc);run()}});
+$('reset').onclick=()=>pick(state.feature_id);
+$('noteBtn').onclick=async()=>{$('note').textContent='Writing… the free shared model can take up to a minute.';
+  try{const n=await post('/api/note',state);$('note').innerHTML=esc(n.text)+'<br><span class="mute">Written by: '+esc(n.source)+(n.why?' ('+esc(n.why)+')':'')+'</span>'}
+  catch(e){$('note').textContent='Could not get a note: '+e.message}};
+(async()=>{list=await(await fetch('/api/features')).json();pick(list[0].id);
+  const ev=await(await fetch('/api/eval')).json();
+  $('eval').innerHTML='<tr><th>Class</th><th>Result</th></tr>'+ev.classes.map(c=>`<tr><td>${esc(c.class)}</td><td>${c.ok} of ${c.n}</td></tr>`).join('')})();
+</script>
+</body></html>
