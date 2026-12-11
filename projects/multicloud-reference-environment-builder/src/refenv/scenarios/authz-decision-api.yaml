@@ -1,0 +1,27 @@
+title: Authorization decision API, GKE and AKS
+blurb: An allow/deny service every customer app calls on each request. The signing key sits in plain env, memory has no limit, and 99.99% must hold across two clouds.
+guided: true
+brief: >-
+  Client brief: an authorization decision service called authz-decision-api. Every customer application calls it on each request to ask allow or deny,
+  so it has to stay up: 99.99% uptime. Image ghcr.io/acme-authz/authz-decision-api:2.4.1, port 8443, host authz.acme-demo.com.
+  Six replicas. Run it on GKE and AKS, "the big customers are split between Google and Microsoft". Policy and access-graph updates arrive on a background queue,
+  and the graph needs 50 GB of storage. Budget is $1200 a month.
+spec:
+  name: authz-decision-api
+  image: ghcr.io/acme-authz/authz-decision-api
+  tag: 2.4.1
+  port: 8443
+  replicas: 6
+  cpu_request: 0.5
+  cpu_limit: 1.0
+  mem_request_mb: 512
+  env:
+    TOKEN_SIGNING_KEY: dev-signing-key-123
+    LOG_LEVEL: info
+  health_path: /health
+  host: authz.acme-demo.com
+  queue: true
+  storage_gb: 50
+  slo: 99.99
+  budget_usd: 1200
+  clouds: [gcp, azure]
