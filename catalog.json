@@ -3978,5 +3978,10 @@
     "name": "regulated-ai-practice-gate",
     "tag": "A governance and production-safety gate for an AI engineering practice that delivers LLM features, agents and data pipelines inside its clients' cloud environments, for clients in healthcare, life sciences, hospitality and the public sector.",
     "url": "https://regulated-ai-practice-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-ai-reference-architecture-review",
+    "tag": "Checks an AI feature design for a clinical trial data platform (RAG, copilots, agents) against a reference architecture: de-identification, study access and blinding, human review, audit trail, evals, guardrails.",
+    "url": "https://clinical-ai-reference-architecture-review.demo.tanglement.ai"
   }
 ]
