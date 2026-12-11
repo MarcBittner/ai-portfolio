@@ -100,6 +100,14 @@ def answers(url: str) -> bool:
         return False
 
 
+def with_counts(readme: str) -> str:
+    total = len(ROW_RX.findall(readme))
+    n = len(projects())
+    readme = re.sub(r"All \d+ (services|demos) run as", f"All {total} demos run as", readme)
+    return re.sub(r"\[!\[Projects: \d+\]\(https://img\.shields\.io/badge/projects-\d+-blueviolet\)\]",
+                  f"[![Projects: {n}](https://img.shields.io/badge/projects-{n}-blueviolet)]", readme)
+
+
 def main() -> int:
     write = "--write" in sys.argv
     probe = "--probe" in sys.argv
@@ -125,8 +133,12 @@ def main() -> int:
         what = [n for n, have in (("README", p in rows), ("catalog", p in in_catalog), ("live-urls", p in live_urls)) if not have]
         print(f"missing {p}: {', '.join(what)}")
     if not write:
-        return 1 if missing else 0
+        return 1 if missing or with_counts(readme) != readme else 0
     if not missing:
+        counted = with_counts(readme)
+        if counted != readme:
+            open(README, "w", encoding="utf-8").write(counted)
+            print("README counts updated")
         return 0
 
     tags = {p: in_catalog[p]["tag"] if p in in_catalog else summary(p) for p in missing}
@@ -148,8 +160,8 @@ def main() -> int:
             add.append(f"| {n} | **{p}** | {tags[p]} | {stack(p)} | [open ↗]({url[p]}) | [README](projects/{p}/README.md) |")
         lines[last + 1:last + 1] = add
         readme = "\n".join(lines)
+    readme = with_counts(readme)
     total = len(ROW_RX.findall(readme))
-    readme = re.sub(r"All \d+ (services|demos) run as", f"All {total} demos run as", readme)
 
     open(README, "w", encoding="utf-8").write(readme)
     json.dump(catalog, open(CATALOG, "w"), indent=2, ensure_ascii=False)
