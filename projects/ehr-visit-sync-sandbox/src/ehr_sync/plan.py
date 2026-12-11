@@ -43,7 +43,8 @@ RISK_RULES = [
     (r"within minutes|final status", "Status latency", "Alert when the oldest unprocessed change is more than 5 minutes old.", False),
     (r"no time zone|carry no", "Zone-less times", "Resolve times per agency and flag every assumed offset.", False),
     (r"documentation|partly wrong", "Thin vendor documentation", "Ask the vendor for sample messages; record each open question.", False),
-    (r"custom visit codes|do not match", "Non-standard mapping", "Escalate: the integrations lead confirms the code crosswalk with the vendor.", True),
+    (r"custom visit codes|do not match", "Non-standard mapping",
+     "Escalate: the integrations lead confirms the code crosswalk with the vendor.", True),
     (r"non-negotiable|patient data", "Patient data handling", "Do not log payloads; encrypt in transit and at rest; audit access.", False),
 ]
 
