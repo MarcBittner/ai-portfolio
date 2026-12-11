@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure-by-design cloud and AI platform guardrails</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+.fail,.bad,.critical,.blocked,.rolled_back,.drift{color:var(--bad);border-color:var(--bad)}.warn,.high,.medium,.skipped,.module{color:var(--warn);border-color:var(--warn)}
+.pass,.ok,.promoted,.done,.applied{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:240px}
+.add{color:var(--ok)}.del{color:var(--bad)}
+.dim{color:var(--dim)}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.hidden{display:none}.err{color:var(--bad)}.big{font-size:16px;font-weight:700;margin:4px 0}
+.note{border-left:3px solid var(--acc);padding-left:10px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.rec{border-color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+<h1>Secure-by-design cloud and AI platform guardrails</h1>
+<p>Security requirements as reusable controls, not findings lists, for a real-estate company's AWS estate that holds resident and tenant records across a property portfolio and runs a Bedrock-hosted AI assistant: Terraform-style resources checked by policy tests, a findings dashboard, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate, and a pipeline that brings up a new environment. Code decides; the model only narrates. Synthetic data. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/real-estate-cloud-ai-guardrails#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="rev" class="on">1. Review the estate</button>
+<button data-t="pipe">2. Bring up an environment</button>
+<button data-t="pol">3. Policy tests</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes):</b> 1) <b>prod-us</b> is loaded: built by an older module plus some hand edits. Press <b>Analyze</b>: the dashboard shows seven findings by severity, control family, owner and due date, plus a drift report. 2) Open the open-SSH finding: the agent tests three options. One removes the hand-made rule; one would cut on-call access to every cell and is blocked. 3) Press <b>Approve</b> on the blocked option (refused by the gate), then on the recommended one with no name (refused), then with a name: simulated apply and a chained audit entry. 4) Open the AI assistant finding (PII redaction, output guardrail, per-property retrieval) and the property-isolation finding. 5) Open <b>Bring up an environment</b> and run the three scenarios. 6) Check <b>Policy tests</b> and <b>Eval</b>.</div>
+
+<section id="t-rev">
+<div class="bar"><button class="p" id="b-an">Analyze</button><span class="dim" id="site-line"></span></div>
+<div id="an"></div>
+<div id="fd"></div>
+<div class="card hidden" id="audit-card"><h3>Audit log</h3><div id="audit"></div></div>
+</section>
+
+<section id="t-pipe" class="hidden"><div class="bar" id="pbar"></div><div id="pipe"></div></section>
+<section id="t-pol" class="hidden"><div id="pol"><p class="dim">Loading...</p></div></section>
+<section id="t-eval" class="hidden"><div id="eval"><p class="dim">Loading...</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SID=sessionStorage.sid||(sessionStorage.sid='s'+Math.random().toString(36).slice(2,10));
+const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.detail||('HTTP '+r.status));return j};
+const badge=(t,c)=>`<span class="badge ${esc(c||t)}">${esc(String(t).replace('_',' '))}</span>`;
+const ev=e=>Object.entries(e).map(([k,v])=>`${esc(k.replace(/_/g,' '))}: <b>${esc(Array.isArray(v)?v.join(', '):v)}</b>`).join(' | ');
+const diffHtml=d=>d?`<pre>${d.split('\n').map(l=>`<span class="${l.startsWith('+')&&!l.startsWith('+++')?'add':l.startsWith('-')&&!l.startsWith('---')?'del':''}">${esc(l)}</span>`).join('\n')}</pre>`:'<div class="dim">no textual change</div>';
+let curFid=null;
+
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  for(const t of ['rev','pipe','pol','eval'])$('t-'+t).classList.toggle('hidden',t!==b.dataset.t);
+  if(b.dataset.t==='eval')loadEval(); if(b.dataset.t==='pol')loadPol(); if(b.dataset.t==='pipe'&&!pipeSel)showPipe('clean');
+});
+
+function noteBox(kind,id,opt){
+  return `<div class="note"><button class="s" data-kind="${kind}" data-key="${esc(id)}" data-opt="${esc(opt||'')}">Explain with model</button> <span class="dim">the model rewords numbers code already computed; a reply that adds a number or claims an apply is rejected</span></div>`;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-kind]'); if(!b)return;
+  b.disabled=true;b.textContent='Asking the gateway (free CPU tier, up to a minute)...';
+  try{const n=await api('/api/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:b.dataset.kind,id:b.dataset.key,option:b.dataset.opt,sid:SID})});
+    b.parentElement.innerHTML=`<div>${esc(n.text)}</div><div class="dim">${badge(n.tier,n.tier==='offline'?'warn':'ok')}${esc(n.label)}${n.grounded?'':' (ungrounded reply rejected)'}</div>`;
+  }catch(x){b.parentElement.innerHTML=`<span class="err">${esc(x.message)}</span>`}
+});
+
+async function siteLine(){const s=await api('/api/site?session='+SID);$('site-line').textContent=`${s.site}: ${s.actual} resources deployed, ${s.desired} declared by module ${s.module_version}`}
+
+function dash(a){
+  const sev=['critical','high','medium'];
+  return `<div class="two" id="dash"><div class="card"><h3>Findings dashboard</h3>${sev.map(k=>`<span class="badge ${k}">${a.severity[k]||0} ${k}</span> <span class="dim">fix within ${a.sla_days[k]} days</span><br>`).join('')}<div class="dim" style="margin-top:6px">By owner: ${Object.entries(a.owners).map(([k,v])=>`${esc(k)} ${v}`).join(', ')||'none'}</div></div><div class="card"><h3>Control coverage</h3><table><tr><th>Family</th><th>Rules</th><th>Findings</th><th></th></tr>${a.families.map(x=>`<tr><td>${esc(x.family)}</td><td>${x.rules}</td><td>${x.findings}</td><td>${badge(x.status==='pass'?'ok':'open',x.status)}</td></tr>`).join('')}</table></div></div>`;
+}
+async function analyze(){
+  const a=await api('/api/analyze?session='+SID); await siteLine();
+  const sev=Object.entries(a.severity).map(([k,v])=>`${v} ${k}`).join(', ')||'none';
+  let h=`<div class="card"><div class="big">${a.findings.length} findings ${a.findings.length?`(${esc(sev)})`:badge('clean','pass')}</div><div class="dim">${a.resources} resources checked by ${a.families.reduce((n,x)=>n+x.rules,0)} rules. ${a.applied} simulated change(s) applied in this session.</div></div>`;
+  h+=dash(a);
+  if(a.findings.length)h+=`<table id="ftab"><tr><th>Severity</th><th>Rule</th><th>Resource</th><th>Origin</th><th>Owner</th><th>Due</th><th>Evidence</th><th></th></tr>${a.findings.map(f=>`<tr><td>${badge(f.severity)}</td><td>${esc(f.rule)}</td><td><code>${esc(f.resource)}</code></td><td>${badge(f.origin==='drift'?'hand edit (drift)':'module defect',f.origin)}</td><td>${esc(f.owner)}</td><td>${f.due_days} days</td><td class="dim">${ev(f.evidence)}</td><td><button class="s" data-open="${esc(f.id)}">${a.decisions[f.id]?'Review':'Open'}</button></td></tr>`).join('')}</table>`;
+  h+=`<h2>Drift report (declared vs deployed)</h2><table><tr><th>Resource</th><th>Change</th><th>Attributes</th><th>Security relevant</th></tr>${a.drift.map(d=>`<tr><td><code>${esc(d.resource)}</code></td><td>${esc(d.change)}</td><td>${esc(d.attrs.join(', ')||'-')}</td><td>${d.security_relevant?badge('yes','fail'):badge('no, benign','pass')}</td></tr>`).join('')||'<tr><td colspan="4" class="dim">No drift.</td></tr>'}</table>`;
+  $('an').innerHTML=h; document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openF(b.dataset.open));
+}
+$('b-an').onclick=analyze;
+
+async function openF(fid){
+  curFid=fid; const d=await api('/api/finding/'+encodeURIComponent(fid).replace(/%3A/g,':').replace(/%2F/g,'/')+'?session='+SID);
+  const f=d.finding;
+  let h=`<h2>${badge(f.severity)} ${esc(f.title)}</h2><div class="dim"><code>${esc(f.resource)}</code> | ${ev(f.evidence)}</div>
+  <div class="two"><div><h2>Agent steps</h2>${d.trace.map(t=>`<div class="card"><b>${esc(t.tool)}</b> <code>${esc(t.args)}</code><div class="dim">${esc(t.result)}</div></div>`).join('')}${noteBox('finding',f.id)}</div>
+  <div><h2>Options</h2>`;
+  if(!d.options.length)h+='<div class="card">No automated option for this rule. A human takes over.</div>';
+  const done=d.status;
+  for(const o of d.options){
+    const rec=o.id===d.recommended;
+    h+=`<div class="card ${rec?'rec':''}" id="opt-${esc(o.id)}"><h3>${esc(o.title)} ${rec?badge('recommended','pass'):''}${o.gate.allowed?badge('gate passes','pass'):badge('blocked by blast-radius gate','fail')}</h3>
+    <div class="dim">${esc(o.why)}</div>
+    <div>${badge(o.kind.replace('-',' '))}${o.cleared?badge('finding cleared','pass'):badge('finding NOT cleared','fail')}${badge(o.introduced.length+' new findings',o.introduced.length?'fail':'pass')}${o.leaves_drift?badge('leaves drift','warn'):''}</div>
+    <div class="dim">Blast radius: ${o.blast.properties_disrupted} properties disrupted, ${o.blast.services_disrupted} services, reversible ${o.blast.reversible?'yes':'no'}. ${esc(o.blast.plan)}${o.gate.reasons.length?' <span class="err">Blocked: '+esc(o.gate.reasons.join('; '))+'.</span>':''}</div>
+    <button class="link s" data-diff="${esc(o.id)}">Show diff</button><div class="hidden" id="diff-${esc(o.id)}">${diffHtml(o.diff)}</div>
+    <div class="bar" style="margin:8px 0 0"><button class="p" data-dec="${esc(o.id)}" ${done?'disabled':''}>Approve</button><span class="err" id="err-${esc(o.id)}"></span></div></div>`;
+  }
+  h+=`<div class="bar"><input type="text" id="appr" placeholder="approver name" aria-label="approver name" ${done?'disabled':''}>${done?badge(done.result,done.result.startsWith('applied')?'ok':'fail')+' by '+esc(done.approver):''}</div>`;
+  if(d.pr){h+=`<div class="card"><h3>Fix pull request draft</h3><div><code>${esc(d.pr.branch)}</code> | reviewers required: ${d.pr.reviewers_required}</div><div><b>${esc(d.pr.title)}</b></div><ul>${d.pr.body.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>${noteBox('pr',f.id,d.recommended)}</div>`}
+  h+='</div></div>';
+  $('fd').innerHTML=h;
+  $('fd').querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>$('diff-'+b.dataset.diff).classList.toggle('hidden'));
+  $('fd').querySelectorAll('[data-dec]').forEach(b=>b.onclick=async()=>{
+    const oid=b.dataset.dec;$('err-'+oid).textContent='';
+    try{const r=await api('/api/decide/'+encodeURIComponent(fid).replace(/%3A/g,':').replace(/%2F/g,'/'),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid:SID,option:oid,decision:'approve',approver:$('appr').value})});
+      await analyze(); showAudit(r.audit); $('fd').querySelectorAll('[data-dec],#appr').forEach(x=>x.disabled=true); $('fd').insertAdjacentHTML('afterbegin',`<div class="card rec" id="applied">${badge('applied (simulated)','ok')} ${esc(r.audit_entry.plan)} Finding ${r.cleared?'cleared':'still present'}; ${r.findings_left} findings left in this estate.</div>`);
+    }catch(x){$('err-'+oid).textContent=x.message}
+  });
+  $('fd').scrollIntoView({behavior:'instant',block:'start'});
+}
+function showAudit(a){
+  $('audit-card').classList.remove('hidden');
+  $('audit').innerHTML=`<table><tr><th>#</th><th>finding</th><th>option</th><th>plan</th><th>approver</th><th>result</th><th>hash (chained)</th></tr>${a.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.finding)}</td><td>${esc(e.option)}</td><td>${esc(e.plan)}</td><td>${esc(e.approver)}</td><td>${esc(e.result)}</td><td><code>${esc(e.hash)}</code> after <code>${esc(e.prev)}</code></td></tr>`).join('')}</table>`;
+}
+
+let pipeSel=null;
+async function showPipe(id){
+  pipeSel=id; const list=await api('/api/pipelines');
+  $('pbar').innerHTML=list.map(p=>`<button class="s ${p.id===id?'sel':''}" data-id="${esc(p.id)}">${esc(p.title)}</button>`).join('');
+  $('pbar').querySelectorAll('button').forEach(b=>b.onclick=()=>showPipe(b.dataset.id));
+  const r=await api('/api/pipeline/'+id);
+  const oc=r.outcome.split(':');
+  $('pipe').innerHTML=`<div class="card"><div class="big">${badge(r.outcome.replace(':',' at ').replace('_',' '),oc[0])} staging-b, module ${esc(r.module_version)}</div><div class="dim">${esc(r.story)} ${r.created?`${r.created} resources created by one run.`:'Nothing was left deployed.'}${r.blast_properties?` Blast radius before rollback: ${r.blast_properties} properties.`:''}</div></div>
+  <table><tr><th>Stage</th><th>Status</th><th>What it checked</th></tr>${r.stages.map(s=>`<tr><td>${esc(s.stage)}</td><td>${badge(s.status,s.status==='done'?'ok':s.status)}</td><td>${esc(s.detail)}${s.findings.map(f=>`<div class="err"><code>${esc(f.id)}</code> ${esc(f.severity)}: ${ev(f.evidence)}</div>`).join('')}</td></tr>`).join('')}</table>`+noteBox('pipeline',id);
+}
+
+async function loadPol(){
+  const r=await api('/api/policy-tests');
+  $('pol').innerHTML=`<div class="card"><div class="big">${badge(r.failed?'FAIL':'PASS',r.failed?'fail':'pass')} ${r.passed}/${r.total} policy tests</div><div class="dim">Each rule has a state that must trip it and decoys that must not: the public load balancer on 443, the MFA-gated break-glass role, a log bucket without a key, a public-assets bucket, a synthetic sandbox database and a help-center bot with no resident data. These run in CI before any change reaches an environment.</div></div>
+  <table><tr><th>Rule</th><th>Case</th><th>Expected</th><th>Got</th><th></th></tr>${r.cases.map(c=>`<tr><td>${esc(c.rule)}</td><td>${esc(c.name)}</td><td>${esc(c.expect||'silent')}</td><td>${esc(c.got.join(', ')||'silent')}</td><td>${badge(c.ok?'ok':'wrong',c.ok?'pass':'fail')}</td></tr>`).join('')}</table>`;
+}
+
+async function loadEval(){
+  const r=await api('/api/eval'); const pc=v=>typeof v==='number'?v.toFixed(2):v;
+  const rows=[['Detection precision',r.precision],['Detection recall',r.recall],['Decoys wrongly flagged',r.decoys_flagged],['Origin right (hand edit vs module)',r.origin],['Recommended option matches the key',r.recommended],['Blocked set matches the key',r.blocked_set],['Recommended fix clears the finding and adds none',r.fix_clears_without_new_findings],['Approval and gate refusals',r.approval_gate],['Pipeline outcomes',r.pipeline],['Policy fixtures passing',r.policy_tests],['Findings left after applying every recommended fix',r.end_to_end_findings_left]];
+  $('eval').innerHTML=`<div class="card"><div class="big">${badge(r.passed?'GATE PASS':'GATE FAIL',r.passed?'pass':'fail')} ${r.seeded} seeded problems, ${r.decoys.length} decoys, ${r.resources} resources</div>
+  <div class="dim">Computed on the server just now, offline, no model. The answer key was written next to the rules, so the scores show the harness and its regression gate working, not accuracy on real infrastructure.</div></div>
+  <table>${rows.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${pc(v)}</td></tr>`).join('')}</table>
+  <h2>Per finding</h2><table><tr><th>Finding</th><th>origin</th><th>recommended</th><th>blocked set</th><th>clears</th><th>gate</th></tr>${r.rows.map(x=>`<tr><td><code>${esc(x.finding)}</code></td>${['origin','recommended','blocked','clears','gate'].map(k=>`<td>${badge(x[k]?'ok':'wrong',x[k]?'pass':'fail')}</td>`).join('')}</tr>`).join('')}</table>
+  <p class="dim">Reproduce: <code>python -m secbase.evaluate</code></p>`;
+}
+siteLine();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
