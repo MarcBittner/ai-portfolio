@@ -1,0 +1,444 @@
+{
+ "name": "clinical-ai-reference-architecture-review",
+ "title": "Clinical AI reference architecture review",
+ "tagline": "Checks an AI feature design for a clinical trial data platform (RAG over study data, copilots, tool-using agents) against a reference architecture: PHI de-identification, study access and blinding, human-in-the-loop, audit trail, evals, guardrails and observability.",
+ "intro": "A principal architect reviews every new AI capability on a clinical data platform against the same reference architecture. Pick a proposed feature or edit its facts: the gate answers block, review, pass or needs-info and names the standard that failed and why. A missing fact is never guessed. The verdict comes from tested rules; the model only explains it, and its answer is rejected if it cites a rule that did not fail. Features and studies shown are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "query-copilot-ok",
+   "label": "Compliant data-query copilot"
+  },
+  {
+   "id": "unblinded-rag",
+   "label": "RAG leaks unblinded data"
+  },
+  {
+   "id": "agent-no-hitl",
+   "label": "Agent writes without review"
+  },
+  {
+   "id": "review-pair",
+   "label": "Two review items"
+  },
+  {
+   "id": "unknown-deid",
+   "label": "Unknown fact: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Model calls go through the platform AI gateway",
+   "field": "model_access",
+   "op": "eq",
+   "value": "gateway",
+   "sev": "block",
+   "why": "direct provider keys from a .NET or Python service bypass logging, quotas, the model allow-list and the data-use agreement",
+   "fix": "route every model call through the gateway service"
+  },
+  {
+   "id": "R2",
+   "title": "Subject data is de-identified before the prompt",
+   "field": "phi_deidentified",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "subject identifiers and dates in prompts leave the validated environment and land in provider logs",
+   "fix": "add a de-identification stage (subject ids tokenized, dates shifted) before any model call"
+  },
+  {
+   "id": "R3",
+   "title": "Retrieval is scoped to the caller's studies and blinding",
+   "field": "retrieval_scope",
+   "op": "eq",
+   "value": "study-and-blinding",
+   "sev": "block",
+   "why": "one shared index lets a blinded study team retrieve unblinded arm assignments or another sponsor's data",
+   "fix": "filter retrieval by study entitlement and blinding role at query time"
+  },
+  {
+   "id": "R4",
+   "title": "Human-in-the-loop before writes to clinical systems",
+   "field": "write_approval",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "an agent that raises data queries or edits records without review cannot be defended in an inspection",
+   "fix": "make every write tool call a proposal a data manager approves"
+  },
+  {
+   "id": "R5",
+   "title": "Audit trail on every AI-assisted action",
+   "field": "audit_trail",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "regulated records need who, what, when and why for each change, including the model, prompt version and sources used",
+   "fix": "log user, model, prompt version, retrieved sources and approver to an append-only audit store"
+  },
+  {
+   "id": "R6",
+   "title": "Answers cite their source records",
+   "field": "cites_sources",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "an answer about trial data that cannot be traced to listings or documents cannot be validated by the reviewer",
+   "fix": "return source record and document ids with every answer"
+  },
+  {
+   "id": "R7",
+   "title": "Labelled eval gate in the release path",
+   "field": "eval_gate",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "a prompt, model or retrieval change with no eval ships regressions silently",
+   "fix": "add a labelled clinical eval set as a required pipeline step"
+  },
+  {
+   "id": "R8",
+   "title": "Observability covers quality, drift and cost",
+   "field": "monitoring",
+   "op": "has",
+   "value": "drift",
+   "sev": "review",
+   "why": "latency alone misses quality drift on new studies and runaway spend",
+   "fix": "add answer-quality sampling, drift and per-study cost alerts"
+  },
+  {
+   "id": "R9",
+   "title": "Guardrails on input and output",
+   "field": "guardrails",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "prompt injection in uploaded documents and off-label medical advice in output need a check outside the model",
+   "fix": "add input injection screening and output policy checks"
+  },
+  {
+   "id": "R10",
+   "title": "Fallback model or degraded mode",
+   "field": "fallback",
+   "op": "ne",
+   "value": "none",
+   "sev": "review",
+   "why": "a single provider outage stops data review work across every study",
+   "fix": "define a secondary model or a non-AI degraded path"
+  }
+ ],
+ "cases": [
+  {
+   "id": "query-copilot-ok",
+   "title": "Data-query copilot for data managers, reference design",
+   "expected": "pass",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "direct-sdk",
+   "title": "Medical coding assistant calling a provider SDK from the .NET service",
+   "expected": "block",
+   "facts": {
+    "model_access": "direct-sdk",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "raw-subject-data",
+   "title": "Adverse event summarizer sending subject ids and visit dates",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": false,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "unblinded-rag",
+   "title": "Protocol and listings search over one shared vector index",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "shared-index",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "agent-no-hitl",
+   "title": "Reconciliation agent raising data queries automatically",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": false,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "no-audit",
+   "title": "Copilot edits with no record of model or prompt version",
+   "expected": "block",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": false,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "two-blocks",
+   "title": "Direct SDK plus raw subject data",
+   "expected": "block",
+   "facts": {
+    "model_access": "direct-sdk",
+    "phi_deidentified": false,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "no-citations",
+   "title": "Study status assistant answering without sources",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": false,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "no-eval",
+   "title": "Prompt changes to the coding assistant ship without an eval",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": false,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "latency-only",
+   "title": "Inference service monitored on latency only",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "no-guardrails",
+   "title": "Document Q&A over uploaded site files with no injection screening",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": false,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "review-pair",
+   "title": "No eval and no fallback",
+   "expected": "review",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": false,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "none"
+   }
+  },
+  {
+   "id": "unknown-deid",
+   "title": "De-identification step not yet documented",
+   "expected": "needs-info",
+   "facts": {
+    "model_access": "gateway",
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "unknown-scope",
+   "title": "Retrieval design not documented",
+   "expected": "needs-info",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  },
+  {
+   "id": "study-start-ok",
+   "title": "Study build assistant drafting edit checks for review",
+   "expected": "pass",
+   "facts": {
+    "model_access": "gateway",
+    "phi_deidentified": true,
+    "retrieval_scope": "study-and-blinding",
+    "write_approval": true,
+    "audit_trail": true,
+    "cites_sources": true,
+    "eval_gate": true,
+    "monitoring": [
+     "latency",
+     "drift",
+     "cost",
+     "quality"
+    ],
+    "guardrails": true,
+    "fallback": "secondary-model"
+   }
+  }
+ ]
+}
