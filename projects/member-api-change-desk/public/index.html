@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member API change desk</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202a;--dim:#5b6673;--line:#dde1e6;--bad:#b3261e;--warn:#8a5a00;--ok:#1b6e3c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:20px}h1{margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.on,button.go{background:var(--ink);color:#fff}
+textarea,input,select{font:13px ui-monospace,monospace;width:100%;border:1px solid var(--line);border-radius:6px;padding:8px}
+input,select{width:auto;margin-right:6px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;border-bottom:1px solid var(--line);padding:5px 8px;vertical-align:top}
+.dim{color:var(--dim)}.verdict{font-size:20px;font-weight:700}.blocked,.rolled-back{color:var(--bad)}.migrate-first{color:var(--warn)}.ship,.promoted{color:var(--ok)}
+.flag{border-left:4px solid var(--bad);padding:6px 10px;background:#fdf0ef;margin:8px 0}pre{overflow:auto;background:var(--bg);padding:8px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body><main>
+<h1>Member API change desk</h1>
+<div class="dim">An API platform team reviews a change to the enterprise API that mobile, online banking, statements and an external partner all call. Check contract consistency, versioning and backward compatibility, see which channels break, plan the rollout, and see what the gateway refuses. All members, accounts and traffic are made up.</div>
+
+<section>
+<h2>Proposed change</h2>
+<div id="samples"></div>
+<p><input id="desc" style="width:100%" aria-label="Author's description"></p>
+<details><summary>Proposed OpenAPI document (editable)</summary><textarea id="spec" rows="16" aria-label="Proposed spec"></textarea></details>
+<button class="go" id="run">Review change</button>
+</section>
+
+<div id="out" hidden>
+<section id="result"></section>
+<section><h2>Notice to consumer teams <span class="dim">(drafted by a language model, checked by code)</span></h2><div id="notice"></div></section>
+<section>
+<h2>Human gate</h2>
+<input id="approver" placeholder="Approver name" value="Platform on-call"><button id="approve">Approve and publish (simulated)</button>
+<div id="decision"></div>
+</section>
+<section>
+<h2>Regional canary <span class="dim">(simulated)</span></h2>
+<select id="bad" aria-label="Region with errors"><option value="">healthy everywhere</option></select><button id="canary">Run rollout</button>
+<div id="stages"></div>
+</section>
+<section><h2>Tools for AI agents <span class="dim">(MCP-style, generated from the spec)</span></h2><button id="tools">Generate</button><div id="toolsout"></div></section>
+</div>
+
+<section><h2>Checks on the checker</h2><button id="eval">Run evaluation</button><div id="evalout" class="dim">Labelled changes and bad model notices, run through the same code. A regression gate, not a benchmark.</div></section>
+<p class="dim">Verdicts, impact and plans come from code. The model only writes the notice, never sees the author's description, and is replaced by a template if it gets numbers or teams wrong or calls a breaking change safe. Check the findings table for which change hits whom.</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const table = (head, rows) => `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+let samples = [], run = 0, blocked = false;
+
+async function call(path, body) {
+  const res = await fetch(path, body ? { method: "POST", body: JSON.stringify(body) } : undefined);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+function change() {
+  return { spec: JSON.parse($("spec").value), description: $("desc").value };
+}
+function pick(id) {
+  const s = samples.find((x) => x.id === id);
+  $("desc").value = s.description;
+  $("spec").value = JSON.stringify(s.spec, null, 2);
+  document.querySelectorAll("#samples button").forEach((b) => b.classList.toggle("on", b.dataset.id === id));
+  $("out").hidden = true;
+  run++;
+}
+async function draft(input, mine) {
+  $("notice").innerHTML = `<p class="dim">Drafting with the model. A small CPU model can take up to a minute.</p>`;
+  try {
+    const n = await call("/api/notice", input);
+    if (mine !== run) return;
+    $("notice").innerHTML = (blocked ? `<p class="dim">Draft only: the change is blocked, so nothing goes out.</p>` : "") + `<p>${esc(n.text)}</p><p class="dim">Source: ${n.source === "model" ? "model, passed the fact check" : "template"}. ${esc(n.label)}</p>` +
+      (n.draft ? `<div class="flag">Rejected draft: ${esc(n.draft)}<br><b>Why:</b> ${esc(n.problems.join("; "))}</div>` : "") +
+      (n.source === "model" ? "" : `<button id="redraft">Ask the model again</button>`);
+    if ($("redraft")) $("redraft").onclick = () => draft(input, mine);
+  } catch (e) { if (mine === run) $("notice").innerHTML = `<div class="flag">${esc(e.message)}</div>`; }
+}
+async function reviewChange() {
+  const mine = ++run;
+  let input, r;
+  $("out").hidden = false;
+  for (const id of ["result", "decision", "stages", "toolsout", "notice"]) $(id).innerHTML = "";
+  try { input = change(); r = await call("/api/review", input); }
+  catch (e) { $("result").innerHTML = `<div class="flag">Could not review: ${esc(e.message)}</div>`; return; }
+  const words = { blocked: "Blocked", "migrate-first": "Ship only beside the old version", ship: "Safe to ship" };
+  $("result").innerHTML =
+    `<div class="verdict ${r.verdict}">${words[r.verdict]}</div>` +
+    (r.injection ? `<div class="flag">The change contains instructions aimed at an AI reviewer. Blocked.</div>` : "") +
+    (r.claimConflict ? `<div class="flag">The description says this is harmless. The spec diff says otherwise.</div>` : "") +
+    `<h2>Findings</h2>` + (r.findings.length ? table(["Type", "Operation", "What"], r.findings.map((f) => [esc(f.category), `<code>${esc(f.op)}</code>`, esc(f.detail)])) : "<p>None.</p>") +
+    `<h2>Teams affected</h2>` + (r.impact.length ? table(["Team", "Calls per day", "Breaks"], r.impact.map((i) => [esc(i.team), i.callsPerDay.toLocaleString(), i.breaks.map((b) => esc(b.detail)).join("<br>")])) : "<p>No known caller is affected.</p>") +
+    `<h2>Rollout plan</h2><ol>${r.plan.map((p) => `<li><b>${esc(p.step)}.</b> ${esc(p.detail)}</li>`).join("")}</ol>`;
+  blocked = r.verdict === "blocked";
+  draft(input, mine);
+}
+const act = (button, target, fn) => $(button).onclick = async () => {
+  try { await fn(); } catch (e) { $(target).innerHTML = `<div class="flag">${esc(e.message)}</div>`; }
+};
+$("run").onclick = reviewChange;
+act("approve", "decision", async () => {
+  const d = await call("/api/approve", { ...change(), approver: $("approver").value });
+  $("decision").innerHTML = (d.approved
+    ? `<p class="ship"><b>Approved:</b> ${esc(d.mode)}.</p>` + table(["Gateway route", "Required scopes"], d.routes.map((x) => [`<code>${esc(x.route)}</code>`, esc(x.scopes.join(", "))]))
+    : `<p class="blocked"><b>Refused.</b> ${esc(d.reason)}</p>`) + `<p class="dim">Audit record ${esc(d.audit.hash)}, chained to ${esc(d.audit.prev)}.</p>`;
+});
+act("canary", "stages", async () => {
+  const d = await call("/api/canary", { badRegion: $("bad").value });
+  $("stages").innerHTML = table(["Region", "Error rate", "SLO burn", "Result"], d.stages.map((s) => [s.region, (s.errorRate * 100).toFixed(2) + "%", s.burn + "x", `<span class="${s.action}">${s.action}</span>`]));
+});
+act("tools", "toolsout", async () => {
+  const d = await call("/api/agent-tools", change());
+  $("toolsout").innerHTML = d.reason ? `<div class="flag">${esc(d.reason)}</div>` : table(["Tool", "Does", "Scopes", "Human approval"], d.tools.map((t) => [`<code>${esc(t.name)}</code>`, esc(t.description), esc(t.requiredScopes.join(", ")), t.needsHumanApproval ? "required" : "no"]));
+});
+act("eval", "evalout", async () => {
+  const e = await call("/api/eval");
+  $("evalout").innerHTML = `<p class="verdict ${e.pass ? "ship" : "blocked"}">${e.pass ? "Gate passed" : "Gate failed"}</p>` +
+    table(["Finding type", "Caught", "False alarms"], e.table.map((t) => [t.kind, `${t.hit}/${t.cases}`, t.falseAlarms])) +
+    table(["Model notice case", "Expected", "Got"], e.notices.map((n) => [n.name, n.shouldReject ? "reject" : "accept", n.rejected ? "reject" : "accept"]));
+});
+call("/api/samples").then((d) => {
+  samples = d.samples;
+  $("samples").innerHTML = samples.map((s) => `<button data-id="${s.id}">${esc(s.title)}</button>`).join("");
+  document.querySelectorAll("#samples button").forEach((b) => (b.onclick = () => { pick(b.dataset.id); reviewChange(); }));
+  $("bad").innerHTML += d.regions.map((r) => `<option value="${r}">errors in ${r}</option>`).join("");
+  pick("breaking");
+});
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
