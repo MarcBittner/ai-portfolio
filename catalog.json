@@ -4148,5 +4148,10 @@
     "name": "practice-waitlist-automation",
     "tag": "Software at the doctor's or dentist's office is often dated, and the front desk spends its day on busy-work: a patient cancels, someone works down the waitlist by phone, someone else remembers to send the reminder.",
     "url": "https://practice-waitlist-automation.demo.tanglement.ai"
+  },
+  {
+    "name": "self-serve-progressive-delivery",
+    "tag": "An engineer, or an AI agent working for one, wants to release a change to a data analytics platform: the workflow designer, the scheduled-run workers, the ODBC connectors to third-party databases, and the developer insights service.",
+    "url": "https://self-serve-progressive-delivery.demo.tanglement.ai"
   }
 ]
