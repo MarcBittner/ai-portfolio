@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax-season capacity desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.s.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.high,.fail,.bad,.frozen,.hold{color:var(--bad);border-color:var(--bad)}.medium,.watch{color:var(--warn);border-color:var(--warn)}
+.pass,.good,.ok,.go,.approved{color:var(--ok);border-color:var(--ok)}.no_slo{color:var(--acc);border-color:var(--acc)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:300px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}
+input,select{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=range]{padding:0;width:140px}
+.hidden{display:none}.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.chip{display:inline-block;margin:1px 3px 1px 0;padding:0 7px;border:1px solid var(--line);border-radius:10px;font-size:11px;cursor:pointer;color:var(--acc);background:none}
+.num{text-align:right;font-variant-numeric:tabular-nums}.err{color:var(--bad)}
+.doc{background:#0f1923;border:1px solid #1f4b6e;border-radius:8px;padding:12px 16px}
+</style>
+</head>
+<body>
+<header>
+<h1>Tax-season capacity desk</h1>
+<p>An invented AI tax-preparation platform on AWS (ECS Fargate, RDS Postgres behind RDS Proxy, ALB, NAT to the e-file transmitter) heading into filing season, when return traffic climbs every month to the deadline. Code works out which limit breaks before the deadline and whether its fix can still ship in time, what the six-month plan costs in engineer-weeks and hires, what vendors will cost and what that does to gross margin, and the real uptime from the incident log. The model drafts the plan summary, the vendor brief and the Support note; code checks every number it uses. All data is invented. <a href="https://github.com/MarcBittner/ai-portfolio">Code</a></p>
+</header>
+<nav id="tabs">
+<button data-t="grow" class="on">1. Growth and limits</button>
+<button data-t="plan">2. Six-month plan</button>
+<button data-t="ven">3. Vendors and margin</button>
+<button data-t="inc">4. Uptime and Support</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="bar"><span class="dim">Monthly return-traffic growth into filing season</span>
+<button class="s" data-g="4">Off-season 4%</button><button class="s on" data-g="8">Filing ramp 8%</button><button class="s" data-g="14">Deadline surge 14%</button>
+<input type="range" id="g" min="0" max="30" value="8"><b id="gv">8%</b></div>
+<section id="grow">
+<div class="guide"><b>Start here.</b> Each row is a hard limit in the AWS estate, from RDS write capacity and RDS Proxy connections to NAT source ports to the e-file transmitter and ALB to Fargate task connections. The table says in how many months traffic reaches it, how long the fix takes to ship, and whether it is already <b>late</b>. Press <b>Deadline surge 14%</b>: the database write limit turns late, because the fix takes longer than the time left. Then open <b>Six-month plan</b>.</div>
+<div id="cap"></div>
+</section>
+<section id="plan" class="hidden">
+<div class="guide"><b>Try this.</b> The work the limits and vendor levers force is added up against 11 engineers at 60% focus. At Filing ramp 8% the plan is over capacity and more than 30% of it is database work, so the desk triggers a database administrator hire, and an engineering manager once the direct reports pass the span limit. Press <b>Draft the six-month summary</b>: the model writes it, and the page shows whether the numbers and citations passed the check or the template was used instead.</div>
+<div class="bar"><button class="p" id="dplan">Draft the six-month summary</button></div>
+<div id="pl"></div><div id="plx"></div>
+</section>
+<section id="ven" class="hidden">
+<div class="guide"><b>Try this.</b> Spend is projected six months out with each vendor's own growth rate, and gross margin follows. Each vendor has levers worth a number of dollars a month: some are negotiated, some are engineering work. Pick <b>Datadog</b> and press <b>Draft the negotiation brief</b>.</div>
+<div id="vn"></div>
+<div class="bar"><select id="vs"></select><button class="p" id="dven">Draft the negotiation brief</button></div><div id="vx"></div>
+</section>
+<section id="inc" class="hidden">
+<div class="guide"><b>Try this.</b> Uptime is computed from the incident windows: overlapping incidents are merged and partial impact is weighted. The <b>returns-api</b> has spent more than its 90-day budget. Four incidents were found by customers, not monitoring, and Support heard late. Pick <b>INC-406</b> and press <b>Draft the Support note</b>.</div>
+<div id="up"></div>
+<div class="bar"><select id="is"></select><button class="p" id="dinc">Draft the Support note</button></div><div id="ix"></div>
+</section>
+<section id="eval" class="hidden"><div class="bar"><button class="p" id="ev">Run eval</button></div><div id="ed" class="dim">Offline and deterministic: no model is called.</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+Number(n).toLocaleString('en-US');
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.error||b.detail||r.status);return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+const tbl=(h,rows)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('')+'</table>';
+const bd=(t,c)=>`<span class="badge ${esc(c||t)}">${esc(t)}</span>`;
+const SC={late:'high',in_horizon:'medium',safe:'ok',fixed:'no_slo',breached:'high',watch:'medium',ok:'ok'};
+let G=8;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.t))});
+function setG(g){G=+g;$('#g').value=G;$('#gv').textContent=G+'%';document.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g===G));
+ $('#plx').innerHTML='';$('#vx').innerHTML='';refresh()}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>setG(b.dataset.g));
+$('#g').onchange=()=>setG($('#g').value);
+async function refresh(){const [c,p,v]=await Promise.all([j('/api/capacity?g='+G),j('/api/plan?g='+G),j('/api/vendors?g='+G)]);
+ $('#cap').innerHTML=tbl(['limit','now','limit','used','months to limit','fix takes','slack','status','fix'],c.rows.map(r=>[esc(r.name),r.current.toLocaleString(),r.limit.toLocaleString()+' '+esc(r.unit),r.utilisation_pct+'%',r.months==null?'never':r.months,r.lead_months+' mo',r.slack_months==null?'':r.slack_months,bd(r.status,SC[r.status]),esc(r.remedy)]))+
+  '<p class="dim">Slack = months to limit minus fix time minus a 1.5 month buffer. Negative means the fix cannot ship before the limit.</p>';
+ $('#pl').innerHTML=`<p>Demand <b>${p.demand}</b> engineer-weeks against capacity <b>${p.capacity}</b> (${p.load_pct}%) ${bd(p.gap>0?'over capacity':'fits',p.gap>0?'high':'ok')}</p>`+
+  '<h2>Hiring triggers</h2>'+(p.hires.length?tbl(['role','count','why'],p.hires.map(h=>[esc(h.role),h.count,esc(h.why)])):'<p class="dim">None at this growth rate.</p>')+
+  '<h2>Work, in order</h2>'+tbl(['work','weeks','skill','status','source'],p.items.map(i=>[esc(i.title),i.effort,esc(i.skill),bd(i.status,SC[i.status]),esc(i.source)]))+
+  '<h2>Demand by skill (engineer-weeks)</h2>'+tbl(['skill','weeks'],Object.entries(p.skills).map(([k,x])=>[esc(k),x]));
+ $('#vn').innerHTML=`<p>Gross margin: <b>${v.gm_now}%</b> now, <b>${v.gm_later}%</b> in ${v.months} months with no action, <b>${v.gm_after_levers}%</b> with every lever (${usd(v.lever_total)} per month).</p>`+
+  tbl(['vendor','USD / month now','in 6 months','levers'],v.vendors.map(x=>[esc(x.name),usd(x.now),usd(x.later),x.levers.map(l=>`${esc(l.label)}: <b>${usd(l.usd)}</b> ${bd(l.kind,l.kind==='negotiate'?'no_slo':'medium')}`).join('<br>')]))}
+const note=d=>`<div class="doc"><p>${esc(d.text)}</p><p>${d.tier==='offline'?bd('template shown: no model reply','medium'):d.grounded?bd('model reply passed: citations and numbers checked','ok'):bd('model reply rejected, template shown','high')} ${bd('tier: '+d.tier,'no_slo')} <span class="dim">${esc(d.label)}</span></p>
+ <h2>Facts the draft may cite</h2>${tbl(['id','fact'],d.facts.map(f=>[f.id,esc(f.text)]))}</div>`;
+function drafter(btn,out,kind,subj,label){$(btn).onclick=async()=>{const b=$(btn);b.disabled=true;b.textContent='Drafting...';
+ try{$(out).innerHTML=note(await post('/api/draft',{kind,growth:G,subject:subj?$(subj).value:''}))}catch(e){$(out).innerHTML=`<p class="err">${esc(e.message)}</p>`}b.disabled=false;b.textContent=label}}
+drafter('#dplan','#plx','plan',null,'Draft the six-month summary');drafter('#dven','#vx','vendor','#vs','Draft the negotiation brief');drafter('#dinc','#ix','support','#is','Draft the Support note');
+async function boot(){const m=await j('/api/meta');
+ $('#vs').innerHTML=m.vendors.map(v=>`<option value="${esc(v.id)}"${v.id==='datadog'?' selected':''}>${esc(v.name)}</option>`).join('');
+ $('#is').innerHTML=m.incidents.map(i=>`<option value="${esc(i.id)}"${i.id==='INC-406'?' selected':''}>${esc(i.id)} · ${esc(i.service)} · ${i.minutes} min · found by ${esc(i.detected_by)}</option>`).join('');
+ const u=await j('/api/uptime'),p=u.process;
+ $('#up').innerHTML=tbl(['service','incidents','downtime (min)','uptime, 90 days','target','budget left','status'],u.services.map(s=>[esc(s.service),s.incidents,s.downtime_min,s.uptime_pct+'%',s.slo+'%',s.budget_left_pct+'%',bd(s.status,SC[s.status])]))+
+  `<p>${p.customer_detected} of ${p.incidents} incidents (${p.customer_detected_pct}%) were found by customers; median time to detect ${p.median_mttd_min} min; Support heard on average ${p.mean_support_lag_min} min in, and over 30 min for ${esc(p.support_lag_over_30.join(', '))}.</p>`;
+ refresh()}
+$('#ev').onclick=async()=>{const r=await j('/api/eval');
+ $('#ed').innerHTML=`<p>Gate: ${bd(r.gate,r.gate==='PASS'?'ok':'high')}</p><h2>Planning invariants</h2><ul>`+r.invariants.map(i=>`<li>${bd(i.ok?'ok':'FAIL',i.ok?'ok':'high')} ${esc(i.name)}</li>`).join('')+'</ul><h2>Citation checker on corrupted drafts</h2><ul>'+r.checker.map(i=>`<li>${bd(i.rejected?'ok':'FAIL',i.rejected?'ok':'high')} ${esc(i.name)}</li>`).join('')+'</ul>'};
+boot();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
