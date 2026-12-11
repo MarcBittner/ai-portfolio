@@ -4018,5 +4018,10 @@
     "name": "vuln-platform-runbook-agent",
     "tag": "A page fires on a vulnerability-management platform: the services that ingest scanner results, de-duplicate findings, search assets and sync remediation tickets, running on Kubernetes in AWS and GCP.",
     "url": "https://vuln-platform-runbook-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "pre-service-patient-estimate-desk",
+    "tag": "Before a scheduled visit, a model summarises the payer's X12 271 eligibility response, code rejects any number the segments do not support, and the patient's out-of-pocket estimate is computed from the verified fields.",
+    "url": "https://pre-service-patient-estimate-desk.demo.tanglement.ai"
   }
 ]
