@@ -811,5 +811,7 @@
  "real-estate-cloud-ai-guardrails": "https://real-estate-cloud-ai-guardrails.demo.tanglement.ai",
  "ai-workload-onboarding-gate": "https://ai-workload-onboarding-gate.demo.tanglement.ai",
  "drive-thru-voice-order-lab": "https://drive-thru-voice-order-lab.demo.tanglement.ai",
- "legal-ai-api-agentic-ops": "https://legal-ai-api-agentic-ops.demo.tanglement.ai"
+ "legal-ai-api-agentic-ops": "https://legal-ai-api-agentic-ops.demo.tanglement.ai",
+ "devprod-agent-run-host": "https://devprod-agent-run-host.demo.tanglement.ai",
+ "staking-agent-redteam-arena": "https://staking-agent-redteam-arena.demo.tanglement.ai"
 }
