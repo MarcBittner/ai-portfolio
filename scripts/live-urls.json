@@ -813,5 +813,8 @@
  "drive-thru-voice-order-lab": "https://drive-thru-voice-order-lab.demo.tanglement.ai",
  "legal-ai-api-agentic-ops": "https://legal-ai-api-agentic-ops.demo.tanglement.ai",
  "devprod-agent-run-host": "https://devprod-agent-run-host.demo.tanglement.ai",
- "staking-agent-redteam-arena": "https://staking-agent-redteam-arena.demo.tanglement.ai"
+ "staking-agent-redteam-arena": "https://staking-agent-redteam-arena.demo.tanglement.ai",
+ "matter-isolation-go-review": "https://matter-isolation-go-review.demo.tanglement.ai",
+ "mfg-pipeline-sre-copilot": "https://mfg-pipeline-sre-copilot.demo.tanglement.ai",
+ "practice-waitlist-automation": "https://practice-waitlist-automation.demo.tanglement.ai"
 }

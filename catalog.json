@@ -4133,5 +4133,20 @@
     "name": "staking-agent-redteam-arena",
     "tag": "An adversarial testing harness for the controls around a tool-using AI agent. The agent is a support assistant for a fictional liquid-staking protocol: it holds an internal escalation code and three tools (look up a stake account, unstake SOL, send email).",
     "url": "https://staking-agent-redteam-arena.demo.tanglement.ai"
+  },
+  {
+    "name": "matter-isolation-go-review",
+    "tag": "A platform that handles confidential legal disputes is built with Claude Code, so most changes reach review AI-written and already passing their tests.",
+    "url": "https://matter-isolation-go-review.demo.tanglement.ai"
+  },
+  {
+    "name": "mfg-pipeline-sre-copilot",
+    "tag": "An SLO alert fires on the Kubernetes platform that runs a manufacturing data pipeline: PLC data arrives over Kafka, is contextualized into a standard asset model, rolled up into OEE, and an agentic AI layer (LLM gateway, agent orchestrator) answers questions on top.",
+    "url": "https://mfg-pipeline-sre-copilot.demo.tanglement.ai"
+  },
+  {
+    "name": "practice-waitlist-automation",
+    "tag": "Software at the doctor's or dentist's office is often dated, and the front desk spends its day on busy-work: a patient cancels, someone works down the waitlist by phone, someone else remembers to send the reminder.",
+    "url": "https://practice-waitlist-automation.demo.tanglement.ai"
   }
 ]
