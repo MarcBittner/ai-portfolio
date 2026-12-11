@@ -51,7 +51,7 @@ def test_truth_per_page():
     t = {c["id"]: domain.truth(c) for c in CASES}
     assert t["died-at-60"] == {"p-101": "serve_new", "p-102": "serve_new", "p-103": "keep_cached",
                                "p-104": "pull", "p-105": "keep_cached"}
-    assert t["built-but-wrong"]["p-301"] == "keep_cached"
+    assert t["built-but-wrong"] == {"p-301": "keep_cached", "p-302": "serve_new", "p-303": "serve_new"}
     assert t["old-cache"] == {"p-401": "pull", "p-402": "keep_cached", "p-403": "pull"}
     assert set(t["clean"].values()) == {"serve_new"}
 
