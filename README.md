@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 837](https://img.shields.io/badge/projects-837-blueviolet)](#live-demos)
+[![Projects: 838](https://img.shields.io/badge/projects-838-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 841 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 843 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -160,7 +160,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 841 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 843 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1010,6 +1010,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 836 | **regulated-estate-cloud-migration-planner** | Plans the move of an on-premises data center to the cloud. You give it a server inventory: hosts, roles, ports, what depends on what, and the owners' free-text notes. | FastAPI · UI · LLM | [open ↗](https://regulated-estate-cloud-migration-planner.demo.tanglement.ai) | [README](projects/regulated-estate-cloud-migration-planner/README.md) |
 | 837 | **two-cloud-discovery-review** | Production AI for legal discovery, run the way an engineering team should run it. A first-pass document review (hot, privileged, responsive, not responsive) calls an Amazon Bedrock model first and fails over to an Azure OpenAI model, then to keyword rules. | FastAPI · UI · LLM | [open ↗](https://two-cloud-discovery-review.demo.tanglement.ai) | [README](projects/two-cloud-discovery-review/README.md) |
 | 838 | **agent-mcp-prelaunch-review** | An AI agent is about to ship. Before it does, someone has to answer: which tools may it call, which MCP servers and connectors stand behind those tools, what data can it see, and what happens when it reads text written by an attacker. | FastAPI · UI · LLM | [open ↗](https://agent-mcp-prelaunch-review.demo.tanglement.ai) | [README](projects/agent-mcp-prelaunch-review/README.md) |
+| 839 | **fund-flyer-claim-review-rails** | AI can write more marketing than a compliance team can read. For an asset manager, each sentence of a flyer has to be checked against the firm's marketing policy, a person has to decide on every flag, and later someone has to show who approved what and why. | Ruby on Rails · UI · LLM | [open ↗](https://fund-flyer-claim-review-rails.demo.tanglement.ai) | [README](projects/fund-flyer-claim-review-rails/README.md) |
+| 840 | **payments-slo-desk-azure** | Variant of payments-error-budget-desk for a payments platform that runs on Azure Container Apps and App Service. | FastAPI · UI · LLM | [open ↗](https://payments-slo-desk-azure.demo.tanglement.ai) | [README](projects/payments-slo-desk-azure/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

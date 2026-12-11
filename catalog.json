@@ -4213,5 +4213,15 @@
     "name": "agent-mcp-prelaunch-review",
     "tag": "An AI agent is about to ship. Before it does, someone has to answer: which tools may it call, which MCP servers and connectors stand behind those tools, what data can it see, and what happens when it reads text written by an attacker.",
     "url": "https://agent-mcp-prelaunch-review.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-flyer-claim-review-rails",
+    "tag": "AI can write more marketing than a compliance team can read. For an asset manager, each sentence of a flyer has to be checked against the firm's marketing policy, a person has to decide on every flag, and later someone has to show who approved what and why.",
+    "url": "https://fund-flyer-claim-review-rails.demo.tanglement.ai"
+  },
+  {
+    "name": "payments-slo-desk-azure",
+    "tag": "Variant of payments-error-budget-desk for a payments platform that runs on Azure Container Apps and App Service.",
+    "url": "https://payments-slo-desk-azure.demo.tanglement.ai"
   }
 ]
