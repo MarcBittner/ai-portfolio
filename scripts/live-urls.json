@@ -783,5 +783,12 @@
  "ad-creative-learning-loop": "https://ad-creative-learning-loop.demo.tanglement.ai",
  "multi-silicon-gpu-cloud-console": "https://multi-silicon-gpu-cloud-console.demo.tanglement.ai",
  "regulated-ai-practice-gate": "https://regulated-ai-practice-gate.demo.tanglement.ai",
- "clinical-ai-reference-architecture-review": "https://clinical-ai-reference-architecture-review.demo.tanglement.ai"
+ "clinical-ai-reference-architecture-review": "https://clinical-ai-reference-architecture-review.demo.tanglement.ai",
+ "ai-assistant-connector-hardening": "https://ai-assistant-connector-hardening.demo.tanglement.ai",
+ "gcp-secure-delivery-review": "https://gcp-secure-delivery-review.demo.tanglement.ai",
+ "payment-order-ledger": "https://payment-order-ledger.demo.tanglement.ai",
+ "rewards-payout-run-desk": "https://rewards-payout-run-desk.demo.tanglement.ai",
+ "tax-season-capacity-desk": "https://tax-season-capacity-desk.demo.tanglement.ai",
+ "voice-ai-feature-release-gate": "https://voice-ai-feature-release-gate.demo.tanglement.ai",
+ "vuln-platform-runbook-agent": "https://vuln-platform-runbook-agent.demo.tanglement.ai"
 }
