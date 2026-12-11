@@ -26,6 +26,7 @@ _KEY = {
     "batch-worker": set(),
     "risky-service": {"IMAGE_TAG_UNPINNED", "NO_RESOURCE_LIMITS", "SINGLE_REPLICA_SLO", "RUNS_AS_ROOT", "PLAINTEXT_SECRET", "NO_HEALTH_PATH", "SLO_UNREACHABLE"},
     "single-cloud-four-nines": {"SLO_UNREACHABLE"},
+    "authz-decision-api": {"NO_RESOURCE_LIMITS", "PLAINTEXT_SECRET"},
 }
 
 

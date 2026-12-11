@@ -7,7 +7,7 @@ def test_health(client):
 
 
 def test_scenarios_and_review(client):
-    assert len(client.get("/api/scenarios").json()["scenarios"]) == 4
+    assert len(client.get("/api/scenarios").json()["scenarios"]) == 5
     r = client.post("/api/review", json={"scenario": "storefront-api"}).json()
     assert r["finding_ids"] == ["IMAGE_TAG_UNPINNED", "NO_RESOURCE_LIMITS", "OVER_BUDGET"]
     assert r["proposed"]["clouds"] == ["aws", "gcp"] and r["proposed"]["cost"]["monthly"] < r["requested"]["cost"]["monthly"]
