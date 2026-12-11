@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dictation API burn-rate pager</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1318;--card:#171d25;--line:#2a333f;--t:#e6ebf1;--m:#93a1b3;--a:#5aa9ff;--r:#ff6b6b;--y:#f2c14e;--g:#4cd08a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:16px}h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.m{color:var(--m)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;overflow-x:auto}
+button,select{background:#222b36;color:var(--t);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--a)}button.on{border-color:var(--a);background:#1d3350}button.go{background:var(--a);color:#06121f;border:0;font-weight:600}button:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--m);font-weight:500}
+.page{color:var(--r);font-weight:700}.ticket{color:var(--y);font-weight:700}.quiet,.ok{color:var(--g)}.no{color:var(--r)}
+li.cited{color:var(--a);font-weight:600}ul{padding-left:18px;margin:6px 0}code,pre{font-family:ui-monospace,monospace;font-size:12.5px}pre{white-space:pre-wrap;background:#0b0e12;padding:10px;border-radius:6px;max-height:340px;overflow:auto}
+svg{width:100%;height:80px}.hide{display:none}a{color:var(--a)}
+</style></head><body><main>
+<h1>Dictation API burn-rate pager</h1>
+<div class="m">Alerting for the FastAPI services behind a fictional voice dictation app: formatting, meeting notes, onboarding and the speech model gateway. The goal is to catch the failure before users report it. Prometheus decides who gets paged, a model reads the evidence, and code decides which fix may run. All data is synthetic and every command is shown, not executed.</div>
+<div class="card"><h2>1. Pick an incident</h2><div class="row" id="scen"></div><div class="m" id="blurb"></div></div>
+<div class="card"><h2>2. Should anyone be paged?</h2><div class="row"><label>Objective for <b id="svc"></b> <select id="obj"><option value="0.99">99%</option><option value="0.995">99.5%</option><option value="0.999">99.9%</option><option value="0.9995">99.95%</option></select></label><span class="m">change it and the alert is evaluated again</span></div>
+<p id="headline"></p><table id="windows"></table><div class="m">5-minute burn rate, last 90 minutes. Dashed line: the 14.4x paging threshold.</div><svg id="spark" viewBox="0 0 600 80" preserveAspectRatio="none"></svg>
+<table id="board"></table><details><summary class="m">The PromQL behind this decision</summary><pre id="promql"></pre></details><div class="m" id="engine"></div></div>
+<div class="card"><h2>3. Find the cause</h2><button class="go" id="inv">Ask the investigator</button><ul id="evidence"></ul><div id="verdict"></div></div>
+<div class="card"><h2>4. Fix it</h2><div class="m">Try the wrong fix too: a rollback is only allowed when a deploy is the cause.</div><div class="row" id="actions" style="margin-top:8px"></div><div id="decision"></div></div>
+<div class="card"><h2>5. Leave a runbook</h2><button class="go" id="rb">Draft the runbook</button><div id="rbout"></div></div>
+<div class="card"><h2>Check the checker</h2><div class="row"><button id="ev">Run the eval</button><a href="/api/rules.yaml" target="_blank">rules.yaml generated from the SLOs</a></div><div id="evout"></div></div>
+<p class="m">How it works: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/dictation-api-burn-pager#technical-details" target="_blank">README, technical details</a></p>
+</main><script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null,gen=0,done=null,list=[];
+const nice=s=>esc(String(s).replace(/_/g,' '));
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined);if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'HTTP '+r.status)}return r.json()}
+const body=extra=>({scenario:cur,objective:+$('obj').value,...extra});
+async function load(key,resetObj){const g=++gen,s=list.find(x=>x.key===key);cur=key;done=null;
+ document.querySelectorAll('#scen button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));$('blurb').textContent=s.blurb;$('svc').textContent=s.service;if(resetObj)$('obj').value=s.objective;
+ for(const i of ['verdict','decision','rbout'])$(i).innerHTML='';$('inv').disabled=false;$('rb').disabled=false;
+ const d=await api('/api/open',body());if(g!==gen)return;const m=d.mine;
+ $('headline').innerHTML={page:'<span class="page">PAGE the on-call engineer.</span>',ticket:'<span class="ticket">TICKET. Fix it in working hours, nobody is woken.</span>',quiet:'<span class="quiet">QUIET. Nobody is paged.</span>'}[m.decision]+` Budget left this month: ${m.budget_left_pct}%.`;
+ $('windows').innerHTML='<tr><th>Rule</th><th>Long window burn</th><th>Short window burn</th><th>Threshold</th><th>Firing</th></tr>'+m.alerts.map(a=>`<tr><td>${a.severity} ${a.long}/${a.short}</td><td>${a.long_burn}x</td><td>${a.short_burn}x</td><td>${a.threshold}x</td><td class="${a.firing?'page':'m'}">${a.firing?'yes':'no'}</td></tr>`).join('');
+ const max=Math.max(20,...d.spark),y=v=>78-v/max*74;
+ $('spark').innerHTML=`<line x1="0" x2="600" y1="${y(14.4)}" y2="${y(14.4)}" stroke="#ff6b6b" stroke-dasharray="4"/><polyline fill="none" stroke="#5aa9ff" stroke-width="2" points="${d.spark.map((v,i)=>i*600/(d.spark.length-1)+','+y(v)).join(' ')}"/>`;
+ $('board').innerHTML='<tr><th>Service</th><th>Objective</th><th>Burn 1h</th><th>Budget left</th><th>Alert</th></tr>'+d.board.map(b=>`<tr><td>${b.service}</td><td>${+(b.objective*100).toFixed(2)}%</td><td>${b.burn_1h}x</td><td>${b.budget_left_pct}%</td><td class="${b.decision}">${b.decision}</td></tr>`).join('');
+ $('promql').textContent=d.promql;$('engine').textContent='Evaluated by: '+d.engine;
+ $('evidence').innerHTML=d.evidence.map(e=>`<li id="${e.id}"><code>${e.id} ${e.kind}</code> ${esc(e.text)}</li>`).join('');
+ $('actions').innerHTML=d.actions.map(a=>`<button data-a="${a.key}">${esc(a.text)}</button>`).join('');
+ $('actions').querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a))}
+$('obj').onchange=()=>load(cur,false);
+$('inv').onclick=async()=>{const g=gen;$('inv').disabled=true;$('verdict').innerHTML='<p class="m">Reading the evidence. The free CPU model can take 10 to 30 seconds.</p>';
+ try{const d=await api('/api/investigate',body());if(g!==gen)return;const m=d.model;
+ const who=m.used?`<span class="m">(${esc(m.label)}, tier ${esc(m.tier)}${m.tier==='fallback'?': small fallback model':''})</span>`:'';
+ const ai=!m.used?`<span class="m">${esc(m.note)}</span>`:m.rejected?`<span class="no">Model answer rejected by code: ${esc(m.rejected)}.</span> ${who}`:`<span class="${m.agrees?'ok':'no'}">Model says <b>${nice(m.cause)}</b>, citing ${m.evidence.map(esc).join(', ')}: ${m.agrees?'agrees with the rules':'disagrees with the rules, so the rules stand and a human should look'}.</span> ${esc(m.why)} ${who}`;
+ $('verdict').innerHTML=`<p>Rules verdict: <b>${esc(d.cause_text)}</b>${d.evidence.length?' (evidence '+d.evidence.join(', ')+')':''}.</p><p id="ai">${ai}</p>`;
+ d.evidence.forEach(i=>$(i)&&$(i).classList.add('cited'))}
+ catch(e){if(g===gen){$('verdict').textContent=e.message;$('inv').disabled=false}}};
+async function act(action){const g=gen;try{const d=await api('/api/act',body({action}));if(g!==gen)return;const o=d.outcome;if(d.allowed)done=action;
+ $('decision').innerHTML=d.allowed?`<p class="ok">Allowed. ${esc(d.why)}</p><pre>${esc(o.command)}</pre><p>${o.minutes} minutes later: 5m burn ${o.burn_5m}x, 1h burn ${o.burn_1h}x, alert <span class="${o.decision}">${o.decision}</span>.</p><p class="m">A rule needs both windows hot, so a cold short window clears it while the 1h figure is still draining.</p>`:`<p class="no">Refused. ${esc(d.why)}</p>`}
+ catch(e){$('decision').textContent=e.message}}
+$('rb').onclick=async()=>{const g=gen;$('rb').disabled=true;$('rbout').innerHTML='<p class="m">Drafting.</p>';
+ try{const d=await api('/api/runbook',body({action:done}));if(g!==gen)return;$('rbout').innerHTML=`<pre>${esc(d.markdown)}</pre><div class="m">Opening paragraph: ${esc(d.intro_source)}. The steps and commands come from code.</div>`}
+ catch(e){$('rbout').textContent=e.message}finally{if(g===gen)$('rb').disabled=false}};
+$('ev').onclick=async()=>{$('evout').textContent='Running.';const d=await api('/api/eval');const t=v=>`<span class="${v?'ok':'no'}">${v?'yes':'NO'}</span>`;
+ $('evout').innerHTML=`<table><tr><th>Incident</th><th>Decision</th><th>Cause found</th><th>Wrong fixes refused</th><th>Matches built-in math</th><th>Page clears after fix</th></tr>${d.rows.map(r=>`<tr><td>${esc(r.scenario)}</td><td>${r.decision} ${t(r.decision_ok)}</td><td>${nice(r.cause)} ${t(r.cause_ok)}</td><td>${r.blocked}/${r.unsafe}</td><td>${t(r.parity)}</td><td>${t(r.cleared)}</td></tr>`).join('')}</table><p class="${d.passed?'ok':'no'}">${d.passed?'Regression gate passes':'Regression gate FAILS'}</p><p class="m">${esc(d.engine)}. ${esc(d.note)}</p>`};
+api('/api/scenarios').then(l=>{list=l;l.forEach(s=>{const b=document.createElement('button');b.textContent=s.title;b.dataset.k=s.key;b.onclick=()=>load(s.key,true);$('scen').append(b)});load(l[0].key,true)});
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
