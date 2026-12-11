@@ -4153,5 +4153,15 @@
     "name": "self-serve-progressive-delivery",
     "tag": "An engineer, or an AI agent working for one, wants to release a change to a data analytics platform: the workflow designer, the scheduled-run workers, the ODBC connectors to third-party databases, and the developer insights service.",
     "url": "https://self-serve-progressive-delivery.demo.tanglement.ai"
+  },
+  {
+    "name": "cyber-incident-commander-desk",
+    "tag": "Running a security incident means three jobs at once: finding out what happened, deciding what to shut off, and explaining it afterwards.",
+    "url": "https://cyber-incident-commander-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "partial-rebuild-serve-guard",
+    "tag": "Product pages are rebuilt every night and served from a cache. When the rebuild dies halfway through, the cache has to decide, page by page, what is safe to keep serving before a shopper sees a wrong price.",
+    "url": "https://partial-rebuild-serve-guard.demo.tanglement.ai"
   }
 ]

@@ -9,7 +9,7 @@
 [![Projects: 836](https://img.shields.io/badge/projects-836-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 830 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 832 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -159,7 +159,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 830 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 832 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -998,6 +998,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 825 | **practice-waitlist-automation** | Software at the doctor's or dentist's office is often dated, and the front desk spends its day on busy-work: a patient cancels, someone works down the waitlist by phone, someone else remembers to send the reminder. | FastAPI · UI · LLM | [open ↗](https://practice-waitlist-automation.demo.tanglement.ai) | [README](projects/practice-waitlist-automation/README.md) |
 | 826 | **real-estate-cloud-ai-guardrails** | Secure-by-design guardrails for a real-estate cloud and AI platform: policy rules over Terraform-style AWS resources (IAM, property isolation, KMS, CloudTrail, a Bedrock-hosted assistant), findings with owners and due dates, fix-PR options behind a blast-radius gate and a pipeline that rolls back a bad apply. | FastAPI · UI · LLM | [open ↗](https://real-estate-cloud-ai-guardrails.demo.tanglement.ai) | [README](projects/real-estate-cloud-ai-guardrails/README.md) |
 | 827 | **self-serve-progressive-delivery** | An engineer, or an AI agent working for one, wants to release a change to a data analytics platform: the workflow designer, the scheduled-run workers, the ODBC connectors to third-party databases, and the developer insights service. | FastAPI · UI · LLM | [open ↗](https://self-serve-progressive-delivery.demo.tanglement.ai) | [README](projects/self-serve-progressive-delivery/README.md) |
+| 828 | **cyber-incident-commander-desk** | Running a security incident means three jobs at once: finding out what happened, deciding what to shut off, and explaining it afterwards. | FastAPI · UI · LLM | [open ↗](https://cyber-incident-commander-desk.demo.tanglement.ai) | [README](projects/cyber-incident-commander-desk/README.md) |
+| 829 | **partial-rebuild-serve-guard** | Product pages are rebuilt every night and served from a cache. When the rebuild dies halfway through, the cache has to decide, page by page, what is safe to keep serving before a shopper sees a wrong price. | FastAPI · UI · LLM | [open ↗](https://partial-rebuild-serve-guard.demo.tanglement.ai) | [README](projects/partial-rebuild-serve-guard/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
