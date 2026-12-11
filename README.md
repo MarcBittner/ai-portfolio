@@ -13,7 +13,7 @@ Production-grade AI engineering projects. Each project is self-contained,
 source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
 (in-memory vector store, deterministic mock LLM) are first-class, and real
 providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 795 demos run as free
+environment variables. All 803 demos run as free
 **[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
 Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
 theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
@@ -167,7 +167,7 @@ All 34 projects are listed in the [table below](#live-demos).
 
 ## Live demos
 
-All 795 demos run as **free live demos on Render**. The LLM-backed demos route
+All 803 demos run as **free live demos on Render**. The LLM-backed demos route
 to **live free models** (OpenRouter free tier) by default, and each lets you switch
 **offline / free / paid** from its config panel — and the **local (Ollama) tier runs
 in your browser** against your own `localhost:11434`, so the cloud demo can use your
@@ -980,6 +980,13 @@ counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are th
 | 791 | **multi-silicon-gpu-cloud-console** | A console for an AI cloud that runs Kubernetes GPU clusters across regions, cloud providers and its own data center, on mixed silicon (H100, A100, MI300X). | Go · UI · LLM | [open ↗](https://multi-silicon-gpu-cloud-console.demo.tanglement.ai) | [README](projects/multi-silicon-gpu-cloud-console/README.md) |
 | 792 | **regulated-ai-practice-gate** | A governance and production-safety gate for an AI engineering practice that delivers LLM features, agents and data pipelines inside its clients' cloud environments, for clients in healthcare, life sciences, hospitality and the public sector. | FastAPI · UI · LLM | [open ↗](https://regulated-ai-practice-gate.demo.tanglement.ai) | [README](projects/regulated-ai-practice-gate/README.md) |
 | 793 | **clinical-ai-reference-architecture-review** | Checks an AI feature design for a clinical trial data platform (RAG, copilots, agents) against a reference architecture: de-identification, study access and blinding, human review, audit trail, evals, guardrails. | FastAPI · UI · LLM | [open ↗](https://clinical-ai-reference-architecture-review.demo.tanglement.ai) | [README](projects/clinical-ai-reference-architecture-review/README.md) |
+| 794 | **ai-assistant-connector-hardening** | A hardening desk for the connectors, plugins and MCP servers that teams want to add to the company's enterprise AI assistants (Claude, Gemini or ChatGPT style workspaces). | FastAPI · UI · LLM | [open ↗](https://ai-assistant-connector-hardening.demo.tanglement.ai) | [README](projects/ai-assistant-connector-hardening/README.md) |
+| 795 | **gcp-secure-delivery-review** | Security architecture review for a customer-messaging platform on Google Cloud (push, SMS and email delivery services): threat-model the estate, review IAM, segmentation and recovery, and gate CI/CD release plans with policy as code. | FastAPI · UI · LLM | [open ↗](https://gcp-secure-delivery-review.demo.tanglement.ai) | [README](projects/gcp-secure-delivery-review/README.md) |
+| 796 | **payment-order-ledger** | Payment orders on a double-entry ledger. Money comes in by wire or ACH, goes out by ACH payout, and the ledger is matched against the bank statement at the end of the day. | FastAPI · UI · LLM | [open ↗](https://payment-order-ledger.demo.tanglement.ai) | [README](projects/payment-order-ledger/README.md) |
+| 797 | **rewards-payout-run-desk** | A business rewards campaign, sent end to end: a company pays survey incentives to 24 people in 8 countries, each redeeming as a gift card, PayPal or a bank transfer. | FastAPI · UI · LLM | [open ↗](https://rewards-payout-run-desk.demo.tanglement.ai) | [README](projects/rewards-payout-run-desk/README.md) |
+| 798 | **tax-season-capacity-desk** | A peak-season readiness desk for the engineer who owns the AWS estate of an AI tax-preparation product. | FastAPI · UI · LLM | [open ↗](https://tax-season-capacity-desk.demo.tanglement.ai) | [README](projects/tax-season-capacity-desk/README.md) |
+| 799 | **voice-ai-feature-release-gate** | A release gate for AI features built on a speech-to-text API. Before a feature ships, the gate tries three things against it: words a caller speaks that try to hijack the AI once speech-to-text turns them into transcript text (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether transcript search can show one customer another customer's calls. | FastAPI · UI · LLM | [open ↗](https://voice-ai-feature-release-gate.demo.tanglement.ai) | [README](projects/voice-ai-feature-release-gate/README.md) |
+| 800 | **vuln-platform-runbook-agent** | A page fires on a vulnerability-management platform: the services that ingest scanner results, de-duplicate findings, search assets and sync remediation tickets, running on Kubernetes in AWS and GCP. | FastAPI · UI · LLM | [open ↗](https://vuln-platform-runbook-agent.demo.tanglement.ai) | [README](projects/vuln-platform-runbook-agent/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
