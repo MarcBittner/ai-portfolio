@@ -4168,5 +4168,35 @@
     "name": "partial-rebuild-serve-guard",
     "tag": "Product pages are rebuilt every night and served from a cache. When the rebuild dies halfway through, the cache has to decide, page by page, what is safe to keep serving before a shopper sees a wrong price.",
     "url": "https://partial-rebuild-serve-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "care-device-fleet-sync-lab",
+    "tag": "The cloud side of an in-home health monitoring fleet. Sensors sit in residents' bathrooms in senior living communities, on Wi-Fi the platform team does not control.",
+    "url": "https://care-device-fleet-sync-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "lab-result-access-monitor",
+    "tag": "Who opened a patient's tumor sequencing or germline results without a reason to? This demo reads two weeks of access logs from a made-up cancer diagnostics lab, cuts 553 record opens down to 5 cases worth a person's time, explains each one, and shows the back-end control that would have stopped it.",
+    "url": "https://lab-result-access-monitor.demo.tanglement.ai"
+  },
+  {
+    "name": "member-api-change-desk",
+    "tag": "An API platform team owns the enterprise API that every channel calls: the mobile app, online banking, statements, and an outside partner.",
+    "url": "https://member-api-change-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "research-job-scheduling-desk",
+    "tag": "A job scheduling desk for the platform team that research and trading workloads run on. Submit a job in plain words, see how three prioritization and resource-allocation policies handle the same week of work, triage a failing server, and decide what the platform builds next from measured numbers.",
+    "url": "https://research-job-scheduling-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "soc-buildout-workbench",
+    "tag": "The detection side of standing up an in-house security operations center, as one small app.",
+    "url": "https://soc-buildout-workbench.demo.tanglement.ai"
+  },
+  {
+    "name": "virtual-phone-fleet-capacity-lab",
+    "tag": "A capacity and cost lab for a secure cloud that runs virtual phones and streams only encrypted pixels to each user's device.",
+    "url": "https://virtual-phone-fleet-capacity-lab.demo.tanglement.ai"
   }
 ]
