@@ -1,0 +1,18 @@
+title: Order worker, already clean (control)
+blurb: A well-formed spec on two clouds. Expect no findings and one cheap, valid blueprint.
+guided: true
+spec:
+  name: order-worker
+  image: ghcr.io/acme-shop/order-worker
+  tag: 1.8.2
+  port: 9000
+  replicas: 2
+  cpu_request: 0.25
+  cpu_limit: 0.5
+  mem_request_mb: 256
+  mem_limit_mb: 512
+  health_path: /healthz
+  queue: true
+  slo: 99.9
+  budget_usd: 500
+  clouds: [aws, gcp]
