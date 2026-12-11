@@ -6,24 +6,15 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Live demos: Render](https://img.shields.io/badge/live%20demos-Render-46E3B7?logo=render&logoColor=white)](#live-demos)
-[![Projects: 34](https://img.shields.io/badge/projects-34-blueviolet)](#live-demos)
+[![Projects: 834](https://img.shields.io/badge/projects-834-blueviolet)](#live-demos)
 
-Production-grade AI engineering projects. Each project is self-contained,
-source-available (proprietary), and runnable with **zero paid accounts** — offline fallbacks
-(in-memory vector store, deterministic mock LLM) are first-class, and real
-providers (Ollama, MongoDB Atlas, OpenAI, OpenRouter) switch on via
-environment variables. All 825 demos run as free
-**[live demos on Render](#live-demos)**; persona-twin also ships Kubernetes and
-Argo CD manifests for a local cluster. Every web demo shares the same UX spine — a system-aware **dark/light
-theme**, an **About / stack** panel, and a vendored multi-provider **LLM router**
-(`paid → local Ollama → free → deterministic offline`) whose **local tier runs in
-your browser** against your own `localhost` Ollama, so the hosted demos use your
-local model without the server ever reaching it.
+Production-grade AI engineering projects. Each project is self-contained and
+source-available (proprietary). All 825 demos run as **[live demos](#live-demos)**;
+persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
 
-Eight demos that show the core AI-engineering skills. Free host, first load can take ~15 s.
+Demos that show the core AI-engineering skills.
 
 - **[persona-twin](https://persona-twin.demo.tanglement.ai)** — RAG pipeline with a layered eval harness: retrieval, grounding and answer quality scored separately.
 - **[arbiter](https://arbiter.demo.tanglement.ai)** — LLM cost/quality routing driven by measured, shadow-judged quality, with caching and savings analytics.
@@ -119,19 +110,6 @@ Eight demos that show the core AI-engineering skills. Free host, first load can 
 - [ai-deployment-platform-slo-desk](https://ai-deployment-platform-slo-desk.demo.tanglement.ai) — SRE desk for a GPU AI platform: SLO tiers and burn-rate rules, a triage agent that cites its evidence and correlates deploys with GPU and node signals, approval-gated fixes, a drafted blameless postmortem, on-call load report and a seeded eval.
 - [api-change-rollout-desk](https://api-change-rollout-desk.demo.tanglement.ai) — A shared-API change desk: breaking changes and gateway standards decided by code, affected teams and their traffic, a model-drafted notice that is fact-checked, an approval gate, a regional canary and agent tool definitions. TypeScript.
 
-All 34 projects are listed in the [table below](#live-demos).
-
-![ai-portfolio UIs](docs/screenshots/hero.png)
-
-## Contents
-
-- [Start here](#start-here)
-- [More demos](#more-demos)
-- [Live demos](#live-demos)
-- [Projects](#projects)
-- [Roadmap](#roadmap)
-- [Repository conventions](#repository-conventions)
-- [License](#license)
 - [gpu-cloud-security-iac-baseline](https://gpu-cloud-security-iac-baseline.demo.tanglement.ai) — Security rules as code for one GPU campus: policy tests over Terraform-style resources, a drift report, an agent that turns each finding into a fix pull request behind a blast-radius gate and a named approver, and a pipeline that brings up a new campus and rolls back a bad change.
 - [vector-search-poc-benchmarker](https://vector-search-poc-benchmarker.demo.tanglement.ai) — Vector-search pilot benchmarker: a prospect's sample corpus and call notes go in; 24 index designs are measured against exact search for recall, latency and projected cost, and a recommendation is validated by replay before it is called ready. Metadata-drift, wrong-dimension and duplicate defects block the plan, with an eval over 12 corpora.
 - [cad-agent-mcp-service](https://cad-agent-mcp-service.demo.tanglement.ai) — MCP server for CAD operations used by AI agents: tools to create, drill, check and quote parts, a job queue that runs untrusted scripts under CPU, memory and time limits, and a hash-chained audit record for every call. Scoped tokens, a 15-attack red-team suite and an 8-brief design eval.
@@ -165,22 +143,28 @@ All 34 projects are listed in the [table below](#live-demos).
 - [soc2-evidence-collector](https://soc2-evidence-collector.demo.tanglement.ai) — Provider settings become a SOC 2 pass/fail control matrix with a hashed evidence pack, and legal data requests are held until verified: code decides, a model reads and drafts, and code checks what it says.
 - [durable-agent-run-sandbox](https://durable-agent-run-sandbox.demo.tanglement.ai) — Pydantic AI agents with every model and tool call checkpointed, so a run survives a SIGKILL of its worker without repeating its side effect; untrusted code behind seccomp, Landlock and resource limits; per-run scoped credentials, fair-share scheduling, traces and an eval gate.
 
+Every live demo is in the [table below](#live-demos).
+
+![ai-portfolio UIs](docs/screenshots/hero.png)
+
+## Contents
+
+- [Start here](#start-here)
+- [More demos](#more-demos)
+- [Live demos](#live-demos)
+- [Projects](#projects)
+- [Roadmap](#roadmap)
+- [Repository conventions](#repository-conventions)
+- [License](#license)
+
 ## Live demos
 
-All 825 demos run as **free live demos on Render**. The LLM-backed demos route
-to **live free models** (OpenRouter free tier) by default, and each lets you switch
-**offline / free / paid** from its config panel — and the **local (Ollama) tier runs
-in your browser** against your own `localhost:11434`, so the cloud demo can use your
-local model (run Ollama with `OLLAMA_ORIGINS` set to the demo origin). The
-deterministic SRE/security/data demos have no model by design. In-memory stores, no accounts, no cost. Free instances
-sleep after ~15 min idle, so the **first request cold-starts in about 15 s** (a free model
-can add a few seconds);
-just reload if it stalls. Each **Live** link opens the app's UI — #2
-(tanglement-showcase) is a Next.js marketing teaser, #20 (trueline) is a full
-Next.js + Convex + Clerk app (sign in to try), and **#21–34 are net-new demos
-spanning several stacks** — Go (relaytoken), Ruby on Rails (cycleledger),
-Flask (burnrate), and Python (postureline, quorum, baseplate, arbiter, vigil,
-counsel, rag-lab, mcp-forge, agent-evals, llm-trace, struct-ft). The rest are the offline-first FastAPI services.
+All 825 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
+its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
+Model-backed demos send their calls through one shared gateway: a cached answer first,
+then free hosted models, then a small model on CPU, then a fixed offline reply. No
+account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sign in to.
 
 | # | Project | What it is | Stack | Live | Docs |
 |---|---|---|---|---|---|
@@ -1503,16 +1487,14 @@ project's v0.2.0 milestone (per-project detail in `docs/spec/development-plan.md
 
 ## Repository conventions
 
-- One directory per project under `projects/`, each with its own spec
-  (`docs/spec/`), a production-grade `run.sh`, tests, and docs
-- No secrets in the repo — environment variables via gitignored `.env`,
-  placeholder `.env.example` committed per project
-- All sample data is synthetic and fictional; the demos also run on your own real data
-- **Shared UX/LLM spine** — every web demo carries a system-aware dark/light theme
-  (persisted), an About/stack panel, and one vendored multi-provider LLM router
-  (`paid → local Ollama → free → deterministic offline`); the **local tier is
-  browser→host** (the page runs your own `localhost` Ollama), so cloud demos use your
-  local model without the server reaching it
+- One directory per project under `projects/`, each with a README; most also have a
+  Dockerfile and tests
+- No secrets in the repo: environment variables via gitignored `.env`, with a
+  placeholder `.env.example` where a project needs settings
+- All sample data is synthetic and fictional
+- 33 of the earlier web demos share a vendored multi-provider LLM router
+  (`paid -> local Ollama -> free -> deterministic offline`) whose local tier runs in
+  your browser against your own `localhost` Ollama
 
 ## License
 
