@@ -791,5 +791,10 @@
  "tax-season-capacity-desk": "https://tax-season-capacity-desk.demo.tanglement.ai",
  "voice-ai-feature-release-gate": "https://voice-ai-feature-release-gate.demo.tanglement.ai",
  "vuln-platform-runbook-agent": "https://vuln-platform-runbook-agent.demo.tanglement.ai",
- "analysis-claim-reviewer": "https://analysis-claim-reviewer.demo.tanglement.ai"
+ "analysis-claim-reviewer": "https://analysis-claim-reviewer.demo.tanglement.ai",
+ "commission-run-slo-watch": "https://commission-run-slo-watch.demo.tanglement.ai",
+ "continuous-controls-monitor": "https://continuous-controls-monitor.demo.tanglement.ai",
+ "multicloud-agent-platform-installer": "https://multicloud-agent-platform-installer.demo.tanglement.ai",
+ "pre-service-patient-estimate-desk": "https://pre-service-patient-estimate-desk.demo.tanglement.ai",
+ "reader-subscription-checkout": "https://reader-subscription-checkout.demo.tanglement.ai"
 }
