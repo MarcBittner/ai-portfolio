@@ -10,8 +10,8 @@ from pydantic import BaseModel, Field
 from . import llm
 from .data import CUSTOMERS, RECORDS
 from .diagnose import diagnose, narrate, validate_log
-from .evaluate import run as run_eval
 from .ehr import map_visit
+from .evaluate import run as run_eval
 from .plan import build_plan, kickoff_note
 from .sandbox import MODES, Store
 
