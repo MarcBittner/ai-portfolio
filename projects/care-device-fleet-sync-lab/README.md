@@ -2,7 +2,7 @@
 
 The cloud side of an in-home health monitoring fleet. Sensors sit in residents' bathrooms in senior living communities, on Wi-Fi the platform team does not control. This lab simulates 120 of them in five communities on good, thin and flaky networks. You queue a release or config change in the cloud, take a community's network down, bring it back, and watch what the platform does: queued commands drain in order when each network returns, readings a sensor recorded while offline are replayed to the cloud, a command is never applied twice, and every failure is grouped by its root cause instead of listed one sensor at a time.
 
-**Live:** https://care-device-fleet-sync-lab.demo.tanglement.ai (free tier, first load can take about 30 s; synthetic, seeded fleet; no real devices, residents or health data)
+**Live:** https://care-device-fleet-sync-lab.demo.tanglement.ai (synthetic, seeded fleet; no real devices, residents or health data)
 
 ## What to try (about three minutes)
 
