@@ -1,0 +1,26 @@
+{
+ "ingest": {
+  "passed": 10,
+  "total": 10
+ },
+ "metrics": {
+  "passed": 8,
+  "total": 8
+ },
+ "claims": {
+  "passed": 9,
+  "total": 9
+ },
+ "invariance": {
+  "passed": 5,
+  "total": 5
+ },
+ "sql": {
+  "passed": 2,
+  "total": 2
+ },
+ "safety": {
+  "passed": 14,
+  "total": 14
+ }
+}
