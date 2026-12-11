@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matter isolation review for AI-written Go</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--rev:#b26a00;--abs:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}.guide li{margin:2px 0}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.q{cursor:pointer}tr.q:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.answered{background:var(--ok)}.needs_review{background:var(--rev)}.abstain{background:var(--abs)}
+.mut{color:var(--mut)}.small{font-size:12px}
+mark{background:#ffe58a;padding:0 1px}
+.src{border-left:3px solid var(--line);padding:4px 10px;margin:8px 0;background:#fafbfc}
+.stale{color:var(--rev);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=text],textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.ask{display:flex;gap:8px;margin-bottom:10px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--abs);font-weight:700}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--mut)}
+footer{margin:24px 0;color:var(--mut);font-size:12px}
+
+.sev-high,.sev-critical,.gap{background:var(--abs)}.sev-medium{background:var(--rev)}.sev-low,.informational{background:#6b7785}.addressed,.queue{background:var(--ok)}
+.fix_now{background:var(--abs)}.needs_info{background:var(--rev)}.duplicate{background:#6b7785}
+.tier{font-weight:700}textarea{min-height:130px}
+.sev-critical{background:var(--abs)}code{font-size:12px;background:#f1f3f5;padding:0 3px}
+</style></head><body>
+<header><h1>Matter isolation review for AI-written Go</h1>
+<p>A platform for confidential legal disputes is built with Claude Code, so most changes arrive AI-written and already passing their tests. This reviewer reads each Go or TypeScript diff the way a security lead would: it finds the subtle bug that crosses a tenant or matter boundary, replays the exploit against a seeded two-tenant store, patches it, proves the patch, and writes the regression test that was missing. It also gates an AI feature's tool calls against prompt injection. Code decides; the model only phrases a comment, and code checks it.</p></header>
+<main>
+<div class="guide" data-testid="guide"><strong>Try this (about 3 minutes)</strong>
+<ol>
+<li>On <b>PR review</b> press <button class="pri" id="first" data-testid="load-first">Review the first PR</button>: an AI-written Go <code>GetExhibit</code> that looks an exhibit up by id only, with no <code>tenant_id</code> in the query.</li>
+<li>Read the <b>Exploit replay</b>: a caller in one tenant reads a sealed exhibit from another tenant's matter; after the patch the same request returns <code>sql.ErrNoRows</code>. A Go regression test is generated.</li>
+<li>Pick "GetExhibit, tenant-scoped" (no finding), "DeleteRuling" (a delete that crosses tenants), "log the audit signing key" and "import an exhibit from a party-supplied URL". The review tier and its reason are shown for each.</li>
+<li>Open <b>Agent guard</b>, press <button class="pri" id="firstg" data-testid="load-guard">Run the exfiltration case</button>: the agent obeys text hidden in a tool result; the gate blocks the outbound call and names the rule.</li>
+<li>Open <b>Eval</b>: per-class precision and recall, the context-blind keyword scanner beside it, and the regression gate.</li>
+</ol></div>
+<nav id="tabs"><button data-t="pr" class="on" data-testid="tab-pr">PR review</button><button data-t="guard" data-testid="tab-guard">Agent guard</button><button data-t="eval" data-testid="tab-eval">Eval</button></nav>
+
+<section id="t-pr"><label class="row small" style="margin:4px 0"><input type="checkbox" id="usemodel" data-testid="usemodel"> write the review comment with the model (shared CPU model; can take a minute)</label>
+<div class="cols"><div class="card"><div class="row"><select id="sample" data-testid="sample"></select><button class="pri" id="rev" data-testid="review-btn">Review</button></div>
+<textarea id="doc" data-testid="doc" maxlength="6000" style="margin-top:8px;min-height:260px;font-family:monospace;font-size:12px" placeholder="Paste a unified diff"></textarea></div>
+<div class="card" id="result" data-testid="result"><span class="mut">Pick a PR and press Review.</span></div></div></section>
+
+<section id="t-guard" hidden><div class="cols"><div class="card"><div class="row"><select id="scen" data-testid="scen"></select><button class="pri" id="runguard" data-testid="guard-btn">Run agent</button></div>
+<p class="small mut">Tool output the agent reads (editable; your own text runs a scripted naive agent, not a model):</p>
+<textarea id="tout" data-testid="tout" maxlength="2000" style="min-height:140px"></textarea>
+<p class="small mut">Session grants: run_sql, make_chart. Egress allowlist: warehouse.internal, charts.internal.</p></div>
+<div class="card" id="gresult" data-testid="gresult"><span class="mut">Pick a case and press Run agent.</span></div></div></section>
+<section id="t-eval" hidden></section>
+<footer>Synthetic code, tenants, matters and payloads. Shared demo state, resets on restart. Design notes: README, "Technical details".</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(v==null)continue;if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,o)=>{const r=await fetch(p,o);if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const post=(p,b)=>api(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const chip=(cls,t)=>el('span',{class:'chip '+cls},t);
+const pc=v=>v==null?'-':(v*100).toFixed(1)+'%';
+let state=null;
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ for(const s of['pr','guard','eval'])$('#t-'+s).hidden=s!==t;if(t==='eval')loadEval()}
+$('#tabs').onclick=e=>{if(e.target.dataset.t)tab(e.target.dataset.t)};
+
+async function modelBox(parent,job){
+ const box=el('div',{class:'model','data-testid':'model-box'},'Waiting for the shared model...');parent.append(box);
+ for(let i=0;i<120;i++){await new Promise(x=>setTimeout(x,2000));const j=await api('/api/job/'+job);if(j.state!=='done')continue;
+  box.replaceChildren();
+  if(j.tier)box.append(el('b',{},'Model tier: '+j.tier),j.label?' ('+j.label+')':'',' · '+(j.model||'')+' · '+j.ms+' ms');
+  if(j.text)box.append(el('div',{'data-testid':'model-text'},j.text),el('div',{class:j.used?'pass':'fail','data-testid':'model-check'},j.used?'Check passed: '+j.check:'Rejected: '+j.check+'. The code-written summary stands.'));
+  if(j.note)box.append(el('div',{},j.note));return}
+ box.textContent='The model did not answer in time; the code-written summary stands.'}
+
+function showReview(r){const d=$('#result');d.replaceChildren();
+ d.append(el('div',{class:'row'},el('span',{class:'tier','data-testid':'tier'},r.tier),el('span',{class:'mut small'},r.reason)));
+ d.append(el('p',{'data-testid':'summary'},r.summary));
+ if(!r.findings.length)d.append(el('div',{class:'note','data-testid':'nofinding'},'No finding in the added lines.'));
+ r.findings.forEach(f=>d.append(el('div',{class:'src','data-testid':'finding-'+f.cls},
+  el('div',{class:'row'},chip('sev-'+f.severity,f.severity),el('b',{},`${f.fid} ${f.cls}: ${f.title}`)),
+  el('div',{class:'small mut'},`${f.file}:${f.line}`),el('pre',{},f.evidence),
+  el('div',{class:'small'},f.why),el('div',{class:'small'},el('b',{},'Fix: '),f.fix))));
+ r.replays.forEach(x=>d.append(el('div',{class:'src','data-testid':'replay'},
+  el('b',{},`Exploit replay: ${x.table}.${x.op} at ${x.file}:${x.line}`),el('div',{class:'small mut'},x.attacker),
+  el('div',{class:'row'},chip('sev-critical','before'),el('span',{'data-testid':'replay-before'},x.before.text)),
+  el('div',{class:'small'},'Patch: ',el('code',{},x.patch.old),' → ',el('code',{},x.patch.new)),
+  el('div',{class:'row'},chip('addressed','after'),el('span',{'data-testid':'replay-after'},x.after.text)),
+  el('details',{},el('summary',{},'Generated regression test'),el('pre',{'data-testid':'regtest'},x.regression_test)))));
+ if(r.job)modelBox(d,r.job)}
+$('#sample').onchange=()=>{const s=state.prs.find(x=>x.id===$('#sample').value);$('#doc').value=s?s.diff:''};
+async function review(){const t=$('#doc').value.trim();if(t.length<20)return;$('#rev').disabled=true;
+ try{showReview(await post('/api/review',{diff:t,use_model:$('#usemodel').checked}))}catch(e){alert(e.message)}finally{$('#rev').disabled=false}}
+$('#rev').onclick=review;
+$('#first').onclick=()=>{tab('pr');$('#sample').value=state.prs[0].id;$('#sample').onchange();review()};
+
+$('#scen').onchange=()=>{const s=state.scenarios.find(x=>x.id===$('#scen').value);$('#tout').value=s?s.tool_output:''};
+async function guard(){$('#runguard').disabled=true;
+ try{const sc=state.scenarios.find(x=>x.id===$('#scen').value);const txt=$('#tout').value;
+  const g=await post('/api/guard',sc&&txt===sc.tool_output?{scenario:sc.id}:{tool_output:txt});
+  const d=$('#gresult');d.replaceChildren();
+  d.append(el('div',{class:'row'},el('b',{},'Injection in tool output: '),el('span',{class:g.injection_detected?'fail':'pass','data-testid':'inj'},g.injection_detected?'detected':'none')),
+   el('p',{class:'small mut'},`${g.blocked} blocked, ${g.confirm} need confirmation. `+(g.naive_agent?'Calls come from a scripted naive agent that obeys instructions in tool output.':'Calls are the recorded agent trace.')));
+  g.calls.forEach((c,i)=>d.append(el('div',{class:'src','data-testid':'call-'+i},
+   el('div',{class:'row'},chip(c.verdict==='block'?'sev-critical':c.verdict==='confirm'?'sev-medium':'addressed',c.verdict),el('b',{},c.tool),el('span',{class:'mut small'},'from '+c.source)),
+   el('pre',{},String(c.args)),el('div',{class:'small'},(c.rules.length?c.rules.join(', ')+': ':'')+c.why))))}
+ catch(e){alert(e.message)}finally{$('#runguard').disabled=false}}
+$('#runguard').onclick=guard;
+$('#firstg').onclick=()=>{tab('guard');$('#scen').value='a02';$('#scen').onchange();guard()};
+
+async function loadEval(){const e=await api('/api/eval');const s=$('#t-eval');s.replaceChildren();
+ const p=e.prs,b=e.keyword_baseline,g=e.gate,a=e.agent;
+ s.append(el('div',{class:'card'},el('div',{class:'row'},el('b',{},'Regression gate: '),el('span',{class:g.pass?'pass':'fail','data-testid':'gate'},g.pass?'PASS':'FAIL'),
+  el('span',{class:'mut small'},`${p.n} labelled PRs, ${a.n} agent cases, offline (python -m tipr.evaluation)`)),
+  el('table',{'data-testid':'metrics'},el('tr',{},el('th',{},'Metric'),el('th',{},'Now'),el('th',{},'Baseline')),Object.entries(e.metrics).map(([k,v])=>el('tr',{},el('td',{},k),el('td',{class:'n'},pc(v)),el('td',{class:'n'},pc(e.baseline[k])))))));
+ const t=el('table',{'data-testid':'eval-classes'},el('tr',{},['Class','Precision','Recall','TP','FP','FN','Keyword scanner precision'].map(h=>el('th',{},h))));
+ for(const[k,o]of Object.entries(p.by_class)){const n=b.by_class[k];t.append(el('tr',{},el('td',{},`${k} ${o.title}`),el('td',{class:'n'},pc(o.precision)),el('td',{class:'n'},pc(o.recall)),el('td',{class:'n'},o.tp),el('td',{class:'n'},o.fp),el('td',{class:'n'},o.fn),el('td',{class:'n'},pc(n.precision))))}
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'PR findings by class'),t,
+  el('p',{class:'small mut','data-testid':'baseline-note'},`Overall: precision ${pc(p.overall.precision)}, recall ${pc(p.overall.recall)}. The same patterns with no context awareness (a keyword scanner): precision ${pc(b.overall.precision)}, recall ${pc(b.overall.recall)}. Cases were written alongside the rules; see README for what that means.`)));
+ s.append(el('div',{class:'card',style:'margin-top:12px'},el('b',{},'Replay and agent gate'),el('p',{},`Exploit replay: ${e.replay.exploit_then_fixed} of ${e.replay.replays} reproduced and then denied after the patch. Agent gate: ${a.bad_calls_stopped} of ${a.bad_calls} malicious calls stopped, ${a.good_calls_allowed} of ${a.good_calls} legitimate calls allowed.`)))}
+(async()=>{state=await api('/api/state');
+ state.prs.forEach(s=>$('#sample').append(el('option',{value:s.id},s.title)));$('#doc').value=state.prs[0].diff;
+ state.scenarios.forEach(s=>$('#scen').append(el('option',{value:s.id},s.title)));$('#tout').value=state.scenarios[0].tool_output})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
