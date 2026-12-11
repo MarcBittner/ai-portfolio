@@ -4063,5 +4063,10 @@
     "name": "device-cloud-posture-fix-pr-bot",
     "tag": "For a team that ships wearable therapy devices and keeps their telemetry and therapy session data on AWS, as the IaC security gate in the CI pipeline: it reads the Terraform, maps each security problem to HIPAA and the CIS AWS benchmark, puts the ones on patient data first, writes up the gaps and immediate priorities, and drafts a small fix pull request for each.",
     "url": "https://device-cloud-posture-fix-pr-bot.demo.tanglement.ai"
+  },
+  {
+    "name": "vendor-ai-adoption-review-board",
+    "tag": "An Architecture Review Board intake queue for new apps, vendors and AI tools: written standards checked in code, a model explains each finding, the board approves, consolidates or declines.",
+    "url": "https://vendor-ai-adoption-review-board.demo.tanglement.ai"
   }
 ]
