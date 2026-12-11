@@ -39,10 +39,12 @@ jobs:
       - env:
           GROUP: ${{ matrix.group }}
         run: |
-          failed=""
+          failed=""; i=0
           for p in $GROUP; do
+            i=$((i + 1))
             echo "::group::$p"
-            ( cd "projects/$p" && python -m venv "/tmp/venv-$p" && . "/tmp/venv-$p/bin/activate" \
+            # venv path stays neutral: some projects assert their environment has no test/eval-flavoured names
+            ( cd "projects/$p" && python -m venv "/tmp/v$i" && . "/tmp/v$i/bin/activate" \
               && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
             echo "::endgroup::"
           done
