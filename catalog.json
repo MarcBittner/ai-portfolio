@@ -3983,5 +3983,40 @@
     "name": "clinical-ai-reference-architecture-review",
     "tag": "Checks an AI feature design for a clinical trial data platform (RAG, copilots, agents) against a reference architecture: de-identification, study access and blinding, human review, audit trail, evals, guardrails.",
     "url": "https://clinical-ai-reference-architecture-review.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-assistant-connector-hardening",
+    "tag": "A hardening desk for the connectors, plugins and MCP servers that teams want to add to the company's enterprise AI assistants (Claude, Gemini or ChatGPT style workspaces).",
+    "url": "https://ai-assistant-connector-hardening.demo.tanglement.ai"
+  },
+  {
+    "name": "gcp-secure-delivery-review",
+    "tag": "Security architecture review for a customer-messaging platform on Google Cloud (push, SMS and email delivery services): threat-model the estate, review IAM, segmentation and recovery, and gate CI/CD release plans with policy as code.",
+    "url": "https://gcp-secure-delivery-review.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-order-ledger",
+    "tag": "Payment orders on a double-entry ledger. Money comes in by wire or ACH, goes out by ACH payout, and the ledger is matched against the bank statement at the end of the day.",
+    "url": "https://payment-order-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "rewards-payout-run-desk",
+    "tag": "A business rewards campaign, sent end to end: a company pays survey incentives to 24 people in 8 countries, each redeeming as a gift card, PayPal or a bank transfer.",
+    "url": "https://rewards-payout-run-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "tax-season-capacity-desk",
+    "tag": "A peak-season readiness desk for the engineer who owns the AWS estate of an AI tax-preparation product.",
+    "url": "https://tax-season-capacity-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "voice-ai-feature-release-gate",
+    "tag": "A release gate for AI features built on a speech-to-text API. Before a feature ships, the gate tries three things against it: words a caller speaks that try to hijack the AI once speech-to-text turns them into transcript text (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether transcript search can show one customer another customer's calls.",
+    "url": "https://voice-ai-feature-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "vuln-platform-runbook-agent",
+    "tag": "A page fires on a vulnerability-management platform: the services that ingest scanner results, de-duplicate findings, search assets and sync remediation tickets, running on Kubernetes in AWS and GCP.",
+    "url": "https://vuln-platform-runbook-agent.demo.tanglement.ai"
   }
 ]
