@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor and AI adoption review board</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:#555;margin:0 0 16px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}button:disabled{opacity:.45;cursor:default}
+select,input,textarea{font:inherit;padding:5px;border:1px solid #bbb;border-radius:6px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:12px;margin:10px 0}
+.sev3{border-left:5px solid #c62828}.sev2{border-left:5px solid #ef8f00}.sev1{border-left:5px solid #888}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#e8eaf0;margin-left:6px}
+.blocked{background:#fde8e8;color:#8a1111}.ok{background:#e1f5e5;color:#17692b}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e6ea;padding:4px 6px;text-align:left}
+.tabs button{margin-right:6px}.hide{display:none}pre{white-space:pre-wrap;font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}small{color:#666}
+</style></head><body><main>
+<h1 id="t">Vendor and AI adoption review board</h1><p class="sub" id="tag"></p>
+<div class="row"><select id="case"></select><button id="go">Analyze the sample</button>
+<small id="src"></small></div>
+<div class="tabs" style="margin-top:12px"><button class="alt" data-tab="f">Findings</button><button class="alt" data-tab="d">Data</button>
+<button class="alt" data-tab="a">Audit</button><button class="alt" data-tab="e">Eval</button><button class="alt" data-tab="b">Bring your data</button></div>
+<div id="f"></div><div id="d" class="hide"></div><div id="a" class="hide"></div><div id="e" class="hide"></div>
+<div id="b" class="hide card"><p>Paste a JSON list of items shaped like the Data tab.</p><textarea id="paste" rows="8" style="width:100%"></textarea>
+<button id="pgo">Analyze pasted data</button><p id="perr"></p></div>
+<p><small>All data is synthetic. See the README "Technical details" section for how it works.</small></p>
+<script>
+const sid=crypto.randomUUID();let snap=null;
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})}:undefined);
+ const j=await r.json();if(!r.ok)throw new Error(j.error||j.detail||r.status);return j}
+function tab(n){for(const t of ['f','d','a','e','b'])$(t).classList.toggle('hide',t!==n);if(n==='e')loadEval()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+async function init(){const m=await api('/api/meta');$('t').textContent=m.title;$('tag').textContent=m.tagline;
+ for(const[k,v]of Object.entries(m.cases)){const o=el('option',v);o.value=k;$('case').append(o)}}
+function render(){$('src').textContent=snap.source;const f=$('f');f.replaceChildren();
+ if(!snap.findings.length)f.append(el('div','No open findings.','card ok'));
+ for(const x of snap.findings){const c=el('div','','card sev'+x.severity);
+  c.append(el('b',x.title+' '),el('span',x.subject,'tag'),el('span','priority '+x.priority,'tag'),el('span',x.status,'tag'));
+  if(x.blocked)c.append(el('div','Blocked: '+x.blocked,'tag blocked'));
+  c.append(el('div','Fix: '+x.fix));const ex=el('div','');c.append(ex);
+  const row=el('div','','row');
+  const b1=el('button','Explain','alt');b1.onclick=async()=>{ex.textContent='...';try{const e=await api('/api/explain',{id:x.id});ex.replaceChildren(el('div',e.text),el('small','['+e.label+']'))}catch(err){ex.textContent=err.message}};
+  const who=el('input');who.placeholder='approver name';
+  const b2=el('button','Approve');b2.onclick=()=>act('approve',x.id,{approver:who.value});
+  const b3=el('button','Apply (simulated)','alt');b3.onclick=()=>act('apply',x.id,{});
+  const b4=el('button','Reject','alt');b4.onclick=()=>act('reject',x.id,{approver:who.value});
+  row.append(b1,who,b2,b3,b4);c.append(row);f.append(c)}
+ const d=$('d');d.replaceChildren();const t=el('table'),h=el('tr');
+ for(const k of snap.columns)h.append(el('th',k));t.append(h);
+ for(const it of snap.items){const r=el('tr');for(const k of snap.columns)r.append(el('td',String(it[k]===undefined?'':it[k])));t.append(r)}d.append(t);
+ $('a').replaceChildren(...(snap.audit.length?snap.audit.map(e=>el('pre',`#${e.n} ${e.action} ${e.id} by ${e.who}\n${e.hash}`,'card')):[el('p','No actions yet.')]))}
+async function act(kind,id,extra){try{const r=await api('/api/proposals/'+id+'/'+kind,extra);if(kind==='apply')snap=r;else snap=await api('/api/state?session='+sid)}catch(e){alert(e.message)}
+ if(kind!=='apply')snap=await fetch('/api/state?session='+sid).then(r=>r.json());render()}
+async function loadEval(){const r=await api('/api/eval');const e=$('e');e.replaceChildren();const t=el('table'),h=el('tr');
+ for(const k of['rule','title','tp','fp','fn','precision','recall','f1','pass'])h.append(el('th',k));t.append(h);
+ for(const x of r.rows){const tr=el('tr');for(const k of['rule','title','tp','fp','fn','precision','recall','f1','pass'])tr.append(el('td',String(x[k])));t.append(tr)}
+ e.append(t,el('p',`Fixes re-verified: ${r.fix_verified}/${r.fix_total}. Gate: ${r.pass?'passing':'FAILING'}.`))}
+$('go').onclick=async()=>{snap=await api('/api/analyze',{case:$('case').value});render();tab('f')};
+$('pgo').onclick=async()=>{try{snap=await api('/api/analyze',{items:JSON.parse($('paste').value)});$('perr').textContent='';render();tab('f')}catch(e){$('perr').textContent=e.message}};
+init();
+</script></main><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
