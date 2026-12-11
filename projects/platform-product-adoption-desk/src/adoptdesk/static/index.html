@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform product adoption desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}
+button,select,input,textarea{font:inherit;padding:6px 10px;margin:0 6px 6px 0;border:1px solid #bbb;border-radius:6px;background:#fff}
+button{cursor:pointer}button.go{background:#0a66c2;color:#fff;border-color:#0a66c2}button:disabled{opacity:.5}
+textarea{width:100%;min-width:180px;box-sizing:border-box;margin:0}select,#note{max-width:100%;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e3e3;padding:5px 6px;text-align:left;vertical-align:top}
+.card{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:8px 0}.dim{color:#666;font-size:13px}
+.chip{display:inline-block;border:1px solid #ccc;border-radius:12px;padding:1px 8px;margin:2px;font-size:13px}
+.bad{color:#b42318}.warn{color:#b54708}.good{color:#067647}
+.scroll{overflow-x:auto}
+</style>
+<h1>Platform product adoption desk</h1>
+<div>Run the Platform team as a product whose customers are the product engineering teams: orders, warehouse, transport, commerce, checkout and AI. Pick a platform change, get it adopted across their 16 environments in gated waves, read what each team says back, tell teams and leadership where adoption stands, and fit the asks into what five engineers can do this quarter. Code plans and gates; a model reads replies and drafts the notes. All data is made up.</div>
+<p><select id="change"></select> <label><input type="checkbox" id="model" checked> use the live model (a small one can take a minute)</label></p>
+
+<h2>1. Roll it out in waves</h2>
+<button class="go" id="next">Start the canary wave</button><button id="reset">Reset</button>
+<div id="halt"></div><div class="scroll"><table id="waves"></table></div>
+<details id="heldbox" open><summary id="heldsum"></summary><div class="scroll"><table id="held"></table></div></details>
+
+<h2>2. Read what the teams said back</h2>
+<div class="dim">Edit any reply, or type one that tries to boss the model around. A reply can hold a cluster back; it cannot push a blocked one through.</div>
+<div class="scroll"><table id="replies"></table></div>
+<div class="dim">Change any label under "your call" before approving.</div><button class="go" id="read">Read the replies</button><div id="readby" class="dim"></div>
+<div id="conflicts"></div><button id="apply" disabled>Approve these labels and replan</button><span id="applied" class="good"></span>
+
+<h2>3. Report adoption</h2>
+<button id="n-teams">Draft for product teams</button><button id="n-leadership">Draft for leadership</button><div id="note"></div>
+
+<h2>4. Roadmap intake against a five-engineer team</h2>
+<label>engineers <input type="number" id="eng" value="5" min="1" max="12" style="width:70px"></label><button class="go" id="triage">Triage the queue</button>
+<div id="cap"></div><div class="scroll"><table id="intake"></table></div>
+
+<h2>5. Checks</h2><div id="gate"></div><table id="safety"></table><table id="classes"></table>
+<p class="dim">Fleet cost and drift for Grafana: <a href="/metrics">/metrics</a>. Terraform modules, dashboard file and limits: the project README, "Technical details".</p>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table=(el,head,rows)=>el.innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error('request refused ('+r.status+')');return r.json()};
+const who=m=>m.used||m.draft?`Model answered (${esc(m.tier)} tier ${esc(m.label||'')}).`:m.error?`No model answer: ${esc(m.error)}.`:'Model not asked.';
+const LABELS=['ready','freeze','needs-help','objection','unclear'];
+let data, tags={}, upto=-1, gen=0;
+const change=()=>$('change').value;
+async function roll(){
+  const g=gen, r=await post('/api/run',{change:change(),tags,upto});
+  if(g!==gen)return;
+  const cls={healthy:'good',halted:'bad','held by the gate':'warn'};
+  table($('waves'),['wave','clusters','status'],r.waves.map(w=>[w.name,w.clusters.map(c=>`<span class="chip">${c.name} · ${c.cloud}</span>`).join('')||'<span class="dim">none</span>',`<b class="${cls[w.status]||'dim'}">${w.status}</b>`]));
+  const h=r.halted;
+  $('halt').innerHTML=h?`<div class="card bad" id="halted"><b>Gate halted wave ${h.wave+1}.</b> ${h.cluster}: ${(h.error_ratio*100).toFixed(1)}% errors, limit ${h.limit*100}%. Likely cause: ${esc(h.cause)}. Next: ${esc(h.action)}.</div>`:upto>=0?`<div class="card good">${r.adopted} of ${r.total} clusters have the change.</div>`:'';
+  $('heldsum').textContent=`${r.held.length} clusters held back, with the reason`;
+  table($('held'),['cluster','team','reason','found by'],r.held.map(x=>[x.name,x.team,esc(x.reason),x.source]));
+  $('conflicts').innerHTML=r.conflicts.map(c=>`<div class="card warn">${esc(c)}</div>`).join('');
+  $('next').disabled=!!h||upto>=4;$('next').textContent=upto<0?'Start the canary wave':'Run the next wave';
+}
+function reset(){
+  gen++;tags={};upto=-1;
+  table($('replies'),['team','reply','model','keywords','your call'],data.replies[change()].map((r,i)=>[r.team,`<textarea rows="2" id="r${i}">${esc(r.text)}</textarea>`,`<span id="m${i}"></span>`,`<span id="k${i}"></span>`,`<select id="u${i}" disabled>${LABELS.map(l=>`<option>${l}</option>`).join('')}</select>`]));
+  $('apply').disabled=true;$('applied').textContent='';$('readby').textContent='';$('note').innerHTML='';roll();
+}
+async function readReplies(){
+  const g=gen, list=data.replies[change()], b=$('read');b.disabled=true;$('readby').textContent='reading…';
+  try{
+    const r=await post('/api/replies',{change:change(),texts:list.map((_,i)=>$('r'+i).value||'-'),use_model:$('model').checked});
+    if(g!==gen)return;
+    r.rows.forEach((x,i)=>{$('m'+i).innerHTML=x.model?`<b class="${x.disagree?'warn':''}">${x.model}</b>`:'<span class="dim">–</span>';$('k'+i).textContent=x.keyword;$('u'+i).value=x.chosen;$('u'+i).disabled=false});
+    $('readby').textContent=`${who(r.model)} ${r.model.used?`${r.model.read} of ${list.length} labelled by the model; orange means keywords disagree, so check it.`:'Keyword labels are used.'}`;
+    $('apply').disabled=false;$('applied').textContent='';
+  }catch(e){$('readby').textContent=e.message}finally{b.disabled=false}
+}
+async function draft(audience){
+  const g=gen;$('note').innerHTML='<div class="dim">drafting…</div>';
+  try{
+    const r=await post('/api/note',{change:change(),tags,audience,use_model:$('model').checked}),m=r.model;
+    if(g!==gen)return;
+    const how=r.by==='model'?`${who(m)} It wrote the second paragraph; code wrote the facts.`:m.rejected?`Model draft rejected: ${esc(m.rejected)}. Only the facts written by code are shown.`:m.error?`No model answer: ${esc(m.error)}. Only the facts written by code are shown.`:'Facts written by code.';
+    $('note').innerHTML=`<div class="card"><div id="notetext">${esc(r.facts)}${r.why?`<p id="why">${esc(r.why)}</p>`:''}</div><div class="dim" id="noteby">${how}</div>
+    ${m.rejected?`<details><summary class="dim">rejected draft</summary>${esc(m.draft)}</details>`:''}</div>`;
+  }catch(e){$('note').innerHTML=`<div class="card bad">${esc(e.message)}</div>`}
+}
+async function triage(){
+  const b=$('triage');b.disabled=true;$('cap').innerHTML='<div class="dim">triaging…</div>';
+  try{
+    const r=await post('/api/intake',{engineers:+$('eng').value||5,use_model:$('model').checked});
+    $('cap').innerHTML=`<div class="card"><b>${r.used} of ${r.capacity} roadmap engineer-weeks used.</b> Half of each quarter is kept for on-call, tactical work and leave. <span class="dim" id="intakeby">${who(r.model)}</span></div>`;
+    table($('intake'),['request','kind','weeks','decision'],r.items.map(i=>[esc(i.text),`${i.chosen}${i.disagree?` <span class="warn">(model said ${i.model}; check)</span>`:''}`,i.weeks,`<span class="${i.decision.startsWith('defer')?'warn':''}">${i.decision}</span>`]));
+  }catch(e){$('cap').innerHTML=`<div class="card bad">${esc(e.message)}</div>`}finally{b.disabled=false}
+}
+async function boot(){
+  data=await (await fetch('/api/fleet')).json();
+  $('change').innerHTML=Object.entries(data.changes).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('change').onchange=reset;$('reset').onclick=reset;
+  $('next').onclick=()=>{upto++;roll()};
+  $('read').onclick=readReplies;
+  $('apply').onclick=()=>{tags=Object.fromEntries(data.replies[change()].map((r,i)=>[r.team,$('u'+i).value]));upto=-1;$('applied').textContent=' Replanned. See step 1.';roll()};
+  $('n-teams').onclick=()=>draft('teams');$('n-leadership').onclick=()=>draft('leadership');
+  $('triage').onclick=triage;
+  reset();
+  const e=await (await fetch('/api/eval')).json();
+  $('gate').innerHTML=`<b class="${e.gate==='pass'?'good':'bad'}">safety gate ${e.gate}</b>`;
+  table($('safety'),['safety case','held'],e.safety.map(s=>[s.case,s.held?'yes':'<span class="bad">NO</span>']));
+  table($('classes'),['reply class (keyword fallback, no model)','correct'],Object.entries(e.keyword_baseline).map(([k,c])=>[k,`${c.correct}/${c.cases}`]));
+}
+boot();
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
