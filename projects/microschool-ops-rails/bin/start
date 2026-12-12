@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+PGDATA=${PGDATA_DIR:-/data/pg}
+PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
+if [ ! -f "$PGDATA/PG_VERSION" ]; then
+  mkdir -p "$PGDATA" && chmod 700 "$PGDATA"
+  "$PGBIN/initdb" -D "$PGDATA" -A trust -U app -E UTF8 >/dev/null
+fi
+rm -f "$PGDATA/postmaster.pid"
+"$PGBIN/pg_ctl" -D "$PGDATA" -l /tmp/pg.log -w -o "-k /tmp -c listen_addresses='' -c shared_buffers=64MB -c max_connections=30" start >/dev/null
+"$PGBIN/psql" -h /tmp -U app -d postgres -tc "SELECT 1 FROM pg_database WHERE datname='microschool'" | grep -q 1 \
+  || "$PGBIN/createdb" -h /tmp -U app microschool
+redis-server --port 6379 --bind 127.0.0.1 --dir /tmp --save "" --appendonly no --daemonize yes --logfile /tmp/redis.log >/dev/null
+export SECRET_KEY_BASE=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+bin/rails db:prepare
+bundle exec sidekiq -c 2 -q default > /tmp/sidekiq.log 2>&1 &
+exec bundle exec puma -C config/puma.rb
