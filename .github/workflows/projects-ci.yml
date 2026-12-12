@@ -1264,6 +1264,20 @@ jobs:
       - run: npm test
       - run: npm run eval
 
+  team-agent-leverage-review-ts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/team-agent-leverage-review-ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build:web
+
   terraform-standing-access-gate:
     runs-on: ubuntu-latest
     defaults:
