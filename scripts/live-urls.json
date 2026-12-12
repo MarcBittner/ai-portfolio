@@ -349,6 +349,7 @@
  "embeddable-deal-agent-widget": "https://embeddable-deal-agent-widget.demo.tanglement.ai",
  "api-contract-gate": "https://api-contract-gate.demo.tanglement.ai",
  "api-change-rollout-desk": "https://api-change-rollout-desk.demo.tanglement.ai",
+ "integration-drift-desk": "https://integration-drift-desk.demo.tanglement.ai",
  "risk-agent-eval-gate": "https://risk-agent-eval-gate.demo.tanglement.ai",
  "access-change-pr-gate": "https://access-change-pr-gate.demo.tanglement.ai",
  "phone-request-concierge": "https://phone-request-concierge.demo.tanglement.ai",
