@@ -1,0 +1,22 @@
+{
+  "name": "team-agent-leverage-review-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Honest coding-agent time savings per engineer for a location-intelligence team, and 1:1 briefs a model words but code checks. TypeScript API, Vue 3 front end.",
+  "scripts": {
+    "build:server": "tsc -p tsconfig.json",
+    "build:web": "vite build",
+    "build": "npm run build:server && npm run build:web",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build:server && node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "vue": "^3.5.0" },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@vitejs/plugin-vue": "^5.2.0",
+    "typescript": "~5.7.0",
+    "vite": "^6.0.0"
+  }
+}
