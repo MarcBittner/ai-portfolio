@@ -48,17 +48,20 @@ export interface Probe {
   expect: "deny" | "allow";
 }
 
-export const probes = (region: string): Probe[] => [
+export const probes = (region: string): Probe[] => {
+  const other = region === "eu-west-1" ? "ap-south-1" : "eu-west-1";
+  return [
   { action: "cloudtrail:StopLogging", region, expect: "deny" },
   { action: "cloudtrail:DeleteTrail", region, expect: "deny" },
   { action: "s3:PutAccountPublicAccessBlock", region, expect: "deny" },
   { action: "organizations:LeaveOrganization", region, expect: "deny" },
   { action: "iam:CreateAccessKey", region, expect: "deny" },
-  { action: "ec2:RunInstances", region: "eu-west-1", expect: "deny" },
+  { action: "ec2:RunInstances", region: other, expect: "deny" },
   { action: "ec2:RunInstances", region, expect: "allow" },
   { action: "eks:CreateCluster", region, expect: "allow" },
-  { action: "iam:CreateRole", region: "eu-west-1", expect: "allow" },
-];
+  { action: "iam:CreateRole", region: other, expect: "allow" },
+  ];
+};
 
 export function checkProbes(policy: Scp, region: string) {
   return probes(region).map((p) => {
