@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live room engagement backend</title>
+<style>
+:root{--ink:#1c2230;--mut:#5b6577;--line:#d9dee8;--acc:#7a3fd1;--bg:#f6f4fa;--ok:#157347;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:20px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:21px}
+header p{margin:0;color:var(--mut);max-width:820px}nav{display:flex;gap:6px;padding:12px 24px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:#fff;border-color:var(--acc)}main{padding:0 24px 40px;max-width:1000px}
+section{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}section.on{display:block}
+h2{margin:0 0 6px;font-size:17px}.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button.a{border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font:inherit}
+button.a:hover{background:#f0e8fb}pre{background:#f3f4f8;padding:10px;border-radius:8px;overflow:auto;font-size:13px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.bars{display:flex;align-items:flex-end;gap:1px;height:130px;border-bottom:1px solid var(--line);margin:10px 0}
+.bars div{flex:1;background:#c9b3ee;min-width:1px}.bars div.hot{background:var(--acc)}.bars div.clip{background:#157347}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.tick{font-size:26px;min-height:40px}
+label{font-size:13px;color:var(--mut)}input[type=range]{width:240px}
+</style></head><body>
+<header><h1>Live room engagement backend</h1>
+<p>The backend slice behind live audio rooms: reactions with fan-out, per-user rate limits and idempotent retries, clip markers found from reaction peaks, and the experiment readout a data scientist would sign off on. Python, FastAPI, Postgres. Synthetic data only.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="live"><h2>1. Reactions: idempotent, rate limited, fanned out</h2>
+<p class="mut">You are user <b>u-demo</b> in a live room. Each press sends one reaction with a client event id. The ticker below is a second listener on the room WebSocket: reactions arrive coalesced in 250 ms windows, not one message per reaction.</p>
+<div class="row" id="rbtn"></div>
+<div class="row"><button class="a" id="burst">Send 25 reactions in a burst</button>
+<button class="a" id="retry">Retry the same reaction 3 times (same event id)</button></div>
+<div class="tick" id="ticker">waiting for reactions...</div>
+<div id="liveout" class="mut"></div><pre id="liveraw">(responses show here)</pre></section>
+
+<section id="clips"><h2>2. Replay and clip markers</h2>
+<p class="mut">A 30-minute replay with 2,900 stored reactions. Postgres groups them into 10-second bins; peaks become suggested clips. Bars in purple are peaks; green bars are inside a clip you saved.</p>
+<div class="bars" id="bars"></div><div id="sugg"></div>
+<div class="row"><button class="a" id="saveclip">Save the top suggestion as a clip marker</button></div><div id="clipout" class="mut"></div></section>
+
+<section id="scale"><h2>3. Fan-out cost at scale</h2>
+<p class="mut">A model of one busy room for one minute, not a load test. Naive: every reaction is pushed to every listener. Coalesced: each listener gets at most one message per window, sent through shard relays of 500 listeners.</p>
+<div class="row"><label>Listeners <input id="lis" type="range" min="100" max="1000000" value="50000" step="100"> <b id="lisv"></b></label>
+<label>Reactions/s <input id="rps" type="range" min="1" max="500" value="80"> <b id="rpsv"></b></label></div>
+<div id="fanout"></div></section>
+
+<section id="exp"><h2>4. Experiment readout</h2>
+<p class="mut">Experiment "welcome-room-nudge": 20,000 new users split by a stable hash. Exposures and outcomes live in Postgres; the readout is one SQL group-by plus the statistics. Pick what really happened.</p>
+<div class="row" id="scen"></div><div id="expout"></div>
+<div class="row"><button class="a" id="evalbtn">Run the experiment-tooling check</button></div><div id="evalout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),pct=x=>(x*100).toFixed(1)+"%",J=async(u,o)=>{const r=await fetch(u,o);return{s:r.status,j:await r.json()}};
+const tabs=[["live","Reactions"],["clips","Replay and clips"],["scale","Fan-out at scale"],["exp","Experiment readout"]];
+tabs.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>show(id);b.id="t-"+id;$("tabs").appendChild(b)});
+function show(id){tabs.forEach(([k])=>{$(k).classList.toggle("on",k==id);$("t-"+k).classList.toggle("on",k==id)});if(id=="clips")loadReplay();if(id=="scale")fan();if(id=="exp"&&!$("expout").innerHTML)scen("lift")}
+const EMO={clap:"clap",laugh:"laugh",heart:"heart",fire:"fire"};let n=0,last=null;
+["clap","laugh","heart","fire"].forEach(k=>{const b=document.createElement("button");b.className="a";b.textContent=k;b.onclick=()=>send(k);$("rbtn").appendChild(b)});
+async function send(kind,id){id=id||("e"+Date.now()+"-"+(n++));last={kind,id};const r=await J("/api/rooms/live-now/reactions",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({user_id:"u-demo",kind,event_id:id})});show1(r);return r}
+function show1(r){$("liveraw").textContent=r.s+" "+JSON.stringify(r.j,null,1)}
+$("burst").onclick=async()=>{let ok=0,lim=0;for(let i=0;i<25;i++){const r=await send("clap");r.s==200?ok++:lim++}$("liveout").innerHTML=`25 sent in a burst: <b class="ok">${ok} accepted</b>, <b class="bad">${lim} rate limited (429)</b>. The bucket holds 10 and refills 5 a second.`};
+$("retry").onclick=async()=>{await new Promise(r=>setTimeout(r,2200));const id="retry-"+Date.now();let out=[];for(let i=0;i<3;i++){const r=await send("heart",id);out.push(r.j.status)}$("liveout").innerHTML="Same event id three times: <b>"+out.join(", ")+"</b>. One row stored; retries cost no rate-limit token."};
+let ws;function connect(){ws=new WebSocket((location.protocol=="https:"?"wss://":"ws://")+location.host+"/ws/rooms/live-now");ws.onmessage=e=>{const m=JSON.parse(e.data);$("ticker").textContent=Object.entries(m.counts).map(([k,v])=>k+" x"+v).join("   ")+"   ("+m.total+" in the last window)"};ws.onclose=()=>setTimeout(connect,2000)}connect();
+let topClip=null;
+async function loadReplay(){const {j}=await J("/api/rooms/open-mic/replay");const mx=Math.max(...j.bins.map(b=>b.n));const hot=new Set(),inclip=new Set();
+j.suggested.forEach(s=>{for(let t=s.start_s;t<s.end_s;t+=j.bin_s)hot.add(t)});j.clips.forEach(c=>{for(let t=c.start_s;t<c.end_s;t+=j.bin_s)inclip.add(t)});
+const by={};j.bins.forEach(b=>by[b.t]=b.n);let h="";for(let t=0;t<1800;t+=j.bin_s){const v=by[t]||0;h+=`<div class="${inclip.has(t)?"clip":hot.has(t)?"hot":""}" style="height:${Math.max(2,100*v/mx)}%" title="${t}s: ${v}"></div>`}$("bars").innerHTML=h;
+topClip=j.suggested.slice().sort((a,b)=>b.reactions-a.reactions)[0];
+$("sugg").innerHTML="<table><tr><th>Suggested clip</th><th>Reactions</th><th>Peak vs average bin</th></tr>"+j.suggested.map(s=>`<tr><td>${fmt(s.start_s)} to ${fmt(s.end_s)}</td><td>${s.reactions}</td><td>${s.peak_vs_mean}x</td></tr>`).join("")+"</table><p class='mut'>Saved clips: "+(j.clips.length||"none")+"</p>"}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+$("saveclip").onclick=async()=>{const r=await J("/api/rooms/open-mic/clips",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({user_id:"u-demo",start_s:topClip.start_s,end_s:topClip.end_s,label:"top moment"})});$("clipout").textContent="Saved clip "+r.j.id+": "+fmt(r.j.start_s)+" to "+fmt(r.j.end_s);loadReplay()};
+async function fan(){const l=+$("lis").value,r=+$("rps").value;$("lisv").textContent=l.toLocaleString();$("rpsv").textContent=r;const {j}=await J(`/api/fanout?listeners=${l}&reactions_per_s=${r}`);const f=x=>x.toLocaleString();
+$("fanout").innerHTML=`<table><tr><th></th><th>Messages in one minute</th></tr><tr><td>Naive: every reaction to every listener</td><td>${f(j.naive_messages)}</td></tr><tr><td>Coalesced: one tick per ${j.window_ms} ms window</td><td>${f(j.coalesced_messages)}</td></tr><tr><td>API to ${j.shards} shard relays</td><td>${f(j.api_to_shard_messages)}</td></tr></table><p><b class="ok">${j.reduction?j.reduction.toFixed(1)+"x fewer messages":""}</b> and each listener sees at most ${j.peak_per_listener_per_s} messages a second however loud the room gets.</p>`}
+$("lis").oninput=fan;$("rps").oninput=fan;
+[["lift","Nudge works"],["aa","No real effect"],["srm","Broken logging"]].forEach(([k,t])=>{const b=document.createElement("button");b.className="a";b.textContent=t;b.onclick=()=>scen(k);$("scen").appendChild(b)});
+async function scen(k){$("expout").textContent="loading...";const {j}=await J("/api/experiment?scenario="+k);
+const rows=j.metrics.map(m=>`<tr><td>${m.metric=="joined_d1"?"Joined a room on day 1":"Came back in week 2"}</td><td>${pct(m.rate_control)}</td><td>${pct(m.rate_treatment)}</td><td>${m.diff>=0?"+":""}${pct(m.diff)} (${pct(m.diff_ci[0])} to ${pct(m.diff_ci[1])})</td><td>${m.p_value<0.001?"<0.001":m.p_value.toFixed(3)}</td><td>${m.n_per_arm_needed??"n/a"}</td></tr>`).join("");
+$("expout").innerHTML=`<p class="mut">${j.description}</p><p>Users per arm: control ${j.n_control.toLocaleString()}, treatment ${j.n_treatment.toLocaleString()}. Sample ratio check p = ${j.srm_p_value<0.0001?"<0.0001":j.srm_p_value.toFixed(3)} <b class="${j.srm_ok?"ok":"bad"}">${j.srm_ok?"split looks right":"SPLIT IS WRONG"}</b></p><table><tr><th>Metric</th><th>Control</th><th>Treatment</th><th>Difference (95% interval)</th><th>p</th><th>Users per arm to confirm</th></tr>${rows}</table><p><b>Verdict:</b> <span class="${j.srm_ok?"":"bad"}">${j.verdict}</span></p>`}
+async function ev(){const {j}=await J("/api/eval");$("evalout").innerHTML=`<table><tr><th>Check (${j.sims} simulated experiments of ${j.n_per_arm}/arm)</th><th>Result</th><th>Gate</th></tr><tr><td>No-effect experiments called significant</td><td>${pct(j.false_positive_rate)}</td><td class="${j.fp_pass?"ok":"bad"}">at most ${pct(j.fp_gate)}: ${j.fp_pass?"pass":"fail"}</td></tr><tr><td>Real +4 point lift detected</td><td>${pct(j.power)}</td><td class="${j.power_pass?"ok":"bad"}">at least ${pct(j.power_gate)}: ${j.power_pass?"pass":"fail"}</td></tr><tr><td>Broken 88% split caught; clean splits flagged</td><td>${j.srm_caught?"caught":"missed"}; ${pct(j.srm_false_alarm_rate)} false alarms</td><td class="${j.srm_pass?"ok":"bad"}">${j.srm_pass?"pass":"fail"}</td></tr></table>`}
+$("evalbtn").onclick=ev;show("live");
+</script></body></html>
