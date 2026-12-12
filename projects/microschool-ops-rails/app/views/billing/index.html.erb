@@ -1,0 +1,14 @@
+<h1>Family billing</h1>
+<p class="lede">Tuition charges and payments are ledger entries with a unique key. Running the invoice twice, or replaying a payment, cannot double-charge or double-credit.</p>
+
+<div class="card">
+  <%= form_with url: billing_run_path, class: "inline" do |form| %>
+    <%= form.text_field :month, value: @month, size: 8 %>
+    <%= form.submit "Run monthly invoices" %>
+  <% end %>
+  <div id="invoice-run"><p class="muted">Not run yet in this session.</p></div>
+</div>
+
+<% @families.each do |family| %>
+  <%= render "billing/family", family: family, error: nil, duplicate: nil, key: nil %>
+<% end %>

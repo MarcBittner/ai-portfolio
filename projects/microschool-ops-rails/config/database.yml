@@ -1,0 +1,18 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("PGHOST", "/tmp") %>
+  username: <%= ENV.fetch("PGUSER", "app") %>
+  max_connections: 8
+
+development:
+  <<: *default
+  database: microschool_development
+
+test:
+  <<: *default
+  database: microschool_test
+
+production:
+  <<: *default
+  database: microschool

@@ -1,0 +1,7 @@
+<div id="note-<%= student.id %>" class="note">
+  <% if note %>
+    <%= note.body %> <small class="muted">(<%= note.source == "model" ? "model wording, numbers checked" : "template" %>)</small>
+  <% else %>
+    <span class="muted">No note yet this week.</span>
+  <% end %>
+</div>

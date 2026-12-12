@@ -1,0 +1,43 @@
+<turbo-frame id="detail">
+  <div class="card">
+    <h2><%= @enrollment.student.name %> <span class="<%= status_class(@enrollment.status) %>"><%= @enrollment.status %></span></h2>
+    <p><%= @enrollment.cohort.name %> (ages <%= @enrollment.cohort.min_age %>&ndash;<%= @enrollment.cohort.max_age %>, <%= @enrollment.cohort.seats_taken %>/<%= @enrollment.cohort.seats %> seats) &middot;
+      age <%= @enrollment.student.age_on(Policy::TERM_START) %> on <%= l(Policy::TERM_START, format: :long) %> &middot; <%= @enrollment.student.family.name %> family, balance <%= money(@enrollment.student.family.balance_cents) %></p>
+    <% if @error %><p class="error"><%= @error %></p><% end %>
+
+    <% flags = @enrollment.flags %>
+    <% if flags.empty? %><p class="ok">No rule is triggered. This application can be approved.</p><% end %>
+    <% flags.each do |f| %>
+      <div class="flagbox <%= f[:state] %>">
+        <strong><%= f[:rule] %> &middot; <%= f[:title] %></strong> <span class="flag <%= f[:state] %>"><%= f[:state] %></span>
+        <p><%= f[:text] %></p>
+        <% if f[:waiver] %>
+          <p class="muted">Waived by <%= f[:waiver]["by"] %>: &ldquo;<%= f[:waiver]["reason"] %>&rdquo;</p>
+        <% elsif @enrollment.pending? %>
+          <% if f[:rule] == "R3" %>
+            <%= button_to "Mark records received", decide_enrollment_path(@enrollment), params: { decision: "records_received" } %>
+          <% elsif f[:waivable] %>
+            <%= form_with url: decide_enrollment_path(@enrollment), data: { controller: "reason", reason_min_value: 12 } do |form| %>
+              <%= form.hidden_field :decision, value: "waive" %>
+              <%= form.hidden_field :rule, value: f[:rule] %>
+              <%= form.text_field :reason, placeholder: "Reason (12+ characters)", data: { reason_target: "input", action: "input->reason#check" } %>
+              <%= form.submit "Waive #{f[:rule]}", data: { reason_target: "submit" }, disabled: true %>
+              <small data-reason-target="count"></small>
+            <% end %>
+          <% else %>
+            <p class="muted">Cannot be waived. Waitlist the student below.</p>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if @enrollment.pending? %>
+      <div class="actions">
+        <%= button_to "Approve for #{@enrollment.cohort.name}", approve_enrollment_path(@enrollment), data: { turbo_frame: "_top" }, class: "primary" %>
+        <%= button_to "Waitlist", decide_enrollment_path(@enrollment), params: { decision: "waitlist" }, data: { turbo_frame: "_top" } %>
+        <%= button_to "Decline", decide_enrollment_path(@enrollment), params: { decision: "decline" }, data: { turbo_frame: "_top" } %>
+      </div>
+      <p class="muted">Try Approve first while flags are open: it is refused, and the refusal lands in the audit trail.</p>
+    <% end %>
+  </div>
+</turbo-frame>

@@ -961,6 +961,32 @@ jobs:
       - run: bundle exec rails test
       - run: bundle exec rails db:schema:load eval
 
+  microschool-ops-rails:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/microschool-ops-rails
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/microschool_test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          working-directory: projects/microschool-ops-rails
+      - run: bundle install --jobs 4
+      - run: bin/rails db:create db:schema:load
+      - run: bundle exec rails test
+
   jobsite-offline-sync-desk:
     runs-on: ubuntu-latest
     defaults:

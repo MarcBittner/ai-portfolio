@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Harbor Light Ops: microschool enrollment, attendance and billing</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= stylesheet_link_tag "app" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body class="<%= 'native' if turbo_native_app? %>">
+  <%= turbo_stream_from "school" %>
+  <% unless turbo_native_app? %>
+    <header>
+      <div class="brand">Harbor Light Ops <span>Winter 2027 term &middot; fictional microschool network</span></div>
+      <nav>
+        <%= link_to "Enrollment review", enrollments_path, class: ("on" if controller_name == "enrollments") %>
+        <%= link_to "Attendance", attendance_path, class: ("on" if controller_name == "attendance") %>
+        <%= link_to "Family billing", billing_path, class: ("on" if controller_name == "billing") %>
+        <%= link_to "Audit trail", audit_path, class: ("on" if controller_name == "audit") %>
+      </nav>
+    </header>
+  <% end %>
+  <main>
+    <% if notice %><p class="notice"><%= notice %></p><% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>
