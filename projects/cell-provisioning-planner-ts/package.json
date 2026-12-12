@@ -1,0 +1,16 @@
+{
+  "name": "cell-provisioning-planner-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Change planner for a fleet of Aurora PostgreSQL cells on AWS: per-cell diff, quota and partition checks, blast-radius gate, DR pairs, tenant routing, approval tied to the plan hash.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "eval": "npm run build && node dist/src/evaluate.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "typescript": "~5.7.0", "yaml": "^2.6.0" },
+  "devDependencies": { "@types/node": "^22" }
+}
