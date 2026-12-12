@@ -1278,6 +1278,20 @@ jobs:
       - run: npm test
       - run: npm run build:web
 
+  cell-provisioning-planner-ts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/cell-provisioning-planner-ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval
+
   terraform-standing-access-gate:
     runs-on: ubuntu-latest
     defaults:

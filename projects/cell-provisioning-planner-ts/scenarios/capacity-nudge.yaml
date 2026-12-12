@@ -1,0 +1,16 @@
+title: Small capacity nudge (control)
+blurb: 'Three small changes, sequenced and inside every limit: expect no action.'
+guided: true
+changes:
+  cell-use1-stg:
+    instances.readers.count: 4
+    engine_major: 16
+  cell-gov-e1:
+    instances.readers.count: 4
+  cell-euw2-a:
+    instances.readers.count: 6
+rollout:
+  waves:
+  - - cell-use1-stg
+  - - cell-gov-e1
+    - cell-euw2-a
