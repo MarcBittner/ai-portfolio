@@ -81,6 +81,11 @@ test("SCP simulation denies the protected actions and the wrong region", () => {
   assert.equal(simulate(policy, "iam:CreateRole", "eu-west-1").allowed, true);
 });
 
+test("the SCP probes hold when the approved region is the usual probe region", () => {
+  const p = planOf("Stand up Mug Studio in prod in eu-west-1 with a $40k budget at 99.9%.");
+  assert.ok(p.review.ok, p.review.detail);
+});
+
 test("generated workflow and alert rules are valid YAML", () => {
   const files = render(merge(good, {}).intent);
   const wf = parseYaml(files[".github/workflows/landing-zone.yml"]);
