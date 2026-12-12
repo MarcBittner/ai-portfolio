@@ -1,0 +1,169 @@
+{
+ "bomFormat": "CycloneDX",
+ "specVersion": "1.5",
+ "version": 1,
+ "metadata": {
+  "component": {
+   "type": "firmware",
+   "name": "edge-gateway",
+   "version": "3.4.0"
+  }
+ },
+ "components": [
+  {
+   "type": "library",
+   "bom-ref": "openssl",
+   "name": "openssl",
+   "version": "1.1.1k",
+   "purl": "pkg:generic/openssl@1.1.1k"
+  },
+  {
+   "type": "library",
+   "bom-ref": "zlib",
+   "name": "zlib",
+   "version": "1.2.11",
+   "purl": "pkg:generic/zlib@1.2.11"
+  },
+  {
+   "type": "library",
+   "bom-ref": "libcurl",
+   "name": "libcurl",
+   "version": "7.79.0",
+   "purl": "pkg:generic/libcurl@7.79.0"
+  },
+  {
+   "type": "library",
+   "bom-ref": "log4j-core",
+   "name": "log4j-core",
+   "version": "2.14.1",
+   "purl": "pkg:generic/log4j-core@2.14.1"
+  },
+  {
+   "type": "library",
+   "bom-ref": "spring-webmvc",
+   "name": "spring-webmvc",
+   "version": "5.3.18",
+   "purl": "pkg:generic/spring-webmvc@5.3.18"
+  },
+  {
+   "type": "library",
+   "bom-ref": "mosquitto-client",
+   "name": "mosquitto-client",
+   "version": "2.0.15",
+   "purl": "pkg:generic/mosquitto-client@2.0.15"
+  }
+ ],
+ "vulnerabilities": [
+  {
+   "id": "CVE-2022-0778",
+   "description": "OpenSSL BN_mod_sqrt infinite loop on crafted certificate",
+   "ratings": [
+    {
+     "score": 7.5,
+     "severity": "high"
+    }
+   ],
+   "cwes": [
+    835
+   ],
+   "affects": [
+    {
+     "ref": "openssl"
+    }
+   ],
+   "recommendation": "Upgrade to 1.1.1n or later"
+  },
+  {
+   "id": "CVE-2022-37434",
+   "description": "zlib inflateGetHeader heap over-read",
+   "ratings": [
+    {
+     "score": 9.8,
+     "severity": "critical"
+    }
+   ],
+   "cwes": [
+    787
+   ],
+   "affects": [
+    {
+     "ref": "zlib"
+    }
+   ],
+   "analysis": {
+    "state": "not_affected",
+    "detail": "inflateGetHeader is never called; gzip headers are not parsed"
+   },
+   "recommendation": "Upgrade to 1.2.13"
+  },
+  {
+   "id": "CVE-2022-32221",
+   "description": "libcurl POST reuses a modified request body",
+   "ratings": [
+    {
+     "score": 9.8,
+     "severity": "critical"
+    }
+   ],
+   "cwes": [
+    668
+   ],
+   "affects": [
+    {
+     "ref": "libcurl"
+    }
+   ],
+   "recommendation": "Upgrade to 7.86.0"
+  },
+  {
+   "id": "CVE-2021-44228",
+   "description": "Log4Shell: JNDI lookup remote code execution in log4j-core",
+   "ratings": [
+    {
+     "score": 10.0,
+     "severity": "critical"
+    }
+   ],
+   "cwes": [
+    917
+   ],
+   "properties": [
+    {
+     "name": "cisa-kev",
+     "value": "true"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "log4j-core"
+    }
+   ],
+   "recommendation": "Upgrade to 2.17.1 or later"
+  },
+  {
+   "id": "CVE-2022-22965",
+   "description": "Spring4Shell: data binding remote code execution",
+   "ratings": [
+    {
+     "score": 9.8,
+     "severity": "critical"
+    }
+   ],
+   "cwes": [
+    94
+   ],
+   "properties": [
+    {
+     "name": "cisa-kev",
+     "value": "true"
+    }
+   ],
+   "affects": [
+    {
+     "ref": "spring-webmvc"
+    }
+   ],
+   "recommendation": "Upgrade to 5.3.18 patched build or 5.3.20"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+{
+ "name": "edge-gateway 3.4.0",
+ "blurb": "C++ firmware for an industrial edge gateway with a Java management service. A CI run produced one SARIF file from two analyzers, one CycloneDX SBOM, and one secrets-scan report."
+}
