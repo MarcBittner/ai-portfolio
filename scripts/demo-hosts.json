@@ -17,6 +17,7 @@
  "agent-mcp-prelaunch-review": "A",
  "agent-native-issue-tracker": "A",
  "agent-onsite-rollout-desk": "A",
+ "agent-platform-release-gate-thryv": "B",
  "agent-platform-sdk": "B",
  "agent-registry-control-desk": "A",
  "agent-run-tracing-runbooks": "A",
