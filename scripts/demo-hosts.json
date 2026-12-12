@@ -69,6 +69,7 @@
  "brief-to-board-assistant": "B",
  "broker-submission-desk": "A",
  "build-fleet-ops-assistant": "A",
+ "build-fleet-ops-assistant-wwe": "B",
  "burnrate": "A",
  "captured-guide-agent": "B",
  "card-pack-wallet-ledger": "B",
@@ -362,6 +363,5 @@
  "windows-fleet-rehydrate-desk": "B",
  "windows-patch-rollout-guardian": "A",
  "workforce-access-lifecycle-desk": "A",
- "zero-ticket-tenant-onboarding": "A",
- "build-fleet-ops-assistant-wwe": "A"
+ "zero-ticket-tenant-onboarding": "A"
 }
