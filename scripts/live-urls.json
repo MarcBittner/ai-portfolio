@@ -830,5 +830,6 @@
  "two-cloud-discovery-review": "https://two-cloud-discovery-review.demo.tanglement.ai",
  "agent-mcp-prelaunch-review": "https://agent-mcp-prelaunch-review.demo.tanglement.ai",
  "fund-flyer-claim-review-rails": "https://fund-flyer-claim-review-rails.demo.tanglement.ai",
- "payments-slo-desk-azure": "https://payments-slo-desk-azure.demo.tanglement.ai"
+ "payments-slo-desk-azure": "https://payments-slo-desk-azure.demo.tanglement.ai",
+ "team-agent-leverage-review-ts": "https://team-agent-leverage-review-ts.demo.tanglement.ai"
 }
