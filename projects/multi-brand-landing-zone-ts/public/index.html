@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing zone planner: Pulumi TypeScript for new AWS accounts</title>
+<style>
+:root{--bg:#0f1319;--card:#171d26;--line:#2a3341;--ink:#e8edf4;--dim:#93a0b4;--ok:#56c98a;--bad:#ff7b72;--warn:#e8b84a;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+button{background:#222b38;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.p{background:var(--acc);border-color:var(--acc);color:#07101f;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+textarea,input{width:100%;background:#0b0f14;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}input{width:160px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.badge{border:1px solid var(--line);border-radius:99px;padding:1px 8px;font-size:12px;color:var(--dim)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:340px;overflow:auto;font-size:12px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:60px;margin:8px 0}.spark i{flex:1;background:var(--acc);min-height:1px}
+</style></head><body><main>
+<h1>Landing zone planner for new AWS accounts</h1>
+<div class="dim">A fictional company runs two brands on AWS and is adding a third. Describe the new account in plain words. A TypeScript service plans it, checks it against the organization guardrails (SCPs), the region list, the availability target and the monthly budget, and writes the Pulumi TypeScript programs that would build it. A person approves before anything is applied. Nothing touches a real cloud.</div>
+
+<h2>1. Ask for a brand</h2>
+<div class="card">
+ <div class="bar" id="samples"></div>
+ <div class="bar"><textarea id="req" rows="3" maxlength="600" aria-label="request"></textarea></div>
+ <div class="bar"><button class="p" id="plan">Plan it</button><span class="dim" id="busy"></span></div>
+</div>
+<div id="result" hidden>
+ <div class="card"><b>What was read from the request</b> <span class="badge" id="tier"></span><div class="scroll"><table id="intent"></table></div><div class="warn" id="rejected"></div></div>
+ <h2>2. Gates</h2><div class="card scroll"><table id="gates"></table></div>
+ <div class="card"><b id="chg"></b><div class="bar"><input id="who" value="reviewer" maxlength="40" aria-label="approver"><button id="approve">Approve</button><button id="apply">Apply with pulumi up (simulated)</button><span class="bad" id="err"></span></div><div class="scroll"><table id="audit"></table></div><div class="dim" id="chain"></div></div>
+ <h2>3. Generated Pulumi programs</h2><div class="card"><b>Program and guardrail checks</b> <span class="dim">(TypeScript compiler API over the generated code, plus SCP simulation)</span><div class="scroll"><table id="review"></table></div></div><div class="card"><div class="bar" id="tabs"></div><pre id="file"></pre></div>
+</div>
+
+<h2>4. Checkout SLO alerts</h2>
+<div class="card"><div class="dim">Pick an incident shape. The same burn-rate table drives the Prometheus rules in the generated files and this evaluator. The model only writes the note.</div>
+ <div class="bar" id="scen"></div><div id="alert"></div></div>
+
+<h2>5. Eval</h2>
+<div class="card"><button id="evalbtn">Run the offline eval</button><div class="scroll" id="evalbox"></div></div>
+<p class="dim">How it works: <a style="color:var(--acc)" href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/multi-brand-landing-zone-ts#technical-details">technical details</a>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const sid=(crypto.randomUUID?crypto.randomUUID():'s'+Date.now()+Math.random().toString(36).slice(2));
+let change=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.error==='string'?j.error:'request failed ('+r.status+')');return j}
+function rows(table,head,data){table.textContent='';const h=el('tr');head.forEach(x=>h.append(el('th','',x)));table.append(h);
+ data.forEach(r=>{const tr=el('tr');r.forEach(c=>{const [v,cls]=Array.isArray(c)&&c.length===2&&c[1]&&String(c[1]).startsWith('=')?[c[0],c[1].slice(1)]:[c,''];tr.append(el('td',cls,String(v)))});table.append(tr)})}
+function showChange(j){change=j.change;const s=change.status;$('chg').textContent=change.id+' · '+change.brand+' · '+s+(s==='blocked'?' by '+change.blocked_by.join(', '):'');
+ $('chg').className=s==='blocked'?'bad':s==='applied'?'ok':'';$('approve').disabled=s!=='proposed';$('apply').disabled=s==='blocked'||s==='applied';
+ rows($('audit'),['#','actor','action','target','hash'],j.audit.map(e=>[e.seq,e.actor,e.action,e.target,e.hash.slice(0,12)]));$('chain').textContent=j.chain_ok?'hash chain verified':'HASH CHAIN BROKEN'}
+$('plan').onclick=async()=>{$('plan').disabled=true;$('busy').textContent='Asking the model (a small CPU model can take 20 seconds)…';$('err').textContent='';
+ try{const j=await api('/api/plan',{session:sid,request:$('req').value});$('result').hidden=false;$('busy').textContent='';
+  $('tier').textContent=j.model.tier+' · '+j.model.label;
+  rows($('intent'),['field','value','read by'],Object.entries(j.intent).map(([k,v])=>[k,Array.isArray(v)?v.join(', '):v,j.source[k]]));
+  $('rejected').textContent=j.rejected.length?'Model values dropped because the request does not say them: '+j.rejected.join('; '):'';
+  rows($('gates'),['gate','result','why'],j.gates.map(g=>[g.title,[g.ok?'pass':'BLOCK',g.ok?'=ok':'=bad'],g.detail]));
+  rows($('review'),['file','rule','result','detail'],j.review.findings.map(f=>[f.file,f.rule,[f.ok?'pass':'FAIL',f.ok?'=ok':'=bad'],f.detail]).concat(j.review.probes.map(p=>['SCP simulation',p.action+' in '+p.region,[p.ok?'pass':'FAIL',p.ok?'=ok':'=bad'],'expected '+p.expect+', got '+p.got+(p.by?' ('+p.by+')':'')])));
+  showChange(j);
+  const tabs=$('tabs');tabs.textContent='';Object.keys(j.files).forEach((name,i)=>{const b=el('button','',name);b.onclick=()=>{[...tabs.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');$('file').textContent=j.files[name]};tabs.append(b);if(!i)b.click()});
+ }catch(e){$('busy').textContent=e.message}$('plan').disabled=false};
+const act=kind=>async()=>{$('err').textContent='';try{showChange(await api('/api/changes/'+change.id+'/'+kind,{session:sid,approver:$('who').value||'reviewer'}))}catch(e){$('err').textContent=e.message}};
+$('approve').onclick=act('approve');$('apply').onclick=act('apply');
+async function runAlert(id,btn){[...$('scen').children].forEach(c=>c.classList.remove('on'));btn.classList.add('on');const box=$('alert');box.textContent='Evaluating…';
+ try{const j=await api('/api/alerts',{scenario:id});box.textContent='';
+  const sev=j.severity==='page'?'bad':j.severity==='ticket'?'warn':'ok';
+  box.append(el('h3',sev,j.brand+': '+(j.severity==='none'?'no alert':j.severity.toUpperCase())+' · '+j.budget_spent_pct+'% of the 30-day error budget used'));
+  const sp=el('div','spark');sp.title='error ratio per hour, last 48 hours';const max=Math.max(...j.hourly_error_pct,1);j.hourly_error_pct.forEach(v=>{const i=el('i');i.style.height=(v/max*100)+'%';sp.append(i)});box.append(sp,el('div','dim','error ratio per hour, last 48 hours (SLO '+j.slo+'%)'));
+  const w=el('div','scroll'),t=el('table');rows(t,['rule','threshold','long window burn','short window burn','state'],j.checks.map(c=>[c.severity+' '+c.long+' + '+c.short,c.factor+'x',c.long_burn+'x',c.short_burn+'x',[c.firing?'firing':'quiet',c.firing?'=bad':'=dim']]));w.append(t);box.append(w);
+  const n=el('p','',j.note.text+' ');n.append(el('span','badge',j.note.tier+' · '+j.note.label));box.append(n)}catch(e){box.textContent=e.message}}
+$('evalbtn').onclick=async()=>{const j=await api('/api/eval');const b=$('evalbox');b.textContent='';
+ const a=el('table'),g=el('table'),s=el('table');
+ rows(a,['parser field','accuracy'],Object.entries(j.parser_accuracy).concat([['generated programs clean',j.generated_programs_clean]]));
+ rows(g,['gate','caught','false block','missed'],Object.entries(j.gates).map(([k,v])=>[k,v.caught,v.false_block,v.missed]));
+ rows(s,['incident','expected','got'],j.alerts.map(x=>[x.scenario,x.expected,x.got]));
+ b.append(el('p','dim',j.cases+' hand-labelled requests: parser, gates and generated-program review only (no model).'),a,g,s,el('p',j.passed?'ok':'bad','Regression gate: '+(j.passed?'PASS':'FAIL')))};
+(async()=>{const j=await api('/api/samples');
+ j.samples.forEach((x,i)=>{const b=el('button','',x.title);b.onclick=()=>{$('req').value=x.request;[...$('samples').children].forEach(c=>c.classList.remove('on'));b.classList.add('on')};$('samples').append(b);if(!i)b.click()});
+ j.scenarios.forEach(x=>{const b=el('button','',x.title);b.onclick=()=>runAlert(x.id,b);$('scen').append(b)})})();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
