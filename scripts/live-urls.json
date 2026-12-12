@@ -831,5 +831,7 @@
  "agent-mcp-prelaunch-review": "https://agent-mcp-prelaunch-review.demo.tanglement.ai",
  "fund-flyer-claim-review-rails": "https://fund-flyer-claim-review-rails.demo.tanglement.ai",
  "payments-slo-desk-azure": "https://payments-slo-desk-azure.demo.tanglement.ai",
- "team-agent-leverage-review-ts": "https://team-agent-leverage-review-ts.demo.tanglement.ai"
+ "team-agent-leverage-review-ts": "https://team-agent-leverage-review-ts.demo.tanglement.ai",
+ "diligence-memo-agent-ts": "https://diligence-memo-agent-ts.demo.tanglement.ai",
+ "multi-brand-landing-zone-ts": "https://multi-brand-landing-zone-ts.demo.tanglement.ai"
 }
