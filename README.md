@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 842](https://img.shields.io/badge/projects-842-blueviolet)](#live-demos)
+[![Projects: 843](https://img.shields.io/badge/projects-843-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 843 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 846 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -160,7 +160,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 843 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 846 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1013,6 +1013,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 838 | **agent-mcp-prelaunch-review** | An AI agent is about to ship. Before it does, someone has to answer: which tools may it call, which MCP servers and connectors stand behind those tools, what data can it see, and what happens when it reads text written by an attacker. | FastAPI · UI · LLM | [open ↗](https://agent-mcp-prelaunch-review.demo.tanglement.ai) | [README](projects/agent-mcp-prelaunch-review/README.md) |
 | 839 | **fund-flyer-claim-review-rails** | AI can write more marketing than a compliance team can read. For an asset manager, each sentence of a flyer has to be checked against the firm's marketing policy, a person has to decide on every flag, and later someone has to show who approved what and why. | Ruby on Rails · UI · LLM | [open ↗](https://fund-flyer-claim-review-rails.demo.tanglement.ai) | [README](projects/fund-flyer-claim-review-rails/README.md) |
 | 840 | **payments-slo-desk-azure** | Variant of payments-error-budget-desk for a payments platform that runs on Azure Container Apps and App Service. | FastAPI · UI · LLM | [open ↗](https://payments-slo-desk-azure.demo.tanglement.ai) | [README](projects/payments-slo-desk-azure/README.md) |
+| 841 | **diligence-memo-agent-ts** | Precision search over private-capital deal documents, written in TypeScript. Ask a bundle of fund documents for a term and you get the exact page and the exact words behind the answer. | Next.js · UI | [open ↗](https://diligence-memo-agent-ts.demo.tanglement.ai) | [README](projects/diligence-memo-agent-ts/README.md) |
+| 842 | **multi-brand-landing-zone-ts** | A company that runs several brands on AWS wants to add one more. You describe the new account in plain words. | Python · UI · LLM | [open ↗](https://multi-brand-landing-zone-ts.demo.tanglement.ai) | [README](projects/multi-brand-landing-zone-ts/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

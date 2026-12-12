@@ -4228,5 +4228,15 @@
     "name": "team-agent-leverage-review-ts",
     "tag": "Variant of team-agent-leverage-review for a location-intelligence team: TypeScript/Node API and a Vue 3 page; time saved per engineer with rework counted, claim vs measurement, 1:1 briefs a model words but code checks.",
     "url": "https://team-agent-leverage-review-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "diligence-memo-agent-ts",
+    "tag": "Precision search over private-capital deal documents, written in TypeScript. Ask a bundle of fund documents for a term and you get the exact page and the exact words behind the answer.",
+    "url": "https://diligence-memo-agent-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-brand-landing-zone-ts",
+    "tag": "A company that runs several brands on AWS wants to add one more. You describe the new account in plain words.",
+    "url": "https://multi-brand-landing-zone-ts.demo.tanglement.ai"
   }
 ]
