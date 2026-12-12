@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 846](https://img.shields.io/badge/projects-846-blueviolet)](#live-demos)
+[![Projects: 847](https://img.shields.io/badge/projects-847-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 850 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 851 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 850 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 851 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1021,6 +1021,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 844 | **phi-database-terraform-gate-ts** | A Terraform merge-queue gate for a HIPAA Postgres database, in TypeScript and NestJS: ejects changes that would expose or lose patient data, drafts and re-checks the fix, and waits for approval. | NestJS · TypeScript · UI | [open ↗](https://phi-database-terraform-gate-ts.demo.tanglement.ai) | [README](projects/phi-database-terraform-gate-ts/README.md) |
 | 845 | **agent-platform-release-gate-thryv** | AI platform release desk for a staff platform role: a governed data pipeline, an agentic triage workflow, an eval-gated release with canary and rollback, and per-tenant cost metering. | FastAPI · UI · LLM | [open ↗](https://agent-platform-release-gate-thryv.demo.tanglement.ai) | [README](projects/agent-platform-release-gate-thryv/README.md) |
 | 846 | **build-fleet-ops-assistant-wwe** | A build-farm operations assistant for a AAA game studio: Jenkins agents on Windows and Linux, Perforce changelists, and compile, link, shader/cook and disk/agent failures grouped by root cause, with Puppet, PowerShell and Bash fixes behind a blast-radius gate. | FastAPI · UI · LLM | [open ↗](https://build-fleet-ops-assistant-wwe.demo.tanglement.ai) | [README](projects/build-fleet-ops-assistant-wwe/README.md) |
+| 847 | **integration-drift-desk** | A native customer-facing integration breaks the day the partner CRM renames a field. This app takes a proposed change to a partner API (TypeScript on Node, no dependencies) and answers, before any customer notices: which customer integrations break on schema drift, how to roll the fix out, and what the factory must refuse. | Python · UI · LLM | [open ↗](https://integration-drift-desk.demo.tanglement.ai) | [README](projects/integration-drift-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
