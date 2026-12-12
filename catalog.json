@@ -4248,5 +4248,10 @@
     "name": "cell-provisioning-planner-ts",
     "tag": "A change planner for a fleet of Aurora PostgreSQL cells on AWS, written in TypeScript: per-cell diff, blast radius, DR pairs, tenant routing and approval tied to the plan hash.",
     "url": "https://cell-provisioning-planner-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "phi-database-terraform-gate-ts",
+    "tag": "A Terraform merge-queue gate for a HIPAA Postgres database, in TypeScript and NestJS: ejects changes that would expose or lose patient data, drafts and re-checks the fix, and waits for approval.",
+    "url": "https://phi-database-terraform-gate-ts.demo.tanglement.ai"
   }
 ]

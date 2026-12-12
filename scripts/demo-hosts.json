@@ -239,6 +239,7 @@
  "pharma-feed-incident-desk": "A",
  "pharmacy-claim-reject-desk": "A",
  "phi-database-terraform-gate": "B",
+ "phi-database-terraform-gate-ts": "B",
  "phone-request-concierge": "A",
  "pipe-inspection-review": "B",
  "pitr-recovery-drill-desk": "B",

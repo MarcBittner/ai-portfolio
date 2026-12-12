@@ -664,6 +664,7 @@
  "health-agent-merge-gate": "https://health-agent-merge-gate.demo.tanglement.ai",
  "single-tenant-launch-review": "https://single-tenant-launch-review.demo.tanglement.ai",
  "phi-database-terraform-gate": "https://phi-database-terraform-gate.demo.tanglement.ai",
+ "phi-database-terraform-gate-ts": "https://phi-database-terraform-gate-ts.demo.tanglement.ai",
  "cloud-baseline-evidence-checker": "https://cloud-baseline-evidence-checker.demo.tanglement.ai",
  "two-cloud-golden-path": "https://two-cloud-golden-path.demo.tanglement.ai",
  "class-booking-delivery-review": "https://class-booking-delivery-review.demo.tanglement.ai",
