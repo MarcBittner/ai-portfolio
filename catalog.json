@@ -4268,5 +4268,10 @@
     "name": "build-fleet-ops-assistant-wwe",
     "tag": "A build-farm operations assistant for a AAA game studio: Jenkins agents on Windows and Linux, Perforce changelists, and compile, link, shader/cook and disk/agent failures grouped by root cause, with Puppet, PowerShell and Bash fixes behind a blast-radius gate.",
     "url": "https://build-fleet-ops-assistant-wwe.demo.tanglement.ai"
+  },
+  {
+    "name": "integration-drift-desk",
+    "tag": "A native customer-facing integration breaks the day the partner CRM renames a field. This app takes a proposed change to a partner API (TypeScript on Node, no dependencies) and answers, before any customer notices: which customer integrations break on schema drift, how to roll the fix out, and what the factory must refuse.",
+    "url": "https://integration-drift-desk.demo.tanglement.ai"
   }
 ]
