@@ -4258,5 +4258,10 @@
     "name": "agent-platform-release-gate-thryv",
     "tag": "AI platform release desk for a staff platform role: a governed data pipeline, an agentic triage workflow, an eval-gated release with canary and rollback, and per-tenant cost metering.",
     "url": "https://agent-platform-release-gate-thryv.demo.tanglement.ai"
+  },
+  {
+    "name": "build-fleet-ops-assistant-wwe",
+    "tag": "A build-farm operations assistant for a AAA game studio: Jenkins agents on Windows and Linux, Perforce changelists, and compile, link, shader/cook and disk/agent failures grouped by root cause, with Puppet, PowerShell and Bash fixes behind a blast-radius gate.",
+    "url": "https://build-fleet-ops-assistant-wwe.demo.tanglement.ai"
   }
 ]
