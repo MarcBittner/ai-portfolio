@@ -4253,5 +4253,10 @@
     "name": "phi-database-terraform-gate-ts",
     "tag": "A Terraform merge-queue gate for a HIPAA Postgres database, in TypeScript and NestJS: ejects changes that would expose or lose patient data, drafts and re-checks the fix, and waits for approval.",
     "url": "https://phi-database-terraform-gate-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-platform-release-gate-thryv",
+    "tag": "AI platform release desk for a staff platform role: a governed data pipeline, an agentic triage workflow, an eval-gated release with canary and rollback, and per-tenant cost metering.",
+    "url": "https://agent-platform-release-gate-thryv.demo.tanglement.ai"
   }
 ]

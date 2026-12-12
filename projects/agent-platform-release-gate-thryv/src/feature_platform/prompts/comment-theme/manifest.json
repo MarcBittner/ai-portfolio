@@ -1,0 +1,7 @@
+{
+  "feature": "comment-theme",
+  "production": "v1",
+  "pins": {
+    "pine-logistics": "v1"
+  }
+}

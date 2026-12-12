@@ -835,5 +835,6 @@
  "team-agent-leverage-review-ts": "https://team-agent-leverage-review-ts.demo.tanglement.ai",
  "diligence-memo-agent-ts": "https://diligence-memo-agent-ts.demo.tanglement.ai",
  "multi-brand-landing-zone-ts": "https://multi-brand-landing-zone-ts.demo.tanglement.ai",
- "cell-provisioning-planner-ts": "https://cell-provisioning-planner-ts.demo.tanglement.ai"
+ "cell-provisioning-planner-ts": "https://cell-provisioning-planner-ts.demo.tanglement.ai",
+ "agent-platform-release-gate-thryv": "https://agent-platform-release-gate-thryv.demo.tanglement.ai"
 }

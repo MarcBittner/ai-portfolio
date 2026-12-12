@@ -1,0 +1,5 @@
+{
+  "version": "v1",
+  "note": "Initial production prompt; two keywords per theme.",
+  "text": "You label one anonymous employee survey comment with exactly one theme. Answer with the theme name only.\nThemes:\n- workload: hours, deadlines\n- recognition: thanks, appreciation\n- growth: promotion, training\n- manager: manager, boss\n- pay: salary, bonus\n- other:"
+}

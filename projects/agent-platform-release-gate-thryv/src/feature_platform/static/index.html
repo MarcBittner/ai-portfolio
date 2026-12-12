@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI platform release desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#1b2a41;color:#fff;padding:14px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d3e3;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:16px 24px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{margin:0 0 8px;font-size:16px}.step{color:#52616f;font-size:13px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff3;vertical-align:top}
+button{font:inherit;padding:5px 12px;border:1px solid #3b5b8c;background:#3b5b8c;color:#fff;border-radius:5px;cursor:pointer}
+button.sec{background:#fff;color:#3b5b8c}button:disabled{opacity:.5;cursor:default}
+textarea,select,input{font:inherit;border:1px solid #c5ccd6;border-radius:5px;padding:5px}textarea{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}.production{background:#d6f0dc;color:#14602b}.candidate{background:#e8edf5;color:#2c4160}.retired{background:#eee;color:#666}
+.ok{color:#14602b}.bad{color:#a4262c}.warn{color:#9a6700}.muted{color:#66727f;font-size:13px}
+.bar{background:#e8edf5;border-radius:4px;height:10px;width:120px;display:inline-block;vertical-align:middle}.bar i{display:block;height:10px;border-radius:4px;background:#3b5b8c}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}.card{border:1px solid #dde1e7;border-radius:6px;padding:8px 12px;margin-top:8px;background:#fafbfc}
+</style></head><body>
+<header><h1>AI platform release desk</h1><p>The path from raw data to a released agent workflow: a governed data pipeline, an agentic triage run that routes work to owners, an eval gate on every release, canary and rollback, and per-tenant cost metering. All data is made up.</p></header>
+<main>
+<section><h2>Try it in three minutes</h2><p class="step">0. Open <b>0 · Data pipeline</b> and <b>Run the agent workflow</b>: the production prompt routes only part of the clean rows to the right owner. 1. Press <b>Run gate</b> on v2: it passes, then <b>Canary on delta-retail</b>, run the workflow, then <b>Promote</b>; <b>Roll back</b> restores the old version. 2. Run the gate on v3: it is blocked, with the reasons. 3. In "Classify", pick a tenant and press Classify: the tenant pinned to v1 keeps the old prompt. 4. In "Metering", press <b>Replay a week of traffic</b>: one tenant hits its budget and is throttled.</p></section>
+
+<section><h2>0 · Data pipeline and agent workflow</h2>
+<p class="step">Raw feed: 15 records from three tenants. The pipeline enforces a schema, a source allow-list, tenant access, de-duplication and PII masking before the agent sees a row. The agent then labels each row with its tenant's prompt version, routes it to an owning team and drafts a digest.</p>
+<div class="row"><button id="pipe" class="sec">Show the pipeline result</button><button id="wf">Run the agent workflow</button></div>
+<div id="pipeout"></div><div id="wfout"></div></section>
+
+<section><h2>1 · Prompt registry, release gate, canary and rollback</h2>
+<p class="step" id="gateinfo"></p>
+<div class="row"><button class="sec" id="rb">Roll back the last release</button><span class="muted" id="hist"></span></div>
+<table id="vers"><thead><tr><th>Version</th><th>Status</th><th>Note</th><th>Gate</th><th></th></tr></thead><tbody></tbody></table>
+<div id="report"></div>
+<div class="card"><b>New version</b> <span class="muted">(edit the theme definitions, then run the gate)</span>
+<textarea id="newtext" rows="9"></textarea>
+<div class="row"><input id="newnote" placeholder="what changed" size="40"><button id="mk">Save as new version</button></div></div>
+</section>
+
+<section><h2>2 · Classify a comment as a tenant</h2>
+<div class="row"><select id="tenant"></select><select id="sample"></select><label><input type="checkbox" id="live"> use the live model</label></div>
+<textarea id="comment" rows="2"></textarea>
+<div class="row"><button id="go">Classify</button><span class="muted" id="tenantinfo"></span></div>
+<div id="result"></div></section>
+
+<section><h2>3 · Per-tenant metering</h2>
+<p class="step" id="priceinfo"></p>
+<div class="row"><button id="sim">Replay a week of traffic</button><button class="sec" id="reset">Reset demo</button></div>
+<table id="usage"><thead><tr><th>Tenant</th><th>Prompt pin</th><th>Calls</th><th>Throttled</th><th>Tokens in/out</th><th>Cost (USD)</th><th>Budget used</th></tr></thead><tbody></tbody></table>
+<div class="card"><b>Tenant view</b> <span class="muted">a tenant key only unlocks that tenant's own numbers</span>
+<div class="row"><select id="tkey"></select><button class="sec" id="own">Read with its key</button><button class="sec" id="other">Read the next tenant with that key</button></div><pre id="tout" class="muted"></pre></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let S=null,KEYS={};
+async function api(p,m='GET',b){const r=await fetch(p,{method:m,headers:{'content-type':'application/json',...(b&&b.__h||{})},body:b&&!b.__h?JSON.stringify(b):undefined});let j={};try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
+const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function checks(rep){return rep.checks.map(c=>`<div class="${c.pass?'ok':'bad'}">${c.pass?'PASS':'FAIL'} · ${esc(c.name)}: ${esc(c.detail)}</div>`).join('')}
+function reportHtml(rep){const rc=Object.entries(rep.recall).map(([k,v])=>`${k} ${v.toFixed(2)}`).join(' · ');
+ return `<div class="card"><b>Gate report for ${rep.version}</b> (${rep.hash}) vs ${rep.baseline||'nothing: it is production'} <div class="${rep.passed?'ok':'bad'}"><b>${rep.passed?'PASSED: may be promoted':'BLOCKED: cannot be promoted'}</b></div>${checks(rep)}<div class="muted">recall per theme: ${rc}</div>${rep.wrong.length?`<details><summary>${rep.wrong.length} wrong labels</summary>${rep.wrong.map(w=>`<div class="muted">"${esc(w.comment)}" is ${w.gold}, got ${w.predicted}</div>`).join('')}</details>`:''}<div class="row"><button class="sec" onclick="liveCheck('${rep.version}')">Spot-check on the live model</button></div><div id="lc-${rep.version}"></div></div>`}
+async function load(){S=(await api('/api/state')).j;KEYS=(await api('/api/tenant-keys')).j;draw();await drawUsage()}
+function draw(){const g=S.gate;$('#gateinfo').textContent=`Gate: accuracy ≥ ${g.accuracy_floor} on ${g.labelled_cases} labelled comments, no theme loses more than ${g.max_class_drop} recall against production, prompt tokens ≤ ${g.max_token_growth}x production. The decision uses the offline reference model; ${S.gateway?'the live model is available for a spot check':'no gateway is configured here'}.`;
+ $('#vers tbody').innerHTML=S.versions.map(v=>`<tr><td><b>${v.version}</b> <span class="muted">${v.hash}</span></td><td><span class="pill ${v.status}">${v.status}</span></td><td>${esc(v.note)}<br><a href="#" onclick="edit('${v.version}');return false">edit a copy</a></td><td>${v.report?`<span class="${v.report.passed?'ok':'bad'}">${v.report.passed?'passed':'blocked'} · acc ${v.report.accuracy.toFixed(2)}</span>`:'<span class="muted">not run</span>'}</td><td><button class="sec" onclick="runGate('${v.version}')">Run gate</button> <button class="sec" onclick="canary('${v.version}')" ${v.status==='production'?'disabled':''}>Canary on delta-retail</button> <button onclick="promote('${v.version}')" ${v.status==='production'?'disabled':''}>Promote</button></td></tr>`).join('');
+ if(!$('#newtext').value)$('#newtext').value=S.versions[1].text;$('#tenant').innerHTML=S.tenants.map(t=>`<option>${t.tenant}</option>`).join('');$('#tkey').innerHTML=$('#tenant').innerHTML;
+ $('#sample').innerHTML=S.samples.map((s,i)=>`<option value="${i}">sample ${i+1}</option>`).join('');$('#comment').value=S.samples[0];
+ hist();$('#priceinfo').textContent=`Every call is metered at a reference list price of $${S.price.in_per_m}/1M input and $${S.price.out_per_m}/1M output tokens, whichever tier answered; actual spend in this demo is $0.`;tinfo()}
+function hist(){$('#hist').textContent='Release log: '+S.history.map(h=>`${h.event} ${h.version}${h.tenant?' on '+h.tenant:''}`).join(' → ')}
+function tinfo(){const t=S.tenants.find(x=>x.tenant===$('#tenant').value);if(t)$('#tenantinfo').textContent=`${t.tenant} uses prompt ${t.effective}${t.pin?' (pinned)':' (follows production)'}, budget $${t.budget.toFixed(2)}`}
+async function drawUsage(){const u=(await api('/api/usage')).j;S=(await api('/api/state')).j;tinfo();
+ $('#usage tbody').innerHTML=u.by_tenant.map(r=>{const t=S.tenants.find(x=>x.tenant===r.tenant);const cls=r.used_pct>=100?'bad':r.used_pct>=80?'warn':'ok';return `<tr><td>${r.tenant}</td><td>${t.effective}${t.pin?' (pinned)':''} <a href="#" onclick="pin('${r.tenant}');return false">${t.pin?'unpin':'pin to v1'}</a></td><td>${r.calls}</td><td>${r.throttled}</td><td>${r.prompt_tokens}/${r.completion_tokens}</td><td>$${r.cost_usd.toFixed(4)}</td><td class="${cls}"><span class="bar"><i style="width:${Math.min(100,r.used_pct)}%"></i></span> ${r.used_pct}%${r.used_pct>=100?' · throttled':''}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No traffic yet. Classify a comment or replay a week.</td></tr>'}
+async function runGate(v){const r=await api(`/api/versions/${v}/gate`,'POST');$('#report').innerHTML=reportHtml(r.j);await load();$('#report').innerHTML=reportHtml(r.j)}
+async function promote(v){const r=await api(`/api/versions/${v}/promote`,'POST');await load();$('#report').insertAdjacentHTML('afterbegin',`<div class="card ${r.ok?'ok':'bad'}"><b>${r.ok?'Promoted '+v+' to production.':'Promotion refused ('+r.status+'): '+esc(r.j.detail)}</b></div>`)}
+async function canary(v){const r=await api(`/api/versions/${v}/canary/delta-retail`,'POST');await load();$('#report').insertAdjacentHTML('afterbegin',`<div class="card ${r.ok?'ok':'bad'}"><b>${r.ok?v+' now serves delta-retail only (canary). Run the workflow to compare.':'Canary refused ('+r.status+'): '+esc(r.j.detail)}</b></div>`)}
+$('#rb').onclick=async()=>{const r=await api('/api/rollback','POST');await load();$('#report').insertAdjacentHTML('afterbegin',`<div class="card ${r.ok?'ok':'bad'}"><b>${r.ok?'Rolled back: production is '+r.j.production+'.':'Rollback refused ('+r.status+'): '+esc(r.j.detail)}</b></div>`)};
+$('#pipe').onclick=async()=>{const p=(await api('/api/pipeline')).j;$('#pipeout').innerHTML=`<div class="card"><b>${p.clean.length} of ${p.loaded} records passed</b> (${p.stages.join(' → ')}); ${p.pii_masked} records had an email or phone number masked.${p.rejected.map(r=>`<div class="bad">${r.id} (${esc(r.tenant)}) rejected: ${esc(r.reason)}</div>`).join('')}</div>`};
+$('#wf').onclick=async()=>{$('#wfout').innerHTML='<span class="muted">running…</span>';const w=(await api('/api/workflow/run','POST')).j;
+ $('#wfout').innerHTML=`<div class="card"><b>Workflow run</b>${w.trace.map(t=>`<div class="muted">${t.step}: ${esc(t.detail)}</div>`).join('')}<div class="${w.completion>=0.75?'ok':'bad'}"><b>Task completion ${(w.completion*100).toFixed(0)}%</b> (${w.correct} of ${w.scored} scored rows routed to the right owner)</div><table><tbody>${w.routed.map(x=>`<tr><td>${x.id}</td><td>${x.tenant} · ${x.version}</td><td>${esc(x.text)}</td><td>${x.theme} → ${x.owner}</td></tr>`).join('')}</tbody></table></div>`;await drawUsage()};
+async function liveCheck(v){const el=$('#lc-'+v);el.innerHTML='<span class="muted">asking the live model, a few seconds each…</span>';const r=(await api(`/api/versions/${v}/live-check`,'POST')).j;
+ el.innerHTML=`<div class="muted">${r.answered} of ${r.n} answered, ${r.correct} correct. ${esc(r.note)}</div>`+r.rows.map(x=>`<div class="muted">${esc(x.comment)} → ${x.predicted||'no valid label'} (expected ${x.gold}; ${esc(x.label)})</div>`).join('')}
+function edit(v){$('#newtext').value=S.versions.find(x=>x.version===v).text;$('#newnote').value='copy of '+v;$('#newtext').scrollIntoView()}
+$('#mk').onclick=async()=>{const r=await api('/api/versions','POST',{text:$('#newtext').value,note:$('#newnote').value});if(!r.ok)alert('prompt must be at least 20 characters');await load()};
+$('#sample').onchange=()=>{$('#comment').value=S.samples[+$('#sample').value]};$('#tenant').onchange=tinfo;
+$('#go').onclick=async()=>{$('#result').innerHTML='<span class="muted">working…</span>';const r=await api('/api/classify','POST',{tenant:$('#tenant').value,text:$('#comment').value,live:$('#live').checked});
+ $('#result').innerHTML=r.ok?`<div class="card"><b>Theme: ${r.j.label}</b> · prompt ${r.j.version} · $${r.j.cost_usd.toFixed(6)} · ${r.j.prompt_tokens}/${r.j.completion_tokens} tokens · budget ${r.j.budget_state}<div class="muted">answered by tier "${esc(r.j.tier)}": ${esc(r.j.tier_note)}</div></div>`:`<div class="card bad"><b>Refused (${r.status}):</b> ${esc(r.j.detail||'')}</div>`;await drawUsage()};
+async function pin(t){const cur=S.tenants.find(x=>x.tenant===t);await api(`/api/tenants/${t}/pin`,'POST',{version:cur.pin?null:'v1'});await drawUsage()}
+$('#sim').onclick=async()=>{$('#sim').disabled=true;await api('/api/simulate','POST',{days:7});$('#sim').disabled=false;await drawUsage()};
+$('#reset').onclick=async()=>{await api('/api/reset','POST');$('#report').innerHTML='';$('#result').innerHTML='';$('#tout').textContent='';await load()};
+async function readUsage(t,k){const r=await api('/api/tenant/usage?tenant='+t,'GET',{__h:{'x-tenant-key':k}});$('#tout').textContent=r.ok?JSON.stringify(r.j.by_tenant.map(x=>({tenant:x.tenant,calls:x.calls,cost_usd:x.cost_usd})),null,1):`HTTP ${r.status}: ${r.j.detail}`}
+$('#own').onclick=()=>readUsage($('#tkey').value,KEYS[$('#tkey').value]);
+$('#other').onclick=()=>{const ts=S.tenants.map(t=>t.tenant),i=ts.indexOf($('#tkey').value);readUsage(ts[(i+1)%ts.length],KEYS[$('#tkey').value])};
+load();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
