@@ -362,5 +362,6 @@
  "windows-fleet-rehydrate-desk": "B",
  "windows-patch-rollout-guardian": "A",
  "workforce-access-lifecycle-desk": "A",
- "zero-ticket-tenant-onboarding": "A"
+ "zero-ticket-tenant-onboarding": "A",
+ "build-fleet-ops-assistant-wwe": "A"
 }
