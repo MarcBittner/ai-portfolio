@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product security gate: SAST, SCA and secrets, mapped to the EU Cyber Resilience Act</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5b6573;--card:#fff;--line:#d9dee5;--red:#b42318;--amb:#b54708;--grn:#067647;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}
+.sub{color:var(--mut);margin:0 0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5}
+textarea{width:100%;height:92px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{font-weight:600;font-size:13px}.verdict{font-size:22px;font-weight:700}.FAIL{color:var(--red)}.WARN{color:var(--amb)}.PASS{color:var(--grn)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.P0{background:#fee4e2;color:var(--red)}.P1{background:#fef0c7;color:var(--amb)}.P2,.P3{background:#eef2f6;color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:12.5px}details{margin-top:4px}.steps li{margin:3px 0}
+</style></head><body><main>
+<h1>Product security gate for one CI run</h1>
+<p class="sub">SAST (SARIF), SCA (CycloneDX SBOM) and secrets-scan reports go in. A deduplicated, risk-ranked list, a pipeline verdict and a map to the EU Cyber Resilience Act (Annex I) come out.</p>
+<div class="card"><b>Try it in about two minutes</b>
+<ol class="steps"><li>Press <i>Load sample CI run</i>: a C++ edge-gateway firmware with a Java management service, scanned by two analyzers, an SBOM generator and a secrets scanner.</li>
+<li>Press <i>Run gate</i>. Note 17 raw findings collapse to 14, one SBOM entry is suppressed by a VEX statement, and one waiver has expired.</li>
+<li>Open a finding's <i>why this score</i>, then read the CRA table. Optionally press <i>Model summary</i>: a language model writes two sentences and code rejects any finding or CVE it invents.</li></ol></div>
+<button id="load">Load sample CI run</button><button id="run" disabled>Run gate</button><button id="sum" class="alt" disabled>Model summary</button>
+<div id="prod" class="mut small"></div>
+<div class="grid"><div><label>SARIF (all analyzers)</label><textarea id="sarif" spellcheck="false"></textarea></div>
+<div><label>CycloneDX SBOM</label><textarea id="sbom" spellcheck="false"></textarea></div>
+<div><label>Secrets report (gitleaks JSON)</label><textarea id="secrets" spellcheck="false"></textarea></div></div>
+<div><label>Waivers (exception handling, JSON)</label><textarea id="waivers" spellcheck="false" style="height:60px"></textarea></div>
+<div id="err" class="FAIL"></div>
+<div id="out" hidden>
+<div class="card"><div class="verdict" id="verdict"></div><div id="sumtext"></div><ul id="reasons" class="small"></ul><div id="model" class="small"></div></div>
+<h2>Findings, highest risk first</h2><div class="card"><table><thead><tr><th>ID</th><th>Tier</th><th>Score</th><th>Finding</th><th>Where</th><th>Seen by</th><th>CRA</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Suppressed by VEX</h2><div class="card small" id="supp"></div>
+<h2>Cyber Resilience Act, Annex I coverage of this run</h2>
+<div class="card"><table><thead><tr><th>Ref</th><th>Requirement</th><th>Status</th><th>Findings</th></tr></thead><tbody id="cra"></tbody></table>
+<p class="small mut">Engineering guidance, not legal advice. A requirement with no findings is not shown to be met: one CI run cannot evidence conformity.</p></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let S=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function body(){try{return{sarif:JSON.parse($('sarif').value||'null'),sbom:JSON.parse($('sbom').value||'null'),secrets:JSON.parse($('secrets').value||'null'),waivers:JSON.parse($('waivers').value||'[]'),asOf:S?S.asOf:''}}catch(e){$('err').textContent='Input is not valid JSON: '+e.message;return null}}
+$('load').onclick=async()=>{S=await (await fetch('api/sample')).json();
+ for(const k of['sarif','sbom','secrets','waivers'])$(k).value=JSON.stringify(S[k],null,1);
+ $('prod').textContent=S.product.name+': '+S.product.blurb;$('run').disabled=false;$('sum').disabled=false;$('err').textContent=''};
+async function post(path){const b=body();if(!b)return null;$('err').textContent='';
+ const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const j=await r.json();if(!r.ok){$('err').textContent=j.error||'request failed';return null}return j}
+$('run').onclick=async()=>{const r=await post('api/run');if(!r)return;$('out').hidden=false;
+ $('verdict').innerHTML='Pipeline gate: <span class="'+r.gate.verdict+'">'+r.gate.verdict+'</span>';
+ $('sumtext').textContent=r.summary;$('model').textContent='';
+ $('reasons').innerHTML=r.gate.reasons.map(x=>'<li>'+esc(x)+'</li>').join('');
+ $('rows').innerHTML=r.findings.map(f=>'<tr><td>'+f.id+'</td><td><span class="pill '+f.tier+'">'+f.tier+'</span></td><td>'+f.score+'</td><td>'+esc(f.title)+
+  (f.waiver?'<div class="small mut">'+esc(f.waiver)+'</div>':'')+'<details><summary class="small">why this score</summary><div class="small">'+f.why.map(esc).join('<br>')+(f.fix?'<br>Fix: '+esc(f.fix):'')+'</div></details></td><td>'+esc(f.where)+'<div class="small mut">'+esc(f.cve||f.cwe)+'</div></td><td>'+esc(f.tools.join(' + '))+'</td><td>'+f.cra.join(', ')+'</td></tr>').join('');
+ $('supp').innerHTML=r.suppressed.length?r.suppressed.map(s=>esc(s.cve)+' on '+esc(s.component)+': '+esc(s.reason)).join('<br>'):'None';
+ $('cra').innerHTML=r.cra.map(c=>'<tr><td>'+c.id+'</td><td>'+esc(c.requirement)+'</td><td>'+c.status+'</td><td>'+(c.findings.join(', ')||'<span class="mut">'+esc(c.evidence)+'</span>')+'</td></tr>').join('')};
+$('sum').onclick=async()=>{$('model').textContent='Asking the model (can take up to a minute)...';const r=await post('api/summary');if(!r)return;
+ $('model').innerHTML=r.text?('<b>Model ('+esc(r.tier)+', '+r.ms+' ms)</b>: '+esc(r.text)+'<br>'+(r.rejected?'<b class="FAIL">Rejected:</b> ':'<b class="PASS">Accepted:</b> ')+esc(r.check)):esc(r.note||'Model not used.')};
+</script></main></body></html>

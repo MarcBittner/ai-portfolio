@@ -1,0 +1,14 @@
+[
+ {
+  "key": "sca|libcurl 7.79.0|CVE-2022-32221",
+  "reason": "curl is used only by the local health probe against localhost; upgrade lands in 3.5.0",
+  "owner": "gateway-platform",
+  "expires": "2027-02-01"
+ },
+ {
+  "key": "sca|openssl 1.1.1k|CVE-2022-0778",
+  "reason": "accepted until the OpenSSL 3 migration",
+  "owner": "gateway-platform",
+  "expires": "2026-11-30"
+ }
+]

@@ -162,6 +162,7 @@
  "sre-pairing-copilot": "https://sre-pairing-copilot.demo.tanglement.ai",
  "identity-threat-model-assistant": "https://identity-threat-model-assistant.demo.tanglement.ai",
  "product-security-review-workbench": "https://product-security-review-workbench.demo.tanglement.ai",
+ "product-security-review-workbench-java": "https://product-security-review-workbench-java.demo.tanglement.ai",
  "tenant-isolation-pr-reviewer": "https://tenant-isolation-pr-reviewer.demo.tanglement.ai",
  "notebook-kernel-pool-tuner": "https://notebook-kernel-pool-tuner.demo.tanglement.ai",
  "endpoint-alert-triage-desk": "https://endpoint-alert-triage-desk.demo.tanglement.ai",

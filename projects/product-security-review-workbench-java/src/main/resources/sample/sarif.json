@@ -1,0 +1,315 @@
+{
+ "version": "2.1.0",
+ "runs": [
+  {
+   "tool": {
+    "driver": {
+     "name": "cppcheck-premium",
+     "rules": [
+      {
+       "id": "bufferAccessOutOfBounds",
+       "shortDescription": {
+        "text": "Buffer is accessed out of bounds"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-787"
+        ],
+        "security-severity": "8.6"
+       }
+      },
+      {
+       "id": "hardcodedCredential",
+       "shortDescription": {
+        "text": "Hard-coded credential"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-798"
+        ],
+        "security-severity": "7.8"
+       }
+      },
+      {
+       "id": "logSensitiveData",
+       "shortDescription": {
+        "text": "Sensitive data written to log"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-532"
+        ],
+        "security-severity": "5.3"
+       }
+      },
+      {
+       "id": "integerOverflow",
+       "shortDescription": {
+        "text": "Signed integer overflow"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-190"
+        ],
+        "security-severity": "3.7"
+       }
+      },
+      {
+       "id": "unsignedFirmware",
+       "shortDescription": {
+        "text": "Firmware image applied without signature check"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-494"
+        ],
+        "security-severity": "7.5"
+       }
+      }
+     ]
+    }
+   },
+   "results": [
+    {
+     "ruleId": "bufferAccessOutOfBounds",
+     "level": "error",
+     "message": {
+      "text": "Out-of-bounds write: MQTT payload copied into a 256-byte stack buffer without a length check"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/net/mqtt_client.cpp"
+        },
+        "region": {
+         "startLine": 142
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "hardcodedCredential",
+     "level": "error",
+     "message": {
+      "text": "Default administrator password compiled into the session module"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/auth/session.cpp"
+        },
+        "region": {
+         "startLine": 57
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "logSensitiveData",
+     "level": "warning",
+     "message": {
+      "text": "Session token written to the debug log"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/util/log.cpp"
+        },
+        "region": {
+         "startLine": 30
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "integerOverflow",
+     "level": "note",
+     "message": {
+      "text": "Display width computed with signed arithmetic"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/ui/format.cpp"
+        },
+        "region": {
+         "startLine": 19
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "unsignedFirmware",
+     "level": "error",
+     "message": {
+      "text": "OTA image is flashed before its signature is verified"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/update/ota.cpp"
+        },
+        "region": {
+         "startLine": 201
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tool": {
+    "driver": {
+     "name": "codeql",
+     "rules": [
+      {
+       "id": "cpp/overflow-buffer",
+       "shortDescription": {
+        "text": "Overflow when writing to a buffer"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-787"
+        ],
+        "security-severity": "9.3"
+       }
+      },
+      {
+       "id": "cpp/openssl-verify-none",
+       "shortDescription": {
+        "text": "Certificate verification disabled"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-295"
+        ],
+        "security-severity": "7.4"
+       }
+      },
+      {
+       "id": "cpp/unverified-download",
+       "shortDescription": {
+        "text": "Download without integrity check"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-494"
+        ],
+        "security-severity": "8.1"
+       }
+      },
+      {
+       "id": "java/sql-injection",
+       "shortDescription": {
+        "text": "Query built from user-controlled data"
+       },
+       "properties": {
+        "tags": [
+         "security",
+         "external/cwe/cwe-89"
+        ],
+        "security-severity": "8.8"
+       }
+      }
+     ]
+    }
+   },
+   "results": [
+    {
+     "ruleId": "cpp/overflow-buffer",
+     "level": "error",
+     "message": {
+      "text": "Buffer overflow: payload length comes from the network packet"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/net/mqtt_client.cpp"
+        },
+        "region": {
+         "startLine": 143
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "cpp/openssl-verify-none",
+     "level": "error",
+     "message": {
+      "text": "SSL_VERIFY_NONE set on the update client"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/update/ota.cpp"
+        },
+        "region": {
+         "startLine": 88
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "cpp/unverified-download",
+     "level": "error",
+     "message": {
+      "text": "Firmware fetched over HTTP without a hash check"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "src/update/ota.cpp"
+        },
+        "region": {
+         "startLine": 202
+        }
+       }
+      }
+     ]
+    },
+    {
+     "ruleId": "java/sql-injection",
+     "level": "error",
+     "message": {
+      "text": "Device id from the request is concatenated into a SQL string"
+     },
+     "locations": [
+      {
+       "physicalLocation": {
+        "artifactLocation": {
+         "uri": "mgmt/src/main/java/gw/AdminController.java"
+        },
+        "region": {
+         "startLine": 73
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

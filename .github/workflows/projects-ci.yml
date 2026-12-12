@@ -1148,6 +1148,19 @@ jobs:
         with: { gradle-version: "8.10.2" }
       - run: gradle --no-daemon test
 
+  product-security-review-workbench-java:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/product-security-review-workbench-java
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - run: gradle --no-daemon test
+
   graphql-kafka-load-review:
     runs-on: ubuntu-latest
     defaults:
