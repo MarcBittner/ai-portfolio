@@ -4273,5 +4273,10 @@
     "name": "integration-drift-desk",
     "tag": "A native customer-facing integration breaks the day the partner CRM renames a field. This app takes a proposed change to a partner API (TypeScript on Node, no dependencies) and answers, before any customer notices: which customer integrations break on schema drift, how to roll the fix out, and what the factory must refuse.",
     "url": "https://integration-drift-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "demurrage-invoice-auditor-ts",
+    "tag": "Is this freight invoice right? The same demurrage and detention audit as a TypeScript service: GraphQL API, React front end and PostgreSQL, with the rule behind every disputed dollar.",
+    "url": "https://demurrage-invoice-auditor-ts.demo.tanglement.ai"
   }
 ]
