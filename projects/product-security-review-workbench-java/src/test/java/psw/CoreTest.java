@@ -99,7 +99,7 @@ class CoreTest {
     void craMappingFollowsCwe() {
         Report r = Triage.run(sample(List.of()));
         assertTrue(find(r, "mqtt_client.cpp").cra().containsAll(List.of("I.2(a)", "I.2(k)")));
-        assertTrue(find(r, "ota.cpp:201").cra().contains("II.7"));
+        assertTrue(find(r, "ota.cpp|CWE-494").cra().contains("II.7"));
         assertTrue(find(r, "session.cpp").cra().contains("I.2(b)"));
         assertTrue(find(r, "CVE-2021-44228").cra().contains("II.2"));
         assertEquals("evidenced", r.cra().stream().filter(c -> c.id().equals("II.1")).findFirst().orElseThrow().status());
