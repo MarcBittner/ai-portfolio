@@ -1745,6 +1745,11 @@
     "url": "https://embeddable-deal-agent-widget.demo.tanglement.ai"
   },
   {
+    "name": "multi-brand-landing-zone-ts",
+    "tag": "A landing zone planner for new AWS accounts: plain words in, TypeScript out. Code checks the request against SCP guardrails, region, availability target and budget, emits Pulumi TypeScript programs that it parses and inspects, applies only after approval, keeps a hash-chained audit log and writes burn-rate alert rules. TypeScript.",
+    "url": "https://multi-brand-landing-zone-ts.demo.tanglement.ai"
+  },
+  {
     "name": "api-contract-gate",
     "tag": "An API change gate: diffs two OpenAPI specs, compiles each team's TypeScript against the regenerated client, and checks the model's non-breaking repair plan before accepting it.",
     "url": "https://api-contract-gate.demo.tanglement.ai"
