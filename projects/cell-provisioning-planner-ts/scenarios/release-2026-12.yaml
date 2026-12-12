@@ -1,0 +1,32 @@
+title: December release train
+blurb: Seven cells, a staged rollout plan, five things wrong with it.
+guided: true
+changes:
+  cell-use1-stg:
+    components.cell-router: 2.5.0
+  cell-use1-a:
+    components.cell-router: 2.5.0
+    replicas.router: 4
+  cell-usw2-a:
+    components.cell-router: 2.5.0
+    instances.readers.count: 12
+  cell-euw1-a:
+    components.cell-router: 2.5.0
+  cell-euw2-a:
+    components.cell-router: 2.5.0
+  cell-gov-w1:
+    components.cell-router: 2.5.0
+    router_runtime: eks
+    storage_type: aurora-iopt1
+  cell-gov-e1:
+    components.cell-router: 2.5.0
+    engine_major: 16
+rollout:
+  waves:
+  - - cell-use1-stg
+    - cell-gov-e1
+  - - cell-euw1-a
+    - cell-euw2-a
+  - - cell-use1-a
+  - - cell-usw2-a
+    - cell-gov-w1

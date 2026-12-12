@@ -1,0 +1,19 @@
+title: Router bump, every cell at once
+blurb: One safe-looking router release sent to every cell in a single wave.
+guided: true
+changes:
+  cell-use1-stg:
+    components.cell-router: 2.5.0
+  cell-use1-a:
+    components.cell-router: 2.5.0
+  cell-usw2-a:
+    components.cell-router: 2.5.0
+  cell-euw1-a:
+    components.cell-router: 2.5.0
+  cell-euw2-a:
+    components.cell-router: 2.5.0
+  cell-gov-w1:
+    components.cell-router: 2.5.0
+  cell-gov-e1:
+    components.cell-router: 2.5.0
+rollout: all-at-once
