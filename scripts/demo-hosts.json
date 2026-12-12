@@ -209,6 +209,7 @@
  "msp-ai-agent-platform": "A",
  "msp-service-offer-builder": "B",
  "multi-brand-landing-zone": "B",
+ "multi-brand-landing-zone-ts": "B",
  "multi-provider-gpu-fleet-console": "A",
  "multicluster-placement-explainer": "A",
  "negotiated-rate-explorer": "A",
@@ -325,6 +326,7 @@
  "synth-data": "B",
  "synthetic-market-research-agents": "B",
  "team-agent-leverage-review": "A",
+ "team-agent-leverage-review-ts": "A1",
  "telecommand-fuzz-gate": "A",
  "telemetry-cardinality-budget-desk": "B",
  "tenant-app-runner": "A",
@@ -357,6 +359,5 @@
  "windows-fleet-rehydrate-desk": "B",
  "windows-patch-rollout-guardian": "A",
  "workforce-access-lifecycle-desk": "A",
- "zero-ticket-tenant-onboarding": "A",
- "team-agent-leverage-review-ts": "A1"
+ "zero-ticket-tenant-onboarding": "A"
 }
