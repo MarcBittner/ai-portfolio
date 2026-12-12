@@ -1,0 +1,14 @@
+{
+  "name": "integration-drift-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "typecheck": "tsc",
+    "test": "node --test test/desk.test.ts",
+    "eval": "node src/eval.ts"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.7.0" }
+}
