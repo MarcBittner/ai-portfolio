@@ -1,0 +1,32 @@
+<h1>Winter 2027 applications</h1>
+<p class="lede">Code checks every application against four rules. A director decides each flag, and nothing is approved while a flag is open. Open an application to try it.</p>
+
+<div class="cohorts">
+  <% @cohorts.each do |c| %>
+    <div class="card"><strong><%= c.name %></strong> ages <%= c.min_age %>&ndash;<%= c.max_age %><br>
+      <%= c.seats_taken %> of <%= c.seats %> seats taken &middot; <%= money(c.monthly_cents) %>/month</div>
+  <% end %>
+</div>
+
+<div class="split">
+  <section>
+    <h2>In review (<%= @queue.size %>)</h2>
+    <table>
+      <% @queue.each do |e| %>
+        <tr>
+          <td><%= link_to e.student.name, enrollment_path(e), data: { turbo_frame: "detail" } %><br><small><%= e.cohort.name %> &middot; <%= e.student.family.name %></small></td>
+          <td><% e.flags.each do |f| %><span class="flag <%= f[:state] %>"><%= f[:rule] %></span><% end %></td>
+        </tr>
+      <% end %>
+    </table>
+    <h2>Decided</h2>
+    <table>
+      <% @decided.each do |e| %>
+        <tr><td><%= e.student.name %><br><small><%= e.cohort.name %></small></td><td><span class="<%= status_class(e.status) %>"><%= e.status %></span></td></tr>
+      <% end %>
+    </table>
+  </section>
+  <section>
+    <turbo-frame id="detail"><p class="muted">Pick an application on the left.</p></turbo-frame>
+  </section>
+</div>
