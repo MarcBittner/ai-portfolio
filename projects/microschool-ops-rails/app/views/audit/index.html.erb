@@ -1,0 +1,8 @@
+<h1>Audit trail</h1>
+<p class="lede">Every decision, refusal, payment and job run is chained to the one before it by SHA-256. Chain check:
+  <strong class="<%= @intact ? 'ok' : 'error' %>"><%= @intact ? "intact" : "BROKEN" %></strong>.</p>
+<table>
+  <% @events.each do |e| %>
+    <tr><td><%= l(e.created_at, format: :short) %></td><td><%= e.subject %></td><td><%= e.action %></td><td><%= e.actor %></td><td class="muted"><%= e.detail %></td></tr>
+  <% end %>
+</table>

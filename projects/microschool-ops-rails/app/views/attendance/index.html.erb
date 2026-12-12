@@ -1,0 +1,11 @@
+<h1>Attendance &middot; <%= l(@day, format: :long) %></h1>
+<p class="lede">Mark each student. Each mark queues a Sidekiq job (Redis) that drafts the weekly family note, and the note appears here when the job finishes, pushed by Turbo Streams.</p>
+<table>
+  <% @roster.each do |s| %>
+    <tr>
+      <td><strong><%= s.name %></strong></td>
+      <td><%= render "attendance/mark", student: s, mark: @marks[s.id] %></td>
+      <td><%= render "attendance/note", student: s, note: @notes[s.id] %></td>
+    </tr>
+  <% end %>
+</table>
