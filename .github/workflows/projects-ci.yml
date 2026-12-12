@@ -461,6 +461,25 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/forge eval
 
+  care-outreach-agent-desk-go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/care-outreach-agent-desk-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/care-outreach-agent-desk-go/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/evalgate
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: projects/care-outreach-agent-desk-go/web
+
   coding-agent-workspace-harness:
     runs-on: ubuntu-latest
     defaults:

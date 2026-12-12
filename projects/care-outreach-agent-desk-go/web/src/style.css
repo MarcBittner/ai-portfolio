@@ -1,0 +1,11 @@
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px;color:#14202b;background:#f6f8fa}
+h1{margin:4px 0}h2{font-size:17px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d7dee5;border-radius:8px;padding:12px;margin:8px 0}
+button,select,textarea{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #8a99a8;background:#fff}
+button,select{cursor:pointer}button{margin:3px 3px 3px 0}button.primary{background:#14655b;color:#fff;border-color:#14655b}button.on{background:#14202b;color:#fff}button:disabled{opacity:.5}
+textarea{width:100%;box-sizing:border-box;min-height:62px}select{max-width:100%}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;margin:2px 4px 2px 0}
+.bad{background:#fde2e1;color:#8c1d18}.wait{background:#fff0c9;color:#6b4e00}.good{background:#dcf3df;color:#175c27}
+.muted{color:#5b6b7a;font-size:13px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e8ed;text-align:left;padding:4px 6px;vertical-align:top}
+.note{max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center}
