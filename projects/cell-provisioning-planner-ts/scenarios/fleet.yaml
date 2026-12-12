@@ -1,0 +1,208 @@
+# Synthetic fleet: seven cells, each one Aurora PostgreSQL cluster with its own router tier, plus the tenant routing table.
+cells:
+  cell-use1-stg:
+    region: us-east-1
+    tier: staging
+    traffic: 0
+    dr_pair: null
+    quota_vcpu: 24
+    manual_overrides: []
+    live:
+      engine_major: 15
+      router_runtime: eks
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.large
+          count: 1
+        readers:
+          class: db.r6g.large
+          count: 3
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 2
+      backup: true
+      pitr_days: 35
+  cell-use1-a:
+    region: us-east-1
+    tier: prod
+    traffic: 30
+    dr_pair: cell-usw2-a
+    quota_vcpu: 128
+    manual_overrides: 
+    - replicas.router
+    live:
+      engine_major: 15
+      router_runtime: eks
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.4xlarge
+          count: 1
+        readers:
+          class: db.r6g.2xlarge
+          count: 10
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 8
+      backup: true
+      pitr_days: 35
+  cell-usw2-a:
+    region: us-west-2
+    tier: prod
+    traffic: 10
+    dr_pair: cell-use1-a
+    quota_vcpu: 96
+    manual_overrides: []
+    live:
+      engine_major: 15
+      router_runtime: ecs-fargate
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.2xlarge
+          count: 1
+        readers:
+          class: db.r6g.2xlarge
+          count: 8
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 4
+      backup: true
+      pitr_days: 35
+  cell-euw1-a:
+    region: eu-west-1
+    tier: prod
+    traffic: 25
+    dr_pair: cell-euw2-a
+    quota_vcpu: 112
+    manual_overrides: []
+    live:
+      engine_major: 15
+      router_runtime: ecs-fargate
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.2xlarge
+          count: 1
+        readers:
+          class: db.r6g.2xlarge
+          count: 8
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 6
+      backup: true
+      pitr_days: 35
+  cell-euw2-a:
+    region: eu-west-2
+    tier: prod
+    traffic: 5
+    dr_pair: cell-euw1-a
+    quota_vcpu: 112
+    manual_overrides: []
+    live:
+      engine_major: 15
+      router_runtime: ecs-fargate
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.2xlarge
+          count: 1
+        readers:
+          class: db.r6g.2xlarge
+          count: 4
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 3
+      backup: true
+      pitr_days: 35
+  cell-gov-w1:
+    region: us-gov-west-1
+    tier: prod
+    traffic: 20
+    dr_pair: cell-gov-e1
+    quota_vcpu: 80
+    manual_overrides: []
+    live:
+      engine_major: 15
+      router_runtime: ecs-fargate
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.2xlarge
+          count: 1
+        readers:
+          class: db.r6g.2xlarge
+          count: 5
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 5
+      backup: true
+      pitr_days: 35
+  cell-gov-e1:
+    region: us-gov-east-1
+    tier: prod
+    traffic: 10
+    dr_pair: cell-gov-w1
+    quota_vcpu: 64
+    manual_overrides: []
+    live:
+      engine_major: 14
+      router_runtime: ecs-fargate
+      storage_type: aurora
+      instances:
+        writer:
+          class: db.r6g.2xlarge
+          count: 1
+        readers:
+          class: db.r6g.2xlarge
+          count: 3
+      components:
+        cell-router: 2.4.0
+        pgbouncer: 1.22.0
+      replicas:
+        router: 3
+      backup: true
+      pitr_days: 35
+routing:
+  tnt-001: cell-use1-a
+  tnt-002: cell-use1-a
+  tnt-003: cell-use1-a
+  tnt-004: cell-use1-a
+  tnt-005: cell-use1-a
+  tnt-006: cell-use1-a
+  tnt-007: cell-use1-a
+  tnt-008: cell-use1-a
+  tnt-009: cell-usw2-a
+  tnt-010: cell-usw2-a
+  tnt-011: cell-usw2-a
+  tnt-012: cell-euw1-a
+  tnt-013: cell-euw1-a
+  tnt-014: cell-euw1-a
+  tnt-015: cell-euw1-a
+  tnt-016: cell-euw1-a
+  tnt-017: cell-euw1-a
+  tnt-018: cell-euw1-a
+  tnt-019: cell-euw2-a
+  tnt-020: cell-euw2-a
+  tnt-021: cell-gov-w1
+  tnt-022: cell-gov-w1
+  tnt-023: cell-gov-w1
+  tnt-024: cell-gov-w1
+  tnt-025: cell-gov-w1
+  tnt-026: cell-gov-e1
+  tnt-027: cell-gov-e1
+  tnt-028: cell-gov-e1
+  tnt-029: cell-use1-stg
