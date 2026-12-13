@@ -842,5 +842,7 @@
  "build-fleet-ops-assistant-wwe": "https://build-fleet-ops-assistant-wwe.demo.tanglement.ai",
  "care-outreach-agent-desk-go": "https://care-outreach-agent-desk-go.demo.tanglement.ai",
  "demurrage-invoice-auditor-ts": "https://demurrage-invoice-auditor-ts.demo.tanglement.ai",
- "live-room-engagement-backend": "https://live-room-engagement-backend.demo.tanglement.ai"
+ "live-room-engagement-backend": "https://live-room-engagement-backend.demo.tanglement.ai",
+ "microschool-ops-rails": "https://microschool-ops-rails.demo.tanglement.ai",
+ "vet-radiology-ai-case-desk": "https://vet-radiology-ai-case-desk.demo.tanglement.ai"
 }
