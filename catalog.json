@@ -4298,5 +4298,10 @@
     "name": "vet-radiology-ai-case-desk",
     "tag": "A veterinary practice sends X-ray studies to radiologists, and an AI model writes a preliminary read for each one.",
     "url": "https://vet-radiology-ai-case-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "eng-metrics-ai-governance-review",
+    "tag": "A director of engineering reviews a team: DORA delivery metrics, SLOs, human review and cost of AI-written code, and tenant isolation tests, with code-decided verdicts. C#, ASP.NET Core.",
+    "url": "https://eng-metrics-ai-governance-review.demo.tanglement.ai"
   }
 ]
