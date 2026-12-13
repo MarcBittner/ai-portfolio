@@ -4278,5 +4278,15 @@
     "name": "demurrage-invoice-auditor-ts",
     "tag": "Is this freight invoice right? The same demurrage and detention audit as a TypeScript service: GraphQL API, React front end and PostgreSQL, with the rule behind every disputed dollar.",
     "url": "https://demurrage-invoice-auditor-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "care-outreach-agent-desk-go",
+    "tag": "The Go and React version of care-outreach-agent-desk: an AI agent that answers a care program member between visits, and a system that decides how much it may do alone.",
+    "url": "https://care-outreach-agent-desk-go.demo.tanglement.ai"
+  },
+  {
+    "name": "live-room-engagement-backend",
+    "tag": "The backend behind a live audio room is a small set of hard promises: a reaction tap is never counted twice, one noisy user cannot flood a room, a million listeners do not each receive a million messages, a great moment can be clipped after the fact, and when a launch is an experiment the numbers can be trusted.",
+    "url": "https://live-room-engagement-backend.demo.tanglement.ai"
   }
 ]
