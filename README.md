@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 852](https://img.shields.io/badge/projects-852-blueviolet)](#live-demos)
+[![Projects: 853](https://img.shields.io/badge/projects-853-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 854 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 856 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 854 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 856 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1025,6 +1025,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 848 | **demurrage-invoice-auditor-ts** | Is this freight invoice right? The same demurrage and detention audit as a TypeScript service: GraphQL API, React front end and PostgreSQL, with the rule behind every disputed dollar. | TypeScript · GraphQL · React · UI · LLM | [open ↗](https://demurrage-invoice-auditor-ts.demo.tanglement.ai) | [README](projects/demurrage-invoice-auditor-ts/README.md) |
 | 849 | **care-outreach-agent-desk-go** | The Go and React version of care-outreach-agent-desk: an AI agent that answers a care program member between visits, and a system that decides how much it may do alone. | Go · UI · LLM | [open ↗](https://care-outreach-agent-desk-go.demo.tanglement.ai) | [README](projects/care-outreach-agent-desk-go/README.md) |
 | 850 | **live-room-engagement-backend** | The backend behind a live audio room is a small set of hard promises: a reaction tap is never counted twice, one noisy user cannot flood a room, a million listeners do not each receive a million messages, a great moment can be clipped after the fact, and when a launch is an experiment the numbers can be trusted. | FastAPI · UI | [open ↗](https://live-room-engagement-backend.demo.tanglement.ai) | [README](projects/live-room-engagement-backend/README.md) |
+| 851 | **microschool-ops-rails** | A microschool has a handful of staff and every one of them touches enrollment, attendance and family billing. | Ruby on Rails · LLM | [open ↗](https://microschool-ops-rails.demo.tanglement.ai) | [README](projects/microschool-ops-rails/README.md) |
+| 852 | **vet-radiology-ai-case-desk** | A veterinary practice sends X-ray studies to radiologists, and an AI model writes a preliminary read for each one. | Python · UI · LLM | [open ↗](https://vet-radiology-ai-case-desk.demo.tanglement.ai) | [README](projects/vet-radiology-ai-case-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
