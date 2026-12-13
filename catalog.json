@@ -4288,5 +4288,15 @@
     "name": "live-room-engagement-backend",
     "tag": "The backend behind a live audio room is a small set of hard promises: a reaction tap is never counted twice, one noisy user cannot flood a room, a million listeners do not each receive a million messages, a great moment can be clipped after the fact, and when a launch is an experiment the numbers can be trusted.",
     "url": "https://live-room-engagement-backend.demo.tanglement.ai"
+  },
+  {
+    "name": "microschool-ops-rails",
+    "tag": "A microschool has a handful of staff and every one of them touches enrollment, attendance and family billing.",
+    "url": "https://microschool-ops-rails.demo.tanglement.ai"
+  },
+  {
+    "name": "vet-radiology-ai-case-desk",
+    "tag": "A veterinary practice sends X-ray studies to radiologists, and an AI model writes a preliminary read for each one.",
+    "url": "https://vet-radiology-ai-case-desk.demo.tanglement.ai"
   }
 ]
