@@ -9,7 +9,7 @@
 [![Projects: 852](https://img.shields.io/badge/projects-852-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 852 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 854 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 852 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 854 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1023,6 +1023,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 846 | **build-fleet-ops-assistant-wwe** | A build-farm operations assistant for a AAA game studio: Jenkins agents on Windows and Linux, Perforce changelists, and compile, link, shader/cook and disk/agent failures grouped by root cause, with Puppet, PowerShell and Bash fixes behind a blast-radius gate. | FastAPI · UI · LLM | [open ↗](https://build-fleet-ops-assistant-wwe.demo.tanglement.ai) | [README](projects/build-fleet-ops-assistant-wwe/README.md) |
 | 847 | **integration-drift-desk** | A native customer-facing integration breaks the day the partner CRM renames a field. This app takes a proposed change to a partner API (TypeScript on Node, no dependencies) and answers, before any customer notices: which customer integrations break on schema drift, how to roll the fix out, and what the factory must refuse. | Python · UI · LLM | [open ↗](https://integration-drift-desk.demo.tanglement.ai) | [README](projects/integration-drift-desk/README.md) |
 | 848 | **demurrage-invoice-auditor-ts** | Is this freight invoice right? The same demurrage and detention audit as a TypeScript service: GraphQL API, React front end and PostgreSQL, with the rule behind every disputed dollar. | TypeScript · GraphQL · React · UI · LLM | [open ↗](https://demurrage-invoice-auditor-ts.demo.tanglement.ai) | [README](projects/demurrage-invoice-auditor-ts/README.md) |
+| 849 | **care-outreach-agent-desk-go** | The Go and React version of care-outreach-agent-desk: an AI agent that answers a care program member between visits, and a system that decides how much it may do alone. | Go · UI · LLM | [open ↗](https://care-outreach-agent-desk-go.demo.tanglement.ai) | [README](projects/care-outreach-agent-desk-go/README.md) |
+| 850 | **live-room-engagement-backend** | The backend behind a live audio room is a small set of hard promises: a reaction tap is never counted twice, one noisy user cannot flood a room, a million listeners do not each receive a million messages, a great moment can be clipped after the fact, and when a launch is an experiment the numbers can be trusted. | FastAPI · UI | [open ↗](https://live-room-engagement-backend.demo.tanglement.ai) | [README](projects/live-room-engagement-backend/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
