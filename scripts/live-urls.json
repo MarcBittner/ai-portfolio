@@ -849,5 +849,6 @@
  "vet-radiology-ai-case-desk": "https://vet-radiology-ai-case-desk.demo.tanglement.ai",
  "eng-metrics-ai-governance-review": "https://eng-metrics-ai-governance-review.demo.tanglement.ai",
  "okta-app-onboarding-gate": "https://okta-app-onboarding-gate.demo.tanglement.ai",
- "gcp-platform-pulumi-ts": "https://gcp-platform-pulumi-ts.demo.tanglement.ai"
+ "gcp-platform-pulumi-ts": "https://gcp-platform-pulumi-ts.demo.tanglement.ai",
+ "av-event-mining-search": "https://av-event-mining-search.demo.tanglement.ai"
 }
