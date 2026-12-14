@@ -1,0 +1,17 @@
+{
+  "name": "demo/club-platform-change-review",
+  "description": "Cost and MySQL schema review for a change to a multi-tenant membership platform (PHP/Symfony components)",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.2",
+    "symfony/http-foundation": "^7.1",
+    "symfony/routing": "^7.1"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.0"
+  },
+  "autoload": { "psr-4": { "Club\\": "src/" } },
+  "autoload-dev": { "psr-4": { "Club\\Tests\\": "tests/" } },
+  "config": { "optimize-autoloader": true, "sort-packages": true }
+}
