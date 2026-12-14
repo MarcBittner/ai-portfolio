@@ -4523,5 +4523,10 @@
     "name": "onchain-orderbook-batch-matcher",
     "tag": "A Go order book that clears each block as one batch auction, hashes every block, and replays the log to show another node would agree, with REST, WebSocket and a Go client.",
     "url": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai"
+  },
+  {
+    "name": "security-privacy-program-cockpit",
+    "tag": "A security and privacy program cockpit: controls mapped to NIST CSF, ISO 27001 and SOC 2, a risk register with appetite and capped acceptances, privacy-request clocks by law, a data map with PIA and retention findings, vendor and AI-tool review, breach-notification clocks and a board memo with a model-checked summary.",
+    "url": "https://security-privacy-program-cockpit.demo.tanglement.ai"
   }
 ]
