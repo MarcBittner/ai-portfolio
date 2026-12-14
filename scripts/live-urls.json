@@ -862,5 +862,12 @@
  "tenant-scoped-event-api": "https://tenant-scoped-event-api.demo.tanglement.ai",
  "maas-token-gateway-lab": "https://maas-token-gateway-lab.demo.tanglement.ai",
  "security-architecture-engagement-desk": "https://security-architecture-engagement-desk.demo.tanglement.ai",
- "appsec-scanner-orchestration": "https://appsec-scanner-orchestration.demo.tanglement.ai"
+ "appsec-scanner-orchestration": "https://appsec-scanner-orchestration.demo.tanglement.ai",
+ "agent-attack-regression-gate": "https://agent-attack-regression-gate.demo.tanglement.ai",
+ "enrollment-entitlement-cutover-desk": "https://enrollment-entitlement-cutover-desk.demo.tanglement.ai",
+ "event-config-lifecycle-desk": "https://event-config-lifecycle-desk.demo.tanglement.ai",
+ "governed-knowledge-desk": "https://governed-knowledge-desk.demo.tanglement.ai",
+ "it-ops-ai-tool-gateway": "https://it-ops-ai-tool-gateway.demo.tanglement.ai",
+ "page-translate-snippet-queue": "https://page-translate-snippet-queue.demo.tanglement.ai",
+ "plant-fde-work-intake-board": "https://plant-fde-work-intake-board.demo.tanglement.ai"
 }
