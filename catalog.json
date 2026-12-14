@@ -4458,5 +4458,10 @@
     "name": "stem-job-cost-desk",
     "tag": "Producers' AI stem-split jobs as durable queue steps: a lost GPU worker retries without double billing, resubmits are idempotent, audio is served with Range and ETag, every request ends with an exact cost line. TypeScript, Hono, React, Drizzle, Postgres.",
     "url": "https://stem-job-cost-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "datacenter-telemetry-platform-slice",
+    "tag": "A thin, working slice of the platform underneath a data-centre operations product: one model of how a site is built (sites, halls, racks, sensors, readings, events), served through one versioned API to several operators who must never see each other's data, fast enough for a live console, and callable by an AI assistant as a set of tools.",
+    "url": "https://datacenter-telemetry-platform-slice.demo.tanglement.ai"
   }
 ]
