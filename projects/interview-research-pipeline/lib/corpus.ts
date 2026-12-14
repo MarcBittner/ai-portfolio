@@ -51,6 +51,6 @@ export const TOPICS = [
 ] as const;
 export type TopicId = (typeof TOPICS)[number]["id"];
 
-export const INVENTED_CLAIM = { docId: "d3", topic: "timeline" as TopicId, value: "2 weeks", quote: "The loop takes about two weeks end to end." };
+export const INVENTED_CLAIM = { docId: "d7", topic: "timeline" as TopicId, value: "2 weeks", quote: "The loop takes about two weeks end to end." };
 
 export const ADDITIVE: TopicId[] = ["design", "behavioral"];
