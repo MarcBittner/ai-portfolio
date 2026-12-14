@@ -40,7 +40,7 @@ def _concepts() -> dict[str, str]:
              "crossing": "crossing", "wet": "rain", "storm": "rain", "rainstorm": "rain", "haze": "fog",
              "thick": "", "dense": "", "low": "", "visibility": "fog", "blowing": "", "fair": "clear",
              "dry": "clear", "sun": "clear", "sky": "clear", "skies": "clear", "pavement": ""}
-    for field, table in FIELDS.items():
+    for table in FIELDS.values():
         for key, phrases in table.items():
             m[key] = key
             for ph in phrases:
