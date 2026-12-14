@@ -857,5 +857,6 @@
  "recovery-telemetry-readiness-desk": "https://recovery-telemetry-readiness-desk.demo.tanglement.ai",
  "sso-config-debugger-java": "https://sso-config-debugger-java.demo.tanglement.ai",
  "patient-record-consent-api": "https://patient-record-consent-api.demo.tanglement.ai",
- "gke-gcp-security-gate": "https://gke-gcp-security-gate.demo.tanglement.ai"
+ "gke-gcp-security-gate": "https://gke-gcp-security-gate.demo.tanglement.ai",
+ "tenant-scoped-event-api": "https://tenant-scoped-event-api.demo.tanglement.ai"
 }
