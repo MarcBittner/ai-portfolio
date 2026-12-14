@@ -4443,5 +4443,10 @@
     "name": "firm-intake-matter-workspace",
     "tag": "A multi-tenant intake and matter workspace for law firms, in TypeScript on Node and React. A client's message becomes a conflict-checked, deadline-aware engagement draft that a partner approves.",
     "url": "https://firm-intake-matter-workspace.demo.tanglement.ai"
+  },
+  {
+    "name": "prototype-to-production-desk",
+    "tag": "Prototypes built by program teams held to production-readiness rules (owner, runbook, monitoring, security review, certified data) and a promotion plan checked against support capacity, with a data trust board and a checked executive note.",
+    "url": "https://prototype-to-production-desk.demo.tanglement.ai"
   }
 ]
