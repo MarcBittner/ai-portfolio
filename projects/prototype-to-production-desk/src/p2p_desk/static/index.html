@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prototype-to-production-desk</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.READY,.PASS{background:#d9f2e4;color:var(--ok)}.NOT,.MISS{background:#f9d7d4;color:var(--bad)}.COND,.FREEZE{background:#fdebd0;color:var(--warn)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+label.item{display:block;padding:3px 0}
+</style></head><body>
+<header><h1>prototype-to-production-desk</h1>
+<p>Staff and program teams build prototypes faster than an organisation can run them. This desk decides which prototypes may become supported services, which datasets are trustworthy enough for self-service analytics, and whether the support team can carry the result. Code decides; a model words the note to the executive team and code checks every number in it. All data is synthetic.</p></header>
+<main>
+<nav><button id="t-pr" class="on">1. Prototypes</button><button id="t-ds">2. Data trust</button><button id="t-plan">3. Promotion plan</button></nav>
+<section id="v-pr"></section><section id="v-ds" hidden></section><section id="v-plan" hidden></section>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/prototype-to-production-desk#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const views=['pr','ds','plan'],load={pr,ds,plan};
+function show(v){for(const k of views){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}}
+views.forEach(v=>$('#t-'+v).onclick=()=>{show(v);load[v]()});
+let P=null,D=null;
+async function getP(){return P=P||await j('/api/prototypes')}
+async function getD(){return D=D||await j('/api/datasets')}
+const STAT={ready:['READY','ready'],conditional:['COND','data not certified'],'not ready':['NOT','not ready']};
+async function pr(){
+ const d=await getP();
+ $('#v-pr').innerHTML=`<div class="card"><b>${d.ready} of ${d.prototypes.length} prototypes can become supported services today.</b> A prototype needs a named service owner, a runbook, monitoring, a security review if it touches sensitive data, and only certified datasets underneath. Together they save ${d.hours_saved_week} staff hours a week. Click a row to see what is missing.</div>
+ <div class="card"><table><tr><th>Prototype</th><th>Built by</th><th>Users</th><th>Hours saved / wk</th><th>Support hours / wk</th><th>Status</th></tr>`+
+ d.prototypes.map((p,i)=>`<tr class="row" data-i="${i}"><td>${p.id} ${esc(p.name)}</td><td>${esc(p.built_by)}</td><td>${p.users}</td><td>${p.hours_saved_week}</td><td>${p.support_hours_week}</td><td>${tag(STAT[p.status][0],STAT[p.status][1])}</td></tr>`).join('')+`</table><div id="why" class="note"></div></div>`;
+ document.querySelectorAll('#v-pr tr.row').forEach(tr=>tr.onclick=()=>{const p=d.prototypes[tr.dataset.i],m=[...p.missing,...p.data_blockers];
+  $('#why').innerHTML=`<b>${p.id}</b>: `+(m.length?m.map(esc).join(' · '):'meets every requirement')});
+}
+async function ds(){
+ const d=await getD();
+ $('#v-ds').innerHTML=`<div class="card"><b>${d.certified} of ${d.datasets.length} datasets are certified for self-service analytics.</b> Certified means a named steward, refreshed within ${d.limits.stale_days} days, at least ${d.limits.completeness}% complete, and one agreed definition across systems.</div>
+ <div class="card"><table><tr><th>Dataset</th><th>Source system</th><th>Steward</th><th>Status</th><th>Gaps</th></tr>`+
+ d.datasets.map(p=>`<tr><td>${p.id} ${esc(p.name)}</td><td>${esc(p.system)}</td><td>${esc(p.steward||'none')}</td><td>${p.certified?tag('PASS','certified'):tag('MISS','not certified')}</td><td>${p.gaps.map(esc).join('<br>')}</td></tr>`).join('')+`</table></div>`;
+}
+let sel=null;
+async function plan(){
+ const d=await getP(),df=await j('/api/plan');sel=sel||new Set(df.proposed);
+ $('#v-plan').innerHTML=`<div class="card"><b>What goes to production this quarter?</b> Support capacity is ${d.capacity_hours_week} hours a week. <button id="pp">Proposed plan</button> <button id="pa">Program leads' ask</button>
+ <div>${d.prototypes.map(p=>`<label class="item"><input type="checkbox" value="${p.id}" ${sel.has(p.id)?'checked':''}> <b>${p.id}</b> ${esc(p.name)} <span class="mute">· saves ${p.hours_saved_week} h/wk · needs ${p.support_hours_week} h/wk support</span></label>`).join('')}</div></div>
+ <div class="card" id="sum"></div>`;
+ $('#pp').onclick=()=>{sel=new Set(df.proposed);plan()};$('#pa').onclick=()=>{sel=new Set(df.ask);plan()};
+ document.querySelectorAll('#v-plan input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.value):sel.delete(c.value);summary()});
+ summary();
+}
+async function summary(){
+ const r=await post('/api/plan',{promote:[...sel]});
+ $('#sum').innerHTML=`<p>Frees <b>${r.hours_saved_week}</b> staff hours a week for ${r.users} users. Support load <b>${r.support_hours_week}</b> of ${r.capacity_hours_week} hours. ${r.blocked.length?'<span class="bad">Blocked: '+r.blocked.map(b=>esc(b.why)).join('; ')+'.</span>':r.within_capacity?'<span class="ok">Within support capacity.</span>':'<span class="bad">Over support capacity.</span>'}</p>
+ <div id="note"><p>${esc(r.note)}</p></div><button id="draft"${r.promote.length?'':' disabled'}>Draft the note to the executive team with the model</button><div id="ns" class="note">${esc(r.status)}</div>`;
+ $('#draft').onclick=async()=>{const b=$('#draft');b.disabled=true;b.textContent='Asking the model (up to a minute)...';
+  try{const m=await post('/api/plan',{promote:[...sel],model:true});$('#note').innerHTML=`<p>${esc(m.note)}</p>`;
+   $('#ns').innerHTML=`<b>${m.source==='model'?'Model':'Code-written'}</b>${m.label?' ('+esc(m.label)+', tier '+esc(m.tier)+')':''}: ${esc(m.status)}${m.rejected?'<br><span class="err">'+m.rejected.map(esc).join('; ')+'</span><br>Rejected text: '+esc(m.rejected_text):''}`;
+  }catch(e){$('#ns').innerHTML='<span class="err">'+esc(e.message)+'</span>'}b.disabled=false;b.textContent='Draft the note to the executive team with the model'};
+}
+pr();
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
