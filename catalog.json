@@ -4445,7 +4445,6 @@
     "url": "https://firm-intake-matter-workspace.demo.tanglement.ai"
   },
   {
-<<<<<<< Updated upstream
     "name": "prototype-to-production-desk",
     "tag": "Prototypes built by program teams held to production-readiness rules (owner, runbook, monitoring, security review, certified data) and a promotion plan checked against support capacity, with a data trust board and a checked executive note.",
     "url": "https://prototype-to-production-desk.demo.tanglement.ai"
@@ -4461,13 +4460,13 @@
     "url": "https://stem-job-cost-desk.demo.tanglement.ai"
   },
   {
-    "name": "datacenter-telemetry-platform-slice",
-    "tag": "A thin, working slice of the platform underneath a data-centre operations product: one model of how a site is built (sites, halls, racks, sensors, readings, events), served through one versioned API to several operators who must never see each other's data, fast enough for a live console, and callable by an AI assistant as a set of tools.",
-    "url": "https://datacenter-telemetry-platform-slice.demo.tanglement.ai"
-=======
     "name": "club-platform-change-review",
     "tag": "Change review for a PHP/Symfony tee-sheet platform on MySQL and AWS: per-line cloud cost delta, cache and savings-plan levers, MySQL index advice and an ADR.",
     "url": "https://club-platform-change-review.demo.tanglement.ai"
->>>>>>> Stashed changes
+  },
+  {
+    "name": "endpoint-hardening-baseline-desk",
+    "tag": "Windows endpoint hardening baseline: 18 controls (BitLocker, Defender and EDR sensor, AppLocker, Intune compliance, Entra join, critical-vulnerability age), each mapped to the Intune or Group Policy setting that delivers it, with model-drafted PowerShell fixes vetted by a script guard and approved by a reviewer.",
+    "url": "https://endpoint-hardening-baseline-desk.demo.tanglement.ai"
   }
 ]
