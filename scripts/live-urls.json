@@ -860,5 +860,6 @@
  "patient-record-consent-api": "https://patient-record-consent-api.demo.tanglement.ai",
  "gke-gcp-security-gate": "https://gke-gcp-security-gate.demo.tanglement.ai",
  "tenant-scoped-event-api": "https://tenant-scoped-event-api.demo.tanglement.ai",
- "maas-token-gateway-lab": "https://maas-token-gateway-lab.demo.tanglement.ai"
+ "maas-token-gateway-lab": "https://maas-token-gateway-lab.demo.tanglement.ai",
+ "security-architecture-engagement-desk": "https://security-architecture-engagement-desk.demo.tanglement.ai"
 }
