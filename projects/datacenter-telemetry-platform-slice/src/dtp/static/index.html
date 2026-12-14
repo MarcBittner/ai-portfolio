@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data-centre telemetry platform slice</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0}h2{font-size:16px;margin:0 0 6px}
+.card{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:12px 14px;margin:12px 0}
+button{background:#0b5cad;color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:3px 4px 3px 0;font-size:14px;cursor:pointer}
+button.alt{background:#fff;color:#0b5cad;border:1px solid #0b5cad}
+select,input{padding:6px;font-size:14px;border:1px solid #b9c1ca;border-radius:6px}
+input.q{width:100%;box-sizing:border-box;margin:4px 0}
+pre{background:#101820;color:#d6e3ee;padding:10px;border-radius:6px;overflow:auto;max-height:300px;font-size:12.5px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid #e3e7eb;padding:4px 6px;text-align:left}
+.ok{color:#14733a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#5b6671;font-size:13px}
+</style></head><body><main>
+<h1>Data-centre telemetry platform slice</h1>
+<p class="muted">Three operators share one API and one store. Synthetic sites, racks and three days of readings. Every call below goes to the live API with the signed token shown in step 1.</p>
+
+<div class="card"><h2>1. Sign in as a tenant</h2>
+<select id="tenant"></select> <select id="scope"><option>read</option><option>write</option></select>
+<button onclick="signin()">Get a token</button><pre id="o1">No token yet.</pre></div>
+
+<div class="card"><h2>2. Published data model, v1 and v2</h2>
+<button onclick="model_()">Show version history</button><button class="alt" onclick="v1()">Call /v1/assets (old client)</button><button class="alt" onclick="v2()">Call /v2/assets</button><pre id="o2">v2 added hierarchy and capacity and renamed one field; the v1 projection still answers.</pre></div>
+
+<div class="card"><h2>3. Isolation at the data layer</h2>
+<button onclick="foreign()">Read another tenant's rack with this token</button><button class="alt" onclick="checks()">Run every check</button>
+<pre id="o3">Pick a tenant in step 1, then press a button.</pre></div>
+
+<div class="card"><h2>4. Retrieval against a latency target</h2>
+<button onclick="bench()">Run the latency check</button><div id="o4"><span class="muted">25 repeats per case; target is on p95.</span></div></div>
+
+<div class="card"><h2>5. How site data enters</h2>
+<button onclick="ing(0)">Send a good batch</button><button class="alt" onclick="ing(1)">Send the same batch again</button><button class="alt" onclick="ing(2)">Send a bad batch</button><button class="alt" onclick="dead()">Show dead letters</button>
+<span class="muted">(needs a write token)</span><pre id="o5">Rules: known point, matching unit, not in the future, idempotent on (point, time).</pre></div>
+
+<div class="card"><h2>6. Ask in plain language: the assistant calls tools</h2>
+<input class="q" id="q" value="Which racks ran hottest in the last 24 hours?">
+<button onclick="ask()">Ask</button>
+<button class="alt" onclick="setq('What was the power draw by hall over the last 48 hours?')">Power by hall</button>
+<button class="alt" onclick="setq('Any warning events?')">Events</button>
+<button class="alt" onclick="setq('Show the latest temperature reading for site-00-h0-r1')">Latest reading</button>
+<button class="alt" onclick="setq('Show the latest temperature reading for site-10-h0-r1')">Another tenant's rack</button>
+<label class="muted"><input type="checkbox" id="m"> let a free hosted model reword the answer</label>
+<pre id="o6">The router picks a tool and its arguments; the tool runs with your tenant only; the answer comes from the tool output.</pre>
+<button class="alt" onclick="tl()">Show the tool definitions</button></div>
+</main><script>
+let tok="";
+const $=id=>document.getElementById(id),J=x=>JSON.stringify(x,null,2);
+async function api(path,opt={}){opt.headers=Object.assign({"content-type":"application/json"},tok?{authorization:"Bearer "+tok}:{},opt.headers||{});
+ const r=await fetch(path,opt);let b;try{b=await r.json()}catch(e){b={}};return{status:r.status,body:b}}
+(async()=>{const t=await (await fetch("/demo/tenants")).json();$("tenant").innerHTML=Object.entries(t.tenants).map(([k,v])=>`<option value="${k}">${v} (${k})</option>`).join("");})();
+async function signin(){const r=await fetch("/demo/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tenant:$("tenant").value,scope:$("scope").value})});
+ const d=await r.json();tok=d.token;$("o1").textContent=J(d.claims)+"\nBearer "+tok.slice(0,24)+"…"}
+function need(o){if(!tok){$(o).textContent="Get a token in step 1 first.";return false}return true}
+async function model_(){if(!need("o2"))return;const r=await api("/v2/model");$("o2").textContent=J(r.body)}
+async function v1(){if(!need("o2"))return;const r=await api("/v1/assets");$("o2").textContent="HTTP "+r.status+"\n"+J(r.body.assets.slice(0,3))+"\n… "+r.body.assets.length+" assets, "+r.body.deprecated}
+async function v2(){if(!need("o2"))return;const r=await api("/v2/assets?type=rack");$("o2").textContent="HTTP "+r.status+"\n"+J(r.body.assets.slice(0,2))+"\n… "+r.body.assets.length+" racks"}
+async function foreign(){if(!need("o3"))return;const own=$("tenant").selectedIndex;
+ const id=`site-${own==0?1:0}0-h0-r1`;const r=await api("/v2/assets/"+id);$("o3").textContent="GET /v2/assets/"+id+"\nHTTP "+r.status+"  "+J(r.body)+"\n\nA foreign id answers 404, the same as an id that does not exist."}
+async function checks(){const r=await (await fetch("/demo/checks")).json();
+ $("o3").innerHTML=`<b>${r.passed}/${r.total} passed</b>\n`+r.checks.map(c=>`${c.pass?"PASS":"FAIL"}  ${c.check}\n      expected ${J(c.expected)}  actual ${J(c.actual)}`).join("\n")}
+async function bench(){if(!need("o4"))return;$("o4").textContent="running…";const r=await api("/v2/bench");
+ $("o4").innerHTML="<table><tr><th>case</th><th>plan</th><th>rows</th><th>p50 ms</th><th>p95 ms</th><th>target</th><th></th></tr>"+r.body.cases.map(c=>`<tr><td>${c.label}</td><td>${c.plan}</td><td>${c.rows}</td><td>${c.p50_ms}</td><td>${c.p95_ms}</td><td>${c.target_ms}</td><td class="${c.pass?"ok":"bad"}">${c.pass?"within":"over"}</td></tr>`).join("")+`</table><p class="muted">${r.body.readings_in_tenant.toLocaleString()} readings for this tenant. ${r.body.note}</p>`}
+const GOOD=()=>{const e=1760000000-(1760000000%3600)+3*86400;const p=$("tenant").selectedIndex;const rack=`site-${p}0-h0-r0`;
+ return [0,1,2].map(i=>({point_id:rack+".temp_c",ts:e+60*(i+1),value:24.5+i,unit:"C"}))}
+async function ing(k){if(!need("o5"))return;let b=GOOD();
+ if(k==2){const rk=`site-${$("tenant").selectedIndex}0-h0-r0`;b=[{point_id:"no-such-point",ts:1760259660,value:1,unit:"C"},{point_id:rk+".temp_c",ts:1760259660,value:70,unit:"F"},{point_id:rk+".temp_c",ts:4000000000,value:25,unit:"C"},{point_id:rk+".temp_c",ts:"yesterday",value:25,unit:"C"}]}
+ const r=await api("/v2/ingest",{method:"POST",body:JSON.stringify({readings:b})});$("o5").textContent="HTTP "+r.status+"\n"+J(r.body)}
+async function dead(){if(!need("o5"))return;const r=await api("/v2/dead-letters");$("o5").textContent=J(r.body)}
+function setq(t){$("q").value=t;ask()}
+async function ask(){if(!need("o6"))return;$("o6").textContent="asking…";const r=await api("/v2/assistant/ask",{method:"POST",body:JSON.stringify({question:$("q").value,use_model:$("m").checked})});
+ const b=r.body;$("o6").textContent="tool: "+(b.routed?b.routed.tool+" "+JSON.stringify(b.routed.args):"none")+"\n\nanswer ("+b.source+"):\n"+b.answer+(b.result?"\n\ntool output:\n"+J(b.result):"")}
+async function tl(){if(!need("o6"))return;const r=await api("/v2/tools");$("o6").textContent=J(r.body.tools)}
+</script></body></html>
