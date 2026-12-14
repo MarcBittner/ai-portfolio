@@ -4428,5 +4428,10 @@
     "name": "plant-fde-work-intake-board",
     "tag": "Site teams in a manufacturing company report problems in their own words. This board turns each report into a scored, staffed piece of digital work, then checks later whether the shipped fix delivered what was promised.",
     "url": "https://plant-fde-work-intake-board.demo.tanglement.ai"
+  },
+  {
+    "name": "deposition-errata-desk",
+    "tag": "After a deposition the witness asks for corrections. This desk files each against a page and line, classes it as typo or substantive, lets the attorney decide, keeps the original wording and locks the record at certification.",
+    "url": "https://deposition-errata-desk.demo.tanglement.ai"
   }
 ]

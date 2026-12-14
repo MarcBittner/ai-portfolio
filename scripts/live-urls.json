@@ -869,5 +869,6 @@
  "governed-knowledge-desk": "https://governed-knowledge-desk.demo.tanglement.ai",
  "it-ops-ai-tool-gateway": "https://it-ops-ai-tool-gateway.demo.tanglement.ai",
  "page-translate-snippet-queue": "https://page-translate-snippet-queue.demo.tanglement.ai",
- "plant-fde-work-intake-board": "https://plant-fde-work-intake-board.demo.tanglement.ai"
+ "plant-fde-work-intake-board": "https://plant-fde-work-intake-board.demo.tanglement.ai",
+ "deposition-errata-desk": "https://deposition-errata-desk.demo.tanglement.ai"
 }
