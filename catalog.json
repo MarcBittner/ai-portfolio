@@ -2700,6 +2700,11 @@
     "url": "https://subagent-run-console.demo.tanglement.ai"
   },
   {
+    "name": "property-agent-consent-ledger",
+    "tag": "Agents that act for a property owner: user-scoped authority, consent before each consequential step, safe resume after a crash, undo and a reviewable audit trail.",
+    "url": "https://property-agent-consent-ledger.demo.tanglement.ai"
+  },
+  {
     "name": "filing-agent-permission-platform",
     "tag": "One permission check and audit trail shared by people and AI agents on tax filings: roles, jurisdiction and dollar scopes, second-person approval and a policy change gate.",
     "url": "https://filing-agent-permission-platform.demo.tanglement.ai"
