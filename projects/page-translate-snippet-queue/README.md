@@ -11,6 +11,10 @@ A store adds one script tag to its page. The snippet finds the visible text, sen
 3. Tick **Provider drops a placeholder** and translate French. The cart line loses its `{count}`. The validator refuses it three times and the job lands in failed. Press **edit**, put the placeholder back and save.
 4. Press **Add a new line to the page**, then translate Spanish again. The new line is not in the glossary, so a language model translates it and the table says so. A translation that breaks a placeholder is refused the same way.
 
+## Why this fits Localize
+
+The Senior Full Stack Product Engineer role covers the Dashboard (React), the Library snippet that translates a page in place, the Public REST API and the BullMQ translation jobs, with machine translation and LLM providers. This demo is those four pieces in miniature, plus an ADR on queueing, and the retry, validation and failed-row editing a translation queue needs.
+
 ## What it is built around
 
 | Piece | What it does |
