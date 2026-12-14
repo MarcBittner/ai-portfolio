@@ -4388,5 +4388,10 @@
     "name": "security-architecture-engagement-desk",
     "tag": "Application security architecture engagement: portfolio triage, threat models, a risk register mapped to NIST, CIS, CSA and ISO controls, GitHub Actions pipeline review, pattern documents and a leadership status roll-up.",
     "url": "https://security-architecture-engagement-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "appsec-scanner-orchestration",
+    "tag": "Four scanners' output (semgrep, trivy, gitleaks, checkov) for a FastAPI, React and Kubernetes service becomes one deduplicated, triaged and ranked finding stream, with chained proof-of-concept attack paths and generated Kyverno policies, scored against seeded ground truth.",
+    "url": "https://appsec-scanner-orchestration.demo.tanglement.ai"
   }
 ]
