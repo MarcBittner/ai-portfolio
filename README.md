@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 893](https://img.shields.io/badge/projects-893-blueviolet)](#live-demos)
+[![Projects: 894](https://img.shields.io/badge/projects-894-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 895 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 897 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 895 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 897 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1073,6 +1073,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 890 | **medallion-blueprint-review-desk** | A data architect inherits a client's legacy warehouse and has to say what the cloud target state should look like before anyone builds it: raw, validated and business-ready layers, a dimensional model, masked personal data, role-based access, lineage and a cost cap. | FastAPI · UI · LLM | [open ↗](https://medallion-blueprint-review-desk.demo.tanglement.ai) | [README](projects/medallion-blueprint-review-desk/README.md) |
 | 892 | **generated-ui-workbench** | An agent writes the UI; this React and TypeScript front end decides whether it may ship. Each generated component is checked against the design system, rendered by one typed renderer and gated on accessibility before publishing. | TypeScript · UI | [open ↗](https://generated-ui-workbench.demo.tanglement.ai) | [README](projects/generated-ui-workbench/README.md) |
 | 893 | **device-app-cloud-contract-migration-planner** | A connected-machine product changes a shared format across firmware, phone app and cloud. Plan the rollout order and see which sessions break, by week and root cause. | FastAPI · UI | [open ↗](https://device-app-cloud-contract-migration-planner.demo.tanglement.ai) | [README](projects/device-app-cloud-contract-migration-planner/README.md) |
+| 894 | **interview-research-pipeline** | A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over. | Next.js · UI | [open ↗](https://interview-research-pipeline.demo.tanglement.ai) | [README](projects/interview-research-pipeline/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
