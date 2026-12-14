@@ -55,6 +55,11 @@
     "url": "https://evalkit.demo.tanglement.ai"
   },
   {
+    "name": "page-translate-snippet-queue",
+    "tag": "Page-translation SDK snippet, BullMQ job queue and React dashboard on Node/TypeScript, with a placeholder validator and retries",
+    "url": "https://page-translate-snippet-queue.demo.tanglement.ai"
+  },
+  {
     "name": "governed-knowledge-desk",
     "tag": "Governed knowledge layer: owners and review dates, permission-aware retrieval, curated read-only views, approval-routed agents",
     "url": "https://governed-knowledge-desk.demo.tanglement.ai"
