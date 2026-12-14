@@ -4378,5 +4378,10 @@
     "name": "tenant-scoped-event-api",
     "tag": "A small multi-tenant back end for orders, in TypeScript on Node. Three companies share one API and one PostgreSQL database.",
     "url": "https://tenant-scoped-event-api.demo.tanglement.ai"
+  },
+  {
+    "name": "maas-token-gateway-lab",
+    "tag": "Go gateway for a paid model-as-a-service: OpenAI and Anthropic streaming, prefix-cache and load-aware routing with circuit breaking and failover, tenant isolation, and exactly-once token metering reconciled against the invoice.",
+    "url": "https://maas-token-gateway-lab.demo.tanglement.ai"
   }
 ]

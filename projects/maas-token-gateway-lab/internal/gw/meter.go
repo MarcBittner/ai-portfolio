@@ -58,10 +58,9 @@ func (l *Ledger) Spent(tenant string) int64 {
 	return l.spent[tenant]
 }
 
-// Meter delivers events to the ledger at least once through an async queue, which is how the real path behaves.
+// Meter delivers events to the ledger at least once asynchronously and possibly out of order, which is how the real path behaves.
 type Meter struct {
 	Ledger *Ledger
-	q      chan Event
 	wg     sync.WaitGroup
 	lag    time.Duration
 
@@ -72,20 +71,15 @@ type Meter struct {
 }
 
 func NewMeter(lag time.Duration) *Meter {
-	m := &Meter{Ledger: newLedger(), q: make(chan Event, 4096), lag: lag, records: map[string]Event{}}
-	go func() {
-		for ev := range m.q {
-			time.Sleep(m.lag)
-			m.Ledger.Apply(ev)
-			m.wg.Done()
-		}
-	}()
-	return m
+	return &Meter{Ledger: newLedger(), lag: lag, records: map[string]Event{}}
 }
 
 func (m *Meter) deliver(ev Event) {
 	m.wg.Add(1)
-	m.q <- ev
+	time.AfterFunc(m.lag, func() {
+		m.Ledger.Apply(ev)
+		m.wg.Done()
+	})
 }
 
 // Record stores the request-side truth the invoice is computed from, then publishes to the ledger.
