@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 856](https://img.shields.io/badge/projects-856-blueviolet)](#live-demos)
+[![Projects: 859](https://img.shields.io/badge/projects-859-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 859 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 862 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 859 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 862 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1031,6 +1031,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 854 | **okta-app-onboarding-gate** | Built for a security engineer who owns application onboarding and identity integration: Okta (SAML and OIDC apps, provisioning, factor policy), Azure and AWS workload identity, Kubernetes, CI/CD policy checks and Splunk detections, all in Python. | FastAPI · UI · LLM | [open ↗](https://okta-app-onboarding-gate.demo.tanglement.ai) | [README](projects/okta-app-onboarding-gate/README.md) |
 | 855 | **gcp-platform-pulumi-ts** | A small platform team owns everything an API-docs company runs on Google Cloud: Cloud Run services, Pub/Sub with dead-letter topics, GCS artifact buckets, KMS keys, budgets and the infrastructure code behind them. | Python · UI · LLM | [open ↗](https://gcp-platform-pulumi-ts.demo.tanglement.ai) | [README](projects/gcp-platform-pulumi-ts/README.md) |
 | 856 | **family-call-requirements-to-graphql-spec** | Requirement text for free family video calls to checked call rules, a generated GraphQL schema and end-to-end attack scenarios that show what the requirement leaves open. Next.js, React, TypeScript, graphql-js. [Live](https://family-call-requirements-to-graphql-spec.demo.tanglement.ai) |
+| 857 | **av-event-mining-search** | Find rare driving events in a library of drive-log clips by describing them in plain words ("cyclist cut-in after dark", "lorry slams on brakes on a freeway"). | FastAPI · UI | [open ↗](https://av-event-mining-search.demo.tanglement.ai) | [README](projects/av-event-mining-search/README.md) |
+| 858 | **transaction-api-burst-ledger** | A transaction-processing API for high-volume, concurrent callers. Idempotency keys, one write lock and a double-entry ledger keep every request to exactly one effect while a burst of retried calls hits it. | FastAPI · UI · LLM | [open ↗](https://transaction-api-burst-ledger.demo.tanglement.ai) | [README](projects/transaction-api-burst-ledger/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
