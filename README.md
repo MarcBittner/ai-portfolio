@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 865](https://img.shields.io/badge/projects-865-blueviolet)](#live-demos)
+[![Projects: 866](https://img.shields.io/badge/projects-866-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 868 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 869 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 868 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 869 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1039,6 +1039,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 862 | **sso-config-debugger-java** | When an employee at an enterprise customer cannot sign in, the cause is almost always one wrong value in that customer's identity-provider setup. | Python · UI | [open ↗](https://sso-config-debugger-java.demo.tanglement.ai) | [README](projects/sso-config-debugger-java/README.md) |
 | 863 | **patient-record-consent-api** | A patient shares parts of their health record with an app one field at a time, like a scoped sign-in grant. | Python · UI · LLM | [open ↗](https://patient-record-consent-api.demo.tanglement.ai) | [README](projects/patient-record-consent-api/README.md) |
 | 864 | **repair-parts-shortage-desk** | A fleet repair queue stalls on parts, not on labor. Paste the parts lines for a queue of repair orders the way technicians type them; each line is matched to a catalog part, stock is added up across suppliers, and the page shows how many vehicles can go back on the road today, which parts hold the rest, and which substitutes are safe to approve. | Python · UI · LLM | [open ↗](https://repair-parts-shortage-desk.demo.tanglement.ai) | [README](projects/repair-parts-shortage-desk/README.md) |
+| 865 | **gke-gcp-security-gate** | A policy-as-code security gate for a Google Cloud, Kubernetes (GKE) and Terraform estate. It reads a terraform plan in CI and blocks the changes that make a platform easy to attack: an open GKE API endpoint, a privileged pod, legacy node metadata, a public bucket, a secret written into state, a primitive IAM role, an image on a mutable tag. | FastAPI · UI · LLM | [open ↗](https://gke-gcp-security-gate.demo.tanglement.ai) | [README](projects/gke-gcp-security-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
