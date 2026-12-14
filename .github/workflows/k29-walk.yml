@@ -1,0 +1,16 @@
+name: k29-walk
+on:
+  push:
+    branches: [k29-walk]
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: cd .k29 && python3 walk.py | tee out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k29-walk
+          path: .k29
