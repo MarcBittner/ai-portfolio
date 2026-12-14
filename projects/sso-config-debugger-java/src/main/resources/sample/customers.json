@@ -1,0 +1,17 @@
+[
+ {"id":"harbor","customer":"Harbor Logistics (Okta, OIDC)","idp":"Okta","oidc":{
+   "issuer":"https://harbor.idp.example/oauth2/default/","discoveryIssuer":"https://harbor.idp.example/oauth2/default",
+   "redirectUri":"https://app.example/login/callback","registeredRedirects":["https://app.example/login/callback/","https://app.example/login/silent"],
+   "clientType":"public","codeChallengeMethod":"plain","responseTypes":"code id_token token","clientId":"0oa-harbor-web","aud":"0oa-harbor-web",
+   "idTokenAlg":"RS256","nonceBound":true,"accessTokenTtlSec":86400,"refreshRotation":false,"refreshTtlDays":90,"clockSkewSec":0}},
+ {"id":"juniper","customer":"Juniper Health (Entra ID, SAML + SCIM)","idp":"Entra ID","saml":{
+   "spEntityId":"https://app.example/saml/sp","audience":"https://app.example/saml/sp","acsUrl":"https://app.example/saml/acs","recipient":"http://app.example/saml/acs",
+   "responseSigned":true,"assertionSigned":false,"signatureAlg":"rsa-sha256","now":"2026-12-13T16:05:00Z","notOnOrAfter":"2026-12-13T16:00:00Z",
+   "inResponseToKnown":true,"certNotAfter":"2026-12-28T00:00:00Z"},
+  "scim":{"schemas":["urn:ietf:params:scim:schemas:core:2.0:User"],"userName":"ana@juniper.example","active":"True","externalId":"",
+   "emails":[{"value":"ana@juniper.example","primary":true},{"value":"ana.k@juniper.example","primary":true}],"patchOp":"Replace"}},
+ {"id":"larch","customer":"Larch Retail (Ping, OIDC)","idp":"PingFederate","oidc":{
+   "issuer":"https://sso.larch.example","discoveryIssuer":"https://sso.larch.example","redirectUri":"https://app.example/login/callback",
+   "registeredRedirects":["https://app.example/login/callback"],"clientType":"confidential","codeChallengeMethod":"S256","responseTypes":"code",
+   "clientId":"larch-app","aud":"larch-app","idTokenAlg":"RS256","nonceBound":true,"accessTokenTtlSec":900,"refreshRotation":true,"refreshTtlDays":30,"clockSkewSec":4}}
+]

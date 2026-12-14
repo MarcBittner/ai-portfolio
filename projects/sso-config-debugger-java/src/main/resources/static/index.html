@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enterprise SSO and SCIM debugger: why this customer cannot sign in</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5b6573;--card:#fff;--line:#d9dee5;--red:#b42318;--amb:#b54708;--grn:#067647;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:0 8px 8px 0}
+button.alt{background:#fff;color:var(--acc)}textarea{width:100%;height:150px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:6px}
+.verdict{font-size:22px;font-weight:700}.BROKEN,.FAIL{color:var(--red)}.WARN{color:var(--amb)}.PASS,.HEALTHY{color:var(--grn)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+</style></head><body><main>
+<h1>Enterprise SSO and SCIM debugger</h1>
+<p class="sub">An employee at a customer company cannot sign in. Paste the customer's OIDC, SAML or SCIM configuration and the debugger names each misconfiguration, why it breaks sign-in, and the fix.</p>
+<div class="card"><b>Try it in about two minutes</b>
+<ol><li>Press <i>Customer 1</i>: an OIDC app on Okta. Press <i>Diagnose</i>. Sign-in is BROKEN: the issuer differs by a trailing slash, the redirect URI is not an exact match, a public client skips PKCE, and the implicit flow is on.</li>
+<li>Press <i>Customer 2</i>: SAML and SCIM from Entra ID. The assertion arrived 5 minutes late, the recipient is http not https, the signing certificate expires in 15 days, and SCIM sends <code>active</code> as the string "True".</li>
+<li>Press <i>Customer 3</i>: a healthy Ping setup. Edit any value in the JSON and diagnose again.</li></ol></div>
+<button class="alt" data-i="0">Customer 1</button><button class="alt" data-i="1">Customer 2</button><button class="alt" data-i="2">Customer 3</button>
+<textarea id="cfg" spellcheck="false" placeholder="Pick a customer"></textarea><br>
+<button id="go">Diagnose</button><span id="err" class="FAIL"></span>
+<div id="out" class="card" hidden><div class="verdict" id="verdict"></div><div class="small mut" id="who"></div>
+<table><thead><tr><th>Area</th><th>Check</th><th>Result</th><th>What is wrong and the fix</th></tr></thead><tbody id="rows"></tbody></table></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let S=[];
+fetch('api/sample').then(r=>r.json()).then(j=>S=j);
+document.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{$('cfg').value=JSON.stringify(S[+b.dataset.i],null,1);$('out').hidden=true;$('err').textContent=''});
+$('go').onclick=async()=>{$('err').textContent='';let b;try{b=JSON.parse($('cfg').value)}catch(e){$('err').textContent=' Not valid JSON: '+e.message;return}
+ const r=await fetch('api/diagnose',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}),j=await r.json();
+ if(!r.ok){$('err').textContent=' '+(j.error||'request failed');return}
+ $('out').hidden=false;$('verdict').innerHTML='Sign-in: <span class="'+j.verdict.split(',')[0]+'">'+j.verdict+'</span>';
+ $('who').textContent=j.customer+' · '+j.fail+' failing, '+j.warn+' warnings';
+ $('rows').innerHTML=j.findings.map(f=>'<tr><td>'+f.area+'</td><td>'+esc(f.check)+'</td><td class="'+f.status+'">'+f.status+'</td><td>'+(f.detail?esc(f.detail)+'<div class="small mut">Fix: '+esc(f.fix)+'</div>':'')+'</td></tr>').join('')};
+</script></main></body></html>
