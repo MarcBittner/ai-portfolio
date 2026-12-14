@@ -3,7 +3,6 @@
     "target": "es2023",
     "module": "nodenext",
     "strict": true,
-    "erasableSyntaxOnly": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "skipLibCheck": true,
