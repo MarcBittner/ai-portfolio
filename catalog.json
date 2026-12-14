@@ -4363,5 +4363,10 @@
     "name": "gke-gcp-security-gate",
     "tag": "A policy-as-code security gate for a Google Cloud, Kubernetes (GKE) and Terraform estate. It reads a terraform plan in CI and blocks the changes that make a platform easy to attack: an open GKE API endpoint, a privileged pod, legacy node metadata, a public bucket, a secret written into state, a primitive IAM role, an image on a mutable tag.",
     "url": "https://gke-gcp-security-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-scoped-event-api",
+    "tag": "A small multi-tenant back end for orders, in TypeScript on Node. Three companies share one API and one PostgreSQL database.",
+    "url": "https://tenant-scoped-event-api.demo.tanglement.ai"
   }
 ]
