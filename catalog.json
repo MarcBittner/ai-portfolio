@@ -4518,5 +4518,10 @@
     "name": "onchain-orderbook-batch-matcher",
     "tag": "A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool.",
     "url": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai"
+  },
+  {
+    "name": "onchain-orderbook-batch-matcher",
+    "tag": "A Go order book that clears each block as one batch auction, hashes every block, and replays the log to show another node would agree, with REST, WebSocket and a Go client.",
+    "url": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai"
   }
 ]
