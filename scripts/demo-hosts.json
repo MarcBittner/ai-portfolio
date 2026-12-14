@@ -35,6 +35,7 @@
  "ai-terraform-boundary-gate": "A",
  "ai-tool-security-intake-desk": "A",
  "ai-usage-sensor-risk-pipeline": "A",
+ "ai-workload-readiness-assessor": "B",
  "airgap-package-agent": "A",
  "airgap-release-readiness": "A",
  "airgapped-llm-ops-desk": "A",
