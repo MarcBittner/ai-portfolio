@@ -9,7 +9,7 @@
 [![Projects: 898](https://img.shields.io/badge/projects-898-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 901 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 902 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 901 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 902 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1078,6 +1078,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 896 | **onchain-orderbook-batch-matcher** | A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool. | Go · UI | [open ↗](https://onchain-orderbook-batch-matcher.demo.tanglement.ai) | [README](projects/onchain-orderbook-batch-matcher/README.md) |
 | 897 | **onchain-orderbook-batch-matcher** | A Go order book that clears each block as one batch auction, hashes every block, and replays the log to show another node would agree, with REST, WebSocket and a Go client. | Go · REST · WebSocket · UI | [open ↗](https://onchain-orderbook-batch-matcher.demo.tanglement.ai) | [README](projects/onchain-orderbook-batch-matcher/README.md) |
 | 898 | **security-privacy-program-cockpit** | A security and privacy program cockpit: controls mapped to NIST CSF, ISO 27001 and SOC 2, a risk register with appetite and capped acceptances, privacy-request clocks by law, a data map with PIA and retention findings, vendor and AI-tool review, breach-notification clocks and a board memo with a model-checked summary. | FastAPI · UI · LLM | [open ↗](https://security-privacy-program-cockpit.demo.tanglement.ai) · [code](projects/security-privacy-program-cockpit) |
+| 899 | **exp-security-privacy-program-desk** | A security and privacy leader's first view of the program, on synthetic data. It ranks six systems by open exposure, shows which privacy laws apply to each, keeps a risk register with the control that closes each risk and its NIST, law, CSA CCM and ISO 27001 references, reviews an AI vendor's data-handling terms, redacts personal data from a prompt before it reaches a model, drafts a privacy impact assessment, and turns the register into an executive status update. | FastAPI · UI | [open ↗](https://exp-security-privacy-program-desk.demo.tanglement.ai) | [README](projects/exp-security-privacy-program-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

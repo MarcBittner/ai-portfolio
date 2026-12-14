@@ -4528,5 +4528,10 @@
     "name": "security-privacy-program-cockpit",
     "tag": "A security and privacy program cockpit: controls mapped to NIST CSF, ISO 27001 and SOC 2, a risk register with appetite and capped acceptances, privacy-request clocks by law, a data map with PIA and retention findings, vendor and AI-tool review, breach-notification clocks and a board memo with a model-checked summary.",
     "url": "https://security-privacy-program-cockpit.demo.tanglement.ai"
+  },
+  {
+    "name": "exp-security-privacy-program-desk",
+    "tag": "A security and privacy leader's first view of the program, on synthetic data. It ranks six systems by open exposure, shows which privacy laws apply to each, keeps a risk register with the control that closes each risk and its NIST, law, CSA CCM and ISO 27001 references, reviews an AI vendor's data-handling terms, redacts personal data from a prompt before it reaches a model, drafts a privacy impact assessment, and turns the register into an executive status update.",
+    "url": "https://exp-security-privacy-program-desk.demo.tanglement.ai"
   }
 ]
