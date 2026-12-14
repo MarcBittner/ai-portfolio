@@ -4508,5 +4508,10 @@
     "name": "interview-research-pipeline",
     "tag": "A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over.",
     "url": "https://interview-research-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "gke-realtime-relay-capacity-ts",
+    "tag": "Built for a Kubernetes, Node and TypeScript role on real-time, low-latency media infrastructure: size GKE regions for a stream relay, check region-loss headroom, p99 latency, rolling-update drain and launch-day autoscaling, and get the manifests.",
+    "url": "https://gke-realtime-relay-capacity-ts.demo.tanglement.ai"
   }
 ]
