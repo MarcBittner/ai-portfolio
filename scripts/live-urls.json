@@ -888,5 +888,6 @@
  "session-token-auth-service": "https://session-token-auth-service.demo.tanglement.ai",
  "gke-realtime-relay-capacity-ts": "https://gke-realtime-relay-capacity-ts.demo.tanglement.ai",
  "onchain-orderbook-batch-matcher": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai",
- "security-privacy-program-cockpit": "https://security-privacy-program-cockpit.demo.tanglement.ai"
+ "security-privacy-program-cockpit": "https://security-privacy-program-cockpit.demo.tanglement.ai",
+ "exp-security-privacy-program-desk": "https://exp-security-privacy-program-desk.demo.tanglement.ai"
 }
