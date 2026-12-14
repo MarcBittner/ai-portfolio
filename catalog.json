@@ -4328,5 +4328,25 @@
     "name": "transaction-api-burst-ledger",
     "tag": "A transaction-processing API for high-volume, concurrent callers. Idempotency keys, one write lock and a double-entry ledger keep every request to exactly one effect while a burst of retried calls hits it.",
     "url": "https://transaction-api-burst-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "graph-token-audit-desk",
+    "tag": "Fine-grained API tokens for a GraphQL graph platform, with the audit trail and usage telemetry an enterprise customer expects: mint role-scoped tokens per graph variant, verify them (cross-variant replay is denied), and read a hash-chained audit log in which every mint and verify is recorded and any edit to a record is detected.",
+    "url": "https://graph-token-audit-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prospect-search-desk",
+    "tag": "A buyer data search service in the shape a sales-intelligence product needs: millions of contact records, searched in plain words, with the match shown inside the page you are already reading.",
+    "url": "https://prospect-search-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "recovery-telemetry-readiness-desk",
+    "tag": "Can this estate be restored after a ransomware attack, in what order, and what is in the way?",
+    "url": "https://recovery-telemetry-readiness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sso-config-debugger-java",
+    "tag": "When an employee at an enterprise customer cannot sign in, the cause is almost always one wrong value in that customer's identity-provider setup.",
+    "url": "https://sso-config-debugger-java.demo.tanglement.ai"
   }
 ]
