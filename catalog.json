@@ -4498,5 +4498,10 @@
     "name": "generated-ui-workbench",
     "tag": "An agent writes the UI; this React and TypeScript front end decides whether it may ship. Each generated component is checked against the design system, rendered by one typed renderer and gated on accessibility before publishing.",
     "url": "https://generated-ui-workbench.demo.tanglement.ai"
+  },
+  {
+    "name": "device-app-cloud-contract-migration-planner",
+    "tag": "A connected-machine product changes a shared format across firmware, phone app and cloud. Plan the rollout order and see which sessions break, by week and root cause.",
+    "url": "https://device-app-cloud-contract-migration-planner.demo.tanglement.ai"
   }
 ]
