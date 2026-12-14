@@ -873,5 +873,6 @@
  "plant-fde-work-intake-board": "https://plant-fde-work-intake-board.demo.tanglement.ai",
  "deposition-errata-desk": "https://deposition-errata-desk.demo.tanglement.ai",
  "dental-eligibility-ops-queue": "https://dental-eligibility-ops-queue.demo.tanglement.ai",
- "datacenter-telemetry-platform-slice": "https://datacenter-telemetry-platform-slice.demo.tanglement.ai"
+ "datacenter-telemetry-platform-slice": "https://datacenter-telemetry-platform-slice.demo.tanglement.ai",
+ "prototype-to-production-desk": "https://prototype-to-production-desk.demo.tanglement.ai"
 }
