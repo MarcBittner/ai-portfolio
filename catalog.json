@@ -4433,5 +4433,10 @@
     "name": "deposition-errata-desk",
     "tag": "After a deposition the witness asks for corrections. This desk files each against a page and line, classes it as typo or substantive, lets the attorney decide, keeps the original wording and locks the record at certification.",
     "url": "https://deposition-errata-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "firm-intake-matter-workspace",
+    "tag": "A multi-tenant intake and matter workspace for law firms, in TypeScript on Node and React. A client's message becomes a conflict-checked, deadline-aware engagement draft that a partner approves.",
+    "url": "https://firm-intake-matter-workspace.demo.tanglement.ai"
   }
 ]
