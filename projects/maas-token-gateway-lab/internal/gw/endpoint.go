@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"hash/fnv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -156,9 +157,11 @@ type GenResult struct {
 	TTFT                                time.Duration
 }
 
-var vocab = []string{"the", "gateway", "routes", "each", "request", "to", "the", "least", "loaded", "pool", "that", "already",
-	"holds", "your", "prefix", "while", "metering", "every", "token", "once", "and", "only", "once", "under", "retry", "and",
-	"failover", "keeping", "tenants", "isolated", "and", "latency", "within", "the", "published", "objective"}
+var replies = []string{
+	"Your invoice shows one charge for that request because the failed attempt never produced a token and so was never metered, while the retry that did stream was counted once with its cached prefix at the lower price.",
+	"The gateway sent your request to the least loaded server that already held your prompt prefix, streamed the answer back, and recorded exactly one usage event that the ledger and the invoice both agree on.",
+	"When a region failed the request moved to a healthy one before the first token, the circuit breaker stopped retrying the broken server, and you were billed only for tokens that were actually generated.",
+}
 
 func seed(s string) uint32 {
 	h := fnv.New32a()
@@ -207,7 +210,7 @@ func (e *Endpoint) Generate(ctx context.Context, tm Timing, p Prompt, emit func(
 	if p.MaxTokens > 0 && n > p.MaxTokens {
 		n = p.MaxTokens
 	}
-	s := seed(e.Model)
+	words := strings.Fields(replies[int(seed(e.Model+p.SysKey))%len(replies)])
 	for i := 0; i < n; i++ {
 		if err := sleep(ctx, tm.Token); err != nil {
 			ok = true
@@ -216,7 +219,7 @@ func (e *Endpoint) Generate(ctx context.Context, tm Timing, p Prompt, emit func(
 		if g.Output == 0 {
 			g.TTFT = time.Since(start)
 		}
-		w := vocab[(int(s)+i*7)%len(vocab)]
+		w := words[i%len(words)]
 		if err := emit(w + " "); err != nil {
 			ok = true
 			return g, err
