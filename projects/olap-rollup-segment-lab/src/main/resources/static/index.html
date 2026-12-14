@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observability data layer: rollup, segments and fast queries</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5b6573;--card:#fff;--line:#d9dee5;--red:#b42318;--grn:#067647;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:var(--acc)}textarea{width:100%;height:110px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut)}
+.big{font-size:22px;font-weight:700}.err{color:var(--red)}.ok{color:var(--grn)}.mut{color:var(--mut)}.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}
+</style></head><body><main>
+<h1>Observability data layer: rollup, segments and fast queries</h1>
+<p class="sub">30,000 synthetic log events from 8 services over six hours are rolled up at ingest into time-partitioned segments, then queried with timeseries, topN and groupBy. Change the rollup and watch storage, query cost and what you can still ask.</p>
+<div class="card"><b>Try it in about three minutes</b>
+<ol><li>Press <i>1. Default rollup</i>: minute buckets by service and level. 30,000 events become far fewer stored rows, and the check against a brute-force scan says the answers are still exact.</li>
+<li>Press <i>2. Coarse rollup</i>: hour buckets by service only. Storage drops again, the cost is detail.</li>
+<li>Press <i>3. Slowest services on errors</i> (topN with a filter), then <i>4. One hour only</i>: the stats show segments pruned by time.</li>
+<li>Press <i>5. Ask for a dropped field</i>: region was not ingested, and the error says why.</li></ol></div>
+<div class="card">
+<button class="alt" id="b1">1. Default rollup</button><button class="alt" id="b2">2. Coarse rollup</button><button class="alt" id="b3">3. Slowest services on errors</button><button class="alt" id="b4">4. One hour only</button><button class="alt" id="b5">5. Ask for a dropped field</button><button class="alt" id="b6">6. Rich rollup</button>
+<div class="row"><div><b>Ingest spec</b><textarea id="spec" spellcheck="false"></textarea><button id="ing">Ingest</button></div>
+<div><b>Query</b><textarea id="q" spellcheck="false"></textarea><button id="run">Run query</button></div></div></div>
+<div class="card" id="rep"><span class="mut">No action yet.</span></div>
+<div class="card" id="out"><span class="mut">Query results appear here.</span></div>
+<script>
+const $=id=>document.getElementById(id);
+const S={
+ 1:{granularity:"MINUTE",dimensions:["service","level"]},
+ 2:{granularity:"HOUR",dimensions:["service"]},
+ 6:{granularity:"MINUTE",dimensions:["service","level","region"]}};
+const Q={
+ 3:{queryType:"topN",dimension:"service",metric:"latency_max",filter:{dimension:"level",value:"ERROR"},threshold:5},
+ 4:{queryType:"timeseries",granularity:"FIVE_MINUTE",metric:"count",from:"2026-12-01T02:00:00Z",to:"2026-12-01T03:00:00Z"},
+ 5:{queryType:"topN",dimension:"region",metric:"count"}};
+const pj=o=>JSON.stringify(o,null,1);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:b});return [r.ok,await r.json()]}
+function showRep(r){
+ $('rep').innerHTML=`<div class="row"><div><span class="big">${r.rollupRatio}x</span> rollup<br><span class="mut">${r.rawRows.toLocaleString()} events become ${r.storedRows.toLocaleString()} stored rows in ${r.segments.length} hourly segments</span></div>
+ <div><span class="big">${Math.round(100*r.estBytesStored/r.estBytesRaw)}%</span> of raw size (estimate)<br><span class="mut">${r.estBytesStored.toLocaleString()} vs ${r.estBytesRaw.toLocaleString()} bytes</span></div>
+ <div><span class="big ${r.verified?'ok':'err'}">${r.verified?'exact':'MISMATCH'}</span><br><span class="mut">hourly count, latency sum and max match a brute-force scan of the raw events</span></div></div>
+ <div class="mut">spec: ${esc(JSON.stringify(r.spec))}</div>`}
+function showOut(ok,r){
+ if(!ok){$('out').innerHTML=`<b class="err">Rejected:</b> ${esc(r.error)}`;return}
+ const s=r.stats,rows=r.rows;if(!rows.length){$('out').textContent='No rows';return}
+ const cols=Object.keys(rows[0]);
+ $('out').innerHTML=`<div class="mut">segments scanned ${s.segmentsScanned} of ${s.segmentsTotal} (${s.segmentsPruned} pruned by time) · rows scanned ${s.rowsScanned.toLocaleString()} · ${s.tookMicros} µs</div>
+ <table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.slice(0,40).map(x=>`<tr>${cols.map(c=>`<td>${esc(x[c])}</td>`).join('')}</tr>`).join('')}</table>${rows.length>40?`<div class="mut">first 40 of ${rows.length}</div>`:''}`}
+async function ingest(){const [ok,r]=await post('/api/ingest',$('spec').value);if(ok)showRep(r);else $('rep').innerHTML=`<b class="err">Rejected:</b> ${esc(r.error)}`;return ok}
+async function run(){const [ok,r]=await post('/api/query',$('q').value);showOut(ok,r)}
+$('ing').onclick=ingest;$('run').onclick=run;
+for(const n of [1,2,6])$('b'+n).onclick=async()=>{$('spec').value=pj(S[n]);await ingest()};
+for(const n of [3,4,5])$('b'+n).onclick=async()=>{$('q').value=pj(Q[n]);await run()};
+$('spec').value=pj(S[1]);$('q').value=pj(Q[3]);
+fetch('/api/datasource').then(r=>r.json()).then(showRep);
+</script></main></body></html>
