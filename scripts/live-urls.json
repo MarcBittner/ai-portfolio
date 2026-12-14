@@ -874,5 +874,8 @@
  "deposition-errata-desk": "https://deposition-errata-desk.demo.tanglement.ai",
  "dental-eligibility-ops-queue": "https://dental-eligibility-ops-queue.demo.tanglement.ai",
  "datacenter-telemetry-platform-slice": "https://datacenter-telemetry-platform-slice.demo.tanglement.ai",
- "prototype-to-production-desk": "https://prototype-to-production-desk.demo.tanglement.ai"
+ "prototype-to-production-desk": "https://prototype-to-production-desk.demo.tanglement.ai",
+ "club-platform-change-review": "https://club-platform-change-review.demo.tanglement.ai",
+ "endpoint-hardening-baseline-desk": "https://endpoint-hardening-baseline-desk.demo.tanglement.ai",
+ "firm-intake-matter-workspace": "https://firm-intake-matter-workspace.demo.tanglement.ai"
 }
