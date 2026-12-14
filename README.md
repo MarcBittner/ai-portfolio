@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 868](https://img.shields.io/badge/projects-868-blueviolet)](#live-demos)
+[![Projects: 878](https://img.shields.io/badge/projects-878-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 870 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 881 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -164,7 +164,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 870 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 881 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1046,6 +1046,14 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 867 | **property-agent-consent-ledger** | Agents that act for a property owner: user-scoped authority, consent before each consequential step, safe resume after a crash, undo and a reviewable audit trail. | FastAPI · UI | [open ↗](https://property-agent-consent-ledger.demo.tanglement.ai) | [README](projects/property-agent-consent-ledger/README.md) |
 | 868 | **maas-token-gateway-lab** | A Go gateway for a paid model-as-a-service: OpenAI and Anthropic streaming, routing by load and prefix cache with failover, tenant isolation, and exactly-once token metering that reconciles with the invoice. | Go · UI | [open ↗](https://maas-token-gateway-lab.demo.tanglement.ai) | [README](projects/maas-token-gateway-lab/README.md) |
 | 869 | **appsec-scanner-orchestration** | Four scanners' output (semgrep, trivy, gitleaks, checkov) for a FastAPI, React and Kubernetes service becomes one deduplicated, triaged and ranked finding stream, with chained proof-of-concept attack paths and generated Kyverno policies, scored against seeded ground truth. | FastAPI · UI | [open ↗](https://appsec-scanner-orchestration.demo.tanglement.ai) | [README](projects/appsec-scanner-orchestration/README.md) |
+| 870 | **agent-attack-regression-gate** | A release gate for an AI agent platform. Every known attack on a tool-using support agent is replayed on each release candidate, and the build fails if a proven attack comes back. | FastAPI · UI · LLM | [open ↗](https://agent-attack-regression-gate.demo.tanglement.ai) | [README](projects/agent-attack-regression-gate/README.md) |
+| 871 | **enrollment-entitlement-cutover-desk** | An engineering director's desk for retiring a legacy enrollment system. It replays the old system against a new entitlement service, uses the order record to decide which side is wrong and why, plans the cutover waves around open defects, capacity and a freeze window, and drafts a leadership status note that code checks before it is shown. | FastAPI · UI · LLM | [open ↗](https://enrollment-entitlement-cutover-desk.demo.tanglement.ai) | [README](projects/enrollment-entitlement-cutover-desk/README.md) |
+| 872 | **event-config-lifecycle-desk** | The back end of an event-configuration tool for sponsors, in TypeScript on Node with no runtime dependencies. | Python · UI | [open ↗](https://event-config-lifecycle-desk.demo.tanglement.ai) | [README](projects/event-config-lifecycle-desk/README.md) |
+| 873 | **governed-knowledge-desk** | Governed knowledge layer: owners and review dates, permission-aware retrieval, curated read-only views, approval-routed agents | FastAPI · UI · LLM | [open ↗](https://governed-knowledge-desk.demo.tanglement.ai) | [README](projects/governed-knowledge-desk/README.md) |
+| 874 | **it-ops-ai-tool-gateway** | Built for a systems and integrations engineer who connects an enterprise LLM platform to a company's identity, ticketing and endpoint systems, in a heavily audited business. | FastAPI · UI · LLM | [open ↗](https://it-ops-ai-tool-gateway.demo.tanglement.ai) | [README](projects/it-ops-ai-tool-gateway/README.md) |
+| 875 | **page-translate-snippet-queue** | A store adds one script tag to its page. The snippet finds the visible text, sends it to an API, and a queue of background jobs translates it. | Python · UI · LLM | [open ↗](https://page-translate-snippet-queue.demo.tanglement.ai) | [README](projects/page-translate-snippet-queue/README.md) |
+| 876 | **plant-fde-work-intake-board** | Site teams in a manufacturing company report problems in their own words. This board turns each report into a scored, staffed piece of digital work, then checks later whether the shipped fix delivered what was promised. | FastAPI · UI · LLM | [open ↗](https://plant-fde-work-intake-board.demo.tanglement.ai) | [README](projects/plant-fde-work-intake-board/README.md) |
+| 877 | **security-architecture-engagement-desk** | Application security architecture engagement: portfolio triage, threat models, a risk register mapped to NIST, CIS, CSA and ISO controls, GitHub Actions pipeline review, pattern documents and a leadership status roll-up. | FastAPI · UI | [open ↗](https://security-architecture-engagement-desk.demo.tanglement.ai) | [README](projects/security-architecture-engagement-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
