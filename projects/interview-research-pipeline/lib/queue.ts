@@ -212,9 +212,9 @@ export async function runPipeline(sc: Scenario) {
 async function snapshot(d: PGlite, runId: number) {
   const { tick, budget, state, spent } = await getRun(d, runId);
   const status = (await d.query<{ status: string }>("select status from runs where id=$1", [runId])).rows[0].status;
-  const jobs = (await d.query("select id, kind, arg, status, attempts, error from jobs where run_id=$1 order by id", [runId])).rows;
-  const events = (await d.query("select t, level, msg from events where run_id=$1 order by id", [runId])).rows;
-  const ledger = (await d.query("select stage, tier, tin, tout, usd::float8 as usd from ledger where run_id=$1 order by id", [runId])).rows;
+  const jobs = (await d.query<{ id: number; kind: string; arg: string; status: string; attempts: number; error: string | null }>("select id, kind, arg, status, attempts, error from jobs where run_id=$1 order by id", [runId])).rows;
+  const events = (await d.query<{ t: number; level: string; msg: string }>("select t, level, msg from events where run_id=$1 order by id", [runId])).rows;
+  const ledger = (await d.query<{ stage: string; tier: string; tin: number; tout: number; usd: number }>("select stage, tier, tin, tout, usd::float8 as usd from ledger where run_id=$1 order by id", [runId])).rows;
   const findings = buildFindings(state);
   const rejected = state.graded.filter((g) => g.reason !== "ok").map((g) => ({ docId: g.claim.docId, topic: g.claim.topic, value: g.claim.value, reason: g.reason, quote: g.claim.quote }));
   const dead = jobs.filter((j) => j.status === "dead").map((j) => String(j.arg));
