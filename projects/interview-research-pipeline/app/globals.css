@@ -1,0 +1,24 @@
+:root { --bg:#f7f6f2; --card:#fff; --ink:#1d2330; --mut:#5d6675; --line:#e3e0d8; --acc:#5b3fd6; --ok:#17794a; --warn:#9a6200; --bad:#b3261e; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 0 0 4px; }
+p { margin: 4px 0 12px; } .mut { color: var(--mut); font-size: 13px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 18px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+button, select, textarea, input { font: inherit; }
+button { background: var(--acc); color: #fff; border: 0; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+button.alt { background: #ece9f8; color: var(--acc); }
+button:disabled { opacity: .6; cursor: wait; }
+textarea { width: 100%; min-height: 70px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.pill { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; background: #eee; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.pill.ok { background: #e2f3ea; } .pill.warn { background: #fbefd5; } .pill.bad { background: #fbe4e2; }
+.alert { border-radius: 10px; padding: 10px 14px; margin: 10px 0; border: 1px solid; }
+.alert.ok { background: #eef8f2; } .alert.warn { background: #fdf6e6; } .alert.breach { background: #fdecea; color: var(--bad); }
+pre { background: #f2f0ea; padding: 10px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; font-size: 12.5px; }
+.big { font-size: 24px; font-weight: 700; }
