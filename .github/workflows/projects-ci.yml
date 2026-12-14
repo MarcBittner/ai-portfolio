@@ -612,6 +612,20 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/linkdrain eval
 
+  onchain-orderbook-batch-matcher:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/onchain-orderbook-batch-matcher
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/onchain-orderbook-batch-matcher/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
   rollout-slo-gate-review:
     runs-on: ubuntu-latest
     defaults:
