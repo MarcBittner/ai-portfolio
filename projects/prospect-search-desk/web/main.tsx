@@ -79,7 +79,7 @@ function Search() {
 
 const PROFILES = [
   { name: "Ada Alvarez", company: "Northworks 0", headline: "Director of Sales" },
-  { name: "Ben Chen", company: "Atlasloop 3", headline: "Engineering Manager" },
+  { name: "Ben Chen", company: "Cedarworks 748", headline: "Director of Engineering" },
   { name: "Zed Nobody", company: "Nowhere Inc", headline: "Consultant" },
 ];
 
