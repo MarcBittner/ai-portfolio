@@ -877,5 +877,6 @@
  "prototype-to-production-desk": "https://prototype-to-production-desk.demo.tanglement.ai",
  "club-platform-change-review": "https://club-platform-change-review.demo.tanglement.ai",
  "endpoint-hardening-baseline-desk": "https://endpoint-hardening-baseline-desk.demo.tanglement.ai",
- "firm-intake-matter-workspace": "https://firm-intake-matter-workspace.demo.tanglement.ai"
+ "firm-intake-matter-workspace": "https://firm-intake-matter-workspace.demo.tanglement.ai",
+ "payer-doc-llm-phi-cost-desk": "https://payer-doc-llm-phi-cost-desk.demo.tanglement.ai"
 }
