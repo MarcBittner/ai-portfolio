@@ -535,6 +535,7 @@
  "vuln-sla-escalation-desk": "https://vuln-sla-escalation-desk.demo.tanglement.ai",
  "group-health-quote-engine": "https://group-health-quote-engine.demo.tanglement.ai",
  "subagent-run-console": "https://subagent-run-console.demo.tanglement.ai",
+ "property-agent-consent-ledger": "https://property-agent-consent-ledger.demo.tanglement.ai",
  "filing-agent-permission-platform": "https://filing-agent-permission-platform.demo.tanglement.ai",
  "month-end-close-agent-evals": "https://month-end-close-agent-evals.demo.tanglement.ai",
  "assumed-breach-redteam-agent": "https://assumed-breach-redteam-agent.demo.tanglement.ai",
