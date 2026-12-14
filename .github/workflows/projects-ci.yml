@@ -1486,6 +1486,19 @@ jobs:
       - run: npm test
       - run: npm run eval
 
+  stem-job-cost-desk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/stem-job-cost-desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+
   embeddable-deal-agent-widget:
     runs-on: ubuntu-latest
     defaults:
