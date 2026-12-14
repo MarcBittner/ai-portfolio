@@ -1878,3 +1878,18 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval
+
+  maas-token-gateway-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/maas-token-gateway-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/maas-token-gateway-lab/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/maasgw eval
