@@ -20,6 +20,10 @@ A small Go gateway in front of four blockchain RPC nodes. Break one node, send t
 - Reads can be sent twice. Writes cannot: a timed-out send may already be in the mempool.
 - Code measures and decides. The model only rewords the note, and its text is thrown away if it contains a number, node name or event that code did not produce. The page says which one you are reading.
 
+## Why this fits a low-latency Go platform role
+
+A ranking or recommendation platform lives or dies on tail latency under concurrent load, and the gateway in front of its model-serving nodes is a core platform component. This one shows that work: per-node latency scoring, hedged reads with cancellation of the loser, a circuit breaker with single-trial half-open, writes that are never duplicated, and a 600-request, 24-way concurrent run that reports p99 for both policies. It is Go standard library only, tested with the race detector.
+
 ## What is simulated
 
 The nodes are in-process fakes with injected faults, and the chain advances one block every 100 ms. There is no real blockchain behind it. The router, the goroutines, the timeouts and the measured latencies are real.
