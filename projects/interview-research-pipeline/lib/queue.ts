@@ -61,7 +61,7 @@ async function getRun(d: PGlite, runId: number) {
 }
 const count = async (d: PGlite, runId: number, kind: string, statuses?: string[]) =>
   Number((await d.query<{ n: number }>(
-    `select count(*)::int as n from jobs where run_id=$1 and kind=$2 ${statuses ? "and status = any($3)" : ""}`,
+    `select count(*)::int as n from jobs where run_id=$1 and kind=$2 ${statuses ? "and status = any($3::text[])" : ""}`,
     statuses ? [runId, kind, statuses] : [runId, kind],
   )).rows[0].n);
 
@@ -93,7 +93,7 @@ async function handle(d: PGlite, runId: number, job: Job, sc: Scenario): Promise
   const commit = async (next: State, status: "done" | "skipped", charge?: { stage: string; model: typeof SMALL; cost: number; tin: number; tout: number }) => {
     await d.transaction(async (tx) => {
       if (charge) await tx.query("insert into ledger(run_id,stage,tier,tin,tout,usd) values ($1,$2,$3,$4,$5,$6)", [runId, charge.stage, charge.model.tier, charge.tin, charge.tout, charge.cost]);
-      await tx.query("update runs set state=$2::jsonb, tick=$3 where id=$1", [runId, JSON.stringify(next), t]);
+      await tx.query("update runs set state=$2::jsonb, tick=$3::int where id=$1", [runId, JSON.stringify(next), t]);
       await tx.query("update jobs set status=$2, error=null where id=$1", [job.id, status]);
     });
   };
@@ -166,17 +166,17 @@ export function buildFindings(state: State): Record<string, Finding[]> {
 async function worker(d: PGlite, runId: number, name: string, sc: Scenario): Promise<"idle" | "crashed"> {
   for (let i = 0; i < 300; i++) {
     const { tick } = await getRun(d, runId);
-    const reaped = await d.query<{ id: number }>("update jobs set status='queued', run_after=$2 where run_id=$1 and status='running' and locked_at <= $2 - $3 returning id", [runId, tick, VISIBILITY]);
+    const reaped = await d.query<{ id: number }>("update jobs set status='queued', run_after=$2::int where run_id=$1 and status='running' and locked_at <= $2::int - $3::int returning id", [runId, tick, VISIBILITY]);
     if (reaped.rows.length) await log(d, runId, tick, "warn", `${name}: reaped ${reaped.rows.length} job(s) whose lock expired (visibility ${VISIBILITY}s)`);
     const job = await d.transaction(async (tx) => {
-      const r = (await tx.query<Job>("select id, kind, arg, attempts from jobs where run_id=$1 and status='queued' and run_after <= $2 order by id for update skip locked limit 1", [runId, tick])).rows[0];
-      if (r) await tx.query("update jobs set status='running', attempts=attempts+1, locked_at=$2 where id=$1", [r.id, tick]);
+      const r = (await tx.query<Job>("select id, kind, arg, attempts from jobs where run_id=$1 and status='queued' and run_after <= $2::int order by id for update skip locked limit 1", [runId, tick])).rows[0];
+      if (r) await tx.query("update jobs set status='running', attempts=attempts+1, locked_at=$2::int where id=$1", [r.id, tick]);
       return r && { ...r, attempts: r.attempts + 1 };
     });
     if (!job) {
-      const next = (await d.query<{ t: number | null }>("select min(case when status='queued' then run_after else locked_at + $2 end) as t from jobs where run_id=$1 and status in ('queued','running')", [runId, VISIBILITY])).rows[0].t;
+      const next = (await d.query<{ t: number | null }>("select min(case when status='queued' then run_after else locked_at + $2::int end) as t from jobs where run_id=$1 and status in ('queued','running')", [runId, VISIBILITY])).rows[0].t;
       if (next == null) return "idle";
-      await d.query("update runs set tick=$2 where id=$1", [runId, Math.max(next, tick)]);
+      await d.query("update runs set tick=$2::int where id=$1", [runId, Math.max(next, tick)]);
       continue;
     }
     if (sc.crash && name === "worker-A" && job.kind === "extract" && job.arg === "coding") {
@@ -187,7 +187,7 @@ async function worker(d: PGlite, runId: number, name: string, sc: Scenario): Pro
     if ("retry" in out) {
       const dead = job.attempts >= MAX_ATTEMPTS;
       const wait = 10 * 2 ** job.attempts;
-      await d.query("update jobs set status=$2, error=$3, run_after=$4 where id=$1", [job.id, dead ? "dead" : "queued", out.retry, tick + wait]);
+      await d.query("update jobs set status=$2, error=$3, run_after=$4::int where id=$1", [job.id, dead ? "dead" : "queued", out.retry, tick + wait]);
       await log(d, runId, tick, dead ? "bad" : "warn", dead ? `fetch ${job.arg}: ${out.retry}, attempt ${job.attempts}/${MAX_ATTEMPTS}, moved to dead-letter` : `fetch ${job.arg}: ${out.retry}, attempt ${job.attempts}/${MAX_ATTEMPTS}, retry in ${wait}s`);
     }
     await advance(d, runId, (await getRun(d, runId)).tick);
