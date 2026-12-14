@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model-as-a-service gateway lab</title>
+<style>
+:root{--ink:#1c2430;--mut:#5b6677;--line:#d9dee6;--bg:#f6f8fb;--ok:#177245;--bad:#b3261e;--warn:#9a6700;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1020px;margin:0 auto;padding:20px 16px 60px}h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 6px}
+p.lead{color:var(--mut);margin:0 0 14px}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+button{font:inherit;padding:6px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button.warn{background:var(--bad);border-color:var(--bad)}button:disabled{opacity:.5}
+select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+pre{background:#101722;color:#dbe4f0;padding:10px;border-radius:6px;overflow:auto;font-size:13px;margin:6px 0;white-space:pre-wrap}
+.out{min-height:44px;background:#f0f4fa;border-radius:6px;padding:8px 10px;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.ep{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px}.ep b{display:block}
+.closed{border-left:5px solid var(--ok)}.open{border-left:5px solid var(--bad);background:#fdf1f0}.half-open{border-left:5px solid var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.good{color:var(--ok);font-weight:600}.badc{color:var(--bad);font-weight:600}.mut{color:var(--mut)}
+small{color:var(--mut)}
+</style></head><body><main>
+<h1>Model-as-a-service gateway lab</h1>
+<p class="lead">A small Go gateway that sits in front of language-model servers the way a paid token service does: it speaks the OpenAI and Anthropic wire formats, streams, picks a server by load and prefix cache, fails over, isolates tenants, and counts every token exactly once. The model servers here are simulated and labelled as such; the gateway logic is real and tested.</p>
+
+<section><h2>Server pools <small>(live)</small></h2><div id="pool" class="grid"></div>
+<div class="mut" id="flags"></div></section>
+
+<section><h2>1. Stream a chat and see why it was routed there</h2>
+<div class="row">Tenant <select id="t1"></select> Model <select id="m1"><option>chat-s</option><option>chat-l</option><option>reasoner-m</option></select>
+<label><input type="checkbox" id="sys1" checked> shared system prompt</label>
+<select id="fmt1"><option value="openai">OpenAI format</option><option value="anthropic">Anthropic format</option></select>
+<button id="go1">Send (streaming)</button></div>
+<div class="out" id="out1">Press Send. Tokens appear as they are generated.</div><div id="meta1" class="mut"></div><div id="trace1"></div></section>
+
+<section><h2>2. Break two regions, then send again</h2>
+<p class="mut">Takes the chat-s servers in us-west and us-east down. The gateway fails over before the first token; after three failures per server the circuit breaker opens and stops trying them.</p>
+<div class="row"><button id="brk">Take chat-s us-west and us-east down</button><button id="go2" class="alt">Send 4 requests</button><button id="fix" class="alt">Bring them back</button></div>
+<div id="out2"></div></section>
+
+<section><h2>3. Prefix cache routing</h2>
+<p class="mut">Same system prompt twice (box 1 with the checkbox on). The second request goes to the server that already holds the prefix, so the cached tokens are billed at the cached price and time to first token drops.</p>
+<div class="row"><button id="go3">Send the same prompt twice</button></div><div id="out3"></div></section>
+
+<section><h2>4. Burst and load shedding</h2>
+<p class="mut">40 requests at once against chat-s. Servers have limited slots: the router spreads the load, and what cannot be served is shed with a 503, not queued without bound.</p>
+<div class="row"><button id="go4">Send 40 at once</button></div><div id="out4"></div></section>
+
+<section><h2>5. Metering exactly once, and reconciliation</h2>
+<p class="mut">Every request writes one usage record. The ledger receives them through a queue that delivers at least once. Turn on duplicate delivery, replay events as if a consumer crashed, and the reconciliation still matches. Then switch off the idempotency check to see what a billing defect looks like.</p>
+<div class="row"><button id="s5a">Send 5 requests</button><button id="s5b" class="alt">Duplicate delivery on</button><button id="s5c" class="alt">Replay last 10 events</button>
+<button id="s5d" class="warn">Idempotency off (defect)</button><button id="s5e" class="alt">Idempotency on</button><button id="s5f">Reconcile</button></div>
+<div id="out5"></div></section>
+
+<section><h2>6. Tenant safety</h2>
+<div class="row"><button id="s6a">No key</button><button id="s6b" class="alt">Read another tenant's usage</button><button id="s6c" class="alt">Forge a tenant header</button>
+<button id="s6d">Spend the small prepaid balance</button><button id="s6e" class="alt">Burst past a rate limit</button></div>
+<div id="out6"></div></section>
+
+<section><h2>Call it yourself</h2>
+<pre>curl -N $ORIGIN/v1/chat/completions -H "Authorization: Bearer demo-key-acme" -H "Content-Type: application/json" \
+  -d '{"model":"chat-s","stream":true,"messages":[{"role":"user","content":"hello"}]}'
+
+curl -N $ORIGIN/v1/messages -H "x-api-key: demo-key-acme" -H "Content-Type: application/json" \
+  -d '{"model":"chat-l","max_tokens":20,"stream":true,"messages":[{"role":"user","content":"hello"}]}'</pre>
+<button id="reset" class="alt">Reset the lab</button> <small>The demo keys are public and synthetic. State is shared by all visitors.</small></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);document.querySelectorAll('pre').forEach(p=>p.textContent=p.textContent.replaceAll('$ORIGIN',location.origin));
+const SYS="You are a billing support assistant for a metered API product. Answer briefly and cite the invoice line.";
+let tenants=[];
+const key=id=>tenants.find(t=>t.id==id).key;
+const usd=n=>'$'+(n/1e9).toFixed(6);
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+const post=(u,b)=>j(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+async function state(){const s=await j('/demo/state');tenants=s.tenants;
+ if(!$('t1').options.length)$('t1').innerHTML=tenants.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+ $('pool').innerHTML=s.endpoints.map(e=>`<div class="ep ${e.Breaker}"><b>${e.ID}</b>breaker ${e.Breaker}${e.Down?' · <span class=badc>DOWN</span>':''}<br>${e.Inflight}/${e.Capacity} busy · served ${e.Served} · cached prefixes ${e.CachedPrefixes}</div>`).join('');
+ $('flags').textContent=`ledger idempotency: ${s.flags.dedupe?'on':'OFF'} · duplicate delivery: ${s.flags.redeliver?'on':'off'} · ${s.note}`}
+setInterval(state,1500);state();
+function req(model,fmt,sys,stream){const msg=[{role:'user',content:'Why was I charged twice on the last invoice?'}];
+ if(fmt=='anthropic')return['/v1/messages',{model,max_tokens:24,stream,system:sys?SYS:undefined,messages:msg}];
+ return['/v1/chat/completions',{model,max_tokens:24,stream,messages:(sys?[{role:'system',content:SYS}]:[]).concat(msg)}]}
+function hdr(t,fmt){return fmt=='anthropic'?{'x-api-key':key(t),'Content-Type':'application/json'}:{'Authorization':'Bearer '+key(t),'Content-Type':'application/json'}}
+async function stream(t,model,fmt,sys,onTok){const[u,b]=req(model,fmt,sys,true);const t0=performance.now();let first=null,usage=null,txt='';
+ const r=await fetch(u,{method:'POST',headers:hdr(t,fmt),body:JSON.stringify(b)});
+ const info={status:r.status,id:r.headers.get('X-Request-Id'),ep:r.headers.get('X-Route-Endpoint'),region:r.headers.get('X-Route-Region')};
+ if(!r.ok){info.err=(await r.json()).error;return info}
+ const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+ for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
+  for(const p of parts){const d=p.split('\n').find(l=>l.startsWith('data: '));if(!d||d.includes('[DONE]'))continue;const o=JSON.parse(d.slice(6));
+   let tok=o.choices&&o.choices[0]&&o.choices[0].delta&&o.choices[0].delta.content;if(o.type=='content_block_delta')tok=o.delta.text;
+   if(o.usage)usage=o.usage;if(o.type=='message_delta')usage=o.usage;
+   if(tok){if(first===null)first=performance.now()-t0;txt+=tok;onTok&&onTok(txt)}}}
+ return Object.assign(info,{ttft:Math.round(first),total:Math.round(performance.now()-t0),usage,text:txt})}
+function cached(u){return u?(u.prompt_tokens_details?u.prompt_tokens_details.cached_tokens:u.cache_read_input_tokens):0}
+async function traceHtml(id){const t=await j('/demo/trace/'+id);
+ return `<table><tr><th>candidate</th><th>score</th><th>why</th></tr>${(t.candidates||[]).map(c=>`<tr><td>${c.endpoint}${c.endpoint==t.endpoint?' ◀ chosen':''}</td><td>${c.score.toFixed(1)}</td><td>${c.why.join(', ')}</td></tr>`).join('')}
+ ${(t.skipped||[]).map(s=>`<tr><td>${s.endpoint}</td><td>skipped</td><td>${s.reason}</td></tr>`).join('')}</table>
+ <div class="mut">attempts: ${(t.attempts||[]).join(' → ')} · outcome: ${t.outcome}${t.metered?` · metered ${t.metered.uncached_in} uncached + ${t.metered.cached_in} cached in, ${t.metered.output}+${t.metered.reasoning} out (reasoning) = ${usd(t.metered.cost_nano_usd)}`:''}</div>`}
+$('go1').onclick=async()=>{$('go1').disabled=true;$('out1').textContent='…';
+ const i=await stream($('t1').value,$('m1').value,$('fmt1').value,$('sys1').checked,x=>$('out1').textContent=x);
+ if(i.err){$('out1').textContent=`${i.status} ${i.err.code}: ${i.err.message}`}
+ else{$('meta1').textContent=`served by ${i.ep} (${i.region}) · time to first token ${i.ttft} ms (as seen by your browser) · total ${i.total} ms · cached prompt tokens ${cached(i.usage)}`;$('trace1').innerHTML=await traceHtml(i.id)}
+ $('go1').disabled=false;state()};
+$('brk').onclick=async()=>{for(const r of['us-west','us-east'])await post('/demo/endpoint',{id:'chat-s@'+r,down:true});state()};
+$('fix').onclick=async()=>{for(const r of['us-west','us-east'])await post('/demo/endpoint',{id:'chat-s@'+r,down:false});state()};
+$('go2').onclick=async()=>{let h='';for(let n=0;n<4;n++){const i=await stream('t-acme','chat-s','openai',true);h+=`<div>#${n+1}: served by <b>${i.ep||'—'}</b>${i.err?' '+i.err.code:''}</div>`+(i.id?await traceHtml(i.id):'');state()}$('out2').innerHTML=h};
+$('go3').onclick=async()=>{await post('/demo/reset');let h='';for(let n=0;n<2;n++){const i=await stream('t-acme','chat-s','openai',true);h+=`<div>request ${n+1}: ${i.ep} · cached prompt tokens <b>${cached(i.usage)}</b> · first token ${i.ttft} ms</div>`}$('out3').innerHTML=h;state()};
+$('go4').onclick=async()=>{$('out4').textContent='…';const r=await post('/demo/burst',{n:40,model:'chat-s'});
+ $('out4').innerHTML=`sent ${r.Sent}: <span class=good>${r.OK} served</span>, <span class=badc>${r.Shed} shed (503)</span>, ${r.Limited} rate limited · first token p50 ${r.TTFTp50} ms, p95 ${r.TTFTp95} ms<br>${Object.entries(r.per_endpoint).map(([k,v])=>k+': '+v).join(' · ')}`;state()};
+async function recon(){const r=await j('/demo/reconcile');$('out5').innerHTML=`<table><tr><th>tenant</th><th>requests</th><th>invoice (from request records)</th><th>ledger</th><th>diff</th><th></th></tr>${r.map(x=>`<tr><td>${x.tenant}</td><td>${x.requests}</td><td>${usd(x.invoice_nano_usd)}</td><td>${usd(x.ledger_nano_usd)}</td><td>${usd(x.diff_nano_usd)}</td><td class="${x.ok?'good':'badc'}">${x.ok?'matches':'MISMATCH: billing incident'}</td></tr>`).join('')||'<tr><td>no usage yet</td></tr>'}</table>`;state()}
+$('s5a').onclick=async()=>{for(let n=0;n<5;n++)await fetch('/v1/chat/completions',{method:'POST',headers:hdr('t-acme','openai'),body:JSON.stringify({model:'chat-s',max_tokens:10,messages:[{role:'user',content:'hello '+n}]})});recon()};
+$('s5b').onclick=async()=>{await post('/demo/ledger',{redeliver:true});state()};
+$('s5c').onclick=async()=>{await post('/demo/replay',{n:10});recon()};
+$('s5d').onclick=async()=>{await post('/demo/ledger',{dedupe:false});state()};
+$('s5e').onclick=async()=>{await post('/demo/ledger',{dedupe:true});state()};
+$('s5f').onclick=recon;
+async function raw(t,u,o){const r=await fetch(u,Object.assign({headers:t?hdr(t,'openai'):{}},o));let b='';try{b=JSON.stringify((await r.json()).error||'ok')}catch(e){}return `${r.status} ${b}`}
+const say=(a,b)=>$('out6').innerHTML=`<b>${a}</b><br>${b}`;
+$('s6a').onclick=async()=>say('request with no key',await raw(null,'/v1/chat/completions',{method:'POST',body:'{"model":"chat-s","messages":[{"role":"user","content":"x"}]}'}));
+$('s6b').onclick=async()=>say("acme's key reads globex's usage",await raw('t-acme','/v1/usage?tenant=t-globex'));
+$('s6c').onclick=async()=>{await post('/demo/reset');const h=Object.assign({'X-Tenant-Id':'t-globex'},hdr('t-acme','openai'));await fetch('/v1/chat/completions',{method:'POST',headers:h,body:JSON.stringify({model:'chat-s',max_tokens:8,messages:[{role:'user',content:'x'}]})});
+ const a=await j('/v1/usage',{headers:hdr('t-acme','openai')}),g=await j('/v1/usage',{headers:hdr('t-globex','openai')});await new Promise(r=>setTimeout(r,400));
+ const a2=await j('/v1/usage',{headers:hdr('t-acme','openai')}),g2=await j('/v1/usage',{headers:hdr('t-globex','openai')});say('request signed with the acme key but claiming X-Tenant-Id: t-globex',`billed to acme ${usd(a2.spent_nano_usd)}, billed to globex ${usd(g2.spent_nano_usd)}. Identity comes from the key only.`)};
+$('s6d').onclick=async()=>{await post('/demo/reset');let n=0,last='';for(;n<30;n++){const r=await fetch('/v1/chat/completions',{method:'POST',headers:hdr('t-globex','openai'),body:JSON.stringify({model:'chat-l',max_tokens:12,messages:[{role:'user',content:'x'}]})});
+ await new Promise(r=>setTimeout(r,250));if(r.status!=200){last=r.status+' '+(await r.json()).error.code;break}}say('globex spends its prepaid balance',`stopped after ${n} requests: ${last}. The cap is enforced from the asynchronous ledger, so overshoot is bounded by what was in flight.`)};
+$('s6e').onclick=async()=>{await post('/demo/reset');const c=[];for(let n=0;n<5;n++){const r=await fetch('/v1/chat/completions',{method:'POST',headers:hdr('t-pico','openai'),body:JSON.stringify({model:'chat-s',max_tokens:6,messages:[{role:'user',content:'x'}]})});c.push(r.status)}say('pico has a burst of 3',`statuses: ${c.join(', ')}`)};
+$('reset').onclick=async()=>{await post('/demo/reset');state()};
+</script></body></html>
