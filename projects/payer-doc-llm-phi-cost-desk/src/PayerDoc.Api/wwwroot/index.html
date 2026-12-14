@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payer document desk: scrub, route, audit</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#12304a;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 24px;max-width:1200px;margin:auto}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.doc{cursor:pointer;padding:8px;border-radius:6px;border:1px solid transparent}.doc:hover,.doc.on{background:#eaf2fa;border-color:#b9d3ee}
+.doc small{color:#5b6677;display:block}
+pre{white-space:pre-wrap;background:#f1f3f7;padding:8px;border-radius:6px;margin:6px 0}
+mark{background:#ffd9d2;padding:0 2px;border-radius:3px}.tok{background:#d7f0dc;padding:0 2px;border-radius:3px;font-family:monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.small{background:#d7f0dc}.mid{background:#fff0c2}.large{background:#f8d7da}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e7ee;padding:4px 6px;text-align:left;font-size:13px}
+button{background:#12304a;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin-right:6px}button.alt{background:#5b6677}
+h3{margin:0 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:#34506b}
+textarea{width:100%;height:70px;box-sizing:border-box}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Payer document desk: scrub, route, audit</h1>
+<p>A C# / ASP.NET Core service that prepares health-plan documents for an LLM: it removes patient identifiers first, fails closed if one survives, sends each document to the cheapest model tier that can do the job, and keeps an audit row with no PHI in it. All patients are invented.</p></header>
+<main>
+<section><div class="card"><h3>1. Pick a document</h3><div id="docs"></div></div>
+<div class="card"><h3>Or paste text</h3><textarea id="paste" placeholder="Paste invented text with a name after 'Patient:', a member ID like WHP12345678, a date of birth..."></textarea><button onclick="run(null)">Process</button></div></section>
+<section>
+<div class="card" id="out"><p>Pick a document on the left. Try the denial appeal (d3): it is the only one that needs the large model, and it carries an SSN.</p></div>
+<div class="card"><h3>Batch: what routing saves</h3><button class="alt" onclick="batch()">Run all six documents</button><div id="batch"></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let cur=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function hl(text,hits){let t=esc(text);for(const h of hits)t=t.split(esc(h.original)).join('<mark>'+esc(h.original)+'</mark>');return t}
+function tk(s){return esc(s).replace(/\[[A-Z_]+_\d+\]/g,m=>'<span class="tok">'+m+'</span>')}
+async function load(){const r=await (await fetch('api/docs')).json();$('docs').innerHTML=r.map(d=>`<div class="doc" id="x${d.id}" onclick="run('${d.id}')"><b>${esc(d.title)}</b><small>${d.id} · ${d.kind}</small></div>`).join('')}
+async function run(id,engine='offline'){
+  cur=id;document.querySelectorAll('.doc').forEach(e=>e.classList.toggle('on',e.id==='x'+id));
+  const body=id?{doc_id:id,engine}:{text:$('paste').value,engine};
+  const j=await (await fetch('api/process',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+  if(!j.doc){$('out').innerHTML='<p>Paste some text first.</p>';return}
+  const r=j.route;
+  $('out').innerHTML=`<h3>${esc(j.doc.title)}</h3>
+  <b>What arrived</b> (identifiers highlighted)<pre>${hl(j.doc.text,j.hits)}</pre>
+  <b>What the model is allowed to see</b> (${j.hits.length} identifiers replaced; the originals never leave this service)<pre>${tk(j.scrubbed)}</pre>
+  ${j.leak?'<p><b>Blocked:</b> an identifier survived scrubbing, so nothing was sent.</p>':`
+  <b>Route</b> <span class="pill ${r.tier}">${r.tier}</span> ${esc(r.model)}: ${esc(r.reason)}<br>
+  ${r.in_tokens} in / ${r.out_tokens} out tokens ≈ <b>$${r.cost.toFixed(6)}</b> versus $${r.large_cost.toFixed(6)} on the large model every time.`}
+  <p><b>Summary</b> (${esc(j.source)})</p><pre>${tk(j.summary)}</pre>
+  <button class="alt" onclick="run(cur,'llm')" ${cur?'':'disabled'}>Ask a real model (shared free gateway) and check its reply</button>
+  <p><b>Audit row</b> (no PHI): <code>${esc(JSON.stringify(j.audit))}</code></p>`;}
+async function batch(){const j=await (await fetch('api/batch')).json();
+  $('batch').innerHTML=`<table><tr><th>Doc</th><th>Tier</th><th>Tokens in/out</th><th>Cost</th><th>All-large</th><th>Redactions</th></tr>`+
+  j.rows.map(r=>`<tr><td>${esc(r.title)}</td><td><span class="pill ${r.tier}">${r.tier}</span></td><td>${r.in_tokens}/${r.out_tokens}</td><td>$${r.cost.toFixed(6)}</td><td>$${r.large_cost.toFixed(6)}</td><td>${r.redactions}</td></tr>`).join('')+
+  `</table><p><b>Routed $${j.routed_cost.toFixed(6)} vs all-large $${j.all_large_cost.toFixed(6)}: ${j.saved_pct}% saved.</b> Prices are an illustrative per-million-token list, not any vendor's.</p>`}
+load();
+</script></body></html>
