@@ -79,7 +79,7 @@ export function buildPlan(
         ? `short ${short}; restock in ${soonest} days is before the need date`
         : `short ${short}; earliest restock ${soonest} days, need in ${needByDays}`);
     }
-    if (part.lifecycle !== "active") flags.push(part.lifecycle === "nrnd" ? "superseded: order the replacement number" : "discontinued");
+    if (part.lifecycle !== "active") flags.push(part.lifecycle === "superseded" ? "superseded: order the replacement number" : "discontinued");
     if (own.length === 1) flags.push("single supplier");
 
     const alternates = r.short
