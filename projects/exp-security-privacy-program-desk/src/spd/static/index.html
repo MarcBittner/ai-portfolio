@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security and privacy program desk</title>
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--line:#d9dfe5;--bg:#f6f8fa;--acc:#14507a;--red:#b42318;--amb:#b54708;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1150px}section{display:none}section.on{display:block}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef2f6;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr.click{cursor:pointer}tr.click:hover{background:#f0f6fb}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.Critical{background:#7a1b12}.High{background:var(--red)}.Medium{background:var(--amb)}.Low{background:#4b6272}.None{background:var(--grn)}
+.ok{color:var(--grn);font-weight:600}.bad{color:var(--red);font-weight:600}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}button.s{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:6px}
+.rag{font-size:22px;font-weight:700}.Red{color:var(--red)}.Amber{color:var(--amb)}.Green{color:var(--grn)}
+.err{color:var(--red);font-size:13px}
+</style></head><body>
+<header><h1>Security and privacy program desk</h1>
+<p>A security and privacy leader's first view of the program, on synthetic data: where personal data lives and which laws apply, which controls are missing, whether a requested AI vendor can be approved, how to keep personal data out of AI prompts, and the status report for executives.</p></header>
+<nav id="nav"></nav>
+<main>
+<section id="s0"><p class="mut">Six systems, ranked by open privacy and security exposure so the first review goes where it matters. Click a row to open its risk register.</p><div id="portfolio"></div></section>
+<section id="s1"><div class="row"><strong id="r-title"></strong><a id="r-csv" href="#">Download register (CSV)</a></div><div id="register"></div></section>
+<section id="s2"><p class="mut">An AI vendor's data-handling text is read sentence by sentence. Code finds the facts and applies the rules; text that tries to instruct the reviewer is ignored and shown.</p>
+<div class="row"><label>Request <select id="v-pick"></select></label><label>Data it will see <select id="v-data"><option>regulated</option><option>confidential</option><option>internal</option></select></label><button class="p" id="v-go">Review vendor</button></div>
+<textarea id="v-doc" spellcheck="false"></textarea><div id="v-out"></div></section>
+<section id="s3"><p class="mut">Text an agent is about to paste into an AI assistant. Personal data and keys are replaced with placeholders before it can leave; the original values are never returned.</p>
+<div class="row"><button class="s" id="rd-sample">Load a risky prompt</button><button class="p" id="rd-go">Redact</button></div>
+<textarea id="rd-in" spellcheck="false"></textarea><div id="rd-out"></div></section>
+<section id="s4"><div class="row"><label>System <select id="pia-app"></select></label><button class="p" id="pia-go">Draft impact assessment</button></div><pre id="pia-out" class="mut">Pick a system.</pre></section>
+<section id="s5"><p class="mut">Close or accept the open risks from the Register tab, then read the executive update. Closing needs evidence; accepting a High or Critical risk needs a named approver outside the owning team.</p>
+<div class="row"><button class="p" id="st-go">Update status</button></div><div id="st-out"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tabs=['Inventory','Register','AI vendor intake','Prompt redaction','Impact assessment','Executive status'];let decisions={},cur=null,APPS=[],VEND={};
+$('#nav').innerHTML=tabs.map((t,i)=>`<button data-i="${i}">${t}</button>`).join('');
+function show(i){document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i==j));document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i==j))}
+$('#nav').onclick=e=>{if(e.target.dataset.i)show(+e.target.dataset.i)};
+const tag=r=>`<span class="tag ${r}">${r}</span>`;
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+async function init(){const d=await j('/api/portfolio');APPS=d.apps;VEND=d.vendors;window.RSAMPLE=d.redact_sample;
+ $('#portfolio').innerHTML='<table><tr><th>#</th><th>System</th><th>Type</th><th>Hosting</th><th>Data</th><th>Why this order</th><th>Worst gap</th></tr>'+APPS.map(a=>`<tr class="click" data-id="${a.id}"><td>${a.order}</td><td><strong>${esc(a.name)}</strong><br><span class="mut">${esc(a.blurb)}</span></td><td>${a.kind}</td><td>${a.hosting}</td><td>${a.data}</td><td>${esc(a.why)}</td><td>${tag(a.worst)}</td></tr>`).join('')+'</table>';
+ $('#pia-app').innerHTML=APPS.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+ $('#v-pick').innerHTML=Object.entries(VEND).map(([k,v])=>`<option value="${k}">${esc(v.tool)}: ${esc(v.purpose)}</option>`).join('');
+ const load=()=>{$('#v-doc').value=VEND[$('#v-pick').value].doc};$('#v-pick').onchange=load;load();
+ document.querySelectorAll('#portfolio tr.click').forEach(tr=>tr.onclick=()=>openReg(tr.dataset.id));show(0)}
+async function openReg(id){cur=id;const d=await j('/api/register/'+id);$('#r-title').textContent=d.app.name+' — privacy and security risk register';$('#r-csv').href='/api/register-csv/'+id;renderReg(d);show(1)}
+function renderReg(d){const rows=d.rows;$('#register').innerHTML=`<p class="mut">${rows.length} risks triggered by this system's data, vendors, AI use and regions (${esc(d.app.regions.join(', '))}); ${rows.filter(r=>!r.covered).length} have no control yet. Law reference per row; framework columns are the mapped controls.</p><table><tr><th>Risk</th><th>Principle / law</th><th>Score</th><th>Required control</th><th>NIST · Law · CCM · ISO</th><th>Decision</th></tr>`+rows.map(r=>{const f=r.frameworks;const dec=decisions[r.id];
+ const cell=r.covered?`<span class="ok">control in place</span><br><span class="mut">residual ${r.residual} ${r.residual_rating}</span>`:(dec?`<span class="ok">${dec.action==='mitigate'?'closed':'accepted'}</span> <span class="mut">${esc(dec.note)}</span>`:
+ `<span class="mut">due in ${r.due_days} days · ${esc(r.owner)}</span><br><input placeholder="evidence or justification" data-n="${r.id}" size="22"> <input placeholder="approver (High/Critical accept)" data-a="${r.id}" size="16"><br><button class="s" data-m="${r.id}">Close with evidence</button> <button class="s" data-x="${r.id}">Accept risk</button><div class="err" id="e-${r.id.replace(/[:]/g,'_')}"></div>`);
+ return `<tr><td><strong>${r.threat}</strong> ${esc(r.title)}</td><td>${esc(r.principle)}<br><span class="mut">${esc(r.regime)}</span></td><td>${r.likelihood}×${r.impact}=${r.inherent}<br>${tag(r.inherent_rating)}</td><td>${esc(r.control)}<br><span class="mut">Proof: ${esc(r.proof)}</span></td><td class="mut">${esc(f.nist)} · ${esc(f.law)} · ${esc(f.ccm)} · ${esc(f.iso)}</td><td>${cell}</td></tr>`}).join('')+'</table>';
+ document.querySelectorAll('[data-m],[data-x]').forEach(b=>b.onclick=async()=>{const id=b.dataset.m||b.dataset.x,act=b.dataset.m?'mitigate':'accept';const note=document.querySelector(`[data-n="${id}"]`).value,approver=document.querySelector(`[data-a="${id}"]`).value;
+  const st=await post('/api/status',{decisions:{[id]:{action:act,note,approver}}});
+  const e=st.errors[id];if(e){document.getElementById('e-'+id.replace(/[:]/g,'_')).textContent=e;return}decisions[id]={action:act,note,approver};renderReg(d)})}
+const STAT={pass:'ok',fail:'bad',condition:'Medium',needs_info:'Medium'};
+$('#v-go').onclick=async()=>{const d=await post('/api/vendor-review',{doc:$('#v-doc').value,data:$('#v-data').value});
+ if(d.detail){$('#v-out').innerHTML='<p class="err">Paste the vendor text first (at least 20 characters).</p>';return}
+ const col=d.decision==='reject'?'Red':d.decision==='approve'?'Green':'Amber';
+ $('#v-out').innerHTML=`<div class="card"><span class="rag ${col}" id="v-dec">${d.decision.replace(/_/g,' ')}</span></div>`+d.findings.map(f=>`<div class="card"><strong>${f.rule}</strong> <span class="${STAT[f.status]==='ok'?'ok':STAT[f.status]==='bad'?'bad':'mut'}">${f.status.replace('_',' ')}</span><br>${esc(f.why)}${f.action?`<br><span class="mut">Do: ${esc(f.action)}</span>`:''}</div>`).join('')+
+ (d.ignored.length?`<div class="card"><span class="bad">Ignored text that tried to instruct the reviewer:</span><br>${d.ignored.map(i=>esc(i.text)).join('<br>')}</div>`:'')};
+$('#rd-sample').onclick=()=>$('#rd-in').value=RSAMPLE;
+$('#rd-go').onclick=async()=>{const d=await post('/api/redact',{text:$('#rd-in').value});
+ if(d.detail){$('#rd-out').innerHTML='<p class="err">Paste some text first.</p>';return}
+ $('#rd-out').innerHTML=`<div class="card"><strong>${d.found} items replaced</strong><br>${d.counts.map(c=>`${c.count} × ${esc(c.what)}`).join(' · ')||'nothing found'}</div><pre id="rd-text">${esc(d.text)}</pre>`};
+$('#pia-go').onclick=async()=>{$('#pia-out').textContent=await (await fetch('/api/pia/'+$('#pia-app').value)).text()};
+$('#st-go').onclick=async()=>{const d=await post('/api/status',{decisions});
+ $('#st-out').innerHTML=`<div class="card"><span class="rag ${d.rag}">${d.rag}</span> <span class="mut">${d.percent_closed}% of gaps closed with evidence</span><ul>${d.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`};
+init();
+</script></body></html>
