@@ -9,7 +9,7 @@
 [![Projects: 863](https://img.shields.io/badge/projects-863-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 862 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 866 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 862 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 866 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1033,6 +1033,10 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 856 | **family-call-requirements-to-graphql-spec** | Requirement text for free family video calls to checked call rules, a generated GraphQL schema and end-to-end attack scenarios that show what the requirement leaves open. Next.js, React, TypeScript, graphql-js. [Live](https://family-call-requirements-to-graphql-spec.demo.tanglement.ai) |
 | 857 | **av-event-mining-search** | Find rare driving events in a library of drive-log clips by describing them in plain words ("cyclist cut-in after dark", "lorry slams on brakes on a freeway"). | FastAPI · UI | [open ↗](https://av-event-mining-search.demo.tanglement.ai) | [README](projects/av-event-mining-search/README.md) |
 | 858 | **transaction-api-burst-ledger** | A transaction-processing API for high-volume, concurrent callers. Idempotency keys, one write lock and a double-entry ledger keep every request to exactly one effect while a burst of retried calls hits it. | FastAPI · UI · LLM | [open ↗](https://transaction-api-burst-ledger.demo.tanglement.ai) | [README](projects/transaction-api-burst-ledger/README.md) |
+| 859 | **graph-token-audit-desk** | Fine-grained API tokens for a GraphQL graph platform, with the audit trail and usage telemetry an enterprise customer expects: mint role-scoped tokens per graph variant, verify them (cross-variant replay is denied), and read a hash-chained audit log in which every mint and verify is recorded and any edit to a record is detected. | Go · UI · LLM | [open ↗](https://graph-token-audit-desk.demo.tanglement.ai) | [README](projects/graph-token-audit-desk/README.md) |
+| 860 | **prospect-search-desk** | A buyer data search service in the shape a sales-intelligence product needs: millions of contact records, searched in plain words, with the match shown inside the page you are already reading. | Python · UI · LLM | [open ↗](https://prospect-search-desk.demo.tanglement.ai) | [README](projects/prospect-search-desk/README.md) |
+| 861 | **recovery-telemetry-readiness-desk** | Can this estate be restored after a ransomware attack, in what order, and what is in the way? | FastAPI · UI | [open ↗](https://recovery-telemetry-readiness-desk.demo.tanglement.ai) | [README](projects/recovery-telemetry-readiness-desk/README.md) |
+| 862 | **sso-config-debugger-java** | When an employee at an enterprise customer cannot sign in, the cause is almost always one wrong value in that customer's identity-provider setup. | Python · UI | [open ↗](https://sso-config-debugger-java.demo.tanglement.ai) | [README](projects/sso-config-debugger-java/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
