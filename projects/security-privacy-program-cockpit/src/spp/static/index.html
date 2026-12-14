@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security and privacy program cockpit</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f6f8fa;--ok:#1a7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 20px}
+h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:14px 20px}
+nav{display:flex;gap:4px;margin:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.guide{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:10px}
+.guide ol{margin:6px 0 0;padding-left:20px}
+button.pri{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:inherit;cursor:pointer}
+button.sec{background:#fff;border:1px solid var(--line);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.kpi b{display:block;font-size:24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}tr.f{cursor:pointer}tr.f:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.overdue,.critical,.gap,.over{background:var(--bad)}.at-risk,.high,.stale,.medium{background:var(--warn)}
+.on-track,.clear,.operating,.ok{background:var(--ok)}.closed,.low,.designed,.open{background:#6b7785}
+.bar{height:10px;background:#e8edf2;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.mut{color:var(--mut)}.small{font-size:12px}.n{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+input[type=text],input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.note{background:#fff7e6;border:1px solid #f0d9a8;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.err{background:#fdecea;border:1px solid #f1b8b3;border-radius:6px;padding:4px 8px;margin:6px 0;font-size:13px}
+.model{background:#f1f5ff;border:1px solid #cdd9fb;border-radius:6px;padding:6px 10px;margin:8px 0}
+pre{white-space:pre-wrap;margin:0;font-size:12px}footer{margin:24px 0;color:var(--mut);font-size:12px}
+</style></head><body>
+<header><h1>Security and privacy program cockpit</h1>
+<p>One place a security and privacy leader runs the program from: control framework, risk register, data subject requests, data map, vendor and AI-tool review, breach clocks and the board view. Synthetic data for a fictional remote-first brokerage; every decision is logged in a tamper-evident chain.</p></header>
+<main>
+<div class="guide"><b>Try it (about 3 minutes)</b><ol>
+<li><b>Board</b>: read the posture by function and the red counts. They are computed from the tabs behind them.</li>
+<li><b>Risk register</b>: open K5 (vendor or AI tool with PII). Try to accept it as "Exec" for 400 days: refused. Accept it as a named executive for 90 days, then see the board count fall.</li>
+<li><b>Privacy requests</b>: two requests are overdue (statutory clocks differ by law). Extend DS-1046 with a reason; try to extend an overdue one.</li>
+<li><b>Vendors</b>: approve the AI call notetaker outright: refused. Approve it with conditions.</li>
+<li><b>Board</b> again: press Draft summary with model; then open the memo and the Audit tab.</li></ol></div>
+<nav id="nav"></nav><div id="view"></div>
+<footer>All data is synthetic. Control mappings and deadlines are short paraphrases for the demo, not legal advice or an official crosswalk.</footer>
+</main>
+<script>
+const TABS=[["board","Board"],["risks","Risk register"],["dsars","Privacy requests"],["map","Data map"],["vendors","Vendors and AI tools"],["controls","Controls"],["breach","Breach clock"],["audit","Audit"]];
+let WID=null,tab="board",sel={};
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cls=s=>String(s).replace(/ /g,"-");
+const chip=s=>`<span class="chip ${cls(s)}">${esc(s)}</span>`;
+async function api(p,body){const r=await fetch(p,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"request failed ("+r.status+")");return j}
+const W=p=>`/api/ws/${WID}/${p}`;
+function msg(t,e){const d=document.createElement("div");d.className=e?"err":"note";d.textContent=t;$("#view").prepend(d)}
+async function act(fn,after){try{await fn();await after()}catch(e){await after();msg(e.message,true)}}
+function nav(){$("#nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" onclick="go('${k}')">${l}</button>`).join("")}
+async function go(t){tab=t;nav();$("#view").innerHTML="Loading...";await VIEWS[t]()}
+const VIEWS={
+async board(){const b=await api(W("board"));
+ const k=(l,v,bad)=>`<div class="kpi"><span class="mut small">${l}</span><b style="color:${bad?"var(--bad)":"inherit"}">${v}</b></div>`;
+ $("#view").innerHTML=`<div class="grid">${k("Program posture (of 100)",b.overall)}${k("Risks above appetite",b.risks_over_appetite,b.risks_over_appetite)}${k("Overdue privacy requests",b.dsar_overdue,b.dsar_overdue)}${k("Activities without a PIA",b.pia_missing,b.pia_missing)}${k("Critical vendors, no decision",b.vendors_critical,b.vendors_critical)}${k("Decisions logged",b.decisions_logged)}</div>
+ <div class="card"><b>Posture by NIST CSF function</b> <span class="mut small">evidence-weighted: stale or unproven controls count for less</span><table><tr><th>Function</th><th>Score</th><th></th><th>Gaps</th><th>Stale evidence</th></tr>${b.posture.map(p=>`<tr><td>${p.name}</td><td class="n">${p.score}</td><td style="width:40%"><div class="bar"><i style="width:${p.score}%"></i></div></td><td>${p.gaps}</td><td>${p.stale}</td></tr>`).join("")}</table></div>
+ <div class="card"><b>Top residual risks</b>${b.top_risks.map(r=>`<div class="row">${chip(r.needs_decision?"over":"ok")} ${r.id} ${esc(r.title)} <span class="mut">residual ${r.residual}</span></div>`).join("")}</div>
+ <div class="card"><b>Board report</b> <span class="mut small">as of ${b.as_of}</span><div class="row"><button class="pri" id="dr" onclick="draft()">Draft summary with model</button><button class="sec" onclick="memo()">Open memo</button></div><div id="mm"></div></div>`},
+async risks(){const rs=await api(W("risks"));
+ $("#view").innerHTML=`<div class="card"><table><tr><th>ID</th><th>Risk</th><th class="n">Inherent</th><th class="n">Residual</th><th>Owner</th><th>Status</th></tr>${rs.map(r=>`<tr class="f ${sel.risk===r.id?"sel":""}" onclick="sel.risk='${r.id}';go('risks')"><td>${r.id}</td><td>${esc(r.title)}</td><td class="n">${r.inherent}</td><td class="n">${r.residual}</td><td>${esc(r.owner)}</td><td>${r.decision?chip(r.decision.action+" to "+r.decision.until):r.over_appetite?chip("over"):chip("ok")}</td></tr>`).join("")}</table><p class="mut small">Residual = inherent score reduced by the evidence-based effectiveness of the linked controls. Appetite is 8.</p></div><div id="rd"></div>`;
+ const r=rs.find(x=>x.id===sel.risk);if(!r)return;
+ $("#rd").innerHTML=`<div class="card"><b>${r.id} ${esc(r.title)}</b><table><tr><th>Linked control</th><th>State</th><th class="n">Effectiveness</th></tr>${r.controls.map(c=>`<tr><td>${c.id} ${esc(c.title)}</td><td>${esc(c.label)}</td><td class="n">${c.effectiveness}</td></tr>`).join("")}</table>
+ <div class="row"><select id="ra"><option value="treat">Treat</option><option value="accept">Accept</option><option value="transfer">Transfer</option></select><input type="text" id="rw" placeholder="Executive or owner name"><input type="number" id="rdays" value="90" min="1" style="width:80px"> days<input type="text" id="rn" placeholder="Treatment note" style="width:280px"><button class="pri" onclick="riskGo('${r.id}')">Record decision</button></div></div>`},
+async dsars(){const ds=await api(W("dsars"));
+ $("#view").innerHTML=`<div class="card"><table><tr><th>ID</th><th>Law</th><th>Type</th><th>Status</th><th>Due</th><th class="n">Days left</th><th>State</th><th></th></tr>${ds.map(d=>`<tr><td>${d.id}</td><td>${d.jurisdiction} (${d.window} d)</td><td>${d.type}</td><td>${d.status}${d.extended?" (extended)":""}</td><td>${d.due}</td><td class="n">${d.days_left}</td><td>${chip(d.state)}</td><td>${d.state==="closed"?"":`<button class="sec" onclick="advance('${d.id}')">Advance</button> `}${d.can_extend?`<button class="sec" onclick="extendGo('${d.id}')">Extend</button>`:d.state==="overdue"?`<button class="sec" onclick="extendGo('${d.id}')">Extend</button>`:""}</td></tr>`).join("")}</table><p class="mut small">Windows: CCPA/CPRA 45 days (+45), GDPR 30 (+60), PIPEDA 30 (+30), other US states 45 (+15). An extension is allowed once, before the deadline, with a reason sent to the requester.</p></div>`},
+async map(){const as=await api(W("activities"));
+ $("#view").innerHTML=`<div class="card"><table><tr><th>Activity</th><th>Data</th><th>Regions</th><th>Retention (days)</th><th>PIA</th><th>Findings</th></tr>${as.map(a=>`<tr><td>${esc(a.name)}</td><td>${esc(a.data)}<br><span class="mut small">${esc(a.subjects)}</span></td><td>${a.regions.join(", ")}</td><td>${a.oldest} of ${a.retention}</td><td>${a.pia||(a.pia_plan?"planned "+a.pia_plan.due:"none")}</td><td>${a.findings.map(f=>`<div class="small">${chip(f.code==="no-pia"&&a.pia_plan?"closed":"gap")} ${esc(f.text)}</div>`).join("")||chip("ok")}${!a.pia&&!a.pia_plan?`<div class="row"><input type="text" id="po${a.id}" placeholder="Owner" style="width:110px"><input type="number" id="pd${a.id}" value="30" style="width:64px"><button class="sec" onclick="pia('${a.id}')">Schedule PIA</button></div>`:""}</td></tr>`).join("")}</table></div>`},
+async vendors(){const vs=await api(W("vendors"));
+ $("#view").innerHTML=`<div class="card"><table><tr><th>Vendor</th><th>Data</th><th>AI use</th><th>Tier</th><th>Findings</th><th>Decision</th></tr>${vs.map(v=>`<tr><td>${esc(v.name)}</td><td>${v.data}</td><td>${v.ai==="trains"?"trains on customer data":v.ai}</td><td>${chip(v.tier)}</td><td>${v.findings.map(f=>`<div class="small">${esc(f.text)}</div>`).join("")||"-"}</td><td>${v.decision?esc(v.decision.action)+" by "+esc(v.decision.by):`<div class="row"><input type="text" id="vw${v.id}" placeholder="Reviewer" style="width:100px"><input type="text" id="vc${v.id}" placeholder="Conditions" style="width:150px"></div><div class="row"><button class="sec" onclick="vend('${v.id}','approve')">Approve</button><button class="sec" onclick="vend('${v.id}','conditional')">With conditions</button><button class="sec" onclick="vend('${v.id}','reject')">Reject</button></div>`}</td></tr>`).join("")}</table></div>`},
+async controls(){const cs=await api(W("controls"));
+ $("#view").innerHTML=`<div class="card"><table><tr><th>ID</th><th>Control</th><th>CSF</th><th>ISO 27001</th><th>SOC 2</th><th>State</th><th class="n">Evidence age</th></tr>${cs.map(c=>`<tr><td>${c.id}</td><td>${esc(c.title)}</td><td>${c.csf_name}</td><td>${c.iso}</td><td>${c.soc2}</td><td>${chip(c.label.startsWith("Operating, evidence")?"stale":c.state)} <span class="small mut">${esc(c.label)}</span></td><td class="n">${c.age} d</td></tr>`).join("")}</table><p class="mut small">Evidence older than 180 days halves a control's weight.</p></div>`},
+async breach(){const ss=await api("/api/breach");const id=sel.b||ss[0].id;const b=await api("/api/breach/"+id);
+ $("#view").innerHTML=`<div class="card"><div class="row"><select onchange="sel.b=this.value;go('breach')">${ss.map(s=>`<option value="${s.id}" ${s.id===id?"selected":""}>${esc(s.title)}</option>`).join("")}</select><span class="mut">discovered ${b.discovered}, now ${b.now}</span></div><table><tr><th>Region</th><th>Notify</th><th>Basis</th><th>Due</th><th class="n">Hours left</th><th></th></tr>${b.rows.map(r=>`<tr><td>${r.region}</td><td>${esc(r.authority)}</td><td class="small">${esc(r.basis)}</td><td>${r.due}</td><td class="n">${r.hours_left}</td><td>${chip(r.state==="due within 24h"?"at risk":r.state)}</td></tr>`).join("")}</table><p class="mut small">${esc(b.note)}</p></div>`},
+async audit(){const a=await api(W("audit"));
+ $("#view").innerHTML=`<div class="card"><b>Decision log</b> ${chip(a.chain_ok?"ok":"over")} <span class="small mut">${a.chain_ok?"hash chain verifies":"chain broken"}</span><table><tr><th>#</th><th>Area</th><th>Subject</th><th>Decision</th><th>By</th><th>Hash</th></tr>${a.entries.map(e=>`<tr><td>${e.seq}</td><td>${e.area}</td><td>${e.subject}</td><td>${esc(e.text)}</td><td>${esc(e.actor)}</td><td class="small">${e.hash}</td></tr>`).join("")||"<tr><td colspan=6 class=mut>No decisions yet.</td></tr>"}</table></div>`}};
+const riskGo=id=>act(()=>api(W(`risks/${id}/decide`),{action:$("#ra").value,who:$("#rw").value,days:+$("#rdays").value,note:$("#rn").value}),()=>go("risks"));
+const advance=id=>act(()=>api(W(`dsars/${id}/advance`),{actor:"Privacy lead"}),()=>go("dsars"));
+const extendGo=id=>{const r=prompt("Reason sent to the requester:","Request covers several systems and needs more time to collect.");if(r!==null)act(()=>api(W(`dsars/${id}/extend`),{reason:r}),()=>go("dsars"))};
+const pia=id=>act(()=>api(W(`activities/${id}/pia`),{owner:$("#po"+id).value,days:+$("#pd"+id).value}),()=>go("map"));
+const vend=(id,a)=>act(()=>api(W(`vendors/${id}/decide`),{action:a,who:$("#vw"+id).value,conditions:$("#vc"+id).value}),()=>go("vendors"));
+async function memo(){const t=await (await fetch(W("memo"))).text();$("#mm").innerHTML=`<div class="model"><pre>${esc(t)}</pre></div>`}
+async function draft(){$("#dr").disabled=true;$("#mm").innerHTML='<div class="note">Asking the model through the shared gateway; the check accepts the text only if every figure is in the facts.</div>';
+ const {job}=await api(W("summary"),{});let j;for(let i=0;i<200;i++){j=await api("/api/job/"+job);if(j.state==="done")break;await new Promise(r=>setTimeout(r,1500))}
+ $("#dr").disabled=false;const m=j.model?`${j.model.tier} tier, ${j.model.model||j.model.label}, ${j.model.ms} ms`:"no model answered";
+ $("#mm").innerHTML=j.ok?`<div class="model"><b>Model draft accepted</b> (${esc(m)}): ${esc(j.text)}<div class="small mut">${esc(j.check)}. It now leads the memo.</div></div>`:`<div class="note">${esc(j.note)} ${esc(m)}</div>`}
+(async()=>{const s=await api("/api/ws",{});WID=s.id;go("board")})();
+</script></body></html>
