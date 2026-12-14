@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>av-event-mining-search</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--acc:#58a6ff;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font-size:13px;margin:2px}
+button.q{background:#1f6feb}button:hover{filter:brightness(1.15)}input,select{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px}
+input{width:420px;max-width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.dim{color:var(--dim)}pre{white-space:pre-wrap;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px;margin:6px 0 0}
+</style></head><body>
+<header><h1>av-event-mining-search</h1>
+<p>Find rare driving events in a library of 1,500 clip descriptions by describing them in plain words. BM25, vector and hybrid retrieval side by side, a measured eval, and a dataset manifest stamped with its lineage. Synthetic clips.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<p class="dim" style="margin:0 0 6px">1. Press a sample event. 2. Compare the three rankers. 3. Filter by weather. 4. Curate the hits into a dataset. 5. Show the eval.</p>
+<div id="samples"></div>
+<div class="row" style="margin-top:8px"><input id="q" value="cyclist cut-in after dark" aria-label="event query">
+<label class="dim">weather <select id="w"><option value="">any</option></select></label>
+<button id="go">Find events</button><button id="cur">Curate these hits into a dataset</button><button id="ev">Show the eval</button></div></div>
+<div id="res"></div><div id="man"></div><div id="eval"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const body=(mode)=>({q:$('q').value,mode:mode||'hybrid',k:8,weather:$('w').value||null});
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+async function init(){const d=await (await fetch('/samples')).json();
+ $('samples').innerHTML=d.queries.map(q=>`<button class="q">${esc(q)}</button>`).join('');
+ document.querySelectorAll('#samples .q').forEach(b=>b.onclick=()=>{$('q').value=b.textContent;find()});
+ d.weather.forEach(w=>$('w').insertAdjacentHTML('beforeend',`<option>${w}</option>`))}
+async function find(){const d=await post('/compare',body());
+ $('res').innerHTML='<div class="grid">'+Object.entries(d.modes).map(([m,rs])=>`<div class="card"><h2>${m}</h2><table>${
+  rs.length?rs.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.text)}</td></tr>`).join(''):'<tr><td class="dim">no matches</td></tr>'}</table></div>`).join('')+'</div>'}
+async function curate(){const d=await post('/curate',body());
+ $('man').innerHTML=`<div class="card"><h2>Dataset ${esc(d.dataset_id)}</h2><p class="dim">${d.size} clips · index ${esc(d.lineage.index_version)} · sha256 ${esc(d.sha256.slice(0,16))}…</p><pre>${esc(JSON.stringify({lineage:{query:d.lineage.query,mode:d.lineage.mode,weather_filter:d.lineage.weather_filter,k:d.lineage.k,index_version:d.lineage.index_version},coverage:d.coverage},null,1))}</pre></div>`}
+async function ev(){const d=await (await fetch('/eval')).json();
+ $('eval').innerHTML=`<div class="card"><h2>Eval: recall at ${d.k} over ${d.queries.length} labelled event queries</h2><p>Mean recall: ${Object.entries(d.mean_recall).map(([k,v])=>`${k} <b>${v}</b>`).join(' · ')}</p>
+ <table><tr><th>query</th><th>relevant</th><th>bm25</th><th>vector</th><th>hybrid</th></tr>${d.queries.map(r=>`<tr><td>${esc(r.query)}</td><td>${r.relevant}</td><td>${r.bm25}</td><td>${r.vector}</td><td>${r.hybrid}</td></tr>`).join('')}</table>
+ <p>${d.gates.map(g=>`<span class="${g.pass?'ok':'bad'}">${g.pass?'PASS':'FAIL'}</span> ${esc(g.gate)} (${esc(g.detail)})`).join('<br>')}</p><p class="dim">${esc(d.note)}</p></div>`}
+$('go').onclick=find;$('cur').onclick=curate;$('ev').onclick=ev;$('q').onkeydown=e=>{if(e.key==='Enter')find()};init().then(find);
+</script></body></html>
