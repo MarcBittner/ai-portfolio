@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 881](https://img.shields.io/badge/projects-881-blueviolet)](#live-demos)
+[![Projects: 883](https://img.shields.io/badge/projects-883-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 883 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 886 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -167,7 +167,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 883 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 886 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1061,6 +1061,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 879 | **firm-intake-matter-workspace** | A multi-tenant intake and matter workspace for law firms, in TypeScript on Node and React. A client's message becomes a conflict-checked, deadline-aware engagement draft that a partner approves. | TypeScript · React · UI | [open ↗](https://firm-intake-matter-workspace.demo.tanglement.ai) | [README](projects/firm-intake-matter-workspace/README.md) |
 | 880 | **dental-eligibility-ops-queue** | Every upcoming dental appointment needs an insurance eligibility check. Payer systems time out, rate-limit and go down, and the answer often hides a referral, prior authorization or visit limit in a free-text note. | TypeScript · UI · LLM | [open ↗](https://dental-eligibility-ops-queue.demo.tanglement.ai) | [README](projects/dental-eligibility-ops-queue/README.md) |
 | 881 | **prototype-to-production-desk** | Prototypes built by program teams held to production-readiness rules (owner, runbook, monitoring, security review, certified data) and a promotion plan checked against support capacity, with a data trust board and a checked executive note. | FastAPI · UI · LLM | [open ↗](https://prototype-to-production-desk.demo.tanglement.ai) | [README](projects/prototype-to-production-desk/README.md) |
+| 882 | **datacenter-telemetry-platform-slice** | A thin, working slice of the platform underneath a data-centre operations product: one model of how a site is built (sites, halls, racks, sensors, readings, events), served through one versioned API to several operators who must never see each other's data, fast enough for a live console, and callable by an AI assistant as a set of tools. | FastAPI · UI · LLM | [open ↗](https://datacenter-telemetry-platform-slice.demo.tanglement.ai) | [README](projects/datacenter-telemetry-platform-slice/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
