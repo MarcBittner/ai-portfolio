@@ -9,7 +9,7 @@
 [![Projects: 896](https://img.shields.io/badge/projects-896-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 898 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 899 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 898 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 899 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1075,6 +1075,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 893 | **device-app-cloud-contract-migration-planner** | A connected-machine product changes a shared format across firmware, phone app and cloud. Plan the rollout order and see which sessions break, by week and root cause. | FastAPI · UI | [open ↗](https://device-app-cloud-contract-migration-planner.demo.tanglement.ai) | [README](projects/device-app-cloud-contract-migration-planner/README.md) |
 | 894 | **interview-research-pipeline** | A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over. | Next.js · UI | [open ↗](https://interview-research-pipeline.demo.tanglement.ai) | [README](projects/interview-research-pipeline/README.md) |
 | 895 | **gke-realtime-relay-capacity-ts** | Built for a Kubernetes, Node and TypeScript role on real-time, low-latency media infrastructure: size GKE regions for a stream relay, check region-loss headroom, p99 latency, rolling-update drain and launch-day autoscaling. | TypeScript · UI | [open ↗](https://gke-realtime-relay-capacity-ts.demo.tanglement.ai) | [README](projects/gke-realtime-relay-capacity-ts/README.md) |
+| 896 | **onchain-orderbook-batch-matcher** | A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool. | Go · UI | [open ↗](https://onchain-orderbook-batch-matcher.demo.tanglement.ai) | [README](projects/onchain-orderbook-batch-matcher/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
