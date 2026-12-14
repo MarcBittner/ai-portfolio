@@ -155,6 +155,7 @@
  "flow-abuse-detection-platform": "B",
  "forensic-agent-eval-bench": "A",
  "fragmented-data-entity-resolver": "A",
+ "fraud-signal-collector-repair-ts": "A",
  "fresh-dc-buy-order-desk": "B",
  "fund-flyer-claim-review": "A",
  "fund-flyer-claim-review-rails": "A",
