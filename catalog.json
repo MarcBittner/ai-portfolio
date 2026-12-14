@@ -4488,5 +4488,10 @@
     "name": "olap-rollup-segment-lab",
     "tag": "Observability data is mostly the same few questions asked of a huge volume of events: how many errors, how slow, which service, in the last hour.",
     "url": "https://olap-rollup-segment-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "medallion-blueprint-review-desk",
+    "tag": "A data architect inherits a client's legacy warehouse and has to say what the cloud target state should look like before anyone builds it: raw, validated and business-ready layers, a dimensional model, masked personal data, role-based access, lineage and a cost cap.",
+    "url": "https://medallion-blueprint-review-desk.demo.tanglement.ai"
   }
 ]
