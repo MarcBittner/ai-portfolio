@@ -8,9 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install playwright && playwright install --with-deps chromium
-      - run: cd .k29 && python3 walk.py | tee out.txt
+      - run: cd k29w && python3 walk.py | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: k29-walk
-          path: .k29
+          path: k29w
