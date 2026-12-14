@@ -13,6 +13,10 @@ After a deposition the witness reads the transcript and may ask for corrections.
 5. Press *Certify transcript* while changes are open. It is refused and names the lines. Accept or reject each, then certify. The transcript locks.
 6. Open **R. Lindqvist**. The review window closed three days ago, so new changes are refused.
 
+## Why this fits a litigation-technology full-stack role
+
+A court-reporting product lives or dies on a reliable transcript and a lawyer workflow with no surprises. This demo owns one feature from pixels to queries: a React page and line picker, a Fastify API, and PostgreSQL constraints and a trigger that enforce the rules (reason required for a meaning change, one waiting change per line, no changes after certification) so the record cannot be corrupted by a handler bug. Tests run against the real database.
+
 ## Why it is built this way
 
 - The transcript is the record, so a correction never overwrites it. The accepted change is shown struck through beside the original, and the server, not the browser, supplies the original text.
