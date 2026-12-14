@@ -28,7 +28,7 @@ describe("grading", () => {
     expect(gradeClaim(extractFrom(doc("d5"), "coding")[0], docs, TARGET)).toBe("stale");
     expect(gradeClaim(extractFrom(doc("d8"), "coding")[0], docs, TARGET)).toBe("promotional");
     expect(gradeClaim(extractFrom(doc("d9"), "coding")[0], docs, TARGET)).toBe("wrong_company");
-    const invented = extractFrom(doc("d3"), INVENTED_CLAIM.topic).find((c) => c.value === INVENTED_CLAIM.value)!;
+    const invented = extractFrom(doc(INVENTED_CLAIM.docId), INVENTED_CLAIM.topic).find((c) => c.value === INVENTED_CLAIM.value)!;
     expect(gradeClaim(invented, docs, TARGET)).toBe("quote_not_in_source");
     expect(gradeClaim(extractFrom(doc("d1"), "rounds")[0], docs, TARGET)).toBe("ok");
   });
