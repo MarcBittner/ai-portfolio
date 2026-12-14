@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant FDE work intake board</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5d6b7c;--line:#dde2e9;--ok:#1b7f4b;--warn:#b26a00;--bad:#b3261e;--acc:#2456c8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1020px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:var(--mute);margin:0 0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}button.go{background:var(--acc);color:#fff;border-color:var(--acc)}
+textarea,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:7px 10px}textarea{width:100%;min-height:64px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid var(--line);background:#fff}
+.bad{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}.model{color:var(--acc);border-color:var(--acc)}.ok{color:var(--ok);border-color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}.mute{color:var(--mute)}
+.bar{height:8px;background:var(--acc);border-radius:4px}details{margin:4px 0}
+</style></head><body><main>
+<h1>Plant FDE work intake board</h1>
+<p class="sub">Three invented plants, three embedded engineers. Site teams report problems in their own words; the board reads each one into fixed fields, scores it on impact, feasibility and strategic fit, assigns an engineer by skill and free weeks, and later checks the shipped fix against the gain that was predicted. Nothing here is real data.</p>
+<div class="card"><h2>1. Triage the intake queue</h2><p class="mute">Eight reports, scored and staffed with the rules only (no model).</p><button class="go" id="triage">Triage 8 reports</button><div id="tri"></div></div>
+<div class="card"><h2>2. Read your own report</h2>
+<div class="row"><select id="site" aria-label="site"></select></div>
+<textarea id="txt" aria-label="report" maxlength="400">Packing line 2 loses about 5 hours a week because the scale readings are copied by hand from the display into a spreadsheet.</textarea>
+<div class="row" style="margin-top:8px"><button class="go" id="read">Read it</button><label><input type="checkbox" id="usemodel" checked> let a model read the fields</label></div><div id="rep"></div></div>
+<div class="card"><h2>3. Did the shipped fixes deliver?</h2><button id="ship">Check shipped solutions</button><div id="shp"></div></div>
+<div class="card"><h2>4. Evaluation of the reading step (rules only)</h2><button id="evalbtn">Show evaluation</button><div id="eval"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+["ridgeline","harbor","lakeside"].forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s+" plant";$("site").appendChild(o)});
+const asg=a=>a.engineer?`<span class="pill ok">${esc(a.engineer)}</span> ${a.travel?'<span class="pill warn">travels</span>':""} <span class="mute">${esc(a.why)}</span>`:`<span class="pill bad">unstaffed</span> <span class="mute">${esc(a.why)}</span>`;
+function rankedRow(r){const s=r.score;return `<tr><td><b>${esc(r.id)}</b><br><span class="mute">${esc(r.site)}</span></td><td>${esc(r.text)}<br><span class="pill">${esc(r.fields.loss)}</span> <span class="pill">${r.fields.hours_per_week} h/wk</span> ${r.fields.systems.map(x=>`<span class="pill">${esc(x)}</span>`).join(" ")}
+<details><summary>why this score</summary>impact ${s.impact}, feasibility ${s.feasibility}, strategic fit ${s.alignment}; about $${s.annual_value_k}k a year of time.<br>${s.feasibility_why.map(esc).join("<br>")}<br><b>Before go-live:</b> ${r.gates.map(esc).join("; ")}.</details></td>
+<td style="width:90px"><b>${s.priority}</b><div class="bar" style="width:${s.priority}%"></div>${r.effort_weeks} wk</td><td style="width:260px">${asg(r.assignment)}</td></tr>`}
+function otherRow(r){const t={split_first:"split first",not_a_digital_opportunity:"not digital",needs_baseline:"needs baseline"}[r.kind];return `<tr><td><b>${esc(r.id)}</b></td><td>${esc(r.text)}</td><td colspan="2"><span class="pill warn">${t}</span> <span class="mute">${esc(r.note)}</span></td></tr>`}
+$("triage").onclick=async()=>{const b=await api("/api/backlog");
+ $("tri").innerHTML=`<table><tr><th>Report</th><th>Reading</th><th>Priority</th><th>Engineer</th></tr>${b.ranked.map(rankedRow).join("")}${b.other.map(otherRow).join("")}</table>`};
+$("read").onclick=async()=>{$("read").disabled=true;$("read").textContent="Reading...";
+ try{const r=await api("/api/report",{text:$("txt").value,site:$("site").value,use_model:$("usemodel").checked});const m=r.model,row=r.result;
+  $("rep").innerHTML=`<p>Fields read by <b>${r.source==="model"?"the model":"the rules"}</b>: <span class="mute">${esc(JSON.stringify(r.fields))}</span><br>`+
+   (m.ran?`<span class="pill model">model: ${esc(m.tier)}</span> ${m.agrees===null?"":m.agrees?"<span class='pill ok'>agrees with rules</span>":"<span class='pill warn'>differs from rules</span>"}`:`<span class="pill">model not used</span>`)+` <span class="mute">${esc(m.label)}</span></p>`+
+   `<table>${row.kind==="rank"?rankedRow(row):otherRow(row)}</table>`}catch(e){alert("Could not run: "+e.message)}finally{$("read").disabled=false;$("read").textContent="Read it"}};
+$("ship").onclick=async()=>{const s=await api("/api/shipped");const c={on_track:"ok",too_early:"warn",partial:"warn",missed:"bad"};
+ $("shp").innerHTML=`<table><tr><th>Solution</th><th>Metric</th><th>Baseline</th><th>Predicted</th><th>Last 3 weeks</th><th>Verdict</th></tr>${s.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.metric)}</td><td>${x.baseline}</td><td>${x.predicted}</td><td>${x.realized} <span class="mute">(${Math.round(x.share_of_predicted*100)}% of predicted gain, ${x.weeks} wk)</span></td><td><span class="pill ${c[x.status]}">${x.status.replace("_"," ")}</span><br><span class="mute">${esc(x.note)}</span></td></tr>`).join("")}</table>`};
+$("evalbtn").onclick=async()=>{const e=await api("/api/eval");const n={loss:"loss type",none:"not a digital problem",hours:"hours per week",scope:"scope"};
+ $("eval").innerHTML=`<table><tr><th>Class</th><th>Passed</th><th>Rate</th></tr>${Object.entries(e.classes).map(([k,c])=>`<tr><td>${n[k]||k}</td><td>${c.passed}/${c.total}</td><td>${(c.rate*100).toFixed(0)}%</td></tr>`).join("")}</table>
+ <p>Regression gate (every class at ${(e.gate*100).toFixed(0)}%): <span class="pill ${e.gate_ok?"ok":"bad"}">${e.gate_ok?"pass":"fail"}</span></p>`};
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
