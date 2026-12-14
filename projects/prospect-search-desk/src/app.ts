@@ -31,13 +31,13 @@ export function createApp(publicDir: string) {
   app.post("/api/ask", async (req, res) => {
     const q = String(req.body?.q ?? "").slice(0, 200);
     if (!q.trim()) return void res.status(400).json({ error: "q is required" });
-    const asked = await ask(q, req.ip ?? "");
+    const asked = await ask(q, req.ip ?? "", (f) => index.search({ filter: f, limit: 1 }).total);
     res.json({ ...asked, result: index.search({ filter: asked.filter, limit: 20 }) });
   });
   app.post("/api/match", (req, res) => void res.json(matchProfile(index, String(req.body?.name ?? ""), String(req.body?.company ?? ""))));
   app.post("/api/loadtest", async (req, res) => {
-    const concurrent = Math.min(Math.max(Number(req.body?.concurrent) || 50, 1), 200);
-    res.json(await loadTest(index, concurrent, 20));
+    const concurrent = Math.min(Math.max(Number(req.body?.concurrent) || 50, 1), 100);
+    res.json(await loadTest(index, concurrent, 3));
   });
   app.use(express.static(publicDir));
   return app;
