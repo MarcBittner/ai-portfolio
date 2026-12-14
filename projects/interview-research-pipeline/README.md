@@ -1,6 +1,6 @@
 # interview-research-pipeline
 
-A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over. Given a company, it fetches public posts from four source types, retrieves the passages that answer six questions (rounds, coding round, system design, behavioral themes, compensation, time to offer), grades every claim in code, and writes a report where each line points at the passage it came from.
+A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over. Given a company, it fetches public posts from four source types, retrieves the top eight passages for each of six questions (rounds, coding round, system design, behavioral themes, compensation, time to offer), grades every claim in code, and writes a report where each line points at the passage it came from.
 
 **Live:** https://interview-research-pipeline.demo.tanglement.ai · the company, sources and posts are fictional.
 

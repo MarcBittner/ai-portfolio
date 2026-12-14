@@ -118,7 +118,7 @@ async function handle(d: PGlite, runId: number, job: Job, sc: Scenario): Promise
   if (job.kind === "extract") {
     const topic = TOPICS.find((x) => x.id === job.arg)!;
     const docs = CORPUS.filter((x) => state.docs.includes(x.id));
-    const hits = bm25(topic.query, docs, 6);
+    const hits = bm25(`${TARGET} ${topic.query}`, docs, 8);
     const tin = 900 + hits.reduce((n, h) => n + tokensOf(h.doc.text), 0);
     const c = await bill(`extract:${topic.id}`, SMALL, tin, 150);
     if (!c) {
