@@ -30,8 +30,12 @@ export const VENUES: Record<string, { capacity: number }> = {
 };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public issues: Issue[] = []) {
+  status: number;
+  issues: Issue[];
+  constructor(status: number, message: string, issues: Issue[] = []) {
     super(message);
+    this.status = status;
+    this.issues = issues;
   }
 }
 
@@ -124,7 +128,9 @@ export class Desk {
   audit: Audit[] = [];
   logs: object[] = [];
   counters = { writes: 0, rejected: 0, conflicts: 0, published: 0, sold: 0 };
-  constructor(public clock: () => Date = () => new Date("2026-12-14T18:00:00Z")) {
+  clock: () => Date;
+  constructor(clock: () => Date = () => new Date("2026-12-14T18:00:00Z")) {
+    this.clock = clock;
     SEED.forEach(([sponsor, c], i) => {
       const e = this.make(sponsor, structuredClone(c), "seed");
       if (i === 0) e.state = "on_sale";
