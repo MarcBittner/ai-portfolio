@@ -60,8 +60,10 @@ function pick(){$('sql').value=samples[$('smp').value].sql}
 function col(t,rows,extra){return '<table><tr>'+t.map((h,i)=>'<th'+(i?' class="n"':'')+'>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(i?' class="n"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</table>'}
 async function cost(){
  const d=await (await fetch('/api/estimate?'+qs())).json();
- const keys=[...new Set([...Object.keys(d.baseline.lines),...Object.keys(d.proposed.lines)])];
- const rows=keys.map(k=>[esc(k),d.baseline.lines[k]!==undefined?money(d.baseline.lines[k]):'-',d.proposed.lines[k]!==undefined?money(d.proposed.lines[k]):'-']);
+ const g=l=>Object.fromEntries(Object.entries(l).map(([k,v])=>[k.replace(/ \(.*?\)/,''),[k,v]]));
+ const B=g(d.baseline.lines),P=g(d.proposed.lines);
+ const keys=[...new Set([...Object.keys(B),...Object.keys(P)])];
+ const rows=keys.map(k=>[esc(k)+(B[k]&&P[k]&&B[k][0]!==P[k][0]?' <span class="note">('+esc(B[k][0].replace(/^[^(]*\(/,'').replace(')',''))+' &rarr; '+esc(P[k][0].replace(/^[^(]*\(/,'').replace(')',''))+')</span>':(P[k]||B[k])[0].includes('(')&&!(B[k]&&P[k])?' <span class="note">('+esc((P[k]||B[k])[0].replace(/^[^(]*\(/,'').replace(')',''))+')</span>':''),B[k]?money(B[k][1]):'-',P[k]?money(P[k][1]):'-']);
  if(d.proposed.savings_plan_discount>0)rows.push(['Savings plan discount','-','-'+money(d.proposed.savings_plan_discount)]);
  rows.push(['<b>Monthly total</b>','<b>'+money(d.baseline.monthly_total)+'</b>','<b>'+money(d.proposed.monthly_total)+'</b>']);
  $('cost').innerHTML=col(['Component','Today','With the change'],rows)+
