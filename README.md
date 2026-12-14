@@ -9,7 +9,7 @@
 [![Projects: 891](https://img.shields.io/badge/projects-891-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 891 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 893 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 891 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 893 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1068,6 +1068,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 885 | **endpoint-hardening-baseline-desk** | Windows endpoint hardening baseline: 18 controls (BitLocker, Defender and EDR sensor, AppLocker, Intune compliance, Entra join, critical-vulnerability age), each mapped to the Intune or Group Policy setting that delivers it, with model-drafted PowerShell fixes vetted by a script guard and approved by a reviewer. | FastAPI · UI · LLM | [open ↗](https://endpoint-hardening-baseline-desk.demo.tanglement.ai) | [README](projects/endpoint-hardening-baseline-desk/README.md) |
 | 886 | **payer-doc-llm-phi-cost-desk** | A C# service that removes patient identifiers before any LLM call, fails closed if one survives, routes each health-plan document to the cheapest model tier that fits, and shows the cost saved. C#, ASP.NET Core. | ASP.NET Core · UI · LLM | [open ↗](https://payer-doc-llm-phi-cost-desk.demo.tanglement.ai) | [README](projects/payer-doc-llm-phi-cost-desk/README.md) |
 | 887 | **session-token-auth-service** | Login, one-time refresh tokens that detect theft, roles with tenant isolation, service-to-service tokens and signing-key rotation, in TypeScript on Node. | TypeScript · UI | [open ↗](https://session-token-auth-service.demo.tanglement.ai) | [README](projects/session-token-auth-service/README.md) |
+| 888 | **fraud-signal-collector-repair-ts** | A fraud-detection pipeline starts with collectors: code that reads ads, look-alike shops, marketplace listings and official price feeds. | Python · UI · LLM | [open ↗](https://fraud-signal-collector-repair-ts.demo.tanglement.ai) | [README](projects/fraud-signal-collector-repair-ts/README.md) |
+| 889 | **olap-rollup-segment-lab** | Observability data is mostly the same few questions asked of a huge volume of events: how many errors, how slow, which service, in the last hour. | Python · UI | [open ↗](https://olap-rollup-segment-lab.demo.tanglement.ai) | [README](projects/olap-rollup-segment-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
