@@ -153,6 +153,7 @@
  "fragmented-data-entity-resolver": "A",
  "fresh-dc-buy-order-desk": "B",
  "fund-flyer-claim-review": "A",
+ "fund-flyer-claim-review-rails": "A",
  "gateway-account-rollout-desk": "B",
  "govcloud-promotion-check": "B",
  "governed-agent-launch-desk": "B",
