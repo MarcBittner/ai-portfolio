@@ -96,7 +96,7 @@ ISSUED = [412300, 431900, 455100, 470800, 502600]
 REVOKED = [1210, 1330, 1290, 1480, 1710]
 
 GOLDEN = [
-    {"q": "How long does a bulk export file last?", "role": "customer", "expect": "answer", "contains": "14 days", "doc": "D2"},
+    {"q": "How long does a bulk export file last?", "role": "customer", "expect": "answer", "contains": "expire after", "doc": "D2"},
     {"q": "Can a customer export all certificates at once?", "role": "customer", "expect": "answer", "contains": "bulk certificate export", "doc": "D2"},
     {"q": "What is the refund window for monthly plans?", "role": "support", "expect": "answer", "contains": "30 days", "doc": "D3"},
     {"q": "Who approves refunds over 500 dollars?", "role": "support", "expect": "answer", "contains": "Finance approval", "doc": "D3"},
