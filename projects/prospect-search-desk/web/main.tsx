@@ -113,13 +113,13 @@ function Load() {
   const [n, setN] = useState(100);
   const [r, setR] = useState<Record<string, number> | null>(null);
   const [busy, setBusy] = useState(false);
-  const label = useMemo(() => `${n} concurrent searchers x 20 queries`, [n]);
+  const label = useMemo(() => `${n} concurrent searchers x 3 queries`, [n]);
   return (
     <section>
       <h2>3 · Concurrency check</h2>
       <p className="muted">Runs {label} against the same index on the server and reports latency percentiles.</p>
       <div className="row">
-        <input type="number" min={1} max={200} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ maxWidth: 100, flex: "none" }} aria-label="concurrent" />
+        <input type="number" min={1} max={100} value={n} onChange={(e) => setN(Number(e.target.value))} style={{ maxWidth: 100, flex: "none" }} aria-label="concurrent" />
         <button disabled={busy} onClick={async () => { setBusy(true); setR(await post("/api/loadtest", { concurrent: n })); setBusy(false); }}>Run</button>
       </div>
       {r && <p className="out">{r.requests} requests in {r.wallMs} ms · {r.qps}/s · p50 {r.p50} ms · p95 {r.p95} ms · p99 {r.p99} ms</p>}
