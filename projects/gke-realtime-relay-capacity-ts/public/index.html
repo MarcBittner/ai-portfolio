@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-time relay capacity planner: Kubernetes on Google Cloud, Node and TypeScript</title>
+<style>
+:root{--bg:#0f1319;--card:#171d26;--line:#2a3341;--ink:#e8edf4;--dim:#93a0b4;--ok:#56c98a;--bad:#ff7b72;--warn:#e8b84a;--acc:#6aa8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:10px}
+button{background:#222b38;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font:inherit}
+button.p{background:var(--acc);border-color:var(--acc);color:#07101f;font-weight:600}button.on{border-color:var(--acc)}button:disabled{opacity:.4}
+input{background:#0b0f14;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font:inherit;width:90px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--dim);gap:2px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}.ok{color:var(--ok)}.bad{color:var(--bad)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:340px;overflow:auto;font-size:12px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:70px;margin:6px 0}.spark i{flex:1;background:var(--acc);min-height:1px}.spark i.s{background:var(--bad)}
+</style></head><body><main>
+<h1>Real-time relay capacity planner: Kubernetes on Google Cloud, Node and TypeScript</h1>
+<div class="dim">A media relay carries audio, video and game streams for millions of concurrent users from GKE clusters in several regions. Pick a rollout plan, change the knobs, and see whether the relay survives a region loss, a rolling deploy and a launch-day spike inside the p99 latency budget. Passing plans produce the Kubernetes manifests and node-pool command. Traffic, regions and prices are synthetic; nothing touches a real cloud.</div>
+<h2>1. Plan</h2>
+<div class="card"><div class="bar" id="samples"></div>
+ <div class="bar">
+  <label>p99 budget (ms)<input id="p99" type="number" min="40" max="500"></label>
+  <label>drain grace (s)<input id="drain" type="number" min="5" max="3600"></label>
+  <label>ramp (streams/s)<input id="ramp" type="number" min="1" max="20000"></label>
+  <label>pod start (s)<input id="start" type="number" min="5" max="300"></label>
+  <label>region-loss headroom<input id="loss" type="checkbox"></label>
+  <button class="p" id="go">Check the plan</button><span class="bad" id="err"></span></div></div>
+<div id="out" hidden>
+ <h2>2. Gates</h2><div class="card scroll"><b id="verdict"></b><table id="gates"></table></div>
+ <h2>3. Capacity per region</h2><div class="card scroll"><table id="regions"></table></div>
+ <div class="card scroll"><b>Latency by market</b> <span class="dim">(1.35x round trip for jitter plus relay time)</span><table id="lat"></table></div>
+ <h2>4. Launch-day spike</h2><div class="card"><div class="dim">Streams ramp for two minutes; autoscaling reads active_streams every 15 s and new pods take the start time above. Red bars are saturated.</div><div id="spikes"></div></div>
+ <h2>5. Generated files</h2><div class="card"><div class="bar" id="tabs"></div><pre id="file"></pre></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let samples=[],cur=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof j.error==='string'?j.error:'request failed ('+r.status+')');return j}
+function rows(table,head,data){table.textContent='';const h=el('tr');head.forEach(x=>h.append(el('th','',x)));table.append(h);
+ data.forEach(r=>{const tr=el('tr');r.forEach(c=>{const [v,cls]=Array.isArray(c)?c:[c,''];tr.append(el('td',cls,String(v)))});table.append(tr)})}
+function pick(s,b){cur=s;[...$('samples').children].forEach(c=>c.classList.remove('on'));b.classList.add('on');
+ $('p99').value=s.spec.p99BudgetMs;$('drain').value=s.spec.drainSec;$('ramp').value=s.spec.rampPerSec;$('start').value=s.spec.podStartSec;$('loss').checked=s.spec.surviveRegionLoss}
+$('go').onclick=async()=>{$('err').textContent='';$('go').disabled=true;
+ try{const j=await api('/api/plan',{sample:cur.id,p99BudgetMs:+$('p99').value,drainSec:+$('drain').value,rampPerSec:+$('ramp').value,podStartSec:+$('start').value,surviveRegionLoss:$('loss').checked});
+  $('out').hidden=false;
+  $('verdict').textContent=j.blocked.length?'BLOCKED by '+j.blocked.join(', '):'All gates pass';$('verdict').className=j.blocked.length?'bad':'ok';
+  rows($('gates'),['gate','result','why'],j.gates.map(g=>[g.title,[g.ok?'pass':'BLOCK',g.ok?'ok':'bad'],g.detail]));
+  rows($('regions'),['region','zones','peak streams','loss peak','pods (steady / loss)','HPA min-max','nodes','vCPU'],j.regions.map(r=>[r.region,r.zones,r.peak,r.lossPeak,r.steadyPods+' / '+r.lossPods,r.minPods+'-'+r.maxPods,r.nodes,r.vcpu]));
+  rows($('lat'),['market','serving region','round trip (ms)','p99 (ms)','result'],j.latency.map(l=>[l.market,l.region,l.rtt,l.p99,[l.ok?'ok':'over budget',l.ok?'ok':'bad']]));
+  const sp=$('spikes');sp.textContent='';
+  Object.entries(j.spike).forEach(([reg,ticks])=>{const sat=ticks.filter(t=>t.saturated).length;sp.append(el('div',sat?'bad':'ok',reg+': '+(sat?sat*15+' s saturated (peak load '+Math.round(Math.max(...ticks.map(t=>t.util))*100)+'%)':'never above 85% load')));
+   const bar=el('div','spark');ticks.forEach(t=>{const i=el('i',t.saturated?'s':'');i.style.height=Math.min(t.util,1.5)/1.5*100+'%';i.title=t.t+' s: '+t.ready+' pods ready, load '+Math.round(t.util*100)+'%';bar.append(i)});sp.append(bar)});
+  const tabs=$('tabs');tabs.textContent='';Object.keys(j.files).forEach((n,i)=>{const b=el('button','',n);b.onclick=()=>{[...tabs.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');$('file').textContent=j.files[n]};tabs.append(b);if(!i)b.click()});
+ }catch(e){$('err').textContent=e.message}$('go').disabled=false};
+(async()=>{samples=(await api('/api/samples')).samples;samples.forEach((s,i)=>{const b=el('button','',s.title);b.onclick=()=>pick(s,b);$('samples').append(b);if(!i){pick(s,b);$('go').click()}})})();
+</script></body></html>

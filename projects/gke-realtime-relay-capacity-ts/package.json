@@ -1,0 +1,15 @@
+{
+  "name": "gke-realtime-relay-capacity-ts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Capacity and rollout planner for a Node/TypeScript real-time media relay on GKE: per-region pods and nodes, region-loss headroom, p99 latency budget, drain and autoscaling gates, generated Kubernetes manifests and a spike simulation.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "typescript": "~5.7.0", "yaml": "^2.6.0" },
+  "devDependencies": { "@types/node": "^22" }
+}
