@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On-chain order book with batch auctions</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1419;color:#e6e6e6}
+header{padding:16px 24px;border-bottom:1px solid #26303b}
+h1{font-size:20px;margin:0 0 4px}
+header p{margin:0;color:#9aa7b4;max-width:900px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;padding:16px 24px}
+section{background:#161d25;border:1px solid #26303b;border-radius:8px;padding:14px}
+h2{font-size:15px;margin:0 0 8px;color:#8ec5ff}
+button{background:#2b6cb0;color:#fff;border:0;border-radius:5px;padding:7px 12px;margin:2px 4px 2px 0;cursor:pointer;font:inherit}
+button.alt{background:#3a4654}button.warn{background:#b7791f}
+input,select{background:#0f1419;color:#e6e6e6;border:1px solid #3a4654;border-radius:4px;padding:5px;width:80px;font:inherit}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:2px 6px;text-align:right}th{color:#9aa7b4;font-weight:500}
+.bid{color:#48bb78}.ask{color:#f56565}.mid{text-align:center;padding:6px;color:#f6e05e;font-weight:600}
+.log{font:13px/1.4 ui-monospace,monospace;white-space:pre-wrap;color:#cbd5e0;min-height:60px}
+.ok{color:#48bb78}.bad{color:#f56565}.dim{color:#9aa7b4}
+ol{margin:0;padding-left:20px}li{margin:3px 0}
+#ws{font-size:12px}
+</style></head><body>
+<header>
+<h1>On-chain order book with batch auctions</h1>
+<p>A Go matching engine that works like a chain: orders wait in a mempool, a block executes them in order, then the book clears once at a single price for everyone. Every block is hashed, so any node can replay the log and must get the same hashes. Synthetic market ALP/USD, fictional accounts, no chain or funds involved.</p>
+</header>
+<main>
+<section>
+<h2>Try it in three minutes</h2>
+<ol>
+<li><button id="s1">Queue 4 crossing orders and produce a block</button> every trade prints the same price, whatever order the orders arrived in.</li>
+<li><button id="s2" class="alt">Send a sell you cannot afford</button> the tx fails, the block still lands.</li>
+<li><button id="s3" class="alt">Replay the log</button> a fresh engine re-executes every block and the hashes match.</li>
+<li><button id="s4" class="warn">Edit one old order, then replay</button> the replay names the first block where the hash diverges.</li>
+<li><button id="s5" class="alt">Benchmark 20,000 orders</button> blocks of 500, then replay and invariant check.</li>
+</ol>
+<div id="out" class="log dim">Output appears here.</div>
+</section>
+<section>
+<h2>Order book <span id="ws" class="dim">connecting…</span></h2>
+<div class="dim">height <b id="h">-</b> · last price <b id="lp">-</b> · mempool <b id="mp">0</b></div>
+<table id="asks"></table><div class="mid" id="mid"></div><table id="bids"></table>
+</section>
+<section>
+<h2>Submit an order (REST)</h2>
+<select id="tr"><option>alice</option><option>bob</option><option>carol</option><option>dave</option><option>maker</option></select>
+<select id="sd"><option>buy</option><option>sell</option></select>
+<input id="px" type="number" value="100" title="price"><input id="qy" type="number" value="10" title="qty"><br>
+<button id="go">Queue order</button><button id="blk" class="alt">Produce block</button><button id="rst" class="alt">Reset</button>
+<div class="dim">POST /v1/orders then POST /v1/blocks. Price is quote ticks per unit, qty is base units.</div>
+</section>
+<section>
+<h2>Recent blocks</h2>
+<table id="blocks"></table>
+</section>
+<section>
+<h2>Accounts</h2>
+<table id="acc"></table>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api=async(m,p,b)=>{const r=await fetch(p,{method:m,headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return [r.status,await r.json()]};
+const say=(t,c)=>{$('out').className='log '+(c||'');$('out').textContent=t};
+function renderBook(b){
+ const row=(l,c)=>`<tr class="${c}"><td>${l.price}</td><td>${l.qty}</td><td class="dim">${l.orders} order${l.orders>1?'s':''}</td></tr>`;
+ $('asks').innerHTML='<tr><th>ask price</th><th>qty</th><th></th></tr>'+[...b.asks].reverse().map(l=>row(l,'ask')).join('');
+ $('bids').innerHTML='<tr><th>bid price</th><th>qty</th><th></th></tr>'+b.bids.map(l=>row(l,'bid')).join('');
+ $('h').textContent=b.height;$('lp').textContent=b.last_price;
+ $('mid').textContent=b.bids.length&&b.asks.length?'spread '+(b.asks[0].price-b.bids[0].price):'';
+}
+async function refresh(){
+ const [,b]=await api('GET','/v1/orderbook');renderBook(b.book);
+ const [,mp]=await api('GET','/v1/mempool');$('mp').textContent=mp.txs.length;
+ const [,bl]=await api('GET','/v1/blocks?limit=8');
+ $('blocks').innerHTML='<tr><th>height</th><th>txs</th><th>trades</th><th>price</th><th>hash</th></tr>'+bl.blocks.map(x=>`<tr><td>${x.height}</td><td>${x.txs}</td><td>${x.trades}</td><td>${x.clearing_price||'-'}</td><td class="dim">${x.hash.slice(0,10)}</td></tr>`).join('');
+ const [,ac]=await api('GET','/v1/accounts');
+ $('acc').innerHTML='<tr><th></th><th>base</th><th>quote</th><th>locked base</th><th>locked quote</th></tr>'+Object.keys(ac).sort().map(k=>`<tr><td>${k}</td><td>${ac[k].base}</td><td>${ac[k].quote}</td><td>${ac[k].locked_base}</td><td>${ac[k].locked_quote}</td></tr>`).join('');
+}
+const place=(t,s,p,q)=>api('POST','/v1/orders',{trader:t,side:s,price:p,qty:q});
+function describe(blk){
+ const lines=[`block ${blk.height} hash ${blk.hash.slice(0,16)}…  txs ${blk.txs.length}  clearing price ${blk.clearing_price||'none'}  volume ${blk.volume}`];
+ blk.trades.forEach(t=>lines.push(`  ${t.buyer} bought ${t.qty} from ${t.seller} at ${t.price}`));
+ blk.results.forEach((r,i)=>{if(!r.ok)lines.push(`  tx ${i} FAILED: ${r.error}`)});
+ return lines.join('\n');
+}
+$('go').onclick=async()=>{const [c,r]=await place($('tr').value,$('sd').value,+$('px').value,+$('qy').value);say(c==202?`queued, executes in block ${r.executes_in_block}`:r.error,c==202?'ok':'bad');refresh()};
+$('blk').onclick=async()=>{const [,r]=await api('POST','/v1/blocks');say(describe(r.block)+`\ninvariants ${r.invariants_ok?'hold':'VIOLATED'}`,r.invariants_ok?'ok':'bad');refresh()};
+$('rst').onclick=async()=>{await api('POST','/v1/reset');say('reset to the seeded log');refresh()};
+$('s1').onclick=async()=>{
+ await place('dave','buy',105,10);await place('bob','buy',103,10);await place('carol','sell',100,10);await place('alice','sell',102,10);
+ const [,r]=await api('POST','/v1/blocks');say(describe(r.block)+`\ninvariants ${r.invariants_ok?'hold':'VIOLATED'}\nOne clearing price, so nobody gains by arriving a microsecond earlier inside a block.`,'ok');refresh()};
+$('s2').onclick=async()=>{await place('bob','sell',150,999999);await place('bob','sell',150,1);
+ const [,r]=await api('POST','/v1/blocks');say(describe(r.block),'ok');refresh()};
+$('s3').onclick=async()=>{const [,r]=await api('POST','/v1/verify');say(`replayed ${r.blocks_replayed} blocks in ${r.ms} ms\n${r.reproduced?'every hash reproduced':'MISMATCH at block '+r.first_mismatch}`,r.reproduced?'ok':'bad')};
+$('s4').onclick=async()=>{const [,r]=await api('POST','/v1/verify?tamper=1');
+ say(r.tampered_height?`qty of the first tx in block ${r.tampered_height} changed by 1\nreplay: first mismatch at block ${r.first_mismatch}\n${r.first_mismatch===r.tampered_height?'caught exactly where the edit was made':'unexpected'}`:'no editable tx yet: run step 1 first',r.first_mismatch?'bad':'dim')};
+$('s5').onclick=async()=>{say('running…');const [c,r]=await api('POST','/v1/bench?orders=20000');
+ say(c!=200?r.error:`${r.orders} orders, ${r.blocks} blocks, ${r.trades} trades\n${r.orders_per_sec} orders/s · block p50 ${r.block_p50_ms} ms · p99 ${r.block_p99_ms} ms\nreplay matches: ${r.replay_matches} · invariants: ${r.invariants_ok}\n${r.note}`,c==200?'ok':'bad')};
+function connect(){
+ const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/v1/stream');
+ ws.onopen=()=>{$('ws').textContent='live (WebSocket)';$('ws').className='ok'};
+ ws.onmessage=e=>{const m=JSON.parse(e.data);renderBook(m.book);$('mp').textContent=m.mempool};
+ ws.onclose=()=>{$('ws').textContent='reconnecting…';$('ws').className='dim';setTimeout(connect,2000)};
+}
+refresh();connect();
+</script></body></html>
