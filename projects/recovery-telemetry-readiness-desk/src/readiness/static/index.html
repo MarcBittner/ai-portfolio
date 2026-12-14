@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recovery telemetry readiness desk</title>
+<style>body{font:15px system-ui;margin:0;background:#0f1419;color:#e6e6e6}main{max-width:1000px;margin:auto;padding:20px}
+h1{font-size:22px}button{background:#2d6cdf;color:#fff;border:0;padding:9px 14px;border-radius:6px;margin-right:8px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin:12px 0}td,th{padding:6px 8px;border-bottom:1px solid #2a323c;text-align:left;vertical-align:top}
+.ready{color:#5fd38d}.at{color:#f0b429}.bad{color:#ff6b6b}pre{background:#161c24;padding:10px;max-height:260px;overflow:auto;font-size:13px}
+.card{background:#161c24;padding:12px;border-radius:8px;margin:10px 0}small{color:#9aa5b1}</style></head><body><main>
+<h1>Can we restore this estate, in what order, and what is in the way?</h1>
+<p><small>Three vendor APIs (backup, hypervisor, endpoint security) are pulled with token refresh, paging and rate-limit backoff, joined by host, and scored. All vendors and hosts are simulated.</small></p>
+<button id="a">1. Pull telemetry</button><button id="b">2. Pull again after a vendor changes its schema</button>
+<div id="sum" class="card"></div><h3>Ingest log</h3><pre id="log">Press 1.</pre>
+<h3>Recoverability</h3><div id="t"></div><h3>Restore order</h3><div id="o"></div>
+<script>
+const cls=s=>s=="ready"?"ready":s=="at risk"?"at":"bad";
+async function go(d){const r=await (await fetch("/api/readiness?drift="+d)).json();
+const i=r.ingest,s=r.summary;
+document.getElementById("sum").innerHTML=`<b>${s.ready}</b> ready · <b>${s.at_risk}</b> at risk · <b>${s.not_recoverable}</b> not recoverable of ${s.total}<br><small>${i.records.backup} backup, ${i.records.hypervisor} hypervisor, ${i.records.edr} endpoint records; ${i.calls.backup+i.calls.hypervisor+i.calls.edr} API calls; waited ${i.waited_s}s on rate limits</small>`;
+document.getElementById("log").textContent=i.log.map(e=>e.vendor.padEnd(11)+e.event).join("\n");
+document.getElementById("t").innerHTML="<table><tr><th>Host</th><th>Site</th><th>Score</th><th>Status</th><th>Why</th></tr>"+r.assets.map(a=>`<tr><td>${a.name}</td><td>${a.site}</td><td>${a.score}</td><td class="${cls(a.status)}">${a.status}</td><td>${a.issues.join("; ")||"-"}</td></tr>`).join("")+"</table>";
+document.getElementById("o").innerHTML="<table><tr><th>Wave</th><th>Host</th><th>Needs first</th></tr>"+r.restore_order.map(o=>`<tr><td>${o.wave}</td><td class="${o.blocked?"bad":""}">${o.name}${o.blocked?" (blocked: not recoverable)":""}</td><td>${o.needs.join(", ")||"-"}</td></tr>`).join("")+"</table>";}
+document.getElementById("a").onclick=()=>go(false);document.getElementById("b").onclick=()=>go(true);
+</script></main></body></html>
