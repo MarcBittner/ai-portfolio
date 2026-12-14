@@ -4503,5 +4503,10 @@
     "name": "device-app-cloud-contract-migration-planner",
     "tag": "A connected-machine product changes a shared format across firmware, phone app and cloud. Plan the rollout order and see which sessions break, by week and root cause.",
     "url": "https://device-app-cloud-contract-migration-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "interview-research-pipeline",
+    "tag": "A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over.",
+    "url": "https://interview-research-pipeline.demo.tanglement.ai"
   }
 ]
