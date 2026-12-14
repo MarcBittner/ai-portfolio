@@ -9,7 +9,7 @@
 [![Projects: 855](https://img.shields.io/badge/projects-855-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 857 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 858 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -162,7 +162,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 857 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 858 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1028,6 +1028,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 851 | **microschool-ops-rails** | A microschool has a handful of staff and every one of them touches enrollment, attendance and family billing. | Ruby on Rails · LLM | [open ↗](https://microschool-ops-rails.demo.tanglement.ai) | [README](projects/microschool-ops-rails/README.md) |
 | 852 | **vet-radiology-ai-case-desk** | A veterinary practice sends X-ray studies to radiologists, and an AI model writes a preliminary read for each one. | Python · UI · LLM | [open ↗](https://vet-radiology-ai-case-desk.demo.tanglement.ai) | [README](projects/vet-radiology-ai-case-desk/README.md) |
 | 853 | **eng-metrics-ai-governance-review** | A director of engineering reviews a team: DORA delivery metrics, SLOs, human review and cost of AI-written code, and tenant isolation tests, with code-decided verdicts. C#, ASP.NET Core. | ASP.NET Core · UI · LLM | [open ↗](https://eng-metrics-ai-governance-review.demo.tanglement.ai) | [README](projects/eng-metrics-ai-governance-review/README.md) |
+| 854 | **okta-app-onboarding-gate** | Built for a security engineer who owns application onboarding and identity integration: Okta (SAML and OIDC apps, provisioning, factor policy), Azure and AWS workload identity, Kubernetes, CI/CD policy checks and Splunk detections, all in Python. | FastAPI · UI · LLM | [open ↗](https://okta-app-onboarding-gate.demo.tanglement.ai) | [README](projects/okta-app-onboarding-gate/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
