@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Event configuration desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:14px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.8}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,1fr);gap:16px;padding:16px 22px;max-width:1200px;margin:auto}
+section{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:14px}h2{margin:0 0 8px;font-size:16px}
+button{margin:3px 4px 3px 0;padding:6px 10px;border:1px solid #14213d;background:#fff;border-radius:5px;cursor:pointer}
+button.p{background:#14213d;color:#fff}pre{background:#f0f2f5;padding:8px;border-radius:5px;overflow:auto;max-height:230px;font-size:12px;white-space:pre-wrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;background:#e3e8ef;font-size:12px}
+li{margin:3px 0}
+</style></head><body>
+<header><h1>Event configuration desk</h1><p>Sponsors create, configure, put on sale and change events. Every rule that refuses a change is named. All data is made up; state is in memory.</p></header>
+<main>
+<section><h2>Events</h2><div id="events"></div><button onclick="reset()">Reset demo data</button></section>
+<section><h2>Try it (about three minutes)</h2><ol>
+<li><b>Publish a draft that breaks rules.</b> <button class="p" onclick="s1()">Publish Metro Hoops night</button> It has no refund policy.</li>
+<li><b>Fix it, publish.</b> <button class="p" onclick="s2()">Add refund policy and publish</button></li>
+<li><b>Two editors, one event.</b> <button class="p" onclick="s3()">Both save from the same version</button> The second save is refused as stale.</li>
+<li><b>Change a live event.</b> <button class="p" onclick="s4()">Cut Harbor General to 300</button> <button class="p" onclick="s5()">Raise price 40% (self-approve)</button> <button class="p" onclick="s6()">Raise price 40% (ops-lead approves)</button></li>
+<li><b>Create an event that clashes.</b> <button class="p" onclick="s7()">Double-book Harbor on 2027-07-17</button></li>
+<li><b>Sell tickets twice with one key.</b> <button class="p" onclick="s8()">Sell 5 VIP, same key twice</button></li>
+</ol><h2>Last response</h2><pre id="out">Press a button.</pre></section>
+<section><h2>Change history</h2><pre id="hist"></pre></section>
+<section><h2>Operations: alerts, counters, audit chain, logs</h2><pre id="ops"></pre></section>
+</main>
+<script>
+const J=(m,p,b,h={})=>fetch(p,{method:m,headers:{"content-type":"application/json",...h},body:b?JSON.stringify(b):undefined}).then(async r=>({status:r.status,body:await r.json()}));
+const show=r=>{const b=r.body;const v=b.issues&&b.issues.length?{error:b.error,rules:b.issues.map(i=>i.rule+": "+i.msg)}:b.error?b:b.replay!==undefined?b:{state:b.state,version:b.version,changes:b.history&&b.history[b.history.length-1].changes};document.getElementById("out").textContent=r.status+" "+JSON.stringify(v,null,1);return refresh()};
+async function refresh(){
+ const s=(await J("GET","/api/state")).body;
+ document.getElementById("events").innerHTML=s.events.map(e=>`<p><b>#${e.id} ${e.config.name}</b> <span class="tag">${e.state}</span> v${e.version}<br>${e.sponsor} · ${e.config.venue} · ${e.config.eventDate}<br>${e.config.tiers.map(t=>`${t.name} ${e.sold[t.name]||0}/${t.qty} @ $${t.price}`).join(" · ")}</p>`).join("");
+ document.getElementById("hist").textContent=s.events.map(e=>`#${e.id} ${e.config.name}\n`+e.history.map(h=>`  v${h.v} ${h.by}${h.approvedBy?" (approved by "+h.approvedBy+")":""}: ${h.changes.join("; ")}`).join("\n")).join("\n\n");
+ const o=(await J("GET","/api/ops")).body;
+ document.getElementById("ops").textContent=o.alerts.map(a=>(a.firing?"FIRING ":"ok     ")+a.name+" - "+a.why).join("\n")+"\n\ncounters "+JSON.stringify(o.counters)+"\n\naudit (hash-chained)\n"+o.audit.map(a=>`  ${a.seq} ${a.hash} ${a.actor} ${a.action} #${a.event} ${a.detail}`).join("\n")+"\n\nlogs\n"+o.logs.map(l=>"  "+JSON.stringify(l)).join("\n");
+}
+const ev=async id=>(await J("GET","/api/events/"+id)).body;
+const s1=async()=>show(await J("POST","/api/events/2/transition",{to:"configured"}));
+const s2=async()=>{const e=await ev(2);const r=await J("PUT","/api/events/2",{config:{...e.config,refund:"Full refund until 21 days before."}},{"if-match":String(e.version)});if(r.status!=200)return show(r);await J("POST","/api/events/2/transition",{to:"configured"});show(await J("POST","/api/events/2/transition",{to:"on_sale"}))};
+const s3=async()=>{const e=await ev(2);const h={"if-match":String(e.version)};await J("PUT","/api/events/2",{config:{...e.config,feePct:13}},{...h,"x-user":"editor-a"});show(await J("PUT","/api/events/2",{config:{...e.config,name:"Metro Hoops Opening Night (renamed)"}},{...h,"x-user":"editor-b"}))};
+const s4=async()=>{const e=await ev(1);show(await J("PUT","/api/events/1",{config:{...e.config,tiers:[{...e.config.tiers[0],qty:300},e.config.tiers[1]]}},{"if-match":String(e.version)}))};
+const up=e=>({...e.config,tiers:[{...e.config.tiers[0],price:Math.round(e.config.tiers[0].price*1.4)},e.config.tiers[1]]});
+const s5=async()=>{const e=await ev(1);show(await J("PUT","/api/events/1",{config:up(e),approvedBy:"sponsor-user"},{"if-match":String(e.version)}))};
+const s6=async()=>{const e=await ev(1);show(await J("PUT","/api/events/1",{config:up(e),approvedBy:"ops-lead"},{"if-match":String(e.version)}))};
+const s7=async()=>{const e=await ev(1);const r=await J("POST","/api/events",{sponsor:"Another Promoter",config:{...e.config,name:"Summer Jam"}});document.getElementById("out").textContent="201 created as draft #"+r.body.event.id+"\nrules it breaks already:\n"+r.body.draftIssues.map(i=>"  "+i.rule+": "+i.msg).join("\n");refresh()};
+const s8=async()=>{const k="k"+Date.now(),h={"idempotency-key":k};await J("POST","/api/events/1/sell",{tier:"VIP",qty:5},h);show(await J("POST","/api/events/1/sell",{tier:"VIP",qty:5},h))};
+const reset=async()=>{await J("POST","/api/reset");document.getElementById("out").textContent="Reset.";refresh()};
+refresh();
+</script></body></html>
