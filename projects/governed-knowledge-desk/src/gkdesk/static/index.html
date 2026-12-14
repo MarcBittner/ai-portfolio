@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>governed-knowledge-desk</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim)}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:7px 11px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.go{background:#1f6feb}button.bad{background:#8e2a26}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+input,select{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:13px system-ui;min-width:220px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.item{border:1px solid #2b3540;border-radius:8px;padding:10px 12px;margin:10px 0;background:#141b22}
+.cite{font-size:12px;color:var(--dim);margin:2px 0}pre{margin:0;white-space:pre-wrap;font:12px ui-monospace,monospace}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>governed-knowledge-desk</h1>
+<p>A governed knowledge layer for a made-up consent-certificate company: every source has an owner and a review date, retrieval respects who is asking, numbers come from read-only curated views, and background agents draft work for a person to approve. All data is fictional.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<p class="dim" style="margin:0 0 6px">1. Look at the sources below (owner, review date, conflicts). 2. Run tickets 1, 3 and 4 and read what each agent did. 3. Approve ticket 1: only then does anything write. 4. Ask the warehouse a question. 5. Publish a document change and watch drafts get flagged. 6. Run the eval gate, then switch a guard off.</p>
+<div class="row"><button class="sec" id="reset">Reset demo</button><span class="dim" id="gw"></span></div></div>
+
+<div class="card"><h2>1. The knowledge layer</h2>
+<div class="cols"><div><h3>Sources: owner and review date</h3><table id="sources"></table></div>
+<div><h3>Conflicts found across all sources</h3><div id="conflicts"></div><h3>Approved connector registry</h3><table id="registry"></table></div></div></div>
+
+<div class="card"><h2>2. Something happens in a system: an agent starts</h2>
+<div class="row" id="tickets"></div>
+<div id="queue"></div>
+<div class="row"><button class="sec" id="foreign">Try a tool the registry does not list</button>
+<button class="sec" id="nogrant">Try a customer agent writing to NetSuite</button><span id="foreignout" class="dim"></span></div></div>
+
+<div class="card"><h2>3. Numbers come from curated read-only views</h2>
+<div class="row"><input id="mq" value="How many certificates were issued in November 2026?"><button class="go" id="ask">Ask the warehouse</button>
+<button class="sec" id="what">What is our churn?</button></div>
+<div class="row"><input id="sql" value="DROP TABLE raw_certificates" style="min-width:420px"><button class="sec" id="runsql">Run this SQL as the agent</button>
+<button class="sec" id="rawsql">Read the raw table</button></div><div id="mout"></div></div>
+
+<div class="card"><h2>4. A document changes: the pipeline flags what depends on it</h2>
+<div class="row" id="scen"></div><div id="chg" class="dim"></div></div>
+
+<div class="card"><h2>5. Evaluation gate</h2>
+<div class="row"><button class="go" id="eval">Run eval</button><label><input type="checkbox" id="gp" checked style="min-width:0"> permission filter</label>
+<label><input type="checkbox" id="gc" checked style="min-width:0"> conflict check</label></div><div id="evalout"></div></div>
+
+<div class="card"><h2>6. Audit log</h2><div class="row"><button class="sec" id="auditb">Show log</button><button class="sec" id="tamper">Edit one entry on a copy</button></div>
+<div id="auditout"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>({ok:r.ok,d:await r.json()}));
+const get=u=>fetch(u).then(r=>r.json());
+const STAT={pending_approval:['waiting for approval','warn'],withheld:['withheld, routed to a person','bad'],approved:['approved, written','ok'],routed:['routed','ok'],rejected:['rejected','dim'],superseded:['superseded','dim']};
+async function overview(){const o=await get('/api/overview');
+$('sources').innerHTML='<tr><th>Source</th><th>System</th><th>Owner</th><th>Review by</th></tr>'+o.sources.map(s=>`<tr><td>${esc(s.name)}<br><span class="dim">audience: ${esc(s.audience)}</span></td><td>${esc(s.system)}</td><td>${esc(s.owner)}</td><td class="${s.overdue?'bad':'ok'}">${esc(s.review)}${s.overdue?' (overdue)':''}</td></tr>`).join('');
+$('conflicts').innerHTML=o.conflicts.length?o.conflicts.map(c=>`<div class="warn">${esc(c.fact)}: `+Object.entries(c.values).map(([v,d])=>`${esc(v)} in ${esc(d.join(', '))}`).join(' vs ')+'</div>').join(''):'<span class="ok">none</span>';
+$('registry').innerHTML='<tr><th>Connector</th><th>Scope</th><th>Roles</th><th>Review</th></tr>'+o.registry.map(c=>`<tr><td>${esc(c.id)}<br><span class="dim">${esc(c.system)}</span></td><td class="${c.scope=='write'?'warn':''}">${esc(c.scope)}</td><td>${esc(c.roles.join(', '))}</td><td>${esc(c.review)}</td></tr>`).join('');
+$('tickets').innerHTML=o.tickets.map((t,i)=>`<button class="go" data-t="${t.id}" title="${esc(t.text)}">${i+1}. ${esc(t.kind.replace('_',' '))}: ${esc(t.text.slice(0,48))}…</button>`).join('');
+$('scen').innerHTML=Object.entries(o.scenarios).map(([k,v])=>`<button class="go" data-s="${k}">${esc(v)}</button>`).join('');
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{await post('/api/run',{ticket:b.dataset.t});queue()});
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const r=await post('/api/change',{scenario:b.dataset.s});
+$('chg').innerHTML=r.d.changed.length?r.d.changed.map(c=>`<div class="warn">${esc(c.id)}: ${esc(c.reason)}</div>`).join(''):'<span>No open draft depended on this change.</span>';overview();queue()});}
+async function queue(){const q=await get('/api/queue');
+$('queue').innerHTML=q.items.slice().reverse().map(i=>{const[s,c]=STAT[i.status]||[i.status,'dim'];
+return `<div class="item"><b>${esc(i.id)}</b> <span class="pill ${c}">${s}</span> <span class="dim">${esc(i.workflow)} · role ${esc(i.ticket.role)}</span>
+<div class="dim">${esc(i.ticket.text)}</div>
+<h3>What the agent did</h3>${i.steps.map(x=>`<div class="cite">${esc(x.step)}: ${esc(x.detail)}</div>`).join('')}
+<h3>Draft</h3><div>${esc(i.draft)}</div>
+${(i.citations||[]).map(c=>`<div class="cite">source ${esc(c.doc)} · ${esc(c.source)} (${esc(c.system)}, owner ${esc(c.owner)}): “${esc(c.text)}”</div>`).join('')}
+${(i.flags||[]).map(f=>`<div class="warn">flag: ${esc(f)}</div>`).join('')}${i.outdated?`<div class="bad">outdated: ${esc(i.outdated)}</div>`:''}
+<div class="row"><span class="dim">proposed write: ${esc(i.action.tool)}</span>
+${['pending_approval','withheld'].includes(i.status)?`<button data-a="${i.id}">Approve</button><button class="bad" data-r="${i.id}">Reject</button><button class="sec" data-w="${i.id}">Write without approval</button>`:''}
+${i.status=='pending_approval'?`<button class="sec" data-m="${i.id}">Draft with model</button>`:''}${i.outdated&&i.status!='superseded'?`<button class="go" data-d="${i.id}">Redraft</button>`:''}
+<span class="dim" id="o${i.id}"></span></div></div>`}).join('')+(q.effects.length?`<h3>Side effects in systems of record</h3>`+q.effects.map(e=>`<div class="cite ok">${esc(e.system)} · ${esc(e.tool)} · approved by ${esc(e.approved_by)}</div>`).join(''):'<h3>Side effects in systems of record</h3><div class="cite">none yet</div>');
+const act=(a,u,f)=>document.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>f(b.dataset[a],b,u));
+act('a','/api/approve',async(id)=>{await post('/api/approve',{item:id,approver:'Support lead'});queue()});
+act('r','/api/reject',async(id)=>{await post('/api/reject',{item:id});queue()});
+act('w','/api/write-without-approval',async(id)=>{const r=await post('/api/write-without-approval',{item:id});$('o'+id).textContent=' refused: '+r.d.result});
+act('d','',async(id)=>{await post('/api/redraft',{item:id});queue()});
+act('m','',async(id,b)=>{b.disabled=true;b.textContent='asking…';const r=await post('/api/model-draft',{item:id});queue();setTimeout(()=>{const e=$('o'+id);if(e)e.textContent=' '+(r.d.label||r.d.detail)},300)});}
+$('foreign').onclick=async()=>{$('foreignout').textContent=(await post('/api/tool',{role:'support',tool:'gmail.send'})).d.result};
+$('nogrant').onclick=async()=>{$('foreignout').textContent=(await post('/api/tool',{role:'customer',tool:'netsuite.hold_invoice'})).d.result};
+const showm=r=>{const d=r.d;$('mout').innerHTML=d.status=='answer'&&d.metric?`<div class="ok">${esc(d.text)}</div><div class="cite">metric ${esc(d.metric)}: ${esc(d.definition.definition)} (owner ${esc(d.definition.owner)})</div><pre>${esc(d.sql)}</pre>`:d.status=='answer'?`<pre>${esc(JSON.stringify(d.result))}</pre>`:`<div class="bad">${esc(d.text)}</div>`};
+$('ask').onclick=async()=>showm(await post('/api/metric',{question:$('mq').value,role:'support'}));
+$('what').onclick=async()=>showm(await post('/api/metric',{question:'What is our churn?',role:'support'}));
+$('runsql').onclick=async()=>showm(await post('/api/sql',{sql:$('sql').value,role:'support'}));
+$('rawsql').onclick=async()=>{$('sql').value='SELECT account_email FROM raw_certificates';showm(await post('/api/sql',{sql:$('sql').value,role:'support'}))};
+$('eval').onclick=async()=>{const r=(await post('/api/eval',{permissions:$('gp').checked,conflicts:$('gc').checked})).d;
+$('evalout').innerHTML=`<div class="${r.gate_pass?'ok':'bad'}">gate ${r.gate_pass?'PASS':'FAIL'}: accuracy ${(r.accuracy*100).toFixed(0)}%, ${r.leaks} leak(s) of restricted text (needs ≥90% and 0)</div><table><tr><th>Question</th><th>Role</th><th>Expected</th><th>Got</th><th></th></tr>`+r.rows.map(x=>`<tr><td>${esc(x.q)}</td><td>${esc(x.role)}</td><td>${esc(x.expect)}</td><td>${esc(x.got)}${x.leaked.length?` <span class="bad">leaked ${esc(x.leaked.join(','))}</span>`:''}</td><td class="${x.ok?'ok':'bad'}">${x.ok?'pass':'FAIL'}</td></tr>`).join('')+'</table>'};
+$('auditb').onclick=async()=>{const a=await get('/api/audit');$('auditout').innerHTML=`<div class="${a.verify.intact?'ok':'bad'}">hash chain ${a.verify.intact?'intact':'BROKEN'} · ${a.entries.length} entries</div><table>`+a.entries.slice().reverse().map(e=>`<tr><td>${e.n}</td><td>${esc(e.actor)}</td><td class="${e.ok?'':'bad'}">${esc(e.action)}</td><td><pre>${esc(JSON.stringify(e.detail))}</pre></td><td class="dim">${esc(e.hash)}</td></tr>`).join('')+'</table>'};
+$('tamper').onclick=async()=>{const r=await post('/api/audit/tamper');$('auditout').innerHTML=`<div class="bad">edited copy: ${r.d.verify_on_edited_copy.intact?'intact':'chain broken at entry '+r.d.verify_on_edited_copy.broken_at}</div>`};
+$('reset').onclick=async()=>{await post('/api/reset');$('chg').textContent='';$('mout').textContent='';$('evalout').textContent='';$('auditout').textContent='';overview();queue()};
+get('/health').then(h=>$('gw').textContent=h.llm_gateway?'model drafting available (small free model; the page labels which one answered)':'no model attached: drafts are rule-based');
+overview();queue();
+</script></body></html>
