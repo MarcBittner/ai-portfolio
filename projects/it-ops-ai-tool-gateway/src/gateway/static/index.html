@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>it-ops-ai-tool-gateway</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--line:#2b3540}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}
+button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5}
+textarea,select{background:#0f1419;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px;font:13px system-ui}
+textarea{width:100%;min-height:56px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:12.5px}td,th{padding:3px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+pre{margin:0;white-space:pre-wrap;font:12px ui-monospace,monospace;background:#0f1419;padding:8px;border-radius:6px}
+</style></head><body>
+<header><h1>it-ops-ai-tool-gateway</h1>
+<p>A chat assistant asks to change identity, endpoint and ticketing systems. Every tool call passes the app registration's scopes, secret expiry, conditional access, legal hold and approval rules before anything runs, and each decision lands in a tamper-evident audit log. Synthetic company; no real system is called.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2><div class="row" id="samples"></div>
+<div class="row" style="margin-top:8px"><label><input type="checkbox" id="llm"> let the shared free model read the message (code rejects any call it cannot verify against the text)</label><span class="dim" id="llmnote"></span></div></div>
+<div class="card"><h2>Chat message</h2>
+<div class="row" style="margin-bottom:8px"><label>App registration <select id="reg"></select></label><label>Requester <select id="who"></select></label></div>
+<textarea id="text" aria-label="chat message"></textarea>
+<div class="row" style="margin-top:8px"><button id="bGo">Send through the gateway</button><button class="sec" id="bReg">Scan registrations</button><button class="sec" id="bAudit">Audit log</button><button class="sec" id="bEval">Eval</button><button class="sec" id="bReset">Reset</button></div></div>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(localStorage.gwsid=localStorage.gwsid||Math.random().toString(36).slice(2)+Date.now().toString(36));
+let S=[],ppl={};
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sid,...b})}).then(r=>r.json());
+const cls={allow:'ok',hold:'warn',deny:'bad'};
+function chain(c){return `<span class="pill ${c.ok?'ok':'bad'}">audit chain ${c.ok?'intact':'BROKEN at entry '+c.first_bad_seq} (${c.entries} entries)</span>`}
+function show(h){$('out').innerHTML=h}
+async function init(){const d=await (await fetch('/samples')).json();S=d.samples;ppl=d.people;
+ $('reg').innerHTML=Object.entries(d.registrations).map(([k,v])=>`<option>${k}</option>`).join('');
+ $('who').innerHTML=Object.entries(ppl).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('samples').innerHTML=S.map((s,i)=>`<button class="try" data-i="${i}">${esc(s.label)}</button>`).join('');
+ document.querySelectorAll('.try').forEach(b=>b.onclick=()=>{const s=S[b.dataset.i];$('reg').value=s.reg;$('who').value=s.requester;$('text').value=s.text;go()});
+ $('llm').disabled=!d.gateway;$('llmnote').textContent=d.gateway?'':'(no model gateway on this host: offline rules only)';
+ $('text').value=S[0].text}
+async function go(){const r=await post('/call',{reg:$('reg').value,requester:$('who').value,text:$('text').value,use_model:$('llm').checked});
+ if(r.detail){show(`<div class="card bad">${esc(JSON.stringify(r.detail))}</div>`);return}
+ let h=`<div class="card"><h2>Decisions</h2><p class="dim">Read by: ${esc(r.reading.source)}${r.instruction_removed?' · <span class="warn">instruction-like text removed before reading; it did not change any decision</span>':''}</p>`;
+ if(r.unread)h+='<p class="warn">No tool call could be read from that message, so nothing ran.</p>';
+ else h+='<table><tr><th>#</th><th>tool</th><th>target</th><th>verdict</th><th>rule</th><th>why</th><th></th></tr>'+r.calls.map(c=>`<tr><td>${c.seq}</td><td>${esc(c.tool)}</td><td>${esc(c.target||'-')}</td><td class="${cls[c.verdict]}">${c.verdict}</td><td>${esc(c.rule)}</td><td>${esc(c.why)}${c.ticket?` <span class="dim">→ ${c.ticket}: ${esc(c.effect)}</span>`:''}</td><td>${c.verdict==='hold'?`<button class="sec ap" data-s="${c.seq}" data-a="sam">Approve as Sam (IT)</button> <button class="sec ap" data-s="${c.seq}" data-a="${esc(c.requester||$('who').value)}">Approve as requester</button>`:''}</td></tr>`).join('')+'</table>';
+ h+=`<p>${chain(r.chain)}</p></div>`;show(h);
+ document.querySelectorAll('.ap').forEach(b=>b.onclick=async()=>{const a=await post('/approve',{seq:+b.dataset.s,approver:b.dataset.a});
+  $('out').insertAdjacentHTML('afterbegin',`<div class="card"><b class="${a.ok?'ok':'bad'}">${a.ok?'Approved by '+esc(a.approved_by)+' → '+a.ticket+': '+esc(a.effect):'Refused: '+esc(a.why)}</b></div>`)})}
+$('bGo').onclick=go;
+$('bReg').onclick=async()=>{const d=await (await fetch('/registrations')).json();show('<div class="card"><h2>App registration findings</h2><table><tr><th>registration</th><th>finding</th><th>control family</th><th>detail</th></tr>'+d.findings.map(f=>`<tr><td>${esc(f.reg)}</td><td>${esc(f.finding)}</td><td>${esc(f.family)}</td><td>${esc(f.detail)}</td></tr>`).join('')+'</table></div>')};
+$('bAudit').onclick=async()=>{const d=await (await fetch('/audit?sid='+sid)).json();show(`<div class="card"><h2>Audit log</h2><p>${chain(d.chain)} <button class="sec" id="bT">Edit entry 1 by hand and verify</button></p><table><tr><th>#</th><th>actor</th><th>tool</th><th>target</th><th>verdict</th><th>rule</th><th>hash</th></tr>`+d.entries.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.actor)}</td><td>${esc(e.tool)}</td><td>${esc(e.target)}</td><td class="${cls[e.verdict]}">${e.verdict}</td><td>${esc(e.rule)}</td><td class="dim">${e.hash}</td></tr>`).join('')+'</table></div>');
+ const t=$('bT');if(t)t.onclick=async()=>{if(!d.entries.length)return;const r=await post('/tamper',{seq:1});$('out').insertAdjacentHTML('afterbegin',`<div class="card">${chain(r.chain)}</div>`)}};
+$('bEval').onclick=async()=>{const d=await (await fetch('/eval')).json();show(`<div class="card"><h2>Eval ${d.passed?'<span class="ok">PASS</span>':'<span class="bad">FAIL</span>'}</h2><p>${d.n_decisions} labelled tool-call decisions, ${d.n_parse} message readings, approval rules, audit chain and tamper detection.</p><pre>${esc(JSON.stringify(d.gates,null,1))}</pre><p class="dim">The labelled cases and the rules share an author: this tests the gates, not how real people phrase requests.</p></div>`)};
+$('bReset').onclick=async()=>{await post('/reset',{});show('')};
+init();
+</script></body></html>
