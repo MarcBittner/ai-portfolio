@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Session and token auth service</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1080px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.sub{color:#555;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px}
+button{font:inherit;padding:6px 10px;margin:3px 4px 3px 0;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}button.bad{background:#b3261e;border-color:#b3261e}
+select,input{font:inherit;padding:5px;margin:3px 4px 3px 0}
+pre{background:#10161d;color:#d6e2f0;padding:10px;border-radius:6px;overflow:auto;max-height:200px;font-size:12.5px;white-space:pre-wrap;word-break:break-all}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eceff2;padding:3px 6px;text-align:left}
+.ok{color:#137333;font-weight:600}.no{color:#b3261e;font-weight:600}
+.k{display:inline-block;padding:1px 8px;border-radius:10px;background:#e8eefc;margin-right:6px;font-size:12px}
+</style></head><body><main>
+<h1>Session and token auth service</h1>
+<p class="sub">Login, refresh rotation with theft detection, roles and tenant isolation, service-to-service tokens, and signing-key rotation, in TypeScript on Node with no auth framework. Fictional restaurant tenants; state resets on demand.</p>
+<div class="grid">
+<div class="card"><h2>1. Sign in</h2>
+<select id="user"></select><button onclick="login()">Log in</button><button class="alt" onclick="logout()">Log out</button>
+<div id="who" class="sub"></div><pre id="tok">not signed in</pre></div>
+<div class="card"><h2>2. Refresh and theft detection</h2>
+<button onclick="refresh()">Refresh (rotates)</button>
+<button class="bad" onclick="replay()">Replay the previous refresh token</button>
+<button class="alt" onclick="advance(301)">Advance clock 301 s</button>
+<pre id="ref">Refresh tokens are one-time. Presenting an already-used one means a copy exists elsewhere, so the whole session is revoked.</pre></div>
+<div class="card"><h2>3. Authorize an action</h2>
+<select id="action"></select><select id="tenant"><option>corner-diner</option><option>harbor-tacos</option></select>
+<button onclick="authz()">Check</button><pre id="az">pick an action and tenant</pre></div>
+<div class="card"><h2>4. Service-to-service</h2>
+<button onclick="svc('svc-kitchen-printer','demo-printer-secret',['orders:read'])">Printer asks for orders:read</button>
+<button class="bad" onclick="svc('svc-kitchen-printer','demo-printer-secret',['payouts:read'])">Printer asks for payouts:read</button>
+<pre id="sv">client-credentials tokens are short-lived (120 s) and carry only scopes the client holds.</pre></div>
+<div class="card"><h2>5. Signing-key rotation</h2>
+<button onclick="post('/api/rotate-key')">Rotate key</button>
+<button class="bad" onclick="post('/api/retire-old-keys')">Retire old keys</button>
+<button class="alt" onclick="checkTok()">Verify my current token</button>
+<div id="keys"></div><pre id="kv">After a rotation old tokens still verify (verify-only). After retiring, they fail with unknown_kid.</pre></div>
+<div class="card"><h2>Health and audit</h2><div id="ctr"></div>
+<table><thead><tr><th>event</th><th>detail</th></tr></thead><tbody id="aud"></tbody></table>
+<button class="alt" onclick="resetAll()">Reset demo</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let T=null,R=null,PREV=null,PERM={};
+const j=async(m,u,b,h={})=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json',...h},body:b?JSON.stringify(b):undefined});return{s:r.status,d:await r.json()}};
+const auth=()=>T?{authorization:'Bearer '+T}:{};
+const show=(id,x)=>$(id).textContent=x.s+' '+JSON.stringify(x.d,null,1);
+const USERS=[['dana@corner-diner.example','owner','owner, corner-diner'],['lee@corner-diner.example','manager','manager, corner-diner'],['sam@corner-diner.example','cashier','cashier, corner-diner'],['pat@harbor-tacos.example','owner','owner, harbor-tacos'],['kai@support.internal.example','support','support, internal']];
+$('user').innerHTML=USERS.map((u,i)=>`<option value="${i}">${u[0]} (${u[2]})</option>`).join('');
+async function login(){const u=USERS[$('user').value];const r=await j('POST','/v1/login',{email:u[0],password:u[1]});if(r.s==200){T=r.d.access_token;R=r.d.refresh_token;PREV=null;$('who').textContent='session '+r.d.session}$('tok').textContent=r.s+' '+(r.s==200?'access '+T.slice(0,60)+'...\nrefresh '+R:JSON.stringify(r.d));load()}
+async function logout(){show('tok',await j('POST','/v1/logout',{},auth()));load()}
+async function refresh(){PREV=R;const r=await j('POST','/v1/refresh',{refresh_token:R});if(r.s==200){T=r.d.access_token;R=r.d.refresh_token}show('ref',r);load()}
+async function replay(){if(!PREV){$('ref').textContent='Refresh once first, then replay the previous token.';return}show('ref',await j('POST','/v1/refresh',{refresh_token:PREV}));load()}
+async function advance(s){await j('POST','/api/advance',{seconds:s});$('ref').textContent='clock advanced '+s+' s; access tokens last 300 s. Try Check or Verify.';load()}
+async function authz(){const r=await j('GET',`/v1/authorize?action=${$('action').value}&tenant=${$('tenant').value}`,null,auth());$('az').innerHTML=r.s==200?(r.d.allowed?'<span class=ok>ALLOWED</span> via '+r.d.via:'<span class=no>DENIED</span> '+r.d.reason):'<span class=no>'+r.s+'</span> '+r.d.code+': '+r.d.error;load()}
+async function svc(c,s,sc){const r=await j('POST','/v1/service-token',{client_id:c,client_secret:s,scopes:sc});if(r.s==200)T=r.d.access_token;show('sv',r);load()}
+async function post(u){await j('POST',u,{});load()}
+async function checkTok(){show('kv',await j('GET','/v1/introspect',null,auth()));load()}
+async function resetAll(){await j('POST','/api/reset',{});T=R=PREV=null;$('tok').textContent='not signed in';load()}
+async function load(){const r=(await j('GET','/api/state')).d;PERM=r.permissions;
+if(!$('action').options.length)$('action').innerHTML=[...new Set(Object.values(PERM).flat())].map(a=>`<option>${a}</option>`).join('');
+$('keys').innerHTML=r.keys.map(k=>`<span class="k">${k.kid}: ${k.state}</span>`).join('');
+$('ctr').innerHTML=Object.entries(r.counters).map(([k,v])=>`<span class="k">${k} ${v}</span>`).join('');
+$('aud').innerHTML=r.audit.map(a=>`<tr><td>${a.event}</td><td>${a.detail.replace(/</g,'&lt;')}</td></tr>`).join('')}
+load();
+</script></main></body></html>

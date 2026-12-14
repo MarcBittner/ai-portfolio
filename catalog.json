@@ -4473,5 +4473,10 @@
     "name": "payer-doc-llm-phi-cost-desk",
     "tag": "A C# service that removes patient identifiers before any LLM call, fails closed if one survives, routes each health-plan document to the cheapest model tier that fits, and shows the cost saved.",
     "url": "https://payer-doc-llm-phi-cost-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "session-token-auth-service",
+    "tag": "Login, one-time refresh tokens that detect theft, roles with tenant isolation, service-to-service tokens and signing-key rotation, in TypeScript on Node.",
+    "url": "https://session-token-auth-service.demo.tanglement.ai"
   }
 ]
