@@ -4348,5 +4348,15 @@
     "name": "sso-config-debugger-java",
     "tag": "When an employee at an enterprise customer cannot sign in, the cause is almost always one wrong value in that customer's identity-provider setup.",
     "url": "https://sso-config-debugger-java.demo.tanglement.ai"
+  },
+  {
+    "name": "patient-record-consent-api",
+    "tag": "A patient shares parts of their health record with an app one field at a time, like a scoped sign-in grant.",
+    "url": "https://patient-record-consent-api.demo.tanglement.ai"
+  },
+  {
+    "name": "repair-parts-shortage-desk",
+    "tag": "A fleet repair queue stalls on parts, not on labor. Paste the parts lines for a queue of repair orders the way technicians type them; each line is matched to a catalog part, stock is added up across suppliers, and the page shows how many vehicles can go back on the road today, which parts hold the rest, and which substitutes are safe to approve.",
+    "url": "https://repair-parts-shortage-desk.demo.tanglement.ai"
   }
 ]
