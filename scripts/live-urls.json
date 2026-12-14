@@ -349,6 +349,7 @@
  "campaign-data-health": "https://campaign-data-health.demo.tanglement.ai",
  "agent-platform-front-door": "https://agent-platform-front-door.demo.tanglement.ai",
  "embeddable-deal-agent-widget": "https://embeddable-deal-agent-widget.demo.tanglement.ai",
+ "stem-job-cost-desk": "https://stem-job-cost-desk.demo.tanglement.ai",
  "api-contract-gate": "https://api-contract-gate.demo.tanglement.ai",
  "api-change-rollout-desk": "https://api-change-rollout-desk.demo.tanglement.ai",
  "integration-drift-desk": "https://integration-drift-desk.demo.tanglement.ai",
