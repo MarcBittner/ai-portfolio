@@ -9,7 +9,7 @@ A buyer data search service in the shape a sales-intelligence product needs: mil
 1. **Ask in words.** The first query is pre-filled: *VPs of sales at fintech companies in New York with a verified email*. A model or, failing that, a rule parser turns it into a JSON filter. The page shows which one answered and the filter itself. The filter is checked against a JSON schema before it touches the index, so a bad model answer is rejected and the rules take over, with a note saying so.
 2. **Read the results.** Total matches, latency in milliseconds, and facet counts for industry, state and seniority.
 3. **Extension panel.** Pick a profile. The side panel shows the matching record, email status (valid, risky, invalid), how recently it was verified and a confidence score with its reason. The Chrome extension in `extension/` does the same on a real page.
-4. **Concurrency check.** Run 100 concurrent searchers and read p50/p95/p99.
+4. **Concurrency check.** Run 100 concurrent searchers (3 queries each) and read p50/p95/p99.
 
 ## Why it is built this way
 

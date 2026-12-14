@@ -41,7 +41,7 @@ export interface Asked {
   note?: string;
 }
 
-export async function ask(q: string, visitor: string): Promise<Asked> {
+export async function ask(q: string, visitor: string, matches: (f: Filter) => number = () => 1): Promise<Asked> {
   const rules = rulesToFilter(q);
   const reply = await chat(
     `Turn the request into a JSON object matching this JSON schema. Output JSON only.\n${JSON.stringify(filterSchema)}`,
@@ -52,7 +52,8 @@ export async function ask(q: string, visitor: string): Promise<Asked> {
   if (reply) {
     try {
       const v = validateFilter(JSON.parse(reply.text.replace(/^```(?:json)?|```$/g, "").trim()));
-      if (v.ok) return { filter: v.filter, by: "model", label: reply.label };
+      if (v.ok && matches(v.filter) > 0) return { filter: v.filter, by: "model", label: reply.label };
+      if (v.ok) return { filter: rules, by: "rules", label: "rule parser", note: "model filter matched no contacts; rules used" };
       return { filter: rules, by: "rules", label: "rule parser", note: `model answer rejected by the schema (${v.error}); rules used` };
     } catch {
       return { filter: rules, by: "rules", label: "rule parser", note: "model answer was not JSON; rules used" };
