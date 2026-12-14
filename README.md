@@ -21,6 +21,7 @@ Demos that show the core AI-engineering skills.
 - **[counsel](https://counsel.demo.tanglement.ai)** — Trust-gated LLM agent: code decides every number, citations are validated, actions need human approval.
 - **[agent-platform-sdk](https://agent-platform-sdk.demo.tanglement.ai)** — Shared agent runtime with a support agent and a clinical decision-support agent: one action gate (roles, replay protection, validation, tamper-evident audit), model output checked by code, eval gate and incident-to-eval loop.
 - **[evalkit](https://evalkit.demo.tanglement.ai)** — LLM evaluation toolkit with an LLM judge and a CI regression gate.
+- **[page-translate-snippet-queue](https://page-translate-snippet-queue.demo.tanglement.ai)** — Page-translation SDK snippet, Node/TypeScript REST API, BullMQ job queue with retries and a placeholder validator, and a React dashboard.
 - **[governed-knowledge-desk](https://governed-knowledge-desk.demo.tanglement.ai)** — governed knowledge layer with owners and review dates, permission-aware retrieval, curated read-only views and approval-routed agents.
 - **[agent-platform-front-door](https://agent-platform-front-door.demo.tanglement.ai)** — One front door for company agents: identity, MCP tool grants, model routing by data class, budgets, a gate for routing changes and cost per finished task.
 - **[ai-document-review-rubric](https://ai-document-review-rubric.demo.tanglement.ai)** — Rubric reviewer for AI-written design docs, API specs, migration plans and runbooks, calibrated against human labels, with a regression gate.
