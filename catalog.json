@@ -4468,5 +4468,10 @@
     "name": "endpoint-hardening-baseline-desk",
     "tag": "Windows endpoint hardening baseline: 18 controls (BitLocker, Defender and EDR sensor, AppLocker, Intune compliance, Entra join, critical-vulnerability age), each mapped to the Intune or Group Policy setting that delivers it, with model-drafted PowerShell fixes vetted by a script guard and approved by a reviewer.",
     "url": "https://endpoint-hardening-baseline-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payer-doc-llm-phi-cost-desk",
+    "tag": "A C# service that removes patient identifiers before any LLM call, fails closed if one survives, routes each health-plan document to the cheapest model tier that fits, and shows the cost saved.",
+    "url": "https://payer-doc-llm-phi-cost-desk.demo.tanglement.ai"
   }
 ]
