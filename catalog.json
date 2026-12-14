@@ -4383,5 +4383,10 @@
     "name": "maas-token-gateway-lab",
     "tag": "Go gateway for a paid model-as-a-service: OpenAI and Anthropic streaming, prefix-cache and load-aware routing with circuit breaking and failover, tenant isolation, and exactly-once token metering reconciled against the invoice.",
     "url": "https://maas-token-gateway-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "security-architecture-engagement-desk",
+    "tag": "Application security architecture engagement: portfolio triage, threat models, a risk register mapped to NIST, CIS, CSA and ISO controls, GitHub Actions pipeline review, pattern documents and a leadership status roll-up.",
+    "url": "https://security-architecture-engagement-desk.demo.tanglement.ai"
   }
 ]
