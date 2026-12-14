@@ -880,5 +880,6 @@
  "firm-intake-matter-workspace": "https://firm-intake-matter-workspace.demo.tanglement.ai",
  "payer-doc-llm-phi-cost-desk": "https://payer-doc-llm-phi-cost-desk.demo.tanglement.ai",
  "fraud-signal-collector-repair-ts": "https://fraud-signal-collector-repair-ts.demo.tanglement.ai",
- "olap-rollup-segment-lab": "https://olap-rollup-segment-lab.demo.tanglement.ai"
+ "olap-rollup-segment-lab": "https://olap-rollup-segment-lab.demo.tanglement.ai",
+ "medallion-blueprint-review-desk": "https://medallion-blueprint-review-desk.demo.tanglement.ai"
 }
