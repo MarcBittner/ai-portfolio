@@ -2,13 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { buildServer } from "../src/app";
+import type { Chat } from "../src/llm";
 import { deadlineFor, extractByRules, mergeModel } from "../src/rules";
 
-const down = async () => {
+const down: Chat = async () => {
   throw new Error("no model was available");
 };
 
-async function boot(chat = down) {
+async function boot(chat: Chat = down) {
   const server = buildServer(chat);
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -89,7 +90,7 @@ test("approval needs a partner, and a conflict needs a written reason", async ()
 });
 
 test("a model that answers is used and labelled", async () => {
-  const chat = async () => ({ text: '{"client":"Rosa Delgado","adverse":"Pinecrest Mall Operators","matterType":"Personal injury","incidentDate":"2026-11-20"}', label: "test-model" });
+  const chat: Chat = async () => ({ text: '{"client":"Rosa Delgado","adverse":"Pinecrest Mall Operators","matterType":"Personal injury","incidentDate":"2026-11-20"}', label: "test-model" });
   const s = await boot(chat);
   try {
     const r = await s.call(PARTNER, "/api/intakes", { text: "She fell in a lobby and wants a lawyer, details to follow soon." });
