@@ -4313,5 +4313,20 @@
     "name": "gcp-platform-pulumi-ts",
     "tag": "A small platform team owns everything an API-docs company runs on Google Cloud: Cloud Run services, Pub/Sub with dead-letter topics, GCS artifact buckets, KMS keys, budgets and the infrastructure code behind them.",
     "url": "https://gcp-platform-pulumi-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "av-event-mining-search",
+    "tag": "Find rare driving events in a library of drive-log clips by describing them in plain words (\"cyclist cut-in after dark\", \"lorry slams on brakes on a freeway\").",
+    "url": "https://av-event-mining-search.demo.tanglement.ai"
+  },
+  {
+    "name": "family-call-requirements-to-graphql-spec",
+    "tag": "Paste a requirement for a free family video-call service (calls between people in custody and their families) and get back: which call rules the text actually states, a GraphQL schema generated from those rules, and end-to-end attack scenarios that show what the requirement leaves open.",
+    "url": "https://family-call-requirements-to-graphql-spec.demo.tanglement.ai"
+  },
+  {
+    "name": "transaction-api-burst-ledger",
+    "tag": "A transaction-processing API for high-volume, concurrent callers. Idempotency keys, one write lock and a double-entry ledger keep every request to exactly one effect while a burst of retried calls hits it.",
+    "url": "https://transaction-api-burst-ledger.demo.tanglement.ai"
   }
 ]
