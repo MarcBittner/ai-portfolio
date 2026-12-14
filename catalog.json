@@ -4393,5 +4393,35 @@
     "name": "appsec-scanner-orchestration",
     "tag": "Four scanners' output (semgrep, trivy, gitleaks, checkov) for a FastAPI, React and Kubernetes service becomes one deduplicated, triaged and ranked finding stream, with chained proof-of-concept attack paths and generated Kyverno policies, scored against seeded ground truth.",
     "url": "https://appsec-scanner-orchestration.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-attack-regression-gate",
+    "tag": "A release gate for an AI agent platform. Every known attack on a tool-using support agent is replayed on each release candidate, and the build fails if a proven attack comes back.",
+    "url": "https://agent-attack-regression-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "enrollment-entitlement-cutover-desk",
+    "tag": "An engineering director's desk for retiring a legacy enrollment system. It replays the old system against a new entitlement service, uses the order record to decide which side is wrong and why, plans the cutover waves around open defects, capacity and a freeze window, and drafts a leadership status note that code checks before it is shown.",
+    "url": "https://enrollment-entitlement-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "event-config-lifecycle-desk",
+    "tag": "The back end of an event-configuration tool for sponsors, in TypeScript on Node with no runtime dependencies.",
+    "url": "https://event-config-lifecycle-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "it-ops-ai-tool-gateway",
+    "tag": "Built for a systems and integrations engineer who connects an enterprise LLM platform to a company's identity, ticketing and endpoint systems, in a heavily audited business.",
+    "url": "https://it-ops-ai-tool-gateway.demo.tanglement.ai"
+  },
+  {
+    "name": "page-translate-snippet-queue",
+    "tag": "A store adds one script tag to its page. The snippet finds the visible text, sends it to an API, and a queue of background jobs translates it.",
+    "url": "https://page-translate-snippet-queue.demo.tanglement.ai"
+  },
+  {
+    "name": "plant-fde-work-intake-board",
+    "tag": "Site teams in a manufacturing company report problems in their own words. This board turns each report into a scored, staffed piece of digital work, then checks later whether the shipped fix delivered what was promised.",
+    "url": "https://plant-fde-work-intake-board.demo.tanglement.ai"
   }
 ]
