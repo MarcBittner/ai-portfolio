@@ -4513,5 +4513,10 @@
     "name": "gke-realtime-relay-capacity-ts",
     "tag": "Built for a Kubernetes, Node and TypeScript role on real-time, low-latency media infrastructure: size GKE regions for a stream relay, check region-loss headroom, p99 latency, rolling-update drain and launch-day autoscaling, and get the manifests.",
     "url": "https://gke-realtime-relay-capacity-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "onchain-orderbook-batch-matcher",
+    "tag": "A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool.",
+    "url": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai"
   }
 ]
