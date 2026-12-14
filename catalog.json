@@ -4358,5 +4358,10 @@
     "name": "repair-parts-shortage-desk",
     "tag": "A fleet repair queue stalls on parts, not on labor. Paste the parts lines for a queue of repair orders the way technicians type them; each line is matched to a catalog part, stock is added up across suppliers, and the page shows how many vehicles can go back on the road today, which parts hold the rest, and which substitutes are safe to approve.",
     "url": "https://repair-parts-shortage-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "gke-gcp-security-gate",
+    "tag": "A policy-as-code security gate for a Google Cloud, Kubernetes (GKE) and Terraform estate. It reads a terraform plan in CI and blocks the changes that make a platform easy to attack: an open GKE API endpoint, a privileged pod, legacy node metadata, a public bucket, a secret written into state, a primitive IAM role, an image on a mutable tag.",
+    "url": "https://gke-gcp-security-gate.demo.tanglement.ai"
   }
 ]
