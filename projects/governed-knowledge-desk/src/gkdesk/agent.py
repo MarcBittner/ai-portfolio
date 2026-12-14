@@ -207,9 +207,12 @@ class Desk:
             for c in it.get("citations", []):
                 if not self.k.has_sentence(c["doc"], c["text"]) and it["status"] == "pending_approval":
                     reason = f"{c['doc']} changed after this draft: the cited sentence is no longer current"
-            if it["status"] == "withheld" and it["ticket"]["kind"] == "support_triage":
-                if self.k.answer(it["ticket"]["text"], it["ticket"]["role"])["status"] == "answer":
-                    reason = "the conflict is gone: this question can now be answered"
+            if (
+                it["status"] == "withheld"
+                and it["ticket"]["kind"] == "support_triage"
+                and self.k.answer(it["ticket"]["text"], it["ticket"]["role"])["status"] == "answer"
+            ):
+                reason = "the conflict is gone: this question can now be answered"
             if reason:
                 it["outdated"] = reason
                 changed.append({"id": it["id"], "reason": reason})

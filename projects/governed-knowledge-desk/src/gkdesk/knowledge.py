@@ -9,7 +9,12 @@ from typing import Any
 
 from .data import AS_OF, DOCS, FACTS, ROLES, SOURCES
 
-STOP = set("a an the of to is are do does can i my you your we our for in on at and or it be how what who when this that with by from as".split())
+STOP = {
+    "a", "an", "the", "of", "to", "is", "are", "do", "does", "can",
+    "i", "my", "you", "your", "we", "our", "for", "in", "on", "at",
+    "and", "or", "it", "be", "how", "what", "who", "when", "this", "that",
+    "with", "by", "from", "as",
+}
 SYN = {"keep": "retain", "kept": "retain", "retained": "retain", "retention": "retain", "store": "retain", "stored": "retain",
        "refunds": "refund", "approves": "approval", "approve": "approval", "approvals": "approval", "approved": "approval"}
 
