@@ -850,5 +850,9 @@
  "eng-metrics-ai-governance-review": "https://eng-metrics-ai-governance-review.demo.tanglement.ai",
  "okta-app-onboarding-gate": "https://okta-app-onboarding-gate.demo.tanglement.ai",
  "gcp-platform-pulumi-ts": "https://gcp-platform-pulumi-ts.demo.tanglement.ai",
- "av-event-mining-search": "https://av-event-mining-search.demo.tanglement.ai"
+ "av-event-mining-search": "https://av-event-mining-search.demo.tanglement.ai",
+ "graph-token-audit-desk": "https://graph-token-audit-desk.demo.tanglement.ai",
+ "prospect-search-desk": "https://prospect-search-desk.demo.tanglement.ai",
+ "recovery-telemetry-readiness-desk": "https://recovery-telemetry-readiness-desk.demo.tanglement.ai",
+ "sso-config-debugger-java": "https://sso-config-debugger-java.demo.tanglement.ai"
 }
