@@ -4493,5 +4493,10 @@
     "name": "medallion-blueprint-review-desk",
     "tag": "A data architect inherits a client's legacy warehouse and has to say what the cloud target state should look like before anyone builds it: raw, validated and business-ready layers, a dimensional model, masked personal data, role-based access, lineage and a cost cap.",
     "url": "https://medallion-blueprint-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "generated-ui-workbench",
+    "tag": "An agent writes the UI; this React and TypeScript front end decides whether it may ship. Each generated component is checked against the design system, rendered by one typed renderer and gated on accessibility before publishing.",
+    "url": "https://generated-ui-workbench.demo.tanglement.ai"
   }
 ]
