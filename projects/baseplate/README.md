@@ -17,6 +17,16 @@ A platform-engineering paved road (Terraform modules, k8s base, GitOps, golden C
 2. Review the generated Terraform, k8s, GitOps and CI files.
 3. Open the SLO view: data-quality pass rate is an SLI beside availability and latency.
 
+## Why this fits a government-cloud platform team
+
+- Repeatable, isolated environment provisioning: the Terraform `service` module and VPC/EKS/RDS foundation stand up the same stack every time, with encryption and logging defaults an assessor can read.
+- Promotion with gates: the pipeline moves an image dev -> staging -> prod with a scan gate and a recorded change before deploy.
+- Least privilege: IRSA per service, non-root pods, scoped permissions.
+- Auditability: every generated file lands as a reviewable PR, so each design decision is written down and diffable.
+- Operations: SLO view with burn-rate alerting as the basis for runbooks and incident triage.
+
+Stack: Terraform (AWS), Kubernetes, Argo CD, GitHub Actions, Docker, Python/FastAPI. The Terraform is illustrative and not applied to any account.
+
 ## Architecture
 
 - Reusable Terraform `service` module (ECR, IRSA, namespace, RDS) and VPC/EKS/RDS foundation (illustrative, not applied).
