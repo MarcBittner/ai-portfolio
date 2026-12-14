@@ -2048,3 +2048,16 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+
+  page-translate-snippet-queue:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/page-translate-snippet-queue
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
