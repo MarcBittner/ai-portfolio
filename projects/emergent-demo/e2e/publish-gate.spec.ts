@@ -16,7 +16,7 @@ test("the yellow button blocks Publish until Apply fix, the fixed page has no se
   await page.locator("[data-fix=contrast]").click();
   await expect(page.locator("#publish")).toBeEnabled();
 
-  const result = await new AxeBuilder({ page }).analyze();
+  const result = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]["page"] }).analyze();
   const serious = result.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 
