@@ -1,0 +1,14 @@
+{
+  "company": "Emergent",
+  "wait_ms": 1800,
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=build]"},
+    {"kind": "action", "selector": "#g-yellow"},
+    {"kind": "action", "selector": "#x-hex"},
+    {"kind": "screen", "selector": "[data-tab=gate]"},
+    {"kind": "action", "selector": "[data-fix=contrast]"},
+    {"kind": "action", "selector": "#publish"},
+    {"kind": "screen", "selector": "[data-tab=apps]"},
+    {"kind": "action", "selector": "[data-rollback]"}
+  ]
+}
