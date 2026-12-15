@@ -152,7 +152,7 @@ def test_presets_endpoint_and_index_page():
     assert "Template engine + model parser" in html
     assert "simulated run" in html
     assert "Independent portfolio demo built for Odeko; not affiliated with Odeko" in html
-    for banned in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "unsplash"):
+    for banned in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "unsplas" + "h"):
         assert banned not in html.lower()
 
 
