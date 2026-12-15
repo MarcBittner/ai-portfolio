@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing review desk: precedent, escalation, exam record</title>
+<style>
+:root{--ink:#1d2433;--mut:#5d6679;--line:#d9dde6;--bg:#f5f6f9;--card:#fff;--acc:#2f4dd8;--ok:#1f7a45;--warn:#b25b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header h1{font-size:18px;margin:0}
+header .sub{color:var(--mut);font-size:13px}
+.grow{flex:1}
+main{max-width:1060px;margin:0 auto;padding:16px 20px 60px}
+nav{display:flex;gap:6px;margin:12px 0}
+nav button{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.card.flag{border-left:4px solid var(--warn)}
+.card.done{border-left:4px solid var(--ok)}
+.card.legal{border-left:4px solid var(--acc)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+tr.row{cursor:pointer}
+tr.row:hover{background:#eef1fb}
+button,select,input,textarea{font:inherit}
+button.b{background:var(--acc);color:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer}
+button.b.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button.b.red{background:var(--bad)}
+button.b:disabled{opacity:.5;cursor:default}
+textarea,input[type=text],select{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff}
+textarea{min-height:56px}
+.pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;border:1px solid var(--line);background:#fff}
+.pill.in{border-color:var(--acc);color:var(--acc)}
+.pill.esc{border-color:var(--warn);color:var(--warn)}
+.pill.ok{border-color:var(--ok);color:var(--ok)}
+.pill.bad{border-color:var(--bad);color:var(--bad)}
+.mut{color:var(--mut);font-size:13px}
+mark{background:#ffe9a8;padding:0 2px;border-radius:3px}
+#msg{position:sticky;top:0;z-index:5}
+#msg div{margin:8px 0;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#fff}
+#msg .err{border-color:var(--bad);color:var(--bad)}
+#msg .good{border-color:var(--ok);color:var(--ok)}
+.sug{background:#f3f6ff;border:1px solid #cdd6f7;border-radius:8px;padding:8px 10px;margin:6px 0}
+.sug.lg{background:#eef9f2;border-color:#bfe3cd}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+details.try{background:#fffbe9;border:1px solid #efe2a4;border-radius:10px;padding:8px 14px;margin:10px 0}
+code,.hash{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Marketing review desk</h1><div class="sub">Claim review, precedent reuse, legal escalation and an exam-ready record. All firms, funds, people and rules are fictional.</div></div>
+  <div class="grow"></div>
+  <label class="mut">Acting as
+    <select id="actor" style="width:auto"></select>
+  </label>
+  <button class="b alt" id="reset" title="Restore the seeded data">Reset demo data</button>
+</header>
+<main>
+  <div id="msg" aria-live="polite"></div>
+  <details class="try" open>
+    <summary><b>Try this (about 3 minutes)</b></summary>
+    <ol>
+      <li><b>Queue.</b> Five assets of five types are waiting. Open the Northfield flyer (A-101).</li>
+      <li><b>Reuse.</b> Switch "Acting as" to a compliance reviewer. Claim 1 shows wording approved before, how often it was used and by whom. Click <i>Apply</i>: the same checks run again.</li>
+      <li><b>Checks still decide.</b> Open the SMS (A-105). Its precedent is refused because this message has no past-performance line, and the refusal is written to the audit trail.</li>
+      <li><b>Escalate.</b> On the social post (A-104) send the "Guaranteed 9%" claim to Legal with a reason. Then act as Legal on the third tab: the pitch-book case from A-103 is already waiting. Record a decision on it and reopen A-104: its back-tested claim now carries the ruling and the approved wording.</li>
+      <li><b>Record.</b> On the third tab export the CSV or PDF, change one character in the CSV, and verify it. Or press "Simulate tampering" to see the chain break.</li>
+    </ol>
+    <p class="mut"><b>Where AI is used:</b> only the optional "Propose wording" button, and only when a model gateway is configured. Everything that decides (the rule checks, the precedent checks, sign-off, the hash chain) is plain tested code. The role picker is not sign-in; it only shows who may do which step.</p>
+  </details>
+  <nav role="tablist">
+    <button role="tab" id="tab-queue" aria-selected="true">1 Review queue</button>
+    <button role="tab" id="tab-review" aria-selected="false">2 Claim review</button>
+    <button role="tab" id="tab-legal" aria-selected="false">3 Legal and record</button>
+  </nav>
+  <section id="view"></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const state = { meta: null, tab: "queue", asset: null, actor: null };
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return e;
+}
+function say(text, kind) {
+  const box = $("#msg"); box.replaceChildren(h("div", { class: kind || "good", role: "status" }, text));
+  if (kind !== "err") setTimeout(() => { if (box.textContent === text) box.replaceChildren(); }, 6000);
+}
+async function api(path, method, body) {
+  const r = await fetch(path, { method: method || "GET", headers: body ? { "content-type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined });
+  let data = null; try { data = await r.json(); } catch (e) { /* non-JSON */ }
+  if (!r.ok) {
+    const d = data && data.detail;
+    say(typeof d === "string" ? d : "Something went wrong (" + r.status + ").", "err");
+    return { ok: false, status: r.status, data };
+  }
+  return { ok: true, status: r.status, data };
+}
+function actor() { return state.actor; }
+function who() { return { reviewer: actor().name, role: actor().role }; }
+
+function setActors() {
+  const sel = $("#actor");
+  for (const [role, names] of Object.entries(state.meta.people))
+    for (const n of names) sel.append(h("option", { value: role + "|" + n }, n + " (" + role + ")"));
+  sel.value = "compliance|Dana Okoye";
+  const set = () => { const [role, name] = sel.value.split("|"); state.actor = { role, name }; };
+  sel.addEventListener("change", () => { set(); render(); });
+  set();
+}
+
+function statusPill(s) {
+  const cls = s === "approved" ? "ok" : s === "escalated" ? "esc" : "in";
+  return h("span", { class: "pill " + cls }, s);
+}
+function mark(text, words) {
+  const kids = []; let rest = text;
+  for (const w of words) {
+    const i = rest.toLowerCase().indexOf(w.toLowerCase());
+    if (i >= 0) { kids.push(rest.slice(0, i), h("mark", {}, rest.slice(i, i + w.length))); rest = rest.slice(i + w.length); }
+  }
+  kids.push(rest); return kids;
+}
+
+async function renderQueue() {
+  const { data } = await api("/api/assets");
+  const view = $("#view");
+  const rows = data.map((a) => h("tr", { class: "row", "data-id": a.id, onclick: () => openAsset(a.id) },
+    h("td", {}, h("b", {}, a.title), h("div", { class: "mut" }, a.id + " · " + a.fund)),
+    h("td", {}, a.kind_label), h("td", {}, a.owner), h("td", {}, a.reviewer), h("td", {}, statusPill(a.status)),
+    h("td", {}, a.open_flags + " open of " + a.flags), h("td", {}, a.legal_open ? "with Legal: " + a.legal_open : "")));
+  const kind = h("select", { id: "n-kind" }, Object.entries(state.meta.kinds).map(([k, v]) => h("option", { value: k }, v)));
+  const fund = h("select", { id: "n-fund" }, state.meta.funds.map((f) => h("option", { value: f }, f)));
+  const title = h("input", { type: "text", id: "n-title", value: "Cedar Row Growth Fund: new flyer draft" });
+  const text = h("textarea", { id: "n-text", rows: 4 }); text.value = state.meta.sample;
+  view.replaceChildren(
+    h("div", { class: "card" }, h("b", {}, "Review queue"), h("div", { class: "mut" }, "Marketing submits, compliance reviews, legal rules on what compliance cannot waive."),
+      h("table", {}, h("thead", {}, h("tr", {}, ["Asset", "Type", "Owner", "Reviewer", "Status", "Flags", "Legal"].map((t) => h("th", {}, t)))), h("tbody", {}, rows))),
+    h("div", { class: "card" }, h("b", {}, "Submit an asset (as marketing)"),
+      h("div", { class: "grid2" }, h("label", {}, "Type", kind), h("label", {}, "Fund", fund)),
+      h("label", {}, "Title", title), h("label", {}, "Text, one claim per sentence", text),
+      h("div", { class: "row2" }, h("button", { class: "b", id: "submit", onclick: async () => {
+        const r = await api("/api/assets", "POST", { kind: kind.value, title: title.value, fund: fund.value, text: text.value, ...who() });
+        if (r.ok) { say("Submitted as " + r.data.id + ": " + r.data.claims.filter((c) => c.findings.length).length + " claims flagged."); openAsset(r.data.id); }
+      } }, "Submit for review"))));
+}
+
+async function openAsset(id) { state.asset = id; setTab("review"); }
+
+async function renderReview() {
+  const view = $("#view");
+  if (!state.asset) { view.replaceChildren(h("div", { class: "card" }, "Pick an asset in the queue first.")); return; }
+  const r = await api("/api/assets/" + state.asset);
+  if (!r.ok) return;
+  const a = r.data; const closed = a.status === "approved";
+  const cards = a.claims.map((c) => claimCard(a, c, closed));
+  const signoff = h("div", { class: "card" },
+    h("div", { class: "row2" }, h("button", { class: "b", id: "approve", disabled: closed, onclick: async () => {
+      const x = await api("/api/assets/" + a.id + "/approve", "POST", who());
+      if (x.ok) say("Signed off. Text locked and recorded."); renderReview();
+    } }, "Sign off"), h("span", { class: "mut" }, closed ? "Signed off. Final text is locked." : "Every flag needs a decision, and Legal must have ruled on anything escalated.")),
+    closed ? h("pre", { id: "final" }, a.final_text) : null);
+  view.replaceChildren(
+    h("div", { class: "card" }, h("b", {}, a.title), " ", statusPill(a.status),
+      h("div", { class: "mut" }, a.id + " · " + a.kind_label + " · owner " + a.owner + " · reviewer " + a.reviewer + " · " + a.open_flags + " open of " + a.flags + " flags")),
+    ...cards, signoff);
+}
+
+function claimCard(a, c, closed) {
+  const flagged = c.findings.length > 0;
+  if (!flagged) return h("div", { class: "card", "data-claim": c.n }, h("span", { class: "mut" }, "Claim " + (c.n + 1) + " · no flags: "), c.text);
+  const words = c.findings.map((f) => f.words);
+  const kids = [h("div", {}, h("span", { class: "mut" }, "Claim " + (c.n + 1) + ": "), mark(c.text, words))];
+  for (const f of c.findings) kids.push(h("div", { class: "mut" },
+    h("b", {}, f.citation + " · " + f.title), f.waivable ? "" : " (cannot be waived)", ". " + f.text + " Quoted: “" + f.words + "”."));
+  for (const l of c.legal) kids.push(h("div", { class: "sug lg" }, h("b", {}, "Legal interpretation " + l.id + " applies. "), l.interpretation));
+  const d = c.decision;
+  if (d) {
+    kids.push(h("div", {}, h("span", { class: "pill ok" }, d.action), " by " + d.by + (d.source && d.source !== "reviewer" ? " using " + d.source : ""),
+      d.text ? h("div", {}, "“" + d.text + "”") : null, d.reason ? h("div", { class: "mut" }, d.reason) : null));
+  } else if (c.escalation && c.escalation.status === "open") {
+    kids.push(h("div", {}, h("span", { class: "pill esc" }, "with Legal " + c.escalation.id), " raised by " + c.escalation.raised_by + ". Waiting for a ruling."));
+  } else if (!closed) {
+    for (const p of c.precedents) kids.push(h("div", { class: "sug" + (p.source === "legal interpretation" ? " lg" : ""), "data-source": p.id },
+      h("b", {}, p.source === "legal interpretation" ? "Approved by Legal " : "Approved before "), h("span", { class: "mut" }, "(" + p.id + ", used " + p.times_used + " time" + (p.times_used === 1 ? "" : "s") + " by " + p.used_by.join(", ") + ", " + p.decided_on + ")"),
+      h("div", {}, "“" + p.wording + "”"), h("div", { class: "mut" }, p.note),
+      h("div", { class: "row2" }, h("button", { class: "b apply", onclick: async () => {
+        const x = await api("/api/assets/" + a.id + "/claims/" + c.n + "/apply", "POST", { source: p.id, ...who() });
+        if (x.ok) say(p.id + " passed the same checks and was applied."); renderReview();
+      } }, "Apply (re-checks)"))));
+    const box = h("textarea", { placeholder: "Replacement wording. It must pass the same checks.", rows: 2 });
+    const reason = h("input", { type: "text", placeholder: "Reason (for a waiver or for Legal)" });
+    const act = (label, fn, cls) => h("button", { class: "b " + (cls || "alt"), onclick: fn }, label);
+    const post = async (path, body, ok) => { const x = await api("/api/assets/" + a.id + "/claims/" + c.n + path, "POST", { ...body, ...who() }); if (x.ok) say(ok); renderReview(); };
+    const proposeOut = h("div", { class: "mut" });
+    kids.push(box, reason, h("div", { class: "row2" },
+      act("Rewrite", () => post("/decision", { action: "rewrite", text: box.value }, "Rewrite accepted."), "b"),
+      act("Remove", () => post("/decision", { action: "remove" }, "Claim removed.")),
+      act("Waive", () => post("/decision", { action: "waive", reason: reason.value }, "Waived with a reason.")),
+      act("Send to Legal", () => post("/escalate", { reason: reason.value }, "Sent to Legal.")),
+      act("Propose wording (AI)", async () => {
+        const x = await api("/api/assets/" + a.id + "/claims/" + c.n + "/propose", "POST", {});
+        if (!x.ok) return;
+        proposeOut.replaceChildren(x.data.available ? "Proposed: “" + x.data.text + "” " + (x.data.problems.length ? "Fails: " + x.data.problems.join("; ") + "." : "Passes the checks.") : x.data.note);
+        if (x.data.available) box.value = x.data.text;
+      })), proposeOut);
+  }
+  return h("div", { class: "card " + (d ? "done" : c.escalation ? "legal" : "flag"), "data-claim": c.n }, kids);
+}
+
+async function renderLegal() {
+  const view = $("#view");
+  const [lq, qa] = await Promise.all([api("/api/legal"), api("/api/assets")]);
+  const L = lq.data;
+  const forms = L.open.map((e) => {
+    const stance = h("select", {}, h("option", { value: "permit_with_wording" }, "Permit this wording instead"), h("option", { value: "prohibit" }, "Prohibit this kind of claim"));
+    const interp = h("textarea", { rows: 2, placeholder: "Stated interpretation, applied to later assets" });
+    const wording = h("textarea", { rows: 2, placeholder: "Permitted wording (when permitting)" });
+    const keys = h("input", { type: "text", placeholder: "Scope words, comma separated (default: " + e.words.join(", ") + ")" });
+    if (e.rules.includes("HYPOTHETICAL")) { interp.value = "Back-tested or hypothetical results are not permitted in retail material of any type, including pitch books and social posts."; wording.value = "Our strategy is designed to limit losses when markets drop."; }
+    else { interp.value = "A promise of a result is not permitted in retail material of any type."; wording.value = "The fund seeks to pay investors every month, and payments can vary."; }
+    return h("div", { class: "card legal", "data-esc": e.id },
+      h("b", {}, e.id + " · " + e.asset_title), h("div", {}, "Claim " + (e.n + 1) + ": “" + e.claim + "”"),
+      h("div", { class: "mut" }, "Rules " + e.rules.join(", ") + ". Raised by " + e.raised_by + ": " + e.reason),
+      h("label", {}, "Decision", stance), h("label", {}, "Interpretation", interp), h("label", {}, "Wording", wording), h("label", {}, "Scope", keys),
+      h("div", { class: "row2" }, h("button", { class: "b rule", onclick: async () => {
+        const x = await api("/api/escalations/" + e.id + "/decision", "POST", { stance: stance.value, interpretation: interp.value, wording: wording.value, keywords: keys.value, ...who() });
+        if (x.ok) say("Decision recorded as " + x.data.interpretation.id + ". It now applies to matching claims on other assets."); renderLegal();
+      } }, "Record decision")));
+  });
+  const decided = L.decided.map((e) => h("tr", {}, h("td", {}, e.id), h("td", {}, e.asset_title), h("td", {}, e.claim), h("td", {}, e.decision.interpretation_id + " (" + e.decision.stance.replace(/_/g, " ") + ") by " + e.decision.by)));
+  const rulings = L.interpretations.map((i) => h("div", { class: "sug lg", "data-li": i.id }, h("b", {}, i.id + " · " + i.stance.replace(/_/g, " ")), ": " + i.interpretation,
+    h("div", { class: "mut" }, "Scope: " + i.keywords.join(", ") + " · used " + i.times_used + " time" + (i.times_used === 1 ? "" : "s"))));
+  const pick = h("select", { id: "rec-asset" }, qa.data.map((a) => h("option", { value: a.id }, a.id + " · " + a.title)));
+  pick.value = state.asset || qa.data[0].id;
+  const rec = h("div", { id: "record" });
+  const loadRecord = async () => {
+    state.asset = pick.value;
+    const r = await api("/api/assets/" + pick.value); if (!r.ok) return; const a = r.data;
+    const result = h("div", { id: "verify-result", class: "mut" });
+    const csvIn = h("input", { type: "file", accept: ".csv,text/csv", id: "csv-in" });
+    csvIn.addEventListener("change", async () => {
+      const text = await csvIn.files[0].text();
+      const v = await api("/api/verify", "POST", { csv: text }); if (!v.ok) return; const d = v.data;
+      const good = d.ok && d.matches_live !== false;
+      result.replaceChildren(h("span", { class: "pill " + (good ? "ok" : "bad") }, good ? "file matches the live record" : "file does not verify"), " " + (d.problem || d.events + " events, head " + d.head.slice(0, 16)));
+    });
+    rec.replaceChildren(
+      h("div", {}, h("span", { class: "pill " + (a.audit_check.ok ? "ok" : "bad"), id: "chain-pill" }, a.audit_check.ok ? "chain intact" : "chain broken at event " + a.audit_check.bad_seq), " ",
+        h("span", { class: "mut" }, a.audit.length + " events · head "), h("span", { class: "hash" }, a.head.slice(0, 24) + "…")),
+      h("div", { class: "row2" },
+        h("a", { class: "b", href: "/api/assets/" + a.id + "/export.csv", style: "text-decoration:none;display:inline-block", id: "dl-csv" }, "Export CSV"),
+        h("a", { class: "b", href: "/api/assets/" + a.id + "/export.pdf", style: "text-decoration:none;display:inline-block", id: "dl-pdf" }, "Export PDF"),
+        h("button", { class: "b alt", id: "do-verify", onclick: async () => { const v = await api("/api/assets/" + a.id + "/verify"); if (v.ok) say(v.data.ok ? "Chain intact over " + v.data.events + " events." : "Chain broken at event " + v.data.bad_seq + ".", v.data.ok ? "good" : "err"); } }, "Verify chain"),
+        h("button", { class: "b red", id: "do-tamper", onclick: async () => { const v = await api("/api/assets/" + a.id + "/tamper", "POST"); if (v.ok) { say("Event 2 was edited after the fact.", "err"); loadRecord(); } } }, "Simulate tampering"),
+        h("label", { class: "mut" }, "Verify an exported CSV ", csvIn)), result,
+      h("table", {}, h("thead", {}, h("tr", {}, ["#", "When", "Who", "Action", "Detail"].map((t) => h("th", {}, t)))),
+        h("tbody", {}, a.audit.map((e) => h("tr", {}, h("td", {}, e.seq), h("td", {}, e.at), h("td", {}, e.actor + " (" + e.role + ")"), h("td", {}, e.action), h("td", {}, e.detail))))));
+  };
+  pick.addEventListener("change", loadRecord);
+  const evalBox = h("div", { id: "eval" });
+  view.replaceChildren(
+    h("div", { class: "card" }, h("b", {}, "Legal queue"), h("div", { class: "mut" }, "Acting as Legal is needed to record a decision."),
+      L.open.length ? forms : h("div", { class: "mut", id: "legal-empty" }, "Nothing waiting for Legal.")),
+    h("div", { class: "card" }, h("b", {}, "Stated interpretations"), rulings.length ? rulings : h("div", { class: "mut" }, "None yet. A decision becomes an interpretation that applies to later assets.")),
+    decided.length ? h("div", { class: "card" }, h("b", {}, "Decided"), h("table", {}, h("tbody", {}, decided))) : null,
+    h("div", { class: "card" }, h("b", {}, "Exam-ready record"), h("label", {}, "Asset", pick), rec),
+    h("div", { class: "card" }, h("b", {}, "Rule checks scorecard"), h("div", { class: "mut" }, "The flags come from tested pattern checks scored on labelled sentences, not from a model."),
+      h("button", { class: "b alt", id: "do-eval", onclick: async () => {
+        const r = await api("/api/eval"); if (!r.ok) return;
+        evalBox.replaceChildren(h("div", {}, (r.data.passed ? "Gate passes" : "Gate fails") + " on " + r.data.cases + " labelled sentences."),
+          h("table", {}, r.data.rows.map((x) => h("tr", {}, h("td", {}, x.section + " " + x.title), h("td", {}, "n " + x.cases), h("td", {}, "precision " + x.precision.toFixed(2)), h("td", {}, "recall " + x.recall.toFixed(2))))));
+      } }, "Run scorecard"), evalBox));
+  await loadRecord();
+}
+
+function setTab(t) {
+  state.tab = t;
+  for (const k of ["queue", "review", "legal"]) $("#tab-" + k).setAttribute("aria-selected", String(k === t));
+  render();
+}
+function render() { ({ queue: renderQueue, review: renderReview, legal: renderLegal })[state.tab](); }
+
+(async function init() {
+  const m = await api("/api/meta"); state.meta = m.data;
+  setActors();
+  for (const k of ["queue", "review", "legal"]) $("#tab-" + k).addEventListener("click", () => setTab(k));
+  $("#reset").addEventListener("click", async () => { const r = await api("/api/reset", "POST"); if (r.ok) { state.asset = null; say("Demo data restored."); setTab("queue"); } });
+  render();
+})();
+</script>
+</body>
+</html>
