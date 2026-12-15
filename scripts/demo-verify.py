@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Boot-free browser walk of one running demo: python3 scripts/demo-verify.py <slug> <base-url> <outdir>.
+"""Browser walk of one running demo: python3 scripts/demo-verify.py <slug> <base-url> <outdir>.
 Screens are clicked in order, each screenshotted; actions must change the page text; any page error, console
-error, failed request or 'undefined'/'NaN' in the text fails the demo."""
+error, failed request or 'undefined'/'NaN' in the text fails the demo.
+Steps come from projects/<slug>/verify-walk.json when present ({"company": ..., "wait_ms": N, "steps":
+[{"kind": "screen|action|optional", "selector": ...} | {"kind": "goto", "path": ...}]}), else from WALKS.
+A verify-walk.json demo must also show the D9 affiliation line and no fallback/qwen/small model text."""
 import json, os, re, sys
 from playwright.sync_api import sync_playwright
 
@@ -19,10 +22,28 @@ WALKS = {
     "julius-demo": [T("[data-tab=fleet]"), A("#b-burst"), A("#b-fail"), T("[data-tab=isolation]"), A("#p-go"), T("[data-tab=ops]"), A("#c-apply")],
 }
 BAD = re.compile(r"\bundefined\b|\bNaN\b|\[object Object\]|Traceback")
+BANNED = re.compile(r"fallback|qwen|small model", re.I)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+def load_walk(slug):
+    f = os.path.join(ROOT, "projects", slug, "verify-walk.json")
+    if not os.path.isfile(f):
+        return None, [(k, s) for k, s in WALKS[slug]], 0
+    d = json.load(open(f))
+    company = d.get("company", "").strip()
+    if not company:
+        raise SystemExit(f"{f}: missing company")
+    steps = [(x["kind"], x.get("selector") or x.get("path")) for x in d["steps"]]
+    return company, steps, int(d.get("wait_ms", 1200))
+
+def norm(t):
+    return re.sub(r"\s+", " ", t).strip().lower()
 
 def main(slug, base, out):
     os.makedirs(out, exist_ok=True)
+    company, steps, wait_ms = load_walk(slug)
     res = {"slug": slug, "steps": [], "errors": [], "changed_actions": 0}
+    seen = []
     with sync_playwright() as p:
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 1400, "height": 900})
@@ -43,9 +64,12 @@ def main(slug, base, out):
             f = f"{i:02d}-{re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')}.png"
             pg.screenshot(path=os.path.join(out, f), full_page=True)
             return f
-        txt = lambda: pg.inner_text("body")
+        def txt():
+            t = pg.inner_text("body")
+            seen.append(t)
+            return t
         res["steps"].append({"step": "load /", "shot": shot("load"), "chars": len(txt())})
-        for kind, sel in WALKS[slug]:
+        for kind, sel in steps:
             if kind == "goto":
                 pg.goto(base + sel, wait_until="networkidle"); pg.wait_for_timeout(1000)
                 t = txt(); res["steps"].append({"step": "goto " + sel, "shot": shot("goto" + sel), "chars": len(t), "ok": len(t) > 200})
@@ -57,7 +81,7 @@ def main(slug, base, out):
             before = txt()
             if loc.is_enabled():
                 loc.click()
-                pg.wait_for_timeout(2500 if "workflow" in slug or slug == "onechronos-demo" else 1200)
+                pg.wait_for_timeout(wait_ms or (2500 if "workflow" in slug or slug == "onechronos-demo" else 1200))
             after = txt()
             changed = after != before
             ok = len(after) > 200 if kind == "screen" else (changed or kind == "optional")
@@ -65,6 +89,12 @@ def main(slug, base, out):
             res["steps"].append({"step": f"{kind} {sel}", "ok": ok, "changed": changed, "chars": len(after), "shot": shot(sel)})
         bad = sorted(set(BAD.findall(txt())))
         if bad: res["errors"].append("bad text: " + ",".join(bad))
+        if company:
+            line = norm(f"Independent portfolio demo built for {company}; not affiliated with {company} and not their product.")
+            if not any(line in norm(t) for t in seen):
+                res["errors"].append("missing D9 affiliation line for " + company)
+            banned = sorted({m.group(0).lower() for t in seen for m in BANNED.finditer(t)})
+            if banned: res["errors"].append("banned text: " + ",".join(banned))
         b.close()
     res["pass"] = not res["errors"] and all(s.get("ok", True) for s in res["steps"]) and res["changed_actions"] >= 1
     json.dump(res, open(os.path.join(out, "result.json"), "w"), indent=1)
