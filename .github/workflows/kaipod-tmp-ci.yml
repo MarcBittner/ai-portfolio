@@ -8,8 +8,8 @@ jobs:
     runs-on: [self-hosted, paradox]
     timeout-minutes: 8
     steps:
-      - name: Remove root-owned leftovers from an earlier run
-        run: docker run --rm -v "${{ github.workspace }}:/w" alpine sh -c 'rm -rf /w/projects/kaipod-learning-demo/log /w/projects/kaipod-learning-demo/tmp' || true
+      - name: Clean the workspace
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine sh -c 'rm -rf /w/* /w/.[!.]* 2>/dev/null; true'
       - uses: actions/checkout@v4
       - name: Rails tests in the project's ruby image
         run: |
@@ -24,3 +24,6 @@ jobs:
             ruby:3.3-slim bash -c 'apt-get update -qq && apt-get install -y -qq build-essential libyaml-dev libpq-dev git >/dev/null && bundle install --jobs 4 --quiet && bin/rails db:create db:schema:load && bin/rails test'
           docker cp projects/kaipod-learning-demo/. kp-rails:/app
           docker start -a kp-rails
+      - name: Hand the workspace back
+        if: always()
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine chown -R $(id -u):$(id -g) /w
