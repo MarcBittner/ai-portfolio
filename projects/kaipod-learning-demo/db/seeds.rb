@@ -46,7 +46,12 @@ Enrollment.where(status: "approved").includes(:cohort, student: :family).find_ea
 end
 
 day = School.today
-days = 4.times.map { |i| d = day - (i + 1); d -= 1 while d.saturday? || d.sunday?; d }
+days = []
+cursor = day
+while days.size < 4
+  cursor -= 1
+  days << cursor unless cursor.saturday? || cursor.sunday?
+end
 pattern = %w[present present present late present present absent present]
 Student.joins(:enrollments).merge(Enrollment.where(status: "approved")).find_each do |s|
   days.each_with_index do |d, i|
