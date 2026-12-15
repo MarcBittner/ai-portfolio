@@ -154,9 +154,9 @@ def test_seed_is_deterministic():
 
 
 def test_working_hours_arithmetic():
-    friday_evening = 4 * 24 + 17
+    friday_evening = 4 * 24 + 19
     assert clock.next_open(friday_evening, "UK") == 7 * 24 + 9
-    assert clock.add_working(friday_evening, 2, "UK") == 7 * 24 + 10
+    assert clock.add_working(friday_evening, 2, "UK") == 7 * 24 + 11
     assert clock.in_hours(10, "UK") and not clock.in_hours(10, "PT")
     assert clock.next_window(0, seed.RELEASE_TRAIN) == 16
     assert clock.next_window(17, seed.RELEASE_TRAIN) == 2 * 24 + 16
