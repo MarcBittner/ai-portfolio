@@ -99,7 +99,10 @@ def release(rid: str) -> dict | None:
 
 
 DEPENDENCIES = {
-    "module.runner.aws_ecs_service.engine": ["module.runner.aws_ecs_task_definition.engine", "module.runner.aws_db_instance.state", "module.runner.aws_efs_file_system.artifacts", "module.runner.aws_s3_bucket.exports"],
+    "module.runner.aws_ecs_service.engine": [
+        "module.runner.aws_ecs_task_definition.engine", "module.runner.aws_db_instance.state",
+        "module.runner.aws_efs_file_system.artifacts", "module.runner.aws_s3_bucket.exports",
+    ],
     "module.runner.aws_ecs_task_definition.engine": [],
     "module.runner.aws_db_instance.state": [],
     "module.runner.aws_efs_file_system.artifacts": [],

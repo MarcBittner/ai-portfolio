@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -28,6 +29,8 @@ def session(response: Response, rb_sid: str | None = Cookie(default=None)) -> Se
         response.set_cookie(COOKIE, sid, httponly=True, samesite="lax")
     return s
 
+SessionDep = Annotated[Session, Depends(session)]
+
 
 def _release(rid: str) -> dict:
     r = fixtures.release(rid)
@@ -47,7 +50,7 @@ def index() -> str:
 
 
 @app.get("/api/overview")
-def overview(s: Session = Depends(session)) -> dict:
+def overview(s: SessionDep) -> dict:
     return {
         "mode": "synthetic", "live": s.live,
         "releases": [s.release_view(r) for r in fixtures.RELEASES],
@@ -56,48 +59,48 @@ def overview(s: Session = Depends(session)) -> dict:
 
 
 @app.get("/api/plan")
-def get_plan(s: Session = Depends(session)) -> dict:
+def get_plan(s: SessionDep) -> dict:
     return plan_summary()
 
 
 @app.get("/api/releases/{rid}/determinism")
-def determinism(rid: str, s: Session = Depends(session)) -> dict:
+def determinism(rid: str, s: SessionDep) -> dict:
     _release(rid)
     d = s.determinism(rid)
     return {"release": rid, "baseline": s.live, **d}
 
 
 @app.get("/api/releases/{rid}/slo")
-def release_slo(rid: str, s: Session = Depends(session)) -> dict:
+def release_slo(rid: str, s: SessionDep) -> dict:
     _release(rid)
     return {"release": rid, **s.slo(rid)}
 
 
 @app.post("/api/releases/{rid}/promote")
-def promote(rid: str, s: Session = Depends(session)) -> JSONResponse:
+def promote(rid: str, s: SessionDep) -> JSONResponse:
     code, body = s.promote(rid)
     return JSONResponse(body, status_code=code)
 
 
 @app.get("/api/targets")
-def get_targets(s: Session = Depends(session)) -> dict:
+def get_targets(s: SessionDep) -> dict:
     return {"module": "modules/runner", "variants": [targets.report(v) for v in targets.VARIANTS]}
 
 
 @app.get("/api/files")
-def files(s: Session = Depends(session)) -> dict:
+def files(s: SessionDep) -> dict:
     return {"files": list(FILES)}
 
 
 @app.get("/api/files/{name}")
-def file(name: str, s: Session = Depends(session)) -> dict:
+def file(name: str, s: SessionDep) -> dict:
     if name not in FILES:
         raise HTTPException(404, "unknown file")
     return {"name": name, "path": "deploy/" + FILES[name], "text": (targets.DEPLOY_DIR / FILES[name]).read_text()}
 
 
 @app.post("/api/reset")
-def reset(s: Session = Depends(session)) -> dict:
+def reset(s: SessionDep) -> dict:
     s.reset()
     return {"reset": True, "live": s.live}
 
