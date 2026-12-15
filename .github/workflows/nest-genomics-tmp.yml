@@ -35,6 +35,25 @@ jobs:
           npm --prefix web run lint
           npm --prefix web test
           npm --prefix web run build
+      - name: image
+        run: |
+          docker build -t ngd-$GITHUB_RUN_ID .
+          docker run -d --name ngd-$GITHUB_RUN_ID --read-only --tmpfs /tmp:size=64m --cap-drop ALL --security-opt no-new-privileges -v ngd-data-$GITHUB_RUN_ID:/data -e PORT=8080 -p 127.0.0.1::8080 ngd-$GITHUB_RUN_ID
+          port=$(docker port ngd-$GITHUB_RUN_ID 8080/tcp | head -1 | cut -d: -f2)
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:$port/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:$port/health
+          curl -fsS -X POST http://127.0.0.1:$port/graphql -H 'content-type: application/json' -H 'x-demo-session: image-check-1' -d '{"query":"{ patients { id } orders { id } }"}' | tee /tmp/img.json | head -c 300
+          grep -q P-040 /tmp/img.json
+          curl -fsS http://127.0.0.1:$port/ | grep -q "id=\"root\""
+      - name: image logs
+        if: failure()
+        run: docker logs ngd-$GITHUB_RUN_ID 2>&1 | tail -40 || true
+      - name: image cleanup
+        if: always()
+        run: |
+          docker rm -f ngd-$GITHUB_RUN_ID || true
+          docker volume rm ngd-data-$GITHUB_RUN_ID || true
+          docker rmi ngd-$GITHUB_RUN_ID || true
       - name: locks
         if: always()
         run: |
