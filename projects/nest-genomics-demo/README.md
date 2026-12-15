@@ -37,13 +37,13 @@ Each visitor gets their own seeded copy (header `x-demo-session`, one per browse
 - FHIR: each delivered report is built as a DiagnosticReport and validated with ajv against the vendored HL7 FHIR R4 JSON schema (`src/fhir/fhir.schema.json`, from hl7.org/fhir/R4) before it is stored. The tests validate every delivered report again, and check that a malformed one fails.
 - Scripted faults: a lab timeout (dead-lettered order), a duplicate webhook, a result for an unknown order.
 - Web: React 18 and Vite in `web/`, served by the API from `web/dist`.
-- Tests: Jest against a real PostgreSQL (`npm test` needs `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` or the same defaults libpq reads), Vitest for the web helpers. CI lists the database in `ci-services`.
+- Tests: Jest against a real PostgreSQL (`npm test` reads `DATABASE_URL`, or the usual `PG*` variables), Vitest for the web helpers. CI lists the database in `ci-services`.
 - Container: one image, PostgreSQL runs inside it on a unix socket with its data in `/data`, state is rebuilt on start (`DEMO_RESET_DB=1`). `Dockerfile` is arm64-buildable, runs as a non-root user and listens on `$PORT`.
 
 ## Run it
 
 ```
-export PGHOST=... PGUSER=... PGPASSWORD=... PGDATABASE=...
+export DATABASE_URL=...   # a PostgreSQL you can write to
 npm ci && npm --prefix web ci
 npm run build && npm start        # http://<host>:8080
 npm test && npm --prefix web test

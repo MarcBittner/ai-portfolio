@@ -35,7 +35,7 @@ export const SESSION_TABLES = ['patients', 'orders', 'order_events', 'results', 
 
 @Injectable()
 export class DbService implements OnModuleInit, OnModuleDestroy {
-  readonly pool = new Pool({ max: 10 });
+  readonly pool = new Pool(process.env.DATABASE_URL ? { connectionString: process.env.DATABASE_URL, max: 10 } : { max: 10 });
 
   async onModuleInit(): Promise<void> {
     const c = await this.pool.connect();
