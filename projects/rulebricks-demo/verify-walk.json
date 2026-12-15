@@ -1,0 +1,17 @@
+{
+  "company": "Rulebricks",
+  "wait_ms": 1500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=editor]"},
+    {"kind": "action", "selector": "#s-1"},
+    {"kind": "action", "selector": "#try-edit"},
+    {"kind": "action", "selector": "#ask-go"},
+    {"kind": "screen", "selector": "[data-tab=impact]"},
+    {"kind": "action", "selector": "#b-backtest"},
+    {"kind": "screen", "selector": "[data-tab=publish]"},
+    {"kind": "action", "selector": "#b-publish"},
+    {"kind": "action", "selector": "#b-accept-c3"},
+    {"kind": "action", "selector": "#b-publish"},
+    {"kind": "action", "selector": "#b-call"}
+  ]
+}
