@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T3 domain-team delivery review</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--fg:#e6edf3;--mute:#8b98a8;--ok:#3fb950;--bad:#f85149;--acc:#f5b301;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mute);font-size:13px}.grow{flex:1}
+main{max-width:1180px;margin:auto;padding:18px 24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.team{display:block;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:12px;border-radius:8px;cursor:pointer;font:inherit}
+.team:hover{border-color:var(--acc)}.team b.n{font-size:16px}.team small{display:block;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.kpi b{display:block;font-size:20px}.kpi span{color:var(--mute);font-size:11px}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin:2px 4px 2px 0}
+.chip.slow{border-color:var(--bad);color:var(--bad)}.chip.good{border-color:var(--ok);color:var(--ok)}.chip.warn{border-color:var(--acc);color:var(--acc)}
+button.act{background:var(--acc);color:#1d1500;border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer;margin:2px 8px 2px 0;font:inherit;font-weight:600}
+button.alt,a.alt{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px 8px 2px 0;font:inherit;text-decoration:none;display:inline-block}
+button:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.ok{color:var(--ok)}.no{color:var(--bad)}.note{color:var(--mute);font-size:13px}
+.bar{display:grid;grid-template-columns:170px 1fr 130px;gap:8px;align-items:center;margin:4px 0;font-size:13px}.bar i{display:block;height:14px;border-radius:3px;background:var(--blue)}.bar.slow i{background:var(--bad)}.bar.slow{font-weight:700}
+.split{display:flex;height:20px;border-radius:4px;overflow:hidden;margin:6px 0;background:#0b1016}.split i{display:block;height:100%}.split .w{background:#2f4f73}.split .l{background:var(--acc)}
+.weeks{display:flex;gap:8px;align-items:flex-end;height:64px;margin:6px 0}.weeks div{flex:1;background:#2f4f73;border-radius:3px 3px 0 0;text-align:center;font-size:11px}
+.chk{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.chk b.m{min-width:18px}
+pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:6px 0}
+input,select{background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;margin-right:6px}input[type=number]{width:90px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:850px){.two{grid-template-columns:1fr}}
+.back{background:none;border:0;color:var(--blue);cursor:pointer;font:inherit;padding:0;margin-bottom:8px}
+</style></head><body>
+<header><div><h1>T3 domain-team delivery review</h1><p id="notice">Loading</p></div><div class="grow"></div>
+<a class="alt" id="export-link" href="/export" target="_blank" rel="noopener">Business review (printable)</a><button class="alt" id="reset">Reset demo</button></header>
+<main id="app"><p class="note">Loading</p></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(b.detail||r.statusText),{status:r.status});return b};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+let meta={},org=null,team=null;
+const ZL=z=>(meta.zone_labels||{})[z]||z;
+const card=(v,l)=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+const stageChip=(m)=>m.bottleneck?`<span class="chip slow" data-slow="${m.bottleneck}">slowest: ${esc(meta.stage_labels[m.bottleneck])} (${m.stages[m.bottleneck]}h)</span>`:`<span class="chip good" data-slow="none">no stage stands out</span>`;
+
+async function boot(){
+ meta=await j("/api/meta");$("notice").textContent=meta.notice+" Six weeks to "+meta.window_end+".";
+ $("reset").onclick=async()=>{await post("/api/reset");route()};
+ window.addEventListener("hashchange",route);
+ await post("/api/reset");route();
+}
+function route(){const h=location.hash.replace(/^#\/?/,"");const m=h.match(/^team\/([\w-]+)$/);return m?drill(m[1]):home()}
+
+async function home(){
+ org=await j("/api/org");
+ $("app").innerHTML=`<div class="panel"><h2>Q1 product commitments</h2><p style="margin:0;font-size:18px"><b id="on-track">${org.on_track} of ${org.total}</b> commitments on track <span class="note">(at risk means delivered is more than 10 points behind plan)</span></p>
+ <table style="margin-top:8px"><tr><th>Commitment</th><th>Team</th><th>Planned</th><th>Delivered</th><th>Status</th></tr>${org.commitments.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(org.teams.find(t=>t.id==c.team).name)}</td><td>${c.planned_pct}%</td><td>${c.delivered_pct}%</td><td class="${c.on_track?"ok":"no"}">${c.on_track?"On track":"At risk"}</td></tr>`).join("")}</table></div>
+ <h2>Four domain teams, six weeks of pull requests (click one to drill in)</h2>
+ <div class="teams" id="teams">${org.teams.map(t=>`<button class="team" data-team="${t.id}"><b class="n">${esc(t.name)}</b>${t.adopted?'<span class="chip good">targets adopted</span>':""}<small>${esc(t.stack)}</small>
+ <div class="kpis">${card(t.metrics.cycle_time_hours+"h","cycle time, median")}${card(t.metrics.prs_per_week,"merged PRs a week")}${card(t.metrics.deploys_per_week,"deploy windows a week")}</div>
+ ${stageChip(t.metrics)}<span class="chip ${t.handoff_lost_hours>=2?"warn":""}">time-zone loss: ${t.handoff_lost_hours}h median</span>
+ <div>${t.zones.map(z=>`<span class="chip">${esc(ZL(z))}</span>`).join("")}</div>
+ <div>${t.commitments.map(c=>`<span class="chip ${c.on_track?"good":"slow"}">${c.on_track?"on track":"at risk"}: ${esc(c.name)}</span>`).join("")}</div></button>`).join("")}</div>
+ <div class="panel" style="margin-top:14px"><h2>Eval gate (offline, reproducible)</h2><div id="eval" class="note">loading</div></div>`;
+ document.querySelectorAll(".team").forEach(b=>b.onclick=()=>{location.hash="#/team/"+b.dataset.team});
+ j("/api/eval").then(e=>{const el=$("eval");if(el)el.innerHTML=`<b class="${e.gate?"ok":"no"}">${e.passed}/${e.total} ${e.gate?"pass":"FAIL"}</b> <span class="note">teams answer or abstain correctly; every bad proposal is rejected</span>`});
+}
+
+async function drill(id){
+ team=await j("/api/teams/"+id);const m=team.metrics,h=team.handoff,L=meta.stage_labels,max=Math.max(...Object.values(m.stages)),top=Math.max(...m.weekly);
+ const reviewTotal=m.stages.review_wait*m.prs,lostPct=Math.round(100*h.share_of_review_wait);
+ const rotaRows=team.rota_options.map(o=>`<tr class="${team.recommended_rota&&team.recommended_rota.zone==o.zone?"ok":""}"><td>${esc(ZL(o.zone))}</td><td>${o.review_wait_hours}h</td><td>${o.cycle_time_hours}h</td><td>${o.cycle_change_pct}%</td></tr>`).join("");
+ $("app").innerHTML=`<button class="back" id="back">&larr; All teams</button>
+ <div class="panel"><h2 id="team-name">${esc(team.name)}</h2><p class="note">${esc(team.blurb)} Stack: ${esc(team.stack)}. Release: ${esc(team.release_mode)}.</p>
+ <div class="kpis" style="max-width:520px">${card(m.cycle_time_hours+"h","cycle time, median")}${card(m.prs_per_week,"merged PRs a week")}${card(m.deploys_per_week,"deploy windows a week")}</div>
+ <p>${stageChip(m)}</p></div>
+ <div class="two"><div class="panel"><h2>Where the time goes (median hours per pull request)</h2>${Object.entries(m.stages).map(([k,v])=>`<div class="bar ${k==m.bottleneck?"slow":""}"><span>${esc(L[k])}</span><span><i style="width:${max?v*100/max:0}%"></i></span><span>${v}h${k==m.bottleneck?" · slowest":""}</span></div>`).join("")}
+ <h2 style="margin-top:12px">Merged per week</h2><div class="weeks">${m.weekly.map(n=>`<div style="height:${top?n*100/top:0}%">${n}</div>`).join("")}</div></div>
+ <div class="panel"><h2>US/UK review handoff</h2><div id="handoff"><p style="margin:0"><b>${h.lost_per_week}h a week</b> of review waiting is lost to time-zone gaps: ${lostPct}% of all review wait, median ${h.median_lost_hours}h per pull request, ${h.cross_zone_pct}% of PRs reviewed across zones.</p>
+ <div class="split" title="review wait, lost share in amber"><i class="w" style="width:${100-lostPct}%"></i><i class="l" style="width:${lostPct}%"></i></div>
+ <p class="note" style="margin:0">Lost = review wait beyond what a reviewer in the author's own zone would have had. Blue: waiting that a same-zone reviewer would also cause.</p></div>
+ ${h.pairs.length?`<table style="margin-top:8px"><tr><th>Author</th><th>Reviewer</th><th>PRs</th><th>Median wait</th><th>Median lost</th></tr>${h.pairs.map(p=>`<tr><td>${esc(ZL(p.author_zone))}</td><td>${esc(ZL(p.reviewer_zone))}</td><td>${p.prs}</td><td>${p.median_wait}h</td><td>${p.median_lost}h</td></tr>`).join("")}</table>`:""}
+ <h2 style="margin-top:12px">Replay the six weeks with a second reviewer rota</h2><table id="rota-table"><tr><th>Rota</th><th>Review wait</th><th>Cycle time</th><th>Change</th></tr>${rotaRows}</table></div></div>
+ <div class="two"><div class="panel"><h2>Eight oldest open pull requests</h2><table id="open-prs"><tr><th>PR</th><th>Title</th><th>Author</th><th>Reviewer zone</th><th>Open</th></tr>${team.open_prs.map(p=>`<tr><td>#${p.id}</td><td>${esc(p.title)}<br><span class="note">${esc(p.state)}</span></td><td>${esc(p.author)} (${esc(p.author_zone)})</td><td>${esc(p.reviewer_zone)} <span class="${p.reviewer_in_hours?"ok":"no"}">${p.reviewer_in_hours?"online":"offline now"}</span></td><td>${p.age_hours>=48?Math.round(p.age_hours/24*10)/10+"d":Math.round(p.age_hours)+"h"}</td></tr>`).join("")}</table></div>
+ <div class="panel" id="targets"><h2>Two targets, checked by code</h2>${targetsHtml()}</div></div>
+ <div class="panel"><h2>Try a proposal</h2><p class="note">Hand-made wrong answers. Each must be rejected, with the reason.</p><div id="bad">${team.bad_proposals.map(b=>`<button class="alt" data-bad="${b.id}">${esc(b.title)}</button>`).join("")}</div>
+ <p style="margin-top:8px"><select id="own-stage"><option value="review_wait">review_wait</option><option value="ci">ci</option><option value="release_wait">release_wait</option><option value="coding">coding</option></select>
+ cycle hours <input type="number" step="0.1" id="own-cycle"> PRs a week <input type="number" step="0.1" id="own-prs"> deploys a week <input type="number" step="0.1" id="own-deploys"> <button class="act" id="own-go">Check my targets</button></p><div id="badout"></div></div>
+ <div class="panel"><h2>Audit (this session only)</h2><div id="audit" class="note">Nothing adopted yet.</div></div>`;
+ $("back").onclick=()=>{location.hash="#/"};
+ document.querySelectorAll("#bad button").forEach(b=>b.onclick=async()=>showCheck(await post(`/api/teams/${team.id}/check`,{bad_id:b.dataset.bad})));
+ $("own-go").onclick=async()=>{const t={};[["cycle_time_hours","own-cycle"],["prs_per_week","own-prs"],["deploys_per_week","own-deploys"]].forEach(([k,i])=>{const v=$(i).value;if(v!=="")t[k]=Number(v)});showCheck(await post(`/api/teams/${team.id}/check`,{proposal:{bottleneck:$("own-stage").value,targets:t}}))};
+ const ad=$("adopt");if(ad)ad.onclick=adopt;
+ renderAudit();
+}
+function targetsHtml(){
+ if(!team.proposal)return `<p><b>No target proposed.</b></p><p class="note" id="abstain">${esc(team.abstain)}</p>`;
+ const p=team.proposal.proposal,r=team.proposal.result,a=team.adopted;
+ const rota=team.recommended_rota;
+ return `<p>Slowest stage: <b>${esc(meta.stage_labels[p.bottleneck])}</b>. Targets: ${Object.entries(p.targets).map(([k,v])=>`<b>${esc(meta.metric_labels[k])}: ${v}</b> (baseline ${team.metrics[k]})`).join("; ")}</p>
+ ${r.checks.map(c=>`<div class="chk"><b class="m ${c.ok?"ok":"no"}">${c.ok?"✓":"✗"}</b><div><b>${esc(c.name)}</b><br><span class="note">${esc(c.detail)}</span></div></div>`).join("")}
+ <ol>${r.plan.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+ ${a?`<p class="ok" id="adopted-note">Adopted at ${esc(a.at)} (simulated)${a.rota?" with the "+esc(ZL(a.rota))+" rota":""}. It now appears in the business review.</p>`
+ :`<p>${p.bottleneck=="review_wait"?`Rota: <select id="rota"><option value="">none</option>${team.rota_options.map(o=>`<option value="${o.zone}" ${rota&&rota.zone==o.zone?"selected":""}>${esc(ZL(o.zone))}</option>`).join("")}</select>`:""}<button class="act" id="adopt">Adopt these targets (simulated)</button></p>`}`}
+async function adopt(){const sel=$("rota");const rota=sel&&sel.value?sel.value:null;$("adopt").disabled=true;
+ try{await post(`/api/teams/${team.id}/adopt`,{rota})}catch(e){if(e.status!=409)throw e}
+ await drill(team.id)}
+function showCheck(r){$("badout").innerHTML=`<pre><b class="${r.accepted?"ok":"no"}">${r.accepted?"ACCEPTED":"REJECTED"}</b> ${esc(r.title)}\n${esc(r.accepted?"every check passed":r.reason)}</pre>`}
+async function renderAudit(){const a=await j("/api/audit");const el=$("audit");if(!el)return;el.innerHTML=a.length?`<table>${a.map(e=>`<tr><td>${esc(e.at)}</td><td>${esc(e.team)}</td><td>${esc(e.decision)} (simulated)</td><td>${e.rota?esc(ZL(e.rota))+" rota":"no rota"}</td></tr>`).join("")}</table>`:"Nothing adopted yet."}
+boot().catch(e=>{$("app").innerHTML=`<p class="no">Could not load: ${esc(e.message)}</p>`});
+</script></body></html>
