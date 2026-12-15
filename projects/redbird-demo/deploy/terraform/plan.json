@@ -1,0 +1,143 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "resource_changes": [
+    {
+      "address": "module.runner.aws_ecs_service.engine",
+      "type": "aws_ecs_service",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "desired_count": 2,
+          "task_definition": "engine:41"
+        },
+        "after": {
+          "desired_count": 3,
+          "task_definition": "engine:42"
+        }
+      }
+    },
+    {
+      "address": "module.runner.aws_ecs_task_definition.engine",
+      "type": "aws_ecs_task_definition",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "family": "engine",
+          "revision": 42
+        }
+      }
+    },
+    {
+      "address": "module.runner.aws_db_instance.state",
+      "type": "aws_db_instance",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "backup_retention_period": 7
+        },
+        "after": {
+          "backup_retention_period": 7
+        }
+      }
+    },
+    {
+      "address": "module.runner.aws_efs_file_system.artifacts",
+      "type": "aws_efs_file_system",
+      "change": {
+        "actions": [
+          "no-op"
+        ],
+        "before": {
+          "encrypted": true
+        },
+        "after": {
+          "encrypted": true
+        }
+      }
+    },
+    {
+      "address": "module.runner.aws_efs_access_point.legacy",
+      "type": "aws_efs_access_point",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "path": "/legacy"
+        },
+        "after": null
+      }
+    },
+    {
+      "address": "module.runner.aws_s3_bucket.exports",
+      "type": "aws_s3_bucket",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "versioning": false
+        },
+        "after": {
+          "versioning": true
+        }
+      }
+    },
+    {
+      "address": "module.runner.aws_s3_bucket_lifecycle_configuration.exports",
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "expire_days": 90
+        }
+      }
+    }
+  ],
+  "resource_drift": [
+    {
+      "address": "module.runner.aws_db_instance.state",
+      "type": "aws_db_instance",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "backup_retention_period": 1
+        },
+        "after": {
+          "backup_retention_period": 7
+        }
+      }
+    },
+    {
+      "address": "module.runner.aws_s3_bucket.exports",
+      "type": "aws_s3_bucket",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "versioning": false
+        },
+        "after": {
+          "versioning": false,
+          "tags": {
+            "owner": "unknown"
+          }
+        }
+      }
+    }
+  ]
+}
