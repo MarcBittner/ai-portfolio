@@ -1,0 +1,49 @@
+name: nest-genomics-tmp
+on:
+  push:
+    branches: ["demo/nest-genomics"]
+jobs:
+  t:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: projects/nest-genomics-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: postgres
+        run: |
+          name=ngpg-$GITHUB_RUN_ID
+          docker run -d --name $name -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=ng -p 127.0.0.1::5432 postgres:17
+          for i in $(seq 1 40); do docker exec $name pg_isready -U postgres && break; sleep 1; done
+          echo "PGCONTAINER=$name" >> "$GITHUB_ENV"
+          echo "PGHOST=127.0.0.1" >> "$GITHUB_ENV"
+          echo "PGPORT=$(docker port $name 5432/tcp | head -1 | cut -d: -f2)" >> "$GITHUB_ENV"
+          echo "PGUSER=postgres" >> "$GITHUB_ENV"
+          echo "PGPASSWORD=ci" >> "$GITHUB_ENV"
+          echo "PGDATABASE=ng" >> "$GITHUB_ENV"
+      - name: api
+        run: |
+          npm install
+          npm run lint
+          npm test
+      - name: web
+        run: |
+          npm --prefix web install
+          npm --prefix web run lint
+          npm --prefix web test
+          npm --prefix web run build
+      - name: locks
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/locks/web"
+          cp package-lock.json "$RUNNER_TEMP/locks/" || true
+          cp web/package-lock.json "$RUNNER_TEMP/locks/web/" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: locks, path: "${{ runner.temp }}/locks" }
+      - name: cleanup
+        if: always()
+        run: docker rm -f "$PGCONTAINER" || true
