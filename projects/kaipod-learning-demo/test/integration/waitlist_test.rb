@@ -2,7 +2,6 @@ require "test_helper"
 
 class WaitlistTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
-  include Turbo::Broadcastable::TestHelper
   TS = { "Accept" => "text/vnd.turbo-stream.html" }.freeze
 
   setup do
