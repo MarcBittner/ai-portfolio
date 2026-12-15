@@ -1,0 +1,7 @@
+default: &d
+  adapter: postgresql
+  url: <%= ENV['DATABASE_URL'] %>
+test:
+  <<: *d
+development:
+  <<: *d

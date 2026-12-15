@@ -1,0 +1,11 @@
+name: ci-fixtures-lint
+on:
+  push:
+    branches: ["demo/ci-fixtures"]
+jobs:
+  mutate:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .fxgen/mutate.sh

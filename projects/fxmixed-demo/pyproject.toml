@@ -1,0 +1,7 @@
+[project]
+name = "fxmixed"
+version = "0.1.0"
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+[tool.setuptools.packages.find]
+where = ["src"]

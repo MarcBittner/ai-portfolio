@@ -1,0 +1,14 @@
+{
+  "name": "fxmongo-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  },
+  "dependencies": {
+    "mongodb": "^6.12.0"
+  }
+}
