@@ -218,7 +218,7 @@ def probe(req: ProbeReq, x_cluster: str = Header(default="default")) -> dict:
 
 
 @app.get("/api/ops")
-def ops(tenant: str | None = None, decision: str | None = None,
+def ops(tenant: str | None = None, decision: str | None = None, limit: int = 60,
         x_cluster: str = Header(default="default")) -> dict:
     c = cluster(x_cluster)
     return {
@@ -226,7 +226,7 @@ def ops(tenant: str | None = None, decision: str | None = None,
         "slo": metrics.slo(c),
         "cost": metrics.cost(c),
         "rate_limits": metrics.rate_limits(c),
-        "audit": metrics.audit_view(c, tenant, decision),
+        "audit": metrics.audit_view(c, tenant, decision, max(1, min(limit, 500))),
         "config": view(c)["config"],
         "narration": c.last_narration,
     }

@@ -70,7 +70,7 @@ def test_host_failure_reschedules_and_host_takes_no_new_work(h):
         client.post("/api/start", json={"tenant": "tenant-b"}, headers=h)
     s2 = client.get("/api/state", headers=h).json()
     assert [x for x in s2["hosts"] if x["id"] == down[0]["id"]][0]["running"] == 0
-    audit = client.get("/api/ops", headers=h).json()["audit"]["rows"]
+    audit = client.get("/api/ops?limit=500", headers=h).json()["audit"]["rows"]
     assert any(r["action"] == "session.reschedule" for r in audit)
     assert any(r["action"] == "host.fail" for r in audit)
     up = client.post(f"/api/host/{down[0]['id']}/recover", headers=h).json()["state"]
