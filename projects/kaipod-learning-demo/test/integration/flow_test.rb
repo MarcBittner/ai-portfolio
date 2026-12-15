@@ -11,7 +11,7 @@ class FlowTest < ActionDispatch::IntegrationTest
   test "health and pages render" do
     get "/health"
     assert_response :success
-    %w[/ /attendance /billing /audit /cohorts].each do |path|
+    %w[/attendance /billing /audit /cohorts /].each do |path|
       get path
       assert_response :success, path
     end
