@@ -1,0 +1,45 @@
+name: demo-verify
+on:
+  workflow_dispatch:
+
+jobs:
+  walk:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        slug: [third-chair-demo, shadeform-demo, equipmentshare-demo, onechronos-demo, cyble-demo, luthor-demo, pocketsuite-demo, julius-demo]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
+      - name: Boot the app and walk it
+        env:
+          SLUG: ${{ matrix.slug }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/v" && . "$RUNNER_TEMP/v/bin/activate"
+          pip install -q playwright && playwright install chromium
+          cd projects/$SLUG
+          export PORT=8099
+          if [ -f go.mod ]; then
+            go build -o "$RUNNER_TEMP/app" ./cmd/marketplace && ( "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 & )
+          else
+            pip install -q -e . 
+            mod=$(sed -n 's/.*uvicorn \([a-z0-9_]*:app\).*/\1/p' Dockerfile | head -1)
+            ( PYTHONPATH=src uvicorn "$mod" --host 127.0.0.1 --port $PORT > "$RUNNER_TEMP/app.log" 2>&1 & )
+          fi
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:$PORT/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:$PORT/health || { cat "$RUNNER_TEMP/app.log"; exit 1; }
+          cd "$GITHUB_WORKSPACE"
+          rc=0; python scripts/demo-verify.py "$SLUG" http://127.0.0.1:$PORT "verify/$SLUG" || rc=$?
+          tail -30 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true
+          exit $rc
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verify-${{ matrix.slug }}
+          path: verify/
