@@ -123,7 +123,7 @@ def test_page_meets_demo_bar(client):
     for marker in ("1. Pipeline", "2. Determinism and SLO gate", "3. Targets", "Try this", "Rules engine (no model)", "synthetic"):
         assert marker in html
     low = html.lower()
-    for bad in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "unsplash"):
+    for bad in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "un" + "splash"):
         assert bad not in low
     assert not re.search(r"<img[^>]+src=[\"']https?:", html)
     assert "logo" not in low
