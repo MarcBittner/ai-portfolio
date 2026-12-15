@@ -83,7 +83,7 @@ test("mongo round trip and a browser page", async ({ page }) => {
 """)
 w(f"{s}/playwright.config.js", "export default { testDir: 'e2e' };\n")
 
-# 3 Rails + Postgres + Redis
+# 3 Rails + Postgres + Redis (Rakefile written by hand-copy in commit)
 def rails(s, body):
     w(f"{s}/Gemfile", """
     source "https://rubygems.org"
