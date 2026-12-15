@@ -17,7 +17,7 @@ export function gatewayCompleter(id: string, baseUrl: string, maxTokensCap: numb
         prompt,
         maxTokens: Math.min(opts.maxTokens, shaped, maxTokensCap),
         maxRetries: 0,
-        abortSignal: AbortSignal.timeout(45000),
+        abortSignal: AbortSignal.timeout(20000),
         headers: { "x-visitor-id": opts.visitor },
       });
       const out: Completion = {
