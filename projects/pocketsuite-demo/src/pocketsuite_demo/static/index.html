@@ -258,8 +258,8 @@ async function loadRisk() {
   $("#merchants").innerHTML = out.join("");
   document.querySelectorAll("[data-payout]").forEach(b => b.onclick = async () => {
     const r = (await api("POST", `/api/merchants/${b.dataset.payout}/payout`)).body;
+    await refresh();
     $(`#po-${b.dataset.payout}`).textContent = `${r.payout.status.toUpperCase()} ${money(r.payout.amount_cents)}${r.replayed ? " (already released today: no second payout)" : ""}\n\n${r.note}`;
-    refresh();
   });
   document.querySelectorAll("[data-whatif]").forEach(b => b.onclick = async () => {
     const id = b.dataset.whatif;
