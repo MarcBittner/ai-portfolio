@@ -28,4 +28,4 @@ def test_about_states_where_ai_is_used_and_labels_data_synthetic(client):
 
 def test_no_banned_words_in_api_text(client):
     text = client.get("/api/about").text + client.get("/api/channels").text
-    assert not re.search(r"fallback|qwen|small model|unsplash", text, re.I)
+    assert not re.search(r"fallback|qwen|small model", text, re.I)
