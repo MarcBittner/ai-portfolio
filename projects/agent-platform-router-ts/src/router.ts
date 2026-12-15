@@ -15,7 +15,10 @@ export class Router {
   private upstreamCalls = 0;
   private visitorCalls = new Map<string, number>();
 
-  constructor(private opts: RouterOptions) {
+  private opts: RouterOptions;
+
+  constructor(opts: RouterOptions) {
+    this.opts = opts;
     for (const c of opts.completers) this.completers.set(c.id, c);
   }
 
