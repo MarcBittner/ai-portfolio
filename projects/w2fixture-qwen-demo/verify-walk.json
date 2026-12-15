@@ -1,0 +1,1 @@
+{"company":"Acme Fixture","steps":[{"kind":"screen","selector":"[data-t=main]"},{"kind":"action","selector":"#go"}]}
