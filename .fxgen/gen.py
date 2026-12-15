@@ -153,7 +153,7 @@ w(f"{s}/tests/test_x.py", "from fxmixed import X\n\n\ndef test_x():\n    assert 
 w(f"{s}/adapters/go.mod", "module fxmixed/adapters\n\ngo 1.21\n")
 w(f"{s}/adapters/a.go", "package adapters\n\nfunc Add(a, b int) int { return a + b }\n")
 w(f"{s}/adapters/a_test.go", 'package adapters\n\nimport "testing"\n\nfunc TestAdd(t *testing.T) {\n\tif Add(1, 2) != 3 {\n\t\tt.Fatal("bad")\n\t}\n}\n')
-w(f"{s}/web/package.json", json.dumps({"name": "web", "version": "1.0.0", "scripts": {"test": "node --test test/"}}, indent=2) + "\n")
+w(f"{s}/web/package.json", json.dumps({"name": "web", "version": "1.0.0", "scripts": {"test": "node --test"}}, indent=2) + "\n")
 w(f"{s}/web/test/a.test.js", 'import { test } from "node:test";\nimport assert from "node:assert/strict";\ntest("a", () => assert.equal(1 + 1, 2));\n')
 
 # 5 python + static SPA
@@ -172,7 +172,7 @@ s = "fxbadgo-demo"
 w(f"{s}/go.mod", "module fxbadgo\n\ngo 1.21\n")
 w(f"{s}/a_test.go", 'package fxbadgo\n\nimport "testing"\n\nfunc TestX(t *testing.T) {\n\tt.Fatal("planted")\n}\n')
 s = "fxbadnode-demo"
-w(f"{s}/package.json", json.dumps({"name": s, "version": "1.0.0", "type": "module", "scripts": {"test": "node --test test/"}}, indent=2) + "\n")
+w(f"{s}/package.json", json.dumps({"name": s, "version": "1.0.0", "type": "module", "scripts": {"test": "node --test"}}, indent=2) + "\n")
 w(f"{s}/test/a.test.js", 'import { test } from "node:test";\nimport assert from "node:assert/strict";\ntest("planted", () => assert.equal(1, 2));\n')
 
 # lint mutation script
