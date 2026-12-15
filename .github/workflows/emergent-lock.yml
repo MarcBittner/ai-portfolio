@@ -3,13 +3,23 @@ on:
   push:
     branches: ["demo/emergent-lock"]
 jobs:
-  lock:
+  check:
     runs-on: [self-hosted, paradox]
     timeout-minutes: 8
+    defaults: { run: { working-directory: projects/emergent-demo } }
     steps:
       - uses: actions/checkout@v4
+        with: { ref: demo/emergent }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
-      - run: cd lockgen && npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with: { name: lock, path: lockgen/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+        if: always()
+      - run: npm run test:unit
+        if: always()
+      - run: npx playwright install chromium
+        if: always()
+      - run: npm run build
+        if: always()
+      - run: npx playwright test
+        if: always()
