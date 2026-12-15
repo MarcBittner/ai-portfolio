@@ -64,4 +64,4 @@ createServer(async (req, res) => {
   const payload = gzip ? body.gz : body.raw;
   headers["content-length"] = payload.length;
   res.writeHead(status, headers).end(payload);
-}).listen(Number(process.env.PORT ?? 8080), "0.0.0.0");
+}).listen(Number(process.env.PORT ?? 8080), process.env.HOST ?? "0.0.0.0");
