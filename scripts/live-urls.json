@@ -889,5 +889,6 @@
  "gke-realtime-relay-capacity-ts": "https://gke-realtime-relay-capacity-ts.demo.tanglement.ai",
  "onchain-orderbook-batch-matcher": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai",
  "security-privacy-program-cockpit": "https://security-privacy-program-cockpit.demo.tanglement.ai",
- "exp-security-privacy-program-desk": "https://exp-security-privacy-program-desk.demo.tanglement.ai"
+ "exp-security-privacy-program-desk": "https://exp-security-privacy-program-desk.demo.tanglement.ai",
+ "agent-platform-router-ts": "https://agent-platform-router-ts.demo.tanglement.ai"
 }
