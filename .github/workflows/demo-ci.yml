@@ -69,12 +69,6 @@ jobs:
       - uses: actions/setup-node@v4
         if: ${{ matrix.node }}
         with: { node-version: "22" }
-      - uses: ruby/setup-ruby@v1
-        if: ${{ matrix.ruby }}
-        with:
-          ruby-version: default
-          bundler-cache: true
-          working-directory: ${{ matrix.rubydir }}
       - name: Lint and test ${{ matrix.project }}
         env:
           P: ${{ matrix.project }}
@@ -133,7 +127,10 @@ jobs:
             fi
             if [ -f "$d/Gemfile" ]; then
               echo "::group::rails $d"
-              ( cd "$d" && bin/rails test ) || return 1
+              rv=$(sed 's/^ruby-//' "$d/.ruby-version" 2>/dev/null | head -1); rv=${rv:-3}
+              ( cd "$d" && docker run --rm --network host --user "$(id -u):$(id -g)" -e HOME=/tmp -e BUNDLE_PATH=/tmp/bundle \
+                  -e DATABASE_URL -e REDIS_URL -e MONGO_URL -v "$PWD:/app" -w /app "ruby:$rv" \
+                  sh -c 'bundle install -j4 --quiet && bin/rails test' ) || return 1
               echo "::endgroup::"
             fi
           }
