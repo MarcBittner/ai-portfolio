@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan upload and review pipeline: synthetic demo for iSono Health</title>
+<style>
+:root{--bg:#10151b;--panel:#171e27;--line:#2a3544;--tx:#e6ebf2;--mut:#93a0b2;--ok:#41b883;--warn:#e2a93d;--bad:#e5534b;--acc:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:12px 22px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:18px}
+.sub{color:var(--mut);font-size:12.5px}
+.who{display:flex;gap:8px;align-items:center;color:var(--mut)}
+nav{display:flex;gap:4px;padding:8px 22px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:9px 16px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--tx);border-color:var(--acc)}
+main{padding:16px 22px;max-width:1200px}
+section{display:none}
+section.on{display:block}
+.banner{background:#2a2410;border:1px solid #6b5a1e;color:#f0d98c;padding:8px 12px;border-radius:6px;margin-bottom:10px;font-size:13px}
+.try{background:#12263a;border:1px solid #28557f;border-radius:6px;padding:8px 14px;margin-bottom:12px}
+.try summary{cursor:pointer;font-weight:600}
+.try ol{margin:6px 0 2px 18px;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button.act,select,input[type=text]{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:6px 11px;font:inherit}
+button.act{cursor:pointer}
+button.act:hover{border-color:var(--acc)}
+button.act.on{border-color:var(--acc);background:#16304a}
+button.act:disabled{opacity:.5;cursor:default}
+button.red{border-color:#6b2b27}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px}
+.card h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.tag{font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid var(--line);color:var(--mut)}
+.tag.ok{color:var(--ok);border-color:#235c42}.tag.bad{color:var(--bad);border-color:#6b2b27}.tag.warn{color:var(--warn);border-color:#6b5a1e}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500}
+tr.pick{cursor:pointer}
+tr.pick:hover{background:#1b2531}
+tr.sel{background:#16304a}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.stages{display:flex;gap:4px;margin:6px 0}
+.stages span{flex:1;text-align:center;font-size:11px;padding:3px 0;border-radius:4px;background:#0d1217;border:1px solid var(--line);color:var(--mut)}
+.stages span.done{background:#12301f;color:var(--ok);border-color:#235c42}
+.log{background:#0d1217;border:1px solid var(--line);border-radius:6px;padding:9px 12px;min-height:46px;font-size:13px;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+canvas{width:384px;height:384px;image-rendering:pixelated;background:#000;border:1px solid var(--line);border-radius:4px}
+.meta{background:var(--panel);border-left:3px solid var(--acc);padding:8px 12px;border-radius:4px;margin:10px 0;min-height:20px}
+.meta.denied{border-color:var(--bad);color:#ff9d96}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.tile b{display:block;font-size:22px}
+.tile.ok b{color:var(--ok)}.tile.warn b{color:var(--warn)}.tile.page b{color:var(--bad)}
+.yes{color:var(--ok)}.no{color:var(--bad)}
+pre{background:#0d1217;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:320px}
+h2{font-size:15px;margin:18px 0 6px}
+footer{padding:14px 22px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Scan upload and review pipeline</h1>
+    <div class="sub">Offline devices, resumable idempotent upload, three-plane viewer, audit and a model promotion gate. All data synthetic.</div>
+  </div>
+  <div class="who">
+    <label for="who">Acting as</label>
+    <select id="who">
+      <option value="dr.lindqvist">dr.lindqvist (radiologist)</option>
+      <option value="dr.rao">dr.rao (clinician, Northgate only)</option>
+      <option value="kim.frontdesk">kim.frontdesk (front desk)</option>
+      <option value="patel.ops">patel.ops (ops admin)</option>
+    </select>
+    <button class="act" id="reset">Reset demo</button>
+  </div>
+</header>
+<nav>
+  <button data-tab="pipeline" class="on">1. Device queue and upload</button>
+  <button data-tab="viewer">2. Viewer</button>
+  <button data-tab="ops">3. Ops and compliance</button>
+</nav>
+<main>
+<div class="banner">Synthetic data: invented clinics, fictional patient ids, a procedurally generated phantom volume instead of any medical image. A simulation, not a medical product. Where AI appears it is labelled investigational; this page makes no model call. Decisions here come from tested code (Rules engine (no model)).</div>
+<details class="try" open>
+  <summary>Try this (about 3 minutes)</summary>
+  <ol>
+    <li>Screen 1: press <b>Corrupt a chunk</b>. The server rejects the bad chunk, the device retries after a backoff and the scan reaches <i>indexed</i>.</li>
+    <li>Press <b>Offline mid-upload</b>, then <b>Bring device online</b> on that clinic. The upload resumes from the last stored chunk. Press <b>Duplicate upload</b>: the scan count does not change.</li>
+    <li>Screen 2: open SCN-0001 (cold tier, cache miss), open it again (cache hit), then flip planes and drag the slice slider.</li>
+    <li>Screen 3: switch <i>Acting as</i> to kim.frontdesk, open a scan on screen 2 (denied, logged). Run the role test, then try to promote model v0.3 (refused), run its evaluation and promote it.</li>
+  </ol>
+</details>
+
+<section id="s-pipeline" data-screen="pipeline" class="on">
+  <h2>Clinics and devices</h2>
+  <div class="cards" id="clinics"></div>
+  <h2>Break it</h2>
+  <div class="row">
+    <label for="b-clinic">Device at</label>
+    <select id="b-clinic"></select>
+    <button class="act" id="b-offline">Offline mid-upload</button>
+    <button class="act" id="b-corrupt">Corrupt a chunk</button>
+    <button class="act red" id="b-dead">Corrupt every retry</button>
+    <button class="act" id="b-dup">Duplicate upload</button>
+  </div>
+  <div class="log" id="log">Each button creates a new synthetic scan on that clinic's device and uploads it in 8 chunks.</div>
+  <div class="tiles" id="pipe-tiles"></div>
+  <div class="cols">
+    <div>
+      <h2>Scans</h2>
+      <div class="scroll"><table><thead><tr><th>Scan</th><th>Clinic</th><th>Status</th><th>Tier</th></tr></thead><tbody id="scan-rows"></tbody></table></div>
+    </div>
+    <div>
+      <h2>Selected scan</h2>
+      <div id="detail" class="sub">Click a scan.</div>
+    </div>
+  </div>
+</section>
+
+<section id="s-viewer" data-screen="viewer">
+  <div class="row">
+    <label for="v-scan">Scan</label>
+    <select id="v-scan"></select>
+    <button class="act" id="v-open">Open scan</button>
+    <span class="sub">Opening is access-checked and written to the audit log.</span>
+  </div>
+  <div class="meta" id="v-meta">Pick a scan and open it.</div>
+  <div id="v-stage" hidden>
+    <div class="row" id="v-planes"></div>
+    <div class="row">
+      <input type="range" id="v-slider" min="0" max="47" value="24" aria-label="slice">
+      <span id="v-slice-label" class="sub"></span>
+      <span id="v-slice-cache" class="sub"></span>
+    </div>
+    <canvas id="v-canvas" width="48" height="48"></canvas>
+    <div class="sub">Synthetic phantom generated in this browser from the scan seed. Radial planes rotate about the vertical axis.</div>
+  </div>
+</section>
+
+<section id="s-ops" data-screen="ops">
+  <div class="tiles" id="slo"></div>
+  <div class="cols">
+    <div>
+      <h2>Role-based access test</h2>
+      <div class="row"><button class="act" id="r-test">Run role test</button><span id="r-verdict" class="sub"></span></div>
+      <div class="scroll"><table><thead><tr><th>User (role)</th><th>Action</th><th>Result</th></tr></thead><tbody id="r-rows"></tbody></table></div>
+      <h2>Dead-letter queue</h2>
+      <div id="dlq" class="sub"></div>
+    </div>
+    <div>
+      <h2>Triage model (investigational, not for clinical use)</h2>
+      <div class="sub" id="m-note"></div>
+      <table><thead><tr><th>Version</th><th>Stage</th><th>Evaluation</th><th></th></tr></thead><tbody id="m-rows"></tbody></table>
+      <div class="meta" id="m-msg">Promotion needs a passing evaluation run.</div>
+    </div>
+  </div>
+  <h2>Audit log</h2>
+  <div class="scroll"><table><thead><tr><th>#</th><th>Time (simulated)</th><th>User</th><th>Action</th><th>Target</th><th>Decision</th><th>Reason</th></tr></thead><tbody id="a-rows"></tbody></table></div>
+  <h2>Cloud layout (Terraform for GCP, shown for review, not applied)</h2>
+  <details id="tf-box"><summary>main.tf</summary><pre id="tf"></pre></details>
+</section>
+</main>
+<footer>Independent portfolio demo built for iSono Health; not affiliated with iSono Health and not their product.</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let sid = sessionStorage.getItem("isonoSid");
+if (!sid) { sid = Math.random().toString(36).slice(2, 12); sessionStorage.setItem("isonoSid", sid); }
+const hdr = () => ({ "X-Session": sid, "X-User": $("who").value, "Content-Type": "application/json" });
+const api = async (path, method = "GET", body) => {
+  const r = await fetch(path, { method, headers: hdr(), body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, j };
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let S = null, picked = null, tfLoaded = false;
+
+function tab(name) {
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.dataset.screen === name));
+  if (name === "ops") loadOps();
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => tab(b.dataset.tab)));
+
+async function refresh() {
+  S = (await api("/api/state")).j;
+  renderClinics(); renderScans(); renderTiles();
+  if (picked) showDetail(picked);
+}
+
+function renderClinics() {
+  const sel = $("b-clinic");
+  if (!sel.options.length) for (const k of Object.keys(S.clinics)) sel.add(new Option(S.clinics[k].name, k));
+  $("clinics").innerHTML = Object.entries(S.clinics).map(([k, c]) => {
+    const q = S.scans.filter((s) => s.clinic === k && (s.status === "queued" || s.status === "interrupted")).length;
+    return `<div class="card"><h3>${esc(c.name)} <span class="tag ${c.online ? "ok" : "bad"}">${c.online ? "online" : "offline"}</span></h3>
+      <div class="sub">device ${esc(c.device)}, ${q} scan(s) waiting on the device</div>
+      <div class="row"><button class="act" data-online="${k}" data-to="${!c.online}">${c.online ? "Take device offline" : "Bring device online"}</button></div></div>`;
+  }).join("");
+  document.querySelectorAll("[data-online]").forEach((b) => b.addEventListener("click", async () => {
+    const r = await api(`/api/clinics/${b.dataset.online}/online`, "POST", { online: b.dataset.to === "true" });
+    $("log").textContent = r.j.uploads && r.j.uploads.length
+      ? r.j.uploads.map((u) => `${u.scan}: ${u.resumed_from != null ? "resumed from chunk " + u.resumed_from + ", " : ""}${u.indexed ? "indexed" : "not indexed"}`).join("\n")
+      : `${r.j.clinic} is now ${r.j.online ? "online, nothing queued" : "offline: new scans queue on the device"}`;
+    await refresh();
+  }));
+}
+
+function renderScans() {
+  $("scan-rows").innerHTML = S.scans.slice().reverse().map((s) =>
+    `<tr class="pick ${picked === s.id ? "sel" : ""}" data-id="${s.id}"><td>${s.id}</td><td>${esc(s.clinic)}</td>
+     <td><span class="tag ${s.status === "indexed" ? "ok" : s.status === "dead_letter" ? "bad" : "warn"}">${s.status}</span></td><td>${s.tier}</td></tr>`).join("");
+  document.querySelectorAll("#scan-rows tr").forEach((r) => r.addEventListener("click", () => { picked = r.dataset.id; renderScans(); showDetail(picked); }));
+}
+
+function renderTiles() {
+  const by = (st) => S.scans.filter((s) => s.status === st).length;
+  $("pipe-tiles").innerHTML = [
+    ["Scans", S.scan_count, ""], ["Indexed", by("indexed"), "ok"], ["Waiting on a device", by("queued") + by("interrupted"), by("queued") + by("interrupted") ? "warn" : ""],
+    ["Dead-lettered", by("dead_letter"), by("dead_letter") ? "page" : ""], ["Duplicates ignored", S.duplicates_ignored, ""],
+  ].map(([l, v, c]) => `<div class="tile ${c}"><span class="sub">${l}</span><b>${v}</b></div>`).join("");
+}
+
+async function showDetail(id) {
+  const d = (await api(`/api/scans/${id}`)).j;
+  const st = S.constants.stages;
+  const deid = d.deid ? `<div class="sub">De-identification: <code>${esc(JSON.stringify(d.deid.before))}</code> becomes <code>${esc(JSON.stringify(d.deid.after))}</code></div>` : "";
+  $("detail").innerHTML = `<div><b>${d.id}</b> at ${esc(d.clinic)}, ${d.chunks_total} chunks, nominal ${d.size_mb} MB, status ${d.status}</div>
+    <div class="stages">${st.map((s) => `<span class="${d.stages[s] ? "done" : ""}">${s}</span>`).join("")}</div>${deid}
+    <div class="sub">Chunks stored: ${d.chunks_stored.length} of ${d.chunks_total}. ${d.last_error ? "Last error: " + esc(d.last_error) : ""}</div>
+    <pre>${esc(d.events.map((e) => `${e.t}  ${e.kind}: ${e.detail}`).join("\n") || "no events")}</pre>`;
+}
+
+async function breakIt(fault) {
+  const clinic = $("b-clinic").value;
+  const r = await api(`/api/clinics/${clinic}/scan`, "POST", { fault });
+  if (!r.ok) { $("log").textContent = `${r.status}: ${r.j.error}`; await refresh(); return; }
+  const j = r.j;
+  let t = `${j.scan.id} (${j.scan.status})\n` + j.log.join("\n");
+  if (j.duplicate_pass) t += `\nscan count before ${j.duplicate_pass.scans_before}, after ${j.duplicate_pass.scans_after}: no duplicate scan`;
+  $("log").textContent = t;
+  picked = j.scan.id;
+  await refresh();
+}
+$("b-offline").addEventListener("click", () => breakIt("offline_mid_upload"));
+$("b-corrupt").addEventListener("click", () => breakIt("corrupt_chunk"));
+$("b-dead").addEventListener("click", () => breakIt("corrupt_always"));
+$("b-dup").addEventListener("click", () => breakIt("duplicate"));
+
+async function loadOps() {
+  await refresh();
+  const s = S.slo;
+  $("slo").innerHTML = [
+    ["Upload SLO target", (s.target * 100).toFixed(1) + "%", ""],
+    ["Uploads in window", s.total, ""], ["Failed", s.bad, ""],
+    ["Burn rate", s.burn_rate, s.paging ? "page" : s.burn_rate > 0.8 ? "warn" : "ok"],
+    ["Error budget left", s.budget_remaining_pct + "%", s.paging ? "page" : "ok"],
+  ].map(([l, v, c]) => `<div class="tile ${c}"><span class="sub">${l}</span><b>${v}</b></div>`).join("")
+    + `<div class="sub" style="grid-column:1/-1">${s.window}. ${s.paging ? "Burn is at or above 1: this would page." : "Burn is below 1."}</div>`;
+  $("dlq").innerHTML = S.dead_letter.length
+    ? S.dead_letter.map((id) => `${id} <button class="act" data-requeue="${id}">Requeue</button>`).join("<br>")
+    : "empty";
+  document.querySelectorAll("[data-requeue]").forEach((b) => b.addEventListener("click", async () => {
+    const r = await api(`/api/scans/${b.dataset.requeue}/requeue`, "POST");
+    $("m-msg").textContent = r.ok ? `${b.dataset.requeue} requeued: ${r.j.log.join("; ")}` : `Denied (${r.status}): ${r.j.error}`;
+    await loadOps();
+  }));
+  const a = await api("/api/audit");
+  $("a-rows").innerHTML = a.ok
+    ? a.j.rows.map((r) => `<tr><td>${r.seq}</td><td>${r.t}</td><td>${esc(r.user)} (${esc(r.role)})</td><td>${r.action}</td><td>${esc(r.target)}</td>
+        <td class="${r.decision === "allow" ? "yes" : "no"}">${r.decision}</td><td>${esc(r.reason)}</td></tr>`).join("") || `<tr><td colspan="7" class="sub">No entries yet. Open a scan on screen 2.</td></tr>`
+    : `<tr><td colspan="7" class="no">Denied (${a.status}): ${esc(a.j.error)}. This attempt was logged.</td></tr>`;
+  const m = (await api("/api/models")).j;
+  $("m-note").textContent = `${m.name}. Evaluated on ${m.eval_set}. Thresholds: sensitivity >= ${m.thresholds.sensitivity}, specificity >= ${m.thresholds.specificity}. No model runs on this page.`;
+  $("m-rows").innerHTML = Object.entries(m.versions).map(([v, x]) => {
+    const e = x.eval ? `${x.eval.passed ? "passed" : "failed"} (sens ${x.eval.scores.sensitivity}, spec ${x.eval.scores.specificity})` : "no evaluation run";
+    return `<tr><td>${v}${v === m.current ? " (current)" : ""}</td><td>${x.stage}</td><td class="${x.eval ? (x.eval.passed ? "yes" : "no") : ""}">${e}</td>
+      <td><button class="act" data-eval="${v}">Run evaluation</button> <button class="act" data-promote="${v}" ${v === m.current ? "disabled" : ""}>Promote</button></td></tr>`;
+  }).join("");
+  document.querySelectorAll("[data-eval]").forEach((b) => b.addEventListener("click", async () => {
+    const r = await api(`/api/models/${b.dataset.eval}/evaluate`, "POST");
+    $("m-msg").textContent = `${b.dataset.eval} evaluation: ${r.j.eval.passed ? "passed" : "failed"} on the synthetic evaluation set`;
+    await loadOps();
+  }));
+  document.querySelectorAll("[data-promote]").forEach((b) => b.addEventListener("click", async () => {
+    const r = await api(`/api/models/${b.dataset.promote}/promote`, "POST");
+    $("m-msg").textContent = r.ok ? `${b.dataset.promote} promoted` : `Refused (${r.status}): ${r.j.reason || r.j.error}`;
+    await loadOps();
+  }));
+  if (!tfLoaded) { tfLoaded = true; $("tf").textContent = await (await fetch("/api/terraform")).text(); }
+}
+
+$("r-test").addEventListener("click", async () => {
+  const r = (await api("/api/role-test", "POST")).j;
+  $("r-rows").innerHTML = r.rows.map((x) => `<tr><td>${esc(x.user)} (${x.role})</td><td>${x.action}<div class="sub">${esc(x.target)}</div></td>
+    <td class="${x.allowed ? "yes" : "no"}">${x.allowed ? "allowed" : "denied"}</td></tr>`).join("");
+  $("r-verdict").textContent = r.front_desk_denied ? "PASS: front desk is denied image access" : "FAIL: front desk can open images";
+});
+
+$("reset").addEventListener("click", async () => {
+  await api("/api/reset", "POST");
+  picked = null; $("log").textContent = "Demo reset to its seeded state.";
+  $("r-rows").innerHTML = ""; $("r-verdict").textContent = "";
+  document.dispatchEvent(new Event("isono:reset"));
+  await refresh();
+});
+$("who").addEventListener("change", () => { if ($("s-ops").classList.contains("on")) loadOps(); });
+refresh();
+</script>
+<script type="module" src="/static/js/viewer.js"></script>
+</body>
+</html>
