@@ -100,7 +100,7 @@ describe('one firing, one order', () => {
     expect(s.reconcile.unmatched).toEqual([]);
   });
 
-  it('an order the exchange cannot cover is dead-lettered with the exchange's reason', async () => {
+  it('an order the exchange cannot cover is dead-lettered with the exchange reason', async () => {
     const sid = newSid();
     const rule = await post(sid, '/api/rules', { name: 'Too big', asset: 'NMB', condition: { kind: 'interval', everyCandles: 2 }, action: { side: 'sell', amount: 5000 } });
     const r = await post(sid, `/api/rules/${rule.body.id}/fire`);
