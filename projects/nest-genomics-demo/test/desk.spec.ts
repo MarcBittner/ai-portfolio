@@ -177,6 +177,7 @@ describe('lab webhook and results', () => {
 describe('FHIR DiagnosticReport', () => {
   const schema = JSON.parse(readFileSync(join(__dirname, '..', 'src', 'fhir', 'fhir.schema.json'), 'utf8'));
   delete schema.$schema;
+  delete schema.id;
   const ajv = new Ajv({ strict: false, validateFormats: false, unicodeRegExp: false, allErrors: true });
   ajv.addSchema(schema, 'fhir');
   const validate = () => ajv.getSchema('fhir#/definitions/DiagnosticReport')!;
