@@ -14,9 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
-      - run: |
-          uname -m; ldd --version | head -1; node -p 'process.arch+" "+process.version'; ls node_modules/@swc; node -e 'require("@swc/core")' 2>&1 | head -20
-        continue-on-error: true
       - run: npm run lint
       - run: npm test -- --ci
       - name: docker build, run read-only, health
