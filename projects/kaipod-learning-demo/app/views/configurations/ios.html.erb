@@ -1,0 +1,24 @@
+<div data-t="mobile">
+  <h1>Hotwire Native screens</h1>
+  <p class="lede">This page documents the path configuration this web app serves at <code>/configurations/ios_v1</code> (JSON for a native client, this page for a browser). It is a contract, not a shipped app: no iOS or Android binary is built here, and all data is synthetic.</p>
+
+  <h2>Which routes are native and which are web</h2>
+  <table class="screens">
+    <% @screens.each do |s| %>
+      <tr>
+        <td><code><%= s[:path] %></code><br><small><%= s[:title] %></small></td>
+        <td><span class="pill <%= s[:kind] == 'native screen' ? 'approved' : '' %>"><%= s[:kind] %></span></td>
+        <td class="muted"><%= s[:properties].map { |k, v| "#{k}: #{v}" }.join(", ") %></td>
+      </tr>
+    <% end %>
+  </table>
+
+  <h2>Bridge components</h2>
+  <p class="muted">The components this app is designed to hand to a native shell. Neither the native side nor the bridge controllers exist in this demo.</p>
+  <ul>
+    <% @bridge.each do |b| %><li><strong><%= b[:name] %></strong>: <%= b[:purpose] %></li><% end %>
+  </ul>
+
+  <h2>The JSON a native client receives</h2>
+  <pre><%= @document %></pre>
+</div>

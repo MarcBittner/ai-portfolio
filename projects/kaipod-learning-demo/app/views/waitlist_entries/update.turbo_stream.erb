@@ -1,0 +1,2 @@
+<%= turbo_stream.replace "notice-#{@entry.id}", partial: "cohorts/notice", locals: { entry: @entry.reload } %>
+<% if @error %><%= turbo_stream.prepend "notice-#{@entry.id}" do %><p class="error"><%= @error %></p><% end %><% end %>
