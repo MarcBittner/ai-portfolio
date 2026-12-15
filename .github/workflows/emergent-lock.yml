@@ -1,0 +1,15 @@
+name: emergent-lock
+on:
+  push:
+    branches: ["demo/emergent-lock"]
+jobs:
+  lock:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: cd lockgen && npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with: { name: lock, path: lockgen/package-lock.json }
