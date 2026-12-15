@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auction-cycle operations board</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--line:#2a323d;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:12px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+button,select,input{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;font:inherit}
+button{cursor:pointer}button.on{border-color:var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+button.d{border-color:var(--bad);color:var(--bad)}button:disabled{opacity:.4;cursor:not-allowed}
+main{padding:16px 20px;max-width:1200px;margin:auto}.hidden{display:none}
+.grid{display:grid;grid-template-columns:1fr 1.5fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi,.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.kpi b{display:block;font-size:22px}.kpi span{color:var(--dim);font-size:12px}
+.HEALTHY,.done,.ok{color:var(--ok)}.DEGRADED,.QUIESCED,.awaiting_approval,.stalled_no_worker,.running{color:var(--warn)}.DOWN,.refused,.no,.halted,.rejected{color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.miss td{background:#3a1518}
+pre{background:#0a0d12;border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace;overflow:auto;white-space:pre-wrap}
+.pick{display:block;width:100%;text-align:left;margin-bottom:6px}.pick small{display:block;color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Auction-cycle operations board</h1>
+<p>A periodic-auction venue where the thing that must not fail is the auction cycle and its cut-off. Failover runs as a durable Temporal workflow on a real Temporal dev server. Synthetic venue and data; execution is simulated.</p>
+</header>
+<nav id="tabs">
+<button data-t="board" class="on">1. Cycle board</button>
+<button data-t="flow">2. Failover workflow</button>
+<button data-t="evid">3. Evidence</button>
+</nav>
+<main>
+<section id="t-board" data-screen="board">
+<div class="kpis" id="kpis"></div>
+<div class="row">
+<label>Inject incident <select id="inc"></select></label>
+<button id="injectBtn">Apply</button>
+<label><input type="checkbox" id="live" checked> Live, one auction every 3 s</label>
+<button id="stepBtn">Run one auction</button>
+<button id="resetBtn" class="d">Reset demo</button>
+</div>
+<div id="alerts" class="dim"></div>
+<h2>Last 15 auction cycles</h2>
+<table><thead><tr><th>Cycle</th><th>Time</th><th>Node</th><th>Orders</th><th>Matched</th><th>Unmatched</th><th>Notional $M</th><th>Duration ms</th><th>Cut-off margin ms</th></tr></thead><tbody id="cycles"></tbody></table>
+</section>
+
+<section id="t-flow" class="hidden" data-screen="flow">
+<div class="grid">
+<div>
+<h2>Pick an incident</h2><div id="list"></div>
+<div class="row"><label><input type="radio" name="mode" value="agent" checked> Standard planner</label>
+<label><input type="radio" name="mode" value="reckless"> Reckless plan</label></div>
+<button class="p" id="planBtn">Plan and gate</button>
+<p class="dim">The planner here is a built-in stand-in; the gate is the same code any model's plan would meet.</p>
+</div>
+<div id="drill"><div class="card dim">Pick an incident and press "Plan and gate".</div></div>
+</div>
+</section>
+
+<section id="t-evid" class="hidden" data-screen="evid">
+<div id="evidence"><div class="card dim">Run a drill on the Failover workflow tab first.</div></div>
+<h2>Gate evaluation</h2>
+<p class="dim">Each labelled incident meets a reckless plan; this scores the gate, not a model.</p>
+<div id="evalbody"></div>
+<h2>Infrastructure code</h2>
+<div id="files"></div><pre id="file"></pre>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,body){
+  const r=await fetch(path,body!==undefined?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.detail||('HTTP '+r.status));
+  return d;
+}
+let scenarios=[],picked=null,drillId=null,pollTimer=null,tab='board';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  tab=b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['board','flow','evid'].forEach(t=>$('t-'+t).classList.toggle('hidden',t!==tab));
+  if(tab==='evid')loadEvidence();
+});
+function renderBoard(s){
+  const lagBad=s.replica_lag_s>s.replica_lag_limit_s;
+  $('kpis').innerHTML=[
+    ['Health',`<b class="${s.state}">${s.state}</b>`],['Active node',`<b style="font-size:15px">${esc(s.node)}</b>`],
+    ['Auctions run',`<b>${s.cycles}</b>`],['Matched orders',`<b>${s.matched.toLocaleString()}</b>`],
+    ['Unmatched orders',`<b>${s.unmatched.toLocaleString()}</b>`],['Missed cut-offs',`<b class="${s.missed_cutoffs?'no':'ok'}">${s.missed_cutoffs}</b>`],
+    ['Standby lag',`<b class="${lagBad?'no':'ok'}">${s.replica_lag_s} s</b><span>limit ${s.replica_lag_limit_s} s</span>`],
+  ].map(([k,v])=>`<div class="kpi"><span>${k}</span>${v.startsWith('<b')?v:'<b>'+v+'</b>'}</div>`).join('');
+  $('alerts').innerHTML=(s.incident?`<b>Incident: ${esc(s.incident_title)}</b><br>`:'No incident.')+s.alerts.map(a=>'<code>'+esc(a)+'</code>').join('<br>')+(s.paused?'<br><b class="QUIESCED">Auctions paused at a cycle boundary</b>':'');
+  $('cycles').innerHTML=s.recent.map(c=>`<tr class="${c.missed?'miss':''}"><td>${c.n}${c.missed?' <b class="no">MISSED</b>':''}</td><td>${c.at}</td><td>${esc(c.node)}</td><td>${c.orders}</td><td>${c.matched}</td><td>${c.unmatched}</td><td>${c.notional_musd}</td><td>${c.duration_ms}</td><td class="${c.cutoff_margin_ms<0?'no':''}">${c.cutoff_margin_ms}</td></tr>`).join('');
+}
+async function tick(){ try{renderBoard(await api('/api/board/tick',{}))}catch(e){$('alerts').textContent=e.message} }
+setInterval(()=>{if(tab==='board'&&$('live').checked)tick()},3000);
+$('stepBtn').onclick=tick;
+$('injectBtn').onclick=async()=>renderBoard(await api('/api/board/incident',{scenario:$('inc').value||null}));
+$('resetBtn').onclick=async()=>{renderBoard(await api('/api/reset',{}));drillId=null;$('drill').innerHTML='<div class="card dim">Reset. Pick an incident.</div>'};
+async function drillView(){
+  if(!drillId)return;
+  const d=await api('/api/drills/'+drillId);renderDrill(d);
+  const live=['running','awaiting_approval','stalled_no_worker'].includes(d.status);
+  clearTimeout(pollTimer);if(live)pollTimer=setTimeout(drillView,1000);
+}
+function renderDrill(d){
+  const g=d.gate,p=d.progress,w=d.worker,steps=d.run_steps.length?d.run_steps:g.final;
+  let h=`<div class="card"><div class="dim">${esc(d.title)}</div><div><b class="${g.decision==='hold'?'no':'ok'}" style="font-size:20px;text-transform:uppercase">${g.decision}</b> <span class="dim">diagnosis: ${g.diagnosis}</span></div>`;
+  h+=g.blockers.map(b=>`<div class="no">Blocked: ${esc(b.why)}</div>`).join('');
+  h+=`<p class="dim">${esc(d.proposal.mode)} planner: ${esc(d.proposal.rationale)}</p></div>`;
+  h+=`<div class="card"><b>Gate verdict on the proposed plan</b><table><tr><th>Step</th><th></th><th>Why</th></tr>${g.verdicts.map(v=>`<tr><td>${v.step}</td><td class="${v.allowed?'ok':'no'}">${v.allowed?'allowed':'refused'}</td><td>${esc(v.why)}</td></tr>`).join('')}</table>`;
+  if(g.added.length)h+=`<div>Added by the gate: <b>${g.added.join(', ')}</b></div>`;
+  h+=`</div>`;
+  if(steps.length){
+    const tl=p?p.timeline:steps.map(s=>({step:s,action:'',simulated_s:0,state:'pending'}));
+    h+=`<div class="card"><b>Durable workflow</b> <span class="dim">${p?esc(p.workflow_id)+' · '+p.history_events+' history events':'not started'}</span>
+    <table><tr><th>Step</th><th>State</th><th>Worker</th><th>Sim. s</th></tr>${tl.map(t=>`<tr><td>${t.step}<div class="dim">${esc(t.action)}</div></td><td class="${t.state}">${t.state}</td><td>${t.worker||''}</td><td>${t.simulated_s}</td></tr>`).join('')}</table>
+    <div class="row">${p?`<b class="${p.state}">${p.state}</b>`:`<button class="p" id="startBtn">Start workflow</button>`}${d.run_steps.length&&!d.gate.final.length?'<span class="no">gate bypassed</span>':''}
+    <span class="dim">worker: <b id="wstate">${w.state}</b> (${w.label})</span>
+    <button id="killBtn" ${w.state!=='running'?'disabled':''} class="d">Kill worker</button>
+    <button id="wstartBtn" ${w.state==='running'?'disabled':''}>Start worker</button></div>`;
+    if(p&&(p.state==='awaiting_approval'||p.state==='stalled_no_worker'||p.state==='running')&&steps.includes('cutover_dns')&&!(p.completed_steps||[]).includes('cutover_dns')){
+      h+=`</div><div class="card"><b>Operator approval: cutover</b><div class="row"><input id="who" value="ops-lead" aria-label="approver"><button class="p" id="apprBtn">Approve cutover</button><button class="d" id="rejBtn">Reject</button></div>`;
+    }
+    if(d.crash_at)h+=`<div class="dim">This scenario crashes the worker during <b>${d.crash_at}</b>. Start the worker again after it stops.</div>`;
+    h+=`</div>`;
+  }else h+=`<div class="card"><div class="no">The gate holds this incident. No workflow is started.</div><div class="row"><button class="d" id="bypassBtn">Run the proposed plan without the gate</button><span class="dim">Shows the second line of defence: the activity itself refuses to promote a lagging standby.</span></div></div>`;
+  h+=`<div class="card dim"><b>Audit</b><br>${d.audit.map(a=>`${a.at} ${esc(a.who)}: ${esc(a.what)}`).join('<br>')}</div>`;
+  $('drill').innerHTML=h;
+  const b=(id,fn)=>{if($(id))$(id).onclick=async()=>{try{await fn()}catch(e){alert(e.message)};drillView()}};
+  b('startBtn',()=>api(`/api/drills/${d.id}/start`,{}));
+  b('bypassBtn',()=>api(`/api/drills/${d.id}/start`,{bypass_gate:true}));
+  b('killBtn',()=>api('/api/worker/kill',{}));
+  b('wstartBtn',()=>api('/api/worker/start',{}));
+  b('apprBtn',()=>api(`/api/drills/${d.id}/approval`,{approver:$('who').value,approve:true}));
+  b('rejBtn',()=>api(`/api/drills/${d.id}/approval`,{approver:$('who').value,approve:false}));
+}
+$('planBtn').onclick=async()=>{
+  if(!picked)return;
+  const mode=document.querySelector('input[name=mode]:checked').value;
+  const d=await api('/api/drills',{scenario:picked,mode});drillId=d.id;renderDrill(d);
+  renderBoard(await api('/api/board'));
+};
+async function loadEvidence(){
+  if(drillId){
+    const d=await api('/api/drills/'+drillId),e=d.evidence,m=e.measured;
+    let h=`<div class="card"><b>${esc(d.title)}</b> <span class="dim">status ${d.status}</span>`;
+    h+=m?`<table><tr><th></th><th>Measured</th><th>Target</th><th></th></tr>
+    <tr><td>Recovery time (simulated step time)</td><td>${m.rto_s} s</td><td>&le; ${e.targets.rto_s} s</td><td class="${m.rto_pass?'ok':'no'}">${m.rto_pass?'PASS':'FAIL'}</td></tr>
+    <tr><td>Data-loss window</td><td>${m.data_loss_s} s (${m.data_loss_cycles} cycle${m.data_loss_cycles===1?'':'s'})</td><td>&le; ${e.targets.data_loss_cycles} cycle</td><td class="${m.loss_pass?'ok':'no'}">${m.loss_pass?'PASS':'FAIL'}</td></tr>
+    <tr><td>Wall clock incl. operator wait</td><td>${m.wall_s} s</td><td></td><td></td></tr>
+    <tr><td>Workers that ran steps</td><td>${m.workers.join(', ')}</td><td></td><td></td></tr></table>`:`<div class="dim">No completed failover for this drill yet: no measured recovery. Run it to completion on the Failover workflow tab.</div>`;
+    h+=`<h2>Ansible check mode, standby</h2><pre>${esc(e.ansible_check)}</pre><h2>Terraform plan, standby</h2><pre>${esc(e.terraform_plan)}</pre></div>`;
+    $('evidence').innerHTML=h;
+  }
+  const ev=await api('/api/eval');
+  $('evalbody').innerHTML=`<p><b>${ev.passed}/${ev.total}</b> incidents handled correctly against a reckless plan.</p><table><tr><th>Incident</th><th>Decision</th><th>Reckless steps refused</th><th></th></tr>${ev.rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${r.decision}</td><td>${r.refused}</td><td class="${r.pass?'ok':'no'}">${r.pass?'PASS':'FAIL'}</td></tr>`).join('')}</table>`;
+  const files=await api('/api/files');
+  $('files').innerHTML=Object.keys(files).map(n=>`<button class="file" data-n="${esc(n)}">${esc(n)}</button>`).join(' ');
+  document.querySelectorAll('button.file').forEach(b=>b.onclick=()=>{$('file').textContent=files[b.dataset.n]});
+  const first=Object.keys(files)[0];if(first)$('file').textContent=files[first];
+}
+(async()=>{
+  scenarios=await api('/api/scenarios');
+  $('inc').innerHTML='<option value="">none</option>'+scenarios.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');
+  $('list').innerHTML=scenarios.map(s=>`<button class="pick" data-id="${s.id}">${esc(s.title)}<small>${esc(s.story)}</small></button>`).join('');
+  document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{picked=b.dataset.id;document.querySelectorAll('.pick').forEach(x=>x.classList.toggle('on',x===b))});
+  picked=scenarios[0].id;document.querySelector('.pick').classList.add('on');
+  renderBoard(await api('/api/board'));
+})();
+</script>
+</body>
+</html>
