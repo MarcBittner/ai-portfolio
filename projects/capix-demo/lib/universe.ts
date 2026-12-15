@@ -152,6 +152,15 @@ function build(): Universe {
       if (k >= 0) repParas[k].push({ company: c.id, text: roundSentenceReport(c.name, rd.stage, rd.amt, rd.ym, rd.inv) });
     }
   });
+  REPORTS.forEach(([date], k) => {
+    if (repParas[k].length) return;
+    const c = companies.find((x, i) => {
+      const rd = roundOf.get(x.name);
+      return !!rd && !x.decoy && rd.via === "site" && rd.ym <= date.slice(0, 7) && i % 2 === 1 && !repParas.some((ps) => ps.some((p) => p.company === x.id));
+    });
+    const rd = c && roundOf.get(c.name);
+    if (c && rd) repParas[k].push({ company: c.id, text: roundSentenceReport(c.name, rd.stage, rd.amt, rd.ym, rd.inv) });
+  });
   REPORTS.forEach(([date, title], k) => {
     sources.push({ id: `r-${k + 1}`, kind: "report", company: null, date, title: `Synthetic investor report: ${title}`, paras: repParas[k] });
   });
