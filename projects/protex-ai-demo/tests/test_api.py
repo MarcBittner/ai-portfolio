@@ -1,3 +1,4 @@
+import contextlib
 import socket
 import threading
 import time
@@ -123,10 +124,8 @@ def test_summary_never_hangs_on_a_silent_gateway(client, monkeypatch):
     def accept():
         srv.settimeout(0.2)
         while not stop.is_set():
-            try:
+            with contextlib.suppress(OSError):
                 conns.append(srv.accept()[0])
-            except OSError:
-                pass
 
     threading.Thread(target=accept, daemon=True).start()
     monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{srv.getsockname()[1]}")
