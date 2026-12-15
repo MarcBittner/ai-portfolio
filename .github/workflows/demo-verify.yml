@@ -29,21 +29,23 @@ jobs:
           SLUG: ${{ matrix.slug }}
         run: |
           set -ex
+          PORT=$((20000 + $(echo "$SLUG" | cksum | cut -d' ' -f1) % 5000)); export PORT
           . "$RUNNER_TEMP/v/bin/activate"
           cd projects/$SLUG
           if [ -f go.mod ]; then
             go build -o "$RUNNER_TEMP/app" ./cmd/marketplace
-            PORT=8099 "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 &
+            PORT=$PORT "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 &
           else
             pip install -q -e .
             mod=$(sed -n 's/.*uvicorn \([a-z0-9_.]*:app\).*/\1/p' Dockerfile | head -1)
-            PYTHONPATH=src PORT=8099 uvicorn "$mod" --host 127.0.0.1 --port 8099 > "$RUNNER_TEMP/app.log" 2>&1 &
+            PYTHONPATH=src PORT=$PORT uvicorn "$mod" --host 127.0.0.1 --port $PORT > "$RUNNER_TEMP/app.log" 2>&1 &
           fi
           trap 'pkill -P $$ || true' EXIT
-          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8099/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:8099/health || { cat "$RUNNER_TEMP/app.log"; exit 1; }
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:$PORT/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:$PORT/health || { cat "$RUNNER_TEMP/app.log"; exit 1; }
+          ! grep -q "address already in use" "$RUNNER_TEMP/app.log"
           cd "$GITHUB_WORKSPACE"
-          rc=0; timeout 200 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:8099 "verify/$SLUG" || rc=$?
+          rc=0; timeout 200 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:$PORT "verify/$SLUG" || rc=$?
           tail -40 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true
           exit $rc
       - uses: actions/upload-artifact@v4
