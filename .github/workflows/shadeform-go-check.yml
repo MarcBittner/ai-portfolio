@@ -1,0 +1,29 @@
+name: shadeform-go-check
+on:
+  push:
+    branches: [demo/shadeform-ci]
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/shadeform-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/shadeform-demo/go.mod
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node --check cmd/marketplace/web/app.js
+      - run: gofmt -d . || true
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race -count=1 ./...
+      - run: |
+          go build -o /tmp/mkt ./cmd/marketplace
+          PORT=18080 /tmp/mkt & sleep 2
+          curl -fsS localhost:18080/health
+          curl -fsS localhost:18080/ | grep -q "Marketplace control plane"
+          curl -fsS localhost:18080/app.js | grep -q "launchGo"
+          curl -fsS localhost:18080/api/offers | jq 'length'
