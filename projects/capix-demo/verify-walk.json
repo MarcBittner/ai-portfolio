@@ -1,0 +1,15 @@
+{
+  "company": "Capix",
+  "wait_ms": 1500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=search]"},
+    {"kind": "action", "selector": "#q-go"},
+    {"kind": "action", "selector": "[data-chip]"},
+    {"kind": "screen", "selector": "[data-tab=profile]"},
+    {"kind": "action", "selector": "[data-company]"},
+    {"kind": "screen", "selector": "[data-tab=crm]"},
+    {"kind": "action", "selector": "#crm-sample"},
+    {"kind": "action", "selector": "#fund-b"},
+    {"kind": "screen", "selector": "[data-tab=audit]"}
+  ]
+}
