@@ -1,0 +1,31 @@
+- name: Converge the cloud standby for the matching engine
+  hosts: standby
+  become: true
+  vars:
+    cutoff_grace_ms: 15
+    ntp_sources: ["time-a.internal", "time-b.internal"]
+  tasks:
+    - name: Matching engine config
+      ansible.builtin.template:
+        src: matching-engine.conf.j2
+        dest: /etc/matching-engine/matching-engine.conf
+        mode: "0640"
+      notify: restart matching engine
+
+    - name: Chrony sources
+      ansible.builtin.template:
+        src: chrony.conf.j2
+        dest: /etc/chrony/chrony.conf
+        mode: "0644"
+      notify: restart chrony
+
+    - name: Order gateway unit enabled
+      ansible.builtin.systemd:
+        name: order-gateway
+        enabled: true
+
+  handlers:
+    - name: restart matching engine
+      ansible.builtin.systemd: { name: matching-engine, state: restarted }
+    - name: restart chrony
+      ansible.builtin.systemd: { name: chrony, state: restarted }
