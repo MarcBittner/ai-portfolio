@@ -18,7 +18,10 @@ MIN_SIMILARITY = 0.3
 
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 _WORD = re.compile(r"[a-z][a-z'-]*")
-_STOP = frozenset("a an and are as at be by for from in is it of on or our so that the this to we with you your".split())
+_STOP = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "in", "is", "it",
+    "of", "on", "or", "our", "so", "that", "the", "this", "to", "we", "with", "you", "your",
+})
 _SLOT = re.compile(r"\{(\d+)\}")
 
 
@@ -52,7 +55,7 @@ def _templated(original: str, wording: str) -> str | None:
         order.setdefault(n, len(order))
     if set(_NUM.findall(wording)) - set(order):
         return None
-    return _NUM.sub(lambda m: "{%d}" % order[m[0]], wording)
+    return _NUM.sub(lambda m: f"{{{order[m[0]]}}}", wording)
 
 
 class Desk:
