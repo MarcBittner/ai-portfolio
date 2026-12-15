@@ -40,20 +40,23 @@ jobs:
             CONTAINER=$name
             echo "CONTAINER=$name" >> "$GITHUB_ENV"
             docker build -t "$name" .
-            docker run -d --name "$name" -p 8099:8080 -e PORT=8080 --read-only --tmpfs /tmp:size=64m --cap-drop ALL "$name"
+            docker run -d --name "$name" -p 127.0.0.1::8080 -e PORT=8080 --read-only --tmpfs /tmp:size=64m --cap-drop ALL "$name"
+            HOSTPORT=$(docker port "$name" 8080/tcp | head -1 | sed 's/.*://')
           elif [ -f go.mod ]; then
+            HOSTPORT=8099
             go build -o "$RUNNER_TEMP/app" ./cmd/marketplace
             PORT=8099 "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 &
           else
+            HOSTPORT=8099
             pip install -q -e .
             mod=$(sed -n 's/.*uvicorn \([a-z0-9_.]*:app\).*/\1/p' Dockerfile | head -1)
             PYTHONPATH=src PORT=8099 uvicorn "$mod" --host 127.0.0.1 --port 8099 > "$RUNNER_TEMP/app.log" 2>&1 &
           fi
           trap 'pkill -P $$ || true; [ -z "${CONTAINER:-}" ] || docker rm -f "$CONTAINER" >/dev/null 2>&1 || true' EXIT
-          for i in $(seq 1 90); do curl -fs http://127.0.0.1:8099/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:8099/health || { cat "$RUNNER_TEMP/app.log"; [ -z "${CONTAINER:-}" ] || docker logs "$CONTAINER"; exit 1; }
+          for i in $(seq 1 90); do curl -fs http://127.0.0.1:$HOSTPORT/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:$HOSTPORT/health || { cat "$RUNNER_TEMP/app.log"; [ -z "${CONTAINER:-}" ] || docker logs "$CONTAINER"; exit 1; }
           cd "$GITHUB_WORKSPACE"
-          rc=0; timeout 200 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:8099 "verify/$SLUG" || rc=$?
+          rc=0; timeout 200 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:$HOSTPORT "verify/$SLUG" || rc=$?
           if [ -n "${CONTAINER:-}" ]; then docker logs --tail 40 "$CONTAINER" > "verify/$SLUG/app.log.tail" 2>&1 || true; else tail -40 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true; fi
           exit $rc
       - name: Remove container
