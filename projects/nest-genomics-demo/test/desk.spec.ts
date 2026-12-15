@@ -198,7 +198,9 @@ describe('FHIR DiagnosticReport', () => {
   it('rejects a malformed report (the validator can fail)', () => {
     const v = validate();
     expect(v({ resourceType: 'DiagnosticReport', status: 'not-a-status', code: { text: 'x' } })).toBe(false);
-    expect(v({ resourceType: 'DiagnosticReport', code: { text: 'x' } })).toBe(false);
+    expect(v({ resourceType: 'DiagnosticReport', status: 'final' })).toBe(false);
+    expect(v({ resourceType: 'DiagnosticReport', code: { text: 'x' }, notAField: 1 })).toBe(false);
+    expect(v({ resourceType: 'DiagnosticReport', code: { text: 'x' }, status: 'final' })).toBe(true);
   });
 });
 
