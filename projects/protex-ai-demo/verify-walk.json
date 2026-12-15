@@ -1,11 +1,12 @@
 {
   "company": "Protex AI",
+  "wait_ms": 3000,
   "steps": [
     {"kind": "screen", "selector": "[data-tab=fleet]"},
     {"kind": "action", "selector": "tr[data-site=US-E-04]"},
     {"kind": "screen", "selector": "[data-tab=rollout]"},
-    {"kind": "action", "selector": "#b-start", "wait_ms": 3000},
-    {"kind": "action", "selector": "#b-summary", "wait_ms": 1500},
+    {"kind": "action", "selector": "#b-start"},
+    {"kind": "action", "selector": "#b-summary"},
     {"kind": "screen", "selector": "[data-tab=residency]"},
     {"kind": "action", "selector": "#b-misplace"}
   ]
