@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pocketsuite-demo: deposit to payout</title>
+<style>
+:root{--bg:#f6f4ef;--ink:#1d2a2e;--mut:#66757a;--card:#fff;--line:#e2ddd2;--acc:#0f6b5c;--bad:#b3261e;--warn:#a15c00;--ok:#1b7a3d}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 22px;background:var(--ink);color:#fff;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header small{color:#b9c6c9}
+header button{margin-left:auto}
+nav{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid var(--line);background:#fff}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut)}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:18px 22px;max-width:1180px;margin:auto}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h2{font-size:15px;margin:0 0 4px}.lede{color:var(--mut);margin:0 0 10px}
+button.b,header button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.b.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button.b.red{background:var(--bad)}
+button.b:disabled{opacity:.5}
+select,input{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#eee}
+.p-succeeded,.p-deposit_paid,.p-applied,.p-sent,.p-release,.p-completed,.p-applied_from_deferred{background:#dff3e5;color:var(--ok)}
+.p-duplicate_ignored,.p-ignored_state,.p-suppressed_duplicate,.p-deferred_out_of_order,.p-processing,.p-booked{background:#fff1d6;color:var(--warn)}
+.p-hold,.p-disputed,.p-refunded,.p-cancelled,.p-rejected_amount_mismatch{background:#fbe0de;color:var(--bad)}
+.out{background:#10191b;color:#d6f5ec;border-radius:8px;padding:10px 12px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;min-height:48px;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.bar{height:8px;background:#e8e4da;border-radius:4px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--acc)}
+.bar.hot i{background:var(--bad)}
+.big{font-size:26px;font-weight:700}
+.neg{color:var(--bad)}.mut{color:var(--mut)}
+.entry{border-left:3px solid var(--acc);padding:2px 8px;margin:6px 0;font-size:12px}
+.entry.adjustment{border-color:var(--warn);background:#fff8e8}
+</style>
+</head>
+<body>
+<header>
+  <h1>PocketSuite money path <small>deposit to payout for a solo pro. Synthetic data, invented names and prices.</small></h1>
+  <small id="clock"></small>
+  <button id="reset">Reset demo data</button>
+</header>
+<nav>
+  <button data-tab="booking" class="on">1 Booking and deposit</button>
+  <button data-tab="webhooks">2 Webhook chaos and reconciliation</button>
+  <button data-tab="risk">3 Risk and payout</button>
+</nav>
+<main>
+
+<section id="booking" data-screen="booking" class="on">
+  <div class="grid">
+    <div class="card">
+      <h2>Book a groom</h2>
+      <p class="lede">A 25% deposit is due at booking. Cancel inside 24 hours and the deposit is kept as the fee.</p>
+      <div class="row"><select id="b-client"></select></div>
+      <div class="row"><select id="b-service"></select><input id="b-start" value="2026-12-22T10:00" size="16"></div>
+      <div class="row"><button class="b" id="b-go">Book</button></div>
+      <div class="out" id="b-out">Booked appointments appear below with a deposit due.</div>
+    </div>
+    <div class="card">
+      <h2>Pay the deposit on a flaky connection</h2>
+      <p class="lede">Every Pay request carries an Idempotency-Key. A double-tap sends the same key twice at once.</p>
+      <div class="row"><select id="p-appt"></select></div>
+      <div class="row">
+        <button class="b" id="p-once">Pay deposit</button>
+        <button class="b alt" id="p-double">Double-tap Pay</button>
+        <button class="b alt" id="p-new">Tap again with a new key</button>
+      </div>
+      <div class="out" id="p-out">Pick an unpaid appointment.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Schedule</h2>
+    <p class="lede">Cancelling is a ledger event: inside the window the deposit becomes the pro's fee; outside it is refunded.</p>
+    <div id="schedule"></div>
+    <div class="out" id="c-out">Cancel an appointment to see the policy applied.</div>
+  </div>
+</section>
+
+<section id="webhooks" data-screen="webhooks">
+  <div class="grid">
+    <div class="card">
+      <h2>Send processor chaos</h2>
+      <p class="lede">Each button creates a fresh charge and delivers its signed events in a hostile order.</p>
+      <div class="row">
+        <button class="b" data-chaos="duplicate">Duplicate x3</button>
+        <button class="b" data-chaos="out_of_order">Refund before charge</button>
+        <button class="b" data-chaos="delayed_dispute">Dispute before charge</button>
+        <button class="b" data-chaos="storm">Storm</button>
+      </div>
+      <div id="chaos-result" class="mut">No chaos sent yet.</div>
+    </div>
+    <div class="card">
+      <h2>Ledger</h2>
+      <div id="tb"></div>
+      <div id="balances"></div>
+    </div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h2>Reconcile against the processor statement</h2>
+      <p class="lede">The statement is the processor's own record. A gap is repaired by an adjusting entry, never an edit.</p>
+      <div id="recon"></div>
+      <div class="row">
+        <button class="b" id="r-repair">Repair with adjusting entry</button>
+        <button class="b alt" id="r-late">Deliver the late webhook now</button>
+        <button class="b alt" id="r-check">Re-check</button>
+      </div>
+      <div class="out" id="r-out">Replaying the late webhook after repair must change nothing.</div>
+    </div>
+    <div class="card">
+      <h2>Webhook deliveries</h2>
+      <div id="deliveries" style="max-height:340px;overflow:auto"></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2>Journal (append-only)</h2>
+    <div id="journal" style="max-height:360px;overflow:auto"></div>
+  </div>
+</section>
+
+<section id="risk" data-screen="risk">
+  <div class="grid" id="merchants"></div>
+  <div class="card" style="margin-top:16px">
+    <h2>Appointment reminders</h2>
+    <p class="lede">Reminder texts for the next 48 hours. Running the job twice must not text anyone twice.</p>
+    <div class="row"><button class="b" id="sms-run">Run reminder job</button><span id="sms-sum" class="mut"></span></div>
+    <div id="sms-log"></div>
+  </div>
+</section>
+
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const money = c => (c < 0 ? "-" : "") + "$" + (Math.abs(c) / 100).toFixed(2);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pill = s => `<span class="pill p-${esc(s)}">${esc(s)}</span>`;
+async function api(method, path, headers) {
+  const r = await fetch(path, {method, headers: headers || {}});
+  let body = null; try { body = await r.json(); } catch (e) {}
+  return {status: r.status, body};
+}
+const show = (el, v) => { el.textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2); };
+let OV = null, keySeq = 0;
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+  refresh();
+});
+$("#reset").onclick = async () => { await api("POST", "/api/reset"); await refresh(true); };
+
+async function loadOverview() {
+  OV = (await api("GET", "/api/overview")).body;
+  $("#clock").textContent = "demo clock " + OV.now.replace("T", " ");
+  if (!$("#b-client").options.length) {
+    $("#b-client").innerHTML = OV.clients.map(c => `<option value="${c.id}">${esc(c.name)} (${esc(c.pet)})</option>`).join("");
+    $("#b-service").innerHTML = OV.services.map(s => `<option value="${s.key}">${esc(s.label)} ${money(s.price_cents)} (deposit ${money(s.deposit_cents)})</option>`).join("");
+  }
+}
+
+async function loadSchedule() {
+  const rows = (await api("GET", "/api/appointments?merchant_id=1")).body.appointments;
+  const open = rows.filter(a => ["booked", "deposit_paid"].includes(a.status) && a.start_ts > OV.now).reverse();
+  const sel = $("#p-appt"), keep = sel.value;
+  sel.innerHTML = open.filter(a => a.status === "booked" || a.payment_status).map(a =>
+    `<option value="${a.id}">#${a.id} ${esc(a.client)} ${a.start_ts.replace("T", " ")} ${esc(a.status)}</option>`).join("");
+  if (keep) sel.value = keep;
+  $("#schedule").innerHTML = `<table><tr><th>#</th><th>When</th><th>Client</th><th>Service</th><th>Deposit</th><th>Status</th><th>Payment</th><th></th></tr>` +
+    open.slice(0, 14).map(a => `<tr><td>${a.id}</td><td>${a.start_ts.replace("T", " ")}</td><td>${esc(a.client)} (${esc(a.pet)})</td>
+    <td>${esc(a.service_label)}</td><td>${money(a.deposit_cents)}</td><td>${pill(a.status)}</td><td>${a.payment_status ? pill(a.payment_status) : '<span class="mut">none</span>'}</td>
+    <td><button class="b alt" data-cancel="${a.id}">Cancel</button></td></tr>`).join("") + "</table>";
+  document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = async () => {
+    const r = await api("POST", `/api/appointments/${b.dataset.cancel}/cancel`);
+    if (r.status !== 200) return show($("#c-out"), r.body);
+    const p = r.body.policy;
+    show($("#c-out"), `Appointment #${r.body.appointment.id} cancelled ${p.hours_until_start}h before start (window ${p.window_hours}h).\n` +
+      (p.inside_window ? `Inside the window: ${money(r.body.fee_cents)} deposit kept as the cancellation fee.` :
+        r.body.refund_cents ? `Outside the window: ${money(r.body.refund_cents)} refunded.` : "No deposit was paid: nothing to move."));
+    refresh();
+  });
+}
+
+$("#b-go").onclick = async () => {
+  const r = await fetch("/api/bookings", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({client_id: +$("#b-client").value, service: $("#b-service").value, start: $("#b-start").value})});
+  const b = await r.json();
+  show($("#b-out"), r.status === 201 ? `Booked #${b.id}: ${b.service_label} for ${b.client} at ${b.start_ts}. Deposit due ${money(b.deposit_cents)}.` : b);
+  await loadSchedule();
+  if (r.status === 201) $("#p-appt").value = b.id;
+};
+const payReq = (id, key) => api("POST", `/api/appointments/${id}/pay`, {"Idempotency-Key": key});
+const summ = r => `${r.status} ${r.body.error || "paid"}  replayed=${r.body.replayed}  payment=${r.body.payment ? r.body.payment.processor_ref + " " + r.body.payment.status : "-"}  charges_for_appointment=${r.body.charges_for_appointment}`;
+$("#p-once").onclick = async () => {
+  const id = $("#p-appt").value; if (!id) return;
+  show($("#p-out"), summ(await payReq(id, `ui-${id}-${Date.now()}-${keySeq++}`))); refresh();
+};
+$("#p-double").onclick = async () => {
+  const id = $("#p-appt").value; if (!id) return;
+  const key = `ui-${id}-${Date.now()}-${keySeq++}`;
+  const [a, b] = await Promise.all([payReq(id, key), payReq(id, key)]);
+  show($("#p-out"), `Idempotency-Key ${key}\ntap 1: ${summ(a)}\ntap 2: ${summ(b)}\n` +
+    (a.body.payment && b.body.payment && a.body.payment.id === b.body.payment.id ? "Same payment id on both taps: one charge." : ""));
+  refresh();
+};
+$("#p-new").onclick = async () => {
+  const id = $("#p-appt").value; if (!id) return;
+  show($("#p-out"), summ(await payReq(id, `ui-${id}-${Date.now()}-${keySeq++}`))); refresh();
+};
+
+document.querySelectorAll("[data-chaos]").forEach(b => b.onclick = async () => {
+  const r = (await api("POST", `/api/chaos/${b.dataset.chaos}`)).body;
+  $("#chaos-result").innerHTML = `<table><tr><th>#</th><th>Event</th><th>Outcome</th><th>Why</th></tr>` +
+    r.deliveries.map((d, i) => `<tr><td>${i + 1}</td><td>${esc(d.type)}</td><td>${pill(d.outcome)}</td><td>${esc(d.detail)}</td></tr>`).join("") +
+    `</table><p>${esc(r.processor_ref)} ended <b>${esc(r.payment.status)}</b>. Trial balance ${r.trial_balance.balanced ? "balanced" : "UNBALANCED"} (${money(r.trial_balance.debits)} = ${money(r.trial_balance.credits)}).</p>`;
+  refresh();
+});
+
+async function loadWebhooks() {
+  const [lg, rc, dv] = await Promise.all([api("GET", "/api/ledger"), api("GET", "/api/reconcile"), api("GET", "/api/deliveries?limit=40")]);
+  const L = lg.body, R = rc.body;
+  $("#tb").innerHTML = `<div class="big ${L.trial_balance.balanced ? "" : "neg"}">${L.trial_balance.balanced ? "Balanced" : "UNBALANCED"}</div>
+    <div class="mut">debits ${money(L.trial_balance.debits)} = credits ${money(L.trial_balance.credits)}</div>`;
+  $("#balances").innerHTML = "<table>" + Object.entries(L.balances).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${v >= 0 ? "Dr " + money(v) : "Cr " + money(-v)}</td></tr>`).join("") + "</table>";
+  $("#recon").innerHTML = `<p><b>${R.clean ? "Clean" : R.gaps.length + " gap(s)"}</b>: statement net ${money(R.statement_net_cents)} vs ledger clearing ${money(R.ledger_clearing_cents)} (difference ${money(R.difference_cents)})</p>` +
+    (R.gaps.length ? "<table><tr><th>Statement line</th><th>Charge</th><th>Amount</th><th>Issue</th></tr>" + R.gaps.map(g =>
+      `<tr><td>${g.line_id} ${esc(g.type)}</td><td>${esc(g.processor_ref)}</td><td>${money(g.amount_cents)}</td><td>${esc(g.issue)}<br><span class="mut">${esc(g.repair)}</span></td></tr>`).join("") + "</table>" : "");
+  window.GAP = R.gaps[0] ? R.gaps[0].processor_ref : window.GAP;
+  $("#deliveries").innerHTML = "<table><tr><th>Event</th><th>Outcome</th></tr>" + dv.body.deliveries.map(d =>
+    `<tr><td>${esc(d.event_id)}<br><span class="mut">${esc(d.type)}</span></td><td>${pill(d.outcome)}</td></tr>`).join("") + "</table>";
+  $("#journal").innerHTML = L.journal.map(j => `<div class="entry ${esc(j.kind)}"><b>#${j.id} ${esc(j.leg)}</b> <span class="mut">${esc(j.kind)} ${esc(j.ts)}</span> ${esc(j.memo)}<br>` +
+    j.lines.map(l => `${esc(l.account)} ${l.debit ? "Dr " + money(l.debit) : "Cr " + money(l.credit)}`).join(" / ") + "</div>").join("");
+}
+$("#r-repair").onclick = async () => {
+  const r = (await api("POST", "/api/reconcile/repair")).body;
+  show($("#r-out"), r.adjustments.length ? "Posted adjusting entries:\n" + r.adjustments.map(a => `  ${a.type} ${a.processor_ref} ${money(a.amount_cents)}`).join("\n") + `\nReconciliation clean: ${r.after.clean}` : "Nothing to repair.");
+  refresh();
+};
+$("#r-late").onclick = async () => {
+  if (!window.GAP) return show($("#r-out"), "No gap ref remembered yet: re-check first.");
+  const r = (await api("POST", `/api/reconcile/late-webhook/${window.GAP}`)).body;
+  show($("#r-out"), `Late webhook for ${window.GAP}: ${r.delivery.outcome}. Ledger ${r.trial_balance.balanced ? "still balanced" : "UNBALANCED"}.`);
+  refresh();
+};
+$("#r-check").onclick = () => refresh();
+
+async function loadRisk() {
+  const out = [];
+  for (const m of OV.merchants) {
+    const a = (await api("GET", `/api/merchants/${m.id}/risk`)).body;
+    out.push(riskCard(m, a));
+  }
+  $("#merchants").innerHTML = out.join("");
+  document.querySelectorAll("[data-payout]").forEach(b => b.onclick = async () => {
+    const r = (await api("POST", `/api/merchants/${b.dataset.payout}/payout`)).body;
+    $(`#po-${b.dataset.payout}`).textContent = `${r.payout.status.toUpperCase()} ${money(r.payout.amount_cents)}${r.replayed ? " (already released today: no second payout)" : ""}\n\n${r.note}`;
+    refresh();
+  });
+  document.querySelectorAll("[data-whatif]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.whatif;
+    const d = $(`#wd-${id}`).value, c = $(`#wc-${id}`).value;
+    const q = new URLSearchParams(); if (d !== "") q.set("whatif_disputes", d); if (c !== "") q.set("whatif_charges_24h", c);
+    const a = (await api("GET", `/api/merchants/${id}/risk?${q}`)).body;
+    $(`#wi-${id}`).textContent = `What if: score ${a.score}, decision ${a.decision.toUpperCase()} (hold at ${a.hold_at}). Same inputs always give the same answer.`;
+  });
+}
+function riskCard(m, a) {
+  return `<div class="card" data-merchant="${m.id}"><h2>${esc(m.business)} ${pill(a.decision)}</h2>
+    <p class="lede">${esc(m.name)}, signed up ${esc(m.signup_day)}. Available to pay out ${money(a.available_cents)}.</p>
+    <div class="big">${a.score} <span class="mut" style="font-size:14px">of ${a.hold_at} hold line</span></div>
+    ${a.reasons.map(r => `<div><b>${esc(r.label)}</b>: ${r.value}${esc(r.unit)}${r.threshold ? ` (tier at ${r.threshold}${r.unit === "%" ? " as share" : ""})` : ""} <b>+${r.points}</b>
+      <div class="bar ${r.points >= 30 ? "hot" : ""}"><i style="width:${Math.min(r.points * 2.5, 100)}%"></i></div></div>`).join("")}
+    <div class="row"><button class="b" data-payout="${m.id}">Run payout</button>
+      <span class="mut">what if</span> disputes <input id="wd-${m.id}" size="2" placeholder="${a.signals.disputes}"> charges 24h <input id="wc-${m.id}" size="2" placeholder="${a.signals.charges_24h}">
+      <button class="b alt" data-whatif="${m.id}">Score it</button></div>
+    <div class="mut" id="wi-${m.id}"></div>
+    <div class="out" id="po-${m.id}">${esc(a.note)}</div></div>`;
+}
+
+async function loadSms() {
+  const l = (await api("GET", "/api/reminders")).body.log;
+  $("#sms-log").innerHTML = l.length ? "<table><tr><th>Client</th><th>Appointment</th><th>Result</th></tr>" + l.map(s =>
+    `<tr><td>${esc(s.client)} (${esc(s.pet)})</td><td>${esc(s.start_ts.replace("T", " "))}</td><td>${pill(s.status)}</td></tr>`).join("") + "</table>" : '<span class="mut">No texts yet.</span>';
+}
+$("#sms-run").onclick = async () => {
+  const r = (await api("POST", "/api/reminders/run")).body;
+  $("#sms-sum").textContent = `due ${r.due}, sent ${r.sent}, suppressed duplicates ${r.suppressed}`;
+  loadSms();
+};
+
+async function refresh(full) {
+  await loadOverview();
+  const tab = document.querySelector("nav button.on").dataset.tab;
+  if (full) { $("#chaos-result").textContent = "No chaos sent yet."; show($("#p-out"), "Pick an unpaid appointment."); }
+  if (tab === "booking") await loadSchedule();
+  if (tab === "webhooks") await loadWebhooks();
+  if (tab === "risk") { await loadRisk(); await loadSms(); }
+}
+refresh();
+</script>
+</body>
+</html>
