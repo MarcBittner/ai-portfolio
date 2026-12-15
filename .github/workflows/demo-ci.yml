@@ -1,0 +1,40 @@
+name: demo-ci
+on:
+  push:
+    branches: ["demo/**"]
+  workflow_dispatch:
+    inputs:
+      project:
+        description: projects/<name> to test
+        required: true
+
+concurrency:
+  group: demo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Test the demo project(s) this branch changes
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          if [ -n "$PROJECT" ]; then ps="$PROJECT"; else
+            ps=$(git diff --name-only origin/main...HEAD -- 'projects/*-demo/*' | cut -d/ -f2 | sort -u)
+          fi
+          [ -n "$ps" ] || { echo "no demo project changed"; exit 0; }
+          failed=""
+          for p in $ps; do
+            echo "::group::$p"
+            ( cd "projects/$p" && python -m venv "$RUNNER_TEMP/v-$p" && . "$RUNNER_TEMP/v-$p/bin/activate" \
+              && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
