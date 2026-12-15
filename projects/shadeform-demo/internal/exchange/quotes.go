@@ -34,13 +34,13 @@ type Decline struct {
 }
 
 type QuoteRequest struct {
-	ID       string       `json:"id"`
-	Input    QuoteInput   `json:"input"`
-	Quotes   []Quote      `json:"quotes"`
-	Declines []Decline    `json:"declines"`
-	Best     string       `json:"best_provider_id"`
-	Accepted string       `json:"accepted_provider_id"`
-	Fanout   int          `json:"providers_asked"`
+	ID       string     `json:"id"`
+	Input    QuoteInput `json:"input"`
+	Quotes   []Quote    `json:"quotes"`
+	Declines []Decline  `json:"declines"`
+	Best     string     `json:"best_provider_id"`
+	Accepted string     `json:"accepted_provider_id"`
+	Fanout   int        `json:"providers_asked"`
 }
 
 type Scenario struct {
