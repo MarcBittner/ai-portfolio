@@ -20,6 +20,8 @@ jobs:
       matrix: ${{ steps.m.outputs.matrix }}
       any: ${{ steps.m.outputs.any }}
     steps:
+      - name: Clear root-owned leftovers in the workspace
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine sh -c 'rm -rf /w/* /w/.[!.]* 2>/dev/null; true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -55,6 +57,8 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
     steps:
+      - name: Clear root-owned leftovers in the workspace
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine sh -c 'rm -rf /w/* /w/.[!.]* 2>/dev/null; true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -144,3 +148,6 @@ jobs:
             done
           fi
           if [ "$failed" != 0 ]; then echo "::error::failed: $P"; exit 1; fi
+      - name: Hand the workspace back to the runner user
+        if: always()
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine chown -R "$(id -u):$(id -g)" /w
