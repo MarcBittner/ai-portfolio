@@ -18,7 +18,8 @@ async function connect(url: string): Promise<MongoClient> {
 }
 
 async function main(): Promise<void> {
-  const url = process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017';
+  const url = process.env.MONGO_URL;
+  if (!url) throw new Error('MONGO_URL is required');
   const client = await connect(url);
   const db = client.db(process.env.MONGO_DB ?? 'coinrule_demo');
   if (process.env.MONGO_RESET !== '0') await db.dropDatabase();
