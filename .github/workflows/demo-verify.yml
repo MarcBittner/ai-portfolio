@@ -23,8 +23,8 @@ jobs:
           python -m venv "$RUNNER_TEMP/v"
           "$RUNNER_TEMP/v/bin/pip" install -q playwright
           time "$RUNNER_TEMP/v/bin/playwright" install chromium
-      - name: Install and boot the app
-        timeout-minutes: 3
+      - name: Boot the app and walk it
+        timeout-minutes: 5
         env:
           SLUG: ${{ matrix.slug }}
         run: |
@@ -33,23 +33,18 @@ jobs:
           cd projects/$SLUG
           if [ -f go.mod ]; then
             go build -o "$RUNNER_TEMP/app" ./cmd/marketplace
-            PORT=8099 setsid nohup "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 < /dev/null &
+            PORT=8099 "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 &
           else
             pip install -q -e .
-            mod=$(sed -n 's/.*uvicorn \([a-z0-9_]*:app\).*/\1/p' Dockerfile | head -1)
-            PYTHONPATH=src PORT=8099 setsid nohup uvicorn "$mod" --host 127.0.0.1 --port 8099 > "$RUNNER_TEMP/app.log" 2>&1 < /dev/null &
+            mod=$(sed -n 's/.*uvicorn \([a-z0-9_.]*:app\).*/\1/p' Dockerfile | head -1)
+            PYTHONPATH=src PORT=8099 uvicorn "$mod" --host 127.0.0.1 --port 8099 > "$RUNNER_TEMP/app.log" 2>&1 &
           fi
+          trap 'pkill -P $$ || true' EXIT
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8099/health && break; sleep 1; done
           curl -fs http://127.0.0.1:8099/health || { cat "$RUNNER_TEMP/app.log"; exit 1; }
-      - name: Walk
-        timeout-minutes: 3
-        env:
-          SLUG: ${{ matrix.slug }}
-        run: |
-          . "$RUNNER_TEMP/v/bin/activate"
-          rc=0; timeout 150 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:8099 "verify/$SLUG" || rc=$?
-          tail -30 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true
-          pkill -x uvicorn || true; pkill -x app || true
+          cd "$GITHUB_WORKSPACE"
+          rc=0; timeout 200 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:8099 "verify/$SLUG" || rc=$?
+          tail -40 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true
           exit $rc
       - uses: actions/upload-artifact@v4
         if: always()
