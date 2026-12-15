@@ -337,6 +337,7 @@ export function App() {
                   <button type="button" id="reviewer-required" onClick={() => setReviewer(required.name)}>
                     Sign as {required.name}
                   </button>
+                  {reviewer && <p className="who" data-t="signed">Signing as {reviewer}</p>}
                   <div className="row">
                     <button type="button" id="approve" className="primary" disabled={busy || !reviewer} onClick={() => doDecide("approve")}>
                       Approve
