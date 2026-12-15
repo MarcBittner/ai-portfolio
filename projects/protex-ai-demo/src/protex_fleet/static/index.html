@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet health and staged release console</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Edge-to-cloud fleet health and staged release console</h1>
+  <p class="sub">24 invented sites in 5 regions. All data on this page is synthetic. Illustrative console for a fleet of site edge devices plus a regional cloud.</p>
+</header>
+
+<aside class="try" id="try">
+  <strong>Try this (about 3 minutes)</strong>
+  <ol>
+    <li>Fleet: open a site with a fault tag (US-E-04 or AP-02) to see its 7-day charts.</li>
+    <li>Rollout: start release v2.14 and watch it halt at ring 2 and roll back by itself; then write the incident summary.</li>
+    <li>Residency: confirm the EU tile is green, then place an EU clip in a US bucket and watch it turn red.</li>
+  </ol>
+</aside>
+<aside class="ai" id="ai-note">
+  <strong>Where AI is used:</strong> only the incident summary text. A model writes the words when a gateway is reachable, otherwise a template does, and the page labels which.
+  <strong>Where tested code decides:</strong> the halt and rollback (burn-rate gate), the residency check and the cost anomaly flag. The guided path needs no model call.
+</aside>
+
+<nav>
+  <button data-tab="fleet" class="on">1 Fleet health</button>
+  <button data-tab="rollout">2 Staged rollout</button>
+  <button data-tab="residency">3 Residency and cost</button>
+</nav>
+
+<main>
+<section id="tab-fleet" data-t="fleet">
+  <h2>Per-region SLO</h2>
+  <p class="note">SLO: 99% of detection-to-signal events within 2 s over 7 days (an invented target). Burn rate is the last 6 hours against the error budget.</p>
+  <div id="tiles" class="tiles"></div>
+  <h2>Sites</h2>
+  <div id="faults" class="faults"></div>
+  <table id="sites"><thead><tr><th>Site</th><th>Region</th><th>Type</th><th>Streams up</th><th>CPU</th><th>GPU</th><th>p95 latency</th><th>Good events</th><th>Clip upload</th><th>Disk</th><th></th></tr></thead><tbody></tbody></table>
+  <div id="site-detail" class="detail" hidden></div>
+</section>
+
+<section id="tab-rollout" data-t="rollout" hidden>
+  <h2>Release console</h2>
+  <p class="note">Fleet runs v2.13. Each ring bakes for 6 simulated hours and the gate decides. <span class="tag">Rules engine (no model)</span> halts the rollout when burn rate is at least 2.0x.</p>
+  <div class="row">
+    <label>Release <select id="rel"></select></label>
+    <button id="b-start" class="primary">Start rollout</button>
+    <button id="b-summary" disabled>Write incident summary</button>
+  </div>
+  <div id="rings" class="rings"></div>
+  <ol id="timeline" class="timeline"></ol>
+  <div id="evidence" class="evidence" hidden></div>
+  <div id="summary" class="summary" hidden></div>
+  <h2>Pipeline files</h2>
+  <p class="note">Shown for review, never applied. The Terraform covers Lambda, S3 and CloudWatch.</p>
+  <div class="row"><button data-file="terraform">Terraform (AWS)</button><button data-file="workflow">GitHub Actions workflow</button></div>
+  <pre id="filebox" hidden></pre>
+</section>
+
+<section id="tab-residency" data-t="residency" hidden>
+  <h2>Data residency</h2>
+  <div id="res-tile" class="tile big"></div>
+  <p class="note">Rule: clips from EU sites must be stored in an EU-region bucket.</p>
+  <div class="row"><button id="b-misplace">Place an EU clip in a US bucket</button><button id="b-reset">Reset this session</button></div>
+  <table id="buckets"><thead><tr><th>Bucket</th><th>Region</th><th>Clips</th></tr></thead><tbody></tbody></table>
+  <ul id="violations"></ul>
+  <h2>Cloud cost by region</h2>
+  <p class="note">Invented figures in USD per day. A day is flagged when it is more than 1.5x the region's median day.</p>
+  <div id="cost"></div>
+</section>
+</main>
+
+<footer>Independent portfolio demo built for Protex AI; not affiliated with Protex AI and not their product.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
