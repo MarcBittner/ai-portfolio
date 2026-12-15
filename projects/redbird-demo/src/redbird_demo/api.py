@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse
 
 from . import engine, fixtures, targets
 from .service import Session, plan_summary, store
@@ -77,9 +77,10 @@ def release_slo(rid: str, s: SessionDep) -> dict:
 
 
 @app.post("/api/releases/{rid}/promote")
-def promote(rid: str, s: SessionDep) -> JSONResponse:
+def promote(rid: str, response: Response, s: SessionDep) -> dict:
     code, body = s.promote(rid)
-    return JSONResponse(body, status_code=code)
+    response.status_code = code
+    return body
 
 
 @app.get("/api/targets")
