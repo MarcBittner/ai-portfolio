@@ -39,6 +39,7 @@ export function fhirValidator(): ValidateFunction {
   if (validator) return validator;
   const schema = JSON.parse(readFileSync(join(__dirname, 'fhir', 'fhir.schema.json'), 'utf8'));
   delete schema.$schema;
+  delete schema.id;
   const ajv = new Ajv({ strict: false, validateFormats: false, unicodeRegExp: false, allErrors: true });
   ajv.addSchema(schema, 'fhir');
   const v = ajv.getSchema('fhir#/definitions/DiagnosticReport');
