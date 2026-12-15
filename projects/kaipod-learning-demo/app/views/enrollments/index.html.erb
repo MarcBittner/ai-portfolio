@@ -1,0 +1,51 @@
+<h1>Winter 2027 applications</h1>
+<p class="lede">The back office of a fictional microschool. Code checks every application against four rules. A director decides each flag, and nothing is approved while a flag is open.</p>
+
+<div class="card try" data-t="try">
+  <strong>Try this (about three minutes)</strong>
+  <ol>
+    <li>The first flagged application, Maya Okafor, is already open on the right: rules R1 and R3 are open and Approve is disabled.</li>
+    <li>Open <%= link_to "Classes", cohorts_path %>, then Explorers (6 of 6 seats). Enroll a seventh student and see the waitlist position, then withdraw a student and watch the next family promoted live.</li>
+    <li>Open <%= link_to "Hotwire Native screens", "/configurations/ios_v1" %> at phone width to see the path configuration.</li>
+  </ol>
+</div>
+
+<div class="card strip" data-t="feedback">
+  <strong>Customer feedback to shipped feature</strong>
+  <blockquote>&ldquo;When a seat opens I call the next family myself, and then I forget who I already called.&rdquo; <small>Director Amara Lindqvist, Harbor Light (fictional)</small></blockquote>
+  <p>Shipped as a waitlist with automatic promotion, an audit row for every move and a notice the director edits before it goes. <%= link_to "Read the changelog entry", changelog_path %>.</p>
+</div>
+
+<div class="cohorts">
+  <% @cohorts.each do |c| %>
+    <div class="card"><strong><%= c.name %></strong> ages <%= c.min_age %>&ndash;<%= c.max_age %><br>
+      <%= c.seats_taken %> of <%= c.seats %> seats taken &middot; <%= money(c.monthly_cents) %>/month</div>
+  <% end %>
+</div>
+
+<div class="split">
+  <section>
+    <h2>In review (<%= @queue.size %>)</h2>
+    <table>
+      <% @queue.each do |e| %>
+        <tr>
+          <td><%= link_to e.student.name, enrollment_path(e), data: { turbo_frame: "detail" } %><br><small><%= e.cohort.name %> &middot; <%= e.student.family.name %></small></td>
+          <td><% e.flags.each do |f| %><span class="flag <%= f[:state] %>"><%= f[:rule] %></span><% end %></td>
+        </tr>
+      <% end %>
+    </table>
+    <h2>Decided</h2>
+    <table>
+      <% @decided.each do |e| %>
+        <tr><td><%= e.student.name %><br><small><%= e.cohort.name %></small></td><td><span class="<%= status_class(e.status) %>"><%= e.status %></span></td></tr>
+      <% end %>
+    </table>
+  </section>
+  <section>
+    <% if @application %>
+      <%= render "enrollments/detail", enrollment: @application, error: nil %>
+    <% else %>
+      <turbo-frame id="detail"><p class="muted">Pick an application on the left.</p></turbo-frame>
+    <% end %>
+  </section>
+</div>

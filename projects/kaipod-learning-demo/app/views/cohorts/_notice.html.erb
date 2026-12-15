@@ -1,0 +1,12 @@
+<div id="notice-<%= entry.id %>" class="card" data-t="notice">
+  <strong>Notice to the <%= entry.family.name %> family</strong> <span class="pill approved">promoted</span>
+  <% if entry.sent? %><span class="pill">marked sent</span><% end %>
+  <% label = { "model" => "Words drafted by a model; names and numbers checked by code.", "director" => "Words edited by the director." }.fetch(entry.notice_source, "Template draft (no model). Code made the promotion decision.") %>
+  <p class="muted"><%= label %></p>
+  <%= form_with url: waitlist_entry_path(entry), method: :patch do |f| %>
+    <%= text_area_tag :body, entry.notice_body, rows: 4, disabled: entry.sent?, "aria-label": "Notice text" %>
+    <%= f.submit "Save edits", disabled: entry.sent? %>
+  <% end %>
+  <%= button_to "Mark as sent", sent_waitlist_entry_path(entry), disabled: entry.sent?, data: { mark_sent: entry.id } %>
+  <% if entry.sent? %><p class="muted">Marked sent. Nothing leaves this demo.</p><% end %>
+</div>

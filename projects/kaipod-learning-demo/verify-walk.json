@@ -1,0 +1,17 @@
+{
+  "company": "KaiPod Learning",
+  "wait_ms": 1500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-t=gate]"},
+    {"kind": "screen", "selector": "[data-t=feedback]"},
+    {"kind": "goto", "path": "/cohorts/1"},
+    {"kind": "screen", "selector": "[data-t=class]"},
+    {"kind": "action", "selector": "#enroll-go"},
+    {"kind": "action", "selector": "[data-withdraw]"},
+    {"kind": "screen", "selector": "[data-t=notice]"},
+    {"kind": "action", "selector": "[data-mark-sent]"},
+    {"kind": "goto", "path": "/configurations/ios_v1"},
+    {"kind": "screen", "selector": "[data-t=mobile]"},
+    {"kind": "goto", "path": "/changelog"}
+  ]
+}

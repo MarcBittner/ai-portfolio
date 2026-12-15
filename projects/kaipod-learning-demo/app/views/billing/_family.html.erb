@@ -1,0 +1,16 @@
+<div id="family-<%= family.id %>" class="card">
+  <h2><%= family.name %> <small><%= family.students.map(&:name).join(", ") %></small></h2>
+  <p>Balance due: <strong class="<%= 'owed' if family.balance_cents.positive? %>"><%= money(family.balance_cents) %></strong></p>
+  <% if error %><p class="error"><%= error %></p><% end %>
+  <% if duplicate %><p class="ok">Replay recognised: key <code><%= key %></code> was already posted, nothing was credited twice.</p><% end %>
+  <table>
+    <% family.ledger_entries.sort_by(&:id).last(6).each do |e| %>
+      <tr><td><%= e.memo %></td><td class="num"><%= money(e.amount_cents) %></td></tr>
+    <% end %>
+  </table>
+  <%= form_with url: family_payments_path(family), class: "inline" do |form| %>
+    <%= form.text_field :amount, placeholder: "Amount", size: 8 %>
+    <%= form.text_field :key, value: "pay-#{family.name.downcase}-dec", size: 18 %>
+    <%= form.submit "Post payment" %>
+  <% end %>
+</div>
