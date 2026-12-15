@@ -152,13 +152,13 @@ function showInstance(in_, failed) {
   const render = (name) => el("div", { class: "card" + (name === chosen ? " chosen" : "") },
     el("h3", {}, name === "kubernetes" ? "Kubernetes adapter (batch/v1 Job)" : "Nomad adapter (batch job)", name === chosen ? " - scheduled here" : " - same spec, other scheduler"),
     el("pre", { "data-render": name }, in_.renders[name] || "(not rendered: no provider accepted the job)"));
+  const attempts = el("table", {},
+    el("thead", {}, el("tr", {}, ...["Offer", "Provider", "Outcome", "Why"].map((h) => el("th", {}, h)))),
+    el("tbody", {}, in_.attempts.map((a) => el("tr", {}, el("td", {}, a.offer_id), el("td", {}, a.provider), el("td", {}, pill(a.outcome)), el("td", {}, a.reason || "")))));
+  const machine = el("div", { class: "card", id: "state-machine" }, el("h3", {}, `Instance ${in_.id}: `, pill(in_.state), in_.fell_back ? " (after fallback)" : ""), timeline(in_.events));
+  const why = el("div", { class: "card" }, el("h3", {}, "Attempts"), attempts, failed ? el("p", { class: "msg err" }, "No provider could place this job.") : null);
   $("l-result").replaceChildren(
-    el("div", { class: "grid" },
-      el("div", { class: "card", id: "state-machine" }, el("h3", {}, `Instance ${in_.id}: `, pill(in_.state), in_.fell_back ? " (after fallback)" : ""), timeline(in_.events)),
-      el("div", { class: "card" }, el("h3", {}, "Attempts"),
-        el("table", {}, el("thead", {}, el("tr", {}, ...["Offer", "Provider", "Outcome", "Why"].map((h) => el("th", {}, h)))),
-          el("tbody", {}, in_.attempts.map((a) => el("tr", {}, el("td", {}, a.offer_id), el("td", {}, a.provider), el("td", {}, pill(a.outcome)), el("td", {}, a.reason || "")))))),
-        failed ? el("p", { class: "msg err" }, "No provider could place this job.") : null)),
+    el("div", { class: "grid" }, machine, why),
     el("div", { class: "grid", style: "margin-top:16px" }, render("kubernetes"), render("nomad")));
   $("l-cmds").replaceChildren(el("h3", {}, "As curl"), el("pre", { id: "curl" }, in_.curl), el("h3", {}, "As the CLI"), el("pre", { id: "cli" }, in_.cli));
 }
