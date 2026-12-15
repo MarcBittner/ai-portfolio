@@ -1,6 +1,10 @@
 name: demo-verify
 on:
   workflow_dispatch:
+    inputs:
+      slugs:
+        description: JSON list of project dir names under projects/
+        default: '["third-chair-demo","shadeform-demo","equipmentshare-demo","onechronos-demo","cyble-demo","luthor-demo","pocketsuite-demo","julius-demo"]'
 
 jobs:
   walk:
@@ -9,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slug: [third-chair-demo, shadeform-demo, equipmentshare-demo, onechronos-demo, cyble-demo, luthor-demo, pocketsuite-demo, julius-demo]
+        slug: ${{ fromJSON(inputs.slugs) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +35,13 @@ jobs:
           set -ex
           . "$RUNNER_TEMP/v/bin/activate"
           cd projects/$SLUG
-          if [ -f go.mod ]; then
+          if [ -f verify-walk.json ]; then
+            name="verify-$SLUG-$GITHUB_RUN_ID"
+            CONTAINER=$name
+            echo "CONTAINER=$name" >> "$GITHUB_ENV"
+            docker build -t "$name" .
+            docker run -d --name "$name" -p 8099:8080 -e PORT=8080 --read-only --tmpfs /tmp:size=64m --cap-drop ALL "$name"
+          elif [ -f go.mod ]; then
             go build -o "$RUNNER_TEMP/app" ./cmd/marketplace
             PORT=8099 "$RUNNER_TEMP/app" > "$RUNNER_TEMP/app.log" 2>&1 &
           else
@@ -39,13 +49,16 @@ jobs:
             mod=$(sed -n 's/.*uvicorn \([a-z0-9_.]*:app\).*/\1/p' Dockerfile | head -1)
             PYTHONPATH=src PORT=8099 uvicorn "$mod" --host 127.0.0.1 --port 8099 > "$RUNNER_TEMP/app.log" 2>&1 &
           fi
-          trap 'pkill -P $$ || true' EXIT
+          trap 'pkill -P $$ || true; [ -z "${CONTAINER:-}" ] || docker rm -f "$CONTAINER" >/dev/null 2>&1 || true' EXIT
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8099/health && break; sleep 1; done
-          curl -fs http://127.0.0.1:8099/health || { cat "$RUNNER_TEMP/app.log"; exit 1; }
+          curl -fs http://127.0.0.1:8099/health || { cat "$RUNNER_TEMP/app.log"; [ -z "${CONTAINER:-}" ] || docker logs "$CONTAINER"; exit 1; }
           cd "$GITHUB_WORKSPACE"
           rc=0; timeout 200 python scripts/demo-verify.py "$SLUG" http://127.0.0.1:8099 "verify/$SLUG" || rc=$?
-          tail -40 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true
+          if [ -n "${CONTAINER:-}" ]; then docker logs --tail 40 "$CONTAINER" > "verify/$SLUG/app.log.tail" 2>&1 || true; else tail -40 "$RUNNER_TEMP/app.log" > "verify/$SLUG/app.log.tail" || true; fi
           exit $rc
+      - name: Remove container
+        if: always()
+        run: '[ -z "${CONTAINER:-}" ] || docker rm -f "$CONTAINER" || true'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
