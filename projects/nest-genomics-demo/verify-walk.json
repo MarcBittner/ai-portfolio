@@ -1,0 +1,16 @@
+{
+  "company": "Nest Genomics",
+  "steps": [
+    { "kind": "screen", "selector": "[data-tab=triage]" },
+    { "kind": "action", "selector": "tr[data-unconsented]" },
+    { "kind": "screen", "selector": "[data-tab=order]" },
+    { "kind": "action", "selector": "#o-fail1" },
+    { "kind": "action", "selector": "#o-place" },
+    { "kind": "action", "selector": "#o-double" },
+    { "kind": "screen", "selector": "[data-tab=results]" },
+    { "kind": "action", "selector": "#w-result" },
+    { "kind": "action", "selector": "#w-dup" },
+    { "kind": "action", "selector": "#w-bad" },
+    { "kind": "action", "selector": ".repair-orphan" }
+  ]
+}

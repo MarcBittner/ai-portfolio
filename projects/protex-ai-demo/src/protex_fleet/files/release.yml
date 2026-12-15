@@ -1,0 +1,34 @@
+# Staged edge release pipeline (illustrative; not wired to any account).
+name: edge-release
+on:
+  workflow_dispatch:
+    inputs:
+      release: { description: "release tag, for example v2.14", required: true }
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t edge-agent:${{ inputs.release }} .
+      - run: docker run --rm edge-agent:${{ inputs.release }} --self-test
+
+  canary:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh --ring canary --release ${{ inputs.release }}
+      - run: ./gate.sh --bake-hours 6 --halt-burn 2.0   # exits non-zero to halt
+
+  twenty-percent:
+    needs: canary
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh --ring 20pct --release ${{ inputs.release }}
+      - run: ./gate.sh --bake-hours 6 --halt-burn 2.0 || ./rollback.sh --to previous
+
+  fleet:
+    needs: twenty-percent
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh --ring all --release ${{ inputs.release }}

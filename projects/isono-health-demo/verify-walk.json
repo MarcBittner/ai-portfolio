@@ -1,0 +1,49 @@
+{
+ "company": "iSono Health",
+ "steps": [
+  {
+   "kind": "screen",
+   "selector": "[data-tab=pipeline]"
+  },
+  {
+   "kind": "action",
+   "selector": "#b-corrupt"
+  },
+  {
+   "kind": "action",
+   "selector": "#b-offline"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-online=northgate]"
+  },
+  {
+   "kind": "action",
+   "selector": "#b-dup"
+  },
+  {
+   "kind": "screen",
+   "selector": "[data-tab=viewer]"
+  },
+  {
+   "kind": "action",
+   "selector": "#v-open"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-plane=coronal]"
+  },
+  {
+   "kind": "screen",
+   "selector": "[data-tab=ops]"
+  },
+  {
+   "kind": "action",
+   "selector": "#r-test"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-promote=v0.3]"
+  }
+ ]
+}
