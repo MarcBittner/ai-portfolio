@@ -1,0 +1,28 @@
+<%= turbo_stream_from "cohort_#{@cohort.id}" %>
+<div data-t="class">
+  <h1><%= @cohort.name %> class</h1>
+  <p class="lede">Ages <%= @cohort.min_age %>&ndash;<%= @cohort.max_age %>, <%= money(@cohort.monthly_cents) %>/month. All families and children here are synthetic.</p>
+
+  <div class="card try">
+    <strong>Try this</strong>
+    <ol>
+      <li>The class is full. Press <em>Enroll</em> to add a seventh student: the new family lands on the waitlist and gets a position.</li>
+      <li>Press <em>Withdraw</em> on any student. Code promotes the first eligible waitlisted family, the board updates over a Turbo Stream, and an audit row is appended.</li>
+      <li>Edit the family notice and press <em>Mark as sent</em>. Nothing leaves this demo.</li>
+    </ol>
+  </div>
+
+  <%= render "cohorts/board", cohort: @cohort %>
+
+  <h2>Enroll a student</h2>
+  <%= form_with url: enroll_cohort_path(@cohort), class: "inline wrap", id: "enroll-form" do |f| %>
+    <%= f.text_field :student_name, value: "Nora Whitfield", "aria-label": "Student name" %>
+    <%= f.text_field :family_name, value: "Whitfield", "aria-label": "Family name" %>
+    <%= f.number_field :age, value: 7, min: 3, max: 18, "aria-label": "Age" %>
+    <%= f.submit "Enroll", id: "enroll-go", class: "primary" %>
+  <% end %>
+  <p id="enroll-msg" class="muted"></p>
+
+  <h2>Family notices</h2>
+  <%= render "cohorts/notices", cohort: @cohort %>
+</div>

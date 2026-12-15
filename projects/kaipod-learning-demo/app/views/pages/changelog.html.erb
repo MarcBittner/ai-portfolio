@@ -1,0 +1,18 @@
+<h1>Changelog</h1>
+<p class="lede">The product-developer loop from the job description, shown on a synthetic school: a customer says what hurts, the feature ships, the audit log proves it works.</p>
+<div class="card" data-t="changelog">
+  <h2>Waitlist with automatic promotion</h2>
+  <p><span class="pill approved">merged</span> <small class="muted">fictional pull request, Harbor Light Ops, 12 December 2026</small></p>
+  <blockquote>&ldquo;When a seat opens I call the next family myself, and then I forget who I already called.&rdquo; <small>Director Amara Lindqvist (fictional)</small></blockquote>
+  <h3>What changed</h3>
+  <ul>
+    <li><code>WaitlistEntry</code> model: one row per waitlisted application, with position computed from the queue.</li>
+    <li><code>Waitlist</code> service: enroll, withdraw and promote inside a row lock on the class, so a seat is filled exactly once even if the action is repeated.</li>
+    <li>Turbo Stream broadcast on every change, so every open screen updates without a reload.</li>
+    <li>A hash-chained audit row for each withdrawal and promotion.</li>
+    <li>A family notice: a template draft, optionally reworded by a model. The director edits it and marks it sent. The model never decides who is promoted.</li>
+  </ul>
+  <h3>Tests</h3>
+  <p>Position 1 for the seventh student; promotion exactly once when withdrawal runs twice; the Turbo Stream broadcast; the audit chain still verifies; the notice edit never changes who was promoted.</p>
+</div>
+<p><%= link_to "Back to the back office", root_path %></p>

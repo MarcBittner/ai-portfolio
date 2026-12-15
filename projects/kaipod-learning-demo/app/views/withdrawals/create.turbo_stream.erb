@@ -1,0 +1,2 @@
+<%= turbo_stream.replace "board-#{@cohort.id}", partial: "cohorts/board", locals: { cohort: @cohort } %>
+<%= turbo_stream.replace "notices-#{@cohort.id}", partial: "cohorts/notices", locals: { cohort: @cohort } %>
