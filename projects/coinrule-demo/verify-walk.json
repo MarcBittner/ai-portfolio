@@ -1,0 +1,42 @@
+{
+  "company": "Coinrule",
+  "slug": "coinrule-demo",
+  "steps": [
+    {
+      "kind": "screen",
+      "selector": "[data-tab=builder]"
+    },
+    {
+      "kind": "screen",
+      "selector": "[data-tab=runlog]"
+    },
+    {
+      "kind": "action",
+      "selector": "#b-fire"
+    },
+    {
+      "kind": "action",
+      "selector": "#b-dup"
+    },
+    {
+      "kind": "action",
+      "selector": "#b-timeout"
+    },
+    {
+      "kind": "action",
+      "selector": "#b-late"
+    },
+    {
+      "kind": "screen",
+      "selector": "[data-tab=reconcile]"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-repair]"
+    },
+    {
+      "kind": "action",
+      "selector": "#bt-run"
+    }
+  ]
+}
