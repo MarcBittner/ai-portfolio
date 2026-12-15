@@ -1,0 +1,40 @@
+name: artifact-scratch
+on:
+  push:
+    branches: ["scratch/artifact-ci"]
+  workflow_dispatch:
+jobs:
+  all:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: web
+        working-directory: projects/artifact-demo/web
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npx tsc --noEmit
+          npx vitest run
+          npm run build
+      - uses: actions/upload-artifact@v4
+        with: { name: lock, path: projects/artifact-demo/web/package-lock.json }
+      - name: python
+        working-directory: projects/artifact-demo
+        run: |
+          python -m venv $RUNNER_TEMP/v && . $RUNNER_TEMP/v/bin/activate
+          pip install -q -e ".[dev]"
+          ruff check src tests
+          pytest -q
+      - name: docker
+        working-directory: projects/artifact-demo
+        run: |
+          docker build -t artifact-demo-scratch .
+          docker run -d --name ad -p 8097:8080 artifact-demo-scratch
+          sleep 4
+          curl -sf localhost:8097/health
+          curl -sf localhost:8097/ | head -c 300
+          docker rm -f ad
