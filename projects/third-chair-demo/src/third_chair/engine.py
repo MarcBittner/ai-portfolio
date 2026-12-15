@@ -126,7 +126,6 @@ class Engine:
             return
         rows = self.truth[s]
         page = st["cursor"] // PAGE
-        price = PRICING[s]
         st["attempts"] = [c for c in st["attempts"] if c > self.clock - WINDOW] + [self.clock]
         st["billed_req"] += 1
         f = self._fault(st, page)
