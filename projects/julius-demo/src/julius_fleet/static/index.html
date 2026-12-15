@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>julius-demo: sandbox fleet for data-analysis sessions (simulation)</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#283240;--tx:#e4e9f0;--mut:#8b98a9;--ok:#3fb27f;--warn:#e0a63b;--bad:#e5534b;--acc:#5b9cf5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+header{padding:14px 22px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:18px}
+.sub{color:var(--mut);margin-top:2px}
+nav{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--mut);padding:9px 16px;font:inherit;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--tx);border-color:var(--acc)}
+main{padding:18px 22px;max-width:1180px}
+section{display:none}
+section.on{display:block}
+.banner{background:#2a2410;border:1px solid #6b5a1e;color:#f0d98c;padding:9px 12px;border-radius:6px;margin-bottom:12px}
+.consts{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+button.act,select,input{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:6px 11px;font:inherit}
+button.act{cursor:pointer}
+button.act:hover{border-color:var(--acc)}
+button.red{border-color:#6b2b27}
+.narr{background:var(--panel);border-left:3px solid var(--acc);padding:9px 12px;border-radius:4px;margin:10px 0;min-height:20px}
+.hosts{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:10px}
+.host{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px}
+.host.down{opacity:.55;border-color:var(--bad)}
+.host h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between}
+.tag{font-size:11px;padding:1px 6px;border-radius:9px;border:1px solid var(--line);color:var(--mut)}
+.bar{display:flex;height:14px;background:#0c1015;border-radius:3px;overflow:hidden;margin:7px 0}
+.bar i{display:block;height:100%}
+.ta{background:#5b9cf5}.tb{background:#a77bf3}.tc{background:#e08a3b}.wm{background:#3fb27f}.pw{background:#4a5a3f}
+.small{font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500}
+.cell{text-align:center;font-weight:600}
+.denied{background:#14301f;color:var(--ok)}
+.leak{background:#4a1a18;color:#ff8a82}
+.same{background:#1b2230;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.tile b{display:block;font-size:22px}
+.tile.ok b{color:var(--ok)}.tile.warn b{color:var(--warn)}.tile.page b{color:var(--bad)}
+pre{background:#0c1015;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:340px}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tabs button{background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:4px 10px;border-radius:5px;cursor:pointer}
+.tabs button.on{color:var(--tx);border-color:var(--acc)}
+.allow{color:var(--ok)}.deny{color:var(--bad)}
+h2{font-size:15px;margin:20px 0 6px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Sandbox fleet for data-analysis sessions</h1>
+<div class="sub">A simulation with a virtual clock and stated constants. No real containers run. All names, prices and tenants are invented.</div>
+</header>
+<nav>
+<button data-tab="fleet" class="on">1 Fleet</button>
+<button data-tab="isolation">2 Isolation</button>
+<button data-tab="ops">3 Ops</button>
+</nav>
+<main>
+
+<section id="fleet" data-screen="fleet" class="on">
+<div id="banner"></div>
+<div class="consts" id="consts"></div>
+<div class="row">
+<button class="act" id="b-burst">Burst of 200 sessions</button>
+<button class="act red" id="b-fail">Host failure</button>
+<button class="act" id="b-noisy">Noisy tenant</button>
+<span class="small">|</span>
+<select id="s-tenant"></select>
+<select id="s-cls"><option>python-slim</option><option>python-gpu</option></select>
+<button class="act" id="b-start">Start one session</button>
+<span class="small">|</span>
+<button class="act" id="b-adv60">Advance 60 s</button>
+<button class="act" id="b-adv600">Advance 10 min</button>
+<button class="act" id="b-reset">Reset</button>
+</div>
+<div class="small" id="clock"></div>
+<div class="narr" id="narr"></div>
+<div class="hosts" id="hosts"></div>
+<div class="small" style="margin-top:6px">Bar: <span class="ta">&nbsp;&nbsp;</span> tenant-a <span class="tb">&nbsp;&nbsp;</span> tenant-b <span class="tc">&nbsp;&nbsp;</span> tenant-c running, <span class="wm">&nbsp;&nbsp;</span> warm and ready, <span class="pw">&nbsp;&nbsp;</span> warming, empty = free slots.</div>
+<h2>Latest sessions</h2>
+<table id="recent"></table>
+</section>
+
+<section id="isolation" data-screen="isolation">
+<div class="row">
+<label><input type="checkbox" id="iso-toggle" checked> isolation control (default-deny egress)</label>
+<span id="iso-note" class="small"></span>
+</div>
+<div class="cols">
+<div>
+<h2>Tenant-pair reachability</h2>
+<div class="small">Row = source tenant, column = destination. Evaluated by the same rule the probe uses.</div>
+<table id="matrix"></table>
+<h2>Probe an egress path</h2>
+<div class="row">
+<select id="p-tenant"></select>
+<input id="p-dest" value="pypi.org" size="28" list="dests">
+<datalist id="dests"><option>pypi.org</option><option>files.pythonhosted.org</option><option>s3.us-east-1.amazonaws.com</option><option>warehouse.tenant-c.example</option><option>169.254.169.254</option><option>tenant-b</option><option>evil.example</option></datalist>
+<button class="act" id="p-go">Probe</button>
+</div>
+<div id="p-out" class="narr"></div>
+</div>
+<div>
+<h2>Policy for <select id="pol-tenant"></select></h2>
+<div id="pol-sum" class="small"></div>
+<div class="tabs"><button data-pol="netpol" class="on">NetworkPolicy</button><button data-pol="cilium">Cilium-style FQDN policy</button></div>
+<pre id="pol-yaml"></pre>
+</div>
+</div>
+</section>
+
+<section id="ops" data-screen="ops">
+<div class="narr" id="ops-narr"></div>
+<h2>Startup SLO</h2>
+<div class="tiles" id="slo-tiles"></div>
+<table id="slo-class"></table>
+<div class="cols">
+<div>
+<h2>Cost and scenario config</h2>
+<div class="row">
+<label>warm pool target <input type="number" id="c-pool" min="0" max="80" style="width:70px"></label>
+<label><input type="checkbox" id="c-spot"> Spot hosts</label>
+<label><input type="checkbox" id="c-right"> Rightsize hosts</label>
+<button class="act" id="c-apply">Apply</button>
+</div>
+<div class="tiles" id="cost-tiles"></div>
+<div class="small" id="cost-note"></div>
+</div>
+<div>
+<h2>Fair-use limiter (token bucket per tenant)</h2>
+<table id="limits"></table>
+</div>
+</div>
+<h2>Audit log (append-only)</h2>
+<div class="row">
+<select id="a-tenant"><option value="">all tenants</option></select>
+<select id="a-dec"><option value="">allow and deny</option><option>allow</option><option>deny</option></select>
+<span class="small" id="a-count"></span>
+</div>
+<table id="audit"></table>
+<h2>Generated from this scenario config</h2>
+<div class="tabs"><button data-ex="helm" class="on">Helm values</button><button data-ex="terraform">Terraform</button></div>
+<pre id="export"></pre>
+</section>
+
+</main>
+<script>
+const CL = (() => { let k = localStorage.getItem('jfleet'); if (!k) { k = 'c' + Math.random().toString(36).slice(2, 10); localStorage.setItem('jfleet', k); } return k; })();
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+async function api(path, method, body) {
+  const r = await fetch(path, {method: method || 'GET', headers: {'Content-Type': 'application/json', 'X-Cluster': CL}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) { const t = await r.text(); throw new Error(t); }
+  return r.json();
+}
+const ms = v => v == null ? 'n/a' : (v < 1000 ? v + ' ms' : (v / 1000).toFixed(1) + ' s');
+const clk = t => { const s = Math.floor(t / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const tcls = {'tenant-a': 'ta', 'tenant-b': 'tb', 'tenant-c': 'tc'};
+let TENANTS = [], polKind = 'netpol', exKind = 'helm', loaded = {};
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+  refresh(b.dataset.tab);
+});
+
+function fillSelects(ts) {
+  if (TENANTS.length) return;
+  TENANTS = ts;
+  for (const id of ['s-tenant', 'p-tenant', 'pol-tenant']) $(id).innerHTML = ts.map(t => `<option>${t}</option>`).join('');
+  $('a-tenant').innerHTML += ts.map(t => `<option>${t}</option>`).join('');
+}
+
+function renderFleet(s) {
+  fillSelects(s.constants.tenants);
+  $('banner').innerHTML = s.banner ? `<div class="banner"><b>${esc(s.banner.text)}</b></div>` : '';
+  const k = s.constants, g = k.cold['python-gpu'], p = k.cold['python-slim'];
+  $('consts').innerHTML = `Constants: warm start ${k.warm_ms} ms (claim ${k.claim_ms} + network attach ${k.attach_ms}). Cold boot ${(p.total / 1000).toFixed(1)} s (image pull ${(p.pull / 1000).toFixed(1)} s, runtime ${(p.runtime / 1000).toFixed(1)} s, mount ${(p.mount / 1000).toFixed(1)} s); python-gpu cold boot ${(g.total / 1000).toFixed(1)} s. ${k.hosts} hosts, ${k.tenants.length} tenants, ${k.slots_per_host} slots per host, warm pool target ${s.config.pool_target} python-slim and ${s.config.gpu_target} python-gpu, idle reaper ${k.reaper_idle_s / 60} min, ${k.boot_lanes} concurrent cold boots per host.`;
+  $('clock').textContent = `Virtual clock ${clk(s.now_ms)} | running ${s.counts.running}, warm ${s.counts.warm}, warming ${s.counts.warming}`;
+  $('narr').textContent = s.narration || 'Press a scenario button.';
+  $('hosts').innerHTML = s.hosts.map(h => {
+    const w = x => (100 * x / h.slots).toFixed(2) + '%';
+    const warm = h.warm['python-slim'] + h.warm['python-gpu'];
+    const segs = TENANTS.map(t => `<i class="${tcls[t]}" style="width:${w(h.by_tenant[t])}" title="${t}: ${h.by_tenant[t]}"></i>`).join('') + `<i class="wm" style="width:${w(warm)}"></i><i class="pw" style="width:${w(h.warming)}"></i>`;
+    return `<div class="host ${h.healthy ? '' : 'down'}" data-host="${h.id}"><h3><span>${h.id} <span class="tag">${h.zone}</span> ${h.gpu ? '<span class="tag">gpu</span>' : ''}</span><span class="${h.healthy ? 'allow' : 'deny'}">${h.healthy ? 'healthy' : 'DOWN'}</span></h3><div class="bar">${segs}</div><div class="small">${h.running} running, ${warm} warm (slim ${h.warm['python-slim']}, gpu ${h.warm['python-gpu']}), ${h.warming} warming, ${h.free} free of ${h.slots}</div><div class="row"><button class="act ${h.healthy ? 'red' : ''}" data-act="${h.healthy ? 'fail' : 'recover'}" data-h="${h.id}">${h.healthy ? 'Fail host' : 'Recover host'}</button></div></div>`;
+  }).join('');
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => { renderFleet((await api(`/api/host/${b.dataset.h}/${b.dataset.act}`, 'POST')).state); });
+  $('recent').innerHTML = '<tr><th>session</th><th>tenant</th><th>class</th><th>host</th><th>path</th><th>start</th><th>where the time went</th></tr>' + s.recent.map(r => `<tr><td>${r.id}</td><td>${r.tenant}</td><td>${r.cls}</td><td>${r.host}</td><td>${r.from}</td><td>${ms(r.start_ms)}</td><td class="small">${r.parts.map(p => p.name + ' ' + ms(p.ms)).join(', ')}</td></tr>`).join('');
+}
+
+function renderIso(d) {
+  $('iso-toggle').checked = d.enabled;
+  $('iso-note').innerHTML = d.leaks ? `<b class="deny">${d.leaks} cross-tenant path(s) reachable: isolation is broken</b>` : '<span class="allow">every cross-tenant path is denied</span>';
+  $('matrix').innerHTML = '<tr><th>src \\ dst</th>' + d.tenants.map(t => `<th>${t}</th>`).join('') + '</tr>' + d.tenants.map(src => '<tr><th>' + src + '</th>' + d.matrix.filter(m => m.src === src).map(m => `<td class="cell ${m.state}" data-state="${m.state}" title="${esc(m.rule)}">${m.state === 'same' ? 'same tenant' : (m.state === 'leak' ? 'LEAK' : 'denied')}</td>`).join('') + '</tr>').join('');
+  const p = d.policies.find(x => x.tenant === $('pol-tenant').value) || d.policies[0];
+  $('pol-sum').innerHTML = `${p.tenant} ${p.subnet}: <b>${esc(p.mode)}</b>. Allow: ${esc(p.allow.join(', '))}. Deny: ${esc(p.deny.join(', '))}.`;
+  $('pol-yaml').textContent = p[polKind];
+  loaded.iso = d;
+}
+
+function tile(label, val, cls) { return `<div class="tile ${cls || ''}"><span class="small">${label}</span><b>${val}</b></div>`; }
+
+function renderOps(o) {
+  const s = o.slo, c = o.cost;
+  $('ops-narr').textContent = o.narration || '';
+  $('slo-tiles').innerHTML = tile('startup p50', ms(s.p50)) + tile(`startup p95 (target ${s.target_ms} ms)`, ms(s.p95), s.p95 != null && s.p95 > s.target_ms ? 'warn' : 'ok') + tile('error budget burn rate', s.burn_rate + 'x', s.status) + tile('budget used', s.budget_used_pct + '%', s.status) + tile('starts warm / cold / failed', `${s.warm} / ${s.cold} / ${s.failed}`) + tile('not counted: refused by limiter', s.excluded_rate_limited);
+  $('slo-class').innerHTML = '<tr><th>runtime class</th><th>starts</th><th>p50</th><th>p95</th></tr>' + Object.entries(s.by_class).map(([k, v]) => `<tr><td>${k}</td><td>${v.n}</td><td>${ms(v.p50)}</td><td>${ms(v.p95)}</td></tr>`).join('') + `<tr><td colspan="4" class="small">Objective: ${(s.objective * 100).toFixed(0)}% of starts at or under ${s.target_ms} ms. A burn rate of 1x spends the budget exactly; 14.4x or more would page.</td></tr>`;
+  $('c-pool').value = o.config.pool_target; $('c-spot').checked = o.config.spot; $('c-right').checked = o.config.rightsize;
+  $('cost-tiles').innerHTML = tile('cost per 1k sessions', c.usd_per_1k_sessions == null ? 'n/a' : '$' + c.usd_per_1k_sessions) + tile('fleet per hour', '$' + c.fleet_usd_hr) + tile('observed rate', c.sessions_per_hr + '/h');
+  $('cost-note').textContent = c.label + '. Spot x0.35. Rightsize x0.70 cost with cold boots 15% slower in this model.';
+  $('limits').innerHTML = '<tr><th>tenant</th><th>admitted</th><th>refused (rate)</th><th>refused (capacity)</th><th>tokens left</th></tr>' + o.rate_limits.map(r => `<tr><td>${r.tenant}</td><td>${r.admitted}</td><td class="${r.rate_limited ? 'deny' : ''}">${r.rate_limited}</td><td>${r.no_capacity}</td><td>${r.tokens} / ${r.burst} (+${r.refill_per_s}/s)</td></tr>`).join('');
+  $('a-count').textContent = `${o.audit.matched} of ${o.audit.total} events match, newest first`;
+  $('audit').innerHTML = '<tr><th>#</th><th>time</th><th>who</th><th>what</th><th>tenant</th><th>host</th><th>decision</th><th>reason</th></tr>' + o.audit.rows.map(r => `<tr><td>${r.seq}</td><td>${clk(r.t_ms)}</td><td>${esc(r.actor)}</td><td>${esc(r.action)}</td><td>${esc(r.tenant || '')}</td><td>${esc(r.host || '')}</td><td class="${r.decision}">${r.decision}</td><td class="small">${esc(r.reason)}</td></tr>`).join('');
+}
+
+async function refresh(tab) {
+  tab = tab || document.querySelector('nav button.on').dataset.tab;
+  if (tab === 'fleet') renderFleet(await api('/api/state'));
+  if (tab === 'isolation') renderIso(await api('/api/isolation'));
+  if (tab === 'ops') {
+    const q = new URLSearchParams();
+    if ($('a-tenant').value) q.set('tenant', $('a-tenant').value);
+    if ($('a-dec').value) q.set('decision', $('a-dec').value);
+    renderOps(await api('/api/ops?' + q));
+    const e = await api('/api/export'); loaded.ex = e; $('export').textContent = e[exKind];
+  }
+}
+
+const run = (id, fn) => $(id).onclick = async () => { try { await fn(); } catch (e) { $('narr').textContent = 'Error: ' + e.message; } };
+run('b-burst', async () => renderFleet((await api('/api/scenario/burst200', 'POST')).state));
+run('b-fail', async () => renderFleet((await api('/api/scenario/host-failure', 'POST')).state));
+run('b-noisy', async () => renderFleet((await api('/api/scenario/noisy-tenant', 'POST')).state));
+run('b-start', async () => renderFleet((await api('/api/start', 'POST', {tenant: $('s-tenant').value, cls: $('s-cls').value})).state));
+run('b-adv60', async () => renderFleet((await api('/api/advance', 'POST', {seconds: 60})).state));
+run('b-adv600', async () => renderFleet((await api('/api/advance', 'POST', {seconds: 600})).state));
+run('b-reset', async () => renderFleet(await api('/api/reset', 'POST')));
+$('iso-toggle').onchange = async () => renderIso(await api('/api/isolation', 'POST', {enabled: $('iso-toggle').checked}));
+$('pol-tenant').onchange = () => renderIso(loaded.iso);
+document.querySelectorAll('[data-pol]').forEach(b => b.onclick = () => { polKind = b.dataset.pol; document.querySelectorAll('[data-pol]').forEach(x => x.classList.toggle('on', x === b)); renderIso(loaded.iso); });
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { exKind = b.dataset.ex; document.querySelectorAll('[data-ex]').forEach(x => x.classList.toggle('on', x === b)); $('export').textContent = loaded.ex[exKind]; });
+$('p-go').onclick = async () => {
+  const r = await api('/api/probe', 'POST', {tenant: $('p-tenant').value, dest: $('p-dest').value});
+  $('p-out').innerHTML = `<b class="${r.allowed ? 'allow' : 'deny'}">${r.allowed ? 'ALLOWED' : 'DENIED'}</b> ${esc(r.tenant)} to ${esc(r.dest)}: ${esc(r.rule)}`;
+};
+$('c-apply').onclick = async () => { await api('/api/config', 'POST', {pool_target: parseInt($('c-pool').value, 10), spot: $('c-spot').checked, rightsize: $('c-right').checked}); refresh('ops'); };
+$('a-tenant').onchange = $('a-dec').onchange = () => refresh('ops');
+refresh('fleet');
+</script>
+</body>
+</html>
