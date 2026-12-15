@@ -1,0 +1,16 @@
+name: isono-lock
+on:
+  push:
+    branches: ["demo/isono-health"]
+    paths: [".github/workflows/isono-lock.yml"]
+jobs:
+  lock:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd projects/isono-health-demo/web && npm install --package-lock-only --no-audit --no-fund
+      - uses: actions/upload-artifact@v4
+        with: { name: lock, path: projects/isono-health-demo/web/package-lock.json }
