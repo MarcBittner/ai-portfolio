@@ -28,7 +28,7 @@ def main(slug, base, out):
         pg = b.new_page(viewport={"width": 1400, "height": 900})
         pg.on("pageerror", lambda e: res["errors"].append("pageerror: " + str(e)))
         pg.on("console", lambda m: m.type == "error" and "status of 409" not in m.text and res["errors"].append("console: " + m.text))
-        pg.on("dialog", lambda d: d.accept())
+        pg.on("dialog", lambda d: d.accept(d.default_value))
         res["notes"] = []
         def resp(r):
             if r.status == 409: res["notes"].append(f"http 409 {r.url} (designed conflict)")
