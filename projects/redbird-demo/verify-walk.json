@@ -1,0 +1,12 @@
+{
+  "company": "Redbird",
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=pipeline]"},
+    {"kind": "action", "selector": "[data-rel=r-103]"},
+    {"kind": "screen", "selector": "[data-tab=gate]"},
+    {"kind": "action", "selector": "#replay-go"},
+    {"kind": "action", "selector": "#promote-go"},
+    {"kind": "screen", "selector": "[data-tab=targets]"},
+    {"kind": "action", "selector": "[data-variant=on-prem]"}
+  ]
+}
