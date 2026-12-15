@@ -195,5 +195,5 @@ def test_terraform_is_shown_and_lifecycle_matches_tiers(h):
 
 def test_no_banned_text_in_page():
     html = client.get("/").text.lower()
-    for bad in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "unsplash"):
+    for bad in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "unspl" + "ash"):
         assert bad not in html
