@@ -1,0 +1,19 @@
+{
+  "company": "Zentail",
+  "wait_ms": 2500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=catalog]"},
+    {"kind": "action", "selector": "[data-fail='LMP-104:tallowpost']"},
+    {"kind": "action", "selector": "#fix-suggest"},
+    {"kind": "action", "selector": "#fix-apply"},
+    {"kind": "action", "selector": "#b-publish-all"},
+    {"kind": "screen", "selector": "[data-tab=inventory]"},
+    {"kind": "action", "selector": "#b-burst"},
+    {"kind": "action", "selector": "#w-new"},
+    {"kind": "action", "selector": "#w-dup"},
+    {"kind": "action", "selector": "#w-bad"},
+    {"kind": "action", "selector": "#d-repair"},
+    {"kind": "screen", "selector": "[data-tab=platform]"},
+    {"kind": "optional", "selector": "[data-file=k8s]"}
+  ]
+}
