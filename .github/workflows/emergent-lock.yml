@@ -6,10 +6,12 @@ jobs:
   check:
     runs-on: [self-hosted, paradox]
     timeout-minutes: 8
-    defaults: { run: { working-directory: projects/emergent-demo } }
+    defaults: { run: { working-directory: app/projects/emergent-demo } }
     steps:
       - uses: actions/checkout@v4
-        with: { ref: demo/emergent }
+        with: { path: lock }
+      - uses: actions/checkout@v4
+        with: { ref: demo/emergent, path: app }
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
@@ -21,5 +23,16 @@ jobs:
         if: always()
       - run: npm run build
         if: always()
-      - run: npx playwright test
+      - run: time npx playwright test
         if: always()
+      - name: screenshots
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          PORT=4180 node dist/src/main.js & pid=$!
+          sleep 2
+          H=0.0.0.0 PORT=4180 node "$GITHUB_WORKSPACE/lock/lockgen/shots.mjs" "$RUNNER_TEMP/shots" || true
+          kill $pid
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: "${{ runner.temp }}/shots" }
