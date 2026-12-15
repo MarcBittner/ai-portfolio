@@ -1,0 +1,26 @@
+name: tmp-capix-ci
+on:
+  push:
+    branches: ["tmp-capix-ci"]
+jobs:
+  t:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: projects/capix-demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test -- --ci
+      - name: docker build, run read-only, health
+        run: |
+          docker build -t capix-tmp .
+          docker run -d --name capix-tmp --read-only --tmpfs /tmp:size=64m --cap-drop ALL -e PORT=8080 -p 18099:8080 capix-tmp
+          for i in $(seq 1 30); do curl -sf localhost:18099/health && break; sleep 1; done
+          curl -sf localhost:18099/health
+          curl -s "localhost:18099/api/search?q=cybersecurity%20companies%20that%20have%20raised%20a%20series%20A" | head -c 600
+          docker rm -f capix-tmp
