@@ -1,6 +1,10 @@
 name: demo-verify
 on:
   workflow_dispatch:
+    inputs:
+      slugs:
+        description: JSON list of demo slugs
+        default: '["third-chair-demo","shadeform-demo","equipmentshare-demo","onechronos-demo","cyble-demo","luthor-demo","pocketsuite-demo","julius-demo"]'
 
 jobs:
   walk:
@@ -9,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        slug: [third-chair-demo, shadeform-demo, equipmentshare-demo, onechronos-demo, cyble-demo, luthor-demo, pocketsuite-demo, julius-demo]
+        slug: ${{ fromJSON(inputs.slugs) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

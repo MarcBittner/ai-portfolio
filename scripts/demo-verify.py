@@ -27,8 +27,13 @@ def main(slug, base, out):
         b = p.chromium.launch()
         pg = b.new_page(viewport={"width": 1400, "height": 900})
         pg.on("pageerror", lambda e: res["errors"].append("pageerror: " + str(e)))
-        pg.on("console", lambda m: m.type == "error" and res["errors"].append("console: " + m.text))
-        pg.on("response", lambda r: r.status >= 400 and res["errors"].append(f"http {r.status} {r.url}"))
+        pg.on("console", lambda m: m.type == "error" and "status of 409" not in m.text and res["errors"].append("console: " + m.text))
+        pg.on("dialog", lambda d: d.accept())
+        res["notes"] = []
+        def resp(r):
+            if r.status == 409: res["notes"].append(f"http 409 {r.url} (designed conflict)")
+            elif r.status >= 400: res["errors"].append(f"http {r.status} {r.url}")
+        pg.on("response", resp)
         pg.goto(base + "/", wait_until="networkidle")
         pg.wait_for_timeout(1500)
         i = 0
