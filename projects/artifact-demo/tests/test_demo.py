@@ -66,7 +66,8 @@ def test_approval_needs_the_required_reviewer(client):
     wrong = approve(client, p, POWER)
     assert wrong.status_code == 403 and SIGNAL in wrong.json()["detail"]
     assert client.post(f"/api/proposals/{p['id']}/decision", json={"decision": "approve"}).status_code == 422
-    assert client.post(f"/api/proposals/{p['id']}/decision", json={"decision": "approve", "reviewer": ""}).status_code == 422
+    blank = {"decision": "approve", "reviewer": ""}
+    assert client.post(f"/api/proposals/{p['id']}/decision", json=blank).status_code == 422
     assert len(client.get("/api/state").json()["checkpoints"]) == 1
 
 
@@ -119,16 +120,16 @@ def test_reset_restores_the_seed(client):
 
 def test_model_answer_that_fails_checks_is_discarded(client, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
-    monkeypatch.setattr(api.proposer.llm, "chat", lambda *a: {
-        "text": '{"action":"set_value","ref":"R1","value":"47k","reason":"x"}', "tier": None, "label": None, "error": None})
+    answer = {"text": '{"action":"set_value","ref":"R1","value":"47k","reason":"x"}', "error": None}
+    monkeypatch.setattr(api.proposer.llm, "chat", lambda *a: answer)
     r = client.post("/api/proposals", json={"finding_id": "i2c-pullup:R1:I2C_SDA", "use_model": True}).json()
     assert r["source"] == "rules" and "thrown away" in r["note"]
 
 
 def test_model_answer_that_passes_is_labelled(client, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://gateway.invalid")
-    monkeypatch.setattr(api.proposer.llm, "chat", lambda *a: {
-        "text": '{"action":"set_value","ref":"R1","value":"3k3","reason":"faster edge"}', "tier": None, "label": None, "error": None})
+    answer = {"text": '{"action":"set_value","ref":"R1","value":"3k3","reason":"faster edge"}', "error": None}
+    monkeypatch.setattr(api.proposer.llm, "chat", lambda *a: answer)
     r = client.post("/api/proposals", json={"finding_id": "i2c-pullup:R1:I2C_SDA", "use_model": True}).json()
     assert r["source"] == "model" and r["reason"] == "faster edge"
 

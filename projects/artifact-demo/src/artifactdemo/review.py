@@ -9,7 +9,7 @@ import re
 import secrets
 import threading
 from collections import OrderedDict
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from . import netlist, physics, sample
 from .layout import LAYOUT, position_new_part
@@ -99,8 +99,9 @@ class Session:
         self.design = seed_design()
         self.proposals: dict[str, dict] = {}
         self.ids = itertools.count(1)
+        open_now = len(physics.check(self.design))
         self.checkpoints = [{"id": "v1", "name": "Imported board", "reviewer": None, "finding_id": None,
-                             "change": None, "diff": [], "at": _now(), "findings_open": len(physics.check(self.design))}]
+                             "change": None, "diff": [], "at": now_str(), "findings_open": open_now}]
 
     def refresh_ghosts(self) -> None:
         open_ids = {f["id"] for f in physics.check(self.design)}
@@ -129,8 +130,8 @@ class Session:
                 "reviewers": list(REVIEWERS.values())}
 
 
-def _now() -> str:
-    return datetime.now(timezone.utc).strftime("%H:%M:%S UTC")
+def now_str() -> str:
+    return datetime.now(UTC).strftime("%H:%M:%S UTC")
 
 
 class Sessions:
