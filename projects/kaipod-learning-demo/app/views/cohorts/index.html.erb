@@ -1,0 +1,8 @@
+<h1>Classes and waitlists</h1>
+<p class="lede">Every class has a seat cap. When it is full, new families go on a waitlist. When a seat opens, code promotes the next eligible family and the director sends them a notice.</p>
+<div class="cohorts" data-t="classes">
+  <% @cohorts.each do |c| %>
+    <div class="card"><strong><%= link_to "#{c.name} class", cohort_path(c), data: { cohort: c.key } %></strong><br>
+      ages <%= c.min_age %>&ndash;<%= c.max_age %> &middot; <%= c.seats_taken %> of <%= c.seats %> seats taken &middot; <%= c.waitlist_entries.waiting.count %> waiting</div>
+  <% end %>
+</div>

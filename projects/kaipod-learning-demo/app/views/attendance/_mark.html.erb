@@ -1,0 +1,6 @@
+<div id="mark-<%= student.id %>" class="marks">
+  <% AttendanceRecord::STATUSES.each do |st| %>
+    <%= button_to st.capitalize, student_attendance_path(student), method: :patch, params: { status: st },
+          class: ("sel" if mark&.status == st), form: { data: { turbo_stream: true } } %>
+  <% end %>
+</div>

@@ -1,0 +1,47 @@
+# Release workflow for the workflow engine. Copy to .github/workflows/ to use it; here it is shown on the Pipeline screen.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.meta.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: echo "image=registry.example/engine:${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - run: docker build -t "${{ steps.meta.outputs.image }}" .
+      - name: Scan image
+        run: trivy image --exit-code 1 --severity CRITICAL,HIGH "${{ steps.meta.outputs.image }}"
+  plan:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=deploy/terraform init -backend=false
+      - run: terraform -chdir=deploy/terraform plan -var-file=variants/cloud.tfvars -out=plan.bin
+      - run: terraform -chdir=deploy/terraform show -json plan.bin > plan.json
+  determinism-gate:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay 20 saved runs on the new build and compare output hashes
+        run: python tools/replay.py --runs saved-runs/ --baseline "$LIVE_RELEASE" --candidate "$GITHUB_REF_NAME"
+  slo-gate:
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - run: python tools/slo_gate.py --availability 0.999 --p95-ms 800
+  promote:
+    needs: [determinism-gate, slo-gate]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "apply staging, canary, then promote"

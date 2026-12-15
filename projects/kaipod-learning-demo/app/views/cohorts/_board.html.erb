@@ -1,0 +1,36 @@
+<div id="board-<%= cohort.id %>" data-t="board">
+  <div class="split">
+    <section>
+      <h2><%= cohort.seats_taken %> of <%= cohort.seats %> seats taken</h2>
+      <table>
+        <% cohort.roster.each do |e| %>
+          <tr>
+            <td><%= e.student.name %><br><small><%= e.student.family.name %> family</small></td>
+            <td class="num"><%= button_to "Withdraw", enrollment_withdrawal_path(e), form: { data: { turbo_stream: true } }, data: { withdraw: e.id } %></td>
+          </tr>
+        <% end %>
+        <% if cohort.roster.empty? %><tr><td class="muted">No students.</td></tr><% end %>
+      </table>
+    </section>
+    <section>
+      <h2>Waitlist (<%= cohort.waitlist_entries.waiting.count %>)</h2>
+      <table data-t="waitlist">
+        <% cohort.waitlist_entries.waiting.order(:id).includes(enrollment: { student: :family }).each do |w| %>
+          <tr>
+            <td class="num"><strong><%= w.position %></strong></td>
+            <td><%= w.student.name %><br><small><%= w.family.name %> family</small></td>
+            <td><% if w.blockers.empty? %><span class="pill approved">next when a seat opens</span><% else %><span class="flag open">skipped: <%= w.blockers.join(", ") %> open</span><% end %></td>
+          </tr>
+        <% end %>
+        <% if cohort.waitlist_entries.waiting.none? %><tr><td class="muted">Nobody is waiting.</td></tr><% end %>
+      </table>
+    </section>
+  </div>
+  <h2>Latest audit rows</h2>
+  <table data-t="audit-strip">
+    <% AuditEvent.order(id: :desc).limit(5).each do |a| %>
+      <tr><td><code><%= a.digest[0, 8] %></code></td><td><%= a.action %></td><td class="muted"><%= a.detail %></td></tr>
+    <% end %>
+  </table>
+  <p class="muted">Chain check: <strong class="<%= AuditEvent.intact? ? 'ok' : 'error' %>"><%= AuditEvent.intact? ? "intact" : "BROKEN" %></strong>. Code decides who is promoted: the first waitlisted family with no open rule. A model, when one is configured, only writes the words of the notice.</p>
+</div>

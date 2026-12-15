@@ -1,0 +1,5 @@
+<div id="notices-<%= cohort.id %>">
+  <% entries = cohort.waitlist_entries.promoted.order(:id).includes(enrollment: { student: :family }) %>
+  <% entries.each do |entry| %><%= render "cohorts/notice", entry: entry %><% end %>
+  <% if entries.empty? %><p class="muted">No promotions yet. Withdraw a student to promote the next family.</p><% end %>
+</div>

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paved road for Odeko services (independent portfolio demo)</title>
+<style>
+:root{--bg:#f6f3ee;--ink:#1f2328;--mut:#5b6470;--line:#d9d2c7;--card:#fffdfa;--acc:#2f5d50;--bad:#a4281e;--ok:#1d6b3a;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{margin:0;font-size:19px}
+.sub{color:var(--mut);font-size:13px;margin-top:2px}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 90px}
+.try{background:#eef4f1;border:1px solid #c5d8cf;border-radius:8px;padding:10px 14px;margin:14px 0;font-size:14px}
+.try ol{margin:6px 0 0;padding-left:20px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+nav button{border:1px solid var(--line);background:var(--card);padding:8px 14px;border-radius:6px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.stephead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:6px 0 10px}
+.stephead .n{white-space:nowrap;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.stephead h2{margin:0;font-size:17px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px}
+textarea{width:100%;min-height:64px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;font-size:13px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.chip.on{border-color:var(--acc);background:#e3efe9}
+.tier{display:inline-block;max-width:100%;padding:4px 10px;border-radius:6px;background:#eee8dc;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;cursor:pointer}
+button.go.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button.go:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+label.f{font-size:13px;color:var(--mut)}
+select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px}
+.tree{display:grid;grid-template-columns:260px 1fr;gap:14px}
+@media(max-width:760px){.tree{grid-template-columns:1fr}}
+.files button{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 8px;font:13px ui-monospace,monospace;cursor:pointer;border-radius:4px;overflow-wrap:anywhere}
+.files button.on{background:#e3efe9}
+pre{margin:0;background:#1f2328;color:#e8e6e1;padding:12px;border-radius:6px;overflow:auto;max-height:430px;font:12.5px/1.45 ui-monospace,monospace;white-space:pre}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+.tile b{font-size:15px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.stages{display:flex;flex-wrap:wrap;gap:8px}
+.stage{flex:1 1 130px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff;font-size:13px}
+.stage .bar{height:6px;background:var(--acc);border-radius:3px;margin-top:6px}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#f1e3c4;color:#5b4300;white-space:nowrap}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.kv div{border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff}
+.kv span{display:block;font-size:12px;color:var(--mut)}
+.kv strong{font-size:18px}
+#chart{display:flex;align-items:flex-end;gap:2px;height:150px;padding:4px;background:#fff;border:1px solid var(--line);border-radius:6px}
+#chart .col{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
+#chart .pods{width:100%;background:#b9d3c8}
+#chart .pods.err{background:#d98b83}
+#chart .load{position:absolute;left:0;right:0;height:3px;background:#1f2328}
+#toast{position:fixed;right:16px;bottom:56px;max-width:360px;background:#1f2328;color:#fff;padding:10px 14px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 20px;font-size:12.5px;color:var(--mut);z-index:10}
+.hidden{display:none}
+.note{font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Paved road for Odeko services <span class="tag">simulated run</span></h1>
+  <div class="sub">Describe a service. Tested code writes the repo. A simulated console shows it surviving the morning rush. All data is synthetic.</div>
+</header>
+<main>
+  <div class="try" id="try">
+    <b>Try this (about 3 minutes, no model call):</b>
+    <ol>
+      <li>Describe tab: press <b>Generate repo</b> for the prefilled order-sync service.</li>
+      <li>Repo tab: click <b>k8s/hpa.yaml</b>, then <b>Open as PR diff</b>.</li>
+      <li>Pipeline tab: press <b>Replay morning rush</b>. With the HPA at most 3 pods the SLO burns above 1 and pages.</li>
+      <li>Back on Describe: set HPA max to 10, generate again, replay the rush. Burn stays under 1.</li>
+      <li>Run the restore drill, then switch to the oversized snapshot and run it again.</li>
+    </ol>
+  </div>
+  <div class="card note"><b>Where AI is used:</b> an optional model parser can read the free-text description into a service spec. Tested template code writes every file, and the guided path above never calls a model. Rushes, plans and syncs are simulated; no AWS account is touched.</div>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="describe" aria-selected="true">1. Describe</button>
+    <button role="tab" data-tab="repo" aria-selected="false">2. Generated repo</button>
+    <button role="tab" data-tab="pipeline" aria-selected="false">3. Pipeline, GitOps and rush</button>
+  </nav>
+
+  <section id="p-describe" data-t="describe">
+    <div class="stephead"><span class="n">Step 1</span><h2>Describe the service</h2></div>
+    <div class="card">
+      <div class="chips" id="presets"></div>
+      <textarea id="prompt" aria-label="Service description"></textarea>
+      <div class="row">
+        <label class="f">HPA max pods
+          <select id="hpa"><option value="3" selected>3</option><option value="6">6</option><option value="10">10</option></select>
+        </label>
+        <label class="f"><input type="checkbox" id="usemodel"> Let a model read the description (optional, needs the shared gateway)</label>
+        <button class="go" id="gen">Generate repo</button>
+      </div>
+      <div class="row">
+        <span class="tier" id="tier">Template engine + model parser</span>
+        <span class="note" id="routing"></span>
+      </div>
+      <div class="note" id="specline" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <section id="p-repo" data-t="repo" class="hidden">
+    <div class="stephead"><span class="n">Step 2</span><h2>Generated repo tree</h2></div>
+    <div class="card tree">
+      <div class="files" id="files"></div>
+      <div>
+        <div class="row" style="margin:0 0 8px"><b id="fname"></b>
+          <button class="go alt" id="prdiff">Open as PR diff</button>
+          <button class="go alt hidden" id="prback">Back to file</button></div>
+        <pre id="fileview"></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="p-pipeline" data-t="pipeline" class="hidden">
+    <div class="stephead"><span class="n">Step 3</span><h2>Pipeline, GitOps and rush</h2><span class="tag">simulated run</span></div>
+    <div class="card"><b>Stage timeline</b> <span class="note">(simulated durations)</span>
+      <div class="stages" id="stages" style="margin-top:8px"></div></div>
+    <div class="card"><b>Argo CD app-of-apps</b>
+      <div class="tiles" id="tiles" style="margin-top:8px"></div></div>
+    <div class="card"><b>Terraform plan</b> <span class="note">(rendered from the template variables, not run)</span>
+      <pre id="plan" style="margin-top:8px;max-height:240px"></pre></div>
+    <div class="card"><b>SLO burn panel</b> <span class="note" id="sloline"></span>
+      <div class="row"><button class="go" id="rush">Replay morning rush</button>
+        <span class="note">Synthetic cafe-opening peak of orders, 06:00 to 09:00, against the HPA in k8s/hpa.yaml.</span></div>
+      <div id="rushout" class="hidden">
+        <div class="kv" id="kv"></div>
+        <div id="verdict" style="font-weight:600"></div>
+        <div id="chart" role="img" aria-label="Load and pods during the rush"></div>
+        <div class="note">Black marks: requests per second. Bars: pods (red where requests were dropped). Burn = observed error ratio / error budget.</div>
+      </div>
+    </div>
+    <div class="card"><b>Restore drill</b> <span class="note">(simulated: an RDS snapshot restored into staging, timed against a target; drilled every 90 days)</span>
+      <div class="row"><label class="f"><input type="checkbox" id="oversize"> Oversized snapshot</label>
+        <button class="go" id="drill">Run restore drill</button></div>
+      <div id="drillout" class="kv hidden"></div></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<footer>Independent portfolio demo built for Odeko; not affiliated with Odeko and not their product. Synthetic data.</footer>
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const state = { files: null, spec: null, current: null, burn: null };
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove("on"), 2600);
+}
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r.json();
+}
+function el(tag, props, text) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function showTab(name) {
+  document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  document.querySelectorAll("section[data-t]").forEach((s) => s.classList.toggle("hidden", s.dataset.t !== name));
+  if (name === "pipeline") loadPipeline();
+}
+document.querySelectorAll("nav [data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+function renderTree() {
+  const box = $("#files");
+  box.replaceChildren();
+  Object.keys(state.files).forEach((p) => {
+    const b = el("button", { type: "button" }, p);
+    b.dataset.file = p;
+    b.addEventListener("click", () => openFile(p));
+    box.append(b);
+  });
+}
+function openFile(p) {
+  state.current = p;
+  $("#fname").textContent = p;
+  $("#fileview").textContent = state.files[p];
+  $("#prback").classList.add("hidden");
+  document.querySelectorAll("#files button").forEach((b) => b.classList.toggle("on", b.dataset.file === p));
+}
+
+async function generate(quiet) {
+  const hpa = Number($("#hpa").value);
+  $("#gen").disabled = true;
+  try {
+    const d = await api("/api/generate", { description: $("#prompt").value, hpa_max: hpa, use_model: $("#usemodel").checked });
+    state.files = d.files;
+    state.spec = d.spec;
+    state.burn = null;
+    $("#routing").textContent = "Parsed by: " + d.routing.parser + ". Files written by: " + d.writer + ".";
+    const s = d.spec;
+    $("#specline").textContent = "Spec: " + s.name + ", " + s.language + ", " + (s.http ? "HTTP" : "worker") +
+      (s.db ? ", Postgres" : "") + (s.queue ? ", SQS" : "") + (s.cache ? ", Redis" : "") +
+      ", SLO " + s.objective + "% over 30 days, HPA " + s.hpa_min + " to " + s.hpa_max + " pods.";
+    renderTree();
+    openFile(state.files["k8s/hpa.yaml"] ? "k8s/hpa.yaml" : Object.keys(state.files)[0]);
+    $("#rushout").classList.add("hidden");
+    if (!quiet) toast("Generated " + d.file_paths.length + " files for " + s.name + " (HPA max " + hpa + ")");
+  } catch (e) {
+    toast("Could not generate: " + e.message);
+  } finally {
+    $("#gen").disabled = false;
+  }
+}
+
+async function loadPresets() {
+  const d = await api("/api/presets");
+  $("#prompt").value = d.default_prompt;
+  const box = $("#presets");
+  d.presets.forEach((p, i) => {
+    const b = el("button", { type: "button", className: "chip" + (i === 0 ? " on" : "") }, p.label);
+    b.dataset.preset = p.id;
+    b.addEventListener("click", () => {
+      box.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b));
+      $("#prompt").value = p.description;
+      generate(true);
+    });
+    box.append(b);
+  });
+}
+
+async function loadPipeline() {
+  if (!state.spec) return;
+  const d = await api("/api/pipeline", { description: $("#prompt").value, hpa_max: Number($("#hpa").value), burn: state.burn });
+  const max = Math.max(...d.stages.map((s) => s.seconds));
+  const st = $("#stages");
+  st.replaceChildren();
+  d.stages.forEach((s) => {
+    const c = el("div", { className: "stage" });
+    c.append(el("b", {}, s.stage), el("div", {}, s.seconds + " s, " + s.status));
+    const bar = el("div", { className: "bar" });
+    bar.style.width = Math.round((s.seconds / max) * 100) + "%";
+    c.append(bar);
+    st.append(c);
+  });
+  st.append(el("div", { className: "stage" }, "Total " + Math.floor(d.total_seconds / 60) + " min " + (d.total_seconds % 60) + " s"));
+  const tl = $("#tiles");
+  tl.replaceChildren();
+  d.tiles.forEach((t) => {
+    const c = el("div", { className: "tile" });
+    c.dataset.env = t.env;
+    c.append(el("b", {}, t.env), el("div", {}, t.app + " @ " + t.revision),
+      el("div", { className: "ok" }, t.sync),
+      el("div", { className: t.health === "Healthy" ? "ok" : "bad" }, t.health));
+    tl.append(c);
+  });
+  $("#plan").textContent = d.plan;
+  const s = state.spec;
+  $("#sloline").textContent = "from slo.yaml: " + s.objective + "% over 30 days, error budget " + (100 - s.objective).toFixed(2) + "%, p95 " + s.p95_ms + " ms";
+}
+
+function drawChart(rows, peak) {
+  const box = $("#chart");
+  box.replaceChildren();
+  const maxPods = Math.max(...rows.map((r) => r.pods), 1);
+  const maxLoad = Math.max(peak * 1.7, 1);
+  rows.forEach((r) => {
+    const col = el("div", { className: "col" });
+    const bar = el("div", { className: "pods" + (r.error_ratio > 0 ? " err" : "") });
+    bar.style.height = Math.round((r.pods / maxPods) * 90) + "%";
+    const mark = el("div", { className: "load" });
+    mark.style.bottom = Math.round((r.load_rps / maxLoad) * 100) + "%";
+    col.title = "minute " + r.minute + ": " + r.load_rps + " rps, " + r.pods + " pods";
+    col.append(bar, mark);
+    box.append(col);
+  });
+}
+
+async function rush() {
+  $("#rush").disabled = true;
+  try {
+    const r = await api("/api/rush", { files: state.files });
+    state.burn = r.burn_rate;
+    $("#rushout").classList.remove("hidden");
+    const kv = $("#kv");
+    kv.replaceChildren();
+    [["HPA max", r.hpa_max + " pods"], ["Peak pods used", r.peak_pods], ["Error ratio", (r.error_ratio * 100).toFixed(3) + "%"],
+     ["Error budget", (r.budget_ratio * 100).toFixed(2) + "%"], ["Burn rate", r.burn_rate]].forEach(([k, v]) => {
+      const d = el("div"); d.append(el("span", {}, k), el("strong", {}, String(v))); kv.append(d);
+    });
+    const v = $("#verdict");
+    v.textContent = r.paged ? "PAGE: burn rate " + r.burn_rate + " is above 1 (simulated run). Raise the HPA max, regenerate and replay."
+                            : "No page: burn rate " + r.burn_rate + " stays under 1 (simulated run).";
+    v.className = r.paged ? "bad" : "ok";
+    drawChart(r.chart, r.peak_rps);
+    loadPipeline();
+    toast(r.paged ? "Paged: SLO burn above 1" : "Rush survived: burn under 1");
+  } catch (e) {
+    toast("Could not replay the rush: " + e.message);
+  } finally {
+    $("#rush").disabled = false;
+  }
+}
+
+async function drill() {
+  const r = await api("/api/restore-drill", { snapshot: $("#oversize").checked ? "oversized" : "seeded" });
+  const o = $("#drillout");
+  o.classList.remove("hidden");
+  o.replaceChildren();
+  [["Snapshot", r.snapshot_gb + " GB (" + r.snapshot + ")"], ["Restore time", r.restore_minutes + " min"],
+   ["Target", r.target_minutes + " min"], ["Result", r.result.toUpperCase()]].forEach(([k, v]) => {
+    const d = el("div"); d.append(el("span", {}, k), el("strong", { className: k === "Result" ? (r.result === "pass" ? "ok" : "bad") : "" }, v)); o.append(d);
+  });
+  toast("Restore drill (simulated): " + r.result);
+}
+
+async function prDiff() {
+  const d = await api("/api/pr-diff", { files: state.files, path: state.current });
+  $("#fileview").textContent = d.diff;
+  $("#fname").textContent = "PR diff: " + state.current;
+  $("#prback").classList.remove("hidden");
+}
+
+$("#gen").addEventListener("click", () => generate(false));
+$("#rush").addEventListener("click", rush);
+$("#drill").addEventListener("click", drill);
+$("#prdiff").addEventListener("click", prDiff);
+$("#prback").addEventListener("click", () => openFile(state.current));
+loadPresets().then(() => generate(true));
+</script>
+</body>
+</html>

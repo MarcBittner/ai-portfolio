@@ -1,0 +1,50 @@
+{
+ "company": "Artifact",
+ "wait_ms": 1500,
+ "steps": [
+  {
+   "kind": "screen",
+   "selector": "[data-t=canvas]"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-finding='decoupling:U3:+1V8']"
+  },
+  {
+   "kind": "action",
+   "selector": "#propose"
+  },
+  {
+   "kind": "screen",
+   "selector": "[data-t=proposal]"
+  },
+  {
+   "kind": "action",
+   "selector": "#recheck"
+  },
+  {
+   "kind": "action",
+   "selector": "#to-review"
+  },
+  {
+   "kind": "screen",
+   "selector": "[data-t=review]"
+  },
+  {
+   "kind": "action",
+   "selector": "#reviewer-required"
+  },
+  {
+   "kind": "action",
+   "selector": "#approve"
+  },
+  {
+   "kind": "action",
+   "selector": "#autofix-all"
+  },
+  {
+   "kind": "action",
+   "selector": "#export-bom"
+  }
+ ]
+}
