@@ -109,7 +109,7 @@ def decide(proposal_id: str, body: Decision, request: Request, response: Respons
         session.checkpoints.append({
             "id": f"v{n}", "name": f"Approved: {p['finding_id']}", "reviewer": required["name"],
             "finding_id": p["finding_id"], "change": p["change"], "diff": review.design_diff(before, session.design),
-            "at": review._now(), "findings_open": len(physics.check(session.design))})
+            "at": review.now_str(), "findings_open": len(physics.check(session.design))})
     else:
         p["status"] = "rejected"
     p["reviewer"] = required["name"]
