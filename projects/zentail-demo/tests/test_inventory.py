@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import json
 
-from channelhub import db, orders
 from conftest import listing, product
+
+from channelhub import db, orders
 
 
 def test_order_burst_never_oversells(client):
