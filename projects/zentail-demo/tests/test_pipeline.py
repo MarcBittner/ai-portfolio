@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import pytest
-from conftest import listing, product
 
 from channelhub import fixes, seed
+from conftest import listing, product
 
 CHANNELS = ["meridian", "birchline", "tallowpost", "quillhaus"]
 
