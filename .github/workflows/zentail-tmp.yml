@@ -37,9 +37,11 @@ jobs:
       - name: gofmt vet test
         run: |
           cd adapters
-          gofmt -d . ; test -z "$(gofmt -l .)"
-          go vet ./...
-          go test -race ./...
+          rc=0
+          gofmt -d . ; test -z "$(gofmt -l .)" || rc=1
+          go vet ./... || rc=1
+          go test -race ./... || rc=1
+          exit $rc
 
   py:
     runs-on: [self-hosted, paradox]
@@ -59,8 +61,10 @@ jobs:
           for i in $(seq 1 30); do docker exec $name pg_isready -U postgres && break; sleep 1; done
           python -m venv "$RUNNER_TEMP/v" && . "$RUNNER_TEMP/v/bin/activate"
           pip install -q -e ".[dev]"
-          ruff check src tests
-          DATABASE_URL="postgresql://postgres@127.0.0.1:$port/postgres" pytest -q
+          rc=0
+          ruff check src tests || rc=1
+          DATABASE_URL="postgresql://postgres@127.0.0.1:$port/postgres" pytest -q -x --tb=short || rc=1
+          exit $rc
 
   web:
     if: ${{ contains(github.event.head_commit.message, '[full]') }}

@@ -82,7 +82,7 @@ def seed_session(conn, sid: str) -> None:
                condition, weight_g, price_cents, qty) VALUES
                (%(sid)s, %(sku)s, %(title)s, %(category)s, %(brand)s, %(upc)s, %(color)s,
                 %(material)s, %(condition)s, %(weight_g)s, %(price_cents)s, %(qty)s)""",
-            {**productjson.dumps(p), "sid": sid},
+            {**product_json(p), "sid": sid},
         )
         for ch in channels:
             issues = results[p["sku"]][ch]
