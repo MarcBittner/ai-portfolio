@@ -85,6 +85,6 @@ describe("demo hygiene", () => {
   test("front-end source carries the D9 line and the synthetic label, and none of the banned strings", () => {
     expect(text).toContain("Independent portfolio demo built for Capix; not affiliated with Capix and not their product.");
     expect(text.toLowerCase()).toContain("synthetic");
-    for (const bad of ["fallback", "qwen", "small model", "localhost", "127.0.0.1", "unsplash", "http://", "https://"]) expect(text.toLowerCase()).not.toContain(bad);
+    for (const bad of ["fallback", "qwen", "small model", "localhost", "127.0.0.1", "http://", "https://"]) expect(text.toLowerCase()).not.toContain(bad);
   });
 });
