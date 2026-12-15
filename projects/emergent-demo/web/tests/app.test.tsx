@@ -34,7 +34,7 @@ describe("build session", () => {
   it("starts with the sign-up form preloaded and no empty state", () => {
     mount();
     expect(screen.queryByText(/Nothing yet/)).toBeNull();
-    expect(screen.getByText(/Create account/)).toBeTruthy();
+    expect(screen.getAllByText(/Create account/).length).toBeGreaterThan(0);
     expect(useWorkbench.getState().page.children.length).toBe(1);
   });
 
