@@ -6,7 +6,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from . import ct, fixtures as fx
+from . import ct
+from . import fixtures as fx
 from .service import STATUSES, store
 
 app = FastAPI(title="Exposure briefing (synthetic demo)")
