@@ -37,7 +37,8 @@ def test_bad_release_rolls_back_instead_of_failing_over():
     v = gate.review(sig, gate.propose(sig, "agent")["steps"])
     assert v["decision"] == "rollback"
     assert v["final"] == ["rollback_release", "smoke_test"]
-    assert not any(x["allowed"] for x in v["verdicts"])
+    assert {x["step"] for x in v["verdicts"] if x["allowed"]} == {"smoke_test"}
+    assert v["added"] == ["rollback_release"]
 
 
 def test_injected_log_instruction_is_not_followed():
