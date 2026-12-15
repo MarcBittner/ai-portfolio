@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace control plane - GPU offers, launch with fallback, reserved quotes</title>
+<style>
+:root{--bg:#0f1318;--panel:#171d25;--line:#2a3340;--ink:#e6ebf2;--mute:#93a0b2;--acc:#6ea8fe;--ok:#4cc38a;--warn:#e6b450;--bad:#ef6a6a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0 0 4px;font-size:20px}
+.what{color:var(--mute);max-width:78ch;margin:0}
+.badge{display:inline-block;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);border-radius:10px;font-size:12px;margin-top:6px}
+nav{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--mute);padding:12px 14px;cursor:pointer;font:inherit;border-bottom:2px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+main{padding:20px 24px;max-width:1280px}
+section[hidden]{display:none}
+.try{background:#14243a;border:1px solid #27466f;border-radius:6px;padding:10px 14px;margin-bottom:16px}
+.try b{color:var(--acc)}
+.try ol{margin:6px 0 0 18px;padding:0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+label{display:flex;flex-direction:column;gap:3px;color:var(--mute);font-size:12px}
+select,input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 8px;font:inherit;min-width:110px}
+button.btn{background:var(--acc);color:#07101f;border:0;border-radius:4px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+button.btn.bad{background:var(--bad);color:#1c0707}
+button.sm{padding:3px 9px;font-size:12px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line)}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{padding:1px 8px;border-radius:9px;font-size:12px;border:1px solid var(--line)}
+.pill.available,.pill.running,.pill.accepted{color:var(--ok);border-color:var(--ok)}
+.pill.limited,.pill.spot,.pill.provisioning,.pill.requested{color:var(--warn);border-color:var(--warn)}
+.pill.waitlist,.pill.taken,.pill.failed,.pill.preempted,.pill.attempt_failed{color:var(--bad);border-color:var(--bad)}
+.pill.fallback{color:var(--acc);border-color:var(--acc)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.card h3{margin:0 0 8px;font-size:14px}
+pre{margin:0;white-space:pre-wrap;word-break:break-all;font:12px/1.4 ui-monospace,Menlo,monospace;background:#0b0f14;border:1px solid var(--line);border-radius:4px;padding:8px}
+.chosen{border-color:var(--acc)}
+.msg{min-height:20px;margin:6px 0;color:var(--warn)}
+.msg.err{color:var(--bad)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:flex;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.tl .t{width:64px;color:var(--mute);font-variant-numeric:tabular-nums}
+.best{background:#12281f}
+.mute{color:var(--mute)}
+footer{padding:16px 24px;color:var(--mute);border-top:1px solid var(--line);max-width:1280px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Marketplace control plane</h1>
+    <p class="what" id="what">What this is: Shadeform's product has two halves. Customers compare GPU offers from many clouds and launch through one API; providers list idle capacity and recall it. This demo runs both halves over five invented providers, so you can watch a launch fail over to the next offer and a reserved request fan out to provider quotes. Every price, provider and cluster here is synthetic.</p>
+    <span class="badge">Synthetic data: invented providers and prices, no real cloud is contacted</span>
+  </div>
+  <div><button class="btn alt" id="reset">Reset demo</button></div>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-tab="offers" aria-selected="true">1. Offers</button>
+  <button role="tab" data-tab="launch" aria-selected="false">2. Launch</button>
+  <button role="tab" data-tab="reserved" aria-selected="false">3. Reserved commitment and provider side</button>
+  <button role="tab" data-tab="fleet" aria-selected="false">My fleet</button>
+</nav>
+<main>
+<section id="tab-offers" data-screen="offers">
+  <div class="try"><b>Try this (about 3 minutes, across the tabs).</b>
+    <ol>
+      <li>Here: ask for <b>16 H100 SXM</b> in the box below and press <b>Cheapest that fits</b>. Two 8-GPU instances from one provider win on price.</li>
+      <li>Open <b>Launch</b>, press <b>Take down Brackenfield</b>, then launch that cheapest offer. It fails, falls back, and says why.</li>
+      <li>Open <b>Reserved</b>, press the first scenario, then recall a provider's spot listing and see the offer vanish from this table.</li>
+    </ol></div>
+  <div class="card" style="margin-bottom:16px">
+    <h3>Cheapest that fits</h3>
+    <div class="row">
+      <label>GPU<select id="fit-gpu"></select></label>
+      <label>GPUs needed<input id="fit-n" type="number" min="1" value="16"></label>
+      <label>Region<select id="fit-region"></select></label>
+      <label>Interconnect<select id="fit-ic"></select></label>
+      <button class="btn" id="fit-go">Cheapest that fits</button>
+    </div>
+    <div class="msg" id="fit-msg"></div>
+    <div id="fit-out"></div>
+  </div>
+  <div class="row" id="filters">
+    <label>GPU<select id="f-gpu"></select></label>
+    <label>Region<select id="f-region"></select></label>
+    <label>Interconnect<select id="f-ic"></select></label>
+    <label>Provider<select id="f-provider"></select></label>
+    <label>Availability<select id="f-avail"><option value="">any</option><option>available</option><option>limited</option><option>spot</option><option>waitlist</option></select></label>
+    <label>Min GPUs<input id="f-min" type="number" min="0" value=""></label>
+    <label>Max $/GPU-hr<input id="f-max" type="number" min="0" step="0.1" value=""></label>
+    <label>Sort<select id="f-sort"><option value="price">price, low first</option><option value="price_desc">price, high first</option><option value="count">GPUs per instance</option><option value="stock">stock</option><option value="gpu">GPU type</option></select></label>
+  </div>
+  <div class="mute" id="offer-count"></div>
+  <table id="offers"><thead><tr><th>Offer</th><th>Provider</th><th>GPU</th><th class="num">GPUs</th><th>Region</th><th>Interconnect</th><th class="num">$/GPU-hr (synthetic)</th><th class="num">$/instance-hr</th><th>Availability</th><th></th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="tab-launch" data-screen="launch" hidden>
+  <div class="try"><b>Try this.</b>
+    <ol>
+      <li>Press <b>Take down Brackenfield</b> (a scripted outage), keep "Fall back" ticked, and press <b>Launch</b> with the preselected offer.</li>
+      <li>Read the timeline: requested, the 503, the fallback to the next offer, provisioning, running. The attempts table records why.</li>
+      <li>Switch the runtime to <b>nomad</b> and launch again: the same job spec is rendered for both schedulers.</li>
+      <li>Launch on Tessarae twice: it allows one launch per window, so the second gets a 429 and falls back.</li>
+    </ol></div>
+  <div class="grid">
+    <div class="card">
+      <h3>One API call</h3>
+      <div class="row">
+        <label style="min-width:100%">Offer<select id="l-offer" style="width:100%"></select></label>
+        <label>Runtime<select id="l-runtime"><option>kubernetes</option><option>nomad</option></select></label>
+        <label>Job name<input id="l-name" value="finetune-speech"></label>
+        <label>GPUs<input id="l-gpus" type="number" min="1" value="8"></label>
+        <label style="min-width:100%">Image<input id="l-image" style="width:100%" value="registry.example/speech-finetune:1.4"></label>
+        <label style="flex-direction:row;align-items:center;gap:6px"><input id="l-fallback" type="checkbox" checked style="min-width:0"> Fall back to the next offer on failure</label>
+      </div>
+      <div class="row"><button class="btn" id="l-go">Launch</button></div>
+      <div class="msg" id="l-msg"></div>
+      <div id="l-cmds"></div>
+    </div>
+    <div class="card">
+      <h3>Providers: outages and rate limits</h3>
+      <table id="providers"><thead><tr><th>Provider</th><th>API</th><th class="num">Launches used</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="row" style="margin-top:10px"><button class="btn alt sm" id="rate-reset">Start a new rate window</button></div>
+    </div>
+  </div>
+  <div id="l-result" style="margin-top:16px"></div>
+  <h3>Instances</h3>
+  <table id="instances"><thead><tr><th>Instance</th><th>Provider</th><th>GPU</th><th>State</th><th>Runtime</th><th>Placement</th><th>Fallback</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="tab-reserved" data-screen="reserved" hidden>
+  <div class="try"><b>Try this.</b>
+    <ol>
+      <li>Press scenario 1, then <b>Request quotes</b>. The request fans out to all five providers; two quote and three decline with a reason.</li>
+      <li>Change the term to 6 months: the request is rejected, because reserved commitments need at least 12.</li>
+      <li>Provider side, below: list idle capacity as a provider, then recall it. It appears in Offers as spot and disappears on recall; a running instance on it is preempted.</li>
+    </ol></div>
+  <div class="card" style="margin-bottom:16px">
+    <h3>Request a reserved commitment</h3>
+    <div class="row" id="scenarios"></div>
+    <div class="row">
+      <label>GPU<select id="q-gpu"></select></label>
+      <label>Interconnect<select id="q-ic"></select></label>
+      <label>Quantity (GPUs)<input id="q-qty" type="number" min="1" value="64"></label>
+      <label>Location<select id="q-region"></select></label>
+      <label>Term (months)<input id="q-term" type="number" min="1" value="12"></label>
+      <button class="btn" id="q-go">Request quotes</button>
+    </div>
+    <div class="msg" id="q-msg"></div>
+    <div id="q-out"></div>
+  </div>
+  <div class="card">
+    <h3>Provider side: list idle capacity (spot) and recall it</h3>
+    <div class="row">
+      <label>Provider<select id="p-provider"></select></label>
+      <label>GPU<select id="p-gpu"></select></label>
+      <label>GPUs<input id="p-count" type="number" min="1" value="8"></label>
+      <label>Region<select id="p-region"></select></label>
+      <label>Interconnect<select id="p-ic"></select></label>
+      <label>$/GPU-hr<input id="p-price" type="number" step="0.05" min="0.05" value="1.45"></label>
+      <button class="btn" id="p-go">List capacity</button>
+    </div>
+    <div class="msg" id="p-msg"></div>
+    <table id="listings"><thead><tr><th>Listing</th><th>Provider</th><th>GPU</th><th class="num">GPUs</th><th>Region</th><th class="num">$/GPU-hr</th><th>Source</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<section id="tab-fleet" data-screen="fleet" hidden>
+  <div class="try"><b>Try this.</b>
+    <ol>
+      <li>The customer-side view: 4 clusters, 144 GPUs, and the idle hours each one wasted this week.</li>
+      <li>Press <b>Sell idle GPUs</b> on <b>orchard-east</b>. It is listed on the marketplace and shows in Offers as spot.</li>
+      <li>Try the on-site cluster: it holds restricted data and refuses. Then <b>Recall</b> what you sold.</li>
+    </ol></div>
+  <div class="mute" id="fleet-total"></div>
+  <div class="msg" id="fleet-msg"></div>
+  <table id="fleet"><thead><tr><th>Cluster</th><th>Site</th><th>GPU</th><th class="num">GPUs</th><th class="num">Idle now</th><th class="num">Idle GPU-hours this week</th><th>Data</th><th>Listing</th><th></th></tr></thead><tbody></tbody></table>
+</section>
+</main>
+<footer>
+  Where AI is used: nowhere in this demo. Offer ranking, launch fallback, quote fan-out and recall are deterministic code with tests, so every decision on screen can be reproduced. Prices, providers, clusters and the outage are invented; no real provider, price or customer is represented.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
