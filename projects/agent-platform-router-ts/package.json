@@ -1,0 +1,22 @@
+{
+  "name": "agent-platform-router-ts",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-sdk/amazon-bedrock": "2.2.9",
+    "@ai-sdk/openai-compatible": "0.2.14",
+    "@modelcontextprotocol/sdk": "1.12.1",
+    "ai": "4.3.16",
+    "zod": "3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "typescript": "5.7.2"
+  }
+}

@@ -4295,6 +4295,11 @@
     "url": "https://integration-drift-desk.demo.tanglement.ai"
   },
   {
+    "name": "agent-platform-router-ts",
+    "tag": "One front door for model calls: a TypeScript service on the Vercel AI SDK with a provider flag for AWS Bedrock, per-request model routing with fallback, guardrails before any provider call, an eval endpoint, cost and latency metrics, and an MCP server.",
+    "url": "https://agent-platform-router-ts.demo.tanglement.ai"
+  },
+  {
     "name": "demurrage-invoice-auditor-ts",
     "tag": "Is this freight invoice right? The same demurrage and detention audit as a TypeScript service: GraphQL API, React front end and PostgreSQL, with the rule behind every disputed dollar.",
     "url": "https://demurrage-invoice-auditor-ts.demo.tanglement.ai"
