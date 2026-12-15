@@ -12,18 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "20" }
+        with: { node-version: "22" }
       - name: postgres
         run: |
           name=ngpg-$GITHUB_RUN_ID
           docker run -d --name $name -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=ng -p 127.0.0.1::5432 postgres:17
           for i in $(seq 1 40); do docker exec $name pg_isready -U postgres && break; sleep 1; done
           echo "PGCONTAINER=$name" >> "$GITHUB_ENV"
-          echo "PGHOST=127.0.0.1" >> "$GITHUB_ENV"
-          echo "PGPORT=$(docker port $name 5432/tcp | head -1 | cut -d: -f2)" >> "$GITHUB_ENV"
-          echo "PGUSER=postgres" >> "$GITHUB_ENV"
-          echo "PGPASSWORD=ci" >> "$GITHUB_ENV"
-          echo "PGDATABASE=ng" >> "$GITHUB_ENV"
+          echo "DATABASE_URL=postgres://postgres:ci@127.0.0.1:$(docker port $name 5432/tcp | head -1 | cut -d: -f2)/ng" >> "$GITHUB_ENV"
       - name: api
         run: |
           npm install
