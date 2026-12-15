@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 12px; font: 15px/1.45 system-ui, sans-serif; background: #fff; color: #111827; }
+.ui-card { border: 1px solid #d9dde3; border-radius: 8px; padding: 14px; margin: 8px 0; }
+.ui-stack { display: flex; flex-direction: column; }
+.gap-sm { gap: 4px; } .gap-md { gap: 10px; } .gap-lg { gap: 20px; }
+.ui-heading { margin: 0 0 6px; }
+.ui-text { margin: 0; }
+.ui-field { display: flex; flex-direction: column; gap: 3px; font-size: 14px; }
+.ui-input { padding: 7px 9px; border: 1px solid #6b7280; border-radius: 6px; font: inherit; }
+.ui-button { border: 0; padding: 8px 14px; border-radius: 6px; align-self: flex-start; font: inherit; cursor: pointer; }
+.ui-badge { padding: 2px 8px; border-radius: 10px; font-size: 13px; align-self: flex-start; }
+.ui-scroll { overflow: auto; border: 1px solid #d9dde3; border-radius: 6px; }
+.ui-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ui-table th, .ui-table td { border-bottom: 1px solid #e5e7eb; padding: 4px 8px; text-align: left; }
+.ui-table caption { text-align: left; font-weight: 600; padding: 4px 8px; }
+.ui-refused { color: #991b1b; }
+.fresh { outline: 2px solid #1d4ed8; outline-offset: 2px; animation: fade 1.2s ease-out forwards; }
+@keyframes fade { to { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .fresh { animation: none; } }
