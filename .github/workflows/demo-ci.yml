@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       project:
-        description: projects/<name> to test
+        description: projects/<name> to test (space-separated for several)
         required: true
 
 concurrency:
@@ -13,9 +13,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  discover:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 3
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      any: ${{ steps.m.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: m
+        env:
+          PROJECT: ${{ inputs.project }}
+        run: |
+          if [ -n "$PROJECT" ]; then ps="$PROJECT"; else
+            ps=$(git diff --name-only origin/main...HEAD -- 'projects/*-demo/*' | cut -d/ -f2 | sort -u)
+          fi
+          PS="$ps" python3 - <<'PY'
+          import json, os
+          out = []
+          for p in os.environ["PS"].split():
+              p = p.removeprefix("projects/").strip("/")
+              root = os.path.join("projects", p)
+              if not os.path.isdir(root):
+                  continue
+              dirs = [root] + sorted(os.path.join(root, d) for d in os.listdir(root)
+                                     if os.path.isdir(os.path.join(root, d)) and d != "node_modules" and not d.startswith("."))
+              has = lambda f: any(os.path.isfile(os.path.join(d, f)) for d in dirs)
+              rdir = next((d for d in dirs if os.path.isfile(os.path.join(d, "Gemfile"))), "")
+              out.append({"project": p, "node": has("package.json"), "ruby": bool(rdir), "rubydir": rdir or "."})
+          open(os.environ["GITHUB_OUTPUT"], "a").write("matrix=" + json.dumps({"include": out}) + "\nany=" + ("true" if out else "false") + "\n")
+          PY
+
   test:
+    needs: discover
+    if: needs.discover.outputs.any == 'true'
     runs-on: [self-hosted, paradox]
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,23 +62,85 @@ jobs:
         with: { python-version: "3.11" }
       - uses: actions/setup-go@v5
         with: { go-version: stable, cache: false }
-      - name: Test the demo project(s) this branch changes
+      - uses: actions/setup-node@v4
+        if: ${{ matrix.node }}
+        with: { node-version: "22" }
+      - uses: ruby/setup-ruby@v1
+        if: ${{ matrix.ruby }}
+        with:
+          ruby-version: default
+          bundler-cache: true
+          working-directory: ${{ matrix.rubydir }}
+      - name: Lint and test ${{ matrix.project }}
         env:
-          PROJECT: ${{ inputs.project }}
+          P: ${{ matrix.project }}
+          TAG: demo-ci-${{ github.run_id }}-${{ matrix.project }}
         run: |
-          if [ -n "$PROJECT" ]; then ps="$PROJECT"; else
-            ps=$(git diff --name-only origin/main...HEAD -- 'projects/*-demo/*' | cut -d/ -f2 | sort -u)
-          fi
-          [ -n "$ps" ] || { echo "no demo project changed"; exit 0; }
-          failed=""
-          for p in $ps; do
-            echo "::group::$p"
-            if [ -f "projects/$p/go.mod" ]; then
-              ( cd "projects/$p" && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./... ) || failed="$failed $p"
-            else
-              ( cd "projects/$p" && python -m venv "$RUNNER_TEMP/v-$p" && . "$RUNNER_TEMP/v-$p/bin/activate" \
-                && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
+          root="projects/$P"
+          failed=0
+          cleanup() { docker ps -aq --filter "label=$TAG" | xargs -r docker rm -f >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+
+          hostport() { docker port "$1" "$2/tcp" | head -1 | sed 's/.*://'; }
+          wait_for() { for _ in $(seq 1 60); do docker exec "$1" sh -c "$2" >/dev/null 2>&1 && return 0; sleep 1; done; echo "::error::$3 did not become healthy"; return 1; }
+          start_services() {
+            [ -f "$root/ci-services" ] || return 0
+            while read -r svc _; do
+              case "$svc" in
+                postgres)
+                  id=$(docker run -d --label "$TAG" -p 127.0.0.1::5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=app postgres:17)
+                  wait_for "$id" "pg_isready -h 127.0.0.1 -U postgres -d app" postgres || return 1
+                  export DATABASE_URL="postgres://postgres:postgres@127.0.0.1:$(hostport "$id" 5432)/app" ;;
+                mongo)
+                  id=$(docker run -d --label "$TAG" -p 127.0.0.1::27017 mongo:7)
+                  wait_for "$id" "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok' | grep -q 1" mongo || return 1
+                  export MONGO_URL="mongodb://127.0.0.1:$(hostport "$id" 27017)/app" ;;
+                redis)
+                  id=$(docker run -d --label "$TAG" -p 127.0.0.1::6379 redis:7)
+                  wait_for "$id" "redis-cli ping | grep -q PONG" redis || return 1
+                  export REDIS_URL="redis://127.0.0.1:$(hostport "$id" 6379)/0" ;;
+                ""|\#*) ;;
+                *) echo "::error::unknown ci-services entry: $svc"; return 1 ;;
+              esac
+            done < "$root/ci-services"
+          }
+
+          test_dir() {
+            local d="$1" name; name=$(echo "$d" | tr '/' '-')
+            if [ -f "$d/pyproject.toml" ]; then
+              echo "::group::python $d"
+              ( cd "$d" && python -m venv "$RUNNER_TEMP/v-$name" && . "$RUNNER_TEMP/v-$name/bin/activate" \
+                && pip install -q -e ".[dev]" \
+                && { t=""; for x in src tests; do [ -d "$x" ] && t="$t $x"; done; ruff check ${t:-.}; } \
+                && pytest -q ) || return 1
+              echo "::endgroup::"
             fi
-            echo "::endgroup::"
-          done
-          if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
+            if [ -f "$d/go.mod" ]; then
+              echo "::group::go $d"
+              ( cd "$d" && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./... ) || return 1
+              echo "::endgroup::"
+            fi
+            if [ -f "$d/package.json" ]; then
+              echo "::group::node $d"
+              ( cd "$d" && { if [ -f package-lock.json ]; then npm ci; else echo "::warning::$d has no package-lock.json; using npm install"; npm install; fi; } \
+                && { grep -q '@playwright/test' package.json && npx playwright install chromium || true; } \
+                && npm run lint --if-present && npm test ) || return 1
+              echo "::endgroup::"
+            fi
+            if [ -f "$d/Gemfile" ]; then
+              echo "::group::rails $d"
+              ( cd "$d" && bin/rails test ) || return 1
+              echo "::endgroup::"
+            fi
+          }
+
+          if [ -f "$root/verify-walk.json" ]; then
+            python3 scripts/demo-lint.py "$root" || failed=1
+          fi
+          start_services || failed=1
+          if [ "$failed" = 0 ]; then
+            for d in "$root" $(find "$root" -mindepth 1 -maxdepth 1 -type d ! -name node_modules ! -name '.*' | sort); do
+              test_dir "$d" || failed=1
+            done
+          fi
+          if [ "$failed" != 0 ]; then echo "::error::failed: $P"; exit 1; fi
