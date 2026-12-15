@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Release console for a workflow runner (synthetic demo)</title>
+<style>
+:root{--bg:#0f1720;--panel:#17222e;--line:#2b3a4a;--ink:#e8eef4;--mute:#a9b8c6;--ok:#4cc38a;--bad:#ff7b72;--warn:#e3b341;--acc:#6cb6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:16px 24px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:13px}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 10px;font-size:12px;color:var(--mute);margin-right:6px}
+nav{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:12px 16px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+main{padding:20px 24px;max-width:1180px}
+.try{background:#1b2b3a;border:1px solid var(--acc);border-radius:8px;padding:12px 16px;margin-bottom:18px}
+.try b{color:var(--acc)}
+.try ol{margin:6px 0 0 18px;padding:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.row>*{flex:1 1 320px}
+button.btn{background:var(--acc);color:#07121c;border:0;border-radius:6px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.btn.alt{background:#2b3a4a;color:var(--ink)}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+button.rel{display:block;width:100%;text-align:left;background:#101a24;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:6px;font:inherit;cursor:pointer}
+button.rel[aria-pressed=true]{border-color:var(--acc);background:#16293a}
+.pill{display:inline-block;border-radius:999px;padding:0 9px;font-size:12px;font-weight:600}
+.pill.live,.pill.ok,.pill.pass{background:#12382a;color:var(--ok)}
+.pill.blocked,.pill.fail{background:#44201f;color:var(--bad)}
+.pill.candidate,.pill.pending,.pill.superseded{background:#2b3a4a;color:var(--mute)}
+.pill.warn{background:#3d3115;color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+pre{background:#0b121a;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:340px;margin:8px 0 0}
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.stage{flex:1 1 120px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#101a24}
+.stage .t{color:var(--mute);font-size:12px}
+.stage.blocked{border-color:var(--bad)}.stage.ok{border-color:#245a43}
+.banner{border-radius:6px;padding:10px 12px;margin:10px 0;font-weight:600}
+.banner.bad{background:#44201f;color:#ffd7d3;border:1px solid var(--bad)}
+.banner.good{background:#12382a;color:#c8f3df;border:1px solid var(--ok)}
+.hit{background:#44201f}
+.mute{color:var(--mute)}
+footer{padding:16px 24px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Release console for a workflow runner</h1>
+  <div class="sub"><span class="tag">synthetic data</span><span class="tag">Rules engine (no model)</span><span class="tag">simulated releases</span> Every release, run, tenant and number here is invented. No model is used: each gate is tested code that decides, and a model is never asked.</div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="pipeline" aria-selected="true">1. Pipeline</button>
+  <button role="tab" data-tab="gate" aria-selected="false">2. Determinism and SLO gate</button>
+  <button role="tab" data-tab="targets" aria-selected="false">3. Targets</button>
+</nav>
+<main>
+  <div class="try" id="try">
+    <b>Try this (about 3 minutes):</b>
+    <ol>
+      <li>Pipeline: pick release <code>r-103</code> and read its stages and the Terraform plan.</li>
+      <li>Determinism and SLO gate: press <i>Replay 20 runs</i>, then <i>Promote</i>. It is blocked at the step where output hashes first differ.</li>
+      <li>Pick <code>r-105</code>: replay matches, but the error budget is spent, so the SLO gate blocks it. Then promote <code>r-104</code>, which passes both.</li>
+      <li>Targets: one module, three variants, each with a pass or fail checklist.</li>
+    </ol>
+  </div>
+  <div class="row">
+    <div style="flex:0 0 300px">
+      <div class="card"><h2>Releases</h2><div id="rels"></div><div class="mute" id="live-line"></div><p><button class="btn alt" id="reset-go">Reset demo</button></p></div>
+    </div>
+    <div style="flex:3 1 520px">
+      <section id="tab-pipeline"></section>
+      <section id="tab-gate" hidden></section>
+      <section id="tab-targets" hidden></section>
+    </div>
+  </div>
+</main>
+<footer>Independent portfolio demo built for Redbird; not affiliated with Redbird and not their product. Synthetic data; releases are simulated and nothing is deployed to any account.</footer>
+<script>
+(function () {
+  var S = { tab: "pipeline", rel: "r-102", overview: null, replay: null, variant: "cloud", file: "release.yml", promote: null };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function pill(cls, text) { return '<span class="pill ' + cls + '">' + esc(text) + "</span>"; }
+  function get(u) { return fetch(u).then(function (r) { return r.json(); }); }
+  function post(u) { return fetch(u, { method: "POST" }).then(function (r) { return r.json().then(function (b) { return { code: r.status, body: b }; }); }); }
+  function rel() { return S.overview.releases.filter(function (r) { return r.id === S.rel; })[0]; }
+
+  function load() {
+    return get("/api/overview").then(function (o) { S.overview = o; renderAll(); });
+  }
+  function renderAll() {
+    var o = S.overview;
+    $("rels").innerHTML = o.releases.map(function (r) {
+      return '<button class="rel" data-rel="' + r.id + '" aria-pressed="' + (r.id === S.rel) + '"><b>' + r.id + "</b> " + esc(r.version) + " " + pill(r.status, r.status) + '<div class="mute">' + esc(r.title) + "</div></button>";
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("button.rel"), function (b) {
+      b.onclick = function () { S.rel = b.getAttribute("data-rel"); S.replay = null; S.promote = null; renderAll(); };
+    });
+    $("live-line").textContent = "Live now: " + o.live;
+    renderPipeline(); renderGate();
+  }
+
+  function renderPipeline() {
+    var r = rel();
+    var stages = r.stages.map(function (s) {
+      return '<div class="stage ' + s.state + '"><b>' + esc(s.label) + '</b><div class="t">' + s.seconds + " s</div>" + pill(s.state === "ok" ? "ok" : s.state, s.state) + "</div>";
+    }).join("");
+    var gates = r.gates ? "" : '<div class="mute">Gates run for candidate releases.</div>';
+    $("tab-pipeline").innerHTML =
+      '<div class="card"><h2>Pipeline for ' + r.id + " (" + esc(r.version) + ")</h2><div class=\"mute\">Merge to production in six stages. Total " + r.total_seconds + " s. Image scan: " + r.scan.critical + " critical, " + r.scan.high + " high, " + r.scan.medium + " medium findings.</div><div class=\"stages\">" + stages + "</div>" + gates + "</div>" +
+      '<div class="card" id="plan-card">Loading Terraform plan...</div>' +
+      '<div class="card"><h2>Files in the repo</h2><div id="file-tabs"></div><pre id="file-body"></pre></div>';
+    get("/api/plan").then(function (p) {
+      var rows = function (list) { return list.map(function (a) { return "<li><code>" + esc(a) + "</code></li>"; }).join("") || "<li class=\"mute\">none</li>"; };
+      var drift = p.drift.map(function (d) { return "<li><code>" + esc(d.address) + "</code>: " + Object.keys(d.diff).map(function (k) { return esc(k) + " is " + esc(JSON.stringify(d.diff[k].live)) + " live, " + esc(JSON.stringify(d.diff[k].code)) + " in code"; }).join("; ") + "</li>"; }).join("");
+      $("plan-card").innerHTML = "<h2>Terraform plan: ECS service, RDS, EFS, S3</h2>" +
+        "<p>" + pill("ok", p.counts.add + " to add") + " " + pill("warn", p.counts.change + " to change") + " " + pill(p.counts.destroy ? "warn" : "ok", p.counts.destroy + " to destroy") + " " +
+        pill(p.passed ? "pass" : "fail", p.passed ? "no data resource destroyed" : "destroys a data resource") + " " + pill("warn", "blast radius " + p.blast_radius_size + " of " + p.resources_total + " resources") + "</p>" +
+        '<div class="row"><div><b>Add</b><ul>' + rows(p.adds) + "</ul><b>Change</b><ul>" + rows(p.changes) + "</ul><b>Destroy</b><ul>" + rows(p.destroys) + "</ul></div>" +
+        '<div><b>Blast radius</b><ul>' + rows(p.blast_radius) + "</ul>" + (p.drifted ? "<b>" + pill("fail", "drift: live state differs from code") + "</b><ul>" + drift + "</ul>" : "") + "</div></div>";
+    });
+    get("/api/files").then(function (f) {
+      $("file-tabs").innerHTML = f.files.map(function (n) { return '<button class="btn alt" style="margin:2px" data-file="' + esc(n) + '">' + esc(n) + "</button>"; }).join("");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-file]"), function (b) { b.onclick = function () { S.file = b.getAttribute("data-file"); showFile(); }; });
+      showFile();
+    });
+  }
+  function showFile() {
+    get("/api/files/" + encodeURIComponent(S.file)).then(function (f) { $("file-body").textContent = "# " + f.path + "\n" + f.text; });
+  }
+
+  function renderGate() {
+    var r = rel();
+    var rp = S.replay;
+    var body = '<div class="card"><h2>Release ' + r.id + ' against the live release ' + esc(S.overview.live) + "</h2>" +
+      '<p class="mute">Determinism gate: replay 20 saved workflow runs on this build and compare the output hash of each with the live release. Any difference blocks promote.</p>' +
+      '<p><button class="btn" id="replay-go">Replay 20 runs</button> <button class="btn alt" id="promote-go">Promote ' + r.id + "</button></p>";
+    if (S.promote) {
+      body += '<div class="banner ' + (S.promote.body.promoted ? "good" : "bad") + '" id="promote-result">' + esc(S.promote.body.message) + "</div>";
+    }
+    body += "</div>";
+    if (rp) {
+      var bad = rp.runs.filter(function (x) { return !x.match; });
+      body += '<div class="card" id="replay-card"><h2>Replay result ' + pill(rp.passed ? "pass" : "fail", rp.matching + " of " + rp.total + " match") + "</h2>";
+      if (rp.first_diff) body += "<p>First difference: run <code>" + esc(rp.first_diff.run) + "</code>, step <code>" + esc(rp.first_diff.step) + "</code>. " + bad.length + " runs differ.</p>";
+      body += "<table><tr><th>Run</th><th>Tenant (invented)</th><th>Live hash</th><th>New hash</th><th>Result</th></tr>" +
+        rp.runs.map(function (x) {
+          return '<tr class="' + (x.match ? "" : "hit") + '"><td>' + esc(x.run) + "</td><td>" + esc(x.tenant) + "</td><td><code>" + x.baseline_hash + "</code></td><td><code>" + x.new_hash + "</code></td><td>" + (x.match ? pill("pass", "same") : pill("fail", "differs at " + x.first_diff_step)) + "</td></tr>";
+        }).join("") + "</table></div>";
+    }
+    body += '<div class="card" id="slo-card">Loading SLO gate...</div>';
+    $("tab-gate").innerHTML = body;
+    $("replay-go").onclick = function () { get("/api/releases/" + S.rel + "/determinism").then(function (d) { S.replay = d; renderGate(); }); };
+    $("promote-go").onclick = function () { post("/api/releases/" + S.rel + "/promote").then(function (res) { S.promote = res; if (res.body.promoted) S.replay = null; load(); }); };
+    get("/api/releases/" + S.rel + "/slo").then(function (s) {
+      var el = $("slo-card");
+      if (!el) return;
+      el.innerHTML = "<h2>SLO and error-budget gate " + pill(s.passed ? "pass" : "fail", s.passed ? "allows deploy" : "blocks deploy") + "</h2>" +
+        "<table><tr><th>Objective</th><th>Target</th><th>Observed</th><th></th></tr>" +
+        "<tr><td>Availability (" + s.window_days + " days)</td><td>" + (s.availability_slo * 100).toFixed(1) + "%</td><td>" + (100 - s.error_ratio * 100).toFixed(3) + "% (" + s.errors + " errors in " + s.requests + ")</td><td>" + pill(s.availability_ok ? "pass" : "fail", "budget left " + Math.round(s.budget_remaining * 100) + "%, burn " + s.burn_rate + "x") + "</td></tr>" +
+        "<tr><td>p95 step latency</td><td>" + s.p95_target_ms + " ms</td><td>" + s.p95_ms + " ms</td><td>" + pill(s.latency_ok ? "pass" : "fail", s.latency_ok ? "within target" : "over target") + "</td></tr></table>" +
+        (s.reasons.length ? "<p>" + esc(s.reasons.join("; ")) + "</p>" : "");
+    });
+  }
+
+  function renderTargets() {
+    get("/api/targets").then(function (t) {
+      var v = t.variants.filter(function (x) { return x.variant === S.variant; })[0];
+      $("tab-targets").innerHTML = '<div class="card"><h2>One Terraform module, three variants</h2><div class="mute">Module <code>' + esc(t.module) + "</code>; each variant is a .tfvars file read by the checklist below.</div><p>" +
+        t.variants.map(function (x) { return '<button class="btn ' + (x.variant === S.variant ? "" : "alt") + '" style="margin-right:6px" data-variant="' + x.variant + '">' + esc(x.variant) + " " + x.passed + "/" + x.total + "</button>"; }).join("") + "</p></div>" +
+        '<div class="card" id="variant-card"><h2>' + esc(v.label) + " " + pill(v.all_pass ? "pass" : "fail", v.passed + " of " + v.total + " pass") + "</h2><table><tr><th>Check</th><th>Result</th><th>Detail</th></tr>" +
+        v.checks.map(function (c) { return "<tr><td>" + esc(c.label) + "</td><td>" + pill(c.pass ? "pass" : "fail", c.pass ? "pass" : "fail") + "</td><td><code>" + esc(c.detail) + "</code></td></tr>"; }).join("") + "</table></div>";
+      Array.prototype.forEach.call(document.querySelectorAll("[data-variant]"), function (b) { b.onclick = function () { S.variant = b.getAttribute("data-variant"); renderTargets(); }; });
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (b) {
+    b.onclick = function () {
+      S.tab = b.getAttribute("data-tab");
+      Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (x) { x.setAttribute("aria-selected", x === b); });
+      ["pipeline", "gate", "targets"].forEach(function (n) { $("tab-" + n).hidden = n !== S.tab; });
+      if (S.tab === "targets") renderTargets();
+    };
+  });
+  $("reset-go").onclick = function () { post("/api/reset").then(function () { S.replay = null; S.promote = null; S.rel = "r-102"; load(); }); };
+  load();
+})();
+</script>
+</body>
+</html>
