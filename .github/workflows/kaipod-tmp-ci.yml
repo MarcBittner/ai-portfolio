@@ -8,15 +8,19 @@ jobs:
     runs-on: [self-hosted, paradox]
     timeout-minutes: 8
     steps:
+      - name: Remove root-owned leftovers from an earlier run
+        run: docker run --rm -v "${{ github.workspace }}:/w" alpine sh -c 'rm -rf /w/projects/kaipod-learning-demo/log /w/projects/kaipod-learning-demo/tmp' || true
       - uses: actions/checkout@v4
       - name: Rails tests in the project's ruby image
         run: |
           set -ex
-          docker rm -f kp-pg kp-redis || true
+          docker rm -f kp-pg kp-redis kp-rails || true
           docker run -d --name kp-pg --network host -e POSTGRES_PASSWORD=postgres postgres:17 -c port=55432
           docker run -d --name kp-redis --network host redis:7 --port 56379
-          trap 'docker rm -f kp-pg kp-redis' EXIT
+          trap 'docker rm -f kp-pg kp-redis kp-rails' EXIT
           for i in $(seq 1 30); do docker exec kp-pg pg_isready -p 55432 && break; sleep 1; done
-          docker run --rm --network host -v "$PWD/projects/kaipod-learning-demo:/app" -w /app \
+          docker create --name kp-rails --network host -w /app \
             -e RAILS_ENV=test -e DATABASE_URL=postgres://postgres:postgres@127.0.0.1:55432/kaipod_test -e REDIS_URL=redis://127.0.0.1:56379/0 \
             ruby:3.3-slim bash -c 'apt-get update -qq && apt-get install -y -qq build-essential libyaml-dev libpq-dev git >/dev/null && bundle install --jobs 4 --quiet && bin/rails db:create db:schema:load && bin/rails test'
+          docker cp projects/kaipod-learning-demo/. kp-rails:/app
+          docker start -a kp-rails
