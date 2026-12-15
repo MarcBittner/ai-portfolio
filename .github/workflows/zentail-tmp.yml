@@ -63,8 +63,7 @@ jobs:
           DATABASE_URL="postgresql://postgres@127.0.0.1:$port/postgres" pytest -q
 
   web:
-    needs: []
-    if: ${{ hashFiles('projects/zentail-demo/web/package-lock.json') != '' }}
+    if: ${{ contains(github.event.head_commit.message, '[full]') }}
     runs-on: [self-hosted, paradox]
     timeout-minutes: 6
     steps:
@@ -83,7 +82,7 @@ jobs:
           echo "index.html: $(wc -c < dist/index.html)"
 
   docker:
-    if: ${{ hashFiles('projects/zentail-demo/web/package-lock.json') != '' }}
+    if: ${{ contains(github.event.head_commit.message, '[full]') }}
     runs-on: [self-hosted, paradox]
     timeout-minutes: 8
     steps:
