@@ -22,6 +22,8 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable, cache: false }
       - name: Test the demo project(s) this branch changes
         env:
           PROJECT: ${{ inputs.project }}
@@ -33,8 +35,12 @@ jobs:
           failed=""
           for p in $ps; do
             echo "::group::$p"
-            ( cd "projects/$p" && python -m venv "$RUNNER_TEMP/v-$p" && . "$RUNNER_TEMP/v-$p/bin/activate" \
-              && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
+            if [ -f "projects/$p/go.mod" ]; then
+              ( cd "projects/$p" && test -z "$(gofmt -l .)" && go vet ./... && go test -race ./... ) || failed="$failed $p"
+            else
+              ( cd "projects/$p" && python -m venv "$RUNNER_TEMP/v-$p" && . "$RUNNER_TEMP/v-$p/bin/activate" \
+                && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
+            fi
             echo "::endgroup::"
           done
           if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
