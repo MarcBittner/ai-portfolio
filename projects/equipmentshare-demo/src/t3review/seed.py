@@ -74,10 +74,7 @@ def timeline(pr: dict, team: dict, rota: str | None = None) -> dict:
         first = min(first, clock.add_working(opened, pr["latency"], rota))
     same = clock.add_working(opened, pr["latency"], pr["author_zone"])
     merged = first + pr["ci"]
-    if team["release"] == "train":
-        released = clock.next_window(merged, RELEASE_TRAIN)
-    else:
-        released = merged + pr["release_hours"]
+    released = clock.next_window(merged, RELEASE_TRAIN) if team["release"] == "train" else merged + pr["release_hours"]
     return {
         "coding": pr["coding"], "review_wait": round(first - opened, 1), "ci": pr["ci"], "release_wait": round(released - merged, 1),
         "handoff_lost": round(max(0.0, (first - opened) - (same - opened)), 1), "first_review": first, "merged": merged, "released": released,
