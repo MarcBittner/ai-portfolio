@@ -40,7 +40,12 @@ jobs:
             CONTAINER="verify-$SLUG-$GITHUB_RUN_ID"
             echo "CONTAINER=$CONTAINER" >> "$GITHUB_ENV"
             docker build -t "$CONTAINER" .
-            docker run -d --name "$CONTAINER" -p 127.0.0.1:$PORT:8080 -e PORT=8080 --read-only --tmpfs /tmp:size=64m --cap-drop ALL "$CONTAINER"
+            DATA_DIR=$(sed -n 's/^DATA_DIR=//p' oracle.conf 2>/dev/null | head -1)
+            if [ -n "$DATA_DIR" ]; then
+              VOLUME="$CONTAINER-data"
+              echo "VOLUME=$VOLUME" >> "$GITHUB_ENV"
+            fi
+            docker run -d --name "$CONTAINER" -p 127.0.0.1:$PORT:8080 -e PORT=8080 --read-only --tmpfs /tmp:size=64m --cap-drop ALL ${DATA_DIR:+-v "$VOLUME:$DATA_DIR"} "$CONTAINER"
             : > "$RUNNER_TEMP/app.log"
           elif [ -f go.mod ]; then
             go build -o "$RUNNER_TEMP/app" ./cmd/marketplace
@@ -60,7 +65,9 @@ jobs:
           exit $rc
       - name: Remove container
         if: always()
-        run: '[ -z "${CONTAINER:-}" ] || docker rm -f "$CONTAINER" || true'
+        run: |
+          [ -z "${CONTAINER:-}" ] || docker rm -f "$CONTAINER" || true
+          [ -z "${VOLUME:-}" ] || docker volume rm "$VOLUME" || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
