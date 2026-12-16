@@ -77,6 +77,9 @@ describe("approve after re-check", () => {
     await waitFor(() => expect(document.body.textContent).toContain("Checkpoint v2 created"));
     expect(decisionCalls).toBe(1);
     await waitFor(() => expect((screen.getByText("Export BOM") as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByText("Export BOM"));
+    await waitFor(() => expect(document.querySelector("[data-t=csv]")?.textContent).toContain("ref,value"));
+    expect(document.body.textContent).not.toContain("not valid JSON");
   });
 
   it("recovers when the first decision request never gets an answer", async () => {
