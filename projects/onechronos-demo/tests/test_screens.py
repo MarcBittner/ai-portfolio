@@ -85,3 +85,12 @@ def test_approval_before_start_is_rejected():
     d = c.post("/api/drills", json={"scenario": "site-outage"}).json()
     r = c.post(f"/api/drills/{d['id']}/approval", json={"approver": "ops-lead", "approve": True})
     assert r.status_code in (409, 503)
+
+
+def test_evidence_tab_has_a_reference_run_on_a_fresh_seed():
+    r = c.get("/api/reference-evidence").json()
+    m = r["evidence"]["measured"]
+    assert m and m["rto_pass"] and m["loss_pass"] and m["rto_s"] > 0
+    html = c.get("/").text
+    assert "/api/reference-evidence" in html and "advances 5 s per auction" in html
+    assert "every 3 s" not in html

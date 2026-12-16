@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from . import evaluate, evidence, gate
+from .gate import ACTIONS
 from .engine import Engine
 from .scenarios import BY_ID, SCENARIOS
 from .venue import Board, seed_log
@@ -140,6 +141,18 @@ async def plan_drill(body: DrillBody):
         drills.popitem(last=False)
     board.apply_incident(scenario)
     return await _view(drill)
+
+
+@app.get("/api/reference-evidence")
+def reference_evidence():
+    scenario = BY_ID["site-outage"]
+    sig = scenario["signals"]
+    steps = gate.review(sig, gate.propose(sig, "agent")["steps"])["final"]
+    drill = {"signals": sig, "gate": {"final": steps}}
+    result = {"state": "completed", "steps": [{"step": s, "simulated_s": ACTIONS[s][1], "worker": None} for s in steps]}
+    numbers = engine.evidence_numbers(drill, {"result": result, "wall_s": None})
+    numbers["workers"] = []
+    return {"title": scenario["title"], "steps": steps, "evidence": evidence.build(drill, None, numbers)}
 
 
 @app.get("/api/drills/{drill_id}")

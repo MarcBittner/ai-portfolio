@@ -42,7 +42,7 @@ pre{background:#0a0d12;border:1px solid var(--line);border-radius:6px;padding:8p
 <div class="row">
 <label>Inject incident <select id="inc"></select></label>
 <button id="injectBtn">Apply</button>
-<label><input type="checkbox" id="live" checked> Live, one auction every 3 s</label>
+<label><input type="checkbox" id="live" checked> Live: a new auction every 3 s (the venue clock advances 5 s per auction)</label>
 <button id="stepBtn">Run one auction</button>
 <button id="resetBtn" class="d">Reset demo</button>
 </div>
@@ -149,18 +149,26 @@ $('planBtn').onclick=async()=>{
   const d=await api('/api/drills',{scenario:picked,mode});drillId=d.id;renderDrill(d);
   renderBoard(await api('/api/board'));
 };
-async function loadEvidence(){
-  if(drillId){
-    const d=await api('/api/drills/'+drillId),e=d.evidence,m=e.measured;
-    let h=`<div class="card"><b>${esc(d.title)}</b> <span class="dim">status ${d.status}</span>`;
-    h+=m?`<table><tr><th></th><th>Measured</th><th>Target</th><th></th></tr>
+function evidenceCard(title,status,e,empty){
+  const m=e.measured;
+  let h=`<div class="card"><b>${esc(title)}</b> <span class="dim">${status}</span>`;
+  h+=m?`<table><tr><th></th><th>Measured</th><th>Target</th><th></th></tr>
     <tr><td>Recovery time (simulated step time)</td><td>${m.rto_s} s</td><td>&le; ${e.targets.rto_s} s</td><td class="${m.rto_pass?'ok':'no'}">${m.rto_pass?'PASS':'FAIL'}</td></tr>
     <tr><td>Data-loss window</td><td>${m.data_loss_s} s (${m.data_loss_cycles} cycle${m.data_loss_cycles===1?'':'s'})</td><td>&le; ${e.targets.data_loss_cycles} cycle</td><td class="${m.loss_pass?'ok':'no'}">${m.loss_pass?'PASS':'FAIL'}</td></tr>
-    <tr><td>Wall clock incl. operator wait</td><td>${m.wall_s} s</td><td></td><td></td></tr>
-    <tr><td>Workers that ran steps</td><td>${m.workers.join(', ')}</td><td></td><td></td></tr></table>`:`<div class="dim">No completed failover for this drill yet: no measured recovery. Run it to completion on the Failover workflow tab.</div>`;
-    h+=`<h2>Ansible check mode, standby</h2><pre>${esc(e.ansible_check)}</pre><h2>Terraform plan, standby</h2><pre>${esc(e.terraform_plan)}</pre></div>`;
-    $('evidence').innerHTML=h;
+    ${m.wall_s==null?'':`<tr><td>Wall clock incl. operator wait</td><td>${m.wall_s} s</td><td></td><td></td></tr>`}${m.workers.length?`<tr><td>Workers that ran steps</td><td>${m.workers.join(', ')}</td><td></td><td></td></tr>`:''}</table>`:`<div class="dim">${empty}</div>`;
+  return h+`<h2>Ansible check mode, standby</h2><pre>${esc(e.ansible_check)}</pre><h2>Terraform plan, standby</h2><pre>${esc(e.terraform_plan)}</pre></div>`;
+}
+async function loadEvidence(){
+  let h='',measured=false;
+  if(drillId){
+    const d=await api('/api/drills/'+drillId);measured=!!d.evidence.measured;
+    h=evidenceCard(d.title,'status '+d.status,d.evidence,'No completed failover for this drill yet. The reference run below shows what a completed drill measures.');
   }
+  if(!measured){
+    const r=await api('/api/reference-evidence');
+    h+=evidenceCard('Reference run: '+r.title,'planned steps, simulated step times',r.evidence,'');
+  }
+  $('evidence').innerHTML=h;
   const ev=await api('/api/eval');
   $('evalbody').innerHTML=`<p><b>${ev.passed}/${ev.total}</b> incidents handled correctly against a reckless plan.</p><table><tr><th>Incident</th><th>Decision</th><th>Reckless steps refused</th><th></th></tr>${ev.rows.map(r=>`<tr><td>${esc(r.title)}</td><td>${r.decision}</td><td>${r.refused}</td><td class="${r.pass?'ok':'no'}">${r.pass?'PASS':'FAIL'}</td></tr>`).join('')}</table>`;
   const files=await api('/api/files');
