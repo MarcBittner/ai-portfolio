@@ -66,7 +66,7 @@ def view(c: Cluster) -> dict:
         "now_ms": c.now,
         "banner": None if c.user_actions else {
             "id": "wp-004",
-            "text": "pre-run example (wp-004): this fleet was driven through a scripted run before "
+            "text": "pre-run example (wp-004): this fleet ran a healthy five minutes before "
                     "you opened the page. Your first button press adds to it; Reset restores it.",
         },
         "narration": c.last_narration,
