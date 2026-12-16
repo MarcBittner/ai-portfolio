@@ -180,3 +180,13 @@ def test_reset_restores_the_seed(client):
 def test_shorten_respects_the_limit(title, limit, expected_max):
     out = fixes._shorten(title, limit)
     assert len(out) <= expected_max and title.startswith(out)
+
+
+def test_queue_counts_listings_not_publish_jobs(client):
+    client.get("/api/products")
+    q = client.get("/api/queue").json()
+    assert q["listings_total"] == 80
+    assert q["listings_live"] == 80 - q["listing_errors"]
+    client.post("/api/publish-all?wait=1")
+    q = client.get("/api/queue").json()
+    assert q["listings_total"] == 80 and q["listings_live"] == 80 - q["listing_errors"]

@@ -48,6 +48,11 @@ def queue_view(sid: str) -> dict[str, Any]:
         listing_errors = conn.execute(
             "SELECT count(*) AS n FROM listings WHERE sid=%s AND status='error'", (sid,)
         ).fetchone()["n"]
+        listing_counts = conn.execute(
+            """SELECT count(*) AS total, count(*) FILTER (WHERE status='live') AS live
+               FROM listings WHERE sid=%s""",
+            (sid,),
+        ).fetchone()
         waits = conn.execute(
             "SELECT coalesce(sum(rate_waits), 0) AS n FROM jobs WHERE sid=%s", (sid,)
         ).fetchone()["n"]
@@ -61,6 +66,8 @@ def queue_view(sid: str) -> dict[str, Any]:
         "depth": int(depth),
         "published": len(lat),
         "listing_errors": int(listing_errors),
+        "listings_live": int(listing_counts["live"]),
+        "listings_total": int(listing_counts["total"]),
         "rate_limit_waits": int(waits),
         "latency_p50_ms": percentile(lat, 50),
         "latency_p95_ms": percentile(lat, 95),

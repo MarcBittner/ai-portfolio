@@ -73,7 +73,7 @@ export function Catalog({ tick, queue, onChange, about }: Props) {
         </button>
         {queue && (
           <span className="stat">
-            {queue.depth} queued · {queue.published} published · {queue.listing_errors} listings with errors ·{" "}
+            {queue.depth} queued · {queue.listings_live} of {queue.listings_total} listings live · {queue.listing_errors} with errors ·{" "}
             {queue.rate_limit_waits} rate-limit waits
           </span>
         )}

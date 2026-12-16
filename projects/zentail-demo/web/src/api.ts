@@ -62,6 +62,8 @@ export interface QueueView {
   depth: number;
   published: number;
   listing_errors: number;
+  listings_live: number;
+  listings_total: number;
   rate_limit_waits: number;
   latency_p50_ms: number;
   latency_p95_ms: number;

@@ -43,6 +43,8 @@ const queue = {
   depth: 0,
   published: 150,
   listing_errors: 1,
+  listings_live: 7,
+  listings_total: 8,
   rate_limit_waits: 0,
   latency_p50_ms: 900,
   latency_p95_ms: 1700,
@@ -65,6 +67,10 @@ const suggestion = {
 function route(url: string, init?: RequestInit): unknown {
   if (url.startsWith("/api/products") && !init?.method) return { products, channels };
   if (url === "/api/queue") return queue;
+  if (url === "/api/inventory") return { products: [], orders: [], accepted_by_channel: [], audit: [] };
+  if (url === "/api/drift") return { drifted: [] };
+  if (url === "/api/drift/simulate") return { drifted: [] };
+  if (url.startsWith("/api/drift/repair")) return { repaired: 1, drifted: [] };
   if (url === "/api/about") return { company: "Zentail", synthetic: "", ai: "", webhook_secret: "s", model_available: false };
   if (url.startsWith("/api/jobs/41/suggest")) return suggestion;
   if (url === "/api/jobs/41/fix") return { applied: { weight_g: 1500 }, queued: 4, sku: "LMP-104" };
@@ -103,8 +109,23 @@ describe("App", () => {
 
   it("states no fixed drift count in the inventory Try this steps", () => {
     render(<TryBox tab="inventory" />);
-    expect(screen.getByText(/Press Repair drift to re-publish the listings that no longer match/)).toBeTruthy();
+    expect(screen.getByText(/Repair drift to re-publish the listings that no longer match/)).toBeTruthy();
     expect(screen.queryByText(/three listings/)).toBeNull();
+  });
+
+  it("shows the Catalog counter in listings, not publish jobs", async () => {
+    render(<App />);
+    expect(await screen.findByText(/7 of 8 listings live/)).toBeTruthy();
+    expect(screen.queryByText(/150 published/)).toBeNull();
+  });
+
+  it("reports what Repair drift repaired after a channel-side sale", async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("tab", { name: /Inventory/ }));
+    fireEvent.click(await screen.findByText("Simulate a channel-side sale"));
+    fireEvent.click(screen.getByText("Repair drift"));
+    expect(await screen.findByText(/Repaired 1 drifted listing/)).toBeTruthy();
+    expect(calls.some((c) => c.url.startsWith("/api/drift/repair") && c.method === "POST")).toBe(true);
   });
 
   it("walks a failed listing through suggest, validation and apply", async () => {
