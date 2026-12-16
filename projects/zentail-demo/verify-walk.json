@@ -12,6 +12,7 @@
     {"kind": "action", "selector": "#w-new"},
     {"kind": "action", "selector": "#w-dup"},
     {"kind": "action", "selector": "#w-bad"},
+    {"kind": "action", "selector": "#d-sim"},
     {"kind": "action", "selector": "#d-repair"},
     {"kind": "screen", "selector": "[data-tab=platform]"},
     {"kind": "optional", "selector": "[data-file=k8s]"}

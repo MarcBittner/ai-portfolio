@@ -16,6 +16,7 @@ export function Inventory({ tick, onChange, about }: { tick: number; onChange: (
   const [hooks, setHooks] = useState<WebhookResult[]>([]);
   const [channel, setChannel] = useState("meridian");
   const [sku, setSku] = useState("LMP-102");
+  const [repairNote, setRepairNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setInv(await get<InventoryView>("/api/inventory"));
@@ -41,11 +42,17 @@ export function Inventory({ tick, onChange, about }: { tick: number; onChange: (
 
   const simulate = async () => {
     await post("/api/drift/simulate", { channel: "meridian", sku: "KIT-201", delta_qty: -4 });
+    setRepairNote(null);
     void load();
   };
 
   const repair = async () => {
-    await post("/api/drift/repair");
+    const r = await post<{ repaired: number }>("/api/drift/repair?wait=1");
+    setRepairNote(
+      r.repaired === 0
+        ? "Nothing to repair: every live listing already matched the platform."
+        : `Repaired ${r.repaired} drifted ${r.repaired === 1 ? "listing" : "listings"}: re-published from the platform record.`,
+    );
     onChange();
     void load();
   };
@@ -140,6 +147,7 @@ export function Inventory({ tick, onChange, about }: { tick: number; onChange: (
             Repair drift
           </button>
         </div>
+        {repairNote && <p className="ok" data-t="repair-note">{repairNote}</p>}
         {drift.length === 0 ? (
           <p className="ok">No drift: every live listing matches the platform.</p>
         ) : (
