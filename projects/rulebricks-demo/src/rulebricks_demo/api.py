@@ -184,17 +184,17 @@ def publish(sid: str = SID) -> dict[str, Any]:
     check = engine.analyze(d.rows)
     if failing or not check["clean"]:
         parts = [
-            f"case \"{f['name']}\" expected {f['expected']['discount_pct']}% but row "
+            f"Case \"{f['name']}\" expected {f['expected']['discount_pct']}% but row "
             f"{f['row_n']} ({f['row_name']}) gave {f['got']['discount_pct']}%"
             if f["row_n"]
-            else f"case \"{f['name']}\" matched no row"
+            else f"Case \"{f['name']}\" matched no row"
             for f in failing
         ]
         if not check["clean"]:
-            parts.append("the table has an overlap or a gap")
+            parts.append("The table has an overlap or a gap")
         raise HTTPException(
             409,
-            {"blocked": True, "message": "Publish blocked: " + "; ".join(parts),
+            {"blocked": True, "message": "; ".join(parts),
              "failing": failing, "check": check},
         )
     d.status = "published"
