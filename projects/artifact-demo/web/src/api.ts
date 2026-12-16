@@ -16,7 +16,7 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
   }
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+async function call<T>(path: string, init?: RequestInit, raw = false): Promise<T> {
   let r: Response;
   try {
     r = await send(path, init);
@@ -39,7 +39,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     }
     throw new Error(detail || `request failed (${r.status})`);
   }
-  return (text ? JSON.parse(text) : text) as T;
+  return (text && !raw ? JSON.parse(text) : text) as T;
 }
 
 const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
@@ -51,4 +51,4 @@ export const propose = (finding_id: string, use_model: boolean) =>
 export const recheck = (id: string) => call<Recheck>(`/api/proposals/${id}/recheck`, { method: "POST" });
 export const decide = (id: string, decision: "approve" | "reject", reviewer: string) =>
   call<State>(`/api/proposals/${id}/decision`, post({ decision, reviewer }));
-export const exportBom = () => call<string>("/api/bom/export");
+export const exportBom = () => call<string>("/api/bom/export", undefined, true);
