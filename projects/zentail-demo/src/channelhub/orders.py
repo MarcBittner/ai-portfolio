@@ -198,5 +198,5 @@ def repair_drift(sid: str) -> int:
     with db.pool().connection() as conn:
         for d in drifted:
             jobs.enqueue(conn, sid, d["sku"], [d["channel"]])
-        db.audit(conn, sid, "repair", f"re-published {len(drifted)} drifted listings from the platform")
+        db.audit(conn, sid, "repair", f"re-published {len(drifted)} drifted {'listing' if len(drifted) == 1 else 'listings'} from the platform")
     return len(drifted)

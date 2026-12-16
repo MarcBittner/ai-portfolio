@@ -130,3 +130,11 @@ def test_verify_walk_leaves_drift_for_repair_to_fix():
     sel = [s["selector"] for s in steps]
     assert sel.index("#d-sim") < sel.index("#d-repair")
     assert sel.index("#b-publish-all") < sel.index("#d-sim")
+
+
+def test_repair_audit_line_uses_singular_for_one_listing(client):
+    client.post("/api/publish-all?wait=1")
+    client.post("/api/drift/simulate", json={"channel": "meridian", "sku": "KIT-201", "delta_qty": -4})
+    client.post("/api/drift/repair?wait=1")
+    kinds = client.get("/api/inventory").json()["audit"]
+    assert any(a["kind"] == "repair" and "re-published 1 drifted listing from" in a["detail"] for a in kinds)
