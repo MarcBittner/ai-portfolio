@@ -89,7 +89,7 @@ footer{padding:14px 22px;border-top:1px solid var(--line);color:var(--mut);font-
   <ol>
     <li>Screen 1: press <b>Corrupt a chunk</b>. The server rejects the bad chunk, the device retries after a backoff and the scan reaches <i>indexed</i>.</li>
     <li>Press <b>Offline mid-upload</b>, then <b>Bring device online</b> on that clinic. The upload resumes from the last stored chunk. Press <b>Duplicate upload</b>: the scan count does not change.</li>
-    <li>Screen 2: open SCN-0001 (cold tier, cache miss), open it again (cache hit), then flip planes and drag the slice slider.</li>
+    <li>Screen 2: open SCN-0001 (coldline tier, cache miss), open it again (cache hit), then flip planes and drag the slice slider.</li>
     <li>Screen 3: switch <i>Acting as</i> to kim.frontdesk, open a scan on screen 2 (denied, logged). Run the role test, then try to promote model v0.3 (refused), run its evaluation and promote it.</li>
   </ol>
 </details>
@@ -145,8 +145,10 @@ footer{padding:14px 22px;border-top:1px solid var(--line);color:var(--mut);font-
   <div class="cols">
     <div>
       <h2>Role-based access test</h2>
-      <div class="row"><button class="act" id="r-test">Run role test</button><span id="r-verdict" class="sub"></span></div>
-      <div class="scroll"><table><thead><tr><th>User (role)</th><th>Action</th><th>Result</th></tr></thead><tbody id="r-rows"></tbody></table></div>
+      <div class="row"><button class="act" id="r-test">Run role test</button><button class="act" id="fd-try">Front desk tries to open SCN-0001</button><span id="r-verdict" class="sub"></span></div>
+      <div class="meta" id="fd-msg" hidden></div>
+      <div id="r-evidence"></div>
+      <div class="scroll" style="max-height:420px"><table><thead><tr><th>User (role)</th><th>Action</th><th>Result</th></tr></thead><tbody id="r-rows"></tbody></table></div>
       <h2>Dead-letter queue</h2>
       <div id="dlq" class="sub"></div>
     </div>
@@ -175,6 +177,8 @@ const api = async (path, method = "GET", body) => {
   const j = await r.json().catch(() => ({}));
   return { ok: r.ok, status: r.status, j };
 };
+const STATUS = { dead_letter: "dead-lettered", indexed: "indexed", queued: "queued", interrupted: "interrupted" };
+const label = (s) => STATUS[s] || String(s).replace(/_/g, " ");
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let S = null, picked = null, tfLoaded = false;
 
@@ -188,6 +192,7 @@ document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click
 async function refresh() {
   S = (await api("/api/state")).j;
   renderClinics(); renderScans(); renderTiles();
+  if (!picked && S.scans.length) picked = S.scans[S.scans.length - 1].id;
   if (picked) showDetail(picked);
 }
 
@@ -212,7 +217,7 @@ function renderClinics() {
 function renderScans() {
   $("scan-rows").innerHTML = S.scans.slice().reverse().map((s) =>
     `<tr class="pick ${picked === s.id ? "sel" : ""}" data-id="${s.id}"><td>${s.id}</td><td>${esc(s.clinic)}</td>
-     <td><span class="tag ${s.status === "indexed" ? "ok" : s.status === "dead_letter" ? "bad" : "warn"}">${s.status}</span></td><td>${s.tier}</td></tr>`).join("");
+     <td><span class="tag ${s.status === "indexed" ? "ok" : s.status === "dead_letter" ? "bad" : "warn"}">${label(s.status)}</span></td><td>${s.tier}</td></tr>`).join("");
   document.querySelectorAll("#scan-rows tr").forEach((r) => r.addEventListener("click", () => { picked = r.dataset.id; renderScans(); showDetail(picked); }));
 }
 
@@ -228,10 +233,10 @@ async function showDetail(id) {
   const d = (await api(`/api/scans/${id}`)).j;
   const st = S.constants.stages;
   const deid = d.deid ? `<div class="sub">De-identification: <code>${esc(JSON.stringify(d.deid.before))}</code> becomes <code>${esc(JSON.stringify(d.deid.after))}</code></div>` : "";
-  $("detail").innerHTML = `<div><b>${d.id}</b> at ${esc(d.clinic)}, ${d.chunks_total} chunks, nominal ${d.size_mb} MB, status ${d.status}</div>
+  $("detail").innerHTML = `<div><b>${d.id}</b> at ${esc(d.clinic)}, ${d.chunks_total} chunks, nominal ${d.size_mb} MB, status ${label(d.status)}</div>
     <div class="stages">${st.map((s) => `<span class="${d.stages[s] ? "done" : ""}">${s}</span>`).join("")}</div>${deid}
     <div class="sub">Chunks stored: ${d.chunks_stored.length} of ${d.chunks_total}. ${d.last_error ? "Last error: " + esc(d.last_error) : ""}</div>
-    <pre>${esc(d.events.map((e) => `${e.t}  ${e.kind}: ${e.detail}`).join("\n") || "no events")}</pre>`;
+    <pre>${esc(d.events.map((e) => `${e.t}  ${label(e.kind)}: ${e.detail}`).join("\n") || "no events")}</pre>`;
 }
 
 async function breakIt(fault) {
@@ -239,7 +244,7 @@ async function breakIt(fault) {
   const r = await api(`/api/clinics/${clinic}/scan`, "POST", { fault });
   if (!r.ok) { $("log").textContent = `${r.status}: ${r.j.error}`; await refresh(); return; }
   const j = r.j;
-  let t = `${j.scan.id} (${j.scan.status})\n` + j.log.join("\n");
+  let t = `${j.scan.id} (${label(j.scan.status)})\n` + j.log.join("\n");
   if (j.duplicate_pass) t += `\nscan count before ${j.duplicate_pass.scans_before}, after ${j.duplicate_pass.scans_after}: no duplicate scan`;
   $("log").textContent = t;
   picked = j.scan.id;
@@ -295,15 +300,26 @@ async function loadOps() {
 
 $("r-test").addEventListener("click", async () => {
   const r = (await api("/api/role-test", "POST")).j;
+  $("r-evidence").innerHTML = `<div class="meta denied"><b>Front desk, view image:</b><br>${r.front_desk_evidence.map((x) => `${esc(x.user)} on ${esc(x.target)}: ${x.allowed ? "allowed" : "denied"} (${esc(x.reason)})`).join("<br>")}</div>`;
   $("r-rows").innerHTML = r.rows.map((x) => `<tr><td>${esc(x.user)} (${x.role})</td><td>${x.action}<div class="sub">${esc(x.target)}</div></td>
     <td class="${x.allowed ? "yes" : "no"}">${x.allowed ? "allowed" : "denied"}</td></tr>`).join("");
   $("r-verdict").textContent = r.front_desk_denied ? "PASS: front desk is denied image access" : "FAIL: front desk can open images";
 });
 
+$("fd-try").addEventListener("click", async () => {
+  const r = await fetch("/api/scans/SCN-0001/view", { headers: { "X-Session": sid, "X-User": "kim.frontdesk" } });
+  const j = await r.json().catch(() => ({}));
+  const m = $("fd-msg");
+  m.hidden = false;
+  m.className = "meta " + (r.ok ? "" : "denied");
+  m.textContent = r.ok ? "kim.frontdesk opened SCN-0001" : `kim.frontdesk on SCN-0001: denied (${r.status}): ${j.error}. The attempt is in the audit log below.`;
+  await loadOps();
+});
+
 $("reset").addEventListener("click", async () => {
   await api("/api/reset", "POST");
   picked = null; $("log").textContent = "Demo reset to its seeded state.";
-  $("r-rows").innerHTML = ""; $("r-verdict").textContent = "";
+  $("r-rows").innerHTML = ""; $("r-verdict").textContent = ""; $("r-evidence").innerHTML = ""; $("fd-msg").hidden = true;
   document.dispatchEvent(new Event("isono:reset"));
   await refresh();
 });
