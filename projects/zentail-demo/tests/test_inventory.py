@@ -112,3 +112,11 @@ def test_a_channel_side_sale_is_flagged_then_repaired(client):
     assert any(d["sku"] == "KIT-201" and d["kinds"] == ["quantity"] for d in after)
     client.post("/api/drift/repair?wait=1")
     assert client.get("/api/drift").json()["drifted"] == []
+
+
+def test_repair_after_publish_all_and_a_channel_side_sale_reports_the_repair(client):
+    client.post("/api/publish-all?wait=1")
+    assert client.get("/api/drift").json()["drifted"] == []
+    client.post("/api/drift/simulate", json={"channel": "meridian", "sku": "KIT-201", "delta_qty": -4})
+    fixed = client.post("/api/drift/repair?wait=1").json()
+    assert fixed["repaired"] > 0 and fixed["drifted"] == []

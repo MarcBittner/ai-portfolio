@@ -43,6 +43,8 @@ const queue = {
   depth: 0,
   published: 150,
   listing_errors: 1,
+  listings_live: 7,
+  listings_total: 8,
   rate_limit_waits: 0,
   latency_p50_ms: 900,
   latency_p95_ms: 1700,
@@ -103,8 +105,14 @@ describe("App", () => {
 
   it("states no fixed drift count in the inventory Try this steps", () => {
     render(<TryBox tab="inventory" />);
-    expect(screen.getByText(/Press Repair drift to re-publish the listings that no longer match/)).toBeTruthy();
+    expect(screen.getByText(/Repair drift to re-publish the listings that no longer match/)).toBeTruthy();
     expect(screen.queryByText(/three listings/)).toBeNull();
+  });
+
+  it("shows the Catalog counter in listings, not publish jobs", async () => {
+    render(<App />);
+    expect(await screen.findByText(/7 of 8 listings live/)).toBeTruthy();
+    expect(screen.queryByText(/150 published/)).toBeNull();
   });
 
   it("walks a failed listing through suggest, validation and apply", async () => {
