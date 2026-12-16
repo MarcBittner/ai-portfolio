@@ -113,19 +113,34 @@ def test_probe_decisions_and_metadata_always_blocked(h):
     assert client.post("/api/probe", json={"tenant": "nope", "dest": "x"}, headers=h).status_code == 422
 
 
-def test_ops_screen_seeded_slo_cost_audit_and_limits(h):
+def test_ops_screen_lands_healthy_with_slo_met(h):
     o = client.get("/api/ops", headers=h).json()
-    assert o["slo"]["target_ms"] == 150 and o["slo"]["starts"] > 100
-    assert o["slo"]["burn_rate"] > 1 and o["slo"]["status"] in ("warn", "page")
+    slo = o["slo"]
+    assert slo["target_ms"] == 150 and slo["starts"] >= 60
+    assert slo["p95"] <= slo["target_ms"] and slo["budget_used_pct"] < 100
+    assert slo["burn_rate"] < 1 and slo["status"] == "ok" and slo["failed"] == 0
     assert o["cost"]["usd_per_1k_sessions"] > 0
-    assert o["audit"]["total"] > 100 and len(o["audit"]["rows"]) == 60
+    assert o["audit"]["total"] >= 60 and len(o["audit"]["rows"]) == 60
     row = o["audit"]["rows"][0]
     assert {"actor", "action", "tenant", "host", "decision", "reason"} <= set(row)
     lim = {r["tenant"]: r for r in o["rate_limits"]}
-    assert lim["tenant-c"]["rate_limited"] == 5 and lim["tenant-a"]["rate_limited"] == 0
+    assert all(r["rate_limited"] == 0 and r["no_capacity"] == 0 for r in lim.values())
+    assert "SLO is met" in client.get("/api/state", headers=h).json()["narration"]
+
+
+def test_incident_scenarios_breach_the_slo_and_fill_the_deny_audit(h):
+    client.post("/api/scenario/burst200", headers=h)
+    o = client.get("/api/ops", headers=h).json()
+    assert o["slo"]["p95"] > o["slo"]["target_ms"] and o["slo"]["budget_used_pct"] > 100
+    assert o["slo"]["status"] in ("warn", "page")
     denied = client.get("/api/ops?decision=deny&tenant=tenant-c", headers=h).json()["audit"]
-    assert 0 < denied["matched"] <= o["audit"]["total"]
+    assert denied["matched"] > 0
     assert all(r["decision"] == "deny" and r["tenant"] == "tenant-c" for r in denied["rows"])
+
+
+def test_isolation_probe_bar_shows_a_ready_state_before_any_probe():
+    html = client.get("/").text
+    assert 'id="p-out" class="narr">Ready:' in html
 
 
 def test_noisy_tenant_is_limited_without_starving_others(h):

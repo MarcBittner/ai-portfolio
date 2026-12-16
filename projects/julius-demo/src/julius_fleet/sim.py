@@ -73,19 +73,14 @@ class Cluster:
         self.user_actions = 0
 
     def _seed(self) -> None:
-        spike: list[dict] = []
         for i in range(60):
             self.advance(5)
             self.start(TENANTS[i % 3], "python-gpu" if i % 10 == 9 else "python-slim")
-            if i == 40:
-                spike = [self.start("tenant-c") for _ in range(55)]
-        warm = sum(1 for r in spike if r["ok"] and r["session"]["from"] == "warm")
-        cold = sum(1 for r in spike if r["ok"] and r["session"]["from"] == "cold")
-        refused = sum(1 for r in spike if not r["ok"])
         self.last_narration = (
-            f"Pre-run example wp-004: 60 sessions over five virtual minutes, then a burst of 55 "
-            f"from tenant-c at 3:25. {warm} started warm at {WARM_MS} ms, {cold} cold-booted "
-            f"and the limiter refused {refused}."
+            "Pre-run example wp-004: 60 sessions over five virtual minutes at a steady rate. "
+            f"Every start was claimed from a warm pool at {WARM_MS} ms, so the startup SLO is met "
+            f"and nothing was refused. Use Burst of 200 sessions or Host failure to trigger an "
+            f"incident and watch the SLO on the Ops tab breach."
         )
 
     def _boot_ms(self, cls: str) -> int:
