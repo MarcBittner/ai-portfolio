@@ -175,3 +175,15 @@ def test_handoff_cross_zone_median_explains_zero_overall_median():
     html = (Path(metrics.__file__).parent / "static" / "index.html").read_text()
     assert "median ${h.median_lost_hours}h per pull request" not in html
     assert "median_lost_cross_hours" in html
+
+
+def test_weekly_loss_figure_shows_its_own_arithmetic():
+    from pathlib import Path
+    prs = seed.HISTORY["telematics-ingest"]
+    ho = metrics.handoff(seed.BY_ID["telematics-ingest"], prs)
+    assert ho["lost_per_week"] == round(ho["total_lost_hours"] / ho["weeks"], 1)
+    assert ho["cross_prs"] == round(ho["cross_zone_pct"] * len(prs) / 100)
+    assert ho["max_lost_hours"] >= ho["median_lost_cross_hours"]
+    html = (Path(metrics.__file__).parent / "static" / "index.html").read_text()
+    for field in ("h.total_lost_hours", "h.weeks", "h.cross_prs", "h.max_lost_hours"):
+        assert field in html
