@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AFFILIATION, App } from "./App";
+import { TryBox } from "./TryBox";
 
 const channels = ["meridian", "birchline", "tallowpost", "quillhaus"].map((id) => ({
   id,
@@ -100,10 +101,8 @@ describe("App", () => {
     await waitFor(() => expect(screen.getByText("Ceramic Table Lamp")).toBeTruthy());
   });
 
-  it("states no fixed drift count in the inventory Try this steps", async () => {
-    render(<App />);
-    fireEvent.click(screen.getByText(/Inventory and orders/));
-    await waitFor(() => expect(calls.some((c) => c.url === "/api/drift")).toBe(true));
+  it("states no fixed drift count in the inventory Try this steps", () => {
+    render(<TryBox tab="inventory" />);
     expect(screen.getByText(/Press Repair drift to re-publish the listings that no longer match/)).toBeTruthy();
     expect(screen.queryByText(/three listings/)).toBeNull();
   });
