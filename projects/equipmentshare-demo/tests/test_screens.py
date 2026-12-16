@@ -165,3 +165,13 @@ def test_working_hours_arithmetic():
 def test_empty_history_fails_the_checks():
     m = metrics.measure([{**p, "week": 0} for p in seed.HISTORY["telematics-ingest"][:5]])
     assert m["bottleneck"] is None and metrics.deterministic(m) is None
+
+
+def test_handoff_cross_zone_median_explains_zero_overall_median():
+    from pathlib import Path
+    ho = metrics.handoff(seed.BY_ID["telematics-ingest"], seed.HISTORY["telematics-ingest"])
+    assert ho["median_lost_hours"] == 0 and ho["lost_per_week"] > 0
+    assert ho["median_lost_cross_hours"] > 0
+    html = (Path(metrics.__file__).parent / "static" / "index.html").read_text()
+    assert "median ${h.median_lost_hours}h per pull request" not in html
+    assert "median_lost_cross_hours" in html
