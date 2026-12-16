@@ -1,10 +1,33 @@
 import type { Proposal, Recheck, State } from "./types";
 
+export const net = { timeoutMs: 6000 };
+
+async function send(path: string, init?: RequestInit): Promise<Response> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), net.timeoutMs);
+  try {
+    return await fetch(path, {
+      ...init,
+      signal: ctl.signal,
+      headers: init?.body ? { "content-type": "application/json" } : undefined,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const r = await fetch(path, {
-    ...init,
-    headers: init?.body ? { "content-type": "application/json" } : undefined,
-  });
+  let r: Response;
+  try {
+    r = await send(path, init);
+  } catch {
+    // A pooled keep-alive socket the server already closed never answers; a fresh one does.
+    try {
+      r = await send(path, init);
+    } catch {
+      throw new Error("The server did not answer. Try again.");
+    }
+  }
   const text = await r.text();
   if (!r.ok) {
     let detail = text;
