@@ -98,6 +98,16 @@ def release(rid: str) -> dict | None:
     return next((deepcopy(r) for r in RELEASES if r["id"] == rid), None)
 
 
+APPLIED_PLAN = {
+    "format_version": "1.2", "terraform_version": "1.9.8",
+    "resource_changes": [
+        {"address": "module.runner.aws_ecs_service.engine", "type": "aws_ecs_service",
+         "change": {"actions": ["update"], "before": {"task_definition": "engine:40"}, "after": {"task_definition": "engine:41"}}},
+        {"address": "module.runner.aws_ecs_task_definition.engine", "type": "aws_ecs_task_definition",
+         "change": {"actions": ["create"], "before": None, "after": {"family": "engine", "revision": 41}}},
+    ],
+}
+
 DEPENDENCIES = {
     "module.runner.aws_ecs_service.engine": [
         "module.runner.aws_ecs_task_definition.engine", "module.runner.aws_db_instance.state",

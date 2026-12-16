@@ -1,7 +1,13 @@
 """Summarise a `terraform show -json` plan: adds, changes, destroys, blast radius and drift."""
 from __future__ import annotations
 
+import json
+
 DATA_TYPES = {"aws_db_instance", "aws_efs_file_system", "aws_s3_bucket"}
+
+
+def display(value: object) -> str:
+    return "unset" if value is None else json.dumps(value)
 
 
 def summarize(plan: dict, deps: dict[str, list[str]]) -> dict:
@@ -25,7 +31,8 @@ def summarize(plan: dict, deps: dict[str, list[str]]) -> dict:
                 grew = True
     drift = []
     for d in plan.get("resource_drift", []):
-        diff = {k: {"live": d["change"]["before"].get(k), "code": d["change"]["after"].get(k)}
+        diff = {k: {"live": d["change"]["before"].get(k), "code": d["change"]["after"].get(k),
+                    "live_text": display(d["change"]["before"].get(k)), "code_text": display(d["change"]["after"].get(k))}
                 for k in d["change"]["after"] if d["change"]["before"].get(k) != d["change"]["after"].get(k)}
         drift.append({"address": d["address"], "diff": diff})
     data_destroys = [a for a in destroys if any(t in a for t in ("db_instance", "efs_file_system", "s3_bucket."))]

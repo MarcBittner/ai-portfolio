@@ -118,10 +118,10 @@ footer{padding:16px 24px;border-top:1px solid var(--line);color:var(--mute);font
       '<div class="card"><h2>Pipeline for ' + r.id + " (" + esc(r.version) + ")</h2><div class=\"mute\">Merge to production in six stages. Total " + r.total_seconds + " s. Image scan: " + r.scan.critical + " critical, " + r.scan.high + " high, " + r.scan.medium + " medium findings.</div><div class=\"stages\">" + stages + "</div>" + gates + "</div>" +
       '<div class="card" id="plan-card">Loading Terraform plan...</div>' +
       '<div class="card"><h2>Files in the repo</h2><div id="file-tabs"></div><pre id="file-body"></pre></div>';
-    get("/api/plan").then(function (p) {
+    get("/api/plan?release=" + r.id).then(function (p) {
       var rows = function (list) { return list.map(function (a) { return "<li><code>" + esc(a) + "</code></li>"; }).join("") || "<li class=\"mute\">none</li>"; };
-      var drift = p.drift.map(function (d) { return "<li><code>" + esc(d.address) + "</code>: " + Object.keys(d.diff).map(function (k) { return esc(k) + " is " + esc(JSON.stringify(d.diff[k].live)) + " live, " + esc(JSON.stringify(d.diff[k].code)) + " in code"; }).join("; ") + "</li>"; }).join("");
-      $("plan-card").innerHTML = "<h2>Terraform plan: ECS service, RDS, EFS, S3</h2>" +
+      var drift = p.drift.map(function (d) { return "<li><code>" + esc(d.address) + "</code>: " + Object.keys(d.diff).map(function (k) { return esc(k) + " is " + esc(d.diff[k].live_text) + " live, " + esc(d.diff[k].code_text) + " in code"; }).join("; ") + "</li>"; }).join("");
+      $("plan-card").innerHTML = "<h2>Terraform plan for " + r.id + ": ECS service, RDS, EFS, S3</h2>" +
         "<p>" + pill("ok", p.counts.add + " to add") + " " + pill("warn", p.counts.change + " to change") + " " + pill(p.counts.destroy ? "warn" : "ok", p.counts.destroy + " to destroy") + " " +
         pill(p.passed ? "pass" : "fail", p.passed ? "no data resource destroyed" : "destroys a data resource") + " " + pill("warn", "blast radius " + p.blast_radius_size + " of " + p.resources_total + " resources") + "</p>" +
         '<div class="row"><div><b>Add</b><ul>' + rows(p.adds) + "</ul><b>Change</b><ul>" + rows(p.changes) + "</ul><b>Destroy</b><ul>" + rows(p.destroys) + "</ul></div>" +
