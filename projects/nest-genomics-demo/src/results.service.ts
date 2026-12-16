@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
 import { PoolClient } from 'pg';
 import { DbService } from './db';
 import { DomainError } from './errors';
 import { buildDiagnosticReport, fhirValidator } from './fhir';
 import { labByCode, LABS, resultPayload, signBody, verifySignature } from './labs';
+import { resultId } from './ids';
 import { reportId } from './seed';
 import { OrdersService } from './orders.service';
 
@@ -29,8 +30,12 @@ const mapResult = (r: any, suggested?: string | null) => ({
 });
 
 @Injectable()
-export class ResultsService {
+export class ResultsService implements OnModuleInit {
   constructor(private readonly db: DbService, private readonly orders: OrdersService) {}
+
+  onModuleInit(): void {
+    fhirValidator();
+  }
 
   private async log(sid: string, labCode: string, externalId: string | null, httpStatus: number, outcome: string) {
     await this.db.q(
@@ -60,7 +65,9 @@ export class ResultsService {
     }
     const out = await this.db.tx(async (c) => {
       const order = (await c.query('SELECT * FROM orders WHERE sid=$1 AND lab_code=$2 AND lab_ref=$3 FOR UPDATE', [sid, labCode, body.labRef])).rows[0];
-      const rid = `RS-${(await c.query("SELECT nextval('result_seq') AS n")).rows[0].n}`;
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [sid]);
+      const top = await c.query("SELECT COALESCE(MAX(substring(id from '^RS-(\\d+)$')::int), 0) AS n FROM results WHERE sid=$1", [sid]);
+      const rid = resultId(Number(top.rows[0].n) + 1);
       const ins = await c.query(
         `INSERT INTO results(sid,id,lab_code,external_id,lab_ref,order_id,patient_hint,summary,payload,received_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now()) ON CONFLICT (sid, lab_code, external_id) DO NOTHING RETURNING id`,
@@ -114,7 +121,7 @@ export class ResultsService {
     if (kind === 'UNKNOWN_ORDER') {
       const lab = LABS[0];
       const hint = orderId ? (await this.orders.get(sid, orderId)).patientId : 'P-001';
-      const ref = `${lab.code}-NOORDER-${Math.floor(Math.random() * 9000 + 1000)}`;
+      const ref = `${lab.code}-${900000 + Math.floor(Math.random() * 99999)}`;
       return send(lab.code, resultPayload(lab, ref, hint, 1));
     }
     if (!orderId) throw new DomainError('ORDER_REQUIRED', 'choose an order first');

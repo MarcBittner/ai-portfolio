@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { DbService } from './db';
 import { DomainError } from './errors';
+import { orderId } from './ids';
 import { labByCode, LABS } from './labs';
 
 export const MAX_ATTEMPTS = 3;
@@ -32,7 +32,7 @@ export class OrdersService {
   async list(sid: string, status?: string) {
     const rows = await this.db.q(
       `SELECT o.*, p.name AS patient_name FROM orders o JOIN patients p ON p.sid=o.sid AND p.id=o.patient_id
-       WHERE o.sid=$1 AND ($2::text IS NULL OR o.status=$2) ORDER BY o.created_at DESC, o.id`,
+       WHERE o.sid=$1 AND ($2::text IS NULL OR o.status=$2) ORDER BY o.id DESC`,
       [sid, status ?? null],
     );
     return this.withEvents(sid, rows);
@@ -75,8 +75,11 @@ export class OrdersService {
     const pat = await this.db.q('SELECT consented_at FROM patients WHERE sid=$1 AND id=$2', [sid, patientId]);
     if (!pat.length) throw new DomainError('NOT_FOUND', `patient ${patientId} not found`);
     if (!pat[0].consented_at) throw new DomainError('CONSENT_REQUIRED', 'consent must be recorded before an order can be placed');
-    const id = `ORD-${randomUUID().slice(0, 8).toUpperCase()}`;
+    let id = '';
     const created = await this.db.tx(async (c) => {
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [sid]);
+      const top = await c.query("SELECT COALESCE(MAX(substring(id from '^ORD-(\\d+)$')::int), 999) AS n FROM orders WHERE sid=$1", [sid]);
+      id = orderId(Number(top.rows[0].n) + 1);
       const ins = await c.query(
         `INSERT INTO orders(sid,id,patient_id,lab_code,status,idempotency_key,created_at)
          VALUES ($1,$2,$3,$4,'consented',$5,now()) ON CONFLICT (sid, idempotency_key) DO NOTHING RETURNING id`,

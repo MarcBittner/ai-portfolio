@@ -35,6 +35,8 @@ export function buildDiagnosticReport(i: ReportInput): Record<string, unknown> {
 
 let validator: ValidateFunction | undefined;
 
+export const fhirValidatorReady = (): boolean => validator !== undefined;
+
 export function fhirValidator(): ValidateFunction {
   if (validator) return validator;
   const schema = JSON.parse(readFileSync(join(__dirname, 'fhir', 'fhir.schema.json'), 'utf8'));
