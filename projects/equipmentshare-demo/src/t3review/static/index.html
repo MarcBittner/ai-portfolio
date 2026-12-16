@@ -26,7 +26,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 .chk{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.chk b.m{min-width:18px}
 pre{background:#0b1016;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:6px 0}
 input,select{background:#0b1016;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;margin-right:6px}input[type=number]{width:90px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:850px){.two{grid-template-columns:1fr}}
+.two{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:850px){.two{grid-template-columns:1fr}}
 .back{background:none;border:0;color:var(--blue);cursor:pointer;font:inherit;padding:0;margin-bottom:8px}
 </style></head><body>
 <header><div><h1>T3 domain-team delivery review</h1><p id="notice">Loading</p></div><div class="grow"></div>
@@ -75,7 +75,7 @@ async function drill(id){
  <p>${stageChip(m)}</p></div>
  <div class="two"><div class="panel"><h2>Where the time goes (median hours per pull request)</h2>${Object.entries(m.stages).map(([k,v])=>`<div class="bar ${k==m.bottleneck?"slow":""}"><span>${esc(L[k])}</span><span><i style="width:${max?v*100/max:0}%"></i></span><span>${v}h${k==m.bottleneck?" · slowest":""}</span></div>`).join("")}
  <h2 style="margin-top:12px">Merged per week</h2><div class="weeks">${m.weekly.map(n=>`<div style="height:${top?n*100/top:0}%">${n}</div>`).join("")}</div></div>
- <div class="panel"><h2>US/UK review handoff</h2><div id="handoff"><p style="margin:0"><b>${h.lost_per_week}h a week</b> of review waiting is lost to time-zone gaps: ${lostPct}% of all review wait, median ${h.median_lost_hours}h per pull request, ${h.cross_zone_pct}% of PRs reviewed across zones.</p>
+ <div class="panel"><h2>US/UK review handoff</h2><div id="handoff"><p style="margin:0"><b>${h.lost_per_week}h a week</b> of review waiting is lost to time-zone gaps: ${lostPct}% of all review wait, ${h.cross_zone_pct}% of PRs are reviewed across zones, and those lose a median ${h.median_lost_cross_hours}h each.</p>
  <div class="split" title="review wait, lost share in amber"><i class="w" style="width:${100-lostPct}%"></i><i class="l" style="width:${lostPct}%"></i></div>
  <p class="note" style="margin:0">Lost = review wait beyond what a reviewer in the author's own zone would have had. Blue: waiting that a same-zone reviewer would also cause.</p></div>
  ${h.pairs.length?`<table style="margin-top:8px"><tr><th>Author</th><th>Reviewer</th><th>PRs</th><th>Median wait</th><th>Median lost</th></tr>${h.pairs.map(p=>`<tr><td>${esc(ZL(p.author_zone))}</td><td>${esc(ZL(p.reviewer_zone))}</td><td>${p.prs}</td><td>${p.median_wait}h</td><td>${p.median_lost}h</td></tr>`).join("")}</table>`:""}
