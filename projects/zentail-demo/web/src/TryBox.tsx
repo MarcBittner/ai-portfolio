@@ -11,7 +11,7 @@ const STEPS: Record<Tab, string[]> = {
     "Press Run order burst: 21 units are ordered against 10 in stock from two channels. Stock never goes below 0.",
     "Send signed order, then Send the same event again: the second is a duplicate and changes nothing.",
     "Send with bad signature: it is refused with 401.",
-    "Press Repair drift to re-publish the three listings that no longer match the platform.",
+    "Press Repair drift to re-publish the listings that no longer match the platform.",
   ],
   platform: [
     "Read the generated Terraform, Kubernetes and CI files for the channel-worker service.",
