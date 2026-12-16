@@ -100,6 +100,13 @@ describe("App", () => {
     await waitFor(() => expect(screen.getByText("Ceramic Table Lamp")).toBeTruthy());
   });
 
+  it("states no fixed drift count in the inventory Try this steps", () => {
+    render(<App />);
+    fireEvent.click(screen.getByText(/Inventory and orders/));
+    expect(screen.getByText(/Press Repair drift to re-publish the listings that no longer match/)).toBeTruthy();
+    expect(screen.queryByText(/three listings/)).toBeNull();
+  });
+
   it("walks a failed listing through suggest, validation and apply", async () => {
     render(<App />);
     const fail = await screen.findByText("error");
