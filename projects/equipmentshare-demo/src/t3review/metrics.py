@@ -106,7 +106,7 @@ def handoff(team: dict, prs: list[dict]) -> dict:
     return {
         "median_lost_hours": _med(lost), "median_lost_cross_hours": _med(p["handoff_lost"] for p in cross) if cross else 0.0, "total_lost_hours": round(sum(lost), 1), "lost_per_week": round(sum(lost) / WEEKS, 1),
         "share_of_review_wait": round(sum(lost) / review, 2) if review else 0.0,
-        "cross_zone_pct": round(100 * len(cross) / len(prs)), "pairs": rows,
+        "cross_zone_pct": round(100 * len(cross) / len(prs)), "cross_prs": len(cross), "weeks": WEEKS, "max_lost_hours": max(lost) if lost else 0.0, "pairs": rows,
     }
 
 
