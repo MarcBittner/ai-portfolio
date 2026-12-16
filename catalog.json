@@ -4538,5 +4538,65 @@
     "name": "exp-security-privacy-program-desk",
     "tag": "A security and privacy leader's first view of the program, on synthetic data. It ranks six systems by open exposure, shows which privacy laws apply to each, keeps a risk register with the control that closes each risk and its NIST, law, CSA CCM and ISO 27001 references, reviews an AI vendor's data-handling terms, redacts personal data from a prompt before it reaches a model, drafts a privacy impact assessment, and turns the register into an executive status update.",
     "url": "https://exp-security-privacy-program-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "artifact-demo",
+    "tag": "A verified copilot on a live schematic canvas: a synthetic sensor board is drawn as a pannable, zoomable system schematic, design-check findings pin to their parts, a proposed fix appears as a dashed ghost edit, the rules re-check the edited design, and a named reviewer approves it into a checkpoint with a diff.",
+    "url": "https://artifact-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "capix-demo",
+    "tag": "Intent search over a synthetic private-company universe.",
+    "url": "https://capix-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "coinrule-demo",
+    "tag": "A small trading-rule engine on paper money that makes one promise: a rule fires once, an order is placed once, and what the simulated exchange says matches what the platform recorded.",
+    "url": "https://coinrule-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "emergent-demo",
+    "tag": "What a user of an agent app builder sees, and the frontend guarantees that make it safe at scale.",
+    "url": "https://emergent-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "isono-health-demo",
+    "tag": "A simulation of the path a breast ultrasound scan takes from a clinic device that goes offline to a clinician's viewer: queued on the device, resumable chunked upload that is idempotent by scan id and checksum, verify, de-identify, convert, index, then a three-plane viewer, an audit log, an upload SLO and a model promotion gate.",
+    "url": "https://isono-health-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "kaipod-learning-demo",
+    "tag": "A back office for a microschool founder, built the way the job description describes the work: from a customer's feedback line to a shipped feature.",
+    "url": "https://kaipod-learning-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "nest-genomics-demo",
+    "tag": "A genetic test order and results desk where an order or a result is never lost or duplicated across the EHR, the lab and the patient, built on synthetic data with NestJS, GraphQL, PostgreSQL and React.",
+    "url": "https://nest-genomics-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "odeko-demo",
+    "tag": "Paved road for cafe-business services: describe a service, tested code writes the repo, and a simulated console shows it surviving the morning rush.",
+    "url": "https://odeko-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "protex-ai-demo",
+    "tag": "A console for the day an infrastructure team ships a release to a fleet of site edge devices plus a regional cloud: 24 invented sites in 5 regions, per-region SLO tiles, a staged rollout whose burn-rate gate halts and rolls back by itself, and an EU data-residency check.",
+    "url": "https://protex-ai-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "redbird-demo",
+    "tag": "A release console for a workflow engine that ships to three places: a vendor cloud, a customer private VPC and an on-prem cluster.",
+    "url": "https://redbird-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "rulebricks-demo",
+    "tag": "A decision table for a fictional retailer, Ridgeline Outfitters, that is edited, tested, backtested and published before a change goes live.",
+    "url": "https://rulebricks-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "zentail-demo",
+    "tag": "One product edit fans out through a queue to four invented marketplaces, each with its own field mapping, validation rules and rate limit, while a guarded stock update keeps every channel from overselling.",
+    "url": "https://zentail-demo.demo.tanglement.ai"
   }
 ]
