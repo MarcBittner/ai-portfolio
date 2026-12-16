@@ -142,6 +142,8 @@ describe("apps and versions", () => {
     expect(screen.getByTestId("diff").textContent).toMatch(/changed Button .*tone: "primary" to "caution"/);
     fireEvent.click(screen.getByRole("button", { name: "Roll back to v2" }));
     expect(useWorkbench.getState().page).toEqual(v2);
+    expect(screen.getByTestId("rollback-note").textContent).toMatch(/Rolled back to v2/);
+    expect(screen.queryByRole("button", { name: "Roll back to v2" })).toBeNull();
   });
 
   it("rolling back to v1 brings back a retired token that the gate flags", () => {
