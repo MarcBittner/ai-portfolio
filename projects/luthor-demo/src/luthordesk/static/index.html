@@ -36,6 +36,7 @@ textarea{min-height:56px}
 .pill.esc{border-color:var(--warn);color:var(--warn)}
 .pill.ok{border-color:var(--ok);color:var(--ok)}
 .pill.bad{border-color:var(--bad);color:var(--bad)}
+.card-title{margin-bottom:6px}
 .mut{color:var(--mut);font-size:13px}
 mark{background:#ffe9a8;padding:0 2px;border-radius:3px}
 #msg{position:sticky;top:0;z-index:5}
@@ -277,8 +278,8 @@ async function renderLegal() {
     h("div", { class: "card" }, h("b", {}, "Legal queue"), h("div", { class: "mut" }, "Acting as Legal is needed to record a decision."),
       L.open.length ? forms : h("div", { class: "mut", id: "legal-empty" }, "Nothing waiting for Legal.")),
     h("div", { class: "card" }, h("b", {}, "Stated interpretations"), rulings.length ? rulings : h("div", { class: "mut" }, "None yet. A decision becomes an interpretation that applies to later assets.")),
-    decided.length ? h("div", { class: "card" }, h("b", {}, "Decided"), h("table", {}, h("tbody", {}, decided))) : null,
-    h("div", { class: "card" }, h("b", {}, "Exam-ready record"), h("label", {}, "Asset", pick), rec),
+    ...(decided.length ? [h("div", { class: "card" }, h("b", {}, "Decided"), h("table", {}, h("tbody", {}, decided)))] : []),
+    h("div", { class: "card" }, h("div", { class: "card-title", id: "record-title" }, h("b", {}, "Exam-ready record")), h("label", {}, "Asset ", pick), rec),
     h("div", { class: "card" }, h("b", {}, "Rule checks scorecard"), h("div", { class: "mut" }, "The flags come from tested pattern checks scored on labelled sentences, not from a model."),
       h("button", { class: "b alt", id: "do-eval", onclick: async () => {
         const r = await api("/api/eval"); if (!r.ok) return;
