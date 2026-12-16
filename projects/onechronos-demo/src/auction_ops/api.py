@@ -12,8 +12,8 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from . import evaluate, evidence, gate
-from .gate import ACTIONS
 from .engine import Engine
+from .gate import ACTIONS
 from .scenarios import BY_ID, SCENARIOS
 from .venue import Board, seed_log
 
