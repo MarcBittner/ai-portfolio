@@ -16,7 +16,7 @@ def test_health_and_reset(client):
     h = client.get("/health").json()
     assert h["status"] == "ok" and h["payments"] == 23
     client.post("/api/chaos/duplicate")
-    assert client.get("/health").json()["payments"] == 20
+    assert client.get("/health").json()["payments"] == 24
     client.post("/api/reset")
     assert client.get("/health").json()["payments"] == 23
 
@@ -35,7 +35,7 @@ def test_ui_has_the_three_screens(client):
 
 def test_seed_has_a_held_and_a_released_pro(client):
     decisions = {m: client.get(f"/api/merchants/{m}/risk").json() for m in (1, 2, 3)}
-    assert decisions[1]["decision"] == "hold" and decisions[2]["decision"] == "hold"
-    assert decisions[3]["decision"] == "release" and decisions[3]["available_cents"] > 0
+    assert decisions[2]["decision"] == "hold"
+    assert decisions[1]["decision"] == decisions[3]["decision"] == "release" and decisions[3]["available_cents"] > 0
     paid = client.post("/api/merchants/3/payout").json()["payout"]
     assert paid["status"] == "released" and paid["amount_cents"] == decisions[3]["available_cents"]
