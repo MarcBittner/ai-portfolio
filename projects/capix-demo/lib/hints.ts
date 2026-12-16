@@ -28,3 +28,10 @@ export function fundSwitchReset<S>(fund: string): FundSwitchReset<S> {
   const name = FUND_NAMES[fund] ?? fund;
   return { src: null, err: "", look: `Switched to ${name}. Its watchlist, queue and audit log are its own; the other fund's rows and sources are not shown here.` };
 }
+
+export type NavEvent = { type: "tab"; from: HintTab; to: HintTab } | { type: "company" };
+
+export function sourceAfterNav<S>(src: S | null, ev: NavEvent): S | null {
+  if (ev.type === "tab" && ev.from === ev.to) return src;
+  return null;
+}

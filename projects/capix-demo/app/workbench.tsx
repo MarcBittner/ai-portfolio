@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { START_HINT, fundSwitchReset, tabHint } from "@/lib/hints";
+import { START_HINT, fundSwitchReset, sourceAfterNav, tabHint } from "@/lib/hints";
 
 type Tab = "search" | "profile" | "crm" | "audit";
 interface Evidence { source: string; kind: string; date: string; snippet: string; start: number; end: number; stale: boolean }
@@ -107,6 +107,7 @@ export default function Workbench() {
     run(async () => {
       setQuery(q);
       setTab("search");
+      setSrc(null);
       setOut(await api<SearchOut>(`/api/search?q=${encodeURIComponent(q)}&mode=${mode}`));
       setAudit(await api<Audit>("/api/audit"));
     });
@@ -119,12 +120,14 @@ export default function Workbench() {
   const openProfile = (id: string) =>
     run(async () => {
       setTab("profile");
+      setSrc((cur) => sourceAfterNav(cur, { type: "company" }));
       setProfile(await api<Profile>(`/api/company/${id}`));
     });
 
   const upload = (body: { sample?: boolean; csv?: string }) =>
     run(async () => {
       setTab("crm");
+      setSrc(null);
       setCrm(await api<Crm>("/api/crm", body));
       setQueue((await api<{ items: QItem[] }>("/api/queue")).items);
       setAudit(await api<Audit>("/api/audit"));
@@ -194,7 +197,7 @@ export default function Workbench() {
         <div className="card">
           <div className="tabs" role="tablist">
             {TABS.map(([t, l]) => (
-              <button key={t} role="tab" aria-selected={tab === t} data-tab={t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); setLook(tabHint(t, fund)); }}>{l}</button>
+              <button key={t} role="tab" aria-selected={tab === t} data-tab={t} className={tab === t ? "on" : ""} onClick={() => { setSrc((cur) => sourceAfterNav(cur, { type: "tab", from: tab, to: t })); setTab(t); setLook(tabHint(t, fund)); }}>{l}</button>
             ))}
           </div>
 
