@@ -164,3 +164,23 @@ def test_sessions_are_isolated_and_reset(client):
 def test_edit_validation(client):
     assert client.put("/api/draft/rows/r06", json={"discount": 99}).status_code == 422
     assert client.put("/api/draft/rows/nope", json={"discount": 1}).status_code == 404
+
+
+def test_publish_blocked_banner_says_blocked_once(client):
+    from pathlib import Path
+
+    client.put("/api/draft/rows/r06", json={"discount": 14})
+    msg = client.post("/api/publish").json()["detail"]["message"]
+    vue = (Path(__file__).parents[1] / "web/src/components/PublishTab.vue").read_text()
+    prefix = vue.split('id="publish-block"')[1].split("<strong>")[1].split("</strong>")[0]
+    assert (prefix + " " + msg).count("Publish blocked") == 1
+    assert msg[0].isupper()
+
+
+def test_decision_table_scroll_box_shows_all_rows():
+    from pathlib import Path
+    import re
+
+    css = (Path(__file__).parents[1] / "web/src/style.css").read_text()
+    rule = re.search(r"^\.scroll \{([^}]*)\}", css, re.M).group(1)
+    assert "max-height" not in rule
