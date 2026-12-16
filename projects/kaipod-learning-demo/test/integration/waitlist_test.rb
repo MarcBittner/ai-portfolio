@@ -156,4 +156,20 @@ class WaitlistTest < ActionDispatch::IntegrationTest
     assert_equal 1, AuditEvent.count
     assert_equal 6, Cohort.find_by!(key: "explorers").seats_taken
   end
+
+  test "the withdrawal stream replaces the stale waitlist line once the family is promoted" do
+    enroll
+    assert_match "on the waitlist at position 1", response.body
+    post "/enrollments/#{enrolled('Sofia Alvarez').id}/withdrawal", headers: TS
+    assert_response :success
+    assert_match(/target="enroll-msg"/, response.body)
+    assert_match "Nora Whitfield was promoted from the waitlist", response.body
+    assert_no_match(/on the waitlist at position/, response.body)
+  end
+
+  test "a disabled button gets a disabled look, not only a disabled input" do
+    css = Rails.root.join("app/assets/stylesheets/app.css").read
+    assert_match(/button\.primary\[disabled\]/, css)
+    assert_match(/button\[disabled\]/, css)
+  end
 end
