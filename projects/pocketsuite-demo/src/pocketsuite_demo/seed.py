@@ -1,6 +1,7 @@
 """Synthetic data only: invented names, invented prices. One established-ish pro (30 clients, 60
 appointments, 12 payments incl. 2 disputes, 1 duplicate event, 1 out-of-order refund, 1 charge whose
-webhook never arrived) and a second pro whose same-morning charge burst trips the velocity signal."""
+webhook never arrived), a second pro whose same-morning charge burst trips the velocity signal, and a
+third, established pro with clean signals whose payout is released."""
 
 from __future__ import annotations
 
@@ -15,13 +16,13 @@ OWNERS = [
     "Ingrid Solheim", "Mateo Rossi", "Sade Williams", "Viktor Lang", "Mei Chen", "Oscar Bellamy",
     "Farah Siddiqui", "Jonas Keller", "Aaliyah Grant", "Pavel Novak", "Thea Lund", "Emeka Obi",
     "Rosalind Tate", "Dmitri Volkov", "Noor Aziz", "Gideon Park", "Elodie Laurent", "Cyrus Bahrami",
-    "Lena Kowalski",
+    "Lena Kowalski", "Noelle Fairbanks", "Idris Mbeki", "Paloma Reyes", "Callum Frost",
 ]
 PETS = [
     "Biscuit", "Juno", "Waffles", "Moose", "Pepper", "Olive", "Tank", "Mochi", "Ziggy", "Clementine",
     "Bruno", "Nugget", "Maple", "Rocco", "Pickles", "Luna", "Gus", "Poppy", "Otis", "Daisy",
     "Winston", "Cleo", "Bear", "Sprout", "Hazel", "Teddy", "Fig", "Ruby", "Murphy", "Pearl",
-    "Scout", "Ollie", "Birdie", "Finn", "Willow", "Jasper", "Tilly",
+    "Scout", "Ollie", "Birdie", "Finn", "Willow", "Jasper", "Tilly", "Rex", "Penny", "Domino", "Sage",
 ]
 CYCLE = ["full_groom", "bath_brush", "nail_trim", "deshed", "puppy_intro", "full_groom"]
 
@@ -61,10 +62,11 @@ def load(e: Engine) -> None:
         e.db.executemany("INSERT INTO merchants VALUES(?,?,?,?,?)", [
             (1, "Mara Okonkwo-Reyes", "Juniper Lane Mobile Grooming", "2026-11-05", 2),
             (2, "Teodoro Vance", "Copper Kettle Pet Spa", "2026-12-10", 2),
+            (3, "Noelle Fairbanks", "Harbor Street Dog Wash", "2025-03-18", 2),
         ])
-        for i in range(37):
+        for i in range(41):
             e.db.execute("INSERT INTO clients VALUES(?,?,?,?)",
-                         (i + 1, 1 if i < 30 else 2, OWNERS[i], PETS[i]))
+                         (i + 1, 1 if i < 30 else 2 if i < 37 else 3, OWNERS[i], PETS[i]))
         for i in range(1, 41):
             start = DEMO_NOW.replace(hour=9 + i % 6, minute=0) - timedelta(days=41 - i)
             _appt(e, i, 1, (i - 1) % 30 + 1, CYCLE[i % 6], start, "completed" if i not in MARA_PAID else "booked")
@@ -97,4 +99,13 @@ def load(e: Engine) -> None:
             pay = e.create_charge(aid, f"seed-dax-{n}", created)
             e.deliver_signed(e.originate(pay["processor_ref"], "charge", created), created)
             e.complete(aid, start + timedelta(minutes=40))
+
+        for n in range(4):
+            aid = 68 + n
+            start = DEMO_NOW.replace(hour=9 + n, minute=0) - timedelta(days=2 + n)
+            _appt(e, aid, 3, 38 + n, ["full_groom", "bath_brush", "full_groom", "deshed"][n], start, "booked")
+            created = start - timedelta(hours=3)
+            pay = e.create_charge(aid, f"seed-harbor-{n}", created)
+            e.deliver_signed(e.originate(pay["processor_ref"], "charge", created), created)
+            e.complete(aid, start)
         e.db.commit()

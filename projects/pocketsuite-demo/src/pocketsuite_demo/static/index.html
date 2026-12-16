@@ -115,12 +115,12 @@ th{color:var(--mut);font-weight:600}
     </div>
     <div class="card">
       <h2>Webhook deliveries</h2>
-      <div id="deliveries" style="max-height:340px;overflow:auto"></div>
+      <div id="deliveries"></div>
     </div>
   </div>
   <div class="card" style="margin-top:16px">
     <h2>Journal (append-only)</h2>
-    <div id="journal" style="max-height:360px;overflow:auto"></div>
+    <div id="journal"></div>
   </div>
 </section>
 
@@ -146,7 +146,7 @@ async function api(method, path, headers) {
   return {status: r.status, body};
 }
 const show = (el, v) => { el.textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2); };
-let OV = null, keySeq = 0;
+let OV = null, keySeq = 0, UNPAID = [];
 
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
@@ -167,6 +167,7 @@ async function loadOverview() {
 async function loadSchedule() {
   const rows = (await api("GET", "/api/appointments?merchant_id=1")).body.appointments;
   const open = rows.filter(a => ["booked", "deposit_paid"].includes(a.status) && a.start_ts > OV.now).reverse();
+  UNPAID = open.filter(a => a.status === "booked" && !a.payment_status).map(a => a.id);
   const sel = $("#p-appt"), keep = sel.value;
   sel.innerHTML = open.filter(a => a.status === "booked" || a.payment_status).map(a =>
     `<option value="${a.id}">#${a.id} ${esc(a.client)} ${a.start_ts.replace("T", " ")} ${esc(a.status)}</option>`).join("");
@@ -195,17 +196,24 @@ $("#b-go").onclick = async () => {
   if (r.status === 201) $("#p-appt").value = b.id;
 };
 const payReq = (id, key) => api("POST", `/api/appointments/${id}/pay`, {"Idempotency-Key": key});
-const summ = r => `${r.status} ${r.body.error || "paid"}  replayed=${r.body.replayed}  payment=${r.body.payment ? r.body.payment.processor_ref + " " + r.body.payment.status : "-"}  charges_for_appointment=${r.body.charges_for_appointment}`;
+const core = r => `${r.status} ${r.body.error || "paid"}${r.body.payment ? "  payment=" + r.body.payment.processor_ref + " " + r.body.payment.status : ""}  charges_for_appointment=${r.body.charges_for_appointment}`;
+const summ = r => `${core(r)}  replayed=${r.body.replayed}`;
 $("#p-once").onclick = async () => {
   const id = $("#p-appt").value; if (!id) return;
   show($("#p-out"), summ(await payReq(id, `ui-${id}-${Date.now()}-${keySeq++}`))); refresh();
 };
 $("#p-double").onclick = async () => {
-  const id = $("#p-appt").value; if (!id) return;
+  await loadSchedule();
+  let id = $("#p-appt").value;
+  if (!UNPAID.includes(+id) && UNPAID.length) { id = UNPAID[0]; $("#p-appt").value = id; }
+  if (!id) return;
   const key = `ui-${id}-${Date.now()}-${keySeq++}`;
   const [a, b] = await Promise.all([payReq(id, key), payReq(id, key)]);
-  show($("#p-out"), `Idempotency-Key ${key}\ntap 1: ${summ(a)}\ntap 2: ${summ(b)}\n` +
-    (a.body.payment && b.body.payment && a.body.payment.id === b.body.payment.id ? "Same payment id on both taps: one charge." : ""));
+  const same = core(a) === core(b);
+  show($("#p-out"), `Appointment #${id}, Idempotency-Key ${key}\n` +
+    (same ? `Two taps, one response: ${core(a)}\ntap 1: ${a.body.replayed ? "replayed the saved response" : "processed the request"}; tap 2: ${b.body.replayed ? "replayed the saved response" : "processed the request"}` :
+      `tap 1: ${summ(a)}\ntap 2: ${summ(b)}`) +
+    (a.body.payment && same ? "\nOne charge, however many taps." : ""));
   refresh();
 };
 $("#p-new").onclick = async () => {
@@ -231,9 +239,9 @@ async function loadWebhooks() {
     (R.gaps.length ? "<table><tr><th>Statement line</th><th>Charge</th><th>Amount</th><th>Issue</th></tr>" + R.gaps.map(g =>
       `<tr><td>${g.line_id} ${esc(g.type)}</td><td>${esc(g.processor_ref)}</td><td>${money(g.amount_cents)}</td><td>${esc(g.issue)}<br><span class="mut">${esc(g.repair)}</span></td></tr>`).join("") + "</table>" : "");
   window.GAP = R.gaps[0] ? R.gaps[0].processor_ref : window.GAP;
-  $("#deliveries").innerHTML = "<table><tr><th>Event</th><th>Outcome</th></tr>" + dv.body.deliveries.map(d =>
+  $("#deliveries").innerHTML = "<table><tr><th>Event</th><th>Outcome</th></tr>" + dv.body.deliveries.slice(0, 8).map(d =>
     `<tr><td>${esc(d.event_id)}<br><span class="mut">${esc(d.type)}</span></td><td>${pill(d.outcome)}</td></tr>`).join("") + "</table>";
-  $("#journal").innerHTML = L.journal.map(j => `<div class="entry ${esc(j.kind)}"><b>#${j.id} ${esc(j.leg)}</b> <span class="mut">${esc(j.kind)} ${esc(j.ts)}</span> ${esc(j.memo)}<br>` +
+  $("#journal").innerHTML = L.journal.slice(0, 10).map(j => `<div class="entry ${esc(j.kind)}"><b>#${j.id} ${esc(j.leg)}</b> <span class="mut">${esc(j.kind)} ${esc(j.ts)}</span> ${esc(j.memo)}<br>` +
     j.lines.map(l => `${esc(l.account)} ${l.debit ? "Dr " + money(l.debit) : "Cr " + money(l.credit)}`).join(" / ") + "</div>").join("");
 }
 $("#r-repair").onclick = async () => {
