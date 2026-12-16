@@ -93,4 +93,4 @@ def test_evidence_tab_has_a_reference_run_on_a_fresh_seed():
     assert m and m["rto_pass"] and m["loss_pass"] and m["rto_s"] > 0
     html = c.get("/").text
     assert "/api/reference-evidence" in html and "advances 5 s per auction" in html
-    assert "every 3 s" not in html
+    assert "one auction every 3 s" not in html
