@@ -1,2 +1,3 @@
 <%= turbo_stream.replace "board-#{@cohort.id}", partial: "cohorts/board", locals: { cohort: @cohort } %>
 <%= turbo_stream.replace "notices-#{@cohort.id}", partial: "cohorts/notices", locals: { cohort: @cohort } %>
+<%= turbo_stream.update "enroll-msg" do %><% if @result.promoted %><span class="ok"><%= @result.promoted.student.name %> was promoted from the waitlist and has a seat.</span><% end %><% end %>
