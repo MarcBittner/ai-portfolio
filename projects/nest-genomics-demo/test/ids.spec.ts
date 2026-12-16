@@ -55,3 +55,12 @@ describe('first delivery is not slow', () => {
     expect(ready?.()).toBe(true);
   });
 });
+
+describe('EHR pane', () => {
+  it('shows each DiagnosticReport with resourceType and id first, as FHIR documents are written', async () => {
+    const reports = (await data(app, newSid(), '{ ehrReports { report } }')).ehrReports;
+    for (const r of reports) {
+      expect(Object.keys(JSON.parse(r.report)).slice(0, 2)).toEqual(['resourceType', 'id']);
+    }
+  });
+});

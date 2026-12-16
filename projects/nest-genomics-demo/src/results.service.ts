@@ -16,6 +16,14 @@ export interface IngestOutcome {
   matched: boolean;
 }
 
+const inReportOrder = (doc: Record<string, unknown>): Record<string, unknown> => {
+  const keys = Object.keys(buildDiagnosticReport({
+    reportId: '', patientId: '', patientName: '', orderId: '', labName: '', panel: '', externalId: '', interpretation: '', issued: '',
+  }));
+  const rank = (k: string) => (keys.includes(k) ? keys.indexOf(k) : keys.length);
+  return Object.fromEntries(Object.entries(doc).sort(([a], [b]) => rank(a) - rank(b)));
+};
+
 const mapResult = (r: any, suggested?: string | null) => ({
   id: r.id,
   externalId: r.external_id,
@@ -159,7 +167,7 @@ export class ResultsService implements OnModuleInit {
     );
     return rows.map((r) => ({
       id: r.id, patientId: r.patient_id, patientName: r.patient_name, orderId: r.order_id,
-      resultId: r.result_id, deliveredAt: r.delivered_at.toISOString(), report: JSON.stringify(r.report, null, 2),
+      resultId: r.result_id, deliveredAt: r.delivered_at.toISOString(), report: JSON.stringify(inReportOrder(r.report), null, 2),
     }));
   }
 
