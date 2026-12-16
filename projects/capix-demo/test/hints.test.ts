@@ -1,4 +1,4 @@
-import { START_HINT, fundSwitchReset, tabHint } from "@/lib/hints";
+import { START_HINT, fundSwitchReset, sourceAfterNav, tabHint } from "@/lib/hints";
 
 describe("tenant switch leaves nothing of the other fund on screen", () => {
   test("the source panel is cleared and the step hint is replaced", () => {
@@ -21,5 +21,16 @@ describe("tab hints", () => {
   test("crm and audit name the active fund", () => {
     expect(tabHint("crm", "fund-b")).toContain("Fund B");
     expect(tabHint("audit", "fund-a")).toContain("Fund A");
+  });
+});
+
+describe("the source panel follows the view", () => {
+  const open = { title: "Marrow Labs website" };
+  test("opening another company clears the open source", () => {
+    expect(sourceAfterNav(open, { type: "company" })).toBeNull();
+  });
+  test("switching tab clears it, staying on the tab keeps it", () => {
+    expect(sourceAfterNav(open, { type: "tab", from: "search", to: "crm" })).toBeNull();
+    expect(sourceAfterNav(open, { type: "tab", from: "crm", to: "crm" })).toBe(open);
   });
 });
