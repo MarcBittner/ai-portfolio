@@ -11,7 +11,7 @@ body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;backgrou
 header{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--card)}
 h1{margin:0;font-size:19px}
 .sub{color:var(--mut);font-size:13px;margin-top:2px}
-main{max-width:1100px;margin:0 auto;padding:16px 20px 90px}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 24px}
 .try{background:#eef4f1;border:1px solid #c5d8cf;border-radius:8px;padding:10px 14px;margin:14px 0;font-size:14px}
 .try ol{margin:6px 0 0;padding-left:20px}
 nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
@@ -54,9 +54,9 @@ pre{margin:0;background:#1f2328;color:#e8e6e1;padding:12px;border-radius:6px;ove
 #chart .pods{width:100%;background:#b9d3c8}
 #chart .pods.err{background:#d98b83}
 #chart .load{position:absolute;left:0;right:0;height:3px;background:#1f2328}
-#toast{position:fixed;right:16px;bottom:56px;max-width:360px;background:#1f2328;color:#fff;padding:10px 14px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast{position:fixed;right:16px;bottom:16px;max-width:360px;background:#1f2328;color:#fff;padding:10px 14px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
 #toast.on{opacity:1}
-footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:8px 20px;font-size:12.5px;color:var(--mut);z-index:10}
+footer{background:var(--card);border-top:1px solid var(--line);padding:12px 20px;font-size:12.5px;color:var(--mut);z-index:10}
 .hidden{display:none}
 .note{font-size:13px;color:var(--mut)}
 </style>
@@ -132,6 +132,7 @@ footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:
       <div id="rushout" class="hidden">
         <div class="kv" id="kv"></div>
         <div id="verdict" style="font-weight:600"></div>
+        <div class="row"><button class="go alt hidden" id="raise">Raise HPA max to 10, regenerate and replay</button></div>
         <div id="chart" role="img" aria-label="Load and pods during the rush"></div>
         <div class="note">Black marks: requests per second. Bars: pods (red where requests were dropped). Burn = observed error ratio / error budget.</div>
       </div>
@@ -296,6 +297,7 @@ async function rush() {
     v.textContent = r.paged ? "PAGE: burn rate " + r.burn_rate + " is above 1 (simulated run). Raise the HPA max, regenerate and replay."
                             : "No page: burn rate " + r.burn_rate + " stays under 1 (simulated run).";
     v.className = r.paged ? "bad" : "ok";
+    $("#raise").classList.toggle("hidden", !(r.paged && r.hpa_max < 10));
     drawChart(r.chart, r.peak_rps);
     loadPipeline();
     toast(r.paged ? "Paged: SLO burn above 1" : "Rush survived: burn under 1");
@@ -304,6 +306,12 @@ async function rush() {
   } finally {
     $("#rush").disabled = false;
   }
+}
+
+async function raiseAndReplay() {
+  $("#hpa").value = "10";
+  await generate(true);
+  await rush();
 }
 
 async function drill() {
@@ -327,6 +335,7 @@ async function prDiff() {
 
 $("#gen").addEventListener("click", () => generate(false));
 $("#rush").addEventListener("click", rush);
+$("#raise").addEventListener("click", raiseAndReplay);
 $("#drill").addEventListener("click", drill);
 $("#prdiff").addEventListener("click", prDiff);
 $("#prback").addEventListener("click", () => openFile(state.current));
