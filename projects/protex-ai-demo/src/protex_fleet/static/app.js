@@ -152,7 +152,7 @@ async function loadResidency() {
       const note = anomalies.length
         ? `<span class="chip">ANOMALY day ${anomalies.map((d) => d.day).join(", ")}: $${anomalies[0].total} vs median $${r.median_day} (cloudwatch ${anomalies[0].cloudwatch}, transfer ${anomalies[0].transfer}; matches the edge disk fault)</span>`
         : `<span class="good">no anomaly</span>`;
-      return `<p><b>${esc(r.region)}</b> ${r.days.map((d) => `<span class="${d.anomaly ? "bad" : ""}">$${d.total}</span>`).join(" ")} ${note}</p>`;
+      return `<p><b>${esc(r.region)}</b> ${r.days.map((d) => `<span class="${d.anomaly ? "bad" : ""}" style="white-space:nowrap">Day ${d.day} $${d.total}</span>`).join(" &middot; ")} ${note}</p>`;
     })
     .join("");
 }
