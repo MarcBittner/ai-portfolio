@@ -192,3 +192,19 @@ def test_reset_restores_seed(client):
     assert a["claims"][0]["decision"] is None
     assert next(p for p in client.get("/api/precedents").json() if p["id"] == "P-1")["times_used"] == 4
     assert len(client.get("/api/precedents").json()) == 6
+
+
+def _legal_view_source(client):
+    page = client.get("/").text
+    start = page.index("view.replaceChildren(", page.index("async function renderLegal"))
+    return page[start:start + 2500]
+
+
+def test_legal_view_never_passes_null_to_replace_children(client):
+    assert ": null" not in _legal_view_source(client)
+
+
+def test_exam_record_heading_is_its_own_element(client):
+    src = _legal_view_source(client)
+    assert 'h("div", { class: "card-title", id: "record-title" }, h("b", {}, "Exam-ready record"))' in src
+    assert 'h("b", {}, "Exam-ready record"), h("label"' not in src
