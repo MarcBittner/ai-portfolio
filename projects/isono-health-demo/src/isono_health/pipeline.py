@@ -317,7 +317,7 @@ class Sim:
             for i in range(n):
                 self.put_chunk(scan_id, i, chunk_bytes(scan_id, i), sha(chunk_bytes(scan_id, i)))
             again = self.complete(scan_id, scan["checksum"])
-            log.append(f"device re-sent all {n} chunks and complete: duplicate={again['duplicate']}")
+            log.append(f"device re-sent all {n} chunks and complete: server said already stored, no new scan" if again["duplicate"] else f"device re-sent all {n} chunks and complete: stored as a new scan")
             out["duplicate_pass"] = {"duplicate": again["duplicate"], "scans_before": before, "scans_after": self.scan_count()}
         return out
 

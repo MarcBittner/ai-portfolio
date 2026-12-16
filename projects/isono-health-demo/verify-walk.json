@@ -43,7 +43,19 @@
   },
   {
    "kind": "action",
-   "selector": "[data-promote=v0.3]"
+   "selector": "#fd-try"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-promote=\"v0.3\"]"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-eval=\"v0.3\"]"
+  },
+  {
+   "kind": "action",
+   "selector": "[data-promote=\"v0.3\"]"
   }
  ]
 }

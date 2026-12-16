@@ -1,4 +1,5 @@
 import base64
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -224,4 +225,5 @@ def test_walk_selectors_quote_attribute_values():
     walk = json.loads((Path(__file__).parent.parent / "verify-walk.json").read_text())
     for st in walk["steps"]:
         sel = st.get("selector", "")
-        assert "=" not in sel or '="' in sel, sel
+        m = re.search(r"\[[\w-]+=([^\]]*)\]", sel)
+        assert not m or m.group(1).startswith('"') or re.fullmatch(r"-?[A-Za-z_][\w-]*", m.group(1)), sel

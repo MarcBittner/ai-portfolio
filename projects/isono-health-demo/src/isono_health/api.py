@@ -197,7 +197,7 @@ def audit(x_user: str = Header(default="dr.lindqvist"), x_session: str = Header(
 def role_test(x_session: str = Header(default="")):
     rows = sim(x_session).role_matrix()
     front = [r for r in rows if r["role"] == "front_desk" and r["action"] == "view_image"]
-    return {"rows": rows, "front_desk_denied": all(not r["allowed"] for r in front)}
+    return {"rows": rows, "front_desk_denied": all(not r["allowed"] for r in front), "front_desk_evidence": front}
 
 
 @app.get("/api/models")
