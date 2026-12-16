@@ -120,3 +120,13 @@ def test_repair_after_publish_all_and_a_channel_side_sale_reports_the_repair(cli
     client.post("/api/drift/simulate", json={"channel": "meridian", "sku": "KIT-201", "delta_qty": -4})
     fixed = client.post("/api/drift/repair?wait=1").json()
     assert fixed["repaired"] > 0 and fixed["drifted"] == []
+
+
+def test_verify_walk_leaves_drift_for_repair_to_fix():
+    import json
+    from pathlib import Path
+
+    steps = json.loads((Path(__file__).resolve().parents[1] / "verify-walk.json").read_text())["steps"]
+    sel = [s["selector"] for s in steps]
+    assert sel.index("#d-sim") < sel.index("#d-repair")
+    assert sel.index("#b-publish-all") < sel.index("#d-sim")
