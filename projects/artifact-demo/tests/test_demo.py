@@ -136,3 +136,10 @@ def test_model_answer_that_passes_is_labelled(client, monkeypatch):
 
 def test_unknown_finding_is_404(client):
     assert client.post("/api/proposals", json={"finding_id": "nope"}).status_code == 404
+
+
+def test_server_keeps_idle_connections_past_the_walk_gap():
+    from pathlib import Path
+
+    cmd = (Path(__file__).parent.parent / "Dockerfile").read_text()
+    assert "--timeout-keep-alive 120" in cmd
