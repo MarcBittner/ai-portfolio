@@ -75,7 +75,7 @@ tr.fail td:last-child { color: var(--bad); font-weight: 600; }
 .diff .added { color: var(--ok); }
 .diff .removed { color: var(--bad); }
 .diff .changed { color: var(--warn); }
-.csv { background: #f0f2f6; padding: 8px; border-radius: 6px; font-size: 12px; overflow: auto; max-height: 160px; }
+.csv { background: #f0f2f6; padding: 8px; border-radius: 6px; font-size: 12px; overflow-x: auto; }
 label.check { display: block; margin: 8px 0; font-size: 13px; }
 footer { margin-top: 20px; font-size: 12px; color: var(--muted); }
 footer p { margin: 2px 0; }
