@@ -14,7 +14,8 @@ table { width:100%; border-collapse:collapse; background:#fff; border:1px solid 
 td { padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; } td.num { text-align:right; font-variant-numeric:tabular-nums; }
 a { color:var(--brand); }
 button,input[type=submit] { font:inherit; padding:5px 12px; border:1px solid var(--brand); background:#fff; color:var(--brand); border-radius:6px; cursor:pointer; }
-button.primary { background:var(--brand); color:#fff; } button.sel { background:var(--brand); color:#fff; } input[disabled] { opacity:.45; cursor:not-allowed; }
+button.primary { background:var(--brand); color:#fff; } button.sel { background:var(--brand); color:#fff; } input[disabled],button[disabled] { opacity:.45; cursor:not-allowed; }
+button.primary[disabled] { background:#e4e7ea; color:#6b7280; border-color:var(--line); opacity:1; }
 input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--line); border-radius:6px; }
 .actions,.marks { display:flex; gap:8px; } .actions form,.marks form { margin:0; } form.inline { display:flex; gap:8px; align-items:center; margin-top:8px; }
 .pill,.flag { display:inline-block; font-size:12px; padding:1px 8px; border-radius:10px; border:1px solid var(--line); margin-right:4px; }
