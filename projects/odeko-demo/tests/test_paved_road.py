@@ -163,9 +163,9 @@ def test_generate_module_is_pure():
 
 def test_footer_is_in_flow_and_toast_clears_it():
     html = client.get("/").text
-    footer_css = next(l for l in html.splitlines() if l.startswith("footer{"))
+    footer_css = next(x for x in html.splitlines() if x.startswith("footer{"))
     assert "position:fixed" not in footer_css
-    toast_css = next(l for l in html.splitlines() if l.startswith("#toast{"))
+    toast_css = next(x for x in html.splitlines() if x.startswith("#toast{"))
     assert "bottom:16px" in toast_css
 
 
@@ -174,7 +174,9 @@ def test_raise_hpa_button_exists_and_walk_covers_it():
     import pathlib
 
     assert 'id="raise"' in client.get("/").text
-    steps = json.loads((pathlib.Path(__file__).parents[1] / "verify-walk.json").read_text())["steps"]
+    walk = pathlib.Path(__file__).parents[1] / "verify-walk.json"
+    steps = json.loads(walk.read_text())["steps"]
     sels = [s["selector"] for s in steps if s["kind"] == "action"]
-    assert sels.index("[data-file='k8s/deployment.yaml']") < sels.index("[data-file='k8s/hpa.yaml']")
+    first, hpa = "[data-file='k8s/deployment.yaml']", "[data-file='k8s/hpa.yaml']"
+    assert sels.index(first) < sels.index(hpa)
     assert sels.index("#rush") < sels.index("#raise")
