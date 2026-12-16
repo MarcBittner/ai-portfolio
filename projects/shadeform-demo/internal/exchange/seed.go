@@ -61,6 +61,8 @@ var seedOffers = []seedOffer{
 
 func (s *Store) seed() {
 	s.seq = 0
+	s.listSeq = 0
+	s.offerSeq = len(seedOffers)
 	s.Instances, s.Requests, s.Offers, s.Listings = nil, nil, nil, nil
 	s.Providers = []*Provider{
 		{ID: "cobaltline", Name: "Cobaltline", Blurb: "Large US cloud, steady stock, 5 launches per window", Regions: []string{"us-east", "us-west"}, RateLimit: 5, BootMS: 4200, LeadDays: 7, MaxQty: 512, TermFactor: 1.0},

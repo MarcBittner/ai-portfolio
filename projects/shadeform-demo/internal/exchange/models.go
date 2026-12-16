@@ -115,6 +115,8 @@ type Store struct {
 	Instances []*Instance
 	Requests  []*QuoteRequest
 	seq       int
+	offerSeq  int
+	listSeq   int
 }
 
 var (

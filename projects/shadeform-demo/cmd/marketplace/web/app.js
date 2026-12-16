@@ -183,15 +183,18 @@ async function loadInstances() {
       el("td", {}, i.job.runtime), el("td", {}, i.placement || "-"), el("td", {}, i.fell_back ? "yes" : "no"))));
 }
 
+function applyScenario(s) {
+  $("q-gpu").value = s.input.gpu; $("q-ic").value = s.input.interconnect; $("q-qty").value = s.input.quantity;
+  $("q-region").value = s.input.region; $("q-term").value = s.input.term_months; say("q-msg", s.story);
+}
+
 async function loadScenarios() {
   const sc = (await api("GET", "/api/quote-scenarios")).data;
   $("scenarios").replaceChildren(...sc.map((s, i) => el("button", {
     class: "btn alt", "data-scenario": i, title: s.story,
-    onclick: () => {
-      $("q-gpu").value = s.input.gpu; $("q-ic").value = s.input.interconnect; $("q-qty").value = s.input.quantity;
-      $("q-region").value = s.input.region; $("q-term").value = s.input.term_months; say("q-msg", s.story);
-    },
+    onclick: () => applyScenario(s),
   }, `${i + 1}. ${s.name}`)));
+  if (sc.length) applyScenario(sc[0]);
 }
 
 function showQuotes(qr) {

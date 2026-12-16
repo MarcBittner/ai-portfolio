@@ -123,9 +123,11 @@ func (s *Store) Fits(req FitRequest) ([]Fit, error) {
 }
 
 func (s *Store) addListing(providerID, gpu string, count int, region, ic string, price float64, source string) *Listing {
-	lid := s.next("lst")
+	s.listSeq++
+	s.offerSeq++
+	lid := fmt.Sprintf("lst_%04d", s.listSeq)
 	o := &Offer{
-		ID: s.next("off"), ProviderID: providerID, GPU: gpu, Count: count, Region: region,
+		ID: fmt.Sprintf("off_%02d", s.offerSeq), ProviderID: providerID, GPU: gpu, Count: count, Region: region,
 		PriceHr: price, Stock: 1, Interconnect: ic, ListingID: lid,
 	}
 	o.Provider = s.provider(providerID).Name
