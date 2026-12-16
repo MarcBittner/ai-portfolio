@@ -7,7 +7,7 @@ from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 
 from . import engine, fixtures, targets
-from .service import Session, plan_summary, store
+from .service import Session, plan_for, store
 
 app = FastAPI(title="Release console for a workflow runner (synthetic demo)")
 INDEX = Path(__file__).parent / "static" / "index.html"
@@ -59,8 +59,8 @@ def overview(s: SessionDep) -> dict:
 
 
 @app.get("/api/plan")
-def get_plan(s: SessionDep) -> dict:
-    return plan_summary()
+def get_plan(s: SessionDep, release: str | None = None) -> dict:
+    return plan_for(release)
 
 
 @app.get("/api/releases/{rid}/determinism")

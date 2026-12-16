@@ -141,3 +141,28 @@ def test_repo_contract_files():
     assert "USER app" in dockerfile and "${PORT}" in dockerfile
     wf = (ROOT / "deploy/github-actions/release.yml").read_text()
     assert "determinism-gate" in wf and "slo-gate" in wf
+
+
+def test_drift_text_never_prints_a_literal_null(client):
+    p = client.get("/api/plan").json()
+    tags = next(d for d in p["drift"] if d["address"].endswith("aws_s3_bucket.exports"))["diff"]["tags"]
+    assert tags["live_text"] == "unset"
+    for d in p["drift"]:
+        for v in d["diff"].values():
+            assert "null" not in v["live_text"] and "null" not in v["code_text"]
+
+
+def test_drift_view_renders_the_text_fields(client):
+    html = client.get("/").text
+    assert "d.diff[k].live_text" in html and "JSON.stringify(d.diff" not in html
+
+
+def test_plan_differs_for_live_and_candidate_release(client):
+    live = client.get("/api/plan", params={"release": "r-102"}).json()
+    cand = client.get("/api/plan", params={"release": "r-103"}).json()
+    assert live != cand
+    assert live["counts"] == {"add": 1, "change": 1, "destroy": 0}
+    assert cand["counts"] == {"add": 2, "change": 2, "destroy": 1}
+    assert not any("efs_access_point" in a for a in live["destroys"])
+    assert any("efs_access_point" in a for a in cand["destroys"])
+    assert client.get("/api/plan").json() == cand

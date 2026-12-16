@@ -23,6 +23,18 @@ def plan_summary() -> dict:
     return plan.summarize(terraform_plan(), fixtures.DEPENDENCIES)
 
 
+@lru_cache(maxsize=1)
+def applied_plan_summary() -> dict:
+    return plan.summarize(fixtures.APPLIED_PLAN | {"resource_drift": terraform_plan().get("resource_drift", [])}, fixtures.DEPENDENCIES)
+
+
+def plan_for(rid: str | None) -> dict:
+    order = [r["id"] for r in fixtures.RELEASES]
+    if rid in order and order.index(rid) <= order.index(fixtures.INITIAL_LIVE):
+        return applied_plan_summary()
+    return plan_summary()
+
+
 @lru_cache(maxsize=64)
 def _replay(rid: str, baseline_id: str) -> dict:
     new = fixtures.release(rid)
