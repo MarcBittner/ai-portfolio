@@ -32,3 +32,8 @@ def test_deploy_contract_files():
     walk = json.loads((ROOT / "verify-walk.json").read_text())
     assert walk["company"] == "Protex AI" and walk["steps"]
     assert not [p for p in ROOT.rglob("*") if "logo" in p.name.lower()]
+
+
+def test_cost_rows_label_each_day_figure():
+    js = (STATIC / "app.js").read_text()
+    assert "Day ${d.day} $${d.total}" in js
