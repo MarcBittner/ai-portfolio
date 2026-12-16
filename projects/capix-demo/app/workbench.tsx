@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
+import { START_HINT, fundSwitchReset, tabHint } from "@/lib/hints";
 
 type Tab = "search" | "profile" | "crm" | "audit";
 interface Evidence { source: string; kind: string; date: string; snippet: string; start: number; end: number; stale: boolean }
@@ -57,7 +58,7 @@ export default function Workbench() {
   const [queue, setQueue] = useState<QItem[]>([]);
   const [audit, setAudit] = useState<Audit | null>(null);
   const [fix, setFix] = useState<Record<string, string>>({});
-  const [look, setLook] = useState("Press step 1 to run the intent query. No model is called.");
+  const [look, setLook] = useState(START_HINT);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -142,6 +143,14 @@ export default function Workbench() {
       await loadWorkspace(fund);
     });
 
+  const switchFund = (id: string) => {
+    const r = fundSwitchReset<{ data: Source; mark?: Evidence }>(id);
+    setSrc(r.src);
+    setErr(r.err);
+    setLook(r.look);
+    setFund(id);
+  };
+
   const steps = [
     { label: "1. Run the intent query", fn: () => { setLook("Companies come back ranked. A company whose stage no source states shows a dashed not found chip and sits lower."); return search(guided[0] ?? "cybersecurity companies that have raised a series A"); } },
     { label: "2. Open a chip's source", fn: () => {
@@ -151,7 +160,7 @@ export default function Workbench() {
     } },
     { label: "3. Open a living profile", fn: () => { setLook("Timeline, freshness badge, confidence per field and what changed since the last refresh."); return openProfile(out?.results[0]?.id ?? "c01"); } },
     { label: "4. Upload the 20-row CSV", fn: () => { setLook("Stage and HQ were blank. Filled fields show their source and confidence; low-confidence ones wait in the review queue."); return upload({ sample: true }); } },
-    { label: "5. Switch to Fund B", fn: () => { setLook("Fund B has its own watchlist, queue and audit log. Fund A's rows are not visible here."); setFund("fund-b"); setTab("crm"); } },
+    { label: "5. Switch to Fund B", fn: () => { switchFund("fund-b"); setTab("crm"); } },
   ];
 
   const chipBtn = (c: Chip, i: number) =>
@@ -173,7 +182,7 @@ export default function Workbench() {
         <span className="fund">
           Workspace:{" "}
           {(bundle.data?.funds ?? [{ id: "fund-a", name: "Fund A" }, { id: "fund-b", name: "Fund B" }]).map((f) => (
-            <button key={f.id} id={f.id === "fund-a" ? "fund-a" : "fund-b"} className={fund === f.id ? "pri" : ""} onClick={() => setFund(f.id)}>{f.name}</button>
+            <button key={f.id} id={f.id === "fund-a" ? "fund-a" : "fund-b"} className={fund === f.id ? "pri" : ""} onClick={() => switchFund(f.id)}>{f.name}</button>
           ))}{" "}
           <button onClick={reset}>Reset this session</button>
         </span>
@@ -185,7 +194,7 @@ export default function Workbench() {
         <div className="card">
           <div className="tabs" role="tablist">
             {TABS.map(([t, l]) => (
-              <button key={t} role="tab" aria-selected={tab === t} data-tab={t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>{l}</button>
+              <button key={t} role="tab" aria-selected={tab === t} data-tab={t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); setLook(tabHint(t, fund)); }}>{l}</button>
             ))}
           </div>
 
