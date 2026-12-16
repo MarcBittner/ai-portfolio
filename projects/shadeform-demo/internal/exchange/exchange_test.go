@@ -2,6 +2,8 @@ package exchange
 
 import (
 	"errors"
+	"fmt"
+	"regexp"
 	"strings"
 	"sync"
 	"testing"
@@ -439,6 +441,23 @@ func TestResetRestoresSeed(t *testing.T) {
 	for _, c := range s.Fleet() {
 		if c.ListingID != "" {
 			t.Fatalf("cluster %s still listed", c.ID)
+		}
+	}
+}
+
+func TestOfferIDsOneFormat(t *testing.T) {
+	s := NewStore()
+	l, err := s.ListCapacity("cobaltline", ListingRequest{GPU: "A100 80GB", Count: 8, Region: "us-east", Interconnect: "Ethernet", PriceHr: 1.45})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.ID != "lst_0003" || l.OfferID != "off_"+fmt.Sprintf("%02d", len(seedOffers)+3) {
+		t.Fatalf("listing %s offer %s", l.ID, l.OfferID)
+	}
+	re := regexp.MustCompile(`^off_\d{2}$`)
+	for _, o := range s.Offers {
+		if !re.MatchString(o.ID) {
+			t.Fatalf("offer id %q is not off_NN", o.ID)
 		}
 	}
 }
