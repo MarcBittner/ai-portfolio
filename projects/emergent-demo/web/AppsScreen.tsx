@@ -59,6 +59,7 @@ export function Versions() {
   const { versions, page, rollback } = useWorkbench();
   const [aSel, setA] = useState<number | null>(null);
   const [bSel, setB] = useState<number | null>(null);
+  const [rolled, setRolled] = useState<number | null>(null);
   const newest = versions[0]!;
   const a = versions.find((v) => v.v === (aSel ?? versions[1]?.v ?? newest.v)) ?? newest;
   const b = versions.find((v) => v.v === (bSel ?? newest.v)) ?? newest;
@@ -72,10 +73,15 @@ export function Versions() {
           <li key={v.v}>
             <b>v{v.v}</b> {v.note}
             {i === 0 ? <span className="muted"> (latest published)</span> : null}
-            {atVersion(v.v) ? <span className="muted"> (matches the editor now)</span> : <button data-rollback={v.v} onClick={() => rollback(v.v)}>Roll back to v{v.v}</button>}
+            {atVersion(v.v) ? <span className="muted"> (matches the editor now)</span> : <button data-rollback={v.v} onClick={() => { rollback(v.v); setRolled(v.v); }}>Roll back to v{v.v}</button>}
           </li>
         ))}
       </ul>
+      {rolled !== null && atVersion(rolled) ? (
+        <p className="muted" data-testid="rollback-note" role="status">
+          Rolled back to v{rolled}: the editor holds that saved tree again. Open Build session to see the preview.
+        </p>
+      ) : null}
       <div className="row">
         <label>Compare{" "}
           <select value={a.v} onChange={(e) => setA(Number(e.target.value))}>
