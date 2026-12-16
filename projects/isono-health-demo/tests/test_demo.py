@@ -197,3 +197,31 @@ def test_no_banned_text_in_page():
     html = client.get("/").text.lower()
     for bad in ("fallback", "qwen", "small model", "localhost", "127.0.0.1", "unspl" + "ash"):
         assert bad not in html
+
+
+def test_role_test_returns_denied_front_desk_rows_as_evidence(h):
+    r = client.post("/api/role-test", headers=h).json()
+    ev = r["front_desk_evidence"]
+    assert ev and all(x["role"] == "front_desk" and x["action"] == "view_image" and not x["allowed"] for x in ev)
+
+
+def test_duplicate_upload_log_is_human_readable(h):
+    r = client.post("/api/clinics/riverside/scan", json={"fault": "duplicate"}, headers=h).json()
+    text = "\n".join(r["log"])
+    assert "duplicate=" not in text and "no new scan" in text
+
+
+def test_page_uses_one_tier_term_and_labels_statuses():
+    html = client.get("/").text
+    assert "cold tier" not in html and "coldline tier" in html
+    assert "label(s.status)" in html and "fd-try" in html
+
+
+def test_walk_selectors_quote_attribute_values():
+    import json
+    from pathlib import Path
+
+    walk = json.loads((Path(__file__).parent.parent / "verify-walk.json").read_text())
+    for st in walk["steps"]:
+        sel = st.get("selector", "")
+        assert "=" not in sel or '="' in sel, sel
