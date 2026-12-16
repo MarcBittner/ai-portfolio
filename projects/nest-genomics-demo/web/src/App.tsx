@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { gql, sid } from './api';
-import { STATES, clock, money, newKey, sigLine, stateIndex } from './lib';
+import { STATES, armNote, clock, consentNeededFirst, money, newKey, pageCount, pageOf, rangeLabel, sigLine, stateIndex } from './lib';
 
 type Reason = { code: string; text: string };
 type Patient = { id: string; name: string; age: number; sex: string; reasons: Reason[]; consentedAt: string | null; orderId: string | null };
@@ -13,9 +13,23 @@ type Order = {
 type LabResult = { id: string; externalId: string; labCode: string; orderId: string | null; matched: boolean; summary: string; suggestedOrderId: string | null; patientHint: string | null };
 
 const ORDER_FIELDS = 'id patientId patientName labCode status idempotencyKey labRef attempts lastError outboxStatus ageDays events { at to note }';
+const TRIAGE_PAGE = 8;
+const ORDERS_PAGE = 5;
+const EHR_PAGE = 5;
 const FOOTER = 'Independent portfolio demo built for Nest Genomics; not affiliated with Nest Genomics and not their product.';
 
 type Tab = 'triage' | 'order' | 'results';
+
+function Pager({ page, total, size, onPage }: { page: number; total: number; size: number; onPage: (p: number) => void }) {
+  const last = pageCount(total, size) - 1;
+  return (
+    <div className="pager">
+      <button disabled={page <= 0} onClick={() => onPage(page - 1)}>Previous</button>
+      <span className="muted">{rangeLabel(page, total, size)}</span>
+      <button disabled={page >= last} onClick={() => onPage(page + 1)}>Next</button>
+    </div>
+  );
+}
 
 function Steps({ status }: { status: string }) {
   const at = stateIndex(status);
@@ -34,6 +48,7 @@ function Triage({ onOrder }: { onOrder: (id: string) => void }) {
   const [seen, setSeen] = useState(false);
   const [signer, setSigner] = useState('');
   const [msg, setMsg] = useState('');
+  const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
     const d = await gql<{ patients: Patient[] }>('{ patients { id name age sex consentedAt orderId reasons { code text } } }');
@@ -61,11 +76,12 @@ function Triage({ onOrder }: { onOrder: (id: string) => void }) {
         <p className="note">
           Flags come from the Rules engine (no model). The criteria are illustrative, invented for this demo and not clinical guidance.
         </p>
-        <div className="scroll">
+        <p className="note">Patients who still need consent are listed first.</p>
+        <div>
           <table>
             <thead><tr><th>Patient</th><th>Why flagged</th><th>Consent</th><th /></tr></thead>
             <tbody>
-              {patients.map((x) => (
+              {pageOf(consentNeededFirst(patients), page, TRIAGE_PAGE).map((x) => (
                 <tr key={x.id} data-patient={x.id} data-unconsented={x.consentedAt ? undefined : ''} className={x.id === sel ? 'sel' : ''}
                   onClick={() => { setSel(x.id); setSeen(false); setSigner(''); setMsg(''); }}>
                   <td>{x.name}<br /><span className="muted">{x.id}, {x.age}{x.sex}</span></td>
@@ -80,6 +96,7 @@ function Triage({ onOrder }: { onOrder: (id: string) => void }) {
             </tbody>
           </table>
         </div>
+        <Pager page={page} total={patients.length} size={TRIAGE_PAGE} onPage={setPage} />
       </section>
       <section className="card" data-t="consent">
         <h2>Patient education and consent</h2>
@@ -123,6 +140,7 @@ function OrderDesk({ initialPatient }: { initialPatient: string | null }) {
   const [key, setKey] = useState(newKey());
   const [fail, setFail] = useState(0);
   const [msg, setMsg] = useState('');
+  const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
     const d = await gql<{ labs: Lab[]; patients: Patient[]; orders: Order[]; session: { labFailNext: number } }>(
@@ -137,6 +155,7 @@ function OrderDesk({ initialPatient }: { initialPatient: string | null }) {
   const place = `mutation($p: ID!, $l: String!, $k: String!) { placeOrder(patientId: $p, labCode: $l, idempotencyKey: $k) { replayed order { ${ORDER_FIELDS} } } }`;
   type Placed = { placeOrder: { replayed: boolean; order: Order } };
   const submit = async (twice: boolean) => {
+    setMsg(twice ? 'Sending the same order twice with one key...' : 'Placing the order...');
     try {
       const calls = twice ? [gql<Placed>(place, { p: pid, l: lab, k: key }), gql<Placed>(place, { p: pid, l: lab, k: key })] : [gql<Placed>(place, { p: pid, l: lab, k: key })];
       const out = await Promise.all(calls);
@@ -154,14 +173,25 @@ function OrderDesk({ initialPatient }: { initialPatient: string | null }) {
     }
   };
   const arm = async (n: number) => {
-    await gql('mutation($n: Int!) { armLabFault(count: $n) { labFailNext } }', { n });
-    setMsg(`The lab API will time out on its next ${n} call${n > 1 ? 's' : ''}. Now place an order.`);
-    await load();
+    setMsg('Arming the lab fault...');
+    try {
+      const d = await gql<{ armLabFault: { labFailNext: number } }>('mutation($n: Int!) { armLabFault(count: $n) { labFailNext } }', { n });
+      setFail(d.armLabFault.labFailNext);
+      setMsg(armNote(n));
+      await load();
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
   };
   const retry = async (id: string) => {
-    await gql('mutation($id: ID!) { retryOrder(orderId: $id) { id } }', { id });
-    setMsg(`Retry sent for ${id}.`);
-    await load();
+    setMsg(`Retrying ${id}...`);
+    try {
+      await gql('mutation($id: ID!) { retryOrder(orderId: $id) { id } }', { id });
+      setMsg(`Retry sent for ${id}.`);
+      await load();
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
   };
   const cur = patients.find((p) => p.id === pid);
 
@@ -197,8 +227,8 @@ function OrderDesk({ initialPatient }: { initialPatient: string | null }) {
       </section>
       <section className="card" data-t="orders">
         <h2>Orders <small>{orders.length}</small></h2>
-        <div className="scroll">
-          {orders.slice(0, 14).map((o) => (
+        <div>
+          {pageOf(orders, page, ORDERS_PAGE).map((o) => (
             <div key={o.id} className="order" data-order={o.id}>
               <div><b>{o.id}</b> {o.patientName} <span className="muted">{o.labCode} {o.labRef ?? ''}</span></div>
               <Steps status={o.status} />
@@ -210,6 +240,7 @@ function OrderDesk({ initialPatient }: { initialPatient: string | null }) {
             </div>
           ))}
         </div>
+        <Pager page={page} total={orders.length} size={ORDERS_PAGE} onPage={setPage} />
       </section>
     </div>
   );
@@ -224,6 +255,7 @@ function Results() {
   const [days, setDays] = useState(5);
   const [shown, setShown] = useState('');
   const [msg, setMsg] = useState('');
+  const [page, setPage] = useState(0);
 
   const load = useCallback(async () => {
     const d = await gql<{ orders: Order[]; webhookLog: typeof log; ehrReports: typeof reports; reconciliation: typeof rec }>(
@@ -235,11 +267,13 @@ function Results() {
     setOrders(d.orders); setLog(d.webhookLog); setReports(d.ehrReports); setRec(d.reconciliation);
     const open = d.orders.filter((o) => o.status === 'accepted');
     setOid((cur) => (cur && open.some((o) => o.id === cur) ? cur : open[0]?.id ?? ''));
-    setShown((cur) => cur || d.ehrReports[0]?.id || '');
+    return d.ehrReports;
   }, [days]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { void load().then((r) => setShown((cur) => cur || r[0]?.id || '')); }, [load]);
 
   const sim = async (kind: string) => {
+    setMsg('Sending the signed lab webhook...');
+    const before = new Set(reports.map((r) => r.id));
     try {
       const d = await gql<{ simulateLabWebhook: { httpStatus: number; outcome: string } }>(
         'mutation($k: WebhookKind!, $o: ID) { simulateLabWebhook(kind: $k, orderId: $o) { httpStatus outcome } }', { k: kind, o: oid || null });
@@ -247,17 +281,35 @@ function Results() {
     } catch (e) {
       setMsg((e as Error).message);
     }
-    await load();
+    const now = await load();
+    const fresh = now.find((r) => !before.has(r.id));
+    if (fresh) { setShown(fresh.id); setPage(0); }
   };
   const fixOrphan = async (r: LabResult) => {
-    await gql('mutation($r: ID!, $o: ID!) { repairOrphan(resultId: $r, orderId: $o) { id } }', { r: r.id, o: r.suggestedOrderId });
-    setMsg(`Repaired: result ${r.id} linked to ${r.suggestedOrderId} and delivered to the EHR.`);
-    await load();
+    setMsg(`Linking ${r.id} to ${r.suggestedOrderId}...`);
+    try {
+      await gql('mutation($r: ID!, $o: ID!) { repairOrphan(resultId: $r, orderId: $o) { id } }', { r: r.id, o: r.suggestedOrderId });
+      setMsg(`Repaired: result ${r.id} linked to ${r.suggestedOrderId} and delivered to the EHR.`);
+      const before = new Set(reports.map((x) => x.id));
+      const now = await load();
+      const fresh = now.find((x) => !before.has(x.id));
+      if (fresh) { setShown(fresh.id); setPage(0); }
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
   };
   const fixStale = async (o: Order) => {
-    await gql('mutation($o: ID!) { repairStale(orderId: $o) { id } }', { o: o.id });
-    setMsg(`Repaired: result re-requested for ${o.id} and delivered to the EHR.`);
-    await load();
+    setMsg(`Re-requesting the result for ${o.id}...`);
+    try {
+      await gql('mutation($o: ID!) { repairStale(orderId: $o) { id } }', { o: o.id });
+      setMsg(`Repaired: result re-requested for ${o.id} and delivered to the EHR.`);
+      const before = new Set(reports.map((x) => x.id));
+      const now = await load();
+      const fresh = now.find((x) => !before.has(x.id));
+      if (fresh) { setShown(fresh.id); setPage(0); }
+    } catch (e) {
+      setMsg((e as Error).message);
+    }
   };
   const report = reports.find((r) => r.id === shown);
   const open = orders.filter((o) => o.status === 'accepted');
@@ -289,13 +341,14 @@ function Results() {
         <section className="card" data-t="ehr">
           <h2>Mock EHR <small>{reports.length} DiagnosticReports</small></h2>
           <p className="note">Each report is a FHIR R4 DiagnosticReport, checked against the HL7 R4 JSON schema before delivery. Synthetic content only.</p>
-          <div className="scroll short">
-            {reports.map((r) => (
+          <div>
+            {pageOf(reports, page, EHR_PAGE).map((r) => (
               <div key={r.id} className={r.id === shown ? 'rep sel' : 'rep'} data-report={r.id} onClick={() => setShown(r.id)}>
                 {r.patientName} <span className="muted">{r.orderId} {r.id}</span>
               </div>
             ))}
           </div>
+          <Pager page={page} total={reports.length} size={EHR_PAGE} onPage={setPage} />
           {report && <pre className="code" data-t="fhir">{report.report}</pre>}
         </section>
       </div>
@@ -317,7 +370,7 @@ function Results() {
             <h3>Results with no order <small>{rec.orphanResults.length}</small></h3>
             <table className="small"><tbody>
               {rec.orphanResults.map((r) => (
-                <tr key={r.id}><td>{r.externalId}<br /><span className="muted">{r.labCode}, patient {r.patientHint ?? '?'}</span></td>
+                <tr key={r.id}><td><b>{r.id}</b> {r.labCode}<br /><span className="muted">{r.externalId}, patient {r.patientHint ?? '?'}</span></td>
                   <td><button className="repair-orphan" disabled={!r.suggestedOrderId} onClick={() => fixOrphan(r)}>{r.suggestedOrderId ? `Repair: link to ${r.suggestedOrderId}` : 'No candidate order'}</button></td></tr>
               ))}
               {rec.orphanResults.length === 0 && <tr><td className="ok">none</td></tr>}

@@ -25,7 +25,6 @@ CREATE TABLE IF NOT EXISTS webhook_log (
   seq bigserial PRIMARY KEY, sid text NOT NULL, at timestamptz NOT NULL, lab_code text NOT NULL,
   external_id text, http_status int NOT NULL, outcome text NOT NULL);
 CREATE INDEX IF NOT EXISTS webhook_log_sid ON webhook_log (sid);
-CREATE SEQUENCE IF NOT EXISTS result_seq START 1000;
 CREATE TABLE IF NOT EXISTS ehr_reports (
   sid text NOT NULL, id text NOT NULL, patient_id text NOT NULL, order_id text NOT NULL, result_id text NOT NULL,
   report jsonb NOT NULL, delivered_at timestamptz NOT NULL, PRIMARY KEY (sid, id), UNIQUE (sid, result_id));
