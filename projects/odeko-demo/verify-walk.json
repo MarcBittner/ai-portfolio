@@ -4,10 +4,12 @@
     {"kind": "screen", "selector": "[data-tab=describe]"},
     {"kind": "action", "selector": "#gen"},
     {"kind": "screen", "selector": "[data-tab=repo]"},
+    {"kind": "action", "selector": "[data-file='k8s/deployment.yaml']"},
     {"kind": "action", "selector": "[data-file='k8s/hpa.yaml']"},
     {"kind": "action", "selector": "#prdiff"},
     {"kind": "screen", "selector": "[data-tab=pipeline]"},
     {"kind": "action", "selector": "#rush"},
+    {"kind": "action", "selector": "#raise"},
     {"kind": "action", "selector": "#drill"}
   ]
 }
