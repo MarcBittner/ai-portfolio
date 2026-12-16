@@ -151,13 +151,26 @@ export class ApiError extends Error {
   }
 }
 
-export async function call<T>(path: string, init?: RequestInit): Promise<T> {
+let firstCall: Promise<unknown> | null = null;
+
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   const headers: Record<string, string> = init?.body ? { "content-type": "application/json" } : {};
   const res = await fetch(path, { credentials: "same-origin", ...init, headers });
   const text = await res.text();
   const body: unknown = text ? JSON.parse(text) : null;
   if (!res.ok) throw new ApiError(res.status, body);
   return body as T;
+}
+
+// The first request mints the session cookie; requests racing it would each mint their own session.
+export async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  if (firstCall) {
+    await firstCall;
+    return send<T>(path, init);
+  }
+  const p = send<T>(path, init);
+  firstCall = p.catch(() => undefined);
+  return p;
 }
 
 export const get = <T>(path: string) => call<T>(path);
