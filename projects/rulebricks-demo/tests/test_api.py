@@ -1,4 +1,6 @@
+import re
 import uuid
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -167,8 +169,6 @@ def test_edit_validation(client):
 
 
 def test_publish_blocked_banner_says_blocked_once(client):
-    from pathlib import Path
-
     client.put("/api/draft/rows/r06", json={"discount": 14})
     msg = client.post("/api/publish").json()["detail"]["message"]
     vue = (Path(__file__).parents[1] / "web/src/components/PublishTab.vue").read_text()
@@ -178,9 +178,6 @@ def test_publish_blocked_banner_says_blocked_once(client):
 
 
 def test_decision_table_scroll_box_shows_all_rows():
-    from pathlib import Path
-    import re
-
     css = (Path(__file__).parents[1] / "web/src/style.css").read_text()
     rule = re.search(r"^\.scroll \{([^}]*)\}", css, re.M).group(1)
     assert "max-height" not in rule
