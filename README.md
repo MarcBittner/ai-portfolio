@@ -9,7 +9,7 @@
 [![Projects: 925](https://img.shields.io/badge/projects-925-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 919 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 920 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 919 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 920 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1096,6 +1096,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 913 | **kyb-spreading-desk** | A business applies, and the workflow checks the entity, owners and watch lists, then spreads three years of statements with a source line behind every number: code finds a swapped digit, a person places the lease line, a signed webhook tells the customer. | React · TypeScript · FastAPI · SQLite | [open ↗](https://kyb-spreading-desk.demo.tanglement.ai) | [README](projects/kyb-spreading-desk/README.md) |
 | 914 | **legal-intake-rls-crm** | A multi-tenant legal-intake CRM backend on real PostgreSQL. Three fictional law firms share one database. | FastAPI · UI · LLM | [open ↗](https://legal-intake-rls-crm.demo.tanglement.ai) | [README](projects/legal-intake-rls-crm/README.md) |
 | 915 | **therapy-practice-claims-desk** | The backend of a solo therapist's practice, on real PostgreSQL. A note is drafted from a session transcript without identifying details reaching the model, the billing code is decided from the clock, a claim is submitted exactly once even when the network loses the reply, and insurer payments are reconciled against what was billed. | FastAPI · UI · LLM | [open ↗](https://therapy-practice-claims-desk.demo.tanglement.ai) | [README](projects/therapy-practice-claims-desk/README.md) |
+| 916 | **permitportal-demo** | A monitoring agent over six invented counties' minutes and notices: it extracts permit signals with the sentence each came from, re-scores every site for a data center, solar or plant project, flags a document that tries to give it orders, and logs every call in a tamper-evident chain. | Python · UI | [open ↗](https://permitportal-demo.demo.tanglement.ai) | [README](projects/permitportal-demo/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
