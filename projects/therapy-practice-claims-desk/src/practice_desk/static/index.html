@@ -29,7 +29,7 @@ p{margin:0 0 10px}.lead{font-size:17px;max-width:820px}.dim{color:var(--dim)}.sm
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}
 @media(max-width:900px){.grid4,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.grid2,.grid3,.split{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px 12px 120px}nav{padding:6px 8px 0}nav button{padding:8px 9px;font-size:14px}header{padding:12px}}
+@media(max-width:760px){.hero h2{font-size:22px}.hero{padding:18px 16px}.grid2,.grid3,.split{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px 12px 120px}nav{padding:6px 8px 0}nav button{padding:8px 9px;font-size:14px}header{padding:12px}}
 .fit h4{margin:0 0 4px;font-size:15px}.fit p{font-size:13.5px;margin:0 0 8px;color:var(--dim)}.fit a{font-size:13px;color:var(--acc);cursor:pointer;font-weight:600}
 .stat{font-size:26px;font-weight:700;line-height:1.1}.stat small{display:block;font-size:12px;font-weight:500;color:var(--dim);margin-top:3px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
@@ -140,7 +140,7 @@ pre.arch{font-size:12px;line-height:1.35}
     </div>
     <div class="card"><h3>The rules, as implemented</h3><div class="tw"><table id="rules"></table></div></div>
   </div>
-  <div class="card"><h3>Today's sessions, decided from their timestamps</h3><div class="tw"><table id="sessCodes"></table></div></div>
+  <div class="card"><h3>Sessions waiting for a note, decided from their timestamps</h3><div class="tw"><table id="sessCodes"></table></div></div>
 </section>
 
 <section id="t-claims" hidden>

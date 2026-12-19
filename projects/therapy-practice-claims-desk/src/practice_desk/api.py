@@ -466,8 +466,8 @@ def perf_clear():
 
 
 @app.get("/api/traces")
-def traces(errors: bool = False):
-    where = "WHERE status >= 400" if errors else ""
+def traces(errors: bool = False, all: bool = False):  # noqa: A002
+    where = "WHERE status >= 400" if errors else "" if all else "WHERE method <> 'GET' OR status >= 400"
     return db().rows(f"SELECT trace_id, ts, method, path, status, round(ms::numeric, 1)::float AS ms, error FROM request_log {where} ORDER BY id DESC LIMIT 12")
 
 
