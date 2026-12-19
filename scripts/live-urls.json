@@ -891,5 +891,8 @@
  "security-privacy-program-cockpit": "https://security-privacy-program-cockpit.demo.tanglement.ai",
  "exp-security-privacy-program-desk": "https://exp-security-privacy-program-desk.demo.tanglement.ai",
  "agent-platform-router-ts": "https://agent-platform-router-ts.demo.tanglement.ai",
- "ehr-go-live-workbench": "https://ehr-go-live-workbench.demo.tanglement.ai"
+ "ehr-go-live-workbench": "https://ehr-go-live-workbench.demo.tanglement.ai",
+ "kyb-spreading-desk": "https://kyb-spreading-desk.demo.tanglement.ai",
+ "legal-intake-rls-crm": "https://legal-intake-rls-crm.demo.tanglement.ai",
+ "therapy-practice-claims-desk": "https://therapy-practice-claims-desk.demo.tanglement.ai"
 }

@@ -4608,5 +4608,15 @@
     "name": "kyb-spreading-desk",
     "tag": "A business applies, and the workflow checks the entity, owners and watch lists, then spreads three years of statements with a source line behind every number: code finds a swapped digit, a person places the lease line, a signed webhook tells the customer.",
     "url": "https://kyb-spreading-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "legal-intake-rls-crm",
+    "tag": "A multi-tenant legal-intake CRM backend on real PostgreSQL. Three fictional law firms share one database.",
+    "url": "https://legal-intake-rls-crm.demo.tanglement.ai"
+  },
+  {
+    "name": "therapy-practice-claims-desk",
+    "tag": "The backend of a solo therapist's practice, on real PostgreSQL. A note is drafted from a session transcript without identifying details reaching the model, the billing code is decided from the clock, a claim is submitted exactly once even when the network loses the reply, and insurer payments are reconciled against what was billed.",
+    "url": "https://therapy-practice-claims-desk.demo.tanglement.ai"
   }
 ]

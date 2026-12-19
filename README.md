@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 920](https://img.shields.io/badge/projects-920-blueviolet)](#live-demos)
+[![Projects: 924](https://img.shields.io/badge/projects-924-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 915 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 919 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 915 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 919 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1094,6 +1094,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 911 | **rulebricks-demo** | A decision table for a fictional retailer, Ridgeline Outfitters, that is edited, tested, backtested and published before a change goes live. | FastAPI · UI · LLM | [open ↗](https://rulebricks-demo.demo.tanglement.ai) | [README](projects/rulebricks-demo/README.md) |
 | 912 | **zentail-demo** | One product edit fans out through a queue to four invented marketplaces, each with its own field mapping, validation rules and rate limit, while a guarded stock update keeps every channel from overselling. | Go · UI · LLM | [open ↗](https://zentail-demo.demo.tanglement.ai) | [README](projects/zentail-demo/README.md) |
 | 913 | **kyb-spreading-desk** | A business applies, and the workflow checks the entity, owners and watch lists, then spreads three years of statements with a source line behind every number: code finds a swapped digit, a person places the lease line, a signed webhook tells the customer. | React · TypeScript · FastAPI · SQLite | [open ↗](https://kyb-spreading-desk.demo.tanglement.ai) | [README](projects/kyb-spreading-desk/README.md) |
+| 914 | **legal-intake-rls-crm** | A multi-tenant legal-intake CRM backend on real PostgreSQL. Three fictional law firms share one database. | FastAPI · UI · LLM | [open ↗](https://legal-intake-rls-crm.demo.tanglement.ai) | [README](projects/legal-intake-rls-crm/README.md) |
+| 915 | **therapy-practice-claims-desk** | The backend of a solo therapist's practice, on real PostgreSQL. A note is drafted from a session transcript without identifying details reaching the model, the billing code is decided from the clock, a claim is submitted exactly once even when the network loses the reply, and insurer payments are reconciled against what was billed. | FastAPI · UI · LLM | [open ↗](https://therapy-practice-claims-desk.demo.tanglement.ai) | [README](projects/therapy-practice-claims-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
