@@ -175,7 +175,7 @@ function Memo({ d }: { d: Detail }) {
           <Btn onClick={() => run(false)} disabled={busy === "memo"}>Write from the facts (code)</Btn>
           <Btn kind="primary" onClick={() => run(true)} disabled={busy === "memo"}>{busy === "memo" ? "Asking the model..." : boot.model ? "Draft with the model" : "Draft with the model (none configured here)"}</Btn>
         </div>
-        <small className="hint">A model draft is shown only if every number in it appears in the facts and every sentence cites one. Otherwise the code-written memo stays and the reason is on this page.</small>
+        <small className="hint">A model draft is shown only if every number in it appears in the facts, every sentence cites one and it judges nothing. Otherwise the code-written memo stays and the reason is on this page.</small>
       </Card>
       <Card title="Facts the memo may use">
         <table className="tbl"><tbody>{d.facts.map((f) => <tr key={f.id}><td><span className="cite-b">{f.id}</span></td><td>{f.label}</td><td>{f.display}</td></tr>)}</tbody></table>

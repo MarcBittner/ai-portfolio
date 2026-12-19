@@ -46,23 +46,8 @@ def facts(res: dict, name: str) -> list[dict]:
 
 
 def template(name: str, fs: list[dict]) -> str:
-    by = {f["label"]: f for f in fs}
-
-    def c(label: str) -> str:
-        return f"[{by[label]['id']}]" if label in by else ""
-
-    parts = []
-    if "Entity" in by:
-        parts.append(f"Entity on file: {by['Entity']['display']} {c('Entity')}.")
-    if "Revenue" in by:
-        parts.append(f"Revenue was {by['Revenue']['display']} {c('Revenue')}, with {by['Cash earnings']['display']} {c('Cash earnings')}.")
-    ratios = [f"{k.lower()} {by[k]['display']} {c(k)}" for k in ("Debt service coverage", "Leverage", "Liquidity") if k in by]
-    if ratios:
-        parts.append("On the balance sheet: " + "; ".join(ratios) + ".")
-    if "Screening" in by:
-        parts.append(f"Screening: {by['Screening']['display']} {c('Screening')}.")
-    parts.append(f"The workflow's decision is {by['Decision by code']['display']} {c('Decision by code')}.")
-    return " ".join(parts)
+    """One plain sentence per fact, each ending in its fact id."""
+    return " ".join(f"{f['label']}: {f['display']} [{f['id']}]." for f in fs)
 
 
 NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
