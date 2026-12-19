@@ -1,0 +1,23 @@
+{
+  "name": "databuddy-demo",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "bun build web/app.tsx --outfile dist/app.js --format=iife --minify --define process.env.NODE_ENV='\"production\"'",
+    "start": "bun src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "elysia": "^1.4.34",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "company": "Databuddy",
+  "wait_ms": 1500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-t=hero]"},
+    {"kind": "screen", "selector": "[data-t=incident]"},
+    {"kind": "action", "selector": "[data-chip='2']"},
+    {"kind": "action", "selector": "#apply-flag"},
+    {"kind": "action", "selector": "#adv3"},
+    {"kind": "action", "selector": "#post-slack"},
+    {"kind": "action", "selector": "#tab-ingest"},
+    {"kind": "action", "selector": "[data-preset=ok]"},
+    {"kind": "action", "selector": "[data-preset=dupe]"},
+    {"kind": "action", "selector": "#derive"},
+    {"kind": "action", "selector": "#tab-perf"},
+    {"kind": "action", "selector": "#perf-run"},
+    {"kind": "action", "selector": "#tab-slo"},
+    {"kind": "action", "selector": "#tab-built"},
+    {"kind": "action", "selector": "#tab-inv"},
+    {"kind": "action", "selector": "#reset"}
+  ]
+}
