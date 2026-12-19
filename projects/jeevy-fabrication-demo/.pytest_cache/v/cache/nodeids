@@ -1,0 +1,22 @@
+[
+  "tests/test_line.py::test_clean_run_is_healthy",
+  "tests/test_line.py::test_dropped_uplink_shows_a_gap_then_heals_out_of_order",
+  "tests/test_line.py::test_flowmeter_drift_is_flagged_and_inflates_live_risk",
+  "tests/test_line.py::test_gateway_retries_are_counted_not_stored_twice",
+  "tests/test_line.py::test_glitch_is_quarantined_not_stored",
+  "tests/test_line.py::test_ingest_is_idempotent_over_http",
+  "tests/test_line.py::test_ingest_unknown_session_and_bad_body",
+  "tests/test_line.py::test_reset_clears_the_visitors_state",
+  "tests/test_line.py::test_schema_change_is_quarantined_then_replayed_after_adapter",
+  "tests/test_line.py::test_second_run_while_running_is_refused",
+  "tests/test_models.py::test_auc_ties_and_logit_recovers_a_known_signal",
+  "tests/test_models.py::test_candidate_without_gas_features_is_blocked",
+  "tests/test_models.py::test_dataset_is_reproducible_and_counts_pending_labels",
+  "tests/test_models.py::test_good_candidate_passes_gate_and_can_be_promoted",
+  "tests/test_models.py::test_new_champion_must_beat_the_old_one",
+  "tests/test_models.py::test_perf_indexes_make_the_lookup_faster",
+  "tests/test_models.py::test_random_split_is_blocked_because_jobs_leak",
+  "tests/test_models.py::test_score_a_joint_reveals_inspection_afterwards",
+  "tests/test_models.py::test_selfcheck_all_pass",
+  "tests/test_models.py::test_train_validation"
+]

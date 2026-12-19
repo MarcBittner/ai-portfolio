@@ -95,7 +95,7 @@ def health():
 def state(request: Request, response: Response):
     sid, sess = session(request, response)
     return {
-        "faults": sess["faults"], "adapters": sess["adapters"], "running": sess["sim_running"],
+        "sid": sid, "faults": sess["faults"], "adapters": sess["adapters"], "running": sess["sim_running"],
         "scenarios": sim.SCENARIOS, "features": config.FEATURES, "groups": config.FEATURE_GROUPS,
         "champion": (lambda c: {"id": c["id"], "name": f"logit-r{c['id']}"} if c else {"id": 0, "name": "rules-v0"})(
             registry.champion(sid)),
@@ -160,7 +160,7 @@ def ingest_route(sid: str, payload: dict):
 def line_state(request: Request, response: Response):
     sid, sess = session(request, response)
     dead = db.q("SELECT id, device_id, seq, code, reason, status FROM dead_letter WHERE sid=%s "
-                "ORDER BY id DESC LIMIT 8", (sid,))
+                "ORDER BY id DESC LIMIT 5", (sid,))
     counts = db.one("SELECT count(*) FILTER (WHERE status='open') AS open, count(*) FILTER (WHERE status='replayed') "
                     "AS replayed FROM dead_letter WHERE sid=%s", (sid,))
     total = db.one("SELECT count(*) AS n FROM live_samples WHERE sid=%s", (sid,))["n"]
@@ -254,7 +254,9 @@ def score(joint_id: str, request: Request, response: Response):
 @app.get("/api/live/scores")
 def live_scores(request: Request, response: Response):
     sid, _ = session(request, response)
-    return registry.live_scores(sid)
+    sess = line.touch(sid)
+    z = {d["device"]: d["gas_z"] for d in line.devices(sid, sess)}
+    return [{**r, "gas_z": z.get(r["device"])} for r in registry.live_scores(sid)]
 
 
 @app.get("/api/selfcheck")
