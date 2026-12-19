@@ -11,8 +11,8 @@ def _by_jur(signals: list[dict]) -> dict[str, list[dict]]:
     return out
 
 
-def _milestones(sigs: list[dict], as_of: str) -> list[dict]:
-    hs = [s for s in sigs if s["type"] == "hearing_scheduled" and s["attrs"]["date"] >= as_of]
+def _milestones(sigs: list[dict], as_of: str, project: str) -> list[dict]:
+    hs = [s for s in sigs if s["type"] == "hearing_scheduled" and s["attrs"]["date"] >= as_of and sc.applies(s["use"], project)]
     return [{"date": s["attrs"]["date"], "what": agent.describe(s), "signal": s["id"], "doc": s["doc"]}
             for s in sorted(hs, key=lambda s: s["attrs"]["date"])]
 
@@ -41,7 +41,7 @@ def compare(stage: int, project: str) -> list[dict]:
                      "months_delta": round(a["months"] - b["months"], 1) if b else None,
                      "moratorium": a["moratorium"], "parts": a["parts"], "month_parts": a["month_parts"],
                      "base": a["base"], "base_months": a["base_months"],
-                     "milestones": _milestones(cur[j], as_of),
+                     "milestones": _milestones(cur[j], as_of, project),
                      "signals": {s["id"]: _signal_view(s) for s in cur[j]}})
     rows.sort(key=lambda r: (-r["score"], r["months"]))
     for i, r in enumerate(rows, 1):
@@ -81,7 +81,7 @@ def alerts(stage: int, project: str) -> list[dict]:
                      f"{b['score']} to {a['score']} ({delta:+d}) and the estimated time to approval moves {b['months']} to {a['months']} months ({mdelta:+.1f}).")
         else:
             brief = f"{meta['name']}: {agent.describe(lead)}. Recorded, but it does not change the score for a {label}; switch the project type to see where it applies."
-        nxt = _milestones(cur[j], as_of)
+        nxt = _milestones(cur[j], as_of, project)
         if nxt:
             brief += f" Next milestone: {nxt[0]['what']}."
         out.append({"jur": j, "name": meta["name"], "severity": sev, "headline": agent.describe(lead),

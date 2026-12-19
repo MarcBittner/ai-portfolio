@@ -75,3 +75,8 @@ def test_api_run_shape_and_verify_endpoint():
 def test_unknown_routes():
     assert api.route("/api/doc", {"id": ["nope"]})[0] == 404
     assert api.route("/api/zzz", {})[0] == 404
+
+
+def test_milestones_follow_project_type():
+    assert not sites(2, "solar")["marlow-ga"]["milestones"]
+    assert sites(2, "data_center")["marlow-ga"]["milestones"][0]["date"] == "2027-01-13"
