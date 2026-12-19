@@ -4,7 +4,8 @@ RUN mkdir -p /etc/postgresql-common \
  && apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends postgresql-17 \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --create-home --uid 1001 app
+ && useradd --create-home --uid 1001 app \
+ && mkdir -p /data && chown app /data
 WORKDIR /app
 RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7" "psycopg[binary,pool]>=3.2" "httpx>=0.27" "numpy>=1.26"
 COPY src/ /app/src/
