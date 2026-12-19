@@ -106,15 +106,15 @@ pre.arch{font-size:12px;line-height:1.35}
         <li><b>Debug a request.</b> Submit Jonah Reyes's claim, read the trace, fix the data and the constraint.</li>
       </ol></div>
     <div class="card"><h3>How it fits together</h3>
-<pre class="arch">browser ──► FastAPI ─┬─► phi.py        mask names, numbers, dates
-                     │      │
-                     │      ▼
-                     │   model gateway   (sees tokens only)
-                     ├─► cpt.py        minutes ──► code (pure function)
-                     ├─► clearinghouse  idempotent by claim number
-                     └─► PostgreSQL    notes · claims · remittances
-                            ▲            request_log (spans as jsonb)
-                            └── trigger locks signed notes</pre></div>
+<pre class="arch">browser --> FastAPI --+--> phi.py          mask names, numbers, dates
+                    |        |
+                    |        v
+                    |     model gateway    sees tokens only
+                    +--> cpt.py          minutes -> code
+                    +--> clearinghouse   dedupes on claim number
+                    +--> PostgreSQL      notes, claims, remittances
+                              ^          request_log: spans as jsonb
+                              +-- trigger locks signed notes</pre></div>
   </div>
 </section>
 

@@ -452,11 +452,11 @@ def perf_index(body: IndexIn):
 
 @app.get("/api/perf/summary")
 def perf_summary():
-    return db().rows("""SELECT route, index_state, count(*)::int AS n,
+    return db().rows("""SELECT route, CASE WHEN route = '/api/claims/aging' THEN index_state ELSE 'n/a' END AS index_state, count(*)::int AS n,
                         round((percentile_cont(0.5) WITHIN GROUP (ORDER BY ms))::numeric, 1)::float AS p50,
                         round((percentile_cont(0.95) WITHIN GROUP (ORDER BY ms))::numeric, 1)::float AS p95,
                         round(max(ms)::numeric, 1)::float AS max FROM request_log
-                        WHERE ts > now() - interval '3 hours' GROUP BY 1, 2 ORDER BY (route = '/api/claims/aging') DESC, n DESC""")
+                        WHERE ts > now() - interval '3 hours' GROUP BY 1, 2 ORDER BY (route = '/api/claims/aging') DESC, 2 DESC, n DESC""")
 
 
 @app.post("/api/perf/clear")
