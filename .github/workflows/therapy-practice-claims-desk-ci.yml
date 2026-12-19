@@ -1,0 +1,32 @@
+name: therapy-practice-claims-desk-ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['projects/therapy-practice-claims-desk/**', '.github/workflows/therapy-practice-claims-desk-ci.yml']
+
+jobs:
+  test:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: projects/therapy-practice-claims-desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Start PostgreSQL
+        run: |
+          id=$(docker run -d --label tpcd-${{ github.run_id }} -p 127.0.0.1::5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=app postgres:16 -c fsync=off)
+          echo "PG_CONTAINER=$id" >> "$GITHUB_ENV"
+          for _ in $(seq 1 60); do docker exec "$id" pg_isready -h 127.0.0.1 -U postgres -d app && break; sleep 1; done
+          echo "DATABASE_URL=postgres://postgres:postgres@127.0.0.1:$(docker port "$id" 5432/tcp | head -1 | sed 's/.*://')/app" >> "$GITHUB_ENV"
+      - name: Lint and test against real PostgreSQL
+        run: |
+          python -m venv "$RUNNER_TEMP/v" && . "$RUNNER_TEMP/v/bin/activate"
+          pip install -q -e ".[dev]"
+          ruff check src tests
+          pytest -q
+      - name: Stop PostgreSQL
+        if: always()
+        run: docker rm -f "$PG_CONTAINER" >/dev/null 2>&1 || true
