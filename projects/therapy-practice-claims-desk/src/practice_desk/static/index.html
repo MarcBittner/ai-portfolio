@@ -151,7 +151,7 @@ pre.arch{font-size:12px;line-height:1.35}
       <p class="small dim">Pick a signed note. The clearinghouse here is a stand-in that can lose its reply after accepting a claim, the failure that makes naive retries bill twice.</p>
       <div class="row"><select id="billSel" aria-label="Signed note to bill"></select></div>
       <div class="row"><label><input type="checkbox" id="flaky" checked> lose the first reply</label></div>
-      <div class="row"><button class="pri" id="submitOne">Submit with retry</button><button id="submitDouble">Double-submit (two at once)</button></div>
+      <div class="row"><button class="pri" id="submitOne" disabled>Submit with retry</button><button id="submitDouble" disabled>Double-submit (two at once)</button></div>
       <div id="attempts" class="small"></div>
       <div id="idemProof"></div>
     </div>
@@ -188,7 +188,7 @@ pre.arch{font-size:12px;line-height:1.35}
   <h2>5 · Following one failing request to its cause</h2>
   <p class="dim">Jonah Reyes's note is signed, but his claim fails. Every request keeps a trace of its SQL statements and outbound calls.</p>
   <div class="card">
-    <div class="row"><button class="pri" id="incidentRun">Submit Jonah Reyes's claim</button><span id="incidentState" class="small dim"></span></div>
+    <div class="row"><button class="pri" id="incidentRun" disabled>Submit Jonah Reyes's claim</button><span id="incidentState" class="small dim"></span></div>
     <div id="incidentOut"></div>
   </div>
   <div class="card"><h3>Trace</h3><div id="traceView" class="dim small">Run the request above, or open one from the list.</div></div>
@@ -395,11 +395,11 @@ async function loadPerf(){
 async function loadTrace(){
   const inc=(await api('/api/incident')).data;
   $('#incidentState').textContent=inc.claim?`Claim ${inc.claim} exists.`:`${inc.client}'s signed note is waiting to be billed. Payer id on file: '${inc.payer_code}'.`;
-  $('#incidentRun').disabled=!!inc.claim;$('#incidentRun').dataset.note=inc.note_id||'';
+  $('#incidentRun').dataset.note=inc.note_id||'';$('#incidentRun').disabled=!!inc.claim||!inc.note_id;
   await loadTraceList();
 }
 $('#incidentRun').onclick=async()=>{
-  const note=+$('#incidentRun').dataset.note;$('#incidentRun').disabled=true;
+  const note=+$('#incidentRun').dataset.note;if(!note)return;$('#incidentRun').disabled=true;
   const r=await post(note,newKey(),false);
   $('#incidentOut').innerHTML=r.ok?`<div class="note ok"><b>HTTP ${r.status}: claim ${esc(r.data.ccn)} submitted.</b> The data is repaired, so the same request now works.</div>`:`<div class="note bad"><b>HTTP ${r.status}.</b> ${esc(r.data.error)}</div>`;
   if(r.trace)await openTrace(r.trace);await loadTrace();
