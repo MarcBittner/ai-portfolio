@@ -4628,5 +4628,10 @@
     "name": "databuddy-demo",
     "tag": "Events in, answers out: cookieless ingestion with idempotent batching and a rate limit, a sorted warehouse with rollups and query plans on screen, and a detector that finds a broken release in one browser, says who, why and what to do, and shows the recovery.",
     "url": "https://databuddy-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "letter-ai-demo",
+    "tag": "A working front end for the kind of app a sales-enablement company ships: coach a deal, practise the hard call, find the right content.",
+    "url": "https://letter-ai-demo.demo.tanglement.ai"
   }
 ]
