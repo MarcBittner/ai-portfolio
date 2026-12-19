@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -19,7 +20,7 @@ from . import trace
 
 def bindir() -> Path:
     env = os.environ.get("PG_BIN")
-    if env:
+    if env and Path(env).is_dir():
         return Path(env)
     found = shutil.which("initdb")
     if found:
@@ -30,7 +31,7 @@ def bindir() -> Path:
     return Path(versions[-1])
 
 
-def available() -> bool:
+def has_binaries() -> bool:
     try:
         bindir()
         return True
@@ -38,13 +39,29 @@ def available() -> bool:
         return False
 
 
+def available() -> bool:
+    return has_binaries() or bool(os.environ.get("DATABASE_URL"))
+
+
+APP_PASSWORD = "app-user-local"
+
+
 class Cluster:
     def __init__(self, root: Path):
         self.root = Path(root)
-        self.bin = bindir()
+        self.ext: dict | None = None
+        if not has_binaries() and os.environ.get("DATABASE_URL"):
+            self.ext = conninfo_to_dict(os.environ["DATABASE_URL"])
+        self.bin = None if self.ext else bindir()
         self.data = self.root / "data"
 
     def start(self) -> None:
+        if self.ext:
+            with psycopg.connect(self.dsn(self.ext["user"]), autocommit=True) as c:
+                c.execute("drop schema if exists public cascade")
+                c.execute("drop schema if exists app cascade")
+                c.execute("create schema public")
+            return
         self.root.mkdir(parents=True, exist_ok=True)
         if (self.data / "PG_VERSION").exists():
             self.stop()
@@ -59,12 +76,21 @@ class Cluster:
                        check=True, capture_output=True)
 
     def stop(self) -> None:
+        if self.ext:
+            return
         subprocess.run([self.bin / "pg_ctl", "-D", self.data, "-m", "immediate", "stop"], capture_output=True)
 
     def dsn(self, user: str) -> str:
+        if self.ext:
+            e = self.ext
+            pw = e.get("password", "") if user == e["user"] else APP_PASSWORD
+            return f"host={e['host']} port={e.get('port', 5432)} user={user} password={pw} dbname={e['dbname']}"
         return f"host={self.root} user={user} dbname=postgres"
 
     def version(self) -> str:
+        if self.ext:
+            with psycopg.connect(self.dsn(self.ext["user"])) as c:
+                return "PostgreSQL " + c.execute("show server_version").fetchone()[0].split()[0]
         out = subprocess.run([self.bin / "postgres", "--version"], capture_output=True, text=True).stdout
         return out.strip().replace("postgres (PostgreSQL) ", "PostgreSQL ")
 
@@ -105,11 +131,13 @@ class Db:
     def __init__(self, cluster: Cluster):
         self.cluster = cluster
         kw = {"autocommit": True, "row_factory": dict_row}
-        self.admin = ConnectionPool(cluster.dsn("demo"), min_size=1, max_size=4, kwargs=kw, open=True)
+        self.admin = ConnectionPool(cluster.dsn(cluster.ext["user"] if cluster.ext else "demo"), min_size=1, max_size=4, kwargs=kw, open=True)
         self.app: ConnectionPool | None = None
         self.secret = ""
 
     def open_app_pool(self) -> None:
+        if self.cluster.ext:
+            self.admin_exec(f"alter role app_user password '{APP_PASSWORD}'")
         kw = {"autocommit": True, "row_factory": dict_row}
         self.app = ConnectionPool(self.cluster.dsn("app_user"), min_size=2, max_size=10, kwargs=kw, open=True)
         row = self.admin_rows("select v from app.secret where k = 'token'")

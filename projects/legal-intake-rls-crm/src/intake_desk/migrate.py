@@ -62,7 +62,7 @@ def parse(text: str) -> tuple[bool, list[dict]]:
 def _run_sql(db: Db, sql: str, no_tx: bool, steps_out: list[dict], read_probe=None) -> None:
     _, steps = parse(sql)
     kw = {"autocommit": True}
-    with psycopg.connect(db.cluster.dsn("demo"), **kw) as c:
+    with psycopg.connect(db.cluster.dsn(db.cluster.ext["user"] if db.cluster.ext else "demo"), **kw) as c:
         c.execute("set lock_timeout = '3s'")
         if not no_tx:
             c.execute("begin")
