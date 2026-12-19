@@ -57,3 +57,7 @@ def test_model_output_validation_rejects_invented_tokens_leaks_and_codes():
     assert draft.validate({**ok, "data": "Maya reported poor sleep."}, toks, atoms)[0] is None
     assert draft.validate({**ok, "plan": "Bill 90837."}, toks, atoms)[0] is None
     assert draft.validate({"data": "x"}, toks, atoms)[0] is None
+    src = red.text
+    assert draft.validate({**ok, "data": "A 30-year-old client reported poor sleep."}, toks, atoms, src)[0] is None
+    assert draft.validate({**ok, "data": "A woman reported poor sleep."}, toks, atoms, src)[0] is None
+    assert draft.validate({**ok, "data": "Client lost sleep for three nights."}, toks, atoms, src)[0]

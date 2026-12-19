@@ -9,7 +9,7 @@ from . import llm, phi
 SYSTEM = ("You draft a DAP progress note for a licensed therapist from a de-identified session transcript. "
           "Tokens such as [CLIENT_1] or [PERSON_2] stand for people and details; keep them exactly as written. "
           "Return only JSON with the keys data, assessment, plan. Each value is plain text of at most 80 words. "
-          "Do not add a diagnosis, a procedure code, a billing remark or any fact that is not in the transcript.")
+          "Do not add a diagnosis, a procedure code, a billing remark, an age, a gender or any fact that is not in the transcript.")
 
 SYMPTOM = re.compile(r"\b(anxi|panic|worr|sleep|appetite|sad|hopeless|worthless|heavy|grief|tight|racing|crash|lost|forget|memory|useless|pain|debt)\w*", re.I)
 SKILL = re.compile(r"\b(thought record|breathing|exposure|behavioral activation|grounding|safety plan|graded|homework|routine|schedule|exercise|log|letter|walk)\w*", re.I)
@@ -60,7 +60,7 @@ def rules_note(redacted: str) -> dict:
     return {"data": d, "assessment": a, "plan": p, "risk": risk}
 
 
-def validate(obj, tokens: set[str], atoms: list[str]) -> tuple[dict | None, str]:
+def validate(obj, tokens: set[str], atoms: list[str], source: str = "") -> tuple[dict | None, str]:
     if not isinstance(obj, dict) or not all(isinstance(obj.get(k), str) and obj[k].strip() for k in ("data", "assessment", "plan")):
         return None, "model output was not the expected data/assessment/plan JSON"
     text = " ".join(obj[k] for k in ("data", "assessment", "plan"))
@@ -72,6 +72,12 @@ def validate(obj, tokens: set[str], atoms: list[str]) -> tuple[dict | None, str]
         return None, "model output contained an identifier that was never sent to it"
     if re.search(r"\b9\d{4}\b", text):
         return None, "model output contained a procedure code"
+    src = source.lower()
+    strip = re.compile(r"\[[A-Z_]+_\d+\]")
+    if set(re.findall(r"\d+", strip.sub("", text))) - set(re.findall(r"\d+", strip.sub("", src))):
+        return None, "model output stated a number that is not in the transcript"
+    if set(re.findall(r"\b(?:female|male|woman|man|girl|boy)\b", text.lower())) - set(re.findall(r"\b(?:female|male|woman|man|girl|boy)\b", src)):
+        return None, "model output stated a gender that is not in the transcript"
     return {k: obj[k].strip() for k in ("data", "assessment", "plan")}, ""
 
 
@@ -105,7 +111,7 @@ def draft(transcript: str, roster: dict, use_model: bool) -> dict:
                 obj = json.loads(m.group(0)) if m else None
             except ValueError:
                 obj = None
-            ok, reason = validate(obj, set(red.mapping), atoms)
+            ok, reason = validate(obj, set(red.mapping), atoms, sent)
             if ok:
                 source, note_parts = "model", {**ok, "risk": rules["risk"]}
             else:

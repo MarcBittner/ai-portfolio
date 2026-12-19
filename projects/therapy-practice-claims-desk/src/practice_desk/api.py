@@ -116,7 +116,7 @@ def overview():
         "clinicians": d.rows("SELECT id, name, credential FROM clinicians WHERE practice_id = 1 ORDER BY id"),
         "claims_by_status": stats,
         "claims_rows": d.one("SELECT count(*) n FROM claims")["n"],
-        "postgres": d.one("SHOW server_version")["server_version"],
+        "postgres": d.one("SHOW server_version")["server_version"].split()[0],
         "indexed": STATE["indexed"],
         "model_gateway": llm.enabled(),
         "clearinghouse": CH.stats(),

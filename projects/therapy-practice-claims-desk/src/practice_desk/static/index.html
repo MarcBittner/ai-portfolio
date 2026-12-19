@@ -240,12 +240,12 @@ async function loadStart(){
 
 /* 1 note */
 let aid=null;
-async function loadSessions(){
+async function loadSessions(reopen=true){
   const rows=(await api('/api/appointments')).data;
   const todo=rows.filter(r=>r.has_transcript);
   const html=todo.map(r=>`<button class="item ${r.id===aid?'on':''}" data-id="${r.id}">${esc(r.client)}<small>${esc(r.clinician)} · ${r.minutes} min · ${r.crisis?'crisis · ':''}${chip(r.note_status||'no note',r.note_status||'pending')}</small></button>`).join('');
   $('#sessions').innerHTML=html;$$('#sessions .item').forEach(b=>b.onclick=()=>openSession(+b.dataset.id));
-  if(aid)openSession(aid,true)
+  if(aid&&reopen)openSession(aid,true)
 }
 function segHtml(segs){return segs.map(s=>s.tok?`<mark class="phi" title="${esc(s.tok)}">${esc(s.t)}</mark>`:esc(s.t)).join('')}
 function tokHtml(t){return esc(t).replace(/\[[A-Z_]+_\d+\]/g,m=>`<mark class="tok">${m}</mark>`)}
@@ -286,7 +286,7 @@ function renderNote(a,draft){
   $('#signNote')&&($('#signNote').onclick=async()=>{
     if($('#body').value!==n.body){const e=await api('/api/notes/'+n.id,{method:'PUT',json:{body:$('#body').value}});if(!e.ok){$('#noteMsg').textContent=e.data.error;return}}
     const r=await api('/api/notes/'+n.id+'/sign',{json:{ack_risk:!!($('#ack')&&$('#ack').checked)}});
-    if(r.ok){await openSession(aid);loadSessions()}else{$('#noteMsg').innerHTML=`<span style="color:var(--bad)">${esc(r.data.error)}</span>`}});
+    if(r.ok){await openSession(aid);loadSessions(false)}else{$('#noteMsg').innerHTML=`<span style="color:var(--bad)">${esc(r.data.error)}</span>`}});
   $('#tamper')&&($('#tamper').onclick=async()=>{const r=await api('/api/notes/'+n.id,{method:'PUT',json:{body:'edited after signing'}});
     $('#noteMsg').innerHTML=`<div class="note bad"><b>Refused (HTTP ${r.status}).</b> ${esc(r.data.error)}<br><span class="small">Enforced by ${esc(r.data.enforced_by)}.</span></div>`;
     const a2=(await api('/api/appointments/'+aid)).data;const tb=$('#notePane table');if(tb)tb.outerHTML=renderAuditOnly(a2.note.audit)});
