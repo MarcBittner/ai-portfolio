@@ -18,8 +18,8 @@ SCENARIOS = {
             "what": "The W-04 gateway times out and sends every batch twice."},
     "fw2": {"device": "W-06", "title": "Firmware update on W-06",
             "what": "W-06 is flashed with schema v2: it now sends gas_cfh (cubic feet per hour) instead of gas_lpm."},
-    "drift": {"device": "W-05", "title": "Flowmeter drifts on W-05",
-              "what": "The W-05 gas flowmeter slowly reads low; every other number looks normal."},
+    "drift": {"device": "W-07", "title": "Flowmeter drifts on W-07",
+              "what": "The W-07 gas flowmeter slowly reads low (fouled sensor); every other number looks normal."},
     "spike": {"device": "W-02", "title": "Sensor glitch on W-02",
               "what": "W-02 emits an occasional 9999 A reading from a loose lug."},
 }
@@ -105,7 +105,7 @@ async def run(sid: str, app, seconds: int) -> None:
         RUNNING[sid] = {"tick": 0, "ticks": ticks}
         for tick in range(ticks):
             if faults.get("drift"):
-                st["drift"] = max(0.6, st["drift"] - 0.03)
+                st["drift"] = max(0.45, st["drift"] - 0.05)
             posts = []
             for dev, proc, _, nominal in STATIONS:
                 samples = _device_batch(sid, dev, proc, nominal, t_now, faults, tick)

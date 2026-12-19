@@ -1,0 +1,14 @@
+{
+  "company": "Jeevy Fabrication",
+  "wait_ms": 2500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=line]"},
+    {"kind": "action", "selector": "#run60"},
+    {"kind": "screen", "selector": "[data-tab=data]"},
+    {"kind": "action", "selector": "[data-a=perf-run]"},
+    {"kind": "screen", "selector": "[data-tab=models]"},
+    {"kind": "action", "selector": "[data-a=build]"},
+    {"kind": "action", "selector": "[data-a=train]"},
+    {"kind": "screen", "selector": "[data-tab=proof]"}
+  ]
+}

@@ -80,9 +80,9 @@ def test_flowmeter_drift_is_flagged_and_inflates_live_risk(fresh):
     fresh.post(f"/api/promote/{r['id']}")
     fresh.post("/api/faults", json={"name": "drift", "on": True})
     st = run_line(fresh, 120)
-    assert dev(st, "W-05")["status"] == "drift"
+    assert dev(st, "W-07")["status"] == "drift"
     live = {s["device"]: s for s in fresh.get("/api/live/scores").json()}
-    assert live["W-05"]["flagged_share"] > live["W-01"]["flagged_share"]
+    assert live["W-07"]["flagged_share"] > live["W-01"]["flagged_share"]
 
 
 def test_reset_clears_the_visitors_state(fresh):

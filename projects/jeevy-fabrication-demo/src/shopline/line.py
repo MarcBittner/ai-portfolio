@@ -62,7 +62,7 @@ def devices(sid: str, sess: dict) -> list[dict]:
                 "quarantined": dead.get(dev, 0), "missing": 0, "lag_s": None, "gas_z": None}
         status, note = "idle", "no data yet"
         if r:
-            item["missing"] = r["hi"] - r["lo"] + 1 - r["n"] - 0
+            item["missing"] = max(0, r["hi"] - r["lo"] + 1 - r["n"] - dead.get(dev, 0))
             item["lag_s"] = max(0, int((sess["sim_now"] - r["last_ts"]).total_seconds()))
             status, note = "ok", "healthy"
             b = base[dev]
