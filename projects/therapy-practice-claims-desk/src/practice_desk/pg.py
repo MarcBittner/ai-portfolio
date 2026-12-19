@@ -43,7 +43,7 @@ class Cluster:
         subprocess.run([self.bin / "initdb", "-D", self.data, "-U", "demo", "--auth=trust", "-E", "UTF8", "--locale=C",
                         "--wal-segsize=1"], check=True, capture_output=True)
         opts = (f"-k {self.root} -c listen_addresses= -c fsync=off -c synchronous_commit=off -c full_page_writes=off "
-                "-c shared_buffers=96MB -c work_mem=8MB -c max_connections=30 -c min_wal_size=8MB -c max_wal_size=48MB "
+                "-c shared_buffers=80MB -c work_mem=8MB -c max_connections=30 -c min_wal_size=8MB -c max_wal_size=48MB "
                 "-c max_parallel_workers_per_gather=0 -c jit=off -c random_page_cost=1.1 -c log_min_messages=warning")
         subprocess.run([self.bin / "pg_ctl", "-D", self.data, "-o", opts, "-l", self.root / "pg.log", "-w", "start"],
                        check=True, capture_output=True)
