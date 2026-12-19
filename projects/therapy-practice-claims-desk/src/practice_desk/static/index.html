@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%230f766e%27/%3E%3C/svg%3E">
+<title>Practice desk: a therapy-practice backend on PostgreSQL</title>
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#17262e;--dim:#5b6b73;--line:#dcd8cd;--acc:#0f766e;--acc2:#e6f4f1;--bad:#b42318;--badbg:#fdecea;--warn:#a15c07;--warnbg:#fdf3e1;--ok:#067647;--okbg:#e4f5ec;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#12343b;color:#fff;padding:14px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.01em}header .sub{opacity:.78;font-size:13px}
+.pill{background:#ffffff22;border-radius:99px;padding:2px 10px;font-size:12px}
+header .sp{flex:1}
+header button{background:transparent;color:#fff;border-color:#ffffff66}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#fbfaf7;position:sticky;top:0;z-index:5}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:9px 12px;font-weight:600;color:var(--dim)}
+nav button.on{color:var(--acc);border-bottom-color:var(--acc)}
+nav button:hover{color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:20px 20px 120px}
+section[hidden]{display:none}
+button{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 13px}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}button.pri:hover:not(:disabled){filter:brightness(1.08)}
+button.danger{color:var(--bad);border-color:#e8b4ae}
+h2{font-size:22px;margin:4px 0 6px}h3{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:0 0 8px}
+p{margin:0 0 10px}.lead{font-size:17px;max-width:820px}.dim{color:var(--dim)}.small{font-size:13px}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px}
+@media(max-width:900px){.grid4,.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.grid2,.grid3,.split{grid-template-columns:minmax(0,1fr)}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px 12px 120px}nav{padding:6px 8px 0}nav button{padding:8px 9px;font-size:14px}header{padding:12px}}
+.fit h4{margin:0 0 4px;font-size:15px}.fit p{font-size:13.5px;margin:0 0 8px;color:var(--dim)}.fit a{font-size:13px;color:var(--acc);cursor:pointer;font-weight:600}
+.stat{font-size:26px;font-weight:700;line-height:1.1}.stat small{display:block;font-size:12px;font-weight:500;color:var(--dim);margin-top:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--dim);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow-x:auto}td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+pre,.mono{font-family:var(--mono);font-size:12.5px}pre{background:#10242a;color:#d6e7e4;padding:12px;border-radius:8px;overflow-x:auto;margin:0;white-space:pre}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid var(--line);background:#f2f0ea;margin:0 4px 4px 0}
+.chip.ok,.chip.paid{background:var(--okbg);color:var(--ok);border-color:#b8e0c8}.chip.denied,.chip.bad{background:var(--badbg);color:var(--bad);border-color:#f0c0ba}
+.chip.partial,.chip.warn,.chip.pending{background:var(--warnbg);color:var(--warn);border-color:#f0d9a8}.chip.submitted,.chip.draft{background:var(--acc2);color:var(--acc);border-color:#b4ddd6}.chip.signed{background:#e9e8f7;color:#3c3a8c;border-color:#cfcdee}
+.item{display:block;width:100%;text-align:left;margin-bottom:6px;padding:9px 11px;background:var(--card)}
+.item.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc2)}.item small{display:block;color:var(--dim)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.doc{background:#fbfaf7;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;height:340px;overflow:auto}
+mark.phi{background:#fde7a8;border-radius:3px;padding:0 2px}mark.tok{background:var(--acc);color:#fff;border-radius:3px;padding:0 3px;font:600 12px var(--mono)}
+textarea{width:100%;min-height:150px;font:14px/1.5 system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--acc)}input[type=text],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+.note{border-left:4px solid var(--acc);background:var(--acc2);padding:9px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.note.bad{border-color:var(--bad);background:var(--badbg)}.note.warn{border-color:var(--warn);background:var(--warnbg)}.note.ok{border-color:var(--ok);background:var(--okbg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row.sp{justify-content:space-between}
+.band{border:2px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;background:#fff}.band.on{border-color:var(--acc);background:var(--acc2)}.band b{display:block;font-size:20px}
+.big{font-size:34px;font-weight:700;color:var(--acc)}
+.wf{position:relative;height:22px;background:#eee9de;border-radius:4px;margin:3px 0}.wf i{position:absolute;top:2px;height:18px;border-radius:3px;background:var(--acc);min-width:3px}.wf i.sql{background:#4b7bb5}.wf i.clearinghouse{background:#8a5cc2}.wf i.err{background:var(--bad)}
+.spanrow{font-size:12.5px}.spanrow .nm{font-family:var(--mono);overflow-wrap:anywhere}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:900px){.ba{grid-template-columns:minmax(0,1fr)}}
+.tour{position:fixed;left:0;right:0;bottom:0;background:#12343b;color:#fff;padding:12px 20px;display:flex;gap:12px;align-items:center;z-index:20;box-shadow:0 -4px 16px #0003}
+.tour[hidden]{display:none}.tour .t{flex:1}.tour b{color:#9be3d6}.tour button{background:#ffffff1a;color:#fff;border-color:#ffffff55}
+@media(max-width:760px){.tour{flex-wrap:wrap;padding:10px 12px}.tour .t{flex-basis:100%}}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes s{to{transform:rotate(360deg)}}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 90px;color:var(--dim);font-size:12.5px}
+.hero{background:linear-gradient(135deg,#12343b,#1b5a5f);color:#fff;border-radius:14px;padding:26px 24px;margin-bottom:16px}
+.hero h2{font-size:28px;margin:0 0 8px}.hero .lead{color:#e3f2ef;margin-bottom:14px}.hero button{margin-right:8px}
+.hero button:not(.pri){background:#ffffff1a;color:#fff;border-color:#ffffff66}
+pre.arch{font-size:12px;line-height:1.35}
+.time{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1>Practice desk</h1><span class="sub">backend for an independent therapy practice · Python, FastAPI, PostgreSQL</span>
+  <span class="pill">all data synthetic</span><span class="sp"></span>
+  <button id="reset" title="Re-create the invented practice and clear the measurements">Reset demo data</button>
+</header>
+<nav id="nav">
+  <button data-tab="start" class="on">Start</button>
+  <button data-tab="note">1 · Session note</button>
+  <button data-tab="code">2 · Billing code</button>
+  <button data-tab="claims">3 · Claims</button>
+  <button data-tab="plan">4 · Query plan</button>
+  <button data-tab="trace">5 · Debug a request</button>
+</nav>
+<main>
+
+<section id="t-start">
+  <div class="hero">
+    <h2>An EHR backend for solo therapists: the parts that have to be right.</h2>
+    <p class="lead">A clinician finishes a session. This service drafts the note without sending identifying details to a model, decides the billing code from the clock, submits the claim exactly once even when the network lies, and reconciles what the insurer paid. Every number on these pages comes from a real PostgreSQL running behind it.</p>
+    <button class="pri" id="tourStart">Walk me through it (5 steps, about 5 minutes)</button>
+    <button data-go="plan">Jump to the SQL performance fix</button>
+  </div>
+  <div class="grid4 fit">
+    <div class="card"><h4>Python and SQL</h4><p>FastAPI over psycopg. Constraints, a trigger that locks signed notes, a partial unique index for idempotency, and window and percentile queries, all visible on screen.</p><a data-go="claims">See idempotent claims</a></div>
+    <div class="card"><h4>Debugging</h4><p>Every request records a trace of its SQL and outbound calls. One real failure is waiting for you: follow it to a lost leading zero, then fix it.</p><a data-go="trace">Open the failing request</a></div>
+    <div class="card"><h4>Performance</h4><p>A 400,000 row table, a slow query, the plan before and after the index, and p50 and p95 from real requests, not a benchmark script.</p><a data-go="plan">Run the comparison</a></div>
+    <div class="card"><h4>Startup judgement</h4><p>Code decides the billing code and the privacy boundary; the model only words the note. Small, tested pieces you can ship on Monday.</p><a data-go="note">See the redaction</a></div>
+  </div>
+  <div class="card"><h3>This practice right now</h3><div class="grid4" id="stats"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Five things worth trying</h3>
+      <ol class="small" style="margin:0;padding-left:20px">
+        <li><b>Session note.</b> Pick Camille Duarte, draft the note, compare what was said with what the model received, then sign and try to edit it.</li>
+        <li><b>Billing code.</b> Drag the minutes across 52 and 53 and watch the code change.</li>
+        <li><b>Claims.</b> Submit over a network that loses the first answer, then double-submit. One claim exists.</li>
+        <li><b>Query plan.</b> One click shows the plan, the timings and the p50 and p95 before and after the index.</li>
+        <li><b>Debug a request.</b> Submit Jonah Reyes's claim, read the trace, fix the data and the constraint.</li>
+      </ol></div>
+    <div class="card"><h3>How it fits together</h3>
+<pre class="arch">browser ──► FastAPI ─┬─► phi.py        mask names, numbers, dates
+                     │      │
+                     │      ▼
+                     │   model gateway   (sees tokens only)
+                     ├─► cpt.py        minutes ──► code (pure function)
+                     ├─► clearinghouse  idempotent by claim number
+                     └─► PostgreSQL    notes · claims · remittances
+                            ▲            request_log (spans as jsonb)
+                            └── trigger locks signed notes</pre></div>
+  </div>
+</section>
+
+<section id="t-note" hidden>
+  <h2>1 · From a session to a signed note</h2>
+  <p class="dim">The transcript is masked in code before any model call, the clinician reviews and signs, and the database refuses later edits.</p>
+  <div class="split">
+    <div><h3>Sessions</h3><div id="sessions"></div></div>
+    <div id="notePane"><div class="card dim">Choose a session on the left. Camille Duarte is a good one to start with.</div></div>
+  </div>
+</section>
+
+<section id="t-code" hidden>
+  <h2>2 · The code comes from the clock, not from the model</h2>
+  <p class="dim">Psychotherapy codes follow documented time bands. This is one pure function with its own tests; the model is never asked for a code.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Try a session length</h3>
+      <div class="big"><span id="minVal">53</span> <span class="dim" style="font-size:18px">minutes</span></div>
+      <input type="range" id="min" min="0" max="130" value="53" aria-label="Session minutes">
+      <div class="row"><label><input type="checkbox" id="crisis"> crisis session</label><label><input type="checkbox" id="interactive"> interactive complexity documented</label></div>
+      <div id="decision"></div>
+    </div>
+    <div class="card"><h3>The rules, as implemented</h3><div class="tw"><table id="rules"></table></div></div>
+  </div>
+  <div class="card"><h3>Today's sessions, decided from their timestamps</h3><div class="tw"><table id="sessCodes"></table></div></div>
+</section>
+
+<section id="t-claims" hidden>
+  <h2>3 · Claims that cannot be duplicated, and money that gets reconciled</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Submit a claim</h3>
+      <p class="small dim">Pick a signed note. The clearinghouse here is a stand-in that can lose its reply after accepting a claim, the failure that makes naive retries bill twice.</p>
+      <div class="row"><select id="billSel" aria-label="Signed note to bill"></select></div>
+      <div class="row"><label><input type="checkbox" id="flaky" checked> lose the first reply</label></div>
+      <div class="row"><button class="pri" id="submitOne">Submit with retry</button><button id="submitDouble">Double-submit (two at once)</button></div>
+      <div id="attempts" class="small"></div>
+      <div id="idemProof"></div>
+    </div>
+    <div class="card">
+      <h3>Remittance files</h3>
+      <p class="small dim">Insurers send payment files (ERA). Ingest is idempotent per file and line; reconciliation is plain SQL.</p>
+      <div id="eras"></div><div id="ingestMsg"></div>
+    </div>
+  </div>
+  <div class="card"><h3>Reconciliation</h3><div id="recon"></div></div>
+  <div class="card"><h3>Claims</h3><div class="tw"><table id="claimsTbl"></table></div></div>
+</section>
+
+<section id="t-plan" hidden>
+  <h2>4 · A slow query, found and fixed</h2>
+  <p class="dim">The aging report lists a clinician's unpaid claims older than 30 days. The table holds <b id="rowCount">400,000</b> claims imported from a previous practice-management system.</p>
+  <div class="card">
+    <pre id="sql" class="wrap"></pre>
+    <div class="row">
+      <label>Clinician <select id="clin"></select></label>
+      <button class="pri" id="compare">Run the whole comparison</button>
+      <button id="explainNow">EXPLAIN now</button><button id="mkIdx">Create index</button><button id="dropIdx">Drop index</button>
+    </div>
+    <div id="planMsg" class="small dim"></div>
+  </div>
+  <div class="ba">
+    <div class="card"><h3>Without the index</h3><div id="planBefore" class="dim small">Run the comparison.</div></div>
+    <div class="card"><h3>With the index</h3><div id="planAfter" class="dim small">Run the comparison.</div></div>
+  </div>
+  <div class="card"><h3>p50 and p95 from the request log</h3><p class="small dim">Each row is the median and 95th percentile of real HTTP requests this server handled, grouped by whether the index existed at the time.</p><div class="tw"><table id="perf"></table></div></div>
+</section>
+
+<section id="t-trace" hidden>
+  <h2>5 · Following one failing request to its cause</h2>
+  <p class="dim">Jonah Reyes's note is signed, but his claim fails. Every request keeps a trace of its SQL statements and outbound calls.</p>
+  <div class="card">
+    <div class="row"><button class="pri" id="incidentRun">Submit Jonah Reyes's claim</button><span id="incidentState" class="small dim"></span></div>
+    <div id="incidentOut"></div>
+  </div>
+  <div class="card"><h3>Trace</h3><div id="traceView" class="dim small">Run the request above, or open one from the list.</div></div>
+  <div class="card"><h3>Recent requests</h3><div class="row"><label><input type="checkbox" id="onlyErr"> errors only</label></div><div class="tw"><table id="traceList"></table></div></div>
+</section>
+
+</main>
+<footer>Independent portfolio demo built for Orchid; not affiliated with Orchid and not their product. Every client, clinician, payer, claim and transcript on this page is synthetic.</footer>
+<div class="tour" id="tour" hidden><div class="t" id="tourText"></div><button id="tourBack">Back</button><button class="pri" id="tourNext">Next</button><button id="tourX" aria-label="Close tour">Close</button></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=c=>c==null?'':'$'+(c/100).toFixed(2);
+const when=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+async function api(path,opts={}){
+  const o={...opts};if(o.json!==undefined){o.method=o.method||'POST';o.headers={...(o.headers||{}),'content-type':'application/json'};o.body=JSON.stringify(o.json);delete o.json}
+  const t0=performance.now(),r=await fetch(path,o);let d=null;try{d=await r.json()}catch(e){}
+  return {ok:r.ok,status:r.status,data:d,trace:r.headers.get('x-trace-id'),ms:performance.now()-t0};
+}
+const chip=(t,c)=>`<span class="chip ${c||t}">${esc(t)}</span>`;
+
+/* tabs and tour */
+const TABS=['start','note','code','claims','plan','trace'];
+function show(tab){TABS.forEach(t=>{$('#t-'+t).hidden=t!==tab});$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));scrollTo(0,0);
+  ({start:loadStart,note:loadSessions,code:loadCode,claims:loadClaims,plan:loadPlan,trace:loadTrace})[tab]()}
+$$('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$$('[data-go]').forEach(a=>a.onclick=()=>show(a.dataset.go));
+const STEPS=[
+ ['note','<b>Step 1 of 5 · Session note.</b> Pick Camille Duarte on the left, press <i>Draft the note</i>, then compare the two boxes: what was said, and what the model received.'],
+ ['code','<b>Step 2 of 5 · Billing code.</b> Drag the slider across 52 and 53 minutes. The code changes at the documented thresholds, not at the model\'s whim.'],
+ ['claims','<b>Step 3 of 5 · Claims.</b> Press <i>Submit with retry</i>: the first reply is lost, the retry reuses the key, one claim exists. Then ingest both remittance files.'],
+ ['plan','<b>Step 4 of 5 · Query plan.</b> Press <i>Run the whole comparison</i>. It drops the index, measures, creates it, measures again.'],
+ ['trace','<b>Step 5 of 5 · Debug a request.</b> Submit Jonah Reyes\'s claim, read the trace, press <i>Apply the fix</i>, then submit again.']];
+let step=-1;
+function tourTo(i){step=Math.max(0,Math.min(i,STEPS.length-1));$('#tour').hidden=false;$('#tourText').innerHTML=STEPS[step][1];show(STEPS[step][0]);$('#tourBack').disabled=step===0;$('#tourNext').textContent=step===STEPS.length-1?'Finish':'Next'}
+$('#tourStart').onclick=()=>tourTo(0);$('#tourBack').onclick=()=>tourTo(step-1);
+$('#tourNext').onclick=()=>{if(step===STEPS.length-1){$('#tour').hidden=true;show('start')}else tourTo(step+1)};
+$('#tourX').onclick=()=>{$('#tour').hidden=true};
+$('#reset').onclick=async()=>{$('#reset').disabled=true;$('#reset').textContent='Resetting...';await api('/api/reset',{method:'POST'});$('#reset').disabled=false;$('#reset').textContent='Reset demo data';show(TABS.find(t=>!$('#t-'+t).hidden))};
+
+/* start */
+async function loadStart(){
+  const o=(await api('/api/overview')).data;const by=Object.fromEntries(o.claims_by_status.map(r=>[r.status,r]));
+  const open=(by.submitted?.n||0)+(by.pending?.n||0);
+  $('#stats').innerHTML=[[o.clinicians.length,'clinicians'],[Intl.NumberFormat().format(o.claims_rows),'claim rows in PostgreSQL '+esc(o.postgres)],
+   [open,'claims awaiting payment'],[(by.denied?.n||0)+(by.partial?.n||0),'claims denied or short-paid so far']].map(([a,b])=>`<div><div class="stat">${a}<small>${b}</small></div></div>`).join('');
+}
+
+/* 1 note */
+let aid=null;
+async function loadSessions(){
+  const rows=(await api('/api/appointments')).data;
+  const todo=rows.filter(r=>r.has_transcript);
+  const html=todo.map(r=>`<button class="item ${r.id===aid?'on':''}" data-id="${r.id}">${esc(r.client)}<small>${esc(r.clinician)} · ${r.minutes} min · ${r.crisis?'crisis · ':''}${chip(r.note_status||'no note',r.note_status||'pending')}</small></button>`).join('');
+  $('#sessions').innerHTML=html;$$('#sessions .item').forEach(b=>b.onclick=()=>openSession(+b.dataset.id));
+  if(aid)openSession(aid,true)
+}
+function segHtml(segs){return segs.map(s=>s.tok?`<mark class="phi" title="${esc(s.tok)}">${esc(s.t)}</mark>`:esc(s.t)).join('')}
+function tokHtml(t){return esc(t).replace(/\[[A-Z_]+_\d+\]/g,m=>`<mark class="tok">${m}</mark>`)}
+async function openSession(id,keep){
+  aid=id;$$('#sessions .item').forEach(b=>b.classList.toggle('on',+b.dataset.id===id));
+  const a=(await api('/api/appointments/'+id)).data;renderNote(a);
+}
+function renderNote(a,draft){
+  const n=a.note,signed=n&&n.status==='signed',d=a.cpt;
+  const counts=draft?draft.counts:a.counts||{};
+  const code=d.billable?d.lines.map(l=>l.cpt+(l.units>1?' x'+l.units:'')).join(' + '):'not billable';
+  let h=`<div class="card"><div class="row sp"><div><h2 style="margin:0">${esc(a.client)}</h2><span class="dim small">${esc(a.clinician)} · ${when(a.started_at)} · <b>${a.minutes} minutes</b>${a.crisis?' · crisis':''}</span></div>
+   <div>${chip(code,'ok')}<div class="small dim">code decided from ${a.minutes} min</div></div></div>`;
+  h+=`<div class="row"><button class="pri" id="doDraft" ${signed?'disabled':''}>${n?'Draft again':'Draft the note'}</button><label class="small"><input type="checkbox" id="useModel" checked> let the model write it (otherwise plain rules)</label><span id="draftWait"></span></div></div>`;
+  if(a.raw_segments){
+    h+=`<div class="card"><h3>What was said, and what the model receives</h3><div class="row">${Object.entries(counts).map(([k,v])=>chip(v+' '+k.toLowerCase(),'draft')).join('')}</div>
+     <div class="cols"><div><div class="small dim">Raw transcript. Stays on our server. Highlighted text is masked.</div><div class="doc" id="rawBox">${segHtml(draft?draft.raw_segments:a.raw_segments)}</div></div>
+     <div><div class="small dim">Exactly what the model received.</div><div class="doc" id="redBox">${n&&n.redacted||draft?tokHtml(draft?draft.redacted:n.redacted):'<span class="dim">Nothing has been sent. Press Draft the note.</span>'}</div></div></div></div>`;
+  }
+  if(n){
+    const src=draft?draft.source:n.source,why=draft?draft.why:'';
+    h+=`<div class="card"><h3>Draft note</h3><div class="row">${chip(signed?'signed':'draft')}${chip('written by '+src,src==='model'?'ok':'warn')}${why?`<span class="small dim">${esc(why)}</span>`:''}</div>
+     <textarea id="body" ${signed?'readonly':''}>${esc(n.body)}</textarea>`;
+    if(!signed){
+      const risk=draft?draft.risk:n.risk;
+      if(risk)h+=`<div class="note warn"><b>Risk language found in the transcript.</b> <label><input type="checkbox" id="ack"> I completed a risk assessment</label></div>`;
+      h+=`<div class="row"><button id="saveNote">Save edits</button><button class="pri" id="signNote">Sign and lock</button><span id="noteMsg" class="small"></span></div>`;
+    }else{
+      h+=`<div class="note ok">Signed ${when(n.signed_at)} by ${esc(n.signed_by)}. SHA-256 <span class="mono">${esc(n.content_sha256).slice(0,16)}...</span></div>
+       <div class="row"><button class="danger" id="tamper">Try to edit the signed note</button><input type="text" id="addText" placeholder="Addendum text" style="flex:1;min-width:180px"><button id="addAdd">Add addendum</button></div><div id="noteMsg" class="small"></div>`;
+      if(n.addenda.length)h+=`<h3>Addenda</h3>`+n.addenda.map(x=>`<div class="note">${esc(x.body)} <span class="dim small">${esc(x.author)}, ${when(x.at)}</span></div>`).join('');
+    }
+    h+=`<h3 style="margin-top:14px">Audit trail</h3><div class="tw"><table><tr><th>When</th><th>Who</th><th>What</th><th>Content hash</th></tr>${n.audit.map(x=>`<tr><td class="time">${when(x.at)}</td><td>${esc(x.actor)}</td><td>${chip(x.action,/refused/.test(x.action)?'bad':'draft')} <span class="small dim">${esc(x.detail)}</span></td><td class="mono">${x.sha256?esc(x.sha256).slice(0,12):''}</td></tr>`).join('')}</table></div></div>`;
+  }
+  $('#notePane').innerHTML=h;
+  $('#doDraft')&&($('#doDraft').onclick=doDraft);
+  $('#saveNote')&&($('#saveNote').onclick=async()=>{const r=await api('/api/notes/'+n.id,{method:'PUT',json:{body:$('#body').value}});$('#noteMsg').textContent=r.ok?'Saved. Edit recorded in the audit trail.':r.data.error;if(r.ok)setTimeout(()=>openSession(aid),400)});
+  $('#signNote')&&($('#signNote').onclick=async()=>{
+    if($('#body').value!==n.body){const e=await api('/api/notes/'+n.id,{method:'PUT',json:{body:$('#body').value}});if(!e.ok){$('#noteMsg').textContent=e.data.error;return}}
+    const r=await api('/api/notes/'+n.id+'/sign',{json:{ack_risk:!!($('#ack')&&$('#ack').checked)}});
+    if(r.ok){await openSession(aid);loadSessions()}else{$('#noteMsg').innerHTML=`<span style="color:var(--bad)">${esc(r.data.error)}</span>`}});
+  $('#tamper')&&($('#tamper').onclick=async()=>{const r=await api('/api/notes/'+n.id,{method:'PUT',json:{body:'edited after signing'}});
+    $('#noteMsg').innerHTML=`<div class="note bad"><b>Refused (HTTP ${r.status}).</b> ${esc(r.data.error)}<br><span class="small">Enforced by ${esc(r.data.enforced_by)}.</span></div>`;
+    const a2=(await api('/api/appointments/'+aid)).data;const tb=$('#notePane table');if(tb)tb.outerHTML=renderAuditOnly(a2.note.audit)});
+  $('#addAdd')&&($('#addAdd').onclick=async()=>{if(!$('#addText').value.trim())return;await api('/api/notes/'+n.id+'/addendum',{json:{body:$('#addText').value}});openSession(aid)});
+}
+function renderAuditOnly(au){return `<table><tr><th>When</th><th>Who</th><th>What</th><th>Content hash</th></tr>${au.map(x=>`<tr><td class="time">${when(x.at)}</td><td>${esc(x.actor)}</td><td>${chip(x.action,/refused/.test(x.action)?'bad':'draft')} <span class="small dim">${esc(x.detail)}</span></td><td class="mono">${x.sha256?esc(x.sha256).slice(0,12):''}</td></tr>`).join('')}</table>`}
+async function doDraft(){
+  const um=$('#useModel').checked;$('#doDraft').disabled=true;$('#draftWait').innerHTML=um?'<span class="spin"></span><span class="small dim">masking, then asking the model (a small CPU model can take up to a minute)</span>':'<span class="spin"></span>';
+  const r=await api('/api/appointments/'+aid+'/draft',{json:{use_model:um}});
+  if(!r.ok){$('#draftWait').textContent=r.data.error;$('#doDraft').disabled=false;return}
+  const a=(await api('/api/appointments/'+aid)).data;renderNote(a,r.data);
+}
+
+/* 2 code */
+async function loadCode(){
+  const rules=(await api('/api/cpt/rules')).data;
+  $('#rules').innerHTML='<tr><th>Code</th><th>Meaning</th><th>Rule</th><th class="num">Fee</th></tr>'+rules.rules.map(r=>`<tr data-code="${r.code}"><td><b>${r.code}</b></td><td>${esc(({90832:'30 min',90834:'45 min',90837:'60 min',90839:'crisis, first 60',90840:'crisis, add-on',90785:'interactive complexity'})[r.code])}</td><td>${esc(r.rule)}</td><td class="num">${money(rules.fees_cents[r.code])}</td></tr>`).join('');
+  await decide();
+  const rows=(await api('/api/appointments')).data.filter(r=>r.has_transcript);
+  $('#sessCodes').innerHTML='<tr><th>Client</th><th>Started</th><th class="num">Minutes</th><th>Code</th><th>Why</th></tr>'+rows.map(r=>`<tr><td>${esc(r.client)}</td><td>${when(r.started_at)}</td><td class="num">${r.minutes}</td><td><b>${r.cpt.lines.map(l=>l.cpt+(l.units>1?' x'+l.units:'')).join(' + ')||'none'}</b></td><td class="small dim">${esc(r.cpt.reason)}</td></tr>`).join('');
+}
+async function decide(){
+  const m=+$('#min').value;$('#minVal').textContent=m;
+  const d=(await api(`/api/cpt?minutes=${m}&crisis=${$('#crisis').checked}&interactive=${$('#interactive').checked}`)).data;
+  const codes=d.lines.map(l=>l.cpt);$$('#rules tr[data-code]').forEach(tr=>tr.style.background=codes.includes(tr.dataset.code)?'var(--acc2)':'');
+  $('#decision').innerHTML=d.billable?`<div class="note ok"><b>${d.lines.map(l=>l.cpt+(l.units>1?' x'+l.units:'')+' '+esc(l.title)).join('<br>')}</b><br>${esc(d.reason)}<br>Charge ${money(d.total_cents)}</div>`:`<div class="note bad">${esc(d.reason)}</div>`;
+}
+['min','crisis','interactive'].forEach(i=>$('#'+i).addEventListener('input',decide));
+
+/* 3 claims */
+let billables=[];
+async function loadClaims(){
+  billables=(await api('/api/billable')).data;
+  $('#billSel').innerHTML=billables.length?billables.map(b=>`<option value="${b.note_id}">${esc(b.client)} · ${b.minutes} min · ${b.cpt.lines.map(l=>l.cpt).join('+')} · ${esc(b.payer||'payer '+b.payer_code)}</option>`).join(''):'<option value="">No signed, unbilled notes. Sign one in step 1 or reset.</option>';
+  $('#submitOne').disabled=$('#submitDouble').disabled=!billables.length;
+  await Promise.all([loadEras(),loadClaimTable(),loadRecon(),loadProof()]);
+}
+let keyN=0;const newKey=()=>'ui-'+Date.now().toString(36)+'-'+(++keyN);
+function attempt(r,key,label){return `<tr><td>${label}</td><td class="mono">${esc(key)}</td><td>${chip(String(r.status),r.ok?'ok':'bad')}</td><td class="small">${r.ok?`claim ${esc(r.data.ccn)}${r.data.replayed?' (replayed, no new claim)':' (new)'}`:esc(r.data.error||'')}</td></tr>`}
+async function post(note,key,flaky){return api('/api/claims',{json:{note_id:note,flaky},headers:{'Idempotency-Key':key}})}
+$('#submitOne').onclick=async()=>{
+  const note=+$('#billSel').value,flaky=$('#flaky').checked,key=newKey();$('#submitOne').disabled=true;let rows='';
+  let r=await post(note,key,flaky);rows+=attempt(r,key,'attempt 1');$('#attempts').innerHTML=tbl(rows);
+  if(r.status===504){r=await post(note,key,flaky);rows+=attempt(r,key,'retry, same key');$('#attempts').innerHTML=tbl(rows)}
+  $('#attempts').innerHTML=tbl(rows)+(r.status===502?`<div class="note bad">${esc(r.data.error)}. Open step 5 to see why.</div>`:'');
+  await loadClaims();
+};
+$('#submitDouble').onclick=async()=>{
+  const note=+$('#billSel').value,key=newKey();$('#submitDouble').disabled=true;
+  const [a,b]=await Promise.all([post(note,key,false),post(note,key,false)]);
+  $('#attempts').innerHTML=tbl(attempt(a,key,'request A')+attempt(b,key,'request B'));
+  await loadClaims();
+};
+const tbl=rows=>`<div class="tw"><table><tr><th>Request</th><th>Idempotency-Key</th><th>HTTP</th><th>Result</th></tr>${rows}</table></div>`;
+async function loadProof(){
+  const c=(await api('/api/clearinghouse')).data;
+  $('#idemProof').innerHTML=c.claims_in_app?`<div class="note ok"><b>Claims created here: ${c.claims_in_app}. Distinct claims the clearinghouse holds: ${c.distinct_claims}. Calls it received: ${c.calls}.</b><br><span class="small">More calls than claims means retries happened and none became a duplicate.</span></div>`:'';
+}
+async function loadEras(){
+  const e=(await api('/api/remittances')).data;
+  $('#eras').innerHTML=e.map(f=>`<div class="row sp"><div><b>${esc(f.file_id)}</b> <span class="small dim">${f.lines} lines · received ${when(f.received_at)} · ${f.ingested} ingested</span></div><button data-f="${esc(f.file_id)}">Ingest</button></div>`).join('');
+  $$('#eras button').forEach(b=>b.onclick=async()=>{const r=(await api('/api/remittances/'+b.dataset.f+'/ingest',{method:'POST'})).data;
+    $('#ingestMsg').innerHTML=`<div class="note ${r.new_lines?'ok':''}"><b>${esc(r.file_id)}:</b> ${r.new_lines} new lines, ${r.duplicate_lines} already ingested and skipped.</div>`;
+    await Promise.all([loadEras(),loadClaimTable(),loadRecon()])});
+}
+async function loadClaimTable(){
+  const c=(await api('/api/claims')).data;
+  $('#claimsTbl').innerHTML='<tr><th>Claim</th><th>Client</th><th>Payer</th><th>Codes</th><th class="num">Billed</th><th class="num">Paid</th><th class="num">Patient owes</th><th>Status</th></tr>'+c.map(k=>`<tr><td class="mono">${esc(k.ccn)}</td><td>${esc(k.client)}</td><td>${esc(k.payer)}</td><td>${esc(k.codes)}</td><td class="num">${money(k.billed_cents)}</td><td class="num">${k.paid_cents==null?'':money(k.paid_cents)}</td><td class="num">${k.patient_resp_cents==null?'':money(k.patient_resp_cents)}</td><td>${chip(k.status)}${k.denial_code?`<div class="small dim">${esc(k.denial_code)} ${esc(k.denial_text||'')}</div>`:''}</td></tr>`).join('');
+}
+async function loadRecon(){
+  const r=(await api('/api/reconciliation')).data,t=r.totals;
+  $('#recon').innerHTML=`<div class="grid4"><div class="stat">${money(t.paid)}<small>paid by insurers</small></div><div class="stat">${money(t.patient)}<small>patient responsibility</small></div><div class="stat" style="color:var(--warn)">${money(t.underpaid)}<small>underpaid, needs follow-up</small></div><div class="stat" style="color:var(--bad)">${money(t.denied)}<small>billed on denied claims</small></div></div>`
+   +(r.unmatched_remittance.length?`<div class="note warn"><b>Unmatched payment:</b> ${r.unmatched_remittance.map(u=>`${esc(u.ccn)} (${money(u.paid_cents)} in ${esc(u.file_id)}) matches no claim of ours`).join('; ')}. Held for review, never applied.</div>`:'')
+   +`<div class="small dim" style="margin-top:8px">Awaiting any remittance: ${r.awaiting_remittance.length?r.awaiting_remittance.map(w=>`${esc(w.ccn)} (${w.days}d)`).join(', '):'none'}</div>`;
+}
+
+/* 4 plan */
+let planSql='';
+async function loadPlan(){
+  const o=(await api('/api/overview')).data;$('#rowCount').textContent=Intl.NumberFormat().format(o.claims_rows);
+  if(!$('#clin').options.length)$('#clin').innerHTML=o.clinicians.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')+'<option value="17">Clinician 17 (imported history)</option>';
+  const p=(await api('/api/perf/plan?clinician_id='+$('#clin').value)).data;planSql=p.sql;$('#sql').textContent=p.sql;
+  $('#planMsg').textContent='Index claims_aging currently '+(p.indexed?'exists.':'does not exist.');loadPerf();
+}
+function planCard(p){const hi=l=>/Seq Scan|Index Scan|Execution Time|Rows Removed/.test(l)?`<b style="color:#ffd479">${esc(l)}</b>`:esc(l);
+  return `<div class="stat">${p.execution_ms<1?p.execution_ms.toFixed(3):p.execution_ms.toFixed(1)} ms<small>EXPLAIN (ANALYZE, BUFFERS) execution time · ${p.uses_index?'index scan':'sequential scan of '+Intl.NumberFormat().format(p.table_rows)+' rows'}</small></div><pre style="margin-top:10px">${p.plan.split('\n').map(hi).join('\n')}</pre>`}
+async function explain(into){const p=(await api('/api/perf/plan?clinician_id='+$('#clin').value)).data;$(into).innerHTML=planCard(p);return p}
+async function bench(n=30){const ids=[+$('#clin').value,1,2,3];for(let i=0;i<n;i++)await api('/api/claims/aging?clinician_id='+ids[i%ids.length]);for(let i=0;i<6;i++){await api('/api/claims');await api('/api/appointments')}}
+const busy=(on,msg)=>{['compare','explainNow','mkIdx','dropIdx'].forEach(i=>$('#'+i).disabled=on);$('#planMsg').innerHTML=on?`<span class="spin"></span>${msg}`:msg||''};
+$('#compare').onclick=async()=>{
+  busy(true,'dropping the index');await api('/api/perf/clear',{method:'POST'});await api('/api/perf/index',{json:{action:'drop'}});
+  busy(true,'EXPLAIN ANALYZE without the index');await explain('#planBefore');busy(true,'30 real requests without the index');await bench();
+  busy(true,'creating the index');const ix=(await api('/api/perf/index',{json:{action:'create'}})).data;
+  busy(true,'EXPLAIN ANALYZE with the index');const after=await explain('#planAfter');busy(true,'30 real requests with the index');await bench();
+  await loadPerf();busy(false,`Index built in ${ix.build_ms} ms: <span class="mono">${esc(ix.ddl)}</span>`);
+};
+$('#explainNow').onclick=async()=>{busy(true,'running EXPLAIN');const p=(await api('/api/perf/plan?clinician_id='+$('#clin').value)).data;$(p.indexed?'#planAfter':'#planBefore').innerHTML=planCard(p);busy(false,'Plan shown under '+(p.indexed?'With':'Without')+' the index.')};
+$('#mkIdx').onclick=async()=>{busy(true,'creating');await api('/api/perf/index',{json:{action:'create'}});await explain('#planAfter');busy(false,'Index created.');loadPerf()};
+$('#dropIdx').onclick=async()=>{busy(true,'dropping');await api('/api/perf/index',{json:{action:'drop'}});await explain('#planBefore');busy(false,'Index dropped.');loadPerf()};
+async function loadPerf(){
+  const rows=(await api('/api/perf/summary')).data;
+  $('#perf').innerHTML='<tr><th>Route</th><th>Index</th><th class="num">Requests</th><th class="num">p50 ms</th><th class="num">p95 ms</th><th class="num">max ms</th></tr>'+(rows.length?rows.map(r=>`<tr style="${r.route==='/api/claims/aging'?'background:var(--acc2)':''}"><td class="mono">${esc(r.route)}</td><td>${esc(r.index_state)}</td><td class="num">${r.n}</td><td class="num">${r.p50}</td><td class="num">${r.p95}</td><td class="num">${r.max}</td></tr>`).join(''):'<tr><td colspan="6" class="dim">No requests measured yet. Run the comparison.</td></tr>');
+}
+
+/* 5 trace */
+async function loadTrace(){
+  const inc=(await api('/api/incident')).data;
+  $('#incidentState').textContent=inc.claim?`Claim ${inc.claim} exists.`:`${inc.client}'s signed note is waiting to be billed. Payer id on file: '${inc.payer_code}'.`;
+  $('#incidentRun').disabled=!!inc.claim;$('#incidentRun').dataset.note=inc.note_id||'';
+  await loadTraceList();
+}
+$('#incidentRun').onclick=async()=>{
+  const note=+$('#incidentRun').dataset.note;$('#incidentRun').disabled=true;
+  const r=await post(note,newKey(),false);
+  $('#incidentOut').innerHTML=r.ok?`<div class="note ok"><b>HTTP ${r.status}: claim ${esc(r.data.ccn)} submitted.</b> The data is repaired, so the same request now works.</div>`:`<div class="note bad"><b>HTTP ${r.status}.</b> ${esc(r.data.error)}</div>`;
+  if(r.trace)await openTrace(r.trace);await loadTrace();
+};
+async function openTrace(id){
+  const t=(await api('/api/traces/'+id)).data;const total=Math.max(t.ms,...t.spans.map(s=>s.start_ms+s.ms),.1);
+  let h=`<div class="row">${chip(String(t.status),t.status<400?'ok':'bad')}<span class="mono">${esc(t.method)} ${esc(t.path)}</span><span class="small dim">${t.ms} ms · trace ${esc(t.trace_id)}</span></div>`;
+  h+=t.spans.map(s=>`<div class="spanrow"><div class="row sp" style="margin:4px 0 0"><span class="nm">${chip(s.kind,'draft')} ${esc(s.name)}</span><span class="time dim">${s.ms} ms</span></div><div class="wf"><i class="${s.error?'err':s.kind}" style="left:${(s.start_ms/total*100).toFixed(2)}%;width:${Math.max(s.ms/total*100,.8).toFixed(2)}%"></i></div>${s.attrs&&s.attrs.params?`<div class="small dim mono">params ${esc(JSON.stringify(s.attrs.params))}</div>`:''}${s.error?`<div class="small" style="color:var(--bad)">${esc(s.error)}</div>`:''}</div>`).join('');
+  const d=t.diagnosis;
+  if(d){h+=`<div class="note bad"><b>First failing span:</b> ${esc(d.kind)} ${esc(d.span)}<br>${esc(d.message)}</div>`;
+    if(d.cause){h+=`<div class="note warn"><b>Cause.</b> ${esc(d.cause)}${d.suggestion?` The directory has <b>${esc(d.suggestion.code)}</b> (${esc(d.suggestion.name)}).`:''}<br><span class="small">Affected clients: ${d.affected_clients.map(c=>esc(c.client)+" ('"+esc(c.payer_code)+"')").join(', ')}</span></div>
+      <pre>${esc(d.fix_sql)}</pre><div class="row"><button class="pri" id="applyFix">Apply the fix</button><span id="fixMsg" class="small"></span></div>`}}
+  $('#traceView').innerHTML=h;
+  $('#applyFix')&&($('#applyFix').onclick=async()=>{const r=(await api('/api/incident/fix',{method:'POST'})).data;$('#fixMsg').innerHTML=`<b>${r.repaired_clients} client row repaired and constraint ${esc(r.constraint)} added.</b> Submit the claim again.`;loadTrace()});
+  $('#traceView').scrollIntoView({block:'nearest'});
+}
+async function loadTraceList(){
+  const rows=(await api('/api/traces'+($('#onlyErr').checked?'?errors=true':''))).data;
+  $('#traceList').innerHTML='<tr><th>Time</th><th>Request</th><th>HTTP</th><th class="num">ms</th><th>Error</th><th></th></tr>'+rows.map(r=>`<tr><td class="time">${when(r.ts)}</td><td class="mono">${esc(r.method)} ${esc(r.path)}</td><td>${chip(String(r.status),r.status<400?'ok':'bad')}</td><td class="num">${r.ms}</td><td class="small">${esc(r.error||'')}</td><td><button data-t="${esc(r.trace_id)}">Open</button></td></tr>`).join('');
+  $$('#traceList button').forEach(b=>b.onclick=()=>openTrace(b.dataset.t));
+}
+$('#onlyErr').onchange=loadTraceList;
+$('#clin').onchange=loadPlan;
+show('start');
+</script>
+</body>
+</html>
