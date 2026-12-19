@@ -86,3 +86,12 @@ def test_model_absence_is_reported_not_hidden(c, monkeypatch):
     assert llm.configured() is False
     s = c.post("/api/v1/cases/bluewater-marine/suggest", json={"use_model": True}).json()
     assert s["items"][0]["suggestion"]["source"] == "rules" and s["items"][0]["suggestion"]["account"] == "long_term_debt"
+
+
+def test_memo_grounding_rejects_a_judgment_and_an_uncited_sentence(c, monkeypatch):
+    fs = c.get("/api/v1/cases/harbor-pine").json()["facts"]
+    cite = f"[{fs[0]['id']}]"
+    for text, why in [(f"The business is robust {cite}.", "judgment"), (f"The business is {fs[0]['display']} {cite}. It is old.", "cite no fact"), (f"Coverage is within the policy limit {cite}.", "judgment")]:
+        monkeypatch.setattr(memo.llm, "chat", lambda *a, _t=text, **k: (_t, {"ms": 5, "tier": "t", "label": "l", "tokens_in": 10, "tokens_out": 5}))
+        d = c.post("/api/v1/cases/harbor-pine/memo", json={"use_model": True}).json()
+        assert d["memo"]["source"] == "template" and why in d["memo"]["note"]

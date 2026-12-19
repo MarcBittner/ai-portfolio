@@ -72,7 +72,11 @@ def _nums(text: str) -> set[str]:
     return {n.replace(",", "").rstrip(".") for n in NUM.findall(re.sub(r"\[F\d+\]", "", text))}
 
 
+JUDGMENT = re.compile(r"\b(healthy|strong|robust|weak|poor|risky|safe|sound|solid|adequate|concern\w*|recommend\w*|approv\w*|reject\w*|declin\w*|within|exceed\w*|above|below|limit\w*|polic\w*|should|must|acceptable)\b", re.I)
+
+
 def grounded(memo: str, fs: list[dict]) -> tuple[bool, str]:
+    """A draft is kept only if it states facts: every number is in a fact, every sentence cites one, and it judges nothing."""
     allowed = set()
     for f in fs:
         allowed |= _nums(f["display"])
@@ -80,12 +84,19 @@ def grounded(memo: str, fs: list[dict]) -> tuple[bool, str]:
     bad = sorted(_nums(memo) - allowed)
     if bad:
         return False, "numbers that are in no fact: " + ", ".join(bad[:5])
+    sentences = [x for x in re.split(r"(?<=[.!?])\s+", memo.strip()) if x]
+    uncited = [x for x in sentences if not re.search(r"\[F\d+\]", x)]
     cited = set(re.findall(r"\[(F\d+)\]", memo))
     if not cited or not cited <= ids:
         return False, "missing or unknown fact citations"
-    return True, "every number traces to a fact and every sentence cites one"
+    if uncited:
+        return False, f"{len(uncited)} sentence(s) cite no fact"
+    j = JUDGMENT.search(memo)
+    if j:
+        return False, f"it makes a judgment ('{j.group(0)}'); comparing a number with policy and deciding belong to code"
+    return True, "every number traces to a fact, every sentence cites one, and nothing is judged"
 
 
 def draft_with_model(name: str, fs: list[dict], visitor: str) -> tuple[str, dict]:
-    prompt = "Write a four-sentence underwriting memo for a credit analyst. Use only these facts, copy numbers exactly, and end each sentence with its fact id in brackets like [F2].\nFacts:\n" + "\n".join(f"[{f['id']}] {f['label']}: {f['display']}" for f in fs)
+    prompt = "Write a short underwriting memo of plain statements, one sentence per fact. Copy numbers exactly. End every sentence with its fact id in square brackets like [F2]. Do not compare any number with a limit, do not say whether anything is good or bad, and do not recommend a decision.\nFacts:\n" + "\n".join(f"[{f['id']}] {f['label']}: {f['display']}" for f in fs)
     return llm.chat("You write short, factual credit memos. Never add a number that is not in the facts.", prompt, visitor, 260)

@@ -35,7 +35,7 @@ The page has a guided walk; this is the same path.
 - **Every number has a source line.** The spread is a SQL aggregation over parsed lines that carry their page and line number.
 - **Totals are checked, not trusted.** Each printed subtotal is compared with the sum of its parts. A gap is tested against two common causes, a swapped pair of digits and a flipped sign, and a fix is offered only if it closes the gap exactly.
 - **The rules say when they do not know.** A near-match label is accepted only if the two differ in no word that can change the meaning (assets and liabilities, receivable and payable, current and long-term). An unknown line goes into its section's catch-all, unless it is debt-like or large, when a person places it.
-- **The model drafts, code decides.** A model suggestion must be one of the accounts allowed in that section. A memo is shown only if every number in it appears in the fact list and every sentence cites a fact; otherwise the code-written memo stays and the page says why. With no gateway configured the page says so and the rules answer.
+- **The model drafts, code decides.** A model suggestion must be one of the accounts allowed in that section. A memo is shown only if every number in it appears in the fact list, every sentence cites a fact and it judges nothing (comparing a number with policy and deciding belong to code); otherwise the code-written memo stays and the page says why. With no gateway configured the page says so and the rules answer.
 - **Failing closed.** If screening cannot complete, the case is held. A vendor gets three tries, then a breaker opens.
 - **A workflow change is a release.** Replay shows what moves before anything depends on it.
 
