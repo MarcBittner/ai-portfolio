@@ -1,0 +1,14 @@
+{
+  "company": "Letter AI",
+  "wait_ms": 2500,
+  "steps": [
+    {"kind": "screen", "selector": "[data-tab=deals]"},
+    {"kind": "screen", "selector": "[data-deal=D-104] a"},
+    {"kind": "action", "selector": "#brief-go"},
+    {"kind": "screen", "selector": "[data-tab=practice]"},
+    {"kind": "action", "selector": "[data-persona=ciso]"},
+    {"kind": "screen", "selector": "[data-tab=library]"},
+    {"kind": "action", "selector": "[role=option]"},
+    {"kind": "screen", "selector": "[data-tab=engineering]"}
+  ]
+}
