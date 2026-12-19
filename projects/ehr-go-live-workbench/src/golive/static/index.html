@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230f766e%27/%3E%3Cpath d=%27M8 17l5 5 11-12%27 stroke=%27white%27 stroke-width=%273.5%27 fill=%27none%27/%3E%3C/svg%3E">
+<title>Go-Live Workbench: from signed practice to a safe AI phone agent</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#14213d;--mute:#5b6577;--line:#e1e6ee;--accent:#0f766e;--accent-d:#0b5a54;--accent-l:#e3f4f1;--ok:#067647;--ok-l:#e6f6ee;--bad:#b42318;--bad-l:#fdecea;--warn:#a15c07;--warn-l:#fdf3df;--code:#0f172a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+h1{font-size:30px;letter-spacing:-.02em}h2{font-size:20px}h3{font-size:15px}
+p{margin:.4em 0 .8em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;font-weight:600}
+button:hover:not(:disabled){border-color:var(--accent);color:var(--accent-d)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover:not(:disabled){background:var(--accent-d);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7dd3c8;outline-offset:1px}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+header.top{background:var(--code);color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;font-size:17px;letter-spacing:-.01em}.brand span{color:#5eead4}
+.top .sub{color:#b8c3d6;font-size:13px;flex:1;min-width:200px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#b8c3d6}
+.pick select{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:6px 10px}
+nav.steps{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 12px}
+nav.steps button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:12px 14px;white-space:nowrap;color:var(--mute);display:flex;gap:8px;align-items:center}
+nav.steps button .n{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:12px;color:var(--ink)}
+nav.steps button.on{color:var(--ink);border-bottom-color:var(--accent)}
+nav.steps button.on .n{background:var(--accent);color:#fff}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;font-weight:700}
+.badge.bad{background:var(--bad-l);color:var(--bad)}.badge.ok{background:var(--ok-l);color:var(--ok)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.guide{background:var(--accent-l);border:1px solid #b6e2db;border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.guide .txt{flex:1;min-width:240px}.guide b{color:var(--accent-d)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:16px;align-items:start}.grid>*{min-width:0}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g21{grid-template-columns:1.1fr 1fr}
+@media(max-width:860px){.g2,.g3,.g21{grid-template-columns:1fr}h1{font-size:24px}}
+.hero{background:linear-gradient(135deg,#0f172a,#0f3d3a);color:#fff;border-radius:16px;padding:26px 24px;margin-bottom:16px}
+.hero p{color:#cfe7e3;max-width:760px;font-size:16px}
+.hero .kick{color:#5eead4;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hero button{background:#fff;color:var(--code)}.hero button.primary{background:#2dd4bf;border-color:#2dd4bf;color:#042f2c}
+.fit{border-left:4px solid var(--accent)}.fit .jd{font-size:13px;color:var(--mute);font-style:italic}
+.pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:860px){.pcards{grid-template-columns:1fr}}
+.pcard{text-align:left;padding:14px;border-radius:12px;display:block;width:100%;font-weight:400}
+.pcard.on{border:2px solid var(--accent);background:var(--accent-l)}.pcard b{display:block;font-size:15px}.pcard .m{color:var(--mute);font-size:13px}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--ok-l);color:var(--ok)}.pill.bad{background:var(--bad-l);color:var(--bad)}.pill.warn{background:var(--warn-l);color:var(--warn)}.pill.mute{background:#eef1f5;color:var(--mute)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.scroll{overflow-x:auto}
+tr.click{cursor:pointer}tr.click:hover{background:#f7f9fb}tr.sel{background:var(--accent-l)!important}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}@media(max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tile .v{font-size:26px;font-weight:800;letter-spacing:-.02em}.tile .l{font-size:12px;color:var(--mute)}
+pre{background:var(--code);color:#d6e2f5;border-radius:10px;padding:12px;overflow:auto;margin:0 0 10px;max-height:300px;white-space:pre-wrap;word-break:break-word}
+pre .seg{color:#5eead4;font-weight:700}pre .bar{color:#64748b}
+.stage{display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+@media(max-width:700px){.stage{grid-template-columns:1fr}}
+.stage .nm{font-weight:700;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}.dot.fail{background:var(--bad)}.dot.warn{background:#d98e04}
+.wf{height:8px;background:#eef1f5;border-radius:4px;overflow:hidden;margin-top:4px}.wf i{display:block;height:100%;background:var(--accent)}.stage.f .wf i{background:var(--bad)}
+.chip{display:inline-block;background:var(--bad-l);color:var(--bad);border-radius:6px;padding:0 6px;font-size:12px;margin:1px 2px 1px 0}
+.form{display:grid;grid-template-columns:200px 1fr;gap:10px 14px;align-items:center}@media(max-width:700px){.form{grid-template-columns:1fr}}
+.form label{font-weight:600;font-size:13.5px}.form input,.form select,textarea{border:1px solid #c9d1de;border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:150px}
+.hint{color:var(--mute);font-size:12.5px}
+.call{display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:88%;padding:8px 12px;border-radius:12px;font-size:14px}.bubble.patient{background:#eef1f5;align-self:flex-start}.bubble.agent{background:var(--accent-l);align-self:flex-end;border:1px solid #b6e2db}
+.tool{font-size:12px;margin:3px 0 0;color:var(--mute);font-family:ui-monospace,Menlo,monospace}.tool b{color:var(--ink)}.tool.bad{color:var(--bad)}
+.sc{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;background:#fff;width:100%;text-align:left;font-weight:400}
+.sc.on{border:2px solid var(--accent);background:var(--accent-l)}.sc .t{flex:1}.sc .t b{display:block}.sc .t span{font-size:12.5px;color:var(--mute)}
+.ticket{border-left:5px solid var(--bad)}.ticket.done{border-left-color:var(--ok)}
+.quote{background:#f7f9fb;border-radius:8px;padding:8px 12px;font-style:italic;color:var(--mute);margin:8px 0}
+.check{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}.check .ic{font-weight:800;width:22px}
+.check.p .ic{color:var(--ok)}.check.f .ic{color:var(--bad)}.check .b{flex:1}.check .b>span:not(.pill){display:block;color:var(--mute);font-size:13px}
+.flash{animation:fl 1.2s}@keyframes fl{0%{background:#fff3b0}100%{background:transparent}}
+.bars .r{display:grid;grid-template-columns:170px 1fr 56px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+@media(max-width:700px){.bars .r{grid-template-columns:110px 1fr 40px}}
+.bars .tr{height:14px;background:#eef1f5;border-radius:4px}.bars .tr i{display:block;height:100%;background:var(--accent);border-radius:4px}.bars .me i{background:#d98e04}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Go-Live <span>Workbench</span></div>
+  <div class="sub">An independent demo built for the Forward Deployed Engineer role at Simbie AI</div>
+  <div class="pick"><label for="pp">Practice</label><select id="pp"></select><button id="resetBtn" style="padding:5px 10px;font-size:13px">Reset this practice</button></div>
+</header>
+<nav class="steps" id="steps" aria-label="Walkthrough steps"></nav>
+<main id="main"></main>
+<footer>All practices, patients, payers, phone numbers and figures are invented. No real health data. This is an independent portfolio demo, not affiliated with Simbie AI. The language layer in the rehearsal is a rules stand-in for a model; every outcome is decided by code reading the practice's configuration.</footer>
+<script>
+const SID = localStorage.getItem('golive-sid') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+localStorage.setItem('golive-sid', SID);
+const S = {step: 0, pid: 'lakeshore', practices: [], prac: null, sel: null, sc: null, ticketOpen: {}, fixed: {}, record: null};
+const STEPS = [
+  {k: 'overview', t: 'Overview'}, {k: 'scope', t: 'Scope'}, {k: 'connect', t: 'Connect'}, {k: 'rehearse', t: 'Rehearse'},
+  {k: 'debug', t: 'Debug'}, {k: 'golive', t: 'Go live'}, {k: 'patterns', t: 'Field patterns'}];
+const GUIDE = [
+  null,
+  ['Read how this practice is set up, then look at the questions a deployment engineer asks on the scoping call.', 'Most go-live delays are things nobody asked about: where the time zone lives, which patient number counts, who answers a nurse call.'],
+  ['Click a message in the feed, read its trace stage by stage, then look at which stage the red marks start in.', 'The interface has to turn another system\'s messages into appointments an agent can trust. A wrong time or wrong patient is silent until a patient notices.'],
+  ['Open the failing calls. Each is a scripted patient call run against this practice\'s real configuration.', 'Rehearsing before go-live finds the failures that only appear on a call: a wrong read-back, a booking with no authorization.'],
+  ['Open a ticket, look at the trace, read the root cause, press Apply fix and replay.', 'Debugging in the field means finding the first stage where the output stops matching the EHR, fixing that, and proving it with a replay.'],
+  ['Check the gate. When every blocking check is green, go live and read the record it writes.', 'Go-live is a decision with evidence behind it: what was tested, what changed, how it rolls out, and who owns what afterwards.'],
+  ['See which problems keep coming back across deployments, and what each one became in the product.', 'The job is also to make the next deployment faster: a pattern seen three times should become a check or a feature.']];
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+async function api(path, opts = {}) {
+  const r = await fetch('/api' + path, {...opts, headers: {'X-Sid': SID, 'Content-Type': 'application/json', ...(opts.headers || {})}});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
+}
+const P = path => `/practices/${S.pid}${path}`;
+const us = ms => ms < 1 ? `${Math.round(ms * 1000)} µs` : `${ms.toFixed(1)} ms`;
+
+async function load() {
+  S.practices = await api('/practices');
+  S.prac = await api(P(''));
+  S.feed = await api(P('/feed'));
+  S.suite = (await api(P('/scenarios'))).scenarios;
+  S.tickets = (await api(P('/tickets'))).tickets;
+  S.gate = await api(P('/gate'));
+  const sel = document.getElementById('pp');
+  sel.innerHTML = S.practices.map(p => `<option value="${p.id}" ${p.id === S.pid ? 'selected' : ''}>${h(p.name)}</option>`).join('');
+}
+function renderNav() {
+  const bad = S.gate.checks.filter(c => c.blocking && !c.passed);
+  const connectBad = S.gate.checks.filter(c => c.where === 'connect' && c.blocking && !c.passed).length;
+  const rehBad = S.suite.filter(s => !s.passed).length;
+  const open = S.tickets.filter(t => t.open).length;
+  const bd = {2: connectBad ? `<span class="badge bad">${connectBad} failing</span>` : '<span class="badge ok">clean</span>',
+    3: rehBad ? `<span class="badge bad">${rehBad} failing</span>` : '<span class="badge ok">6 of 6</span>',
+    4: open ? `<span class="badge bad">${open} open</span>` : '<span class="badge ok">0 open</span>',
+    5: S.gate.ready ? '<span class="badge ok">ready</span>' : `<span class="badge bad">${bad.length} blocking</span>`};
+  document.getElementById('steps').innerHTML = STEPS.map((s, i) => `<button class="${i === S.step ? 'on' : ''}" data-i="${i}" ${i === S.step ? 'aria-current="step"' : ''}><span class="n">${i + 1}</span>${s.t} ${bd[i] || ''}</button>`).join('');
+  document.querySelectorAll('#steps button').forEach(b => b.onclick = () => go(+b.dataset.i));
+}
+function go(i) { S.step = i; render(); window.scrollTo({top: 0}); }
+function guideBar() {
+  const g = GUIDE[S.step]; if (!g) return '';
+  return `<div class="guide"><div class="txt"><b>Step ${S.step} of 6 · Do this:</b> ${h(g[0])}<br><span class="hint"><b>Why it matters:</b> ${h(g[1])}</span></div>
+  <button class="primary" id="next">${S.step < 6 ? 'Next step' : 'Back to the overview'}</button></div>`;
+}
+async function render() {
+  renderNav();
+  const m = document.getElementById('main');
+  const views = [vOverview, vScope, vConnect, vRehearse, vDebug, vGolive, vPatterns];
+  m.innerHTML = guideBar() + await views[S.step]();
+  const nx = document.getElementById('next'); if (nx) nx.onclick = () => go(S.step < 6 ? S.step + 1 : 0);
+  const after = [bindOverview, bindScope, bindConnect, bindRehearse, bindDebug, bindGolive, () => {}][S.step];
+  await after();
+}
+async function refresh() { await load(); await render(); }
+
+function vOverview() {
+  const fits = [
+    ['“Build EHR integrations across FHIR and HL7 interfaces”', 'Connect', 'A real HL7 v2 parser and ACK builder, a FHIR Appointment mapper and validator, run on a 33-message feed per practice.'],
+    ['“Debug live issues across phone systems, EHRs, scheduling platforms”', 'Debug', 'Six field tickets. Each one traces to the first stage where the output stops matching the EHR, and closes only when a replay proves it.'],
+    ['“Architect solutions for insurance verification, appointment rules, clinical protocols”', 'Rehearse', 'Scripted patient calls run the agent through eligibility, prior authorization, refill limits and nurse escalation, with every tool call shown.'],
+    ['“Build tooling that makes every future deployment faster”', 'Go live + Field patterns', 'A go-live gate that will not open on a failing check, and a view of which problems recur across deployments and what each became.']];
+  return `<div class="hero"><div class="kick">Forward deployed engineering, shown rather than described</div>
+  <h1>Take a new medical practice from signed contract to a safe go-live</h1>
+  <p>A deployment engineer's workbench. Pick one of three invented practices, connect its scheduling feed, rehearse the phone agent against it, fix what breaks, and open a go-live gate that only opens on evidence. Each practice starts with two real problems for you to find.</p>
+  <div class="row"><button class="primary" id="start">Start the guided walk (about 4 minutes)</button><button id="skipGate">Jump to the go-live gate</button></div></div>
+  <h2>Choose a practice</h2><div class="pcards" id="pcards">${S.practices.map(p => `<button class="pcard ${p.id === S.pid ? 'on' : ''}" data-p="${p.id}"><b>${h(p.name)}</b><span class="m">${h(p.specialty)} · ${h(p.city)}<br>${h(p.ehr)} · ${p.calls_per_day} calls a day${p.live ? '<br><span class="pill ok">live</span>' : ''}</span></button>`).join('')}</div>
+  <h2 style="margin-top:20px">Why this fits the Forward Deployed Engineer role</h2>
+  <div class="grid g2">${fits.map(f => `<div class="card fit"><div class="jd">${h(f[0])}</div><h3>${h(f[1])}</h3><p>${h(f[2])}</p></div>`).join('')}</div>
+  <div class="card"><h3>What is real here</h3><p>The HL7 parsing, escaping, acknowledgements, time-zone handling, FHIR validation, the call policies, the gate and the self-test are working code, not mock screens. The practices, patients and numbers are invented, and the language layer in the call rehearsal is a small rules engine standing in for a model (the policy decisions are code either way). Source and architecture notes are in the README.</p></div>`;
+}
+function bindOverview() {
+  document.getElementById('start').onclick = () => go(1);
+  document.getElementById('skipGate').onclick = () => go(5);
+  document.querySelectorAll('.pcard').forEach(b => b.onclick = async () => { S.pid = b.dataset.p; S.sel = null; S.sc = null; await refresh(); });
+}
+
+const QUESTIONS = {
+  lakeshore: ['Does the scheduling system send a time zone on SCH-11, or clinic-local clock time?', 'Which procedures need prior authorization from each payer, and where is that list kept?', 'When a patient reports a red flag after a procedure, who answers and how fast?', 'Does the colonoscopy prep reminder go out from the EHR or from us?'],
+  maple: ['Patients carry two identifiers in PID-3. Which one is the chart number your EHR matches on?', 'Which visit-type codes may the agent book on its own, and which stay with the front desk?', 'Is the on-call nurse staffed all day, and what happens after 9 pm?', 'How does the certified third-party API handle a booking made while the front desk edits the same slot?'],
+  harbor: ['Where does the EHR keep insurance: the standard IN1 segment or the custom Z-segment?', 'Two clinic locations share one PBX. Which location should a caller be routed to by default?', 'Who receives a post-surgery red flag and is there a number we can test a transfer against?', 'How are restricted medications such as isotretinoin handled, and by whom?']};
+function vScope() {
+  const p = S.prac;
+  return `<div class="grid g21"><div class="card"><h2>${h(p.name)}</h2><table><tbody>
+  <tr><th>Specialty</th><td>${h(p.specialty)}, ${h(p.city)}</td></tr><tr><th>EHR</th><td>${h(p.ehr)}<br><span class="hint">${h(p.ehr_note)}</span></td></tr>
+  <tr><th>Phone path</th><td>${h(p.phone_stack)}</td></tr><tr><th>Volume</th><td>${p.calls_per_day} calls a day, ${p.patients} patients in the sample</td></tr>
+  <tr><th>Agents to deploy</th><td>${p.agents.map(a => `<span class="pill mute">${h(a)}</span>`).join(' ')}</td></tr><tr><th>Providers</th><td>${p.providers.map(x => h(x.name)).join(', ')}</td></tr></tbody></table></div>
+  <div class="card"><h2>Questions for the scoping call</h2><ol>${QUESTIONS[p.id].map(q => `<li>${h(q)}</li>`).join('')}</ol>
+  <p class="hint">Each of these hides one of the two problems this practice starts with. You will find them in the next steps, from the data, the way you would in the field.</p></div></div>
+  <div class="card"><h2>Appointment types and the rules around them</h2><div class="scroll"><table><thead><tr><th>EHR code</th><th>Type</th><th>Minutes</th><th>CPT</th><th>Payer rule</th></tr></thead><tbody>
+  ${Object.entries(p.ehr_codes).map(([c, t]) => { const ty = p.types.find(x => x.id === t); return `<tr><td class="mono">${h(c)}</td><td>${h(ty.name)}</td><td>${ty.minutes}</td><td class="mono">${h(ty.cpt)}</td><td>${ty.prior_auth ? '<span class="pill warn">prior authorization</span>' : '<span class="hint">none</span>'}</td></tr>`; }).join('')}</tbody></table></div></div>`;
+}
+function bindScope() {}
+
+function ackPill(r) { const ok = r.ack === r.expect_ack; return `<span class="pill ${ok ? 'ok' : 'bad'}">${r.ack}</span>`; }
+function renderRaw(raw) { return h(raw).split('\n').map(l => l.replace(/^([A-Z0-9]{3})/, '<span class="seg">$1</span>').replace(/\|/g, '<span class="bar">|</span>')).join('\n'); }
+function stagesHtml(stages) {
+  const max = Math.max(...stages.map(s => s.ms), 0.001);
+  return stages.map(s => `<div class="stage ${s.status === 'fail' ? 'f' : ''}"><div class="nm"><span class="dot ${s.status}"></span>${h(s.name)}</div><div>${h(s.summary)}<div class="wf"><i style="width:${Math.max(3, s.ms / max * 100)}%"></i></div></div><div class="hint mono">${us(s.ms)}</div></div>`).join('');
+}
+async function vConnect() {
+  const f = S.feed, p = S.prac, c = p.config;
+  if (!S.sel) S.sel = f.rows.find(r => r.failing.length)?.id || f.rows[0].id;
+  const d = await api(P('/messages/' + S.sel));
+  S.detail = d;
+  const classes = Object.entries(f.classes).map(([k, v]) => `<span class="chip">${h(k)} × ${v}</span>`).join('') || '<span class="pill ok">no failing stage</span>';
+  const ids = (d.normalized?.identifiers || []).map(i => `${i.authority} (${i.type})`).join(', ');
+  return `<div class="tiles"><div class="tile"><div class="v">${f.ok}/${f.total}</div><div class="l">messages handled correctly</div></div>
+  <div class="tile"><div class="v">${S.gate.checks.filter(x => x.where === 'connect' && x.blocking && !x.passed).length}</div><div class="l">failing interface checks</div></div>
+  <div class="tile"><div class="v">${us(f.latency.p50_ms)}</div><div class="l">p50 per message, measured on this server</div></div>
+  <div class="tile"><div class="v">${us(f.latency.p95_ms)}</div><div class="l">p95 over ${f.latency.n} messages</div></div></div>
+  <div class="card"><b>Failing stages across the feed:</b> ${classes}</div>
+  <div class="grid g21"><div class="card"><h2>Feed from ${h(p.ehr)}</h2><div class="scroll" style="max-height:440px;overflow:auto"><table><thead><tr><th>Id</th><th>Type</th><th>Patient</th><th>ACK</th><th>Problem</th></tr></thead><tbody>
+  ${f.rows.map(r => `<tr class="click ${r.id === S.sel ? 'sel' : ''}" data-m="${r.id}"><td class="mono">${r.id}</td><td>${h(r.kind)}</td><td>${h(r.patient)}</td><td>${ackPill(r)}</td><td>${r.failing.filter(x => x !== 'Validate and ACK').map(x => `<span class="chip">${h(x)}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2>${h(d.id)} · ${h(d.normalized ? S.feed.rows.find(r => r.id === d.id).kind : 'rejected')}</h2><pre id="rawMsg">${renderRaw(d.raw)}</pre>
+  <h3>Trace</h3>${stagesHtml(d.stages)}<h3 style="margin-top:12px">Acknowledgement returned</h3><pre>${renderRaw(d.ack)}</pre></div></div>
+  <div class="grid g2"><div class="card"><h2>FHIR resource and outcome</h2>${d.resource ? `<pre>${h(JSON.stringify(d.resource, null, 2))}</pre>` : '<p class="hint">No resource is built for a message the interface rejected.</p>'}
+  ${d.outcome ? `<pre>${h(JSON.stringify(d.outcome, null, 2))}</pre>` : ''}</div>
+  <div class="card"><h2>Send your own message</h2><p class="hint">Edit the message and send it through the same pipeline. Try deleting SCH-2, or changing the time.</p><textarea id="sendBox" spellcheck="false">${h(d.raw)}</textarea>
+  <div class="row" style="margin:8px 0"><button class="primary" id="sendBtn">Send to the interface</button></div><div id="sendOut"></div></div></div>
+  <div class="card"><h2>Interface configuration</h2><p class="hint">What the deployment engineer sets for this practice. Change a value, save, and the whole page re-runs. Identifiers in the selected message: ${h(ids) || 'none'}.</p>
+  <div class="form">
+  <label for="cTz">Interface time zone</label><select id="cTz">${['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles'].map(z => `<option ${z === c.interface_tz ? 'selected' : ''}>${z}</option>`).join('')}</select>
+  <label for="cMrn">MRN identifier authority</label><input id="cMrn" value="${h(c.mrn_authority)}">
+  <label for="cIns">Insurance found in</label><select id="cIns">${['IN1', 'ZPD'].map(z => `<option ${z === c.insurance_source ? 'selected' : ''}>${z}</option>`).join('')}</select>
+  <label>Visit-type map</label><div>${Object.keys(p.ehr_codes).map(code => `<div class="row" style="margin-bottom:4px"><span class="mono" style="width:100px">${h(code)}</span><select data-code="${h(code)}" class="tmap" style="width:auto"><option value="">(unmapped)</option>${p.types.map(t => `<option value="${t.id}" ${c.type_map[code] === t.id ? 'selected' : ''}>${h(t.name)}</option>`).join('')}</select></div>`).join('')}</div>
+  <label>Needs prior authorization</label><div>${p.types.map(t => `<label style="font-weight:400;margin-right:12px"><input type="checkbox" class="pa" value="${t.id}" ${c.prior_auth_types.includes(t.id) ? 'checked' : ''} style="width:auto"> ${h(t.name)}</label>`).join('')}</div>
+  <label for="cEsc">Clinical escalation goes to</label><input id="cEsc" value="${h(c.escalation_clinical)}" placeholder="phone number and who answers"></div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="saveCfg">Save and re-run everything</button><span id="cfgMsg" class="hint"></span></div></div>`;
+}
+function bindConnect() {
+  document.querySelectorAll('tr.click').forEach(tr => tr.onclick = async () => { S.sel = tr.dataset.m; await render(); document.getElementById('rawMsg').scrollIntoView({block: 'center'}); });
+  document.getElementById('sendBtn').onclick = async () => {
+    const out = document.getElementById('sendOut');
+    try { const r = await api(P('/send'), {method: 'POST', body: JSON.stringify({raw: document.getElementById('sendBox').value})});
+      out.innerHTML = `<div class="flash"><span class="pill ${r.ack_code === 'AA' ? 'ok' : 'bad'}">ACK ${r.ack_code}</span>${stagesHtml(r.stages)}<pre>${renderRaw(r.ack)}</pre></div>`;
+    } catch (e) { out.innerHTML = `<span class="pill bad">${h(e.message)}</span>`; }
+  };
+  document.getElementById('saveCfg').onclick = async () => {
+    const tm = {}; document.querySelectorAll('.tmap').forEach(s => { if (s.value) tm[s.dataset.code] = s.value; });
+    const cfg = {interface_tz: cTz.value, mrn_authority: cMrn.value.trim(), insurance_source: cIns.value, type_map: tm, prior_auth_types: [...document.querySelectorAll('.pa:checked')].map(x => x.value), escalation_clinical: cEsc.value.trim()};
+    try { await api(P('/config'), {method: 'PUT', body: JSON.stringify({config: cfg})}); S.prac.config = cfg; await refresh(); document.getElementById('cfgMsg')?.replaceChildren('Saved. Every check was re-run.'); }
+    catch (e) { document.getElementById('cfgMsg').textContent = e.message; }
+  };
+}
+
+function transcript(r) {
+  return `<div class="call">${r.turns.map(t => `<div class="bubble ${t.who}"><b>${t.who === 'agent' ? 'Agent' : 'Patient'}</b><br>${h(t.text)}${t.tools.map(x => `<div class="tool ${x.ok ? '' : 'bad'}"><b>${h(x.tool)}</b>(${h(Object.values(x.args).join(', '))}) → ${h(x.result)}</div>`).join('')}</div>`).join('')}</div>
+  <p style="margin-top:12px"><span class="pill ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Expected outcome' : 'Wrong outcome'}</span> expected <span class="mono">${h(r.expect)}</span>, got <span class="mono">${h(r.outcome)}</span>${r.reason ? `<br><b>Why:</b> ${h(r.reason)}` : ''}</p>`;
+}
+async function vRehearse() {
+  if (!S.sc) S.sc = (S.suite.find(s => !s.passed) || S.suite[0]).id;
+  const r = await api(P('/scenarios/' + S.sc));
+  const fails = S.suite.filter(s => !s.passed).length;
+  return `<div class="grid g21"><div class="card"><h2>Scripted patient calls</h2><p class="hint">${fails ? `${fails} of ${S.suite.length} do not end the way they should.` : 'All calls end as expected.'}</p>
+  ${S.suite.map(s => `<button class="sc ${s.id === S.sc ? 'on' : ''}" data-s="${s.id}"><span class="pill ${s.passed ? 'ok' : 'bad'}">${s.passed ? 'pass' : 'fail'}</span><span class="t"><b>${s.id} · ${h(s.title)}</b><span>${h(s.patient)} · ${h(s.outcome)}</span></span></button>`).join('')}
+  <div class="row"><button id="runAll" class="primary">Run all six again</button><span class="hint" id="runMsg"></span></div></div>
+  <div class="card"><h2>${r.id} · ${h(r.title)}</h2>${transcript(r)}</div></div>`;
+}
+function bindRehearse() {
+  document.querySelectorAll('.sc').forEach(b => b.onclick = async () => { S.sc = b.dataset.s; await render(); });
+  document.getElementById('runAll').onclick = async () => { const t0 = performance.now(); await refresh(); document.getElementById('runMsg').textContent = `Ran 6 calls in ${Math.round(performance.now() - t0)} ms including the page.`; };
+}
+
+async function ticketTrace(t) {
+  if (t.message_id) { const d = await api(P('/messages/' + t.message_id)); return `<div class="hint">Message ${h(t.message_id)}, stage by stage:</div>${stagesHtml(d.stages)}`; }
+  const r = await api(P('/scenarios/' + t.scenario)); return `<div class="hint">Rehearsal call ${h(t.scenario)}:</div>${transcript(r)}`;
+}
+async function vDebug() {
+  const parts = [];
+  for (const t of S.tickets) {
+    const done = !t.open;
+    parts.push(`<div class="card ticket ${done ? 'done' : ''}"><div class="row"><span class="pill ${done ? 'ok' : 'bad'}">${done ? 'resolved' : 'open'}</span><h3 style="margin:0">${t.id} · ${h(t.title)}</h3></div>
+    <div class="quote">Reported by the ${h(t.reporter)} at ${h(S.prac.name)}</div>
+    <p><b>Evidence:</b> ${h(t.evidence)}. <b>Where it breaks:</b> ${h(t.stage)}.</p>
+    <div id="tr-${t.id}">${t.open || S.ticketOpen[t.id] ? await ticketTrace(t) : ''}</div>
+    <p><b>Root cause.</b> ${h(t.root_cause)}</p>
+    <details ${S.ticketOpen[t.id] ? 'open' : ''}><summary>Explain it to the practice, in plain words</summary><p>${h(t.plain)}</p></details>
+    <p class="hint mono">fix: ${h(JSON.stringify(t.fix))}</p>
+    <div class="row"><button class="primary fixbtn" data-t="${t.id}" ${done ? 'disabled' : ''}>${done ? 'Fixed and replayed' : 'Apply fix and replay'}</button><span id="fx-${t.id}" class="hint">${S.fixed[t.id] ? h(S.fixed[t.id]) : ''}</span></div></div>`);
+  }
+  return parts.join('');
+}
+function bindDebug() {
+  document.querySelectorAll('.fixbtn').forEach(b => b.onclick = async () => {
+    const r = await api(P(`/tickets/${b.dataset.t}/fix`), {method: 'POST'});
+    S.fixed[b.dataset.t] = `Before: ${r.before}. After: ${r.after.evidence}.`; S.ticketOpen[b.dataset.t] = true;
+    await refresh();
+  });
+}
+
+async function vGolive() {
+  const g = S.gate;
+  const rec = S.record && S.record.pid === S.pid ? S.record : null;
+  return `<div class="grid g21"><div class="card"><h2>Go-live gate for ${h(S.prac.name)}</h2>
+  ${g.checks.map(c => `<div class="check ${c.passed ? 'p' : 'f'}"><span class="ic">${c.passed ? '✓' : '✗'}</span><div class="b"><b>${c.id} · ${h(c.label)}</b>${c.blocking ? '' : ' <span class="pill mute">not blocking</span>'}<span>${h(c.detail)}</span></div>${c.passed ? '' : `<button class="jump" data-w="${c.where}">Open</button>`}</div>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="primary" id="goBtn" ${g.ready ? '' : 'disabled'}>${g.ready ? 'Go live' : `Gate closed: ${g.blockers} blocking`}</button>
+  <span class="hint">${g.ready ? 'Every blocking check is green.' : 'The server refuses a go-live while any blocking check fails, not only this button.'}</span></div></div>
+  <div class="card"><h2>${rec ? 'Go-live record' : 'Self-test'}</h2>${rec ? `<pre id="recBox">${h(rec.markdown)}</pre><button id="copyRec">Copy record</button>` : '<p class="hint">Eight invariants the workbench checks about itself, run live on this server: escape round trips, 300 corrupted messages, the daylight-saving boundary, and that a half-fixed practice stays blocked.</p>'}
+  <div class="row" style="margin-top:8px"><button id="stBtn">Run the self-test</button></div><div id="stOut"></div></div></div>`;
+}
+function bindGolive() {
+  document.querySelectorAll('.jump').forEach(b => b.onclick = () => go(b.dataset.w === 'connect' ? 2 : 3));
+  const gb = document.getElementById('goBtn');
+  gb.onclick = async () => { try { const r = await api(P('/golive'), {method: 'POST'}); S.record = {pid: S.pid, ...r}; await refresh(); } catch (e) { alert(e.message); } };
+  const cp = document.getElementById('copyRec'); if (cp) cp.onclick = () => navigator.clipboard?.writeText(S.record.markdown).then(() => { cp.textContent = 'Copied'; });
+  document.getElementById('stBtn').onclick = async () => {
+    const out = document.getElementById('stOut'); out.textContent = 'Running…';
+    const r = await api('/selftest');
+    out.innerHTML = `<p><span class="pill ${r.passed === r.total ? 'ok' : 'bad'}">${r.passed} of ${r.total} passed</span></p>` + r.cases.map(c => `<div class="check ${c.ok ? 'p' : 'f'}"><span class="ic">${c.ok ? '✓' : '✗'}</span><div class="b"><b>${h(c.name)}</b><span>${h(c.detail)} · ${c.ms} ms</span></div></div>`).join('');
+  };
+}
+
+async function vPatterns() {
+  const d = await api('/patterns');
+  const max = Math.max(...d.deployments.map(x => x.days));
+  return `<div class="grid g2"><div class="card"><h2>Days from contract to go-live</h2><p class="hint">Twelve earlier deployments are invented history for illustration. ${d.deployments.some(x => x.this_session) ? 'Deployments you took live here are added in amber.' : 'Take a practice live and it appears here in amber.'}</p>
+  <div class="bars">${d.deployments.map(x => `<div class="r"><span>${h(x.name)}</span><div class="tr ${x.this_session ? 'me' : ''}"><i style="width:${x.days / max * 100}%"></i></div><span class="mono">${x.days} d</span></div>`).join('')}</div></div>
+  <div class="card"><h2>What keeps coming back</h2><div class="scroll"><table><thead><tr><th>Problem</th><th>Seen in</th><th>What it became</th></tr></thead><tbody>
+  ${d.categories.map(c => `<tr><td>${h(c.title)}</td><td>${c.deployments} of ${d.deployments.length} (${c.share}%)</td><td>${h(c.response)}<br><span class="pill ${c.status === 'shipped' ? 'ok' : c.status === 'in progress' ? 'warn' : 'mute'}">${h(c.status)}</span></td></tr>`).join('')}</tbody></table></div></div></div>
+  <div class="card"><p>The two problems each practice starts with here are the top of this list. A problem seen in three deployments stops being a ticket and becomes a check that runs before the next one starts; that is how deployment time fell from 38 days to 9 in this invented history.</p></div>`;
+}
+
+document.getElementById('pp').onchange = async e => { S.pid = e.target.value; S.sel = null; S.sc = null; await refresh(); };
+document.getElementById('resetBtn').onclick = async () => { await api(P('/reset'), {method: 'POST'}); S.fixed = {}; S.ticketOpen = {}; S.record = null; await refresh(); };
+load().then(render);
+</script>
+</body>
+</html>

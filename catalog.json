@@ -4598,5 +4598,10 @@
     "name": "zentail-demo",
     "tag": "One product edit fans out through a queue to four invented marketplaces, each with its own field mapping, validation rules and rate limit, while a guarded stock update keeps every channel from overselling.",
     "url": "https://zentail-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "ehr-go-live-workbench",
+    "tag": "A deployment engineer's workbench for a medical practice's AI phone agent: connect its HL7 scheduling feed, rehearse scripted patient calls, trace and fix what breaks, and pass a go-live gate that will not open on a failing check.",
+    "url": "https://ehr-go-live-workbench.demo.tanglement.ai"
   }
 ]
