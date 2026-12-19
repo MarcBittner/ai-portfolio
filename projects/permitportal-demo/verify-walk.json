@@ -1,0 +1,24 @@
+{
+ "company": "PermitPortal",
+ "wait_ms": 1200,
+ "steps": [
+  {"kind": "screen", "selector": "[data-t=hero]"},
+  {"kind": "screen", "selector": "[data-t=alerts]"},
+  {"kind": "action", "selector": "#step-crawl1"},
+  {"kind": "action", "selector": "#step-crawl2"},
+  {"kind": "action", "selector": "#step-evidence"},
+  {"kind": "action", "selector": "[data-tab=sites]"},
+  {"kind": "action", "selector": "tr[data-site=pinecrest-oh]"},
+  {"kind": "action", "selector": "#p-sites [data-brief=pinecrest-oh]"},
+  {"kind": "action", "selector": "#closeDlg"},
+  {"kind": "action", "selector": "#step-solar"},
+  {"kind": "action", "selector": "[data-tab=sources]"},
+  {"kind": "action", "selector": "[data-doc=MC-1210-A]"},
+  {"kind": "action", "selector": "[data-tab=log]"},
+  {"kind": "action", "selector": "#verify"},
+  {"kind": "action", "selector": "#tamper"},
+  {"kind": "action", "selector": "#verify"},
+  {"kind": "action", "selector": "[data-tab=eval]"},
+  {"kind": "action", "selector": "[data-tab=how]"}
+ ]
+}

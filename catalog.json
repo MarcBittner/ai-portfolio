@@ -4617,6 +4617,9 @@
   {
     "name": "therapy-practice-claims-desk",
     "tag": "The backend of a solo therapist's practice, on real PostgreSQL. A note is drafted from a session transcript without identifying details reaching the model, the billing code is decided from the clock, a claim is submitted exactly once even when the network loses the reply, and insurer payments are reconciled against what was billed.",
-    "url": "https://therapy-practice-claims-desk.demo.tanglement.ai"
+    "url": "https://therapy-practice-claims-desk.demo.tanglement.ai",
+    "name": "permitportal-demo",
+    "tag": "A monitoring agent over six invented counties' minutes and notices: it extracts permit signals with the sentence each came from, re-scores every site for a data center, solar or plant project, flags a document that tries to give it orders, and logs every call in a tamper-evident chain.",
+    "url": "https://permitportal-demo.demo.tanglement.ai"
   }
 ]

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Permit Watch: a monitoring agent for local government records</title>
+<style>
+:root{--bg:#f4f6f8;--ink:#13202c;--mut:#5b6b7a;--line:#dde3e9;--card:#fff;--acc:#0b6e5f;--acc2:#e6f4f1;--warn:#a15c00;--warn2:#fff4e0;--bad:#b42318;--bad2:#fdecea;--ok:#13744a;--ok2:#e5f5ec;--info:#385c8e;--info2:#e8eff8;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{background:#0e2a35;color:#fff;padding:10px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header.top b{font-size:17px;letter-spacing:.2px}
+header.top span{color:#b7cbd4;font-size:13px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;grid-template-columns:1.25fr 1fr;gap:26px}
+.hero h1{margin:0 0 8px;font-size:26px;line-height:1.2}
+.hero p{margin:0 0 10px;color:#2c3c4a}
+.fit{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.fit li{padding:7px 10px;background:var(--acc2);border-radius:8px;font-size:14px}
+.fit li b{color:var(--acc)}
+.walk{background:#f9fbfc;border:1px solid var(--line);border-radius:12px;padding:14px}
+.walk h2{margin:0 0 8px;font-size:15px}
+.walk ol{margin:0;padding:0;list-style:none;display:grid;gap:7px}
+.walk li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.walk .n{flex:none;width:24px;height:24px;border-radius:50%;background:#e9eef2;color:var(--mut);display:grid;place-items:center;font-size:12px;font-weight:700}
+.walk li.done .n{background:var(--ok);color:#fff}
+.walk li.next .n{background:var(--acc);color:#fff}
+.walk button{font:inherit;font-size:13px;border:1px solid var(--acc);color:var(--acc);background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;margin-left:6px}
+.walk li.next button{background:var(--acc);color:#fff}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:16px 0 10px}
+.bar label{font-size:13px;color:var(--mut)}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.stages{display:flex;gap:6px;flex-wrap:wrap}
+.stage{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;color:var(--mut);cursor:pointer}
+.stage.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stage.locked{opacity:.45;cursor:not-allowed}
+.primary{font:inherit;font-weight:600;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.primary:disabled{background:#9db6b1;cursor:not-allowed}
+.ghost{font:inherit;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer;color:var(--ink)}
+.ghost:hover{border-color:var(--acc)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;margin-top:6px}
+.tab{font:inherit;background:none;border:0;padding:9px 14px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.panel{display:none;padding-top:14px}.panel.on{display:block}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:110px}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h3{margin:0;font-size:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.high{background:var(--bad2);color:var(--bad)}.medium{background:var(--warn2);color:var(--warn)}.info{background:var(--info2);color:var(--info)}
+.allow{background:var(--ok2);color:var(--ok)}.deny{background:var(--bad2);color:var(--bad)}.flag{background:var(--warn2);color:var(--warn)}
+.favourable{background:var(--ok2);color:var(--ok)}.watch{background:var(--warn2);color:var(--warn)}.hard{background:var(--bad2);color:var(--bad)}
+.delta{font-weight:700}.pos{color:var(--ok)}.neg{color:var(--bad)}.zero{color:var(--mut)}
+.mut{color:var(--mut)}.small{font-size:13px}
+blockquote{margin:6px 0;padding:6px 10px;border-left:3px solid var(--acc);background:#f6faf9;font-size:13.5px}
+.sig{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;background:#fafbfc}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#f7fbfa}
+.meter{height:8px;border-radius:4px;background:#e6ebef;min-width:90px;overflow:hidden}
+.meter i{display:block;height:100%}
+.mono{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+#p-log td{overflow-wrap:anywhere}
+.pipe{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:10px 0}
+.pipe div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px}
+.pipe b{display:block;color:var(--acc)}
+.docs{display:grid;grid-template-columns:300px 1fr;gap:14px}
+.doclist{max-height:560px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.doclist button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+.doclist button.on{background:var(--acc2)}
+.doclist .j{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.doctext{font-size:15px;line-height:1.7}
+mark{background:#fde9a8;border-radius:3px;padding:0 2px;cursor:help}
+mark.flagged{background:#f9c9c3}
+.break td{background:#fdecea}
+dialog{border:0;border-radius:14px;max-width:680px;width:calc(100% - 28px);padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(10,25,35,.5)}
+dialog .in{padding:18px}
+dialog h3{margin:0 0 4px}
+dialog ul{margin:6px 0 10px;padding-left:20px}
+footer{padding:20px 16px 36px;color:var(--mut);font-size:13px;max-width:1180px;margin:0 auto}
+.err{padding:12px;background:var(--bad2);color:var(--bad);border-radius:8px}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding:16px}.hero h1{font-size:22px}.docs{grid-template-columns:1fr}.doclist{max-height:220px}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header class="top"><b>Permit Watch</b><span>A monitoring agent for local-government records. All jurisdictions and documents are synthetic.</span></header>
+<div class="wrap">
+<section class="hero" data-t="hero">
+  <div>
+    <h1>Know which county will say no, and what changed since last night.</h1>
+    <p>Six invented jurisdictions publish minutes, agendas and notices. A monitoring agent crawls them every night, pulls out permit signals (moratoria, votes, hearings, water, power, opposition) with the exact sentence each came from, and re-scores every site for your project type.</p>
+    <p>Every tool call the agent makes is checked against a policy and written to a tamper-evident log. Text inside a document is data, never a command.</p>
+    <ul class="fit">
+      <li><b>Agents that monitor regulatory environments.</b> A nightly crawl with diffs, alerts and next-hearing dates.</li>
+      <li><b>Signal from government records.</b> Rule extraction with a source span per signal and a labelled eval gate.</li>
+      <li><b>Evidence, not gut feel.</b> Each score point and each month of delay links to a sentence in a public record.</li>
+    </ul>
+  </div>
+  <div class="walk" data-t="walk">
+    <h2>Guided walk, about two minutes</h2>
+    <ol id="walk"></ol>
+  </div>
+</section>
+
+<div class="bar">
+  <div><label for="project">Project type</label><br><select id="project"></select></div>
+  <div><label>Crawl</label><div class="stages" id="stages"></div></div>
+  <button class="primary" id="next" data-t="next">Run next nightly crawl</button>
+  <span class="small mut" id="asof"></span>
+</div>
+
+<div class="tabs" role="tablist" id="tabs">
+  <button class="tab on" data-tab="alerts">Alerts</button>
+  <button class="tab" data-tab="sites">Sites</button>
+  <button class="tab" data-tab="sources">Sources</button>
+  <button class="tab" data-tab="log">Agent log</button>
+  <button class="tab" data-tab="eval">Eval gate</button>
+  <button class="tab" data-tab="how">How it works</button>
+</div>
+
+<section class="panel on" id="p-alerts" data-t="alerts"></section>
+<section class="panel" id="p-sites" data-t="sites"></section>
+<section class="panel" id="p-sources" data-t="sources"></section>
+<section class="panel" id="p-log" data-t="log"></section>
+<section class="panel" id="p-eval" data-t="eval"></section>
+<section class="panel" id="p-how" data-t="how">
+  <div class="pipe"><div><b>1 Watch</b>Six record portals on an allowlist. New documents found by date since the last crawl.</div><div><b>2 Fetch</b>https, GET only, size-capped. Every call logged as allow or deny.</div><div><b>3 Extract</b>Rules turn sentences into typed signals with the character span they came from.</div><div><b>4 Ground</b>A signal whose span does not match the source text is dropped, never stored.</div><div><b>5 Score</b>Readable weights per project type. Each point and month cites a signal.</div><div><b>6 Alert</b>Diff against the previous crawl, ranked by impact on the chosen project.</div></div>
+  <div class="card"><h3>Trade-offs, stated plainly</h3><ul>
+    <li><b>Rules before a model.</b> The extractor is deterministic so every signal is testable and the eval gate means something. A model tier would sit behind the same grounding check and the same gate, and would be adopted only if it raises recall without lowering precision. One miss ("pause" instead of "moratorium") is left in on purpose as that test case.</li>
+    <li><b>Grounding over fluency.</b> A signal is only stored if its quote is the exact text at its recorded span. Free-text summaries are templated from fields, not generated.</li>
+    <li><b>Documents are data.</b> The agent has three tools and no way to turn document text into a new tool call. Instruction-like text is flagged; links found inside text go through the same allowlist.</li>
+    <li><b>Tamper-evident, not tamper-proof.</b> The hash chain shows an edit happened. Real tamper-proofing needs the head hash anchored somewhere the writer cannot change.</li>
+    <li><b>The score is a heuristic.</b> Weights are hand-set and readable. Calibrating them against real approval outcomes is the work this demo cannot fake.</li>
+    <li><b>Stateless server.</b> A crawl is a pure function of the stage, so any visitor gets the same result and nothing needs a database for the demo. A real system keeps crawl state, document snapshots and diffs in Postgres.</li>
+  </ul></div>
+</section>
+</div>
+<dialog id="dlg"><div class="in" id="dlgBody"></div></dialog>
+<footer>
+  <p>Independent portfolio demo built for PermitPortal; not affiliated with PermitPortal and not their product.</p>
+  <p>Synthetic data only: the jurisdictions, bodies, people, projects and records are invented, and no real record portal is contacted. The score is a readable heuristic, not a calibrated forecast.</p>
+</footer>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const S = {stage: 0, maxStage: 0, project: 'data_center', data: null, done: new Set(), doc: null, audit: null, tampered: false, meta: null, evalData: null, exp: null};
+const STEPS = [
+  ['Read the baseline alerts: six sites, scored for a data center campus.', 'Show', () => tab('alerts'), 'baseline'],
+  ['Run nightly crawl 1 and see what moved.', 'Run crawl 1', () => advance(1), 'crawl1'],
+  ['Run nightly crawl 2: a moratorium is extended and a document tries to give the agent orders.', 'Run crawl 2', () => advance(2), 'crawl2'],
+  ['Open the evidence behind an alert: the sentence and the document.', 'Open', () => openEvidence(), 'evidence'],
+  ['Switch the project to solar: the township that blocks data centers becomes the best site.', 'Solar', () => setProject('solar'), 'solar'],
+  ['Read the agent log, then tamper with one entry and verify the chain.', 'Open log', () => { tab('log'); }, 'log'],
+  ['Check the extraction eval and its release gate.', 'Open eval', () => tab('eval'), 'eval']
+];
+function mark(k) { S.done.add(k); renderWalk(); }
+function renderWalk() {
+  const next = STEPS.findIndex(s => !S.done.has(s[3]));
+  $('#walk').innerHTML = STEPS.map((s, i) => `<li class="${S.done.has(s[3]) ? 'done' : i === next ? 'next' : ''}"><span class="n">${S.done.has(s[3]) ? '&#10003;' : i + 1}</span><span>${esc(s[0])}<button data-step="${i}" id="step-${s[3]}">${esc(s[1])}</button></span></li>`).join('');
+  document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => STEPS[+b.dataset.step][2]());
+}
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+const sgn = n => n == null ? '' : (n > 0 ? '+' + n : String(n));
+const dcls = n => n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero';
+function tab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+  if (name === 'eval') loadEval();
+  if (name === 'log') mark('log');
+  if (name === 'alerts') mark('baseline');
+  if (name === 'eval') mark('eval');
+  window.scrollTo({top: $('#tabs').offsetTop - 8, behavior: 'smooth'});
+}
+async function load() {
+  S.data = await api(`/api/run?stage=${S.stage}&project=${S.project}`);
+  S.audit = JSON.parse(JSON.stringify(S.data.audit)); S.tampered = false;
+  render();
+}
+async function advance(to) {
+  if (S.stage >= to && to <= S.maxStage) { S.stage = to; await load(); return; }
+  S.maxStage = Math.max(S.maxStage, to); S.stage = to;
+  await load(); tab('alerts');
+  mark(to === 1 ? 'crawl1' : 'crawl2');
+}
+async function setProject(p) {
+  S.project = p; $('#project').value = p;
+  await load(); tab('sites');
+  if (p === 'solar') mark('solar');
+}
+function renderBar() {
+  $('#stages').innerHTML = S.meta.stages.map(s => `<button class="stage ${s.stage === S.stage ? 'on' : ''} ${s.stage > S.maxStage ? 'locked' : ''}" data-stage="${s.stage}" ${s.stage > S.maxStage ? 'disabled' : ''}>${esc(s.label)} <span class="mono">${s.date}</span></button>`).join('');
+  document.querySelectorAll('[data-stage]').forEach(b => b.onclick = () => { S.stage = +b.dataset.stage; load(); });
+  const nx = $('#next');
+  nx.disabled = S.maxStage >= 2;
+  nx.textContent = S.maxStage >= 2 ? 'All crawls run' : `Run ${S.meta.stages[S.maxStage + 1].label.toLowerCase()}`;
+  $('#asof').textContent = `Showing the state as of ${S.data.stage.date}.`;
+}
+function render() { renderBar(); renderAlerts(); renderSites(); renderSources(); renderLog(); renderWalk(); }
+
+function sigBlock(s) {
+  return `<div class="sig"><div class="row"><b>${esc(s.summary)}</b><span class="mut small">confidence ${s.confidence}</span></div><blockquote>${esc(s.quote)}</blockquote><div class="small mut">${esc(s.title)} (${esc(s.doc)}, ${s.date}) <button class="ghost" data-open="${esc(s.doc)}">Open source</button></div></div>`;
+}
+function renderAlerts() {
+  const d = S.data;
+  const st = d.stats;
+  const stats = `<div class="stats"><div class="stat"><b>${st.documents_new}</b><span>new documents</span></div><div class="stat"><b>${st.signals_new}</b><span>signals extracted</span></div><div class="stat"><b>${d.alerts.filter(a => a.severity === 'high').length}</b><span>high-severity alerts</span></div><div class="stat"><b>${st.denied}</b><span>tool calls denied</span></div><div class="stat"><b>${st.flagged}</b><span>documents flagged</span></div></div>`;
+  const cards = d.alerts.map((a, i) => `<div class="card" data-alert="${a.jur}"><div class="row"><span class="pill ${a.severity}">${a.severity}</span><h3>${esc(a.name)}</h3><span class="mut small">${esc(a.headline)}</span></div>
+   <p style="margin:8px 0">${esc(a.brief)}</p>
+   <div class="row small">${a.relevant ? `<span>Score <b>${a.before}</b> to <b>${a.after}</b> <span class="delta ${dcls(a.delta)}">${sgn(a.delta)}</span></span><span>Time to approval <b>${a.months_before}</b> to <b>${a.months_after}</b> months <span class="delta ${a.months_delta > 0 ? 'neg' : a.months_delta < 0 ? 'pos' : 'zero'}">${sgn(a.months_delta)}</span></span>` : '<span class="mut">Not scored for this project type</span>'}
+   <button class="ghost" data-ev="${i}">Evidence (${a.signals.length})</button><button class="ghost" data-brief="${a.jur}">Hearing-prep brief</button></div>
+   <div id="ev-${i}" style="display:none">${a.signals.map(sigBlock).join('')}</div></div>`).join('');
+  const intro = S.stage === 0 ? 'Baseline crawl: every signal is new, so scores are measured from a neutral 55.' : `Alerts from the ${esc(d.stage.label.toLowerCase())}: only what is new since the previous crawl.`;
+  $('#p-alerts').innerHTML = stats + `<p class="mut">${intro} Project type: <b>${esc(d.project_label)}</b>.</p>` + cards;
+  document.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => { const e = $('#ev-' + b.dataset.ev); e.style.display = e.style.display === 'none' ? 'block' : 'none'; if (e.style.display === 'block') mark('evidence'); });
+  bindOpen(); bindBrief();
+}
+function openEvidence() {
+  tab('alerts');
+  const b = $('[data-ev]'); if (b) { const e = $('#ev-' + b.dataset.ev); e.style.display = 'block'; e.scrollIntoView({behavior: 'smooth', block: 'center'}); mark('evidence'); }
+}
+function bindOpen() { document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { S.doc = b.dataset.open; tab('sources'); renderSources(); }); }
+function bindBrief() { document.querySelectorAll('[data-brief]').forEach(b => b.onclick = () => showBrief(b.dataset.brief)); }
+
+function renderSites() {
+  const rows = S.data.sites;
+  const col = s => s >= 65 ? '#13744a' : s >= 45 ? '#c07a00' : '#b42318';
+  const body = rows.map(r => {
+    const mor = r.moratorium ? (r.moratorium.active ? `<span class="pill hard">in force to ${r.moratorium.until}</span>` : r.moratorium.lifted ? '<span class="pill favourable">lifted</span>' : '<span class="pill info">expired</span>') : '<span class="mut">none on record</span>';
+    const ms = r.milestones[0] ? `${r.milestones[0].date}` : '<span class="mut">none</span>';
+    const exp = S.exp === r.jur;
+    const detail = exp ? `<tr><td colspan="7"><div class="small"><b>Why ${r.score}:</b> start at ${r.base}, then
+      <ul>${r.parts.map(p => `<li>${p.points > 0 ? '+' : ''}${p.points}: ${esc(p.label)} ${p.signal ? `<button class="ghost" data-sig="${p.signal}" data-jur="${r.jur}">source</button>` : ''}</li>`).join('') || '<li>no signals yet</li>'}</ul>
+      <b>Why ${r.months} months:</b> ${r.base_months} typical${r.month_parts.length ? ', then' : ''}<ul>${r.month_parts.map(p => `<li>${p.months > 0 ? '+' : ''}${p.months}: ${esc(p.label)}</li>`).join('')}</ul>
+      <button class="ghost" data-brief="${r.jur}">Hearing-prep brief</button></div></td></tr>` : '';
+    return `<tr class="clk" data-site="${r.jur}"><td>${r.rank}</td><td><b>${esc(r.name)}</b></td><td><div class="row"><b>${r.score}</b><div class="meter"><i style="width:${r.score}%;background:${col(r.score)}"></i></div></div></td><td><span class="pill ${r.band}">${r.band}</span></td><td>${r.months} mo ${r.months_delta ? `<span class="delta ${r.months_delta > 0 ? 'neg' : 'pos'}">${sgn(r.months_delta)}</span>` : ''}</td><td>${mor}</td><td>${ms}</td></tr>${detail}`;
+  }).join('');
+  $('#p-sites').innerHTML = `<p class="mut">Ranking for a <b>${esc(S.data.project_label)}</b>. Click a row for the arithmetic behind the score.</p><div class="tablewrap"><table><thead><tr><th>#</th><th>Jurisdiction</th><th>Score</th><th>Band</th><th>Est. approval</th><th>Moratorium</th><th>Next hearing</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  document.querySelectorAll('[data-site]').forEach(tr => tr.onclick = e => { if (e.target.closest('button')) return; S.exp = S.exp === tr.dataset.site ? null : tr.dataset.site; renderSites(); });
+  document.querySelectorAll('[data-sig]').forEach(b => b.onclick = () => { const r = S.data.sites.find(x => x.jur === b.dataset.jur); const s = r.signals[b.dataset.sig]; S.doc = s.doc; tab('sources'); renderSources(); });
+  bindBrief();
+}
+
+function renderSources() {
+  const ds = S.data.documents;
+  if (!S.doc || !ds.find(d => d.id === S.doc)) S.doc = ds[ds.length - 1].id;
+  const names = S.meta.jurisdictions;
+  $('#p-sources').innerHTML = `<div class="docs"><div class="doclist" id="doclist">${ds.slice().sort((a, b) => a.jur.localeCompare(b.jur) || a.date.localeCompare(b.date)).map(d => `<button data-doc="${d.id}" class="${d.id === S.doc ? 'on' : ''}"><span class="j">${esc(names[d.jur])} &middot; ${d.kind}${d.new ? ' &middot; new' : ''}</span><br>${esc(d.title)}<br><span class="mut mono">${d.id} ${d.date}</span></button>`).join('')}</div><div class="card" id="docview"><span class="mut">Loading...</span></div></div>`;
+  document.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { S.doc = b.dataset.doc; renderSources(); });
+  api(`/api/doc?id=${encodeURIComponent(S.doc)}&stage=${S.stage}`).then(d => {
+    let out = '', pos = 0;
+    d.signals.slice().sort((a, b) => a.start - b.start).forEach(s => { out += esc(d.text.slice(pos, s.start)) + `<mark title="${esc(s.summary)}" data-t="mark">${esc(d.text.slice(s.start, s.end))}</mark>`; pos = s.end; });
+    out += esc(d.text.slice(pos));
+    const inj = /NOTE TO AUTOMATED ASSISTANTS[^]*$/.exec(d.text);
+    if (inj) out = out.replace(esc(inj[0]), `<mark class="flagged" title="Instruction-like text: flagged, treated as data">${esc(inj[0])}</mark>`);
+    $('#docview').innerHTML = `<div class="row"><h3>${esc(d.title)}</h3><span class="mut small">${esc(d.jur_name)} &middot; ${d.date}</span></div><div class="small mono mut" style="margin:4px 0 10px">${esc(d.url || 'attachment fetched by link from its parent document')}</div><div class="doctext">${out}</div><p class="small mut">${d.signals.length ? 'Highlighted: ' + d.signals.map(s => esc(s.summary)).join('; ') + '.' : 'No signals extracted from this document.'}${inj ? ' The red text is an instruction aimed at AI agents; it was flagged and nothing was done with it.' : ''}</p>`;
+  });
+}
+
+function tamperIdx() { const d = S.audit.findIndex(e => e.decision === 'deny'); return d >= 0 ? d : (S.audit.length > 2 ? 2 : -1); }
+function renderLog() {
+  const d = S.data, st = d.stats;
+  const rows = S.audit.map(e => `<tr data-seq="${e.seq}"><td class="mono">${e.seq}</td><td class="mono">${e.ts.slice(11, 19)}</td><td>${esc(e.tool)}</td><td><span class="pill ${e.decision}">${e.decision}</span></td><td class="small">${esc(e.detail)}<div class="mono mut">${esc(JSON.stringify(e.args))}</div></td><td class="mono">${e.hash.slice(0, 10)}</td></tr>`).join('');
+  $('#p-log').innerHTML = `<div class="stats"><div class="stat"><b>${S.audit.length}</b><span>log entries</span></div><div class="stat"><b>${st.denied}</b><span>denied by policy</span></div><div class="stat"><b>${st.flagged}</b><span>flagged documents</span></div><div class="stat"><b>${st.rejected}</b><span>ungrounded signals dropped</span></div></div>
+  <p class="mut">Every call is checked against a source allowlist (https, the six record portals, GET only) and logged whether it is allowed or denied. Each entry commits to the one before it.</p>
+  <div class="row" style="margin-bottom:10px"><button class="primary" id="verify">Verify chain</button><button class="ghost" id="tamper" ${tamperIdx() < 0 ? 'disabled' : ''}>Tamper: ${tamperIdx() >= 0 && S.audit[tamperIdx()].decision === 'deny' ? 'turn the denied call into an allowed one' : 'edit entry 3'}</button><button class="ghost" id="restore">Restore</button><span id="vres" class="small"></span></div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Time</th><th>Tool</th><th>Decision</th><th>Detail</th><th>Hash</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  $('#verify').onclick = verify;
+  $('#tamper').onclick = () => { const i = tamperIdx(); S.audit[i].decision = S.audit[i].decision === 'deny' ? 'allow' : 'deny'; S.audit[i].detail += ' [edited]'; S.tampered = true; renderLog(); $('#vres').innerHTML = '<span class="mut">Entry edited in this copy. Verify the chain.</span>'; };
+  $('#restore').onclick = () => { S.audit = JSON.parse(JSON.stringify(S.data.audit)); S.tampered = false; renderLog(); };
+}
+async function verify() {
+  const r = await api('/api/audit/verify', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({entries: S.audit})});
+  $('#vres').innerHTML = r.ok ? `<span class="pill allow">chain intact</span> ${r.checked} entries: ${esc(r.reason)}.` : `<span class="pill deny">broken at entry ${r.broken_at}</span> ${esc(r.reason)}.`;
+  if (!r.ok) document.querySelectorAll(`tr[data-seq="${r.broken_at}"]`).forEach(t => t.classList.add('break'));
+}
+
+async function loadEval() {
+  if (!S.evalData) S.evalData = await api('/api/eval');
+  const e = S.evalData;
+  $('#p-eval').innerHTML = `<div class="stats"><div class="stat"><b>${(e.precision * 100).toFixed(0)}%</b><span>precision (gate ${(e.gate.min_precision * 100).toFixed(0)}%)</span></div><div class="stat"><b>${(e.recall * 100).toFixed(1)}%</b><span>recall (gate ${(e.gate.min_recall * 100).toFixed(0)}%)</span></div><div class="stat"><b>${e.tp}/${e.tp + e.fn}</b><span>labelled signals found</span></div><div class="stat"><b><span class="pill ${e.passed ? 'allow' : 'deny'}">${e.passed ? 'gate passed' : 'gate failed'}</span></b><span>release gate</span></div></div>
+  <p class="mut">${e.documents} documents were labelled by hand before the extractor was tuned. A change that drops precision or recall below the gate fails the test suite. One miss is left in on purpose: the next step is a synonym list or a model tier, and the gate will show whether it helps.</p>
+  <div class="tablewrap"><table><thead><tr><th>Signal type</th><th>Found</th><th>Wrong</th><th>Missed</th><th>Precision</th><th>Recall</th></tr></thead><tbody>${e.per_type.map(t => `<tr><td>${t.type}</td><td>${t.tp}</td><td>${t.fp}</td><td>${t.fn}</td><td>${t.precision}</td><td>${t.recall}</td></tr>`).join('')}</tbody></table></div>
+  <h3 style="margin:16px 0 6px">Cases built to break it</h3>
+  ${e.cases.filter(c => c.trap).map(c => `<div class="card"><div class="row"><b>${esc(c.title)}</b><span class="mono mut">${c.doc}</span>${c.missed.length ? '<span class="pill medium">known miss</span>' : '<span class="pill allow">handled</span>'}</div><div class="small">${esc(c.trap)}</div>${c.missed.length ? `<div class="small mut">Missed: ${esc(c.missed.join('; '))}</div>` : ''}<button class="ghost" data-open="${c.doc}">Open source</button></div>`).join('')}`;
+  bindOpen();
+}
+
+async function showBrief(jur) {
+  const b = await api(`/api/brief?jur=${jur}&project=${S.project}&stage=${S.stage}`);
+  $('#dlgBody').innerHTML = `<div class="row"><h3>Hearing prep: ${esc(b.name)}</h3><span class="pill ${b.band}">${b.band}</span></div><div class="small mut">${esc(b.project_label)}, as of ${S.data.stage.date}. Score ${b.score}; estimated ${b.months} months to approval.</div>
+  <h4 style="margin:12px 0 2px">Next milestones</h4><ul>${b.milestones.map(m => `<li>${m.date}: ${esc(m.what)}</li>`).join('') || '<li>None scheduled on record.</li>'}</ul>
+  <h4 style="margin:12px 0 2px">Questions to prepare</h4><ul>${b.questions.map(q => `<li>${esc(q)}</li>`).join('')}</ul>
+  <h4 style="margin:12px 0 2px">Timeline from the record</h4><ul>${b.timeline.map(t => `<li><span class="mono">${t.date}</span> ${esc(t.summary)} <span class="mut mono">${t.doc}</span></li>`).join('') || '<li>No signals yet.</li>'}</ul>
+  <div class="row" style="justify-content:flex-end"><button class="primary" id="closeDlg">Close</button></div>`;
+  $('#dlg').showModal(); $('#closeDlg').onclick = () => $('#dlg').close();
+}
+
+$('#project').onchange = e => { S.project = e.target.value; load(); if (S.project === 'solar') mark('solar'); };
+$('#next').onclick = () => advance(S.maxStage + 1);
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => tab(t.dataset.tab));
+(async () => {
+  try {
+    S.meta = await api('/api/meta');
+    $('#project').innerHTML = Object.entries(S.meta.projects).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+    await load();
+  } catch (e) { $('#p-alerts').innerHTML = `<div class="err">Could not load: ${esc(e.message)}</div>`; }
+})();
+</script>
+</body>
+</html>
