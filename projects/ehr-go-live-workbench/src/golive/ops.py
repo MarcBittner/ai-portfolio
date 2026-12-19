@@ -75,7 +75,7 @@ def tickets(ctx: Context) -> list[dict]:
     p = ctx.p
     defs = {
         "lakeshore": [
-            ("LKS-1", "Patients are told their colonoscopy is at 4 AM", "Front desk lead", "Normalize",
+            ("LKS-1", "Appointments are read back six hours early", "Front desk lead", "Normalize",
              lambda c: [r for r in c.siu if r["truth"].get("start_utc") and r["r"]["normalized"]["start_utc"] != r["truth"]["start_utc"]],
              {"interface_tz": "America/Chicago"}, "S2",
              "The scheduling system sends times as clinic-local clock time with no time zone attached. The interface assumed UTC, so every time was moved by six hours.",

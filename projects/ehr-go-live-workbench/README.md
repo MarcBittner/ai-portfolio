@@ -10,7 +10,7 @@ A deployment engineer's workbench for putting an AI phone agent into a medical p
 
 1. **Overview.** Pick a practice (Lakeshore Digestive Health to start) and press the guided walk.
 2. **Scope.** Appointment types, payer rules, and the questions to ask on a scoping call.
-3. **Connect.** 3 of 33 messages are handled correctly. Click one: the trace shows the Normalize stage reading `202612280900` as UTC, so a 9 AM colonoscopy lands at 3 AM. Edit the message in the box and send it through the same pipeline (delete SCH-2 and get an `ACK AE` with an `ERR` segment).
+3. **Connect.** 3 of 33 messages are handled correctly. Click one: the trace shows the Normalize stage reading `202612280900` as UTC, so a 9 AM procedure lands at 3 AM. Edit the message in the box and send it through the same pipeline (delete SCH-2 and get an `ACK AE` with an `ERR` segment).
 4. **Rehearse.** Six scripted patient calls. S2 fails because the agent reads the visit back at the wrong hour; S6 fails because a colonoscopy was booked with no prior-authorization task. Every tool call is shown.
 5. **Debug.** Two field tickets. Press **Apply fix and replay**; the evidence line goes from "28 of 28 messages affected" to "no message is affected".
 6. **Go live.** All blocking checks green, then the go-live record (evidence, config changes, rollout plan, owners). **Run the self-test** for eight invariants checked live.
