@@ -894,5 +894,6 @@
  "ehr-go-live-workbench": "https://ehr-go-live-workbench.demo.tanglement.ai",
  "kyb-spreading-desk": "https://kyb-spreading-desk.demo.tanglement.ai",
  "legal-intake-rls-crm": "https://legal-intake-rls-crm.demo.tanglement.ai",
- "therapy-practice-claims-desk": "https://therapy-practice-claims-desk.demo.tanglement.ai"
+ "therapy-practice-claims-desk": "https://therapy-practice-claims-desk.demo.tanglement.ai",
+ "kube-oncall-desk": "https://kube-oncall-desk.demo.tanglement.ai"
 }

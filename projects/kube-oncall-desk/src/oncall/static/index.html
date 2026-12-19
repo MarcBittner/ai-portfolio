@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On-call desk: a Kubernetes support shift, simulated</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#121826;--mute:#5b6577;--line:#dde2ea;--acc:#2f5bea;--acc2:#e8eefe;--red:#c62839;--red2:#fdeaec;--amb:#a15c00;--amb2:#fff3dc;--grn:#17794a;--grn2:#e3f5ec;--term:#0e1522;--termink:#d6e2f5}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+code,pre,.mono,.term,.term .ln{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header{background:#101728;color:#e9eefb;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.brand i{width:10px;height:10px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.2)}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav button{background:none;border:0;color:#b5c1dc;padding:6px 12px;border-radius:8px}
+nav button.on{background:#223055;color:#fff}
+.clock{display:flex;gap:8px;align-items:center;font-size:13px}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:#223055;color:#cdd8f2}
+.chip.sev1{background:var(--red2);color:var(--red)}.chip.sev2{background:var(--amb2);color:var(--amb)}.chip.sev3{background:#e8ebf1;color:#45506a}
+.chip.open{background:var(--red2);color:var(--red)}.chip.mitigated{background:var(--amb2);color:var(--amb)}.chip.resolved{background:var(--grn2);color:var(--grn)}
+.chip.cloud{background:var(--acc2);color:#2243b5}
+.ghost{background:transparent;border:1px solid #3a4a73;color:#cdd8f2;border-radius:8px;padding:5px 10px;font-size:13px}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 20px 60px}
+.intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+.intro h1{margin:0 0 6px;font-size:26px;line-height:1.2}
+.intro .lead{color:#2c3547;max-width:880px;margin:0 0 16px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cols>div{background:#f8f9fc;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cols h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute)}
+.cols ul{margin:0;padding-left:18px}.cols li{margin:3px 0;font-size:14px}
+.cta{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:9px 16px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#fff;color:var(--red);border:1px solid #efb7be}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.fine{color:var(--mute);font-size:12.5px}
+.coach{position:sticky;top:0;z-index:5;background:#fff;border:1px solid #b9c9fb;border-left:5px solid var(--acc);border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 14px rgba(20,40,120,.1)}
+.coach .n{font-weight:700;color:var(--acc);white-space:nowrap}
+.coach .t{flex:1;min-width:220px}
+.coach .bar{display:flex;gap:3px;width:100%}
+.coach .bar i{height:4px;flex:1;background:#dde4f8;border-radius:2px}.coach .bar i.d{background:var(--acc)}
+.desk{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+.queue{display:flex;flex-direction:column;gap:8px}
+.qh{display:flex;justify-content:space-between;align-items:baseline}
+.qh h2{margin:0;font-size:15px}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;width:100%;color:inherit}
+.tk:hover{border-color:#9fb4f5}.tk.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(47,91,234,.15)}
+.tk .r1{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.tk .ti{font-weight:600;font-size:14px;line-height:1.3}
+.tk .cu{color:var(--mute);font-size:13px}
+.tk .sla{font-size:12px;margin-top:4px;color:var(--mute)}.tk .sla.late{color:var(--red);font-weight:600}.tk .sla.ok{color:var(--grn);font-weight:600}
+.bench{background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+.bh{padding:16px 18px;border-bottom:1px solid var(--line)}
+.bh h2{margin:6px 0 4px;font-size:20px;line-height:1.25}
+.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.health{margin-top:10px;border-radius:9px;padding:8px 12px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.health.bad{background:var(--red2);color:#7d1522}.health.good{background:var(--grn2);color:#0f5a36}
+.health b{white-space:nowrap}
+details.msg{margin-top:10px}details.msg summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:600}
+blockquote{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--line);color:#2c3547;background:#fafbfd;border-radius:0 8px 8px 0}
+.tabs{display:flex;gap:2px;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+.pane{padding:16px 18px}
+.term{background:var(--term);color:var(--termink);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;max-height:380px;overflow:auto}
+.term .cmd{color:#8ab4ff;margin-top:8px}.term .cmd:first-child{margin-top:0}
+.term .ln{white-space:pre;display:block;padding:0 4px;border-radius:3px}
+.term .ln.hl{background:rgba(250,190,60,.2);color:#ffe3a1;box-shadow:inset 3px 0 0 #fabe3c}
+.term .err{color:#ff9aa5;white-space:pre-wrap}
+.cmdline{display:flex;gap:8px;margin:10px 0}
+.cmdline input{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px ui-monospace,Menlo,monospace}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chips button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:13px}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+.hint{color:var(--mute);font-size:13px;margin:0 0 8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff}
+.card.good{border-color:#a5dcc0;background:#f6fcf9}.card.bad{border-color:#f0b8bf;background:#fffafa}.card.warn{border-color:#f0d493;background:#fffcf3}
+.card h4{margin:0 0 4px;font-size:15px}
+pre.cmdblock{background:#f1f4fa;border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+table.diff{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed;overflow-wrap:anywhere}
+table.diff td:nth-child(2),table.diff th:nth-child(2){width:96px}
+.tag{white-space:nowrap}
+table.diff td,table.diff th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.diff th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute)}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}.tag.y{background:var(--grn2);color:var(--grn)}.tag.n{background:#eceff5;color:#55607a}
+.ev a{display:inline-block;margin:2px 6px 2px 0;font-size:12.5px;color:var(--acc);cursor:pointer;text-decoration:underline}
+.act{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.act .l{min-width:0;flex:1}
+.outcome{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:14px}
+.outcome.fixed{background:var(--grn2);color:#0f5a36}.outcome.no-change{background:var(--amb2);color:#6b3c00}.outcome.blocked{background:var(--red2);color:#7d1522}
+textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:14px/1.5 system-ui,sans-serif;resize:vertical}
+.chk{list-style:none;margin:8px 0;padding:0}.chk li{margin:3px 0;font-size:14px}
+.chk .ok{color:var(--grn)}.chk .no{color:var(--red)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #eef0f5;font-size:14px}
+.tl time{color:var(--mute);font:12.5px ui-monospace,monospace;min-width:44px;padding-top:2px}
+.pagecard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.pagecard h2{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fbrow{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbn{min-width:54px;text-align:center;background:var(--acc2);color:#2243b5;border-radius:10px;padding:6px 4px;font-weight:700;line-height:1.1}
+.fbn small{display:block;font-weight:500;font-size:11px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101728;color:#fff;padding:9px 16px;border-radius:9px;font-size:14px;z-index:9;max-width:90vw}
+.empty{color:var(--mute);padding:26px;text-align:center}
+.hide{display:none!important}
+@media (max-width:900px){
+ .cols,.grid2{grid-template-columns:1fr}
+ .desk{grid-template-columns:1fr}
+ .queue{flex-direction:row;overflow-x:auto;padding-bottom:6px}.queue .qh{display:none}
+ .tk{min-width:250px;width:250px}
+ .intro h1{font-size:21px}.intro{padding:16px}
+ .bh,.pane{padding:12px}
+ header{padding:10px 12px}.wrap{padding:12px}
+ .act{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i> On-call desk <span class="fine" style="color:#8ea0c9">Kubernetes support shift</span></div>
+  <nav id="nav">
+    <button data-v="desk" class="on">Queue</button>
+    <button data-v="handoff">Shift handoff</button>
+    <button data-v="feedback">Engineering feedback</button>
+    <button data-v="how">How it works</button>
+  </nav>
+  <div class="clock"><span class="chip" id="clock">09:15 ET</span><span class="chip">On-call: you</span><button class="ghost" id="reset">Reset shift</button></div>
+</header>
+<div class="wrap">
+  <section class="intro" id="intro">
+    <h1>A DevOps support shift, simulated end to end</h1>
+    <p class="lead">Porter runs customers' apps on Kubernetes inside the customers' own AWS, GCP and Azure accounts. The DevOps Support Engineer is the person on call, Eastern time, when one of those clusters misbehaves: read the evidence, fix it with minimal downtime, explain it plainly, and feed the lesson back to engineering. This desk is that job in a box. Seven synthetic customer tickets, each backed by a simulated cluster you can inspect and change.</p>
+    <div class="cols">
+      <div><h3>What the posting asks</h3><ul>
+        <li>Troubleshoot Kubernetes, Helm and Docker, minimal downtime</li>
+        <li>Advise on AWS, GCP and Azure</li>
+        <li>Talk to technical users, juggle several at once</li>
+        <li>Relay feedback to engineering; be on call in ET</li></ul></div>
+      <div><h3>Where you see it here</h3><ul>
+        <li>Real kubectl, helm and aws evidence per ticket; a read-only console</li>
+        <li>EKS, GKE and AKS tickets: IAM trust, node-group ceilings, probes, Helm locks</li>
+        <li>A reply checklist that blocks vague answers</li>
+        <li>SLA clock, queue triage, shift handoff, feedback board</li></ul></div>
+      <div><h3>It is not a mock-up</h3><ul>
+        <li>Code diagnoses from the evidence and cites the exact lines</li>
+        <li>A wrong fix leaves the cluster broken and says so</li>
+        <li>Guardrails refuse dangerous fixes</li>
+        <li>Synthetic data. Nothing is sent anywhere.</li></ul></div>
+    </div>
+    <div class="cta"><button class="btn" id="startWalk">Start the 2-minute guided walk</button><button class="btn sec" id="hideIntro">Explore on my own</button>
+      <span class="fine">Independent portfolio project built for the Porter DevOps Support Engineer posting; not affiliated with Porter.</span></div>
+  </section>
+
+  <div class="coach hide" id="coach"><span class="n" id="coachN"></span><span class="t" id="coachT"></span><button class="btn" id="coachGo">Show me</button><button class="btn sec" id="coachX">Exit walk</button><div class="bar" id="coachBar"></div></div>
+
+  <div id="v-desk" class="desk">
+    <aside class="queue" id="queue"></aside>
+    <section class="bench" id="bench"><div class="empty">Select a ticket from the queue.</div></section>
+  </div>
+  <div id="v-handoff" class="pagecard hide"><h2>Shift handoff</h2><p class="fine">Generated from the state of every ticket. This is what the next on-call engineer reads.</p><pre class="cmdblock" id="handoffMd" style="font-size:13px"></pre><button class="btn sec" id="copyHandoff">Copy to clipboard</button></div>
+  <div id="v-feedback" class="pagecard hide"><h2>Relayed to engineering</h2><p class="fine">Tickets you relayed from the Reply tab land here with how often the same class of problem has come up. The 30-day counts before your first relay are synthetic.</p><div id="fbList"></div></div>
+  <div id="v-how" class="pagecard hide"></div>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let SID=localStorage.getItem("oncall-sid");
+if(!SID){SID="s"+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("oncall-sid",SID)}
+async function api(path,method="GET",body){
+  const r=await fetch(path,{method,headers:{"X-Session":SID,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({error:"bad response"}));
+  if(!r.ok&&!j.error)j.error="request failed";
+  return j;
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add("hide"),3800)}
+
+const S={walkDone:new Set(),state:null,sel:null,t:null,tab:"evidence",scroll:{},view:"desk",walk:false,hl:{}};
+const WALK_TICKET="T-1041";
+
+function slaText(x){
+  if(x.mitigated_in_min!=null)return `<span class="sla ${x.within_sla?"ok":"late"}">Mitigated in ${x.mitigated_in_min} min (target ${x.sla_min})</span>`;
+  if(x.status==="resolved")return "";
+  const d=x.due_in_min;return `<span class="sla ${d<0?"late":""}">${d<0?`Over target by ${-d} min`:`Target in ${d} min (${x.due} ET)`}</span>`;
+}
+function renderQueue(){
+  const st=S.state;$("#clock").textContent=st.now+" ET";
+  $("#queue").innerHTML=`<div class="qh"><h2>Queue</h2><span class="fine">${st.counts.open} open, ${st.counts.mitigated} mitigated, ${st.counts.resolved} resolved</span></div>`+
+   st.tickets.map(x=>`<button class="tk ${S.sel===x.id?"sel":""}" data-id="${x.id}"><div class="r1"><span class="chip sev${x.sev}">SEV ${x.sev}</span><span class="chip cloud">${x.cloud}</span><span class="chip ${x.status}">${x.status}</span><span class="fine mono">${x.id}</span></div><div class="ti">${esc(x.title)}</div><div class="cu">${esc(x.customer)} &middot; opened ${x.created} ET</div>${slaText(x)}</button>`).join("");
+  $$("#queue .tk").forEach(b=>b.onclick=()=>selectTicket(b.dataset.id));
+}
+async function refreshState(){S.state=await api("/api/state");renderQueue();renderWalk()}
+async function selectTicket(id,tab){
+  S.sel=id;S.t=await api("/api/ticket/"+id);if(tab)S.tab=tab;else if(!S.t.triaged&&S.tab==="reply")S.tab="evidence";
+  if(!S.scroll[id])S.scroll[id]=[];
+  if(!S.scroll[id].length)await runCmd("kubectl get pods",true);
+  renderQueue();renderBench();renderWalk();
+}
+function applyTicket(t){S.t=t;refreshState().then(()=>{renderBench()})}
+
+function hlSet(){
+  const s=new Set();
+  if(S.t&&S.t.triage)for(const f of S.t.triage.findings)if(f.matched)for(const r of f.refs)s.add(r.section+":"+r.line);
+  return s;
+}
+function renderBench(){
+  const t=S.t;if(!t){return}
+  const h=t.health;
+  $("#bench").innerHTML=`
+  <div class="bh">
+    <div class="meta"><span class="chip sev${t.sev}">SEV ${t.sev}</span><span class="chip cloud">${t.cloud}</span><span class="chip ${t.status}">${t.status}</span><span class="fine mono">${t.id} &middot; ${esc(t.cluster)}</span></div>
+    <h2>${esc(t.title)}</h2>
+    <div class="fine">${esc(t.customer)} &middot; ${esc(t.contact)} &middot; opened ${t.created} ET &middot; ${slaText(t).replace(/<[^>]+>/g,"")}</div>
+    <div class="health ${h.ok?"good":"bad"}" id="health"><b>${h.ok?"Cluster healthy":"Cluster unhealthy"}</b><span>${esc(h.summary)}</span></div>
+    <details class="msg" ${S.t.log.length<=1?"open":""}><summary>Customer message</summary><blockquote>${esc(t.message)}</blockquote></details>
+  </div>
+  <div class="tabs" id="tabs">${[["evidence","Evidence"],["diagnosis","Diagnosis"],["fix","Fix"],["reply","Reply and feedback"],["timeline","Timeline"]].map(([k,l])=>`<button data-t="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</div>
+  <div class="pane" id="pane"></div>`;
+  $$("#tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;renderBench()});
+  ({evidence:paneEvidence,diagnosis:paneDiagnosis,fix:paneFix,reply:paneReply,timeline:paneTimeline})[S.tab]();
+}
+
+/* ---------- evidence + console ---------- */
+async function runCmd(cmd,quiet){
+  const r=await api(`/api/ticket/${S.sel}/console`,"POST",{command:cmd});
+  S.scroll[S.sel].push({cmd,ok:r.ok,section:r.section,lines:r.output||[]});
+  S.consoleRan=true;
+  if(!quiet){renderBench();renderWalk()}
+}
+function paneEvidence(){
+  const t=S.t,hl=hlSet();
+  const chips=t.sections.map(s=>`<button data-cmd="${esc(s.cmd.replace(/ -n \S+/,""))}" title="${esc(s.cmd)}">${esc(s.title)}</button>`).join("");
+  const out=S.scroll[S.sel].map(e=>`<div class="cmd">$ ${esc(e.cmd)}</div>`+(e.ok?e.lines.map((l,i)=>`<span class="ln ${hl.has(e.section+":"+i)?"hl":""}">${esc(l)||" "}</span>`).join(""):`<div class="err">${e.lines.map(esc).join("\n")}</div>`)).join("");
+  $("#pane").innerHTML=`<p class="hint">Read-only console against the simulated cluster. Click a source, or type a command (<code>kubectl get events</code>, <code>kubectl logs &lt;pod&gt;</code>, <code>helm history &lt;release&gt;</code>). ${t.triage?"Highlighted lines are the evidence the diagnosis cites.":""}</p>
+  <div class="chips" id="chips">${chips}</div>
+  <div class="term" id="term">${out}</div>
+  <form class="cmdline" id="cmdform"><input id="cmdin" autocomplete="off" spellcheck="false" placeholder="kubectl get events" aria-label="command"><button class="btn" type="submit">Run</button><button class="btn sec" type="button" id="clr">Clear</button></form>`;
+  $$("#chips button").forEach(b=>b.onclick=()=>runCmd(b.dataset.cmd));
+  $("#cmdform").onsubmit=e=>{e.preventDefault();const v=$("#cmdin").value.trim();if(v)runCmd(v)};
+  $("#clr").onclick=()=>{S.scroll[S.sel]=[];renderBench()};
+  const term=$("#term");term.scrollTop=S.focusLine?0:term.scrollHeight;
+  if(S.focusLine){const el=term.querySelector(".ln.hl");if(el)el.scrollIntoView({block:"center"});S.focusLine=false}
+}
+
+/* ---------- diagnosis ---------- */
+async function doTriage(){applyTicket(await api(`/api/ticket/${S.sel}/triage`,"POST"));S.tab="diagnosis"}
+function paneDiagnosis(){
+  const t=S.t;
+  if(!t.triaged){$("#pane").innerHTML=`<div class="card"><h4>Triage reads the evidence and tests every known cause</h4><p class="hint">Ten rules run against the pods, events, logs, Helm history and cloud readouts shown in Evidence. Each either matches with the lines that triggered it, or is ruled out with a reason. Reading the evidence and running this costs shift time (4 simulated minutes).</p><button class="btn" id="triageBtn">Run triage</button></div>`;$("#triageBtn").onclick=doTriage;return}
+  const g=t.triage;
+  const top=g.findings.find(f=>f.id===g.top);
+  $("#pane").innerHTML=`<div class="card good"><div class="meta"><span class="chip resolved">Diagnosis</span><span class="chip">${esc(g.family)}</span><span class="chip">${esc(g.confidence)} confidence</span></div>
+   <h4 style="margin-top:8px;font-size:18px">${esc(g.headline)}</h4><p style="margin:4px 0"><b>Recommended:</b> ${esc(g.fix_text)}</p>
+   <div class="ev"><span class="fine">Evidence:</span> ${top.refs.map(r=>`<a data-sec="${esc(r.section)}" data-line="${r.line}" title="open in console">${esc(r.section.split(':')[0])}: ${esc(r.text.slice(0,64))}</a>`).join("")}</div>
+   <p class="fine" style="margin-bottom:0">Next: try a fix in the Fix tab. The recommendation names the cause; it does not run anything.</p></div>
+   <h4>Every cause considered</h4>
+   <table class="diff"><tr><th>Cause</th><th>Result</th><th>Why</th></tr>${g.findings.map(f=>`<tr><td>${esc(f.title)}<div class="fine">${esc(f.family)}</div></td><td><span class="tag ${f.matched?"y":"n"}">${f.matched?"matched":"ruled out"}</span></td><td>${f.matched?esc(Object.entries(f.facts).filter(([k,v])=>v!==null&&v!==""&&!Array.isArray(v)).map(([k,v])=>k+"="+v).join(", ")):esc(f.ruled_out)}</td></tr>`).join("")}</table>`;
+  $$(".ev a").forEach(a=>a.onclick=async()=>{const sec=S.t.sections.find(s=>s.id===a.dataset.sec);if(sec){S.scroll[S.sel]=[];await runCmd(sec.cmd.replace(/ -n \S+/,""),true);S.tab="evidence";S.focusLine=true;renderBench()}});
+}
+
+/* ---------- fix ---------- */
+function paneFix(){
+  const t=S.t,done=Object.fromEntries(t.actions_done.map(a=>[a.id,a]));
+  const hint=t.triaged?`<div class="card good"><b>Diagnosis says:</b> ${esc(t.triage.fix_text)}</div>`:`<p class="hint">Tip: run triage first. Every option below is something an engineer might plausibly try; not all of them work.</p>`;
+  $("#pane").innerHTML=hint+t.actions.map(a=>{const d=done[a.id];return `<div class="card"><div class="act"><div class="l"><h4>${esc(a.label)}</h4><pre class="cmdblock">${esc(a.cmd)}</pre></div><button class="btn ${t.status!=="open"?"sec":""}" data-a="${a.id}" ${t.status!=="open"?"disabled":""}>${t.status!=="open"?(d?"Applied":"Locked"):(d?"Apply again":"Apply")}</button></div>${d?`<div class="outcome ${d.outcome}"><b>${{fixed:"Fixed",["no-change"]:"No change",blocked:"Refused by guardrail"}[d.outcome]}.</b> ${esc(d.result)}${d.health?`<div class="fine" style="color:inherit;opacity:.85">Cluster now: ${esc(d.health)}</div>`:""}</div>`:""}</div>`}).join("")+(t.status!=="open"?`<p class="fine">Mitigated. Next: Reply and feedback.</p>`:"");
+  $$("#pane [data-a]").forEach(b=>b.onclick=()=>doAction(b.dataset.a));
+}
+async function doAction(id){const r=await api(`/api/ticket/${S.sel}/action`,"POST",{action:id});if(r.error)toast(r.error);applyTicket(r)}
+
+/* ---------- reply + feedback ---------- */
+let lintTimer;
+function paneReply(){
+  const t=S.t;
+  if(t.status==="open"){$("#pane").innerHTML=`<div class="empty">The reply states what was changed, so mitigate the incident first (Fix tab).</div>`;return}
+  const fb=t.feedback;
+  const reply=t.reply===null?`<div class="card"><p class="hint">Draft a reply from the diagnosis and what you changed. You can edit it; approval needs every checklist item to pass.</p><button class="btn" id="draftBtn">Draft reply from diagnosis</button></div>`:
+   `<textarea id="rtext" ${t.reply_sent?"readonly":""}>${esc(t.reply)}</textarea><ul class="chk" id="lint">${lintHtml(t.lint)}</ul>
+    <div class="cta" style="margin-top:6px">${t.reply_sent?`<span class="chip resolved">Approved and marked sent (nothing is actually sent)</span>`:`<button class="btn" id="approve">Approve and mark sent</button>`}</div>`;
+  $("#pane").innerHTML=`<h4 style="margin-top:0">Customer reply to ${esc(t.contact)}</h4>${reply}
+   <h4>Relay to engineering</h4><div class="card ${t.feedback_sent?"good":""}"><b>${esc(fb.title)}</b> <span class="chip">${esc(fb.category)}</span><p class="hint" style="margin:6px 0">${esc(fb.detail)}</p>${t.feedback_sent?`<span class="chip resolved">Relayed. See Engineering feedback.</span>`:`<button class="btn sec" id="relay">Relay to engineering</button>`}</div>`;
+  if($("#draftBtn"))$("#draftBtn").onclick=async()=>applyTicket(await api(`/api/ticket/${S.sel}/draft`,"POST"));
+  if($("#rtext")&&!t.reply_sent)$("#rtext").oninput=()=>{clearTimeout(lintTimer);lintTimer=setTimeout(async()=>{const r=await api(`/api/ticket/${S.sel}/reply`,"POST",{text:$("#rtext").value,approve:false});if(r.lint){S.t.lint=r.lint;S.t.reply=$("#rtext").value;$("#lint").innerHTML=lintHtml(r.lint)}},250)};
+  if($("#approve"))$("#approve").onclick=async()=>{const r=await api(`/api/ticket/${S.sel}/reply`,"POST",{text:$("#rtext").value,approve:true});if(r.error)toast(r.error);if(r.id)applyTicket(r)};
+  if($("#relay"))$("#relay").onclick=async()=>{const r=await api(`/api/ticket/${S.sel}/feedback`,"POST");if(r.error)toast(r.error);else{toast("Relayed to engineering");applyTicket(r)}};
+}
+const lintHtml=l=>l.map(c=>`<li class="${c.ok?"ok":"no"}">${c.ok?"&#10003;":"&#10007;"} ${esc(c.label)}${c.ok?"":` <span class="fine">- ${esc(c.hint)}</span>`}</li>`).join("");
+
+function paneTimeline(){$("#pane").innerHTML=`<ul class="tl">${S.t.log.map(x=>`<li><time>${x.time}</time><span>${esc(x.text)}</span></li>`).join("")}</ul><p class="fine">Simulated shift time advances when you triage, apply a fix or send a reply. Reading evidence is free.</p>`}
+
+/* ---------- other views ---------- */
+async function showView(v){
+  S.view=v;$$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  for(const k of ["desk","handoff","feedback","how"])$("#v-"+k).classList.toggle("hide",k!==v);
+  if(v==="handoff")$("#handoffMd").textContent=(await api("/api/handoff")).markdown;
+  if(v==="feedback"){await refreshState();const b=S.state.feedback;$("#fbList").innerHTML=b.length?b.map(r=>`<div class="fbrow"><div class="fbn">${r.count}<small>in 30 days</small></div><div><b>${esc(r.title)}</b> <span class="chip">${esc(r.category)}</span><div class="fine">From ${r.ticket}, ${esc(r.customer)}. ${r.prior} earlier tickets (synthetic) plus this one.</div><div>${esc(r.detail)}</div></div></div>`).join(""):`<div class="empty">Nothing relayed yet. Open a ticket, run triage, then relay from the Reply tab.</div>`}
+  if(v==="how")renderHow();
+}
+function renderHow(){
+  $("#v-how").innerHTML=`<h2>How it works</h2>
+  <div class="grid2"><div>
+  <h3>The cluster is simulated, the reasoning is not</h3>
+  <p>Each ticket is a small spec (what the customer's cluster is configured to do). A pure function renders it into the artefacts an on-call engineer reads: <code>kubectl get pods</code>, events, logs, <code>describe</code>, <code>top</code>, Helm history, node-group, quota and IAM readouts. Applying a fix mutates the spec and the cluster is rendered again, so a fix that misses the cause leaves the same evidence.</p>
+  <h3>Diagnosis is rules over evidence</h3>
+  <p>Ten rules read the rendered output only, never the hidden spec. A rule returns the exact lines that fired it, or a reason it was ruled out. Code decides the diagnosis and every number; the reply draft is a template filled from the facts the rule extracted, then checked by a six-point checklist before approval.</p>
+  <h3>Guardrails</h3><p>Some tempting fixes are refused: inline secrets, removing memory limits or probes, deleting another team's workload, <code>helm uninstall</code> on a release with a volume, admin policies on node roles. The refusal and its reason are logged on the ticket.</p>
+  </div><div>
+  <h3>Trade-offs</h3><ul>
+  <li><b>No model in the loop.</b> Deterministic, offline, reproducible, and every claim cites a line. The cost is coverage: ten rules, seven scenarios. A model could draft prose, but it should not decide root cause.</li>
+  <li><b>Simulated cluster, not kind or k3s.</b> It runs on a 96 MB free container with no privileges. The cost is fidelity; the evidence is written to match real kubectl output, not captured from one.</li>
+  <li><b>Per-visitor state in memory.</b> Your shift is yours and resets on restart. Capped sessions with expiry; no database.</li>
+  <li><b>Stdlib only.</b> One small server, no framework, so the demo has nothing to patch.</li></ul>
+  <h3>Cases</h3><table class="diff"><tr><th>Ticket</th><th>Cloud</th><th>Cause</th></tr>
+  <tr><td>T-1041</td><td>GCP</td><td>Readiness probe on the wrong port</td></tr><tr><td>T-1042</td><td>AWS</td><td>Env group renamed, required variable gone</td></tr>
+  <tr><td>T-1043</td><td>GCP</td><td>OOMKilled under a 256Mi limit</td></tr><tr><td>T-1044</td><td>AWS</td><td>Image tag never pushed</td></tr>
+  <tr><td>T-1045</td><td>AWS</td><td>Node group at max, autoscaler blocked</td></tr><tr><td>T-1046</td><td>Azure</td><td>Helm release stuck in pending-upgrade</td></tr>
+  <tr><td>T-1047</td><td>AWS</td><td>IRSA trust copied from staging</td></tr></table>
+  </div></div>`;
+}
+
+/* ---------- guided walk ---------- */
+const STEPS=[
+ {t:"Open the sev-1: Birchwood Health is returning 502s to patients.",done:()=>S.sel===WALK_TICKET,go:()=>selectTicket(WALK_TICKET,"evidence")},
+ {t:"Read the evidence. Run kubectl get events and look at what the new pods say.",done:()=>S.sel===WALK_TICKET&&S.scroll[S.sel].some(e=>e.cmd.includes("get events")),go:async()=>{S.tab="evidence";await runCmd("kubectl get events")}},
+ {t:"Run triage. Ten causes are tested against the evidence; the matching lines get highlighted.",done:()=>S.t&&S.t.id===WALK_TICKET&&S.t.triaged,go:async()=>{if(S.sel!==WALK_TICKET)await selectTicket(WALK_TICKET);await doTriage()}},
+ {t:"Try the tempting fix first (raise the probe delay) and watch it fail. Open the Fix tab and apply the first option.",done:()=>S.t&&S.t.id===WALK_TICKET&&S.t.actions_done.length>0,go:async()=>{S.tab="fix";renderBench();await doAction("delay")}},
+ {t:"Now apply the fix the diagnosis points to: probe the port the app listens on.",done:()=>S.t&&S.t.id===WALK_TICKET&&S.t.status!=="open",go:async()=>{S.tab="fix";await doAction("fixport")}},
+ {t:"Reply to the customer. Draft it, read the checklist, then approve.",done:()=>S.t&&S.t.id===WALK_TICKET&&S.t.reply_sent,go:async()=>{S.tab="reply";renderBench();if(S.t.reply===null)applyTicket(await api(`/api/ticket/${S.sel}/draft`,"POST"));else{const r=await api(`/api/ticket/${S.sel}/reply`,"POST",{text:S.t.reply,approve:true});if(r.error)toast(r.error);else applyTicket(r)}}},
+ {t:"Relay the lesson to engineering so the next customer never sees it.",done:()=>S.t&&S.t.id===WALK_TICKET&&S.t.feedback_sent,go:async()=>{S.tab="reply";const r=await api(`/api/ticket/${S.sel}/feedback`,"POST");if(r.error)toast(r.error);else applyTicket(r)}},
+ {t:"Last step: open Shift handoff to see what the next on-call reads.",done:()=>S.view==="handoff",go:()=>showView("handoff")},
+];
+function renderWalk(){
+  const c=$("#coach");if(!S.walk){c.classList.add("hide");return}
+  c.classList.remove("hide");
+  STEPS.forEach((s,k)=>{if(s.done())S.walkDone.add(k)});
+  let i=STEPS.findIndex((s,k)=>!S.walkDone.has(k));
+  if(i<0){$("#coachN").textContent="Walk complete";$("#coachT").textContent="That was one ticket of seven. Each of the others is a different cluster, cloud and failure; go back to the Queue and try T-1043 (OOM) or T-1047 (IAM trust).";$("#coachGo").classList.add("hide");$("#coachBar").innerHTML=STEPS.map(()=>`<i class="d"></i>`).join("");return}
+  $("#coachGo").classList.remove("hide");
+  $("#coachN").textContent=`Step ${i+1} of ${STEPS.length}`;$("#coachT").textContent=STEPS[i].t;
+  $("#coachBar").innerHTML=STEPS.map((s,k)=>`<i class="${k<i?"d":""}"></i>`).join("");
+  S.stepIdx=i;
+}
+$("#coachGo").onclick=async()=>{if(S.view!=="desk"&&S.stepIdx<7)await showView("desk");await STEPS[S.stepIdx].go();renderWalk()};
+$("#coachX").onclick=()=>{S.walk=false;renderWalk()};
+$("#startWalk").onclick=async()=>{S.walk=true;$("#intro").classList.add("hide");await showView("desk");if(!S.sel||S.sel!==WALK_TICKET){}renderWalk();$("#coach").scrollIntoView({block:"nearest"})};
+$("#hideIntro").onclick=()=>$("#intro").classList.add("hide");
+$$("#nav button").forEach(b=>b.onclick=()=>{showView(b.dataset.v);renderWalk()});
+$("#reset").onclick=async()=>{await api("/api/reset","POST");S.sel=null;S.t=null;S.scroll={};S.tab="evidence";S.walk=false;S.walkDone=new Set();$("#bench").innerHTML=`<div class="empty">Select a ticket from the queue.</div>`;$("#intro").classList.remove("hide");await showView("desk");await refreshState();toast("Shift reset")};
+$("#copyHandoff").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("#handoffMd").textContent).then(()=>toast("Copied"),()=>toast("Select the text and copy it"))};
+refreshState();
+</script>
+</body>
+</html>

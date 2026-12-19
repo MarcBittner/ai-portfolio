@@ -4623,5 +4623,10 @@
     "name": "permitportal-demo",
     "tag": "A monitoring agent over six invented counties' minutes and notices: it extracts permit signals with the sentence each came from, re-scores every site for a data center, solar or plant project, flags a document that tries to give it orders, and logs every call in a tamper-evident chain.",
     "url": "https://permitportal-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "kube-oncall-desk",
+    "tag": "A simulated Kubernetes support on-call shift: seven customer tickets on EKS, GKE and AKS, a read-only kubectl, helm and aws console, rule-based diagnosis that cites its evidence, fixes that can fail or be refused, and a reply checklist.",
+    "url": "https://kube-oncall-desk.demo.tanglement.ai"
   }
 ]
