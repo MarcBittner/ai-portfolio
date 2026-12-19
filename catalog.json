@@ -4603,5 +4603,10 @@
     "name": "ehr-go-live-workbench",
     "tag": "A deployment engineer's workbench for a medical practice's AI phone agent: connect its HL7 scheduling feed, rehearse scripted patient calls, trace and fix what breaks, and pass a go-live gate that will not open on a failing check.",
     "url": "https://ehr-go-live-workbench.demo.tanglement.ai"
+  },
+  {
+    "name": "kyb-spreading-desk",
+    "tag": "A business applies, and the workflow checks the entity, owners and watch lists, then spreads three years of statements with a source line behind every number: code finds a swapped digit, a person places the lease line, a signed webhook tells the customer.",
+    "url": "https://kyb-spreading-desk.demo.tanglement.ai"
   }
 ]
