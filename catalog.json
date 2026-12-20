@@ -4643,5 +4643,10 @@
     "name": "clinic-phone-agent-runtime",
     "tag": "Independent portfolio demo built for Dodo; not affiliated with Dodo and not their product.",
     "url": "https://clinic-phone-agent-runtime.demo.tanglement.ai"
+  },
+  {
+    "name": "jeevy-fabrication-demo",
+    "tag": "Edge devices on eight weld stations stream current, voltage, wire feed, travel speed and shielding-gas flow to a backend.",
+    "url": "https://jeevy-fabrication-demo.demo.tanglement.ai"
   }
 ]

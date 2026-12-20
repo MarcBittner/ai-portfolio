@@ -9,7 +9,7 @@
 [![Projects: 929](https://img.shields.io/badge/projects-929-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 924 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 925 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 924 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 925 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1101,6 +1101,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 918 | **kube-oncall-desk** | A simulated Kubernetes support on-call shift: seven customer tickets on EKS, GKE and AKS, a read-only kubectl, helm and aws console, rule-based diagnosis that cites its evidence, fixes that can fail or be refused, and a reply checklist. | Python · UI | [open ↗](https://kube-oncall-desk.demo.tanglement.ai) | [README](projects/kube-oncall-desk/README.md) |
 | 919 | **databuddy-demo** | Events in, answers out: cookieless ingestion with idempotent batching and a rate limit, a sorted warehouse with rollups and query plans on screen, and a detector that finds a broken release in one browser, says who, why and what to do, and shows the recovery. | Python · UI | [open ↗](https://databuddy-demo.demo.tanglement.ai) | [README](projects/databuddy-demo/README.md) |
 | 920 | **clinic-phone-agent-runtime** | Independent portfolio demo built for Dodo; not affiliated with Dodo and not their product. | Python · UI | [open ↗](https://clinic-phone-agent-runtime.demo.tanglement.ai) | [README](projects/clinic-phone-agent-runtime/README.md) |
+| 921 | **jeevy-fabrication-demo** | Edge devices on eight weld stations stream current, voltage, wire feed, travel speed and shielding-gas flow to a backend. | FastAPI · UI | [open ↗](https://jeevy-fabrication-demo.demo.tanglement.ai) | [README](projects/jeevy-fabrication-demo/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
