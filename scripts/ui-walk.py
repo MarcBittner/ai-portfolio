@@ -96,6 +96,7 @@ DEMOS = {
                                          "results": [["#headline"]] * 3},
     "agent-harness-bench": {"kind": "harness"},
     "lab-agent-eval-bench": {"kind": "lab-bench"},
+    "agency-data-onboarding-workbench": generic_tryit(["Run the sample files", "Treat State A sentences as months", "Break State B config"], [["#out"]] * 3),
     "pii-redactor": generic_tryit(["Tokens", "Partial mask", "Hash"], [["#redacted", "#counts"]] * 3),
     "doc-extract": generic_tryit(["Invoice", "Resume", "Contact card"], [["#fields", "#json"]] * 3),
     "agent-sandbox": generic_tryit(["Chain two tools", "Unit conversion", "Knowledge lookup"], [["#answer", "#trace"]] * 3),

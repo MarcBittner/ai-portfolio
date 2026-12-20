@@ -7,6 +7,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 .k{display:flex;gap:12px;flex-wrap:wrap}.k div{background:#eef3fb;padding:8px 14px;border-radius:6px}.k b{font-size:20px;display:block}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
 <main><h1>Agency data onboarding workbench</h1>
 <p>Two agencies send the same kind of records in different shapes. Each agency gets a small config instead of a custom script. Try it: <b>1</b> press Run on the sample files, <b>2</b> read the findings, <b>3</b> edit State A's config (change <code>"multiplier": 12</code> to <code>1</code>) and run again to see the release estimates change.</p>
+<div class=card id=tryit><b>Try this:</b> <button class=tryit-b data-m=1>Run the sample files</button> <button class=tryit-b data-m=2>Treat State A sentences as months</button> <button class=tryit-b data-m=3>Break State B config (wrong ID column)</button></div>
 <div class=card><div class=cols id=inputs></div><p><button id=run>Run onboarding</button> <span id=msg></span></p></div>
 <div id=out></div>
 <div class=card><h3>Step 0: scoping with the agency</h3><div id=scoping></div></div>
@@ -19,6 +20,9 @@ fetch("/api/sample").then(r=>r.json()).then(s=>{S=s;
 $("inputs").innerHTML=Object.keys(s.files).map(k=>`<div><b>${k} extract</b><textarea id="f-${k}">${esc(s.files[k])}</textarea><b>${k} config</b><textarea id="c-${k}">${esc(JSON.stringify(s.configs[k],null,1))}</textarea></div>`).join("");
 $("scoping").innerHTML=tbl(s.scoping,["constraint","approach","milestone"]);
 $("notes").innerHTML=tbl(s.field_notes,["seen","became","was"])});
+document.querySelectorAll(".tryit-b").forEach(b=>b.onclick=()=>{const m=b.dataset.m;
+for(const k of Object.keys(S.files)){$("f-"+k).value=S.files[k];const c=JSON.parse(JSON.stringify(S.configs[k]));
+if(m==2&&k=="state-a")c.sentence_months.multiplier=1;if(m==3&&k=="state-b")c.id="NOPE";$("c-"+k).value=JSON.stringify(c,null,1)}$("run").click()});
 $("run").onclick=async()=>{const files={},configs={};
 try{for(const k of Object.keys(S.files)){files[k]=$("f-"+k).value;configs[k]=JSON.parse($("c-"+k).value)}}catch(e){$("msg").textContent="Config is not valid JSON: "+e.message;return}
 $("msg").textContent="Running...";
