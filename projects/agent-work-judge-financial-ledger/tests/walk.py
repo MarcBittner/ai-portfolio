@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1100, "height": 1400})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(URL)
+    pg.goto(URL, wait_until="domcontentloaded", timeout=90000)
     pg.click('button[data-s="rounding"]')
     pg.wait_for_selector("text=Outcome:", timeout=30000)
     print(pg.inner_text("#trace"))
