@@ -3,6 +3,7 @@ from __future__ import annotations
 from .data import ENGINEERS, SITES
 from .score import score
 
+
 def effort_weeks(f: dict) -> float:
     return round(1 + (0 if f["data_source_digital"] else 1.5) + 0.5 * len(f["systems"]), 1)
 

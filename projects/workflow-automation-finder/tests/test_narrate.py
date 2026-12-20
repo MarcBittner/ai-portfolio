@@ -1,4 +1,5 @@
 import json
+import socket
 
 from waf import narrate
 
@@ -42,7 +43,10 @@ def test_model_text_with_computed_numbers_is_kept_and_labelled(monkeypatch):
 
 
 def test_unreachable_gateway_falls_back(monkeypatch):
-    monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    monkeypatch.setenv("LLM_GATEWAY_URL", f"http://127.0.0.1:{port}")
     monkeypatch.setenv("LLM_TIMEOUT", "1")
     out = narrate.narrate(FACTS)
     assert out["source"] == "template" and "unreachable" in out["label"]

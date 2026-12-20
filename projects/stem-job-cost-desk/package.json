@@ -6,7 +6,7 @@
     "build": "bun build web/app.tsx --outfile dist/app.js --format=iife --minify --define process.env.NODE_ENV='\"production\"'",
     "start": "bun src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "for f in tests/*.test.ts; do bun test \"$f\" || exit 1; done"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",

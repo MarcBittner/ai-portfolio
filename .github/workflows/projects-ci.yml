@@ -43,18 +43,33 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - env:
           GROUP: ${{ matrix.group }}
+          GROUP_ID: ${{ strategy.job-index }}
         run: |
           failed=""; i=0
           pgbin() { [ -d "$RUNNER_TEMP/pgs" ] || python -m pip install -q --target "$RUNNER_TEMP/pgs" pgserver; echo "$RUNNER_TEMP/pgs/pgserver/pginstall/bin"; }
+          svc() {
+            local port="$1" image="$2" health="$3" id; shift 3
+            id=$(docker run -d --platform linux/amd64 --label "aipci=$GITHUB_RUN_ID-$GROUP_ID" -p "127.0.0.1::$port" "$@" "$image")
+            for _ in $(seq 1 60); do docker exec "$id" sh -c "$health" >/dev/null 2>&1 && break; sleep 1; done
+            echo "127.0.0.1:$(docker port "$id" "$port/tcp" | head -1 | sed 's/.*://')"
+          }
           for p in $GROUP; do
             i=$((i + 1))
+            unset DATABASE_URL MONGO_URL REDIS_URL
+            while read -r s _; do
+              case "$s" in
+                postgres) export DATABASE_URL="postgres://postgres:postgres@$(svc 5432 postgres:17 'pg_isready -h 127.0.0.1 -U postgres -d app' -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=app)/app" ;;
+                mongo) export MONGO_URL="mongodb://$(svc 27017 mongo:7 'mongosh --quiet --eval "db.adminCommand({ping:1}).ok" | grep -q 1')/app" ;;
+                redis) export REDIS_URL="redis://$(svc 6379 redis:7 'redis-cli ping | grep -q PONG')/0" ;;
+              esac
+            done < <(cat "projects/$p/ci-services" 2>/dev/null)
             if grep -qs PG_BIN projects/$p/src/*/pg.py; then export PG_BIN=$(pgbin); else unset PG_BIN; fi
             echo "::group::$p"
             # venv path stays neutral: some projects assert their environment has no test/eval-flavoured names
             v=$(mktemp -d /tmp/vXXXXXX)
             ( cd "projects/$p" && python -m venv "$v" && . "$v/bin/activate" \
               && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
-            rm -rf "$v"
+            rm -rf "$v"; docker ps -aq --filter "label=aipci=$GITHUB_RUN_ID-$GROUP_ID" | xargs -r docker rm -f >/dev/null
             echo "::endgroup::"
           done
           if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi

@@ -6,7 +6,7 @@ class FlowTest < ActionDispatch::IntegrationTest
 
   setup { seed_school }
 
-  def app(name) = Enrollment.joins(:student).find_by!(students: { name: name })
+  def enrollment_for(name) = Enrollment.joins(:student).find_by!(students: { name: name })
 
   test "health and pages render" do
     get "/health"
@@ -19,19 +19,19 @@ class FlowTest < ActionDispatch::IntegrationTest
   end
 
   test "approving with open flags is refused with 422 and shown to the director" do
-    post "/enrollments/#{app('Priya Raman').id}/approve"
+    post "/enrollments/#{enrollment_for('Priya Raman').id}/approve"
     assert_response :unprocessable_entity
     assert_select ".error", /still open/
   end
 
   test "approve a clean application redirects to the queue" do
-    post "/enrollments/#{app('Jonah Weiss').id}/approve"
+    post "/enrollments/#{enrollment_for('Jonah Weiss').id}/approve"
     assert_redirected_to "/enrollments"
-    assert_equal "approved", app("Jonah Weiss").status
+    assert_equal "approved", enrollment_for("Jonah Weiss").status
   end
 
   test "waive form needs a reason" do
-    post "/enrollments/#{app('Theo Lindqvist').id}/decide", params: { decision: "waive", rule: "R2", reason: "no" }
+    post "/enrollments/#{enrollment_for('Theo Lindqvist').id}/decide", params: { decision: "waive", rule: "R2", reason: "no" }
     assert_response :unprocessable_entity
   end
 
