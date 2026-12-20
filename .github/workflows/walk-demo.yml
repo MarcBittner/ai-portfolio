@@ -1,0 +1,26 @@
+name: walk-demo
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "projects/<name> holding tests/walk.py"
+        default: ""
+      url:
+        description: "live URL to walk"
+        default: ""
+
+jobs:
+  walk:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${{ github.event.inputs.url }}" walk-out/walk.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: walk-demo
+          path: walk-out
