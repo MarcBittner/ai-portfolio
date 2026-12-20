@@ -1,0 +1,56 @@
+import sys
+
+from playwright.sync_api import sync_playwright
+
+URL, OUT = sys.argv[1], sys.argv[2]
+with sync_playwright() as p:
+    host = URL.split("/")[2]
+    ip = sys.argv[3] if len(sys.argv) > 3 else ""
+    b = p.chromium.launch(args=["--no-sandbox"] + ([f"--host-resolver-rules=MAP {host} {ip}"] if ip else []))
+    pg = b.new_page(viewport={"width": 1200, "height": 900})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(URL, wait_until="domcontentloaded", timeout=45000)
+    pg.wait_for_selector(".t")
+    pg.click('.t[data-id="T4"]')
+    pg.click("#go")
+    pg.wait_for_selector("#msg .bad")
+    print("T4:", pg.inner_text("#msg"))
+    pg.click("#f1")
+    pg.wait_for_timeout(500)
+    pg.click("#go")
+    pg.wait_for_selector("#msg .ok")
+    print("T4b:", pg.inner_text("#msg"))
+    pg.click('.t[data-id="T12"]')
+    pg.click("#go")
+    pg.wait_for_selector("#msg .bad")
+    print("T12:", pg.inner_text("#msg"))
+    pg.click("#f2")
+    pg.wait_for_timeout(500)
+    pg.click("#go")
+    pg.wait_for_selector("#msg .ok")
+    print("T12b:", pg.inner_text("#msg"))
+    pg.fill("#bud", "20")
+    pg.dispatch_event("#bud", "change")
+    pg.wait_for_timeout(800)
+    print(pg.inner_text("#trade"))
+    pg.click("#tri")
+    pg.wait_for_selector("#triout .msg")
+    print(pg.inner_text("#triout"))
+    pg.check("#m1")
+    pg.click("#tri")
+    pg.wait_for_function("document.querySelector('#triout').innerText.includes('Answered by')", timeout=120000)
+    pg.wait_for_timeout(300)
+    print(pg.inner_text("#triout"))
+    pg.click("#br")
+    pg.wait_for_selector("#brout .msg")
+    print(pg.inner_text("#brout")[:500])
+    pg.check("#m2")
+    pg.click("#br")
+    pg.wait_for_function("document.querySelector('#brout').innerText.includes('Wording by')", timeout=120000)
+    print(pg.inner_text("#brout")[:400])
+    pg.click("#rcb")
+    print(pg.inner_text("#rcout"))
+    pg.screenshot(path=OUT, full_page=True)
+    assert not errs, errs
+    b.close()
