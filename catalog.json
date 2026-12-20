@@ -4668,5 +4668,10 @@
     "name": "recruiting-job-agent-orchestrator",
     "tag": "A recruiting team opens a search and the pipeline stalls: too few candidates sourced, candidates not replying, interviews not booked.",
     "url": "https://recruiting-job-agent-orchestrator.demo.tanglement.ai"
+  },
+  {
+    "name": "research-llm-ops-desk",
+    "tag": "The model layer behind a research product: held to a latency budget under a spike and an outage, changes gated on labelled outcomes and calibrated confidence, cost routed per workload, and a GPU self-hosting break-even.",
+    "url": "https://research-llm-ops-desk-demo.tanglement.ai"
   }
 ]

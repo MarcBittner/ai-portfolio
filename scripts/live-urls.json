@@ -904,5 +904,6 @@
  "devtool-growth-plan-desk": "https://devtool-growth-plan-desk.demo.tanglement.ai",
  "aws-drift-canary-rollback-desk": "https://aws-drift-canary-rollback-desk.demo.tanglement.ai",
  "move-in-service-resilience-lab": "https://move-in-service-resilience-lab.demo.tanglement.ai",
- "recruiting-job-agent-orchestrator": "https://recruiting-job-agent-orchestrator.demo.tanglement.ai"
+ "recruiting-job-agent-orchestrator": "https://recruiting-job-agent-orchestrator.demo.tanglement.ai",
+ "research-llm-ops-desk": "https://research-llm-ops-desk-demo.tanglement.ai"
 }
