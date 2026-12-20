@@ -37,6 +37,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL https://get.helm.sh/helm-v3.16.3-linux-amd64.tar.gz | tar -xz -C "$RUNNER_TEMP/bin" --strip-components=1 linux-amd64/helm
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - env:
           GROUP: ${{ matrix.group }}
         run: |
@@ -45,8 +49,10 @@ jobs:
             i=$((i + 1))
             echo "::group::$p"
             # venv path stays neutral: some projects assert their environment has no test/eval-flavoured names
-            ( cd "projects/$p" && python -m venv "/tmp/v$i" && . "/tmp/v$i/bin/activate" \
+            v=$(mktemp -d /tmp/vXXXXXX)
+            ( cd "projects/$p" && python -m venv "$v" && . "$v/bin/activate" \
               && pip install -q -e ".[dev]" && ruff check src tests && pytest -q ) || failed="$failed $p"
+            rm -rf "$v"
             echo "::endgroup::"
           done
           if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
@@ -1423,7 +1429,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.10.2" }
       - run: gradle --no-daemon test
-      - run: pipx run cfn-lint build/templates/*.yaml
+      - run: python3 -m venv "$RUNNER_TEMP/cfn" && "$RUNNER_TEMP/cfn/bin/pip" install -q cfn-lint && "$RUNNER_TEMP/cfn/bin/cfn-lint" build/templates/*.yaml
 
   classroom-ai-cost-router:
     runs-on: [self-hosted, paradox]
