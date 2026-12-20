@@ -1,0 +1,6 @@
+{
+  "company": "Dodo",
+  "steps": [
+    {"kind": "action", "selector": "#walk-run"}
+  ]
+}

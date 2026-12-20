@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front desk runtime: phone and SMS agents for a clinic</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><b>Front desk runtime</b><span class="sub">Maple Ridge Animal Hospital (fictional)</span></div>
+  <div class="disc">Independent portfolio demo built for Dodo; not affiliated with Dodo and not their product. All people, pets, phone numbers and clinics are synthetic.</div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="intro">
+    <h1>What a clinic's phone agents need underneath them</h1>
+    <p class="lead">A caller talks to an AI front desk. A Node.js and TypeScript backend decides what that agent is allowed to do, keeps the conversation correct when the clinic's software fails, and records every access to private data. This is a working slice of that backend for a fictional vet clinic, built around the problems in Dodo's Senior Backend Developer posting.</p>
+    <details class="fitd" id="fitd" open><summary>Why this fits the role</summary>
+    <ul class="fit">
+      <li><b>Real-time voice and SMS.</b> A WebSocket call channel streams speech, handles barge-in by cancelling the synthesizer, and measures every turn against a 900 ms budget. Signed Twilio-style webhooks feed the same runtime.</li>
+      <li><b>Stateful multi-agent flows.</b> Router, booking, triage and account agents hand a call to each other without losing state. An urgent symptom jumps the queue to a same-day slot; an emergency never reaches booking.</li>
+      <li><b>Tool calls you can trust.</b> Arguments are validated, identity checks are code, writes are idempotent, and a practice-system outage queues the booking and replays it exactly once.</li>
+      <li><b>Healthcare data handling.</b> Card numbers and phone numbers are redacted before logging, and every access to private data goes into a hash-chained audit log that detects edits.</li>
+    </ul></details>
+    <details class="real"><summary>What is real and what is simulated</summary>
+      <p><b>Real code:</b> the WebSocket and HTTP transports, Twilio signature check, session state machine, router and agents, tool registry with argument validation and access levels, idempotent booking, circuit breaker and outbox, audit hash chain, redaction, GraphQL schema, line-limit admission control, and the measured timings.</p>
+      <p><b>Simulated, and labelled where it appears:</b> speech recognition and synthesis times (seeded), the practice-management systems (in-memory, with REST and legacy wire formats), and the language model. A rule-based planner stands in for the model so the demo is offline and repeatable; it emits tool calls that go through the same validation a model's calls would.</p>
+    </details>
+  </div>
+  <aside class="walk" aria-label="Guided walk">
+    <div class="walk-h"><b>Guided walk</b><span id="walk-status" class="muted">9 steps, about 2 minutes</span></div>
+    <ol id="walk-steps"></ol>
+    <div class="walk-actions">
+      <button id="walk-run" class="primary">Run the whole walk</button>
+      <button id="walk-reset" class="ghost">Reset demo data</button>
+    </div>
+    <p id="walk-note" class="note" aria-live="polite">Each step does the thing for you and then shows where to look. Or open a tab and drive it yourself.</p>
+  </aside>
+</section>
+
+<nav class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-tab="call" class="on">Call</button>
+  <button role="tab" data-tab="hooks">Twilio webhooks</button>
+  <button role="tab" data-tab="pms">Practice system</button>
+  <button role="tab" data-tab="audit">Audit and PHI</button>
+  <button role="tab" data-tab="intel">Clinic intelligence</button>
+  <button role="tab" data-tab="load">Load and line limit</button>
+</nav>
+
+<section id="tab-call" class="pane on">
+  <div class="grid2">
+    <div class="card phone">
+      <div class="row wrap">
+        <div class="seg" id="chan"><button data-v="voice" class="on">Voice</button><button data-v="sms">SMS</button></div>
+        <label class="sel">Caller
+          <select id="caller">
+            <option value="+14155550142">Maria Alvarez (2 pets) +1 415 555 0142</option>
+            <option value="+16285550111">Hannah Brooks (Mochi, on medication) +1 628 555 0111</option>
+            <option value="+15105550199">Unknown number +1 510 555 0199</option>
+          </select>
+        </label>
+        <button id="start" class="primary">Start call</button>
+        <button id="hangup" class="ghost" disabled>Hang up</button>
+      </div>
+      <div class="scen" id="scen"></div>
+      <div id="convo" class="convo" aria-live="polite"><div class="empty">Press <b>Start call</b>, or pick a scenario above. The agent answers over a WebSocket and the right-hand panel shows what the runtime did.</div></div>
+      <div class="sugg" id="sugg"></div>
+      <form id="say" class="say" autocomplete="off">
+        <input id="text" type="text" maxlength="400" placeholder="Say or type what the caller says" aria-label="Caller message" disabled>
+        <button id="send" class="primary" disabled>Send</button>
+        <button id="barge" type="button" class="ghost" disabled title="Cut the agent off while it is speaking">Interrupt</button>
+      </form>
+    </div>
+    <div class="card trace">
+      <div class="h">Under the hood</div>
+      <div id="state" class="state"><span class="muted">No call yet.</span></div>
+      <div id="traces" class="traces"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-hooks" class="pane">
+  <div class="card">
+    <div class="h">Twilio-style webhooks, the way production receives them</div>
+    <p class="muted">Twilio signs each request with HMAC-SHA1 over the full URL and the sorted form fields. The server checks it before any agent code runs, and de-duplicates by MessageSid because providers retry. The buttons below build a real signed request and hand it to the same handler the public <code>/twilio/sms</code> route uses.</p>
+    <div class="row wrap">
+      <label class="sel">From
+        <select id="hook-from">
+          <option value="+14155550142">Maria Alvarez +1 415 555 0142</option>
+          <option value="+16285550111">Hannah Brooks +1 628 555 0111</option>
+          <option value="+15105550199">Unknown number +1 510 555 0199</option>
+        </select>
+      </label>
+      <input id="hook-body" type="text" value="Hi, can I book Biscuit for shots?" maxlength="300" aria-label="SMS body">
+    </div>
+    <div class="row wrap gap">
+      <button id="hook-ok" class="primary">Send signed SMS</button>
+      <button id="hook-tamper" class="ghost">Change the body after signing</button>
+      <button id="hook-replay" class="ghost">Replay the same MessageSid</button>
+      <button id="hook-voice" class="ghost">Incoming voice call</button>
+    </div>
+    <div id="hook-verdict" class="verdict muted">Nothing sent yet.</div>
+    <div class="grid2 tight">
+      <div><div class="h2">Request</div><pre id="hook-req" class="code">-</pre></div>
+      <div><div class="h2">Response</div><pre id="hook-res" class="code">-</pre></div>
+    </div>
+    <p class="muted small">Public endpoints: <code>POST /twilio/sms?w=&lt;world&gt;</code>, <code>/twilio/voice</code>, <code>/twilio/voice/turn</code>. The demo auth token is synthetic and printed in the README.</p>
+  </div>
+</section>
+
+<section id="tab-pms" class="pane">
+  <div class="grid2">
+    <div class="card">
+      <div class="h">Practice-management system</div>
+      <p class="muted">The clinic's own software is the least reliable part of the chain. Break it, then book a visit on the Call tab.</p>
+      <div class="row wrap gap">
+        <div class="seg" id="pms-mode"><button data-v="ok" class="on">Healthy</button><button data-v="slow">Slow (700 ms timeout)</button><button data-v="down">Down</button></div>
+        <div class="seg" id="pms-flavor"><button data-v="rest" class="on">Modern REST/JSON</button><button data-v="legacy">Legacy batch format</button></div>
+      </div>
+      <div class="kv" id="pms-kv"></div>
+      <div class="row wrap gap">
+        <button id="pms-take" class="ghost">Front desk books the offered slot</button>
+        <button id="pms-drain" class="primary">Recover and replay the outbox</button>
+      </div>
+      <p id="pms-note" class="note"></p>
+      <div class="h2">Outbox (queued writes)</div>
+      <div id="outbox" class="tbl"></div>
+    </div>
+    <div class="card">
+      <div class="h">Last wire exchange</div>
+      <div class="grid2 tight"><div><div class="h2">Request</div><pre id="wire-req" class="code">-</pre></div><div><div class="h2">Response</div><pre id="wire-res" class="code">-</pre></div></div>
+      <div class="h2">Texts sent to callers</div>
+      <div id="smslog" class="tbl"></div>
+      <div class="h2">Staff task list</div>
+      <div id="tasks" class="tbl"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-audit" class="pane">
+  <div class="card">
+    <div class="h">Every access to private data is on a hash chain</div>
+    <p class="muted">Each entry stores the hash of the one before it. Edit any entry after the fact and verification fails at that entry. Entries record who acted, on whom, and which categories of data were touched, never the data itself.</p>
+    <div class="row wrap gap">
+      <button id="aud-verify" class="primary">Verify chain</button>
+      <button id="aud-tamper" class="ghost">Edit a past entry</button>
+      <span id="aud-result" class="pill">not checked</span>
+    </div>
+    <div id="audit" class="tbl mono"></div>
+  </div>
+  <div class="card">
+    <div class="h">Redaction before logging</div>
+    <p class="muted">What the caller says is scrubbed before it reaches history, traces or logs. Try a card number, a phone number or a date of birth.</p>
+    <div class="row wrap"><input id="red-in" type="text" value="My card is 4242 4242 4242 4242, call me on 415-555-0187, Biscuit was born 3/14/2019" maxlength="400" aria-label="Text to redact"><button id="red-go" class="primary">Redact</button></div>
+    <pre id="red-out" class="code">-</pre>
+  </div>
+</section>
+
+<section id="tab-intel" class="pane">
+  <div class="card">
+    <div class="h">Clinic intelligence: a GraphQL API over the call log</div>
+    <p class="muted">The same call records the runtime writes (160 synthetic history calls plus anything you do here) are queryable by staff. Pick a query, edit it, run it. The last preset is rejected by schema validation on purpose.</p>
+    <div id="presets" class="row wrap gap"></div>
+    <textarea id="gql" rows="9" spellcheck="false" aria-label="GraphQL query"></textarea>
+    <div class="row"><button id="gql-run" class="primary">Run query</button><span id="gql-ms" class="muted"></span></div>
+    <pre id="gql-out" class="code">-</pre>
+  </div>
+</section>
+
+<section id="tab-load" class="pane">
+  <div class="card">
+    <div class="h">200 calls through the real runtime, with and without a line limit</div>
+    <p class="muted">Calls arrive over 1.5 s. Each runs its scripted turns (booking, refill, emergency, injection) against its own in-memory clinic. Times are measured on this server; caller think time is compressed to 60 to 180 ms. With a limit lower than the arrival rate the runtime refuses new calls rather than slowing the ones it has.</p>
+    <div class="row wrap gap">
+      <button class="primary load" data-limit="32">Run 200 calls, 32 lines</button>
+      <button class="ghost load" data-limit="96">Run 200 calls, 96 lines</button>
+      <span id="load-status" class="muted"></span>
+    </div>
+    <div id="load-out" class="tbl"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Source and architecture notes: see the README in the repository. Hosted for a job application; no real clinic or customer data.</span>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
