@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voice edge failover desk</title>
+<style>
+:root{--bg:#0e1319;--panel:#161d26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:16px 0 6px}header p{margin:0;color:var(--dim)}
+main{padding:16px 20px;max-width:1180px;margin:auto}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:8px 14px;border-radius:6px;cursor:pointer}button.on{outline:2px solid var(--acc)}button.p{background:var(--acc);color:#04111f;border:0;font-weight:600}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:8px}.card.sel{outline:2px solid var(--ok)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}pre{background:#0a0f14;border:1px solid var(--line);padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:12px}
+</style></head><body>
+<header><h1>Voice edge failover desk</h1><p>SIP and WebRTC call quality across three regions, each behind a different load balancer. Pick an incident, see which option clears it without dropping calls or overloading a region. Everything is synthetic.</p></header>
+<main>
+<h2>1. Pick an incident</h2><div class="bar" id="inc"></div>
+<div id="out" class="dim">Press an incident to start.</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let T=null,sel=null;
+async function init(){const d=await (await fetch('api/incidents')).json();$('#inc').innerHTML=d.incidents.map(i=>`<button data-i="${i.id}" title="${esc(i.signal)}">${esc(i.title)}</button>`).join('');
+ document.querySelectorAll('#inc button').forEach(b=>b.onclick=()=>load(b.dataset.i,b));window.SLO=d.slo}
+async function load(id,btn){document.querySelectorAll('#inc button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+ T=await (await fetch('api/triage/'+id)).json();sel=null;render()}
+function mosCls(m){return m<SLO.mos?'bad':'ok'}
+function render(){
+ const rows=Object.entries(T.before).map(([r,o])=>`<tr><td>${r}</td><td>${esc(o.vendor)}</td><td>${o.live}</td><td class="${mosCls(o.mos)}">${o.mos}</td><td>${o.loss_pct}%</td><td>${o.delay_ms} ms</td><td class="${o.sip_5xx_pct>SLO.sip_5xx_pct?'bad':'ok'}">${o.sip_5xx_pct}%</td><td>${o.util_pct}%</td></tr>`).join('');
+ const br=T.breaches.length?`<span class="bad">Breached: ${esc(T.breaches.join('; '))}. Error budget burning ${T.burn_rate}x.</span>`:`<span class="ok">Nothing breaches the targets (MOS at least ${SLO.mos}, SIP 5xx at most ${SLO.sip_5xx_pct}%).</span>`;
+ const opts=T.options.map(o=>`<div class="card ${sel===o.id?'sel':''}"><b>${esc(o.title)}</b> ${o.id===T.recommended?'<span class="tag ok">recommended</span>':''}
+  <div class="dim">${o.cleared?'<span class="ok">clears the breach</span>':'<span class="bad">breach remains</span>'} · peak region utilisation ${o.peak_util_pct}% · ${o.dropped_calls} live calls dropped · gate ${o.gate.allowed?'<span class="ok">passes</span>':'<span class="bad">blocks: '+esc(o.gate.reasons.join('; '))+'</span>'}</div>
+  <button data-o="${o.id}" ${o.gate.allowed?'':'class="dim"'}>Generate config</button></div>`).join('');
+ $('#out').innerHTML=`<h2>2. Fleet right now</h2><table><tr><th>Region</th><th>Load balancer</th><th>Live nodes</th><th>MOS</th><th>RTP loss</th><th>Delay</th><th>SIP 5xx</th><th>Utilisation</th></tr>${rows}</table><p>${br}</p>
+ <h2>3. Options, each tested on a copy of the fleet</h2>${opts}<div id="cfg"></div>
+ <h2>4. On-call note</h2><button class="p" id="nar">Write note</button><div id="note" class="card dim" style="margin-top:8px">No note yet.</div>`;
+ document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>cfg(b.dataset.o));$('#nar').onclick=narrate}
+async function cfg(o){sel=o;const r=await fetch('api/config',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({incident:T.incident,option:o})});const d=await r.json();render();
+ $('#cfg').innerHTML=r.ok?`<h2>Commands for ${esc(d.vendor)} <span class="tag">${d.reversible?'reversible':'not reversible'}</span></h2><pre>${esc(d.commands.join('\n'))}</pre><p class="dim">Shown, never applied: a named approver runs them.</p>`:`<h2>Blocked</h2><p class="bad">${esc(d.detail)}</p>`}
+async function narrate(){$('#note').textContent='Asking the model...';const d=await (await fetch('api/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({incident:T.incident})})).json();
+ $('#note').innerHTML=`${esc(d.text)}<div class="dim" style="margin-top:6px">answered by: ${esc(d.label)} (${esc(d.tier)})${d.grounded?'':' · model reply rejected'}</div>`}
+init();
+</script></body></html>
