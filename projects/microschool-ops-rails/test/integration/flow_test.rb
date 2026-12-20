@@ -15,6 +15,7 @@ class FlowTest < ActionDispatch::IntegrationTest
       get path
       assert_response :success, path
     end
+    get "/"
     assert_select "turbo-frame#detail"
   end
 

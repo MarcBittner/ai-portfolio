@@ -219,7 +219,7 @@ def test_eval_reproduces_and_passes_the_gate():
 
 def test_health_and_page():
     assert client.get("/health").json()["status"] == "ok"
-    assert "Build farm operations assistant" in client.get("/").text
+    assert "build farm operations assistant" in client.get("/").text
     assert engine.farm().seed == 7
 
 
