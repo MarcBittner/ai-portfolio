@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proxmox and Ceph capacity and rightsizing desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;max-width:900px;color:#cdd6e6}
+main{padding:16px 24px;max-width:1280px}section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:17px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #e8ebf0;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f2f6}
+.ok{color:#1b7f3b;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#9a5b00;font-weight:600}.muted{color:#5b667a}
+button{background:#14213d;color:#fff;border:0;border-radius:5px;padding:7px 14px;cursor:pointer;font-size:14px}button.alt{background:#e5e9f1;color:#14213d}
+.num{text-align:right;font-variant-numeric:tabular-nums}.steps{margin:0 0 8px;padding-left:20px}
+</style></head><body>
+<header><h1>Proxmox and Ceph capacity and rightsizing desk</h1>
+<p>You run Proxmox and Ceph on OVH, Hetzner and your own bare metal, next to workloads in AWS and GCP. This desk answers three questions: can each Ceph cluster lose a node and still upgrade, which VMs are oversized, and which of those savings will show up in an invoice.</p></header>
+<main>
+<section><h2>Try it</h2><ol class="steps"><li>Read the Ceph table: <b>fsn-prod</b> looks healthy but cannot lose a node.</li><li>Tick the Hetzner dev replicas and the AWS CI runners, then build the plan.</li><li>Compare the invoice lines: the cloud saving lands on the next bill, the Hetzner one is only freed capacity.</li></ol></section>
+<section><h2>1. Ceph capacity and node-loss headroom</h2><div id="ceph"></div></section>
+<section><h2>2. Rightsizing candidates (30-day p95)</h2><div id="rs"></div><p><button id="plan">Build plan from ticked rows</button> <button class="alt" id="all">Tick every resize</button></p></section>
+<section><h2>3. What the bills will show</h2><div id="planout" class="muted">Tick rows above and build the plan.</div></section>
+<section><h2>4. Past changes checked against the invoices</h2><div id="past"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),j=(u,o)=>fetch(u,o).then(r=>r.json()),m=n=>"$"+Math.round(n).toLocaleString("en-US");
+const T=(h,rows,cls=[])=>"<table><tr>"+h.map(x=>`<th>${x}</th>`).join("")+"</tr>"+rows.map(r=>"<tr>"+r.map((c,i)=>`<td class="${cls[i]||""}">${c}</td>`).join("")+"</tr>").join("")+"</table>";
+j("/api/ceph").then(cs=>{$("ceph").innerHTML=T(["Cluster","Site","Raw / used","Used","Days to nearfull (85%)","If one node dies","Rolling upgrade","OSD spread"],
+cs.map(c=>[`<b>${c.id}</b><br><span class="muted">${c.versions}</span>`,c.site,`${c.raw_tb} / ${c.used_raw_tb} TB`,c.used_pct+"%",c.days_to_nearfull+" days at "+c.growth_tb_day+" TB/day",
+c.survives_node_loss?`<span class="ok">${c.after_node_loss_pct}% used, ${c.days_to_nearfull_after_loss} days of room</span>`:`<span class="bad">${c.after_node_loss_pct}% used, ${c.tb_short_after_loss} TB over nearfull</span>`,
+`<span class="${c.upgrade.ok?"ok":"bad"}">${c.upgrade.text}</span>`,`${c.osd_min_pct}% to ${c.osd_max_pct}% (${c.osds_over_80} OSDs at 80%+)`]))});
+let W=[];
+j("/api/rightsizing").then(w=>{W=w;$("rs").innerHTML=T(["","Workload","Platform","Now","Target","p95 CPU / mem","Monthly","Saving","Action"],
+w.map(x=>[x.saving>0?`<input type="checkbox" class="pick" value="${x.id}">`:"",`<b>${x.id}</b><br><span class="muted">${x.role}</span>`,x.platform,`${x.vcpu} vCPU / ${x.mem_gb} GB`,x.saving>0?`${x.target_vcpu} vCPU / ${x.target_mem_gb} GB`:"-",`${x.cpu_p95_pct}% / ${x.mem_p95_pct}%`,m(x.monthly),x.saving>0?m(x.saving):"-",
+`<span class="${x.action.startsWith("keep (")?"warn":""}">${x.action}</span>`],["","","","","","","num","num",""]))});
+$("all").onclick=()=>document.querySelectorAll(".pick").forEach(b=>b.checked=true);
+$("plan").onclick=async()=>{const ids=[...document.querySelectorAll(".pick:checked")].map(b=>b.value);if(!ids.length){$("planout").textContent="Nothing ticked.";return}
+const p=await j("/api/rightsizing/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})});
+$("planout").innerHTML=`<p><b>Saving on paper: ${m(p.paper_saving)}/month. Saving that reaches the next invoice: <span class="${p.on_next_invoice?"ok":"bad"}">${m(p.on_next_invoice)}/month</span>.</b></p>`+
+T(["Invoice","Latest","Projected next","On the bill","Freed capacity","Note"],p.lines.filter(l=>l.paper_saving>0||l.on_next_invoice>0).map(l=>[l.invoice,m(l.latest),m(l.projected),m(l.on_next_invoice),`${l.freed_vcpu} vCPU, ${l.freed_mem_gb} GB`,l.note]),["","num","num","num","",""])};
+j("/api/bills").then(b=>{$("past").innerHTML=T(["Invoice","Change","Expected saving","Invoice before","Invoice after","Observed","Verdict"],
+b.past_changes.map(p=>[p.invoice,p.change+(p.why?`<br><span class="muted">${p.why}</span>`:""),m(p.expected),m(p.invoice_before),m(p.invoice_after),m(p.observed),`<span class="${p.verdict.startsWith("verified")?"ok":p.verdict.startsWith("partly")?"warn":"bad"}">${p.verdict}</span>`]),["","","num","num","num","num",""])});
+</script></body></html>
