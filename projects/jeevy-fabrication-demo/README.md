@@ -9,7 +9,7 @@ Independent portfolio demo built for Jeevy Fabrication; not affiliated with Jeev
 1. **The line.** Press **Run 60 line-seconds**. Eight stations post batches over HTTP to the ingest route; every card turns Healthy.
 2. **Break it.** Switch on all five faults and run again. W-03 loses its uplink and flushes late and out of order (the late counter rises, nothing is missing at the end). W-04's gateway sends every batch twice (duplicates are counted, not stored). W-02 emits 9999 A and the contract quarantines it. W-07's flowmeter drifts and the monitor flags it. W-06 is flashed with schema v2 and every sample is quarantined.
 3. **Repair.** Register the `gas_cfh_to_lpm` adapter and press **Replay dead letters**. W-06's quarantined samples land in the table, converted from cubic feet per hour to litres per minute.
-4. **The data.** Run EXPLAIN ANALYZE on the naive table (seq scan, about 6 ms), create the two indexes, run it again (index scan, about 0.04 ms). The third query reads every row, and the page says that no index helps it.
+4. **The data.** Run EXPLAIN ANALYZE on the naive table (seq scan, 6 to 12 ms), create the two indexes, run it again (index scan, about 0.05 ms). The third query reads every row, and the page says that no index helps it.
 5. **The models.** Build the dataset (hashed, reproducible), train on all three feature groups (gate passes), promote it, then drop the gas group (gate blocks: it loses to the rules baseline and fails the behavioural tests) or switch to a random split (gate blocks: 100 jobs appear on both sides).
 6. **Live scoring.** Run the line with the drift on and open **Score the live line**: the champion calls healthy W-07 welds defective because the sensor lies.
 
