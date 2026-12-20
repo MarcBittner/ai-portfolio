@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design, diff, incident: one change, three reviews</title>
+<style>body{font:15px system-ui;max-width:880px;margin:2em auto;padding:0 1em;color:#1a1a1a}h1{font-size:1.4em}
+section{border:1px solid #ccd;border-radius:8px;padding:1em;margin:1em 0}button{margin:.2em .3em .2em 0;padding:.4em .7em;cursor:pointer}
+pre{background:#f4f4f8;padding:.6em;overflow:auto}.crit{color:#a00}.high{color:#b50}.medium{color:#770}.v{font-weight:700}
+textarea{width:100%;height:9em;font:12px monospace}</style>
+<h1>One change, followed from design to diff to production incident</h1>
+<p>A lead engineer's three jobs on one service, with the findings written down at each step: judge the <b>design</b> before it is built, review the <b>code</b> that implements it, and <b>debug the incident</b> when it fails. Rules are plain code you can read; no model is involved, and every sample is fictional.</p>
+<section id="s1"><h2>1. Design review</h2><p>Press a design. Ten checks read its facts; any critical finding, or three high ones, holds it.</p><div id="b1"></div><div id="o1"></div></section>
+<section id="s2"><h2>2. Code review</h2><p>Press a diff. Each comment names the line and the change to make.</p><div id="b2"></div><pre id="d2"></pre><div id="o2"></div></section>
+<section id="s3"><h2>3. Incident debugging</h2><p>Press a log, or paste your own (<code>HH:MM:SS LEVEL source message</code>).</p><div id="b3"></div><textarea id="t3"></textarea><br><button id="go3">Analyse</button><div id="o3"></div></section>
+<script>
+const $=i=>document.getElementById(i);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('/api/samples').then(r=>r.json()).then(S=>{
+ for(const[k,s]of Object.entries(S.design)){const b=document.createElement('button');b.textContent=s.label;b.id='d-'+k;
+  b.onclick=async()=>{const r=await post('/api/design',{facts:s.facts});
+   $('o1').innerHTML=`<p>${esc(s.summary)}</p><p class=v id=v1>${r.verdict} · score ${r.score}</p><ul>`+r.findings.map(f=>`<li><span class=${f.severity}>${f.severity}</span> ${esc(f.title)} <code>${esc(f.read)}</code><br><i>${esc(f.question)}</i></li>`).join('')+`</ul><p>${esc(r.decision)}</p>`};
+  $('b1').append(b)}
+ for(const[k,s]of Object.entries(S.diff)){const b=document.createElement('button');b.textContent=s.label;b.id='f-'+k;
+  b.onclick=async()=>{$('d2').textContent=s.diff.map((l,i)=>`${String(i+1).padStart(2)} ${l[0]} ${l[1]}`).join('\n');
+   const r=await post('/api/diff',{diff:s.diff});
+   $('o2').innerHTML=r.comments.length?'<ul>'+r.comments.map(c=>`<li><span class=${c.severity}>${c.severity}</span> ${c.line?'line '+c.line:'whole diff'}: ${esc(c.text)}</li>`).join('')+'</ul>':'<p class=v id=v2>No comments. Approve.</p>'};
+  $('b2').append(b)}
+ const run=async()=>{const r=await post('/api/incident',{log:$('t3').value});
+  $('o3').innerHTML=r.error?`<p>${esc(r.error)}</p>`:`<p>${r.lines} lines · ${esc(JSON.stringify(r.levels))}</p><p>First problem: <code>${esc(r.first_bad.t+' '+r.first_bad.msg)}</code></p><p>Last change before it: <code>${r.suspect_change?esc(r.suspect_change.t+' '+r.suspect_change.msg):'none'}</code></p><p class=v id=v3>Root cause (${esc(r.confidence)}): ${esc(r.root_cause)}</p><ul>`+r.actions.map(a=>`<li>${esc(a)}</li>`).join('')+'</ul>'};
+ $('go3').onclick=run;
+ for(const[k,s]of Object.entries(S.incident)){const b=document.createElement('button');b.textContent=s.label;b.id='i-'+k;
+  b.onclick=()=>{$('t3').value=s.log;run()};$('b3').append(b)}
+});
+</script></html>
