@@ -8,6 +8,9 @@ on:
       url:
         description: "live URL to walk"
         default: ""
+      flags:
+        description: "optional extra chromium flags"
+        default: ""
       ip:
         description: "optional: map the host to this IP (a fresh record not yet visible to the runner's resolver)"
         default: ""
@@ -22,7 +25,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health"
-      - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${{ github.event.inputs.url }}" walk-out/walk.png "${{ github.event.inputs.ip }}"
+      - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${{ github.event.inputs.url }}" walk-out/walk.png "${{ github.event.inputs.ip }}" ${{ github.event.inputs.flags }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
