@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoped access for AI agents</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1040px;margin:24px auto;padding:0 16px;color:#1b2430}
+h1{margin:0 0 4px}.sub{color:#556;margin:0 0 16px}
+.step{border:1px solid #d5dbe3;border-radius:8px;padding:10px 14px;margin:10px 0;background:#fafbfc}
+.step h3{margin:0 0 4px;font-size:15px}button{font:inherit;padding:5px 12px;border-radius:6px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}.res{font:12.5px/1.45 ui-monospace,monospace;white-space:pre-wrap;margin-top:6px;padding:6px 8px;border-radius:6px;background:#eef1f5;min-height:1em}
+.allow{border-left:4px solid #1a8a3c}.deny{border-left:4px solid #c62828}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7ee;padding:3px 6px;text-align:left}
+.pill{padding:1px 7px;border-radius:9px;color:#fff;font-size:12px}.a{background:#1a8a3c}.d{background:#c62828}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:300px}
+</style></head><body>
+<h1>Scoped, short-lived access for AI agents</h1>
+<p class="sub">An OAuth 2.0 / OpenID Connect authorization server and a policy-enforcing API, with invented agents and data. Each agent gets only the scopes its task needs, for minutes, and prod or secrets only on behalf of a person. Three minutes, six buttons.</p>
+<div class="row"><div>
+<div class="step"><h3>1. Discover the issuer and its signing keys</h3><button onclick="run1()">Fetch discovery + JWKS</button><div class="res" id="r1"></div></div>
+<div class="step"><h3>2. Agent asks for exactly one scope</h3><button onclick="run2()">deploy-agent: logs:read</button> <button class="alt" onclick="run2b()">Try it with deploy:prod</button><div class="res" id="r2"></div></div>
+<div class="step"><h3>3. Enforcement on every call</h3><button onclick="call('GET','/api/logs/checkout')">Read checkout logs</button> <button class="alt" onclick="call('GET','/api/logs/billing')">Read billing logs</button> <button class="alt" onclick="call('POST','/api/deploy/staging/checkout')">Deploy to staging</button><div class="res" id="r3"></div></div>
+<div class="step"><h3>4. Prod needs a person: token exchange (RFC 8693)</h3><button onclick="exch('dana')">As dana (no release group)</button> <button onclick="exch('sam')">As sam (release)</button> <button class="alt" onclick="call('POST','/api/deploy/prod/checkout')">Deploy to prod with current token</button><div class="res" id="r4"></div></div>
+<div class="step"><h3>5. Region rule (ABAC) for the support agent</h3><button onclick="sup('c-101')">Customer in EU</button> <button class="alt" onclick="sup('c-102')">Customer in US</button><div class="res" id="r5"></div></div>
+<div class="step"><h3>6. Operate it: expiry, revocation, key rotation</h3><button onclick="expire()">Skip 11 minutes ahead</button> <button class="alt" onclick="revoke()">Revoke current token</button> <button class="alt" onclick="rotate()">Rotate signing key</button> <button class="alt" onclick="reset()">Reset</button><div class="res" id="r6"></div></div>
+</div><div>
+<div class="step"><h3>Current token</h3><div class="res" id="tok">none yet</div></div>
+<div class="step"><h3>Verification</h3><div id="stats" class="res"></div></div>
+<div class="step"><h3>Audit log</h3><table id="audit"></table></div>
+</div></div>
+<script>
+let tok=null, claims=null;
+const $=id=>document.getElementById(id);
+const show=(id,v,ok)=>{const e=$(id);e.className='res '+(ok===undefined?'':ok?'allow':'deny');e.textContent=typeof v==='string'?v:JSON.stringify(v,null,1)};
+const form=o=>new URLSearchParams(o).toString();
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+async function token(o){const r=await fetch('/oauth/token',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:form(o)});const j=await r.json();
+ if(r.ok){tok=j.access_token;claims=j.claims;$('tok').textContent=JSON.stringify(j.claims,null,1)}await refresh();return [r.ok,j]}
+async function run1(){const d=await (await fetch('/.well-known/openid-configuration')).json();const k=await (await fetch('/.well-known/jwks.json')).json();
+ show('r1',{issuer:d.issuer,grants:d.grant_types_supported,scopes:d.scopes_supported,signing_keys:k.keys.map(x=>x.kid+' '+x.alg)},true);await refresh()}
+const dep={client_id:'deploy-agent',client_secret:'deploy-demo-secret'};
+async function run2(){const[ok,j]=await token({grant_type:'client_credentials',...dep,scope:'logs:read'});show('r2',ok?'Issued: scope '+j.scope+', expires in '+j.expires_in+' s':j.error+': '+j.error_description,ok)}
+async function run2b(){const[ok,j]=await token({grant_type:'client_credentials',...dep,scope:'deploy:prod'});show('r2',ok?'issued':j.error+': '+j.error_description,ok)}
+async function call(m,p){if(!tok){show('r3','Get a token in step 2 first.',false);return}
+ const r=await fetch(p,{method:m,headers:{authorization:'Bearer '+tok}});const j=await r.json();
+ const out=m+' '+p+' -> '+r.status+' '+(j.reason||JSON.stringify(j.data));['r3','r4','r6'].forEach(i=>show(i,out,r.ok));await refresh()}
+async function exch(u){const id=(await (await post('/oidc/login',{user:u})).json()).id_token;
+ const[ok,j]=await token({grant_type:'urn:ietf:params:oauth:grant-type:token-exchange',...dep,scope:'deploy:prod',subject_token:id});
+ show('r4',ok?'Issued for '+u+' acting through deploy-agent (see "act" claim at right). Now press "Deploy to prod".':j.error+': '+j.error_description,ok)}
+async function sup(id){const[ok,j]=await token({grant_type:'client_credentials',client_id:'support-agent',client_secret:'support-demo-secret',scope:'customers:read'});
+ if(!ok){show('r5',j.error_description,false);return}
+ const r=await fetch('/api/customers/'+id,{headers:{authorization:'Bearer '+tok}});const x=await r.json();show('r5',r.status+' '+(x.reason||JSON.stringify(x.data)),r.ok);await refresh()}
+async function expire(){await post('/admin/advance',{seconds:660});show('r6','Clock moved 11 minutes. Repeat a call from step 3: the token is expired.');await refresh()}
+async function revoke(){if(!claims){show('r6','No token.',false);return}await post('/oauth/revoke',{jti:claims.jti});show('r6','Revoked '+claims.jti+'. Repeat a call: it is refused although the token has not expired.');await refresh()}
+async function rotate(){const j=await (await post('/admin/rotate-key')).json();show('r6','Active key '+j.active+'; JWKS now publishes '+j.jwks.join(', ')+'. Old tokens still verify; new ones carry the new kid.',true);await refresh()}
+async function reset(){await post('/admin/reset');tok=null;claims=null;$('tok').textContent='none yet';['r1','r2','r3','r4','r5','r6'].forEach(i=>show(i,''));await refresh()}
+async function refresh(){const s=await (await fetch('/api/state')).json();const st=s.stats;
+ $('stats').textContent='verified '+st.verified+' · avg verify '+st.avg_verify_us+' µs · JWKS cache hits '+st.jwks_hits+', fetches '+st.jwks_fetches+' · keys '+s.keys.map(k=>k.kid+(k.retired?' (old)':' (active)')).join(', ')+' · clock +'+s.offset+' s';
+ $('audit').innerHTML='<tr><th>#</th><th>agent</th><th>call</th><th></th><th>why</th></tr>'+s.audit.slice().reverse().map(e=>'<tr><td>'+e.seq+'</td><td>'+(e.agent||'')+(e.subject&&e.subject!==e.agent?' for '+e.subject:'')+'</td><td>'+e.call+'</td><td><span class="pill '+(e.allowed?'a">allow':'d">deny')+'</span></td><td>'+(e.allowed?'':e.reason)+'</td></tr>').join('')}
+refresh();
+</script></body></html>
