@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 929](https://img.shields.io/badge/projects-929-blueviolet)](#live-demos)
+[![Projects: 932](https://img.shields.io/badge/projects-932-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 925 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 926 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 925 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 926 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1102,6 +1102,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 919 | **databuddy-demo** | Events in, answers out: cookieless ingestion with idempotent batching and a rate limit, a sorted warehouse with rollups and query plans on screen, and a detector that finds a broken release in one browser, says who, why and what to do, and shows the recovery. | Python · UI | [open ↗](https://databuddy-demo.demo.tanglement.ai) | [README](projects/databuddy-demo/README.md) |
 | 920 | **clinic-phone-agent-runtime** | Independent portfolio demo built for Dodo; not affiliated with Dodo and not their product. | Python · UI | [open ↗](https://clinic-phone-agent-runtime.demo.tanglement.ai) | [README](projects/clinic-phone-agent-runtime/README.md) |
 | 921 | **jeevy-fabrication-demo** | Edge devices on eight weld stations stream current, voltage, wire feed, travel speed and shielding-gas flow to a backend. | FastAPI · UI | [open ↗](https://jeevy-fabrication-demo.demo.tanglement.ai) | [README](projects/jeevy-fabrication-demo/README.md) |
+| 922 | **devtool-growth-plan-desk** | First 30 days of growth for a developer-security product: funnel read by channel, scale/fix/cut verdicts, four-week plan, effort-shift scenario; a model drafts the founder summary, labelled with its tier. | FastAPI · UI · LLM | [open ↗](https://devtool-growth-plan-desk.demo.tanglement.ai) | [README](projects/devtool-growth-plan-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

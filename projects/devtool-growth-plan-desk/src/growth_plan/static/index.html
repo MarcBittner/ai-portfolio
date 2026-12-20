@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Growth plan desk for a developer-security product</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#1b1f24}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin-top:1.8rem}
+.lead{color:#444}table{border-collapse:collapse;width:100%;margin:.6rem 0}
+th,td{border-bottom:1px solid #ddd;padding:.35rem .5rem;text-align:left}th{background:#f4f6f8}
+button{font:inherit;padding:.45rem .9rem;border:1px solid #234;background:#234;color:#fff;border-radius:4px;cursor:pointer}
+.v{padding:.1rem .5rem;border-radius:10px;font-weight:600}.scale{background:#d8f3dc}.fix{background:#fff3cd}.cut{background:#f8d7da}
+.week{border:1px solid #ddd;border-radius:6px;padding:.6rem 1rem;margin:.5rem 0}.week h3{margin:.1rem 0;font-size:1rem}
+#note,#sc{background:#f4f6f8;padding:.7rem 1rem;border-radius:6px;margin-top:.6rem}.label{color:#666;font-size:.9rem}
+</style></head><body>
+<h1>First 30 days of growth for a developer-security product</h1>
+<p class="lead">Six months of channel data for a code-security product sold to small engineering teams. Code reads the funnel from visit to won account, judges each channel, and lays out a four-week plan. A model then writes the summary for the founders. All data is synthetic.</p>
+
+<h2>1. Where the accounts came from</h2>
+<button id="load">Load six months of channel data</button>
+<div id="chan"></div>
+
+<h2>2. The 30-day plan</h2>
+<button id="mkplan" disabled>Build the plan</button>
+<div id="plan"></div>
+
+<h2>3. What if the effort moves?</h2>
+<p>Move <b id="pct">50</b>% of the effort from the channels marked <em>cut</em> to the ones marked <em>scale</em>.
+<input id="shift" type="range" min="0" max="100" step="10" value="50" disabled></p>
+<div id="sc" hidden></div>
+
+<h2>4. Summary for the founders</h2>
+<button id="mksum" disabled>Draft summary</button>
+<div id="note" hidden></div>
+
+<h2>Technical details</h2>
+<p class="label">Python and FastAPI. Cost per account = spend plus hours at $60 an hour, divided by won accounts. A channel is <em>scale</em> at 80% of the median cost per account or less, <em>cut</em> at 160% or more or with spend and no wins, otherwise <em>fix</em>. The weakest step is the one furthest below the best rate any other channel reaches.</p>
+<script>
+const $=id=>document.getElementById(id),j=r=>r.json(),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pc=x=>(x*100).toFixed(1)+'%';
+$('load').onclick=async()=>{
+  const d=await fetch('/api/channels').then(j);
+  $('chan').innerHTML='<table><tr><th>Channel</th><th>Visits</th><th>Won</th><th>Cost per account</th><th>Payback</th><th>Visit&rarr;trial</th><th>Weakest step</th><th>Verdict</th></tr>'+
+  d.channels.map(c=>`<tr><td>${esc(c.channel)}</td><td>${c.visits}</td><td>${c.won}</td><td>${c.cac?'$'+c.cac.toLocaleString():'none won'}</td><td>${c.payback_months?c.payback_months+' mo':'-'}</td><td>${pc(c.rates[0])}</td><td>${esc(c.weakest_stage)}</td><td><span class="v ${c.verdict}">${c.verdict}</span></td></tr>`).join('')+'</table><p class="label">'+d.total_won+' won accounts in six months at $'+d.acv.toLocaleString()+' a year each.</p>';
+  for(const b of ['mkplan','mksum'])$(b).disabled=false;$('shift').disabled=false;scen();
+};
+$('mkplan').onclick=async()=>{
+  const d=await fetch('/api/plan').then(j);
+  $('plan').innerHTML=d.weeks.map(w=>`<div class="week"><h3>Week ${w.week}: ${esc(w.theme)}</h3><ul>${w.actions.map(a=>'<li>'+esc(a)+'</li>').join('')}</ul></div>`).join('');
+};
+async function scen(){
+  $('pct').textContent=$('shift').value;
+  const s=await fetch('/api/scenario?shift='+$('shift').value).then(j);
+  $('sc').hidden=false;
+  $('sc').innerHTML=`Frees ${s.freed_hours} hours a half-year and $${s.freed_spend.toLocaleString()} of spend. Loses about ${s.accounts_lost} accounts from the cut channels; the hours added to the scale channels bring about ${s.accounts_gained} (at a quarter of their current yield per hour). Net ${s.net>=0?'+':''}${s.net} on a base of ${s.base_accounts}.`;
+}
+$('shift').oninput=scen;
+$('mksum').onclick=async()=>{
+  $('note').hidden=false;$('note').textContent='Asking the shared model gateway...';
+  const d=await fetch('/api/summary',{method:'POST'}).then(j);
+  $('note').innerHTML=(d.model.text?'<p>'+esc(d.model.text)+'</p>':'<p>No model text shown.</p>')+'<p class="label">Model tier: '+esc(d.model.tier)+'. '+esc(d.model.label)+'</p>';
+};
+</script></body></html>
