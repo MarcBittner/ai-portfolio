@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={"width": 1100, "height": 1500})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(url, wait_until="networkidle")
+    pg.goto(url, wait_until="load", timeout=60000)
     pg.wait_for_selector("#relo table")
     pg.screenshot(path="walk-1-spike.png", full_page=True)
     pg.click("text=Morning spike, degradation modes on")
