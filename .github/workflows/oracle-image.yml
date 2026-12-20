@@ -30,5 +30,3 @@ jobs:
           platforms: linux/arm64
           push: true
           tags: ghcr.io/marcbittner/aip-${{ inputs.project }}:latest
-          cache-from: type=gha,scope=${{ inputs.project }}
-          cache-to: type=gha,mode=max,scope=${{ inputs.project }}
