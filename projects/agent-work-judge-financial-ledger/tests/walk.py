@@ -6,11 +6,11 @@ URL = sys.argv[1]
 OUT = sys.argv[2]
 with sync_playwright() as p:
     host = URL.split("/")[2]
-    b = p.chromium.launch(args=[f"--host-resolver-rules=MAP {host} {sys.argv[3]}"] if len(sys.argv) > 3 and sys.argv[3] else [])
+    b = p.chromium.launch(args=["--no-sandbox"] + ([f"--host-resolver-rules=MAP {host} {sys.argv[3]}"] if len(sys.argv) > 3 and sys.argv[3] else []))
     pg = b.new_page(viewport={"width": 1100, "height": 1400})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(URL, wait_until="domcontentloaded", timeout=90000)
+    pg.goto(URL, wait_until="domcontentloaded", timeout=45000)
     pg.click('button[data-s="rounding"]')
     pg.wait_for_selector("text=Outcome:", timeout=30000)
     print(pg.inner_text("#trace"))
