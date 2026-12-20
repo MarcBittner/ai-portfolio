@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care referral event pipeline</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2530}
+header{background:#14365d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:16px;max-width:1200px;margin:auto}
+section{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:14px}
+h2{font-size:15px;margin:0 0 8px}label{display:block;margin:8px 0 2px;font-size:13px;color:#475569}
+input,textarea{width:100%;box-sizing:border-box;padding:6px;border:1px solid #c5ccd6;border-radius:4px;font:inherit}
+button{background:#14365d;color:#fff;border:0;border-radius:4px;padding:8px 12px;margin:6px 6px 0 0;cursor:pointer;font:inherit}
+button.alt{background:#fff;color:#14365d;border:1px solid #14365d}
+.ev{font:12px ui-monospace,monospace;padding:3px 6px;border-left:3px solid #7aa2d6;margin:2px 0;background:#f2f6fb}
+.ev.bad{border-color:#c0392b;background:#fdf1ef}.ev.ok{border-color:#2e8b57;background:#eef8f2}
+.task{display:inline-block;background:#e4f1ea;border-radius:12px;padding:2px 10px;margin:2px;font-size:13px}
+.adr{margin:8px 0}.adr b{display:block}.muted{color:#64748b;font-size:13px}
+#result{margin-top:10px}
+</style></head><body>
+<header><h1>Care referral event pipeline</h1>
+<p>A referral comes in, is stripped of identifiers, checked against benefit rules and routed to a care team, as a chain of events you can read and replay.</p></header>
+<main>
+<section><h2>1. Submit a referral (synthetic)</h2>
+<label>Patient alias<input id="alias" value="Mrs. R"></label>
+<label>Age<input id="age" type="number" value="78"></label>
+<label>Income, % of poverty line<input id="inc" type="number" value="140"></label>
+<label>Chronic conditions<input id="cond" type="number" value="3"></label>
+<label><input id="mob" type="checkbox" checked style="width:auto"> Mobility limited</label>
+<label>Intake note<textarea id="notes" rows="4">Call daughter at 415-555-0142. SSN 078-05-1120 on the form. Member 4539578763621486. DOB 1947-03-02.</textarea></label>
+<label><input id="fault" type="checkbox" style="width:auto"> Simulate a downstream timeout (watch the retry)</label>
+<button id="go">Submit referral</button><button id="dup" class="alt">Send it again (same key)</button>
+<div id="result"></div></section>
+<section><h2>2. Event log</h2>
+<div class="muted" id="metrics"></div><div id="log"></div>
+<button id="replay" class="alt">Replay the log and compare</button> <span id="rep" class="muted"></span>
+<h2 style="margin-top:18px">3. Why it is built this way</h2><div id="adrs"></div></section>
+</main>
+<script>
+let key="", n=0;
+const $=id=>document.getElementById(id);
+async function refresh(){
+ const ev=await (await fetch('/api/events')).json();
+ $('log').innerHTML=ev.slice(-40).map(e=>{
+  const c=e.type==='DeadLettered'?'bad':(e.type==='TasksRouted'?'ok':'');
+  const d=e.type==='ReferralReceived'?'findings: '+e.data.findings.map(f=>f.kind).join(', ')+' | note: '+e.data.notes:
+   e.type==='TasksRouted'?e.data.tasks.map(t=>t.queue).join(', '):
+   e.type==='EligibilityEvaluated'?e.data.decisions.map(x=>x.program+' ('+x.rule+')').join('; '):
+   e.type==='StageRetried'||e.type==='DeadLettered'?e.data.stage+': '+e.data.error:'';
+  return '<div class="ev '+c+'">#'+e.seq+' '+e.referral_id+' '+e.type+(d?' - '+d:'')+'</div>'}).join('');
+ const m=await (await fetch('/api/metrics')).json();
+ $('metrics').textContent=m.events+' events, '+m.referrals+' referrals, '+m.dead_letters+' dead letters';
+}
+async function send(newKey){
+ if(newKey||!key){key='ui-'+(++n)+'-'+Date.now();}
+ const body={patient_label:$('alias').value,age:+$('age').value,income_pct_fpl:+$('inc').value,
+  conditions:+$('cond').value,mobility_limited:$('mob').checked,notes:$('notes').value,simulate_fault:$('fault').checked};
+ const r=await fetch('/api/referrals',{method:'POST',headers:{'content-type':'application/json','idempotency-key':key},body:JSON.stringify(body)});
+ const j=await r.json();
+ if(!r.ok){$('result').textContent='Rejected: '+JSON.stringify(j.detail);return}
+ const rf=j.referral;
+ $('result').innerHTML='<b>'+j.id+'</b> '+(j.duplicate?'(duplicate, nothing re-processed) ':'')+'status: <b>'+rf.status+'</b><br>'+
+  (rf.tasks||[]).map(t=>'<span class="task">'+t.queue+', due in '+t.due_in_days+' days</span>').join('')+
+  '<div class="muted">Stored note: '+(rf.notes||'')+'</div>';
+ refresh();
+}
+$('go').onclick=()=>send(true);$('dup').onclick=()=>send(false);
+$('replay').onclick=async()=>{const j=await (await fetch('/api/replay')).json();$('rep').textContent=j.matches?'Log rebuilds the same state: match':'MISMATCH'};
+(async()=>{const a=await (await fetch('/api/architecture')).json();
+ $('adrs').innerHTML=a.map(x=>'<div class="adr"><b>'+x.id+' '+x.title+'</b>'+x.why+' <span class="muted">Trade-off: '+x.trade+'</span></div>').join('');refresh()})();
+</script></body></html>

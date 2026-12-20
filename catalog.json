@@ -4683,5 +4683,10 @@
     "name": "agency-data-onboarding-workbench",
     "tag": "Getting a government agency's records into a shared product usually means untangling files that look nothing alike.",
     "url": "https://agency-data-onboarding-workbench-demo.tanglement.ai"
+  },
+  {
+    "name": "care-referral-event-pipeline",
+    "tag": "Care referrals flow through redaction, benefit eligibility and routing as replayable events.",
+    "url": "https://care-referral-event-pipeline-demo.tanglement.ai"
   }
 ]
