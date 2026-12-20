@@ -1110,6 +1110,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 927 | **agency-data-onboarding-workbench** | Getting a government agency's records into a shared product usually means untangling files that look nothing alike. | FastAPI · UI | [open ↗](https://agency-data-onboarding-workbench-demo.tanglement.ai) | [README](projects/agency-data-onboarding-workbench/README.md) |
 | 928 | **research-llm-ops-desk** | The model layer behind a research product: held to a latency budget under a spike and an outage, changes gated on labelled outcomes and calibrated confidence, cost routed per workload, and a GPU self-hosting break-even. | FastAPI · UI | [open ↗](https://research-llm-ops-desk-demo.tanglement.ai) | [README](projects/research-llm-ops-desk/README.md) |
 | 929 | **care-referral-event-pipeline** | Care referrals flow through redaction, benefit eligibility and routing as replayable events. | FastAPI · UI | [open ↗](https://care-referral-event-pipeline-demo.tanglement.ai) | [README](projects/care-referral-event-pipeline/README.md) |
+| 930 | **cloud-skills-coverage-planner** | Shows which parts of a cloud platform no certified engineer covers, and the fewest certifications that fix it. | FastAPI · UI | [open ↗](https://cloud-skills-coverage-planner-demo.tanglement.ai) | [README](projects/cloud-skills-coverage-planner/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

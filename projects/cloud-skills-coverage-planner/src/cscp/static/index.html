@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Skills Coverage Planner</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.8}
+main{max-width:1050px;margin:20px auto;padding:0 20px}
+button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.alt{background:#e5e7eb;color:#111}
+nav{margin:16px 0;display:flex;gap:6px}nav button{background:#e5e7eb;color:#111}nav button.on{background:#14213d;color:#fff}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #e1e4e8;padding:6px 9px;text-align:left;vertical-align:top}th{background:#f0f2f5}
+.card{background:#fff;border:1px solid #e1e4e8;border-radius:8px;padding:12px 16px;margin:10px 0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;color:#fff}
+.uncovered,.high{background:#c62828}.single-person,.medium{background:#e08600}.covered,.low{background:#2e7d32}
+textarea{width:100%;height:240px;font:12px monospace}
+.big{font-size:26px;font-weight:700}.muted{color:#5b6570}
+</style></head><body>
+<header><h1>Cloud Skills Coverage Planner</h1>
+<p>Which parts of a cloud platform no certified person covers, which depend on one person, and the fewest certifications that fix it. Synthetic data.</p></header>
+<main>
+<button id="go">Analyze the sample platform</button> <button class="alt" id="own">Bring your own JSON</button>
+<div id="ownbox" hidden><p class="muted">Components (name, kind, criticality 1-3, stateful, multi_az, iac, alarms, shared_with, skills) and team (name, certs, studying).</p><textarea id="ta"></textarea><br><button id="run">Analyze</button></div>
+<p id="err" style="color:#c62828"></p>
+<div id="out" hidden>
+<div class="card"><span class="big" id="r0"></span> <span class="muted">coverage risk now</span> &nbsp;→&nbsp; <span class="big" id="r1"></span> <span class="muted">after the plan (re-checked against the same rules)</span></div>
+<nav id="tabs"></nav><div id="view"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let R=null,S=null,tab='gaps';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tag=t=>`<span class="tag ${t}">${t}</span>`;
+const TABS={gaps:'Skill gaps',design:'Design review',plan:'Certification plan',team:'Team'};
+function draw(){
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-k="${k}" class="${k==tab?'on':''}">${v}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;draw()});
+  let h='';
+  if(tab=='gaps'){
+    h='<table><tr><th>Component</th><th>Skill needed</th><th>Certified people</th><th>State</th><th>Risk</th></tr>'+
+    R.coverage.rows.slice().sort((a,b)=>b.risk-a.risk).map(r=>`<tr><td>${esc(r.component)}</td><td>${esc(r.label)}</td><td>${r.holders.map(esc).join(', ')||'<i>nobody</i>'}</td><td>${tag(r.state)}</td><td>${r.risk}</td></tr>`).join('')+'</table>'+
+    '<p class="muted">Risk = component criticality (1-3) × 3 when nobody is certified, × 1 when only one person is.</p>';
+  }else if(tab=='design'){
+    h=R.findings.map(f=>`<div class="card">${tag(f.severity)} <b>${f.rule}</b> · ${esc(f.text)}</div>`).join('')||'<p>No findings.</p>';
+  }else if(tab=='plan'){
+    h=R.plan.map((p,i)=>`<div class="card"><b>${i+1}. ${esc(p.person)} → ${esc(p.cert_name)}</b> <span class="muted">(${p.weeks} weeks${p.already_studying?', already studying':''})</span><br>risk ${p.risk_before} → ${p.risk_after} (−${p.risk_removed})</div>`).join('')||'<p>Nothing to plan: every skill has two certified people.</p>';
+    h+=`<p class="muted">Greedy by risk removed per week of study. Fewest-weeks set of certifications that would cover every gap skill if one person took them all: <b>${R.team_wide_minimum.map(esc).join(', ')||'none needed'}</b>. Still open after the plan: ${R.verify.remaining_gaps.length} gap(s).</p>`;
+  }else{
+    h='<table><tr><th>Person</th><th>Certified</th><th>Studying</th></tr>'+S.team.map(m=>`<tr><td>${esc(m.name)}</td><td>${(m.certs||[]).map(esc).join(', ')||'-'}</td><td>${(m.studying||[]).map(esc).join(', ')||'-'}</td></tr>`).join('')+'</table>';
+  }
+  $('view').innerHTML=h;
+}
+async function analyze(data){
+  $('err').textContent='';
+  const r=await fetch('/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+  if(!r.ok){$('err').textContent=(await r.json()).detail;return}
+  R=await r.json();S=data;$('r0').textContent=R.verify.risk_before;$('r1').textContent=R.verify.risk_after;$('out').hidden=false;draw();
+}
+$('go').onclick=async()=>analyze(await (await fetch('/api/sample')).json());
+$('own').onclick=async()=>{$('ownbox').hidden=false;$('ta').value=JSON.stringify(await (await fetch('/api/sample')).json(),null,1)};
+$('run').onclick=()=>{try{analyze(JSON.parse($('ta').value))}catch(e){$('err').textContent='Not valid JSON: '+e.message}};
+</script></body></html>

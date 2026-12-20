@@ -4688,5 +4688,10 @@
     "name": "care-referral-event-pipeline",
     "tag": "Care referrals flow through redaction, benefit eligibility and routing as replayable events.",
     "url": "https://care-referral-event-pipeline-demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-skills-coverage-planner",
+    "tag": "Shows which parts of a cloud platform no certified engineer covers, and the fewest certifications that fix it.",
+    "url": "https://cloud-skills-coverage-planner-demo.tanglement.ai"
   }
 ]
