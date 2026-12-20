@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research LLM ops desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d0e0;max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:16px 28px 60px}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:16px 20px;margin:16px 0}
+h2{margin:0 0 4px;font-size:17px}.sub{color:#555;margin:0 0 10px}
+button{font:inherit;padding:6px 12px;margin:0 6px 6px 0;border:1px solid #14213d;background:#fff;border-radius:6px;cursor:pointer}
+button:hover{background:#e8edf7}
+table{border-collapse:collapse;margin:8px 0;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #e6e9ee}th{background:#f0f2f6}
+.pass{color:#0a7a2f;font-weight:700}.fail{color:#b3261e;font-weight:700}.verdict{font-weight:600;margin:6px 0}
+label{display:inline-block;margin:0 12px 6px 0}input{width:80px}
+</style></head><body>
+<header><h1>Research LLM ops desk</h1>
+<p>The model layer behind a research product, run the way you would run it for analysts who depend on it daily: kept inside a latency budget, judged by whether answers were right, and priced per workload. Every number below comes from a seeded simulation of model tiers; no model is called.</p></header>
+<main>
+<section id="rel"><h2>1. Keep the model layer reliable</h2>
+<p class="sub">400 research requests through one queue with 12 workers and an 8 s latency budget. Start with the spike, then turn on the declared degradation modes.</p>
+<div id="relb"></div><div id="relo"></div></section>
+<section id="evl"><h2>2. Judge a change by outcomes before it ships</h2>
+<p class="sub">300 labelled research queries. A change must hold accuracy, keep stated confidence honest after calibration, and save money. The online readout is the second check.</p>
+<div id="evb"></div><div id="evo"></div></section>
+<section id="cst"><h2>3. Control cost and routing</h2>
+<p class="sub">Monthly cost per workload at 600,000 queries, with and without difficulty routing, cache and batching.</p>
+<div id="cb"></div><div id="co"></div></section>
+<section id="sh"><h2>4. Self-host or stay on the API?</h2>
+<p class="sub">GPU hours are paid whether or not they are used. Change the inputs and see where the line is.</p>
+<label>GPU $/hour <input id="g" value="2.2"></label><label>Tokens/s per GPU <input id="t" value="2400"></label>
+<label>Utilisation <input id="u" value="0.45"></label><label>Million tokens/month <input id="m" value="1500"></label>
+<label>API $/M tokens <input id="a" value="1.4"></label><label>GPUs <input id="n" value="1"></label>
+<button id="shgo">Calculate</button><div id="sho"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tbl=(rows)=>{if(!rows.length)return'';const k=Object.keys(rows[0]);return '<table><tr>'+k.map(x=>'<th>'+x.replace(/_/g,' ')+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+k.map(x=>'<td>'+r[x]+'</td>').join('')+'</tr>').join('')+'</table>'};
+const j=u=>fetch(u).then(r=>r.json());
+j('/api/scenarios').then(s=>{
+ for(const[k,v]of Object.entries(s.reliability)){const b=document.createElement('button');b.textContent=v;b.onclick=()=>relRun(k);$('relb').appendChild(b)}
+ for(const[k,v]of Object.entries(s.configs)){let b=document.createElement('button');b.textContent='Gate: '+v;b.onclick=()=>evRun(k);$('evb').appendChild(b);
+  b=document.createElement('button');b.textContent='Cost: '+v;b.onclick=()=>cRun(k);$('cb').appendChild(b)}
+});
+async function relRun(k){const d=await j('/api/reliability/'+k);
+ $('relo').innerHTML='<div class="verdict">'+d.label+': '+d.verdict+'</div><table><tr><th>p50</th><th>p95</th><th>p99</th><th>within 8 s budget</th></tr><tr><td>'+d.p50_ms+' ms</td><td>'+d.p95_ms+' ms</td><td>'+d.p99_ms+' ms</td><td>'+d.within_budget_pct+'%</td></tr></table>'+tbl([d.modes])}
+async function evRun(k){const d=await j('/api/eval/'+k);const o=d.online;
+ $('evo').innerHTML='<div class="verdict">'+d.label+': gate <span class="'+(d.gate==='PASS'?'pass':'fail')+'">'+d.gate+'</span></div>'
+ +tbl(d.checks.map(c=>({check:c.check,value:c.value,limit:c.limit,result:c.pass?'pass':'FAIL'})))
+ +'<p>Accuracy '+d.baseline.accuracy+' → '+d.candidate_result.accuracy+'; cost per query $'+d.baseline.cost_per_query+' → $'+d.candidate_result.cost_per_query+'; '+Math.round(d.candidate_result.small_share*100)+'% of queries on the small model.</p>'
+ +'<b>Stated confidence vs what actually happened</b> (raw error '+d.ece_raw+', after calibration '+d.ece_calibrated+')'+tbl(d.calibration_raw)
+ +'<b>Accuracy by workload</b>'+tbl([d.by_workload])
+ +'<p><b>Online experiment</b> ('+o.sessions+' sessions): analysts kept '+Math.round(o.control_keep_rate*1000)/10+'% of control answers and '+Math.round(o.treatment_keep_rate*1000)/10+'% of treatment answers (z = '+o.z+'). '+(o.significant_drop?'<span class="fail">Significant drop: hold at a small traffic share.</span>':'<span class="pass">No significant drop.</span>')+'</p>'}
+async function cRun(k){const d=await j('/api/cost/'+k);
+ $('co').innerHTML='<div class="verdict">'+d.label+': $'+d.usd_per_month.toLocaleString()+' per month</div>'+tbl(d.rows)}
+$('shgo').onclick=async()=>{const q=new URLSearchParams({gpu_usd_hour:$('g').value,tokens_per_s:$('t').value,utilisation:$('u').value,monthly_mtok:$('m').value,api_usd_per_mtok:$('a').value,gpus:$('n').value});
+ const r=await fetch('/api/selfhost?'+q);if(!r.ok){$('sho').textContent='Check the inputs.';return}const d=await r.json();
+ $('sho').innerHTML='<div class="verdict">'+d.verdict+'</div><table><tr><th>GPU capacity (M tokens/mo)</th><th>Overflow to API</th><th>Self-hosted $/mo</th><th>API-only $/mo</th><th>Effective $/M tokens on GPU</th><th>Break-even (M tokens/mo)</th></tr><tr><td>'+d.capacity_mtok_month+'</td><td>'+d.overflow_to_api_mtok+'</td><td>$'+d.self_hosted_usd_month+'</td><td>$'+d.api_only_usd_month+'</td><td>$'+d.effective_usd_per_mtok_on_gpu+'</td><td>'+d.breakeven_mtok_month+'</td></tr></table>'};
+relRun('spike');
+</script></body></html>
