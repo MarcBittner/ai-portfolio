@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recruiting Job Agent orchestrator</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:14px 0 4px}.sub{color:#555;margin:0 0 16px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}button:disabled{opacity:.45;cursor:default}
+select,input,textarea{font:inherit;padding:5px;border:1px solid #bbb;border-radius:6px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:12px;margin:10px 0}
+.sev3{border-left:5px solid #c62828}.sev2{border-left:5px solid #ef8f00}.sev1{border-left:5px solid #888}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#e8eaf0;margin-left:6px}
+.blocked{background:#fde8e8;color:#8a1111}.ok{background:#e1f5e5;color:#17692b}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e6ea;padding:4px 6px;text-align:left}
+.tabs button{margin-right:6px}.hide{display:none}pre{white-space:pre-wrap;font-size:12px;margin:2px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}small{color:#666}
+.bar{height:10px;background:#dfe4ec;border-radius:5px;overflow:hidden;width:200px}.bar i{display:block;height:10px;background:#2b5fd9}
+</style></head><body><main>
+<h1 id="t">Recruiting Job Agent orchestrator</h1><p class="sub" id="tag"></p>
+<div class="row"><select id="case"></select><button id="go">Analyze the sample search</button><small id="src"></small></div>
+<div class="tabs" style="margin-top:12px"><button class="alt" data-tab="f">Diagnosis and plans</button><button class="alt" data-tab="g">Agents</button>
+<button class="alt" data-tab="m">Memory</button><button class="alt" data-tab="v">Events</button><button class="alt" data-tab="a">Audit</button>
+<button class="alt" data-tab="e">Eval</button><button class="alt" data-tab="b">Bring your data</button></div>
+<div id="row" class="card hide"></div>
+<div id="f"></div><div id="g" class="hide"></div><div id="m" class="hide"></div><div id="v" class="hide"></div><div id="a" class="hide"></div><div id="e" class="hide"></div>
+<div id="b" class="hide card"><p>Paste one search as JSON, shaped like the sample state (search, target, funnel, waiting, memory, world).</p>
+<textarea id="paste" rows="8" style="width:100%"></textarea><button id="pgo">Analyze pasted search</button><p id="perr"></p></div>
+<p><small>All data is synthetic and the recruiting environment is simulated. See the README "Technical details" section.</small></p>
+<script>
+const sid=crypto.randomUUID();let snap=null;const TABS=['f','g','m','v','a','e','b'];
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})}:undefined);
+ const j=await r.json();if(!r.ok)throw new Error(j.error||j.detail||r.status);return j}
+function tab(n){for(const t of TABS)$(t).classList.toggle('hide',t!==n);if(n==='e')loadEval()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+async function init(){const m=await api('/api/meta');$('t').textContent=m.title;$('tag').textContent=m.tagline;
+ for(const[k,v]of Object.entries(m.cases)){const o=el('option',v);o.value=k;$('case').append(o)}}
+function funnel(){const r=$('row');r.replaceChildren();r.classList.remove('hide');const s=snap.state,f=s.funnel;
+ r.append(el('b',s.search));const t=el('table');
+ for(const[k,v,max]of[['sourced',f.sourced,s.target.sourced],['contacted',f.contacted,f.sourced||1],['replied',f.replied,f.contacted||1],['interviewed',f.interviewed,f.replied||1]]){
+  const tr=el('tr');tr.append(el('td',k),el('td',String(v)));const td=el('td'),bar=el('div','','bar'),i=el('i');i.style.width=Math.min(100,Math.round(v*100/max))+'%';bar.append(i);td.append(bar);tr.append(td);t.append(tr)}
+ r.append(t,el('small',`Waiting for a slot over ${s.target.max_wait_days} days: ${snap.row['waiting over limit']}. Reply rate: ${snap.row['reply rate']} (floor ${Math.round(s.target.reply_floor*100)} percent).`))}
+function render(){$('src').textContent=snap.source;funnel();const f=$('f');f.replaceChildren();
+ if(!snap.findings.length)f.append(el('div','No bottleneck: the Job Agent has nothing to do for this search.','card ok'));
+ for(const x of snap.findings){const c=el('div','','card sev'+x.severity);
+  c.append(el('b',x.title+' '),el('span',x.subject,'tag'),el('span',x.agent+' agent','tag'),el('span','priority '+x.priority,'tag'),el('span',x.status,'tag'));
+  if(x.blocked)c.append(el('div','Blocked: '+x.blocked,'tag blocked'));
+  c.append(el('div','Plan: '+x.fix+(x.external?' (contacts candidates, so a recruiter must approve)':' (touches no candidate)')));
+  if(x.context.length)c.append(el('small','Memory used: '+x.context.join('; ')));
+  const ex=el('div','');c.append(ex);const row=el('div','','row');
+  const b1=el('button','Explain','alt');b1.onclick=async()=>{ex.textContent='...';try{const e=await api('/api/explain',{id:x.id});ex.replaceChildren(el('div',e.text),el('small','['+e.label+']'))}catch(e){ex.textContent=e.message}};
+  const who=el('input');who.placeholder='approver name';
+  const b2=el('button','Approve');b2.onclick=()=>act('approve',x.id,{approver:who.value});
+  const b3=el('button','Run the agent (simulated)','alt');b3.onclick=()=>act('apply',x.id,{});
+  const b4=el('button','Reject','alt');b4.onclick=()=>act('reject',x.id,{approver:who.value,note:'strategy not suitable for this role'});
+  row.append(b1,who,b2,b3,b4);c.append(row);f.append(c)}
+ const g=$('g');g.replaceChildren();
+ for(const[k,a]of Object.entries(snap.agents)){const c=el('div','','card');c.append(el('b',a.label+' '),el('span','level '+a.level,'tag'),el('div',a.rule),el('small',`${a.ok} approved runs, ${a.rejected} rejections`));
+  const b=el('button','Promote to level 2','alt');b.style.marginLeft='10px';b.disabled=a.level>=2;b.onclick=()=>act('promote',k,{});c.append(b);g.append(c)}
+ $('m').replaceChildren(...(snap.memory.length?snap.memory.map(e=>el('pre',`${e.agent}: ${e.strategy} -> ${e.result} (${e.by}) ${e.note||''}`,'card')):[el('p','Memory is empty.')]));
+ $('v').replaceChildren(...(snap.events.length?snap.events.map(e=>el('pre',`#${e.n} ${e.topic} [${e.agent}] ${e.detail}`)):[el('p','No events yet. Run an agent.')]));
+ $('a').replaceChildren(...(snap.audit.length?snap.audit.map(e=>el('pre',`#${e.n} ${e.action} ${e.id} by ${e.who}\n${e.hash}`,'card')):[el('p','No actions yet.')]))}
+async function act(kind,id,extra){try{const path=kind==='promote'?'/api/agents/'+id+'/promote':'/api/proposals/'+id+'/'+kind;await api(path,extra)}catch(e){alert(e.message)}
+ snap=await fetch('/api/state?session='+sid).then(r=>r.json());render()}
+async function loadEval(){const r=await api('/api/eval');const e=$('e');e.replaceChildren();const t=el('table'),h=el('tr');const cols=['rule','title','tp','fp','fn','precision','recall','f1','pass'];
+ for(const k of cols)h.append(el('th',k));t.append(h);
+ for(const x of r.rows){const tr=el('tr');for(const k of cols)tr.append(el('td',String(x[k])));t.append(tr)}
+ const t2=el('table'),h2=el('tr');for(const k of['case','ticks','clean','duplicates'])h2.append(el('th',k));t2.append(h2);
+ for(const x of r.loops){const tr=el('tr');for(const k of['case','ticks','clean','duplicates'])tr.append(el('td',String(x[k])));t2.append(tr)}
+ e.append(t,el('h2','Does the agent loop end each search clean?'),t2,el('p',`Gate: ${r.pass?'passing':'FAILING'}.`))}
+async function analyze(body){try{snap=await api('/api/analyze',body);$('perr').textContent='';render();tab('f')}catch(e){$('perr').textContent=e.message;alert(e.message)}}
+$('go').onclick=()=>analyze({case:$('case').value});
+$('pgo').onclick=()=>{let s;try{s=JSON.parse($('paste').value)}catch(e){$('perr').textContent='not valid JSON';return}analyze({state:s})};
+init();
+</script></main></body></html>
