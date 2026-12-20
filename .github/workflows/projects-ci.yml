@@ -447,6 +447,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/MatterQa.Api -c Release -warnaserror
       - run: dotnet test tests/MatterQa.Tests
@@ -472,6 +473,7 @@ jobs:
       - run: |
           echo "ORDERLEDGER_SQL=Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/OrderLedger.Api -c Release -warnaserror
       - run: dotnet test tests/OrderLedger.Tests --logger "console;verbosity=normal"
@@ -504,6 +506,7 @@ jobs:
       - run: |
           echo "NOTEPICKER_SQL=Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/NotePicker.Api -c Release -warnaserror
       - run: for i in $(seq 1 60); do (echo > /dev/tcp/localhost/${{ job.services.mssql.ports['1433'] }}) 2>/dev/null && break; sleep 2; done; sleep 15
@@ -530,6 +533,7 @@ jobs:
       - run: |
           echo "UNDERWRITING_SQL=Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/Underwriting.Api -c Release -warnaserror
       - run: dotnet test tests/Underwriting.Tests --logger "console;verbosity=normal"
@@ -555,6 +559,7 @@ jobs:
 
   cycleledger:
     runs-on: [self-hosted, paradox]
+    container: ruby:3.1
     defaults:
       run:
         working-directory: projects/cycleledger
@@ -565,7 +570,6 @@ jobs:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: app
           POSTGRES_DB: cycleledger_test
-        ports: ["5432/tcp"]
         options: >-
           --health-cmd "pg_isready -U app" --health-interval 5s
           --health-timeout 5s --health-retries 10
@@ -573,15 +577,12 @@ jobs:
       RAILS_ENV: test
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          echo "DATABASE_URL=postgresql://app:app@localhost:${{ job.services.postgres.ports['5432'] }}/cycleledger_test" >> "$GITHUB_ENV"
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.1"
-          bundler-cache: true
-          working-directory: projects/cycleledger
+      - run: echo "DATABASE_URL=postgresql://app:app@postgres:5432/cycleledger_test" >> "$GITHUB_ENV"
+      - run: bundle install --jobs 4
       - run: bundle exec rails db:prepare
       - run: bundle exec rails test
+      - if: always()
+        run: chown -R "$(stat -c %u:%g /__w/_temp)" "$GITHUB_WORKSPACE"
 
   airgap-package-agent:
     runs-on: [self-hosted, paradox]
@@ -1081,6 +1082,7 @@ jobs:
 
   travel-supplier-feed-onboarding:
     runs-on: [self-hosted, paradox]
+    container: ruby:3.3
     defaults:
       run:
         working-directory: projects/travel-supplier-feed-onboarding
@@ -1088,16 +1090,15 @@ jobs:
       RAILS_ENV: test
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: projects/travel-supplier-feed-onboarding
+      - run: bundle install --jobs 4
       - run: bundle exec rails test
       - run: bundle exec rails eval
+      - if: always()
+        run: chown -R "$(stat -c %u:%g /__w/_temp)" "$GITHUB_WORKSPACE"
 
   fund-flyer-claim-review-rails:
     runs-on: [self-hosted, paradox]
+    container: ruby:3.3
     defaults:
       run:
         working-directory: projects/fund-flyer-claim-review-rails
@@ -1105,16 +1106,15 @@ jobs:
       RAILS_ENV: test
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: projects/fund-flyer-claim-review-rails
+      - run: bundle install --jobs 4
       - run: bundle exec rails test
       - run: bundle exec rails db:schema:load eval
+      - if: always()
+        run: chown -R "$(stat -c %u:%g /__w/_temp)" "$GITHUB_WORKSPACE"
 
   microschool-ops-rails:
     runs-on: [self-hosted, paradox]
+    container: ruby:3.3
     defaults:
       run:
         working-directory: projects/microschool-ops-rails
@@ -1125,23 +1125,20 @@ jobs:
         image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
-        ports: ["5432/tcp"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          echo "DATABASE_URL=postgres://postgres:postgres@localhost:${{ job.services.postgres.ports['5432'] }}/microschool_test" >> "$GITHUB_ENV"
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          working-directory: projects/microschool-ops-rails
+      - run: echo "DATABASE_URL=postgres://postgres:postgres@postgres:5432/microschool_test" >> "$GITHUB_ENV"
       - run: bundle install --jobs 4
       - run: bin/rails db:create db:schema:load
       - run: bundle exec rails test
+      - if: always()
+        run: chown -R "$(stat -c %u:%g /__w/_temp)" "$GITHUB_WORKSPACE"
 
   jobsite-offline-sync-desk:
     runs-on: [self-hosted, paradox]
+    container: ruby:3.3
     defaults:
       run:
         working-directory: projects/jobsite-offline-sync-desk
@@ -1149,16 +1146,15 @@ jobs:
       RAILS_ENV: test
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: projects/jobsite-offline-sync-desk
+      - run: bundle install --jobs 4
       - run: bundle exec rails test
       - run: bundle exec rails db:schema:load eval
+      - if: always()
+        run: chown -R "$(stat -c %u:%g /__w/_temp)" "$GITHUB_WORKSPACE"
 
   rails-kube-cutover-desk:
     runs-on: [self-hosted, paradox]
+    container: ruby:3.3
     defaults:
       run:
         working-directory: projects/rails-kube-cutover-desk
@@ -1166,13 +1162,11 @@ jobs:
       RAILS_ENV: test
     steps:
       - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-          bundler-cache: true
-          working-directory: projects/rails-kube-cutover-desk
+      - run: bundle install --jobs 4
       - run: bundle exec rails test
       - run: bundle exec rails eval
+      - if: always()
+        run: chown -R "$(stat -c %u:%g /__w/_temp)" "$GITHUB_WORKSPACE"
 
   agent-runtime-isolation-planner:
     runs-on: [self-hosted, paradox]
@@ -1883,6 +1877,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
         with: { dotnet-version: "8.0.x" }
       - run: dotnet test tests/ClassBooking.Tests
 
