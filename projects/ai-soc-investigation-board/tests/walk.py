@@ -20,7 +20,7 @@ def shot(page, name):
 with sync_playwright() as p:
     browser = p.chromium.launch(args=args)
     page = browser.new_page(viewport={"width": 1280, "height": 1000})
-    page.goto(url + "/", wait_until="networkidle")
+    page.goto(url + "/", wait_until="load", timeout=60000)
     page.click("tr.pick:has-text('session token') >> nth=0")
     page.wait_for_selector("#op")
     page.click("#op")
