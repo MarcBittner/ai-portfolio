@@ -52,7 +52,8 @@ def plan_change(repo: dict, changed: list[str]) -> dict:
     for m, info in modules.items():
         users = [n for n, u in units.items() if u.get("module") == m]
         if any(f.startswith(m + "/") for f in changed) and len(users) >= SHARED_FANOUT:
-            notes.append({"severity": "high", "message": f"Module {m} is used by {len(users)} units. Apply it to {info.get('canary', 'one environment')} first and let the rest wait for a second approval."})
+            canary = info.get("canary", "one environment")
+            notes.append({"severity": "high", "message": f"Module {m} is used by {len(users)} units. Apply it to {canary} first and let the rest wait for a second approval."})
     for n in order:
         u = units[n]
         if u.get("stateful") and n in affected:
