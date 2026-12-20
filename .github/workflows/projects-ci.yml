@@ -578,6 +578,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: echo "DATABASE_URL=postgresql://app:app@postgres:5432/cycleledger_test" >> "$GITHUB_ENV"
+      - run: apt-get update -qq && apt-get install -y -qq postgresql-client
       - run: bundle install --jobs 4
       - run: bundle exec rails db:prepare
       - run: bundle exec rails test

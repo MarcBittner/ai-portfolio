@@ -1,0 +1,19 @@
+name: aip4-diag
+on:
+  push:
+    branches: [tc/aip-hosted4]
+    paths: ['.github/workflows/aip4-diag.yml']
+jobs:
+  d:
+    runs-on: [self-hosted, paradox]
+    defaults:
+      run:
+        working-directory: projects/diligence-memo-agent-ts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          node -v; npm -v; npm config get omit; npm config get optional; ls node_modules/@swc; ldd --version | head -1; uname -r; ldd node_modules/@swc/core-linux-x64-gnu/*.node || true
+          node -e "try{require('@swc/core')}catch(e){console.log(e.message)}"
