@@ -6,7 +6,7 @@ export const CALL_TIMEOUT_MS = 120;
 export const MAX_ATTEMPTS = 3;
 export const BACKOFF_MS = 10;
 export const BULKHEAD_LIMIT = 40;
-export const BREAKER_THRESHOLD = 5;
+export const BREAKER_THRESHOLD = 15;
 export const BREAKER_COOLDOWN_MS = 250;
 
 export interface Deps {

@@ -18,7 +18,7 @@ export function evaluate(r: RunReport): Adr[] {
     {
       id: "ADR-2",
       title: "One circuit breaker per partner",
-      decision: `After 5 straight failures a partner is skipped for 250 ms and its task is queued for later, instead of every move-in waiting out three timeouts.`,
+      decision: `After 15 straight failures a partner is skipped for 250 ms and its task is queued for later, instead of every move-in waiting out three timeouts.`,
       nfr: "Latency: p95 move-in time stays bounded when one partner is down",
       target: `p95 <= ${P95_TARGET_MS} ms`,
       measured: `p95 ${r.p95} ms`,

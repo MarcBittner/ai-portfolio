@@ -53,7 +53,7 @@ th{background:#f3f5f8}.ok{color:#0a7a2f;font-weight:600}.bad{color:#b3261e;font-
 <script>
 const S={
  normal:{c:{count:200,outage:"none",breaker:true,idempotency:true,lostReply:false},t:"Every partner healthy. Expect all four decisions met."},
- outage:{c:{count:200,outage:"insurance",breaker:true,idempotency:true,lostReply:false},t:"The insurance partner hangs. The breaker opens after five failures, insurance tasks are queued for later and the other four tasks per move-in finish."},
+ outage:{c:{count:200,outage:"insurance",breaker:true,idempotency:true,lostReply:false},t:"The insurance partner hangs. The breaker opens after fifteen straight failures, insurance tasks are queued for later and the other four tasks per move-in finish."},
  nobreaker:{c:{count:200,outage:"insurance",breaker:false,idempotency:true,lostReply:false},t:"Same outage without the breaker. Every move-in waits out three timeouts and p95 breaks the target: decision 2 fails."},
  lost:{c:{count:200,outage:"none",breaker:true,idempotency:false,lostReply:true},t:"The power partner commits but its reply is lost, so the retry charges again. Without idempotency keys decision 1 fails; tick the box and run again to see it hold."}
 };
