@@ -5,7 +5,8 @@ from playwright.sync_api import sync_playwright
 URL = sys.argv[1]
 OUT = sys.argv[2]
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    host = URL.split("/")[2]
+    b = p.chromium.launch(args=[f"--host-resolver-rules=MAP {host} {sys.argv[3]}"] if len(sys.argv) > 3 and sys.argv[3] else [])
     pg = b.new_page(viewport={"width": 1100, "height": 1400})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
