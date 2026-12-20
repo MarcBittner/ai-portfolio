@@ -67,8 +67,15 @@ record_box() { # <demo-hosts.json> <project> <box>
 import json, os, sys
 path, p, box = sys.argv[1:]
 d = json.load(open(path)) if os.path.exists(path) else {}
-d.pop(p, None) if box == "A1" else d.update({p: box})
-open(path, "w").write(json.dumps(d, indent=1, sort_keys=True) + "\n")
+if box == "A1":
+    changed = p in d
+    d.pop(p, None)
+else:
+    changed = d.get(p) != box
+    if changed:
+        d[p] = box
+if changed:
+    open(path, "w").write(json.dumps(d, indent=1) + "\n")
 PY
   ) 8>/tmp/aip-demo-hosts.lock
 }
