@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Agency data onboarding workbench</title>
+<style>body{font:15px system-ui;margin:0;background:#f6f7f9;color:#1b2430}main{max-width:1000px;margin:auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}.card{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:14px;margin:12px 0}
+textarea{width:100%;height:150px;font:12px ui-monospace,monospace;box-sizing:border-box}button{background:#1f5fbf;color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:15px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ec;padding:4px 6px;text-align:left}.e{color:#b3261e}.w{color:#8a5a00}.b{color:#fff;background:#b3261e}
+.k{display:flex;gap:12px;flex-wrap:wrap}.k div{background:#eef3fb;padding:8px 14px;border-radius:6px}.k b{font-size:20px;display:block}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.cols{grid-template-columns:1fr}}</style>
+<main><h1>Agency data onboarding workbench</h1>
+<p>Two agencies send the same kind of records in different shapes. Each agency gets a small config instead of a custom script. Try it: <b>1</b> press Run on the sample files, <b>2</b> read the findings, <b>3</b> edit State A's config (change <code>"multiplier": 12</code> to <code>1</code>) and run again to see the release estimates change.</p>
+<div class=card><div class=cols id=inputs></div><p><button id=run>Run onboarding</button> <span id=msg></span></p></div>
+<div id=out></div>
+<div class=card><h3>Step 0: scoping with the agency</h3><div id=scoping></div></div>
+<div class=card><h3>Field notes: what became product config</h3><div id=notes></div></div></main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const tbl=(rows,cols,cls)=>"<table><tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+cols.map(c=>"<td class='"+(cls&&cls(r,c)||"")+"'>"+esc(Array.isArray(r[c])?r[c].join(", "):r[c])+"</td>").join("")+"</tr>").join("")+"</table>";
+let S;
+fetch("/api/sample").then(r=>r.json()).then(s=>{S=s;
+$("inputs").innerHTML=Object.keys(s.files).map(k=>`<div><b>${k} extract</b><textarea id="f-${k}">${esc(s.files[k])}</textarea><b>${k} config</b><textarea id="c-${k}">${esc(JSON.stringify(s.configs[k],null,1))}</textarea></div>`).join("");
+$("scoping").innerHTML=tbl(s.scoping,["constraint","approach","milestone"]);
+$("notes").innerHTML=tbl(s.field_notes,["seen","became","was"])});
+$("run").onclick=async()=>{const files={},configs={};
+try{for(const k of Object.keys(S.files)){files[k]=$("f-"+k).value;configs[k]=JSON.parse($("c-"+k).value)}}catch(e){$("msg").textContent="Config is not valid JSON: "+e.message;return}
+$("msg").textContent="Running...";
+const r=await(await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({files,configs})})).json();
+if(r.error){$("msg").textContent=r.error;return}$("msg").textContent="Done";
+const sev=(r,c)=>c=="severity"?(r.severity=="blocker"?"b":r.severity=="error"?"e":"w"):"";
+$("out").innerHTML=`<div class=card><div class=k><div><b>${r.rows_in}</b>rows in</div><div><b>${r.people_out}</b>distinct people</div><div><b>${r.duplicates.length}</b>duplicate groups</div><div><b>${r.findings.length}</b>findings</div><div><b>${r.nearing_release_12m.length}</b>release within 12 months</div></div>
+<p>By status: ${esc(JSON.stringify(r.by_status))}</p></div>
+<div class=card><h3>Findings for the agency to resolve</h3>${tbl(r.findings,["source","row","id","severity","issue"],sev)}</div>
+<div class=card><h3>Duplicate groups (review, never auto-delete)</h3>${tbl(r.duplicates,["person","dob","records","conflict"])}</div>
+<div class=card><h3>Nearing release (12 months)</h3>${tbl(r.nearing_release_12m,["person","months_left","ids"])}<p><i>${esc(r.assumption)}</i></p></div>
+<div class=card><h3>Unified records</h3>${tbl(r.people,["source_ids","first","last","dob","start","status","location","sentence_months"])}</div>`};
+</script>
