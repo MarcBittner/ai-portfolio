@@ -14,7 +14,7 @@ All data is synthetic: seven channels over six months, from visit to trial, conn
 2. Read the **weakest step** column. For most channels it is visit to trial; for webinars it is trial to connected repository.
 3. Press **Build the plan**. Week 1 fixes tracking and talks to customers, week 2 pauses the channels marked *cut*, week 3 backs the ones marked *scale*, week 4 sets a monthly pipeline review.
 4. Move the slider. It shows the accounts lost from the cut channels against the accounts gained from the hours moved to the scale channels, at a quarter of their current yield per hour.
-5. Press **Draft summary**. The shared model gateway writes three sentences from the data. The page shows which model tier answered; a small fallback model is labelled as one.
+5. Press **Draft summary**. The shared model gateway writes two sentences from the data. The page shows which model tier answered; a small fallback model is labelled as one.
 
 ## Why it is built this way
 

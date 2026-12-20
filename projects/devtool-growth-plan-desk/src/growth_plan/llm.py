@@ -7,7 +7,7 @@ import urllib.error
 import urllib.request
 
 SYSTEM = (
-    "You are a growth lead at a developer-security company. In three short sentences tell the founders "
+    "You are a growth lead at a developer-security company. In two short sentences tell the founders "
     "where to put effort in the first 30 days, using only the facts given."
 )
 
@@ -28,7 +28,7 @@ def draft_summary(facts: str, visitor: str = "") -> dict:
     req = urllib.request.Request(
         url + "/v1/chat/completions",
         data=json.dumps({"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": facts}],
-                         "max_tokens": 90}).encode(),
+                         "max_tokens": 110}).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     try:
