@@ -4633,5 +4633,10 @@
     "name": "letter-ai-demo",
     "tag": "A working front end for the kind of app a sales-enablement company ships: coach a deal, practise the hard call, find the right content.",
     "url": "https://letter-ai-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "kube-oncall-desk",
+    "tag": "A simulated Kubernetes support on-call shift: seven customer tickets on EKS, GKE and AKS, a read-only kubectl, helm and aws console, rule-based diagnosis that cites its evidence, fixes that can fail or be refused, and a reply checklist.",
+    "url": "https://kube-oncall-desk.demo.tanglement.ai"
   }
 ]
