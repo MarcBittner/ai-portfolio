@@ -15,7 +15,8 @@ jobs:
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
       - run: |
-          ls node_modules/@swc/core-linux-x64-gnu
-          node -e "try{require('./node_modules/@swc/core-linux-x64-gnu')}catch(e){console.log(e.stack)}"
-          node -e "try{require('@swc/core')}catch(e){console.log(e.stack, e.cause)}"
-          df -h /runners-d | tail -1; mount | grep -E ' /runners-d' | head -2
+          for d in "$RUNNER_TEMP/swc" "$RUNNER_TEMP/../swc-cache" "/dev/shm/swc-$$" "/tmp/swc-$(id -u)"; do
+            mkdir -p "$d"; chmod 700 "$d"
+            echo "== $d"; SWC_NATIVE_BINDING_CACHE="$d" node -e "try{require('@swc/core');console.log('OK')}catch(e){console.log(e.message.slice(0,200))}"
+          done
+          namei -l "$RUNNER_TEMP" | head -12
