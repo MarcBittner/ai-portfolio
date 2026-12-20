@@ -67,7 +67,7 @@ def _finish(run: dict) -> None:
     if run["gate"] is not None:
         return
     unresolved = sum(1 for s in run["steps"] if s["state"] == "hold")
-    checks = policy.gate(run["workspace"], run["deps"], unresolved)
+    checks = policy.gate(run["workspace"], run["deps"], unresolved, set(run["workspace"]) - set(BASE_FILES))
     run["gate"] = checks
     run["merge"] = all(c["pass"] for c in checks)
     run["status"] = "merge-allowed" if run["merge"] else "merge-blocked"

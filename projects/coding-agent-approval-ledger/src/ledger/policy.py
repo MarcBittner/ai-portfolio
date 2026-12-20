@@ -52,8 +52,8 @@ def evaluate(tool: str, args: dict) -> dict:
     return _v("allow", "D0", "pinned and on the approved package list")
 
 
-def gate(workspace: dict[str, str], deps: list[str], unresolved: int) -> list[dict]:
-    src = sorted(p for p in workspace if p.startswith("src/") and p.endswith(".py") and not p.endswith("__init__.py"))
+def gate(workspace: dict[str, str], deps: list[str], unresolved: int, changed: set[str]) -> list[dict]:
+    src = sorted(p for p in changed if p.startswith("src/") and p.endswith(".py") and not p.endswith("__init__.py"))
     missing = [p for p in src if f"tests/test_{p.rsplit('/', 1)[-1]}" not in workspace]
     leaked = [p for p, c in workspace.items() if SECRET.search(c)]
     bad_deps = [d for d in deps if "==" not in d]
