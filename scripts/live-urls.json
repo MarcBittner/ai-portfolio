@@ -910,5 +910,6 @@
  "lakehouse-support-agent-desk": "https://lakehouse-support-agent-desk-demo.tanglement.ai",
  "care-referral-event-pipeline": "https://care-referral-event-pipeline-demo.tanglement.ai",
  "cloud-skills-coverage-planner": "https://cloud-skills-coverage-planner-demo.tanglement.ai",
- "ai-soc-investigation-board": "https://ai-soc-investigation-board-demo.tanglement.ai"
+ "ai-soc-investigation-board": "https://ai-soc-investigation-board-demo.tanglement.ai",
+ "feature-pipeline-lead-desk": "https://feature-pipeline-lead-desk-demo.tanglement.ai"
 }
