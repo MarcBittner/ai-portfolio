@@ -906,5 +906,6 @@
  "move-in-service-resilience-lab": "https://move-in-service-resilience-lab.demo.tanglement.ai",
  "recruiting-job-agent-orchestrator": "https://recruiting-job-agent-orchestrator.demo.tanglement.ai",
  "research-llm-ops-desk": "https://research-llm-ops-desk-demo.tanglement.ai",
- "agency-data-onboarding-workbench": "https://agency-data-onboarding-workbench-demo.tanglement.ai"
+ "agency-data-onboarding-workbench": "https://agency-data-onboarding-workbench-demo.tanglement.ai",
+ "lakehouse-support-agent-desk": "https://lakehouse-support-agent-desk-demo.tanglement.ai"
 }

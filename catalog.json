@@ -4678,5 +4678,10 @@
     "name": "lakehouse-support-agent-desk",
     "tag": "A support-desk agent on a small lakehouse: data-quality gates, plain-language questions over reviewed SQL, weekly accuracy and drift alerts, a release gate, and audit rows for every run.",
     "url": "https://lakehouse-support-agent-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "agency-data-onboarding-workbench",
+    "tag": "Getting a government agency's records into a shared product usually means untangling files that look nothing alike.",
+    "url": "https://agency-data-onboarding-workbench-demo.tanglement.ai"
   }
 ]

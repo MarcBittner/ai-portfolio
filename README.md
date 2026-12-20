@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 938](https://img.shields.io/badge/projects-938-blueviolet)](#live-demos)
+[![Projects: 939](https://img.shields.io/badge/projects-939-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 930 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 932 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 930 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 932 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1107,6 +1107,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 924 | **move-in-service-resilience-lab** | A resident moves into a rental. Behind one click, a backend has to set up power, internet, renters insurance, air filter delivery and pest control with five different partners, and it must not charge anyone twice or stall when one partner is down. | Python | [open ↗](https://move-in-service-resilience-lab.demo.tanglement.ai) | [README](projects/move-in-service-resilience-lab/README.md) |
 | 925 | **recruiting-job-agent-orchestrator** | A recruiting team opens a search and the pipeline stalls: too few candidates sourced, candidates not replying, interviews not booked. | FastAPI · UI · LLM | [open ↗](https://recruiting-job-agent-orchestrator.demo.tanglement.ai) | [README](projects/recruiting-job-agent-orchestrator/README.md) |
 | 926 | **lakehouse-support-agent-desk** | A support-desk agent on a small lakehouse: data-quality gates, plain-language questions over reviewed SQL, weekly accuracy and drift alerts, a release gate, and audit rows for every run. | FastAPI · UI · LLM | [open ↗](https://lakehouse-support-agent-desk-demo.tanglement.ai) | [README](projects/lakehouse-support-agent-desk/README.md) |
+| 927 | **agency-data-onboarding-workbench** | Getting a government agency's records into a shared product usually means untangling files that look nothing alike. | FastAPI · UI | [open ↗](https://agency-data-onboarding-workbench-demo.tanglement.ai) | [README](projects/agency-data-onboarding-workbench/README.md) |
+| 928 | **research-llm-ops-desk** | The model layer behind a research product: held to a latency budget under a spike and an outage, changes gated on labelled outcomes and calibrated confidence, cost routed per workload, and a GPU self-hosting break-even. | FastAPI · UI | [open ↗](https://research-llm-ops-desk-demo.tanglement.ai) | [README](projects/research-llm-ops-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
