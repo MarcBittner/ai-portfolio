@@ -9,7 +9,7 @@
 [![Projects: 947](https://img.shields.io/badge/projects-947-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 932 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 933 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 932 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 933 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1109,6 +1109,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 926 | **lakehouse-support-agent-desk** | A support-desk agent on a small lakehouse: data-quality gates, plain-language questions over reviewed SQL, weekly accuracy and drift alerts, a release gate, and audit rows for every run. | FastAPI · UI · LLM | [open ↗](https://lakehouse-support-agent-desk-demo.tanglement.ai) | [README](projects/lakehouse-support-agent-desk/README.md) |
 | 927 | **agency-data-onboarding-workbench** | Getting a government agency's records into a shared product usually means untangling files that look nothing alike. | FastAPI · UI | [open ↗](https://agency-data-onboarding-workbench-demo.tanglement.ai) | [README](projects/agency-data-onboarding-workbench/README.md) |
 | 928 | **research-llm-ops-desk** | The model layer behind a research product: held to a latency budget under a spike and an outage, changes gated on labelled outcomes and calibrated confidence, cost routed per workload, and a GPU self-hosting break-even. | FastAPI · UI | [open ↗](https://research-llm-ops-desk-demo.tanglement.ai) | [README](projects/research-llm-ops-desk/README.md) |
+| 929 | **care-referral-event-pipeline** | Care referrals flow through redaction, benefit eligibility and routing as replayable events. | FastAPI · UI | [open ↗](https://care-referral-event-pipeline-demo.tanglement.ai) | [README](projects/care-referral-event-pipeline/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
