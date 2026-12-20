@@ -4673,5 +4673,10 @@
     "name": "research-llm-ops-desk",
     "tag": "The model layer behind a research product: held to a latency budget under a spike and an outage, changes gated on labelled outcomes and calibrated confidence, cost routed per workload, and a GPU self-hosting break-even.",
     "url": "https://research-llm-ops-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "lakehouse-support-agent-desk",
+    "tag": "A support-desk agent on a small lakehouse: data-quality gates, plain-language questions over reviewed SQL, weekly accuracy and drift alerts, a release gate, and audit rows for every run.",
+    "url": "https://lakehouse-support-agent-desk-demo.tanglement.ai"
   }
 ]
