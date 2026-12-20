@@ -66,6 +66,10 @@ def verdicts(table: list[dict]) -> list[dict]:
     return out
 
 
+def _cost_text(c: dict) -> str:
+    return f"cost per account ${c['cac']:,}" if c["cac"] else "no accounts won"
+
+
 def plan(table: list[dict]) -> list[dict]:
     scale = [c for c in table if c["verdict"] == "scale"]
     cut = [c for c in table if c["verdict"] == "cut"]
@@ -79,7 +83,7 @@ def plan(table: list[dict]) -> list[dict]:
             "Interview the five most recent customers on how they found the product and what made them connect a repository.",
         ]},
         {"week": 2, "theme": "Stop the waste", "actions": [
-            *[f"Pause {c['channel']} (cost per account ${c['cac']:,}); keep only the audience that connected a repo." for c in cut],
+            *[f"Pause {c['channel']} ({_cost_text(c)}); keep only the audience that connected a repo." for c in cut],
             *[f"Fix {c['channel']}: worst step is {c['weakest_stage']}." for c in fix[:2]],
         ]},
         {"week": 3, "theme": "Back what works", "actions": [

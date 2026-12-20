@@ -22,7 +22,7 @@ def test_cheapest_channel_first_and_verdicts():
 
 def test_plan_names_cut_and_scale_channels():
     text = " ".join(a for w in plan(table()) for a in w["actions"])
-    assert "Pause paid search" in text and "Double the cadence on integration marketplace" in text
+    assert "Pause paid search (cost per account $7,380)" in text and "Pause paid social (no accounts won)" in text and "Double the cadence on integration marketplace" in text
     assert [w["week"] for w in plan(table())] == [1, 2, 3, 4]
 
 
