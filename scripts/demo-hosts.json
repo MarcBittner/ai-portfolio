@@ -132,6 +132,7 @@
  "drug-label-answer-gate": "A",
  "durable-agent-run-sandbox": "A",
  "durable-runtime-fleet-lab": "B",
+ "ehr-go-live-workbench": "A",
  "embedded-analytics-sdk": "A",
  "endpoint-fleet-migration-planner": "B",
  "energy-ai-enablement-ledger": "B",
@@ -396,6 +397,5 @@
  "windows-patch-rollout-guardian": "A",
  "workforce-access-lifecycle-desk": "A",
  "zero-ticket-tenant-onboarding": "A",
- "zero-trust-access-explainer": "A",
- "ehr-go-live-workbench": "A"
+ "zero-trust-access-explainer": "A"
 }
