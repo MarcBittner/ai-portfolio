@@ -6,8 +6,8 @@ A platform engineering manager has one quarter, a fixed team and a product that 
 
 ## Try this (about three minutes)
 
-1. **A steady quarter, seven engineers.** Read the ranked list: the golden-path template and data-model linter come first, the tenant configuration service and model gateway fill the rest, the one-team report export is handed back, feature flags are bought.
-2. **A government-cloud commitment lands.** The model gateway comes off the roadmap (no approved hosted endpoint yet). The audit pipeline stays but costs more and ships as a variant. The matrix shows which environment holds and why.
+1. **A steady quarter, seven engineers.** Read the ranked list: the golden-path template and data-model linter come first, then the tenant configuration service and the model gateway fill the rest. The one-team report export is handed back; feature flags are a cheap purchase that waits for next quarter.
+2. **A government-cloud commitment lands.** The model gateway comes off the roadmap (no approved hosted endpoint yet) and the deploy pipeline moves in as a variant that needs an air-gapped artifact mirror. The matrix shows which environment holds or ships differently, and why.
 3. **Two engineers still ramping.** The same roadmap shrinks. The team notes say who should not be handed the deploy pipeline.
 4. **A rough on-call quarter.** Doubled on-call tax; the plan loses scope and says to fix the top paging causes first.
 5. **Plans a hurried manager might approve.** Five wrong plans (every engineer counted as senior, a gateway promised to the government cloud, deploy pipeline before its template, a product team's service staffed centrally, last quarter's capacity in an incident quarter). Each is rejected with the reason.
