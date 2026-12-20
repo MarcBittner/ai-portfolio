@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 927](https://img.shields.io/badge/projects-927-blueviolet)](#live-demos)
+[![Projects: 929](https://img.shields.io/badge/projects-929-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 921 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 923 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 921 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 923 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1099,6 +1099,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 916 | **permitportal-demo** | A monitoring agent over six invented counties' minutes and notices: it extracts permit signals with the sentence each came from, re-scores every site for a data center, solar or plant project, flags a document that tries to give it orders, and logs every call in a tamper-evident chain. | Python · UI | [open ↗](https://permitportal-demo.demo.tanglement.ai) | [README](projects/permitportal-demo/README.md) |
 | 917 | **letter-ai-demo** | A working front end for the kind of app a sales-enablement company ships: coach a deal, practise the hard call, find the right content. | FastAPI · UI | [open ↗](https://letter-ai-demo.demo.tanglement.ai) | [README](projects/letter-ai-demo/README.md) |
 | 918 | **kube-oncall-desk** | A simulated Kubernetes support on-call shift: seven customer tickets on EKS, GKE and AKS, a read-only kubectl, helm and aws console, rule-based diagnosis that cites its evidence, fixes that can fail or be refused, and a reply checklist. | Python · UI | [open ↗](https://kube-oncall-desk.demo.tanglement.ai) | [README](projects/kube-oncall-desk/README.md) |
+| 919 | **databuddy-demo** | Events in, answers out: cookieless ingestion with idempotent batching and a rate limit, a sorted warehouse with rollups and query plans on screen, and a detector that finds a broken release in one browser, says who, why and what to do, and shows the recovery. | Python · UI | [open ↗](https://databuddy-demo.demo.tanglement.ai) | [README](projects/databuddy-demo/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
