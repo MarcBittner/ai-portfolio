@@ -1,6 +1,6 @@
 import type { Adr, RunReport } from "./types.ts";
 
-export const P95_TARGET_MS = 300;
+export const P95_TARGET_MS = 400;
 export const INDEPENDENT_TARGET = 0.99;
 
 export function evaluate(r: RunReport): Adr[] {

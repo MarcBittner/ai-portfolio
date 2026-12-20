@@ -6,11 +6,14 @@ export class Breaker {
   shortCircuited = 0;
   private failures = 0;
   private openedAt = 0;
-  constructor(
-    private readonly threshold: number,
-    private readonly cooldownMs: number,
-    private readonly now: () => number = () => performance.now(),
-  ) {}
+  private readonly threshold: number;
+  private readonly cooldownMs: number;
+  private readonly now: () => number;
+  constructor(threshold: number, cooldownMs: number, now: () => number = () => performance.now()) {
+    this.threshold = threshold;
+    this.cooldownMs = cooldownMs;
+    this.now = now;
+  }
 
   allow(): boolean {
     if (this.state === "open") {
@@ -47,7 +50,10 @@ export class Bulkhead {
   inFlight = 0;
   peak = 0;
   private waiting: (() => void)[] = [];
-  constructor(readonly limit: number) {}
+  readonly limit: number;
+  constructor(limit: number) {
+    this.limit = limit;
+  }
 
   async run<T>(fn: () => Promise<T>): Promise<T> {
     if (this.inFlight >= this.limit) await new Promise<void>((resolve) => this.waiting.push(resolve));

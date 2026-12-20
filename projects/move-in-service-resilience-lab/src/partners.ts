@@ -12,8 +12,10 @@ export class SimulatedPartners implements PartnerPort {
   readonly failures = new Map<Task, number>();
   private readonly byKey = new Map<string, string>();
   private readonly rand: () => number;
+  private readonly cfg: Pick<RunConfig, "outage" | "lostReply" | "idempotency" | "seed">;
 
-  constructor(private readonly cfg: Pick<RunConfig, "outage" | "lostReply" | "idempotency" | "seed">) {
+  constructor(cfg: Pick<RunConfig, "outage" | "lostReply" | "idempotency" | "seed">) {
+    this.cfg = cfg;
     this.rand = mulberry32(cfg.seed);
   }
 

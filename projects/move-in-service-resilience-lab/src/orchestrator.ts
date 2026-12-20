@@ -33,11 +33,15 @@ export async function runTask(deps: Deps, moveInId: string, task: Task): Promise
   let attempts = 0;
   let reason = "retries exhausted";
   while (attempts < MAX_ATTEMPTS) {
-    if (breaker && !breaker.allow()) return { task, status: "deferred", attempts, reason: "circuit open, queued for later" };
     attempts++;
     const key = deps.idempotency ? stableKey : `${stableKey}#${attempts}`;
     try {
-      await bulkhead.run(() => withTimeout(deps.partners.call(task, moveInId, key), CALL_TIMEOUT_MS));
+      const skipped = await bulkhead.run(async () => {
+        if (breaker && !breaker.allow()) return true;
+        await withTimeout(deps.partners.call(task, moveInId, key), CALL_TIMEOUT_MS);
+        return false;
+      });
+      if (skipped) return { task, status: "deferred", attempts: attempts - 1, reason: "circuit open, queued for later" };
       breaker?.onSuccess();
       return { task, status: "done", attempts };
     } catch (e) {

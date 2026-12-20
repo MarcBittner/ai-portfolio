@@ -20,7 +20,7 @@ test("breaker opens after threshold, skips calls, half-opens after cooldown", ()
   assert.equal(b.state, "closed");
 });
 
-test("a failed half-open probe reopens without counting a second trip as closed", () => {
+test("a failed half-open probe reopens the circuit", () => {
   let t = 0;
   const b = new Breaker(1, 50, () => t);
   b.onFailure();
