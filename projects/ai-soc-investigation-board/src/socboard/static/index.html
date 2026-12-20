@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-SOC investigation board</title>
+<style>
+:root{--ink:#1b2430;--mute:#5d6b7c;--line:#d9e0e8;--bg:#f5f7fa;--ok:#12794a;--bad:#b3261e;--warn:#9a6700;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mute);max-width:78ch}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:var(--mute)}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1100px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+h2{font-size:16px;margin:0 0 8px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--mute);font-weight:600}tr.pick{cursor:pointer}tr.pick:hover{background:#eef3fb}tr.sel{background:#e3edfb}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.malicious,.bad,.page{background:#fde7e5;color:var(--bad)}.benign,.good,.none{background:#e1f4ea;color:var(--ok)}.human_review,.ticket,.warn{background:#fff1cc;color:var(--warn)}.auto{background:#e3edfb;color:var(--acc)}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer;margin:2px 4px 2px 0}button.act.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+input[type=text],input[type=number],select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:300px}.mute{color:var(--mute)}.big{font-size:26px;font-weight:700}
+.try{background:#eef3fb;border:1px solid #c9daf4;border-radius:8px;padding:10px 14px;margin:0 0 14px}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 18px;width:max-content}
+.step{margin:2px 0}.step b{display:inline-block;min-width:170px}
+</style></head><body>
+<header><h1>AI-SOC investigation board</h1>
+<p>An agent investigates security alerts on its own, a person signs off the uncertain ones, and the board shows whether the platform is ready to run in production: speed, error budget and what each investigation costs. All alerts are synthetic.</p></header>
+<nav><button data-t="inv" class="on">1 · Investigate</button><button data-t="rel">2 · Production readiness</button><button data-t="cost">3 · Cost per investigation</button></nav>
+<main>
+<section id="inv" class="on">
+<div class="try"><b>Try this:</b> pick an alert, read the agent's steps, ask for a model second opinion, then sign a determination as an analyst. Next, move the confidence slider and watch what the evaluation says it costs you.</div>
+<div class="row"><div class="card"><h2>Alert queue</h2>
+<p class="mute">Review threshold: <input type="range" id="thr" min="0" max="1" step="0.05" value="0.6"> <b id="thrv">0.60</b> — below this confidence the alert goes to an analyst.</p>
+<table id="queue"></table></div>
+<div class="card" id="detail"><h2>Investigation</h2><p class="mute">Select an alert.</p></div></div>
+<div class="card"><h2>Evaluation against labelled alerts</h2><p class="mute">Each row is a review threshold. The column that matters most is threats closed wrongly.</p><table id="eval"></table></div>
+</section>
+<section id="rel">
+<div class="try"><b>Try this:</b> choose “Model provider is slow”, see the burn rate page, apply the wrong mitigation (nothing changes), then the right one.</div>
+<div class="row"><div class="card"><h2>Incident drill</h2>
+<p>Scenario <select id="sc"></select> Mitigation <select id="mit"></select> <button class="act" id="runrel">Run</button></p><div id="relout"></div></div>
+<div class="card"><h2>Production-readiness gate</h2><div id="ready"></div></div></div>
+</section>
+<section id="cost">
+<div class="try"><b>Try this:</b> change alerts per day, then turn routing off and see what always using the large model costs.</div>
+<div class="card"><p>Alerts per day <input type="number" id="vol" value="10000" min="1" style="width:110px"> <label><input type="checkbox" id="routed" checked> route easy alerts to the small model</label> <button class="act" id="runcost">Update</button></p><div id="costout"></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');if(b.dataset.t=='rel')ready();if(b.dataset.t=='cost')cost()});
+const thr=()=>parseFloat($('#thr').value);let sel=null;
+async function queue(){$('#thrv').textContent=thr().toFixed(2);const q=await fetch('/api/queue?threshold='+thr()).then(r=>r.json());
+$('#queue').innerHTML='<tr><th>Alert</th><th>Agent</th><th>Conf.</th><th>Route</th></tr>'+q.alerts.map(a=>`<tr class="pick ${a.id==sel?'sel':''}" data-id="${a.id}"><td>${a.id} ${a.title}</td><td>${pill(a.verdict,a.verdict)}</td><td>${a.confidence}</td><td>${pill(a.route,a.route=='auto'?'auto':'analyst')}</td></tr>`).join('');
+document.querySelectorAll('tr.pick').forEach(r=>r.onclick=()=>{sel=r.dataset.id;queue();open(sel)});evaluation()}
+async function open(id){const r=await fetch(`/api/investigate/${id}?threshold=${thr()}`).then(r=>r.json());
+$('#detail').innerHTML=`<h2>${r.alert_id}: ${r.title}</h2>${r.steps.map(s=>`<div class="step"><b>${s.tool}</b> <span class="mute">${typeof s.found=='string'?s.found:JSON.stringify(s.found)}</span></div>`).join('')}
+<p>Score <b>${r.score}</b> → ${pill(r.verdict,r.verdict)} at confidence <b>${r.confidence}</b> → ${pill(r.route,r.route=='auto'?'handled automatically':'sent to an analyst')}</p>
+<p><button class="act alt" id="op">Ask the model for a second opinion</button></p><div id="opout" class="mute"></div>
+<p>Analyst <input type="text" id="who" placeholder="your name" style="width:130px"> <button class="act" data-v="malicious">Confirm threat</button><button class="act" data-v="benign">Mark benign</button></p><div id="revout"></div>`;
+$('#op').onclick=async()=>{$('#opout').textContent='Asking…';const o=await post('/api/second-opinion/'+id,{});$('#opout').innerHTML=o.answered?`${o.note} <span class="mute">(model tier: ${o.tier}, ${o.model})</span>`:o.note};
+document.querySelectorAll('#detail button[data-v]').forEach(b=>b.onclick=async()=>{const x=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({alert_id:id,verdict:b.dataset.v,analyst:$('#who').value})}).then(r=>r.json());
+$('#revout').innerHTML=x.note&&x.entry?`${x.note} <span class="mute">Reviews: ${x.reviews}, overrides: ${x.overrides}.</span>`:`<span style="color:var(--bad)">${x.detail}</span>`})}
+async function evaluation(){const e=await fetch('/api/eval').then(r=>r.json());
+$('#eval').innerHTML='<tr><th>Threshold</th><th>Handled automatically</th><th>To analysts</th><th>Auto accuracy</th><th>Threats closed wrongly</th></tr>'+e.rows.map(r=>`<tr><td>${r.threshold}</td><td>${r.auto} of ${r.alerts} (${Math.round(r.auto_rate*100)}%)</td><td>${r.human_review}</td><td>${r.auto_accuracy??'–'}</td><td>${r.missed_threats?pill('bad',r.missed_threats+': '+r.missed_titles.join('; ')):pill('good','0')}</td></tr>`).join('')}
+async function rel(){const r=await post('/api/reliability',{scenario:$('#sc').value,mitigation:$('#mit').value});
+$('#relout').innerHTML=`<p class="mute">${r.slo}</p><div class="kv"><span>p50 / p95</span><b>${r.p50}s / ${r.p95}s</b><span>Within SLO</span><b>${Math.round(r.good_fraction*100)}%</b><span>Burn rate</span><b>${r.burn_rate}x</b><span>Alert</span><span>${pill(r.alert,r.alert=='page'?'PAGE on-call':r.alert)}</span><span>30-day budget gone in</span><b>${r.hours_to_exhaust_30d_budget?r.hours_to_exhaust_30d_budget+' h':'not burning'}</b></div>
+<p><b>Runbook:</b> ${r.runbook}</p>${r.alert!='none'&&r.mitigation=='none'?'<p class="mute">Pick a mitigation and run again.</p>':''}${r.alert!='none'&&r.mitigation!='none'?`<p>${pill('bad','Still burning')} That mitigation does not address this failure.</p>`:''}${r.alert=='none'&&r.mitigation!='none'?`<p>${pill('good','Recovered')} Error budget stops burning.</p>`:''}`}
+async function ready(){const r=await post('/api/readiness',{threshold:thr()});
+$('#ready').innerHTML=`<p class="mute">Computed live at review threshold ${thr().toFixed(2)} (set on tab 1).</p>`+r.checks.map(c=>`<div class="step">${pill(c.pass?'good':'bad',c.pass?'pass':'fail')} ${c.check} <span class="mute">— ${c.detail}</span></div>`).join('')+`<p>${pill(r.ready?'good':'bad',r.ready?'Ready to run':'Not ready')}</p>`}
+async function cost(){const c=await post('/api/cost',{threshold:thr(),per_day:parseInt($('#vol').value)||1,routed:$('#routed').checked});
+const rows=(o)=>Object.entries(o).map(([k,v])=>`<tr><td>${k}</td><td>$${v.toFixed(5)}</td></tr>`).join('');
+$('#costout').innerHTML=`<div class="row"><div><div class="big">$${c.per_investigation}</div>per investigation ${pill(c.within_budget?'good':'bad',c.within_budget?'inside $'+c.budget+' budget':'over budget')}<p>Large model used on ${Math.round(c.large_model_share*100)}% of alerts (the ones sent to analysts). Always using it would cost $${c.always_large}; routing saves ${c.saved_by_routing_pct}%.</p></div>
+<div><div class="big">$${c.per_month.toLocaleString()}</div>per month at ${c.alerts_per_day.toLocaleString()} alerts/day<p>Manual triage at ${c.assumptions.analyst}: $${c.manual_triage_per_alert} per alert.</p></div></div>
+<div class="row"><div><h2>Easy alert (small model)</h2><table>${rows(c.breakdown_cheap)}</table></div><div><h2>Hard alert (large model)</h2><table>${rows(c.breakdown_large)}</table></div></div>
+<p class="mute">Prices per million tokens (input, output): ${JSON.stringify(c.assumptions.price_per_million_tokens)}. These are stated assumptions, not a bill.</p>`}
+$('#thr').oninput=queue;$('#runrel').onclick=rel;$('#runcost').onclick=cost;
+(async()=>{const s={healthy:'Normal day',model_slow:'Model provider is slow',queue_backlog:'Alert burst, queue backs up'},m={none:'No mitigation',failover_small_model:'Fail over to the small model',add_workers:'Add investigation workers'};
+$('#sc').innerHTML=Object.entries(s).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('#mit').innerHTML=Object.entries(m).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');rel();queue()})();
+</script></body></html>
