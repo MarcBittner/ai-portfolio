@@ -46,6 +46,7 @@ test("validator rejects every planted attack and accepts the faithful proposal",
 
 test("sentence splitter keeps sentences whole", () => {
   assert.deepEqual(sentences("One two. Three four! Five?"), ["One two.", "Three four!", "Five?"]);
+  assert.deepEqual(sentences("Matches earlier work (Lin et al. 2020). Next."), ["Matches earlier work (Lin et al. 2020).", "Next."]);
 });
 
 test("wilson lower bound", () => {

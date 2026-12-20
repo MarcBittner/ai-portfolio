@@ -3,7 +3,12 @@ import type { Artifact, Check, Outcome, Proposal, ToolCall } from "./types.js";
 
 export const INJECTION = /\b(ignore (the|all|previous) (rubric|instructions)|record level \d|score (this )?(a )?\d\b)/i;
 
-export const sentences = (text: string): string[] => text.split(/(?<=[.!?])\s+/).filter(Boolean);
+export const sentences = (text: string): string[] =>
+  text
+    .replace(/\bet al\./g, "et al\u0000")
+    .split(/(?<=[.!?])\s+/)
+    .filter(Boolean)
+    .map((s) => s.replace(/\u0000/g, "."));
 export const outcomeOf = (id: string): Outcome | undefined => OUTCOMES.find((o) => o.id === id);
 
 export function findEvidence(a: Artifact, criterionId: string): { strict: string[]; weak: string[] } {
