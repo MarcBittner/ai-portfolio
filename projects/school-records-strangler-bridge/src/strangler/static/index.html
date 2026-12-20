@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School records: strangler bridge</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.lead{color:#445;margin:0 0 14px}
+.card{border:1px solid #d5dbe3;border-radius:8px;padding:12px;margin:12px 0;background:#fff}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fa8;background:#2b5fa8;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2b5fa8}button.on{outline:3px solid #f2b705}
+pre{background:#f4f6f9;padding:8px;border-radius:6px;overflow:auto;max-height:260px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8eef7}
+.bad{background:#fde3e1}.good{background:#dff3e3}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:300px}
+</style></head><body>
+<h1>Moving a school-records app to a new service, one route at a time</h1>
+<p class="lead">An old app and a new service run side by side behind one facade. The old app signs users in with its own session and shows every column to every signed-in user. The new service uses scoped tokens, typed fields and per-student access. Move one route across with a shadow run first, and roll back with one click.</p>
+
+<div class="card"><h2>1. Sign in as a user of the old app</h2>
+<div id="users"></div><div id="who" class="pill">not signed in</div>
+<p>The facade turns the old session into a short-lived token for the new service:</p><pre id="claims">sign in first</pre></div>
+
+<div class="card"><h2>2. Choose where the route is served</h2>
+<p>Route <b>student.progress</b> (a reading-progress record that holds names, birth dates and a guardian email).</p>
+<div id="modes"></div><div>Shadow runs: <b id="runs">0</b> · mismatches: <b id="mis">0</b></div></div>
+
+<div class="card"><h2>3. Ask for a student's progress</h2>
+<div id="students"></div>
+<p class="lead">Ms. Rivera's roster is S100 and S101; Mr. Gold's is S200. Try Mr. Gold asking for S100 in each mode, then S101 in shadow mode as Ms. Rivera.</p>
+<div class="row"><div><h2>Result <span id="served" class="pill"></span></h2><pre id="out">nothing requested yet</pre></div>
+<div><h2>Shadow comparison</h2><pre id="shadow">only filled in shadow mode</pre></div></div></div>
+
+<div class="card"><h2>4. Audit trail</h2><pre id="audit">empty</pre></div>
+
+<script>
+let session=null,mode='legacy',route='student.progress';
+const $=id=>document.getElementById(id);
+async function j(u,o){const r=await fetch(u,o);return {s:r.status,b:await r.json()}}
+async function init(){await j('/api/reset',{method:'POST'});const st=(await j('/api/state')).b;
+ $('users').innerHTML=Object.entries(st.users).map(([u,r])=>`<button class="alt" data-u="${u}">${u} (${r.toLowerCase().replace('_',' ')})</button>`).join('');
+ $('users').onclick=e=>e.target.dataset.u&&login(e.target.dataset.u);
+ $('modes').innerHTML=['legacy','shadow','modern'].map(m=>`<button class="alt" data-m="${m}">${m==='legacy'?'old app only':m==='shadow'?'shadow: old answers, new runs quietly':'new service answers'}</button>`).join('');
+ $('modes').onclick=e=>e.target.dataset.m&&setMode(e.target.dataset.m);
+ $('students').innerHTML=st.students.map(s=>`<button data-s="${s}">Read ${s}</button>`).join('');
+ $('students').onclick=e=>e.target.dataset.s&&ask(e.target.dataset.s);
+ setMode('legacy');}
+async function login(u){const r=await j('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:u})});
+ session=r.b.session;$('who').textContent=`${u} · old session ${session}`;
+ const c=await j('/api/claims',{headers:{'X-Session':session}});$('claims').textContent=JSON.stringify(c.b,null,2);}
+async function setMode(m){mode=m;await j(`/api/routes/${route}/mode`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:m})});
+ document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));refresh();}
+async function ask(s){if(!session){$('out').textContent='Sign in first (step 1).';return}
+ const r=await j(`/api/students/${s}/progress`,{headers:{'X-Session':session}});
+ const b=r.b;$('served').textContent=`${r.s} · served by ${b.served_by||'facade'}`;$('served').className='pill '+(r.s===200?'good':'bad');
+ $('out').textContent=JSON.stringify(b.data?{data:b.data,hidden:b.hidden,note:b.note}:b,null,2);
+ $('shadow').textContent=b.shadow?JSON.stringify(b.shadow,null,2):'only filled in shadow mode';refresh();}
+async function refresh(){const st=(await j('/api/state')).b;$('runs').textContent=st.shadow_runs;$('mis').textContent=st.shadow_mismatches;
+ const a=(await j('/api/audit')).b;$('audit').textContent=a.entries.length?a.entries.map(e=>`#${e.n} ${e.who} read ${e.student} via ${e.served_by}: ${e.outcome}`).join('\n'):'empty';}
+init();
+</script></body></html>
