@@ -22,6 +22,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health" || true
+      - run: curl -sv -m 20 --resolve ai-soc-investigation-board-demo.tanglement.ai:443:172.67.221.211 https://ai-soc-investigation-board-demo.tanglement.ai/health 2>&1 | tail -15 || true
       - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${{ github.event.inputs.url }}" walk-out/walk.png "${{ github.event.inputs.ip }}"
       - uses: actions/upload-artifact@v4
         if: always()
