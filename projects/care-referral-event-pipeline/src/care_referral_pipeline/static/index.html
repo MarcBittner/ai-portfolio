@@ -27,7 +27,7 @@ button.alt{background:#fff;color:#14365d;border:1px solid #14365d}
 <label><input id="mob" type="checkbox" checked style="width:auto"> Mobility limited</label>
 <label>Intake note<textarea id="notes" rows="4">Call daughter at 415-555-0142. SSN 078-05-1120 on the form. Member 4539578763621486. DOB 1947-03-02.</textarea></label>
 <label><input id="fault" type="checkbox" style="width:auto"> Simulate a downstream timeout (watch the retry)</label>
-<button id="go">Submit referral</button><button id="dup" class="alt">Send it again (same key)</button>
+<div id="tryit"><button id="go" class="tryit-b">Submit referral</button><button id="dup" class="alt tryit-b">Send it again (same key)</button><button id="flt" class="alt tryit-b">Submit with a timeout</button></div>
 <div id="result"></div></section>
 <section><h2>2. Event log</h2>
 <div class="muted" id="metrics"></div><div id="log"></div>
@@ -62,7 +62,7 @@ async function send(newKey){
   '<div class="muted">Stored note: '+(rf.notes||'')+'</div>';
  refresh();
 }
-$('go').onclick=()=>send(true);$('dup').onclick=()=>send(false);
+$('flt').onclick=()=>{$('fault').checked=true;send(true)};$('go').onclick=()=>{$('fault').checked=false;send(true)};$('dup').onclick=()=>send(false);
 $('replay').onclick=async()=>{const j=await (await fetch('/api/replay')).json();$('rep').textContent=j.matches?'Log rebuilds the same state: match':'MISMATCH'};
 (async()=>{const a=await (await fetch('/api/architecture')).json();
  $('adrs').innerHTML=a.map(x=>'<div class="adr"><b>'+x.id+' '+x.title+'</b>'+x.why+' <span class="muted">Trade-off: '+x.trade+'</span></div>').join('');refresh()})();
