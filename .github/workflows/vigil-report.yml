@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   detect:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     outputs:
       projects: ${{ steps.changed.outputs.projects }}
     steps:
@@ -60,7 +60,7 @@ jobs:
   report:
     needs: detect
     if: ${{ needs.detect.outputs.projects != '[]' && needs.detect.outputs.projects != '' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     strategy:
       fail-fast: false
       matrix:
