@@ -35,7 +35,7 @@ jobs:
           PORT=$(docker port walk-${{ github.run_id }} 8080/tcp | head -1 | sed 's/.*://')
           for i in $(seq 30); do curl -fs localhost:$PORT/health && break; sleep 2; done
           echo "WALK_URL=http://localhost:$PORT/" >> "$GITHUB_ENV"
-      - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health"
+      - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health" || true
       - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${WALK_URL:-${{ github.event.inputs.url }}}" walk-out/walk.png "${{ github.event.inputs.ip }}" ${{ github.event.inputs.flags }}
       - uses: actions/upload-artifact@v4
         if: always()
