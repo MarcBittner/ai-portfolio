@@ -1739,8 +1739,11 @@ jobs:
     defaults:
       run:
         working-directory: projects/diligence-memo-agent-ts
+    env:
+      SWC_NATIVE_BINDING_CACHE: /tmp/swc-cache-ci
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir -p -m 700 /tmp/swc-cache-ci
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
@@ -1753,8 +1756,11 @@ jobs:
     defaults:
       run:
         working-directory: projects/petite-fit-box-desk
+    env:
+      SWC_NATIVE_BINDING_CACHE: /tmp/swc-cache-ci
     steps:
       - uses: actions/checkout@v4
+      - run: mkdir -p -m 700 /tmp/swc-cache-ci
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
