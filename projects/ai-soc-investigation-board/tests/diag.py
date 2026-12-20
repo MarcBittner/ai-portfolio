@@ -1,6 +1,6 @@
 import sys
 from playwright.sync_api import sync_playwright
-host="ai-soc-investigation-board-demo.tanglement.ai"; ip=sys.argv[1]
+host="ai-soc-investigation-board-demo.tanglement.ai"; ip=sys.argv[3]
 with sync_playwright() as p:
     for extra in ([], ["--disable-quic"], ["--disable-features=EncryptedClientHello,UseDnsHttpsSvcb", "--disable-quic"]):
         b=p.chromium.launch(args=["--no-sandbox",f"--host-resolver-rules=MAP {host} {ip}",*extra]); pg=b.new_page()
