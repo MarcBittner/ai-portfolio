@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 959](https://img.shields.io/badge/projects-959-blueviolet)](#live-demos)
+[![Projects: 960](https://img.shields.io/badge/projects-960-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 936 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 937 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 936 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 937 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1113,6 +1113,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 930 | **cloud-skills-coverage-planner** | Shows which parts of a cloud platform no certified engineer covers, and the fewest certifications that fix it. | FastAPI · UI | [open ↗](https://cloud-skills-coverage-planner-demo.tanglement.ai) | [README](projects/cloud-skills-coverage-planner/README.md) |
 | 931 | **school-records-strangler-bridge** | Moving a school-records app to a new service one route at a time: an identity bridge from old sessions to scoped tokens, a shadow comparison, student data hidden by role, an audit trail and a one-click rollback. | FastAPI · UI | [open ↗](https://school-records-strangler-bridge-demo.tanglement.ai) | [README](projects/school-records-strangler-bridge/README.md) |
 | 932 | **ai-soc-investigation-board** | Security alerts investigated by an agent that hands uncertain ones to a named analyst, with a production-readiness drill (SLO burn, paging, runbooks) and cost per investigation by model tier. | FastAPI · UI · LLM | [open ↗](https://ai-soc-investigation-board-demo.tanglement.ai) | [README](projects/ai-soc-investigation-board/README.md) |
+| 933 | **feature-pipeline-lead-desk** | A small team ships a debt-lawsuit help app. The lead needs to choose what helps the most people, stop risky changes skipping review or QA, and see who is overloaded and what is stuck. | FastAPI · UI · LLM | [open ↗](https://feature-pipeline-lead-desk-demo.tanglement.ai) | [README](projects/feature-pipeline-lead-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
