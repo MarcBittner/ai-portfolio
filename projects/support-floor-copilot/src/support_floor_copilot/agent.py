@@ -1,7 +1,18 @@
 
 from dataclasses import dataclass, field
 
-from .data import AGENTS, MINUTES, POLICY, QUEUES, SCENARIOS, TICKS, clock, forecast, live_arrivals, observed_arrivals
+from .data import (
+    AGENTS,
+    MINUTES,
+    POLICY,
+    QUEUES,
+    SCENARIOS,
+    TICKS,
+    clock,
+    forecast,
+    live_arrivals,
+    observed_arrivals,
+)
 
 HORIZON = 4
 BIG = 999.0
