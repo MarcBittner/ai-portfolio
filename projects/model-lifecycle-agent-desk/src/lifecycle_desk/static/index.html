@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Model lifecycle agent desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f4;color:#1d2a24}
+header{background:#1f4d3a;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.9}
+main{display:grid;grid-template-columns:300px 1fr;gap:20px;padding:20px 24px;max-width:1100px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.rel{display:block;width:100%;text-align:left;background:#fff;border:1px solid #cfd6cf;border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;font:inherit}
+.rel.on{border-color:#1f4d3a;box-shadow:0 0 0 2px #1f4d3a33}.rel small{display:block;color:#566}
+.card{background:#fff;border:1px solid #cfd6cf;border-radius:8px;padding:14px;margin-bottom:14px}
+.step{border-left:3px solid #9bb;padding:4px 10px;margin:6px 0;font-size:13px}.step code{background:#eef;padding:1px 4px}
+.v{display:inline-block;padding:3px 12px;border-radius:12px;color:#fff;font-weight:600}
+.promote{background:#2a7d4f}.hold{background:#b7791f}.rollback{background:#b02a37}
+.over{background:#fdecea;border:1px solid #e3a8a0;padding:8px;border-radius:6px;margin:8px 0}
+table{border-collapse:collapse}td,th{padding:3px 10px;border-bottom:1px solid #e3e7e3;text-align:left}
+button.run{background:#1f4d3a;color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+</style></head><body>
+<header><h1>Model lifecycle agent desk</h1>
+<p>An agent checks a model or prompt release for promotion: eval, live monitoring, cost against budget, and sign-off from each region's team. It proposes; code decides.</p></header>
+<main>
+<div><h3>Releases</h3><div id="list"></div><h3>Eval gate</h3><div id="eval" class="card"></div></div>
+<div><div id="out" class="card">Pick a release on the left and press Run. Start with <b>Catalog RAG embedding model v3</b>: the agent says promote, the gate says hold.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let sel=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function init(){
+ const d=await (await fetch('/api/releases')).json();
+ $('list').innerHTML=d.releases.map(r=>`<button class="rel" data-id="${r.id}"><b>${esc(r.title)}</b><small>${r.stage} · ${r.touches.join(', ')}</small></button>`).join('');
+ document.querySelectorAll('.rel').forEach(b=>b.onclick=()=>pick(b.dataset.id,d));
+ pick('catalog-rag-embedding-v3',d,true);
+ const e=await (await fetch('/api/eval')).json();
+ $('eval').innerHTML='<table><tr><th>label</th><th>n</th><th>gate</th><th>agent alone</th></tr>'+Object.entries(e.classes).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.gate_ok}</td><td>${v.agent_ok}</td></tr>`).join('')+`</table><p>Gate ${e.gate_correct}/${e.n} · agent alone ${e.agent_correct}/${e.n}</p>`;
+}
+function pick(id,d,run){sel=id;document.querySelectorAll('.rel').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ const r=d.releases.find(x=>x.id===id);$('out').innerHTML=`<h3>${esc(r.title)}</h3><p>${esc(r.blurb)}</p><button class="run" id="go">Run the agent</button><div id="res"></div>`;$('go').onclick=go;if(run)go();}
+async function go(){
+ const o=await (await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({release:sel})})).json();
+ const steps=o.agent.trace.map(t=>`<div class="step"><code>${t.tool}(${esc(t.args.release)})</code><br>${esc(JSON.stringify(t.observation))}</div>`).join('');
+ $('res').innerHTML=`<h4>Agent trace</h4>${steps}<p>Agent proposes: <span class="v ${o.agent.proposal}">${o.agent.proposal}</span> <small>${esc(o.agent.reason)}</small></p>
+ ${o.overruled?`<div class="over"><b>Gate overrules.</b> ${esc(o.overruled)}</div>`:'<p>Gate agrees.</p>'}
+ <h4>Final verdict: <span class="v ${o.final}">${o.final}</span></h4><ul>${o.gate.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;}
+init();
+</script></body></html>

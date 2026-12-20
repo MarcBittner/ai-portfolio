@@ -4703,5 +4703,10 @@
     "name": "ai-soc-investigation-board",
     "tag": "Security alerts investigated by an agent that hands uncertain ones to a named analyst, with a production-readiness drill (SLO burn, paging, runbooks) and cost per investigation by model tier.",
     "url": "https://ai-soc-investigation-board-demo.tanglement.ai"
+  },
+  {
+    "name": "model-lifecycle-agent-desk",
+    "tag": "A tool-calling agent checks a model or prompt release (eval, monitoring, cost against budget, sign-off from each region) and proposes promote, hold or rollback; code re-derives the verdict and overrules an over-optimistic proposal.",
+    "url": "https://model-lifecycle-agent-desk-demo.tanglement.ai"
   }
 ]
