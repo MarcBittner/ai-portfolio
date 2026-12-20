@@ -21,10 +21,10 @@ table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;
 <body><main>
 <h1>EKS fleet and IaC desk</h1>
 <p>Three questions for whoever carries the pager for a multi-account AWS platform on Kubernetes: which clusters are about to hurt me, can the accounts actually talk to each other safely, and what does this Terragrunt change touch before I merge it. The examples are a fictional analytics company. Nothing touches a real cloud.</p>
-<nav>
-  <button data-t="fleet" class="on">1 · EKS fleet</button>
-  <button data-t="org">2 · AWS accounts</button>
-  <button data-t="iac">3 · Terragrunt change</button>
+<nav id="tryit">
+  <button data-t="fleet" class="tryit-b on">1 · EKS fleet</button>
+  <button data-t="org" class="tryit-b">2 · AWS accounts</button>
+  <button data-t="iac" class="tryit-b">3 · Terragrunt change</button>
 </nav>
 <div class="card">
   <p id="blurb" class="muted"></p>
@@ -59,7 +59,7 @@ $("go").onclick=async()=>{
   else if(tab==="org")o.innerHTML="<h2>"+j.findings.length+" findings</h2>"+sevRows(j.findings,[["Severity","sev"],["Kind","kind"],["What","message"]]);
   else o.innerHTML="<p><b>"+j.ci_minutes_saved_pct+"%</b> of units skipped on this pull request.</p>"+list("Plan on the PR, in dependency order",j.plan_on_pr)+list("Apply on merge (automatic)",j.apply_on_merge)+list("Apply by a human",j.needs_human_apply)+(j.notes.length?"<h2>Notes</h2>"+sevRows(j.notes,[["Severity","sev"],["What","message"]]):"");
 };
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;show();$("go").click()});
 fetch("/api/samples").then(r=>r.json()).then(s=>{S=s;$("change").innerHTML=Object.keys(s.changes).map(k=>"<option>"+esc(k)+"</option>").join("");show()});
 </script>
 </main></body></html>
