@@ -6,7 +6,7 @@ url = sys.argv[1]
 ip = sys.argv[2] if len(sys.argv) > 2 else ""
 host = url.split("//")[1].split("/")[0]
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--disable-quic", "--disable-ipv6"] + ([f"--host-resolver-rules=MAP {host} {ip}"] if ip else []))
+    b = p.chromium.launch(args=["--no-sandbox"] + ([f"--host-resolver-rules=MAP {host} {ip}"] if ip else []))
     pg = b.new_page(viewport={"width": 1100, "height": 1500})
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
