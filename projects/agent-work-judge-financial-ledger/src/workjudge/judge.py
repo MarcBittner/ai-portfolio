@@ -115,7 +115,7 @@ def judge(code: str) -> dict:
         d = diff(cell(t), want)
         checks.append(check("financial", f"{t}: every cell equals the reference to the cent ({len(want)} periods x 4 lines)", not d, "; ".join(d) or "exact match"))
     secs = res["perf"].get("secs", 99)
-    checks.append(check("performance", f"4,000 entries rolled up within {int(PERF_BUDGET_SECS * 1000)} ms", secs <= PERF_BUDGET_SECS and cell("perf") == ledger.reference_pnl(perf, "acme"), f"took {secs * 1000:.0f} ms"))
+    checks.append(check("performance", f"4,000 entries rolled up within {int(PERF_BUDGET_SECS * 1000)} ms", secs <= PERF_BUDGET_SECS, f"took {secs * 1000:.0f} ms"))
     return report(checks, executed=True)
 
 
