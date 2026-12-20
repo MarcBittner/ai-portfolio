@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform roadmap and environment planner</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:20px;color:#1a1a1a}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px}
+.sub{color:#555;margin:0 0 14px}
+button{font:inherit;padding:6px 12px;border:1px solid #888;border-radius:6px;background:#f4f4f4;cursor:pointer}
+button.on{background:#1f4e79;color:#fff;border-color:#1f4e79}
+.sc{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#f0f3f7}.in{background:#e8f5e9}.next{background:#fff8e1}.off{background:#fdecea}.leave{background:#eef}
+.ship{background:#e8f5e9}.window{background:#fff8e1}.variant{background:#fff8e1}.hold{background:#fdecea}
+.note{background:#f6f8fa;border-left:4px solid #1f4e79;padding:8px 12px;margin:8px 0}
+.bad{border:1px solid #ddd;border-radius:6px;padding:8px 12px;margin:8px 0}.rej{color:#b3261e}.acc{color:#1b6e2d}
+.meter{height:14px;background:#e3e8ee;border-radius:7px;overflow:hidden}.meter i{display:block;height:100%;background:#1f4e79}
+</style></head><body>
+<h1>Platform roadmap and environment planner</h1>
+<p class="sub">One quarter for a platform engineering team that ships the same product as multi-tenant SaaS, enterprise single-tenant installs and a government cloud. Pick a situation. The plan is computed from the team's real capacity (on-call tax, new-hire ramp), each investment gets a build, buy or leave-to-product call, and each shipped item gets a status per environment. All data is made up.</p>
+<h2>1. Pick the quarter</h2>
+<div class="sc" id="sc"></div>
+<div id="out"></div>
+<h2>2. Plans a hurried manager might approve</h2>
+<p class="sub">Each one is checked by code against the same capacity, dependency and environment rules.</p>
+<div id="bad"></div>
+<script>
+const $=id=>document.getElementById(id);
+const j=(u,b)=>fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const cls=s=>s==='ship'?'ship':s.includes('window')?'window':s.includes('variant')?'variant':'hold';
+async function show(id){
+  document.querySelectorAll('#sc button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const p=await j('/api/plan',{scenario:id});
+  const pct=Math.min(100,100*p.spent/p.capacity);
+  let h=`<p><b>Capacity ${p.capacity}</b> engineer-quarters after on-call and ramp · <b>planned ${p.spent}</b> · headroom ${p.headroom}</p><div class="meter"><i style="width:${pct}%"></i></div>`;
+  h+='<h2>Investments, ranked by value per engineer-quarter</h2><table><tr><th>Investment</th><th>Kind</th><th>Call</th><th>Cost</th><th>Outcome</th></tr>';
+  for(const r of p.rows){const c={in:'in','next quarter':'next','off the roadmap':'off',leave:'leave'}[r.outcome];
+    h+=`<tr class="${c}"><td>${esc(r.name)}</td><td>${esc(r.kind)}</td><td>${esc(r.decision)}</td><td>${r.cost}</td><td><b>${esc(r.outcome)}</b>. ${esc(r.note)}</td></tr>`}
+  h+='</table><h2>Delivery order and status per environment</h2><table><tr><th>#</th><th>Item</th>';
+  const envs=Object.keys(p.env_labels);for(const e of envs)h+=`<th>${esc(p.env_labels[e])}</th>`;h+='</tr>';
+  const nm=Object.fromEntries(p.rows.map(r=>[r.id,r.name]));
+  p.order.forEach((x,i)=>{h+=`<tr><td>${i+1}</td><td>${esc(nm[x])}</td>`;
+    for(const e of envs){const m=p.matrix[x][e];h+=`<td class="${cls(m.status)}"><b>${esc(m.status)}</b>${m.why?'<br>'+esc(m.why):''}</td>`}h+='</tr>'});
+  h+='</table><h2>Team</h2>'+p.team.map(t=>`<div class="note">${esc(t)}</div>`).join('');
+  $('out').innerHTML=h;
+}
+async function init(){
+  const sc=await j('/api/scenarios');
+  $('sc').innerHTML=sc.map(s=>`<button data-id="${s.id}" title="${esc(s.blurb)}">${esc(s.title)}</button>`).join('');
+  $('sc').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.id));
+  show(sc[0].id);
+  const bad=await j('/api/bad-plans');
+  $('bad').innerHTML=bad.map(b=>`<div class="bad"><b>${esc(b.title)}</b><br><small>${b.names.map(esc).join(' → ')}</small><br><button data-id="${b.id}">Check this plan</button> <span id="r-${b.id}"></span></div>`).join('');
+  $('bad').querySelectorAll('button').forEach(btn=>btn.onclick=async()=>{
+    const b=bad.find(x=>x.id===btn.dataset.id);const r=await j('/api/check',{scenario:b.scenario,picks:b.picks});
+    $('r-'+b.id).innerHTML=r.accepted?'<span class="acc">accepted</span>':`<span class="rej">Rejected:</span> ${esc(r.reason)}`});
+}
+init();
+</script></body></html>
