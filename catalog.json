@@ -4693,5 +4693,10 @@
     "name": "cloud-skills-coverage-planner",
     "tag": "Shows which parts of a cloud platform no certified engineer covers, and the fewest certifications that fix it.",
     "url": "https://cloud-skills-coverage-planner-demo.tanglement.ai"
+  },
+  {
+    "name": "school-records-strangler-bridge",
+    "tag": "Moving a school-records app to a new service one route at a time: an identity bridge from old sessions to scoped tokens, a shadow comparison, student data hidden by role, an audit trail and a one-click rollback.",
+    "url": "https://school-records-strangler-bridge-demo.tanglement.ai"
   }
 ]
