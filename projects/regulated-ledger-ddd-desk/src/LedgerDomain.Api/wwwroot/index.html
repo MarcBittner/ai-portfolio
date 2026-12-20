@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regulated ledger, modelled with domain-driven design</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:24px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}
+.sub{color:#555;margin:0 0 16px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-bottom:12px}
+button{font:inherit;padding:8px 12px;margin:0 8px 8px 0;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #eceef1;vertical-align:top}
+.ok{color:#127a3d;font-weight:600}.no{color:#b3261e;font-weight:600}code{background:#eef0f3;padding:1px 4px;border-radius:3px}
+.ctx{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ctx div{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:8px;font-size:13px}
+@media(max-width:700px){.ctx{grid-template-columns:1fr 1fr}}
+</style></head><body><main>
+<h1>Regulated ledger, modelled with domain-driven design</h1>
+<p class="sub">A small retail-bank core in C# on ASP.NET Core. The compliance rules a regulated bank must enforce live inside the domain model, and every decision, including refusals, lands in a tamper-evident audit trail. All data is made up.</p>
+<div class="ctx">
+<div><b>Onboarding</b><br>Customer aggregate. KYC decision is final.</div>
+<div><b>Accounts</b><br>Account aggregate. Needs verified KYC; freezes on structuring.</div>
+<div><b>Payments</b><br>Transfer aggregate. Four-eyes at 10,000 or more.</div>
+<div><b>Compliance</b><br>Domain events feed a hash-chained audit log.</div>
+</div>
+<h2>Try it: press the buttons in order</h2>
+<div class="card">
+<button data-s="kyc">1. KYC before an account</button>
+<button data-s="four-eyes">2. Four-eyes transfer</button>
+<button data-s="structuring">3. Structuring deposits freeze the account</button>
+<button data-s="tamper">4. Edit the audit trail</button>
+<div id="steps" aria-live="polite"><i>Each button resets the demo, runs a scripted sequence through the REST API and shows what the domain accepted or refused.</i></div>
+</div>
+<h2>Audit trail <span id="chain"></span></h2>
+<div class="card"><table id="audit"><thead><tr><th>#</th><th>Context</th><th>Aggregate</th><th>Event</th><th>Detail</th><th>Hash</th></tr></thead><tbody></tbody></table></div>
+<h2>Current state</h2>
+<div class="card"><table id="acc"><thead><tr><th>Account</th><th>Customer</th><th>Balance</th><th>Frozen</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">API: <code>GET /api/state</code>, <code>POST /api/customers</code>, <code>/api/accounts</code>, <code>/api/transfers</code>, <code>/api/transfers/{id}/approve</code>. Rule ids (KYC-1, GOV-1, AML-1) are in the response of every refusal.</p>
+</main>
+<script>
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function refresh(){
+  const s=await (await fetch('/api/state')).json();
+  document.querySelector('#audit tbody').innerHTML=s.audit.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.context)}</td><td>${esc(e.aggregate)}</td><td>${esc(e.type)}</td><td>${esc(e.detail)}</td><td><code>${e.hash.slice(0,8)}</code></td></tr>`).join('');
+  document.querySelector('#acc tbody').innerHTML=s.accounts.map(a=>`<tr><td>${a.id}</td><td>${a.customer_id}</td><td>${a.balance.toFixed(2)}</td><td>${a.frozen?'<span class="no">frozen</span>':'no'}</td></tr>`).join('');
+  document.getElementById('chain').innerHTML=s.audit.length?(s.chain_broken_at?`<span class="no">chain broken at entry ${s.chain_broken_at}</span>`:'<span class="ok">chain intact</span>'):'';
+}
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=async()=>{
+  const r=await fetch('/api/scenario/'+b.dataset.s,{method:'POST'});
+  const steps=await r.json();
+  document.getElementById('steps').innerHTML='<table><tbody>'+steps.map(x=>`<tr><td class="${x.ok?'ok':'no'}">${x.ok?'accepted':'refused'}</td><td>${esc(x.step)}</td><td>${x.rule?'<code>'+esc(x.rule)+'</code> ':''}${x.ok?'':esc(x.message)}</td></tr>`).join('')+'</tbody></table>';
+  await refresh();
+});
+refresh();
+</script></body></html>

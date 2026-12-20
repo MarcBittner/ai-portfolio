@@ -1,0 +1,49 @@
+name: regulated-ledger-ddd-desk-ci
+on:
+  workflow_dispatch:
+    inputs:
+      push_image:
+        description: build the linux/arm64 image on the PARADOX runner and push it to ghcr
+        type: boolean
+        default: false
+  push:
+    paths: ['projects/regulated-ledger-ddd-desk/**', '.github/workflows/regulated-ledger-ddd-desk-ci.yml']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-test:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: projects/regulated-ledger-ddd-desk
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        env: { DOTNET_INSTALL_DIR: "${{ runner.tool_cache }}/dotnet" }
+        with: { dotnet-version: "8.0.x" }
+      - run: dotnet build src/LedgerDomain.Api -c Release -warnaserror
+      - run: dotnet test tests/LedgerDomain.Tests
+
+  image:
+    if: inputs.push_image
+    needs: build-test
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: projects/regulated-ledger-ddd-desk
+          platforms: linux/arm64
+          push: true
+          tags: ghcr.io/marcbittner/aip-regulated-ledger-ddd-desk:latest
