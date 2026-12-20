@@ -4648,5 +4648,10 @@
     "name": "jeevy-fabrication-demo",
     "tag": "Edge devices on eight weld stations stream current, voltage, wire feed, travel speed and shielding-gas flow to a backend.",
     "url": "https://jeevy-fabrication-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "devtool-growth-plan-desk",
+    "tag": "First 30 days of growth for a developer-security product: funnel read by channel, scale/fix/cut verdicts, four-week plan, effort-shift scenario; a model drafts the founder summary, labelled with its tier.",
+    "url": "https://devtool-growth-plan-desk.demo.tanglement.ai"
   }
 ]

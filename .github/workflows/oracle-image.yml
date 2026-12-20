@@ -11,7 +11,7 @@ permissions:
   packages: write
 jobs:
   build:
-    runs-on: [self-hosted, paradox]
+    runs-on: [self-hosted, dsc]
     steps:
       - uses: actions/checkout@v4
       - run: '[ ! -f projects/${{ inputs.project }}/Dockerfile ] || ! grep -q live-urls.json projects/${{ inputs.project }}/Dockerfile || cp scripts/live-urls.json projects/${{ inputs.project }}/live-urls.json'
