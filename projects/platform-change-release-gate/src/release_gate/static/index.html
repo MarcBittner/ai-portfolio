@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform change release gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:960px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{margin:0 0 6px;font-size:17px}button{background:#14213d;color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:3px 4px 3px 0;cursor:pointer}
+button.alt{background:#e4e8ee;color:#14213d}.row{padding:8px 10px;border-left:4px solid #999;background:#fafbfc;margin:6px 0}
+.block,.deny,.rollback{border-color:#c0392b}.warn,.needs_approval,.hold,.review{border-color:#e69f00}.info,.allow,.promote,.complete,.clear{border-color:#2e8b57}
+.tag{font-weight:700;text-transform:uppercase;font-size:12px}small{color:#59636e}textarea{width:100%;height:90px;font:12px monospace}pre{margin:0;white-space:pre-wrap}
+</style></head><body>
+<header><h1>Platform change release gate</h1><p>Review a Terraform plan for AWS and Kubernetes, decide a canary rollout from error-budget burn, and check what AI agents may do in production. Synthetic data.</p></header>
+<main>
+<section><h2>1. Review the Terraform plan</h2><small>A plan for a MySQL database, an EKS node group, an open database port and a review agent's IAM role.</small><br>
+<button id="seed">Review the seeded plan</button><button class="alt" id="mine">Review the plan JSON below</button>
+<textarea id="plan" placeholder="Paste terraform show -json output here"></textarea><div id="planout"></div></section>
+<section><h2>2. Decide the rollout</h2><small>SLO 99.9% over 30 days. The gate promotes, holds or rolls back from fast and slow burn rates.</small><br><div id="scen"></div><div id="rollout"></div></section>
+<section><h2>3. Check an AI agent's tool call</h2><small>Default deny. Production changes by an agent need a named approver; secrets and injected instructions are refused.</small><br><div id="calls"></div><div id="callout"></div></section>
+<section><h2>Audit log</h2><div id="audit"><small>Nothing yet.</small></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const d=await r.json();if(!r.ok)throw new Error(d.detail||r.statusText);return d}
+async function audit(){const a=await j('/api/audit');$('audit').innerHTML=a.length?a.slice(0,8).map(x=>`<div class="row"><b>${x.t}</b> ${x.kind}: ${esc(x.subject)} -> <b>${x.outcome}</b></div>`).join(''):'<small>Nothing yet.</small>'}
+function showPlan(o){$('planout').innerHTML=`<p><span class="tag">${o.verdict}</span> ${o.resources} resources, ${o.findings.length} findings</p>`+o.findings.map(f=>`<div class="row ${f.severity}"><span class="tag">${f.severity}</span> <b>${esc(f.address)}</b> (${f.actions.join('+')})<br>${esc(f.why)}<br><small>Fix: ${esc(f.fix)}</small></div>`).join('');audit()}
+async function review(p){try{showPlan(await j('/api/plan/review',{plan:p}))}catch(e){$('planout').innerHTML='<div class="row block">'+esc(e.message)+'</div>'}}
+$('seed').onclick=async()=>{const p=await j('/api/plan/seed');$('plan').value=JSON.stringify(p,null,1);review(p)};
+$('mine').onclick=()=>{try{review(JSON.parse($('plan').value))}catch(e){$('planout').innerHTML='<div class="row block">Not valid JSON</div>'}};
+(async()=>{const s=await j('/api/rollout/scenarios');$('scen').innerHTML=Object.keys(s).map(k=>`<button class="alt" data-k="${k}">${k}</button>`).join('');
+$('scen').onclick=async e=>{const k=e.target.dataset.k;if(!k)return;const v=s[k];const o=await j('/api/rollout/decide',v);
+$('rollout').innerHTML=`<div class="row ${o.action}"><span class="tag">${o.action}</span> traffic ${o.traffic_percent}%<br><small>Scenario ${k}: ${v.step}% canary, errors ${(v.err_5m*100).toFixed(2)}% (5m) / ${(v.err_1h*100).toFixed(2)}% (1h), p95 ${v.p95_ms} ms, ${Math.round(v.budget_left*100)}% budget left</small><br>${o.reasons.map(esc).join('<br>')}</div>`;audit()};
+const c=await j('/api/agents/samples');$('calls').innerHTML=c.map((x,i)=>`<button class="alt" data-i="${i}">${x.agent}: ${x.tool} (${x.env})</button>`).join('');
+$('calls').onclick=async e=>{const i=e.target.dataset.i;if(i==null)return;const x=c[i];const o=await j('/api/agents/check',x);
+const ap=o.decision==='needs_approval'?'<br><button id="appr">Approve as a named human</button>':'';
+$('callout').innerHTML=`<div class="row ${o.decision}"><span class="tag">${o.decision.replace('_',' ')}</span> ${esc(o.rule)}<br>${esc(o.why)}<br><small>Input: ${esc(x.input)}</small>${ap}</div>`;audit();
+if($('appr'))$('appr').onclick=async()=>{const o2=await j('/api/agents/check',{...x,approved:true});$('callout').innerHTML=`<div class="row ${o2.decision}"><span class="tag">${o2.decision}</span> after approval<br>${esc(o2.why)}</div>`;audit()}}})();
+</script></body></html>
