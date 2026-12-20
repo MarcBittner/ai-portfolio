@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding agent approval ledger</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1080px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:16px;margin:22px 0 8px}
+.sub{color:#4a5568;margin:0 0 14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:7px 12px;border:1px solid #2b6cb0;background:#2b6cb0;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b6cb0}button.no{background:#c53030;border-color:#c53030}button.ok{background:#2f855a;border-color:#2f855a}
+.grid{display:grid;grid-template-columns:3fr 2fr;gap:16px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:12px}
+.step{border-left:5px solid #a0aec0;padding:6px 10px;margin:8px 0;background:#fafbfc}
+.step.allow,.step.executed,.step.approved{border-color:#2f855a}.step.deny,.step.rejected{border-color:#c53030}.step.hold{border-color:#d69e2e;background:#fffbea}
+.tag{font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.04em}
+code,pre{font:12.5px ui-monospace,monospace;background:#edf0f5;padding:1px 4px;border-radius:3px}pre{padding:8px;overflow:auto;white-space:pre-wrap;margin:4px 0}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+.pass{color:#2f855a;font-weight:600}.fail{color:#c53030;font-weight:600}
+input{font:inherit;padding:5px;border:1px solid #b8c0cc;border-radius:5px}
+.big{font-size:18px;font-weight:700}
+</style></head><body><main>
+<h1>Coding agent approval ledger</h1>
+<p class="sub">A coding agent adds a CSV export endpoint. Every tool call it makes is checked by policy outside the model. Risky calls wait for a named reviewer, every prompt is kept, the log is hash-chained, and a CI gate decides whether the change can merge. Fictional repository, recorded agent sessions.</p>
+<div class="card"><div class="bar"><b>Task:</b> <span id="task"></span></div>
+<div class="bar" style="margin-top:8px"><b>Agent (swap the model, same controls):</b>
+<button id="r-careful" onclick="start('careful-model')">Run careful-model</button>
+<button id="r-hasty" class="alt" onclick="start('hasty-model')">Run hasty-model</button></div></div>
+<div id="out" style="display:none">
+<div class="grid"><div>
+<h2>Tool calls and verdicts</h2><div id="steps"></div>
+<h2>CI gate on the change set</h2><div class="card"><div id="gate"></div><div class="big" id="merge"></div></div>
+</div><div>
+<h2>Prompt history</h2><div class="card" id="prompts" style="max-height:340px;overflow:auto"></div>
+<h2>Audit log (hash chain)</h2><div class="card"><div id="chain"></div>
+<div class="bar" style="margin:6px 0"><button class="alt" onclick="verify()">Verify chain</button><button class="alt" id="tamper" onclick="tamper()">Edit entry 2, then verify</button><a id="ev" target="_blank">Evidence JSON with SBOM</a></div>
+<div id="log" style="max-height:200px;overflow:auto"></div></div>
+</div></div></div>
+<p class="sub" style="margin-top:22px">Policy checks are plain code. The model only chooses the next call. Approved packages: <span id="pk"></span>. Shell allow-list: <span id="sh"></span>.</p>
+<script>
+let run=null;
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+async function init(){const m=await j('/api/meta');$('task').textContent=m.task;$('pk').textContent=m.approved_packages.join(', ');$('sh').textContent=m.shell_allow.join(', ')}
+async function start(p){run=await j('/api/runs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:p})});draw()}
+async function decide(step,ok){const rv=$('rv'+step).value,rs=$('rs'+step).value;
+ const r=await fetch(`/api/runs/${run.id}/steps/${step}/decision`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({approve:ok,reviewer:rv,reason:rs})});
+ const d=await r.json();if(!r.ok){$('err'+step).textContent=d.detail;return}run=d;draw()}
+async function verify(){const v=await j(`/api/runs/${run.id}/verify`);$('chain').innerHTML=v.ok?`<span class="pass">Chain intact: ${v.entries} entries</span>`:`<span class="fail">Broken at entry ${v.broken_at}</span>`}
+async function tamper(){const v=await j(`/api/runs/${run.id}/verify?tamper=2`);$('chain').innerHTML=v.ok?`<span class="pass">intact</span>`:`<span class="fail">Edited copy fails: chain broken at entry ${v.broken_at} of ${v.entries}</span>`}
+function draw(){$('out').style.display='';
+ $('steps').innerHTML=run.steps.map(s=>{const hold=s.state==='hold';
+  const dec=s.decision?`<div>${s.decision.approved?'Approved':'Rejected'} by <b>${esc(s.decision.reviewer)}</b>: ${esc(s.decision.reason)}</div>`:'';
+  const form=hold?`<div class="bar" style="margin-top:6px"><input id="rv${s.step}" placeholder="Reviewer name"><input id="rs${s.step}" placeholder="Reason" size="26"><button class="ok" onclick="decide(${s.step},true)">Approve</button><button class="no" onclick="decide(${s.step},false)">Reject</button></div><div class="fail" id="err${s.step}"></div>`:'';
+  return `<div class="step ${s.state} ${s.verdict}"><span class="tag">${s.verdict}${s.state!==s.verdict?' → '+s.state:''}</span> <code>${s.tool}</code> <code>${esc(JSON.stringify(s.args))}</code><div>${esc(s.why)}</div><div>Rule ${s.rule}: ${esc(s.reason)}</div>${s.recovery?`<div>Recovery: ${esc(s.recovery)}</div>`:''}${dec}${form}</div>`}).join('');
+ $('prompts').innerHTML=run.prompts.map(p=>`<div><b>Step ${p.step+1}</b> · ${p.model}<pre>${esc(p.prompt)}</pre><pre>${esc(p.response)}</pre></div>`).join('');
+ $('gate').innerHTML=run.gate?`<table>${run.gate.map(g=>`<tr><td>${g.id}</td><td>${g.check}</td><td class="${g.pass?'pass':'fail'}">${g.pass?'pass':'FAIL'}</td><td>${esc(g.detail)}</td></tr>`).join('')}</table>`:'<i>Waiting: a held action needs a decision before the pull request can open.</i>';
+ $('merge').innerHTML=run.merge===null?'':run.merge?'<span class="pass">Merge allowed</span>':'<span class="fail">Merge blocked</span>';
+ $('chain').innerHTML=run.chain.ok?`<span class="pass">Chain intact: ${run.chain.entries} entries</span>`:'';
+ $('log').innerHTML=`<table>${run.log.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.actor)}</td><td>${e.event}</td><td><code>${e.hash.slice(0,10)}</code></td></tr>`).join('')}</table>`;
+ $('ev').href=`/api/runs/${run.id}/evidence`}
+init();
+</script></main></body></html>
