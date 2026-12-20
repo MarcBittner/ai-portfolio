@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistant rollout console</title>
+<style>
+:root{--ink:#1d2433;--mut:#657089;--bg:#f5f6fa;--card:#fff;--ln:#dde1ec;--ac:#2f5bea;--ok:#17803d;--bad:#c0392b;--warn:#a96b00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--ln)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--ln)}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--ac);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:20px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}button.b.alt{background:#fff;color:var(--ac);border:1px solid var(--ac)}button.b.red{background:var(--bad)}
+input,textarea,select{font:inherit;padding:7px 9px;border:1px solid var(--ln);border-radius:6px;width:100%}input[type=range]{padding:0}
+textarea{font-family:ui-monospace,monospace;font-size:12px;height:230px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.on-p{background:#dcf5e5;color:var(--ok)}.off-p{background:#fde4e1;color:var(--bad)}.warn-p{background:#fff1d6;color:var(--warn)}
+.msg{background:#eef2ff;border-radius:8px;padding:10px 12px;margin-top:10px}.mut{color:var(--mut);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--ln)}
+ul{margin:6px 0;padding-left:20px}.chips button{background:#fff;border:1px solid var(--ln);border-radius:99px;padding:5px 11px;cursor:pointer;font:inherit;font-size:13px}
+ol.try li{margin:3px 0}
+</style></head><body>
+<header><h1>Assistant rollout console</h1>
+<p>A weekend-trip app is adding an AI assistant. This is the app screen a user sees, the internal console that controls who gets it and halts it when it is slow, and the check that stops an API change from breaking a client.</p></header>
+<nav id="nav"><button data-t="app" class="on">1 · The app</button><button data-t="con">2 · Rollout console</button><button data-t="api">3 · API contract</button></nav>
+<main>
+<div class="card"><b>Try it in three minutes</b>
+<ol class="try"><li><b>The app:</b> pick user <code>user-3</code>, ask a question. The assistant card only shows for users inside the rollout.</li>
+<li><b>Console:</b> move the rollout to 100%, press <i>Add 2 s model delay</i>, then ask five questions as different users. The guardrail halts the feature when p95 passes its budget, and the audit log records who did what.</li>
+<li><b>API contract:</b> press <i>Check the change</i>. The proposed schema removes a field a client reads, and the check names it before it ships.</li></ol>
+<button class="b alt" id="reset">Reset the demo</button> <span class="mut">The console is one shared instance; reset puts it back to 10%.</span></div>
+
+<section id="app" class="on"><div class="grid">
+<div class="card"><b>Pocket Weekends</b> <span class="mut">consumer app, user view</span>
+<div class="row" style="margin:10px 0"><label for="uid" class="mut">Signed in as</label><input id="uid" value="user-3" style="max-width:160px"><button class="b alt" id="who">Check access</button></div>
+<div id="viewer" class="mut"></div>
+<div id="assist" style="display:none"><div class="chips row" style="margin:10px 0">
+<button>Plan a weekend in Austin</button><button>How do I keep the budget low?</button><button>What if it rains?</button></div>
+<div class="row"><input id="q" placeholder="Ask the assistant" maxlength="400"><button class="b" id="ask">Ask</button></div>
+<div class="mut" style="margin-top:6px">Try pasting an email address or phone number: it is removed before the model sees it.</div></div>
+<div id="ans"></div></div>
+<div class="card"><b>What the client sends</b><p class="mut">One GraphQL call, so the screen needs one round trip for the access check and one for the answer.</p><pre id="last" style="white-space:pre-wrap;font-size:12px;margin:0">—</pre></div>
+</div></section>
+
+<section id="con"><div class="grid">
+<div class="card"><b>Rollout</b><div id="flag" style="margin:8px 0"></div>
+<label class="mut" for="pct">Share of users: <span id="pctv"></span>%</label><input type="range" id="pct" min="0" max="100" step="5">
+<div class="row" style="margin-top:10px"><button class="b" id="apply">Apply rollout</button><button class="b red" id="kill">Kill switch</button><button class="b alt" id="slow">Add 2 s model delay</button><button class="b alt" id="fast">Remove delay</button></div>
+<p class="mut">The delay is simulated: it is added to each answer's measured time, so the guardrail can be shown without waiting. The page says so wherever it applies.</p></div>
+<div class="card"><b>Guardrail</b><div id="guard"></div>
+<p class="mut" style="margin-bottom:0">Latency of the last 20 answers. After 5 answers, if p95 is over the budget, the flag halts itself and writes to the audit log. Turning the kill switch off clears it.</p>
+<div class="row" style="margin-top:10px"><label class="mut">Cohort preview</label></div><div id="cohort" class="mut"></div></div></div>
+<div class="card"><b>Audit log</b><table><thead><tr><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody id="audit"></tbody></table></div></section>
+
+<section id="api"><div class="card"><b>Schema change review</b>
+<p class="mut">Left: the schema clients use today. Right: a proposed change. Edit either, then check.</p>
+<div class="grid"><div><label class="mut" for="old">Current</label><textarea id="old" readonly></textarea></div><div><label class="mut" for="new">Proposed</label><textarea id="new"></textarea></div></div>
+<div class="row" style="margin-top:10px"><button class="b" id="diff">Check the change</button></div><div id="diffout"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function gql(query,variables){const r=await fetch('/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query,variables})});return r.json()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));refresh()});
+const FL='name percent killed halted haltReason budgetMs p95Ms samples injectMs';
+let flag=null;
+async function who(){const u=$('uid').value.trim()||'anon';const Q='query($u:String!){viewer(userId:$u){userId bucket assistantEnabled reason}}';const r=await gql(Q,{u});$('last').textContent=Q+'\n'+JSON.stringify(r.data,null,1);
+ const v=r.data.viewer;$('viewer').innerHTML=`<span class="pill ${v.assistantEnabled?'on-p':'off-p'}">assistant ${v.assistantEnabled?'on':'off'}</span> ${esc(v.reason)}`;$('assist').style.display=v.assistantEnabled?'block':'none'}
+async function ask(text){const u=$('uid').value.trim()||'anon';const Q='mutation($u:String!,$q:String!){ask(userId:$u,question:$q){text source tier note redactions sent latencyMs}}';
+ const r=await gql(Q,{u,q:text});$('last').textContent=Q+'\n'+JSON.stringify(r,null,1);
+ if(r.errors){$('ans').innerHTML=`<div class="msg" style="background:#fde4e1">${esc(r.errors[0].message)}</div>`}else{const a=r.data.ask;
+ $('ans').innerHTML=`<div class="msg">${esc(a.text)}</div><div class="mut" style="margin-top:6px">${esc(a.note)} · ${a.latencyMs} ms${flag&&flag.injectMs?' (includes '+flag.injectMs+' ms simulated delay)':''}</div>`+
+ (a.redactions.length?`<div class="mut">Removed before sending: ${a.redactions.map(esc).join(', ')}. The model saw: “${esc(a.sent)}”</div>`:'')}
+ await who();await refresh()}
+async function refresh(){const Q=`{flag{${FL}} audit(limit:12){at actor action detail}}`;const r=await gql(Q);flag=r.data.flag;const f=flag;
+ const st=f.killed?['off-p','killed']:f.halted?['warn-p','halted by guardrail']:['on-p','live'];
+ $('flag').innerHTML=`<span class="pill ${st[0]}">${st[1]}</span> ${f.percent}% of users`;$('pct').value=f.percent;$('pctv').textContent=f.percent;
+ $('guard').innerHTML=`<table><tr><td>p95 latency</td><td><b>${f.p95Ms} ms</b> over ${f.samples} answers</td></tr><tr><td>Budget</td><td>${f.budgetMs} ms</td></tr><tr><td>Simulated delay</td><td>${f.injectMs} ms</td></tr><tr><td>State</td><td>${f.halted?esc(f.haltReason):f.killed?'kill switch on':'within budget'}</td></tr></table>`;
+ $('audit').innerHTML=r.data.audit.map(a=>`<tr><td>${a.at}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('');
+ const ids=Array.from({length:10},(_,i)=>'user-'+(i+1));const vs=await Promise.all(ids.map(u=>gql('query($u:String!){viewer(userId:$u){userId assistantEnabled}}',{u}).then(x=>x.data.viewer)));
+ $('cohort').innerHTML=vs.map(v=>`<span class="pill ${v.assistantEnabled?'on-p':'off-p'}" style="margin:2px">${v.userId.replace('user-','u')}</span>`).join('')+'<div>First ten sample users: green sees the assistant.</div>'}
+const mut=(q,v)=>gql(q,v).then(refresh);
+$('apply').onclick=()=>mut('mutation($p:Int!){setRollout(percent:$p,actor:"console"){percent}}',{p:+$('pct').value});
+$('pct').oninput=e=>$('pctv').textContent=e.target.value;
+$('kill').onclick=()=>mut('mutation($o:Boolean!){killSwitch(on:$o,actor:"console"){killed}}',{o:!flag.killed&&!flag.halted});
+$('slow').onclick=()=>mut('mutation{injectDelay(ms:2000,actor:"console"){injectMs}}');$('fast').onclick=()=>mut('mutation{injectDelay(ms:0,actor:"console"){injectMs}}');
+$('who').onclick=who;$('ask').onclick=()=>ask($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')ask($('q').value)};
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{$('q').value=b.textContent;ask(b.textContent)});
+$('reset').onclick=async()=>{await fetch('/api/reset',{method:'POST'});$('ans').innerHTML='';await who();await refresh()};
+$('diff').onclick=async()=>{const r=await fetch('/api/contract',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({old:$('old').value,new:$('new').value})});const d=await r.json();
+ if(!r.ok){$('diffout').innerHTML=`<div class="msg" style="background:#fde4e1">${esc(d.detail)}</div>`;return}
+ $('diffout').innerHTML=`<p><span class="pill ${d.ok?'on-p':'off-p'}">${d.ok?'safe to ship':'breaking change'}</span></p>`+(d.breaking.length?`<b>Breaks clients</b><ul>${d.breaking.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'')+(d.safe.length?`<b>Safe</b><ul>${d.safe.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>`:'')};
+(async()=>{const s=await (await fetch('/api/schema')).json();$('old').value=s.sdl;
+ $('new').value=s.sdl.replace('bucket: Int!  assistantEnabled','assistantEnabled').replace('type Answer { text: String!','type Answer { text: String!  confidence: Float').replace('percent: Int!  killed','percent: String!  killed');
+ await who();await refresh()})();
+</script></body></html>
