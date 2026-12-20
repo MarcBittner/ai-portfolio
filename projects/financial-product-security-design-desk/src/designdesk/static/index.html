@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial product security design desk</title>
+<style>
+:root{--ink:#17212b;--mut:#5b6773;--line:#d9dee3;--acc:#0b5cad;--ok:#16794c;--bad:#b3261e;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px}
+h1{margin:0 0 4px;font-size:22px}header p{margin:0;color:var(--mut);max-width:880px}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 60px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:16px 0}
+h2{margin:0 0 8px;font-size:17px}h3{margin:12px 0 4px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+select,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:end}.row label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);min-width:180px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase}tr.rec td{background:#eaf6ef}tr.no td{color:#8a949e}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8eef4}.tag.ok{background:#dcf0e5;color:var(--ok)}.tag.bad{background:#fbe4e2;color:var(--bad)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+pre{white-space:pre-wrap;background:#f1f4f7;border-radius:6px;padding:12px;font-size:13px;margin:8px 0 0}
+.bar{height:10px;border-radius:5px;background:#dfe6ec;overflow:hidden;display:flex;min-width:160px}.bar i{display:block;height:100%}
+.l{background:#b3261e}.f{background:#d98c1f}.r{background:#5b7ea3}
+ul{margin:4px 0;padding-left:20px}.mut{color:var(--mut)}
+</style></head><body>
+<header><h1>Financial product security design desk</h1>
+<p>Security design is shaped with the business, not reviewed after the fact. Pick a product the bank wants to launch. The desk reads its customer journey, revenue model and regulatory intent, costs the control options in dollars of loss, lost customers and run cost, and writes the decision record the delivery team builds from. Synthetic data for a fictional retail bank.</p></header>
+<main>
+<section><div class="row">
+<label>Initiative<select id="ini"></select></label>
+<label>Volume vs plan <span id="vv">1.0x</span><input id="vol" type="range" min="0.5" max="3" step="0.1" value="1"></label>
+<label>Fraud vs plan <span id="fv">1.0x</span><input id="fr" type="range" min="0.5" max="4" step="0.5" value="1"></label>
+<label>Launch window <span id="dv">6 weeks</span><input id="dl" type="range" min="1" max="12" step="1" value="6"></label>
+</div><p class="mut" id="pitch"></p></section>
+
+<section id="ctx"><h2>1. What the business is trying to do</h2><div class="cols"><div id="biz"></div><div id="regs"></div></div>
+<h3>Questions to settle with the owner before any control is chosen</h3><ul id="qs"></ul></section>
+
+<section><h2>2. The customer journey and where it can be attacked</h2><table id="jt"></table></section>
+
+<section><h2>3. Options, costed per year</h2><table id="ot"></table>
+<p class="mut">Expected loss uses the planned fraud rate for each threat and each control's measured reduction. Lost customers are the share of sessions a control touches times how many abandon, times revenue. Build time assumes two engineers in parallel.</p></section>
+
+<section><h2>4. What would change the recommendation</h2><table id="st"></table></section>
+
+<section><h2>5. Decision record</h2><button id="cp">Copy</button><pre id="adr"></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+let inis=[];
+async function load(){inis=await (await fetch('/api/initiatives')).json();
+ $('ini').innerHTML=inis.map(i=>`<option value="${i.id}">${i.name}</option>`).join('');
+ pick();}
+function pick(){const i=inis.find(x=>x.id===$('ini').value);$('dl').value=i.deadline_weeks;run();}
+async function run(){
+ $('vv').textContent=(+$('vol').value).toFixed(1)+'x';$('fv').textContent=(+$('fr').value).toFixed(1)+'x';$('dv').textContent=$('dl').value+' weeks';
+ const r=await (await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({initiative_id:$('ini').value,volume_x:+$('vol').value,fraud_x:+$('fr').value,deadline_weeks:+$('dl').value})})).json();
+ const n=r.initiative;$('pitch').textContent=n.pitch;
+ $('biz').innerHTML=`<h3>Owner</h3>${n.owner}<h3>Revenue model</h3>${n.revenue_model}<h3>Acceptable loss per year</h3>${usd(n.appetite_usd)}`;
+ $('regs').innerHTML=`<h3>Regulatory intent</h3><ul>${n.regulatory_intent.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+ $('qs').innerHTML=n.questions.map(q=>`<li>${q}</li>`).join('');
+ $('jt').innerHTML='<tr><th>Step</th><th>What can go wrong here</th><th>Control in the recommended option</th></tr>'+r.journey.map(s=>
+  `<tr><td>${s.name}</td><td>${s.threats.map(t=>`<b>${t.name}</b>: ${t.plain}`).join('<br>')}</td><td>${s.controls.join('<br>')||'<span class="mut">none at this step</span>'}</td></tr>`).join('');
+ const mx=Math.max(...r.options.map(o=>o.total_cost));
+ $('ot').innerHTML='<tr><th>Option</th><th>Per year</th><th>Cost split</th><th>Build</th><th>Verdict</th></tr>'+r.options.map(o=>{
+  const w=v=>(100*v/mx).toFixed(1)+'%';
+  const v=o.id===r.recommended?'<span class="tag ok">recommended</span>':!o.feasible?'<span class="tag bad">too slow for the window</span>':'<span class="tag">costs more</span>';
+  return `<tr class="${o.id===r.recommended?'rec':o.feasible?'':'no'}"><td><b>${o.name}</b><br><span class="mut">${o.controls.map(c=>c.name).join('; ')}</span></td>
+  <td><b>${usd(o.total_cost)}</b><br><span class="mut">${o.within_appetite?'within':'over'} acceptable loss</span></td>
+  <td><div class="bar"><i class="l" style="width:${w(o.residual_loss)}"></i><i class="f" style="width:${w(o.friction_cost)}"></i><i class="r" style="width:${w(o.run_cost)}"></i></div>
+  <span class="mut">loss ${usd(o.residual_loss)} · lost customers ${usd(o.friction_cost)} · run ${usd(o.run_cost)}</span></td>
+  <td>${o.build_weeks} wk</td><td>${v}</td></tr>`}).join('');
+ const names=Object.fromEntries(r.options.map(o=>[o.id,o.name]));
+ $('st').innerHTML='<tr><th>Fraud vs plan</th><th>Recommended option</th></tr>'+r.sensitivity.map(s=>
+  `<tr><td>${s.fraud_x}x</td><td>${s.recommended?names[s.recommended]:'none fits the window'}</td></tr>`).join('');
+ $('adr').textContent=r.decision_record;}
+['vol','fr','dl'].forEach(i=>$(i).addEventListener('input',run));$('ini').addEventListener('change',pick);
+$('cp').onclick=()=>navigator.clipboard.writeText($('adr').textContent);
+load();
+</script></body></html>
