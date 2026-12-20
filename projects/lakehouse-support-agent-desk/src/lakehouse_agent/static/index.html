@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support-desk agent on a lakehouse: trusted data, audited runs, measurable quality</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+.lead{color:#445;margin:0 0 14px}
+section{border:1px solid #d5dbe3;border-radius:8px;padding:12px 14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2a5bd7}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}th,td{border-bottom:1px solid #e3e7ec;padding:4px 6px;text-align:left}
+code,pre{background:#f3f5f8;border-radius:4px;font-size:12.5px}pre{padding:8px;overflow:auto;margin:6px 0}
+.bad{color:#b3261e;font-weight:600}.ok{color:#1c7a3d;font-weight:600}.note{color:#556;font-size:13px}
+.alert{background:#fdecea;border-left:4px solid #b3261e;padding:5px 8px;margin:4px 0;font-size:13px}
+</style></head><body>
+<h1>Support-desk agent on a lakehouse</h1>
+<p class="lead">A support agent is only as good as the data it reads and the checks around it. This page runs a small lakehouse (bronze, silver, gold, with data-quality rules), asks it questions in plain language, and measures an agent that answers support tickets: accuracy by week, drift, cost, latency and failure alerts. All data is synthetic.</p>
+
+<section><h2>1. Build the data foundation</h2>
+<p class="note">Three sources land in bronze: CRM companies (ingested in two batches, the second incremental), support tickets, finance invoices. Silver applies the rules; bad rows go to quarantine, not into the agent's view.</p>
+<button onclick="pipe(1)">Ingest batch 1</button><button class="alt" onclick="pipe(2)">Ingest batch 2 (incremental)</button>
+<div id="pipe"></div></section>
+
+<section><h2>2. Ask the gold views in plain language</h2>
+<p class="note">Each question maps to one reviewed, read-only SQL statement, shown with its result. A question no reviewed query covers is refused.</p>
+<div id="qs"></div><input id="free" size="46" placeholder="or type a question"><button class="alt" onclick="ask(document.getElementById('free').value)">Ask</button>
+<div id="ans"></div></section>
+
+<section><h2>3. Measure the agent</h2>
+<p class="note">The agent classifies each ticket, looks up the account in <code>gold.account_health</code>, then resolves or escalates to the account owner. Weeks 5 and 6 bring a new kind of ticket (partner payouts).</p>
+<button onclick="ev(false)">Run the evaluation</button>
+<div id="ev"></div></section>
+
+<section><h2>4. Fix it behind a gate, then hand off</h2>
+<p class="note">Add a payout rule and re-run the same set. The change ships only if no week gets worse and alerts shrink.</p>
+<button onclick="ev(true)">Add payout rule and re-run</button><button class="alt" onclick="note()">Draft handoff note (model)</button>
+<div id="gate"></div><div id="note"></div></section>
+
+<script>
+const $=id=>document.getElementById(id),j=u=>fetch(u).then(r=>r.json());
+const tbl=(c,r)=>'<table><tr>'+c.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+r.map(x=>'<tr>'+x.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table>';
+async function pipe(b){const d=await j('/api/pipeline?batches='+b);
+ $('pipe').innerHTML=tbl(['source','batch','rows','mode'],d.ingest.map(i=>[i.source,i.batch,i.rows,i.mode]))+
+ '<p><b>Expectations</b></p>'+tbl(['table','rule','failed','action'],d.expectations.map(e=>[e.table,e.rule,e.failed?'<span class="bad">'+e.failed+'</span>':'0',e.action]))+
+ '<p><b>Tables</b> (catalog.schema.table)</p>'+tbl(['table','rows'],Object.entries(d.tables))+'<p class="note">Gold materialized views: '+d.views.join(', ')+'</p>';}
+async function ask(q){const d=await j('/api/ask?q='+encodeURIComponent(q));
+ $('ans').innerHTML=d.answered?'<p><b>'+d.question+'</b></p><pre>'+d.sql+'</pre>'+tbl(d.columns,d.rows):'<p class="bad">'+d.reason+'</p>';}
+(async()=>{const q=await j('/api/questions');$('qs').innerHTML=q.map(t=>'<button class="alt" data-q="'+t+'">'+t+'</button>').join('');
+ document.querySelectorAll('#qs button').forEach(b=>b.onclick=()=>ask(b.dataset.q));})();
+async function ev(fix){const d=await j('/api/eval?payout_rule='+fix);
+ const t=tbl(['week','tickets','accuracy','wrong answers','unseen-word rate','p50 latency ms','est. cost $'],d.weeks.map(w=>[w.week,w.tickets,
+  (w.accuracy<d.thresholds.accuracy_floor?'<span class="bad">':'<span class="ok">')+Math.round(w.accuracy*100)+'%</span>',w.wrong_resolutions,Math.round(w.unseen_rate*100)+'%',w.p50_latency_ms,w.cost_usd_est]));
+ const al=d.alerts.length?d.alerts.map(a=>'<div class="alert"><b>'+a.kind+'</b>: '+a.message+'</div>').join(''):'<p class="ok">No alerts.</p>';
+ const runs=d.runs.length?'<p><b>Audit rows for tickets the agent got wrong or missed</b></p>'+tbl(['run','ticket','version','decision','category','owner','input hash','text'],d.runs.map(r=>[r.run_id,r.ticket_id,r.agent_version,r.decision,r.category,r.owner,r.input_sha,r.text])):'';
+ const html='<p>Agent <code>'+d.agent_version+'</code>: overall accuracy <b>'+Math.round(d.totals.accuracy*100)+'%</b> over '+d.totals.tickets+' tickets. Cost is an estimate from token counts at an illustrative price; latency is measured.</p>'+t+al+runs;
+ if(fix){$('ev').innerHTML=html;const g=d.gate;$('gate').innerHTML='<p><b>Release gate:</b> <span class="'+(g.pass?'ok':'bad')+'">'+(g.pass?'PASS':'BLOCKED')+'</span> alerts '+g.alerts_before+' to '+g.alerts_after+', weeks that got worse: '+(g.regressed_weeks.join(', ')||'none')+'.</p>';}
+ else{$('ev').innerHTML=html;$('gate').innerHTML='';}}
+async function note(){$('note').innerHTML='<p class="note">Asking the model...</p>';const d=await fetch('/api/note',{method:'POST'}).then(r=>r.json());
+ $('note').innerHTML='<p><b>Facts given</b>: '+d.facts+'</p><p><b>Model ('+d.model.tier+')</b>: '+(d.model.text||'<i>no model text</i>')+'</p><p class="note">'+d.model.label+'</p>';}
+</script></body></html>
