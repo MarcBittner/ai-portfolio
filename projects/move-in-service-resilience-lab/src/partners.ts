@@ -38,7 +38,7 @@ export class SimulatedPartners implements PartnerPort {
     const n = (this.charges.get(logical) ?? 0) + 1;
     this.charges.set(logical, n);
     if (this.cfg.idempotency) this.byKey.set(idempotencyKey, ref);
-    if (this.cfg.lostReply && task === "power" && n === 1 && this.rand() < 0.3) await sleep(LOST_REPLY_MS);
+    if (this.cfg.lostReply && task === "power" && n === 1 && Number(moveInId.slice(2)) % 4 === 0) await sleep(LOST_REPLY_MS);
     return { ref };
   }
 

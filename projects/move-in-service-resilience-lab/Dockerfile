@@ -1,4 +1,4 @@
-FROM node:22.20-slim AS test
+FROM --platform=$BUILDPLATFORM node:22.20-slim AS test
 WORKDIR /app
 COPY package*.json ./
 RUN npm install --no-audit --no-fund

@@ -16,7 +16,7 @@ The settings panel lets you change the burst size, pick any partner to take down
 ## What is real and what is simulated
 
 - Real: the orchestration code (retries with backoff, per-partner circuit breaker and bulkhead, idempotency keys, timeouts), the percentile and histogram maths, and the checks that turn measurements into pass or fail.
-- Simulated: the five partners. Their latency is fixed per partner plus seeded jitter; an outage is a call that hangs 400 ms and fails; a lost reply is a charge that commits and answers after the caller's 120 ms timeout. No money or real service is involved, and no model is called.
+- Simulated: the five partners. Their latency is fixed per partner plus seeded jitter; an outage is a call that hangs 400 ms and fails; a lost reply is a charge that commits and answers after the caller's 120 ms timeout, for every fourth move-in on the power partner. No money or real service is involved, and no model is called.
 
 ## Why it is built this way
 
