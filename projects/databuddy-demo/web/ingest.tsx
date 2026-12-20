@@ -106,7 +106,7 @@ function Burst({ mark, refresh }: { mark: (k: string) => void; refresh: () => vo
   const run = async () => {
     setRunning(true); setState({ phase: "sending" });
     const prefix = "b" + Date.now().toString(36) + "-";
-    const BATCH = 500, CONC = 6;
+    const BATCH = 250, CONC = 6;
     const batches: string[][] = [];
     for (let i = 0; i < n; i += BATCH) batches.push(Array.from({ length: Math.min(BATCH, n - i) }, (_, k) => prefix + (i + k)));
     let next = 0;

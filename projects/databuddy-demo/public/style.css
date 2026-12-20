@@ -72,7 +72,8 @@ pre.code,pre.slack{background:#0f1729;color:#dfe6f7;border-radius:8px;padding:10
 pre.slack{background:#fff;color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--bad);font:14px/1.55 system-ui,sans-serif}
 pre.plan{color:#9be2b8}
 .chart{margin:8px 0}
-.chart svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.chart{overflow-x:auto}
+.chart svg{width:100%;min-width:560px;height:auto;display:block;touch-action:pan-y}
 .chart .grid{stroke:#e6e9ef}.chart .axis{font-size:10.5px;fill:#6a7486}
 .chart .band{fill:#dfe7ff}.chart .expected{stroke:#7f98e8;stroke-width:1.2;stroke-dasharray:3 3}
 .chart .actual{stroke:#13203f;stroke-width:1.8}.chart .flag{fill:var(--bad)}
