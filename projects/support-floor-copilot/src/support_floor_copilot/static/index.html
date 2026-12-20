@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support floor copilot</title>
+<style>
+:root{--ink:#1b2430;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f5f7fa;--ok:#1f8a55;--warn:#b7791f;--bad:#c0392b;--acc:#2456c7}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:22px}
+header p{margin:0;max-width:880px;color:var(--mut)}main{max-width:1200px;margin:0 auto;padding:18px 24px 48px;display:grid;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.grow{flex:1}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}button.primary{background:var(--ok);color:#fff;border-color:var(--ok)}button.danger{color:var(--bad)}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.queues{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;color:#fff}.p-ok{background:var(--ok)}.p-warn{background:var(--warn)}.p-bad{background:var(--bad)}.p-gray{background:#7b8794}
+.mut{color:var(--mut)}.small{font-size:13px}svg{width:100%;height:120px;display:block}
+.act{border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;margin:8px 0}
+.act h3{margin:0 0 4px;font-size:15px}.act ul{margin:2px 0 6px 18px;padding:0}.act b{font-size:12px;text-transform:uppercase;color:var(--mut);letter-spacing:.04em}
+.find{padding:6px 10px;border-radius:6px;margin:4px 0;border-left:4px solid var(--line);background:#fafbfc}
+.f-risk{border-color:var(--bad)}.f-blind{border-color:var(--warn);background:#fff8e8}.f-watch{border-color:var(--warn)}.f-ok{border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:#fafbfc;font-size:13px}.chip.out{text-decoration:line-through;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.score{font-size:15px}.score b{font-size:20px}input[type=range]{width:260px}
+</style></head><body>
+<header><h1>Support floor copilot</h1>
+<p>A staffing agent watches live volume, who is on shift, and each customer's wait target. When a queue is about to fall behind it either asks you or acts, inside limits you set. Every move shows what it saw, why it chose it, and what it passed over.</p></header>
+<main>
+<section class="card"><h2>1. Pick a situation</h2><div class="row" id="scn"></div><p class="small mut" id="story"></p></section>
+<section class="card"><h2>2. Set how much the agent may do on its own</h2>
+<div class="row"><span>Moving agents between queues</span><span class="seg" id="a-move"></span><span class="mut small">Ask = you approve each move. Auto = it moves people itself when the source queue stays well inside its target.</span></div>
+<div class="row" style="margin-top:8px"><span>Offering extra time</span><span class="seg" id="a-ot"></span><span class="mut small">Costs money, so it can never run on auto.</span></div></section>
+<section class="card"><h2>3. Move through the shift</h2>
+<div class="row"><button id="prev">&larr; Back 15 min</button><input type="range" id="slider" min="1" value="8"><button id="next">Forward 15 min &rarr;</button><b id="clk"></b></div>
+<p class="small mut" id="watch"></p>
+<div class="score" id="score"></div></section>
+<section class="queues" id="queues"></section>
+<div class="cols">
+<section class="card"><h2>What the agent reads right now</h2><div id="finds"></div></section>
+<section class="card"><h2>Who is where</h2><div id="roster"></div></section></div>
+<section class="card"><h2>Waiting for you</h2><div id="inbox"></div></section>
+<section class="card"><h2>Audit trail</h2><p class="small mut">Everything the agent applied or was told no, with the facts behind it. Newest last.</p><div id="log"></div></section>
+<section class="card"><h2>Safety checks</h2><button id="chk">Run the checks</button><div id="chkout" class="small"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const S={scenario:'chat-surge',tick:8,autonomy:{move:'ask',overtime:'ask'},decisions:{}};
+let scenarios=[];
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e[k]=attrs[k];else e.setAttribute(k,attrs[k]);}
+ for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c));}return e;}
+function seg(el,opts,get,set){el.replaceChildren(...opts.map(([v,l])=>h('button',{class:get()===v?'on':'',onclick:()=>set(v)},l)));}
+function waitPill(w,sla){const c=w<=sla?'p-ok':w<=sla*3?'p-warn':'p-bad';return h('span',{class:'pill '+c},w>=99?'99+ min':w.toFixed(1)+' min');}
+function chart(q,tick){
+ const rows=q.rows,W=360,H=120,n=Math.max(rows.length,1),max=Math.max(10,...rows.map(r=>Math.max(r.forecast,r.true,r.seen||0)))*1.15;
+ const bw=(W-30)/28,X=i=>26+i*bw,Y=v=>H-16-(v/max)*(H-26);
+ let s=`<line x1="26" y1="${H-16}" x2="${W}" y2="${H-16}" stroke="#d9e0e7"/>`;
+ rows.forEach((r,i)=>{ if(r.seen==null){s+=`<rect x="${X(i)+1}" y="${Y(r.true)}" width="${bw-2}" height="${H-16-Y(r.true)}" fill="none" stroke="#b7791f" stroke-dasharray="3 2"><title>${r.clock}: real volume ${r.true}, but the feed shows nothing</title></rect>`;}
+  else s+=`<rect x="${X(i)+1}" y="${Y(r.seen)}" width="${bw-2}" height="${H-16-Y(r.seen)}" fill="${r.wait>q.sla?'#c0392b':'#2456c7'}" opacity=".75"><title>${r.clock}: ${r.seen} contacts seen, wait ${r.wait.toFixed(1)} min</title></rect>`;});
+ let d='';rows.forEach((r,i)=>d+=(i?'L':'M')+(X(i)+bw/2)+','+Y(r.forecast));
+ s+=`<path d="${d}" fill="none" stroke="#1b2430" stroke-width="1.5"/>`;
+ s+=`<text x="2" y="12" font-size="10" fill="#5d6b7a">${Math.round(max)}</text><text x="${W-2}" y="${H-3}" text-anchor="end" font-size="10" fill="#5d6b7a">08:00 → ${rows.length?rows[rows.length-1].clock:''}</text>`;
+ const e=document.createElement('div');e.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${q.label} volume">${s}</svg>`;return e.firstChild;}
+function render(d){
+ $('clk').textContent='Now '+d.clock;$('slider').max=d.ticks;$('slider').value=d.tick;$('story').textContent=d.story;$('watch').textContent=d.watch;
+ $('score').replaceChildren('Customer wait above target so far: ',h('b',{},d.over_target.toFixed(0)+' min'),h('span',{class:'mut'},'  (with no agent: '+d.over_target_without_agent.toFixed(0)+' min). Extra-time offers left today: '+d.overtime_left));
+ $('queues').replaceChildren(...d.queues.map(q=>{const last=q.rows[q.rows.length-1];
+  return h('div',{class:'card'},h('div',{class:'row'},h('h2',{class:'grow'},q.label),q.feed==='stale'?h('span',{class:'pill p-warn'},'feed stale'):h('span',{class:'pill p-ok'},'feed live')),
+   chart(q,d.tick),h('div',{class:'small'},'Last wait ',last?waitPill(last.wait,q.sla):'—',`  target ${q.sla} min · ${q.staff_now} agents now`),
+   h('div',{class:'small mut'},'Bars: contacts the agent saw (red = over target, dashed = real volume the feed did not show). Line: forecast.'));}));
+ $('finds').replaceChildren(...d.findings.map(f=>h('div',{class:'find f-'+f.level},h('b',{},f.queue[0].toUpperCase()+f.queue.slice(1)+': '),f.text)));
+ const groups={chat:[],email:[],phone:[]};d.roster.forEach(r=>groups[r.queue].push(r));
+ $('roster').replaceChildren(...Object.entries(groups).map(([k,v])=>h('div',{style:'margin-bottom:8px'},h('div',{class:'small mut'},k.toUpperCase()),h('div',{class:'chips'},...v.map(r=>h('span',{class:'chip'+(r.out?' out':''),title:'Skills: '+r.skills.join(', ')},r.name+(r.out?' (out)':'')))))));
+ $('inbox').replaceChildren(...(d.pending.length?d.pending.map(a=>h('div',{class:'act'},h('h3',{},a.title),
+   a.wait_after!=null?h('div',{class:'small'},`Worst wait ${a.wait_before.toFixed(1)} → ${a.wait_after.toFixed(1)} min`+(a.approval==='none'?'':'')):null,
+   h('b',{},'What it saw'),h('ul',{},a.saw.map(x=>h('li',{},x))),h('b',{},'Why'),h('ul',{},a.why.map(x=>h('li',{},x))),
+   a.rejected&&a.rejected.length?[h('b',{},'What it passed over'),h('ul',{},a.rejected.map(x=>h('li',{},x)))]:null,
+   h('div',{class:'row'},h('button',{class:'primary',onclick:()=>decide(a.id,'approve')},a.kind==='escalate'?'I will take it':'Approve'),a.kind==='escalate'?null:h('button',{class:'danger',onclick:()=>decide(a.id,'reject')},'Reject')))):[h('p',{class:'mut'},'Nothing is waiting. Step forward, or switch moves to Ask.')]));
+ $('log').replaceChildren(h('table',{},h('tr',{},h('th',{},'Time'),h('th',{},'What'),h('th',{},'Who'),h('th',{},'Facts behind it')),
+  ...d.log.map(e=>h('tr',{},h('td',{},e.clock),h('td',{},e.text),h('td',{},e.by||(e.kind==='roster'?'roster':'agent')),h('td',{class:'small'},(e.why||[]).concat(e.saw||[]).join(' · ')||'')))));
+}
+async function load(){const r=await fetch('api/state',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(S)});render(await r.json());}
+function decide(id,v){S.decisions[id]=v;load();}
+function controls(){
+ $('scn').replaceChildren(...scenarios.map(s=>h('button',{class:S.scenario===s.id?'on':'',onclick:()=>{S.scenario=s.id;S.tick=s.start;S.decisions={};controls();load();}},s.title)));
+ seg($('a-move'),[['off','Off'],['ask','Ask'],['auto','Auto']],()=>S.autonomy.move,v=>{S.autonomy.move=v;controls();load();});
+ seg($('a-ot'),[['off','Off'],['ask','Ask']],()=>S.autonomy.overtime,v=>{S.autonomy.overtime=v;controls();load();});}
+$('prev').onclick=()=>{S.tick=Math.max(1,S.tick-1);load();};$('next').onclick=()=>{S.tick=Math.min(+$('slider').max,S.tick+1);load();};
+$('slider').oninput=e=>{S.tick=+e.target.value;load();};
+$('chk').onclick=async()=>{const d=await (await fetch('api/checks')).json();$('chkout').replaceChildren(h('p',{},d.passed?'All checks passed.':'A check failed.'),...d.checks.map(c=>h('div',{},(c.ok?'✔ ':'✘ ')+c.name)));};
+(async()=>{scenarios=await (await fetch('api/scenarios')).json();S.tick=scenarios[0].start;controls();load();})();
+</script></body></html>
