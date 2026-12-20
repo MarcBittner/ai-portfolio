@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer AI change router</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1b2430;background:#f6f7f9}
+header{padding:18px 24px;background:#14283c;color:#fff}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c6d4;max-width:880px}
+main{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px 24px;max-width:1200px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:14px}
+button.req{display:block;width:100%;text-align:left;margin:0 0 6px;padding:8px 10px;border:1px solid #c8d0d9;background:#fff;border-radius:6px;cursor:pointer;font:inherit}
+button.req.on{background:#e6f0fb;border-color:#5b8fd0}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;font-size:13px;font-weight:600;background:#e6f0fb;color:#1d4f91}
+.tag.upstream{background:#e3f5e8;color:#1c6b36}.tag.extension{background:#fff2d9;color:#8a5a00}.tag.config{background:#e6f0fb;color:#1d4f91}.tag.customer_module{background:#fbe5e5;color:#9a2b2b}
+.briefs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:1000px){.briefs{grid-template-columns:1fr}}
+.briefs div{background:#f6f7f9;border-radius:6px;padding:10px}.briefs h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;color:#52606e}
+.blk{color:#9a2b2b;font-weight:600}li{margin:3px 0}label{display:block;margin:4px 0}input[type=text]{width:100%;box-sizing:border-box;padding:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7ec;padding:4px 6px;text-align:left}.ok{color:#1c6b36}.no{color:#9a2b2b}
+</style></head><body>
+<header><h1>Customer AI change router</h1>
+<p>A bank onboarding an enterprise AI platform sends a stream of customer-specific requests. For each one this page decides where the work belongs so the product stays one codebase, lists the checks a regulated bank needs before it is switched on, and writes the brief for the three people who must understand it: the bank's executives, the bank's engineers and the core product team.</p></header>
+<main>
+<section><div class="card"><strong>1. Pick a request from the bank</strong><div id="list" style="margin-top:8px"></div></div>
+<div class="card" style="margin-top:14px"><strong>2. Or describe your own</strong>
+<form id="f"><label>Title<input type="text" name="title" value="Show approval history to branch managers"></label>
+<label><input type="checkbox" name="core"> Needs a change inside the shared product</label>
+<label>Other customers who would want it (0-5) <input type="number" name="generic" min="0" max="5" value="2" style="width:50px"></label>
+<label><input type="checkbox" name="values_only"> Only the bank's own values change</label>
+<label><input type="checkbox" name="model"> Changes a model</label>
+<label><input type="checkbox" name="pii"> Touches customer identifiers</label>
+<button type="submit" id="go">Route it</button></form></div></section>
+<section><div class="card" id="out"><em>Choose a request on the left.</em></div>
+<div class="card" style="margin-top:14px"><strong>Scorecard</strong> <span id="sc"></span><div id="rows"></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(a){
+ const r=a.exec_readability;
+ $("#out").innerHTML=`<h2 style="margin:0 0 6px">${esc(a.title)}</h2>
+ <p><span class="tag ${a.route}" id="route">${esc(a.route_label)}</span> &nbsp;about <b>${a.days}</b> working days (planning estimate)</p>
+ <p>Lands in: ${esc(a.where)}.<br><small>Rule: ${esc(a.rule)}.</small></p>
+ <h3>Checks before switch-on</h3><ul id="checks">${a.checks.map(c=>`<li>${c.blocking?'<span class="blk">blocks</span> ':''}${esc(c.check)} <small>— ${esc(c.why)}</small></li>`).join("")}</ul>
+ <h3>One change, three briefs</h3><div class="briefs" id="briefs">
+ <div><h4>Executive</h4>${esc(a.briefs.executive)}<br><small class="${r.plain?'ok':'no'}">${r.plain?'plain-language check passed':'too technical'}: longest sentence ${r.longest_sentence_words} words, jargon: ${r.jargon.join(", ")||"none"}</small></div>
+ <div><h4>Bank's engineers</h4>${esc(a.briefs.customer_engineers)}</div>
+ <div><h4>Core team</h4>${esc(a.briefs.core_team)}</div></div>`;
+}
+async function pick(id,btn){document.querySelectorAll("button.req").forEach(b=>b.classList.toggle("on",b===btn));show(await (await fetch("/api/requests/"+id)).json())}
+async function init(){
+ const d=await (await fetch("/api/requests")).json();
+ $("#list").innerHTML="";d.requests.forEach(r=>{const b=document.createElement("button");b.className="req";b.textContent=r.title;b.dataset.id=r.id;b.onclick=()=>pick(r.id,b);$("#list").appendChild(b)});
+ const e=await (await fetch("/api/eval")).json();
+ $("#sc").innerHTML=`router ${e.router}/${e.n} correct · sending everything to core ${e.all_to_core}/${e.n} · plain executive briefs ${e.exec_plain}/${e.n}`;
+ $("#rows").innerHTML="<table><tr><th>request</th><th>expected</th><th>router</th></tr>"+e.rows.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.expected)}</td><td class="${r.router_ok?'ok':'no'}">${esc(r.router)}</td></tr>`).join("")+"</table>";
+}
+$("#f").onsubmit=async ev=>{ev.preventDefault();const f=ev.target,v=n=>f.elements[n];
+ const body={title:v("title").value,core:v("core").checked,generic:+v("generic").value,values_only:v("values_only").checked,model:v("model").checked,pii:v("pii").checked};
+ const r=await fetch("/api/route",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});show(await r.json())};
+init();
+</script></body></html>
