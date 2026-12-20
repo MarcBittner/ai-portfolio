@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EKS fleet and IaC desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button,select{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+nav button.on{background:#17202a;color:#fff}
+textarea{width:100%;box-sizing:border-box;height:150px;font:12px ui-monospace,monospace}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.sev{display:inline-block;padding:1px 9px;border-radius:12px;color:#fff;font-size:12px;font-weight:700}
+.high{background:#b91c1c}.medium{background:#b45309}.low{background:#4b5563}
+.muted{color:#5c6773;font-size:13px}code{font-size:12.5px;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h1>EKS fleet and IaC desk</h1>
+<p>Three questions for whoever carries the pager for a multi-account AWS platform on Kubernetes: which clusters are about to hurt me, can the accounts actually talk to each other safely, and what does this Terragrunt change touch before I merge it. The examples are a fictional analytics company. Nothing touches a real cloud.</p>
+<nav>
+  <button data-t="fleet" class="on">1 · EKS fleet</button>
+  <button data-t="org">2 · AWS accounts</button>
+  <button data-t="iac">3 · Terragrunt change</button>
+</nav>
+<div class="card">
+  <p id="blurb" class="muted"></p>
+  <div id="pick" hidden><select id="change" aria-label="Changed files"></select></div>
+  <details><summary>Input JSON (edit it)</summary><textarea id="data" aria-label="Input JSON"></textarea></details>
+  <p><button class="primary" id="go">Check</button></p>
+</div>
+<div class="card" id="out" hidden></div>
+<script>
+const BLURB={
+ fleet:"Three EKS clusters (dev, prod us-east-1, prod eu-west-1). Checks Karpenter node pools (limits, spot for stateful pods, disruption budgets), Cilium (version, default-deny, Hubble) and ArgoCD apps (drift, moving branches, auto-prune).",
+ org:"Five AWS accounts. Checks overlapping VPC CIDRs, one-way routes, accounts that must reach each other but are not linked, and cross-account role trust (wildcards, missing ExternalId, admin outside the security account, accounts with no SCP).",
+ iac:"A Terragrunt repo with shared modules. Pick the files a pull request changed: you get the units to plan on the PR, the apply order on merge, what must be applied by a human, and what a shared-module change needs before it spreads."};
+const KEY={fleet:"fleet",org:"org",iac:"repo"};
+let S,tab="fleet";
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function show(){
+  $("blurb").textContent=BLURB[tab];$("data").value=JSON.stringify(S[KEY[tab]],null,1);
+  $("pick").hidden=tab!=="iac";$("out").hidden=true;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
+}
+function sevRows(fs,cols){return "<table><tr>"+cols.map(c=>"<th>"+c[0]+"</th>").join("")+"</tr>"+fs.map(f=>"<tr>"+cols.map(c=>"<td>"+(c[1]==="sev"?'<span class="sev '+f.severity+'">'+f.severity+"</span>":esc(f[c[1]]||""))+"</td>").join("")+"</tr>").join("")+"</table>"}
+function list(t,a){return "<h2>"+t+" ("+a.length+")</h2>"+(a.length?"<ul>"+a.map(x=>"<li><code>"+esc(x)+"</code></li>").join("")+"</ul>":"<p class='muted'>none</p>")}
+$("go").onclick=async()=>{
+  let data;try{data=JSON.parse($("data").value)}catch(e){$("out").hidden=false;$("out").textContent="That is not valid JSON: "+e.message;return}
+  const body={data};if(tab==="iac")body.changed=S.changes[$("change").value];
+  const r=await fetch("/api/"+tab,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();const o=$("out");o.hidden=false;
+  if(!r.ok){o.textContent=j.detail;return}
+  if(tab==="fleet")o.innerHTML="<h2>"+j.findings.length+" findings</h2>"+sevRows(j.findings,[["Severity","sev"],["Cluster","cluster"],["Area","area"],["What","message"]]);
+  else if(tab==="org")o.innerHTML="<h2>"+j.findings.length+" findings</h2>"+sevRows(j.findings,[["Severity","sev"],["Kind","kind"],["What","message"]]);
+  else o.innerHTML="<p><b>"+j.ci_minutes_saved_pct+"%</b> of units skipped on this pull request.</p>"+list("Plan on the PR, in dependency order",j.plan_on_pr)+list("Apply on merge (automatic)",j.apply_on_merge)+list("Apply by a human",j.needs_human_apply)+(j.notes.length?"<h2>Notes</h2>"+sevRows(j.notes,[["Severity","sev"],["What","message"]]):"");
+};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()});
+fetch("/api/samples").then(r=>r.json()).then(s=>{S=s;$("change").innerHTML=Object.keys(s.changes).map(k=>"<option>"+esc(k)+"</option>").join("");show()});
+</script>
+</main></body></html>
