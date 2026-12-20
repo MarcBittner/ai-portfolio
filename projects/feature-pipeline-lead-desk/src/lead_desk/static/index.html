@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feature pipeline lead desk: from idea to a passing QA, for people facing a debt lawsuit</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mute:#5d6b7a;--line:#dde3ea;--ok:#146c43;--warn:#8a5a00;--bad:#a8201a;--accent:#1f4e8c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px}h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:14px 0;overflow-x:auto}
+.mute{color:var(--mute)}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.cols{display:grid;grid-template-columns:repeat(6,minmax(150px,1fr));gap:8px;min-width:900px}
+.col h3{font-size:12px;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.t{border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;font-size:13px;background:#fff}
+.t.sel{border-color:var(--accent);box-shadow:0 0 0 2px #cfe0f6}.t.stk{border-left:4px solid var(--bad)}
+.pill{display:inline-block;padding:0 7px;border-radius:99px;font-size:11px;font-weight:700;border:1px solid currentColor}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute)}.bar{background:#e8edf3;border-radius:4px;height:10px;width:120px;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:10px;border-radius:4px;background:var(--ok)}.bar i.o{background:var(--bad)}
+.msg{padding:8px 10px;border-radius:6px;margin:8px 0;background:#eef3f9}.msg.bad{background:#fbeceb;color:var(--bad)}.msg.ok{background:#e8f4ee;color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.tile{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.tile b{display:block;font-size:22px}
+ol.try li{margin:3px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Every feature, from the first idea to a passing QA run</h1>
+<p class="mute">A small team builds a web app that helps people answer a debt lawsuit before the court deadline. A missed step here means a person misses a deadline. This desk shows what a lead decides each week: what to build first for the most people, who is overloaded, what is stuck, and whether a change may move to the next stage. Fictional data, nothing is stored.</p>
+<div class="card"><h2>Try it in about three minutes</h2><ol class="try">
+<li><b>Rank</b> the work by people helped per engineer-day, and change the budget to see what each choice leaves out.</li>
+<li><b>Advance</b> the payment-plan letter (T4) from review to QA. It is blocked: it touches money, so it needs a second reviewer. Fix it and advance again.</li>
+<li><b>Advance</b> the filing export (T12) from QA to released. It is blocked until QA evidence is attached.</li>
+<li><b>Intake</b> a new request and see which gates it needs before any code is written.</li>
+<li>Read the <b>weekly brief</b>, then check a bounced upload fix (T6) against the root-cause checklist.</li></ol></div>
+
+<div class="card"><h2>Pipeline</h2><div id="tiles" class="tiles"></div><div id="msg"></div>
+<div class="btns"><button class="alt" id="reset">Reset board</button><span class="mute">Select a task, then act on it.</span></div>
+<div class="cols" id="cols"></div>
+<div class="btns" id="act"></div></div>
+
+<div class="card"><h2>1 · What to build first</h2>
+<div class="btns"><label>Engineer-days available this cycle: <input id="bud" type="number" min="1" max="60" value="12" style="width:64px"></label></div>
+<div id="trade"></div><table id="rank"></table></div>
+
+<div class="card"><h2>2 · Team load</h2><table id="load"></table></div>
+
+<div class="card"><h2>3 · A new request</h2>
+<textarea id="req" rows="3">Send an SMS to every user two days before their court response deadline.</textarea>
+<div class="btns"><button id="tri">Triage request</button><label><input type="checkbox" id="m1"> let a model check the risk</label><span class="mute" id="m1n"></span></div>
+<div id="triout"></div></div>
+
+<div class="card"><h2>4 · Weekly brief</h2>
+<div class="btns"><button id="br">Write the brief</button><label><input type="checkbox" id="m2"> let a model reword it</label></div>
+<div id="brout"></div></div>
+
+<div class="card"><h2>5 · Root cause before closing a bug (T6 bounced from QA twice)</h2>
+<div id="rc"></div><div id="rcout"></div>
+<p class="mute" id="past"></p></div>
+
+<div class="card mute" style="font-size:13px">Every rule above is plain code: the gates, the ranking, the load, the stuck list. A model is optional. It may raise a request's risk or reword the brief, and its output is checked: it cannot lower a risk, and a reworded brief that changes a number is rejected. The page says which one answered.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let moves=[],sel=null,D=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vid=(()=>{let v=localStorage.getItem('vid');if(!v){v=Math.random().toString(36).slice(2);localStorage.setItem('vid',v)}return v})();
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json','x-visitor-id':vid},body:JSON.stringify(b)});return r.json()}
+const fmt=n=>n.toLocaleString('en-US');
+async function load(){D=await post('/api/board',{moves,budget_days:+$('bud').value||12});draw()}
+function draw(){
+ const m=D.metrics;
+ $('tiles').innerHTML=[['Open items',m.open],['People reached by open work',fmt(m.reach_open)],['Released',m.released],['Past stage limit',m.stuck],['Peak load',m.max_load_pct+'%']].map(([a,b])=>`<div class="tile">${a}<b>${b}</b></div>`).join('');
+ const stuck=new Set(D.stuck.map(s=>s.id));
+ $('cols').innerHTML=D.stages.map(s=>`<div class="col"><h3>${s}</h3>`+D.tasks.filter(t=>t.stage===s).map(t=>`<div class="t ${t.id===sel?'sel':''} ${stuck.has(t.id)?'stk':''}" data-id="${t.id}"><b>${t.id}</b> ${esc(t.title)}<br><span class="mute">${t.owner}${t.reviewer?' · rev '+t.reviewer:''}${t.second_reviewer?'+'+t.second_reviewer:''} · ${t.days_in_stage}d</span><br><span class="pill ${t.risk==='high'?'bad':t.risk==='med'?'warn':'ok'}">${t.risk} risk</span></div>`).join('')+'</div>').join('');
+ document.querySelectorAll('.t').forEach(e=>e.onclick=()=>{sel=e.dataset.id;draw()});
+ const t=D.tasks.find(x=>x.id===sel);
+ if(t){const g=D.gates[t.id];$('act').innerHTML=`<b>${t.id}</b> in ${t.stage}: `+(g.length?`<span class="bad">blocked: ${g.map(esc).join('; ')}</span>`:'<span class="ok">may move on</span>')+' <button id="go">Advance</button>'+(t.stage==='review'&&t.risk==='high'&&!t.second_reviewer?' <button class="alt" id="f1">Add second reviewer</button>':'')+(t.stage==='qa'&&!t.qa_evidence?' <button class="alt" id="f2">Attach QA evidence</button>':'');
+  $('go').onclick=()=>act('advance');if($('f1'))$('f1').onclick=()=>act('second_reviewer');if($('f2'))$('f2').onclick=()=>act('qa_evidence')}
+ else $('act').innerHTML='<span class="mute">No task selected.</span>';
+ const tr=D.tradeoff;
+ $('trade').innerHTML=`<div class="msg">With ${tr.budget_days} engineer-days, the best mix is <b>${tr.chosen.join(', ')||'nothing'}</b>: ${fmt(tr.reach)} people for ${tr.used_days} days. Left out: ${tr.left_out.map(x=>x.id+' ('+fmt(x.reach)+' people, '+x.effort+'d)').join(', ')||'nothing'}.</div>`;
+ $('rank').innerHTML='<tr><th>Task</th><th>Stage</th><th>People</th><th>Days</th><th>People per day</th><th>Risk</th></tr>'+D.ranked.map(r=>`<tr><td>${r.id} ${esc(r.title)}</td><td>${r.stage}</td><td>${fmt(r.reach)}</td><td>${r.effort}</td><td><b>${fmt(r.per_day)}</b></td><td>${r.risk}</td></tr>`).join('');
+ $('load').innerHTML='<tr><th>Engineer</th><th>Build days</th><th>Reviews</th><th>Load</th><th></th></tr>'+Object.entries(D.load).map(([n,v])=>`<tr><td>${n}${v.can_review?'':' <span class="mute">(not yet a reviewer)</span>'}</td><td>${v.build_days}</td><td>${v.reviews}</td><td class="${v.pct>100?'bad':''}">${v.pct}%</td><td><span class="bar"><i class="${v.pct>100?'o':''}" style="width:${Math.min(100,v.pct)}%"></i></span></td></tr>`).join('');
+ if(D.log)$('msg').innerHTML=D.log.ok?`<div class="msg ok">${D.log.task}: done.${D.log.to?' Now in '+D.log.to+'.':''}${D.log.reviewer?' Reviewer picked by lowest load: '+D.log.reviewer+'.':''}</div>`:`<div class="msg bad">${D.log.task}: not allowed. ${(D.log.reasons||[]).map(esc).join('; ')}</div>`;
+ else $('msg').innerHTML='';
+}
+async function act(kind){const n=moves.length;moves.push({kind,task:sel});await load();if(D.log&&!D.log.ok&&kind==='advance'){const msg=D.log;moves.pop()}}
+$('reset').onclick=()=>{moves=[];sel=null;load()};$('bud').onchange=load;
+$('tri').onclick=async()=>{$('triout').textContent='…';const r=await post('/api/intake',{text:$('req').value,model:$('m1').checked});
+ $('triout').innerHTML=`<div class="msg">Risk <b class="${r.risk==='high'?'bad':r.risk==='med'?'warn':'ok'}">${r.risk}</b> · reach ${fmt(r.reach)} (${esc(r.reach_basis)})${r.triggers.length?' · triggered by: '+r.triggers.map(esc).join(', '):''}<br>Gates before it ships: ${r.gates.join(' → ')}<br><span class="mute">Answered by: ${r.source}${r.model?' ('+esc(r.model)+', '+esc(r.tier)+' tier'+(r.raised_by_model?', raised the risk':'')+')':''}${r.model_note?' · '+esc(r.model_note):''}</span></div>`};
+$('br').onclick=async()=>{$('brout').textContent='…';const r=await post('/api/brief',{moves,model:$('m2').checked});
+ $('brout').innerHTML=`<div class="msg"><b>${esc(r.headline)}</b><br>${esc(r.risk)}<br>${esc(r.action)}<br>${esc(r.best_next)}<br><span class="mute">Wording by: ${r.source}${r.model?' ('+esc(r.model)+', '+esc(r.tier)+' tier)':''}${r.model_note?' · '+esc(r.model_note):''}</span></div>`+(r.all_actions.length?'<p>All actions this week:</p><ul>'+r.all_actions.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>':'')};
+(async()=>{const b=await (await fetch('/api/bugs')).json();
+ $('rc').innerHTML=b.checks.map(c=>`<label style="display:block"><input type="checkbox" data-k="${c.key}"> ${esc(c.label)}</label>`).join('')+'<div class="btns"><button id="rcb">May we close it?</button></div>';
+ $('rcb').onclick=async()=>{const a={};document.querySelectorAll('[data-k]').forEach(e=>a[e.dataset.k]=e.checked);const r=await post('/api/rootcause',a);
+  $('rcout').innerHTML=r.closed?'<div class="msg ok">Closed: cause named and tested.</div>':'<div class="msg bad">Not closed. Still missing: '+r.missing.map(esc).join('; ')+'</div>'};
+ $('past').innerHTML='Earlier cases: '+b.past.map(x=>`<b>${esc(x.symptom)}</b>: ${esc(x.root_cause)}`).join(' · ')})();
+load();
+</script>
+</body>
+</html>
