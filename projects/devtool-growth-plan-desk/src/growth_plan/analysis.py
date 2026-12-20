@@ -73,7 +73,8 @@ def plan(table: list[dict]) -> list[dict]:
     total_won = sum(c["won"] for c in table)
     weeks = [
         {"week": 1, "theme": "Read the data and fix tracking", "actions": [
-            f"Rebuild the funnel for all {len(table)} channels from visit to won account, one definition of 'connected a repo' and 'qualified'.",
+            f"Rebuild the funnel for all {len(table)} channels from visit to won account, "
+            "with one definition of 'connected a repo' and 'qualified'.",
             f"Baseline: {total_won} won accounts in six months; record cost per account by channel.",
             "Interview the five most recent customers on how they found the product and what made them connect a repository.",
         ]},
@@ -82,7 +83,8 @@ def plan(table: list[dict]) -> list[dict]:
             *[f"Fix {c['channel']}: worst step is {c['weakest_stage']}." for c in fix[:2]],
         ]},
         {"week": 3, "theme": "Back what works", "actions": [
-            *[f"Double the cadence on {c['channel']} (cost per account ${c['cac']:,}, payback {c['payback_months']} months)." for c in scale],
+            *[f"Double the cadence on {c['channel']} (cost per account ${c['cac']:,}, "
+              f"payback {c['payback_months']} months)." for c in scale],
             "Publish one technical write-up that shows a finding, the exploit chain and the fix pull request.",
         ]},
         {"week": 4, "theme": "Set the rhythm", "actions": [
@@ -116,5 +118,6 @@ def describe(table: list[dict]) -> str:
     lines = []
     for c in table:
         cac = f"${c['cac']:,}" if c["cac"] else "n/a"
-        lines.append(f"{c['channel']}: {c['won']} accounts, cost per account {cac}, weakest step {c['weakest_stage']}, verdict {c['verdict']}")
+        lines.append(f"{c['channel']}: {c['won']} accounts, cost per account {cac}, "
+                     f"weakest step {c['weakest_stage']}, verdict {c['verdict']}")
     return "; ".join(lines)
