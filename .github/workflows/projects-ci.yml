@@ -1,5 +1,6 @@
 name: projects-ci
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
@@ -10,7 +11,7 @@ concurrency:
 
 jobs:
   discover:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     outputs:
       groups: ${{ steps.ls.outputs.groups }}
     steps:
@@ -27,7 +28,7 @@ jobs:
 
   test:
     needs: discover
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +52,7 @@ jobs:
           if [ -n "$failed" ]; then echo "::error::failed:$failed"; exit 1; fi
 
   desktop-sandbox-sdk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/computer-use-desktop-sandbox/sdk/ts
@@ -63,7 +64,7 @@ jobs:
       - run: npm test
 
   club-platform-change-review:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/club-platform-change-review
@@ -75,7 +76,7 @@ jobs:
       - run: vendor/bin/phpunit
 
   demurrage-invoice-auditor-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/demurrage-invoice-auditor-ts
@@ -89,7 +90,7 @@ jobs:
       - run: npm run build:web
 
   fraud-signal-collector-repair-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/fraud-signal-collector-repair-ts
@@ -103,7 +104,7 @@ jobs:
       - run: npm run build:web
 
   deposition-errata-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/deposition-errata-desk
@@ -117,7 +118,7 @@ jobs:
       - run: npm run build:web
 
   firm-intake-matter-workspace:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/firm-intake-matter-workspace
@@ -131,7 +132,7 @@ jobs:
       - run: npm run build:web
 
   generated-ui-workbench:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/generated-ui-workbench
@@ -144,7 +145,7 @@ jobs:
       - run: npm test
 
   durable-quote-bind-workflow:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/durable-quote-bind-workflow
@@ -157,7 +158,7 @@ jobs:
       - run: npm test
 
   charging-depot-stall-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/charging-depot-stall-agent
@@ -170,7 +171,7 @@ jobs:
       - run: npm test
 
   consented-policy-data-api:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/consented-policy-data-api
@@ -183,7 +184,7 @@ jobs:
       - run: npm test
 
   patient-record-consent-api:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/patient-record-consent-api
@@ -196,7 +197,7 @@ jobs:
       - run: npm test
 
   code-synced-part-modeler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/code-synced-part-modeler
@@ -210,7 +211,7 @@ jobs:
       - run: npm run build
 
   client-document-request-tracker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/client-document-request-tracker
@@ -224,7 +225,7 @@ jobs:
       - run: npm run build
 
   brief-to-board-assistant:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/brief-to-board-assistant
@@ -238,7 +239,7 @@ jobs:
       - run: npm run build
 
   flight-log-divergence-viewer:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/flight-log-divergence-viewer
@@ -252,7 +253,7 @@ jobs:
       - run: npm run build
 
   benefits-coach-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/benefits-coach-desk
@@ -266,7 +267,7 @@ jobs:
       - run: npm run build
 
   tuition-plan-reconciler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/tuition-plan-reconciler
@@ -280,7 +281,7 @@ jobs:
       - run: npm run build
 
   chat-delivery-ordering-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/chat-delivery-ordering-lab
@@ -293,7 +294,7 @@ jobs:
       - run: npm test
 
   billing-webhook-filing-once:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/billing-webhook-filing-once
@@ -306,7 +307,7 @@ jobs:
       - run: npm test
 
   tenant-scoped-event-api:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/tenant-scoped-event-api
@@ -319,7 +320,7 @@ jobs:
       - run: npm test
 
   visit-eligibility-ops-queue:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/visit-eligibility-ops-queue
@@ -327,12 +328,12 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env: { POSTGRES_HOST_AUTH_METHOD: trust }
-        ports: ["5432:5432"]
+        ports: ["5432/tcp"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "DATABASE_URL=postgresql://postgres@localhost:${{ job.services.postgres.ports['5432'] }}/postgres" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
@@ -342,7 +343,7 @@ jobs:
       - run: npm run eval
 
   dental-eligibility-ops-queue:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/dental-eligibility-ops-queue
@@ -350,12 +351,12 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env: { POSTGRES_HOST_AUTH_METHOD: trust }
-        ports: ["5432:5432"]
+        ports: ["5432/tcp"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    env:
-      DATABASE_URL: postgresql://postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "DATABASE_URL=postgresql://postgres@localhost:${{ job.services.postgres.ports['5432'] }}/postgres" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
@@ -365,7 +366,7 @@ jobs:
       - run: npm run eval
 
   signup-billing-event-flow:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/signup-billing-event-flow
@@ -378,7 +379,7 @@ jobs:
       - run: npm test
 
   reader-subscription-checkout:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/reader-subscription-checkout
@@ -391,18 +392,18 @@ jobs:
       - run: npm test
 
   contract-clause-negotiator:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/contract-clause-negotiator
     services:
       mongo:
         image: mongo:7
-        ports: ["27017:27017"]
-    env:
-      MONGODB_TEST_URI: mongodb://localhost:27017
+        ports: ["27017/tcp"]
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "MONGODB_TEST_URI=mongodb://localhost:${{ job.services.mongo.ports['27017'] }}" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with: { node-version: "22" }
       - run: npm ci --no-audit --no-fund
@@ -411,7 +412,7 @@ jobs:
       - run: npm test
 
   pipe-inspection-review:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/pipe-inspection-review
@@ -425,7 +426,7 @@ jobs:
       - run: npm run build
 
   deed-reader-clerk-queue:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/deed-reader-clerk-queue
@@ -439,7 +440,7 @@ jobs:
       - run: npm run build
 
   matter-wall-document-qa:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/matter-wall-document-qa
@@ -452,21 +453,24 @@ jobs:
       - run: docker build -t matter-wall-document-qa .
 
   order-erp-ledger-sync:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/order-erp-ledger-sync
     services:
       mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
-        ports: ["1433:1433"]
-    env:
-      ORDERLEDGER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+        ports: ["1433/tcp"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
+          --health-interval 5s --health-timeout 5s --health-retries 60 --health-start-period 180s
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "ORDERLEDGER_SQL=Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/OrderLedger.Api -c Release -warnaserror
@@ -481,30 +485,33 @@ jobs:
       - run: docker build -t order-ledger-sync .
 
   handwritten-note-picker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/handwritten-note-picker
     services:
       mssql:
-        image: mcr.microsoft.com/mssql/server:2022-latest
+        image: mcr.microsoft.com/mssql/server:2022-CU16-ubuntu-22.04
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
-        ports: ["1433:1433"]
-    env:
-      NOTEPICKER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+        ports: ["1433/tcp"]
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
+          --health-interval 5s --health-timeout 5s --health-retries 60 --health-start-period 180s
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "NOTEPICKER_SQL=Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/NotePicker.Api -c Release -warnaserror
-      - run: for i in $(seq 1 60); do (echo > /dev/tcp/localhost/1433) 2>/dev/null && break; sleep 2; done; sleep 15
+      - run: for i in $(seq 1 60); do (echo > /dev/tcp/localhost/${{ job.services.mssql.ports['1433'] }}) 2>/dev/null && break; sleep 2; done; sleep 15
       - run: dotnet test tests/NotePicker.Tests
       - run: docker build -t handwritten-note-picker .
 
   auto-underwriting:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/auto-underwriting
@@ -514,14 +521,14 @@ jobs:
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
-        ports: ["1433:1433"]
+        ports: ["1433/tcp"]
         options: >-
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
-          --health-interval 5s --health-timeout 5s --health-retries 24
-    env:
-      UNDERWRITING_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
+          --health-interval 5s --health-timeout 5s --health-retries 60 --health-start-period 180s
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "UNDERWRITING_SQL=Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False" >> "$GITHUB_ENV"
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "8.0.x" }
       - run: dotnet build src/Underwriting.Api -c Release -warnaserror
@@ -535,7 +542,7 @@ jobs:
       - run: docker build -t auto-underwriting .
 
   prediction-market-feed-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/prediction-market-feed-lab
@@ -547,7 +554,7 @@ jobs:
       - run: cp src/main/resources/* out/ && java -cp out:out-test lab.Tests
 
   cycleledger:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/cycleledger
@@ -558,15 +565,16 @@ jobs:
           POSTGRES_USER: app
           POSTGRES_PASSWORD: app
           POSTGRES_DB: cycleledger_test
-        ports: ["5432:5432"]
+        ports: ["5432/tcp"]
         options: >-
           --health-cmd "pg_isready -U app" --health-interval 5s
           --health-timeout 5s --health-retries 10
     env:
       RAILS_ENV: test
-      DATABASE_URL: postgresql://app:app@localhost:5432/cycleledger_test
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "DATABASE_URL=postgresql://app:app@localhost:${{ job.services.postgres.ports['5432'] }}/cycleledger_test" >> "$GITHUB_ENV"
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.1"
@@ -576,7 +584,7 @@ jobs:
       - run: bundle exec rails test
 
   airgap-package-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/airgap-package-agent
@@ -592,7 +600,7 @@ jobs:
       - run: go run ./cmd/forge eval
 
   care-outreach-agent-desk-go:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/care-outreach-agent-desk-go
@@ -611,7 +619,7 @@ jobs:
         working-directory: projects/care-outreach-agent-desk-go/web
 
   coding-agent-workspace-harness:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/coding-agent-workspace-harness
@@ -626,7 +634,7 @@ jobs:
       - run: go run ./cmd/harness eval
 
   fiber-link-drain-controller:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/fiber-link-drain-controller
@@ -641,7 +649,7 @@ jobs:
       - run: go run ./cmd/linkdrain eval
 
   onchain-orderbook-batch-matcher:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/onchain-orderbook-batch-matcher
@@ -655,7 +663,7 @@ jobs:
       - run: go test -race ./...
 
   rollout-slo-gate-review:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/rollout-slo-gate-review
@@ -670,7 +678,7 @@ jobs:
       - run: go run ./cmd/rolloutgate eval
 
   tenant-fleet-drift-board:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/tenant-fleet-drift-board
@@ -684,7 +692,7 @@ jobs:
       - run: go test -race ./...
 
   byoc-environment-lifecycle:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/byoc-environment-lifecycle
@@ -699,7 +707,7 @@ jobs:
       - run: go run ./cmd/envctl eval
 
   vpc-ml-stack-installer:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/vpc-ml-stack-installer
@@ -714,7 +722,7 @@ jobs:
       - run: go run . eval
 
   booking-change-safety-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/booking-change-safety-gate
@@ -729,7 +737,7 @@ jobs:
       - run: go run ./cmd/rolloutgate eval
 
   producer-file-onboarding-replay:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/producer-file-onboarding-replay
@@ -744,7 +752,7 @@ jobs:
       - run: go run ./cmd/onboard eval
 
   negotiated-rate-explorer:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/negotiated-rate-explorer
@@ -759,7 +767,7 @@ jobs:
       - run: go run ./cmd/rateexplorer eval
 
   legacy-money-path-strangler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/legacy-money-path-strangler
@@ -774,7 +782,7 @@ jobs:
       - run: go run ./cmd/strangler eval
 
   ssai-manifest-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/ssai-manifest-lab
@@ -789,7 +797,7 @@ jobs:
       - run: go run ./cmd/ssailab eval
 
   stablecoin-security-triage:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/stablecoin-security-triage
@@ -804,7 +812,7 @@ jobs:
       - run: go run ./cmd/triage eval
 
   durable-runtime-fleet-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/durable-runtime-fleet-lab
@@ -819,7 +827,7 @@ jobs:
       - run: go run ./cmd/fleetlab eval
 
   video-pipeline-search-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/video-pipeline-search-lab
@@ -834,7 +842,7 @@ jobs:
       - run: go run ./cmd/vidlab eval
 
   loyalty-ledger-engine-advisor:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/loyalty-ledger-engine-advisor
@@ -849,7 +857,7 @@ jobs:
       - run: go run ./cmd/ledgerd eval
 
   cloud-cost-guardrail:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/cloud-cost-guardrail
@@ -864,7 +872,7 @@ jobs:
       - run: go run ./cmd/guardrail eval
 
   relaytoken:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/relaytoken
@@ -877,7 +885,7 @@ jobs:
       - run: go test ./...
 
   health-center-equity-analytics:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/health-center-equity-analytics
@@ -891,7 +899,7 @@ jobs:
       - run: npm run eval
 
   trueline:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/trueline
@@ -904,7 +912,7 @@ jobs:
       - run: npm test
 
   payment-requirements-to-graphql-spec:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/payment-requirements-to-graphql-spec
@@ -918,7 +926,7 @@ jobs:
       - run: npm run eval
 
   family-call-requirements-to-graphql-spec:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/family-call-requirements-to-graphql-spec
@@ -932,7 +940,7 @@ jobs:
       - run: npm run eval
 
   plain-english-ui-checker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/plain-english-ui-checker
@@ -946,7 +954,7 @@ jobs:
       - run: npm run eval
 
   aba-session-note-claim-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/aba-session-note-claim-desk
@@ -960,7 +968,7 @@ jobs:
       - run: npm run eval
 
   agent-native-issue-tracker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/agent-native-issue-tracker
@@ -974,7 +982,7 @@ jobs:
       - run: npm run eval
 
   wellness-plan-claims-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/wellness-plan-claims-desk
@@ -988,7 +996,7 @@ jobs:
       - run: npm run eval
 
   channel-stock-drift-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/channel-stock-drift-agent
@@ -1002,7 +1010,7 @@ jobs:
       - run: npm run eval
 
   auction-listing-ingest-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/auction-listing-ingest-agent
@@ -1016,7 +1024,7 @@ jobs:
       - run: npm run eval
 
   supervised-security-agent-console:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/supervised-security-agent-console
@@ -1030,7 +1038,7 @@ jobs:
       - run: npm run eval
 
   fan-drop-launch-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/fan-drop-launch-gate
@@ -1044,7 +1052,7 @@ jobs:
       - run: npm run eval
 
   headless-erp-workflow-scoper:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/headless-erp-workflow-scoper
@@ -1058,7 +1066,7 @@ jobs:
       - run: npm run eval
 
   dispatch-ask-ship-loop:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/dispatch-ask-ship-loop
@@ -1072,7 +1080,7 @@ jobs:
       - run: npm run eval
 
   travel-supplier-feed-onboarding:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/travel-supplier-feed-onboarding
@@ -1089,7 +1097,7 @@ jobs:
       - run: bundle exec rails eval
 
   fund-flyer-claim-review-rails:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/fund-flyer-claim-review-rails
@@ -1106,23 +1114,24 @@ jobs:
       - run: bundle exec rails db:schema:load eval
 
   microschool-ops-rails:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/microschool-ops-rails
     env:
       RAILS_ENV: test
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/microschool_test
     services:
       postgres:
         image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
+        ports: ["5432/tcp"]
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          echo "DATABASE_URL=postgres://postgres:postgres@localhost:${{ job.services.postgres.ports['5432'] }}/microschool_test" >> "$GITHUB_ENV"
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
@@ -1132,7 +1141,7 @@ jobs:
       - run: bundle exec rails test
 
   jobsite-offline-sync-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/jobsite-offline-sync-desk
@@ -1149,7 +1158,7 @@ jobs:
       - run: bundle exec rails db:schema:load eval
 
   rails-kube-cutover-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/rails-kube-cutover-desk
@@ -1166,7 +1175,7 @@ jobs:
       - run: bundle exec rails eval
 
   agent-runtime-isolation-planner:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/agent-runtime-isolation-planner
@@ -1181,7 +1190,7 @@ jobs:
       - run: go run . eval
 
   sandbox-warm-pool-scheduler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/sandbox-warm-pool-scheduler
@@ -1196,7 +1205,7 @@ jobs:
       - run: go run . eval
 
   vpc-intent-reconciler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/vpc-intent-reconciler
@@ -1211,7 +1220,7 @@ jobs:
       - run: go run ./cmd/vpcd eval
 
   aws-posture-fix-pr-bot:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/aws-posture-fix-pr-bot
@@ -1224,7 +1233,7 @@ jobs:
       - run: npm run eval
 
   tanglement-showcase-git-encrypt:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/tanglement-showcase/code/git-encrypt
@@ -1239,7 +1248,7 @@ jobs:
       - run: go test ./...
 
   tanglement-showcase-demo-site:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/tanglement-showcase/demo-site
@@ -1252,7 +1261,7 @@ jobs:
       - run: npx tsc --noEmit
 
   search-node-autoscaler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/search-node-autoscaler
@@ -1267,7 +1276,7 @@ jobs:
       - run: go run . eval
 
   mcp-fleet-control-plane:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/mcp-fleet-control-plane
@@ -1282,7 +1291,7 @@ jobs:
       - run: go run ./cmd/fleetplane eval
 
   inbox-action-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/inbox-action-agent
@@ -1297,7 +1306,7 @@ jobs:
       - run: go run ./cmd/inboxagent eval
 
   spec-sheet-extraction-eval-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/spec-sheet-extraction-eval-lab
@@ -1311,7 +1320,7 @@ jobs:
       - run: npm run eval
 
   phone-request-concierge:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/phone-request-concierge
@@ -1325,7 +1334,7 @@ jobs:
       - run: npm run eval
 
   permit-plan-review-agents:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/permit-plan-review-agents
@@ -1339,7 +1348,7 @@ jobs:
       - run: npm run eval
 
   provider-event-orchestrator:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/provider-event-orchestrator
@@ -1352,7 +1361,7 @@ jobs:
       - run: gradle --no-daemon test
 
   product-security-review-workbench-java:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/product-security-review-workbench-java
@@ -1365,7 +1374,7 @@ jobs:
       - run: gradle --no-daemon test
 
   graphql-kafka-load-review:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/graphql-kafka-load-review
@@ -1380,7 +1389,7 @@ jobs:
       - run: go run ./cmd/loadreview eval
 
   collections-agent-golive-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/collections-agent-golive-desk
@@ -1394,7 +1403,7 @@ jobs:
       - run: npm run eval
 
   hosted-agent-control-plane:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/hosted-agent-control-plane
@@ -1408,7 +1417,7 @@ jobs:
       - run: npm run eval
 
   codepipeline-change-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/codepipeline-change-gate
@@ -1422,7 +1431,7 @@ jobs:
       - run: pipx run cfn-lint build/templates/*.yaml
 
   classroom-ai-cost-router:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/classroom-ai-cost-router
@@ -1436,7 +1445,7 @@ jobs:
       - run: npm run eval
 
   turnover-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/turnover-desk
@@ -1452,7 +1461,7 @@ jobs:
       - run: npm run build
 
   sealed-code-vuln-hunter:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/sealed-code-vuln-hunter
@@ -1467,7 +1476,7 @@ jobs:
       - run: go run ./cmd/hunter eval
 
   api-contract-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/api-contract-gate
@@ -1481,7 +1490,7 @@ jobs:
       - run: npm run eval
 
   team-agent-leverage-review-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/team-agent-leverage-review-ts
@@ -1495,7 +1504,7 @@ jobs:
       - run: npm run build:web
 
   cell-provisioning-planner-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/cell-provisioning-planner-ts
@@ -1509,7 +1518,7 @@ jobs:
       - run: npm run eval
 
   terraform-standing-access-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/terraform-standing-access-gate
@@ -1524,7 +1533,7 @@ jobs:
       - run: go run ./cmd/standinggate eval
 
   self-hosted-ci-upgrade-preflight:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/self-hosted-ci-upgrade-preflight
@@ -1539,7 +1548,7 @@ jobs:
       - run: go run ./cmd/preflight eval
 
   access-change-pr-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/access-change-pr-gate
@@ -1554,7 +1563,7 @@ jobs:
       - run: go run ./cmd/accessgate eval
 
   thesis-basket-runner:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/thesis-basket-runner
@@ -1568,7 +1577,7 @@ jobs:
       - run: npm run eval
 
   stem-job-cost-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/stem-job-cost-desk
@@ -1581,7 +1590,7 @@ jobs:
       - run: bun run build
 
   embeddable-deal-agent-widget:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/embeddable-deal-agent-widget
@@ -1595,7 +1604,7 @@ jobs:
       - run: bun run eval
 
   api-change-rollout-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/api-change-rollout-desk
@@ -1609,7 +1618,7 @@ jobs:
       - run: npm run eval
 
   integration-drift-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/integration-drift-desk
@@ -1623,7 +1632,7 @@ jobs:
       - run: npm run eval
 
   member-api-change-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/member-api-change-desk
@@ -1637,7 +1646,7 @@ jobs:
       - run: npm run eval
 
   event-step-worker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/event-step-worker
@@ -1652,7 +1661,7 @@ jobs:
       - run: go run ./cmd/stepworker eval
 
   pipeline-hardening-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/pipeline-hardening-agent
@@ -1667,7 +1676,7 @@ jobs:
       - run: go run ./cmd/pipehard eval
 
   ad-creative-learning-loop:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/ad-creative-learning-loop
@@ -1681,7 +1690,7 @@ jobs:
       - run: npm test
 
   ad-creative-hook-analyst:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/ad-creative-hook-analyst
@@ -1695,7 +1704,7 @@ jobs:
       - run: npm test
 
   prospect-search-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/prospect-search-desk
@@ -1710,7 +1719,7 @@ jobs:
 
 
   multicluster-placement-explainer:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/multicluster-placement-explainer
@@ -1725,7 +1734,7 @@ jobs:
       - run: go run . eval
 
   diligence-memo-agent-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/diligence-memo-agent-ts
@@ -1739,7 +1748,7 @@ jobs:
       - run: npm run build
 
   petite-fit-box-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/petite-fit-box-desk
@@ -1753,7 +1762,7 @@ jobs:
       - run: npm run typecheck
 
   rpc-node-failover-router:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/rpc-node-failover-router
@@ -1768,7 +1777,7 @@ jobs:
       - run: go run ./cmd/rpcrouter eval
 
   shift-staffing-decision-engine:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/shift-staffing-decision-engine
@@ -1782,7 +1791,7 @@ jobs:
       - run: bun run build
 
   change-order-bid-reconciler:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/change-order-bid-reconciler
@@ -1797,7 +1806,7 @@ jobs:
       - run: npm run build
 
   close-agent-builder:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/close-agent-builder
@@ -1812,7 +1821,7 @@ jobs:
       - run: go run . eval
 
   issue-to-ship-agent:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/issue-to-ship-agent
@@ -1825,7 +1834,7 @@ jobs:
       - run: npm test
 
   bom-shortage-checker:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/bom-shortage-checker
@@ -1839,7 +1848,7 @@ jobs:
       - run: npm run build
 
   repair-parts-shortage-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/repair-parts-shortage-desk
@@ -1853,7 +1862,7 @@ jobs:
       - run: npm run build
 
   multi-provider-gpu-fleet-console:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/multi-provider-gpu-fleet-console
@@ -1867,7 +1876,7 @@ jobs:
       - run: go test -race ./...
 
   class-booking-delivery-review:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/class-booking-delivery-review
@@ -1878,14 +1887,14 @@ jobs:
       - run: dotnet test tests/ClassBooking.Tests
 
   rails-query-plan-gate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t query-gate projects/rails-query-plan-gate
       - run: docker run --rm query-gate sh -c 'ruby test/gate_test.rb && ruby bin/gate --eval'
 
   advisor-lead-routing-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/advisor-lead-routing-desk
@@ -1899,7 +1908,7 @@ jobs:
       - run: npm run build
 
   room-list-order-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/room-list-order-desk
@@ -1912,7 +1921,7 @@ jobs:
       - run: npm test
 
   detection-containment-sandbox:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/detection-containment-sandbox
@@ -1927,7 +1936,7 @@ jobs:
       - run: go run ./cmd/containbox eval
 
   virtual-card-authorization-desk:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/virtual-card-authorization-desk
@@ -1941,7 +1950,7 @@ jobs:
       - run: npm run eval
 
   ai-crawler-toll-meter:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/ai-crawler-toll-meter
@@ -1956,7 +1965,7 @@ jobs:
       - run: go run ./cmd/tollmeter eval
 
   tenant-app-runner:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/tenant-app-runner
@@ -1969,7 +1978,7 @@ jobs:
       - run: npm test
 
   phi-database-terraform-gate-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/phi-database-terraform-gate-ts
@@ -1983,7 +1992,7 @@ jobs:
       - run: npm run build
 
   multi-brand-landing-zone-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/multi-brand-landing-zone-ts
@@ -1997,7 +2006,7 @@ jobs:
       - run: npm run eval
 
   maas-token-gateway-lab:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/maas-token-gateway-lab
@@ -2012,7 +2021,7 @@ jobs:
       - run: go run ./cmd/maasgw eval
 
   interview-research-pipeline:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/interview-research-pipeline
@@ -2025,7 +2034,7 @@ jobs:
       - run: npm test
 
   hipaa-posture-fix-pr-bot:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/hipaa-posture-fix-pr-bot
@@ -2037,7 +2046,7 @@ jobs:
       - run: npm test
 
   gke-realtime-relay-capacity-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/gke-realtime-relay-capacity-ts
@@ -2050,7 +2059,7 @@ jobs:
       - run: npm test
 
   page-translate-snippet-queue:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/page-translate-snippet-queue
@@ -2063,7 +2072,7 @@ jobs:
       - run: npm test
 
   agent-platform-router-ts:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, paradox]
     defaults:
       run:
         working-directory: projects/agent-platform-router-ts
