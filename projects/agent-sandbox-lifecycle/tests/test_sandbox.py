@@ -34,7 +34,8 @@ def test_egress_is_denied_and_logged(ws):
 
 
 def test_egress_control_off_reaches_the_network_layer(ws):
-    res = run(ws, "import socket\ntry:\n    socket.create_connection(('127.0.0.1', 9), timeout=1)\n"
+    res = run(ws, "import socket\ns = socket.socket()\ns.bind(('127.0.0.1', 0))\nport = s.getsockname()[1]\ns.close()\n"
+                  "try:\n    socket.create_connection(('127.0.0.1', port), timeout=1)\n"
                   "except ConnectionRefusedError:\n    print('refused-by-network')", disabled=("egress",))
     assert "refused-by-network" in res.stdout and not res.denied
 
