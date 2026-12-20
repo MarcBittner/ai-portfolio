@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: python -m pip install playwright && python -m playwright install chromium
+      - run: curl -sv -m 20 -o /dev/null "${{ github.event.inputs.url }}/health" 2>&1 | tail -15; getent hosts research-llm-ops-desk-demo.tanglement.ai; curl -s -m 20 -o /dev/null -w "%{http_code}\n" https://grimoire-demo.tanglement.ai/ || true
       - run: python3 projects/research-llm-ops-desk/tests/walk.py "${{ github.event.inputs.url }}" ${{ github.event.inputs.ip }}
       - uses: actions/upload-artifact@v4
         if: always()
