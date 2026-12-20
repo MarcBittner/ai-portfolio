@@ -21,12 +21,10 @@ jobs:
         env:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Ci-Only-Passw0rd!
-        ports: ["1433:1433"]
+        ports: ["1433/tcp"]
         options: >-
           --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Ci-Only-Passw0rd! -Q 'SELECT 1' -b -l 3 || exit 1"
           --health-interval 5s --health-timeout 5s --health-retries 60 --health-start-period 180s
-    env:
-      ORDERLEDGER_SQL: Server=localhost,1433;Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -36,6 +34,8 @@ jobs:
       - name: Build the shared contracts library for .NET Framework 4.8 and .NET Standard 2.0
         run: dotnet build src/OrderLedger.Contracts -c Release -warnaserror
       - run: dotnet test tests/OrderLedger.Tests --logger "console;verbosity=normal"
+        env:
+          ORDERLEDGER_SQL: Server=localhost,${{ job.services.mssql.ports['1433'] }};Database=master;User Id=sa;Password=Ci-Only-Passw0rd!;TrustServerCertificate=True;Encrypt=False
       - run: cat tests/OrderLedger.Tests/bin/Debug/net8.0/perf-results.md
       - run: docker build -t order-ledger-sync .
 
