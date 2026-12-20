@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet fraud trace</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;max-width:900px;color:#d6dcea}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 24px}
+section{background:#fff;border:1px solid #dfe3e8;border-radius:8px;padding:14px}h2{margin:0 0 8px;font-size:15px}
+button{font:inherit;padding:7px 11px;margin:3px 3px 3px 0;border:1px solid #14213d;background:#fff;border-radius:6px;cursor:pointer}button:hover{background:#eef1f8}
+button.primary{background:#14213d;color:#fff}
+.stat{display:flex;gap:18px;flex-wrap:wrap}.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:#5b6572}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid #eceff3;text-align:left}code{font-size:12px}
+.alert{border-left:4px solid #d97706;background:#fff8ec;padding:6px 10px;margin:6px 0;border-radius:4px}.alert.high{border-color:#c0262d;background:#fff0f0}
+.ok{color:#146c2e;font-weight:600}.bad{color:#c0262d;font-weight:600}.note{font-size:13px;color:#5b6572}
+input{font:inherit;padding:6px;width:150px}
+</style></head><body>
+<header><h1>Real-time wallet ledger with fraud trace</h1>
+<p>A sweepstakes-style game wallet where every deposit, play and redemption is a double-entry, hash-chained ledger entry. Fraud rules read each entry as it is written, and any alert can be traced back to the exact entries behind it. The data is synthetic.</p></header>
+<main>
+<div>
+<section><h2>1. Send traffic</h2>
+<button class="primary" data-traffic="1000">1,000 plays</button><button data-traffic="20000">20,000 plays</button>
+<div class="note" id="burst">Nothing sent yet.</div></section>
+<section style="margin-top:16px"><h2>2. Run an attack</h2>
+<button data-scn="bot-burst">Bot burst</button><button data-scn="cashout-wash">Cash-out with no play</button>
+<button data-scn="device-ring">Four accounts, one device</button><button data-scn="chargeback">Chargeback after payout</button>
+<button data-scn="double-submit">Double-submitted payout</button>
+<div class="note" id="scn"></div></section>
+<section style="margin-top:16px"><h2>3. Tamper with history</h2>
+<p class="note">Change one amount in an old entry, then check the chain.</p>
+<button id="tamper">Edit entry 0</button> <button id="reset">Start over</button></section>
+</div>
+<div>
+<section><div class="stat">
+<div><b id="n">0</b><span>ledger entries</span></div><div><b id="na">0</b><span>fraud alerts</span></div>
+<div><b id="nr">0</b><span>rejected (no funds)</span></div><div><b id="np">0</b><span>replays absorbed</span></div>
+<div><b id="chain">-</b><span>ledger chain</span></div></div>
+<div class="note" id="head"></div></section>
+<section style="margin-top:16px"><h2>Fraud alerts (newest first)</h2><div id="alerts"><span class="note">None yet. Run an attack.</span></div></section>
+<section style="margin-top:16px"><h2>Trace a player</h2>
+<input id="who" placeholder="player id"> <button id="trace">Trace</button> <span class="note">Click a player in the tables to fill this in.</span>
+<div id="traceout"></div></section>
+<section style="margin-top:16px"><h2>Latest entries</h2><table id="recent"></table></section>
+</div></main>
+<script>
+const sid=(localStorage.sid=localStorage.sid||Math.random().toString(36).slice(2,10));
+const $=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p+(p.includes("?")?"&":"?")+"session="+sid,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const who=p=>`<a href="#" class="p" data-p="${esc(p)}">${esc(p)}</a>`;
+function paint(s){
+  $("n").textContent=s.entries.toLocaleString();$("na").textContent=s.alertCount;$("nr").textContent=s.rejected;$("np").textContent=s.replays;
+  $("chain").innerHTML=s.verify.ok?'<span class="ok">intact</span>':`<span class="bad">broken at #${s.verify.brokenAt}</span>`;
+  $("head").innerHTML=s.verify.ok?`chain head <code>${s.head.slice(0,16)}</code>`:esc(s.verify.why);
+  if(s.burst)$("burst").textContent=`${s.burst.events.toLocaleString()} entries in ${s.burst.ms} ms: ${s.burst.perSecond.toLocaleString()} per second, 99th percentile ${s.burst.p99Micros} microseconds per play.`;
+  $("alerts").innerHTML=s.alerts.length?s.alerts.map(a=>`<div class="alert ${a.severity}"><b>${esc(a.rule)}</b> (${a.severity}) ${who(a.player)}<br>${esc(a.summary)}<br><span class="note">evidence: ${a.evidence.map(esc).join(", ")}</span></div>`).join(""):'<span class="note">None yet. Run an attack.</span>';
+  $("recent").innerHTML="<tr><th>#</th><th>kind</th><th>player</th><th>amount</th><th>hash</th><th>prev</th></tr>"+s.recent.map(e=>`<tr><td>${e.seq}</td><td>${e.kind}</td><td>${who(e.player)}</td><td>${e.amount}</td><td><code>${e.hash}</code></td><td><code>${e.prev}</code></td></tr>`).join("");
+}
+let es;function stream(){if(es)es.close();es=new EventSource("/api/stream?session="+sid);es.onmessage=m=>paint(JSON.parse(m.data));}
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.dataset.traffic){$("burst").textContent="Running...";await api("/api/traffic",{events:Number(t.dataset.traffic)});}
+  else if(t.dataset.scn){const r=await api("/api/scenario",{name:t.dataset.scn});$("scn").textContent=`${r.note}. ${r.alerts.length} new alert(s).`;}
+  else if(t.id==="tamper"){const r=await api("/api/tamper",{seq:0});$("scn").textContent=r.error?r.error+" (send traffic first)":"Entry 0 edited. The chain check now fails.";}
+  else if(t.id==="reset"){await api("/api/reset",{});$("scn").textContent="";$("traceout").innerHTML="";$("burst").textContent="Nothing sent yet.";stream();}
+  else if(t.classList.contains("p")){e.preventDefault();$("who").value=t.dataset.p;trace();}
+  else if(t.id==="trace")trace();
+});
+async function trace(){
+  const r=await api("/api/trace?player="+encodeURIComponent($("who").value.trim()));
+  if(r.error){$("traceout").innerHTML=`<p class="note">${esc(r.error)}</p>`;return;}
+  $("traceout").innerHTML=`<p>Balance <b>${r.balance}</b>. Chain ${r.chain.ok?'<span class="ok">intact</span>':'<span class="bad">broken</span>'}. ${r.alerts.length} alert(s).</p><table><tr><th>id</th><th>kind</th><th>device</th><th>postings</th><th>idempotency key</th></tr>`+r.entries.map(e=>`<tr><td>${e.id}</td><td>${e.kind}</td><td>${esc(e.device)}</td><td><code>${e.lines.map(l=>esc(l.account)+" "+(l.amount>0?"+":"")+l.amount).join("; ")}</code></td><td><code>${esc(e.idem)}</code></td></tr>`).join("")+"</table>";
+}
+stream();
+</script></body></html>
