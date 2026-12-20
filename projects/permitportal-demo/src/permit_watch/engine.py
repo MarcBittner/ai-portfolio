@@ -1,7 +1,8 @@
 """Joins crawl results, scoring, alerts, site comparison and hearing-prep briefs."""
 from __future__ import annotations
 
-from . import agent, corpus, score as sc
+from . import agent, corpus
+from . import score as sc
 
 
 def _by_jur(signals: list[dict]) -> dict[str, list[dict]]:

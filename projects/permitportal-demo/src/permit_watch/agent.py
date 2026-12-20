@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
-from . import corpus, extract, score as sc
+from . import corpus, extract
 from .audit import AuditLog
 
 ALLOW_HOSTS = {j["host"] for j in corpus.JURISDICTIONS.values()}

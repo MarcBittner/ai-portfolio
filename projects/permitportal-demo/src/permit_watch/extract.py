@@ -72,11 +72,14 @@ def extract(doc: dict) -> list[dict]:
 
         if "moratorium" in low:
             if re.search(r"\b(lift|lifted|rescind\w*)\b", low) and not NEGATING.search(s):
-                out.append(_sig(doc, "moratorium_lifted", start, end, s, use, {}, conf)); made_event = True
+                out.append(_sig(doc, "moratorium_lifted", start, end, s, use, {}, conf))
+                made_event = True
             elif re.search(r"\bextend\w*\b", low) and not NEGATING.search(s):
-                out.append(_sig(doc, "moratorium_extended", start, end, s, use, {"until": date}, conf)); made_event = True
+                out.append(_sig(doc, "moratorium_extended", start, end, s, use, {"until": date}, conf))
+                made_event = True
             elif re.search(r"\b(enact\w*|adopt\w*|impos\w*)\b", low) and not NEGATING.search(s):
-                out.append(_sig(doc, "moratorium_enacted", start, end, s, use, {"until": date}, conf)); made_event = True
+                out.append(_sig(doc, "moratorium_enacted", start, end, s, use, {"until": date}, conf))
+                made_event = True
 
         if (votes or "tabled" in low) and not made_event:
             a, b = (int(votes.group(1)), int(votes.group(2))) if votes else (None, None)
