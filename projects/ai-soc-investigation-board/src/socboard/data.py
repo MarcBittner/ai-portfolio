@@ -32,7 +32,7 @@ VARIANTS = 3
 
 def alerts() -> list[dict]:
     out = []
-    for i, arch in enumerate(ARCHETYPES):
+    for arch in ARCHETYPES:
         for v in range(VARIANTS):
             sig = dict(arch["signals"])
             if "ti_score" in sig:

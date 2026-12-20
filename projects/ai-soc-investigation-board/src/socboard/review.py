@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from threading import Lock
 
-
-
 LOG: list[dict] = []
 LOCK = Lock()
 MAX = 200

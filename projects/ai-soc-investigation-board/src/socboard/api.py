@@ -39,6 +39,10 @@ def alert_or_404(alert_id: str) -> dict:
     return data.BY_ID[alert_id]
 
 
+def restores_slo() -> bool:
+    return all(reliability.evaluate(k, v["fix"] or "none")["alert"] == "none" for k, v in reliability.SCENARIOS.items())
+
+
 @app.get("/health")
 def health():
     return {"ok": True, "model_configured": llm.configured()}
@@ -108,7 +112,7 @@ def readiness(body: Threshold):
         ("SLO defined with an error budget", True, reliability.evaluate("healthy")["slo"]),
         ("Burn-rate alerts page and ticket", True, f"page at {reliability.PAGE_BURN}x, ticket at {reliability.TICKET_BURN}x"),
         ("Runbook for each known failure", all(s["runbook"] for s in reliability.SCENARIOS.values()), f"{len(reliability.SCENARIOS)} failure modes"),
-        ("Every failure mode has a mitigation that restores the SLO", all(reliability.evaluate(k, v["fix"] or "none")["alert"] == "none" for k, v in reliability.SCENARIOS.items()), "checked live"),
+        ("Every failure mode has a mitigation that restores the SLO", restores_slo(), "checked live"),
         ("No threat auto-closed wrongly at this threshold", rows["missed_threats"] == 0, f"{rows['missed_threats']} missed"),
         ("Analyst overrides feed evaluation", True, f"{review.summary()['overrides']} overrides stored this session"),
         ("Cost per investigation inside budget", c["within_budget"], f"${c['per_investigation']} vs ${c['budget']}"),

@@ -10,7 +10,7 @@ url = sys.argv[1].rstrip("/")
 out = Path(sys.argv[2])
 ip = sys.argv[3] if len(sys.argv) > 3 else ""
 host = urlparse(url).hostname
-args = [f"--host-resolver-rules=MAP {host} {ip}"] if ip else []
+args = [f"--host-resolver-rules=MAP {host} {ip}", "--disable-quic"] if ip else []
 
 
 def shot(page, name):
