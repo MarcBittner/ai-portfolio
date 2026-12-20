@@ -37,11 +37,11 @@ def _wildcard(policy: Any) -> bool:
 
 def _rule_open_ingress(rc):
     a = _after(rc)
-    if rc.get("type") == "aws_security_group_rule" and a.get("type") == "ingress":
-        if "0.0.0.0/0" in (a.get("cidr_blocks") or []):
-            port = a.get("from_port")
-            sev = "block" if port in (22, 3306, 5432, 6379, 3389) else "warn"
-            return sev, f"Ingress open to the internet on port {port}", "Restrict cidr_blocks to the VPC or a bastion"
+    open_world = "0.0.0.0/0" in (a.get("cidr_blocks") or [])
+    if rc.get("type") == "aws_security_group_rule" and a.get("type") == "ingress" and open_world:
+        port = a.get("from_port")
+        sev = "block" if port in (22, 3306, 5432, 6379, 3389) else "warn"
+        return sev, f"Ingress open to the internet on port {port}", "Restrict cidr_blocks to the VPC or a bastion"
     return None
 
 
