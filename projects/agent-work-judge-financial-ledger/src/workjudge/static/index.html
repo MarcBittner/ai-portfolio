@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent work judge</title>
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--ok:#17703a;--bad:#a62b2b;--warn:#9a6700;--bg:#f6f8fa}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:0;background:#fff}
+main{max-width:980px;margin:0 auto;padding:20px}h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:28px 0 6px;border-top:1px solid var(--line);padding-top:16px}
+p.lead{color:var(--mut);margin:4px 0 12px}button{font:inherit;padding:6px 12px;border:1px solid #9aa5b1;background:#fff;border-radius:6px;cursor:pointer}button:hover{background:var(--bg)}
+button.p{background:#1c2430;color:#fff;border-color:#1c2430}pre,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;font:12.5px/1.45 ui-monospace,monospace;overflow:auto;width:100%}
+textarea{height:210px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.v{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:600;font-size:13px;color:#fff}.approved{background:var(--ok)}.rejected{background:var(--warn)}.blocked{background:var(--bad)}.escalate{background:#5a3fa0}
+.ck{display:grid;grid-template-columns:90px 22px 1fr;gap:4px 8px;font-size:13.5px;margin-top:6px}.pass{color:var(--ok)}.fail{color:var(--bad)}.cat{color:var(--mut);text-transform:uppercase;font-size:11.5px;padding-top:2px}
+.tool{font:12px ui-monospace,monospace;padding:1px 6px;border-radius:4px;border:1px solid var(--line);margin-right:4px;display:inline-block}.denied{background:#fbe9e9}.held{background:#f1ecfa}.mut{color:var(--mut)}
+table{border-collapse:collapse;font-size:13.5px}td,th{border:1px solid var(--line);padding:3px 10px;text-align:right}th{background:var(--bg)}
+</style></head><body><main>
+<h1>Agent work judge</h1>
+<p class="lead">An AI agent changes the code that turns a company's ledger into a monthly profit and loss. Before that change can merge, a Judge runs it in an isolated process and checks it against the requirements, reference financial results to the cent, the architecture rules, security and speed. All companies and figures here are invented.</p>
+
+<h2>1. The harness: what the agent is told, may use, and what happens when it fails</h2>
+<p class="lead">Pick a task. The agent's attempts, its tool calls (checked against the allow-list) and the Judge's verdict on each are shown in order.</p>
+<div class="row" id="scen"></div>
+<div id="trace"></div>
+<details><summary>Agent instructions and tool policy</summary><pre id="agents"></pre><pre id="policy"></pre></details>
+
+<h2>2. The Judge: try your own change</h2>
+<p class="lead">Paste a <code>build_pnl(entries, tenant)</code> function. It must return, per period, revenue (net of refunds), cogs, opex and net as 2-decimal strings. Code that imports outside the allow-list or reaches for files, eval or reflection is blocked before it runs.</p>
+<textarea id="code" spellcheck="false"></textarea>
+<div class="row"><button class="p" id="go">Judge it</button><button id="ref">Load the reference solution</button><button id="flt">Load a float version</button><button id="bad">Load one that reads the environment</button></div>
+<div id="out"></div>
+
+<h2>3. The ledger service the Judge protects</h2>
+<p class="lead">Entries arrive in batches. Each carries an id, so a replay is skipped and a changed row under the same id is rejected. Totals update incrementally; reconcile recomputes everything from the rows and compares.</p>
+<div class="row"><button id="rs">Reset</button><button id="b1">Ingest batch 1</button><button id="b2">Ingest batch 2</button><button id="rp">Replay batch 1</button><button id="rc">Reconcile</button><button id="pa">Show acme P&amp;L</button><button id="pb">Show birch P&amp;L</button></div>
+<div id="lg" class="card mut">No ledger calls yet.</div>
+<script>
+const $=id=>document.getElementById(id),j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const verdictText={approved:"approved",rejected:"rejected, back to the agent",blocked:"blocked",escalate:"held for a person",busy:"busy"};
+function checks(r){return `<span class="v ${r.verdict}">${verdictText[r.verdict]||r.verdict}</span>`+(r.executed?"":' <span class="mut">(never executed)</span>')+
+ `<div class="ck">`+r.checks.map(c=>`<span class="cat">${c.category}</span><span class="${c.passed?"pass":"fail"}">${c.passed?"✓":"✗"}</span><span>${esc(c.name)}${c.detail?` <span class="mut">${esc(c.detail)}</span>`:""}</span>`).join("")+`</div>`}
+let H;
+(async()=>{H=await j("/api/harness");$("agents").textContent=H.agents_md;$("policy").textContent=JSON.stringify(H.policy,null,2);$("code").value=H.reference_solution;
+ $("scen").innerHTML=H.scenarios.map(s=>`<button data-s="${s.id}" title="${esc(s.task)}">${esc(s.title)}</button>`).join("");
+ $("scen").onclick=async e=>{const id=e.target.dataset.s;if(!id)return;$("trace").innerHTML='<p class="mut">Running…</p>';const t=await post("/api/run/"+id);
+  $("trace").innerHTML=`<p><b>Task:</b> ${esc(t.task)}</p>`+t.steps.map(s=>`<div class="card"><b>Attempt ${s.attempt}.</b> ${esc(s.note)}<div style="margin:6px 0">${s.tool_calls.map(c=>`<span class="tool ${c.decision}">${c.tool}${c.arg?" "+esc(c.arg):""} · ${c.decision}</span>`).join("")}</div>${checks(s.judge)}${s.judge.feedback.length?`<p class="mut">Sent back to the agent: ${esc(s.judge.feedback.join(" | "))}</p>`:""}</div>`).join("")+
+  `<p><b>Outcome:</b> ${esc(t.outcome)}${t.escalated_to?` → <b>${esc(t.escalated_to)}</b>`:""}</p>`}})();
+$("go").onclick=async()=>{$("out").innerHTML='<p class="mut">Judging…</p>';try{$("out").innerHTML=`<div class="card">${checks(await post("/api/judge",{code:$("code").value}))}</div>`}catch(e){$("out").textContent=e.message}};
+$("ref").onclick=()=>$("code").value=H.reference_solution;
+$("flt").onclick=()=>$("code").value=H.reference_solution.replace("from decimal import ROUND_HALF_UP, Decimal","").replace(/Decimal\(0\)/g,"0.0").replace("Decimal(e[\"amount\"])","float(e[\"amount\"])").replace(/q = lambda.*\n/,'q = lambda x: "%.2f" % round(x, 2)\n').replace('CENT = Decimal("0.01")\n','');
+$("bad").onclick=()=>$("code").value="import os\n\ndef build_pnl(entries, tenant):\n    return {\"key\": os.environ.get(\"DB_PASSWORD\")}\n";
+const lg=h=>$("lg").innerHTML=h;
+const tbl=p=>{const ps=Object.keys(p);return ps.length?"<table><tr><th>period</th><th>revenue</th><th>cogs</th><th>opex</th><th>net</th></tr>"+ps.map(k=>`<tr><td>${k}</td><td>${p[k].revenue}</td><td>${p[k].cogs}</td><td>${p[k].opex}</td><td>${p[k].net}</td></tr>`).join("")+"</table>":"nothing ingested yet"};
+$("rs").onclick=async()=>{await post("/api/ledger/reset");lg("Ledger emptied.")};
+const ing=n=>async()=>{const r=await post("/api/ledger/ingest",{batch:n});lg(`Added ${r.added}, skipped ${r.duplicates_skipped} already seen, rejected ${r.conflicts_rejected} changed, ${r.total_rows} rows in total.`)};
+$("b1").onclick=ing(1);$("b2").onclick=ing(2);$("rp").onclick=ing(1);
+$("rc").onclick=async()=>{const r=await j("/api/ledger/reconcile");lg(r.matches?`Incremental totals equal a full recompute from ${r.rows} rows (${r.tenants.join(", ")||"no tenants"}).`:"Differences: "+esc(JSON.stringify(r.differences)))};
+const show=t=>async()=>lg(`<b>${t}</b>`+tbl(await j("/api/ledger/pnl?tenant="+t)));$("pa").onclick=show("acme");$("pb").onclick=show("birch");
+</script></main></body></html>
