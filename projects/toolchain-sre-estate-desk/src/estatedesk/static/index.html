@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>toolchain-sre-estate-desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#0b3a53;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1080px;margin:0 auto;padding:18px}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{margin:0 0 8px;font-size:16px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff2;font-size:14px}
+.page{color:#b00020;font-weight:700}.ticket{color:#a35a00;font-weight:700}.ok{color:#17692f;font-weight:700}
+button{background:#0b6b8a;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;margin-right:6px}
+pre{background:#10202b;color:#e6f1f7;padding:12px;border-radius:6px;white-space:pre-wrap}.bar{background:#e3e7eb;border-radius:4px;height:10px;width:140px;display:inline-block}.bar i{display:block;height:10px;border-radius:4px;background:#0b6b8a}
+.step{color:#0b6b8a;font-weight:600}
+</style></head><body>
+<header><h1>toolchain-sre-estate-desk</h1><p>Run the shared developer tools (artifact registry, code quality, source control, portal) as a service: SLOs, error budgets, incidents, and the migration plan that depends on them.</p></header>
+<main>
+<section><h2><span class="step">1.</span> Estate: who is on the paved road</h2><div id="estate">loading…</div></section>
+<section><h2><span class="step">2.</span> SLOs and error budgets (30 days)</h2><div id="slos">loading…</div></section>
+<section><h2><span class="step">3.</span> Incident handling</h2><div id="incbtn"></div><div id="inc">Pick an incident.</div><pre id="pm" hidden></pre></section>
+<section><h2><span class="step">4.</span> Modernization roadmap, gated on the budgets</h2><div id="road">loading…</div></section>
+</main>
+<script>
+const j=u=>fetch(u).then(r=>r.json());
+const T=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+j("/api/estate").then(e=>{estate.innerHTML=`<p id="estate-sum"><b>${e.teams}</b> teams, <b>${e.repos}</b> repositories. Paved road ${e.paved_road_pct}% · central registry ${e.central_registry_pct}% (${e.own_registry_instances} teams run their own) · in portal ${e.in_portal_pct}% · scans gate merges ${e.scans_gated_pct}% · ${e.legacy_ci_teams} teams on legacy CI.</p>`+T(["Business unit","Teams","Paved road","Central registry","Scans gated","Legacy CI"],e.by_bu.map(b=>[b.bu,b.teams,b.paved_road_pct+"%",b.central_registry_pct+"%",b.scans_gated_pct+"%",b.legacy_ci]))});
+j("/api/slos").then(s=>{slos.innerHTML=T(["Tool","SLI","Target","Budget left","1h burn","6h burn","Alert","Policy"],s.map(x=>[x.name,x.sli,x.target+"%",`<span class="bar"><i style="width:${Math.max(0,Math.min(100,x.budget_remaining_pct))}%"></i></span> ${x.budget_remaining_pct}%`,x.burn_1h+"x",x.burn_6h+"x",`<span class="${x.alert}">${x.alert}</span>`,x.policy]))});
+j("/api/incidents").then(l=>{incbtn.innerHTML=l.map(i=>`<button data-id="${i.id}">${i.severity}: ${i.title}</button>`).join("");incbtn.querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.id))});
+async function show(id){const i=await j("/api/incidents/"+id);inc.innerHTML=`<p><b>${i.title}</b> (${i.severity}). Affected: ${i.blast.join(", ")}. Budget left on ${i.slo.name}: <b>${i.slo.budget_remaining_pct}%</b> → ${i.slo.policy}.</p>`+T(["Time","Event"],i.timeline.map(t=>[t.at,t.event]))+`<p><b>Cause:</b> ${i.cause}<br><b>Mitigation:</b> ${i.mitigation}</p><button id="pmbtn">Draft blameless postmortem</button>`;
+pmbtn.onclick=async()=>{const p=await j(`/api/incidents/${id}/postmortem`);pm.hidden=false;pm.textContent=p.markdown}}
+j("/api/roadmap").then(r=>{road.innerHTML=T(["Wave","Theme","Teams","Gate to start","Work"],r.map(w=>[w.wave,w.theme,w.teams,w.gate,"<ul>"+w.work.map(x=>`<li>${x}</li>`).join("")+"</ul>"]))});
+</script></body></html>
