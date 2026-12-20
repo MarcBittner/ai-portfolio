@@ -4653,5 +4653,20 @@
     "name": "devtool-growth-plan-desk",
     "tag": "First 30 days of growth for a developer-security product: funnel read by channel, scale/fix/cut verdicts, four-week plan, effort-shift scenario; a model drafts the founder summary, labelled with its tier.",
     "url": "https://devtool-growth-plan-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-drift-canary-rollback-desk",
+    "tag": "Two checks an infrastructure team on AWS runs every day. Does what is running still match the reviewed Terraform?",
+    "url": "https://aws-drift-canary-rollback-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "move-in-service-resilience-lab",
+    "tag": "A resident moves into a rental. Behind one click, a backend has to set up power, internet, renters insurance, air filter delivery and pest control with five different partners, and it must not charge anyone twice or stall when one partner is down.",
+    "url": "https://move-in-service-resilience-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "recruiting-job-agent-orchestrator",
+    "tag": "A recruiting team opens a search and the pipeline stalls: too few candidates sourced, candidates not replying, interviews not booked.",
+    "url": "https://recruiting-job-agent-orchestrator.demo.tanglement.ai"
   }
 ]

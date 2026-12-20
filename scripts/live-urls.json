@@ -901,5 +901,8 @@
  "kube-oncall-desk": "https://kube-oncall-desk.demo.tanglement.ai",
  "clinic-phone-agent-runtime": "https://clinic-phone-agent-runtime.demo.tanglement.ai",
  "jeevy-fabrication-demo": "https://jeevy-fabrication-demo.demo.tanglement.ai",
- "devtool-growth-plan-desk": "https://devtool-growth-plan-desk.demo.tanglement.ai"
+ "devtool-growth-plan-desk": "https://devtool-growth-plan-desk.demo.tanglement.ai",
+ "aws-drift-canary-rollback-desk": "https://aws-drift-canary-rollback-desk.demo.tanglement.ai",
+ "move-in-service-resilience-lab": "https://move-in-service-resilience-lab.demo.tanglement.ai",
+ "recruiting-job-agent-orchestrator": "https://recruiting-job-agent-orchestrator.demo.tanglement.ai"
 }
