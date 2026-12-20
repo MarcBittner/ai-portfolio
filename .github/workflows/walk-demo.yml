@@ -27,15 +27,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install playwright && playwright install --with-deps chromium
-      - name: build the project image and serve it on :8080 (optional)
+      - name: build the project image and serve it on a free local port (optional)
         if: ${{ github.event.inputs.local == 'true' }}
         run: |
           docker build -t walk-img-${{ github.run_id }} projects/${{ github.event.inputs.project }}
-          docker rm -f walk-${{ github.run_id }} >/dev/null 2>&1 || true
-          docker run -d --name walk-${{ github.run_id }} -p 1${{ github.run_number }}:8080 walk-img-${{ github.run_id }}
-          for i in $(seq 30); do curl -fs localhost:1${{ github.run_number }}/health && break; sleep 2; done
+          docker run -d --name walk-${{ github.run_id }} -p 127.0.0.1::8080 walk-img-${{ github.run_id }}
+          PORT=$(docker port walk-${{ github.run_id }} 8080/tcp | head -1 | sed 's/.*://')
+          for i in $(seq 30); do curl -fs localhost:$PORT/health && break; sleep 2; done
+          echo "WALK_URL=http://localhost:$PORT/" >> "$GITHUB_ENV"
       - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health"
-      - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${{ github.event.inputs.local == 'true' && 'http://localhost:1${{ github.run_number }}/' || github.event.inputs.url }}" walk-out/walk.png "${{ github.event.inputs.ip }}" ${{ github.event.inputs.flags }}
+      - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${WALK_URL:-${{ github.event.inputs.url }}}" walk-out/walk.png "${{ github.event.inputs.ip }}" ${{ github.event.inputs.flags }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
