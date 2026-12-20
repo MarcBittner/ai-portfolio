@@ -73,8 +73,9 @@ def handle_progress(session: str, student_id: str) -> tuple[int, dict]:
         raw = legacy.progress(session, student_id)
         deltas: list[dict] = []
         if raw is not None and data is not None:
-            expected = normalize_legacy(raw)
-            deltas = [d for d in diff(expected, data) if d["field"] not in ("teacher_id",) and d["field"] not in hidden_names(hidden)]
+            expected = {**normalize_legacy(raw), "id": student_id}
+            skip = {"teacher_id", *hidden_names(hidden)}
+            deltas = [d for d in diff(expected, data) if d["field"] not in skip]
         policy_gap = raw is not None and data is None
         if deltas or policy_gap:
             STATE.shadow_mismatches += 1

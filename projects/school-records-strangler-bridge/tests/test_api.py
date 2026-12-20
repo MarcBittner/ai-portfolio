@@ -1,4 +1,5 @@
 from fastapi.testclient import TestClient
+
 from strangler.api import app
 
 c = TestClient(app)

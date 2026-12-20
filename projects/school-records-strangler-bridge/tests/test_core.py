@@ -1,4 +1,5 @@
 import pytest
+
 from strangler import legacy, modern, router
 
 
