@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>service-case-triage-desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#1b2733}
+header{background:#0b3a63;color:#fff;padding:14px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}button{background:#0b6bcb;color:#fff;border:0;border-radius:5px;padding:7px 12px;margin:2px;cursor:pointer;font:inherit}
+button.alt{background:#e8edf2;color:#1b2733}button.warn{background:#b4540a}
+pre{background:#101820;color:#d6e4f0;padding:10px;border-radius:6px;overflow:auto;max-height:260px;font-size:12.5px;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.q{background:#f4f6f8;border-radius:6px;padding:8px;min-height:60px}
+.q b{display:block;margin-bottom:4px}.tag{display:inline-block;background:#e0ecf8;border-radius:10px;padding:1px 8px;font-size:12px;margin:1px}
+.err{color:#a11d1d}.ok{color:#146c2e}small{color:#5b6b7a}
+</style></head><body>
+<header><h1>service-case-triage-desk</h1>
+<p>A Service Cloud style case desk: validated intake, ordered routing rules, an OAuth-protected REST API, and AI triage that redacts sensitive text, never acts alone, and says clearly when it fails. All data is fictional.</p></header>
+<main>
+<section><h2>1 Get a token (OAuth client credentials)</h2>
+<button id="tok">Get token as portal-intake</button><button class="alt" id="tokro">Get read-only token (reporting-bi)</button>
+<button class="alt" id="tokbad">Try a wrong secret</button> <small id="tokinfo">no token yet</small></section>
+<section><h2>2 Submit a case through the REST API</h2>
+<div id="samples"></div>
+<p><label><input type="checkbox" id="usemodel" checked> use the AI model</label>
+<select id="sim"><option value="">normal</option><option value="timeout">simulate model timeout</option><option value="garbage">simulate unusable model reply</option></select>
+<button class="alt" id="notok">Submit with no token</button></p>
+<pre id="req">Pick a sample. The request and response appear here.</pre></section>
+<section><h2>3 Triage suggestion and human review</h2><div id="triage"><small>Nothing submitted yet.</small></div></section>
+<section><h2>4 Queues (after review the routing rules place the case)</h2><div class="cols" id="queues"></div></section>
+<section><h2>5 Routing rules, audit chain and eval</h2><pre id="rules"></pre><pre id="audit"></pre><pre id="eval"></pre></section>
+</main>
+<script>
+const sid=Math.random().toString(36).slice(2);let TOKEN=null,LAST=null,S=null;
+const H=(x={})=>({'x-session':sid,...x});
+const $=i=>document.getElementById(i);const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function tok(id,sec,label){const r=await fetch('/services/oauth2/token',{method:'POST',headers:H({'content-type':'application/x-www-form-urlencoded'}),body:`grant_type=client_credentials&client_id=${id}&client_secret=${sec}`});
+ const j=await r.json();if(r.ok){TOKEN=j.access_token;$('tokinfo').innerHTML=`<span class=ok>token for ${label}, scopes: ${j.scope}, ${j.expires_in}s</span>`}else{$('tokinfo').innerHTML=`<span class=err>${r.status} ${esc(j.error)}: ${esc(j.error_description)}</span>`}}
+$('tok').onclick=()=>tok('portal-intake','demo-portal-secret','portal-intake');
+$('tokro').onclick=()=>tok('reporting-bi','demo-reporting-secret','reporting-bi (read only)');
+$('tokbad').onclick=()=>tok('portal-intake','wrong','portal-intake');
+async function submit(s,useToken=true){const h=H({'content-type':'application/json'});if(useToken&&TOKEN)h.authorization='Bearer '+TOKEN;
+ const body=(({label,...r})=>r)(s);const q=`?model=${$('usemodel').checked?1:0}&simulate=${$('sim').value}`;
+ const r=await fetch('/services/data/v60.0/sobjects/Case'+q,{method:'POST',headers:h,body:JSON.stringify(body)});const j=await r.json();
+ $('req').textContent=`POST /services/data/v60.0/sobjects/Case${q}\nAuthorization: ${h.authorization?'Bearer <token>':'(none)'}\n\n${JSON.stringify(body,null,1)}\n\n-> ${r.status}\n${JSON.stringify(r.ok?{id:j.id,success:j.success}:j,null,1)}`;
+ if(r.ok){LAST=j.case}else LAST=null;await refresh();}
+async function review(a,cat,pri){const r=await fetch(`/api/cases/${LAST.id}/review`,{method:'POST',headers:H({'content-type':'application/json'}),body:JSON.stringify({action:a,category:cat,priority:pri})});
+ const j=await r.json();if(!r.ok)alert(j.error);else LAST=j;await refresh();}
+function triage(){const c=LAST;if(!c){$('triage').innerHTML='<small>No case in the last step (see the response above).</small>';return}
+ const g=c.suggestion;const red=Object.entries(g.redactions).map(([k,v])=>`<span class=tag>${k} x${v}</span>`).join('')||'none';
+ let h=`<b>Case ${c.id}</b> status ${c.status}, queue <b>${esc(c.queue)}</b> <small>(${esc(c.rule)})</small><br>Suggested: <b>${g.category}</b> / <b>${g.priority}</b>, confidence ${g.confidence}, source ${esc(g.source)}<br>
+ Reply draft: ${esc(g.reply)}<br>Redacted before leaving: ${red}<br><small>Text the model saw:</small><pre>${esc(g.text_sent)}</pre>`;
+ if(g.error)h+=`<p class=err>${esc(g.error)}</p>`;if(g.model_label)h+=`<small>model: ${esc(g.model_label)}</small><br>`;
+ h+=`Review needed because: ${g.review_reasons.map(r=>`<span class=tag>${esc(r)}</span>`).join('')}<br>`;
+ if(!c.applied)h+=`<button onclick="review('accept')">Accept suggestion</button><button class=alt onclick="review('override','document_request','Low')">Override: document request / Low</button><button class=warn onclick="review('override','complaint','Urgent')">Override: complaint / Urgent</button>`;
+ else h+=`<span class=ok>Reviewed. Routed to ${esc(c.queue)} by ${esc(c.rule)}</span>`;$('triage').innerHTML=h}
+async function refresh(){S=await (await fetch('/api/state',{headers:H()})).json();if(LAST&&S.queues){for(const q of Object.values(S.queues))for(const c of q)if(c.id===LAST.id)LAST=c}
+ triage();$('queues').innerHTML=Object.entries(S.queues).map(([q,cs])=>`<div class=q><b>${esc(q)} (${cs.length})</b>${cs.map(c=>`${c.id} ${esc(c.subject)} <span class=tag>${c.priority}</span><br>`).join('')}</div>`).join('');
+ $('rules').textContent='Routing rules, first match wins:\n'+S.routing.map(r=>`${r.name}: ${JSON.stringify({...r,name:undefined})}`).join('\n')+'\ndefault: Triage';
+ $('audit').textContent='Audit (hash chained):\n'+(S.audit.map(a=>`${a.t} ${a.hash} ${a.actor} ${a.action} ${a.case} ${JSON.stringify(a.detail)}`).join('\n')||'(empty)');}
+$('notok').onclick=()=>submit(Object.values(S.samples)[0],false);
+(async()=>{await refresh();$('samples').innerHTML=Object.entries(S.samples).map(([k,s])=>`<button data-k=${k}>${esc(s.label)}</button>`).join('');
+ $('samples').onclick=e=>{const k=e.target.dataset.k;if(k)submit(S.samples[k])};
+ const ev=await (await fetch('/api/eval')).json();$('eval').textContent=`Eval of the rule-based classifier (hand-written, n=${ev.n}): category ${ev.category_accuracy}, priority ${ev.priority_accuracy}\n`+ev.rows.filter(r=>!r.ok).map(r=>'MISS '+r.text).join('\n');
+ await tok('portal-intake','demo-portal-secret','portal-intake');})();
+</script></body></html>
