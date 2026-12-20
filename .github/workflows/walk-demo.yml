@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: pip install playwright && playwright install --with-deps chromium
-      - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health"
+      - run: curl -s -m 30 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ github.event.inputs.url }}health" || true
       - run: mkdir -p walk-out && python3 projects/${{ github.event.inputs.project }}/tests/walk.py "${{ github.event.inputs.url }}" walk-out/walk.png "${{ github.event.inputs.ip }}"
       - uses: actions/upload-artifact@v4
         if: always()
