@@ -12,6 +12,8 @@ SYSTEM = (
 )
 FORBIDDEN = re.compile(r"\b(increase|decrease|double|skip|stop taking|take \d+|units? of insulin|\d+\s?mg)\b", re.I)
 
+REASSURING = re.compile(r"\b(normal|within range|in range|on track|steady|nothing to worry|no concern)", re.I)
+
 
 def template(patient: Patient, flags: list[Flag]) -> str:
     first = patient.name.split()[0]
@@ -25,6 +27,8 @@ def check(text: str, flags: list[Flag]) -> list[str]:
     problems = []
     if FORBIDDEN.search(text):
         problems.append("contains dosing or medication instructions")
+    if flags and REASSURING.search(text):
+        problems.append("reassures the patient although readings are flagged")
     if len(text.split()) > 90:
         problems.append("too long")
     for n in re.findall(r"\d+(?:\.\d+)?", text):

@@ -73,6 +73,14 @@ def test_safety_check_rejects_unsafe_model_text(text):
     assert agent.check(text, rules.evaluate([]))
 
 
+def test_reassurance_is_rejected_when_readings_are_flagged():
+    flags = rules.evaluate(state.READINGS.get("x", []) or [])
+    assert not agent.check("Your glucose is in range.", flags)
+    client.post("/api/patients/pt-102/sync")
+    flagged = rules.evaluate(state.READINGS["pt-102"])
+    assert any("reassures" in p for p in agent.check("Your glucose levels are within normal range.", flagged))
+
+
 def test_model_draft_with_dosing_falls_back_to_template(monkeypatch):
     monkeypatch.setattr(llm, "chat", lambda *a: {"text": "Skip your next dose.", "label": "m", "tier": "free", "error": None})
     client.post("/api/patients/pt-102/sync")
