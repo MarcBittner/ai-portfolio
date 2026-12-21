@@ -1,4 +1,4 @@
-import { PGlite } from "@electric-sql/pglite";
+import { Db } from "./sql.ts";
 
 export const TODAY = process.env.DEMO_TODAY ?? "2026-12-21";
 export const REGIONS = ["NYC", "NJ", "PHL", "BOS", "DC"] as const;
@@ -17,9 +17,9 @@ create table charities (
   id text primary key,
   name text not null,
   region text not null,
-  categories text[] not null,
-  cold_storage boolean not null,
-  hazmat_ok boolean not null default false,
+  categories text not null,
+  cold_storage integer not null,
+  hazmat_ok integer not null default 0,
   tax_exempt_until text not null,
   max_pallets_per_week int not null check (max_pallets_per_week > 0),
   min_shelf_days int not null
@@ -39,15 +39,15 @@ create table lots (
   units_per_pallet int not null check (units_per_pallet > 0),
   remaining int not null check (remaining >= 0),
   unit_value_cents int not null,
-  meals_per_unit numeric not null default 0,
+  meals_per_unit real not null default 0,
   expires text not null,
-  needs_cold boolean not null,
-  hazmat boolean not null default false,
+  needs_cold integer not null,
+  hazmat integer not null default 0,
   region text not null,
   check (remaining <= units)
 );
 create table allocations (
-  id serial primary key,
+  id integer primary key autoincrement,
   lot_id text not null references lots(id),
   charity_id text not null references charities(id),
   units int not null check (units > 0),
@@ -56,7 +56,7 @@ create table allocations (
   status text not null default 'approved' check (status in ('approved','in_transit','delivered')),
   note text not null default ''
 );
-create table audit (seq serial primary key, actor text not null, event text not null, detail text not null);`;
+create table audit (seq integer primary key autoincrement, actor text not null, event text not null, detail text not null);`;
 
 const CHARITIES: [string, string, Region, string[], boolean, boolean, string, number, number][] = [
   ["c1", "Harbor Food Pantry", "NYC", ["pantry", "produce", "dairy"], true, false, "2027-06-30", 8, 3],
@@ -84,15 +84,15 @@ const LOTS: [string, string, string, string, number, number, number, number, str
   ["L7", "Pioneer Grocers", "Pasta", "pantry", 2000, 500, 150, 3, "2027-01-05", false, false, "NYC"],
 ];
 
-export async function openDb(): Promise<PGlite> {
-  const db = new PGlite();
-  await db.exec(SCHEMA);
+export async function openDb(): Promise<Db> {
+  const db = new Db();
+  db.exec(SCHEMA);
   await seed(db);
   return db;
 }
 
-export async function seed(db: PGlite): Promise<void> {
-  for (const c of CHARITIES) await db.query("insert into charities values ($1,$2,$3,$4,$5,$6,$7,$8,$9)", c);
+export async function seed(db: Db): Promise<void> {
+  for (const c of CHARITIES) await db.query("insert into charities values ($1,$2,$3,$4,$5,$6,$7,$8,$9)", [c[0], c[1], c[2], c[3].join(","), c[4], c[5], c[6], c[7], c[8]]);
   for (const n of NEEDS) await db.query("insert into needs values ($1,$2,$3)", n);
   for (const l of LOTS) {
     const [id, donor, item, category, units, upp, value, meals, expires, cold, haz, region] = l;
@@ -100,7 +100,7 @@ export async function seed(db: PGlite): Promise<void> {
   }
 }
 
-export async function reset(db: PGlite): Promise<void> {
-  await db.exec("truncate allocations, audit, needs, lots, charities restart identity cascade");
+export async function reset(db: Db): Promise<void> {
+  db.exec("delete from allocations; delete from audit; delete from needs; delete from lots; delete from charities; delete from sqlite_sequence");
   await seed(db);
 }

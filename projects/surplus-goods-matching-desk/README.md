@@ -18,7 +18,7 @@ A brand has 4,800 cartons of oat milk that expire in nine days. Several charitie
 
 | Part | What it does |
 |---|---|
-| Postgres schema | Charities, needs, lots, allocations and an audit table, with check constraints that refuse a negative stock or a lot over-allocated |
+| Relational schema | Charities, needs, lots, allocations and an audit table, with foreign keys and check constraints that refuse a negative stock or a lot over-allocated |
 | Compliance checks | Tax-exempt status on the delivery date, category, cold chain, hazardous goods, shelf life at delivery, weekly dock capacity, quantity left |
 | Allocation engine | Splits one lot across the charities that pass every check, ordered by unmet need and distance |
 | The gate | Re-runs every check inside one transaction at approval, so a stale proposal, a double click or a manual override cannot overbook a lot or a charity |
@@ -44,7 +44,7 @@ Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on; with
 
 ## Technical details
 
-- TypeScript on Node 22 (type stripping, no transpile step for the server), React 18 and esbuild for the page, Postgres via an embedded PGlite so the demo needs no database service.
+- TypeScript on Node 22 (type stripping, no transpile step for the server), React 18 and esbuild for the page, embedded SQL (Node's built-in SQLite) so the demo needs no database service and fits a 256 MB container. The DDL is plain relational SQL with constraints; the only dialect-specific parts are the autoincrement keys and the comma-joined category list.
 - One shared database for all visitors; requests that touch it are queued and the body size is capped.
 - Approval is one transaction: re-check, a conditional `update lots set remaining = remaining - n where remaining >= n`, insert, audit row.
 - Shelf life is measured at the delivery date, which is today plus transit days from the lot's region to the charity's.

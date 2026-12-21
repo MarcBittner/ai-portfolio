@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
-import { approve, getLot, getLots, impact, inventory, plan } from "../src/allocate.ts";
+import { approve, getCharities, getLot, getLots, impact, inventory, plan } from "../src/allocate.ts";
 import { checks, failed } from "../src/compliance.ts";
 import { openDb } from "../src/db.ts";
 import { evaluate, randomRun } from "../src/evaluate.ts";
@@ -43,7 +43,7 @@ test("a lapsed tax-exempt status blocks the donation", async () => {
 
 test("chilled goods never go to a charity without cold storage, hazardous goods only to a cleared one", async () => {
   const db = await openDb();
-  const cold = failed(checks((await getLot(db, "L4"))!, (await db.query<any>("select * from charities where id='c2'")).rows[0], 100, 0));
+  const cold = failed(checks((await getLot(db, "L4"))!, (await getCharities(db)).find((c) => c.id === "c2")!, 100, 0));
   assert.ok(cold.some((c) => c.id === "cold_chain"));
   const bad = await approve(db, "L5", "c3", 100);
   assert.equal(bad.ok, false);

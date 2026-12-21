@@ -1,25 +1,27 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Db } from "./sql.ts";
 import { type Charity, type Check, checks, deliveryDate, failed, type Lot, palletsFor } from "./compliance.ts";
 import { miles } from "./db.ts";
 
-type Q = Pick<PGlite, "query">;
+type Q = Pick<Db, "query">;
 
 export type Line = { charity_id: string; charity: string; units: number; pallets: number; delivery: string; miles: number; score: number; checks: Check[] };
 export type Excluded = { charity_id: string; charity: string; why: string[] };
 export type Plan = { lot: Lot; lines: Line[]; excluded: Excluded[]; unplaced: number };
 
-export const getLots = async (q: Q): Promise<Lot[]> => (await q.query<Lot>("select * from lots order by id")).rows.map((l) => ({ ...l, meals_per_unit: Number(l.meals_per_unit) }));
+export const getLots = async (q: Q): Promise<Lot[]> =>
+  (await q.query<any>("select * from lots order by id")).rows.map((l) => ({ ...l, needs_cold: !!l.needs_cold, hazmat: !!l.hazmat }));
 export const getLot = async (q: Q, id: string) => (await getLots(q)).find((l) => l.id === id);
-const getCharities = async (q: Q) => (await q.query<Charity>("select * from charities order by id")).rows;
+export const getCharities = async (q: Q): Promise<Charity[]> =>
+  (await q.query<any>("select * from charities order by id")).rows.map((c) => ({ ...c, categories: String(c.categories).split(","), cold_storage: !!c.cold_storage, hazmat_ok: !!c.hazmat_ok }));
 
 async function booked(q: Q, charity: string) {
-  const r = await q.query<{ p: number }>("select coalesce(sum(pallets),0)::int p from allocations where charity_id=$1", [charity]);
+  const r = await q.query<{ p: number }>("select coalesce(sum(pallets),0) p from allocations where charity_id=$1", [charity]);
   return r.rows[0].p;
 }
 async function unmet(q: Q, charity: string, category: string) {
   const r = await q.query<{ n: number }>(
-    `select greatest(coalesce((select units_wanted from needs where charity_id=$1 and category=$2),0)
-       - coalesce((select sum(a.units) from allocations a join lots l on l.id=a.lot_id where a.charity_id=$1 and l.category=$2),0),0)::int n`,
+    `select max(coalesce((select units_wanted from needs where charity_id=$1 and category=$2),0)
+       - coalesce((select sum(a.units) from allocations a join lots l on l.id=a.lot_id where a.charity_id=$1 and l.category=$2),0),0) n`,
     [charity, category],
   );
   return r.rows[0].n;
@@ -56,7 +58,7 @@ export async function plan(q: Q, lot: Lot): Promise<Plan> {
 export type Applied = { ok: boolean; why: string; allocation_id?: number };
 
 /** The gate: re-checks inside one transaction, so a stale proposal or a double click cannot overbook the lot or a charity. */
-export async function approve(db: PGlite, lotId: string, charityId: string, units: number, actor = "operator"): Promise<Applied> {
+export async function approve(db: Db, lotId: string, charityId: string, units: number, actor = "operator"): Promise<Applied> {
   return db.transaction(async (tx) => {
     const lot = await getLot(tx, lotId);
     const c = (await getCharities(tx)).find((x) => x.id === charityId);
@@ -76,7 +78,7 @@ export async function approve(db: PGlite, lotId: string, charityId: string, unit
 
 export const STATUS_NEXT: Record<string, string> = { approved: "in_transit", in_transit: "delivered" };
 
-export async function advance(db: PGlite, id: number): Promise<Applied> {
+export async function advance(db: Db, id: number): Promise<Applied> {
   const r = await db.query<{ status: string }>("select status from allocations where id=$1", [id]);
   const next = r.rows[0] && STATUS_NEXT[r.rows[0].status];
   if (!next) return { ok: false, why: r.rows[0] ? "already delivered" : "unknown shipment" };
@@ -95,10 +97,10 @@ export async function shipments(q: Q) {
 
 export async function impact(q: Q) {
   const r = await q.query<{ charity: string; units: number; pallets: number; meals: number; value_cents: number; delivered: number }>(
-    `select c.name charity, sum(a.units)::int units, sum(a.pallets)::int pallets,
-            round(sum(a.units * l.meals_per_unit))::int meals, sum(a.units * l.unit_value_cents)::int value_cents,
-            sum(case when a.status='delivered' then a.units else 0 end)::int delivered
-       from allocations a join lots l on l.id=a.lot_id join charities c on c.id=a.charity_id group by c.name order by 2 desc`,
+    `select c.name charity, sum(a.units) units, sum(a.pallets) pallets,
+            cast(round(sum(a.units * l.meals_per_unit)) as integer) meals, sum(a.units * l.unit_value_cents) value_cents,
+            sum(case when a.status='delivered' then a.units else 0 end) delivered
+       from allocations a join lots l on l.id=a.lot_id join charities c on c.id=a.charity_id group by c.name order by units desc`,
   );
   const rows = r.rows;
   const sum = (k: "units" | "pallets" | "meals" | "value_cents" | "delivered") => rows.reduce((s, x) => s + x[k], 0);
@@ -106,7 +108,7 @@ export async function impact(q: Q) {
 }
 
 export async function inventory(q: Q) {
-  const r = await q.query<{ units: number; remaining: number; allocated: number }>("select sum(units)::int units, sum(remaining)::int remaining, (select coalesce(sum(units),0)::int from allocations) allocated from lots");
+  const r = await q.query<{ units: number; remaining: number; allocated: number }>("select sum(units) units, sum(remaining) remaining, (select coalesce(sum(units),0) from allocations) allocated from lots");
   return r.rows[0];
 }
 

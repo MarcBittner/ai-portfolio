@@ -1,4 +1,4 @@
-import type { PGlite } from "@electric-sql/pglite";
+import type { Db } from "./sql.ts";
 import { approve, getLots, inventory, plan } from "./allocate.ts";
 import { openDb, reset } from "./db.ts";
 import { applyFilter, parseWithRules, type Filter } from "./search.ts";
@@ -20,7 +20,7 @@ function rng(seed: number) {
 }
 
 /** Approve a random order of proposed and over-sized allocations; the ledger must stay consistent and never break a rule. */
-export async function randomRun(db: PGlite, seed: number, gated = true): Promise<{ ok: boolean; why: string }> {
+export async function randomRun(db: Db, seed: number, gated = true): Promise<{ ok: boolean; why: string }> {
   await reset(db);
   const rand = rng(seed);
   const lots = await getLots(db);
@@ -35,7 +35,7 @@ export async function randomRun(db: PGlite, seed: number, gated = true): Promise
   return audit(db);
 }
 
-async function audit(db: PGlite): Promise<{ ok: boolean; why: string }> {
+async function audit(db: Db): Promise<{ ok: boolean; why: string }> {
   const inv = await inventory(db);
   if (inv.units - inv.remaining !== inv.allocated) return { ok: false, why: `units out ${inv.units - inv.remaining} but allocated ${inv.allocated}` };
   const over = await db.query<{ id: string }>("select l.id from lots l where l.units - l.remaining <> (select coalesce(sum(units),0) from allocations a where a.lot_id=l.id)");
@@ -44,7 +44,7 @@ async function audit(db: PGlite): Promise<{ ok: boolean; why: string }> {
   if (cap.rows.length) return { ok: false, why: `${cap.rows[0].n} is over its weekly capacity` };
   const bad = await db.query<{ n: string }>(
     `select c.name n from allocations a join lots l on l.id=a.lot_id join charities c on c.id=a.charity_id
-      where not (l.category = any(c.categories)) or (l.needs_cold and not c.cold_storage) or (l.hazmat and not c.hazmat_ok) or c.tax_exempt_until < a.delivery`,
+      where instr(',' || c.categories || ',', ',' || l.category || ',') = 0 or (l.needs_cold and not c.cold_storage) or (l.hazmat and not c.hazmat_ok) or c.tax_exempt_until < a.delivery`,
   );
   return bad.rows.length ? { ok: false, why: `a rule was broken for ${bad.rows[0].n}` } : { ok: true, why: "consistent" };
 }
