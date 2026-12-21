@@ -5198,5 +5198,10 @@
     "name": "gpu-node-pool-drain-planner",
     "tag": "Patching a mixed GPU fleet without downtime: which nodes can be drained together while every service keeps its PodDisruptionBudget, planned in waves with the Linux and GPU faults that trigger the work",
     "url": "https://gpu-node-pool-drain-planner-demo.tanglement.ai"
+  },
+  {
+    "name": "swarm-media-distribution-lab",
+    "tag": "Peer-to-peer distribution of large media in Rust: signed, hash-addressed pieces, DHT and tracker peer discovery, rarest-first piece selection under heavy churn, and every piece verified by the client.",
+    "url": "https://swarm-media-distribution-lab-demo.tanglement.ai"
   }
 ]

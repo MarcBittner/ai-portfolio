@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm media distribution lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:22px 28px}
+header h1{margin:0 0 6px;font-size:22px}header p{margin:0;max-width:880px;color:#d6deef}
+main{max-width:980px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px 18px;margin:14px 0}
+h2{margin:0 0 4px;font-size:17px}.sub{color:#59636e;margin:0 0 10px}
+button{background:#14213d;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer;margin:2px 6px 2px 0}
+button.alt{background:#fff;color:#14213d;border:1px solid #14213d}
+label{margin-right:12px;font-size:13px}input[type=number]{width:64px}
+pre{background:#0e1624;color:#d7e3f4;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{border-bottom:1px solid #e6e9ee;padding:5px 8px;text-align:left}
+.ok{color:#0a7d33;font-weight:600}.no{color:#b3261e;font-weight:600}
+svg{width:100%;height:170px;background:#fbfcfd;border:1px solid #e6e9ee;border-radius:6px}
+.verdict{margin:8px 0;padding:8px 10px;border-left:4px solid #14213d;background:#eef2fa}
+</style></head><body>
+<header><h1>Swarm media distribution lab</h1>
+<p>A large video has to stay available when the server that first hosted it goes away. This lab publishes a file as signed, hash-addressed pieces, finds peers with a Kademlia DHT and a tracker, shares the pieces with rarest-first selection under heavy peer churn, and rejects any piece or manifest that is not exactly what the author signed. Everything runs in Rust, in this container, on real SHA-256 and Ed25519.</p></header>
+<main>
+<section id="s1"><h2>1. Publish: content-addressed and signed</h2>
+<p class="sub">The file is cut into 4 KiB pieces. Each piece is named by its hash; the author signs the root over the piece list. The magnet link carries the root and the author key, so any server or peer can be checked.</p>
+<button id="b1">Publish a 256 KiB recording</button><div id="o1"></div></section>
+
+<section id="s2"><h2>2. Find peers: DHT lookup with offline nodes</h2>
+<p class="sub">Twelve peers announce the file to the nodes whose ids are closest to its root (XOR distance, k=8). A new node then looks it up in rounds of three queries.</p>
+<label>nodes <input id="dn" type="number" value="150"></label><label>offline % <input id="doff" type="number" value="30"></label>
+<button id="b2">Run lookup</button><div id="o2"></div></section>
+
+<section id="s3"><h2>3. Share the pieces: rarest-first against sequential</h2>
+<p class="sub">Sixty peers download from each other, two uploads per peer per tick, with peers dropping off and returning. Both piece-selection strategies run on the same swarm. The starting values are harsh: the original seeds leave at tick 12 and the independent mirrors are gone at tick 20, so the file lives only in the swarm.</p>
+<label>peers <input id="sp" type="number" value="60"></label><label>churn % <input id="sc" type="number" value="15"></label>
+<label>corrupt peers % <input id="sx" type="number" value="10"></label><label>seeds leave at tick <input id="sl" type="number" value="12"></label>
+<label>mirrors down at tick <input id="sm" type="number" value="20"></label>
+<button id="b3">Run both strategies</button><div id="o3"></div></section>
+
+<section id="s4"><h2>4. Attack it: nothing unsigned gets in</h2>
+<p class="sub">Six tampering attempts against a manifest or a piece. Each one has to be refused with a reason.</p>
+<button id="b4">Try the attacks</button><div id="o4"></div></section>
+
+<section id="s5"><h2>5. Independent servers: take them down</h2>
+<p class="sub">Three servers hold the same signed file. The client verifies every piece against the same root, whichever server answers.</p>
+<button class="alt" data-d="" data-b="">All three up</button><button class="alt" data-d="1,2" data-b="">Two servers down</button>
+<button class="alt" data-d="" data-b="1">Server 1 lies</button><button class="alt" data-d="1,2,3" data-b="">All down</button><div id="o5"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const j=async u=>(await fetch(u)).json();
+const tag=(b,t,f)=>`<span class="${b?'ok':'no'}">${b?t:f}</span>`;
+const kv=o=>'<table>'+Object.entries(o).map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')+'</table>';
+$('b1').onclick=async()=>{const r=await j('/api/manifest');const m=r.manifest;
+ $('o1').innerHTML=`<div class="verdict">Signature and root verify: ${tag(r.verifies,'yes','NO')}. ${m.pieces} pieces of ${m.piece_bytes} bytes.</div>`+kv({name:m.name,'root (sha-256)':m.root_sha256.slice(0,32)+'…','author key (ed25519)':m.author_ed25519.slice(0,32)+'…',signature:m.signature.slice(0,32)+'…',magnet:'<code style="word-break:break-all">'+m.magnet.slice(0,110)+'…</code>'});};
+$('b2').onclick=async()=>{const r=await j(`/api/dht?nodes=${$('dn').value}&offline_pct=${$('doff').value}`);
+ $('o2').innerHTML=`<div class="verdict">Found ${r.peers_returned.length} announced peers (${r.peers_returned_online} online) in ${r.lookup_rounds} rounds, ${r.nodes_queried} nodes queried, ${r.timeouts_from_offline_nodes} timeouts from offline nodes.</div>`+
+ '<table><tr><th>closest nodes to the root</th><th>id</th><th>state</th></tr>'+r.closest_nodes.map(n=>`<tr><td>node ${n.node}</td><td>${n.id}…</td><td>${tag(n.online,'online','offline')}</td></tr>`).join('')+'</table>';};
+function chart(a,b){const W=900,H=150,mx=Math.max(a.length,b.length,2);
+ const path=(c,col)=>`<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${c.map((v,i)=>`${10+i*(W-20)/(mx-1)},${H-6-v*(H-16)/100}`).join(' ')}"/>`;
+ return `<svg viewBox="0 0 ${W} ${H+16}">${path(b,'#c2410c')}${path(a,'#14213d')}<text x="12" y="14" font-size="12" fill="#14213d">navy: rarest-first</text><text x="150" y="14" font-size="12" fill="#c2410c">orange: sequential</text><text x="${W-90}" y="${H+12}" font-size="11" fill="#59636e">ticks → ${mx}</text></svg>`;}
+$('b3').onclick=async()=>{$('o3').textContent='running…';
+ const r=await j(`/api/swarm?peers=${$('sp').value}&churn_pct=${$('sc').value}&corrupt_pct=${$('sx').value}&seeds_leave=${$('sl').value}&mirrors_down=${$('sm').value}`);
+ const a=r.rarest_first,b=r.sequential,row=(l,k)=>`<tr><td>${l}</td><td>${a[k]??'never'}</td><td>${b[k]??'never'}</td></tr>`;
+ $('o3').innerHTML=`<div class="verdict">${a.completed} of ${a.leechers} peers finished with rarest-first; ${b.completed} of ${b.leechers} with sequential. ${a.pieces_rejected} corrupt pieces were refused by hash.</div>`+chart(a.completion_curve,b.completion_curve)+
+ '<table><tr><th></th><th>rarest-first</th><th>sequential</th></tr>'+row('peers finished','completed')+row('median ticks to finish','median_ticks')+row('90th percentile ticks','p90_ticks')+row('pieces refused (bad hash)','pieces_rejected')+row('pieces from peers','pieces_from_peers')+row('pieces from mirrors','pieces_from_mirrors')+row('peers found by DHT','neighbors_from_dht')+row('peers found by tracker','neighbors_from_tracker')+row('avg DHT rounds per lookup','avg_dht_rounds')+
+ `<tr><td>fewest copies of any piece, last tick</td><td>${a.rarest_piece_copies.slice(-1)[0]}</td><td>${b.rarest_piece_copies.slice(-1)[0]}</td></tr></table>`;};
+$('b4').onclick=async()=>{const r=await j('/api/attack');
+ $('o4').innerHTML='<table><tr><th>attempt</th><th>what was done</th><th>result</th><th>reason</th></tr>'+r.results.map(x=>`<tr><td>${x.attack}</td><td>${x.what}</td><td>${tag(x.accepted,'accepted','refused')}</td><td>${x.reason}</td></tr>`).join('')+'</table>';};
+document.querySelectorAll('#s5 button').forEach(b=>b.onclick=async()=>{const r=await j(`/api/servers?down=${b.dataset.d}${b.dataset.b?'&bad='+b.dataset.b:''}`);
+ $('o5').innerHTML=`<div class="verdict">${r.pieces_verified} of ${r.pieces} pieces verified: ${tag(r.complete,'file complete','file NOT complete')}${r.missing_pieces.length?' — '+r.missing_pieces.length+' pieces have no server left':''}.</div>`+
+ '<table><tr><th>server</th><th>state</th><th>pieces served</th><th>pieces refused</th></tr>'+r.per_server.map(s=>`<tr><td>${s.server}</td><td>${s.down?'<span class="no">down</span>':s.serving_corrupt_data?'<span class="no">serving corrupt data</span>':'<span class="ok">up</span>'}</td><td>${s.pieces_served}</td><td>${s.pieces_rejected}</td></tr>`).join('')+'</table>';});
+</script></body></html>

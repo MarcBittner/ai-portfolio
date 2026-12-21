@@ -1,0 +1,25 @@
+[package]
+name = "swarm-media-distribution-lab"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "swarmlab"
+path = "src/lib.rs"
+
+[[bin]]
+name = "swarm-media-distribution-lab"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ed25519-dalek = "2"
+hex = "0.4"
+
+[profile.release]
+opt-level = 3

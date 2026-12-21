@@ -2342,3 +2342,15 @@ jobs:
       - run: go vet ./...
       - run: go test -race ./...
       - run: go run ./cmd/vrec eval
+
+  swarm-media-distribution-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/swarm-media-distribution-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: projects/swarm-media-distribution-lab }
+      - run: cargo test --release
