@@ -178,7 +178,7 @@ def walk_example(browser, demo, url, idx, label, run, out):
     page.set_default_timeout(300_000)
     shot = f"{demo}-{idx + 1}-{slug(label)}.png"
     try:
-        page.goto(url + "/", wait_until="networkidle", timeout=STEP_MS)
+        page.goto(url + "/", wait_until="load" if demo == "regulated-release-pipeline-desk" else "networkidle", timeout=STEP_MS)
         sels, base, wait_done, status_sel = run(page)
         wait_done()
         page.wait_for_timeout(500)
