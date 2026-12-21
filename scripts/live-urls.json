@@ -1025,5 +1025,7 @@
  "swarm-media-distribution-lab": "https://swarm-media-distribution-lab-demo.tanglement.ai",
  "driving-longtail-slice-trainer": "https://driving-longtail-slice-trainer-demo.tanglement.ai",
  "tsdb-compaction-lab": "https://tsdb-compaction-lab-demo.tanglement.ai",
- "encoding-incident-handover-desk": "https://encoding-incident-handover-desk-demo.tanglement.ai"
+ "encoding-incident-handover-desk": "https://encoding-incident-handover-desk-demo.tanglement.ai",
+ "cross-border-order-sync-dlq-desk": "https://cross-border-order-sync-dlq-desk-demo.tanglement.ai",
+ "hospital-ops-assistant-workbench": "https://hospital-ops-assistant-workbench-demo.tanglement.ai"
 }
