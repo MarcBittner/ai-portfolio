@@ -5363,5 +5363,10 @@
     "name": "payroll-batch-ledger-guard",
     "tag": "A payroll payment backend where a wrong cent is an incident. It checks an ACH credit file before anything is written, accepts a batch once however often the client retries, keeps a double-entry ledger through settlement and returns, and runs invariant checks that are shown failing on deliberately broken copies.",
     "url": "https://payroll-batch-ledger-guard-demo.tanglement.ai"
+  },
+  {
+    "name": "mesh-fleet-console-go",
+    "tag": "A small mesh-networking control plane: a versioned Go REST API for peers, links and routes with idempotent writes, the customer console built on it, and a planner that turns a product requirement into an API, console and test checklist.",
+    "url": "https://mesh-fleet-console-go-demo.tanglement.ai"
   }
 ]
