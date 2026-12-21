@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU node pool drain planner</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.high{color:var(--bad)}.med{color:var(--warn)}.info{color:var(--acc)}.okc{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+pre{background:#10151c;color:#d7e0ea;padding:10px;border-radius:6px;overflow:auto;font-size:12px}
+.bar{height:10px;background:#e6e9ee;border-radius:5px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--acc)}
+</style>
+</head>
+<body>
+<header><h1>GPU node pool drain planner</h1>
+<p>Patching a 22-node GPU fleet (k3s racks plus Kubernetes in two clouds) without taking inference down: which nodes can be cordoned and drained together while every service keeps its PodDisruptionBudget? Synthetic fleet, nothing real is touched.</p></header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tabs=[["drain","Rolling drain"],["place","Placement"],["fleet","Fleet"],["spot","Spot reclaim"],["audit","Node audit"],["log","Audit log"]];
+let cur="drain";
+async function j(u,o){const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d}
+function post(u,b){return j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})})}
+function nav(){$("#tabs").innerHTML=tabs.map(([k,l])=>`<button role="tab" aria-selected="${k===cur}" data-t="${k}">${l}</button>`).join("");
+ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{cur=b.dataset.t;show()})}
+const kpi=(l,v)=>`<div class="kpi">${l}<b>${v}</b></div>`;
+const bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+function mk(m){return `<div class="kpis">${kpi("GPUs in use",m.gpus_used+" / "+m.gpus_schedulable)}${kpi("Utilization",m.utilization_pct+"%")}${kpi("Spend per hour","$"+m.spend_per_hr)}${kpi("$ per used GPU-hr","$"+m.cost_per_used_gpu_hr)}</div>`}
+async function place(){
+ const d=await j("/api/placement");const m=d.placement.metrics,b=d.baseline.metrics;
+ $("#main").innerHTML=`<p>Eight inference services, placed by priority and then by cheapest GPU-hour that fits the card memory, the region and the spot rule. The baseline is spread-by-free-capacity, as the default scheduler does, ignoring price.</p>
+ <h3>Cost-aware placement</h3>${mk(m)}<h3>Baseline (spread)</h3>${mk(b)}
+ <p><b class="okc">${d.cost_per_gpu_hr_saved_pct}% lower $ per used GPU-hr</b> than the baseline on the same workloads. Spot carries ${m.by_capacity.spot} GPUs, on-prem ${m.by_capacity["on-prem"]}, on-demand ${m.by_capacity["on-demand"]}.</p>
+ ${d.placement.unplaced.length?`<div class="card"><b>Unplaced replicas</b><ul>${d.placement.unplaced.map(u=>`<li>${u.workload} #${u.replica}: ${esc(u.reason)}</li>`).join("")}</ul></div>`:'<p class="okc">Every replica is placed.</p>'}
+ <table><tr><th>Service</th><th>Replicas</th><th>GPUs each</th><th>Min GB</th><th>Spot ok</th><th>Nodes</th><th></th></tr>
+ ${d.workloads.map(w=>`<tr><td><b>${w.id}</b><div class="note">${esc(w.note)}</div></td><td>${w.replicas}</td><td>${w.gpus_per_replica}</td><td>${w.min_vram_gb}</td><td>${w.spot_ok?"yes":"no"}</td><td class="note">${w.nodes.join(", ")}</td><td><button class="alt" data-m="${w.id}">Manifest</button></td></tr>`).join("")}</table><div id="mf"></div>`;
+ document.querySelectorAll("[data-m]").forEach(b=>b.onclick=async()=>{const r=await j("/api/manifest/"+b.dataset.m);$("#mf").innerHTML=`<h3>${r.workload} Deployment</h3><pre>${esc(r.yaml)}</pre>`})}
+async function fleet(){
+ const d=await j("/api/fleet");
+ $("#main").innerHTML=mk(d.metrics)+`<table><tr><th>Node</th><th>Region</th><th>Capacity</th><th>GPU</th><th>Runtime</th><th>Driver</th><th>Kernel</th><th>ReBAR</th><th>P2P</th><th>Disk</th><th>Used</th><th>State</th></tr>
+ ${d.nodes.map(n=>`<tr><td>${n.id}</td><td>${n.region}</td><td>${n.capacity} $${n.price_per_gpu_hr}</td><td>${n.gpus}x ${n.gpu}</td><td>${n.runtime}</td><td>${n.driver}</td><td>${n.kernel}</td><td class="${n.rebar?"":"high"}">${n.rebar?"on":"OFF"}</td><td class="${n.p2p?"":"high"}">${n.p2p?"on":"OFF"}</td><td class="${n.disk_pct>=90?"high":""}">${n.disk_pct}%</td><td>${n.used}/${n.gpus}${bar(100*n.used/n.gpus)}</td><td>${n.state}</td></tr>`).join("")}</table>`}
+async function spot(){
+ $("#main").innerHTML=`<p>Cloud B reclaims its spot nodes in <b>eu-west</b>. Run it on a copy of the fleet and see where the displaced pods go.</p><div class="row"><button class="go" id="go">Reclaim eu-west spot capacity</button><button class="alt" id="go2">Reclaim us-east spot capacity</button></div><div id="out"></div>`;
+ const run=async r=>{const d=await post("/api/preempt",{region:r});
+  $("#out").innerHTML=`<p>${d.nodes_reclaimed.length} nodes reclaimed (${d.nodes_reclaimed.join(", ")}). ${d.displaced_pods.length} pods displaced.</p><h3>Before</h3>${mk(d.before)}<h3>After rescheduling</h3>${mk(d.after)}
+  ${d.unplaced.length?`<div class="card"><b class="high">${d.unplaced.length} replicas cannot be placed</b><ul>${d.unplaced.map(u=>`<li>${u.workload} #${u.replica}: ${esc(u.reason)}</li>`).join("")}</ul></div>`:'<p class="okc">All replicas found a home.</p>'}`};
+ $("#go").onclick=()=>run("eu-west");$("#go2").onclick=()=>run("us-east")}
+async function audit(){
+ const d=await j("/api/findings");
+ $("#main").innerHTML=`<p>Linux and GPU facts read from each node. A fix is an Ansible play plus a drain and uncordon, rolled one node at a time. Nothing runs until you approve it, and a change that touches more than 25% of the fleet's GPUs is refused as one change.</p>`+
+ d.findings.map(f=>{const ap=d.approved[f.id];return `<div class="card"><span class="badge ${f.severity}">${f.severity}</span> <b>${esc(f.title)}</b>
+ <div class="note">${esc(f.cause)}</div><ul>${f.evidence.slice(0,4).map(e=>`<li><code>${esc(e)}</code></li>`).join("")}</ul>
+ <div>Blast radius: ${f.blast.nodes} nodes, ${f.blast.gpus} GPUs, ${f.blast.pct_of_fleet_gpus}% of the fleet (limit ${f.blast.limit_pct}%)</div>
+ <details><summary>Proposed change</summary><pre>${esc(f.change.ansible)}</pre><pre>${esc(f.change.kubectl)}</pre></details>
+ <div class="row"><button class="go" data-a="approve" data-id="${f.id}">Approve</button><button class="alt" data-a="canary" data-id="${f.id}">Approve canary batch</button><button class="alt" data-a="apply" data-id="${f.id}" ${ap?"":"disabled"}>Run simulated apply</button><span class="note" id="r-${f.id}">${ap?"approved: "+ap.join(", "):""}</span></div></div>`}).join("");
+ document.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const id=b.dataset.id,a=b.dataset.a;const r=$("#r-"+id);
+  try{if(a==="apply"){const x=await post(`/api/findings/${id}/apply`);r.textContent=`applied to ${x.nodes.length} nodes; utilization ${x.before.utilization_pct}% -> ${x.after.utilization_pct}%`;setTimeout(audit,1500)}
+  else{const x=await post(`/api/findings/${id}/approve`,{canary:a==="canary"});r.textContent=`approved ${x.nodes.length} nodes (${x.gpus} GPUs, ${x.pct}%)`;b.parentElement.querySelector('[data-a=apply]').disabled=false}}
+  catch(e){r.innerHTML=`<b class="high">Refused: ${esc(e.message)}</b>`;if(a==="apply")r.innerHTML=`<b class="high">Refused: ${esc(e.message)}</b>`}})}
+async function logp(){const d=await j("/api/log");
+ $("#main").innerHTML=d.log.length?`<table><tr><th>#</th><th>Event</th><th>Change</th><th>Nodes</th></tr>${d.log.map((l,i)=>`<tr><td>${i+1}</td><td>${l.event}</td><td>${l.finding}</td><td>${l.nodes.join(", ")}</td></tr>`).join("")}</table>`:'<p class="dim">Nothing approved or applied yet.</p>';
+ $("#main").innerHTML+=`<p><button class="alt" id="rs">Reset fleet</button></p>`;$("#rs").onclick=async()=>{await post("/api/reset");logp()}}
+let scope="fixes";
+async function drain(){const d=await j("/api/waves?scope="+scope);const b=d.one_big_batch;
+ $("#main").innerHTML=`<div class="row">${[["fixes","Nodes with open findings"],["h100","H100 pool"],["onprem","All on-prem racks"]].map(([k,l])=>`<button class="${k===scope?"go":"alt"}" data-s="${k}">${l}</button>`).join("")}</div>
+ <p>Maintenance scope: <b>${esc(d.scope)}</b>, ${d.requested} nodes. Draining them all at once is <b class="${b.safe?"okc":"high"}">${b.safe?"safe":"unsafe"}</b>${b.safe?"":`: ${b.violations.map(esc).join(", ")} would drop below its PodDisruptionBudget`}.</p>
+ ${b.safe?"":`<table><tr><th>Service</th><th>Running before</th><th>After one big drain</th><th>minAvailable</th></tr>${b.workloads.filter(r=>!r.ok).map(r=>`<tr><td>${esc(r.workload)}</td><td>${r.before}</td><td class="high">${r.after}</td><td>${r.min_available}</td></tr>`).join("")}</table><p class="note">${b.workloads.filter(r=>!r.ok).map(r=>esc(r.reason)).join("; ")}</p>`}
+ <h3>Planned waves (nodes drained one wave at a time, each checked against every PDB)</h3>
+ ${d.waves.map(w=>`<div class="card"><b>Wave ${w.wave}</b> <span class="badge ${w.safe?"okc":"high"}">${w.safe?"PDB-safe":"unsafe"}</span> ${w.nodes.map(esc).join(", ")}
+ <div class="note">${w.evicted} pods rescheduled, fleet utilization ${w.utilization_pct}% while drained</div><details><summary>Commands</summary><pre>${esc(w.commands)}</pre></details></div>`).join("")}
+ ${d.refused.length?`<p class="high">Refused (would breach a budget on its own): ${d.refused.map(esc).join(", ")}</p>`:""}
+ <h3>PodDisruptionBudgets</h3><div id="pdb" class="note">loading</div>`;
+ document.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{scope=x.dataset.s;drain()});
+ const p=await j("/api/pdb");$("#pdb").innerHTML=`<table><tr><th>Service</th><th>Replicas</th><th>minAvailable</th></tr>${p.pdbs.map(x=>`<tr><td>${esc(x.workload)}</td><td>${x.replicas}</td><td>${x.min_available}</td></tr>`).join("")}</table>`}
+function show(){nav();({drain,place,fleet,spot,audit,log:logp})[cur]()}
+show();
+</script>
+</body>
+</html>
