@@ -2,7 +2,7 @@
 
 Scan an old ColdFusion and SQL Server application for card and health data, port one piece at a time to Node/TypeScript on Postgres, and schedule the cutovers so nothing moves during Open Enrollment.
 
-**Live:** https://legacy-cfml-strangler-planner.demo.tanglement.ai (synthetic estate, no sign-in)
+Synthetic estate, no sign-in.
 
 ## Try this (about three minutes)
 

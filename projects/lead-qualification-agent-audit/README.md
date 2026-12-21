@@ -2,7 +2,7 @@
 
 An AI agent reads a homeowner's inquiry and decides whether it is a fit for a sale-leaseback program: qualify, decline, ask for a missing fact, or hand to a person. This demo replays that agent through the failures LLM agents actually hit in production, and shows what a guarded agent does differently from one that simply believes the model.
 
-**Live:** https://lead-qualification-agent-audit.demo.tanglement.ai (synthetic inquiries, no sign-in)
+Synthetic inquiries, no sign-in.
 
 ## Try this (about three minutes)
 

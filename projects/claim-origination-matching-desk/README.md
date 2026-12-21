@@ -2,8 +2,6 @@
 
 **An agent that turns incident notices into reviewable case files, and matches people to the claims they are owed using only the data sources they have permitted.** Code decides; the model writes the memo and the plain-language summary; code checks what the model wrote; a human approves every case.
 
-Live demo: https://claim-origination-matching-desk.demo.tanglement.ai
-
 ## What it shows
 
 - **Origination.** A data-breach notice, a tracking-pixel disclosure or a price-fixing report goes in. Out comes a case file: the extracted facts, the legal authorities that apply, a scored list of reasons, a size estimate and a verdict (refer, ask for more facts, or decline). Declines and information requests never reach the model.

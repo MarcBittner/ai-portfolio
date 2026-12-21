@@ -2,7 +2,7 @@
 
 A people-and-payments platform that relies on outside providers (payroll, benefits, bank payouts) has to turn their messy event streams into one trustworthy ledger. This demo is that layer. It plans a hire across the providers, absorbs a scripted day of provider traffic, finds the mismatches against the company's own ledger, and lets a model propose fixes that code checks before a person approves them.
 
-**Live:** https://provider-event-orchestrator.demo.tanglement.ai (always on; made-up providers, amounts and people, no sign-in).
+Always on; made-up providers, amounts and people, no sign-in.
 
 ## Try it in three minutes
 

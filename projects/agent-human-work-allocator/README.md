@@ -4,8 +4,6 @@ An engineering head running a team that works with coding agents has one scarce 
 
 Nothing here is real data.
 
-**Live:** https://agent-human-work-allocator.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. **Allocation** opens on the base plan: 11 of 14 items committed, 268 of 270 engineer hours used. The limit is engineer hours (review and rework), not agent runs. Three items touch health data and are people-only, because no agent workspace is approved for it.

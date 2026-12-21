@@ -592,7 +592,7 @@
   {
     "name": "state-id-program-architect",
     "tag": "A senior engineer's first deliverable for a state digital identity program: checks design choices against statute, budget and schedule, finds the cheapest design that works, and briefs the director.",
-    "url": "https://state-id-program-architect.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "credential-issuance-review",
@@ -1302,7 +1302,7 @@
   {
     "name": "order-agent-harness",
     "tag": "Multi-agent order intake over MCP tool servers: scoped tools, schema and injection checks, manager-only approvals, audit trace and a 20-case eval gate.",
-    "url": "https://order-agent-harness.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "canary-release-judge",
@@ -1312,7 +1312,7 @@
   {
     "name": "time-entry-pipeline",
     "tag": "A lawyer's day of raw activity becomes reviewable six-minute time entries: code attributes matters and rounds, a model words each entry and is checked, ambiguous events go to review, labelled eval with a regression gate.",
-    "url": "https://time-entry-pipeline.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "bank-release-safety-desk",
@@ -1377,7 +1377,7 @@
   {
     "name": "bitemporal-market-data-lake",
     "tag": "Point-in-time market-data lake: three vendor feeds with restatements, late rows, schema drift and outages; as-of SQL, split and delisting handling, role-gated AI query planner checked by code",
-    "url": "https://bitemporal-market-data-lake.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "pulumi-preview-risk-reviewer",
@@ -1397,7 +1397,7 @@
   {
     "name": "draw-request-work-verifier",
     "tag": "Checks a construction loan draw request against the inspector's free-text field report. Code reads percents and fractions and computes every amount; the model only buckets vague wording into a fixed list; releasing over a block needs a written reason and is audited. React front end, SQL ledger.",
-    "url": "https://draw-request-work-verifier.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "inbox-action-agent",
@@ -1457,7 +1457,7 @@
   {
     "name": "grounded-application-writer",
     "tag": "Tailored application drafts where every sentence cites one background fact: requirements mapped to proof or left as gaps, a claim checker that rejects invented numbers and claims, a per-visitor credit meter and a gated eval (FastAPI).",
-    "url": "https://grounded-application-writer.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "detection-library-assistant",
@@ -1467,7 +1467,7 @@
   {
     "name": "wellness-plan-claims-desk",
     "tag": "Veterinary wellness-plan claims desk: a model maps messy invoice lines to plan benefits, integer-cents code adjudicates (allowance, yearly limit, discount, payment grace), staff approve, idempotent ledger; eval gate counts coverage granted in error (TypeScript, Node).",
-    "url": "https://wellness-plan-claims-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "point-of-injury-data-relay",
@@ -1517,7 +1517,7 @@
   {
     "name": "legacy-cfml-strangler-planner",
     "tag": "Scans ColdFusion and SQL Server modules for card and health data, ports one slice to Node/TypeScript on Postgres with the card columns replaced by a processor token, and schedules cutovers around the Open Enrollment freeze; a model writes the query statement and a readiness note, and code rejects unsafe SQL, sensitive fields, invented ids or numbers",
-    "url": "https://legacy-cfml-strangler-planner.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "agent-platform-sdk",
@@ -1537,7 +1537,7 @@
   {
     "name": "service-resolution-copilot",
     "tag": "Ticket resolution RAG: hybrid retrieval eval, verified citations, abstain/escalate, PII redaction, approval gate",
-    "url": "https://service-resolution-copilot.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "payment-requirements-to-graphql-spec",
@@ -1562,7 +1562,7 @@
   {
     "name": "scoring-pipeline-diligence-desk",
     "tag": "Technical review of a fragile creator momentum-scoring job: real crash clusters, computed risk register, hardened rerun judged on property tests and rank agreement with a clean feed, investor talking points with ids and numbers checked by code; eval gate over seven seeded defects (Python, FastAPI).",
-    "url": "https://scoring-pipeline-diligence-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "booking-change-safety-gate",
@@ -1607,7 +1607,7 @@
   {
     "name": "agent-human-work-allocator",
     "tag": "Allocates a sprint's work between engineers and coding agents under review-hour limits and data-class controls (PHI, NPI): blocks unsafe agent assignments, reports saving net of review and rework, model sorts requests and drafts a board note that code checks",
-    "url": "https://agent-human-work-allocator.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "agent-action-trace-auditor",
@@ -1622,7 +1622,7 @@
   {
     "name": "claim-origination-matching-desk",
     "tag": "Incident notices become scored, cited case files for human review; people are matched to open claims only through data sources they permit, with an access log, an eval gate against a baseline and a cost panel.",
-    "url": "https://claim-origination-matching-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "video-pipeline-search-lab",
@@ -1652,7 +1652,7 @@
   {
     "name": "pharma-feed-incident-desk",
     "tag": "Support desk for specialty pharmacy, hub and payer data feeds: code validates schema drift, volume, NDC and date quality, duplicates and PHI in free text, then sets severity, owner and SLA; the model drafts the customer update from computed facts and code rejects invented numbers; 30-day SLA and recurring-cause metrics with permanent-fix candidates.",
-    "url": "https://pharma-feed-incident-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "monitoring-miss-replay-desk",
@@ -1662,7 +1662,7 @@
   {
     "name": "lead-qualification-agent-audit",
     "tag": "An AI lead-qualification agent for a sale-leaseback business, replayed through the failures LLM agents hit in production (invented fields, injected instructions, PII echo, malformed output, wrong arithmetic, provider outage): a naive agent and a guarded one run side by side on the same model output, with a per-class eval and one declared gap.",
-    "url": "https://lead-qualification-agent-audit.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "health-center-equity-analytics",
@@ -1682,7 +1682,7 @@
   {
     "name": "sponsor-saas-soc2-readiness-desk",
     "tag": "Enterprise-readiness review of a multi-tenant sponsorship-analytics SaaS: live probes (cross-tenant queries, audit-log replay, restore test, malformed partner rows, forecast backtest) mapped to SOC 2 criteria, a computed risk register, and a security questionnaire answered from the evidence with code-validated ids and numbers (Python, FastAPI).",
-    "url": "https://sponsor-saas-soc2-readiness-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "payer-call-agent-desk",
@@ -1697,7 +1697,7 @@
   {
     "name": "dataroom-claim-checker",
     "tag": "Opens a messy deal data room with unknown file layouts, checks every management claim with deterministic, source-traced numbers (confirmed, contradicted, needs review, no data), names the definition that explains a wrong figure, and gates changes with a per-class eval.",
-    "url": "https://dataroom-claim-checker.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "embedded-analytics-sdk",
@@ -1712,7 +1712,7 @@
   {
     "name": "provider-event-orchestrator",
     "tag": "Plans a hire across payroll, benefits and bank providers, absorbs a scripted day of messy provider events (duplicates, out-of-order, outage, injected memo), finds ledger mismatches, and has a model propose fixes that code checks before a person approves, with a hash-chained audit trail (Java).",
-    "url": "https://provider-event-orchestrator.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "repeat-incident-review-desk",
@@ -4307,7 +4307,7 @@
   {
     "name": "marketing-analytics-agent-eval-ts",
     "tag": "A TypeScript data agent for marketing analytics with a plan allow-list, a second execution path, cheapest-first model escalation, and an eval bench that blocks a cheaper model that silently gets answers wrong.",
-    "url": "https://marketing-analytics-agent-eval-ts-demo.tanglement.dev"
+    "url": ""
   },
   {
     "name": "agent-platform-router-ts",

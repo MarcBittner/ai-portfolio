@@ -2,8 +2,6 @@
 
 **A TypeScript data agent for marketing analytics, plus a bench that decides which LLM may run it.** Ask about customers, revenue or campaign conversion in plain English. A model proposes a structured query plan; code checks the plan, runs it, recomputes it with a second code path, and writes the answer sentence itself. A separate bench scores four model candidates on 24 labelled questions and blocks a cheaper model that would quietly get answers wrong.
 
-**Live demo:** https://marketing-analytics-agent-eval-ts-demo.tanglement.dev
-
 ## Try it (about 3 minutes)
 
 1. Press **Clean question**. The agent answers "how many opted-in customers per region". Below the answer you see which model was tried, what each check said, and the time per stage.

@@ -2,7 +2,7 @@
 
 What a senior engineer brings to a state agency that wants to issue digital identity credentials, as a working tool. A state has requirements from statute and policy (no tracking of where a licence is shown, works with no signal, meets the accessibility standard), a funded budget and a go-live date. This tool takes the design choices (credential format, wallet, revocation, how the old records system is connected, where it is hosted, how keys are held), checks every requirement, the budget and the schedule, finds the cheapest design that works, and says what it costs to close the gap when none does. It then drafts the director's briefing and answers the questions an executive would ask. The code decides every verdict and number; an AI only words them, and its numbers are checked.
 
-**Live:** https://state-id-program-architect.demo.tanglement.ai · Three fictional agencies, synthetic figures.
+Three fictional agencies, synthetic figures.
 
 ## Try this (about 3 minutes)
 

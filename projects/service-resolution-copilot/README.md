@@ -4,7 +4,7 @@ A support ticket comes in. The copilot finds the closest cases that were resolve
 
 Everything is fictional: six products (chillers, label printers, scanners, UPS units, valve controllers, gateways), 24 resolved cases and 24 test tickets.
 
-**Live:** https://service-resolution-copilot.demo.tanglement.ai (the reply text comes from the shared free model gateway and is labelled with the tier that wrote it).
+The reply text comes from the shared free model gateway and is labelled with the tier that wrote it.
 
 ## Try this (about three minutes)
 

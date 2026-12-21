@@ -2,7 +2,7 @@
 
 A ranking job scores creators with a "momentum" number. It crashes, it ranks the wrong people, and it was patched by hand. This is the review a fractional technical lead runs in the first two weeks: find what crashes, rank the risks, harden the job, show the before and after, and write the talking points a founder can use with investors.
 
-**Live:** https://scoring-pipeline-diligence-desk.demo.tanglement.ai (synthetic creators only).
+Synthetic creators only.
 
 ## Try this (about 3 minutes)
 

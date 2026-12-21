@@ -2,7 +2,7 @@
 
 A sponsorship-analytics product is being spun out as its own SaaS company, and its first enterprise prospect has sent a security questionnaire. This is the review a fractional technical lead runs in the first two weeks: probe the system, map what the probes find to SOC 2 criteria, rank the risks into a 30/60/90 plan, and answer the questionnaire only from the evidence.
 
-**Live:** https://sponsor-saas-soc2-readiness-desk.demo.tanglement.ai (a synthetic multi-tenant system; no real data).
+A synthetic multi-tenant system; no real data.
 
 ## Try this (about 3 minutes)
 

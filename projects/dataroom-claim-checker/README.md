@@ -4,8 +4,6 @@ An agent that opens a deal data room it has never seen, works out what each file
 
 The room is synthetic and deliberately messy: a billing export with dollar signs, bracketed negatives, mixed date styles, a duplicated row, a footer total and an impossible month; a wide P&L with one column per quarter; a JSON account list that spells company names differently; a tab-separated receivables list with one unreadable amount; and a deck of nine claims.
 
-**Live:** https://dataroom-claim-checker.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. **Show what ingestion did.** Each file is read without being told its layout. The billing column holding customer names is called "Entity", which is not a name the reader knows; it is found by elimination and says so. Three rows are set aside with reasons, one duplicate is collapsed.

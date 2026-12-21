@@ -2,7 +2,7 @@
 
 A check for construction loan draws. A borrower asks for money against work done, claiming a percent complete on each budget line. The inspector's field report is free text. This tool works out what the report actually supports, holds back what it does not, and writes every release to an audit log. Code decides the money. The model has one small job: turning vague wording ("about half done", "just started") into a number from a fixed list.
 
-**Live:** https://draw-request-work-verifier.demo.tanglement.ai (synthetic data only).
+Synthetic data only.
 
 ## Try this (about 3 minutes)
 

@@ -6,7 +6,7 @@
 
 A small multi-agent system that takes a wholesale order from an email or a spreadsheet, works it through a chain of agents that use business tools (stock, customers, licences, credit, mail, calendar), and then stops and waits for a person before anything is written. The tools are real MCP servers speaking JSON-RPC; the point of the project is the harness around them: who may call what, what happens to hostile input, and how you know it still behaves after a change.
 
-**Live:** https://order-agent-harness.demo.tanglement.ai (synthetic data only).
+Synthetic data only.
 
 ## Try this (about 3 minutes)
 
