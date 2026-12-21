@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chronic-care agent API</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430;background:#f7f8fa}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#556;margin:0 0 14px}
+.card{background:#fff;border:1px solid #dde;border-radius:8px;padding:12px 14px;margin:10px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:6px;cursor:pointer;margin:2px}
+button.alt{background:#fff;color:#2a5bd7}button:disabled{opacity:.4}
+.urgent{color:#b00020;font-weight:600}.routine{color:#8a5a00}.ok{color:#0a7a3c}
+pre{background:#10151c;color:#d6e2f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:220px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eee;padding:4px 6px;text-align:left;font-size:13px}
+.step{font-weight:600;color:#2a5bd7}
+</style></head><body>
+<h1>Chronic-care agent API</h1>
+<p class="sub">A physician-supervised agent needs a backend that can be trusted when the data is messy. Try the path: pull a patient's FHIR data from a flaky outside service, let code decide what is urgent, let a model draft the message, and make a clinician sign off. API docs: <a href="/docs">/docs</a> · metrics: <a href="/metrics">/metrics</a></p>
+<div class="card"><span class="step">1 · Pick a patient and sync from the third-party FHIR service</span>
+<div id="pts"></div><div id="sync"></div></div>
+<div class="card"><span class="step">2 · Draft the check-in message</span> (safety rules in code; model text is checked before it is kept)
+<div><button id="draft" disabled>Draft message</button></div><div id="drafted"></div></div>
+<div class="card"><span class="step">3 · Clinician review</span>
+<div id="reviews">nothing pending</div></div>
+<div class="card"><span class="step">Audit trail and request log</span> <button class="alt" id="ref">refresh</button><pre id="ev"></pre></div>
+<script>
+let cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,o){const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b}
+async function load(){const p=await j('/api/patients');$('pts').innerHTML=p.map(x=>`<button class="alt" data-id="${x.id}">${esc(x.name)} · ${esc(x.condition)}</button>`).join('');
+ document.querySelectorAll('#pts button').forEach(b=>b.onclick=()=>sync(b.dataset.id))}
+async function sync(id){cur=id;$('sync').innerHTML='syncing…';
+ try{const d=await j(`/api/patients/${id}/sync`,{method:'POST'});
+ const fl=d.flags.length?d.flags.map(f=>`<div class="${f.severity}">${f.severity.toUpperCase()}: ${esc(f.code)} — ${esc(f.detail)}</div>`).join(''):'<div class="ok">No flags: readings in range</div>';
+ $('sync').innerHTML=`<p>Upstream answered after <b>${d.attempts}</b> attempt(s)${d.retry_log.length?' ('+esc(d.retry_log.join('; '))+')':''}. Accepted <b>${d.readings.length}</b> readings, held back <b>${d.quarantined.length}</b>.</p>${fl}`+
+ (d.quarantined.length?'<table><tr><th>held back</th><th>why</th></tr>'+d.quarantined.map(q=>`<tr><td>${esc(q.resource_id)}</td><td>${esc(q.reasons.join('; '))}</td></tr>`).join('')+'</table>':'');
+ $('draft').disabled=false}catch(e){$('sync').innerHTML=`<span class="urgent">${esc(e.message)}</span>`}
+ events()}
+$('draft').onclick=async()=>{$('drafted').innerHTML='drafting…';try{await j(`/api/patients/${cur}/draft`,{method:'POST'});$('drafted').innerHTML='drafted: see review queue below';await reviews()}catch(e){$('drafted').innerHTML=esc(e.message)};events()}
+async function reviews(){const r=await j('/api/reviews');if(!r.length)return;
+ $('reviews').innerHTML=r.slice().reverse().map(v=>`<div class="card"><b>#${v.id} · ${esc(v.patient_id)}</b> ${v.urgent?'<span class="urgent">URGENT: routed to a physician</span>':''} · <i>${esc(v.status)}</i>${v.reviewer?' by '+esc(v.reviewer):''}
+ <p>${esc(v.final_text||v.draft.text)}</p><small>source: ${v.draft.source==='model'?'model ('+esc(v.draft.label||'')+')':'safe template'}${v.draft.problems.length?' — '+esc(v.draft.problems.join('; ')):''}</small>
+ ${v.status==='pending'?`<div><button data-a="approve" data-id="${v.id}">Approve</button><button class="alt" data-a="reject" data-id="${v.id}">Reject</button><button class="alt" data-a="unsafe" data-id="${v.id}">Edit to add “double the dose”</button></div>`:''}</div>`).join('');
+ document.querySelectorAll('#reviews button').forEach(b=>b.onclick=()=>decide(b.dataset.id,b.dataset.a))}
+async function decide(id,a){const body=a==='unsafe'?{action:'edit',reviewer:'Dr. Lee',text:'Please double the dose tonight.'}:{action:a,reviewer:'Dr. Lee'};
+ try{await j(`/api/reviews/${id}/decision`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})}catch(e){alert('Blocked by the safety check: '+e.message)}
+ await reviews();events()}
+async function events(){const e=await j('/api/events');$('ev').textContent=e.map(x=>JSON.stringify(x)).join('\n')}
+$('ref').onclick=events;load();events();
+</script></body></html>
