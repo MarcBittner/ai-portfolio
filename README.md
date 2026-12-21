@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1070](https://img.shields.io/badge/projects-1070-blueviolet)](#live-demos)
+[![Projects: 1071](https://img.shields.io/badge/projects-1071-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). All 1048 demos run as **[live demos](#live-demos)**;
@@ -1227,6 +1227,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1039 | **player-account-integration-hub** | Player signup routed through identity, AML, geolocation, self-exclusion and messaging services: per-service owner, contract check and latency budget, plus a ship / needs review / blocked check on stakeholder change requests. | FastAPI · UI | [open ↗](https://player-account-integration-hub-demo.tanglement.ai) | [README](projects/player-account-integration-hub/README.md) |
 | 1040 | **multisource-supplier-ingest-api** | A supplier-data ingestion API: three source shapes, one record type, row checks with a quarantine threshold, a partitioned log with crash-safe replay, and customer-scoped queries. | FastAPI · UI | [open ↗](https://multisource-supplier-ingest-api-demo.tanglement.ai) | [README](projects/multisource-supplier-ingest-api/README.md) |
 | 1041 | **returns-event-pipeline** | Drop-off kiosks, carriers, warehouses and refunds each report pieces of a return, repeating themselves and arriving late. A Go service applies every event exactly once, rebuilds each return's status, flags returns that stopped moving and rolls up the numbers, with the PostgreSQL schema and queries beside it. | Go · UI | [open ↗](https://returns-event-pipeline-demo.tanglement.ai) | [README](projects/returns-event-pipeline/README.md) |
+| 1042 | **ai-automation-change-control-desk** | Release gate for AI and automation solutions: approvals, tests, evaluation score, monitoring and rollback checked in code, a change-window plan against board slots and support hours, a checked note to the board, and production health. | Python · UI | [open ↗](https://ai-automation-change-control-desk-demo.tanglement.ai) | [README](projects/ai-automation-change-control-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

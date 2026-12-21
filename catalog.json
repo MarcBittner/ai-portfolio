@@ -5273,5 +5273,10 @@
     "name": "returns-event-pipeline",
     "tag": "Drop-off kiosks, carriers, warehouses and refunds each report pieces of a return, repeating themselves and arriving late. A Go service applies every event exactly once, rebuilds each return's status, flags returns that stopped moving and rolls up the numbers, with the PostgreSQL schema and queries beside it.",
     "url": "https://returns-event-pipeline-demo.tanglement.ai"
+  },
+  {
+    "name": "ai-automation-change-control-desk",
+    "tag": "Release gate for AI and automation solutions: approvals, tests, evaluation score, monitoring and rollback checked in code, a change-window plan against board slots and support hours, a checked note to the board, and production health.",
+    "url": "https://ai-automation-change-control-desk-demo.tanglement.ai"
   }
 ]

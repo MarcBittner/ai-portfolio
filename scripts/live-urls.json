@@ -1032,5 +1032,6 @@
  "telemetry-pipeline-design-review": "https://telemetry-pipeline-design-review-demo.tanglement.ai",
  "merchant-data-api-debug-desk": "https://merchant-data-api-debug-desk-demo.tanglement.ai",
  "player-account-integration-hub": "https://player-account-integration-hub-demo.tanglement.ai",
- "returns-event-pipeline": "https://returns-event-pipeline-demo.tanglement.ai"
+ "returns-event-pipeline": "https://returns-event-pipeline-demo.tanglement.ai",
+ "ai-automation-change-control-desk": "https://ai-automation-change-control-desk-demo.tanglement.ai"
 }

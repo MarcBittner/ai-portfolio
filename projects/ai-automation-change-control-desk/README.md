@@ -1,8 +1,13 @@
 # ai-automation-change-control-desk
 
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
+
 AI and automation solutions built by an embedded engineer have to pass an enterprise's approvals before they run in production. This desk shows which solutions may be released, what each one is still missing, what fits in the next change window, and how the solutions already live are performing.
 
-**Live:** https://ai-automation-change-control-desk.demo.tanglement.ai (synthetic data; nothing here is real)
+**Live:** https://ai-automation-change-control-desk-demo.tanglement.ai (synthetic data; nothing here is real)
 
 ## What it shows
 
