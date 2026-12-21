@@ -171,7 +171,9 @@ func (e *Engine) process(j *Job) {
 		sum += x.Cents
 	}
 	if sum != reported {
-		s.held++
+		if !j.Replay {
+			s.held++
+		}
 		e.pending--
 		if !j.Replay {
 			e.issues = append(e.issues, Issue{"total-mismatch", pg.Provider, pg.Group, pg.Venue, fmt.Sprintf("page %d", pg.Seq),
