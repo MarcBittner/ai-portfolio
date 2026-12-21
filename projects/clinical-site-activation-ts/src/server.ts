@@ -201,9 +201,18 @@ export async function createApp(opts: AppOptions = {}): Promise<Server & { db: D
     const url = new URL(req.url ?? "/", "http://x");
     const p = url.pathname;
     const m = req.method ?? "GET";
-    if (m === "GET" && p === "/") return void (await file(res, "index.html", "text/html; charset=utf-8")) ?? "GET /";
-    if (m === "GET" && p === "/app.js") return void (await file(res, "app.js", "text/javascript; charset=utf-8")) ?? "GET /app.js";
-    if (m === "GET" && p === "/health") return void send(res, 200, { ok: true }) ?? "GET /health";
+    if (m === "GET" && p === "/") {
+      await file(res, "index.html", "text/html; charset=utf-8");
+      return "GET /";
+    }
+    if (m === "GET" && p === "/app.js") {
+      await file(res, "app.js", "text/javascript; charset=utf-8");
+      return "GET /app.js";
+    }
+    if (m === "GET" && p === "/health") {
+      send(res, 200, { ok: true });
+      return "GET /health";
+    }
     if (m === "GET" && p === "/ready") {
       await db.query("select 1");
       send(res, 200, { ready: true });
@@ -217,8 +226,17 @@ export async function createApp(opts: AppOptions = {}): Promise<Server & { db: D
     const role = roleOf(header(req, "authorization"));
     let x: RegExpExecArray | null;
 
-    if (m === "GET" && p === "/api/sites") return void send(res, 200, await listSites(url)) ?? "GET /api/sites";
-    if ((x = /^\/api\/sites\/(\d+)$/.exec(p)) && m === "GET") return void send(res, 200, await siteDetail(Number(x[1]))) ?? "GET /api/sites/:id";
+    if (m === "GET" && p === "/api/sites") {
+
+      send(res, 200, await listSites(url));
+
+      return "GET /api/sites";
+
+    }
+    if ((x = /^\/api\/sites\/(\d+)$/.exec(p)) && m === "GET") {
+      send(res, 200, await siteDetail(Number(x[1])));
+      return "GET /api/sites/:id";
+    }
     if ((x = /^\/api\/sites\/(\d+)\/transition$/.exec(p)) && m === "POST") {
       const out = await transition(req, Number(x[1]), role);
       send(res, 200, out, { etag: `"${out.version}"` });
@@ -240,7 +258,10 @@ export async function createApp(opts: AppOptions = {}): Promise<Server & { db: D
       send(res, 200, { items: r.rows });
       return "GET /api/audit";
     }
-    if (m === "GET" && p === "/api/ops") return void send(res, 200, await ops()) ?? "GET /api/ops";
+    if (m === "GET" && p === "/api/ops") {
+      send(res, 200, await ops());
+      return "GET /api/ops";
+    }
     if (m === "POST" && p === "/api/reset") {
       need(role, "coordinator");
       await seed(db);
