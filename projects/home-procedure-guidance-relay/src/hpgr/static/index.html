@@ -40,7 +40,7 @@ input[type=text]{width:62%;padding:6px;border:1px solid #bbb;border-radius:6px}
 <script>
 const $=id=>document.getElementById(id);let sid,clin,head,STEPS=[],cur=0;
 const log=t=>{const l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
-const api=(p,m='GET')=>fetch(p,{method:m}).then(r=>r.json());
+const api=(p,m='GET')=>fetch(p,m==='GET'?{}:{method:m,headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json());
 const wsurl=(t)=>`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/${sid}?token=${encodeURIComponent(t)}`;
 function drawSteps(){$('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i+1<cur?'done':i+1==cur?'cur':''}">${s}</li>`).join('')}
 function open(role,onmsg){return new Promise(async(res,rej)=>{const t=(await api(`/api/sessions/${sid}/tokens/${role}`,'POST')).token;const w=new WebSocket(wsurl(t));
