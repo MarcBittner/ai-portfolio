@@ -5323,5 +5323,10 @@
     "name": "healthcare-fde-delivery-outcomes-desk",
     "tag": "A director's desk for customer-facing engineering teams in healthcare: staffing against delivery plans, go-live sign-off checklists and customer outcome metrics.",
     "url": "https://healthcare-fde-delivery-outcomes-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "snowflake-platform-ops-desk",
+    "tag": "A Snowflake platform has three recurring jobs: keep the account safe and cheap, keep replicated data correct, and keep risky changes from merging.",
+    "url": "https://snowflake-platform-ops-desk-demo.tanglement.ai"
   }
 ]

@@ -1045,5 +1045,6 @@
  "security-agent-gated-program-board": "https://security-agent-gated-program-board-demo.tanglement.ai",
  "delivery-lead-estimate-review-desk": "https://delivery-lead-estimate-review-desk-demo.tanglement.ai",
  "healthcare-fde-delivery-outcomes-desk": "https://healthcare-fde-delivery-outcomes-desk-demo.tanglement.ai",
- "engineering-deployment-kit": "https://engineering-deployment-kit-demo.tanglement.ai"
+ "engineering-deployment-kit": "https://engineering-deployment-kit-demo.tanglement.ai",
+ "snowflake-platform-ops-desk": "https://snowflake-platform-ops-desk-demo.tanglement.ai"
 }
