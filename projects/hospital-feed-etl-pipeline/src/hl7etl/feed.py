@@ -64,7 +64,7 @@ def make_hospitals(seed: int = 7, scenario: str = "flaky") -> list[Hospital]:
             Hospital(
                 hname,
                 msgs,
-                rate_limit_every=4 if scenario == "flaky" and h == 0 else 0,
+                rate_limit_every=3 if scenario == "flaky" and h == 0 else 0,
                 fail_first={1: 2} if scenario == "flaky" and h == 1 else {},
             )
         )

@@ -10,7 +10,7 @@ Live: <https://hospital-feed-etl-pipeline-demo.tanglement.ai>. All data is synth
 ## Try it (about two minutes)
 
 1. Open the page and press **Run against flaky hospitals**. The first hospital answers 429 on every
-   fourth call, the second returns 503 twice on one page. The log shows each retry; the table still
+   third call, the second returns 503 twice on one page. The log shows each retry; the table still
    ends with 36 events. Six messages (one unsupported type and one bad timestamp per
    hospital) land in *Quarantined* with the reason, instead of failing the run.
 2. Press **Run again (no reset)**. Each source resumes from its checkpoint and nothing new is loaded.

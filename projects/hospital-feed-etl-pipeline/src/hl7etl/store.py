@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 
 from .hl7 import Record
 
@@ -23,6 +24,7 @@ class Store:
     def __init__(self) -> None:
         self.db = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
         self.db.executescript(SCHEMA)
+        self._lock = threading.Lock()
 
     def load_page(
         self,
@@ -33,6 +35,17 @@ class Store:
         crash_after: int | None = None,
     ) -> tuple[int, int]:
         """One page = one transaction: rows, quarantine and checkpoint commit together or not at all."""
+        with self._lock:
+            return self._load_page(source, page, good, bad, crash_after)
+
+    def _load_page(
+        self,
+        source: str,
+        page: int,
+        good: list[Record],
+        bad: list[tuple[str, str]],
+        crash_after: int | None,
+    ) -> tuple[int, int]:
         inserted = 0
         self.db.execute("BEGIN")
         try:
