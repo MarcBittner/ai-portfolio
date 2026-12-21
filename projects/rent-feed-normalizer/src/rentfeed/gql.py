@@ -24,9 +24,24 @@ class Property:
 
     @strawberry.field
     def units(self, status: str | None = None, limit: int = 50) -> list[Unit]:
-        sql = "SELECT * FROM units WHERE property = ?" + (" AND status = ?" if status else "") + " ORDER BY unit LIMIT ?"
+        sql = (
+            "SELECT * FROM units WHERE property = ?"
+            + (" AND status = ?" if status else "")
+            + " ORDER BY unit LIMIT ?"
+        )
         args = (self.code, status, min(limit, 500)) if status else (self.code, min(limit, 500))
-        return [Unit(r["property"], r["unit"], r["bedrooms"], r["rent_cents"] / 100, r["status"], r["as_of"], r["source"]) for r in store.q(sql, args)]
+        return [
+            Unit(
+                property=r["property"],
+                unit=r["unit"],
+                bedrooms=r["bedrooms"],
+                rent=r["rent_cents"] / 100,
+                status=r["status"],
+                as_of=r["as_of"],
+                source=r["source"],
+            )
+            for r in store.q(sql, args)
+        ]
 
 
 @strawberry.type
@@ -51,11 +66,26 @@ FROM properties p LEFT JOIN units u ON u.property = p.code AND u.source != 'bulk
 class Query:
     @strawberry.field
     def properties(self) -> list[Property]:
-        return [Property(r["code"], r["name"], r["n"], round(r["occ"], 3), round(r["avg_rent"] / 100, 2)) for r in store.q(PROPERTY_SQL)]
+        return [
+            Property(
+                code=r["code"],
+                name=r["name"],
+                units_total=r["n"],
+                occupancy=round(r["occ"], 3),
+                avg_rent=round(r["avg_rent"] / 100, 2),
+            )
+            for r in store.q(PROPERTY_SQL)
+        ]
 
     @strawberry.field
     def runs(self, limit: int = 20) -> list[Run]:
-        return [Run(**r) for r in store.q("SELECT id, feed, read, inserted, updated, unchanged, stale, rejected FROM runs ORDER BY id DESC LIMIT ?", (min(limit, 100),))]
+        return [
+            Run(**r)
+            for r in store.q(
+                "SELECT id, feed, read, inserted, updated, unchanged, stale, rejected FROM runs ORDER BY id DESC LIMIT ?",
+                (min(limit, 100),),
+            )
+        ]
 
 
 schema = strawberry.Schema(Query)

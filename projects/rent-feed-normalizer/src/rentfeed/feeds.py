@@ -1,4 +1,5 @@
 """Three fictional vendor exports of the same portfolio, each messy in a different way."""
+
 import csv
 import io
 import json
@@ -17,13 +18,62 @@ Market Lofts,12,Studio,"$1,745.00",VAC,12/01/2026
 """
 
 FEED_B = [
-    {"prop_code": "HRB", "unit_no": "0101", "bedrooms": 2, "rent_cents": 247500, "occ": "Y", "updated": "2026-12-05"},
-    {"prop_code": "HRB", "unit_no": "0105", "bedrooms": 1, "rent_cents": 199000, "occ": "Y", "updated": "2026-12-05"},
-    {"prop_code": "ELM", "unit_no": "A-4", "bedrooms": 2, "rent_cents": 231000, "occ": "N", "updated": "2026-12-05"},
-    {"prop_code": "ELM", "unit_no": "A-1", "bedrooms": 3, "rent_cents": 312500, "occ": "Y", "updated": "2026-12-05"},
-    {"prop_code": "MKT", "unit_no": "0012", "bedrooms": 0, "rent_cents": 174500, "occ": "N", "updated": "2026-12-05"},
-    {"prop_code": "MKT", "unit_no": "0013", "bedrooms": 1, "rent_cents": -5000, "occ": "Y", "updated": "2026-12-05"},
-    {"prop_code": "XXX", "unit_no": "1", "bedrooms": 1, "rent_cents": 100000, "occ": "Y", "updated": "2026-12-05"},
+    {
+        "prop_code": "HRB",
+        "unit_no": "0101",
+        "bedrooms": 2,
+        "rent_cents": 247500,
+        "occ": "Y",
+        "updated": "2026-12-05",
+    },
+    {
+        "prop_code": "HRB",
+        "unit_no": "0105",
+        "bedrooms": 1,
+        "rent_cents": 199000,
+        "occ": "Y",
+        "updated": "2026-12-05",
+    },
+    {
+        "prop_code": "ELM",
+        "unit_no": "A-4",
+        "bedrooms": 2,
+        "rent_cents": 231000,
+        "occ": "N",
+        "updated": "2026-12-05",
+    },
+    {
+        "prop_code": "ELM",
+        "unit_no": "A-1",
+        "bedrooms": 3,
+        "rent_cents": 312500,
+        "occ": "Y",
+        "updated": "2026-12-05",
+    },
+    {
+        "prop_code": "MKT",
+        "unit_no": "0012",
+        "bedrooms": 0,
+        "rent_cents": 174500,
+        "occ": "N",
+        "updated": "2026-12-05",
+    },
+    {
+        "prop_code": "MKT",
+        "unit_no": "0013",
+        "bedrooms": 1,
+        "rent_cents": -5000,
+        "occ": "Y",
+        "updated": "2026-12-05",
+    },
+    {
+        "prop_code": "XXX",
+        "unit_no": "1",
+        "bedrooms": 1,
+        "rent_cents": 100000,
+        "occ": "Y",
+        "updated": "2026-12-05",
+    },
 ]
 
 FEED_C = """MKT|0013|1 Bedroom|1.895,00|occupied|Dec 7 2026
@@ -34,8 +84,14 @@ ELM|A-6|Studio||vacant|Dec 7 2026
 """
 
 FEEDS = {
-    "a": {"label": "Vendor A: spreadsheet export", "format": "CSV, one header, dollar strings, US dates, free-text status"},
-    "b": {"label": "Vendor B: JSON API", "format": "JSON, rent in cents, property codes, Y/N occupancy"},
+    "a": {
+        "label": "Vendor A: spreadsheet export",
+        "format": "CSV, one header, dollar strings, US dates, free-text status",
+    },
+    "b": {
+        "label": "Vendor B: JSON API",
+        "format": "JSON, rent in cents, property codes, Y/N occupancy",
+    },
     "c": {"label": "Vendor C: pipe file", "format": "no header, European decimals, long dates"},
 }
 

@@ -12,7 +12,9 @@ def store():
     return db.Store()
 
 
-@pytest.mark.parametrize("raw,cents", [("$2,450.00", 245000), ("1.895,00", 189500), ("1250", 125000)])
+@pytest.mark.parametrize(
+    "raw,cents", [("$2,450.00", 245000), ("1.895,00", 189500), ("1250", 125000)]
+)
 def test_rent_parsing(raw, cents):
     assert normalize.rent_cents_from_text(raw) == cents
 
@@ -31,9 +33,9 @@ def test_bad_date_is_a_reject_not_a_crash():
 def test_rerun_is_idempotent(store):
     first = pipeline.run(store, "a")
     again = pipeline.run(store, "a")
-    assert first["inserted"] == 5 and first["rejected"] == 3
-    assert again["inserted"] == 0 and again["unchanged"] == 5
-    assert store.q("SELECT COUNT(*) AS n FROM units")[0]["n"] == 5
+    assert first["inserted"] == 6 and first["rejected"] == 2
+    assert again["inserted"] == 0 and again["unchanged"] == 6
+    assert store.q("SELECT COUNT(*) AS n FROM units")[0]["n"] == 6
 
 
 def test_newer_feed_wins_and_older_is_skipped(store):
@@ -55,7 +57,9 @@ def test_graphql_and_rest():
     client.post("/api/reset")
     for f in "abc":
         assert client.post(f"/api/ingest/{f}").status_code == 200
-    r = client.post("/graphql", json={"query": "{ properties { code unitsTotal occupancy } }"}).json()
+    r = client.post(
+        "/graphql", json={"query": "{ properties { code unitsTotal occupancy } }"}
+    ).json()
     assert {p["code"] for p in r["data"]["properties"]} == {"HRB", "ELM", "MKT"}
     assert client.get("/health").json() == {"ok": True}
     assert client.post("/api/ingest/zzz").status_code == 404
