@@ -1,0 +1,15 @@
+{
+  "name": "typed-block-agent-rails",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed page blocks for an online-community product, and the rails that let an AI coding agent change them safely.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "typescript": "~5.7.0" },
+  "devDependencies": { "@types/node": "^22" }
+}

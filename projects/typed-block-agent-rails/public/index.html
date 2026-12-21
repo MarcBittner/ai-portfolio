@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typed block agent rails</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:920px;margin:2rem auto;padding:0 1rem;color:#1d2433}
+h1{margin-bottom:.2rem}h2{margin-top:2rem;border-top:1px solid #dde;padding-top:1rem}
+.lead{color:#445}button{background:#2748d8;color:#fff;border:0;border-radius:6px;padding:.45rem .9rem;font:inherit;cursor:pointer}
+select,input,textarea{font:inherit;padding:.3rem;border:1px solid #bbc;border-radius:6px}textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px}
+pre{background:#f4f5f9;padding:.6rem;border-radius:6px;overflow:auto;font-size:13px;margin:.3rem 0}
+.round{border-left:4px solid #bbc;padding:.2rem .8rem;margin:.6rem 0}.round.bad{border-color:#c0392b}.round.good{border-color:#1e8e3e}
+.tag{display:inline-block;padding:0 .5rem;border-radius:10px;font-size:12px;background:#eef}.tag.bad{background:#fde3e0}.tag.good{background:#def5e3}
+table{border-collapse:collapse;width:100%}td,th{padding:.3rem .5rem;border-bottom:1px solid #eef;text-align:left}tr.cut{color:#889}
+</style></head><body>
+<h1>Typed block agent rails</h1>
+<p class="lead">An online-community product is built from typed blocks: discussions, courses, events, payments, directories. This page shows how a small team scopes the next feature, and the checks that let an AI coding agent change those blocks without breaking the product. The agents here are scripted so every run is the same; nothing calls a model.</p>
+
+<h2>1. Scope the next feature</h2>
+<p>Four requests from hosts. Score is value × confidence ÷ effort. Set how much effort the team has this cycle.</p>
+<label>Effort budget <input id="budget" type="number" value="13" min="1" max="40" style="width:5rem"></label> <button id="rank">Rank requests</button>
+<div id="scope"></div>
+
+<h2>2. Hand a task to an agent</h2>
+<p>Each task limits which block types the agent may touch. The rails check the shape, the scope, each block's props, then rules that span blocks. A refusal goes back to the agent as data it can act on.</p>
+<select id="task"></select> <button id="go">Run the agent</button>
+<p id="brief"></p><div id="rounds"></div>
+
+<h2>3. Try your own change</h2>
+<p>Edit the operations and check them against the starter space (a payment block, a moderated discussion, a paid course). Remove <code>pay-1</code> to see a rule that spans blocks.</p>
+<textarea id="ops" rows="6">[{"op":"remove","id":"pay-1"}]</textarea>
+<p><button id="check">Check the change</button></p><div id="own"></div>
+
+<h2>4. The same rails over MCP</h2>
+<p>An agent client can call the rails as tools at <code>POST /mcp</code> (JSON-RPC 2.0). Press the button to list the tools, then propose a change through them.</p>
+<button id="mcp">Call tools/list and propose_change</button><pre id="mcpout"></pre>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const verdict=v=>v.accepted
+ ? `<span class="tag good">accepted</span><pre>${esc(v.diff.join('\n'))}</pre>`
+ : `<span class="tag bad">refused at the ${esc(v.gate)} gate</span><pre>${esc(v.issues.map(i=>`${i.path}  ${i.code}: ${i.message}`).join('\n'))}</pre>`;
+async function rank(){const r=await fetch('/api/scope?budget='+$('budget').value).then(r=>r.json());
+ $('scope').innerHTML='<table><tr><th>Request</th><th>Score</th><th>Effort</th><th>Smallest slice</th><th></th></tr>'+r.ranked.map(x=>`<tr class="${x.take?'':'cut'}"><td>${esc(x.ask)}</td><td>${x.score}</td><td>${x.effort}</td><td>${esc(x.slice)}</td><td>${x.take?'<b>this cycle</b>':'later'}</td></tr>`).join('')+'</table>';}
+$('rank').onclick=rank;
+let tasks=[];
+fetch('/api/tasks').then(r=>r.json()).then(t=>{tasks=t;$('task').innerHTML=t.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('');show();});
+const show=()=>{const t=tasks.find(x=>x.id===$('task').value);$('brief').textContent=t?t.brief+' (may touch: '+t.scope.allowedTypes.join(', ')+')':'';};
+$('task').onchange=show;
+$('go').onclick=async()=>{const r=await post('/api/run',{task:$('task').value});
+ $('rounds').innerHTML=r.rounds.map(x=>`<div class="round ${x.verdict.accepted?'good':'bad'}"><b>Round ${x.round}.</b> ${esc(x.note)}<pre>${esc(JSON.stringify(x.ops))}</pre>${verdict(x.verdict)}</div>`).join('')+`<p><b>${r.merged?'Merged after '+r.rounds.length+' round(s).':'Not merged: held for a human.'}</b></p>`;};
+$('check').onclick=async()=>{let ops;try{ops=JSON.parse($('ops').value)}catch(e){$('own').innerHTML='<span class="tag bad">not valid JSON</span>';return}
+ $('own').innerHTML=verdict(await post('/api/review',{ops}));};
+$('mcp').onclick=async()=>{const a=await post('/mcp',{jsonrpc:'2.0',id:1,method:'tools/list'});
+ const b=await post('/mcp',{jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'propose_change',arguments:{ops:[{op:'add',id:'dir-1',type:'directory',props:{title:'Members',publicListing:true}}]}}});
+ $('mcpout').textContent='tools: '+a.result.tools.map(t=>t.name).join(', ')+'\n\n'+b.result.content[0].text;};
+rank();
+</script></body></html>
