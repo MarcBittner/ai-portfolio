@@ -5138,5 +5138,10 @@
     "name": "voice-edge-failover-desk",
     "tag": "An incident desk for the edge of a cloud voice platform: SIP signaling and WebRTC media across three regions, each pool of session border controllers behind a different load balancer (F5 BIG-IP, Citrix ADC, Fortinet FortiGate).",
     "url": "https://voice-edge-failover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "landing-zone-iac-standards-desk",
+    "tag": "Plans a multi-account cloud landing zone (account tree, hub-and-spoke network, identity, guardrails) and gates Terraform modules against one standard with line-level findings.",
+    "url": "https://landing-zone-iac-standards-desk-demo.tanglement.ai"
   }
 ]

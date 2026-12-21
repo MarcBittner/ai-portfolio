@@ -12,7 +12,7 @@ A desk for the platform team behind an engineering organisation. It does three j
 
 1. **Platform domains tab.** Cloud foundations shows 1 of 2 modules passing and names why; Kubernetes shows an add-ons module blocked on tags.
 2. **Landing zone tab.** Press "Plan landing zone" with AWS. Read the account tree, the CIDR table (two regions, three environments, no overlap) and the generated Terraform. That Terraform is run through the same gate as step 4 and passes.
-3. **Same tab, break it.** Press "Try an overlapping plan". The base block is too small for the plan and the desk refuses with the numbers. Switch to Azure to get management groups, subscriptions, Policy and workload identity.
+3. **Same tab, break it.** Press "Try a too-small block". The base block is too small for the plan and the desk refuses with the numbers. Switch to Azure to get management groups, subscriptions, Policy and workload identity.
 4. **IaC standards gate tab.** Press "Load module with problems". Twelve findings: unpinned provider and module, a literal database password, a world-open ingress rule, missing tags, a variable with no type. Press "Load compliant module" and the gate passes.
 
 ## Why it is built this way
