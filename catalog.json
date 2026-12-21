@@ -1,5 +1,10 @@
 [
   {
+    "name": "payer-app-release-console",
+    "tag": "A health-plan claim-audit app on a governed data layer: flagged claims need a person's decision, a missing platform field becomes a recorded gap, and a bad release halts on its SLO and rolls back.",
+    "url": "https://payer-app-release-console-demo.tanglement.ai"
+  },
+  {
     "name": "captured-guide-agent",
     "tag": "An in-app assistant that finishes a task from a recorded how-to, even after the buttons change, and stops when the only match would break something.",
     "url": "https://captured-guide-agent.demo.tanglement.ai"
