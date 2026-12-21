@@ -87,6 +87,11 @@ DEMOS = {
                                  "results": [["#steps", "#metrics"]] * 4},
     "marketing-data-agent": {"kind": "tryit", "labels": ["Clean question", "Ambiguous question", "Refused question", "Faulty model output"],
                              "results": [["#answer", "#checks"]] * 4},
+    "regulated-release-pipeline-desk": {"kind": "buttons", "steps": [
+        {"label": "pipeline blocks a public database", "pre": ["input[name=pscen][value=public-db]"], "click": "#runpipe", "result": "#pipeout"},
+        {"label": "pipeline passes a clean change", "pre": ["input[name=pscen][value=clean]"], "click": "#runpipe", "result": "#pipeout"},
+        {"label": "drift check", "click": "#rundrift", "result": "#driftout"},
+        {"label": "canary rollback", "pre": ["input[name=scen][value=errors]"], "click": "#runroll", "result": "#rollout"}]},
     "mcp-forge": {"kind": "mcp-forge"},
     "rag-lab": {"kind": "rag-lab"},
     "agent-evals": {"kind": "agent-evals"},
@@ -228,6 +233,20 @@ def tryit_runner(cfg, i):
         if page.query_selector("#tryit-look"):
             return sels + ["#tryit-look"], {**base, "#tryit-look": ""}, look, None
         return sels, base, look, None
+    return run
+
+
+def buttons_runner(step):
+    def run(page):
+        page.wait_for_selector(step["click"])
+        for sel in step.get("pre", []):
+            page.locator(sel).first.check()
+        sels = [step["result"]]
+        base = texts(page, sels)
+        page.locator(step["click"]).click()
+        def done():
+            page.wait_for_selector(step["result"] + " .f", timeout=STEP_MS)
+        return sels, base, done, None
     return run
 
 
@@ -524,6 +543,8 @@ def main(argv):
             print(f"warm {demo} in {time.time() - t0:.0f}s", flush=True)
             if cfg["kind"] == "tryit":
                 items = [(i, l, tryit_runner(cfg, i)) for i, l in enumerate(cfg["labels"])]
+            elif cfg["kind"] == "buttons":
+                items = [(i, st["label"], buttons_runner(st)) for i, st in enumerate(cfg["steps"])]
             elif cfg["kind"] == "mcp-forge":
                 items = [(i, f"guided task {i + 1}", mcp_runner(i)) for i in range(3)]
             elif cfg["kind"] == "agent-evals":
