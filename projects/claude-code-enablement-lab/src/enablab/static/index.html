@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code enablement lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer}
+button.on{border-color:#1d4ed8;box-shadow:0 0 0 2px #bfdbfe}button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+textarea,input,select{font:inherit;width:100%;box-sizing:border-box;padding:8px;border:1px solid #b8c0c8;border-radius:6px}
+textarea{min-height:230px;font-family:ui-monospace,monospace;font-size:12.5px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.badge{display:inline-block;padding:2px 12px;border-radius:20px;font-weight:700;color:#fff;background:#64748b}
+.good,.methodology,.ready{background:#15803d}.bad,.fix{background:#b91c1c}.mid{background:#b45309}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
+.muted{color:#5b6672;font-size:13px}label{display:block;margin:4px 0}
+</style>
+</head>
+<body><main>
+<h1>Claude Code enablement lab</h1>
+<p class="muted">A workshop kit: find where a team really is, run the hands-on lab, and turn what happened on engagements into a method the next team starts from. All data is made up.</p>
+<div class="tabs" id="tabs">
+<button data-t="t1" class="on">1. Where is the team?</button><button data-t="t2">2. Run the lab</button><button data-t="t3">3. Codify the pattern</button>
+</div>
+
+<section class="card" id="t1">
+<h2>Beginner to power user, on four surfaces</h2>
+<p class="muted">Tick what the team does today. A step counts only if every step before it is done, so a skipped-ahead habit is flagged instead of counted.</p>
+<div class="row"><button id="ex1">Example: new Claude Code team</button><button id="ex2">Example: strong in code, nothing else</button></div>
+<div id="ladder"></div>
+<div class="row"><button class="primary" id="assess">Plan the workshop</button></div>
+<div id="plan"></div>
+</section>
+
+<section class="card" id="t2" hidden>
+<h2>Lab 1: write the CLAUDE.md the whole team shares</h2>
+<p class="muted">Paste a CLAUDE.md or load one. The grader checks seven things a team needs the assistant to know, and flags secrets.</p>
+<div class="row"><button id="weak">Load a weak one</button><button id="strong">Load a strong one</button><button class="primary" id="grade">Grade it</button></div>
+<textarea id="md" aria-label="CLAUDE.md"></textarea>
+<div id="graded"></div>
+</section>
+
+<section class="card" id="t3" hidden>
+<h2>Feed results back into the method</h2>
+<p class="muted">A pattern joins the methodology after 3 or more engagements and a 70% success rate. Add a result and watch the decision change.</p>
+<div id="pat"></div>
+<h2 style="margin-top:14px">Add an engagement result</h2>
+<div class="row"><input id="pn" value="pr-review-agent" aria-label="pattern"><input id="ps" value="retail bank" aria-label="sector"></div>
+<div class="row"><select id="po"><option>success</option><option>partial</option><option selected>failed</option></select><input id="pw" type="number" value="5" min="0" max="52" aria-label="weeks"><input id="pnote" placeholder="what you learned" aria-label="note"></div>
+<div class="row"><button class="primary" id="padd">Add result</button><button id="pmd">Show methodology</button></div>
+<pre id="mdout" hidden></pre>
+</section>
+
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let L;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['t1','t2','t3'].forEach(t=>$(t).hidden=t!==b.dataset.t)});
+async function init(){L=await j('/api/ladder');$('ladder').innerHTML='<table>'+Object.entries(L.surfaces).map(([k,s])=>'<tr><th>'+esc(s.name)+'</th><td>'+s.skills.map((t,i)=>'<label><input type="checkbox" data-k="'+k+'" data-i="'+i+'" style="width:auto"> '+esc(t)+'</label>').join('')+'</td></tr>').join('')+'</table>';
+ const s=await j('/api/lab/samples');window.S=s;pats()}
+function setAns(m){document.querySelectorAll('#ladder input').forEach(c=>c.checked=!!(m[c.dataset.k]||[])[c.dataset.i])}
+$('ex1').onclick=()=>setAns({code:[1,0,0,0]});
+$('ex2').onclick=()=>setAns({code:[1,1,1,1],work:[1,0,0,0]});
+$('assess').onclick=async()=>{const a={};Object.keys(L.surfaces).forEach(k=>a[k]=[...document.querySelectorAll('#ladder input[data-k="'+k+'"]')].map(c=>c.checked));
+ const r=await post('/api/assess',{answers:a});
+ $('plan').innerHTML='<p><span class="badge">'+esc(r.team_level)+'</span> team level. Start with: <b>'+esc(r.start_with)+'</b></p><table>'+r.surfaces.map(s=>'<tr><td>'+esc(s.name)+'</td><td><span class="badge '+(s.steps_done>=3?'good':s.steps_done>=2?'mid':'bad')+'">'+esc(s.level)+'</span></td><td>'+(s.next_step?'Next: '+esc(s.next_step):'Nothing left on this surface')+(s.skipped_ahead.length?'<br><span class="muted">Skipped ahead: '+esc(s.skipped_ahead.join('; '))+'</span>':'')+'</td></tr>').join('')+'</table><p class="muted">Workshop agenda, weakest first: '+esc(r.agenda.join(' → ')||'none')+'</p>'};
+$('weak').onclick=()=>{$('md').value=S.weak};$('strong').onclick=()=>{$('md').value=S.strong};
+$('grade').onclick=async()=>{try{const r=await post('/api/lab/grade',{text:$('md').value});
+ $('graded').innerHTML='<p><span class="badge '+(r.score>=80?'good':r.score>=50?'mid':'bad')+'">'+r.score+'/100 · '+esc(r.grade)+'</span> <span class="muted">'+r.words+' words</span></p><table>'+r.checks.map(c=>'<tr><td>'+(c.passed?'✔':'✘')+'</td><td>'+esc(c.label)+'</td><td>'+c.weight+'</td></tr>').join('')+'</table>'+r.penalties.map(p=>'<p class="muted">⚠ '+esc(p)+'</p>').join('')}catch(e){$('graded').textContent=e.message}};
+async function pats(){const r=await j('/api/patterns');$('pat').innerHTML='<table><tr><th>Pattern</th><th>Engagements</th><th>Success</th><th>Weeks</th><th>Decision</th></tr>'+r.patterns.map(p=>'<tr><td>'+esc(p.pattern)+'</td><td>'+p.engagements+'</td><td>'+Math.round(p.success_rate*100)+'%</td><td>'+p.median_weeks+'</td><td><span class="badge '+(p.status==='methodology'?'methodology':p.status==='fix before reuse'?'fix':'mid')+'">'+esc(p.status)+'</span></td></tr>').join('')+'</table><p class="muted">Rule: '+esc(r.rule)+'</p>'}
+$('padd').onclick=async()=>{try{await post('/api/patterns/engagement',{pattern:$('pn').value,sector:$('ps').value,outcome:$('po').value,weeks_to_first_value:+$('pw').value,note:$('pnote').value});await pats()}catch(e){alert(e.message)}};
+$('pmd').onclick=async()=>{const r=await j('/api/patterns/methodology');$('mdout').hidden=false;$('mdout').textContent=r.markdown};
+init();
+</script>
+</main></body></html>
