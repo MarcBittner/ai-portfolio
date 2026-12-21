@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Denial letter intake agent desk</title>
+<style>
+:root{--ink:#1d2733;--mut:#5b6b7b;--line:#d9e0e7;--bg:#f5f7fa;--ok:#18794e;--bad:#b42318;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px}
+h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 10px;font-size:17px}p{margin:0 0 8px}.mut{color:var(--mut)}
+main{max-width:1100px;margin:0 auto;padding:18px;display:grid;gap:16px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:6px;padding:10px;background:#fafbfc}
+button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.sel td{background:#eaf1fb}code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;border:1px solid var(--line)}
+.bad{color:var(--bad);border-color:var(--bad)}.good{color:var(--ok);border-color:var(--ok)}
+input[type=text]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px}
+ol.ph{padding-left:20px;margin:0}ol.ph li{margin-bottom:6px}
+.trace{font:12.5px/1.45 ui-monospace,monospace;background:#101820;color:#d6e2ee;border-radius:6px;padding:10px;overflow:auto;margin:8px 0}
+</style></head><body>
+<header>
+<h1>Denial letter intake agent desk</h1>
+<p class="mut">A working session for the first workflow of a health-system AI engagement. Payer denial letters and pharmacy faxes arrive as free text. The agent extracts what they say, checks it against the EHR, the claims system, the specialty pharmacy and the patient CRM, says what is really wrong, and proposes a fix that a named person must approve. All data is invented; today is <span id="today"></span>.</p>
+</header>
+<main>
+<section><h2>1. The problem and the systems</h2>
+<p>Staff today open four systems per case. The agent is allowed these tools and nothing else:</p>
+<div class="grid" id="systems"></div></section>
+
+<section><h2>2. Work the inbox</h2>
+<p class="mut">Pick a document, press <b>Read and investigate</b>, compare what the letter claims with what the systems say, then approve the proposed fix as the named role. One letter is already out of date and one scan is unreadable. Patient ids, names and phones are masked before anything is shown or logged.</p>
+<table id="queue"></table>
+<div id="case" style="margin-top:12px"></div></section>
+
+<section><h2>3. Go-live checklist</h2>
+<p class="mut">Tick what the client's security, compliance and operations leads have confirmed. The first five are blocking.</p>
+<div id="checks"></div><p id="golive" style="margin-top:8px"></p></section>
+
+<section><h2>4. Executive readout</h2>
+<p class="mut">Built from the cases you worked above: what still needed a fix, what was already resolved, and what repeats enough to become a reusable platform component. Set the client's monthly volume to size the engagement.</p>
+<label>Documents per month <input type="text" id="monthly" value="400" size="6"></label>
+<div id="readout"></div></section>
+
+<section><h2>Engagement plan</h2><ol class="ph" id="phases"></ol></section>
+
+<section><h2>Audit log</h2><p class="mut">Each investigation and approved write is chained by hash. <span id="auditok"></span></p><div id="audit" class="trace"></div></section>
+</main>
+<script>
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random())).slice(0,36);
+const $=id=>document.getElementById(id);
+const j=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return {ok:r.ok,d:await r.json()}};
+let sel=null,ov=null,cur={};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function init(){
+ ov=(await j('/api/overview')).d;$('today').textContent=ov.today;
+ $('systems').innerHTML=Object.entries(ov.systems).map(([k,s])=>`<div class="card"><b>${s.label}</b><br><span class="mut">Access: ${s.access}</span><br><code>${s.tools.map(t=>k+'.'+t).join(', ')}</code></div>`).join('');
+ $('phases').innerHTML=ov.phases.map(p=>`<li><b>${p.name}.</b> ${p.work}. <span class="mut">Deliverable: ${p.deliverable}.</span></li>`).join('');
+ $('checks').innerHTML=ov.checks.map(c=>`<label style="display:block"><input type="checkbox" data-id="${c.id}"> ${c.text} <span class="mut">(${c.owner}${c.blocking?', blocking':''})</span></label>`).join('');
+ document.querySelectorAll('#checks input').forEach(e=>e.onchange=golive);
+ drawQueue();golive();readout();audit();
+}
+function drawQueue(){
+ $('queue').innerHTML='<tr><th>Document</th><th>Type</th><th>First line</th><th>Finding</th><th></th></tr>'+ov.inbox.map(q=>{
+  const c=cur[q.id];
+  return `<tr class="${sel===q.id?'sel':''}"><td>${q.id}</td><td>${q.kind}</td><td><code>${esc(q.preview)}</code></td><td>${c?`<span class="pill ${c.cause==='already resolved'?'good':'bad'}">${c.cause}</span>`:'<span class="mut">not read</span>'}</td><td><button data-id="${q.id}" class="inv">Read and investigate</button></td></tr>`}).join('');
+ document.querySelectorAll('button.inv').forEach(b=>b.onclick=()=>investigate(b.dataset.id));
+}
+async function investigate(id){
+ sel=id;const {d}=await j('/api/investigate',{session:sid,doc:id});cur[id]=d;drawQueue();
+ const ex=d.extracted;
+ let h=`<h3 style="margin:0 0 4px">${d.doc}: ${d.cause}</h3><p>${esc(d.why)}</p>
+ <div class="grid"><div><b>Document text (masked)</b><div class="trace">${esc(d.shown)}</div></div>
+ <div><b>Extracted</b><div class="trace">${esc(JSON.stringify(ex,null,1))}</div><p>${d.agrees===null?'<span class="pill bad">not read with confidence</span>':d.agrees?'<span class="pill good">letter agrees with the systems</span>':'<span class="pill bad">letter disagrees with the systems</span>'}</p></div></div>`;
+ if(d.trace.length)h+=`<b>Tool trace</b><div class="trace">${d.trace.map(t=>esc(t.tool)+'('+esc(JSON.stringify(t.args))+')\n  -> '+esc(t.result)).join('\n')}</div>`;
+ if(d.proposal){h+=`<p><b>Proposed:</b> ${d.proposal.text}. <span class="mut">Write: <code>${d.proposal.tool}</code>. Needs the <b>${d.proposal.approver}</b>.</span></p>
+ <input type="text" id="who" placeholder="Approver name"> <button id="ap">Approve as ${d.proposal.approver}</button> <button class="sec" id="apw">Try approving as the wrong role</button><p id="apmsg" class="mut"></p>`}
+ else h+='<p class="mut">No write is proposed for this document.</p>';
+ $('case').innerHTML=h;
+ if(d.proposal){
+  $('ap').onclick=()=>approve(id,d.proposal.approver);
+  $('apw').onclick=()=>approve(id,d.proposal.approver==='prescriber'?'care coordinator':'prescriber');
+ }
+ readout();audit();
+}
+async function approve(id,role){
+ const r=await j('/api/approve',{session:sid,doc:id,role,name:$('who').value});
+ $('apmsg').innerHTML=r.ok?`<span class="good">Executed <code>${r.d.executed}</code>. Logged.</span>`:`<span class="bad">Refused: ${esc(r.d.detail)}</span>`;
+ readout();audit();
+}
+async function golive(){
+ const done=[...document.querySelectorAll('#checks input:checked')].map(e=>e.dataset.id);
+ const {d}=await j('/api/golive',{done});
+ $('golive').innerHTML=`<span class="pill ${d.verdict==='NOT READY'?'bad':'good'}">${d.verdict}</span> ${d.done} of ${d.total} confirmed`+(d.blocking_open.length?` <span class="mut">Blocking open: ${d.blocking_open.join(', ')}</span>`:'');
+}
+async function readout(){
+ const {d}=await j('/api/readout?session_id='+sid+'&monthly='+(parseInt($('monthly').value)||0));
+ $('readout').innerHTML=`<p><b>${esc(d.headline)}</b></p>`+(d.investigated?`<p>At <b>${d.monthly}</b> documents a month, estimated staff hours saved: <b>${d.monthly_hours_saved_estimate}</b> <span class="mut">(planning minutes per cause and 3 minutes of review per handled document, not measured; unreadable scans excluded)</span></p>
+ <table><tr><th>Repeated cause</th><th>Cases</th><th>Reusable component to build next</th></tr>${d.backlog.map(b=>`<tr><td>${b.cause}</td><td>${b.count}</td><td>${b.component}</td></tr>`).join('')}</table>`:'');
+}
+async function audit(){
+ const {d}=await j('/api/audit?session_id='+sid);
+ $('auditok').textContent=d.rows.length?(d.valid?'Chain verifies.':'Chain broken.'):'';
+ $('audit').textContent=d.rows.length?d.rows.map(r=>`#${r.n} ${r.hash} ${r.kind}: ${r.detail}`).join('\n'):'(empty)';
+}
+$('monthly').onchange=readout;
+init();
+</script></body></html>
