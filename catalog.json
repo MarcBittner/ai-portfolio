@@ -5178,5 +5178,10 @@
     "name": "member-protection-mobile-service",
     "tag": "Executives turn up on people-search sites and breach lists. A phone-sized app where a member scans their exposure, with cached and fault-tolerant source checks, and every real listing becomes one masked case.",
     "url": "https://member-protection-mobile-service-demo.tanglement.ai"
+  },
+  {
+    "name": "wellness-launch-decision-desk",
+    "tag": "Feature ideas for a self-care and game app get an A/B read-out, a ship, iterate or hold verdict from stated rules (significant lift, enough users, opt-out guardrail, user feedback) and a launch checklist that gates a staged flag rollout.",
+    "url": "https://wellness-launch-decision-desk-demo.tanglement.ai"
   }
 ]

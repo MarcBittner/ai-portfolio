@@ -1016,5 +1016,6 @@
  "fhir-pas-service-engine": "https://fhir-pas-service-engine-demo.tanglement.ai",
  "fundraising-feature-design-review": "https://fundraising-feature-design-review-demo.tanglement.ai",
  "landing-zone-iac-standards-desk": "https://landing-zone-iac-standards-desk-demo.tanglement.ai",
- "shop-outreach-agent-desk": "https://shop-outreach-agent-desk-demo.tanglement.ai"
+ "shop-outreach-agent-desk": "https://shop-outreach-agent-desk-demo.tanglement.ai",
+ "wellness-launch-decision-desk": "https://wellness-launch-decision-desk-demo.tanglement.ai"
 }
