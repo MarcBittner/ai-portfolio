@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backend security architecture desk</title>
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--line:#d9dfe5;--bg:#f6f8fa;--acc:#14507a;--red:#b42318;--amb:#b54708;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:980px}
+.opts{margin-top:8px;font-size:13px;color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1200px}section{display:none}section.on{display:block}
+h2{font-size:16px;margin:14px 0 8px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef2f6;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr.click{cursor:pointer}tr.click:hover{background:#f0f6fb}tr.sel{background:#e4f0fa}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.Critical{background:#7a1b12}.High{background:var(--red)}.Medium{background:var(--amb)}.Low{background:#4b6272}.None{background:var(--grn)}
+.ok{color:var(--grn);font-weight:600}.bad{color:var(--red);font-weight:600}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button.s{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:6px}
+.rag{font-size:22px;font-weight:700}.Red{color:var(--red)}.Amber{color:var(--amb)}.Green{color:var(--grn)}
+.err{color:var(--red);font-size:13px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.zone{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.zone h3{margin:0 0 2px;font-size:14px}.zone .mut{font-size:12px}
+.chip{display:inline-block;background:#eef2f6;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:3px 3px 0 0;font-size:12px}
+.chip.svc{background:#e4f0fa;border-color:#b9d4ea}
+.facts{font-size:13px}
+.facts code{font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:13px}
+</style></head><body>
+<header>
+<h1>Backend security architecture desk</h1>
+<p>A security architect's desk for a digital-asset platform: map the architecture and trust boundaries, threat-model each service and keep a risk register, review a new backend design before build, and report risk status to engineering. Synthetic data: a fictional wallet and custody platform; no real chain, keys or funds.</p>
+<div class="opts"><label><input type="checkbox" id="use-model" checked> let the model write the reviewer note (it reads only the computed facts; the page says which source answered)</label></div>
+</header>
+<nav id="nav">
+<button data-tab="arch" class="on">1. Architecture</button>
+<button data-tab="model">2. Threat model &amp; register</button>
+<button data-tab="design">3. Design review</button>
+<button data-tab="status">4. Risk status</button>
+</nav>
+<main>
+<section id="s-arch" class="on">
+<div class="chips" id="counts"></div>
+<h2>Trust zones and data flows</h2>
+<div class="zones" id="zones"></div>
+<div id="flows"></div>
+<h2>Services in assessment order</h2>
+<p class="mut">Ranked by open exposure so the first review goes where it matters. Click a row to open its threat model and risk register.</p>
+<div id="portfolio"></div>
+</section>
+<section id="s-model">
+<div class="row"><strong id="m-title"></strong><span class="mut" id="m-meta"></span>
+<a id="m-csv" href="#">Download register (CSV)</a></div>
+<div class="row"><button class="s" id="m-pattern">Design pattern document</button>
+<button class="s" id="m-brief">Write reviewer note</button></div>
+<div id="m-brief-out"></div>
+<div id="register"></div>
+<div id="risk-detail"></div>
+<pre id="m-pattern-out" style="display:none"></pre>
+</section>
+<section id="s-design">
+<p class="mut">A backend design brief is a set of facts (one line each). The reviewer checks sixteen rules over those facts and returns a verdict, the secure pattern to apply and the question for the author.</p>
+<div class="row" id="d-buttons"></div>
+<div id="d-summary" class="card"></div>
+<div id="d-facts"></div>
+<div class="row"><button class="p" id="d-go">Review design</button>
+<button class="s" id="d-brief">Write reviewer note</button></div>
+<div id="d-out"></div>
+<div id="d-brief-out"></div>
+</section>
+<section id="s-status">
+<p class="mut">Decisions recorded on the register feed this update. Closing a risk needs evidence; accepting a High or Critical risk needs an approver outside the owning team; accepted risks still count in exposure.</p>
+<div class="row"><button class="p" id="st-go">Update risk status</button></div>
+<div id="st-out"></div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);return r.json()};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const postV=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json','x-visitor-id':visitor},body:JSON.stringify(b)});
+const visitor=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2));
+let decisions={},selected=null,currentApp=null,rowsById={},designSamples={},currentSample=null,currentReview=null;
+try{decisions=JSON.parse(sessionStorage.getItem('bsad-decisions')||'{}')}catch(e){decisions={}}
+const save=()=>{try{sessionStorage.setItem('bsad-decisions',JSON.stringify(decisions))}catch(e){}};
+
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.tab));});
+function openTab(id){tabs.forEach(x=>x.classList.toggle('on',x.dataset.tab===id));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));}
+
+function renderArch(arch,apps){
+ const c=arch.counts;
+ $('counts').innerHTML=`<span><b>${c.services}</b> services</span><span><b>${c.zones}</b> trust zones</span>`+
+  `<span><b>${c.controls}</b> controls</span><span><b>${c.threats}</b> threats</span>`;
+ $('zones').innerHTML=arch.zones.map(z=>`<div class="zone"><h3>${esc(z.name)}</h3><div class="mut">${esc(z.note)}</div>`+
+  (z.services.length?`<div>${z.services.map(n=>`<span class="chip svc">${esc(n)}</span>`).join('')}</div>`:'')+
+  (z.systems.length?`<div>${z.systems.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:'')+`</div>`).join('');
+ $('flows').innerHTML=`<table><thead><tr><th>From</th><th>To</th><th>Protocol</th><th>Data</th><th>Crosses</th></tr></thead><tbody>`+
+  arch.flows.map(f=>`<tr><td>${esc(f.from)}</td><td>${esc(f.to)}</td><td>${esc(f.protocol)}</td><td>${esc(f.data)}</td><td class="mut">${esc(f.note)}</td></tr>`).join('')+`</tbody></table>`;
+ $('portfolio').innerHTML=`<table><thead><tr><th>#</th><th>Service</th><th>Zone</th><th>Data</th><th>Exposure</th><th>Open gaps</th><th>Worst gap</th><th>Why</th></tr></thead><tbody>`+
+  apps.map(a=>`<tr class="click" data-app="${esc(a.id)}"><td>${a.order}</td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.zone)}</td>`+
+   `<td>${esc(a.data)}</td><td>${a.exposure}</td><td>${a.gaps} of ${a.threats}</td>`+
+   `<td><span class="tag ${esc(a.worst)}">${esc(a.worst)}</span></td><td class="mut">${esc(a.why)}</td></tr>`).join('')+`</tbody></table>`;
+ document.querySelectorAll('#portfolio tr.click').forEach(tr=>tr.onclick=()=>{openTab('model');loadApp(tr.dataset.app)});
+}
+
+async function loadApp(id){
+ currentApp=id;selected=null;
+ const d=await j('/api/register/'+encodeURIComponent(id));
+ const a=d.app;rowsById={};d.rows.forEach(r=>rowsById[r.id]=r);
+ $('m-title').textContent=a.name;
+ $('m-meta').textContent=`${a.zone} zone · ${a.data} data · ${a.cloud} · owner ${a.owner} · ${a.gaps} open of ${a.threats} threats · exposure ${a.exposure}`;
+ $('m-csv').href='/api/register-csv/'+encodeURIComponent(id);
+ $('m-brief-out').innerHTML='';$('m-pattern-out').style.display='none';
+ renderReg();
+ renderDetail();
+}
+
+function decisionLabel(r){const dec=decisions[r.id];if(!dec)return '';return dec.action==='mitigate'?'<span class="ok">mitigated</span>':'<span class="mut">accepted'+(dec.approver?' ('+esc(dec.approver)+')':'')+'</span>';}
+function renderReg(){
+ const rows=Object.values(rowsById);
+ $('register').innerHTML=`<table><thead><tr><th>Rating</th><th>Threat</th><th>Inherent</th><th>Control</th><th>Residual</th><th>Frameworks</th><th>Owner / due</th><th>Decision</th></tr></thead><tbody>`+
+  rows.map(r=>{const f=r.frameworks;const sel=r.id===selected?' sel':'';
+   const state=r.covered?'<span class="ok">in place</span>':(decisionLabel(r)||'<span class="bad">open</span>');
+   const due=r.covered?'':`due in ${r.due_days} days`;
+   return `<tr class="click${sel}" data-row="${esc(r.id)}"><td><span class="tag ${esc(r.inherent_rating)}">${esc(r.inherent_rating)}</span></td>`+
+    `<td><strong>${esc(r.title)}</strong><br><span class="mut">${esc(r.stride)} · ${esc(r.owasp)}</span></td>`+
+    `<td>${r.inherent}<br><span class="mut">${r.likelihood} × ${r.impact}</span></td>`+
+    `<td>${esc(r.control)}<br>${r.covered?'<span class="ok">in place</span>':'<span class="bad">TO BUILD</span>'}</td>`+
+    `<td>${r.residual}</td><td class="mut">NIST ${esc(f.nist)} · CIS ${esc(f.cis)} · ISO ${esc(f.iso)}</td>`+
+    `<td>${esc(r.owner)}<br><span class="mut">${due}</span></td><td>${state}</td></tr>`}).join('')+`</tbody></table>`;
+ document.querySelectorAll('#register tr.click').forEach(tr=>tr.onclick=()=>{selected=tr.dataset.row;renderReg();renderDetail()});
+}
+
+function renderDetail(){
+ const r=selected?rowsById[selected]:null;
+ if(!r){$('risk-detail').innerHTML='';return}
+ const f=r.frameworks;
+ const meta=`<div class="card"><strong>${esc(r.title)}</strong> <span class="tag ${esc(r.inherent_rating)}">${esc(r.inherent_rating)}</span>`+
+  `<br><span class="mut">${esc(r.stride)} · ${esc(r.owasp)} · inherent ${r.inherent} (likelihood ${r.likelihood} × impact ${r.impact}) · residual ${r.residual} if the control is in place</span>`+
+  `<br><b>Control:</b> ${esc(r.control)} <span class="mut">— NIST 800-53 ${esc(f.nist)} · CIS v8 ${esc(f.cis)} · CSA CCM ${esc(f.ccm)} · ISO 27001 ${esc(f.iso)}</span>`+
+  `<br><b>How it is proven:</b> ${esc(r.proof)}`;
+ if(r.covered){$('risk-detail').innerHTML=meta+`<br><span class="ok">Control in place.</span></div>`;return}
+ const dec=decisions[r.id];
+ if(dec){
+  $('risk-detail').innerHTML=meta+`<hr><b>Recorded decision:</b> ${dec.action==='mitigate'?'mitigated with evidence':'accepted with justification'}`+
+   `<br><span class="mut">${esc(dec.note)}${dec.approver?' · approver '+esc(dec.approver):''}</span></div>`;
+  return}
+ $('risk-detail').innerHTML=meta+`<hr><div class="row"><input id="rd-note" placeholder="evidence or justification (at least 10 characters)" style="flex:1;min-width:260px">`+
+  `<input id="rd-approver" placeholder="approver outside ${esc(r.owner)} (needed to accept High/Critical)" style="flex:1;min-width:220px"></div>`+
+  `<div class="row"><button class="p" id="rd-mitigate">Close with evidence</button><button class="s" id="rd-accept">Accept risk</button>`+
+  `<span id="rd-msg" class="err"></span></div></div>`;
+ $('rd-mitigate').onclick=()=>applyDecision('mitigate');
+ $('rd-accept').onclick=()=>applyDecision('accept');
+}
+async function applyDecision(action){
+ const r=rowsById[selected];
+ const d={...decisions,[r.id]:{action,note:$('rd-note').value,approver:$('rd-approver').value}};
+ const st=await post('/api/status',{decisions:d});
+ if(st.errors&&st.errors[r.id]){$('rd-msg').textContent=st.errors[r.id];return}
+ decisions=d;save();renderReg();renderDetail();
+}
+$('m-pattern').onclick=async()=>{const t=await (await fetch('/api/pattern/'+encodeURIComponent(currentApp))).text();
+ const pre=$('m-pattern-out');pre.textContent=t;pre.style.display='block'};
+$('m-brief').onclick=async()=>{const d=await postV('/api/register/'+encodeURIComponent(currentApp)+'/brief',{model:$('use-model').checked});
+ $('m-brief-out').innerHTML=`<div class="card"><strong>Reviewer note</strong><br>${esc(d.text)}<br><span class="mut">Source: ${esc(d.source)}</span></div>`};
+
+function renderDesignButtons(){
+ $('d-buttons').innerHTML='';
+ for(const [k,s] of Object.entries(designSamples)){const b=document.createElement('button');b.className='s';b.id='d-'+k;b.textContent=s.label;
+  b.onclick=()=>selectSample(k);$('d-buttons').append(b)}
+}
+function selectSample(k){
+ currentSample=k;currentReview=null;
+ const s=designSamples[k];
+ $('d-summary').innerHTML=`<strong>${esc(s.label)}</strong><br><span class="mut">${esc(s.summary)}</span>`;
+ const facts=s.facts;
+ $('d-facts').innerHTML=`<details><summary class="mut">Design facts reviewed (${Object.keys(facts).length})</summary><table class="facts"><tbody>`+
+  Object.entries(facts).map(([key,v])=>`<tr><td><code>${esc(key)}</code></td><td>${esc(JSON.stringify(v))}</td></tr>`).join('')+`</tbody></table></details>`;
+ $('d-out').innerHTML='';$('d-brief-out').innerHTML='';
+}
+$('d-go').onclick=async()=>{
+ if(!currentSample)return;
+ const r=await post('/api/design',{facts:designSamples[currentSample].facts});
+ currentReview=r;
+ const cls=r.verdict==='HOLD'?'Red':r.verdict==='SHIP'?'Green':'Amber';
+ $('d-out').innerHTML=`<div class="card"><span class="rag ${cls}">${esc(r.verdict)}</span> <span class="mut">score ${r.score} · ${r.checks_run} checks run, ${r.checks_skipped} not applicable</span>`+
+  `<br><b>${esc(r.decision)}</b></div>`+
+  (r.findings.length?r.findings.map(f=>`<div class="card"><span class="tag ${f.severity==='critical'?'Critical':f.severity==='high'?'High':'Medium'}">${esc(f.severity)}</span> <strong>${esc(f.title)}</strong>`+
+   `<br><span class="mut">Read: <code>${esc(f.read)}</code></span><br><b>Pattern:</b> ${esc(f.pattern)}<br><b>Ask the author:</b> ${esc(f.question)}</div>`).join('')
+   :'<div class="card"><span class="ok">No open findings from the checks that apply to this design.</span></div>');
+};
+$('d-brief').onclick=async()=>{
+ if(!currentSample)return;
+ const s=designSamples[currentSample];
+ const d=await postV('/api/design/brief',{facts:s.facts,label:s.label,model:$('use-model').checked});
+ $('d-brief-out').innerHTML=`<div class="card"><strong>Reviewer note</strong><br>${esc(d.text)}<br><span class="mut">Source: ${esc(d.source)}</span></div>`;
+};
+$('st-go').onclick=async()=>{
+ const d=await post('/api/status',{decisions});
+ const errs=Object.entries(d.errors||{});
+ $('st-out').innerHTML=`<div class="card"><span class="rag ${esc(d.rag)}">${esc(d.rag)}</span> <span class="mut">${d.percent_closed}% of gaps closed with evidence</span>`+
+  `<ul>${d.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`+
+  (errs.length?`<div class="err">Rejected decisions:<ul>${errs.map(([k,v])=>`<li>${esc(k)}: ${esc(v)}</li>`).join('')}</ul></div>`:'')+`</div>`;
+};
+
+async function init(){
+ const [arch,port,ds]=await Promise.all([j('/api/architecture'),j('/api/portfolio'),j('/api/design/samples')]);
+ designSamples=ds.samples;
+ renderArch(arch,port.apps);
+ renderDesignButtons();
+ const first=Object.keys(designSamples)[0];if(first)selectSample(first);
+ if(port.apps.length)await loadApp(port.apps[0].id);
+}
+init();
+</script></body></html>
