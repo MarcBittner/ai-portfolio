@@ -9,7 +9,7 @@
 [![Projects: 1113](https://img.shields.io/badge/projects-1113-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1064 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1065 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1064 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1065 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
