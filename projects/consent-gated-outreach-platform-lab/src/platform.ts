@@ -33,7 +33,8 @@ export class Platform {
   providerDown = false;
   hour = 14;
 
-  constructor(public now: () => number = () => Date.now()) { this.reset(); }
+  now: () => number;
+  constructor(now: () => number = () => Date.now()) { this.now = now; this.reset(); }
 
   reset() {
     this.source.clear(); this.replica.clear(); this.applied.clear(); this.stream = []; this.seq = 0;
