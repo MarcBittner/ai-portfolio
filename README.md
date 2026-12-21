@@ -175,7 +175,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1127 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1128 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1311,6 +1311,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1117 | **cluster-release-billing-console** | One control plane for a managed database service: create and watch customer clusters, promote a release from pre-prod to production only behind passing checks, and turn retried data-plane usage events into an invoice that reconciles with the billing provider. | Go · UI | [open ↗](https://cluster-release-billing-console-demo.tanglement.dev) | [README](projects/cluster-release-billing-console/README.md) |
 | 1118 | **agent-harness-design-studio** | Working prototype of an AI agent harness design surface: configure and steer an agent, eval review, a shared design library, prototypes composed from it, and a review of AI-built UI | Python · UI · LLM | [open ↗](https://agent-harness-design-studio-demo.tanglement.dev) | [README](projects/agent-harness-design-studio/README.md) |
 | 1119 | **agent-containment-release-desk** | Operating desk for a customer-support AI agent: containment by channel, a change gate with staged release and rollback, and dispute workflows that stop at a person. | FastAPI · UI · LLM | [open ↗](https://agent-containment-release-desk-demo.tanglement.dev) | [README](projects/agent-containment-release-desk/README.md) |
+| 1120 | **legal-plan-enrollment-portal** | A group legal plan open-enrollment and member portal: employers open an enrollment window, members elect a plan and payroll takes the premium, then the same members use the plan for matter intake. | Python · UI · LLM | [open ↗](https://legal-plan-enrollment-portal-demo.tanglement.dev) | [README](projects/legal-plan-enrollment-portal/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

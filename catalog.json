@@ -5638,5 +5638,10 @@
     "name": "agent-containment-release-desk",
     "tag": "Operating desk for a customer-support AI agent: containment by channel with ranges and handoff reasons, a change gate that replays logged conversations then releases in stages and rolls back, and dispute workflows that stop at a person for money and closure.",
     "url": "https://agent-containment-release-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "legal-plan-enrollment-portal",
+    "tag": "A group legal plan open-enrollment and member portal: employers open an enrollment window, members elect a plan and payroll takes the premium, then the same members use the plan for matter intake.",
+    "url": "https://legal-plan-enrollment-portal-demo.tanglement.dev"
   }
 ]
