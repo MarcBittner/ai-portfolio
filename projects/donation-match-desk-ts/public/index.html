@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Donation match desk</title>
+<style>
+:root{--ink:#1d2433;--mut:#5d6679;--line:#dde2ea;--acc:#0b7a5a;--bad:#b3261e;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px}h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mut)}
+main{display:grid;grid-template-columns:330px 1fr;gap:16px;padding:16px 24px;max-width:1280px;margin:auto}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 8px}button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+button.ghost{background:#fff;color:var(--acc)}button:disabled{opacity:.5;cursor:default}
+.don{padding:8px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer}.don.sel{border-color:var(--acc);background:#eefaf5}
+.mut{color:var(--mut);font-size:13px}.ok{color:var(--acc)}.no{color:var(--bad)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;background:#e8edf3;font-size:12px}
+.kpi{display:flex;gap:18px;flex-wrap:wrap}.kpi b{display:block;font-size:20px}
+</style></head><body>
+<header><h1>Donation match desk</h1><p>Match surplus goods to the charities that can take them: checked, allocated, shipped and counted. Sample data only.</p></header>
+<div id="root"></div><script src="/app.js"></script></body></html>
