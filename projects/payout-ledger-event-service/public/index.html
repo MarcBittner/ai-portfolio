@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payout ledger service: post once, deliver once, show the proof</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:14px}
+  button,select{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;margin:2px 4px 2px 0}
+  button.go{background:#17408b;color:#fff;border-color:#17408b}
+  pre{background:#0f1720;color:#d6e2ee;border-radius:8px;padding:10px;overflow:auto;max-height:260px;font-size:12.5px;margin:8px 0 0;white-space:pre-wrap}
+  .muted{color:#5b6672}.ok{color:#0a7a3b;font-weight:600}.bad{color:#b3261e;font-weight:600}
+  table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #eceff3}
+</style>
+</head>
+<body>
+<main>
+<h1>Payout ledger service</h1>
+<p class="muted">A small back end for trader payouts: onboarding gate, one ledger line per payout, safe under concurrent requests, delivered to a payment gateway at least once and applied exactly once. Made-up data, in memory.</p>
+
+<div class="card"><h2>1. Accounts and onboarding</h2>
+<p class="muted">A payout needs an active account. Casey is still applying: request a payout, see it refused, then advance onboarding twice.</p>
+<button id="reload">Refresh accounts</button><button id="casey-pay">Casey requests a $10 payout</button><button id="casey-adv" class="go">Advance Casey's onboarding</button>
+<table id="accts"></table><pre id="o1"></pre></div>
+
+<div class="card"><h2>2. Same request twice, one payout</h2>
+<p class="muted">Avery asks for $200 twice with the same Idempotency-Key. The second answer is the first payout, not a new one.</p>
+<button id="idem" class="go">Send $200 twice with one key</button><pre id="o2"></pre></div>
+
+<div class="card"><h2>3. Ten requests at the same instant</h2>
+<p class="muted">Blake holds $50. Ten $20 payouts arrive together. The safe path checks the balance and writes in one transaction. The naive path checks first and writes later.</p>
+<button id="race-safe" class="go">Race, safe path</button><button id="race-naive">Race, naive path</button><pre id="o3"></pre></div>
+
+<div class="card"><h2>4. Gateway outage and recovery</h2>
+<p class="muted">Payouts wait in an outbox written in the same transaction as the ledger lines. Take the gateway down, dispatch, watch retries back off and dead-letter, then bring it back and replay.</p>
+<button id="g-down">Gateway down</button><button id="dispatch">Dispatch once</button><button id="tick">Wait 60 seconds</button>
+<button id="g-up">Gateway up</button><button id="replay" class="go">Replay dead letters, dispatch</button><button id="g-lost">Lose the next acknowledgement</button>
+<pre id="o4"></pre></div>
+
+<div class="card"><h2>5. Metrics, trace and invariants</h2>
+<p class="muted">Delivery success ratio against a 99% target, burn rate, outbox depth, and four checks over the ledger and the gateway.</p>
+<button id="metrics" class="go">Show metrics, trace and checks</button><pre id="o5"></pre></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let n = 0;
+async function call(method, path, body, headers) {
+  const r = await fetch(path, { method, headers: { "content-type": "application/json", ...(headers || {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json();
+  return { status: r.status, replay: r.headers.get("idempotent-replay"), body: j };
+}
+const show = (id, v) => { $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2); };
+async function accounts() {
+  const { body } = await call("GET", "/api/accounts");
+  $("accts").innerHTML = "<tr><th>id</th><th>name</th><th>status</th><th>balance</th></tr>" +
+    body.map((a) => `<tr><td>${a.id}</td><td>${a.name}</td><td>${a.status}</td><td>$${(a.balanceCents / 100).toFixed(2)}</td></tr>`).join("");
+}
+const dispatchNow = () => call("POST", "/api/dispatch");
+$("reload").onclick = accounts;
+$("casey-pay").onclick = async () => { show("o1", await call("POST", "/api/payouts", { accountId: 3, amountCents: 1000 }, { "idempotency-key": "casey-" + ++n })); };
+$("casey-adv").onclick = async () => { show("o1", await call("POST", "/api/accounts/3/advance")); await accounts(); };
+$("idem").onclick = async () => {
+  const k = "idem-" + Date.now();
+  const a = await call("POST", "/api/payouts", { accountId: 1, amountCents: 20000 }, { "idempotency-key": k });
+  const b = await call("POST", "/api/payouts", { accountId: 1, amountCents: 20000 }, { "idempotency-key": k });
+  const l = await call("GET", "/api/accounts/1/ledger");
+  show("o2", { first: a, second: b, ledgerTop: l.body.slice(0, 3) });
+};
+for (const m of ["safe", "naive"]) $("race-" + m).onclick = async () => {
+  const r = await call("POST", "/api/race", { accountId: 2, count: 10, amountCents: 2000, mode: m });
+  show("o3", { ...r.body, verdict: r.body.overdrawn ? "OVERDRAWN: the naive check let every request through" : "balance never went below zero" });
+  await accounts();
+};
+const gw = (mode) => async () => { show("o4", await call("POST", "/api/gateway", { mode })); };
+$("g-down").onclick = gw("down"); $("g-up").onclick = gw("up"); $("g-lost").onclick = gw("lost-ack");
+const outbox = async (extra) => show("o4", { ...extra, outbox: (await call("GET", "/api/outbox")).body });
+$("dispatch").onclick = async () => outbox({ dispatch: (await dispatchNow()).body });
+$("tick").onclick = async () => { await call("POST", "/api/tick", { seconds: 60 }); await outbox({ waited: "60s" }); };
+$("replay").onclick = async () => { const r = await call("POST", "/api/replay-dead"); outbox({ replay: r.body, dispatch: (await dispatchNow()).body }); };
+$("metrics").onclick = async () => {
+  const [m, t, c] = await Promise.all(["metrics", "trace", "checks"].map((p) => call("GET", "/api/" + p)));
+  show("o5", { metrics: m.body, checks: c.body.map((x) => (x.ok ? "PASS " : "FAIL ") + x.name + " (" + x.detail + ")"), trace: t.body.slice(0, 12) });
+};
+accounts();
+</script>
+</body>
+</html>
