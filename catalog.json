@@ -5403,5 +5403,10 @@
     "name": "identity-access-posture-review",
     "tag": "A weekly posture check of one directory tenant: MFA, Conditional Access, admin rights, leaver timing, credential storage, pipeline controls, recovery and AI-assisted access reviews, with code-decided verdicts. C#, ASP.NET Core.",
     "url": "https://identity-access-posture-review-demo.tanglement.ai"
+  },
+  {
+    "name": "food-benefit-audit-ledger",
+    "tag": "A food-is-medicine meal benefit: idempotent authorizations, an at-least-once vendor queue that survives duplicates and crashes, and a hash-chained ledger that exposes tampering. TypeScript, Node.",
+    "url": "https://food-benefit-audit-ledger-demo.tanglement.ai"
   }
 ]
