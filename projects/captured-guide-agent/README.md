@@ -4,7 +4,7 @@ Someone records a how-to once: *invite a teammate*, *download an invoice*, *chan
 This demo is an in-app assistant that then does the task for the next person. Apps change after a guide is recorded,
 so the work is in noticing that, finding the right control again, and stopping when there is no safe one.
 
-**Live demo:** https://captured-guide-agent.demo.tanglement.ai (all data is made up, no sign-in)
+All data is made up, no sign-in.
 
 ![The assistant refusing a look-alike button](docs/screenshot.png)
 

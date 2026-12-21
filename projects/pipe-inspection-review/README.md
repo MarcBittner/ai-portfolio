@@ -2,7 +2,7 @@
 
 Sewer crews film the inside of pipes, and someone then watches hours of video to find cracks, tree roots, blockages and shifted joints. This demo shows the loop that replaces most of that watching: a detector marks defects on the footage, a person confirms or corrects each mark, and only reviewed findings turn into a risk score, a report and a work order.
 
-**Live:** https://pipe-inspection-review.demo.tanglement.ai (a fictional town, synthetic footage, no sign-in)
+A fictional town, synthetic footage, no sign-in.
 
 ![The map of pipes by risk next to the inspection footage with detected defects](docs/screenshot.png)
 

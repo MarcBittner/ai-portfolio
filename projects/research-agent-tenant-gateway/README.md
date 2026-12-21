@@ -4,7 +4,7 @@
 
 A research team hands unpublished work to an AI agent only if someone can say exactly what the agent may read, what it may do, and where the data can go. This gateway sits between the agent and its integrations. Every tool call is scoped to one tenant and checked by code before it runs: allowed, held for a person, or blocked. A blocked attempt to send data outside is written to a security log that shows if anyone edits it later.
 
-**Live:** https://research-agent-tenant-gateway.demo.tanglement.ai · all data is generated and fictional; nothing is sent anywhere.
+All data is generated and fictional; nothing is sent anywhere.
 
 ## Try this (about three minutes)
 

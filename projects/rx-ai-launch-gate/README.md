@@ -2,8 +2,6 @@
 
 One launch gate that every AI feature in a prescription savings app has to pass. Three product teams submit a release: a consumer price-finder chat, a refill reminder agent and a copilot for pharmacy partner support. Each runs the same behavioral tests, sensitive-data guardrails, agent tool policy and cost and latency budgets. The gate says blocked or ready, and a named person signs before anything ships. All data is invented.
 
-**Live:** https://rx-ai-launch-gate.demo.tanglement.ai
-
 ![launch gate](docs/screenshot.png)
 
 ## Try it in three minutes

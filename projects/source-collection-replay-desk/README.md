@@ -1,7 +1,5 @@
 # Source collection replay desk
 
-**Live:** https://source-collection-replay-desk.demo.tanglement.ai
-
 Collecting data from other people's systems fails in ways you do not control. A web page is redesigned. An API starts sending numbers in thousands without saying so. A feed returns half a page. A platform rate limits you and expires your token in the same night.
 
 This app collects from four such sources. A batch that fails a check is held whole, with the raw pages saved. An agent proposes a new extractor, the checks judge it, a person approves it, and the held pages are replayed so nothing is lost and nothing is written twice. All sources and records are invented and bundled with the app.

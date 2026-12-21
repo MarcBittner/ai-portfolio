@@ -2,8 +2,6 @@
 
 Checks a proposed AI feature on a clinical trial data platform (RAG over study data, a copilot for data managers, a tool-using agent) against a reference architecture, and explains the verdict with verified citations.
 
-**Live demo:** https://clinical-ai-reference-architecture-review.demo.tanglement.ai
-
 ## What it shows
 
 When a clinical data platform adds LLM features, the hard part is not the model call. It is keeping subject data de-identified, keeping blinded teams away from unblinded data, putting a person between the agent and the record, and being able to show an inspector exactly what the model saw and who approved the result. This demo turns those standards into a review gate.

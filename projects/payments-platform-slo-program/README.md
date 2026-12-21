@@ -2,8 +2,6 @@
 
 A regulated payments platform has to run one SLO program across every service in its platform pillar: stablecoin mint and redeem, cross-border payouts, wallet webhooks, reserve reports. For each service this planner works out the availability target the stack can honestly support, the burn-rate alert that matches the SLO window, and which remediation wave brings it to target. A model proposes the plan and code checks the arithmetic. Services and numbers are invented.
 
-Live: https://payments-platform-slo-program.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Click **Mint and redeem API: wants 99.99 on single-AZ**. The stack ceiling (platform x database x dependency) is 99.35%, so the ask is impossible, alerts are threshold-only and on-call is paged 14 times a week.

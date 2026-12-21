@@ -2,7 +2,7 @@
 
 An engineering team that uses AI to read mortgage documents has two questions every week: is it safe to ship this change to the AI workflow, and are the AI tools the team uses actually helping it deliver? This page answers both with numbers you can check.
 
-**Live:** https://loan-intake-release-gate.demo.tanglement.ai · all documents and team figures are made up.
+All documents and team figures are made up.
 
 ## Try this (about three minutes)
 

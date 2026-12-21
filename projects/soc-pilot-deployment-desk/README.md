@@ -2,7 +2,7 @@
 
 The work around an AI alert-triage service when it goes into a customer's locked-down network: check that the network can take it, size it, run it on alerts that look like what the customer's SIEM produces, and watch it afterwards.
 
-**Live:** https://soc-pilot-deployment-desk.demo.tanglement.ai · every customer, host, user and alert is invented.
+Every customer, host, user and alert is invented.
 
 ## Try this (about three minutes)
 

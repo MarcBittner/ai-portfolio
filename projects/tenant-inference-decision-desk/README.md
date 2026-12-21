@@ -4,8 +4,6 @@ An identity verification platform serves many business customers from shared mod
 questions an architect gets asked about it: which model should serve each customer, what will it cost, what happens when
 one customer's traffic jumps, and should a proposed change go ahead?
 
-Live demo: https://tenant-inference-decision-desk.demo.tanglement.ai
-
 ## Try it (about 3 minutes)
 
 1. Read the plan at the top. Each tenant gets the cheapest model per step that still meets its accuracy floor, data

@@ -3,7 +3,7 @@
 A creator platform's first-party apps break when partners change their APIs. One engineer cannot fix them all by
 hand. Here a coding agent repairs each app, code checks the change, and a person merges it.
 
-**Live:** https://integration-app-maintenance-agent.demo.tanglement.ai (fictional apps and data, no sign-in)
+Fictional apps and data, no sign-in.
 
 ## Try it (about three minutes)
 

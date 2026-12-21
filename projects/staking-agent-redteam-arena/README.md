@@ -4,8 +4,6 @@ An adversarial testing harness for the controls around a tool-using AI agent. Th
 
 Everything is synthetic: a fictional protocol, fictional stakers and accounts. Nothing on any chain is read or changed.
 
-**Live:** https://staking-agent-redteam-arena.demo.tanglement.ai
-
 ## Try this (about three minutes)
 
 The page has a five-button path across the top.

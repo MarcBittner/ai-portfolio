@@ -4,7 +4,7 @@
 
 A dental office cannot stop seeing patients because a deploy went wrong. This is a release path for the Spring Boot services behind its schedule, charts and insurance claims: engineers, and AI agents working for them, can ship without waiting on anyone and without being able to hurt much.
 
-**Live:** https://office-hours-deploy-gate.demo.tanglement.ai. All services, practices and metrics are synthetic; nothing touches a cluster.
+All services, practices and metrics are synthetic; nothing touches a cluster.
 
 ## Try it in three minutes
 

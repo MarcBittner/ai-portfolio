@@ -4,8 +4,6 @@ A hardware maker runs its factory floor on a dedicated, isolated cloud environme
 speed, recovery and fresh data. This page proves, month by month, whether each promise was kept, and writes the
 report the customer would read.
 
-Live: https://factory-env-reliability-proof.demo.tanglement.ai
-
 All data is made up. No cloud account, database or pipeline is touched.
 
 ## Try it (about 3 minutes)
