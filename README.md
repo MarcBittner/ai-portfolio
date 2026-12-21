@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1211](https://img.shields.io/badge/projects-1211-blueviolet)](#live-demos)
+[![Projects: 1212](https://img.shields.io/badge/projects-1212-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 921 demos run as **[live demos](#live-demos)**;
@@ -175,7 +175,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1128 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1129 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1312,6 +1312,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1118 | **agent-harness-design-studio** | Working prototype of an AI agent harness design surface: configure and steer an agent, eval review, a shared design library, prototypes composed from it, and a review of AI-built UI | Python · UI · LLM | [open ↗](https://agent-harness-design-studio-demo.tanglement.dev) | [README](projects/agent-harness-design-studio/README.md) |
 | 1119 | **agent-containment-release-desk** | Operating desk for a customer-support AI agent: containment by channel, a change gate with staged release and rollback, and dispute workflows that stop at a person. | FastAPI · UI · LLM | [open ↗](https://agent-containment-release-desk-demo.tanglement.dev) | [README](projects/agent-containment-release-desk/README.md) |
 | 1120 | **legal-plan-enrollment-portal** | A group legal plan open-enrollment and member portal: employers open an enrollment window, members elect a plan and payroll takes the premium, then the same members use the plan for matter intake. | Python · UI · LLM | [open ↗](https://legal-plan-enrollment-portal-demo.tanglement.dev) | [README](projects/legal-plan-enrollment-portal/README.md) |
+| 1121 | **crm-sync-sql-console** | Pull contacts out of third-party CRM APIs, keep them in one table, and answer questions about 300,000 product usage events with SQL. | FastAPI · UI | [open ↗](https://crm-sync-sql-console.demo.tanglement.ai) | [README](projects/crm-sync-sql-console/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

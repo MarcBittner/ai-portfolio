@@ -5643,5 +5643,10 @@
     "name": "legal-plan-enrollment-portal",
     "tag": "A group legal plan open-enrollment and member portal: employers open an enrollment window, members elect a plan and payroll takes the premium, then the same members use the plan for matter intake.",
     "url": "https://legal-plan-enrollment-portal-demo.tanglement.dev"
+  },
+  {
+    "name": "crm-sync-sql-console",
+    "tag": "Pull contacts out of third-party CRM APIs, keep them in one table, and answer questions about 300,000 product usage events with SQL.",
+    "url": "https://crm-sync-sql-console.demo.tanglement.ai"
   }
 ]
