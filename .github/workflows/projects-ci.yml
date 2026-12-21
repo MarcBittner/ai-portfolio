@@ -2150,6 +2150,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  cs-signal-problem-finder:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/cs-signal-problem-finder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22.20" }
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
   agent-platform-router-ts:
     runs-on: ubuntu-latest
     defaults:
