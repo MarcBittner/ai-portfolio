@@ -5288,5 +5288,10 @@
     "name": "turnover-task-api-flask-graphql",
     "tag": "A task service for short-term-rental property operations: turnover cleans, inspections, repairs and guest requests served by one Flask and SQLAlchemy layer as REST and GraphQL, with a React task board and a model-assisted triage step that falls back to labelled rules.",
     "url": "https://turnover-task-api-flask-graphql-demo.tanglement.ai"
+  },
+  {
+    "name": "incident-response-agents",
+    "tag": "AI incident response for IT operations: alerts are matched to runbooks with hybrid search and a service graph, fixed by tool-calling agents behind an approval gate, verified, and scored by an eval.",
+    "url": "https://incident-response-agents-demo.tanglement.ai"
   }
 ]
