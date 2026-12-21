@@ -18,11 +18,11 @@ def shot(page, name):
 
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(args=args)
+    browser = p.chromium.launch(args=["--no-sandbox", *args])
     page = browser.new_page(viewport={"width": 1280, "height": 1000})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.goto(url + "/", wait_until="load", timeout=60000)
+    page.goto(url + "/", wait_until="commit", timeout=60000)
     page.wait_for_selector("text=Customer conversation")
     shot(page, "1-ask.png")
     page.click("text=2. Review queue")
