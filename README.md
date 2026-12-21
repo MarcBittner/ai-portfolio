@@ -174,7 +174,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1122 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1123 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1305,6 +1305,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1112 | **donation-match-desk-ts** | Surplus goods leave a brand's warehouse and have to land with a charity that can take them: the right kind of goods, close enough to arrive before they expire, with cold storage if needed, and in good standing. | Python · UI · LLM | [open ↗](https://donation-match-desk-ts.demo.tanglement.ai) | [README](projects/donation-match-desk-ts/README.md) |
 | 1113 | **live-migration-regression-lab** | Live VM migration breaks in two ways: a rare kernel race corrupts memory, or the downtime tail breaks the limit. This lab searches every ordering of the race, runs a kernel-build matrix, attributes tail latency to a code path and writes the design note. | FastAPI · UI | [open ↗](https://live-migration-regression-lab-demo.tanglement.dev) | [README](projects/live-migration-regression-lab/README.md) |
 | 1114 | **practitioner-problem-to-launch-desk** | Turns what independent practitioners say on customer calls into a decision. It finds the problems, ranks them by how many practitioners raised them and the hours they cost, shows whether each is worth building at a given price, and writes the one-week slice and the iteration log. | Django · DRF · UI | [open ↗](https://practitioner-problem-to-launch-desk-demo.tanglement.dev) | [README](projects/practitioner-problem-to-launch-desk/README.md) |
+| 1115 | **collector-vehicle-quote-to-purchase** | A customer-facing collector-vehicle insurance quote, application and purchase flow in Next.js, React and TypeScript over REST and GraphQL, with OIDC sign-in, a CSRF-protected purchase, and the engineering manager's side of the same service: a change-readiness gate and a team-health and quarterly capacity plan. | Next.js · UI · LLM | [open ↗](https://collector-vehicle-quote-to-purchase-demo.tanglement.ai) | [README](projects/collector-vehicle-quote-to-purchase/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
