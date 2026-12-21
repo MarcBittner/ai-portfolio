@@ -1,9 +1,18 @@
-FROM python:3.11-slim
-RUN useradd --create-home --uid 1001 app
+FROM --platform=$BUILDPLATFORM node:22-slim AS build
 WORKDIR /app
-RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7"
-COPY src/ /app/src/
-ENV PYTHONPATH=/app/src PORT=8080
-USER app
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json ./
+RUN npm install --no-audit --no-fund
+COPY . .
+RUN [ -f commit.txt ] || echo dev > commit.txt
+RUN npm run build
+
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=300
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/commit.txt ./commit.txt
+USER node
 EXPOSE 8080
-CMD ["sh", "-c", "uvicorn resolver.api:app --host 0.0.0.0 --port ${PORT}"]
+CMD ["node", "server.js"]

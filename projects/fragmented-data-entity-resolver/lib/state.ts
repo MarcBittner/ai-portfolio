@@ -1,0 +1,51 @@
+import { admin, sb } from "./db";
+
+export const SESSION_CAP = 200;
+export const SESSION_TTL_MS = 6 * 3600 * 1000;
+const touched = new Map<string, number>();
+const UUID = /^[a-f0-9-]{36}$/;
+
+export async function ensureVisitor(vid: string): Promise<void> {
+  if (!UUID.test(vid)) throw new Error("bad visitor id");
+  const now = Date.now();
+  const c = await sb();
+  const { data, error } = await c.from("visitors").select("id").eq("id", vid).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (data) {
+    if (now - (touched.get(vid) ?? 0) > 30000) {
+      touched.set(vid, now);
+      await c.from("visitors").update({ seen_at: now }).eq("id", vid);
+    }
+    return;
+  }
+  const ins = await c.from("visitors").upsert({ id: vid, created_at: now, seen_at: now }, { onConflict: "id", ignoreDuplicates: true });
+  if (ins.error) throw new Error(ins.error.message);
+  touched.set(vid, now);
+  void evict().catch(() => {});
+}
+
+let lastEvict = 0;
+
+export async function evict(force = false) {
+  const now = Date.now();
+  if (!force && now - lastEvict < 60000) return;
+  lastEvict = now;
+  const a = admin();
+  const stale = await a.from("visitors").select("id").lt("seen_at", now - SESSION_TTL_MS).limit(500);
+  const over = await a.from("visitors").select("id").order("seen_at", { ascending: false }).range(SESSION_CAP, SESSION_CAP + 499);
+  const ids = new Set([...(stale.data ?? []), ...(over.data ?? [])].map((x: { id: string }) => x.id));
+  for (const id of ids) {
+    await a.auth.admin.deleteUser(id);
+    touched.delete(id);
+  }
+  const page = await a.auth.admin.listUsers({ page: 1, perPage: 200 });
+  const keep = new Set((await a.from("visitors").select("id")).data?.map((x: { id: string }) => x.id) ?? []);
+  for (const u of page.data?.users ?? []) {
+    if (u.is_anonymous && !keep.has(u.id) && now - Date.parse(u.created_at) > 15 * 60000) await a.auth.admin.deleteUser(u.id);
+  }
+}
+
+export async function visitorCount(): Promise<number> {
+  const r = await admin().from("visitors").select("id", { count: "exact", head: true });
+  return r.count ?? 0;
+}
