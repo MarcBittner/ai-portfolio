@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrier feed data platform</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1b2430}
+h1{margin:.2em 0}h2{margin-top:1.6em;border-bottom:1px solid #d6dde6;padding-bottom:4px}
+.lede{color:#445}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e4e9ef;padding:6px;text-align:left;vertical-align:top}
+button{background:#0b5cad;color:#fff;border:0;border-radius:4px;padding:5px 10px;cursor:pointer;margin-right:4px}button.alt{background:#5b6b7d}
+pre{background:#f4f6f9;padding:10px;overflow:auto;font-size:12.5px;max-height:320px}
+.ok{color:#136f2b;font-weight:600}.fail{color:#b3261e;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.box{background:#f4f6f9;border-radius:6px;padding:10px;margin:8px 0}.mono{font-family:ui-monospace,monospace;font-size:12.5px}
+</style></head><body>
+<h1>Carrier feed data platform</h1>
+<p class="lede">Every new carrier or provider used to mean new code. Here a carrier is a few lines of configuration: its columns, delimiter, date format and limits. Pick an eligibility or claims file below and run it. It is checked against a written data contract, bad rows are quarantined, good rows are loaded and transformed by SQL models with tests, and the infrastructure and alert rules for that feed are generated from the same configuration. Names and data are made up.</p>
+<div class="box"><b>Guided path:</b> 1) Run the two <i>20261215</i> eligibility files, then the claims file. 2) Run the <i>20261216</i> files and read each failure summary. 3) Run the truncated <i>20261217</i> file and watch the volume alert. 4) Classify the unlabelled drop. 5) Open the generated infrastructure.</div>
+
+<h2>1 · Incoming files <button class="alt" onclick="reset()">Reset</button></h2>
+<table id="files"></table>
+<div id="result"></div>
+
+<h2>2 · SQL models and tests</h2>
+<div id="models"></div>
+<div id="mart"></div>
+
+<h2>3 · Feed as configuration, infrastructure as code</h2>
+<p>Choose a feed: <span id="feedbtns"></span></p>
+<div id="cfg"></div>
+
+<h2>4 · Observability as code</h2>
+<div id="obs"></div>
+<script>
+const $=id=>document.getElementById(id),j=async(u,o)=>(await fetch(u,o)).json();
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+async function files(){
+ const f=await j('/api/files');
+ $('files').innerHTML='<tr><th>File</th><th>Feed</th><th>What it is</th><th>Last run</th><th></th></tr>'+f.map(x=>`<tr><td class="mono">${x.name}</td><td>${x.feed||'unknown'}</td><td>${esc(x.note)}</td><td>${x.last_status?`<span class="${x.last_status=='success'?'ok':x.last_status=='failed'?'fail':'warn'}">${x.last_status}</span>`:''}</td><td><button onclick="classify('${x.name}')" class="alt">Classify</button><button onclick="runf('${x.name}')">Run</button></td></tr>`).join('');
+}
+async function classify(n){const r=await post('/api/classify',{file:n});$('result').innerHTML=`<div class="box" id="classified"><b>${n}</b>: classified as <b>${r.kind}</b>, confidence ${r.confidence}${r.needs_review?' (below the auto-accept bar: goes to human review)':''}. Evidence: ${r.evidence.join(', ')}.<br><small>${esc(r.assistant)}</small></div>`}
+async function runf(n){
+ const res=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({file:n})});const r=await res.json();
+ if(!res.ok){$('result').innerHTML=`<div class="box fail">${esc(r.detail)}</div>`;return}
+ const cls=r.status=='success'?'ok':r.status=='failed'?'fail':'warn';
+ let h=`<div class="box" id="runresult"><b>${n}</b>: <span class="${cls}">${r.status}</span> · ${r.metrics.rows??'unreadable'} rows, ${r.metrics.loaded} loaded, ${r.metrics.bad_rate==null?'n/a':(r.metrics.bad_rate*100).toFixed(1)+'%'} quarantined`;
+ h+='<br>'+r.steps.map(s=>`<span class="${s.ok?'ok':'fail'}">${s.step}</span>`).join(' → ');
+ if(r.summary)h+=`<p><b>Failure summary:</b> ${esc(r.summary)}</p>`;
+ if(r.alerts.length)h+='<p>'+r.alerts.map(a=>`<span class="fail">ALERT ${a.rule}</span> (${a.severity}): ${esc(a.message)}`).join('<br>')+'</p>';
+ if(r.quarantine&&r.quarantine.length)h+='<details><summary>Quarantined rows</summary><pre>'+r.quarantine.map(q=>`line ${q.line}: ${esc(q.reason)}`).join('\n')+'</pre></details>';
+ if(r.tests)h+='<details open><summary>Model tests</summary>'+r.tests.map(t=>`<div class="${t.passed?'ok':'fail'}">${t.passed?'pass':'FAIL'} ${t.test} ${t.model}.${t.column} (${t.failures})</div>`).join('')+'</details>';
+ $('result').innerHTML=h+'</div>';files();mart();obs();
+}
+async function models(){const m=await j('/api/models');$('models').innerHTML='<p>Built in dependency order: '+m.order.map(x=>`<b>${x}</b>`).join(' → ')+'. Tests: '+m.tests.map(t=>`${t.test}(${t.model}.${t.column})`).join(', ')+'.</p>'+m.order.map(n=>`<details><summary>${n} <small>depends on ${m.models[n].depends_on.join(', ')||'raw tables'}</small></summary><pre>${esc(m.models[n].sql)}</pre></details>`).join('')}
+async function mart(){const r=await j('/api/mart');$('mart').innerHTML=r.length?'<p><b>mart_load_summary</b></p><table><tr><th>Coverage check</th><th>Claims</th><th>Billed</th><th>Paid</th></tr>'+r.map(x=>`<tr><td>${x.coverage_check}</td><td>${x.claims}</td><td>${x.billed}</td><td>${x.paid}</td></tr>`).join('')+'</table>':''}
+async function feeds(){const f=await j('/api/feeds');$('feedbtns').innerHTML=Object.keys(f).map(k=>`<button onclick="feed('${k}')">${k}</button>`).join('')}
+async function feed(k){const [f,i]=await Promise.all([j('/api/feeds'),j('/api/iac/'+k)]);$('cfg').innerHTML=`<p><b>Feed configuration</b></p><pre id="feedcfg">${esc(JSON.stringify(f[k],null,2))}</pre><p><b>Generated Step Functions definition</b></p><pre>${esc(i.state_machine_json)}</pre><p><b>Generated Terraform</b></p><pre>${esc(i.terraform)}</pre>`}
+async function obs(){const o=await j('/api/observability');$('obs').innerHTML='<table><tr><th>Rule</th><th>Severity</th><th>Description</th></tr>'+o.rules.map(r=>`<tr><td>${r.id}</td><td>${r.severity}</td><td>${esc(r.description)}</td></tr>`).join('')+'</table><p><b>Run history</b></p>'+(o.runs.length?'<table><tr><th>#</th><th>File</th><th>Status</th><th>Rows</th><th>Alerts</th></tr>'+o.runs.map(r=>`<tr><td>${r.n}</td><td class="mono">${r.file}</td><td>${r.status}</td><td>${r.metrics.rows??'-'}</td><td>${r.alerts.map(a=>a.rule).join(', ')||'none'}</td></tr>`).join('')+'</table>':'<p>No runs yet.</p>')}
+async function reset(){await post('/api/reset');$('result').innerHTML='';files();mart();obs()}
+files();models();feeds();obs();mart();
+</script></body></html>

@@ -1,0 +1,7 @@
+[
+  {"model": "stg_eligibility", "test": "unique", "column": "member_id"},
+  {"model": "stg_eligibility", "test": "not_null", "column": "birth_date"},
+  {"model": "stg_claims", "test": "unique", "column": "claim_id"},
+  {"model": "stg_claims", "test": "not_null", "column": "procedure_code"},
+  {"model": "claims_enriched", "test": "relationships", "column": "member_id", "to": "member_coverage.member_id"}
+]
