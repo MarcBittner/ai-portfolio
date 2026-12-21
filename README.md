@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1123](https://img.shields.io/badge/projects-1123-blueviolet)](#live-demos)
+[![Projects: 1128](https://img.shields.io/badge/projects-1128-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1076 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1080 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -171,7 +171,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1076 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1080 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1258,6 +1258,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1069 | **cross-border-payout-ledger-sandbox** | A small payments backend you can poke at: quote a cross-border payment in AED, EUR, USD or SGD, pay it out through a REST API that is safe to retry, break the banking partner on purpose, and check that the ledger still balances and the daily reconciliation still agrees. | FastAPI · UI | [open ↗](https://cross-border-payout-ledger-sandbox-demo.tanglement.ai) | [README](projects/cross-border-payout-ledger-sandbox/README.md) |
 | 1070 | **identity-access-posture-review** | A weekly posture check of one directory tenant: MFA, Conditional Access, admin rights, leaver timing, credential storage, pipeline controls, recovery and AI-assisted access reviews, with code-decided verdicts. C#, ASP.NET Core. | ASP.NET Core · UI · LLM | [open ↗](https://identity-access-posture-review-demo.tanglement.ai) | [README](projects/identity-access-posture-review/README.md) |
 | 1071 | **subrogation-recovery-workbench** | Find which paid insurance claims are worth recovering from the at-fault party's insurer: MongoDB-style queries over claim documents, a limitation-date and evidence ranking, AI-drafted demand letters checked against the case file, and a queue and serverless event pipeline with a dead-letter queue. | React · Node · UI | [open ↗](https://subrogation-recovery-workbench-demo.tanglement.ai) | [README](projects/subrogation-recovery-workbench/README.md) |
+| 1072 | **clinical-event-integration-gateway** | A clinic's scheduling system sends webhooks (appointment booked, cancelled, referral received, lab result ready) to a CRM. | FastAPI · UI · LLM | [open ↗](https://clinical-event-integration-gateway-demo.tanglement.ai) | [README](projects/clinical-event-integration-gateway/README.md) |
+| 1073 | **device-identity-edge-lab** | A TypeScript Web SDK that keeps one device identifier alive across Safari, Firefox, Chrome, Brave and WebViews through a first-party reverse proxy (Cloudflare, Lambda@Edge, Fastly, NGINX), with identifier churn measured per browser and alerts when a browser privacy change makes it worse. | Python | [open ↗](https://device-identity-edge-lab-demo.tanglement.ai) | [README](projects/device-identity-edge-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

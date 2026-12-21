@@ -5418,5 +5418,10 @@
     "name": "subrogation-recovery-workbench",
     "tag": "Find which paid insurance claims are worth recovering from the at-fault party's insurer: MongoDB-style queries over claim documents, a limitation-date and evidence ranking, AI-drafted demand letters checked against the case file, and a queue and serverless event pipeline with a dead-letter queue.",
     "url": "https://subrogation-recovery-workbench-demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-event-integration-gateway",
+    "tag": "A clinic's scheduling system sends webhooks (appointment booked, cancelled, referral received, lab result ready) to a CRM.",
+    "url": "https://clinical-event-integration-gateway-demo.tanglement.ai"
   }
 ]
