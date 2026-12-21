@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM warehouse sync lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:980px;margin:0 auto;padding:24px 16px}
+h1{margin:0 0 4px}h2{margin:0 0 8px;font-size:17px}
+section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:16px;margin:16px 0}
+button{background:#1f5eff;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#1f5eff;border:1px solid #1f5eff}
+textarea{width:100%;height:110px;font:13px monospace;box-sizing:border-box}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+td,th{border-bottom:1px solid #e6e9ef;padding:4px 8px;text-align:left}
+.wrap{overflow-x:auto}.muted{color:#5b667a}.err{color:#b3261e}
+label{margin-right:12px}
+</style></head><body><main>
+<h1>CRM warehouse sync lab</h1>
+<p class="muted">Two CRM APIs with different shapes (Salesforce-style and HubSpot-style) are pulled into one SQL warehouse. Watch paging, rate limits, incremental sync and account matching, then query 300,000 activity rows with SQL. All data is fictional.</p>
+<section><h2>1. Sync the two CRMs</h2>
+<label><input type="checkbox" id="thr"> make both APIs return 429 every 3rd call</label>
+<div>
+<button id="full">Full sync</button>
+<button id="inc" class="alt">Change some records, then incremental sync</button>
+<button id="rst" class="alt">Reset warehouse</button></div>
+<div id="syncout" class="wrap"></div></section>
+<section><h2>2. Ask the warehouse</h2>
+<div id="canned"></div>
+<textarea id="sql" spellcheck="false">SELECT source, stage, COUNT(*) AS deals FROM deals GROUP BY 1,2 ORDER BY 1,3 DESC</textarea>
+<div><button id="run">Run (read-only, 4 s budget)</button> <span id="meta" class="muted"></span></div>
+<div id="res" class="wrap"></div></section>
+<section><h2>Sync history</h2><button class="alt" id="hist">Show</button><div id="histout" class="wrap"></div></section>
+<script>
+const $=id=>document.getElementById(id);
+const tbl=(cols,rows)=>`<table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(v=>`<td>${v===null?'<i>null</i>':String(v).replace(/</g,'&lt;')}</td>`).join('')}</tr>`).join('')}</table>`;
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});return {ok:r.ok,j:await r.json()}}
+async function sync(full,change){
+  const {j}=await post('/api/sync',{full,change,throttle_every:$('thr').checked?3:0});
+  const rows=['salesforce','hubspot'].map(s=>{const x=j[s];return x.error?[s,`<span class=err>${x.error}</span>`,'','','','','']:[s,x.pages,x.fetched,x.inserted,x.updated,x.rejected+(x.rejected?` (${Object.keys(x.reasons)[0]})`:''),`${x.throttled} (waited ${x.waited_s}s simulated)`]});
+  $('syncout').innerHTML=`<p>Run ${j.run}: ${j.deals_total} deals across ${j.accounts_total} matched accounts</p>`+tbl(['source','pages','fetched','inserted','updated','rejected','429s retried'],rows).replace(/&lt;(\/?span[^&]*)&gt;/g,'<$1>');
+}
+$('full').onclick=()=>sync(true,0);
+$('inc').onclick=()=>sync(false,5);
+$('rst').onclick=async()=>{await post('/api/reset');$('syncout').innerHTML='<p>Warehouse reset.</p>'};
+async function run(){
+  const {ok,j}=await post('/api/sql',{sql:$('sql').value});
+  if(!ok){$('meta').innerHTML=`<span class=err>${j.detail}</span>`;$('res').innerHTML='';return}
+  $('meta').textContent=`${j.rows.length} rows${j.truncated?' (capped)':''} in ${j.ms} ms`;$('res').innerHTML=tbl(j.columns,j.rows);
+}
+$('run').onclick=run;
+$('hist').onclick=async()=>{const j=await (await fetch('/api/log')).json();$('histout').innerHTML=tbl(j.columns,j.rows)};
+fetch('/api/queries').then(r=>r.json()).then(q=>{$('canned').innerHTML=Object.keys(q).map((k,i)=>`<button class="alt" data-k="${i}">${k}</button>`).join('');
+ document.querySelectorAll('#canned button').forEach(b=>b.onclick=()=>{$('sql').value=Object.values(q)[b.dataset.k];run()})});
+</script></main></body></html>
