@@ -917,5 +917,6 @@
  "school-records-strangler-bridge": "https://school-records-strangler-bridge-demo.tanglement.ai",
  "model-lifecycle-agent-desk": "https://model-lifecycle-agent-desk-demo.tanglement.ai",
  "interview-practice-api": "https://interview-practice-api-demo.tanglement.ai",
- "sensor-telemetry-platform": "https://sensor-telemetry-platform-demo.tanglement.ai"
+ "sensor-telemetry-platform": "https://sensor-telemetry-platform-demo.tanglement.ai",
+ "writepath-cutover-ml-shadow": "https://writepath-cutover-ml-shadow-demo.tanglement.ai"
 }
