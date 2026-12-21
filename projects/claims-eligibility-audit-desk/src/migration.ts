@@ -5,11 +5,13 @@ export type Phase = "start" | "expanded" | "backfilled" | "cutover" | "contracte
 export type Action = "expand" | "backfill" | "resolve" | "cutover" | "rollback" | "contract";
 
 const BATCH = 40;
+const ALIASES: Record<string, string> = { "hmo gld": "hmo gold" };
 export const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 export class Migration {
   phase: Phase = "start";
   log: string[] = [];
+  private cursor = 0;
   constructor(private db: DatabaseSync) {}
 
   private count(sql: string): number {
@@ -55,7 +57,7 @@ export class Migration {
       const seen = new Map<string, string>();
       for (const r of this.db.prepare("SELECT plan_text FROM members").all() as { plan_text: string }[]) {
         const k = norm(r.plan_text);
-        if (k !== "hmo gld" && !seen.has(k)) seen.set(k, r.plan_text.trim().replace(/\s+/g, " "));
+        if (!ALIASES[k] && !seen.has(k)) seen.set(k, r.plan_text.trim().replace(/\s+/g, " "));
       }
       const ins = this.db.prepare("INSERT INTO plans (name,key) VALUES (?,?)");
       for (const [k, n] of seen) ins.run(n, k);
@@ -63,9 +65,10 @@ export class Migration {
       msg = `expand: added plans (${seen.size} rows) and a nullable members.plan_id; old column still authoritative, readers unchanged`;
     } else if (action === "backfill") {
       const plans = new Map((this.db.prepare("SELECT id, key FROM plans").all() as { id: number; key: string }[]).map((p) => [p.key, p.id]));
-      const batch = this.db.prepare(`SELECT id, plan_text FROM members WHERE plan_id IS NULL ORDER BY id LIMIT ${BATCH}`).all() as { id: number; plan_text: string }[];
+      const batch = this.db.prepare(`SELECT id, plan_text FROM members WHERE plan_id IS NULL AND id > ${this.cursor} ORDER BY id LIMIT ${BATCH}`).all() as { id: number; plan_text: string }[];
       const upd = this.db.prepare("UPDATE members SET plan_id = ? WHERE id = ? AND plan_id IS NULL");
       let touched = 0;
+      if (batch.length) this.cursor = batch[batch.length - 1].id;
       for (const m of batch) {
         const pid = plans.get(norm(m.plan_text));
         if (pid !== undefined) touched += Number(upd.run(pid, m.id).changes);
@@ -75,8 +78,11 @@ export class Migration {
     } else if (action === "resolve") {
       const ins = this.db.prepare("UPDATE members SET plan_id = (SELECT id FROM plans WHERE key = ?) WHERE plan_id IS NULL AND plan_text = ?");
       let fixed = 0;
-      for (const u of this.unmatched()) fixed += Number(ins.run("hmo gold", u.plan_text).changes);
-      msg = `resolve: mapped ${fixed} members whose text matched no plan (reviewed alias "HMO Gld" -> HMO Gold)`;
+      for (const u of this.unmatched()) {
+        const target = ALIASES[norm(u.plan_text)];
+        if (target) fixed += Number(ins.run(target, u.plan_text).changes);
+      }
+      msg = `resolve: mapped ${fixed} members through the reviewed alias list ("HMO Gld" -> HMO Gold); anything not on the list stays unmatched`;
     } else if (action === "cutover") {
       const left = this.unmatched().reduce((a, u) => a + u.members, 0);
       if (left > 0) throw new Error(`cutover refused: ${left} members have no plan_id; run backfill until none are left, then resolve the rest`);
@@ -96,6 +102,7 @@ export class Migration {
     } else if (action === "rollback") {
       createViews(this.db, false);
       if (this.phase !== "expanded") this.db.exec("UPDATE members SET plan_id = NULL");
+      this.cursor = 0;
       this.phase = "expanded";
       msg = "rollback: readers back on members.plan_text, plan_id cleared; expanded schema kept so the next attempt is a backfill";
     } else {
