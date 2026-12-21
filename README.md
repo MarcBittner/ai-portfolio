@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1002](https://img.shields.io/badge/projects-1002-blueviolet)](#live-demos)
+[![Projects: 1003](https://img.shields.io/badge/projects-1003-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 956 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 958 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -169,7 +169,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 956 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 958 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1135,6 +1135,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 948 | **ai-platform-decision-ledger** | Architecture decisions for an AI platform: speed-now versus long-term scoring, reversibility, replica and error-budget sizing for a reliability target, and a generated decision record. | FastAPI | [open ↗](https://ai-platform-decision-ledger-demo.tanglement.ai) | [README](projects/ai-platform-decision-ledger/README.md) |
 | 949 | **personalization-lakehouse-rag-studio** | Personalization on a small lakehouse: SQL layers with quarantine, a hybrid recommender with a reason per item scored against a popularity baseline, vector search and a tool-choosing RAG agent. | FastAPI · UI · LLM | [open ↗](https://personalization-lakehouse-rag-studio-demo.tanglement.ai) | [README](projects/personalization-lakehouse-rag-studio/README.md) |
 | 950 | **site-work-order-triage-agent** | A C# / .NET 8 work-order service for industrial and construction sites with an agent on top: it orders crews' work by dependency, refuses jobs on locked-out machines, and shows the overdue bug a patch fixes. | C# · .NET 8 · UI | [open ↗](https://site-work-order-triage-agent-demo.tanglement.ai) | [README](projects/site-work-order-triage-agent/README.md) |
+| 951 | **agent-governance-roadmap-desk** | Ranks customer asks for an agent governance product into a monthly roadmap with success measures, integration priorities, and the control that enforces each policy. | FastAPI · UI | [open ↗](https://agent-governance-roadmap-desk-demo.tanglement.ai) | [README](projects/agent-governance-roadmap-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
