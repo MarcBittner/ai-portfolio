@@ -5293,5 +5293,10 @@
     "name": "incident-response-agents",
     "tag": "AI incident response for IT operations: alerts are matched to runbooks with hybrid search and a service graph, fixed by tool-calling agents behind an approval gate, verified, and scored by an eval.",
     "url": "https://incident-response-agents-demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-release-gate-desk",
+    "tag": "Release gate for a change to a behavioral-health practice-management app: estimate, review, tests, QA, security and privacy sign-offs, patient-data and audit checks and AI-draft safeguards decided in code, with a saved review history. C#, ASP.NET Core 8, EF Core.",
+    "url": "https://clinical-release-gate-desk-demo.tanglement.ai"
   }
 ]

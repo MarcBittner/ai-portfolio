@@ -1,0 +1,599 @@
+{
+ "name": "clinical-release-gate-desk",
+ "title": "Clinical feature release gate",
+ "tagline": "A change to a behavioral-health practice-management app is checked at release against what engineering, QA, security, privacy and product must each sign off. The verdict is decided by code.",
+ "intro": "Each case is one change heading to release: its estimate, code review, tests, patient-data handling, access control, audit trail, AI-draft safeguards, rollback and the partner sign-offs. The rules are plain data in spec.json; the same facts always give the same verdict. Missing facts stop the gate instead of being guessed. All data is invented.",
+ "guided": [
+  {
+   "id": "note-template-picker",
+   "label": "All gates met"
+  },
+  {
+   "id": "ai-draft-no-clinician-review",
+   "label": "AI draft, no clinician review"
+  },
+  {
+   "id": "migration-no-down",
+   "label": "Migration with no rollback"
+  },
+  {
+   "id": "facts-missing",
+   "label": "Facts missing (the gate abstains)"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Estimate and plan recorded before build",
+   "field": "estimate_recorded",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "unestimated work is where scope surprises reach production",
+   "fix": "write the estimate and the slice plan on the ticket"
+  },
+  {
+   "id": "R2",
+   "title": "At least two reviewers approved the pull request",
+   "field": "code_review_approvals",
+   "op": "ge",
+   "value": 2,
+   "sev": "block",
+   "why": "one pair of eyes misses what a second reviewer catches in clinical logic",
+   "fix": "get a second approval before merge"
+  },
+  {
+   "id": "R3",
+   "title": "Changed-line test coverage at least 80 percent",
+   "field": "changed_line_coverage_pct",
+   "op": "ge",
+   "value": 80,
+   "sev": "review",
+   "why": "untested changes in note or billing code fail later in front of a clinician",
+   "fix": "add tests for the uncovered changed lines"
+  },
+  {
+   "id": "R4",
+   "title": "Integration tests against the database pass",
+   "field": "integration_tests_pass",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "EF Core mappings and migrations break only against a real database",
+   "fix": "fix the failing integration tests before release"
+  },
+  {
+   "id": "R5",
+   "title": "No patient identifiers found in logs or traces",
+   "field": "phi_log_findings",
+   "op": "eq",
+   "value": 0,
+   "sev": "block",
+   "why": "patient names or IDs in logs are a reportable privacy incident",
+   "fix": "remove the identifiers and add the log scan to CI"
+  },
+  {
+   "id": "R6",
+   "title": "New endpoints have authorization tests",
+   "field": "authz_tests_for_new_endpoints",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a clinician must only reach their own patients' records",
+   "fix": "add tests that a second clinician gets 403"
+  },
+  {
+   "id": "R7",
+   "title": "Reading or changing a note writes an audit entry",
+   "field": "note_access_audited",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "regulated records need a who-saw-what trail",
+   "fix": "write an audit row on every note read and edit"
+  },
+  {
+   "id": "R8",
+   "title": "Security partner signed off",
+   "field": "security_signoff",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "security review catches what the author and reviewers share as blind spots",
+   "fix": "request the security review"
+  },
+  {
+   "id": "R9",
+   "title": "Privacy and compliance partner signed off",
+   "field": "privacy_signoff",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "handling of health information needs the compliance owner's sign-off",
+   "fix": "request the privacy review"
+  },
+  {
+   "id": "R10",
+   "title": "QA signed off on the release build",
+   "field": "qa_signoff",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "QA covers flows the unit tests do not",
+   "fix": "run the QA pass on the release build"
+  },
+  {
+   "id": "R11",
+   "title": "AI-drafted note text is reviewed by the clinician before saving",
+   "field": "ai_draft_clinician_review",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "an unreviewed AI draft can put a wrong statement into a medical record",
+   "fix": "make clinician approval a required step"
+  },
+  {
+   "id": "R12",
+   "title": "Database migration can be reversed",
+   "field": "migration_reversible",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "a one-way migration turns a bad release into a data repair",
+   "fix": "write the down migration and test it on a copy"
+  },
+  {
+   "id": "R13",
+   "title": "Accessibility check done",
+   "field": "accessibility_checked",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "clinicians and patients use keyboards and screen readers",
+   "fix": "run the accessibility check on the changed screens"
+  },
+  {
+   "id": "R14",
+   "title": "Behind a feature flag with a tested rollback",
+   "field": "feature_flag_and_rollback",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "a flag turns a bad release into a switch, not a redeploy",
+   "fix": "add the flag and rehearse the rollback"
+  },
+  {
+   "id": "R15",
+   "title": "Page response time p95 at most 400 ms",
+   "field": "p95_latency_ms",
+   "op": "le",
+   "value": 400,
+   "sev": "review",
+   "why": "slow screens cost clinicians time between sessions",
+   "fix": "profile the slowest query and fix it"
+  },
+  {
+   "id": "R16",
+   "title": "Usability checked with a clinician",
+   "field": "clinician_walkthrough",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "UX partners find friction the tests cannot",
+   "fix": "book a 20-minute walkthrough with a clinician"
+  }
+ ],
+ "cases": [
+  {
+   "id": "note-template-picker",
+   "title": "Progress-note template picker, all gates met",
+   "expected": "pass",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "intake-form-restyle",
+   "title": "Intake form restyle, small change, no schema change",
+   "expected": "pass",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 93,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 180,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "ai-draft-no-clinician-review",
+   "title": "AI-drafted progress notes save without clinician approval",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": false,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "phi-in-error-logs",
+   "title": "Appointment reminder job logs patient names on failure",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 3,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "new-endpoint-no-authz-tests",
+   "title": "New 'shared notes' endpoint without authorization tests",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": false,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "note-read-not-audited",
+   "title": "Note viewer does not write an audit entry",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": false,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "privacy-signoff-missing",
+   "title": "Telehealth recording setting, compliance review not done",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": false,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "security-signoff-pending",
+   "title": "Patient portal messaging, security review pending",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": false,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "single-reviewer",
+   "title": "Billing code change merged with one approval",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 1,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "failing-integration-and-low-coverage",
+   "title": "Superbill export, integration tests red, coverage 62",
+   "expected": "block",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 62,
+    "integration_tests_pass": false,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "migration-no-down",
+   "title": "New session-type column, no down migration",
+   "expected": "review",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": false,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "low-coverage",
+   "title": "Scheduling recurrence rules, coverage 62 percent",
+   "expected": "review",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 62,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "slow-telehealth-lobby",
+   "title": "Telehealth lobby page, p95 900 ms",
+   "expected": "review",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 900,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "no-accessibility-check",
+   "title": "Calendar drag-and-drop, accessibility not checked",
+   "expected": "review",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": false,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "no-estimate",
+   "title": "Group progress-note wizard started without an estimate",
+   "expected": "review",
+   "facts": {
+    "estimate_recorded": false,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "no-flag-no-rollback",
+   "title": "Insurance eligibility check, no flag, no rehearsed rollback",
+   "expected": "review",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": false,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": false,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "facts-missing",
+   "title": "Billing export, QA and security facts not entered",
+   "expected": "needs-info",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": 88,
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "privacy_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "clinician_walkthrough": true
+   }
+  },
+  {
+   "id": "coverage-not-a-number",
+   "title": "Coverage reported as 'high'",
+   "expected": "needs-info",
+   "facts": {
+    "estimate_recorded": true,
+    "code_review_approvals": 2,
+    "changed_line_coverage_pct": "high",
+    "integration_tests_pass": true,
+    "phi_log_findings": 0,
+    "authz_tests_for_new_endpoints": true,
+    "note_access_audited": true,
+    "security_signoff": true,
+    "privacy_signoff": true,
+    "qa_signoff": true,
+    "ai_draft_clinician_review": true,
+    "migration_reversible": true,
+    "accessibility_checked": true,
+    "feature_flag_and_rollback": true,
+    "p95_latency_ms": 240,
+    "clinician_walkthrough": true
+   }
+  }
+ ]
+}

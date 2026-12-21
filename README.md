@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1074](https://img.shields.io/badge/projects-1074-blueviolet)](#live-demos)
+[![Projects: 1075](https://img.shields.io/badge/projects-1075-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). All 1051 demos run as **[live demos](#live-demos)**;
@@ -1231,6 +1231,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1043 | **[research-index-cost-planner](https://research-index-cost-planner-demo.tanglement.ai)** | A research-literature index kept in a relational table and a search index: every query is planned, timed and priced across three storage strategies, bad records are quarantined at ingestion, and an index outage degrades to a labelled fallback with alerts. | FastAPI · UI | [open ↗](https://research-index-cost-planner-demo.tanglement.ai) | [README](projects/research-index-cost-planner/README.md) |
 | 1044 | **[turnover-task-api-flask-graphql](https://turnover-task-api-flask-graphql-demo.tanglement.ai)** | A task service for short-term-rental property operations: turnover cleans, inspections, repairs and guest requests served by one Flask and SQLAlchemy layer as REST and GraphQL, with a React task board and a model-assisted triage step that falls back to labelled rules. | Flask · UI | [open ↗](https://turnover-task-api-flask-graphql-demo.tanglement.ai) | [README](projects/turnover-task-api-flask-graphql/README.md) |
 | 1045 | **incident-response-agents** | AI incident response for IT operations: alerts are matched to runbooks with hybrid search and a service graph, fixed by tool-calling agents behind an approval gate, verified, and scored by an eval. | Python · UI | [open ↗](https://incident-response-agents-demo.tanglement.ai) | [README](projects/incident-response-agents/README.md) |
+| 1046 | **clinical-release-gate-desk** | Release gate for a change to a behavioral-health practice-management app: estimate, review, tests, QA, security and privacy sign-offs, patient-data and audit checks and AI-draft safeguards decided in code, with a saved review history. C#, ASP.NET Core 8, EF Core. | ASP.NET Core · UI | [open ↗](https://clinical-release-gate-desk-demo.tanglement.ai) | [README](projects/clinical-release-gate-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
