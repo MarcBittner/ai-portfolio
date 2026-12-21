@@ -1,5 +1,6 @@
 """Evaluation harness: one function turns any (probabilities, labels, slice tags) into the same report, and the same
 release gates are applied to every candidate."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -51,8 +52,13 @@ def routing_curve(proba: np.ndarray, y: np.ndarray, steps: int = 20) -> list[dic
     out = []
     for t in np.linspace(0.3, 0.99, steps):
         m = conf >= t
-        out.append({"threshold": round(float(t), 3), "coverage": float(m.mean()),
-                    "accuracy": float(ok[m].mean()) if m.any() else 1.0})
+        out.append(
+            {
+                "threshold": round(float(t), 3),
+                "coverage": float(m.mean()),
+                "accuracy": float(ok[m].mean()) if m.any() else 1.0,
+            }
+        )
     return out
 
 
@@ -64,15 +70,26 @@ def pick_threshold(curve: list[dict], target: float) -> dict:
 def gate(report: dict, baseline_f1: float, previous_f1: float | None, gates: dict = GATES) -> list[dict]:
     rows = [
         ("macro_f1", report["macro_f1"] >= gates["macro_f1"], f"{report['macro_f1']:.3f} >= {gates['macro_f1']}"),
-        ("scanned_macro_f1", report["scanned_macro_f1"] >= gates["scanned_macro_f1"],
-         f"{report['scanned_macro_f1']:.3f} >= {gates['scanned_macro_f1']}"),
+        (
+            "scanned_macro_f1",
+            report["scanned_macro_f1"] >= gates["scanned_macro_f1"],
+            f"{report['scanned_macro_f1']:.3f} >= {gates['scanned_macro_f1']}",
+        ),
         ("ece", report["ece"] <= gates["ece"], f"{report['ece']:.3f} <= {gates['ece']}"),
-        ("beats_baseline", report["macro_f1"] - baseline_f1 >= gates["beats_baseline_by"],
-         f"{report['macro_f1'] - baseline_f1:+.3f} vs rules, need +{gates['beats_baseline_by']}"),
+        (
+            "beats_baseline",
+            report["macro_f1"] - baseline_f1 >= gates["beats_baseline_by"],
+            f"{report['macro_f1'] - baseline_f1:+.3f} vs rules, need +{gates['beats_baseline_by']}",
+        ),
     ]
     if previous_f1 is not None:
-        rows.append(("no_regression", report["macro_f1"] >= previous_f1 - 0.01,
-                     f"{report['macro_f1']:.3f} vs previous champion {previous_f1:.3f}, allowed drop 0.01"))
+        rows.append(
+            (
+                "no_regression",
+                report["macro_f1"] >= previous_f1 - 0.01,
+                f"{report['macro_f1']:.3f} vs previous champion {previous_f1:.3f}, allowed drop 0.01",
+            )
+        )
     return [{"gate": g, "pass": bool(p), "detail": d} for g, p, d in rows]
 
 
@@ -83,20 +100,31 @@ def recommend(rows: list[dict]) -> dict:
     best = max(r["report"]["macro_f1"] for r in pool)
     near = [r for r in pool if r["report"]["macro_f1"] >= best - 0.01]
     pick = min(near, key=lambda r: (r["params"], -r["report"]["macro_f1"]))
-    why = (f"{pick['name']} is within 0.01 macro-F1 of the best passing candidate ({best:.3f}) and the smallest "
-           f"({pick['params']:,} parameters, {pick['ms_per_doc']:.3f} ms/doc)." if ok else
-           f"No candidate passes every gate; {pick['name']} is the best of the learned models ({best:.3f}). "
-           "Collect more labelled documents before release.")
+    why = (
+        f"{pick['name']} is within 0.01 macro-F1 of the best passing candidate ({best:.3f}) and the smallest "
+        f"({pick['params']:,} parameters, {pick['ms_per_doc']:.3f} ms/doc)."
+        if ok
+        else f"No candidate passes every gate; {pick['name']} is the best of the learned models ({best:.3f}). "
+        "Collect more labelled documents before release."
+    )
     return {"name": pick["name"], "passes_all_gates": bool(ok), "why": why}
 
 
 def model_card(row: dict, n_labels: int, n_test: int) -> dict:
     return {
-        "model": row["name"], "intended_use": "route a lending document to one of 8 types; low confidence goes to a human",
+        "model": row["name"],
+        "intended_use": "route a lending document to one of 8 types; low confidence goes to a human",
         "training": {"labelled_documents": n_labels, "starts_from": row["start"]},
-        "evaluation": {"test_documents": n_test, "scanned_share": 0.5, **{k: round(v, 3) for k, v in row["report"].items()
-                       if isinstance(v, float)}},
-        "limits": [f"weakest type: {row['report']['worst_class']}", "trained on synthetic text, not scans of real files",
-                   "scan noise is character substitution only"],
-        "gates": row["gates"], "reproducible": {"seeded": True, "features": "hashed uni+bigrams, 2048 dims"},
+        "evaluation": {
+            "test_documents": n_test,
+            "scanned_share": 0.5,
+            **{k: round(v, 3) for k, v in row["report"].items() if isinstance(v, float)},
+        },
+        "limits": [
+            f"weakest type: {row['report']['worst_class']}",
+            "trained on synthetic text, not scans of real files",
+            "scan noise is character substitution only",
+        ],
+        "gates": row["gates"],
+        "reproducible": {"seeded": True, "features": "hashed uni+bigrams, 2048 dims"},
     }

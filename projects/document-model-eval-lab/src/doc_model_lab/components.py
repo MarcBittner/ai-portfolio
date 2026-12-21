@@ -1,5 +1,6 @@
 """Reusable modeling components. Every model exposes the same four calls, so the evaluation harness, the registry
 and a team's own service can swap one for another: fit, adapt, predict_proba, n_params."""
+
 from __future__ import annotations
 
 import time
@@ -42,8 +43,15 @@ class Model(Protocol):
     name: str
 
     def fit(self, X: np.ndarray, y: np.ndarray, epochs: int = 30, lr: float = 0.01, seed: int = 0) -> Model: ...
-    def adapt(self, X: np.ndarray, y: np.ndarray, epochs: int = 20, lr: float = 0.003, freeze_encoder: bool = False,
-              seed: int = 0) -> Model: ...
+    def adapt(
+        self,
+        X: np.ndarray,
+        y: np.ndarray,
+        epochs: int = 20,
+        lr: float = 0.003,
+        freeze_encoder: bool = False,
+        seed: int = 0,
+    ) -> Model: ...
     def predict_proba(self, X: np.ndarray) -> np.ndarray: ...
     def n_params(self) -> int: ...
 
@@ -102,7 +110,7 @@ class Net:
         for _ in range(epochs):
             idx = r.permutation(len(X))
             for s in range(0, len(X), 32):
-                b = idx[s:s + 32]
+                b = idx[s : s + 32]
                 a, logits = self._forward(X[b])
                 d = (softmax(logits) - Y[b]) / len(b)
                 gW2, gb2 = a.T @ d, d.sum(0)

@@ -70,6 +70,9 @@ def classify(req: Classify):
     p = ex.LAST["model"].predict_proba(featurize([req.text]))[0]
     top = np.argsort(-p)[:3]
     conf = float(p[top[0]])
-    return {"model": ex.LAST["name"], "top": [{"type": CLASSES[i], "confidence": round(float(p[i]), 3)} for i in top],
-            "decision": "auto-accept" if conf >= ex.LAST["threshold"] else "human review",
-            "threshold": ex.LAST["threshold"]}
+    return {
+        "model": ex.LAST["name"],
+        "top": [{"type": CLASSES[i], "confidence": round(float(p[i]), 3)} for i in top],
+        "decision": "auto-accept" if conf >= ex.LAST["threshold"] else "human review",
+        "threshold": ex.LAST["threshold"],
+    }
