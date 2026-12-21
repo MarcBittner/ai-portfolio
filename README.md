@@ -176,7 +176,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1134 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1135 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1319,6 +1319,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1124 | **trader-payout-release-incident-desk** | The operating side of a payments back end for funded traders: how a new build reaches payouts without hurting them, what pages someone, and how the incident is closed. | Python · UI | [open ↗](https://trader-payout-release-incident-desk.demo.tanglement.ai) | [README](projects/trader-payout-release-incident-desk/README.md) |
 | 1125 | **trader-payout-release-incident-desk** | Payments back end operations in TypeScript, React and PostgreSQL: a canary release gate that rolls itself back, a burn-rate page, an incident runbook and a postmortem. | Node · UI | [open ↗](https://trader-payout-release-incident-desk.demo.tanglement.ai) | [README](projects/trader-payout-release-incident-desk/README.md) |
 | 1126 | **transfers-serving-rollout-lab** | A working page for the engineering manager of a blockchain-transfers data platform. One team owns the existing transfer ingestion, database and serving services and their query and API surfaces, and at the same time has to validate and roll out the next-generation streaming path. | Java · Spring Boot · UI | [open ↗](https://transfers-serving-rollout-lab-demo.tanglement.dev) | [README](projects/transfers-serving-rollout-lab/README.md) |
+| 1127 | **medallion-merge-sync-dashboard** | An internal business-intelligence dashboard pulls from several source systems that each export their own way. | Next.js · UI | [open ↗](https://medallion-merge-sync-dashboard-demo.tanglement.dev) | [README](projects/medallion-merge-sync-dashboard/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

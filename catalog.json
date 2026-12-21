@@ -5673,5 +5673,10 @@
     "name": "transfers-serving-rollout-lab",
     "tag": "A working page for the engineering manager of a blockchain-transfers data platform. One team owns the existing transfer ingestion, database and serving services and their query and API surfaces, and at the same time has to validate and roll out the next-generation streaming path.",
     "url": "https://transfers-serving-rollout-lab-demo.tanglement.dev"
+  },
+  {
+    "name": "medallion-merge-sync-dashboard",
+    "tag": "An internal business-intelligence dashboard pulls from several source systems that each export their own way.",
+    "url": "https://medallion-merge-sync-dashboard-demo.tanglement.dev"
   }
 ]
