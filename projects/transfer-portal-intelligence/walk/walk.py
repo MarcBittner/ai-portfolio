@@ -15,7 +15,7 @@ with sync_playwright() as p:
     t = time.time(); g.goto(U + '/', wait_until='domcontentloaded'); print('first screen ms', int((time.time() - t) * 1000))
     print('title', g.title()); print('footer', g.inner_text('footer')[:60].replace('\n', ' '))
     print('search count', re.search(r'([\d,]+) athletes match', body(g)).group(0)); g.screenshot(path=O + '/search.png')
-    g.fill('input[name=ask]', 'junior corners from Texas still uncommitted'); g.click('button:has-text("Find")'); g.wait_for_load_state('networkidle')
+    g.fill('input[name=ask]', 'junior corners from Texas still uncommitted'); g.click('button:has-text("Ask")'); g.wait_for_load_state('networkidle')
     print('NL url', g.url[:140]); print('NL card', g.locator('.card:has-text("You asked")').inner_text()[:400].replace('\n', ' | ')); print('NL count', re.search(r'([\d,]+) athletes match', body(g)).group(0)); g.screenshot(path=O + '/search-nl.png')
     g.goto(U + "/?sport=Football%27%3B+DROP+TABLE+athletes%3B--&zzz=1", wait_until='domcontentloaded'); print('inject notice', g.locator('.card:has-text("Not applied")').inner_text()[:300].replace('\n', ' | '))
     g.goto(U + '/?status=committed', wait_until='domcontentloaded'); first = g.locator('.athlete a').first; nm = first.inner_text(); first.click(); g.wait_for_load_state('networkidle')
@@ -32,7 +32,7 @@ with sync_playwright() as p:
     s1 = re.search(r'([\d,]+) athletes', (g.goto(U + '/?status=portal') and body(g))).group(1); print('portal count day1->day7', s0, s1)
     g.goto(U + '/review', wait_until='domcontentloaded'); cards = g.locator('.card:has(.cands)'); print('queue cards', cards.count())
     k = cards.first; print('item', k.inner_text()[:300].replace('\n', ' | '))
-    k.locator('text=Suggest a match').click(); g.wait_for_selector('.suggest', timeout=30000); print('suggestion', k.locator('.suggest').inner_text().replace('\n', ' | '))
+    k.locator('button:has-text("Ask AI")').click(); g.wait_for_selector('.suggest', timeout=30000); print('suggestion', k.locator('.suggest').inner_text().replace('\n', ' | '))
     g.screenshot(path=O + '/review.png')
     k.locator('button:has-text("Approve")').first.click(); g.wait_for_timeout(1500); print('after approve', g.locator('h2').first.inner_text(), '|', g.locator('table tr').nth(2).inner_text().replace('\n', ' '))
     if 'lists' in PAGES:

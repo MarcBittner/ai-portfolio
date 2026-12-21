@@ -7,10 +7,11 @@ import { PAGE, filtersFromParams, searchAthletes } from "@/lib/queries";
 import { view } from "@/lib/view";
 import { AthleteRow } from "@/components/format";
 import { SaveList } from "@/components/SaveList";
+import { AskAnswer } from "@/components/AskAnswer";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-const examples = ["junior corners from Texas still uncommitted", "basketball guards with an agent", "quarterbacks with 2 years left in the Tri-River Conference", "elite pitchers taller than 6'3\""];
+const examples = ["junior corners from Texas still uncommitted", "basketball guards with an agent", "quarterbacks with 2 years left in the Tri-River Conference", "elite pitchers taller than 6'3\"", "best available left tackle over 300 pounds"];
 const HEIGHTS = Array.from({ length: 25 }, (_, i) => 66 + i);
 
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
@@ -38,13 +39,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   return (
     <>
       <h1>Search</h1>
-      <p className="lead">Find athletes by sport, position, class, eligibility, conference, home state, status, height and production. Or type what you want and the filters appear below.</p>
+      <p className="lead">Find athletes by sport, position, class, eligibility, conference, home state, status, height and production. Or ask in your own words: Claude sets the filters, reads the matches and names the best fits.</p>
       <form className="card" method="get">
         <div className="row">
-          <label style={{ flex: "1 1 320px" }}>Plain-English search
+          <label style={{ flex: "1 1 320px" }}>Ask AI
             <input name="ask" placeholder={examples[0]} maxLength={300} />
           </label>
-          <button type="submit">Find</button>
+          <button type="submit">Ask</button>
         </div>
         <div className="muted" style={{ marginTop: 6 }}>Try: {examples.map((e, i) => <span key={e}><Link href={`/?ask=${encodeURIComponent(e)}`}>{e}</Link>{i < examples.length - 1 ? " · " : ""}</span>)}</div>
       </form>
@@ -52,8 +53,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         <div className="card">
           <b>You asked:</b> “{asked}”
           <div className="chips">{chips.length ? chips.map((c) => <span className="chip" key={c}>{c}</span>) : <span className="muted">No filters recognised.</span>}</div>
-          {unk ? <div className="muted">Terms I could not turn into a filter: {unk.split(",").map((t) => <span className="chip x" key={t}>{t}</span>)}</div> : null}
-          <div className="muted">Answered by: {one(sp.via)}</div>
+          <AskAnswer question={asked} filters={q} />
+          {unk ? <div className="muted">Not in this data: {unk.split(",").map((t) => <span className="chip x" key={t}>{t}</span>)}</div> : null}
+          <div className="muted">Filters set by: {one(sp.via)}</div>
         </div>
       ) : null}
       {rejected.length || note ? (

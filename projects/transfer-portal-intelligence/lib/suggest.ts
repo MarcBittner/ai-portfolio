@@ -1,4 +1,5 @@
 import { chat, extractJson } from "./llm";
+import { MODEL_LABEL, claudeJson, list, obj, orNull } from "./claude";
 import { rows as rpcRows } from "./db";
 import { inches } from "./queries";
 
@@ -11,6 +12,7 @@ export interface Suggestion {
   reason: string;
   tier: "model" | "rules";
   tierNote: string;
+  against?: string;
 }
 
 interface CandView { id: string; first: string; last: string; position: string; cls: string; height: number; home_town: string; origin: string; score: number; reasons: string[] }
@@ -19,6 +21,19 @@ const cache = new Map<string, Suggestion>();
 const SYSTEM = `You compare one college roster listing with candidate portal athletes. Reply with JSON only:
 {"candidate_id":"<id or null>","verdict":"merge|no_merge|unsure","fields":["fields that support the verdict"],"reason":"max 16 words"}.
 Allowed fields: ${CITE_FIELDS.join(", ")}. A name and position alone are not proof. Use unsure when the evidence is thin or two candidates fit.`;
+
+const CLAUDE_SCHEMA = obj({
+  candidate_id: orNull({ type: "string" }), verdict: { type: "string", enum: ["merge", "no_merge", "unsure"] },
+  fields: list({ type: "string", enum: [...CITE_FIELDS] }), reason: { type: "string" }, against: { type: "string" },
+});
+const CLAUDE_SYSTEM = `A school listed a new transfer on its roster. Decide which transfer portal athlete, if any, the listing is. A person approves your suggestion, so be useful and honest. All people are fictional.
+Listings have typos, nicknames, initials, missing fields and small position or height changes. Known traps: brothers from the same home town, two athletes with the same name, and a namesake in another sport.
+- verdict: "merge" when the evidence points to one candidate and nothing important contradicts it; "no_merge" when every candidate is contradicted by the listing; "unsure" when two candidates fit about equally or too little is listed to tell.
+- candidate_id: the candidate you mean; for "unsure", the stronger one; null for "no_merge".
+- fields: only fields where the listing and that candidate agree, allowing for a typo, nickname or initial.
+- reason: at most 30 words. Name the evidence that decides it and quote the values, for example "Same home town, Tyler, TX, and same previous school". Matching name and position alone is weak.
+- against: at most 20 words on what a person should check first, such as a value that differs or a field that is missing. Empty string if there is nothing.
+A field missing from the listing is not a contradiction.`;
 
 const FIELD_OF: Record<string, string> = {
   "last name": "last", "last name (one letter off)": "last", "first name": "first", "first name (nickname)": "first", "first initial only": "first",
@@ -73,7 +88,12 @@ export async function suggest(recordId: string, visitor: string): Promise<Sugges
   const prompt = `Listing: ${JSON.stringify({ first: rec.first, last: rec.last, sport: rec.sport, position: rec.position, class: rec.class, home_town: rec.home_town ?? null, height: rec.height ? inches(Number(rec.height)) : null, previous_school: rec.previous_school ?? null })}
 Candidates: ${JSON.stringify(views.map((v) => ({ id: v.id, first: v.first, last: v.last, position: v.position, class: v.cls, home_town: v.home_town, height: inches(v.height), previous_school: v.origin })))}`;
   let out: Suggestion | null = null;
-  const res = await chat(SYSTEM, prompt, visitor, 120, 25000);
+  const c = await claudeJson(CLAUDE_SYSTEM, `${prompt}\nWhat the matching rules found to agree: ${JSON.stringify(views.map((v) => ({ id: v.id, agrees_on: v.reasons, score: v.score })))}`, CLAUDE_SCHEMA, visitor);
+  if (c) {
+    out = checkModel(c, rec, views, MODEL_LABEL);
+    if (out) out = { ...out, tierNote: out.tierNote.replace("language model via gateway (" + MODEL_LABEL + ")", MODEL_LABEL), against: typeof c.against === "string" ? c.against.slice(0, 200) : "" };
+  }
+  const res = out ? null : await chat(SYSTEM, prompt, visitor, 120, 25000);
   const j = res ? extractJson(res.text) : null;
   if (res && j) out = checkModel(j, rec, views, res.label);
   if (!out) {
@@ -81,6 +101,6 @@ Candidates: ${JSON.stringify(views.map((v) => ({ id: v.id, first: v.first, last:
     out.tierNote = res ? "rule-based comparison (the model reply was not usable)" : "rule-based comparison (model gateway busy or down)";
   }
   if (cache.size > 800) cache.clear();
-  cache.set(key, out);
+  if (out.tier === "model") cache.set(key, out);
   return out;
 }

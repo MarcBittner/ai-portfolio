@@ -1,5 +1,6 @@
-import { CONFERENCES, SCHOOLS, STATES } from "./domain";
-import { type Filters, validateFilters, describeFilters } from "./filters";
+import { ALL_POSITIONS, CLASSES, CONFERENCES, SCHOOLS, SPORTS, STATES, STATUSES } from "./domain";
+import { type Filters, PRODS, validateFilters, describeFilters } from "./filters";
+import { MODEL_LABEL, claudeJson, list, obj, orNull } from "./claude";
 import { chat, extractJson } from "./llm";
 
 export interface NlResult {
@@ -94,8 +95,44 @@ elig_min (0-4 years of eligibility left), conf (one of: ${CONFERENCES.map((c) =>
 height_min and height_max (inches), stat_min (number), agent (yes|no), q (name text), prod (list of Elite High Solid Developing).
 Add "unknown_terms": a list of words in the request you could not map to any key. Never invent keys.`;
 
+const one = (v: readonly string[]) => orNull({ type: "string", enum: [...v] });
+const many = (v: readonly string[]) => list({ type: "string", enum: [...v] });
+const num = orNull({ type: "integer" });
+const SCHEMA = obj({
+  sport: one(SPORTS), position: many(ALL_POSITIONS), cls: many(CLASSES), elig_min: num, conf: one(CONFERENCES.map((c) => c.name)), school: one(SCHOOLS.map((s) => s.name)),
+  state: many(Object.keys(STATES)), status: many(STATUSES), height_min: num, height_max: num, agent: one(["yes", "no"]), prod: many(PRODS), q: orNull({ type: "string" }),
+  not_in_data: list({ type: "string" }),
+});
+const CLAUDE_SYSTEM = `You turn a college recruiting coach's request into search filters for a transfer portal database. Use null or an empty list for anything the coach did not ask for.
+- Set a filter only when the request states it or clearly means it. Too few filters is better than a wrong one, because a second step reads the matching athletes and ranks them.
+- position: use the listed codes. Offensive tackles, guards and centers are all OL; edge rushers are DL; "big men" in basketball are PF and C; "guards" in basketball are PG and SG.
+- status: "portal" means in the portal and uncommitted. Use it for available, still open, uncommitted, or who can we get.
+- elig_min: years of eligibility left, at least. height_min and height_max are inches, inclusive; "taller than 6'3" is height_min 76.
+- prod is the production grade, best to worst: Elite, High, Solid, Developing. Use it only for a stated grade such as "elite" or "high production". For "best" or "top", leave it empty; the second step ranks.
+- q is only for a person's name in the request.
+- Schools and conferences are fictional. If the coach names a real one, leave conf and school null and list it in not_in_data.
+- not_in_data: short terms from the request that the database has nothing on, for example GPA, 40 time, star rating, three-point shooting. Weight, key season stat, production, home town, previous school and agent are in the data, so never list those.`;
+
+async function claudeParse(clean: string, visitor: string): Promise<NlResult | null> {
+  const j = await claudeJson(CLAUDE_SYSTEM, JSON.stringify(clean), SCHEMA, visitor);
+  if (!j) return null;
+  const { not_in_data, ...raw } = j;
+  const v = validateFilters(raw);
+  const unknown = (Array.isArray(not_in_data) ? not_in_data : []).map((x) => String(x).replace(/,/g, " ").slice(0, 30)).slice(0, 6);
+  return { filters: v.filters, unknown, rejected: v.rejected, tier: "model", tierNote: `${MODEL_LABEL}, limited to values that exist in the database`, summary: describeFilters(v.filters) };
+}
+
+const parsed = new Map<string, NlResult>();
+
 export async function parseQuery(text: string, visitor: string): Promise<NlResult> {
   const clean = text.slice(0, 300);
+  const key = clean.trim().toLowerCase();
+  const best = parsed.get(key) ?? (await claudeParse(clean, visitor));
+  if (best) {
+    if (parsed.size > 500) parsed.clear();
+    parsed.set(key, best);
+    return best;
+  }
   const rules = ruleParse(clean);
   const res = await chat(SYSTEM, clean, visitor, 160, 12000);
   if (res) {

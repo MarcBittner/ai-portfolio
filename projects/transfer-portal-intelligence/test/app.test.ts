@@ -3,6 +3,8 @@ import { validateFilters } from "../lib/filters";
 import { validateRow } from "../lib/pipeline";
 import { parseQuery, ruleParse } from "../lib/nl";
 import { checkModel } from "../lib/suggest";
+import { checkPicks } from "../lib/ask";
+import type { AthleteCard } from "../lib/queries";
 import { generate } from "../lib/gen";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -27,6 +29,7 @@ describe("filter validation", () => {
 
   it("answers from the rule parser alone when no model gateway is configured", async () => {
     delete process.env.LLM_GATEWAY_URL;
+    delete process.env.ANTHROPIC_API_KEY;
     const r = await parseQuery("elite pitchers taller than 6'3\"", randomUUID());
     expect(r.tier).toBe("rules");
     expect(r.tierNote).toMatch(/gateway busy or down/);
@@ -75,6 +78,18 @@ describe("model suggestions are checked against the data", () => {
     expect(ok.reason).toBe("Same name and height.");
     expect(checkModel({ candidate_id: "zzz", verdict: "merge", fields: ["last"], reason: "x" }, rec, [cand], "test")).toBeNull();
     expect(checkModel({ verdict: "maybe", reason: "x" }, rec, [cand], "test")).toBeNull();
+  });
+});
+
+describe("answer picks are checked against the rows", () => {
+  const row = { id: "a1", first: "Al", last: "Bo", sport: "Basketball", position: "PF", cls: "JR", elig_left: 2, height: 81, weight: 230, home_town: "Tyler, TX", status: "portal", stat_label: "pts/game x10", stat_value: 184, prod: "High" } as AthleteCard;
+  it("drops athletes that were not in the rows and replaces a sentence with a number that is not in the row", () => {
+    const p = checkPicks([{ id: "zz", why: "Great." }, { id: "a1", why: "Averages 22.5 points." }], [row]);
+    expect(p.length).toBe(1);
+    expect(p[0].why).not.toMatch(/22\.5/);
+  });
+  it("keeps a sentence whose numbers are in the row", () => {
+    expect(checkPicks([{ id: "a1", why: "18.4 points a game at 6'9\" with 2 years left." }], [row])[0].why).toMatch(/18\.4/);
   });
 });
 
