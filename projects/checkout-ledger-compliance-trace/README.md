@@ -2,7 +2,7 @@
 
 A small shopping back end split into checkout, payments and ledger services joined by an at-least-once queue, with a live panel that shows which regulatory rules still hold after each failure. Built in Python on FastAPI.
 
-**Live demo:** see the repo's catalog entry once deployed (all data is made up)
+**Live demo:** https://checkout-ledger-compliance-trace-demo.tanglement.ai (all data is made up)
 
 ## What it shows
 

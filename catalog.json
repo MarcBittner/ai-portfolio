@@ -5303,5 +5303,10 @@
     "name": "security-agent-gated-program-board",
     "tag": "A security program run by two engineers and AI agents: agents triage and route findings, a person approves every change, and the board measures misses, triage time and fix time.",
     "url": "https://security-agent-gated-program-board-demo.tanglement.ai"
+  },
+  {
+    "name": "checkout-ledger-compliance-trace",
+    "tag": "Checkout, payments and ledger services joined by an at-least-once queue: duplicate delivery, ledger outage and replay, refund rules, a tamper-evident audit trail, reconciliation and a rule-based design review. Python, FastAPI.",
+    "url": "https://checkout-ledger-compliance-trace-demo.tanglement.ai"
   }
 ]

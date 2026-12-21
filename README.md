@@ -9,7 +9,7 @@
 [![Projects: 1088](https://img.shields.io/badge/projects-1088-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1053 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1054 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1053 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1054 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1233,6 +1233,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1045 | **incident-response-agents** | AI incident response for IT operations: alerts are matched to runbooks with hybrid search and a service graph, fixed by tool-calling agents behind an approval gate, verified, and scored by an eval. | Python · UI | [open ↗](https://incident-response-agents-demo.tanglement.ai) | [README](projects/incident-response-agents/README.md) |
 | 1046 | **clinical-release-gate-desk** | Release gate for a change to a behavioral-health practice-management app: estimate, review, tests, QA, security and privacy sign-offs, patient-data and audit checks and AI-draft safeguards decided in code, with a saved review history. C#, ASP.NET Core 8, EF Core. | ASP.NET Core · UI | [open ↗](https://clinical-release-gate-desk-demo.tanglement.ai) | [README](projects/clinical-release-gate-desk/README.md) |
 | 1047 | **security-agent-gated-program-board** | A security program run by two engineers and AI agents: agents triage and route findings, a person approves every change, and the board measures misses, triage time and fix time. | FastAPI · UI | [open ↗](https://security-agent-gated-program-board-demo.tanglement.ai) | [README](projects/security-agent-gated-program-board/README.md) |
+| 1048 | **checkout-ledger-compliance-trace** | Checkout, payments and ledger services joined by an at-least-once queue: duplicate delivery, ledger outage and replay, refund rules, a tamper-evident audit trail, reconciliation and a rule-based design review. Python, FastAPI. | FastAPI · UI | [open ↗](https://checkout-ledger-compliance-trace-demo.tanglement.ai) | [README](projects/checkout-ledger-compliance-trace/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
