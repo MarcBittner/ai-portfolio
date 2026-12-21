@@ -1080,5 +1080,6 @@
  "clinical-site-activation-ts": "https://clinical-site-activation-ts.demo.tanglement.ai",
  "consent-agent-gateway-desk": "https://consent-agent-gateway-desk.demo.tanglement.ai",
  "agent-media-deal-gateway": "https://agent-media-deal-gateway.demo.tanglement.ai",
- "agent-output-quality-loop": "https://agent-output-quality-loop.demo.tanglement.ai"
+ "agent-output-quality-loop": "https://agent-output-quality-loop.demo.tanglement.ai",
+ "erp-order-cutover-desk": "https://erp-order-cutover-desk.demo.tanglement.ai"
 }

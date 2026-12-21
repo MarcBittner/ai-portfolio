@@ -5508,5 +5508,10 @@
     "name": "agent-output-quality-loop",
     "tag": "A small system for making a coding agent's output better over time, and proving it. The agent writes five payment-plan functions (split a purchase, cap a late fee, clamp a refund, keep a card number out of a log, find the next due date).",
     "url": "https://agent-output-quality-loop.demo.tanglement.ai"
+  },
+  {
+    "name": "erp-order-cutover-desk",
+    "tag": "Moving a customer's orders from their storefront and order system into their ERP is the risky part of an implementation: the first real week of traffic produces forged calls, double deliveries, a flaky ERP and payloads that do not match the mapping.",
+    "url": "https://erp-order-cutover-desk.demo.tanglement.ai"
   }
 ]

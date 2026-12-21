@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1171](https://img.shields.io/badge/projects-1171-blueviolet)](#live-demos)
+[![Projects: 1172](https://img.shields.io/badge/projects-1172-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1098 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1100 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -172,7 +172,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1098 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1100 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1280,6 +1280,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1090 | **agent-media-deal-gateway** | A small backend where ad inventory can be bought by a person or by an AI agent, and a booking is safe either way. | Python · UI | [open ↗](https://agent-media-deal-gateway.demo.tanglement.ai) | [README](projects/agent-media-deal-gateway/README.md) |
 | 1091 | **agent-output-quality-loop** | A small system for making a coding agent's output better over time, and proving it. The agent writes five payment-plan functions (split a purchase, cap a late fee, clamp a refund, keep a card number out of a log, find the next due date). | FastAPI · UI | [open ↗](https://agent-output-quality-loop.demo.tanglement.ai) | [README](projects/agent-output-quality-loop/README.md) |
 | 1092 | **salon-checkout-payment-desk** | Checkout for a hair salon where the card terminal can fail: card-present payments, tips, receipts and refunds that stay correct, plus a guarded AI assistant with an eval and a cost budget. | TypeScript · Node · UI · AI guardrails | [open ↗](https://salon-checkout-payment-desk-demo.tanglement.ai) | [README](projects/salon-checkout-payment-desk/README.md) |
+| 1093 | **erp-order-cutover-desk** | Moving a customer's orders from their storefront and order system into their ERP is the risky part of an implementation: the first real week of traffic produces forged calls, double deliveries, a flaky ERP and payloads that do not match the mapping. | FastAPI | [open ↗](https://erp-order-cutover-desk.demo.tanglement.ai) | [README](projects/erp-order-cutover-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
