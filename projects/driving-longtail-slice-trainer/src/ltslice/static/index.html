@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long-tail slice trainer</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430;background:#f7f8fa}
+h1{font-size:22px;margin:.2em 0}h2{font-size:17px;margin:1.4em 0 .3em}
+.card{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:12px 16px;margin:10px 0}
+.big{font-size:34px;font-weight:700}.bad{color:#b3261e}.ok{color:#1b7a3a}
+table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid #eceff3;text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;padding:6px 12px;border:1px solid #476b9a;background:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.on{background:#476b9a;color:#fff}.bar{display:inline-block;height:10px;background:#476b9a;vertical-align:middle}
+.tail td:first-child{font-weight:600}.muted{color:#5b6673;font-size:13px}
+.pass{color:#1b7a3a;font-weight:600}.fail{color:#b3261e;font-weight:600}
+</style></head><body>
+<h1>Long-tail slice trainer</h1>
+<p>A small driving model (a policy head that picks cruise / slow / brake, and a world head that forecasts the gap to the lead actor 2 seconds ahead) is trained on a synthetic log set that is about 98% ordinary driving. The overall score looks fine. The slices that matter do not.</p>
+<p class="muted">Synthetic scenarios from a fixed seed with a known braking rule; a stand-in for fleet logs and a vision-language-action model, so every number can be checked.</p>
+
+<h2>1. Choose a training recipe</h2>
+<div id="recipes"></div><div id="what" class="muted"></div>
+
+<h2>2. The headline against the slices</h2>
+<div class="card"><span class="muted">Accuracy on the production mix</span><div class="big" id="head"></div><div class="muted" id="headsub"></div></div>
+<div class="card"><table id="slices"></table><div class="muted">Click a tail slice to see the clips it gets wrong. Brake recall = share of clips that needed a hard brake where the model braked.</div></div>
+
+<h2>3. Failure browser</h2>
+<div class="card" id="fail">Click a slice above.</div>
+
+<h2>4. Ship gate</h2>
+<div class="card"><div id="verdict" class="big"></div><table id="gate"></table></div>
+
+<h2>5. Work board for the team</h2>
+<div class="card"><table id="board"></table></div>
+
+<script>
+const $=id=>document.getElementById(id);let cur="baseline",meta,slice=null;
+const pct=v=>v==null?"n/a":(v*100).toFixed(1)+"%";
+async function j(u){return (await fetch(u)).json()}
+async function init(){meta=await j("/api/recipes");
+ $("recipes").innerHTML=Object.keys(meta.recipes).map(r=>`<button id="b-${r}" data-r="${r}">${r.replaceAll("_"," + ")}</button>`).join("");
+ document.querySelectorAll("#recipes button").forEach(b=>b.onclick=()=>load(b.dataset.r));load("baseline")}
+async function load(r){cur=r;$("verdict").textContent="training…";
+ document.querySelectorAll("#recipes button").forEach(b=>b.classList.toggle("on",b.dataset.r===r));
+ const c=await j("/api/compare/"+r);$("what").textContent=c.what;
+ $("head").textContent=pct(c.metrics.overall.accuracy);$("head").className="big "+(c.metrics.overall.accuracy>.95?"ok":"bad");
+ $("headsub").textContent="weighted by how often each slice occurs on the road";
+ let h="<tr><th>slice</th><th>clips trained on</th><th>accuracy</th><th>brake recall</th><th>2 s gap error (m)</th></tr>";
+ for(const s of meta.slices){const m=c.metrics[s],t=meta.tail.includes(s);
+  h+=`<tr class="${t?"tail":""}" ${t?`style="cursor:pointer" data-s="${s}"`:""}><td>${s}${t?" ▸":""}</td><td class="n">${c.train_counts[s]}</td><td class="n"><span class="bar" style="width:${m.accuracy*80}px"></span> ${pct(m.accuracy)}</td><td class="n ${m.brake_recall!=null&&m.brake_recall<.85?"bad":""}">${pct(m.brake_recall)}</td><td class="n">${m.world_mae_m}</td></tr>`}
+ $("slices").innerHTML=h;document.querySelectorAll("#slices tr[data-s]").forEach(t=>t.onclick=()=>fails(t.dataset.s));
+ $("verdict").innerHTML=c.ship?'<span class="ok">SHIP</span>':'<span class="bad">BLOCKED</span>';
+ $("gate").innerHTML="<tr><th>check</th><th>value</th><th>limit</th><th></th></tr>"+c.gate.map(g=>`<tr><td>${g.name}</td><td class="n">${g.value}</td><td>${g.limit}</td><td class="${g.pass?"pass":"fail"}">${g.pass?"pass":"fail"}</td></tr>`).join("");
+ const b=await j("/api/board/"+r);
+ $("board").innerHTML=b.tasks.length?"<tr><th>owner</th><th>slice</th><th>task</th></tr>"+b.tasks.map(t=>`<tr><td>${t.owner}</td><td>${t.slice}</td><td>${t.task}</td></tr>`).join(""):"<tr><td>No open tasks: every tail slice passes its gate.</td></tr>";
+ if(slice)fails(slice)}
+async function fails(s){slice=s;const f=(await j(`/api/failures/${cur}/${s}`)).failures;
+ $("fail").innerHTML=`<b>${s}</b> under <i>${cur}</i><br>`+(f.length?`<table><tr><th>scene</th><th>truth</th><th>model</th><th>gap in 2 s (true / model)</th></tr>`+f.map(x=>`<tr><td>${x.scene}</td><td>${x.truth}</td><td class="bad">${x.model}</td><td class="n">${x.gap_in_2s_true_m} / ${x.gap_in_2s_model_m} m</td></tr>`).join("")+"</table>":"No wrong decisions in this slice's test clips.")}
+init();
+</script></body></html>
