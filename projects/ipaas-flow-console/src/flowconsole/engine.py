@@ -15,10 +15,12 @@ from .catalog import FLOWS, LOOKUPS, SAMPLES
 
 
 class MappingError(Exception):
-    def __init__(self, field_name: str, message: str):
+    def __init__(self, field_name: str, message: str, table: str | None = None, key: str | None = None):
         super().__init__(message)
         self.field = field_name
         self.message = message
+        self.table = table
+        self.key = key
 
 
 def get_path(data: Any, path: str) -> Any:
@@ -68,7 +70,7 @@ def apply_mapping(rule: dict, source: dict, lookups: dict[str, dict[str, str]]) 
         table = lookups[rule["lookup"]]
         key = str(value)
         if key not in table:
-            raise MappingError(name, f"no entry for '{key}' in lookup table '{rule['lookup']}'")
+            raise MappingError(name, f"no entry for '{key}' in lookup table '{rule['lookup']}'", rule["lookup"], key)
         value = table[key]
     for t in rule.get("transforms", []):
         try:
@@ -91,7 +93,7 @@ def map_record(flow: dict, source: dict, lookups: dict[str, dict[str, str]]) -> 
             try:
                 val = apply_mapping(rule, line, lookups)
             except MappingError as exc:
-                raise MappingError(f"lines[{i}].{exc.field}", exc.message) from exc
+                raise MappingError(f"lines[{i}].{exc.field}", exc.message, exc.table, exc.key) from exc
             if val is not None:
                 row[rule["target"]] = val
         lines.append(row)
@@ -180,7 +182,7 @@ class Console:
             self.seen.add(key)
         except MappingError as exc:
             run.status = "failed"
-            run.error = {"field": exc.field, "message": exc.message, "fix": self._fix_hint(flow_id, payload, exc)}
+            run.error = {"field": exc.field, "message": exc.message, "fix": {"table": exc.table, "key": exc.key} if exc.table else None}
             run.steps.append({"step": "map", "detail": f"FAILED at {exc.field}: {exc.message}"})
         except (KeyError, ValueError, ET.ParseError) as exc:
             run.status = "failed"
@@ -188,13 +190,6 @@ class Console:
             run.steps.append({"step": "parse", "detail": f"FAILED: {exc}"})
         self.runs.append(run)
         return run
-
-    def _fix_hint(self, flow_id: str, payload: dict, exc: MappingError) -> dict | None:
-        for rule in itertools.chain(FLOWS[flow_id]["mappings"], FLOWS[flow_id].get("line_mappings", [])):
-            if "lookup" in rule and exc.message.startswith("no entry for"):
-                key = exc.message.split("'")[1]
-                return {"table": rule["lookup"], "key": key}
-        return None
 
     def set_lookup(self, table: str, key: str, value: str) -> None:
         if table not in self.lookups:
