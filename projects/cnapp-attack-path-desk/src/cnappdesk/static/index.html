@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Cloud posture and attack paths</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#555;margin-bottom:16px}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:12px 16px;margin:12px 0}
+.score{font-size:34px;font-weight:700}.crit{color:#b42318}.high{color:#c4570c}.medium{color:#8a6d00}.low{color:#555}
+button{padding:6px 12px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;border-radius:6px;cursor:pointer}
+button.ghost{background:#fff;color:#1f6feb}pre{background:#f6f8fa;padding:8px;border-radius:6px;overflow:auto;font-size:12px}
+.step{display:inline-block;background:#fff1f0;border:1px solid #f4b4ae;border-radius:5px;padding:2px 8px;margin:2px 0}
+.arrow{color:#b42318;margin:0 4px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #eee;font-size:13px}table{border-collapse:collapse;width:100%}
+</style></head><body>
+<h1>Attack path desk</h1>
+<div class="sub">Two synthetic AWS accounts holding patient-data stores. Posture checks say what is misconfigured; attack paths say which misconfigurations chain into reachable sensitive data, and which single fix breaks the most paths.</div>
+<div class="card"><b>Try this:</b> 1) read the paths below · 2) click <i>Apply</i> on the top-ranked fix · 3) watch the paths close and the score rise · 4) open a finding to see its Terraform.
+ <button id="reset" class="ghost">Reset</button></div>
+<div class="card"><span id="score" class="score">–</span> / 100 posture score · <span id="counts"></span></div>
+<h2>Attack paths to sensitive data</h2><div id="paths"></div>
+<h2>Fix order (by paths broken)</h2><div class="card"><table id="fixes"></table></div>
+<h2>All findings</h2><div id="findings"></div>
+<script>
+let fixes=[];
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function run(){
+ const r=await (await fetch('/api/scan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({fixes})})).json();
+ document.getElementById('score').textContent=r.score;
+ document.getElementById('counts').textContent=r.findings.length+' findings · '+r.paths.length+' attack paths · '+r.resources+' resources in '+r.accounts+' accounts';
+ document.getElementById('paths').innerHTML=r.paths.length?r.paths.map(p=>'<div class="card">'+p.steps.map(s=>'<span class="step">'+esc(s)+'</span>').join('<span class="arrow">&rarr;</span>')+'</div>').join(''):'<div class="card">No path from the internet to sensitive data.</div>';
+ document.getElementById('fixes').innerHTML='<tr><th>Fix</th><th>Resource</th><th>Paths broken</th><th></th></tr>'+r.fix_order.map(f=>'<tr><td class="'+f.severity+'">'+esc(f.title)+'</td><td>'+esc(f.resource)+'</td><td>'+f.paths_broken+'</td><td><button data-r="'+f.rule+'" data-x="'+f.resource+'">Apply</button></td></tr>').join('');
+ document.getElementById('findings').innerHTML=r.findings.map(f=>'<details class="card"><summary><b class="'+f.severity+'">'+f.severity+'</b> '+esc(f.title)+' <small>('+esc(f.cis)+' · '+esc(f.cissp_domain)+')</small></summary><pre>'+esc(f.fix_terraform)+'</pre></details>').join('');
+ document.querySelectorAll('#fixes button').forEach(b=>b.onclick=()=>{fixes.push({rule:b.dataset.r,resource:b.dataset.x});run()});
+}
+document.getElementById('reset').onclick=()=>{fixes=[];run()};
+run();
+</script></body></html>
