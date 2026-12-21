@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer proof-of-concept scoping desk</title>
+<style>
+:root{--ink:#1c2430;--mut:#5b6675;--line:#d9dee5;--acc:#1f5fbf;--bg:#f6f8fa;--ok:#1a7f4b;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);margin:0;background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+textarea{width:100%;min-height:170px;font:13px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}button.sm{padding:3px 9px;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}.q{color:var(--mut);font-style:italic;font-size:13px}.pill{font-size:12px;border-radius:10px;padding:1px 8px;border:1px solid var(--line)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.bar{height:8px;background:#e6ebf1;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.pick{outline:2px solid var(--acc)}
+</style></head><body><main>
+<h1>Customer proof-of-concept scoping desk</h1>
+<p class="lead">Paste discovery notes from a first customer call. The desk pulls out the problem, constraints and decision criteria, compares candidate architectures in a trade study, lists the spikes that would settle what is still unknown, and drafts a proof-of-concept charter with interfaces, success criteria and work packages for the Solutions Engineers. All sample calls are synthetic.</p>
+<div class="card"><h2>1. Discovery notes</h2>
+<div class="row" id="samples"></div>
+<textarea id="notes" aria-label="discovery notes"></textarea>
+<div class="row"><button class="primary" id="go">Scope the proof of concept</button><button id="assist">Ask the model for extra questions and a summary</button><span id="status" class="q"></span></div></div>
+<div id="out"></div>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pick=null;
+fetch("/api/samples").then(r=>r.json()).then(ss=>{ss.forEach(s=>{const b=document.createElement("button");b.textContent=s.title;b.dataset.id=s.id;b.onclick=()=>{$("#notes").value=s.text;pick=null;run()};$("#samples").appendChild(b)})});
+async function post(u){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:$("#notes").value,pick})});
+ if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(typeof e.detail==="string"?e.detail:"the notes need at least a few sentences")}return r.json()}
+function quote(q){return q?`<div class="q">“${esc(q)}”</div>`:""}
+function render(d){const D=d.discovery,T=d.study,C=d.charter;let h="";
+ h+=`<div class="card" id="summary"><h2>Summary</h2><p id="sumtext">${esc(d.summary_template)}</p><div id="sumlabel" class="q">rule-based; the model has not been asked</div></div>`;
+ h+=`<div class="card"><h2>2. What discovery established (${D.coverage.found} of ${D.coverage.needed} needs answered)</h2><div class="grid"><div><table><tr><th>Need</th><th>Found</th></tr>`;
+ for(const[k,v]of Object.entries(D.facts))h+=`<tr><td>${esc(k)}</td><td><b>${esc(v.value)}</b>${quote(v.quote)}</td></tr>`;
+ h+=`</table></div><div><b>Hard constraints</b><table>`;
+ D.constraints.forEach(c=>h+=`<tr><td>${esc(c.kind)}</td><td>${esc(c.value)}${quote(c.quote)}</td></tr>`);
+ if(!D.constraints.length)h+=`<tr><td class="warn">none stated yet</td></tr>`;
+ h+=`</table><b>Decision criteria, weighted from the notes</b><table>`;
+ D.weights.forEach(w=>h+=`<tr><td>${esc(w.label)}</td><td><div class="bar"><i style="width:${w.weight*20}%"></i></div></td><td>${w.weight}${w.stated?"":' <span class="q">(not stated, default)</span>'}</td></tr>`);
+ h+=`</table></div></div><b>Questions for the next call</b><ul id="oq">`;
+ D.open_questions.forEach(q=>h+=`<li>${esc(q.question)}</li>`);if(!D.open_questions.length)h+="<li>none</li>";h+="</ul></div>";
+ h+=`<div class="card"><h2>3. Trade study${T.close_call?' <span class="pill warn">close call</span>':""}</h2><table><tr><th>Option</th><th>Score</th><th>Status</th><th></th></tr>`;
+ T.candidates.slice().sort((a,b)=>(b.score??-1)-(a.score??-1)).forEach(c=>{
+  h+=`<tr class="${c.id===C.chosen?'pick':''}"><td><b>${c.id}</b> ${esc(c.name)}</td><td>${c.score??"–"}</td><td>${c.eliminated?`<span class="bad">eliminated: ${esc(c.eliminated)}</span>`:(c.unproven?`<span class="warn">${esc(c.unproven)}</span>`:'<span class="ok">eligible</span>')}</td><td>${c.eliminated?"":`<button class="sm" onclick="pick='${c.id}';run()">scope this one</button>`}</td></tr>`});
+ h+=`</table>`;
+ h+=T.sensitivity.length?`<p class="q">Sensitivity: ${T.sensitivity.map(s=>`weight on ${esc(s.criterion)} from ${s.from} to ${s.to} makes ${s.new_winner} the leader`).join("; ")}.</p>`:`<p class="q">Sensitivity: no single weight change flips the leader.</p>`;
+ h+=`<b>Targeted spikes</b><table><tr><th>Option</th><th>Question</th><th>Days</th><th>Exit criterion</th></tr>`;
+ T.spikes.forEach(s=>h+=`<tr><td>${s.candidate}</td><td>${esc(s.question)}</td><td>${s.days}</td><td>${esc(s.exit)}</td></tr>`);
+ if(!T.spikes.length)h+=`<tr><td colspan=4>none needed</td></tr>`;h+=`</table></div>`;
+ if(C.error){h+=`<div class="card bad">${esc(C.error)}</div>`}else{
+ h+=`<div class="card" id="charter"><h2>4. Proof-of-concept charter: option ${C.chosen}</h2><p>${esc(C.scope)}</p>${C.scope_note?`<p class="warn">${esc(C.scope_note)}</p>`:""}
+ <div class="grid"><div><b>Interfaces in</b><ul>${C.interfaces.in.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><b>Interfaces out</b><ul>${C.interfaces.out.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><b>Out of scope</b><ul>${C.out_of_scope.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+ <div><b>Success criteria</b><table>${C.success_criteria.map(s=>`<tr><td>${esc(s.measure)}${quote(s.quote)}</td><td class="${s.origin==="customer said"?"ok":"warn"}">${esc(s.origin)}</td></tr>`).join("")}</table></div></div>
+ <b>Work packages for the Solutions Engineers</b><table><tr><th></th><th>Work</th><th>Owner</th><th>Days</th></tr>${C.work_packages.map(w=>`<tr><td>${w.id}</td><td>${esc(w.title)}</td><td>${esc(w.owner)}</td><td>${w.days}</td></tr>`).join("")}
+ <tr><td></td><td><b>Planned</b></td><td></td><td><b>${C.days_planned}</b>${C.days_capacity?` of ${C.days_capacity}`:""}</td></tr></table>
+ <b>Go / no-go gates</b><ul>${C.gates.map(g=>`<li>after ${g.after}: ${esc(g.decision)}</li>`).join("")}</ul></div>`}
+ $("#out").innerHTML=h}
+async function run(){$("#status").textContent="scoping...";try{render(await post("/api/scope"));$("#status").textContent=""}catch(e){$("#status").textContent=e.message;$("#out").innerHTML=""}}
+$("#go").onclick=()=>{pick=null;run()};
+$("#assist").onclick=async()=>{$("#status").textContent="asking the model (a CPU model, up to a minute)...";
+ try{if(!$("#sumtext"))await run();const a=await post("/api/assist");$("#sumtext").textContent=a.summary.text;
+  $("#sumlabel").textContent=(a.summary.tier?`tier: ${a.summary.tier}. `:"")+a.summary.label;
+  const ul=$("#oq");a.extra_questions.forEach(q=>{const li=document.createElement("li");li.innerHTML=`${esc(q.question)} <span class="pill">model</span>${quote(q.quote)}`;ul.appendChild(li)});
+  a.rejected.forEach(q=>{const li=document.createElement("li");li.className="q";li.textContent=`rejected model question (${q.why}): ${q.question}`;ul.appendChild(li)});
+  $("#status").textContent=a.model.ran?"model answered, checked against the notes":a.model.label}catch(e){$("#status").textContent=e.message}};
+</script></main></body></html>
