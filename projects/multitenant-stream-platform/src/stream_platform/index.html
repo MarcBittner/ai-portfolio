@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-tenant stream platform</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;opacity:.85;max-width:900px}
+nav{display:flex;gap:4px;padding:10px 24px 0;flex-wrap:wrap}nav button{border:0;background:#dfe3ea;padding:8px 14px;border-radius:6px 6px 0 0;cursor:pointer;font:inherit}nav button.on{background:#fff;font-weight:600}
+main{background:#fff;margin:0 24px 24px;padding:20px;border-radius:0 6px 6px 6px;box-shadow:0 1px 3px #0002}
+section{display:none}section.on{display:block}
+table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border-bottom:1px solid #e3e6eb;padding:6px 8px;text-align:left}
+.ok{color:#17803d;font-weight:600}.bad{color:#b42318;font-weight:600}.warn{color:#b26a00;font-weight:600}
+button.go{background:#2b59c3;color:#fff;border:0;padding:8px 16px;border-radius:6px;cursor:pointer;font:inherit}
+textarea{width:100%;height:240px;font:13px monospace}label{margin-right:14px}input[type=number]{width:80px}
+.box{background:#eef2fb;border-radius:6px;padding:10px 14px;margin:10px 0}
+</style></head><body>
+<header><h1>Multi-tenant stream platform</h1>
+<p>A small, runnable model of a shared stream-processing platform: checkpointed event-time state that survives a crash, per-tenant isolation with SLO burn-rate paging, infrastructure-as-code review, and a rule-based "is Flink the right tool" decision. Synthetic events; the simulator is not Flink.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="recovery"><h2>1. Crash and recover without changing results</h2>
+<p>Three tenants share one stream. Windows are 10 seconds of event time, a watermark trails the newest event by 5 seconds, and events behind the watermark are dropped and counted. The job is killed part-way, restored from its last checkpoint and replayed. Results must equal a run with no crash.</p>
+<p><label>Crash at event <input id="crash" type="number" value="230" min="1" max="399"></label><label>Checkpoint every <input id="ck" type="number" value="50" min="5" max="200"> events</label><button class="go" id="r1">Run</button></p>
+<div id="o1"></div></section>
+<section id="capacity"><h2>2. A noisy tenant and the freshness SLO</h2>
+<p>Capacity is 150 events per tick. The ml-features tenant bursts for ticks 10 to 19. Target: 99% of events processed within 3 ticks; a burn rate of 2 or more pages. Compare a shared queue with per-tenant quotas.</p>
+<p><label>Burst per tick <input id="burst" type="number" value="400" min="0" max="2000"></label><label><input id="iso" type="checkbox" checked> Per-tenant quotas</label><button class="go" id="r2">Run</button></p>
+<div id="o2"></div></section>
+<section id="iac"><h2>3. Review a Terraform-style tenant manifest</h2>
+<p>Edit the manifest, then press Plan. Errors block the apply: missing checkpoints, a checkpoint interval beyond the 300 s recovery target, no freshness alarm, oversubscribed slots (cluster has 32).</p>
+<textarea id="src"></textarea><p><button class="go" id="r3">Plan</button></p><div id="o3"></div></section>
+<section id="fit"><h2>4. Is Flink the right tool?</h2><p>Tick what is true of the workload.</p><div id="qs"></div><p><button class="go" id="r4">Decide</button></p><div id="o4"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const tabs=[["recovery","Recovery"],["capacity","Tenants and SLOs"],["iac","Terraform review"],["fit","Flink or not"]];
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==id))}
+tabs.forEach(([id,l])=>{const b=document.createElement("button");b.textContent=l;b.dataset.t=id;b.onclick=()=>show(id);$("tabs").append(b)});show("recovery");
+$("r1").onclick=async()=>{const r=await post("/api/recovery",{crash_at:+$("crash").value,checkpoint_every:+$("ck").value});
+$("o1").innerHTML=`<div class="box">Results identical to the run with no crash: <span class="${r.identical?"ok":"bad"}">${r.identical?"YES":"NO"}</span></div>
+<table><tr><th></th><th>No crash</th><th>Crash at ${r.crash_at}</th></tr>${["checkpoints","restores","replayed","duplicates_suppressed","late_dropped","watermark","open_windows"].map(k=>`<tr><td>${k.replace(/_/g," ")}</td><td>${r.clean[k]}</td><td>${r.crashed[k]}</td></tr>`).join("")}</table>
+<p>${r.windows} windows emitted. Replayed ${r.crashed.replayed} events from the checkpoint; ${r.crashed.duplicates_suppressed} windows were re-emitted and collapsed by the idempotent sink.</p>
+<table><tr><th>tenant|key|window start</th><th>[count, sum]</th></tr>${Object.entries(r.sample).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join("")}</table>`};
+$("r2").onclick=async()=>{const r=await post("/api/capacity",{burst:+$("burst").value,isolation:$("iso").checked});
+$("o2").innerHTML=`<div class="box">${r.isolation?"Per-tenant quotas":"One shared queue"} · ${esc(r.slo)} · paged: <span class="${r.paged.length?"bad":"ok"}">${r.paged.length?r.paged.join(", "):"nobody"}</span></div>
+<table><tr><th>tenant</th><th>processed</th><th>p99 delay (ticks)</th><th>events over target</th><th>burn rate</th><th>max backlog</th></tr>${r.tenants.map(t=>`<tr><td>${t.tenant}</td><td>${t.processed}</td><td>${t.p99_ticks}</td><td>${t.slo_bad_pct}%</td><td class="${t.page?"bad":"ok"}">${t.burn_rate}</td><td>${t.max_backlog}</td></tr>`).join("")}</table>
+${r.timeline.length?`<h3>Incident timeline</h3><table>${r.timeline.map(e=>`<tr><td>tick ${e.tick}</td><td>${esc(e.event)}</td></tr>`).join("")}</table>`:"<p>No alerts fired.</p>"}`};
+$("r3").onclick=async()=>{const r=await post("/api/plan",{source:$("src").value});
+$("o3").innerHTML=`<div class="box">${r.tenants} tenants · ${r.slots_requested}/${r.cluster_slots} slots · apply: <span class="${r.apply?"ok":"bad"}">${r.apply?"allowed":"BLOCKED"}</span></div>
+${r.findings.length?`<table><tr><th>severity</th><th>tenant</th><th>rule</th><th></th></tr>${r.findings.map(f=>`<tr><td class="${f.severity=="error"?"bad":"warn"}">${f.severity}</td><td>${esc(f.tenant)}</td><td>${f.rule}</td><td>${esc(f.text)}</td></tr>`).join("")}</table>`:"<p>No findings.</p>"}`};
+$("r4").onclick=async()=>{const t={};document.querySelectorAll("#qs input").forEach(i=>t[i.id]=i.checked);const r=await post("/api/fit",{traits:t});
+$("o4").innerHTML=`<div class="box">Verdict: <b class="${r.verdict=="use-flink"?"ok":r.verdict=="do-not-use-flink"?"bad":"warn"}">${r.verdict}</b></div>${r.for.length?"<h3>For</h3><ul>"+r.for.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":""}${r.against.length?"<h3>Against</h3><ul>"+r.against.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":""}`};
+fetch("/api/sample-manifest").then(r=>r.json()).then(d=>$("src").value=d.source);
+fetch("/api/questions").then(r=>r.json()).then(q=>$("qs").innerHTML=q.map(x=>`<div><label><input type="checkbox" id="${x.id}"> ${esc(x.text)}</label></div>`).join(""));
+</script></body></html>
