@@ -4,7 +4,7 @@
 
 A release bench for an on-device voice SDK that ships to rugged handhelds and industrial PCs at sites with no internet. It answers the questions a release owner has to settle before a partner integrates on their own: did the public API break, does the package build the same way twice, can a site activate a license offline, and will a device refuse an update that is altered, signed by someone else, older than what it has or too new for its SDK.
 
-**Live:** https://edge-voice-sdk-release-bench.demo.tanglement.ai. The SDK, the fleet and the keys are invented; the checks are real (Ed25519 signatures, byte-identical archives, a semantic-version diff).
+**Live:** https://edge-voice-sdk-release-bench-demo.tanglement.dev. The SDK, the fleet and the keys are invented; the checks are real (Ed25519 signatures, byte-identical archives, a semantic-version diff).
 
 ## Try it in three minutes
 
