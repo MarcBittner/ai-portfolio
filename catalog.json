@@ -5408,5 +5408,10 @@
     "name": "food-benefit-audit-ledger",
     "tag": "A food-is-medicine meal benefit: idempotent authorizations, an at-least-once vendor queue that survives duplicates and crashes, and a hash-chained ledger that exposes tampering. TypeScript, Node.",
     "url": "https://food-benefit-audit-ledger-demo.tanglement.ai"
+  },
+  {
+    "name": "device-identity-edge-lab",
+    "tag": "A TypeScript Web SDK that keeps one device identifier alive across Safari, Firefox, Chrome, Brave and WebViews through a first-party reverse proxy (Cloudflare, Lambda@Edge, Fastly, NGINX), with identifier churn measured per browser and alerts when a browser privacy change makes it worse.",
+    "url": "https://device-identity-edge-lab-demo.tanglement.ai"
   }
 ]
