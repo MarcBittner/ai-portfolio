@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-care pet experiment lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f7f5ef;color:#26302b}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}h2{margin:26px 0 8px;font-size:18px}
+.card{background:#fff;border:1px solid #e0dccd;border-radius:10px;padding:14px;margin:8px 0}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid #ece8da;padding:6px 8px;text-align:left;vertical-align:top}
+.tag{display:inline-block;padding:1px 10px;border-radius:10px;font-size:13px;background:#eee}
+.Ship{background:#cfeed5}.Stop{background:#f6cfcf}.Hold{background:#fde9b5}.Drop,.Keep{background:#e3e6ea}
+button{font:inherit;padding:6px 12px;border:1px solid #2f7a55;background:#2f7a55;color:#fff;border-radius:6px;cursor:pointer;margin-right:6px}
+.muted{color:#66705f}.ok{color:#2f7a55}.no{color:#b23b3b}
+.bar{height:14px;background:#e6e2d2;border-radius:7px;overflow:hidden;width:200px;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:#e0a23a}
+</style></head><body><main>
+<h1>Self-care pet experiment lab</h1>
+<p class="muted">A companion-pet self-care app backend: players do small self-care quests to keep a pet well. This lab shows how each product idea is de-risked, tested with an A/B experiment and turned into a ship, hold or stop call. Made-up data, fixed seed.</p>
+<div class="card"><b>Try it in three minutes</b><ol>
+<li><b>Idea backlog</b>: ranked by impact x confidence / effort, each with the cheapest way to de-risk it.</li>
+<li><b>Experiments</b>: drag the sample size. The call changes from <i>Keep running</i> to <i>Ship</i> only once the test has enough users; a worse guardrail forces <i>Stop</i>; an open launch checklist forces <i>Hold</i>.</li>
+<li><b>Assign a user</b>: the same user always lands in the same variant.</li>
+<li><b>Play a quest</b>: send it twice and the pet gains energy once (events are idempotent).</li></ol></div>
+<h2>Idea backlog</h2><div id="ideas"></div>
+<h2>Experiments and launch calls</h2>
+<div class="card">Users per arm: <input id="n" type="range" min="200" max="20000" step="200" value="2000" style="width:260px"> <b id="nv">2000</b></div>
+<div id="exps"></div>
+<h2>Launch checklist: reminder tone</h2><div id="ck" class="card"></div>
+<h2>Assign a user to a variant</h2>
+<div class="card">User id <input id="uid" value="player-42"> <button id="asg">Assign</button> <span id="asgout"></span></div>
+<h2>Play a quest</h2>
+<div class="card"><button data-q="checkin">Check in</button><button data-q="breathing">Breathing</button><button data-q="gratitude">Gratitude</button>
+<button id="replay">Send the last event again</button><div id="pet" class="muted" style="margin-top:8px">Pet energy: 20 / 100</div></div>
+<p class="muted">API reference: <a href="/docs">/docs</a></p>
+<script>
+const $=id=>document.getElementById(id);let last=null,seq=0;
+const pct=x=>(x*100).toFixed(1)+'%';
+async function ideas(){const r=await (await fetch('/api/v1/ideas')).json();
+ $('ideas').innerHTML='<table><tr><th>Idea</th><th>Score</th><th>Cheapest de-risk step</th></tr>'+r.ideas.map(i=>`<tr><td>${i.title}</td><td>${i.score}</td><td>${i.derisk}</td></tr>`).join('')+'</table>'}
+async function exps(){const n=+$('n').value;$('nv').textContent=n;
+ const r=await (await fetch('/api/v1/experiments?n_per_arm='+n)).json();
+ $('exps').innerHTML='<table><tr><th>Experiment</th><th>Control</th><th>Treatment</th><th>Lift</th><th>p</th><th>Guardrail</th><th>Call</th></tr>'+r.experiments.map(e=>
+ `<tr><td><b>${e.name}</b><br><span class="muted">${e.metric}</span></td><td>${pct(e.control.rate)}</td><td>${pct(e.treatment.rate)}</td><td>${(e.lift*100).toFixed(1)} pt</td><td>${e.p_value.toFixed(3)}</td>
+ <td>${e.guardrail}: ${pct(e.control.guardrail_rate)} vs ${pct(e.treatment.guardrail_rate)} ${e.guardrail_worse?'<b class="no">worse</b>':''}</td>
+ <td><span class="tag ${e.decision.split(' ')[0]}">${e.decision}</span><br><span class="muted">${e.why}</span></td></tr>`).join('')+'</table>'}
+async function ck(){const r=await (await fetch('/api/v1/experiments/reminder-tone')).json();
+ $('ck').innerHTML=r.checklist.items.map(i=>`<div>${i.ok?'<span class="ok">&#10003;</span>':'<span class="no">&#10007;</span>'} ${i.label}</div>`).join('')}
+$('n').oninput=exps;
+$('asg').onclick=async()=>{const u=$('uid').value;const o=[];for(const e of ['reminder-tone','quest-count','breathing-first','mood-card']){const r=await (await fetch(`/api/v1/assign?user=${encodeURIComponent(u)}&experiment=${e}`)).json();o.push(`${e}: <b>${r.variant}</b>`)}$('asgout').innerHTML=o.join(' &middot; ')};
+async function send(b){const r=await (await fetch('/api/v1/events',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})).json();last=b;
+ $('pet').textContent=`Pet energy: ${r.pet.energy} / 100 ${r.duplicate?'(duplicate event ignored)':''}`}
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send({event_id:'ev-'+(++seq)+'-'+Date.now(),user:'player-42',quest:b.dataset.q}));
+$('replay').onclick=()=>last&&send(last);
+ideas();exps();ck();
+</script></main></body></html>
