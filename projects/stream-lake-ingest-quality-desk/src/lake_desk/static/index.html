@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stream-to-lake ingest and quality desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1000px;margin:0 auto;padding:24px 16px}
+h1{margin:0 0 4px}h2{margin:0 0 8px;font-size:17px}
+section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:16px;margin:16px 0}
+button{background:#1f5eff;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#1f5eff;border:1px solid #1f5eff}
+button.bad{background:#b3261e}
+textarea{width:100%;height:90px;font:13px monospace;box-sizing:border-box}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+td,th{border-bottom:1px solid #e6e9ef;padding:4px 8px;text-align:left}
+.wrap{overflow-x:auto}.muted{color:#5b667a}.err{color:#b3261e}.ok{color:#18794e}
+.kpis{display:flex;flex-wrap:wrap;gap:10px}.kpi{border:1px solid #dde2ea;border-radius:8px;padding:8px 12px;min-width:120px}
+.kpi b{display:block;font-size:20px}
+.bar{background:#e6e9ef;border-radius:4px;height:10px;width:140px;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:10px;background:#1f5eff;border-radius:4px}
+pre{background:#f0f2f6;padding:8px;border-radius:6px;font-size:12px;white-space:pre-wrap}
+</style></head><body><main>
+<h1>Stream-to-lake ingest and quality desk</h1>
+<p class="muted">Messaging-style events (SMS, calls, email) flow through a 6-partition log into a lake. A consumer group commits offsets, bad events go to quarantine, duplicates are dropped, and you can crash a worker and watch it recover. Then query the lake with SQL. All data is fictional.</p>
+
+<section><h2>1. Load the stream and drain it</h2>
+<button id="prod">Produce 2,000 events (with defects)</button>
+<button id="drain" class="alt">Run consumers until lag is 0</button>
+<button id="reset" class="alt">Reset</button>
+<div class="kpis" id="kpis"></div>
+<div class="wrap"><table id="parts"></table></div>
+<p id="inj" class="muted"></p></section>
+
+<section><h2>2. Break a worker</h2>
+<p class="muted">Produce, run a few rounds, then crash worker 0. It writes a batch to the lake but dies before committing its offset. Its partitions move to the survivors, which read that batch again; the lake drops the copies.</p>
+<button id="few" class="alt">Run 2 rounds</button>
+<button id="crash" class="bad">Crash worker 0</button>
+<button id="revive" class="alt">Bring worker 0 back</button>
+<button id="w6" class="alt">Scale to 6 workers</button>
+<pre id="log"></pre></section>
+
+<section><h2>3. Query the lake</h2>
+<div id="canned"></div>
+<textarea id="sql">SELECT day, COUNT(*) AS events FROM silver GROUP BY day ORDER BY day</textarea>
+<button id="run">Run SQL</button> <span id="sqlerr" class="err"></span>
+<div class="wrap"><table id="res"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(async r=>({ok:r.ok,j:await r.json()}));
+function tbl(el,cols,rows){el.innerHTML='<tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+(v??'')+'</td>').join('')+'</tr>').join('')}
+function show(s){
+ const q=Object.entries(s.quarantine).map(([k,v])=>k+': '+v).join(', ')||'none';
+ $('kpis').innerHTML=[['Total lag',s.total_lag+(s.lag_ok?' ✓':' over SLO 300')],['Lake rows (silver)',s.silver],['Duplicates dropped',s.duplicates_dropped],['Re-read after crash',s.replayed_after_crash],['Quarantined',Object.values(s.quarantine).reduce((a,b)=>a+b,0)],['Workers',(s.workers-s.dead.length)+' of '+s.workers]].map(([a,b])=>'<div class="kpi">'+a+'<b>'+b+'</b></div>').join('');
+ const owner={};for(const[w,ps]of Object.entries(s.assignment))ps.forEach(p=>owner[p]=w);
+ tbl($('parts'),['Partition','Owner','Committed / end','Progress','Lag'],s.end.map((e,p)=>[p,s.dead.includes(+owner[p])?'(down)':'worker '+owner[p],s.committed[p]+' / '+e,'<span class="bar"><i style="width:'+(e?100*s.committed[p]/e:100)+'%"></i></span>',s.lag[p]]));
+ $('log').textContent=s.log.join('\n')||'no events yet';
+ $('inj').textContent='Quarantine reasons: '+q;
+}
+async function act(u,b){const r=await post(u,b);show(r.j);return r}
+$('prod').onclick=async()=>{const r=await act('/api/produce',{n:2000});const i=r.j.injected;$('inj').textContent+='  ·  injected: '+i.duplicate+' duplicates, '+i.bad_schema+' bad schema, '+i.late+' late'};
+$('drain').onclick=()=>act('/api/step',{rounds:200});
+$('few').onclick=()=>act('/api/step',{rounds:2});
+$('crash').onclick=()=>act('/api/crash',{worker:0});
+$('revive').onclick=()=>act('/api/revive',{worker:0});
+$('w6').onclick=()=>act('/api/workers',{n:6});
+$('reset').onclick=()=>act('/api/reset');
+async function runSql(){$('sqlerr').textContent='';const r=await post('/api/sql',{sql:$('sql').value});if(!r.ok){$('sqlerr').textContent=r.j.detail;return}tbl($('res'),r.j.columns,r.j.rows)}
+$('run').onclick=runSql;
+fetch('/api/canned').then(r=>r.json()).then(c=>{for(const[k,v]of Object.entries(c)){const b=document.createElement('button');b.className='alt';b.textContent=k;b.onclick=()=>{$('sql').value=v;runSql()};$('canned').appendChild(b)}});
+fetch('/api/state').then(r=>r.json()).then(show);
+</script></body></html>
