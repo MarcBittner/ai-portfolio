@@ -2,7 +2,7 @@
 
 A small retail-bank core where the compliance rules live inside the domain model, not in the controllers. Built in C# on ASP.NET Core 8.
 
-**Live demo:** https://regulated-ledger-ddd-desk.demo.tanglement.ai (all data is made up)
+**Live demo:** https://regulated-ledger-ddd-desk-demo.tanglement.ai (all data is made up)
 
 ## What it shows
 

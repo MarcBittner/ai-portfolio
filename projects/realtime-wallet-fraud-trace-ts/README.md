@@ -4,7 +4,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live:** https://realtime-wallet-fraud-trace-ts.demo.tanglement.ai
+**Live:** https://realtime-wallet-fraud-trace-ts-demo.tanglement.ai
 
 A game wallet moves money on every spin. Deposits, plays and payouts arrive thousands of times a second, and three questions have to stay answerable: can anyone take money out without playing, can the books be quietly changed afterwards, and when an alert fires, can you show exactly which transactions caused it.
 
