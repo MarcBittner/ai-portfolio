@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1175](https://img.shields.io/badge/projects-1175-blueviolet)](#live-demos)
+[![Projects: 1176](https://img.shields.io/badge/projects-1176-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1101 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1104 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -173,7 +173,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1101 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1104 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1284,6 +1284,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1093 | **erp-order-cutover-desk** | Moving a customer's orders from their storefront and order system into their ERP is the risky part of an implementation: the first real week of traffic produces forged calls, double deliveries, a flaky ERP and payloads that do not match the mapping. | FastAPI | [open ↗](https://erp-order-cutover-desk.demo.tanglement.ai) | [README](projects/erp-order-cutover-desk/README.md) |
 | 1094 | **terraform-modules-state-org-planner** | Terraform as the standard across dev, staging and production, on AWS Organizations: the planner lays out the accounts, renders the reusable modules, remote state backends and workspace strategy per environment, and flags drift and guardrail gaps before anything is applied. | FastAPI · UI · LLM | [open ↗](https://terraform-modules-state-org-planner.demo.tanglement.ai) | [README](projects/terraform-modules-state-org-planner/README.md) |
 | 1095 | **fedramp-aws-baseline-desk** | A desk for running AWS under an audit baseline: new services come from one template, every Terraform plan is checked against FedRAMP-style controls before approval, and a drift check lists manual changes and images that need patching. | FastAPI · UI | [open ↗](https://fedramp-aws-baseline-desk-demo.tanglement.ai) | [README](projects/fedramp-aws-baseline-desk/README.md) |
+| 1096 | **custody-dfd-threat-modeler** | A threat-modeling workbench for a Bitcoin custody backend. You work on the data-flow diagram itself: every service, store and signer, and every flow between them, with the controls each one has today. | FastAPI · UI | [open ↗](https://custody-dfd-threat-modeler.demo.tanglement.ai) | [README](projects/custody-dfd-threat-modeler/README.md) |
+| 1097 | **hosting-fleet-health-watch** | A working console for the people who sit between hosting support and engineering. It watches an hour of metrics from twelve servers of a managed WordPress hosting platform (eight web nodes, two database nodes, two Redis cache nodes), spots trouble before a threshold is crossed, and turns each alert into an investigation: probable cause, the evidence, the commands to run next, and a status update safe to send to customers. | FastAPI · UI | [open ↗](https://hosting-fleet-health-watch.demo.tanglement.ai) | [README](projects/hosting-fleet-health-watch/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

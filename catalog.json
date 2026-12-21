@@ -5523,5 +5523,15 @@
     "name": "terraform-modules-state-org-planner",
     "tag": "Terraform as the standard across dev, staging and production, on AWS Organizations: the planner lays out the accounts, renders the reusable modules, remote state backends and workspace strategy per environment, and flags drift and guardrail gaps before anything is applied.",
     "url": "https://terraform-modules-state-org-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "custody-dfd-threat-modeler",
+    "tag": "A threat-modeling workbench for a Bitcoin custody backend. You work on the data-flow diagram itself: every service, store and signer, and every flow between them, with the controls each one has today.",
+    "url": "https://custody-dfd-threat-modeler.demo.tanglement.ai"
+  },
+  {
+    "name": "hosting-fleet-health-watch",
+    "tag": "A working console for the people who sit between hosting support and engineering. It watches an hour of metrics from twelve servers of a managed WordPress hosting platform (eight web nodes, two database nodes, two Redis cache nodes), spots trouble before a threshold is crossed, and turns each alert into an investigation: probable cause, the evidence, the commands to run next, and a status update safe to send to customers.",
+    "url": "https://hosting-fleet-health-watch.demo.tanglement.ai"
   }
 ]

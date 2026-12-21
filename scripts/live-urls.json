@@ -1082,5 +1082,7 @@
  "agent-media-deal-gateway": "https://agent-media-deal-gateway.demo.tanglement.ai",
  "agent-output-quality-loop": "https://agent-output-quality-loop.demo.tanglement.ai",
  "erp-order-cutover-desk": "https://erp-order-cutover-desk.demo.tanglement.ai",
- "terraform-modules-state-org-planner": "https://terraform-modules-state-org-planner.demo.tanglement.ai"
+ "terraform-modules-state-org-planner": "https://terraform-modules-state-org-planner.demo.tanglement.ai",
+ "custody-dfd-threat-modeler": "https://custody-dfd-threat-modeler.demo.tanglement.ai",
+ "hosting-fleet-health-watch": "https://hosting-fleet-health-watch.demo.tanglement.ai"
 }
