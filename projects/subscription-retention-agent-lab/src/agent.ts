@@ -17,7 +17,7 @@ export type Cell = {
 };
 export type Run = { seed: number; population: number; atRisk: number; budgetUsd: number; spentUsd: number; cells: Cell[]; shipped: number };
 
-export const RISK_CUTOFF = 0.35;
+export const RISK_CUTOFF = 0.25;
 export const Z_SHIP = 1.64;
 const LIFETIME_VALUE_USD = 3;
 
@@ -56,8 +56,8 @@ export function runAgent(seed = 7, budgetUsd = 400, population = 3000): Run {
     const net = valuePerSub - cost / tn;
     let decision: Cell["decision"] = "ship";
     let why = "lift is significant and pays for the offer";
-    if (spent + cost > budgetUsd) (decision = "reject"), (why = "over the test budget");
-    else if (z < Z_SHIP) (decision = "reject"), (why = "lift not distinguishable from the holdout");
+    if (z < Z_SHIP) (decision = "reject"), (why = "lift not distinguishable from the holdout");
+    else if (budgetUsd <= 0 || spent + cost > budgetUsd) (decision = "reject"), (why = "over the test budget");
     else if (net <= 0) (decision = "reject"), (why = "retained value is below the cost of the offer");
     if (decision === "ship" || spent + cost <= budgetUsd) spent += cost;
     cells.push({

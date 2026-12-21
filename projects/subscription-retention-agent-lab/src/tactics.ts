@@ -15,8 +15,8 @@ export const TACTICS: Tactic[] = [
 export function trueEffect(t: TacticId, s: Subscriber): number {
   const has = (r: string) => s.reasons.some((x) => x.includes(r));
   const table: Record<TacticId, number> = {
-    skip_next: has("skipped") || has("too often") ? 0.35 : 0.05,
-    slower_cadence: has("too often") ? 0.4 : 0.03,
+    skip_next: has("skipped") || has("too often") ? 0.25 : 0.04,
+    slower_cadence: has("too often") ? 0.3 : 0.03,
     free_shipping: has("late delivery") ? 0.3 : 0.06,
     discount_10: s.usedDiscountCode ? -0.05 : has("opened no email") ? 0.02 : 0.1,
     swap_product: has("opened no email") ? 0.15 : 0.08,
