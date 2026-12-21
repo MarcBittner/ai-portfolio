@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entity search: ingest and query tuning</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 6px}
+.sub{color:#555;margin:0 0 14px}
+button{font:inherit;padding:6px 12px;margin:2px 4px 2px 0;border:1px solid #888;border-radius:6px;background:#f4f6f8;cursor:pointer}
+button:hover{background:#e6ebf0}input{font:inherit;padding:6px 8px;width:300px;border:1px solid #888;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin-top:6px}th,td{border-bottom:1px solid #ddd;padding:4px 8px;text-align:left;font-size:14px}
+th{background:#f0f2f5}.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#f6f8fa;padding:8px;overflow:auto;font-size:12.5px;white-space:pre-wrap;margin:6px 0}
+.card{border:1px solid #ccd;border-radius:8px;padding:10px 12px;margin-top:8px;background:#fafbfc}
+.warn{color:#8a4b00}.bad{color:#b00020}.ok{color:#0a6b2d}
+</style></head><body>
+<h1>Entity search: ingest pipeline and query tuning</h1>
+<p class="sub">A C# / .NET 8 service that ingests name records, indexes them, and answers substring and variant-spelling lookups. Compare a full scan with a trigram index on the same data, and see what each query costs. All records are invented.</p>
+
+<h2>1. Search the entity store</h2>
+<div>
+<input id="q" value="mohammed al rashid" maxlength="100" aria-label="search text">
+<button id="go-index">Search (index)</button><button id="go-scan">Search (full scan)</button>
+</div>
+<div>Try: <button class="ex" data-q="mohammed al rashid">mohammed al rashid</button>
+<button class="ex" data-q="garcia hernandez">garcia hernandez</button>
+<button class="ex" data-q="al">al (too short)</button>
+<button class="ex" data-q="jose">jose (common)</button></div>
+<div id="search-out" class="card">Press a search.</div>
+
+<h2>2. Ingest a batch</h2>
+<p class="sub">Sends 500 new records, 5 identical re-sends, 1 changed record and 2 bad ones. The pipeline reports each stage.</p>
+<button id="ingest">Ingest sample batch</button>
+<div id="ingest-out" class="card">Press ingest.</div>
+
+<h2>3. Find the bottleneck: benchmark</h2>
+<p class="sub">Runs nine queries 15 times in each mode and reports median and 95th percentile time, rows examined, and whether both modes return the same matches.</p>
+<button id="bench">Run benchmark</button>
+<div id="bench-out" class="card">Press run.</div>
+
+<h2>4. Index profile</h2>
+<button id="profile">Show index profile</button>
+<div id="profile-out" class="card">Press show.</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(url, opt) {
+  const r = await fetch(url, opt);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.error || ('HTTP ' + r.status));
+  return body;
+}
+async function search(mode) {
+  const out = $('search-out');
+  out.textContent = 'Searching...';
+  try {
+    const d = await call('api/search?mode=' + mode + '&q=' + encodeURIComponent($('q').value));
+    const rows = d.hits.map(h => `<tr><td>${esc(h.id)}</td><td>${esc(h.name)}</td><td>${esc(h.country)}</td><td>${esc(h.source)}</td><td class="num">${h.score}</td></tr>`).join('');
+    out.innerHTML = `<b>${d.matches}</b> matches in <b>${d.ms} ms</b> using <b>${d.used}</b>; examined <b>${d.examined}</b> of ${d.alive} rows.
+      <div>${esc(d.plan)}</div>${d.advice.map(a => `<div class="warn">Advice: ${esc(a)}</div>`).join('')}
+      <table><tr><th>Id</th><th>Name</th><th>Country</th><th>Source</th><th>Score</th></tr>${rows || '<tr><td colspan="5">No matches</td></tr>'}</table>
+      <details><summary>Equivalent production queries (shown, not executed)</summary><pre>${esc(d.sql)}</pre><pre>${esc(d.elasticsearch)}</pre></details>`;
+  } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+}
+$('go-index').onclick = () => search('index');
+$('go-scan').onclick = () => search('scan');
+document.querySelectorAll('.ex').forEach(b => b.onclick = () => { $('q').value = b.dataset.q; search('index'); });
+$('ingest').onclick = async () => {
+  const out = $('ingest-out'); out.textContent = 'Ingesting...';
+  try {
+    const d = await call('api/ingest/sample', {method: 'POST'});
+    out.innerHTML = `Received ${d.received}: <b class="ok">${d.added} added</b>, ${d.updated} updated, ${d.unchanged} unchanged, <b class="bad">${d.rejected.length} rejected</b>.
+      <div>Stage time: validate ${d.validateMs} ms, normalise ${d.normalizeMs} ms, index ${d.indexMs} ms.</div>
+      ${d.rejected.map(r => `<div class="bad">Record ${r.index}: ${esc(r.reason)}</div>`).join('')}
+      <div>Re-sending a record that did not change is a no-op, so a retried batch never duplicates rows.</div>`;
+  } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$('bench').onclick = async () => {
+  const out = $('bench-out'); out.textContent = 'Running...';
+  try {
+    const d = await call('api/bench', {method: 'POST'});
+    const rows = d.rows.map(r => `<tr><td>${esc(r.query)}</td><td class="num">${r.scanP50} / ${r.scanP95}</td><td class="num">${r.indexP50} / ${r.indexP95}</td>
+      <td class="num">${r.scanExamined}</td><td class="num">${r.indexExamined}</td><td class="num">${r.speedup}x</td><td>${r.sameMatches ? '<span class="ok">same</span>' : '<span class="bad">DIFFERENT</span>'}</td></tr>`).join('');
+    out.innerHTML = `${d.alive} live rows. Times are milliseconds (median / p95).
+      <table><tr><th>Query</th><th>Scan</th><th>Index</th><th>Rows read (scan)</th><th>Rows read (index)</th><th>Speed-up</th><th>Results</th></tr>${rows}</table>
+      <div class="warn">Look at "al" and "jose": a 2-letter query cannot use the index at all, and a common word leaves many candidates. Those are the queries to fix, not the rare names.</div>`;
+  } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+$('profile').onclick = async () => {
+  const out = $('profile-out');
+  try {
+    const d = await call('api/profile');
+    out.innerHTML = `${d.alive} live rows (${d.rows} stored including replaced versions), ${d.trigramTerms} trigrams, ${d.postings} postings.
+      Initial load of ${d.initialLoad.added} records: validate ${d.initialLoad.validateMs} ms, normalise ${d.initialLoad.normalizeMs} ms, index ${d.initialLoad.indexMs} ms.
+      <table><tr><th>Hottest trigram</th><th class="num">Rows containing it</th></tr>${d.hottest.map(h => `<tr><td>"${esc(h.gram)}"</td><td class="num">${h.rows}</td></tr>`).join('')}</table>
+      <div>A trigram in a large share of rows gives long posting lists; queries made only of such trigrams are the slow ones.</div>`;
+  } catch (e) { out.innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+};
+search('index');
+</script></body></html>
