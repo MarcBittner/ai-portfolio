@@ -3,7 +3,7 @@ from __future__ import annotations
 from . import llm
 
 SYSTEM = ("You write short, firm, polite messages from a head of engineering to an external development partner. "
-          "Use only the facts given. Four sentences at most. No greeting line, no sign-off.")
+          "Restate only the problems given, in order, and ask for confirmation. Do not propose fixes. Three sentences at most. No greeting line, no sign-off.")
 
 
 def template(issues: list[dict], fixes: list[str]) -> str:
@@ -19,7 +19,8 @@ def draft(issues: list[dict], fixes: list[str], visitor: str) -> dict:
     fallback = template(issues, fixes)
     if not issues:
         return {"text": "Sprint plan passes every check. Please confirm capacity and name an internal reviewer per story.", "source": "rules", "label": None, "note": None}
-    r = llm.chat(SYSTEM, "Problems:\n" + "\n".join(i["text"] for i in issues[:6]) + "\nProposed fixes:\n" + "\n".join(fixes[:6]), visitor, 220)
+    r = llm.chat(SYSTEM, "Problems:\n" + "\n".join(i["text"] for i in issues[:6]), visitor, 200)
     if r["text"].strip():
-        return {"text": r["text"].strip(), "source": "model", "label": r["label"], "note": None}
+        tail = "\n\nProposed changes: " + "; ".join(fixes[:6]) + "." if fixes else ""
+        return {"text": r["text"].strip() + tail, "source": "model", "label": r["label"], "note": None}
     return {"text": fallback, "source": "rules", "label": None, "note": r["error"]}
