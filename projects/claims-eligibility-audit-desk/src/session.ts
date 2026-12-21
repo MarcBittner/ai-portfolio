@@ -8,10 +8,10 @@ export interface Alert { id: string; rule: string; actor: string; at: string; ru
 
 export const RUNBOOK = {
   "bulk-reveal": [
-    "1. Open the audit trail and filter on the actor in this alert.",
-    "2. Read each stated reason. Treatment, payment or operations reasons tied to a claim are fine.",
-    "3. If the reasons are vague or repeated, suspend the reveal permission for the actor and tell the privacy officer the same day.",
-    "4. Record the outcome as a new audit entry. Do not edit or delete anything.",
+    "Open the audit trail and filter on the actor in this alert.",
+    "Read each stated reason. Treatment, payment or operations reasons tied to a claim are fine.",
+    "If the reasons are vague or repeated, suspend the reveal permission for the actor and tell the privacy officer the same day.",
+    "Record the outcome as a new audit entry. Do not edit or delete anything.",
   ],
 };
 
