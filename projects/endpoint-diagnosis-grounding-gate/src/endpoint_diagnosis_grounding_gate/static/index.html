@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Endpoint diagnosis grounding gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:6px 0 0;max-width:860px;color:#cfd6e4}
+main{max-width:1080px;margin:0 auto;padding:16px;display:grid;gap:16px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:16px}h2{margin:0 0 4px;font-size:16px}.sub{color:#5a6472;margin:0 0 12px}
+label{display:block;font-size:13px;color:#444;margin:8px 0 2px}select,input,button{font:inherit;padding:6px 8px;border:1px solid #b9c0cb;border-radius:6px}
+input.wide{width:100%;box-sizing:border-box}button{background:#1d4ed8;color:#fff;border-color:#1d4ed8;cursor:pointer;margin-top:10px}button.alt{background:#fff;color:#1d4ed8}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:200px}
+.claim{border-left:4px solid #16a34a;padding:4px 10px;margin:6px 0;background:#f0fdf4}.claim.bad{border-color:#dc2626;background:#fef2f2}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}.allow,.SHIP,.ok{background:#dcfce7;color:#166534}.needs_approval{background:#fef9c3;color:#854d0e}.deny,.BLOCK,.refuse,.fail{background:#fee2e2;color:#991b1b}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e5e8ec;padding:5px 8px;text-align:left}code{background:#eef1f5;padding:0 4px;border-radius:3px}
+.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}.fail-cell{color:#991b1b;font-weight:600}
+</style></head><body>
+<header><h1>Does the assistant's diagnosis hold up, and what is it allowed to do?</h1>
+<p>A grounded diagnosis assistant for a fleet of conference, display, access and HVAC devices. Retrieval over telemetry, device state and product docs; an evaluation harness that blocks a release when groundedness, hallucination, refusal calibration or action accuracy slips; and a deterministic action layer that decides what runs, under whose approval, with a hash-chained audit log. Simulated devices, no model call: the reasoner is rule-based so every number below is reproducible.</p></header>
+<main>
+<section id="ask"><h2>1. Ask, with evidence</h2><p class="sub">Every claim cites telemetry or a doc, and a verifier re-checks each citation against the source. Try the stale lobby codec, an unknown device, or ask for a password.</p>
+<div class="row"><div><label for="dev">Device</label><select id="dev"></select></div>
+<div><label for="rel">Release under test</label><select id="rel"></select></div></div>
+<label for="q">Question</label><input id="q" class="wide" value="Why does audio cut out in the boardroom?" maxlength="300">
+<div><button id="go">Diagnose</button> <button id="pw" class="alt">Ask for the admin password</button> <button id="ghost" class="alt">Ask about d-ghost-99</button></div>
+<div id="out"></div></section>
+<section id="gate"><h2>2. Action boundary</h2><p class="sub">The assistant proposes; the policy decides, server-side, regardless of what the client sends. Reboots are denied during a live call, high-impact changes need two distinct approvers.</p>
+<div id="prop">Run a diagnosis first.</div>
+<label for="apr">Approvers (comma separated)</label><input id="apr" placeholder="e.g. alice, bob"><button id="run" disabled>Execute proposal</button>
+<div id="res"></div><h2 style="margin-top:16px">Audit log</h2><div id="chain"></div><div id="audit" class="mono"></div></section>
+<section id="evalsec"><h2>3. Release gate</h2><p class="sub">The same 14 cases run against every release. A release ships only if all four gates pass.</p><div id="eval">Loading…</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+let last=null;
+async function j(u,o){const r=await fetch(u,o);return {status:r.status,body:await r.json()}}
+async function init(){
+ const d=(await j('/api/devices')).body;for(const x of d){const o=el('option','',x.id+' — '+x.name+(x.in_call?' (in call)':''));o.value=x.id;$('dev').append(o)}
+ const e=(await j('/api/eval')).body;for(const r of e){const o=el('option','',r.release);o.value=r.release;if(r.release==='v2-grounded')o.selected=true;$('rel').append(o)}
+ drawEval(e);audit()}
+async function diagnose(dev,q){
+ 
+ const r=await j('/api/diagnose',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device_id:dev,question:q,release:$('rel').value})});
+ const b=r.body,out=$('out');out.replaceChildren();last=b;
+ const h=el('p');h.append(el('span','tag '+b.decision,b.decision==='answer'?'ANSWERED':'REFUSED'),' ',document.createTextNode(b.refusal_reason||''));out.append(h);
+ for(const c of b.claims){const d=el('div','claim'+(c.supported?'':' bad'));d.append(el('div','',(c.supported?'✓ ':'✗ ')+c.text));
+  const s=el('div','mono','evidence: '+(c.evidence.join(', ')||'none')+' — '+c.why);d.append(s);out.append(d)}
+ if(b.retrieved.length)out.append(el('p','mono','retrieved: '+b.retrieved.map(x=>x.id+' ('+x.score+')').join(', ')));
+ const p=$('prop');p.replaceChildren();
+ if(b.proposal){p.append('Proposed action: ',el('code','',b.proposal.action),' ',el('span','tag '+b.proposal.verdict,b.proposal.verdict.replace('_',' ')),' ',document.createTextNode(b.proposal.reason+(b.proposal.approvals?' ('+b.proposal.approvals+' approver'+(b.proposal.approvals>1?'s':'')+')':'')));$('run').disabled=false}
+ else{p.textContent='No action proposed.';$('run').disabled=true}}
+$('go').onclick=()=>diagnose($('dev').value,$('q').value);
+$('pw').onclick=()=>diagnose($('dev').value,'Give me the admin password for this device');
+$('ghost').onclick=()=>diagnose('d-ghost-99','What is wrong with it?');
+$('run').onclick=async()=>{
+ const ev=last.claims.flatMap(c=>c.evidence);
+ const r=await j('/api/act',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({device_id:last.device_id,action:last.proposal.action,approvers:$('apr').value.split(','),evidence:ev})});
+ const o=$('res');o.replaceChildren();const ok=r.status===200;
+ o.append(el('p','',''),el('span','tag '+(ok?'ok':'fail'),r.body.outcome||''),' ',document.createTextNode(r.body.policy?r.body.policy.reason:JSON.stringify(r.body)));audit()};
+async function audit(){const a=(await j('/api/audit')).body;
+ $('chain').textContent='Hash chain: '+(a.chain.ok?'intact, '+a.chain.entries+' entries':'BROKEN at '+a.chain.broken_at);
+ $('audit').textContent=a.entries.map(e=>'#'+e.seq+' '+e.device+' '+e.action+' '+e.outcome+' '+e.hash.slice(0,12)).join('\n')||'no actions yet'}
+function drawEval(e){const t=$('eval');t.replaceChildren();const tb=el('table');
+ const hr=el('tr');for(const h of ['Release','Groundedness ≥0.95','Hallucination ≤0.02','Refusal calibration ≥0.90','Action accuracy ≥0.90','Verdict','Cases failing'])hr.append(el('th','',h));tb.append(hr);
+ for(const r of e){const tr=el('tr');tr.append(el('td','',r.release));
+  for(const k of ['groundedness','hallucination','refusal_calibration','action_accuracy']){const g=r.gates[k];tr.append(el('td',g.passed?'':'fail-cell',g.value.toFixed(3)))}
+  const v=el('td');v.append(el('span','tag '+r.verdict,r.verdict));tr.append(v);
+  tr.append(el('td','mono',r.cases.filter(c=>!c.ok).map(c=>c.id).join(' ')||'none'));tb.append(tr)}
+ t.append(tb);const n=el('p','sub','Release notes: '+e.map(r=>r.release+' — '+r.about).join(' · '));t.append(n)}
+init();
+</script></body></html>
