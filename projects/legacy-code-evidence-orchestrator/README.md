@@ -31,7 +31,7 @@ npm run eval            # exit 1 if the gate fails; add -- --degraded to simulat
 npm start               # http://127.0.0.1:8080 (Node 22.18+)
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to switch model narration on. Without it the page shows the deterministic template and labels it.
+Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to switch model narration on. Without it the page shows the deterministic template and labels it. A narrated answer is used only where its wording cannot flip a fact; structured table rows are always quoted by the template.
 
 ## Technical details
 

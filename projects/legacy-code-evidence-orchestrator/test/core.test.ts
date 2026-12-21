@@ -179,3 +179,22 @@ test("stale index still reads the real files through tools, so the verifier is w
   assert.equal(staleChunk.startLine, realChunk.startLine + 3);
   assert.equal(staleChunk.text, realChunk.text);
 });
+
+test("table lookup never shows a model paraphrase of a yes/no flag", async () => {
+  const { createServer } = await import("node:http");
+  const gw = createServer((_q, res) => {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ choices: [{ message: { content: "Procedure 99213 is not covered as it is excluded in 12500 cents." } }], x_tier: "free", x_label: "stub" }));
+  });
+  await new Promise<void>((r) => gw.listen(0, r));
+  const port = (gw.address() as { port: number }).port;
+  process.env.LLM_GATEWAY_URL = `http://127.0.0.1:${port}`;
+  try {
+    const r = await runQuestion("Is procedure 99213 covered, and what is its fee?", { model });
+    assert.ok(!r.answer.text.includes("not covered"));
+    assert.ok(r.answer.text.includes("excluded no"));
+  } finally {
+    delete process.env.LLM_GATEWAY_URL;
+    gw.close();
+  }
+});

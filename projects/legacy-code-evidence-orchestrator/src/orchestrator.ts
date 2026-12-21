@@ -233,7 +233,8 @@ export async function runQuestion(question: string, opts: RunOptions = {}): Prom
   let tier = "offline";
   let label = "deterministic template";
   let modelUsed = false;
-  if (verify.verified.length > 0 && opts.narrate !== false) {
+  const exactRows = plan.patternId === "table-lookup";
+  if (verify.verified.length > 0 && opts.narrate !== false && !exactRows) {
     const reply = await narrate(question, verify.verified.map((c) => c.text), fallback, opts.visitor ?? "");
     answerText = reply.text;
     tier = reply.tier;
@@ -250,7 +251,9 @@ export async function runQuestion(question: string, opts: RunOptions = {}): Prom
         ? "Declined to answer: zero claims survived verification."
         : modelUsed
           ? `Model narration accepted; every number in it appears in the verified claims (tier: ${tier}; ${label}).`
-          : `Deterministic template shown (${label}).`,
+          : exactRows
+            ? "Table rows are quoted verbatim by the template; a small model is not allowed to paraphrase a yes/no flag."
+            : `Deterministic template shown (${label}).`,
   });
 
   const citations: RunCitation[] = [];
