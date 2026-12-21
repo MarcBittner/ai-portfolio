@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Irrigation IoT backend lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1b2a22}
+h1{margin-bottom:.2rem}.sub{color:#456;margin-top:0}
+button{background:#1f7a4d;color:#fff;border:0;border-radius:6px;padding:.6rem 1.1rem;font-size:15px;cursor:pointer}
+.step{border:1px solid #cfe0d6;border-radius:8px;margin:.6rem 0;padding:.5rem .8rem}
+.step h3{margin:0;font-size:14px}.ok{color:#1f7a4d}.bad{color:#b3261e}
+pre{background:#f3f7f4;padding:.5rem;border-radius:6px;overflow:auto;max-height:11rem;font-size:12px;margin:.4rem 0 0}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem}.cols div{background:#f3f7f4;border-radius:8px;padding:.5rem .8rem;font-size:13px}
+</style></head><body>
+<h1>Irrigation IoT backend lab</h1>
+<p class="sub">A connected sprinkler controller talks to the cloud through MQTT; a mobile app talks to the same cloud through REST. This page runs both sides against a small simulation of the AWS pieces, and checks the Terraform that would deploy them.</p>
+<div class="cols">
+<div><b>1. REST</b><br>Python Lambda handlers behind an API Gateway proxy: register, schedule, read back.</div>
+<div><b>2. IoT Core</b><br>MQTT topics, Device Shadow desired / reported / delta, a topic rule that ingests telemetry and a dead-letter path.</div>
+<div><b>3. Operations</b><br>Alarms evaluated on the data, and a Terraform review that keeps routes, log groups and alarm thresholds in step.</div>
+</div>
+<p><button id="run">Run the 3-minute walk</button></p>
+<div id="out"></div>
+<script>
+const out=document.getElementById('out');
+document.getElementById('run').onclick=async()=>{
+  out.textContent='Running...';
+  const r=await fetch('scenario',{method:'POST'});const d=await r.json();
+  out.innerHTML='';
+  d.steps.forEach((s,i)=>{
+    const el=document.createElement('div');el.className='step';
+    const st=s.result&&s.result.status;
+    const cls=(st&&st>=400)||(s.result&&s.result.rules&&s.result.rules.some(x=>x.endsWith(':error')))||(s.result&&s.result.ok===false)?'bad':'ok';
+    el.innerHTML='<h3 class="'+cls+'">'+(i+1)+'. '+s.title+(st?' &rarr; '+st:'')+'</h3>';
+    const pre=document.createElement('pre');pre.textContent=JSON.stringify(s.result,null,1);el.appendChild(pre);out.appendChild(el);
+  });
+};
+</script></body></html>
