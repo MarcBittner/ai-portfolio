@@ -6,7 +6,7 @@ export const PAGE = `<!doctype html>
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}
 header p{margin:0;color:var(--mut);max-width:80ch}main{padding:16px 24px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
-section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}h2{margin:0 0 8px;font-size:15px}
+section{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}h2{margin:0 0 8px;font-size:15px}
 button,select{font:inherit;padding:6px 12px;border:1px solid var(--ink);border-radius:6px;background:#fff;cursor:pointer}
 button.primary{background:var(--ink);color:#fff}button:disabled{opacity:.5}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
