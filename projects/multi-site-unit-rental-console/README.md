@@ -1,6 +1,6 @@
 # multi-site-unit-rental-console
 
-Live demo: https://multi-site-unit-rental-console-demo.tanglement.ai
+Live demo: https://multi-site-unit-rental-console.demo.tanglement.ai
 
 A console for a chain of storage facilities. Renters search every available unit across 24 sites and rent one. Managers run a delinquency report. This demo uses it to show three jobs of a full-stack engineer on a production B2B SaaS product: ship a feature that scales, fix a slow report fast, and review a patch while holding a sprint commitment.
 
