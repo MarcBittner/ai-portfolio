@@ -107,7 +107,7 @@ def test_api_round_trip():
     assert c.get("/api/search", params={"q": "parm"}).json()[0]["sku"] == "DA-PAR"
     q = c.post("/api/price", json={"lines": [{"sku": "DA-PAR", "qty": 2}]}).json()
     assert q["total_cents"] > 0
-    r = c.post("/api/checkout", json={"lines": [{"sku": "DA-PAR", "qty": 2}], "card": "4242424242424242",
-                                      "key": "api-key-1"}).json()
+    order = {"lines": [{"sku": "DA-PAR", "qty": 2}], "card": "4242424242424242", "key": "api-key-1"}
+    r = c.post("/api/checkout", json=order).json()
     assert r["ok"]
     assert c.post("/api/scan", json={"code": "0070010003"}).json()["ok"]

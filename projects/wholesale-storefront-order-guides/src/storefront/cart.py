@@ -39,8 +39,8 @@ def price(lines: list[dict], promo_code: str = "") -> dict:
     by_cat: dict[str, int] = {}
     for ln in priced:
         by_cat[BY_SKU[ln.sku].category] = by_cat.get(BY_SKU[ln.sku].category, 0) + ln.net_cents()
-    bonuses = [{"rule": f"${CATEGORY_BONUS_CENTS // 100} off {c} spend over ${CATEGORY_SPEND_CENTS // 100}",
-                "cents": CATEGORY_BONUS_CENTS, "category": c}
+    rule = f"${CATEGORY_BONUS_CENTS // 100} off {{}} spend over ${CATEGORY_SPEND_CENTS // 100}"
+    bonuses = [{"rule": rule.format(c), "cents": CATEGORY_BONUS_CENTS, "category": c}
                for c, v in sorted(by_cat.items()) if v >= CATEGORY_SPEND_CENTS]
 
     promo = []
