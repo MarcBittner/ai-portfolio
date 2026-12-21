@@ -8,7 +8,8 @@ CAUSES = {
     ),
     "rowwise-ingest": (
         "write",
-        "Writes commit once per point instead of once per batch. Batch the insert in one transaction.",
+        "Writes commit once per point instead of once per batch. "
+        "Batch the insert in one transaction.",
     ),
     "refactor-only": ("read", "No behaviour change; nothing to fix."),
 }

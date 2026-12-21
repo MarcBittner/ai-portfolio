@@ -48,7 +48,11 @@ def compare(body: Compare):
         raise HTTPException(429, "another run is in progress")
     try:
         res = bench.ab("main", body.candidate, reps=reps)
-        trace = tracing.trace_op(body.candidate, conclusions.trace_kind(body.candidate)) if res["verdict"] == "fail" else None
+        trace = (
+            tracing.trace_op(body.candidate, conclusions.trace_kind(body.candidate))
+            if res["verdict"] == "fail"
+            else None
+        )
     finally:
         _gate.release()
     _latest["main"] = res.pop("base_latencies_ms")

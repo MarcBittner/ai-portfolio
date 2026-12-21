@@ -34,7 +34,9 @@ class Store:
                 for r in rows:
                     self.conn.execute("INSERT INTO points VALUES (?,?,?,?)", r)
                     self.conn.commit()
-                    self.conn.execute("SELECT count(*) FROM points WHERE run_id=?", (run_id,)).fetchone()
+                    self.conn.execute(
+                        "SELECT count(*) FROM points WHERE run_id=?", (run_id,)
+                    ).fetchone()
             else:
                 self.conn.executemany("INSERT INTO points VALUES (?,?,?,?)", rows)
                 self.conn.commit()

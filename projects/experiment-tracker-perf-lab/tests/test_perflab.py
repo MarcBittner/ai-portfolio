@@ -17,7 +17,10 @@ def test_compare_fails_large_change_outside_noise():
 
 
 def test_compare_same_code_passes():
-    assert stats.compare([1.0, 1.02, 0.98, 1.01, 0.99], [1.01, 0.99, 1.0, 1.02, 0.98])["verdict"] == "pass"
+    assert (
+        stats.compare([1.0, 1.02, 0.98, 1.01, 0.99], [1.01, 0.99, 1.0, 1.02, 0.98])["verdict"]
+        == "pass"
+    )
 
 
 def test_compare_change_inside_noise_is_inconclusive():
@@ -26,7 +29,10 @@ def test_compare_change_inside_noise_is_inconclusive():
 
 
 def test_compare_faster():
-    assert stats.compare([2.0, 2.02, 1.98, 2.01, 1.99], [1.0, 1.01, 0.99, 1.0, 1.02])["verdict"] == "faster"
+    assert (
+        stats.compare([2.0, 2.02, 1.98, 2.01, 1.99], [1.0, 1.01, 0.99, 1.0, 1.02])["verdict"]
+        == "faster"
+    )
 
 
 def test_knee_is_first_doubling():
@@ -36,9 +42,16 @@ def test_knee_is_first_doubling():
 
 
 def test_dropped_index_changes_the_query_plan():
-    plan = lambda v: store.build(v).conn.execute(  # noqa: E731
-        "EXPLAIN QUERY PLAN SELECT step, value FROM points WHERE run_id=? AND metric=?", (1, "loss")
-    ).fetchall()[0][3]
+    def plan(v):
+        return (
+            store.build(v)
+            .conn.execute(
+                "EXPLAIN QUERY PLAN SELECT step, value FROM points WHERE run_id=? AND metric=?",
+                (1, "loss"),
+            )
+            .fetchall()[0][3]
+        )
+
     assert "USING" in plan("main") and "INDEX" in plan("main")
     assert "SCAN" in plan("dropped-index")
 
