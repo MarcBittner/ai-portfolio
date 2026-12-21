@@ -2,8 +2,10 @@ import type { PGlite } from "@electric-sql/pglite";
 import { openDb } from "./db.ts";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) {
+  status: number;
+  constructor(status: number, message: string) {
     super(message);
+    this.status = status;
   }
 }
 
@@ -25,7 +27,11 @@ export class PayoutService {
   metrics = { requests: 0, overdraftRejects: 0, idempotentReplays: 0, deliveries: 0, deliveryFailures: 0 };
   private traceSeq = 0;
 
-  private constructor(private db: PGlite) {}
+  private db: PGlite;
+
+  private constructor(db: PGlite) {
+    this.db = db;
+  }
 
   static async create(): Promise<PayoutService> {
     const s = new PayoutService(await openDb());
