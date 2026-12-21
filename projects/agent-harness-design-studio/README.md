@@ -4,7 +4,7 @@
 
 A working prototype of the Agent Harness design surface: the flows, interaction design and visual design for the tools teams use to configure, steer and evaluate AI agents, on one shared design library. It covers the three jobs a product designer on an AI agent platform owns: end-to-end Harness flows and interface craft, the shared design library, and fast working prototypes that hold AI-built UI to the same bar.
 
-**Live demo:** https://agent-harness-design-studio-demo.tanglement.ai
+**Live demo:** https://agent-harness-design-studio-demo.tanglement.dev
 
 All conversations, customers and traces are synthetic.
 

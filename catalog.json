@@ -5628,5 +5628,10 @@
     "name": "cluster-release-billing-console",
     "tag": "One control plane for a managed database service: create and watch customer clusters, promote a release from pre-prod to production only behind passing checks, and turn retried data-plane usage events into an invoice that reconciles with the billing provider.",
     "url": "https://cluster-release-billing-console-demo.tanglement.dev"
+  },
+  {
+    "name": "agent-harness-design-studio",
+    "tag": "Working prototype of an AI agent harness design surface: configure and steer an agent, eval review, a shared design library, prototypes composed from it, and a review of AI-built UI",
+    "url": "https://agent-harness-design-studio-demo.tanglement.dev"
   }
 ]

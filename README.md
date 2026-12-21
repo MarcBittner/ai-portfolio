@@ -24,6 +24,7 @@ Demos that show the core AI-engineering skills.
 - **[page-translate-snippet-queue](https://page-translate-snippet-queue.demo.tanglement.ai)** — Page-translation SDK snippet, Node/TypeScript REST API, BullMQ job queue with retries and a placeholder validator, and a React dashboard.
 - **[governed-knowledge-desk](https://governed-knowledge-desk.demo.tanglement.ai)** — governed knowledge layer with owners and review dates, permission-aware retrieval, curated read-only views and approval-routed agents.
 - **[agent-platform-front-door](https://agent-platform-front-door.demo.tanglement.ai)** — One front door for company agents: identity, MCP tool grants, model routing by data class, budgets, a gate for routing changes and cost per finished task.
+- **[agent-harness-design-studio](https://agent-harness-design-studio-demo.tanglement.dev)** — Working prototype of an AI agent harness design surface: configure and steer an agent, eval review, a shared design library, prototypes composed from it, and a review of AI-built UI.
 - **[ai-document-review-rubric](https://ai-document-review-rubric.demo.tanglement.ai)** — Rubric reviewer for AI-written design docs, API specs, migration plans and runbooks, calibrated against human labels, with a regression gate.
 - **[agent-factory](https://agent-factory.demo.tanglement.ai)** — Declarative tool-using agent builder with guardrails and a swappable planner.
 - **[quorum](https://quorum.demo.tanglement.ai)** — Multi-agent workflow DAG with parallel fan-out, PII redaction and tamper-evident audit.
