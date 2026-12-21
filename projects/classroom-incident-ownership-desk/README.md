@@ -1,6 +1,6 @@
 # classroom-incident-ownership-desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/classroom-incident-ownership-desk.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/classroom-incident-ownership-desk.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://www.typescriptlang.org)
 [![Jest](https://img.shields.io/badge/tests-jest-99425b.svg)](https://jestjs.io)
@@ -24,7 +24,7 @@ A small classroom lesson-submission service, built to show what owning a full-st
 
 - `lib/sim.ts` seeded request log generator; `lib/slo.ts` burn rate and the 5 min / 15 min paging rule; `lib/diagnose.ts` log grouping and release correlation; `lib/store.ts` idempotent submission store; `lib/deadcode.ts` declaration and reference scan; `lib/postmortem.ts` model draft with labelled fallback.
 - Node.js 20, plain `http` server, React 18 bundled with esbuild, TypeScript strict.
-- Tests: `npm test` runs Jest (`tests/core.test.ts`); `npm run typecheck`; `npm run build`. CI: projects-ci.
+- Tests: `npm test` runs Jest (`tests/core.test.ts`); `npm run typecheck`; `npm run build`. CI: its own workflow, `classroom-incident-ownership-desk`.
 - Health: `GET /health`. Port from `$PORT`. Optional `LLM_GATEWAY_URL` for the postmortem draft.
 
 Part of the [ai-portfolio](https://github.com/MarcBittner/ai-portfolio).
