@@ -5393,5 +5393,10 @@
     "name": "order-ledger-sync-api",
     "tag": "A small backend service in FastAPI: a REST API takes orders, posts them to a double-entry ledger with idempotency keys, retries a flaky downstream a bounded number of times, and reconciles the ledger against the orders, with named invariants you can run live.",
     "url": "https://order-ledger-sync-api-demo.tanglement.ai"
+  },
+  {
+    "name": "cross-border-payout-ledger-sandbox",
+    "tag": "A small payments backend you can poke at: quote a cross-border payment in AED, EUR, USD or SGD, pay it out through a REST API that is safe to retry, break the banking partner on purpose, and check that the ledger still balances and the daily reconciliation still agrees.",
+    "url": "https://cross-border-payout-ledger-sandbox-demo.tanglement.ai"
   }
 ]

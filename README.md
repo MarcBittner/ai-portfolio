@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1121](https://img.shields.io/badge/projects-1121-blueviolet)](#live-demos)
+[![Projects: 1123](https://img.shields.io/badge/projects-1123-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1075 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1076 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -171,7 +171,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1075 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1076 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1255,6 +1255,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1066 | **royalty-ledger-legacy-migration** | A Django service that takes over from an old royalty-processing system. It does the three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, split each period's revenue among rights owners with rules that add up to the cent, and publish an API contract that the portals on top of it can rely on. | Python · UI | [open ↗](https://royalty-ledger-legacy-migration.demo.tanglement.ai) | [README](projects/royalty-ledger-legacy-migration/README.md) |
 | 1067 | **authoritative-multiplayer-sync-lab** | A multiplayer backend in TypeScript on Node: an authoritative server that ticks a shared world, clients that predict and reconcile over a lossy link, delta snapshots, reconnection with state recovery, and room placement onto a fleet of dedicated servers. | Python · UI | [open ↗](https://authoritative-multiplayer-sync-lab.demo.tanglement.ai) | [README](projects/authoritative-multiplayer-sync-lab/README.md) |
 | 1068 | **order-ledger-sync-api** | A small backend service in FastAPI: a REST API takes orders, posts them to a double-entry ledger with idempotency keys, retries a flaky downstream a bounded number of times, and reconciles the ledger against the orders, with named invariants you can run live. | FastAPI · UI | [open ↗](https://order-ledger-sync-api-demo.tanglement.ai) | [README](projects/order-ledger-sync-api/README.md) |
+| 1069 | **cross-border-payout-ledger-sandbox** | A small payments backend you can poke at: quote a cross-border payment in AED, EUR, USD or SGD, pay it out through a REST API that is safe to retry, break the banking partner on purpose, and check that the ledger still balances and the daily reconciliation still agrees. | FastAPI · UI | [open ↗](https://cross-border-payout-ledger-sandbox-demo.tanglement.ai) | [README](projects/cross-border-payout-ledger-sandbox/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

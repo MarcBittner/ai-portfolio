@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-border payout ledger sandbox</title>
+<style>
+body{font:15px/1.5 Arial,Helvetica,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#555;margin-bottom:14px}
+section{border:1px solid #d0d7de;border-radius:8px;padding:12px 14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 6px}button{padding:6px 12px;margin:2px 4px 2px 0;border:1px solid #1f6feb;background:#1f6feb;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#1f6feb}select,input{padding:5px;margin:2px}
+pre{background:#f6f8fa;padding:8px;border-radius:6px;overflow:auto;max-height:260px;font-size:12.5px;margin:6px 0 0}
+.ok{color:#116329}.bad{color:#b42318}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #d0d7de;padding:2px 8px;text-align:right}
+</style></head><body>
+<h1>Cross-border payout ledger sandbox</h1>
+<div class="sub">Quote a payment in AED, EUR, USD or SGD, send it through a REST API with idempotency keys, break the partner on purpose, and watch the append-only ledger and the reconciliation hold up. Fictional money, in-memory state.</div>
+
+<section><h2>1. Quote</h2>
+<select id="src"><option>AED</option><option>USD</option><option>EUR</option><option>SGD</option></select> to
+<select id="dst"><option>EUR</option><option>AED</option><option>USD</option><option>SGD</option></select>
+send <input id="amt" value="10000.00" size="10">
+<button id="bq">Get quote</button><pre id="oq">The rate, fee and receive amount are fixed for 60 seconds.</pre></section>
+
+<section><h2>2. Pay out (idempotent)</h2>
+Partner behaviour: <select id="sc"></select>
+Idempotency-Key: <input id="key" size="16">
+<button id="bp">POST /v1/payouts</button><button class="alt" id="bp2">Send the same request again</button><button class="alt" id="bp3">Same key, different body</button>
+<div id="scd" class="sub"></div><pre id="op">Press the button. Try each partner behaviour, then send the same request again: you get the same payout, not a second one.</pre></section>
+
+<section><h2>3. Ledger (append-only, integer minor units)</h2>
+<button id="bl">Show ledger</button><button class="alt" id="br">Reverse the last settlement</button>
+<div id="trial"></div><pre id="ol">Every transaction balances per currency. A correction is a new reversing transaction, never an edit.</pre></section>
+
+<section><h2>4. Webhooks (signed, retried, deduplicated)</h2>
+Receiver: <select id="rm"><option value="healthy">healthy</option><option value="down">down for two attempts</option><option value="stale_secret">stale secret (dead letter)</option></select>
+<button id="bw">Set receiver</button><button class="alt" id="bwl">Show deliveries</button><pre id="ow">Set the receiver, then run a payout and show deliveries.</pre></section>
+
+<section><h2>5. Daily reconciliation</h2>
+<button id="brc">Reconcile against partner statements</button><button class="alt" id="brt">Reconcile with a statement that is 1.00 short</button>
+<button class="alt" id="brs">Run the same day again</button><pre id="or">Safe to run twice: the second run returns the first result and adds no duplicate breaks.</pre></section>
+<script>
+const $=id=>document.getElementById(id);$("key").value="order-"+Math.random().toString(36).slice(2,8);let qid=null,last=null;
+const j=(o)=>JSON.stringify(o,null,1);
+async function call(path,method,body,headers){const r=await fetch(path,{method,headers:{'Content-Type':'application/json',...(headers||{})},body:body?JSON.stringify(body):undefined});
+ const t=await r.json();return {status:r.status,replay:r.headers.get('idempotent-replay'),body:t}}
+function minor(s){return Math.round(parseFloat(s)*100)}
+fetch('/v1/scenarios').then(r=>r.json()).then(s=>{$('sc').innerHTML=Object.keys(s).map(k=>`<option value="${k}">${k}</option>`).join('');
+ const show=()=>{$('scd').textContent=s[$('sc').value]};$('sc').onchange=show;show()});
+$('bq').onclick=async()=>{const r=await call('/v1/quotes','POST',{src:$('src').value,dst:$('dst').value,send_minor:minor($('amt').value)});
+ if(r.status==200)qid=r.body.id;$('oq').textContent=r.status+'\n'+j(r.body)};
+async function payout(key,bene){if(!qid)await $('bq').onclick();
+ const r=await call('/v1/payouts','POST',{quote_id:qid,beneficiary:bene,scenario:$('sc').value},{'Idempotency-Key':key});
+ last=r.body;$('op').textContent=r.status+(r.replay?'  Idempotent-Replay: '+r.replay:'')+'\n'+j(r.body)}
+$('bp').onclick=()=>payout($('key').value,'ACME GmbH');$('bp2').onclick=()=>payout($('key').value,'ACME GmbH');$('bp3').onclick=()=>payout($('key').value,'Someone Else');
+async function ledger(){const r=await call('/v1/ledger','GET');const b=r.body;
+ $('trial').innerHTML='Trial balance per currency: '+Object.entries(b.trial_balance).map(([c,v])=>`${c} <b class="${v==0?'ok':'bad'}">${v}</b>`).join(' · ')+` (${b.transactions} transactions)`;
+ $('ol').textContent=b.entries.slice(-14).map(e=>`${String(e.seq).padStart(3)} ${e.txn.padEnd(14)} ${e.account.padEnd(16)} ${e.ccy} ${e.amount}`).join('\n')||'empty'}
+$('bl').onclick=ledger;
+$('br').onclick=async()=>{if(!last){$('ol').textContent='Run a payout first.';return}
+ const r=await call('/v1/ledger/reverse/'+last.id+'_hold','POST');await ledger();$('ol').textContent='reversal '+r.body.id+' posted (entries untouched)\n'+$('ol').textContent};
+$('bw').onclick=async()=>{const r=await call('/v1/webhooks/receiver','POST',{mode:$('rm').value});$('ow').textContent=j(r.body)};
+$('bwl').onclick=async()=>{const r=await call('/v1/webhooks','GET');const b=r.body;
+ $('ow').textContent='receiver '+b.receiver_mode+', processed events: '+b.receiver_processed+'\n'+b.deliveries.map(d=>`${d.event} ${d.type.padEnd(18)} attempt ${d.attempt} at +${d.at_s}s -> ${d.status}`).join('\n')};
+const recon=(t,day)=>async()=>{const r=await call('/v1/reconciliation','POST',{tamper:t,day:day||'2026-12-19'});$('or').textContent=j(r.body)};
+$('brc').onclick=recon(false,'2026-12-18');$('brt').onclick=recon(true,'2026-12-19');$('brs').onclick=recon(true,'2026-12-19');
+</script></body></html>
