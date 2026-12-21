@@ -31,7 +31,8 @@ export const server = createServer(async (req, res) => {
     if (url.pathname === "/api/space") return send(200, { space: starter(), blockTypes: BLOCK_TYPES });
     if (url.pathname === "/api/tasks") return send(200, TASKS.map(({ id, title, brief, scope }) => ({ id, title, brief, scope })));
     if (url.pathname === "/api/run" && req.method === "POST") {
-      const task = TASKS.find((t) => t.id === (await json(req)).task);
+      const body = await json(req);
+      const task = TASKS.find((t) => t.id === body.task);
       return task ? send(200, run(task)) : send(404, { error: "unknown_task" });
     }
     if (url.pathname === "/api/review" && req.method === "POST") {
