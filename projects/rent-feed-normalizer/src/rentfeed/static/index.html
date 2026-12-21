@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rent feed normalizer</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 8px}
+.lead{color:#4a5560;margin:0 0 16px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px 16px;margin:0 0 14px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:#2b5fd9}
+pre{background:#10151b;color:#d5dde5;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #e6e9ed;padding:4px 8px;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;background:#e8eefc;font-size:12px}.bad{background:#fde8e8}
+textarea{width:100%;box-sizing:border-box;font:12.5px monospace;height:110px}
+</style></head><body><main>
+<h1>Rent feed normalizer</h1>
+<p class="lead">Three property-management systems export the same portfolio in three different shapes. A pipeline reads each one, writes one clean SQL table, sends bad rows to a reject queue with the reason, and a GraphQL API serves the result. A last step shows what the query plan does at 200,000 rows.</p>
+
+<section><h2>1. Load the feeds (all fictional)</h2>
+<div id="feeds" class="grid"></div>
+<div><button id="b-a">Run feed A</button><button id="b-b">Run feed B</button><button id="b-c">Run feed C</button>
+<button class="alt" id="b-again">Run all three again</button><button class="alt" id="b-reset">Reset</button></div>
+<div id="runs"></div></section>
+
+<section><h2>2. Rows the pipeline refused</h2><div id="rej"><em>Run a feed first.</em></div></section>
+
+<section><h2>3. Ask the GraphQL API</h2>
+<textarea id="q" spellcheck="false"></textarea>
+<button id="b-q">Run query</button><pre id="qout">{}</pre></section>
+
+<section><h2>4. Does it hold at scale?</h2>
+<p class="lead">Adds generated units, then runs "vacant units between $2,000 and $2,100, cheapest first". Run it without and with the index.</p>
+<button id="b-seed">Add 200,000 units</button><button class="alt" id="b-noidx">Query without index</button><button class="alt" id="b-idx">Query with index</button>
+<pre id="scale">Not run yet.</pre></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,o)=>(await fetch(u,o)).json();
+const post=u=>j(u,{method:'POST'});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function init(){
+  const d=await j('/api/feeds');
+  $('feeds').innerHTML=d.feeds.map(f=>`<div><b>${f.label}</b><br><span class="tag">${f.format}</span><pre>${esc(f.raw)}</pre></div>`).join('');
+  $('q').value=d.example_query;
+  refresh();
+}
+async function refresh(){
+  const r=await j('/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{ runs(limit:6){ id feed read inserted updated unchanged stale rejected } }'})});
+  const runs=r.data.runs;
+  $('runs').innerHTML=runs.length?'<table><tr><th>run</th><th>feed</th><th>read</th><th>inserted</th><th>updated</th><th>unchanged</th><th>older, skipped</th><th>rejected</th></tr>'+runs.map(x=>`<tr><td>${x.id}</td><td>${x.feed.toUpperCase()}</td><td>${x.read}</td><td>${x.inserted}</td><td>${x.updated}</td><td>${x.unchanged}</td><td>${x.stale}</td><td>${x.rejected}</td></tr>`).join('')+'</table>':'';
+  const rej=await j('/api/rejects');
+  $('rej').innerHTML=rej.length?'<table><tr><th>feed</th><th>line</th><th>reason</th><th>detail</th></tr>'+rej.map(x=>`<tr><td>${x.feed.toUpperCase()}</td><td>${x.line}</td><td><span class="tag bad">${x.code}</span></td><td>${esc(x.detail)}</td></tr>`).join('')+'</table>':'<em>No rejects yet.</em>';
+}
+for(const f of ['a','b','c'])$('b-'+f).onclick=async()=>{await post('/api/ingest/'+f);refresh()};
+$('b-again').onclick=async()=>{for(const f of ['a','b','c'])await post('/api/ingest/'+f);refresh()};
+$('b-reset').onclick=async()=>{await post('/api/reset');refresh()};
+$('b-q').onclick=async()=>{const r=await j('/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:$('q').value})});$('qout').textContent=JSON.stringify(r,null,1)};
+$('b-seed').onclick=async()=>{$('scale').textContent='Adding...';const r=await post('/api/scale/seed?rows=200000');$('scale').textContent='Table now holds '+r.rows_in_table+' units.'};
+const sq=ix=>async()=>{const r=await j('/api/scale/query?indexed='+ix);$('scale').textContent=(ix?'WITH INDEX':'WITHOUT INDEX')+'\nrows in table: '+r.rows_in_table+'\nreturned: '+r.returned+'\ntime: '+r.ms+' ms\nplan: '+r.plan.join(' | ')+'\n\n'+r.sql};
+$('b-noidx').onclick=sq(false);$('b-idx').onclick=sq(true);
+init();
+</script></main></body></html>
