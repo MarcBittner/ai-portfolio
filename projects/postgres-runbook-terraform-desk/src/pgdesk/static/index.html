@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postgres runbook and Terraform desk</title>
+<style>
+:root{--ink:#16202a;--mut:#5b6773;--line:#d9dee3;--ok:#1b7f4b;--watch:#b36b00;--act:#b3261e;--bg:#f6f8fa}
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg);margin:0}
+header{background:#16202a;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c4cf;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 60px}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:16px 0}
+h2{margin:0 0 4px;font-size:17px}.sub{color:var(--mut);margin:0 0 12px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;color:#fff}.ok{background:var(--ok)}.watch{background:var(--watch)}.act,.block{background:var(--act)}.approve{background:var(--watch)}.allow{background:var(--ok)}
+button{font:inherit;padding:5px 12px;border:1px solid #9aa6b2;background:#fff;border-radius:6px;cursor:pointer}button.p{background:#16202a;color:#fff;border-color:#16202a}button:hover{filter:brightness(.95)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.log div{padding:4px 8px;border-left:4px solid var(--line);margin:3px 0;background:#fafbfc}
+.log .done,.log .would{border-color:var(--ok)}.log .failed,.log .refused{border-color:var(--act)}.log .undone{border-color:var(--watch)}
+pre{background:#0f1720;color:#d7e2ee;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.manual{color:var(--mut);font-size:13px}.note{font-size:13px;color:var(--mut)}
+</style></head><body>
+<header><h1>Postgres runbook and Terraform desk</h1>
+<p>Operate and scale Postgres on AWS: read the fleet, run each manual runbook as checked automation that undoes itself on failure, and gate the Terraform change for the same databases. The fleet and plans are synthetic; nothing touches a real cloud.</p></header>
+<main>
+<section data-t="fleet"><h2>1 · Postgres fleet on AWS</h2><p class="sub">Five RDS databases for a fictional payments company. Anything red has a runbook beside it.</p>
+<table id="fleet"></table></section>
+<section data-t="runbook"><h2>2 · Runbooks as safe, repeatable automation</h2>
+<p class="sub">Pick a database and a runbook. Every step has a check, an action, a verification and an undo. Dry run first: it changes nothing.</p>
+<div class="row"><label>Database <select id="db"></select></label><label>Runbook <select id="rb"></select></label>
+<label><input type="checkbox" id="fail"> inject a failure at the last step</label></div>
+<div class="row"><button id="dry">Dry run</button><button id="apply" class="p">Apply</button><button id="reset">Reset the fleet</button></div>
+<div class="cols"><div><h3>The manual version</h3><div id="manual" class="manual"></div></div><div><h3>What the automation did</h3><div id="log" class="log"><span class="note">Nothing run yet.</span></div><p id="outcome"></p></div></div>
+<h3>Audit</h3><div id="audit" class="note">Empty.</div></section>
+<section data-t="terraform"><h2>3 · Infrastructure as code: the Terraform gate</h2>
+<p class="sub">A resize done by runbook must land in Terraform too, or the state drifts. The gate reads <code>terraform show -json</code> and decides before apply.</p>
+<div class="row" id="samples"></div>
+<div class="row"><button id="rbplan">Gate the plan from the last resize runbook</button></div>
+<div class="cols"><div><h3>Plan</h3><pre id="plan">Choose a plan.</pre></div><div><h3>Gate</h3><p id="verdict"></p><div id="findings" class="log"></div></div></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let RB=[],lastPlan=null;
+async function j(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{method:b===undefined?'GET':'POST'});return r.json()}
+const pill=(c,t)=>`<span class="pill ${c}">${t}</span>`;
+async function loadFleet(){const f=await j('/api/fleet');
+$('#fleet').innerHTML='<tr><th>Database</th><th>Class</th><th>CPU</th><th>Connections</th><th>Storage</th><th>Replicas</th><th>Txid age</th><th>Status</th></tr>'+f.map(d=>`<tr data-db="${d.name}"><td><b>${d.name}</b><br><span class="note">${d.role}</span></td><td>${d.instance_class}</td><td>${d.cpu_pct}%</td><td>${d.connections}/${d.max_connections}</td><td>${d.storage_used_gb}/${d.storage_gb} GB</td><td>${d.replicas}</td><td>${(d.txid_age/1e6).toFixed(0)}M</td><td>${pill(d.status,d.status)}${d.findings.map(x=>`<div class="note">${x.text}${x.runbook?` <a href="#" data-pick="${d.name}|${x.runbook}">run ${x.runbook}</a>`:''}</div>`).join('')}</td></tr>`).join('');
+const cur=$('#db').value;$('#db').innerHTML=f.map(d=>`<option>${d.name}</option>`).join('');if(cur)$('#db').value=cur;
+document.querySelectorAll('[data-pick]').forEach(a=>a.onclick=e=>{e.preventDefault();const[n,r]=a.dataset.pick.split('|');$('#db').value=n;$('#rb').value=r;showManual();$('#runbook').scrollIntoView?.()})}
+function showManual(){const r=RB.find(x=>x.id===$('#rb').value);$('#manual').innerHTML='<ol>'+r.steps.map(s=>`<li><b>${s.name}.</b> ${s.manual}</li>`).join('')+'</ol>'}
+async function loadAudit(){const a=await j('/api/audit');$('#audit').innerHTML=a.length?a.map(x=>`${x.at} · ${x.database} · ${x.runbook} · ${x.outcome}`).join('<br>'):'Empty.'}
+async function run(apply){const r=await j('/api/run',{runbook:$('#rb').value,database:$('#db').value,apply,inject_failure:$('#fail').checked});
+$('#log').innerHTML=r.log.map(l=>`<div class="${l.state.split(' ')[0]}"><b>${l.step}</b> · ${l.state}: ${l.text}</div>`).join('');
+$('#outcome').innerHTML='Outcome: '+pill({'applied':'ok','dry-run':'watch','refused':'act','rolled back':'act'}[r.outcome],r.outcome);
+if(r.terraform_plan){lastPlan=r.terraform_plan}await loadFleet();await loadAudit()}
+async function gate(plan){$('#plan').textContent=JSON.stringify(plan,null,1);const g=await j('/api/gate',{plan});
+$('#verdict').innerHTML='Verdict: '+pill(g.verdict,{'allow':'apply','approve':'needs approval','block':'blocked'}[g.verdict])+` · ${g.changes} resource change(s)`;
+$('#findings').innerHTML=g.findings.map(f=>`<div class="${f.level==='block'?'failed':f.level==='allow'?'done':'undone'}"><b>${f.address}</b> · ${f.text}${f.fix?`<br><span class="note">Fix: ${f.fix}</span>`:''}</div>`).join('')||'<div class="done">No findings.</div>'}
+async function init(){RB=await j('/api/runbooks');$('#rb').innerHTML=RB.map(r=>`<option value="${r.id}">${r.title}</option>`).join('');$('#rb').onchange=showManual;showManual();await loadFleet();
+const S=await j('/api/samples');$('#samples').innerHTML=Object.entries(S).map(([k,v])=>`<button data-s="${k}">${v.title}</button>`).join('');
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>gate(S[b.dataset.s].plan));
+$('#dry').onclick=()=>run(false);$('#apply').onclick=()=>run(true);$('#reset').onclick=async()=>{await j('/api/reset',{});$('#log').innerHTML='<span class="note">Nothing run yet.</span>';$('#outcome').innerHTML='';lastPlan=null;await loadFleet();await loadAudit()};
+$('#rbplan').onclick=()=>lastPlan?gate(lastPlan):($('#verdict').textContent='Run the resize runbook first (section 2), dry run or apply.')}
+init();
+</script></body></html>
