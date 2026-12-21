@@ -4773,5 +4773,10 @@
     "name": "security-ops-remediation-desk",
     "tag": "Triages EDR-style alerts from context, contains with approval, drives each fix to closure across IT and business teams, and ships the preventive device policy in rings.",
     "url": "https://security-ops-remediation-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "catalog-taxonomy-vector-mapper",
+    "tag": "E-commerce catalog pipeline: products are mapped onto a category taxonomy by vector search held in DuckDB, validated against three channel schemas, repaired by code and by a model limited to the retrieved candidates, and held with a reason when they cannot be fixed.",
+    "url": "https://catalog-taxonomy-vector-mapper-demo.tanglement.ai"
   }
 ]

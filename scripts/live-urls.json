@@ -925,5 +925,6 @@
  "llm-pipeline-reliability-lab": "https://llm-pipeline-reliability-lab-demo.tanglement.ai",
  "legacy-code-evidence-orchestrator": "https://legacy-code-evidence-orchestrator-demo.tanglement.ai",
  "freight-price-adjustment-gate": "https://freight-price-adjustment-gate-demo.tanglement.ai",
- "security-ops-remediation-desk": "https://security-ops-remediation-desk-demo.tanglement.ai"
+ "security-ops-remediation-desk": "https://security-ops-remediation-desk-demo.tanglement.ai",
+ "catalog-taxonomy-vector-mapper": "https://catalog-taxonomy-vector-mapper-demo.tanglement.ai"
 }
