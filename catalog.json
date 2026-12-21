@@ -5243,5 +5243,10 @@
     "name": "hospital-ops-assistant-workbench",
     "tag": "Hospital operations assistant workbench: rank which workflow a hospital's connected systems can run, run referral scheduling as a state machine (code owns transitions, a model may only label unclear replies), then tune with a 12-conversation regression and A/B suite and a breakdown report.",
     "url": "https://hospital-ops-assistant-workbench-demo.tanglement.ai"
+  },
+  {
+    "name": "payments-slo-iac-postmortem-desk",
+    "tag": "Keep card payments up on Google Cloud: SLOs with multi-window burn-rate alerts, Terraform for the monitoring that enforces them with drift plans, and blameless post-mortems drafted from incident timelines.",
+    "url": "https://payments-slo-iac-postmortem-desk-demo.tanglement.ai"
   }
 ]
