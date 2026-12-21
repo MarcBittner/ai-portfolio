@@ -5208,5 +5208,10 @@
     "name": "crm-warehouse-sync-lab",
     "tag": "Sync deals from two differently shaped CRM APIs into one SQL warehouse (paging, rate limits, incremental watermarks, account matching) and query it with SQL over 300k rows.",
     "url": "https://crm-warehouse-sync-lab-demo.tanglement.ai"
+  },
+  {
+    "name": "driving-longtail-slice-trainer",
+    "tag": "A driving model scores 98% overall and still misses the hard brake on most car cut-ins: find the failing slices, open the clips, rebalance and retrain, and gate the change per slice.",
+    "url": "https://driving-longtail-slice-trainer-demo.tanglement.ai"
   }
 ]

@@ -1021,5 +1021,6 @@
  "full-duplex-turn-taking-lab": "https://full-duplex-turn-taking-lab-demo.tanglement.ai",
  "edge-service-core-lab": "https://edge-service-core-lab-demo.tanglement.ai",
  "gpu-node-pool-drain-planner": "https://gpu-node-pool-drain-planner-demo.tanglement.ai",
- "swarm-media-distribution-lab": "https://swarm-media-distribution-lab-demo.tanglement.ai"
+ "swarm-media-distribution-lab": "https://swarm-media-distribution-lab-demo.tanglement.ai",
+ "driving-longtail-slice-trainer": "https://driving-longtail-slice-trainer-demo.tanglement.ai"
 }
