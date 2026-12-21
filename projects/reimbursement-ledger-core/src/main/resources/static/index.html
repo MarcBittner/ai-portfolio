@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reimbursement ledger core</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1d2433;background:#f6f7f9}
+main{max-width:1050px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+.sub{color:#51596b;margin:0 0 14px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+button{font:inherit;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:6px;padding:5px 10px;margin:2px 4px 2px 0;cursor:pointer}
+button.alt{background:#fff;color:#2a5bd7}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid #eceef2}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+pre{background:#10141f;color:#d6e2ff;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:260px;margin:8px 0 0}
+.ok{color:#14803c;font-weight:600}.bad{color:#b3261e;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.step{margin:0 0 8px}
+</style></head><body><main>
+<h1>Reimbursement ledger core</h1>
+<p class="sub">Employers fund an account, members are reimbursed for their own insurance premiums, and every movement is a balanced, append-only ledger transaction. Fictional money, in-memory database, no sign-in.</p>
+
+<div class="card">
+<p class="step"><b>1. Load a day.</b> One employer deposit of 5,000.00 and three reimbursements: approved, sent, two settled, one returned by the bank.</p>
+<button onclick="sample()">Load the sample day</button>
+<p class="step"><b>2. Retry safely.</b> Same deposit, same <code>Idempotency-Key</code>: the same answer comes back and no second deposit is posted. Same key with a different amount is refused.</p>
+<button onclick="retry(500000)">Send the same deposit again</button><button class="alt" onclick="retry(600000)">Same key, different amount</button>
+<p class="step"><b>3. Walk a payment state.</b> Create a reimbursement for 80.00, then try to settle it before it was sent. The state machine refuses, then follow the allowed order.</p>
+<button onclick="newOne()">Create reimbursement</button><button class="alt" onclick="skip()">Settle it now (illegal)</button><button onclick="next()">Take the next allowed step</button>
+<p class="step"><b>4. Break the rules.</b> Approve a 9,000.00 reimbursement with only the remaining funds, try to edit a ledger entry, reverse the deposit twice.</p>
+<button onclick="big()">Approve 9,000.00</button><button class="alt" onclick="tamper()">Edit an entry</button><button class="alt" onclick="revFund()">Reverse the deposit</button>
+<p class="step"><b>5. Reconcile the day</b> against the bank statement. The ledger's settlements are matched line by line; run a bad statement twice and the break is recorded once.</p>
+<button onclick="recon('clean')">Clean statement</button><button class="alt" onclick="recon('short')">One line 1.00 short</button><button class="alt" onclick="recon('missing')">Line missing</button><button class="alt" onclick="recon('duplicate')">Line twice</button><button class="alt" onclick="recon('unknown')">Unknown line</button>
+<pre id="out">Press "Load the sample day".</pre>
+</div>
+
+<div class="grid">
+<div class="card"><h2 style="margin-top:0">Reimbursements</h2><table id="reimb"></table></div>
+<div class="card"><h2 style="margin-top:0">Account balances (debit +, credit −)</h2><table id="bal"></table><p id="inv"></p></div>
+</div>
+<div class="card"><h2 style="margin-top:0">Ledger transactions, newest first</h2><table id="txn"></table></div>
+<p class="sub">Notes: amounts are integer cents. Corrections are reversing transactions, never edits. <button class="alt" onclick="reset()">Reset the sandbox</button></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>(n<0?"-":"")+Math.abs(n/100).toLocaleString("en-US",{minimumFractionDigits:2});
+let seq=0,cur=null,fundTxn=null;
+const NEXT={SUBMITTED:"approve",APPROVED:"send",SENT:"settle",RETURNED:"refund"};
+async function call(m,p,b,key){
+  const h={"Content-Type":"application/json"};if(key)h["Idempotency-Key"]=key;
+  const r=await fetch(p,{method:m,headers:h,body:b?JSON.stringify(b):undefined});
+  const t=await r.json();const rep=r.headers.get("Idempotent-Replay");
+  $("out").textContent="HTTP "+r.status+(rep?"  Idempotent-Replay: true":"")+"\n"+JSON.stringify(t,null,2);
+  await refresh();return t;
+}
+async function refresh(){
+  const s=await (await fetch("/api/state")).json();
+  $("reimb").innerHTML="<tr><th>id</th><th>member</th><th class=num>amount</th><th>state</th></tr>"+s.reimbursements.map(r=>`<tr><td>${r.id}</td><td>${r.memberId}</td><td class=num>${fmt(r.amountMinor)}</td><td>${r.state}</td></tr>`).join("");
+  $("bal").innerHTML=s.balances.map(b=>`<tr><td>${b.account}</td><td class=num>${fmt(b.signedMinor)}</td></tr>`).join("");
+  const i=s.invariants;$("inv").innerHTML=`Trial balance ${fmt(i.trialBalanceMinor)} · unbalanced transactions ${i.unbalancedTransactions} · states without a ledger transaction ${i.statesWithoutLedgerTransaction} · <span class="${i.ok?"ok":"bad"}">${i.ok?"consistent":"INCONSISTENT"}</span>`;
+  $("txn").innerHTML="<tr><th>#</th><th>kind</th><th>ref</th><th>entries</th><th>note</th></tr>"+s.transactions.map(t=>`<tr><td>${t.id}</td><td>${t.kind}${t.reverses?" of #"+t.reverses:""}</td><td>${t.ref||""}</td><td>${t.entries.map(e=>e.account+" "+fmt(e.amountMinor)).join("<br>")}</td><td>${t.memo}</td></tr>`).join("");
+  const f=s.transactions.filter(t=>t.kind==="FUND").pop();fundTxn=f?f.id:null;
+}
+const sample=async()=>{cur=null;await call("POST","/api/sandbox/sample-day")};
+const retry=a=>call("POST","/api/fund",{employer:"NORTHWIND",amountMinor:a},"sample-fund");
+const reset=async()=>{await call("POST","/api/sandbox/reset");cur=null};
+async function newOne(){const t=await call("POST","/api/reimbursements",{employer:"NORTHWIND",member:"M-DEE",amountMinor:8000,description:"individual plan premium"},"ui-new-"+(++seq)+"-"+Date.now());cur=t.id}
+const skip=()=>cur?call("POST","/api/reimbursements/"+cur+"/settle",null,"ui-skip-"+Date.now()):($("out").textContent='Press "Create reimbursement" first.');
+async function next(){if(!cur){$("out").textContent='Press "Create reimbursement" first.';return}
+  const s=await (await fetch("/api/state")).json();const r=s.reimbursements.filter(x=>x.id===cur)[0];const a=NEXT[r.state];
+  if(!a){$("out").textContent="Nothing further: "+cur+" is "+r.state;return}
+  await call("POST","/api/reimbursements/"+cur+"/"+a,null,"ui-"+cur+"-"+a)}
+async function big(){const t=await call("POST","/api/reimbursements",{employer:"NORTHWIND",member:"M-EVE",amountMinor:900000,description:"individual plan premium"},"ui-big-"+Date.now());
+  if(t.id)await call("POST","/api/reimbursements/"+t.id+"/approve",null,"ui-bigap-"+Date.now())}
+const tamper=()=>call("POST","/api/sandbox/tamper");
+const revFund=()=>fundTxn?call("POST","/api/txns/"+fundTxn+"/reverse",null,"ui-rev-"+fundTxn):($("out").textContent="Load the sample day first.");
+const recon=sc=>call("POST","/api/reconcile",{day:"2026-12-20",scenario:sc});
+refresh();
+</script></body></html>
