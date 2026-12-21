@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travel application adjudication platform: legacy migration and versioned API contracts</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem;color:#1b1b1b}
+h1{font-size:1.5rem}h2{font-size:1.15rem;margin:0}
+section{border:1px solid #c9c9c9;border-radius:4px;padding:1rem;margin:1rem 0}
+button{font:inherit;background:#005ea2;color:#fff;border:0;border-radius:4px;padding:.5rem 1rem;cursor:pointer;margin:.5rem .5rem .5rem 0}
+button:focus-visible{outline:3px solid #2491ff;outline-offset:2px}
+button.alt{background:#454545}
+pre{background:#f0f0f0;padding:.75rem;overflow:auto;max-height:18rem;font-size:.85rem;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.ok{color:#216e1f;font-weight:bold}.bad{color:#b50909;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Travel application adjudication platform</h1>
+<p>An old distributed system holds 36 travel applications. A new Django and Postgres service takes them over, keeps both systems consistent during the transition, decides them with rules and publishes the API that front-end products call. Walk the five steps; every button calls the live API.</p>
+
+<section aria-labelledby="s1"><h2 id="s1">1. The legacy system</h2>
+<p>Mixed date formats, names in two styles, status codes, two shards. Two rows are unreadable on purpose.</p>
+<button id="b1">Show legacy rows</button><pre id="o1" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s2"><h2 id="s2">2. Migrate into the relational model</h2>
+<p>The sync is keyed on the legacy id and compares a checksum, so running it twice changes nothing. Rows that cannot be read are quarantined with a reason, not dropped.</p>
+<button id="b2">Run sync</button><button id="b2b" class="alt">Run sync again</button><pre id="o2" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s3"><h2 id="s3">3. The old system keeps changing</h2>
+<p>During a transition both systems are live. Apply new writes to the legacy side, reconcile to see the drift, then sync to close it. A row the old system deleted is reported as an orphan for a person to review; the sync never deletes.</p>
+<button id="b3a">Apply legacy writes</button><button id="b3b" class="alt">Reconcile</button><button id="b3c">Sync</button>
+<pre id="o3" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s4"><h2 id="s4">4. Adjudicate</h2>
+<p>Rules run on the migrated data and record a decision with its reasons and rule version. Then reconcile again: the parity block compares the new decisions with what the old system decided.</p>
+<button id="b4a">Adjudicate all</button><button id="b4b" class="alt">Reconcile</button><pre id="o4" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s5"><h2 id="s5">5. Versioned contracts</h2>
+<p>The same application through v1 (flat, deprecated, with a sunset header) and v2 (structured, with the decision). The contract check validates live responses against the published schema.</p>
+<button id="b5a">Compare v1 and v2</button><button id="b5b" class="alt">Run contract check</button>
+<div class="cols"><pre id="o5a" aria-live="polite"></pre><pre id="o5b" aria-live="polite"></pre></div>
+<p><a href="/api/v1/openapi.json">v1 schema</a> · <a href="/api/v2/openapi.json">v2 schema</a></p></section>
+
+<p><button id="reset" class="alt">Reset the demo</button></p>
+<script>
+const show=(id,v)=>{document.getElementById(id).textContent=typeof v==="string"?v:JSON.stringify(v,null,2)};
+const call=async(m,u)=>{const r=await fetch(u,{method:m});return {r,j:await r.json()}};
+const on=(id,fn)=>document.getElementById(id).addEventListener("click",async()=>{try{await fn()}catch(e){show("o1","error: "+e)}});
+on("b1",async()=>show("o1",(await call("GET","/api/legacy")).j));
+const sync=async o=>show(o,(await call("POST","/api/ops/sync")).j);
+on("b2",()=>sync("o2"));on("b2b",()=>sync("o2"));
+on("b3a",async()=>show("o3",(await call("POST","/api/ops/legacy-writes")).j));
+on("b3b",async()=>show("o3",(await call("GET","/api/ops/reconcile")).j));
+on("b3c",()=>sync("o3"));
+on("b4a",async()=>show("o4",(await call("POST","/api/ops/adjudicate-all")).j));
+on("b4b",async()=>show("o4",(await call("GET","/api/ops/reconcile")).j));
+on("b5a",async()=>{
+ const a=await call("GET","/api/v1/applications?limit=1");
+ const id=a.j.items[0]?.id;if(!id){show("o5a","Run the sync first.");return}
+ const one=await call("POST","/api/v2/applications/"+id+"/adjudicate");
+ const v1=await call("GET","/api/v1/applications/"+id);
+ show("o5a","v1  Deprecation: "+v1.r.headers.get("Deprecation")+"  Sunset: "+v1.r.headers.get("Sunset")+"\n"+JSON.stringify(v1.j,null,2));
+ show("o5b","v2\n"+JSON.stringify(one.j.application,null,2));
+});
+on("b5b",async()=>{const c=(await call("GET","/api/contract-check")).j;
+ show("o5a",c.checked.map(x=>(x.valid?"valid   ":"INVALID ")+x.http+"  "+x.call).join("\n"));show("o5b",c.all_valid?"all valid":c)});
+on("reset",async()=>{await call("POST","/api/ops/reset");["o1","o2","o3","o4","o5a","o5b"].forEach(i=>show(i,""))});
+</script>
+</body>
+</html>
