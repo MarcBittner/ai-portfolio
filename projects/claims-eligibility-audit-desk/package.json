@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig.json && node scripts/bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "start": "node dist/src/server.js",
-    "test": "tsc -p tsconfig.json && node --test dist/tests/"
+    "test": "tsc -p tsconfig.json && node --test \"dist/tests/*.test.js\""
   },
   "dependencies": {
     "react": "18.3.1",
