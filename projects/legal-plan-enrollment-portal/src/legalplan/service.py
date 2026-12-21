@@ -691,10 +691,10 @@ def health_payload() -> tuple[int, dict]:
             cursor.execute("select 1")
             cursor.fetchone()
     except Exception as exc:
-        return 503, {"status": "error", "error": str(exc), "service": "legal-plan-matter-portal"}
+        return 503, {"status": "error", "error": str(exc), "service": "legal-plan-enrollment-portal"}
     return 200, {
         "status": "ok",
-        "service": "legal-plan-matter-portal",
+        "service": "legal-plan-enrollment-portal",
         "database": connection.vendor,
         "db_version": _db_version(),
     }

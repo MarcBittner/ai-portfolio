@@ -9,7 +9,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "legal-plan-matter-portal-demo-key")
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "legal-plan-enrollment-portal-demo-key")
 DEBUG = False
 ALLOWED_HOSTS = ["*"]
 ROOT_URLCONF = "legalplan.urls"

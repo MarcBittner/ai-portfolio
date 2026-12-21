@@ -42,6 +42,7 @@ NO_BAD = {"#advOut"}
 NO_BAD_DEMO = {("regulated-release-pipeline-desk", "#rollout")} | {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")} | {
     ("fde-deployment-tracker", x) for x in ("#art", "#diag")} | {
     ("compliance-integration-poc-assistant", x) for x in ("#art", "#diag", "#plan")}
+NO_BAD_DEMO |= {("legal-plan-enrollment-portal", "[data-testid=election-result]")}
 MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
 
 def generic_tryit(labels, results):
@@ -143,6 +144,7 @@ DEMOS = {
     "relaytoken": {"kind": "relaytoken"},
     "cycleledger": {"kind": "json-api"},
     "tanglement-showcase": {"kind": "marketing"},
+    "legal-plan-enrollment-portal": {"kind": "enrollment"},
 }
 
 
@@ -513,6 +515,27 @@ def marketing_runner(i):
     return run
 
 
+def enrollment_runner(i):
+    cases = [
+        ("M-1003", "Gold Legal Plan", "One transient failure, then up", "Election accepted"),
+        ("M-1004", "Gold Legal Plan", "Payroll answers normally", "Election refused"),
+        ("M-1002", "Bronze Legal Plan", "Payroll outage", "plan was not changed"),
+    ]
+    member, plan, fault, expect = cases[i]
+    def run(page):
+        page.wait_for_selector("[data-testid=election-submit]:not([disabled])")
+        page.locator(f"label:has-text('{member} ')").first.click()
+        page.get_by_label(plan).check()
+        page.get_by_label(fault).check()
+        page.click("[data-testid=election-submit]")
+        def done():
+            page.wait_for_selector("[data-testid=election-result]", timeout=STEP_MS)
+            if expect not in page.inner_text("[data-testid=election-result]"):
+                raise RuntimeError(f"result lacks {expect!r}")
+        return ["[data-testid=election-result]"], {}, done, None
+    return run
+
+
 def main(argv):
     out = "ui-walk-out"
     args = list(argv)
@@ -568,6 +591,8 @@ def main(argv):
                 items = [(0, "guest demo", trueline_runner(0)), (1, "live extraction", trueline_runner(1))]
             elif cfg["kind"] == "relaytoken":
                 items = [(i, l, relaytoken_runner(i)) for i, l in enumerate(["mint", "verify", "breaker suite"])]
+            elif cfg["kind"] == "enrollment":
+                items = [(i, l, enrollment_runner(i)) for i, l in enumerate(["accepted after a payroll retry", "closed window refused", "payroll outage refused"])]
             elif cfg["kind"] == "json-api":
                 items = [(i, l, json_api_runner(i)) for i, l in enumerate(["rollups", "plan", "health"])]
             elif cfg["kind"] == "marketing":

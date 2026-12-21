@@ -929,5 +929,6 @@
  "regulated-release-pipeline-desk": "https://regulated-release-pipeline-desk-demo.tanglement.dev",
  "cluster-release-billing-console": "https://cluster-release-billing-console-demo.tanglement.dev",
  "agent-harness-design-studio": "https://agent-harness-design-studio-demo.tanglement.dev",
- "agent-containment-release-desk": "https://agent-containment-release-desk-demo.tanglement.dev"
+ "agent-containment-release-desk": "https://agent-containment-release-desk-demo.tanglement.dev",
+  "legal-plan-enrollment-portal": "https://legal-plan-enrollment-portal-demo.tanglement.dev"
 }
