@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 975](https://img.shields.io/badge/projects-975-blueviolet)](#live-demos)
+[![Projects: 976](https://img.shields.io/badge/projects-976-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 942 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 941 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 942 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 941 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1117,8 +1117,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 934 | **aws-platform-options-desk** | A desk for the decisions a lead cloud architect has to defend: where a new service should run, how teams get generative AI, how accounts are governed. | FastAPI · UI · LLM | [open ↗](https://aws-platform-options-desk.demo.tanglement.ai) | [README](projects/aws-platform-options-desk/README.md) |
 | 935 | **model-lifecycle-agent-desk** | A tool-calling agent checks a model or prompt release (eval, monitoring, cost against budget, sign-off from each region) and proposes promote, hold or rollback; code re-derives the verdict and overrules an over-optimistic proposal. | FastAPI · UI | [open ↗](https://model-lifecycle-agent-desk-demo.tanglement.ai) | [README](projects/model-lifecycle-agent-desk/README.md) |
 | 936 | **toolchain-sre-estate-desk** | SRE desk for an enterprise developer-tool estate: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, a worked incident with a drafted blameless postmortem, and migration waves gated on those budgets. | FastAPI · UI | [open ↗](https://toolchain-sre-estate-desk-demo.tanglement.ai) | [README](projects/toolchain-sre-estate-desk/README.md) |
-| 937 | **consent-gated-outreach-platform-lab** | A small multi-tenant backend, in TypeScript on Node, that decides who may be contacted, then sends email and SMS. Break it on purpose: scrambled sync events, a noisy tenant, a provider outage. | TypeScript · UI | [open ↗](https://consent-gated-outreach-platform-lab-demo.tanglement.ai) | [README](projects/consent-gated-outreach-platform-lab/README.md) |
-| 938 | **agent-team-spec-gate** | An agent-team gate: precise tickets with contracts and acceptance criteria, agents whose claims are replayed and checked, and a storefront A/B assignment and read-out service. | TypeScript · UI | [open ↗](https://agent-team-spec-gate-demo.tanglement.ai) | [README](projects/agent-team-spec-gate/README.md) |
+| 937 | **interview-practice-api** | A small backend for a technical-interview preparation product: REST APIs for interview content, practice sessions and learning progress over a relational question bank; measured improvements to database queries, caching and background processing; and owner-only access, strict input validation and redacted user data. | FastAPI · UI | [open ↗](https://interview-practice-api-demo.tanglement.ai) | [README](projects/interview-practice-api/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

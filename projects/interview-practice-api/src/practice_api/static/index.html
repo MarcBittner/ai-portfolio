@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Practice API</title>
+<style>
+  :root { --bg: #0f1419; --panel: #171f27; --panel2: #1d2833; --line: #2c3a47; --text: #e8eef4; --muted: #9fb0c0; --accent: #4cc2ff; --good: #3ddc97; --bad: #ff6b6b; --warn: #ffcf5c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header, main { max-width: 1080px; margin: 0 auto; padding: 20px; }
+  header { padding-top: 28px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.01em; }
+  h2 { margin: 0 0 4px; font-size: 19px; }
+  h3 { margin: 18px 0 6px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  p { margin: 6px 0; color: var(--muted); }
+  a { color: var(--accent); }
+  .lede { max-width: 820px; color: var(--text); font-size: 16px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .chips span { background: var(--panel2); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; color: var(--accent); }
+  .note { font-size: 13px; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 16px 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  select, input, button { font: inherit; border-radius: 7px; border: 1px solid var(--line); background: var(--panel2); color: var(--text); padding: 7px 10px; }
+  input { min-width: 180px; }
+  button { cursor: pointer; border-color: #35617c; background: #173247; color: #d9f1ff; }
+  button:hover:not(:disabled) { background: #1d425c; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.sec { border-color: #3a4a58; background: var(--panel2); color: var(--text); text-align: left; }
+  .sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; margin: 12px 0; }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 8px 0; }
+  .q-title { font-weight: 600; margin-bottom: 2px; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .choices { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .choice { text-align: left; }
+  .choice.correct { border-color: var(--good); color: var(--good); }
+  .choice.wrong { border-color: var(--bad); color: var(--bad); }
+  .feedback { margin-top: 8px; font-size: 13px; }
+  .feedback.ok { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+  .status-line { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .pill { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 12px; border: 1px solid var(--line); margin-right: 6px; }
+  .pill.ok { color: var(--good); border-color: #2a5c47; }
+  .pill.bad { color: var(--bad); border-color: #5c2a2a; }
+  .pill.warn { color: var(--warn); border-color: #5c4c2a; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  pre { background: #0b1015; border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; font-size: 12px; margin: 6px 0; white-space: pre-wrap; word-break: break-word; }
+  .bar { height: 7px; background: #0b1015; border-radius: 999px; overflow: hidden; min-width: 90px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .bench-block { margin: 10px 0; }
+  .grand { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 700px) { .grand { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Interview Practice API</h1>
+  <p class="lede">A small backend for interview content, practice sessions and learning progress. It exposes REST APIs over a relational question bank, improves query, cache and background work based on live measurements, and enforces owner-only access, input validation and redacted user data.</p>
+  <div class="chips"><span>Python 3.11</span><span>FastAPI</span><span>SQLite</span><span>pytest</span><span>ruff</span></div>
+  <p class="note">Synthetic question bank and synthetic users. No sign-in; state is rebuilt on restart. OpenAPI docs: <a href="/docs">/docs</a>.</p>
+</header>
+<main>
+  <section id="bank">
+    <h2>1 · Question bank API</h2>
+    <p>Search interview content by topic, difficulty or term. Content responses never include the answer key.</p>
+    <div class="controls">
+      <label>Topic <select id="search-topic"><option value="">all</option></select></label>
+      <label>Difficulty <select id="search-difficulty"><option value="">all</option></select></label>
+      <label>Search term <input id="search-q" placeholder="title or tag"></label>
+      <button id="search-btn" type="button">Search questions</button>
+    </div>
+    <div id="search-result"></div>
+
+    <h3>Measured bottleneck check</h3>
+    <p>The API times the same query against an unindexed copy and the indexed table, then compares an uncached read with a cache hit, and an inline progress rollup with enqueueing it.</p>
+    <button id="bench-btn" type="button">Run measurement</button>
+    <div id="bench-result"></div>
+  </section>
+
+  <section id="practice">
+    <h2>2 · Practice sessions and learning progress</h2>
+    <p>Start a practice session as a learner, answer questions, and watch the progress rollup arrive from the background worker.</p>
+    <div class="controls">
+      <label>Learner <select id="session-token">
+        <option value="maya">Maya (learner)</option>
+        <option value="devon">Devon (learner)</option>
+      </select></label>
+      <label>Topic <select id="session-topic"></select></label>
+      <label>Difficulty <select id="session-difficulty"></select></label>
+      <label>Questions <input id="session-size" type="number" min="1" max="10" value="3" style="min-width:70px;width:70px"></label>
+      <button id="start-session-btn" type="button">Start practice session</button>
+    </div>
+    <div id="session-result"></div>
+
+    <h3>Background job</h3>
+    <div id="job-result" class="status-line">No job yet. Answer a question to queue a progress rollup.</div>
+
+    <h3>Learning progress</h3>
+    <button id="progress-btn" type="button">Refresh progress</button>
+    <div id="progress-result"></div>
+  </section>
+
+  <section id="security">
+    <h2>3 · Access controls, input validation and user data</h2>
+    <p>Each button sends a real HTTP request to this API and shows the status code and response body. Denials are written to the audit log with masked emails.</p>
+    <div class="sec-grid">
+      <button class="sec" type="button" data-testid="sec-cross-session">Read Maya's session with Devon's token</button>
+      <button class="sec" type="button" data-testid="sec-learner-create">Add a question as a learner</button>
+      <button class="sec" type="button" data-testid="sec-admin-create">Add a valid question as admin</button>
+      <button class="sec" type="button" data-testid="sec-admin-invalid">Send an invalid question as admin</button>
+      <button class="sec" type="button" data-testid="sec-bad-answer">Submit an out-of-range answer</button>
+      <button class="sec" type="button" data-testid="sec-learner-review">Learner asks for the reviewer summary</button>
+      <button class="sec" type="button" data-testid="sec-reviewer-summary">Reviewer fetches the aggregate summary</button>
+      <button class="sec" type="button" data-testid="sec-learner-audit">Read the audit log as a learner</button>
+      <button class="sec" type="button" data-testid="sec-admin-audit">Read the audit log as admin</button>
+    </div>
+    <div id="security-result"></div>
+  </section>
+</main>
+<script>
+const TOKENS = {
+  maya: 'demo-learner-maya-token',
+  devon: 'demo-learner-devon-token',
+  reviewer: 'demo-reviewer-token',
+  admin: 'demo-admin-token'
+};
+let META = null;
+let currentSession = null;
+let lastLearner = 'maya';
+
+function el(tag, props = {}, children = []) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null) continue;
+    if (key === 'text') node.textContent = String(value);
+    else if (key === 'class') node.className = value;
+    else if (key === 'disabled') node.disabled = Boolean(value);
+    else if (key === 'style') node.style.cssText = value;
+    else if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
+    else node.setAttribute(key, value);
+  }
+  for (const child of [].concat(children)) {
+    if (child === undefined || child === null) continue;
+    node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+  }
+  return node;
+}
+
+async function api(method, path, options = {}) {
+  const headers = {};
+  if (options.token) headers['Authorization'] = 'Bearer ' + options.token;
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  const res = await fetch(path, { method, headers, body: options.body === undefined ? undefined : JSON.stringify(options.body) });
+  const text = await res.text();
+  let data = text;
+  try { data = JSON.parse(text); } catch (err) { data = text; }
+  return { status: res.status, ok: res.ok, data };
+}
+
+function fmtMs(value) {
+  if (typeof value !== 'number') return '—';
+  return value.toFixed(4) + ' ms';
+}
+
+function pill(text, kind) {
+  return el('span', { class: 'pill ' + (kind || ''), text });
+}
+
+function fillSelect(select, values, includeAll) {
+  select.innerHTML = '';
+  if (includeAll) select.appendChild(el('option', { value: '', text: 'all' }));
+  for (const value of values) select.appendChild(el('option', { value, text: value }));
+}
+
+async function init() {
+  const meta = await api('GET', '/api/meta');
+  META = meta.data;
+  fillSelect(document.getElementById('search-topic'), META.topics, true);
+  fillSelect(document.getElementById('search-difficulty'), META.difficulties, true);
+  fillSelect(document.getElementById('session-topic'), META.topics, false);
+  fillSelect(document.getElementById('session-difficulty'), META.difficulties, false);
+  document.getElementById('session-topic').value = 'databases';
+  document.getElementById('session-difficulty').value = 'medium';
+  document.getElementById('search-btn').addEventListener('click', searchQuestions);
+  document.getElementById('bench-btn').addEventListener('click', runBench);
+  document.getElementById('start-session-btn').addEventListener('click', startSession);
+  document.getElementById('progress-btn').addEventListener('click', () => refreshProgress(TOKENS[lastLearner]));
+  document.querySelector('[data-testid="sec-cross-session"]').addEventListener('click', () => secCrossSession());
+  document.querySelector('[data-testid="sec-learner-create"]').addEventListener('click', () => secLearnerCreate());
+  document.querySelector('[data-testid="sec-admin-create"]').addEventListener('click', () => secAdminCreate());
+  document.querySelector('[data-testid="sec-admin-invalid"]').addEventListener('click', () => secAdminInvalid());
+  document.querySelector('[data-testid="sec-bad-answer"]').addEventListener('click', () => secBadAnswer());
+  document.querySelector('[data-testid="sec-learner-review"]').addEventListener('click', () => secLearnerReview());
+  document.querySelector('[data-testid="sec-reviewer-summary"]').addEventListener('click', () => secReviewerSummary());
+  document.querySelector('[data-testid="sec-learner-audit"]').addEventListener('click', () => secLearnerAudit());
+  document.querySelector('[data-testid="sec-admin-audit"]').addEventListener('click', () => secAdminAudit());
+  document.body.dataset.ready = '1';
+  await searchQuestions();
+  await refreshProgress(TOKENS.maya);
+}
+
+async function searchQuestions() {
+  const params = new URLSearchParams();
+  const topic = document.getElementById('search-topic').value;
+  const difficulty = document.getElementById('search-difficulty').value;
+  const q = document.getElementById('search-q').value.trim();
+  if (topic) params.set('topic', topic);
+  if (difficulty) params.set('difficulty', difficulty);
+  if (q) params.set('q', q);
+  params.set('limit', '8');
+  const res = await api('GET', '/api/questions?' + params.toString());
+  const out = document.getElementById('search-result');
+  out.innerHTML = '';
+  if (!res.ok) {
+    out.appendChild(el('p', { class: 'feedback bad', text: 'HTTP ' + res.status + ': ' + JSON.stringify(res.data) }));
+    return;
+  }
+  const data = res.data;
+  const cacheKind = data.cache === 'hit' ? 'ok' : (data.cache === 'miss' ? 'warn' : '');
+  out.appendChild(el('div', { class: 'status-line' }, [
+    pill('HTTP 200', 'ok'),
+    pill('cache: ' + data.cache, cacheKind),
+    pill(data.db_queries === 0 ? 'no database query' : 'query ' + fmtMs(data.query_ms)),
+    pill(data.count + ' rows returned')
+  ]));
+  for (const item of data.items) {
+    out.appendChild(el('div', { class: 'card' }, [
+      el('div', { class: 'q-title', text: item.title }),
+      el('div', { class: 'meta', text: item.topic + ' · ' + item.difficulty + ' · tags: ' + item.tags + ' · id ' + item.id })
+    ]));
+  }
+  out.appendChild(el('p', { class: 'note', text: 'Answer keys are withheld from content responses; they are revealed only after a learner answers in their own session.' }));
+}
+
+async function runBench() {
+  const btn = document.getElementById('bench-btn');
+  btn.disabled = true;
+  const out = document.getElementById('bench-result');
+  out.innerHTML = '';
+  out.appendChild(el('p', { text: 'Measuring on the live service…' }));
+  const res = await api('GET', '/api/bench/search?runs=60');
+  out.innerHTML = '';
+  btn.disabled = false;
+  if (!res.ok) {
+    out.appendChild(el('p', { class: 'feedback bad', text: 'HTTP ' + res.status + ': ' + JSON.stringify(res.data) }));
+    return;
+  }
+  const b = res.data;
+
+  const queryBlock = el('div', { class: 'bench-block card' }, [
+    el('div', { class: 'q-title', text: 'Database query: same rows, indexed vs unindexed (' + b.dataset.questions + ' questions, ' + b.dataset.query.topic + '/' + b.dataset.query.difficulty + ') same results: ' + (b.query.same_results ? 'yes' : 'NO') }),
+    el('table', {}, [
+      el('thead', {}, el('tr', {}, [el('th', { text: 'Path' }), el('th', { text: 'avg' }), el('th', { text: 'p50' }), el('th', { text: 'p95' })])),
+      el('tbody', {}, [
+        el('tr', {}, [el('td', { text: 'unindexed copy' }), el('td', { text: fmtMs(b.query.legacy.avg_ms) }), el('td', { text: fmtMs(b.query.legacy.p50_ms) }), el('td', { text: fmtMs(b.query.legacy.p95_ms) })]),
+        el('tr', {}, [el('td', { text: 'composite index' }), el('td', { text: fmtMs(b.query.optimized.avg_ms) }), el('td', { text: fmtMs(b.query.optimized.p50_ms) }), el('td', { text: fmtMs(b.query.optimized.p95_ms) })])
+      ])
+    ]),
+    el('div', { class: 'status-line' }, [pill('speedup ' + (b.query.speedup === null ? '—' : b.query.speedup + 'x'))]),
+    el('div', { class: 'meta', text: 'unindexed plan: ' + b.query.legacy.plan.join(' | ') }),
+    el('div', { class: 'meta', text: 'indexed plan: ' + b.query.optimized.plan.join(' | ') })
+  ]);
+  out.appendChild(queryBlock);
+
+  const cacheBlock = el('div', { class: 'bench-block card' }, [
+    el('div', { class: 'q-title', text: 'TTL cache: database read vs cached lookup (ttl ' + b.cache.ttl_seconds + ' s)' }),
+    el('table', {}, [
+      el('thead', {}, el('tr', {}, [el('th', { text: 'Path' }), el('th', { text: 'avg' }), el('th', { text: 'p95' })])),
+      el('tbody', {}, [
+        el('tr', {}, [el('td', { text: 'uncached database read' }), el('td', { text: fmtMs(b.cache.uncached.avg_ms) }), el('td', { text: fmtMs(b.cache.uncached.p95_ms) })]),
+        el('tr', {}, [el('td', { text: 'cache hit' }), el('td', { text: fmtMs(b.cache.cached.avg_ms) }), el('td', { text: fmtMs(b.cache.cached.p95_ms) })])
+      ])
+    ]),
+    el('div', { class: 'meta', text: 'entries ' + b.cache.stats.entries + '/' + b.cache.stats.max_entries + ' · hits ' + b.cache.stats.hits + ' · misses ' + b.cache.stats.misses + ' · hit ratio ' + b.cache.stats.hit_ratio })
+  ]);
+  out.appendChild(cacheBlock);
+
+  const bgBlock = el('div', { class: 'bench-block card' }, [
+    el('div', { class: 'q-title', text: 'Background processing: inline rollup vs enqueue' }),
+    el('table', {}, [
+      el('thead', {}, el('tr', {}, [el('th', { text: 'Path' }), el('th', { text: 'time' }), el('th', { text: 'work' })])),
+      el('tbody', {}, [
+        el('tr', {}, [el('td', { text: 'inline in the request' }), el('td', { text: fmtMs(b.background.inline_rollup_ms) }), el('td', { text: b.background.attempts_processed + ' attempts rolled up' })]),
+        el('tr', {}, [el('td', { text: 'enqueue a job' }), el('td', { text: fmtMs(b.background.enqueue_ms) }), el('td', { text: 'job ' + b.background.queued_job.id + ' ' + b.background.queued_job.status + (b.background.queued_job.deduped ? ' (deduped)' : '') })])
+      ])
+    ])
+  ]);
+  out.appendChild(bgBlock);
+}
+
+async function startSession() {
+  const learner = document.getElementById('session-token').value;
+  lastLearner = learner;
+  const body = {
+    topic: document.getElementById('session-topic').value,
+    difficulty: document.getElementById('session-difficulty').value,
+    size: Number(document.getElementById('session-size').value) || 3
+  };
+  const res = await api('POST', '/api/sessions', { token: TOKENS[learner], body });
+  const out = document.getElementById('session-result');
+  out.innerHTML = '';
+  if (!res.ok) {
+    out.appendChild(el('p', { class: 'feedback bad', text: 'HTTP ' + res.status + ': ' + JSON.stringify(res.data) }));
+    return;
+  }
+  currentSession = { id: res.data.id, token: TOKENS[learner], learner };
+  out.appendChild(el('div', { class: 'status-line' }, [
+    pill('HTTP 201', 'ok'),
+    pill('session ' + res.data.id),
+    pill(learner + ' · ' + res.data.topic + '/' + res.data.difficulty),
+    pill('answer keys withheld until answered')
+  ]));
+  for (const item of res.data.items) {
+    renderItem(out, res.data.id, TOKENS[learner], item);
+  }
+}
+
+function renderItem(out, sessionId, token, item) {
+  const feedback = el('div', { class: 'feedback' });
+  const buttons = [];
+  const card = el('div', { class: 'card' }, [
+    el('div', { class: 'q-title', text: item.question.title }),
+    el('div', { class: 'meta', text: item.question.topic + ' · ' + item.question.difficulty + ' · tags: ' + item.question.tags }),
+    el('div', { text: item.question.body }),
+    el('div', { class: 'choices' }, item.question.choices.map((choice, index) => {
+      const button = el('button', { class: 'choice', type: 'button', text: String.fromCharCode(65 + index) + '. ' + choice, onclick: () => submitAnswer(card, buttons, feedback, sessionId, token, item, index) });
+      buttons.push(button);
+      return button;
+    })),
+    feedback
+  ]);
+  out.appendChild(card);
+}
+
+async function submitAnswer(card, buttons, feedback, sessionId, token, item, selectedIndex) {
+  for (const button of buttons) button.disabled = true;
+  const res = await api('POST', '/api/sessions/' + sessionId + '/answers', { token, body: { item_id: item.item_id, selected_index: selectedIndex } });
+  if (!res.ok) {
+    feedback.className = 'feedback bad';
+    feedback.textContent = 'HTTP ' + res.status + ': ' + JSON.stringify(res.data);
+    return;
+  }
+  const data = res.data;
+  buttons[data.correct_index].classList.add('correct');
+  if (!data.correct) buttons[selectedIndex].classList.add('wrong');
+  feedback.className = 'feedback ' + (data.correct ? 'ok' : 'bad');
+  feedback.textContent = data.correct ? 'Correct. The answer key is revealed after answering.' : 'Not quite. The correct answer is ' + String.fromCharCode(65 + data.correct_index) + '.';
+  card.appendChild(el('div', { class: 'meta', text: 'session status: ' + data.session_status + ' · job ' + data.job.id + ' ' + data.job.status + (data.job.deduped ? ' (deduped with pending job)' : '') }));
+  showJob({ id: data.job.id, status: data.job.status, deduped: data.job.deduped });
+  pollJob(data.job.id, token);
+}
+
+function showJob(job) {
+  const out = document.getElementById('job-result');
+  out.innerHTML = '';
+  const kind = job.status === 'done' ? 'ok' : (job.status === 'failed' ? 'bad' : 'warn');
+  out.appendChild(el('div', { class: 'status-line' }, [
+    pill('job ' + job.id, kind),
+    pill('status: ' + job.status, kind),
+    job.attempts !== undefined ? pill('attempts ' + job.attempts) : null,
+    job.duration_ms !== undefined && job.duration_ms !== null ? pill(fmtMs(job.duration_ms)) : null,
+    job.deduped ? pill('deduped') : null
+  ]));
+  if (job.result && job.result.topics) {
+    out.appendChild(el('div', { class: 'meta', text: 'rollup wrote ' + job.result.topics.length + ' topic rows over ' + job.result.attempts + ' attempts' }));
+  }
+  if (job.last_error) out.appendChild(el('div', { class: 'meta', text: 'last error: ' + job.last_error }));
+}
+
+async function pollJob(jobId, token) {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const res = await api('GET', '/api/jobs/' + jobId, { token });
+    if (res.ok) {
+      showJob(res.data);
+      if (res.data.status === 'done' || res.data.status === 'failed') {
+        await refreshProgress(token);
+        return;
+      }
+    }
+    await new Promise(resolve => setTimeout(resolve, 150));
+  }
+}
+
+async function refreshProgress(token) {
+  const res = await api('GET', '/api/progress', { token });
+  const out = document.getElementById('progress-result');
+  out.innerHTML = '';
+  if (!res.ok) {
+    out.appendChild(el('p', { class: 'feedback bad', text: 'HTTP ' + res.status + ': ' + JSON.stringify(res.data) }));
+    return;
+  }
+  const p = res.data;
+  out.appendChild(el('div', { class: 'status-line' }, [
+    pill('HTTP 200', 'ok'),
+    pill('learner ' + p.learner),
+    pill(p.attempts + ' attempts'),
+    pill(p.correct + ' correct'),
+    pill(p.pending_job ? 'rollup pending (job ' + p.pending_job.id + ')' : 'rollup up to date'),
+    p.computed_at ? pill('computed ' + p.computed_at.slice(0, 19) + 'Z') : null
+  ]));
+  if (!p.topics.length) {
+    out.appendChild(el('p', { class: 'note', text: 'No progress rows yet. Answer a question to queue a rollup.' }));
+    return;
+  }
+  const rows = p.topics.map(topic => el('tr', {}, [
+    el('td', { text: topic.topic }),
+    el('td', { text: String(topic.attempts) }),
+    el('td', { text: String(topic.correct) }),
+    el('td', { text: (topic.mastery * 100).toFixed(1) + '%' }),
+    el('td', {}, el('div', { class: 'bar' }, el('div', { style: 'width:' + Math.round(topic.mastery * 100) + '%' })))
+  ]));
+  out.appendChild(el('table', {}, [
+    el('thead', {}, el('tr', {}, [el('th', { text: 'Topic' }), el('th', { text: 'Attempts' }), el('th', { text: 'Correct' }), el('th', { text: 'Recency-weighted mastery' }), el('th', { text: '' })])),
+    el('tbody', {}, rows)
+  ]));
+}
+
+const VALID_QUESTION = {
+  title: 'Cache stampede warm-up drill',
+  body: 'Which pattern keeps a hot key from rebuilding under concurrent misses?',
+  topic: 'system-design',
+  difficulty: 'medium',
+  tags: ['cache', 'concurrency'],
+  choices: ['per-key lock or single-flight', 'disable the cache', 'remove the TTL', 'store only on write'],
+  answer_index: 0
+};
+
+async function ensureMayaSession() {
+  if (currentSession && currentSession.learner === 'maya') return currentSession.id;
+  const res = await api('POST', '/api/sessions', { token: TOKENS.maya, body: { topic: 'databases', difficulty: 'medium', size: 3 } });
+  if (!res.ok) return null;
+  currentSession = { id: res.data.id, token: TOKENS.maya, learner: 'maya' };
+  return currentSession.id;
+}
+
+function addSecurityRow(label, method, path, res) {
+  const out = document.getElementById('security-result');
+  const ok = res.ok;
+  const kind = ok ? 'ok' : (res.status >= 500 ? 'bad' : 'warn');
+  let summary;
+  const data = res.data;
+  if (data && typeof data === 'object') {
+    if (Array.isArray(data.entries)) summary = data.entries.slice(0, 6).map(e => '#' + e.id + ' ' + e.action + ' ' + e.resource + ' [' + e.outcome + '] ' + e.detail).join('\n');
+    else if (Array.isArray(data.topics)) summary = 'aggregate: ' + data.topics.length + ' topics, ' + data.learners + ' learners; ' + data.note;
+    else summary = JSON.stringify(data);
+  } else {
+    summary = String(data);
+  }
+  if (summary.length > 700) summary = summary.slice(0, 700) + '…';
+  out.appendChild(el('div', { class: 'card' }, [
+    el('div', { class: 'q-title', text: label }),
+    el('div', { class: 'status-line' }, [
+      pill(method + ' ' + path),
+      pill('HTTP ' + res.status, kind),
+      pill(ok ? 'allowed' : 'refused', kind)
+    ]),
+    el('pre', { text: summary })
+  ]));
+}
+
+async function secCrossSession() {
+  const sid = await ensureMayaSession();
+  const res = await api('GET', '/api/sessions/' + sid, { token: TOKENS.devon });
+  addSecurityRow("Read Maya's session with Devon's token", 'GET', '/api/sessions/' + sid, res);
+}
+
+async function secLearnerCreate() {
+  const res = await api('POST', '/api/questions', { token: TOKENS.maya, body: VALID_QUESTION });
+  addSecurityRow('Add a question as a learner', 'POST', '/api/questions', res);
+}
+
+async function secAdminCreate() {
+  const res = await api('POST', '/api/questions', { token: TOKENS.admin, body: VALID_QUESTION });
+  addSecurityRow('Add a valid question as admin', 'POST', '/api/questions', res);
+  if (res.ok) await searchQuestions();
+}
+
+async function secAdminInvalid() {
+  const bad = { ...VALID_QUESTION, title: 'Invalid question', choices: ['only one'], answer_index: 4 };
+  const res = await api('POST', '/api/questions', { token: TOKENS.admin, body: bad });
+  addSecurityRow('Send an invalid question as admin', 'POST', '/api/questions', res);
+}
+
+async function secBadAnswer() {
+  const session = await api('POST', '/api/sessions', { token: TOKENS.maya, body: { topic: 'databases', difficulty: 'medium', size: 1 } });
+  if (!session.ok) {
+    addSecurityRow('Submit an out-of-range answer', 'POST', '/api/sessions', session);
+    return;
+  }
+  const itemId = session.data.items[0].item_id;
+  const res = await api('POST', '/api/sessions/' + session.data.id + '/answers', { token: TOKENS.maya, body: { item_id: itemId, selected_index: 5 } });
+  addSecurityRow('Submit an out-of-range answer', 'POST', '/api/sessions/' + session.data.id + '/answers', res);
+}
+
+async function secLearnerReview() {
+  const res = await api('GET', '/api/review/summary', { token: TOKENS.maya });
+  addSecurityRow('Learner asks for the reviewer summary', 'GET', '/api/review/summary', res);
+}
+
+async function secReviewerSummary() {
+  const res = await api('GET', '/api/review/summary', { token: TOKENS.reviewer });
+  addSecurityRow('Reviewer fetches the aggregate summary', 'GET', '/api/review/summary', res);
+}
+
+async function secLearnerAudit() {
+  const res = await api('GET', '/api/audit', { token: TOKENS.maya });
+  addSecurityRow('Read the audit log as a learner', 'GET', '/api/audit', res);
+}
+
+async function secAdminAudit() {
+  const res = await api('GET', '/api/audit', { token: TOKENS.admin });
+  addSecurityRow('Read the audit log as admin', 'GET', '/api/audit', res);
+}
+
+init().catch(err => {
+  document.body.dataset.error = String(err);
+  console.error(err);
+});
+</script>
+</body>
+</html>

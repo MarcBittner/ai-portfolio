@@ -4725,8 +4725,8 @@
     "url": "https://aws-platform-options-desk.demo.tanglement.ai"
   },
   {
-    "name": "consent-gated-outreach-platform-lab",
-    "tag": "A small multi-tenant backend, in TypeScript on Node, that decides who may be contacted, then sends email and SMS. Break it on purpose: scrambled sync events, a noisy tenant, a provider outage.",
-    "url": "https://consent-gated-outreach-platform-lab-demo.tanglement.ai"
+    "name": "interview-practice-api",
+    "tag": "A small backend for a technical-interview preparation product: REST APIs for interview content, practice sessions and learning progress over a relational question bank; measured improvements to database queries, caching and background processing; and owner-only access, strict input validation and redacted user data.",
+    "url": "https://interview-practice-api-demo.tanglement.ai"
   }
 ]
