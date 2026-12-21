@@ -105,7 +105,7 @@ export async function parseQuery(text: string, visitor: string): Promise<NlResul
       const v = validateFilters(rest);
       if (Object.keys(v.filters).length) {
         const modelOnly = Object.keys(v.filters).filter((k) => !(k in rules.filters));
-        const take = rules.unknown.length > 0 ? modelOnly : [];
+        const take = rules.unknown.length > 0 ? modelOnly.filter((k) => ["sport", "position", "conf", "state", "status", "prod"].includes(k)) : [];
         const merged = validateFilters({ ...Object.fromEntries(take.map((k) => [k, (v.filters as Record<string, unknown>)[k]])), ...rules.filters }).filters;
         const stray = new Set(rules.unknown);
         const unk = rules.unknown.length ? (Array.isArray(unknown_terms) ? unknown_terms.map((x) => String(x).slice(0, 30).toLowerCase()).filter((t) => stray.has(t)) : rules.unknown).slice(0, 8) : [];
