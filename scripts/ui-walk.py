@@ -96,6 +96,7 @@ DEMOS = {
                                          "results": [["#headline"]] * 3},
     "agent-harness-bench": {"kind": "harness"},
     "lab-agent-eval-bench": {"kind": "lab-bench"},
+    "managed-service-fleet-desk": generic_tryit(["Check an unsafe service", "Audit every team", "Block an upgrade"], [["#out1"], ["#out2"], ["#out3"]]),
     "agency-data-onboarding-workbench": generic_tryit(["Run the sample files", "Treat State A sentences as months", "Break State B config"], [["#out"]] * 3),
     "eks-fleet-iac-desk": generic_tryit(["1 · EKS fleet", "2 · AWS accounts", "3 · Terragrunt change"], [["#out"]] * 3),
     "care-referral-event-pipeline": generic_tryit(["Submit referral", "Send it again (same key)", "Submit with a timeout"], [["#result"]] * 3),

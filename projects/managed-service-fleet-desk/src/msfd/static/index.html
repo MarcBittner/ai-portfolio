@@ -17,6 +17,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;padding:8px;b
 <h1>Managed service fleet desk</h1>
 <div class="sub">Take an open-source component (PostgreSQL, Kafka, Valkey, ClickHouse) and offer it to product teams as a simple managed service on a fleet of three Kubernetes clusters. Rules decide what is allowed; nothing touches a real cluster. Synthetic fleet.</div>
 
+<div class="card" id="tryit"><h2>Guided path</h2><div class="row"><button class="tryit-b" id="g1">Check an unsafe service</button><button class="tryit-b" id="g2">Audit every team</button><button class="tryit-b" id="g3">Block an upgrade</button></div></div>
+
 <div class="card"><h2>1. Offer an open-source component as a managed service</h2>
 <div class="row" id="samples"></div>
 <div id="req" class="mut"></div>
@@ -52,5 +54,8 @@ $('audit').onclick=async()=>{adopt=new Set([...document.querySelectorAll('.ad:ch
  $('out2').innerHTML=`<div>Conformance <b class="${a.conformance_pct==100?'good':'badc'}">${a.conformance_pct}%</b>; ${a.clean} of ${a.rows.length} services clean.</div><table><tr><th>service</th><th>team</th>${a.standards.map(s=>`<th title="${esc(s.name)}">${s.id}</th>`).join('')}</tr>${a.rows.map(r=>`<tr><td>${r.name}</td><td>${r.team}</td>${a.standards.map(s=>`<td class="${r.cells[s.id]?'good':'badc'}">${r.cells[s.id]?'ok':'FAIL'}</td>`).join('')}</tr>`).join('')}</table><div class="mut">Tick standards above to adopt their defaults for every team, then audit again.</div>`};
 async function up(c,t){const p=await post('/api/upgrade',{cluster:c,target:t,adopt:$('adoptall').checked?C.standards.map(s=>s.id):[]});
  $('out3').innerHTML=`<div class="${p.blocked?'blk':'pass'}"><b>${p.cluster} ${p.from} to ${p.to}: ${p.blocked?'BLOCKED':'safe to roll'}</b>${p.blocked?'<ul>'+p.blocks.map(b=>`<li>${esc(b)}</li>`).join('')+'</ul>':'<ol>'+p.steps.map(s=>`<li>${esc(s)}</li>`).join('')+'</ol>'}</div><div class="mut">Managed services on this cluster: ${p.services.join(', ')||'none'}</div>`}
+$('g1').onclick=async()=>{pick('orders-db');await $('check').onclick()};
+$('g2').onclick=async()=>{await $('audit').onclick()};
+$('g3').onclick=()=>up('region-a-prod','1.30');
 init();
 </script></body></html>
