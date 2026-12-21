@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 984](https://img.shields.io/badge/projects-984-blueviolet)](#live-demos)
+[![Projects: 985](https://img.shields.io/badge/projects-985-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 949 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 950 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -169,7 +169,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 949 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 950 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1127,6 +1127,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 938 | **agentic-semantic-layer-analyst** | An analytics agent that answers business questions only through a governed semantic layer: plans validated before they run, grounded answers, refusals, a labelled evaluation gate. TypeScript, React, FastAPI. | FastAPI · UI · LLM | [open ↗](https://agentic-semantic-layer-analyst-demo.tanglement.ai) | [README](projects/agentic-semantic-layer-analyst/README.md) |
 | 942 | **platform-team-operating-model-desk** | Operating-model desk for an enterprise developer-platform team: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, team capacity that follows the budget, an incident with a drafted blameless postmortem, and a budget-gated modernization roadmap. | FastAPI · UI | [open ↗](https://platform-team-operating-model-desk-demo.tanglement.ai) | [README](projects/platform-team-operating-model-desk/README.md) |
 | 943 | **llm-pipeline-reliability-lab** | An LLM intake pipeline that has to keep working when the model does not: schema and directory validation, retries with a repair prompt, a fallback model and circuit breaker, a trace per request, and a regression gate measured on 24 labelled requests. | FastAPI · UI · LLM | [open ↗](https://llm-pipeline-reliability-lab-demo.tanglement.ai) | [README](projects/llm-pipeline-reliability-lab/README.md) |
+| 944 | **legacy-code-evidence-orchestrator** | TypeScript multi-agent orchestration over a legacy codebase: planner, retrieval, tracer and verifier agents with structured code tools, human approval gate, citation-checked answers and an offline eval regression gate. | Python · UI · LLM | [open ↗](https://legacy-code-evidence-orchestrator-demo.tanglement.ai) | [README](projects/legacy-code-evidence-orchestrator/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
