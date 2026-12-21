@@ -4,7 +4,7 @@
 
 A working model of the data side of a beverage-inventory product for bar groups: point-of-sale exports come in three different shapes, run through a queue with retries and a dead-letter lane, pass data checks, and only then reach an operator digest. Each integration is marked **built** until it passes live proof checks on real-looking customer data, and only then **proven**.
 
-**Live:** https://pos-sync-proof-desk.demo.tanglement.ai · all venues, sales and invoices are generated, nothing connects to a real POS.
+**Live:** https://pos-sync-proof-desk-demo.tanglement.ai · all venues, sales and invoices are generated, nothing connects to a real POS.
 
 ## Try this (about three minutes)
 
