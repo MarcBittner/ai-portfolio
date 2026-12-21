@@ -1,0 +1,11 @@
+{
+  "name": "approval-flow-graph-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Node.js flow runtime for forms, approvals and reminders that calls a Microsoft Graph style API with scoped bearer tokens, behind a React approvals console.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/"
+  }
+}

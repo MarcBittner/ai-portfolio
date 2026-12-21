@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approval flow bridge</title>
+<style>
+:root{--ink:#1d2433;--mut:#5d6779;--line:#d9dee7;--acc:#2a5bd7;--ok:#17803d;--bad:#b3261e;--warn:#9a6700}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f5f7fa}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}
+h1{margin:0 0 4px;font-size:21px}h2{font-size:15px;margin:0 0 8px}p{margin:0 0 8px}.mut{color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{border-color:var(--acc);font-weight:600}
+main{display:grid;grid-template-columns:minmax(320px,1fr) minmax(320px,1fr);gap:16px;padding:16px 24px;max-width:1200px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}
+.full{grid-column:1/-1}
+label{display:block;margin-bottom:8px;font-size:13px;color:var(--mut)}
+input,select{display:block;width:100%;padding:7px 8px;font:inherit;border:1px solid var(--line);border-radius:6px;margin-top:2px}
+button.b{padding:7px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:inherit;cursor:pointer}
+button.b.alt{background:#fff;color:var(--acc)}button.b.bad{background:#fff;color:var(--bad);border-color:var(--bad)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1f6}
+.tag.waiting{background:#fff3cd;color:var(--warn)}.tag.approved,.tag.auto-approved{background:#d8f3e0;color:var(--ok)}.tag.rejected,.tag.failed{background:#fbe0de;color:var(--bad)}
+.run{border-top:1px solid var(--line);padding:10px 0}.run:first-of-type{border-top:0}
+ol.trail{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--mut)}
+.msg{border-left:3px solid var(--acc);padding:2px 10px;margin:6px 0;font-size:13px}
+code,pre{font:12px/1.4 ui-monospace,monospace;background:#f0f2f6;border-radius:4px}pre{padding:8px;overflow:auto;margin:6px 0}code{padding:1px 4px}
+.err{color:var(--bad)}.steps li{margin-bottom:4px}
+.node{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:3px;background:#fff;font-size:13px}
+.node.hit{border-color:var(--ok);background:#eefaf1}
+</style></head>
+<body><div id="root"></div><script src="/app.js"></script></body></html>
