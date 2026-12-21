@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stablecoin supply ledger</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#1b1f24}
+h1{margin-bottom:.2rem}h2{margin-top:2rem;font-size:1.1rem}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e3e6ea;padding:.35rem .5rem;text-align:right}
+th:first-child,td:first-child{text-align:left}th{background:#f5f6f8}
+.ok{color:#0a7a35;font-weight:600}.bad{color:#b3261e;font-weight:600}
+button{font:inherit;padding:.5rem 1rem;border:0;border-radius:6px;background:#1f4fd8;color:#fff;cursor:pointer}
+label{margin-right:1rem}.box{background:#f5f6f8;padding:.8rem 1rem;border-radius:8px}
+code,pre{background:#f0f2f5;border-radius:4px;padding:.1rem .3rem}pre{padding:.7rem;overflow:auto;max-height:260px}
+</style></head><body>
+<h1>Stablecoin supply ledger</h1>
+<p>Raw multi-chain events (mint, burn, transfer, yield) become supply, holder and yield datasets that finance can audit
+and partners can build on. Replays, chain reorgs and late data are injected on purpose; every modeled figure is reconciled to onchain state.</p>
+<div class="box"><b>Try it in three steps.</b>
+1. Leave all three faults on and press <b>Run pipeline</b>: the ledger matches onchain on every chain, the naive sum does not.
+2. Switch one fault off and run again to see which error each fault causes in the naive sum.
+3. Open the versioned API below and compare v1 and v2.</div>
+<h2>Ingest run</h2>
+<p><label><input type="checkbox" id="replays" checked> replayed events</label>
+<label><input type="checkbox" id="reorgs" checked> reorgs</label>
+<label><input type="checkbox" id="late" checked> late events</label>
+<button id="go">Run pipeline</button></p>
+<div id="outcomes"></div>
+<h2>Reconciliation: supply by chain (units, 6 decimals)</h2>
+<table id="rec"></table>
+<h2>Data tests</h2><table id="tests"></table>
+<h2>Freshness and alerts</h2><table id="fresh"></table><p id="alerts"></p>
+<h2>Public API (versioned data contract)</h2>
+<p><a href="/v1/supply">/v1/supply</a> · <a href="/v2/supply">/v2/supply</a> · <a href="/v1/holders?chain=ethereum">/v1/holders?chain=ethereum</a> ·
+<a href="/v1/yield">/v1/yield</a> · <a href="/v1/contract">/v1/contract</a> · <a href="/v2/contract">/v2/contract</a></p>
+<pre id="api">press a link or Run pipeline</pre>
+<script>
+const fmt=n=>(n/1e6).toLocaleString(undefined,{maximumFractionDigits:2});
+const cls=ok=>ok?'<span class="ok">ok</span>':'<span class="bad">FAIL</span>';
+function draw(s){
+ const o=s.outcomes,i=s.injected;
+ document.getElementById('outcomes').innerHTML=`<table><tr><th>${s.messages} feed messages</th><th>injected</th><th>ledger did</th></tr>
+ <tr><td>replayed events</td><td>${i.replayed_events}</td><td>${o.duplicate_ignored} ignored (idempotent id)</td></tr>
+ <tr><td>reorged-out events</td><td>${i.reorged_out_events}</td><td>${o.orphaned_by_reorg} orphaned</td></tr>
+ <tr><td>late events (after finality)</td><td>${i.late_events}</td><td>${o.late_backfilled} backfilled and restated</td></tr>
+ <tr><td>events inserted / finalized</td><td></td><td>${o.inserted} / ${o.finalized}</td></tr></table>`;
+ document.getElementById('rec').innerHTML='<tr><th>chain</th><th>onchain</th><th>modeled</th><th>diff</th><th>naive sum</th><th>naive diff</th><th>status</th></tr>'+
+  s.reconciliation.map(r=>`<tr><td>${r.chain}</td><td>${fmt(r.onchain)}</td><td>${fmt(r.modeled)}</td><td>${fmt(r.diff)}</td><td>${fmt(r.naive)}</td><td class="${r.naive_diff?'bad':''}">${fmt(r.naive_diff)}</td><td>${cls(r.ok)}</td></tr>`).join('');
+ document.getElementById('tests').innerHTML=s.tests.map(t=>`<tr><td>${t.name}</td><td>${cls(t.ok)}</td></tr>`).join('');
+ document.getElementById('fresh').innerHTML='<tr><th>chain</th><th>ingested head</th><th>lag (blocks)</th><th>target</th><th>status</th></tr>'+
+  s.freshness.map(f=>`<tr><td>${f.chain}</td><td>${f.ingested_head}</td><td>${f.lag_blocks}</td><td>${f.target_blocks}</td><td>${cls(f.ok)}</td></tr>`).join('');
+ document.getElementById('alerts').innerHTML=s.alerts.length?'<b>Alerts:</b> '+s.alerts.join('; '):'No alerts.';
+}
+async function run(){
+ const body=JSON.stringify(Object.fromEntries(['replays','reorgs','late'].map(k=>[k,document.getElementById(k).checked])));
+ const r=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body});
+ draw(await r.json());
+}
+document.getElementById('go').onclick=run;
+document.querySelectorAll('p a[href^="/v"]').forEach(a=>a.onclick=async e=>{e.preventDefault();
+ document.getElementById('api').textContent=JSON.stringify(await (await fetch(a.getAttribute('href'))).json(),null,1);});
+fetch('/api/summary').then(r=>r.json()).then(draw);
+</script></body></html>
