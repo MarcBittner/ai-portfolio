@@ -5213,5 +5213,10 @@
     "name": "driving-longtail-slice-trainer",
     "tag": "A driving model scores 98% overall and still misses the hard brake on most car cut-ins: find the failing slices, open the clips, rebalance and retrain, and gate the change per slice.",
     "url": "https://driving-longtail-slice-trainer-demo.tanglement.ai"
+  },
+  {
+    "name": "course-content-drift-review-desk",
+    "tag": "Training lessons and roleplays keep teaching last quarter's price, trial and policy: find each stale claim, draft the corrected sentence, and hold it for a person to approve; Django and GraphQL with a job queue behind a React and TypeScript review screen.",
+    "url": "https://course-content-drift-review-desk-demo.tanglement.ai"
   }
 ]
