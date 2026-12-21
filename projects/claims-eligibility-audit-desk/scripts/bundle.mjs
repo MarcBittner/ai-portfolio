@@ -7,6 +7,7 @@ await build({
   bundle: true,
   minify: true,
   format: "iife",
+  jsx: "automatic",
   target: "es2020",
   outfile: "public/app.js",
   define: { "process.env.NODE_ENV": '"production"' },
