@@ -37,7 +37,11 @@ with sync_playwright() as p:
         pg.fill("#rv", name)
         pg.select_option("#rr", role)
         pg.click("text=Approve")
-        pg.wait_for_selector(f"#dec tr:nth-child({n}) td:has-text('{name}')")
+        try:
+            pg.wait_for_selector(f"#dec tr:nth-child({n}) td:has-text('{name}')", timeout=8000)
+        except Exception:
+            print("DEC:", pg.inner_text("#dec"), "| ERRS:", errs)
+            raise
         if n == 2:
             pg.wait_for_selector("#dec:has-text('needs one approval from an architect')")
             check(True, "still needs an architect")
