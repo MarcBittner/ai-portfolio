@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test results status service</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:940px;margin:0 auto;padding:16px;color:#1b2430;background:#f7f9fb}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}p.s{margin:0 0 10px;color:#4a5a6a}
+section{background:#fff;border:1px solid #d9e1e8;border-radius:8px;padding:14px;margin:12px 0}
+button{margin:6px 6px 0 0;padding:7px 12px;border:0;border-radius:5px;background:#1f5fae;color:#fff;font:inherit;cursor:pointer}
+button.alt{background:#5b6b7b}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.card{border:1px solid #d9e1e8;border-radius:6px;padding:8px;background:#fbfdff;min-height:110px}
+.card b{display:block;font-size:13px;color:#4a5a6a;text-transform:uppercase;letter-spacing:.04em}
+.msg{font-size:16px;margin:4px 0}
+pre{background:#10202f;color:#d7e6f3;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e2e8ee;padding:4px 6px;text-align:left;vertical-align:top}
+.ok{color:#0a7a3d;font-weight:600}.bad{color:#b3261e;font-weight:600}
+</style></head><body>
+<h1>Test results status service</h1>
+<p class="s">A genetic-testing lab tells patients, clinics and billing where each test stands. This is the small microservice behind that: one case, three audiences, each seeing only what it should, fed by lab events that can arrive twice or late. Made-up people only. About three minutes.</p>
+
+<section><h2>1 · One case, three screens</h2>
+<p class="s">Pick a case. The same record is served as a patient, a clinic and billing would see it: plain words, technical stage with a token, and a bare billable flag.</p>
+<div id="pick"></div>
+<div class="cols"><div class="card" id="vp"></div><div class="card" id="vc"></div><div class="card" id="vb"></div></div>
+</section>
+
+<section><h2>2 · Lab events, sent twice and out of order</h2>
+<p class="s">Send the lab's events for the selected case. The same event again is absorbed, an older stage never moves the case backwards, and the patient screen above updates.</p>
+<button id="next">Send next stage</button><button id="again" class="alt">Send the same event again</button><button id="old" class="alt">Send an older stage</button><button id="bad" class="alt">Send a malformed event</button>
+<pre id="evout">–</pre>
+</section>
+
+<section><h2>3 · Requirements, checked live</h2>
+<p class="s">Each stakeholder need is a row with the route that serves it. The button runs every check against this running service.</p>
+<table id="req"></table>
+<button id="chk">Run acceptance checks</button><button id="burst" class="alt">Burst: 2,000 events from 8 workers</button>
+<pre id="chkout">–</pre>
+</section>
+<script>
+const $=id=>document.getElementById(id);let cur="C-1001",ev=0,last=null;
+const J=async(u,o)=>{const r=await fetch(u,o);let b=null;try{b=await r.json()}catch(e){}return{s:r.status,b}};
+const post=(u,b)=>J(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+async function show(){
+ const p=(await J(`/api/v1/cases/${cur}?role=patient`)).b,c=(await J(`/api/v1/cases/${cur}?role=clinician`)).b,b=(await J(`/api/v1/cases/${cur}?role=billing`)).b;
+ $("vp").innerHTML=`<b>Patient sees</b><div class="msg">Hello ${p.firstName}. ${p.message}</div><small>Step ${p.step}</small>`;
+ $("vc").innerHTML=`<b>Clinic sees</b><div class="msg">${c.stage}</div><small>${c.panel} · token ${c.patientToken}<br>${c.detail}</small>`;
+ $("vb").innerHTML=`<b>Billing sees</b><div class="msg">${b.billable?"Billable":"Not yet billable"}</div><small>${b.panel}. No name, no token.</small>`;
+}
+async function pick(){const l=(await J("/api/v1/cases?role=clinician")).b;
+ $("pick").innerHTML=l.map(x=>`<button class="${x.caseId==cur?"":"alt"}" data-c="${x.caseId}">${x.caseId} · ${x.stage}</button>`).join("");
+ document.querySelectorAll("#pick button").forEach(b=>b.onclick=()=>{cur=b.dataset.c;last=null;pick();show()});}
+async function stage(){return (await J(`/api/v1/cases/${cur}?role=clinician`)).b.stage}
+const names=["ORDERED","SAMPLE_RECEIVED","EXTRACTION","SEQUENCING","ANALYSIS","REPORTED"];
+async function send(id,st){const r=await post("/api/v1/events",{eventId:id,caseId:cur,stage:st});$("evout").textContent=`POST /api/v1/events {eventId:"${id}", stage:${st}}\n-> HTTP ${r.s} ${JSON.stringify(r.b)}`;await pick();await show();return r}
+$("next").onclick=async()=>{const n=Math.min(5,names.indexOf(await stage())+1);last=["u"+(++ev)+"-"+Date.now(),n];await send(last[0],last[1])};
+$("again").onclick=async()=>{if(!last){$("evout").textContent="Send a stage first.";return}await send(last[0],last[1])};
+$("old").onclick=async()=>{await send("old"+(++ev)+"-"+Date.now(),0)};
+$("bad").onclick=async()=>{await send("bad"+(++ev),99)};
+async function reqs(){const r=(await J("/api/v1/requirements")).b;$("req").innerHTML="<tr><th></th><th>Who</th><th>Needs</th><th>Route</th><th>Check</th></tr>"+r.map(x=>`<tr><td>${x.id}</td><td>${x.stakeholder}</td><td>${x.need}</td><td><code>${x.api}</code></td><td id="r${x.id}">–</td></tr>`).join("")}
+$("chk").onclick=async()=>{$("chkout").textContent="running…";const r=(await J("/api/v1/requirements/check",{method:"POST"})).b;
+ r.forEach(x=>{$("r"+x.id).innerHTML=x.pass?'<span class="ok">PASS</span>':'<span class="bad">FAIL</span>'});
+ $("chkout").textContent=r.map(x=>`${x.id} ${x.pass?"PASS":"FAIL"}  ${x.observed}`).join("\n");pick();show()};
+$("burst").onclick=async()=>{$("chkout").textContent="running…";const r=(await J("/api/v1/burst?n=2000",{method:"POST"})).b;
+ $("chkout").textContent=`sent ${r.sent}: applied ${r.applied}, duplicates absorbed ${r.duplicates}, stale ${r.stale}\n${r.millis} ms, ${r.perSecond} events/s, consistent: ${r.consistent}`;pick();show()};
+pick();show();reqs();
+</script></body></html>

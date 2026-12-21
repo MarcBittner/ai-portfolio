@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS cases (
+  id VARCHAR(16) PRIMARY KEY,
+  patient_token VARCHAR(16) NOT NULL,
+  panel VARCHAR(32) NOT NULL,
+  stage INT NOT NULL,
+  updated_seq BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS patients (
+  patient_token VARCHAR(16) PRIMARY KEY,
+  display_name VARCHAR(80) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS events (
+  event_id VARCHAR(40) PRIMARY KEY,
+  case_id VARCHAR(16) NOT NULL,
+  stage INT NOT NULL,
+  applied BOOLEAN NOT NULL,
+  received_seq BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reads (
+  seq BIGINT AUTO_INCREMENT PRIMARY KEY,
+  role VARCHAR(16) NOT NULL,
+  case_id VARCHAR(16) NOT NULL
+);
