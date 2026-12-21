@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shift feature delivery desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 6px}
+.sub{color:#51606f;margin:0 0 12px}.box{background:#f4f7fa;border:1px solid #d5dde5;border-radius:6px;padding:10px 12px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e1e7ed;padding:5px 6px;text-align:left;vertical-align:top}
+th{font-size:12px;color:#51606f;text-transform:uppercase}
+button{font:inherit;padding:6px 12px;border:1px solid #20507f;background:#20507f;color:#fff;border-radius:5px;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#20507f}select,input[type=text],input[type=number]{font:inherit;padding:4px 6px}
+.bad{color:#9b1c1c}.good{color:#176a35}.warn{color:#8a5a00}.cap{color:#51606f;font-size:13px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;background:#e1e7ed;margin-right:4px;font-size:13px}
+.pill.on{background:#20507f;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+</style></head><body>
+<h1>Shift feature delivery desk</h1>
+<p class="sub">A feature request on an hourly-shift marketplace goes from a scoped design, through gates for design, build and rollout, to a call on whether to keep it, iterate or roll it back. The requests and numbers are invented.</p>
+
+<h2>1. A request from users, support or leadership</h2>
+<select id="req"></select>
+<div class="box" id="ask" style="margin-top:6px"></div>
+
+<h2>2. Scope the smallest version that solves it</h2>
+<p class="sub">Pieces the request cannot work without go in version 1, with what they depend on. Spare budget goes to the best value per day. Change the budget and scope again.</p>
+Budget <input type="number" id="budget" value="8" min="1" max="60" style="width:70px"> days
+<button id="scope">Scope version 1</button>
+<div id="scoped"></div>
+
+<h2>3. Run it through the gates</h2>
+<p class="sub">Each stage has gates a project must clear: a named owner, a reviewed design and a rollback plan before build; every version 1 piece built, passing tests and a feature flag before delivery. Press <b>Move to next stage</b> and read what stops it.</p>
+<div id="stages"></div>
+<div class="grid box" id="proj" style="margin-top:6px"></div>
+<button id="adv">Move to next stage</button>
+<div id="gates"></div>
+
+<h2>4. After launch: keep, iterate or roll back</h2>
+<p class="sub">Enter what you saw at the current rollout. A guardrail breach rolls back first; otherwise the share of the gap to target decides.</p>
+<span id="mname" class="cap"></span><br>
+Metric <input type="number" id="om" step="any" style="width:90px"> Guardrail <input type="number" id="og" step="any" style="width:90px">
+Rollout % <input type="number" id="ro" value="25" min="0" max="100" style="width:70px">
+<button id="dec">Make the call</button>
+<div id="call"></div>
+
+<h2>5. Everything in flight</h2>
+<p class="sub">The same gates, run over every project, so the team sees what is blocked and why without asking.</p>
+<table id="board"></table>
+
+<script>
+const $=id=>document.getElementById(id);
+const STAGES=["design","build","deliver","iterate"];
+let reqs=[],cur=null,sc=null,proj=null;
+const j=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});return r.json()};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function newProj(){proj={name:cur.id,request:cur.id,stage:"design",owner:"",design_reviewed:false,rollback:false,flag:false,tests_pass:false,done:[],rollout_pct:0,observed:null};drawProj()}
+function pick(){cur=reqs.find(r=>r.id===$("req").value);const m=cur.metric;
+ $("ask").innerHTML=`<b>${esc(cur.source)}:</b> ${esc(cur.ask)}<br><span class="cap">Success metric: ${esc(m.name)}, ${m.baseline} now, target ${m.target}. Guardrail: ${esc(cur.guardrail.name)} must stay at or under ${cur.guardrail.limit}.</span>`;
+ $("mname").textContent=`${m.name} (baseline ${m.baseline}, target ${m.target}); guardrail ${cur.guardrail.name} (limit ${cur.guardrail.limit})`;
+ $("scoped").innerHTML="";$("gates").innerHTML="";$("call").innerHTML="";newProj()}
+async function doScope(){sc=await j("/api/scope",{request:cur.id,budget_days:+$("budget").value});
+ const row=p=>`<tr><td>${esc(p.name)}</td><td>${p.layer}</td><td>${p.days}</td><td>${p.value}</td><td class="cap">${esc(p.why)}</td></tr>`;
+ const head="<tr><th>Piece</th><th>Layer</th><th>Days</th><th>Value</th><th>Why</th></tr>";
+ $("scoped").innerHTML=`<h3 style="font-size:15px;margin:10px 0 2px">Version 1: ${sc.days} of ${sc.budget_days} days <span class="cap">(front end ${sc.layers.frontend}, back end ${sc.layers.backend}, data ${sc.layers.data})</span></h3>`+
+ (sc.over_budget?`<p class="bad">${esc(sc.note)}</p>`:"")+`<table>${head}${sc.v1.map(row).join("")}</table>`+
+ `<h3 style="font-size:15px;margin:10px 0 2px">Deferred</h3><table>${head}${sc.deferred.map(row).join("")||"<tr><td>Nothing deferred.</td></tr>"}</table>`;
+ drawProj()}
+function drawProj(){
+ $("stages").innerHTML=STAGES.map(s=>`<span class="pill ${proj.stage===s?"on":""}">${s}</span>`).join("");
+ const built=(cur.pieces.filter(p=>p.need)).map(p=>`<label><input type="checkbox" data-done="${esc(p.name)}" ${proj.done.includes(p.name)?"checked":""}> built: ${esc(p.name)}</label>`).join("<br>");
+ $("proj").innerHTML=`<div>Owner <input type="text" id="own" value="${esc(proj.owner)}" placeholder="who is accountable"></div>
+ <div><label><input type="checkbox" id="dr" ${proj.design_reviewed?"checked":""}> design reviewed with product and design</label><br>
+ <label><input type="checkbox" id="rb" ${proj.rollback?"checked":""}> rollback plan written</label><br>
+ <label><input type="checkbox" id="fl" ${proj.flag?"checked":""}> behind a feature flag</label><br>
+ <label><input type="checkbox" id="tp" ${proj.tests_pass?"checked":""}> tests passing</label></div><div style="grid-column:1/3">${built}</div>`;
+ $("proj").querySelectorAll("input").forEach(e=>e.onchange=readProj)}
+function readProj(){proj.owner=$("own").value;proj.design_reviewed=$("dr").checked;proj.rollback=$("rb").checked;proj.flag=$("fl").checked;proj.tests_pass=$("tp").checked;
+ proj.done=[...document.querySelectorAll("[data-done]")].filter(e=>e.checked).map(e=>e.dataset.done)}
+async function advance(){readProj();proj.rollout_pct=+$("ro").value&&proj.stage==="deliver"?+$("ro").value:proj.rollout_pct;
+ const r=await j("/api/advance",proj);
+ if(r.advanced){proj.stage=r.stage;$("gates").innerHTML=`<p class="good">Cleared the gates into <b>${r.stage}</b>.</p>`}
+ else $("gates").innerHTML=`<p class="bad">Blocked from moving to ${esc(r.next||"")}:</p><ul>${r.issues.map(i=>`<li>${esc(i.message)}</li>`).join("")}</ul>`;
+ drawProj()}
+async function decide(){readProj();proj.rollout_pct=+$("ro").value;proj.observed={metric:+$("om").value,guardrail:+$("og").value||0};
+ const r=await j("/api/decide",proj);const cls=r.decision==="roll back"?"bad":r.decision==="ship to everyone"?"good":"warn";
+ $("call").innerHTML=`<p class="${cls}"><b>${esc(r.decision)}.</b> ${esc(r.reason)}</p>`+(r.progress!=null?`<p class="cap">Gap to target closed: ${Math.round(r.progress*100)}%.${r.next_piece?" Next deferred piece to build: "+esc(r.next_piece)+".":""}</p>`:"")}
+async function drawBoard(){const b=await j("/api/board");
+ $("board").innerHTML="<tr><th>Project</th><th>Stage</th><th>Owner</th><th>What blocks the next stage</th><th>Latest call</th></tr>"+b.map(p=>
+ `<tr><td>${esc(p.name)}</td><td>${p.stage}${p.stage==="iterate"?" ("+p.rollout_pct+"%)":""}</td><td>${esc(p.owner||"none")}</td><td>${p.blockers.length?p.blockers.map(i=>"<div class=bad>"+esc(i.message)+"</div>").join(""):"<span class=good>Nothing</span>"}</td>
+ <td>${p.decision?`<b>${esc(p.decision.decision)}</b><div class=cap>${esc(p.metric_name)}: ${p.observed.metric}</div>`:"-"}</td></tr>`).join("")}
+(async()=>{reqs=await j("/api/requests");$("req").innerHTML=reqs.map(r=>`<option value="${r.id}">${esc(r.ask.slice(0,95))}${r.ask.length>95?"...":""}</option>`).join("");
+ $("req").onchange=pick;$("scope").onclick=doScope;$("adv").onclick=advance;$("dec").onclick=decide;pick();drawBoard()})();
+</script></body></html>
