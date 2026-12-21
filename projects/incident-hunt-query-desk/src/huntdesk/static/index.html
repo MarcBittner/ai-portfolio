@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident hunt query desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#0f1419;color:#e6e6e6}
+header,main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:22px;margin:8px 0}p.lede{color:#aab;margin:4px 0 12px}
+nav button{background:#1b2430;color:#cde;border:1px solid #2c3a4c;padding:8px 14px;margin-right:6px;border-radius:6px 6px 0 0;cursor:pointer}
+nav button.on{background:#25507a;color:#fff}
+section{display:none;background:#161d27;border:1px solid #2c3a4c;padding:14px;border-radius:0 6px 6px 6px}section.on{display:block}
+pre,code{background:#0b0f14;padding:8px;border-radius:4px;overflow:auto;font-size:13px;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{border:1px solid #2c3a4c;padding:4px 6px;text-align:left;vertical-align:top;word-break:break-word}
+button.act{background:#2f7d4f;color:#fff;border:0;padding:8px 14px;border-radius:5px;cursor:pointer}
+textarea,select,input{background:#0b0f14;color:#e6e6e6;border:1px solid #2c3a4c;border-radius:4px;padding:6px;width:100%;box-sizing:border-box;font-family:monospace}
+.step{border-left:3px solid #25507a;padding-left:10px;margin:14px 0}.tag{background:#3a2f55;border-radius:10px;padding:1px 8px;font-size:12px}
+.bad{color:#ff8b8b}.good{color:#7fe0a0}.verdict{background:#3a1f1f;padding:10px;border-radius:6px;margin-top:10px}
+</style></head><body>
+<header><h1>Incident hunt query desk</h1>
+<p class="lede">One intrusion, hunted the way a response team hunts it: KQL over SIEM and EDR tables, SQL and OSQuery over host data, a forensic collection plan, and a check that your responders hold the credentials each step needs. Every host, person and address is invented; nothing touches a real system.</p>
+<nav><button data-t="g" class="on">1 Guided hunt</button><button data-t="c">2 Query console</button><button data-t="f">3 Collection plan</button><button data-t="t">4 Team coverage</button></nav></header>
+<main>
+<section id="g" class="on"><p>Press the button. Five questions run against the synthetic incident, each in the language that suits it, and each tagged with the certification domain whose skills it exercises.</p>
+<button class="act" id="run">Run the guided hunt</button><div id="gout"></div></section>
+<section id="c"><p>Languages: <b>KQL</b> (where, project, summarize count() by, sort, take), <b>SQL</b> and <b>OSQuery</b> (read-only SELECT). Tables: <span id="tbls"></span></p>
+<select id="lang"><option value="kql">KQL</option><option value="sql">SQL</option><option value="osquery">OSQuery</option></select>
+<textarea id="q" rows="3">DeviceProcessEvents | where ProcessCommandLine contains 'MiniDump' | project Timestamp, DeviceName, ProcessCommandLine</textarea>
+<p><button class="act" id="go">Run</button> <span id="err" class="bad"></span></p><div id="cout"></div></section>
+<section id="f"><p>Plan a collection for a host. Commands are text only; the manifest hashes are real SHA-256 of the synthetic artifacts, so you can test chain of custody.</p>
+<input id="host" value="WKS-0142"> <p><button class="act" id="plan">Build plan</button></p><div id="fout"></div></section>
+<section id="t"><p>Which credentials does this hunt need, and does the roster hold them?</p><div id="tout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tbl=r=>`<table><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${r.rows.map(x=>`<tr>${x.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');if(b.dataset.t==='t')cov()});
+$('run').onclick=async()=>{const d=await (await fetch('api/guided')).json();
+$('gout').innerHTML=d.steps.map((s,i)=>`<div class="step"><b>${i+1}. ${esc(s.question)}</b> <span class="tag">${s.lang.toUpperCase()}</span> <span class="tag">${s.domain}</span><pre>${esc(s.query)}</pre>${tbl(s.result)}<p>${esc(s.reads)}</p></div>`).join('')+`<div class="verdict"><b>Verdict.</b> ${esc(d.verdict)}<br>Credential gaps for this hunt: <b>${d.coverage.gaps.join(', ')||'none'}</b></div>`};
+fetch('api/schema').then(r=>r.json()).then(d=>$('tbls').textContent=Object.entries(d.tables).map(([t,c])=>t+'('+c.join(', ')+')').join(' · ')+' · osquery: '+d.osquery.join(', '));
+$('go').onclick=async()=>{$('err').textContent='';const r=await fetch('api/query',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lang:$('lang').value,text:$('q').value})});const d=await r.json();
+if(!r.ok){$('err').textContent=d.detail;$('cout').innerHTML='';return}$('cout').innerHTML=`<p>Ran as: <code>${esc(d.executed_sql)}</code> (${d.rows.length} rows)</p>`+tbl(d)};
+$('plan').onclick=async()=>{const r=await fetch('api/collect',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({host:$('host').value})});const d=await r.json();
+if(!r.ok){$('fout').innerHTML=`<p class="bad">${esc(d.detail)}</p>`;return}
+$('fout').innerHTML=`<p><b>Order of volatility:</b> ${d.order_of_volatility.map(esc).join(' → ')}</p>`+Object.entries(d.commands).map(([k,v])=>`<p><b>${k}</b></p><pre>${esc(v)}</pre>`).join('')+`<table><tr><th>Artifact</th><th>SHA-256</th><th>Bytes</th></tr>${d.manifest.map(m=>`<tr><td>${esc(m.path)}</td><td>${m.sha256.slice(0,16)}…</td><td>${m.bytes}</td></tr>`).join('')}</table><p>${esc(d.chain_of_custody)} ${esc(d.simulated)}</p>`};
+async function cov(){const d=await (await fetch('api/coverage')).json();
+$('tout').innerHTML=`<table><tr><th>Responder</th><th>Region</th><th>Credentials</th></tr>${d.roster.map(p=>`<tr><td>${p.name}</td><td>${p.region}</td><td>${p.certs.join(', ')}</td></tr>`).join('')}</table><table><tr><th>Hunt step</th><th>Domain</th><th>Skill</th><th>Who can run it</th></tr>${d.needed.map(n=>`<tr><td>${n.step}</td><td>${n.domain}</td><td>${n.covers}</td><td class="${n.holders.length?'good':'bad'}">${n.holders.join(', ')||'NOBODY: gap'}</td></tr>`).join('')}</table><p>${esc(d.note)}</p>`}
+</script></body></html>
