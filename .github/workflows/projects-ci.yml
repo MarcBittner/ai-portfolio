@@ -373,6 +373,19 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+  creator-scheduler-shared-core:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/creator-scheduler-shared-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
   tenant-scoped-event-api:
     runs-on: ubuntu-latest
     defaults:

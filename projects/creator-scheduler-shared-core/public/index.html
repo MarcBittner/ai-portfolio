@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One shared core for sign-in, permissions, billing and notifications</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:12px}
+  button,select,input{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:6px 11px}
+  button{cursor:pointer}button.on{background:#17202a;color:#fff;border-color:#17202a}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  td,th{text-align:left;padding:4px 7px;border-bottom:1px solid #eceff2;vertical-align:top}
+  .scroll{overflow-x:auto}
+  pre{background:#eef0f3;padding:10px;border-radius:8px;overflow-x:auto;font-size:12.5px;margin:6px 0 0;white-space:pre-wrap}
+  .ok{color:#12703b;font-weight:600}.bad{color:#b3261e;font-weight:600}.pill{background:#eef0f3;border-radius:99px;padding:1px 9px;font-size:13px}
+  .phone{border:6px solid #17202a;border-radius:22px;padding:10px;max-width:260px;background:#fff;font-size:13.5px}
+  ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:4px 0}
+  .muted{color:#5b6673}
+</style>
+</head>
+<body>
+<main>
+<h1>One shared core for sign-in, permissions, billing and notifications</h1>
+<p>A small scheduling tool for creators. The web screen and the phone screen both talk to one GraphQL API, and every request goes through the same sign-in check, role check, plan check, background publishing job and notification rules. Pick who you are, try something, and read the one decision it makes. All data is made up and the social channels are simulated.</p>
+
+<div class="card">
+  <h2>Guided path (about three minutes)</h2>
+  <ol class="steps" id="guide"></ol>
+  <div class="row"><button id="reset">Reset the demo data</button><span class="muted" id="story" aria-live="polite"></span></div>
+</div>
+
+<div class="card">
+  <h2>1. Who is calling?</h2>
+  <div class="row" id="who"></div>
+  <div class="row" style="margin-top:8px">Client: <button id="cweb" class="on">Web</button><button id="cmob">Mobile</button>
+    <span class="muted">Same API, same rules; the audit log records which client asked.</span></div>
+  <p>Signed in as: <b id="me">nobody</b></p>
+</div>
+
+<div class="grid">
+<div class="card">
+  <h2>2. Fern Studio: schedule a post</h2>
+  <p>Plan: <span class="pill" id="plan">free</span> <span class="muted" id="planinfo"></span></p>
+  <div class="row">
+    <select id="channel"><option>instagram</option><option>pinterest</option><option>tiktok</option></select>
+    <select id="body">
+      <option value="Behind the scenes">Normal post</option>
+      <option value="Launch teaser [rate-limit]">Channel rate-limits twice</option>
+      <option value="Giveaway [lose-reply]">Channel accepts it but the reply is lost</option>
+      <option value="Reel [crash]">Worker dies mid-publish</option>
+      <option value="Promo [down]">Channel is down for good</option>
+      <option value="Clip [reject]">Channel rejects the media</option>
+    </select>
+    <input id="mins" type="number" value="5" min="0" max="60" style="width:70px" aria-label="minutes from now"> min
+    <button id="schedule">Schedule</button>
+  </div>
+  <div class="row" style="margin-top:8px"><button id="t1">Advance 1 min</button><button id="t5">Advance 5 min</button><button id="t20">Advance 20 min</button><span class="muted">Clock: <b id="clock">0</b></span></div>
+  <h2 style="margin-top:14px">Payment provider events (signed)</h2>
+  <div class="row"><button id="up">Upgrade to pro</button><button id="down">Downgrade to free</button><button id="dup">Send the last event again</button><button id="fail">Payment failed</button></div>
+</div>
+<div class="card">
+  <h2>The request and the decision</h2>
+  <pre id="req">(nothing yet)</pre>
+  <pre id="res"></pre>
+  <div class="phone" aria-label="phone screen"><b>Phone screen</b><div id="phone" class="muted">Same answer, shown on mobile.</div></div>
+</div>
+</div>
+
+<div class="card"><h2>Posts in Fern Studio</h2><div class="scroll"><table id="posts"></table></div></div>
+<div class="grid">
+<div class="card"><h2>Notifications for the signed-in person</h2><div class="scroll"><table id="notes"></table></div></div>
+<div class="card"><h2>Audit log (every decision)</h2><div class="scroll"><table id="audit"></table></div></div>
+</div>
+
+<div class="card">
+  <h2>Use it as an API</h2>
+  <p><code>POST /graphql</code> with <code>Authorization: Bearer &lt;token&gt;</code> and optional <code>x-client: mobile</code> · <code>POST /webhooks/billing</code> (HMAC signed) · <code>GET /health</code></p>
+  <p><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/creator-scheduler-shared-core#technical-details">Code and technical details</a></p>
+</div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let token = null, user = null, client = "web", lastEvent = null, evN = 0, created = 100;
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = String(text); if (cls) e.className = cls; return e; };
+const fill = (table, head, rows) => {
+  table.replaceChildren();
+  const h = el("tr"); head.forEach((x) => h.append(el("th", x))); table.append(h);
+  rows.forEach((r) => { const tr = el("tr"); r.forEach((c) => tr.append(el("td", c))); table.append(tr); });
+};
+const post = (path, body, headers = {}) => fetch(path, { method: "POST", headers, body: JSON.stringify(body) }).then((r) => r.json());
+
+async function gql(query) {
+  const headers = { "x-client": client };
+  if (token) headers.authorization = "Bearer " + token;
+  $("req").textContent = `${client.toUpperCase()} · ${user ?? "no token"}\n${query.trim()}`;
+  const out = await fetch("/graphql", { method: "POST", headers, body: JSON.stringify({ query }) }).then((r) => r.json());
+  const err = out.errors?.[0];
+  $("res").textContent = err ? `DENIED ${err.extensions?.code ?? "ERROR"}: ${err.message}` : JSON.stringify(out.data, null, 1);
+  $("res").className = err ? "bad" : "ok";
+  $("phone").textContent = err ? `Can't do that: ${err.message}` : "Done.";
+  await refresh();
+  return out;
+}
+
+async function refresh() {
+  const s = await fetch("/api/state").then((r) => r.json());
+  $("clock").textContent = s.now;
+  $("plan").textContent = s.workspace.plan;
+  $("planinfo").textContent = s.workspace.plan === "free" ? "3 scheduled posts, instagram only" : "50 scheduled posts, all channels";
+  const rows = [];
+  if (token) {
+    const out = await fetch("/graphql", { method: "POST", headers: { authorization: "Bearer " + token, "x-client": client, "x-quiet": "1" }, body: JSON.stringify({ query: '{ posts(workspaceId:"fern"){ id channel body runAt status attempts lastError externalId } }' }) }).then((r) => r.json());
+    (out.data?.posts ?? []).forEach((p) => rows.push([p.id, p.channel, p.body, p.runAt, p.status, p.attempts, p.lastError ?? p.externalId ?? ""]));
+    if (!out.data) rows.push(["", "", "You cannot view this workspace: " + (out.errors?.[0]?.message ?? ""), "", "", "", ""]);
+  } else rows.push(["", "", "Sign in to see posts", "", "", "", ""]);
+  fill($("posts"), ["id", "channel", "post", "due", "status", "tries", "note"], rows);
+  const mine = s.notifications.filter((n) => n.userId === user);
+  fill($("notes"), ["when", "via", "message"], mine.map((n) => [n.at, n.via, n.body]));
+  fill($("audit"), ["actor", "client", "action", "decision", "detail"], s.audit.map((a) => [a.actor, a.client, a.action, a.decision, a.detail]));
+}
+
+async function login(u, variant) {
+  const r = await post("/api/login", { user: u, variant });
+  token = r.token; user = u;
+  $("me").textContent = u + (variant ? ` (${variant} token)` : "");
+  await refresh();
+}
+const setClient = (c) => { client = c; $("cweb").className = c === "web" ? "on" : ""; $("cmob").className = c === "mobile" ? "on" : ""; };
+const sched = (channel, body, mins) => gql(`mutation { schedulePost(workspaceId:"fern", channel:${JSON.stringify(channel)}, body:${JSON.stringify(body)}, inMinutes:${mins}) { id status } }`);
+const tick = async (m) => { const r = await post("/api/tick", { minutes: m }); $("res").textContent = "worker: " + JSON.stringify(r); $("res").className = ""; await refresh(); return r; };
+const billing = async (type, data, replay) => {
+  if (!replay) lastEvent = { id: "evt_" + ++evN, type, created: created += 10, data: { workspace: "fern", ...data } };
+  $("req").textContent = "POST /api/billing-event (signed)\n" + JSON.stringify(lastEvent);
+  const r = await post("/api/billing-event", lastEvent);
+  $("res").textContent = r.result; $("res").className = "";
+  await refresh(); return r;
+};
+
+[["ana", "Ana (owner)"], ["ben", "Ben (editor)"], ["cleo", "Cleo (viewer)"], ["dev", "Dev (other workspace)"]].forEach(([u, label]) => {
+  const b = el("button", label); b.onclick = () => login(u); $("who").append(b);
+});
+[["Expired token", "ana", "expired"], ["Tampered token", "ana", "tampered"]].forEach(([label, u, v]) => { const b = el("button", label); b.onclick = () => login(u, v); $("who").append(b); });
+const none = el("button", "Not signed in"); none.onclick = () => { token = null; user = null; $("me").textContent = "nobody"; refresh(); }; $("who").append(none);
+
+$("cweb").onclick = () => setClient("web"); $("cmob").onclick = () => setClient("mobile");
+$("schedule").onclick = () => sched($("channel").value, $("body").value, Number($("mins").value) || 0);
+$("t1").onclick = () => tick(1); $("t5").onclick = () => tick(5); $("t20").onclick = () => tick(20);
+$("up").onclick = () => billing("customer.subscription.updated", { plan: "pro" });
+$("down").onclick = () => billing("customer.subscription.updated", { plan: "free" });
+$("dup").onclick = () => lastEvent ? billing(null, null, true) : ($("res").textContent = "Send an event first.");
+$("fail").onclick = () => billing("invoice.payment_failed", { invoice: "in_" + (evN + 1) });
+$("reset").onclick = async () => { await post("/api/reset", {}); token = user = lastEvent = null; evN = 0; created = 100; $("me").textContent = "nobody"; $("story").textContent = "Data reset."; await refresh(); };
+
+const STEPS = [
+  ["A viewer cannot schedule", async () => { await login("cleo"); setClient("mobile"); await sched("instagram", "Hello", 5); return "Cleo is a viewer, on the phone. The role check refuses with ROLE_TOO_LOW; the audit log shows client=mobile."; }],
+  ["Someone outside the workspace sees nothing", async () => { await login("dev"); setClient("web"); await gql('{ posts(workspaceId:"fern") { id } }'); return "Dev owns a different workspace. NOT_MEMBER: tenants are isolated by the same check."; }],
+  ["An editor hits the free-plan limit", async () => { await login("ben"); for (let i = 0; i < 3; i++) await sched("instagram", "Post " + (i + 1), 30); await sched("instagram", "Post 4", 30); await sched("tiktok", "Try tiktok", 30); return "Three posts fit; the fourth is refused with PLAN_LIMIT (see the audit log), and tiktok is refused with CHANNEL_NOT_ON_PLAN."; }],
+  ["A signed billing event upgrades the plan, once", async () => { await billing("customer.subscription.updated", { plan: "pro" }); const r = await billing(null, null, true); await sched("tiktok", "Now allowed", 30); return `Upgrade applied; sending the same event again: "${r.result}". Ben can now schedule on tiktok.`; }],
+  ["A lost channel reply publishes once", async () => { await login("ben"); await sched("instagram", "Giveaway [lose-reply]", 1); await tick(1); await tick(2); return "The channel accepted the post but the reply was lost. The retry reuses the idempotency key, so the channel holds one copy (status published)."; }],
+  ["A crashed worker is recovered, a dead channel notifies once", async () => { await login("ben"); await sched("instagram", "Reel [crash]", 0); await tick(0); await tick(6); await sched("instagram", "Promo [down]", 0); for (let i = 0; i < 5; i++) await tick(8); await login("ana"); return "The lease expired and the post went out. The 'down' channel retried with growing delays, then failed once; Ana (owner) and Ben (author) each got one failure notice. Switch to Cleo to see her muted email."; }],
+];
+STEPS.forEach(([label, fn], i) => {
+  const li = el("li"); const b = el("button", label);
+  b.onclick = async () => { b.disabled = true; try { $("story").textContent = await fn(); } finally { b.disabled = false; } };
+  li.append(b); $("guide").append(li);
+});
+refresh();
+</script>
+</body>
+</html>
