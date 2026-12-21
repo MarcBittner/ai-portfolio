@@ -2,7 +2,7 @@
 
 The operating side of a payments back end for funded traders: how a new build reaches payouts without hurting them, what pages someone, and how the incident is closed. The service underneath is TypeScript on Node with PostgreSQL and a React front end: an onboarding gate, one ledger pair per payout, and delivery to a payment gateway through an outbox.
 
-**Live:** https://trader-payout-release-incident-desk-demo.tanglement.ai (made-up data, no sign-in; everything runs in memory).
+**Live:** https://trader-payout-release-incident-desk.demo.tanglement.ai (made-up data, no sign-in; everything runs in memory).
 
 ## Try it in three minutes
 
