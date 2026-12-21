@@ -10,7 +10,7 @@ public class CoreTests
     [Fact]
     public void Flat_asset_is_stable_with_no_time_to_limit()
     {
-        var p = Predictive.Predict(Seed.Assets.First(a => a.Id == "A-CMP7"));
+        var p = Predictive.Predict(Seed.Assets[1] with { Weekly = new[] { 2.5, 2.5, 2.5, 2.5 } });
         Assert.Equal("stable", p.Band);
         Assert.Null(p.WeeksToLimit);
     }
@@ -52,6 +52,7 @@ public class CoreTests
         var refs = Dispatcher.Plan(null).Select(p => p.Ref).ToList();
         Assert.DoesNotContain("CY-2201", refs);
         Assert.DoesNotContain("A-CMP7", refs);
+        Assert.DoesNotContain("A-WALK2", refs);
         Assert.Contains("CY-2202", refs);
     }
 
