@@ -1,0 +1,9 @@
+[
+  "tests/test_pipeline.py::test_acord_numbers_and_dates_normalised",
+  "tests/test_pipeline.py::test_api_flow",
+  "tests/test_pipeline.py::test_bad_records_are_rejected_with_reasons",
+  "tests/test_pipeline.py::test_contract_diff_classifies",
+  "tests/test_pipeline.py::test_contract_rejects_nonpositive_limit",
+  "tests/test_pipeline.py::test_every_published_value_traces_to_source",
+  "tests/test_pipeline.py::test_reference_data_is_effective_dated"
+]

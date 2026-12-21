@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coverage lineage pipeline</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:24px auto;padding:0 16px;color:#1b2430}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:24px 0 6px}.sub{color:#556}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #e3e7ee;padding:4px 6px;text-align:left}
+tr.row{cursor:pointer}tr.row:hover{background:#f1f5fb}.bad{color:#b3261e}.warn{color:#9a6700}.ok{color:#1a7f37}
+button{padding:5px 10px;margin:2px 4px 2px 0;cursor:pointer}pre{background:#f6f8fa;padding:8px;overflow:auto;font-size:12px}
+.card{border:1px solid #d7dde6;border-radius:6px;padding:10px 12px;margin:8px 0}.pill{background:#eef2f8;border-radius:10px;padding:1px 8px}
+</style>
+<h1>Coverage lineage pipeline</h1>
+<p class="sub">Three carrier feeds in three shapes become one coverage contract. Every published row traces back to the exact source line and every transform applied.</p>
+
+<h2>1. Run the pipeline</h2>
+<div>Reference data as of:
+ <button id="asof0">each policy's effective date</button><button id="asof1">2026-06-01</button></div>
+<div id="quality" class="card">loading…</div>
+
+<h2>2. Published coverage (the contract consumers get)</h2>
+<table id="cov"><thead><tr><th>#</th><th>Policy</th><th>Insured</th><th>Coverage type</th><th>Limit</th><th>Ref</th><th>Source</th></tr></thead><tbody></tbody></table>
+<p class="sub">Click a row to trace it.</p>
+<div id="trace" class="card" hidden></div>
+
+<h2>3. Rejected at the quality gate</h2>
+<table id="rej"><thead><tr><th>#</th><th>Policy</th><th>Source</th><th>Why</th></tr></thead><tbody></tbody></table>
+
+<h2>4. Change the contract safely</h2>
+<div>Propose a change to the published fields and see what it does to every consumer:
+ <button data-p="add">Add optional field "naic_code"</button>
+ <button data-p="rename">Rename limit_usd to limit</button>
+ <button data-p="req">Add required field "region"</button></div>
+<pre id="diff">pick a change</pre>
+<script>
+let asof=null;const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const q=()=>asof?"?as_of="+asof:"";
+const money=n=>n==null?"—":"$"+Number(n).toLocaleString();
+async function load(){
+ const [c,r,qa]=await Promise.all([fetch("/api/coverage"+q()).then(r=>r.json()),
+   fetch("/api/coverage"+(q()?q()+"&":"?")+"status=rejected").then(r=>r.json()),fetch("/api/quality"+q()).then(r=>r.json())]);
+ $("#quality").innerHTML=`<b>${qa.records_in}</b> records in · <b class="ok">${qa.published}</b> published · <b class="bad">${qa.rejected}</b> rejected
+  <br>`+qa.by_rule.map(x=>`<span class="pill ${x.severity=="error"?"bad":"warn"}">${x.rule}: ${x.failures}</span>`).join(" ")+
+  `<br>`+qa.per_source.map(x=>`${x.feed}: ${x.published}/${x.records}`).join(" · ");
+ $("#cov tbody").innerHTML=c.items.map(i=>`<tr class="row" data-id="${i.coverage_id}"><td>${i.coverage_id}</td><td>${esc(i.policy_id)}</td><td>${esc(i.insured)}</td>
+  <td>${esc(i.coverage_type)}</td><td>${money(i.limit_usd)}</td><td>v${i.reference_version}</td><td>${esc(i.source_ref)}</td></tr>`).join("");
+ $("#rej tbody").innerHTML=r.items.filter(i=>i.status=="rejected").map(i=>`<tr class="row" data-id="${i.id}"><td>${i.id}</td><td>${esc(i.policy_id)}</td><td>${esc(i.source)}#${i.line}</td><td class="bad">click to see</td></tr>`).join("");
+ document.querySelectorAll("tr.row").forEach(tr=>tr.onclick=()=>trace(tr.dataset.id));
+}
+async function trace(id){
+ const t=await fetch(`/api/trace/${id}`+q()).then(r=>r.json());const el=$("#trace");el.hidden=false;
+ el.innerHTML=`<b>Coverage #${t.coverage_id}</b> <span class="pill ${t.status=="published"?"ok":"bad"}">${t.status}</span>
+  <p>Source: <b>${esc(t.source.feed)}</b> line ${t.source.line} · sha256 <code>${t.source.sha256.slice(0,16)}…</code></p>
+  <pre>${esc(JSON.stringify(t.source.payload,null,1))}</pre>
+  <table><tr><th>Field</th><th>Raw field</th><th>Raw value</th><th>Transform</th></tr>`+
+  t.lineage.map(l=>`<tr><td>${l.field}</td><td>${esc(l.raw_field)}</td><td>${esc(l.raw_value)}</td><td>${esc(l.transform)}</td></tr>`).join("")+`</table>`+
+  (t.quality.length?"<p>Quality: "+t.quality.map(d=>`<span class="${d.severity=="error"?"bad":"warn"}">${d.rule} — ${esc(d.detail)}</span>`).join("; ")+"</p>":"<p class='ok'>All quality checks passed.</p>");
+ el.scrollIntoView({behavior:"smooth"});
+}
+const base={coverage_id:"integer",policy_id:"string",insured:"string",coverage_type:"string",limit_usd:"number",deductible_usd:"number",
+ effective:"string",expires:"string",reference_version:"integer",source_ref:"string"};
+const P={add:()=>({...Object.fromEntries(Object.entries(base).map(([k,t])=>[k,{type:t,required:true}])),naic_code:{type:"string",required:false}}),
+ rename:()=>{const o=Object.fromEntries(Object.entries(base).map(([k,t])=>[k,{type:t,required:true}]));delete o.limit_usd;o.limit={type:"number",required:true};return o},
+ req:()=>({...Object.fromEntries(Object.entries(base).map(([k,t])=>[k,{type:t,required:true}])),region:{type:"string",required:true}})};
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{
+ const r=await fetch("/api/contract/check",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({fields:P[b.dataset.p]()})}).then(r=>r.json());
+ $("#diff").textContent=`verdict: ${r.verdict}  (version bump: ${r.required_bump})\n`+(r.breaking.length?"breaks consumers:\n - "+r.breaking.join("\n - "):"no consumer breaks")+(r.added.length?"\nadded: "+r.added.join(", "):"");});
+$("#asof0").onclick=()=>{asof=null;load()};$("#asof1").onclick=()=>{asof="2026-06-01";load()};
+load();
+</script></html>
