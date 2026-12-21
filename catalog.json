@@ -5553,5 +5553,25 @@
     "name": "tenant-change-gate",
     "tag": "A multi-tenant platform change gate: schema migrations roll out to tenants in safe waves, and every change, from an engineer or a coding agent, is checked against rules that live in RFCs, runbooks and skills.",
     "url": "https://tenant-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "bilingual-agent-eval-desk",
+    "tag": "A Greek/English patient-messaging agent for a digital physical therapy service, with the controls that make an LLM agent safe to run: a benchmark gate every new model has to pass, guardrails on every reply, and live traces with alerts.",
+    "url": "https://bilingual-agent-eval-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "inspection-approval-call-desk",
+    "tag": "When a dealership finishes a vehicle inspection, a voice call walks the customer through the findings and collects approvals, so a service advisor does not have to phone each one.",
+    "url": "https://inspection-approval-call-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "poc-scoping-desk",
+    "tag": "Turns a customer's discovery notes into something an engineering team can start on: the constraints and decision criteria that were actually stated, a screen and trade study of candidate system architectures, the targeted spikes that would settle the open risks, and a scoped proof of concept with interfaces, measurable success criteria and a hand-off plan for Solutions Engineers.",
+    "url": "https://poc-scoping-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "post-training-run-orchestrator",
+    "tag": "The control layer a research team needs under model post-training: how supervised fine-tuning, reinforcement learning and on-policy distillation runs are scheduled across GPU workers, what happens when a worker dies, and how every run and model checkpoint stays tracked and reproducible.",
+    "url": "https://post-training-run-orchestrator.demo.tanglement.ai"
   }
 ]

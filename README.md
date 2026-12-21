@@ -9,7 +9,7 @@
 [![Projects: 1188](https://img.shields.io/badge/projects-1188-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1108 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1112 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -174,7 +174,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1108 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1112 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1291,6 +1291,10 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1099 | **launch-delivery-plan-desk** | A working desk for the person who owns a customer's AI deployment from scoping to adoption. | FastAPI · UI | [open ↗](https://launch-delivery-plan-desk.demo.tanglement.ai) | [README](projects/launch-delivery-plan-desk/README.md) |
 | 1100 | **multi-site-unit-rental-console** | A console for a chain of storage facilities. Renters search every available unit across 24 sites and rent one. | Python · UI | [open ↗](https://multi-site-unit-rental-console.demo.tanglement.ai) | [README](projects/multi-site-unit-rental-console/README.md) |
 | 1101 | **tenant-change-gate** | A multi-tenant platform change gate: schema migrations roll out to tenants in safe waves, and every change, from an engineer or a coding agent, is checked against rules that live in RFCs, runbooks and skills. | Python · UI | [open ↗](https://tenant-change-gate.demo.tanglement.ai) | [README](projects/tenant-change-gate/README.md) |
+| 1102 | **bilingual-agent-eval-desk** | A Greek/English patient-messaging agent for a digital physical therapy service, with the controls that make an LLM agent safe to run: a benchmark gate every new model has to pass, guardrails on every reply, and live traces with alerts. | FastAPI · UI · LLM | [open ↗](https://bilingual-agent-eval-desk.demo.tanglement.ai) | [README](projects/bilingual-agent-eval-desk/README.md) |
+| 1103 | **inspection-approval-call-desk** | When a dealership finishes a vehicle inspection, a voice call walks the customer through the findings and collects approvals, so a service advisor does not have to phone each one. | Python | [open ↗](https://inspection-approval-call-desk.demo.tanglement.ai) | [README](projects/inspection-approval-call-desk/README.md) |
+| 1104 | **poc-scoping-desk** | Turns a customer's discovery notes into something an engineering team can start on: the constraints and decision criteria that were actually stated, a screen and trade study of candidate system architectures, the targeted spikes that would settle the open risks, and a scoped proof of concept with interfaces, measurable success criteria and a hand-off plan for Solutions Engineers. | FastAPI · UI | [open ↗](https://poc-scoping-desk.demo.tanglement.ai) | [README](projects/poc-scoping-desk/README.md) |
+| 1105 | **post-training-run-orchestrator** | The control layer a research team needs under model post-training: how supervised fine-tuning, reinforcement learning and on-policy distillation runs are scheduled across GPU workers, what happens when a worker dies, and how every run and model checkpoint stays tracked and reproducible. | FastAPI · UI | [open ↗](https://post-training-run-orchestrator.demo.tanglement.ai) | [README](projects/post-training-run-orchestrator/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

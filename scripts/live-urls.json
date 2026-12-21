@@ -1088,5 +1088,9 @@
  "entity-search-ingest-tuning-desk": "https://entity-search-ingest-tuning-desk.demo.tanglement.ai",
  "launch-delivery-plan-desk": "https://launch-delivery-plan-desk.demo.tanglement.ai",
  "multi-site-unit-rental-console": "https://multi-site-unit-rental-console.demo.tanglement.ai",
- "tenant-change-gate": "https://tenant-change-gate.demo.tanglement.ai"
+ "tenant-change-gate": "https://tenant-change-gate.demo.tanglement.ai",
+ "bilingual-agent-eval-desk": "https://bilingual-agent-eval-desk.demo.tanglement.ai",
+ "inspection-approval-call-desk": "https://inspection-approval-call-desk.demo.tanglement.ai",
+ "poc-scoping-desk": "https://poc-scoping-desk.demo.tanglement.ai",
+ "post-training-run-orchestrator": "https://post-training-run-orchestrator.demo.tanglement.ai"
 }
