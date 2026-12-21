@@ -1330,6 +1330,11 @@
     "url": "https://multicloud-reference-environment-builder.demo.tanglement.ai"
   },
   {
+    "name": "tenant-agent-harness",
+    "tag": "One TypeScript code base running a tool-using agent for several tenants as a shared service or on-premise: deny-by-default permissions, tenant isolation on every call, prompt-injection quarantine, a trace of every decision, editable agent configuration.",
+    "url": "https://tenant-agent-harness.demo.tanglement.ai"
+  },
+  {
     "name": "supervised-security-agent-console",
     "tag": "A supervised security agent over a simulated web, cloud and AI target: scope guard, human approval for active probes, re-test of every candidate, reach-and-impact triage, eval against hand labels.",
     "url": "https://supervised-security-agent-console.demo.tanglement.ai"
