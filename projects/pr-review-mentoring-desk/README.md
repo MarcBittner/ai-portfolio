@@ -2,7 +2,7 @@
 
 A small full-stack app: a React front end on a Node.js API. You paste a pull request diff, the API reviews it, and a senior engineer answers each serious finding with a mentoring comment. Approval is refused until every blocker and major finding has been answered. The decision is then written down as a short design record linked to the review.
 
-Live demo: https://pr-review-mentoring-desk-demo.tanglement.ai
+Live demo: https://pr-review-mentoring-desk-demo.tanglement.dev
 
 ## Try it (about 3 minutes)
 
