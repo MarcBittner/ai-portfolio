@@ -27,7 +27,8 @@ A research study cannot enrol anyone until each site has a signed contract, an e
 ## Technical details
 
 - Node 22 runs the TypeScript directly (no build step for the server); React 18 bundled with esbuild.
-- The database is PGlite, PostgreSQL compiled to WebAssembly and run in-process, so the demo needs no database server. The SQL is plain PostgreSQL (`for update`, `jsonb`, check constraints, keyset queries). Moving to RDS means swapping the client in `openDb`; the CloudFormation template already carries the RDS instance and secret wiring but has not been deployed here.
+- The database is a real PostgreSQL server started inside the container (`start.sh`) and reached with the `pg` driver; on AWS the same code reads `PGHOST`, `PGUSER`, `PGPASSWORD` from the task definition and talks to RDS. The CloudFormation template is a reference that has not been deployed here. Without any database settings the app falls back to an in-process PostgreSQL (PGlite) so `npm test` runs anywhere; CI runs the tests against a real server.
+- Each start drops and reseeds the `public` schema, so the demo always begins from the same 24 sites.
 - Tokens `demo-coordinator` and `demo-viewer` stand in for a real identity provider.
 - State is shared by all visitors; a coordinator can `POST /api/reset` to reseed.
 - Tests (`npm test`) start the real server and call it over HTTP: auth, pagination, checklist gates, 409 and 428, idempotent replay, capacity under 8 concurrent bookings, input validation, injection strings, the rate limiter, ops output.

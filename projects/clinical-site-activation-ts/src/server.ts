@@ -291,6 +291,7 @@ export async function createApp(opts: AppOptions = {}): Promise<Server & { db: D
     if (label.startsWith("GET /api") || label.startsWith("POST /api")) metrics.record(label, ms);
     console.log(JSON.stringify({ level: "info", method: req.method, path: (req.url ?? "").split("?")[0], status: res.statusCode || status, ms: Math.round(ms * 10) / 10 }));
   });
+  server.on("close", () => void db.end());
   return Object.assign(server, { db });
 }
 

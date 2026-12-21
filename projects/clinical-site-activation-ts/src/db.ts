@@ -1,6 +1,14 @@
-import { PGlite } from "@electric-sql/pglite";
+import pg from "pg";
 
-export type Db = PGlite;
+export interface Result<T> { rows: T[]; affectedRows?: number }
+export interface Queryable {
+  query<T = any>(sql: string, params?: unknown[]): Promise<Result<T>>;
+  exec(sql: string): Promise<unknown>;
+}
+export interface Db extends Queryable {
+  transaction<R>(fn: (tx: Queryable) => Promise<R>): Promise<R>;
+  end(): Promise<void>;
+}
 
 export const STATUSES = ["planned", "contracting", "irb_review", "training", "active", "paused"] as const;
 export type Status = (typeof STATUSES)[number];
@@ -93,8 +101,52 @@ export async function seed(db: Db): Promise<void> {
   }
 }
 
+function wrapPool(pool: pg.Pool): Db {
+  const over = (c: pg.Pool | pg.PoolClient): Queryable => ({
+    async query<T>(sql: string, params?: unknown[]) {
+      const r = await c.query(sql, params as any[]);
+      return { rows: r.rows as T[], affectedRows: r.rowCount ?? 0 };
+    },
+    async exec(sql: string) {
+      await c.query(sql);
+    },
+  });
+  return {
+    ...over(pool),
+    async transaction<R>(fn: (tx: Queryable) => Promise<R>) {
+      const c = await pool.connect();
+      try {
+        await c.query("begin");
+        const out = await fn(over(c));
+        await c.query("commit");
+        return out;
+      } catch (e) {
+        await c.query("rollback");
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
+    end: () => pool.end(),
+  };
+}
+
+export async function connect(): Promise<Db> {
+  if (process.env.DATABASE_URL) return wrapPool(new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 8 }));
+  if (process.env.PGHOST) return wrapPool(new pg.Pool({ max: 8 }));
+  const { PGlite } = await import("@electric-sql/pglite");
+  const lite = new PGlite();
+  return {
+    query: (sql, params) => lite.query(sql, params as any[]) as Promise<Result<any>>,
+    exec: (sql) => lite.exec(sql),
+    transaction: (fn) => lite.transaction((tx) => fn(tx as unknown as Queryable)),
+    end: () => lite.close(),
+  };
+}
+
 export async function openDb(): Promise<Db> {
-  const db = new PGlite();
+  const db = await connect();
+  await db.exec("drop schema if exists public cascade; create schema public");
   await migrate(db);
   await seed(db);
   return db;
