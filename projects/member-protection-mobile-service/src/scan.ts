@@ -26,7 +26,10 @@ export const BREAKER_COOLDOWN_MS = 30_000;
 export class Breaker {
   private failures = 0;
   private openedAt = 0;
-  constructor(private clock: Clock) {}
+  private clock: Clock;
+  constructor(clock: Clock) {
+    this.clock = clock;
+  }
   allow(): boolean {
     return this.failures < BREAKER_THRESHOLD || this.clock() - this.openedAt >= BREAKER_COOLDOWN_MS;
   }
@@ -50,7 +53,11 @@ export class Scanner {
   peak = 0;
   private active = 0;
 
-  constructor(private brokers: Broker[], private clock: Clock) {
+  private brokers: Broker[];
+  private clock: Clock;
+  constructor(brokers: Broker[], clock: Clock) {
+    this.brokers = brokers;
+    this.clock = clock;
     for (const b of brokers) this.breakers.set(b.name, new Breaker(clock));
   }
 
@@ -109,7 +116,12 @@ const LISTED: Record<string, string[]> = {
 
 export class SimulatedBroker implements Broker {
   failing = false;
-  constructor(readonly name: string, private delayMs = 40) {}
+  readonly name: string;
+  private delayMs: number;
+  constructor(name: string, delayMs = 40) {
+    this.name = name;
+    this.delayMs = delayMs;
+  }
   async check(memberId: string): Promise<{ listed: boolean; detail: string }> {
     await new Promise((r) => setTimeout(r, this.delayMs));
     if (this.failing) throw new Error("upstream timeout");

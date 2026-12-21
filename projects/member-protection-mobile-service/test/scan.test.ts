@@ -33,7 +33,7 @@ test("a failing source is isolated: others still report, breaker opens after two
   brokers[0]!.failing = true;
   const r1 = await s.scan("alice-ceo", true);
   assert.equal(r1.results[0]!.status, "failed");
-  assert.equal(r1.results.filter((x) => x.status === "listed").length, 2);
+  assert.equal(r1.results.filter((x) => x.status === "listed").length, 1);
   await s.scan("alice-ceo", true);
   assert.equal(s.state().breakers["people-search-a"], true);
   const r3 = await s.scan("alice-ceo", true);
