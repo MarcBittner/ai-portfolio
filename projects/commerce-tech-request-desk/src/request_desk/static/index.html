@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commerce tech request desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f5f1;color:#1f2a1f}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{margin:26px 0 8px;font-size:18px}
+.sub{color:#555;margin:0 0 14px}.card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e6efe3}
+.pill.buy{background:#e2e8f7}.pill.automate{background:#f3e6f7}.pill.human{background:#fdf0d5}.pill.answer{background:#eee}
+button{background:#2f5d3a;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-size:14px;cursor:pointer}
+button.alt{background:#fff;color:#2f5d3a;border:1px solid #2f5d3a}
+label{display:block;font-size:13px;margin:6px 0}input,select{font:inherit;padding:4px;margin-left:4px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.muted{color:#666;font-size:13px}
+</style></head><body><main>
+<h1>Commerce tech request desk</h1>
+<p class="sub">One front door for every technology request from storefront, subscriptions, customer care, fulfillment and finance. Each request gets a score, a route (build, buy, automate, human or answer) and a place in a plan that holds back time for incidents. Fictional requests and numbers.</p>
+
+<div class="card"><b>Try this (about 3 minutes)</b>
+<ol><li>Read the ranked queue below: the checkout bug and the warehouse sync drop come first because money and customers are at stake, the restore test is cheap and protects revenue.</li>
+<li>Under <b>Plan the quarter</b> move the capacity: with 60 engineering days the loyalty rebuild is deferred; with 160 it fits.</li>
+<li>Add your own request. Mark it repeatable with low judgment and see it routed to <i>automate</i>; make it 30 days and it becomes <i>buy</i>.</li></ol></div>
+
+<h2>Request queue <span class="muted" id="count"></span></h2>
+<div class="card"><table id="q"><thead><tr><th>#</th><th>Request</th><th>Area</th><th>Score</th><th>Route</th><th>Why</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Plan the quarter</h2>
+<div class="card"><label>Engineering days available: <input id="cap" type="range" min="20" max="200" step="10" value="60"> <b id="capv">60</b></label>
+<button id="go">Build the plan</button> <span class="muted" id="note"></span>
+<table id="plan"><thead><tr><th>Start</th><th>End</th><th>Request</th><th>Days</th><th>Route</th></tr></thead><tbody></tbody></table>
+<p><b>Deferred</b> <span class="muted">(with the reason the stakeholder is told)</span></p>
+<table id="def"><tbody></tbody></table></div>
+
+<h2>Add a request</h2>
+<div class="card"><form id="f" class="row">
+<div><label>Title<input name="title" size="34" value="Auto-reply to shipping-delay emails"></label>
+<label>Area<select name="area" id="area"></select></label>
+<label>Requester<input name="requester" value="Customer Care"></label>
+<label>Kind<select name="kind"><option>feature</option><option>bug</option><option>question</option></select></label></div>
+<div><label>Revenue at risk / month ($)<input name="revenue_at_risk_month" type="number" value="0"></label>
+<label>Savings / month ($)<input name="savings_month" type="number" value="4000"></label>
+<label>Customers affected<input name="customers_affected" type="number" value="0"></label>
+<label>Effort (days)<input name="effort_days" type="number" value="6"></label></div>
+<div><label><input name="compliance" type="checkbox"> compliance or privacy duty</label>
+<label><input name="outage_risk" type="checkbox"> revenue-critical system can fail</label>
+<label><input name="repeatable" type="checkbox" checked> repeatable work</label>
+<label>Human judgment<select name="human_judgment"><option>low</option><option>medium</option><option>high</option></select></label>
+<button type="submit">Submit request</button> <button type="button" class="alt" id="reset">Reset demo</button></div>
+</form><p id="added" class="muted"></p></div>
+<p class="muted">API: <code>GET /api/requests</code>, <code>POST /api/requests</code>, <code>GET /api/plan?capacity_days=60</code>, <code>GET /health</code>. State is in memory and resets on restart.</p>
+<script>
+const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function load(){
+ const r=await (await fetch('api/requests')).json();
+ $('#count').textContent='('+r.length+')';
+ $('#q tbody').innerHTML=r.map(x=>`<tr><td>${x.id}</td><td>${esc(x.title)}<div class="muted">${esc(x.requester)} · ${esc(x.reasons.join(' · '))}</div></td><td>${x.area}</td><td>${x.score}</td><td><span class="pill ${x.route}">${x.route}</span></td><td>${esc(x.why)}</td></tr>`).join('');
+}
+async function plan(){
+ const p=await (await fetch('api/plan?capacity_days='+$('#cap').value)).json();
+ $('#note').textContent=p.planned_days+' of '+(p.capacity_days-p.reserve_days)+' usable days planned. '+p.note;
+ $('#plan tbody').innerHTML=p.scheduled.map(x=>`<tr><td>${x.start}</td><td>${x.end}</td><td>${esc(x.title)}</td><td>${x.effort_days}</td><td><span class="pill ${x.route}">${x.route}</span></td></tr>`).join('');
+ $('#def tbody').innerHTML=p.deferred.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.why_deferred)}</td></tr>`).join('')||'<tr><td>Nothing deferred.</td></tr>';
+}
+$('#cap').oninput=e=>$('#capv').textContent=e.target.value;
+$('#go').onclick=plan;
+$('#reset').onclick=async()=>{await fetch('api/reset',{method:'POST'});await load();await plan();$('#added').textContent='Reset.'};
+$('#f').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b={};
+ for(const [k,v] of f.entries())b[k]=['revenue_at_risk_month','savings_month','customers_affected','effort_days'].includes(k)?+v:v;
+ for(const k of ['compliance','outage_risk','repeatable'])b[k]=f.has(k);
+ const r=await fetch('api/requests',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ const j=await r.json();$('#added').textContent=r.ok?`Added #${j.id}: score ${j.score}, routed to ${j.route}. ${j.why}`:'Rejected: '+JSON.stringify(j.detail);
+ await load();await plan();};
+(async()=>{const a=await (await fetch('api/areas')).json();$('#area').innerHTML=a.map(x=>`<option>${x}</option>`).join('');$('#area').value='customer-service';await load();await plan();})();
+</script></main></body></html>
