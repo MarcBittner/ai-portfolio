@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform decision record desk</title>
+<style>
+:root{--ink:#1c2430;--mut:#5c6878;--line:#d9dfe7;--acc:#0b6b5d;--bad:#b3261e;--warn:#9a6700;--bg:#f6f8fa}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px}h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:var(--mut);max-width:820px}
+main{max-width:1060px;margin:0 auto;padding:18px 24px 60px}section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:16px}h2 span{display:inline-block;background:var(--acc);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font-size:13px;line-height:22px;margin-right:8px}
+.q{color:var(--mut);margin:0 0 10px}select,input,textarea,button{font:inherit}select,input[type=text],textarea{border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.w{display:grid;grid-template-columns:230px 1fr 24px;gap:10px;align-items:center;margin:4px 0}.w small{color:var(--mut)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.bar{height:8px;background:#e5eaf0;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;margin:1px 2px 1px 0;border:1px solid}.tag.block{color:var(--bad);border-color:var(--bad)}.tag.warn{color:var(--warn);border-color:var(--warn)}.tag.ok{color:var(--acc);border-color:var(--acc)}
+.err{color:var(--bad);margin:8px 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}pre{background:#0f1720;color:#e6edf3;padding:12px;border-radius:6px;overflow:auto;white-space:pre-wrap;font-size:13px}
+.flip{margin:2px 0;color:var(--mut)}label{display:block;font-size:13px;color:var(--mut);margin:8px 0 2px}.status{font-weight:700}
+</style></head><body>
+<header><h1>Platform decision record desk</h1>
+<p>Engineering teams bring a design question. The desk weighs the options against what the business cares about, checks each against the platform standards other teams already follow, shows what would change the answer, and turns the outcome into a reviewed decision record with the tests and rollout it needs.</p></header>
+<main>
+<section><h2><span>1</span>Pick the design question</h2><select id="sc"></select><p class="q" id="q"></p></section>
+<section><h2><span>2</span>Say what matters (0 = ignore, 5 = critical)</h2><div id="weights"></div></section>
+<section><h2><span>3</span>Options, ranked, and checked against platform standards</h2><div id="rank"></div><div id="flips"></div></section>
+<section><h2><span>4</span>Propose the decision</h2>
+<div class="row"><div><label>Author</label><input type="text" id="author" value="ana"></div><div><label>Chosen option</label><select id="chosen"></select></div></div>
+<label>Why it wins anyway (needed when it is not ranked first)</label><input type="text" id="override">
+<div id="exc"></div><div class="err" id="perr"></div><p><button id="propose">Propose decision record</button></p></section>
+<section><h2><span>5</span>Review and accept</h2><div id="dec"></div></section>
+<section><h2><span>6</span>The decision record</h2><pre id="adr">Propose a decision to see its record.</pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let cat,weights={},analysis,cur=null,driftFields=[];
+const j=async(u,o)=>{const r=await fetch(u,o);const t=await r.text();let b;try{b=JSON.parse(t)}catch{b=t}return{ok:r.ok,body:b}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const scen=()=>cat.scenarios.find(s=>s.id===$('sc').value);
+async function init(){cat=(await j('/api/catalog')).body;$('sc').innerHTML=cat.scenarios.map(s=>`<option value="${s.id}">${esc(s.title)}</option>`).join('');
+cat.criteria.forEach(c=>weights[c.id]=3);$('sc').onchange=pick;$('chosen').onchange=renderExc;pick();$('propose').onclick=propose;
+$('weights').innerHTML=cat.criteria.map(c=>`<div class="w"><div>${esc(c.name)}<br><small>${esc(c.help)}</small></div><input type="range" min="0" max="5" value="3" data-c="${c.id}"><b id="v-${c.id}">3</b></div>`).join('');
+document.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{weights[r.dataset.c]=+r.value;$('v-'+r.dataset.c).textContent=r.value;analyse()})}
+function pick(){$('q').textContent=scen().question;$('chosen').innerHTML=scen().options.map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');analyse()}
+async function analyse(){const r=await j('/api/analyse',{method:'POST',body:JSON.stringify({scenario:$('sc').value,weights})});if(!r.ok){$('rank').innerHTML=`<div class="err">${esc(r.body.error)}</div>`;return}
+analysis=r.body;$('rank').innerHTML='<table><tr><th>#</th><th>Option</th><th>Score</th><th>Platform standards</th></tr>'+analysis.ranking.map(x=>`<tr><td>${x.rank}</td><td><b>${esc(x.option.name)}</b><br><small>${esc(x.option.detail)}</small></td><td><div class="bar"><i style="width:${x.score}%"></i></div>${x.score}</td><td>${x.drift.length?x.drift.map(d=>`<span class="tag ${d.severity}" title="${esc(d.why)}">${esc(d.field)}=${esc(d.value)}</span>`).join(''):'<span class="tag ok">follows all standards</span>'}</td></tr>`).join('')+'</table>';
+const nm=id=>cat.criteria.find(c=>c.id===id).name,on=id=>scen().options.find(o=>o.id===id).name;
+$('flips').innerHTML=`<p class="q">Margin over second place: <b>${analysis.margin}</b> points.</p>`+(analysis.flips.length?analysis.flips.map(f=>`<div class="flip">If <b>${esc(nm(f.criterion))}</b> were ${f.weight}, <b>${esc(on(f.winner))}</b> would win.</div>`).join(''):'<div class="flip">No single weight change alters the winner.</div>');
+renderExc()}
+function renderExc(){const o=analysis&&analysis.ranking.find(x=>x.option.id===$('chosen').value);if(!o)return;driftFields=o.drift.filter(d=>d.severity==='warn');
+$('exc').innerHTML=driftFields.map(d=>`<label>Exception for ${esc(d.field)}=${esc(d.value)}: ${esc(d.why)}</label><input type="text" data-x="${d.field}">`).join('')+(o.blocked?'<div class="err">This option breaks a blocking standard; it can be recorded but will be rejected.</div>':'')}
+async function propose(){const ex={};document.querySelectorAll('[data-x]').forEach(i=>ex[i.dataset.x]=i.value);
+const r=await j('/api/decisions',{method:'POST',body:JSON.stringify({scenario:$('sc').value,author:$('author').value,weights,chosen:$('chosen').value,override:$('override').value,exceptions:ex})});
+if(!r.ok){$('perr').textContent=r.body.error;return}$('perr').textContent='';cur=r.body;show()}
+async function show(){const d=cur;$('dec').innerHTML=`<p><b>${d.id}</b> <span class="status">${d.status}</span> ${d.reasons.map(x=>`<span class="tag warn">${esc(x)}</span>`).join('')}</p>`+
+(d.reviews.length?'<table>'+d.reviews.map(r=>`<tr><td>${esc(r.reviewer)} (${r.role})</td><td>${r.verdict}</td><td>${esc(r.comment)}</td></tr>`).join('')+'</table>':'')+
+`<div class="row"><div><label>Reviewer</label><input type="text" id="rv" value="bo"></div><div><label>Role</label><select id="rr"><option>engineer</option><option>architect</option></select></div></div><label>Comment</label><input type="text" id="rc"><div class="err" id="rerr"></div>
+<p><button onclick="rev('approve')">Approve</button> <button class="alt" onclick="rev('changes')">Request changes</button></p>`;
+$('adr').textContent=(await j(`/api/decisions/${d.id}/adr.md`)).body}
+async function rev(v){const r=await j(`/api/decisions/${cur.id}/reviews`,{method:'POST',body:JSON.stringify({reviewer:$('rv').value,role:$('rr').value,verdict:v,comment:$('rc').value})});
+if(!r.ok){$('rerr').textContent=r.body.error;return}cur=r.body;show()}
+init();
+</script></body></html>

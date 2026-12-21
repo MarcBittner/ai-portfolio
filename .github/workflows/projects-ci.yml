@@ -701,6 +701,21 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/forge eval
 
+  platform-decision-record-desk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/platform-decision-record-desk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/platform-decision-record-desk/go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
   care-outreach-agent-desk-go:
     runs-on: ubuntu-latest
     defaults:
