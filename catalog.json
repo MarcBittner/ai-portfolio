@@ -5188,5 +5188,10 @@
     "name": "full-duplex-turn-taking-lab",
     "tag": "A streaming turn detector and barge-in handler for live voice calls: when the agent may start talking, when it must stop, scored per situation against labelled calls and gated like a model release.",
     "url": "https://full-duplex-turn-taking-lab-demo.tanglement.ai"
+  },
+  {
+    "name": "edge-service-core-lab",
+    "tag": "Shared layer for a high-traffic API: API-key auth and IAM-style policy, a rate limit that holds across servers, a stampede-safe cache, a conformance suite any service runs, and a 99.99% error-budget view, in TypeScript.",
+    "url": "https://edge-service-core-lab-demo.tanglement.ai"
   }
 ]
