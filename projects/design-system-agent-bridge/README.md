@@ -2,7 +2,7 @@
 
 A design system that an AI agent can use without guessing. It shows three things a design-systems engineer builds when design work has to reach production code through agents such as Claude Code and a Figma MCP server.
 
-**Live:** see the link in the portfolio list. All components, tokens, Figma trees and feedback items are sample data.
+**Live:** https://design-system-agent-bridge.demo.tanglement.ai. All components, tokens, Figma trees and feedback items are sample data.
 
 ## Try it (about three minutes)
 

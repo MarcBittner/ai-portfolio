@@ -5095,6 +5095,11 @@
     "url": "https://regulated-ledger-ddd-desk.demo.tanglement.ai"
   },
   {
+    "name": "design-system-agent-bridge",
+    "tag": "A design system an AI agent can read: component metadata served over MCP, a Figma-to-React mapper that catches deprecated components and token drift, and a ranked office-hours queue.",
+    "url": "https://design-system-agent-bridge.demo.tanglement.ai"
+  },
+  {
     "name": "service-case-triage-desk",
     "tag": "A case desk for a service team, shaped like Salesforce Service Cloud. A request comes in through a REST API, validation rules check it, an AI suggests a category, priority and reply, a person reviews the suggestion, and ordered routing rules put the case in the right queue.",
     "url": "https://service-case-triage-desk.demo.tanglement.ai"
