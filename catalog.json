@@ -5258,5 +5258,10 @@
     "name": "telemetry-pipeline-design-review",
     "tag": "A review desk for a multi-tenant telemetry platform that several engineering orgs change at once: options, ingest and lag targets, tenant isolation, Git delivery and AI-drafted designs are checked by code, a model explains, the architect signs off.",
     "url": "https://telemetry-pipeline-design-review-demo.tanglement.ai"
+  },
+  {
+    "name": "merchant-data-api-debug-desk",
+    "tag": "A Django REST API serves card-transaction data to a data science team and to outside developers.",
+    "url": "https://merchant-data-api-debug-desk-demo.tanglement.ai"
   }
 ]

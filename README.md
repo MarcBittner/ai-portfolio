@@ -9,7 +9,7 @@
 [![Projects: 1059](https://img.shields.io/badge/projects-1059-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1044 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1045 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1044 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1045 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1223,6 +1223,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1035 | **[hospital-ops-assistant-workbench](https://hospital-ops-assistant-workbench-demo.tanglement.ai)** | Choose which hospital workflow the connected systems can run, run referral scheduling as a state machine where code owns every step and a model only labels unclear replies, then tune it with a regression and A/B suite. | FastAPI · UI · LLM | [open ↗](https://hospital-ops-assistant-workbench-demo.tanglement.ai) | [README](projects/hospital-ops-assistant-workbench/README.md) |
 | 1036 | **stream-lake-ingest-quality-desk** | A data-platform team's daily problem in one page: events from a messaging product arrive on a partitioned stream, a consumer group lands them in a data lake, and the platform has to keep the lake correct and the lag inside its target while workers fail. | FastAPI · UI | [open ↗](https://stream-lake-ingest-quality-desk-demo.tanglement.ai) | [README](projects/stream-lake-ingest-quality-desk/README.md) |
 | 1037 | **[telemetry-pipeline-design-review](https://telemetry-pipeline-design-review-demo.tanglement.ai)** | A review desk for a multi-tenant telemetry platform that several engineering orgs change at once: options, ingest and lag targets, tenant isolation, Git delivery and AI-drafted designs are checked by code, a model explains, the architect signs off. | FastAPI · UI · LLM | [open ↗](https://telemetry-pipeline-design-review-demo.tanglement.ai) | [README](projects/telemetry-pipeline-design-review/README.md) |
+| 1038 | **merchant-data-api-debug-desk** | A Django REST API serves card-transaction data to a data science team and to outside developers. | Python · UI | [open ↗](https://merchant-data-api-debug-desk-demo.tanglement.ai) | [README](projects/merchant-data-api-debug-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
