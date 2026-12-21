@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proxmox and Ceph platform ops desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;max-width:980px;color:#cdd6e6}
+main{padding:16px 24px;max-width:1320px}section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:17px}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #e8ebf0;padding:5px 8px;text-align:left;vertical-align:top}th{background:#f0f2f6}
+.ok{color:#1b7f3b;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#9a5b00;font-weight:600}.muted{color:#5b667a}
+button{background:#14213d;color:#fff;border:0;border-radius:5px;padding:7px 14px;cursor:pointer;font-size:14px}button.alt{background:#e5e9f1;color:#14213d}
+button.inc{background:#e5e9f1;color:#14213d;padding:4px 9px;font-size:12.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums}.steps{margin:0 0 8px;padding-left:20px}
+.card{border:1px solid #dde2ea;border-radius:6px;padding:10px 12px;margin-top:10px;background:#fbfcfe}
+.card h3{margin:0 0 4px;font-size:15px}.card ol,.card ul{margin:6px 0;padding-left:20px}.incident{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:1px solid #e8ebf0;padding:7px 0}
+</style></head><body>
+<header><h1>Proxmox and Ceph platform ops desk</h1>
+<p>You are taking over a self-run Proxmox and Ceph platform across OVH, Hetzner and bare metal, next to workloads in AWS and GCP. This desk answers three questions: where every workload runs and what it costs, whether each Ceph cluster can lose a node and roll an upgrade while its OSDs stay fast, and which rightsizing savings will actually reach the bills.</p></header>
+<main>
+<section><h2>Try it</h2><ol class="steps"><li>Read the estate table: OVH, Hetzner and the colo rack run Proxmox and Ceph; AWS and GCP hold the rest and carry most of the monthly bill.</li><li>In the Ceph table, <b>fsn-prod</b> looks healthy today but cannot lose a node, so the upgrade is blocked.</li><li>In performance, <b>rbx-prod</b> is on watch for CPU overcommit and <b>fsn-prod</b> has slow ops and a hot OSD; open incident <b>INC-2317</b> for the timeline, root cause and runbook.</li><li>Tick the Hetzner dev replicas and the AWS CI runners, then build the plan: the AWS saving lands on the next invoice, the Hetzner one is freed capacity.</li><li>The last table checks earlier changes against real invoice months, including one a Savings Plan commit swallowed.</li></ol></section>
+<section><h2>1. Where the estate runs (OVH, Hetzner, bare metal, AWS, GCP)</h2><div id="estate"></div><p id="estatesum" class="muted"></p></section>
+<section><h2>2. Ceph capacity, node-loss headroom and upgrade gate</h2><div id="ceph"></div></section>
+<section><h2>3. Performance right now (30-day peak)</h2><div id="perf"></div></section>
+<section><h2>4. Incident response</h2><div id="incidents"></div><div id="incdetail"></div></section>
+<section><h2>5. Rightsizing candidates (30-day p95)</h2><div id="rs"></div><p><button id="plan">Build plan from ticked rows</button> <button class="alt" id="all">Tick every resize</button></p></section>
+<section><h2>6. What the bills will show</h2><div id="planout" class="muted">Tick rows above and build the plan.</div></section>
+<section><h2>7. Past changes checked against the invoices</h2><div id="past"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),j=(u,o)=>fetch(u,o).then(r=>r.json()),m=n=>"$"+Math.round(n).toLocaleString("en-US");
+const T=(h,rows,cls=[])=>"<table><tr>"+h.map(x=>`<th>${x}</th>`).join("")+"</tr>"+rows.map(r=>"<tr>"+r.map((c,i)=>`<td class="${cls[i]||""}">${c}</td>`).join("")+"</tr>").join("")+"</table>";
+j("/api/estate").then(e=>{
+$("estate").innerHTML=T(["Provider","Kind","Site","Size","Runs","Workloads","Monthly"],e.rows.map(r=>[`<b>${r.provider}</b>`,r.kind,r.site,`${r.size} (${r.vcpu} vCPU / ${r.mem_gb} GB)`,r.runs,r.workloads,m(r.monthly)],["","","","","","num","num"]));
+$("estatesum").textContent=`Owned hardware (OVH, Hetzner, colo): ${m(e.owned_monthly)}/month. AWS and GCP: ${m(e.cloud_monthly)}/month. Total: ${m(e.total_monthly)}/month.`});
+j("/api/ceph").then(cs=>{$("ceph").innerHTML=T(["Cluster","Site","Raw / used","Used","Days to nearfull (85%)","If one node dies","Rolling upgrade","OSD spread"],
+cs.map(c=>[`<b>${c.id}</b><br><span class="muted">${c.versions}</span>`,c.site,`${c.raw_tb} / ${c.used_raw_tb} TB`,c.used_pct+"%",c.days_to_nearfull+" days at "+c.growth_tb_day+" TB/day",
+c.survives_node_loss?`<span class="ok">${c.after_node_loss_pct}% used, ${c.days_to_nearfull_after_loss} days of room</span>`:`<span class="bad">${c.after_node_loss_pct}% used, ${c.tb_short_after_loss} TB over nearfull</span>`,
+`<span class="${c.upgrade.ok?"ok":"bad"}">${c.upgrade.text}</span>`,`${c.osd_min_pct}% to ${c.osd_max_pct}% (${c.osds_over_80} OSDs at 80%+)`]))});
+j("/api/performance").then(ps=>{$("perf").innerHTML=T(["Cluster","OSDs","Commit p95 / p99","Slow ops","Read / write MB/s","Backfill MB/s","Scrub","CPU overcommit","Hot OSD","Verdict"],
+ps.map(p=>[`<b>${p.id}</b><br><span class="muted">${p.site}</span>`,p.osds,`${p.commit_p95_ms} / ${p.commit_p99_ms} ms`,`<span class="${p.slow_ops?"bad":"ok"}">${p.slow_ops}</span>`,`${p.read_mbs} / ${p.write_mbs}`,p.backfill_mbs,p.scrub,p.cpu_overcommit+"x",`${p.hot_osd} (${p.hot_osd_ms} ms)`,`<span class="${p.verdict.state==="healthy"?"ok":p.verdict.state==="watch"?"warn":"bad"}">${p.verdict.state}</span><br><span class="muted">${p.verdict.text}</span>`+(p.open_incident?`<br><span class="bad">Open incident ${p.open_incident}</span>`:"")]))});
+const showInc=id=>j("/api/incidents/"+encodeURIComponent(id)).then(d=>{
+$("incdetail").innerHTML=`<div class="card"><h3>${d.id}: ${d.title}</h3><p class="muted">${d.cluster} · ${d.severity} · ${d.status}${d.resolved?" (resolved "+d.resolved+")":""} · opened ${d.opened}</p><p><b>Impact:</b> ${d.impact}</p><p><b>Root cause:</b> ${d.root_cause}</p><b>Timeline</b><ol>${d.timeline.map(t=>`<li><b>${t[0]}</b> ${t[1]}</li>`).join("")}</ol><b>Runbook</b><ol>${d.runbook.map(s=>`<li>${s}</li>`).join("")}</ol><p><b>Follow-up:</b> ${d.follow_up}</p></div>`});
+j("/api/incidents").then(list=>{
+$("incidents").innerHTML=list.map(i=>`<div class="incident"><div><b>${i.id}</b> · ${i.title}<br><span class="muted">${i.cluster} · ${i.severity} · ${i.status} · ${i.steps} runbook steps · opened ${i.opened}</span></div><button class="inc" onclick="showInc('${i.id}')">Open</button></div>`).join("");
+const open=list.find(i=>i.status==="open");if(open)showInc(open.id);
+});
+let W=[];
+j("/api/rightsizing").then(w=>{W=w;$("rs").innerHTML=T(["","Workload","Platform","Now","Target","p95 CPU / mem","Monthly","Saving","Action"],
+w.map(x=>[x.saving>0?`<input type="checkbox" class="pick" value="${x.id}">`:"",`<b>${x.id}</b><br><span class="muted">${x.role}</span>`,x.platform,`${x.vcpu} vCPU / ${x.mem_gb} GB`,x.saving>0?`${x.target_vcpu} vCPU / ${x.target_mem_gb} GB`:"-",`${x.cpu_p95_pct}% / ${x.mem_p95_pct}%`,m(x.monthly),x.saving>0?m(x.saving):"-",
+`<span class="${x.action.startsWith("keep (")?"warn":""}">${x.action}</span>`],["","","","","","","num","num",""]))});
+$("all").onclick=()=>document.querySelectorAll(".pick").forEach(b=>b.checked=true);
+$("plan").onclick=async()=>{const ids=[...document.querySelectorAll(".pick:checked")].map(b=>b.value);if(!ids.length){$("planout").textContent="Nothing ticked.";return}
+const p=await j("/api/rightsizing/plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})});
+$("planout").innerHTML=`<p><b>Saving on paper: ${m(p.paper_saving)}/month. Saving that reaches the next invoice: <span class="${p.on_next_invoice?"ok":"bad"}">${m(p.on_next_invoice)}/month</span>.</b></p>`+
+T(["Invoice","Latest","Projected next","On the bill","Freed capacity","Note"],p.lines.filter(l=>l.paper_saving>0||l.on_next_invoice>0).map(l=>[l.invoice,m(l.latest),m(l.projected),m(l.on_next_invoice),`${l.freed_vcpu} vCPU, ${l.freed_mem_gb} GB`,l.note]),["","num","num","num","",""])};
+j("/api/bills").then(b=>{$("past").innerHTML=T(["Invoice","Change","Expected saving","Invoice before","Invoice after","Observed","Verdict"],
+b.past_changes.map(p=>[p.invoice,p.change+(p.why?`<br><span class="muted">${p.why}</span>`:""),m(p.expected),m(p.invoice_before),m(p.invoice_after),m(p.observed),`<span class="${p.verdict.startsWith("verified")?"ok":p.verdict.startsWith("partly")?"warn":"bad"}">${p.verdict}</span>`]),["","","num","num","num","num",""])});
+</script></body></html>
