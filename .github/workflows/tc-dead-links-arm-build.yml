@@ -1,0 +1,26 @@
+name: tc-dead-links-arm-build
+on:
+  push:
+    branches: [tc/dead-links-arm-build]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        project: ["agent-factory", "agent-sandbox", "arbiter", "attack-surface", "baseplate", "burnrate", "doc-extract", "evalkit", "field-vault", "forecast", "graph-token-audit-desk", "llm-gateway", "multimodal-ocr", "persona-twin", "pii-redactor", "postureline", "promptguard", "quorum", "rate-atlas", "reconcile", "relaytoken", "rtc-guard", "slo-kit", "synth-data", "trueline", "txn-ledger"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: '[ ! -f "projects/${{ matrix.project }}/Dockerfile" ] || ! grep -q live-urls.json "projects/${{ matrix.project }}/Dockerfile" || cp scripts/live-urls.json "projects/${{ matrix.project }}/live-urls.json"'
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker buildx build --platform linux/arm64 --push -t ghcr.io/marcbittner/aip-${{ matrix.project }}:latest projects/${{ matrix.project }}
