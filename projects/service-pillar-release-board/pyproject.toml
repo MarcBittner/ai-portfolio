@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "service-pillar-release-board"
+version = "0.1.0"
+description = "A Django home-services backend (matching, scheduling, payments, messages) with a per-pillar release gate and a delivery bottleneck board."
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["django>=5.0,<5.2", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pillarboard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+DJANGO_SETTINGS_MODULE = "pillarboard.settings"
+
+[tool.ruff]
+line-length = 600
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+exclude = ["migrations"]

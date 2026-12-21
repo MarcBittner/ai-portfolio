@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service pillar release board</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#1c2330;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c2d3;max-width:820px}
+main{max-width:1040px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin:14px 0}
+h2{margin:0 0 4px;font-size:17px}.hint{color:#5b6577;margin:0 0 10px}
+input,select,button{font:inherit;padding:6px 10px;border:1px solid #b9c0cc;border-radius:6px;background:#fff}
+button{background:#2457d6;color:#fff;border-color:#2457d6;cursor:pointer}button.alt{background:#fff;color:#2457d6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ok{color:#14803c;font-weight:600}.bad{color:#b42318;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.card{border:1px solid #dde1e8;border-radius:6px;padding:10px}.card.fail{border-color:#b42318;background:#fff5f4}.card.pass{border-color:#14803c;background:#f3fbf6}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.col{background:#f0f2f6;border-radius:6px;padding:8px;min-height:80px}
+.col.hot{outline:2px solid #b42318}.item{background:#fff;border:1px solid #dde1e8;border-radius:5px;padding:6px;margin:6px 0;font-size:13px}
+.item button{padding:2px 6px;font-size:12px;margin-top:4px}
+pre{background:#f0f2f6;padding:8px;border-radius:6px;white-space:pre-wrap;margin:6px 0}
+#msg{margin-top:8px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Service pillar release board</h1>
+<p>A home-services backend on Django: bookings are matched, scheduled, paid for and confirmed; every platform pillar must pass its release gate; and a delivery board shows where work waits. All data is fictional.</p></header>
+<main>
+<section><h2>1. Book a cleaning</h2><p class="hint">Matching, scheduling, payment and messages in one request. Try 9 in zip 900, then book 9 again for the same customer key to see the replay, then fill every slot.</p>
+<div class="row"><input id="cust" value="Jordan" aria-label="customer"><input id="zip" value="900" size="4" aria-label="zip prefix"><select id="hour" aria-label="hour"><option>9</option><option>10</option><option>11</option><option>13</option><option>14</option><option>16</option></select>
+<input id="key" value="req-1" aria-label="request key"><button id="bookbtn">Book</button><button class="alt" id="resetbtn">Reset demo data</button></div>
+<div id="bookout"></div><div id="state"></div></section>
+<section><h2>2. Release gate per pillar</h2><p class="hint">Six checks per pillar run in CI on GitHub Actions and in a Docker image build. One red check blocks that pillar only.</p><div id="gate" class="grid"></div></section>
+<section><h2>3. Where delivery waits</h2><p class="hint">Work-in-progress limits keep the board honest. Move an item into a full column and it is refused.</p><div id="advice"></div><div id="plan" class="cols"></div><div id="msg"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>({code:r.status,body:await r.json()}));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function state(){const s=await (await fetch('api/state')).json();
+$('state').innerHTML='<p>Free slots: <b>'+s.free_slots+'</b> · payments authorized: <b>'+s.payments+'</b></p>'+(s.bookings.length?'<table><tr><th align=left>#</th><th align=left>Customer</th><th align=left>Hour</th><th align=left>Status</th><th align=left>Why</th></tr>'+s.bookings.map(b=>'<tr><td>'+b.id+'</td><td>'+esc(b.customer)+'</td><td>'+b.hour+':00</td><td>'+b.status+'</td><td>'+esc(b.why)+'</td></tr>').join('')+'</table>':'')+(s.messages.length?'<pre>'+s.messages.map(m=>esc(m.to)+': '+esc(m.body)).join('\n')+'</pre>':'');}
+async function gate(){const g=await (await fetch('api/gate')).json();
+$('gate').innerHTML=g.pillars.map(p=>'<div class="card '+(p.release?'pass':'fail')+'"><b>'+p.pillar+'</b> <span class="'+(p.release?'ok':'bad')+'">'+(p.release?'can release':'blocked')+'</span><ul>'+p.checks.map(c=>'<li class="'+(c.ok?'':'bad')+'">'+c.name+': '+esc(c.detail)+'</li>').join('')+'</ul></div>').join('');}
+async function plan(){const p=await (await fetch('api/plan')).json();
+$('advice').innerHTML='<p><b>Bottleneck: '+p.bottleneck+'.</b> '+esc(p.advice)+'</p>';
+const next={todo:'doing',doing:'review',review:'release',release:'done'};
+$('plan').innerHTML=p.columns.map(c=>'<div class="col '+(c.stage===p.bottleneck?'hot':'')+'"><b>'+c.stage+'</b> '+c.count+(c.limit?'/'+c.limit:'')+(c.over_limit?' <span class=bad>over</span>':'')+c.items.map(i=>'<div class="item">'+esc(i.title)+'<br><small>'+i.pillar+' · '+i.days+'d'+(i.waiting_on?' · waiting on '+esc(i.waiting_on):'')+'</small>'+(next[c.stage]?'<br><button data-id="'+i.id+'" data-to="'+next[c.stage]+'">Move to '+next[c.stage]+'</button>':'')+'</div>').join('')+'</div>').join('');
+document.querySelectorAll('.item button').forEach(b=>b.onclick=async()=>{const r=await post('api/move',{id:+b.dataset.id,stage:b.dataset.to});$('msg').innerHTML=r.body.ok?'<span class=ok>Moved.</span>':'<span class=bad>Refused: '+esc(r.body.error)+'</span>';plan();});}
+$('bookbtn').onclick=async()=>{const r=await post('api/book',{customer:$('cust').value,zip3:$('zip').value,hour:+$('hour').value,idem_key:$('key').value});
+$('bookout').innerHTML=r.body.ok?'<p class="'+(r.body.status==='confirmed'?'ok':'bad')+'">'+r.body.status+(r.body.replay?' (same request key: nothing was charged twice)':'')+' — '+esc(r.body.why)+'</p>':'<p class=bad>'+esc(r.body.error)+'</p>';state();};
+$('resetbtn').onclick=async()=>{await post('api/reset',{});$('bookout').innerHTML='';state();gate();plan();};
+state();gate();plan();
+</script></body></html>
