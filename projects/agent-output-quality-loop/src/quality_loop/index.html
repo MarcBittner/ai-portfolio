@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent output quality loop</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d3e6}
+main{max-width:980px;margin:0 auto;padding:20px}section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:16px 20px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:17px}.sub{color:#5b6572;margin:0 0 12px}
+button{background:#14213d;color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit}button.alt{background:#fff;color:#14213d;border:1px solid #14213d}
+.bar{display:flex;gap:10px;align-items:center;margin:4px 0}.bar .lbl{width:34px;font-weight:600}.bar .track{flex:1;background:#e8ebf0;border-radius:4px;height:20px}
+.bar .fill{background:#2a9d8f;height:20px;border-radius:4px;color:#fff;font-size:12px;padding:0 6px;line-height:20px;box-sizing:border-box}
+.bar .note{width:330px;color:#5b6572;font-size:13px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff3;vertical-align:top;font-size:14px}
+.pass{color:#1d7a4a;font-weight:600}.fail{color:#b3261e;font-weight:600}
+pre{background:#101820;color:#d7e3f0;padding:10px;border-radius:6px;overflow:auto;font-size:13px;margin:6px 0}
+textarea{width:100%;height:150px;font:13px monospace;box-sizing:border-box}
+.chip{display:inline-block;border:1px solid #c5ccd6;border-radius:12px;padding:1px 9px;margin:2px;font-size:13px;cursor:pointer;background:#fff}.chip.on{background:#14213d;color:#fff}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:6px;font-weight:600}.ok{background:#e3f4ea;color:#1d7a4a}.no{background:#fbe5e3;color:#b3261e}
+.small{font-size:13px;color:#5b6572}
+</style></head><body>
+<header><h1>Agent output quality loop</h1><p>Each change to what an agent is told is measured against the same checks. Better context ships. A regression is blocked.</p></header>
+<main>
+<section id="s1"><h2>1. Does the agent get better as its context improves?</h2>
+<p class="sub">Five payment-plan tasks, run through four context versions. A task passes only if every behaviour case passes and the shared static checks find nothing. The agent here is a deterministic stand-in, so every change in score is attributable to one rule.</p>
+<div id="hist"></div><p class="small">Click a version to see each task and the code the agent wrote.</p><div id="detail"></div></section>
+<section id="s2"><h2>2. Ship a small change, measure whether it helped</h2>
+<p class="sub">Start from <b>v4</b>. Toggle rules off (a "tidy-up" that shortens the prompt) or try none, then propose the change. The gate re-runs every task and blocks it if anything that passed now fails.</p>
+<div id="chips"></div><p><button id="go">Propose change</button> <button class="alt" id="tidy">Try: remove the fee cap and the card rule</button></p><div id="gate"></div></section>
+<section id="s3"><h2>3. Shared checks that review anyone's code</h2>
+<p class="sub">The same checks that grade the agent also review a human's snippet, with a specific note and a line number.</p>
+<textarea id="src">def charge(card_number, amount_cents, n):
+    each = amount_cents / n
+    api_key = "sk_live_abcdef123456"
+    try:
+        print("charging", card_number)
+    except:
+        pass
+    return each</textarea>
+<p><button id="rev">Review this code</button></p><div id="rev-out"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let rules={},removed=new Set();
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,o){return (await fetch(u,o)).json()}
+async function init(){
+  const r=await j('/api/rules');rules=r.rules;
+  const h=(await j('/api/history')).history;
+  $('#hist').innerHTML=h.map(v=>`<div class="bar"><span class="lbl">${v.id}</span><div class="track"><div class="fill" style="width:${Math.max(v.score,6)}%">${v.passed}/${v.total}</div></div><span class="note">${esc(v.note)}</span><button class="alt" data-v="${v.id}">Show</button></div>`).join('');
+  document.querySelectorAll('#hist button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+  const v4=r.versions.find(v=>v.id==='v4').rules;
+  $('#chips').innerHTML=v4.map(id=>`<span class="chip on" data-r="${id}" title="${esc(rules[id].text)}">${id} ${rules[id].kind}</span>`).join('')+'<div class="small" id="rtext"></div>';
+  document.querySelectorAll('.chip').forEach(c=>{c.onclick=()=>{const id=c.dataset.r;removed.has(id)?removed.delete(id):removed.add(id);c.classList.toggle('on');$('#rtext').textContent=id+': '+rules[id].text}});
+  show('v1');
+}
+async function show(v){const d=await j('/api/run/'+v);
+  $('#detail').innerHTML=`<table><tr><th>Task</th><th>Rule it needs</th><th>Cases</th><th>Result</th></tr>`+d.tasks.map(t=>`<tr><td>${esc(t.title)}</td><td>${t.rule}</td><td>${t.cases_passed}/${t.cases_total}</td><td><span class="${t.passed?'pass':'fail'}">${t.passed?'pass':'fail'}</span>${t.first_failure?'<div class="small">'+esc(t.first_failure)+'</div>':''}${t.findings.map(f=>'<div class="small">check '+f.check+': '+esc(f.say)+'</div>').join('')}<pre>${esc(t.source)}</pre></td></tr>`).join('')+'</table>';}
+async function propose(){
+  const body={base:'v4',remove:[...removed],add:[]};
+  const p=await j('/api/propose',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  $('#gate').innerHTML=`<div class="verdict ${p.shipped?'ok':'no'}">${p.shipped?'SHIPPED':'BLOCKED'}: ${esc(p.why)}</div>`;
+}
+$('#go').onclick=propose;
+$('#tidy').onclick=()=>{removed=new Set(['R2','R4']);document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',!removed.has(c.dataset.r)));propose()};
+$('#rev').onclick=async()=>{const r=await j('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:$('#src').value})});
+  $('#rev-out').innerHTML=`<div class="verdict ${r.findings.length?'no':'ok'}">${esc(r.verdict)}</div><table>`+r.findings.map(f=>`<tr><td>line ${f.line}</td><td><b>${f.check}</b></td><td>${esc(f.say)}</td></tr>`).join('')+'</table>'};
+init();
+</script></body></html>
