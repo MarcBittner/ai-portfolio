@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form autofill failure lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px} .sub{color:#555;margin:0 0 16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button{padding:6px 12px;border:1px solid #888;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#1b4fd8;color:#fff;border-color:#1b4fd8}
+.f{display:grid;grid-template-columns:230px 1fr 1.3fr;gap:8px;padding:6px 8px;border-bottom:1px solid #eee;align-items:center}
+.f input{width:100%;padding:4px;box-sizing:border-box} .ok{background:#eefaf0}.bad{background:#fdeeee}.skip{background:#f4f4f4}.wrong{background:#fff3d6}
+.why{font-size:13px;color:#444} .tag{font-size:12px;padding:1px 6px;border-radius:8px;background:#ddd}
+pre{background:#f6f8fa;padding:8px;overflow:auto;font-size:13px} table{border-collapse:collapse} td,th{border:1px solid #ddd;padding:3px 8px;font-size:13px}
+.pass{color:#0a7d2c}.fail{color:#b00020}
+</style></head><body>
+<h1>Form autofill failure lab</h1>
+<p class="sub">Autofill breaks when one form words a field differently. Pick a form, fill it with the old matcher (v1) and the new one (v2), read why each field failed, add a rule, and re-run the regression cases. A job-feed pipeline with stage timings sits at the bottom.</p>
+
+<h3>1. Pick a form and a matcher</h3>
+<div class="row" id="forms"></div>
+<div class="row"><span>Matcher:</span><button id="m1">v1 exact match</button><button id="m2" class="on">v2 normalised + synonyms</button>
+<span id="rate"></span></div>
+<div id="out"></div>
+
+<h3>2. Fix an underlying failure</h3>
+<p class="sub">On the "Terse labels" form, <b>Current city</b> is not filled by v2. Add the rule below, then re-fill and run the regression.</p>
+<div class="row"><select id="rkey"></select><input id="rphrase" value="Current city" size="24"><button id="radd">Add rule</button><span id="rmsg"></span></div>
+
+<h3>3. Regression cases</h3>
+<div class="row"><button id="reg">Run regression</button><span id="regsum"></span></div>
+<div id="regout"></div>
+
+<h3>4. Job-feed pipeline (fetch, normalise, dedupe) with stage timings</h3>
+<div class="row"><button id="pipe">Run pipeline</button><span id="pipesum"></span></div>
+<pre id="pipeout"></pre>
+<p class="sub">Feedback: use "wrong fill" on any filled row; the count appears in <code>/api/metrics</code>. The same synonym table drives the browser extension in <code>extension/</code>.</p>
+<script>
+let form="plain",matcher="v2";
+const $=id=>document.getElementById(id), j=(u,b)=>fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+async function init(){
+  const d=await j("/api/forms");
+  $("forms").innerHTML="";
+  for(const [k,t] of Object.entries(d.forms)){const b=document.createElement("button");b.textContent=t;b.dataset.f=k;b.onclick=()=>{form=k;fill()};$("forms").append(b)}
+  const rs=await j("/api/ruleset");$("rkey").innerHTML=Object.keys(rs.synonyms).map(k=>`<option>${k}</option>`).join("");$("rkey").value="city";
+  fill();
+}
+async function fill(){
+  document.querySelectorAll("#forms button").forEach(b=>b.classList.toggle("on",b.dataset.f===form));
+  $("m1").classList.toggle("on",matcher==="v1");$("m2").classList.toggle("on",matcher==="v2");
+  const d=await j("/api/fill",{form_id:form,matcher});
+  $("rate").textContent=`fill rate ${Math.round(d.fill_rate*100)}%`+(d.wrong.length?` · ${d.wrong.length} wrong`:"");
+  $("out").innerHTML=d.results.map((r,i)=>{
+    const f=d.form.fields[i],lab=f.label||f.placeholder||f.aria||f.name||"(no label)";
+    const cls=r.status==="filled"?(r.correct?"ok":"wrong"):r.status==="skipped"?"skip":"bad";
+    const fb=r.status==="filled"?` <button data-fb="${r.id}">wrong fill</button>`:"";
+    return `<div class="f ${cls}"><b>${lab}</b><input value="${r.value}" readonly><div class="why"><span class="tag">${r.status}</span> ${r.key?`→ ${r.key} `:""}${r.why}${fb}</div></div>`}).join("");
+  document.querySelectorAll("[data-fb]").forEach(b=>b.onclick=async()=>{const m=await j("/api/feedback",{form_id:form,field_id:b.dataset.fb});b.textContent=`sent (${m.count})`});
+}
+$("m1").onclick=()=>{matcher="v1";fill()};$("m2").onclick=()=>{matcher="v2";fill()};
+$("radd").onclick=async()=>{await j("/api/rules",{key:$("rkey").value,phrase:$("rphrase").value});$("rmsg").textContent="rule added";fill()};
+$("reg").onclick=async()=>{const d=await j("/api/regression");
+  $("regsum").innerHTML=d.all_v2_pass?'<b class="pass">all v2 cases pass</b>':'<b class="fail">v2 has failing cases</b>';
+  $("regout").innerHTML="<table><tr><th>form</th><th>matcher</th><th>expected fills</th><th>correct</th><th>wrong</th><th>result</th></tr>"+
+   d.rows.map(r=>`<tr><td>${r.form}</td><td>${r.matcher}</td><td>${r.expected_fills}</td><td>${r.correct_fills}</td><td>${r.wrong_fills}</td><td class="${r.pass?"pass":"fail"}">${r.pass?"pass":"fail"}</td></tr>`).join("")+"</table>"};
+$("pipe").onclick=async()=>{const d=await j("/api/pipeline");
+  $("pipesum").textContent=`${d.in} listings in, ${d.out} unique out (${d.dropped_duplicates} duplicates dropped)`;
+  $("pipeout").textContent=JSON.stringify({stage_ms:d.stage_ms,jobs:d.jobs},null,1)};
+init();
+</script></body></html>

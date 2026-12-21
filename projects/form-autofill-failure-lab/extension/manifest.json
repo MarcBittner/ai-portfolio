@@ -1,0 +1,3 @@
+{"manifest_version":3,"name":"Autofill lab content script","version":"0.1.0",
+ "permissions":["storage"],"host_permissions":["http://*/*","https://*/*"],
+ "content_scripts":[{"matches":["http://*/*","https://*/*"],"js":["content.js"],"run_at":"document_idle"}]}
