@@ -4733,5 +4733,10 @@
     "name": "sensor-telemetry-platform",
     "tag": "A working cloud platform for connected environmental field stations: CO₂, CH₄, N₂O, air temperature, soil moisture and PAR readings arrive from 24 simulated stations over ten days.",
     "url": "https://sensor-telemetry-platform-demo.tanglement.ai"
+  },
+  {
+    "name": "writepath-cutover-ml-shadow",
+    "tag": "A platform rebuild keeps large customers live: an invoice write path moves from a monolith to a service by dual write and staged traffic, a rule engine is replaced by a model run in shadow behind accuracy, drift, latency and cost gates, and every squad is held to one reference pattern.",
+    "url": "https://writepath-cutover-ml-shadow-demo.tanglement.ai"
   }
 ]
