@@ -5173,5 +5173,10 @@
     "name": "health-system-agent-integration-desk",
     "tag": "A working session for putting an AI agent into a health system. It reads the EHR, claims, specialty pharmacy and CRM, says why each specialty refill is stuck, and proposes fixes a named person must approve.",
     "url": "https://health-system-agent-integration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "member-protection-mobile-service",
+    "tag": "Executives turn up on people-search sites and breach lists. A phone-sized app where a member scans their exposure, with cached and fault-tolerant source checks, and every real listing becomes one masked case.",
+    "url": "https://member-protection-mobile-service-demo.tanglement.ai"
   }
 ]
