@@ -83,3 +83,11 @@ test("a handyman sees only their own jobs and the ready queue", () => {
   const ids = (call(d, "GET", "/api/jobs", "hal.handy").body as { id: string }[]).map((j) => j.id);
   assert.deepEqual(ids, ["J-1001", "J-1003", "J-1006"]);
 });
+
+test("reset restores the seed data", () => {
+  const d = new Desk();
+  move(d, "J-1005", "hank.handy", { to: "done", why: "Two coats, cleaned up." });
+  d.handle({ method: "POST", path: "/api/reset", query: {}, headers: {}, body: undefined });
+  assert.equal(d.jobs.get("J-1005")!.status, "in_progress");
+  assert.equal(d.trace.filter((t) => t.path !== "/api/reset").length, 0);
+});

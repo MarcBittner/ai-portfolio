@@ -63,6 +63,13 @@ export class Desk {
       const token = issue(sub, this.now());
       return token ? ok({ token, user: USERS[sub], expiresInSec: 900 }) : fail(401, "unknown user");
     }
+    if (method === "POST" && path === "/api/reset") {
+      this.jobs = new Map(seedJobs().map((j) => [j.id, j]));
+      this.idem.clear();
+      this.trace = [];
+      this.seq = 1100;
+      return ok({ status: "reset" });
+    }
     if (!path.startsWith("/api/")) return fail(404, "not found");
     if (!who) return fail(401, "missing or expired token");
 

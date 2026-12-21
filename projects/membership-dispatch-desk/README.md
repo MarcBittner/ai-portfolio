@@ -25,6 +25,7 @@ All data is invented. State lives in memory and resets when the service restarts
 - **TypeScript REST API:** `GET/POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/transition`, `POST /api/token`, `GET /api/trace`, `GET /api/meta`. Input is validated and errors carry a plain reason.
 - **Ownership as a rule:** the whole decision table is one function, `mayMove` in `src/jobs.ts`, with a test for each rule in `test/api.test.ts`.
 - **Safe retries:** job intake is idempotent, so a double tap on a phone cannot create a second visit.
+- **Repeatable demo:** "Reset demo data" (or guided step 1) restores the seed jobs, so every visitor starts from the same state.
 - **Debuggable:** every call lands in the trace with user, status, time and refusal reason.
 
 ## Technical details

@@ -63,13 +63,19 @@ function App() {
   }
 
   const walk: { label: string; run: () => Promise<void> }[] = [
-    { label: "Mia (member) asks for help with a vague problem: it is held for scoping, not guessed at", run: async () => { const t = await signIn("mia.member"); await create(t); } },
+    { label: "Mia (member) asks for help with a vague problem: it is held for scoping, not guessed at", run: async () => { await fetch("/api/reset", { method: "POST" }); setPick({}); const t = await signIn("mia.member"); await create(t); } },
     { label: "Dan (dispatcher) tries to assign the 6-hour deck job: refused, beyond a standard visit", run: async () => { const t = await signIn("dan.dispatch"); await move("J-1003", "assigned", { handyman: "hal.handy" }, t); } },
     { label: "Dan assigns the faucet job to Hank, who already has two active jobs: allowed, and Hank is now at the limit", run: async () => { await move("J-1001", "assigned", { handyman: "hank.handy" }); } },
     { label: "Dan tries to give Hank one more ready job: refused, three active jobs is the cap", run: async () => { await move("J-1006", "assigned", { handyman: "hank.handy" }); } },
     { label: "Hal (handyman) tries to close Hank's painting job: refused, only the owner can", run: async () => { const t = await signIn("hal.handy"); await move("J-1005", "done", { why: "looks fine" }, t); } },
     { label: "Hank closes his painting job with a completion note", run: async () => { const t = await signIn("hank.handy"); await move("J-1005", "done", { why: "Two coats applied, cleaned up, member signed off." }, t); } },
   ];
+
+  async function reset() {
+    await fetch("/api/reset", { method: "POST" });
+    setStep(0); setPick({}); setMsg({ kind: "info", text: "Demo data reset." });
+    await refresh();
+  }
 
   async function runStep() {
     const s = walk[step];
@@ -94,7 +100,7 @@ function App() {
       <h1>Membership dispatch desk</h1>
       <p className="lead">Home-repair jobs for members, each with exactly one owner. Vague requests wait for scoping, long jobs need an ops lead, a handyman is capped at {meta?.maxActive ?? 3} active jobs, and only the owner can start or close a job.</p>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-      <Card title="Guided path" aside={<Button onClick={runStep} disabled={step >= walk.length}>{step >= walk.length ? "Done" : `Run step ${step + 1}`}</Button>}>
+      <Card title="Guided path" aside={<span><Button onClick={reset}>Reset demo data</Button><Button onClick={runStep} disabled={step >= walk.length}>{step >= walk.length ? "Done" : `Run step ${step + 1}`}</Button></span>}>
         <ol className="steps">{walk.map((s, i) => <li key={i} className={i < step ? "done" : i === step ? "now" : ""}>{s.label}</li>)}</ol>
       </Card>
       <Card title="Sign in as">
