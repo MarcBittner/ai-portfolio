@@ -5433,5 +5433,10 @@
     "name": "storefront-graphql-slo-lab",
     "tag": "A retail storefront GraphQL layer over six upstream services: self-service returns and order changes, a model-built shopping list and a Pro account dashboard, with SLOs, error budget, circuit breakers, burn-rate alerts, phased feature rollouts and fault injection you can run.",
     "url": "https://storefront-graphql-slo-lab-demo.tanglement.ai"
+  },
+  {
+    "name": "finishing-cell-recipe-promoter",
+    "tag": "A robotic sanding cell is tuned on a customer's floor. This tool turns operator remarks into defined problems, judges site tuning runs against an acceptance standard and promotes repeated site fixes to the platform recipe.",
+    "url": "https://finishing-cell-recipe-promoter-demo.tanglement.ai"
   }
 ]

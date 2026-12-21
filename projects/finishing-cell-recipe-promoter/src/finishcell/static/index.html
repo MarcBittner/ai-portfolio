@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finishing cell recipe promoter</title>
+<style>body{font:15px/1.5 system-ui;max-width:920px;margin:2rem auto;padding:0 1rem;color:#1b1f24}h1{font-size:1.5rem}h2{margin-top:2rem;font-size:1.15rem}
+button{padding:.45rem .9rem;font:inherit;cursor:pointer}table{border-collapse:collapse;width:100%;margin:.6rem 0}td,th{border-bottom:1px solid #ddd;padding:.35rem .5rem;text-align:left;vertical-align:top}
+.pass,.promote,.ready{color:#0a7a2f;font-weight:600}.fail,.diverge{color:#b3261e;font-weight:600}.insufficient,.stay_local,.measure_first,.split_first{color:#8a5a00;font-weight:600}
+textarea,input{width:100%;font:inherit;padding:.4rem;box-sizing:border-box}small{color:#555}</style></head><body>
+<h1>Finishing cell recipe promoter</h1>
+<p>A robotic sanding cell is tuned on a customer's floor. This page shows how a floor complaint becomes a defined problem, how a site's tuning runs are judged against an acceptance standard, and when a site fix becomes a platform setting. All sites and numbers are invented.</p>
+<h2>1. What the floor said</h2>
+<button id="b1">Define the 7 floor notes</button><div id="o1"></div>
+<p><small>Try your own note:</small></p><textarea id="t" rows="2">Housings come out rough, 2.3 Ra on the gauge and 5 hours a week of hand rework.</textarea>
+<button id="b1b">Define it</button><div id="o1b"></div>
+<h2>2. Did the tuning run meet the acceptance standard?</h2>
+<button id="b2">Check the 6 site runs</button><div id="o2"></div>
+<p><small>Platform recipe on aluminum castings, limit 1.6 Ra, 5 parts minimum. Type Ra readings:</small></p>
+<input id="ra" value="1.4, 1.5, 1.3, 1.7, 1.4"><button id="b2b">Judge these parts</button><div id="o2b"></div>
+<h2>3. What goes back into the platform</h2>
+<button id="b3">Decide what to promote</button><div id="o3"></div>
+<script>
+const $=id=>document.getElementById(id),j=async(u,o)=>(await fetch(u,o)).json(),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+$('b1').onclick=async()=>{const r=await j('/api/notes');$('o1').innerHTML='<table><tr><th>Site</th><th>They said</th><th>Defined as</th></tr>'+r.map(n=>`<tr><td>${esc(n.site)}<br><small>${esc(n.who)}</small></td><td>${esc(n.text)}</td><td><span class="${n.defined.status}">${n.defined.status.replace('_',' ')}</span> ${esc(n.defined.class||'')}<br><small>${esc(n.defined.next)}</small></td></tr>`).join('')+'</table>'};
+$('b1b').onclick=async()=>{const d=await post('/api/note',{text:$('t').value});$('o1b').innerHTML=d.detail?'Write at least 10 characters.':`<span class="${d.status}">${d.status.replace('_',' ')}</span> ${esc(d.class||'')}: ${esc(d.next)}`};
+$('b2').onclick=async()=>{const r=await j('/api/runs');$('o2').innerHTML='<table><tr><th>Site / run</th><th>Change from platform</th><th>Verdict</th></tr>'+r.map(x=>`<tr><td>${esc(x.site)}<br><small>${esc(x.label)}</small></td><td>${esc(JSON.stringify(x.delta))}</td><td><span class="${x.result.verdict}">${x.result.verdict}</span><br><small>${esc(x.result.reason)}</small></td></tr>`).join('')+'</table>'};
+$('b2b').onclick=async()=>{const ra=$('ra').value.split(/[ ,]+/).map(Number).filter(x=>!isNaN(x)&&x>0);const d=await post('/api/tune',{material:'aluminum-casting',ra});$('o2b').innerHTML=`<span class="${d.verdict}">${d.verdict}</span>: ${esc(d.reason)}`};
+$('b3').onclick=async()=>{const r=await j('/api/promotion');$('o3').innerHTML='<table><tr><th>Material / setting</th><th>Decision</th><th>Why</th></tr>'+r.decisions.map(d=>`<tr><td>${esc(d.material)} ${esc(d.param||'')}<br><small>platform today ${esc(d.platform_today??'')}${d.median?', sites say '+d.median:''}</small></td><td><span class="${d.decision}">${d.decision.replace('_',' ')}</span><br><small>${esc(d.sites.join(', '))}</small></td><td>${esc(d.why)}</td></tr>`).join('')+'</table>'};
+</script></body></html>

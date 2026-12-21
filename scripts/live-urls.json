@@ -1064,5 +1064,6 @@
  "device-identity-edge-lab": "https://device-identity-edge-lab-demo.tanglement.ai",
  "identity-access-posture-review": "https://identity-access-posture-review-demo.tanglement.ai",
  "lab-notebook-record-api": "https://lab-notebook-record-api-demo.tanglement.ai",
- "storefront-graphql-slo-lab": "https://storefront-graphql-slo-lab-demo.tanglement.ai"
+ "storefront-graphql-slo-lab": "https://storefront-graphql-slo-lab-demo.tanglement.ai",
+ "finishing-cell-recipe-promoter": "https://finishing-cell-recipe-promoter-demo.tanglement.ai"
 }
