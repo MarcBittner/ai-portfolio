@@ -4718,5 +4718,10 @@
     "name": "toolchain-sre-estate-desk",
     "tag": "SRE desk for an enterprise developer-tool estate: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, a worked incident with a drafted blameless postmortem, and migration waves gated on those budgets.",
     "url": "https://toolchain-sre-estate-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "aws-platform-options-desk",
+    "tag": "A desk for the decisions a lead cloud architect has to defend: where a new service should run, how teams get generative AI, how accounts are governed.",
+    "url": "https://aws-platform-options-desk.demo.tanglement.ai"
   }
 ]
