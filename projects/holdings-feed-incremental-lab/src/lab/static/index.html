@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holdings feed incremental lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:20px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px}
+.sub{color:#556;margin-bottom:14px}
+button{font:inherit;padding:7px 14px;margin:0 6px 6px 0;border:1px solid #2b5cab;background:#2b5cab;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5cab}button:disabled{opacity:.45;cursor:default}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #d5dbe3;padding:4px 8px;text-align:left}th{background:#eef2f7}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e6edf7}
+.bad{background:#fde7e7}.ok{background:#e4f5e8}
+.card{border:1px solid #d5dbe3;border-radius:8px;padding:10px 14px;margin:8px 0;background:#fafbfd}
+.steps li{margin:3px 0}
+</style></head><body>
+<h1>Holdings feed incremental lab</h1>
+<div class="sub">Daily custodian position feeds land in a raw layer, pass data-quality gates, merge incrementally into a curated layer, and publish only the changed rows downstream. Everything below is a real DuckDB pipeline running on synthetic data.</div>
+<div class="card"><b>Try it, about three minutes</b>
+<ol class="steps">
+<li>Load batch 1, then batch 2: watch rows go to quarantine with the rule that stopped them, and see the duplicate row collapse.</li>
+<li>Load batch 3, then replay batch 2: the replay inserts and updates nothing and adds no downstream rows.</li>
+<li>Click a quarantined or changed row to see its lineage. Then run the pipeline review for the full-versus-incremental comparison.</li></ol></div>
+<div>
+<button id="b1" data-n="1">Load batch 1</button><button id="b2" data-n="2">Load batch 2</button><button id="b3" data-n="3">Load batch 3</button>
+<button id="rp" class="alt">Replay batch 2</button><button id="rv" class="alt">Pipeline review</button><button id="rs" class="alt">Reset</button>
+</div>
+<div id="summary" class="sub"></div>
+<h2>Run log</h2><table id="runs"></table>
+<h2>Quarantine (rows that failed a gate)</h2><table id="quar"></table>
+<h2>Downstream changes (only what changed)</h2><table id="gold"></table>
+<h2>Lineage</h2><div id="lin" class="sub">Click a row above.</div>
+<h2>Pipeline review</h2><div id="rev" class="sub">Run the review to compare full refresh with incremental load.</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function table(el,cols,rows,click){
+  el.innerHTML="<tr>"+cols.map(c=>"<th>"+c+"</th>").join("")+"</tr>"+
+  (rows.length?rows.map((r,i)=>"<tr data-i='"+i+"' style='cursor:"+(click?"pointer":"default")+"'>"+cols.map(c=>"<td>"+esc(r[c])+"</td>").join("")+"</tr>").join(""):"<tr><td colspan='"+cols.length+"'>none yet</td></tr>");
+  if(click)el.querySelectorAll("tr[data-i]").forEach(tr=>tr.onclick=()=>click(rows[+tr.dataset.i]));
+}
+async function lineage(r){
+  const d=await (await fetch("/api/lineage?portfolio="+r.portfolio+"&security_id="+r.security_id)).json();
+  const f=(n,a)=>"<b>"+n+"</b>: "+(a.length?a.map(x=>esc(JSON.stringify(x))).join("; "):"none");
+  $("lin").innerHTML="<div class='card'><b>"+esc(r.portfolio)+" / "+esc(r.security_id)+"</b><br>"+
+   f("raw",d.bronze)+"<br>"+f("quarantine",d.quarantine)+"<br>"+f("curated",d.silver)+"<br>"+f("downstream",d.gold)+"</div>";
+}
+async function refresh(){
+  const s=await (await fetch("/api/state")).json();
+  $("summary").textContent="Raw rows "+s.bronze_rows+" · curated rows "+s.silver_rows+" · quarantined "+s.quarantine.length+" · next batch "+(s.next_batch??"none");
+  table($("runs"),["batch","status","rows_in","rows_quarantined","duplicates","inserted","updated","unchanged","scanned","gold_rows"],s.runs);
+  table($("quar"),["batch","rule","portfolio","security_id","detail"],s.quarantine,lineage);
+  table($("gold"),["batch","portfolio","security_id","change","market_value","prior_value"],s.gold,lineage);
+  for(const n of [1,2,3])$("b"+n).disabled=s.applied.includes(n);
+}
+document.querySelectorAll("button[data-n]").forEach(b=>b.onclick=async()=>{await fetch("/api/batch/"+b.dataset.n,{method:"POST"});refresh()});
+$("rp").onclick=async()=>{await fetch("/api/batch/2",{method:"POST"});refresh()};
+$("rs").onclick=async()=>{await fetch("/api/reset",{method:"POST"});$("lin").textContent="Click a row above.";refresh()};
+$("rv").onclick=async()=>{
+  const r=await (await fetch("/api/review")).json();
+  $("rev").innerHTML="<div class='card'>Same curated result either way: <span class='tag "+(r.same_result?"ok":"bad")+"'>"+(r.same_result?"yes":"NO")+"</span><br>"+
+   "Rows scanned, three batches: full refresh <b>"+r.full.scanned_total+"</b> ("+r.full.per_batch.join(" + ")+") versus incremental <b>"+r.incremental.scanned_total+"</b> ("+r.incremental.per_batch.join(" + ")+") — "+r.saving_pct+"% fewer, and the gap grows with history.<ul>"+
+   r.recommendations.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul></div>";
+};
+refresh();
+</script></body></html>
