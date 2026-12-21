@@ -30,7 +30,7 @@ label{margin-right:12px;white-space:nowrap}
 
 <h2>2. What the guards buy: three pipelines on 24 labelled requests</h2>
 <div class="card"><p>The same prompt (v2) and the same injected faults (about a third of primary calls return prose around the JSON, a wrong category word, truncated output, an employee that does not exist, or a timeout).</p>
-<button id="sweep">Run all three</button> <label><input type="checkbox" id="sweepoutage"> primary model is down</label>
+<button id="sweep">Run all three, normal and with the primary down</button>
 <div id="sweepout"></div></div>
 
 <h2>3. Change a prompt, run the gate</h2>
@@ -63,9 +63,10 @@ $('go').onclick=async()=>{const r=await j('/api/run',{text:$('text').value,...se
  `<table><tr><th>Step</th><th>Status</th><th>ms</th><th>Detail</th></tr>${r.spans.map(s=>`<tr><td>${esc(s.step)}</td><td class="${s.status=='ok'?'ok':s.status=='rejected'||s.status=='timeout'?'bad':'warn'}">${s.status}</td><td>${s.ms}</td><td>${esc(s.detail)}</td></tr>`).join('')}</table>`};
 function metrics(rows){const k=[['valid_rate','Valid tickets',pct],['accuracy','Fully correct',pct],['category_acc','Category right',pct],['mean_attempts','Model calls per request',x=>x],['fallback_share','Served by fallback',pct],['rejected','Requests with no ticket',x=>x],['p95_ms','p95 latency (ms)',x=>x],['cost_per_1k','Cost per 1k requests ($)',x=>x]];
  return `<table><tr><th></th>${rows.map(r=>`<th>${esc(r.label)}</th>`).join('')}</tr>${k.map(([f,n,fm])=>`<tr><td>${n}</td>${rows.map(r=>`<td>${fm(r.m[f])}</td>`).join('')}</tr>`).join('')}</table>`}
-$('sweep').onclick=async()=>{const o=$('sweepoutage').checked;const out=[];
- for(const p of ['naive','validated','resilient'])out.push({label:p,m:await j('/api/eval',setup('v2',p,o))});
- $('sweepout').innerHTML=metrics(out)+`<p class="chips">naive: strict parse, no validation, no retry · validated: lenient parse, schema and directory checks, 2 retries with a repair prompt · resilient: adds the fallback model and the circuit breaker</p>`};
+$('sweep').onclick=async()=>{let h='';
+ for(const o of [false,true]){const out=[];for(const p of ['naive','validated','resilient'])out.push({label:p,m:await j('/api/eval',setup('v2',p,o))});
+  h+=`<h3>${o?'Primary model down for the whole run':'Normal day (about a third of primary calls misbehave)'}</h3>`+metrics(out)}
+ $('sweepout').innerHTML=h+`<p class="chips">naive: strict parse, no validation, no retry · validated: lenient parse, schema and directory checks, 2 retries with a repair prompt · resilient: adds the fallback model and the circuit breaker</p>`};
 let edited=null;
 $('editbtn').onclick=()=>{const t=$('prompttext');t.style.display='block';t.value=ST.prompts[$('cand').value].text;edited=true};
 $('gatebtn').onclick=async()=>{const c={preset:'resilient',...(edited&&$('prompttext').value?{prompt_text:$('prompttext').value}:{prompt_version:$('cand').value})};
