@@ -5328,5 +5328,10 @@
     "name": "snowflake-platform-ops-desk",
     "tag": "A Snowflake platform has three recurring jobs: keep the account safe and cheap, keep replicated data correct, and keep risky changes from merging.",
     "url": "https://snowflake-platform-ops-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "engineering-team-rhythm-desk",
+    "tag": "A new engineering manager's first month on one page: how the team works today and which changes the CTO and area leads have agreed, who is overdue a one-on-one, and whether the plan is one the team can trust.",
+    "url": "https://engineering-team-rhythm-desk-demo.tanglement.ai"
   }
 ]

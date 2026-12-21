@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering team rhythm desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#1f3a5f;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1000px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid #b8c2d0;background:#fff;border-radius:6px;padding:8px 12px;cursor:pointer;font:inherit}
+.tabs button.on{background:#1f3a5f;color:#fff;border-color:#1f3a5f}
+section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{margin:0 0 2px;font-size:17px}.duty{color:#5a6678;font-size:13px;margin-bottom:6px}
+.head{font-weight:600;margin:6px 0 10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eef0f4;vertical-align:top}th{font-size:12px;color:#5a6678}
+.ok{color:#17703a}.bad{color:#b3261e}.warn{color:#8a5a00}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#e8ecf2}
+.pill.agreed,.pill.keep{background:#d8f0e0;color:#17703a}.pill.change{background:#fde7c8;color:#8a5a00}.pill.unknown{background:#e3e3e3}.pill.needs{background:#fbdcda;color:#b3261e}
+button.act{border:1px solid #1f3a5f;background:#fff;color:#1f3a5f;border-radius:5px;padding:2px 8px;cursor:pointer;font:inherit;font-size:13px}
+.bars{display:flex;gap:10px;align-items:flex-end;height:150px;margin:10px 0}.bar{flex:1;text-align:center;font-size:12px}.bar i{display:inline-block;vertical-align:bottom;background:#9fb3cf;width:30%;margin:0 2px}.bar i.d{background:#1f3a5f}
+.note{font-size:13px;color:#5a6678}
+</style></head><body>
+<header><h1>Engineering team rhythm desk</h1><p>How the team works, who has had a one-on-one, and whether the plan holds. All data is fictional.</p></header>
+<main>
+<p class="note">Try this: pick a team below. In <b>Long-tenured team</b>, sign off the support change as the CTO and then as Dana, mark Omar's one-on-one as held, and read why the plan is not trusted.</p>
+<div class="tabs" id="tabs"></div>
+<div id="out"></div>
+<p><button class="act" id="reset">Reset this team</button></p>
+</main>
+<script>
+let cur=null;
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,body){const r=await fetch(p,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{method:"POST"});return r.json()}
+async function load(id){cur=id;const r=await (await fetch("/api/teams/"+id)).json();render(r);document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.id===id))}
+function render(r){
+ const hw=r.how_we_work,pp=r.people,pl=r.planning;
+ let h=`<p class="note"><b>${esc(r.title)}.</b> ${esc(r.blurb)} As of ${r.as_of}.</p>`;
+ h+=`<section id="s1"><h2>1. How the team works today, and what is agreed</h2><div class="duty">Practices observed, and the changes the CTO and the area lead have both signed.</div><div class="head ${hw.verdict==='ready'?'ok':'warn'}">${esc(hw.headline)}</div>
+ <table><tr><th>Area</th><th>Practice</th><th>Verdict</th><th>Evidence</th></tr>${hw.practices.map(p=>`<tr><td>${p.area}</td><td>${esc(p.name)}</td><td><span class="pill ${p.verdict}">${p.verdict}</span></td><td>${esc(p.evidence)}</td></tr>`).join("")}</table>
+ <table style="margin-top:12px"><tr><th>Proposed change</th><th>Area</th><th>Signed by</th><th>Status</th><th></th></tr>${hw.rows.map(x=>`<tr><td>${esc(x.change)}<div class="note">${esc(x.why)} ${x.notes.map(esc).join(" ")}</div></td><td>${x.area}</td><td>${x.have.join(", ")||"nobody"}</td><td><span class="pill ${x.status==='agreed'?'agreed':'needs'}">${x.status}</span></td><td>${x.missing.map(m=>`<button class="act" data-sign="${x.id}" data-who="${esc(m)}">Sign as ${esc(m)}</button>`).join(" ")}</td></tr>`).join("")}</table></section>`;
+ h+=`<section id="s2"><h2>2. One-on-ones and expectations</h2><div class="duty">Everyone should have a one-on-one at least every ${pp.cadence} days and written expectations.</div><div class="head ${pp.overdue?'bad':'ok'}">${esc(pp.headline)}</div>
+ <table><tr><th>Person</th><th>Area</th><th>Last one-on-one</th><th>Days ago</th><th>Expectations</th><th></th></tr>${pp.rows.map(m=>`<tr><td>${m.name}${m.lead?' <span class="pill">area lead</span>':''}</td><td>${m.area}</td><td>${m.last}</td><td class="${m.overdue?'bad':'ok'}">${m.days}${m.overdue?' overdue':''}</td><td>${m.expectations?'written':'<span class="bad">missing</span>'}</td><td>${m.overdue?`<button class="act" data-held="${esc(m.name)}">Mark held</button>`:''}</td></tr>`).join("")}</table></section>`;
+ h+=`<section id="s3"><h2>3. Planning cadence and trust in the plan</h2><div class="duty">Committed against delivered over the last six cycles, then the next plan against capacity.</div><div class="head ${pl.trusted?'ok':'bad'}">${esc(pl.headline)}</div>
+ <div class="bars">${pl.cycles.map(c=>`<div class="bar"><i style="height:${c.committed*1.5}px"></i><i class="d" style="height:${c.delivered*1.5}px"></i>cycle ${c.n}<br>${c.delivered}/${c.committed}</div>`).join("")}</div>
+ <p class="note">Light bar: committed. Dark bar: delivered. Median delivered: ${pl.median_delivered_pct}%. Capacity ${pl.capacity}, next plan ${pl.planned}. Days between planning sessions: ${pl.gaps.join(", ")}.</p>
+ ${pl.reasons.map(x=>`<p class="bad">${esc(x)}</p>`).join("")}<p><b>${esc(pl.advice)}</b></p></section>`;
+ $("#out").innerHTML=h;
+ document.querySelectorAll("[data-sign]").forEach(b=>b.onclick=async()=>{const x=await api(`/api/teams/${cur}/sign`,{priority:b.dataset.sign,who:b.dataset.who});render(x)});
+ document.querySelectorAll("[data-held]").forEach(b=>b.onclick=async()=>{render(await api(`/api/teams/${cur}/one-on-one`,{name:b.dataset.held}))});
+}
+$("#reset").onclick=async()=>render(await api(`/api/teams/${cur}/reset`));
+fetch("/api/teams").then(r=>r.json()).then(ts=>{$("#tabs").innerHTML=ts.map(t=>`<button data-id="${t.id}">${esc(t.title)}</button>`).join("");document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>load(b.dataset.id));load(ts[0].id)});
+</script></body></html>
