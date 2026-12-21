@@ -5583,5 +5583,10 @@
     "name": "tenant-agent-harness",
     "tag": "A tool-using AI agent that serves several customers from one code base, and runs either as a shared service or inside a single customer's network.",
     "url": "https://tenant-agent-harness.demo.tanglement.ai"
+  },
+  {
+    "name": "integration-delivery-sprint-board",
+    "tag": "One technical lead's view of an integration four teams must land together: a readiness check across teams, mentoring notes on a developer's change, and a sprint board whose gates need contract, tests, alert and rollback.",
+    "url": "https://integration-delivery-sprint-board-demo.tanglement.ai"
   }
 ]
