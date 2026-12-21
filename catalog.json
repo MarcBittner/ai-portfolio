@@ -5358,5 +5358,10 @@
     "name": "design-doc-pr-review-desk",
     "tag": "Review each pull request next to the design doc it implements: risky lines are outlined with the reason, so junior engineers learn from every comment.",
     "url": "https://design-doc-pr-review-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "payroll-batch-ledger-guard",
+    "tag": "A payroll payment backend where a wrong cent is an incident. It checks an ACH credit file before anything is written, accepts a batch once however often the client retries, keeps a double-entry ledger through settlement and returns, and runs invariant checks that are shown failing on deliberately broken copies.",
+    "url": "https://payroll-batch-ledger-guard-demo.tanglement.ai"
   }
 ]
