@@ -31,10 +31,12 @@ def chat(system: str, prompt: str, visitor: str = "", max_tokens: int = 160) -> 
         return None
     req = urllib.request.Request(
         base + "/v1/chat/completions",
-        data=json.dumps({
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-            "max_tokens": max_tokens,
-        }).encode(),
+        data=json.dumps(
+            {
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                "max_tokens": max_tokens,
+            }
+        ).encode(),
         headers={"content-type": "application/json", "x-visitor-id": visitor},
     )
     d = None
