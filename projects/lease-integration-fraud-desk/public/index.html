@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lease integration and fraud desk</title>
+<style>
+:root{--bg:#0f1216;--card:#171c22;--line:#2a323c;--txt:#e6e9ee;--dim:#8d99a8;--red:#ff6b6b;--green:#4cd08a;--amber:#f0b64a;--blue:#6ea8ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:20px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:15px;margin:0 0 8px}.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:14px;overflow:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+button{background:#232b35;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer;font:inherit}
+button.go{background:var(--blue);color:#08101c;border:0;font-weight:600}button:disabled{opacity:.5}
+pre{background:#0b0e12;border-radius:8px;padding:10px;font:12px/1.45 ui-monospace,monospace;overflow:auto;max-height:260px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;border-top:1px solid var(--line);vertical-align:top}
+.hold,.dead_letter,.bad{color:var(--red)}.clear,.accepted,.ok{color:var(--green)}.review,.duplicate{color:var(--amber)}
+.tag{border:1px solid var(--line);border-radius:20px;padding:1px 8px;font-size:12px}
+</style></head><body><main>
+<h1>Lease integration and fraud desk</h1>
+<div class="dim">Three property-management feeds with three different shapes land in one PostgreSQL schema. Intake is idempotent, bad payloads are kept, and every application gets document checks a reviewer can read. The last panel is the view a team lead needs: feed health, and the Kubernetes setup it runs on.</div>
+<div class="card"><h2>1 · Deliver events from the three feeds</h2><div class="dim">Each row is one vendor delivery. Press Send on each, or send them all, then send the first one again.</div>
+<div style="margin:8px 0"><button class="go" id="all">Send all 8</button> <button id="reset">Reset database</button></div><div id="batch"></div></div>
+<div class="grid">
+<div class="card"><h2>2 · Fraud review queue (highest score first)</h2><div id="queue" class="dim">Nothing delivered yet.</div><div id="note"></div></div>
+<div class="card"><h2>Dead letters (kept, not lost)</h2><div id="dead" class="dim">None.</div></div>
+</div>
+<div class="card"><h2>3 · Delivery view: feed health</h2><div id="health"></div></div>
+<div class="card"><h2>4 · Platform on Kubernetes (AWS EKS)</h2><div class="dim">The manifest is checked by code, and capacity is computed from the autoscaler bounds. The 40 events a second per pod is an assumption stated in code, not a measurement.</div>
+<div style="margin:8px 0">Incoming events per second: <input id="rate" type="range" min="0" max="1000" value="20" aria-label="Events per second"> <b id="rv">20</b></div>
+<div id="cap"></div><div id="checks"></div><details><summary>k8s/platform.yaml</summary><pre id="yaml"></pre></details></div>
+<p class="dim">Fictional applicants, properties and feeds. Payloads you send are parsed and stored in an in-memory PostgreSQL, never executed.</p>
+</main><script>
+const $=s=>document.querySelector(s);
+const el=(t,x,c)=>{const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n};
+const table=(head,rows)=>{const t=el("table"),h=t.insertRow();head.forEach(x=>h.append(el("th",x)));rows.forEach(r=>{const tr=t.insertRow();r.forEach(c=>{const td=tr.insertCell();c instanceof Node?td.append(c):td.textContent=c})});return t};
+const api=async(p,body)=>{const r=await fetch(p,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(d.error);return d};
+let batch=[];const sent={};
+async function drawBatch(){const rows=batch.map((b,i)=>{const bt=el("button","Send");bt.dataset.i=i;bt.onclick=()=>send(i);const o=el("span",sent[i]?sent[i].outcome.replace("_"," "):"",sent[i]?sent[i].outcome:"");o.id="out"+i;return[String(i+1),b.source,b.label,b.note,bt,o]});$("#batch").replaceChildren(table(["#","Feed","Delivery","What it shows","",""],rows))}
+async function send(i){const r=await api("/api/deliver",{index:i});sent[i]=r;await drawBatch();await refresh()}
+async function refresh(){const s=await api("/api/state");
+ $("#queue").replaceChildren(s.queue.length?table(["Applicant","Feed","Score","Verdict","Why",""],s.queue.map(q=>{const b=el("button","Reviewer note");b.onclick=()=>note(q.id);return[q.applicant,q.source,String(q.score),el("span",q.verdict,q.verdict),q.flags.map(f=>f.rule).join(", ")||"nothing flagged",b]})):el("span","Nothing delivered yet.","dim"));
+ $("#dead").replaceChildren(s.dead.length?table(["Feed","Reason","Raw payload"],s.dead.map(d=>[d.source,d.reason,d.raw])):el("span","None.","dim"));
+ $("#health").replaceChildren(table(["Feed","Delivered","Accepted","Duplicate (no-op)","Dead-lettered","Needs review","Hold"],s.health.map(h=>[h.source,h.delivered,h.accepted,h.duplicate,h.dead,h.review,h.hold].map(String))))}
+async function note(id){$("#note").replaceChildren(el("div","Writing…","dim"));const n=await api("/api/note",{id});const d=el("div");d.append(el("pre",n.text),el("div",`Written by: ${n.by}. ${n.label}`,"dim"));$("#note").replaceChildren(d)}
+async function plat(){const p=await api("/api/platform?rate="+$("#rate").value);const c=p.capacity;$("#rv").textContent=c.eventsPerSecond;
+ $("#cap").replaceChildren(el("div",`${c.pods} pods (autoscaler range ${c.min} to ${c.max}), ${c.connections} PostgreSQL connections.${c.saturated?" Needs "+c.wanted+" pods: past the maximum, so the backlog grows. Max sustainable: "+c.maxSustainable+" events a second.":" Max sustainable: "+c.maxSustainable+" events a second."}`,c.saturated?"bad":"ok"));
+ $("#checks").replaceChildren(table(["","Check","Detail"],p.checks.map(k=>[el("span",k.ok?"pass":"FAIL",k.ok?"ok":"bad"),k.rule,k.detail])));$("#yaml").textContent=p.yaml}
+$("#rate").oninput=plat;
+$("#all").onclick=async()=>{for(let i=0;i<batch.length;i++)await send(i)};
+$("#reset").onclick=async()=>{await api("/api/reset",{});for(const k in sent)delete sent[k];$("#note").replaceChildren();await drawBatch();await refresh()};
+(async()=>{batch=await api("/api/batch");await drawBatch();await refresh();await plat()})();
+</script></body></html>

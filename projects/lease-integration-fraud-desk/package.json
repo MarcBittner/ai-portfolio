@@ -1,0 +1,15 @@
+{
+  "name": "lease-integration-fraud-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Property-management integration hub on TypeScript and PostgreSQL: three vendor feeds, idempotent intake, dead letters, document-fraud checks, and the delivery and Kubernetes view a team lead needs.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "@electric-sql/pglite": "0.2.17", "typescript": "~5.7.0", "yaml": "^2.6.0" },
+  "devDependencies": { "@types/node": "^22" }
+}
