@@ -5263,5 +5263,10 @@
     "name": "merchant-data-api-debug-desk",
     "tag": "A Django REST API serves card-transaction data to a data science team and to outside developers.",
     "url": "https://merchant-data-api-debug-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "player-account-integration-hub",
+    "tag": "Player signup routed through identity, AML, geolocation, self-exclusion and messaging services: per-service owner, contract check and latency budget, plus a ship / needs review / blocked check on stakeholder change requests.",
+    "url": "https://player-account-integration-hub-demo.tanglement.ai"
   }
 ]

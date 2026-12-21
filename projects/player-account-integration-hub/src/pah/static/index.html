@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Player account integration hub</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:24px}h1{margin:0 0 4px}h2{margin-top:32px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:12px 0}
+button{font:inherit;padding:6px 12px;margin:3px;border:1px solid #2b5fd9;background:#fff;color:#2b5fd9;border-radius:6px;cursor:pointer}
+button:hover{background:#2b5fd9;color:#fff}
+.step{display:grid;grid-template-columns:230px 90px 1fr 90px;gap:8px;padding:6px 0;border-top:1px solid #eef0f3}
+.ok{color:#127a3a}.bad{color:#b3261e}.warn{color:#a15c00}.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:600}
+.approved,.ship{background:#d9f2e1}.denied,.blocked{background:#f9d9d6}.manual_review,.needs_review{background:#fdecc8}
+small{color:#5b6570}
+</style></head><body><main>
+<h1>Player account integration hub</h1>
+<p>Every signup runs through five services owned by different teams. This page shows which one stopped a player, how long each took against its budget, and what a new request from a stakeholder would change before anyone builds it.</p>
+<h2>1. Run a signup through the services</h2>
+<div class="card"><div id="samples"></div><div id="signup"><small>Pick a sample player.</small></div></div>
+<h2>2. Check a stakeholder request</h2>
+<div class="card"><div id="changes"></div><div id="change"><small>Pick a request.</small></div></div>
+<h2>3. Services, owners and contracts</h2>
+<div class="card" id="svc"></div>
+<script>
+const $=s=>document.querySelector(s),j=u=>fetch(u).then(r=>r.json());
+const pill=v=>`<span class="pill ${v}">${v.replace('_',' ')}</span>`;
+async function init(){
+ const smp=await j('/api/samples');
+ $('#samples').innerHTML=smp.map((p,i)=>`<button data-i="${i}">${p.label}</button>`).join('');
+ $('#samples').onclick=async e=>{const i=e.target.dataset.i;if(i==null)return;
+  const {label,...p}=smp[i];
+  const r=await (await fetch('/api/signup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p)})).json();
+  $('#signup').innerHTML=`<p><b>${label}</b>: ${pill(r.decision)} total ${r.total_ms} ms of ${r.budget_ms} ms budget ${r.within_budget?'<span class="ok">within budget</span>':'<span class="bad">over budget</span>'}${r.stopped_on?` · stopped at <b>${r.stopped_on}</b>`:''}</p>`+
+  r.steps.map(s=>`<div class="step"><span>${s.name}<br><small>${s.owner} · ${s.contract}</small></span><span class="${s.ok?'ok':s.outcome==='contract_error'?'warn':'bad'}">${s.outcome}</span><span>${s.detail}</span><span>${s.ms}/${s.budget_ms} ms</span></div>`).join('');};
+ const ch=await j('/api/changes');
+ $('#changes').innerHTML=ch.map(c=>`<button data-k="${c.key}">${c.stakeholder}: ${c.ask}</button>`).join('');
+ $('#changes').onclick=async e=>{const k=e.target.dataset.k;if(!k)return;const c=await j('/api/changes/'+k);
+  $('#change').innerHTML=`<p>${pill(c.verdict)} adds ${c.added_ms} ms, ${c.budget_before_ms} → ${c.projected_ms} ms end to end</p><p>${c.contract_note}</p><p><small>Touches ${c.services.join(', ')}${c.external_partners.length?` (external partners: ${c.external_partners.join(', ')})`:''} · consult ${c.owners_to_consult.join(', ')}</small></p>`;};
+ const sv=await j('/api/services');
+ $('#svc').innerHTML=sv.map(s=>`<div class="step"><span>${s.name}</span><span>${s.contract}</span><span>owner ${s.owner} · requires ${s.requires.join(', ')}${s.external?' · external vendor':''}</span><span>${s.budget_ms} ms</span></div>`).join('');
+}
+init();
+</script></main></body></html>
