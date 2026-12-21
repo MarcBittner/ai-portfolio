@@ -43,6 +43,7 @@ NO_BAD_DEMO = {("regulated-release-pipeline-desk", "#rollout")} | {("patient-tra
     ("fde-deployment-tracker", x) for x in ("#art", "#diag")} | {
     ("compliance-integration-poc-assistant", x) for x in ("#art", "#diag", "#plan")}
 NO_BAD_DEMO |= {("legal-plan-enrollment-portal", "[data-testid=election-result]")}
+LOAD_ONLY = {"legal-plan-enrollment-portal", "regulated-release-pipeline-desk"}
 MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
 
 def generic_tryit(labels, results):
@@ -178,7 +179,7 @@ def walk_example(browser, demo, url, idx, label, run, out):
     page.set_default_timeout(300_000)
     shot = f"{demo}-{idx + 1}-{slug(label)}.png"
     try:
-        page.goto(url + "/", wait_until="load" if demo == "regulated-release-pipeline-desk" else "networkidle", timeout=STEP_MS)
+        page.goto(url + "/", wait_until="load" if demo in LOAD_ONLY else "networkidle", timeout=STEP_MS)
         sels, base, wait_done, status_sel = run(page)
         wait_done()
         page.wait_for_timeout(500)
