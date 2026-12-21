@@ -4763,5 +4763,10 @@
     "name": "llm-pipeline-reliability-lab",
     "tag": "An LLM intake pipeline that has to keep working when the model does not: schema and directory validation, retries with a repair prompt, a fallback model and circuit breaker, a trace per request, and a regression gate measured on 24 labelled requests.",
     "url": "https://llm-pipeline-reliability-lab-demo.tanglement.ai"
+  },
+  {
+    "name": "freight-price-adjustment-gate",
+    "tag": "Freight pricing event pipeline: a fitted cost model prices quote events, AI and human price adjustments must pass verification guardrails, and a live holdback experiment measures margin and win rate before one is kept.",
+    "url": "https://freight-price-adjustment-gate-demo.tanglement.ai"
   }
 ]

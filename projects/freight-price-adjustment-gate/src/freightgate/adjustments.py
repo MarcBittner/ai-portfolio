@@ -4,7 +4,7 @@ CATALOG = [
     Adjustment("ai-lift-chi-dal", "ai", "Raise Chicago to Dallas by 5%", "Chicago IL > Dallas TX", False, 0.05,
                "Booked quotes on this lane sit well under market; the model sees room to move toward it."),
     Adjustment("ai-lift-min-kc", "ai", "Raise Minneapolis to Kansas City by 9%", "Minneapolis MN > Kansas City MO",
-               False, 0.09, "Quotes win often on this lane, so the model proposes a large lift. It sits inside every guardrail."),
+               False, 0.09, "The model sees thin margin on this lane and proposes a large lift. It sits inside every guardrail."),
     Adjustment("human-lift-la-phx", "human", "Raise Los Angeles to Phoenix by 6%", "Los Angeles CA > Phoenix AZ",
                False, 0.06, "A dispatcher notes carriers on this lane keep accepting without pushback."),
     Adjustment("ai-lift-all", "ai", "Raise every lane by 15%", None, False, 0.15,
