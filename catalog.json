@@ -4743,5 +4743,10 @@
     "name": "ai-dlc-defect-triage-delivery-desk",
     "tag": "An engineering manager checks a team that builds EMS and hospital software: AI-assisted development with human sign-off, delivery and quality metrics, customer-defect triage and secure cloud delivery, with code-decided verdicts. C#, ASP.NET Core.",
     "url": "https://ai-dlc-defect-triage-delivery-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "agentic-semantic-layer-analyst",
+    "tag": "An analytics agent that answers business questions only through a governed semantic layer: plans validated before they run, grounded answers, refusals, a labelled evaluation gate. TypeScript, React, FastAPI.",
+    "url": "https://agentic-semantic-layer-analyst-demo.tanglement.ai"
   }
 ]
