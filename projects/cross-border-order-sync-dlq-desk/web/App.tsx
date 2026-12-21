@@ -66,8 +66,8 @@ export function App() {
       <section className="steps">
         <h2>Try it in four clicks</h2>
         <ol>
-          <li><button onClick={loadOrders}>1. Receive 5 orders</button></li>
-          <li><button onClick={resend}>2. Re-send order SO-1001</button></li>
+          <li><button onClick={loadOrders} disabled={samples.length === 0}>1. Receive 5 orders</button></li>
+          <li><button onClick={resend} disabled={samples.length === 0}>2. Re-send order SO-1001</button></li>
           <li><button onClick={drain}>3. Run the worker</button></li>
           <li>
             <button onClick={track}>4. Send tracking events</button>
