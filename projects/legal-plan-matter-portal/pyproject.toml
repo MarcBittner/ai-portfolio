@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "legal-plan-matter-portal"
+version = "0.1.0"
+description = "Legal plan member portal and matter intake: React, Material UI and SASS over a Django/DRF API on PostgreSQL, with a separate integration microservice"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.1,<5.3",
+    "djangorestframework>=3.15",
+    "gunicorn>=22",
+    "psycopg[binary]>=3.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/legalplan"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "services"]
+DJANGO_SETTINGS_MODULE = "legalplan.settings"
+
+[tool.ruff]
+line-length = 130
+src = ["src", "tests", "services"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
+ignore = ["E501"]
