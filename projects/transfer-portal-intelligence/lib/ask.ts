@@ -32,7 +32,7 @@ export function checkPicks(raw: unknown, rows: AthleteCard[]): Pick[] {
   for (const p of Array.isArray(raw) ? raw : []) {
     const a = by.get(String(p?.id));
     if (!a || out.some((x) => x.id === a.id) || out.length === 5) continue;
-    const known = new Set((JSON.stringify(cell(a)).match(/\d+(?:\.\d+)?/g) ?? []).concat((a.stat_value / 10).toFixed(1), String(a.stat_value / 10)));
+    const known = new Set<string>([...(JSON.stringify(cell(a)).match(/\d+(?:\.\d+)?/g) ?? []), (a.stat_value / 10).toFixed(1), String(a.stat_value / 10)]);
     const why = String(p.why ?? "").slice(0, 260);
     const grounded = (why.replace(/(\d),(\d)/g, "$1$2").match(/\d+(?:\.\d+)?/g) ?? []).every((n) => known.has(n));
     out.push({ id: a.id, name: `${a.first} ${a.last}`, why: grounded && why ? why : `${a.position}, ${a.cls}, ${inches(a.height)}, ${a.weight} lb, ${a.stat_value} ${a.stat_label}, ${a.prod.toLowerCase()} production.` });
