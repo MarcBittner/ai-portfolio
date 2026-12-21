@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hosting fleet health watch</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1419;color:#e6e6e6}
+header{padding:14px 22px;background:#161d26;border-bottom:1px solid #2a3441}
+h1{margin:0;font-size:20px}h2{font-size:15px;margin:0 0 8px;color:#9fb3c8}
+.tip{color:#9fb3c8;margin:4px 0 0}main{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:16px 22px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:#161d26;border:1px solid #2a3441;border-radius:8px;padding:12px}
+table{width:100%;border-collapse:collapse}td,th{padding:4px 6px;text-align:left;font-size:13px}tr.s{cursor:pointer}tr.s:hover{background:#1f2a37}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3fb950}.warning .dot{background:#d29922}.critical .dot{background:#f85149}
+.alert{padding:8px;margin:6px 0;border-left:4px solid #d29922;background:#1b2330;cursor:pointer}.alert.critical{border-color:#f85149}.alert.sel{outline:1px solid #58a6ff}
+.kind{font-size:11px;text-transform:uppercase;color:#9fb3c8}pre{background:#0b0f14;padding:8px;border-radius:6px;overflow:auto;font-size:12px;margin:4px 0}
+input[type=range]{width:100%}svg{width:100%;height:70px;background:#0b0f14;border-radius:6px}
+.upd{background:#12261a;border:1px solid #2ea043;padding:8px;border-radius:6px}
+</style></head><body>
+<header><h1>Hosting fleet health watch</h1>
+<p class="tip">Twelve servers of a managed WordPress hosting platform, one hour of metrics. Try it: 1) drag the clock to minute 45, where one web node is already drifting but nothing has breached; 2) move to minute 59 and open the critical alert; 3) read the cause, the commands and the customer update.</p></header>
+<main>
+<section class="card"><h2>Time <span id="min"></span></h2><input id="clock" type="range" min="0" max="59" value="59">
+<h2 style="margin-top:12px">Fleet</h2><table id="fleet"></table></section>
+<section>
+<div class="card"><h2>Alerts</h2><div id="alerts"></div></div>
+<div class="card" style="margin-top:16px"><h2>Investigation</h2><div id="inv">Select an alert.</div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let sel=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function load(){const m=$('clock').value;$('min').textContent='minute '+m+' of 59';
+ const d=await (await fetch('/api/fleet?minute='+m)).json();
+ $('fleet').innerHTML='<tr><th></th><th>Server</th><th>CPU %</th><th>Mem %</th><th>Disk %</th><th>TTFB ms</th></tr>'+d.servers.map(s=>`<tr class="s ${s.status}" data-id="${s.id}"><td><span class="dot"></span></td><td>${s.id}</td><td>${s.cpu_pct}</td><td>${s.mem_pct}</td><td>${s.disk_pct}</td><td>${s.role=='web'?s.ttfb_ms:'-'}</td></tr>`).join('');
+ $('alerts').innerHTML=d.alerts.length?d.alerts.map(a=>`<div class="alert ${a.severity} ${a.id==sel?'sel':''}" data-id="${a.id}"><span class="kind">${a.kind} · ${a.severity}</span><br><b>${a.server}</b> ${esc(a.summary)}</div>`).join(''):'<p>No alerts. Everything is within its baseline.</p>';
+ document.querySelectorAll('.alert').forEach(e=>e.onclick=()=>{sel=e.dataset.id;investigate();load()});
+ document.querySelectorAll('tr.s').forEach(e=>e.onclick=()=>spark(e.dataset.id));
+ if(sel&&!d.alerts.find(a=>a.id==sel)){sel=null;$('inv').textContent='Select an alert.'}}
+async function investigate(){const r=await fetch('/api/investigate?alert_id='+encodeURIComponent(sel)+'&minute='+$('clock').value);if(!r.ok)return;const d=await r.json();
+ $('inv').innerHTML=`<p><b>Probable cause.</b> ${esc(d.probable_cause)}</p><p><b>Evidence</b></p><ul>${d.evidence.map(e=>'<li>'+esc(e)+'</li>').join('')}</ul>
+ <p><b>Run next</b></p><pre>${esc(d.commands.join('\n'))}</pre><p><b>Recommended action.</b> ${esc(d.recommended_action)}</p><p><b>Customer impact.</b> ${esc(d.customer_impact)}</p>
+ <p><b>Status update draft</b></p><div class="upd">${esc(d.status_update)}</div><div id="spark"></div>`;spark(d.alert.server,d.alert.metric)}
+async function spark(id,metric){const d=await (await fetch('/api/server/'+id+'?minute='+$('clock').value)).json();const m=metric||(d.role=='web'?'ttfb_ms':'disk_pct');const v=d.series[m];if(!v)return;
+ const lo=Math.min(...v),hi=Math.max(...v)||1,w=600,h=70;const p=v.map((y,i)=>`${i*w/59},${h-4-(y-lo)/((hi-lo)||1)*(h-8)}`).join(' ');
+ const el=$('spark')||$('inv').appendChild(Object.assign(document.createElement('div'),{id:'spark'}));
+ el.innerHTML=`<p><b>${id} · ${m}</b> (${lo} to ${hi})</p><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline fill="none" stroke="#58a6ff" stroke-width="2" points="${p}"/></svg>`}
+$('clock').oninput=load;load();
+</script></body></html>
