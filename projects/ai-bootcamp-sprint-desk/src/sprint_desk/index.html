@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sprint desk</title>
+<style>body{font:15px system-ui;max-width:980px;margin:1.5rem auto;padding:0 1rem;color:#1b1f23}h1{margin-bottom:.2rem}
+section{border:1px solid #d0d7de;border-radius:8px;padding:1rem;margin:1rem 0}h2{margin-top:0;font-size:1.1rem}
+.ok{color:#116329}.bad{color:#b42318}button{padding:.3rem .7rem}code,pre,textarea{font:12px ui-monospace,monospace}
+pre{background:#f6f8fa;padding:.5rem;overflow:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eee;padding:.25rem .4rem;text-align:left}
+textarea{width:100%;height:9rem}input[type=text]{width:60%;padding:.3rem}.tag{padding:0 .4rem;border-radius:4px;background:#eee}</style></head><body>
+<h1>Sprint desk</h1><p>Prepare a sprint of an AI-engineering program, run its live code demo, and follow each project team. All content is invented.</p>
+<section><h2>1. Prepare the sprint: does each class fit 90 minutes and still run on current APIs?</h2><div id="sprints">loading…</div></section>
+<section><h2>2. Live lecture: run the code demo</h2>
+<input type="text" id="q" value="what is mean reciprocal rank"> <button id="run">Run demo</button>
+<div id="demo"></div></section>
+<section><h2>3. Capstone teams: graded by unit checks and a rubric judge</h2><div id="teams">loading…</div>
+<div id="editor" hidden><h3 id="ename"></h3><textarea id="code"></textarea><p>Write-up (rubric: names the metric, compares to a baseline, states a limitation)</p><textarea id="note" style="height:4rem"></textarea><br><button id="submit">Submit and regrade</button><div id="result"></div></div></section>
+<script>
+const $=id=>document.getElementById(id),j=(u,o)=>fetch(u,o).then(r=>r.json()),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function sprints(){const d=await j('/api/sprints');$('sprints').innerHTML=d.map(s=>`<h3>${esc(s.sprint.name)} <span class="tag ${s.ready?'ok':'bad'}">${s.ready?'ready':'needs work'}</span></h3>`+s.lessons.map(l=>`<div><b>${esc(l.title)}</b>: <span class="${l.fits?'ok':'bad'}">${l.minutes} of ${l.limit} min${l.fits?'':' (over by '+l.over_by+')'}</span>
+${l.findings.map(f=>`<div class="bad">cell ${f.cell}: <code>${esc(f.find)}</code> — ${esc(f.why)} → <code>${esc(f.fix)}</code></div>`).join('')}
+${l.findings.length?`<button onclick="fix('${l.id}')">Apply ${l.findings.length} fix(es)</button>`:''}</div>`).join('')).join('')}
+async function fix(id){await j('/api/lessons/'+id+'/fix',{method:'POST'});sprints()}
+$('run').onclick=async()=>{const d=await j('/api/demo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:$('q').value})});
+$('demo').innerHTML=`<table><tr><th>doc</th><th>score</th><th>text</th></tr>${d.ranked.map(r=>`<tr><td>${r.id}</td><td>${r.score}</td><td>${esc(r.text)}</td></tr>`).join('')}</table><p>MRR on the ${d.eval_questions}-question eval set: <b>${d.mrr_on_eval_set}</b></p>`}
+async function teams(){const d=await j('/api/teams');$('teams').innerHTML=d.map(t=>`<h3>${esc(t.name)} — ${esc(t.use_case)} <span class="tag ${t.behind?'bad':'ok'}">${t.behind} behind</span></h3><table><tr><th>fellow</th><th>checks</th><th>MRR</th><th>judge</th><th>status</th><th></th></tr>`+t.fellows.map(f=>`<tr><td>${esc(f.name)}</td><td>${f.passed}/${f.total}</td><td>${f.mrr??'–'}</td><td>${f.judge.score}/${f.judge.out_of}</td><td class="${f.behind?'bad':'ok'}">${esc(f.status)}${f.failed&&f.failed.length?'<br><small>failed: '+esc(f.failed.join('; '))+'</small>':''}</td><td><button onclick="edit('${f.id}')">Open</button></td></tr>`).join('')+'</table>').join('')}
+let cur;async function edit(id){const s=await j('/api/fellows/'+id+'/submission');cur=id;$('editor').hidden=false;$('ename').textContent=s.name;$('code').value=s.code||'def tokenize(text):\n    return []\n\ndef score(query, doc):\n    return 0\n';$('note').value=s.note;$('result').textContent='';$('editor').scrollIntoView()}
+$('submit').onclick=async()=>{const r=await j('/api/fellows/'+cur+'/submission',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('code').value,note:$('note').value})});$('result').innerHTML=`<p class="${r.behind?'bad':'ok'}">${r.passed}/${r.total} checks, MRR ${r.mrr??'–'}, judge ${r.judge.score}/${r.judge.out_of}: ${esc(r.status)}</p>`;teams()}
+sprints();teams();
+</script></body></html>
