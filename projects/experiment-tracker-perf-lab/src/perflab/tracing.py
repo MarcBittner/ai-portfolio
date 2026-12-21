@@ -21,7 +21,9 @@ def trace_op(variant: str, kind: str = "read", run_id: int = 3, metric: str = "l
         if kind == "read":
             with tracer.start_as_current_span("db.query") as q:
                 q.set_attribute("db.system", "sqlite")
-                q.set_attribute("db.statement", "SELECT step, value FROM points WHERE run_id=? AND metric=?")
+                q.set_attribute(
+                    "db.statement", "SELECT step, value FROM points WHERE run_id=? AND metric=?"
+                )
                 rows = s.read_series(run_id, metric)
             with tracer.start_as_current_span("serialize") as ser:
                 ser.set_attribute("rows", len(rows))
@@ -51,4 +53,9 @@ def trace_op(variant: str, kind: str = "read", run_id: int = 3, metric: str = "l
         )
     child = [o for o in out if o["parent_id"]]
     top = max(child, key=lambda o: o["ms"])
-    return {"variant": variant, "total_ms": round(total_ms, 3), "spans": out, "dominant": top["name"]}
+    return {
+        "variant": variant,
+        "total_ms": round(total_ms, 3),
+        "spans": out,
+        "dominant": top["name"],
+    }
