@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscription retention agent lab</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1d2433}
+h1{margin:0 0 4px}.sub{color:#556;margin:0 0 16px}
+section{border:1px solid #d5dbe6;border-radius:8px;padding:14px;margin:14px 0}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #2a4fd6;background:#2a4fd6;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2a4fd6}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid #e6e9f0;text-align:left}
+.ship{color:#0a7a3b;font-weight:600}.reject{color:#b3261e;font-weight:600}
+.card{background:#f6f8fc;border-radius:8px;padding:12px;margin-top:8px}
+.tag{display:inline-block;background:#eef1f8;border-radius:10px;padding:1px 8px;margin:2px;font-size:13px}
+label{margin-right:12px}input{width:80px;font:inherit}
+</style></head><body>
+<h1>Subscription retention agent lab</h1>
+<p class="sub">An agent that finds subscribers likely to cancel, proposes a retention tactic for each cause, tests it against a holdout, and ships only what is measurably worth its cost.</p>
+
+<section id="s1"><h2>1. Who is at risk, and why</h2>
+<p>3,000 synthetic subscribers. Each risk score comes with the reasons behind it. The agent proposes one tactic per cause.</p>
+<button id="load">Show the 8 riskiest subscribers</button><div id="subs"></div></section>
+
+<section id="s2"><h2>2. Let the agent test its proposals</h2>
+<p>Half of each group gets the tactic, half is held out. The agent ships a tactic only if the lift is significant and retained value beats the offer cost.</p>
+<label>Test budget (USD) <input id="budget" value="400" type="number" min="0" max="5000"></label>
+<button id="run">Run the agent</button>
+<div id="runout"></div></section>
+
+<section id="s3"><h2>3. What the subscriber sees</h2>
+<p>Pick a subscriber above, then see the message on their manage-subscription page. A model writes it; code checks it before it is shown.</p>
+<button id="msg" class="alt" disabled>Write the message (model)</button>
+<button id="bad" class="alt" disabled>Try a planted bad draft</button>
+<div id="msgout"></div></section>
+
+<script>
+const $=i=>document.getElementById(i);let picked=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const j=async(u,b)=>{const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});return r.json()};
+let names={};
+$("load").onclick=async()=>{
+  for(const t of await j("/api/tactics"))names[t.id]=t.name;
+  const rows=await j("/api/subscribers?seed=7");
+  $("subs").innerHTML="<table><tr><th></th><th>Subscriber</th><th>Plan</th><th>Risk</th><th>Why</th><th>Agent proposes</th></tr>"+rows.map(s=>`<tr><td><input type="radio" name="p" value="${esc(s.id)}" style="width:auto"></td><td>${esc(s.id)}</td><td>${esc(s.plan)}</td><td>${Math.round(s.risk*100)}%</td><td>${s.reasons.map(r=>`<span class="tag">${esc(r)}</span>`).join("")}</td><td>${esc(names[s.proposed]||s.proposed)}</td></tr>`).join("")+"</table>";
+  document.querySelectorAll("input[name=p]").forEach(e=>e.onchange=()=>{picked=e.value;$("msg").disabled=$("bad").disabled=false});
+};
+$("run").onclick=async()=>{
+  $("runout").textContent="Running the experiments...";
+  const r=await j("/api/run",{seed:7,budgetUsd:Number($("budget").value)});
+  $("runout").innerHTML=`<p>${r.atRisk} of ${r.population} subscribers are at risk. Test spend: $${r.spentUsd} of $${r.budgetUsd}. <b>${r.shipped}</b> of ${r.cells.length} tactics shipped.</p><table><tr><th>Group</th><th>Tactic</th><th>Treated / holdout</th><th>Kept (treated vs holdout)</th><th>Lift</th><th>z</th><th>Net $ per subscriber</th><th>Decision</th></tr>`+r.cells.map(c=>`<tr><td>${esc(c.segment)}</td><td>${esc(c.name)}</td><td>${c.treated} / ${c.holdout}</td><td>${c.retainedTreatedPct}% vs ${c.retainedHoldoutPct}%</td><td>${c.liftPts} pts</td><td>${c.z}</td><td>${c.netUsdPerSubscriber}</td><td class="${c.decision}">${c.decision}<br><small>${esc(c.why)}</small></td></tr>`).join("")+"</table>";
+};
+async function write(mode){
+  $("msgout").textContent="Writing... the first model answer can take about a minute.";
+  const r=await j("/api/message",{seed:7,id:picked,mode});
+  if(r.error){$("msgout").textContent=r.error;return}
+  $("msgout").innerHTML=(r.rejected?`<div class="card"><b>Draft blocked by the check</b><br>"${esc(r.rejected.text)}"<ul>${r.rejected.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"")+`<div class="card"><b>Manage your subscription</b><p>${esc(r.text)}</p><button class="alt">Skip next order</button> <button class="alt">Change schedule</button><br><small>${esc(r.source)}</small></div>`;
+}
+$("msg").onclick=()=>write("model");$("bad").onclick=()=>write("bad");
+</script></body></html>
