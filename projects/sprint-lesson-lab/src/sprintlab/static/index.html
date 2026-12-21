@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprint lesson lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1b1f24;background:#f6f7f9}
+header{background:#1d3557;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+nav{display:flex;gap:4px;padding:10px 24px 0;background:#fff;border-bottom:1px solid #d5d9e0}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{border-color:#1d3557;font-weight:600}
+main{max-width:980px;margin:0 auto;padding:18px 24px}
+.card{background:#fff;border:1px solid #d5d9e0;border-radius:8px;padding:14px 16px;margin:12px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.pick{border:1px solid #1d3557;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+.pick.on{background:#1d3557;color:#fff}
+pre{background:#0f1720;color:#e6edf3;padding:10px 12px;border-radius:6px;overflow:auto;font-size:13px;margin:6px 0}
+pre.old{border-left:4px solid #c1121f}pre.new{border-left:4px solid #2a9d4b}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;color:#fff}
+.block{background:#c1121f}.warn{background:#d98c00}.ok{background:#2a9d4b}
+.hint{background:#eaf1fb;border:1px solid #b9cdea;border-radius:6px;padding:8px 12px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e6eb;padding:5px 8px;text-align:left;font-size:14px}
+.note{border-left:4px solid #1d3557;padding:6px 12px;background:#fff}
+input[type=text]{padding:6px 8px;width:100%;max-width:520px;font:inherit}
+.small{font-size:13px;color:#51606f}
+</style></head><body>
+<header><h1>Sprint lesson lab</h1><p>Keep a sprint's slides and demo guide current, run the live retrieval lecture with measured numbers, and see which team is ready for Demo Day.</p></header>
+<nav id="tabs"><button data-t="adapt" class="on">1. Adapt the sprint</button><button data-t="lecture">2. Live lecture</button><button data-t="teams">3. Guide the teams</button></nav>
+<main>
+<section id="adapt"><div class="hint">Try this: pick <b>Sprint 4: retrieval-augmented generation</b>. The lab scans every slide's code against current libraries, rewrites it, and marks which demo-guide steps must be re-run before you teach it.</div>
+<div class="row" id="sprintPick"></div><div id="sprintOut"></div></section>
+<section id="lecture" hidden><div class="hint">Try this: run cells 2, 3 and 4 in order. Cell 4 compares keyword ranking alone with keyword ranking plus a rerank step on a 18-question answer key, and the two questions it still misses are the discussion.</div>
+<div class="row"><input type="text" id="q" value="how do keyword ranking and meaning-based search work together"><span class="small">Query for cells 1 to 3</span></div>
+<div class="row" id="cellPick"></div><div id="cellOut"></div></section>
+<section id="teams" hidden><div class="hint">Try this: open <b>Team Birch</b>. Its judge score fell between runs, its README has no try-it path, and one fellow has gone quiet. Then open Team Cedar, three days out.</div>
+<div class="row" id="teamPick"></div><div id="teamOut"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sid=(localStorage.sid=localStorage.sid||Math.random().toString(36).slice(2));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['adapt','lecture','teams'].forEach(t=>$('#'+t).hidden=t!==b.dataset.t)});
+function picks(el,items,fn){el.innerHTML='';items.forEach(i=>{const b=document.createElement('button');b.className='pick';b.textContent=i.title;b.onclick=()=>{el.querySelectorAll('.pick').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(i)};el.appendChild(b)})}
+const tag=s=>`<span class="tag ${s==='block'?'block':'warn'}">${s}</span>`;
+async function noteBox(kind,id,host){host.innerHTML='<button class="pick" id="nb">Explain with model</button>';$('#nb').onclick=async()=>{host.innerHTML='<span class="small">asking...</span>';const n=await j('/api/note',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,id,sid})});host.innerHTML=`<div class="note">${esc(n.text)}<div class="small">Answered by: ${esc(n.label||n.tier)}${n.grounded?'':' (model reply rejected, template shown)'}</div></div>`}}
+async function showSprint(i){const a=await j('/api/sprint/'+i.id);let h=`<div class="card"><b>${esc(a.title)}</b> <span class="tag ${a.blocking?'block':a.findings?'warn':'ok'}">${esc(a.verdict)}</span><div class="small">${a.findings} outdated patterns on ${a.slides.length} of ${a.slides_total} slides, ${a.blocking} blocking</div></div>`;
+a.slides.forEach(s=>{h+=`<div class="card"><b>Slide ${s.slide}: ${esc(s.title)}</b><pre class="old">${esc(s.before)}</pre><pre class="new">${esc(s.after)}</pre>${s.findings.map(f=>`<div>${tag(f.severity)} <code>${f.rule}</code> ${esc(f.why)}</div>`).join('')}</div>`});
+h+=`<div class="card"><b>Demo guide</b><table>${a.demo_guide.map(g=>`<tr><td>Step ${g.step}</td><td>${esc(g.text)}</td><td>${g.recheck?'<span class="tag warn">re-run</span>':'<span class="tag ok">unchanged</span>'}</td></tr>`).join('')}</table></div>`;
+h+=`<div class="card"><b>Project brief: ${esc(a.brief.title)}</b><ul>${a.brief.acceptance.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div id="nbox"></div>`;$('#sprintOut').innerHTML=h;noteBox('sprint',i.id,$('#nbox'))}
+async function runCell(c){const r=await j('/api/lecture/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({cell:c.id,query:$('#q').value})});const o=r.output;let h=`<div class="card"><b>${esc(r.title)}</b><pre>${esc(r.code)}</pre>`;
+if(c.id==='chunk')h+=`<table>${o.passages.slice(0,6).map(p=>`<tr><td>${p.id}</td><td>${esc(p.text)}</td></tr>`).join('')}</table><div class="small">Query tokens: ${o.tokens_of_query.join(', ')}</div>`;
+else if(c.id==='bm25')h+=`<table>${o.top.map((p,k)=>`<tr><td>#${k+1}</td><td>${p.id}</td><td>${p.score}</td><td>${esc(p.text)}</td></tr>`).join('')}</table>`;
+else if(c.id==='rerank')h+=`<table><tr><th>Before (BM25)</th><th>After rerank</th></tr>${o.before.map((b,k)=>`<tr><td>#${k+1} ${b.id} (${b.score})</td><td>#${k+1} ${o.after[k].id} (${o.after[k].score})<div class="small">${esc(o.text[o.after[k].id])}</div></td></tr>`).join('')}</table>`;
+else{const e=(x)=>`MRR ${x.mrr}, hit rate at 3 ${x.hit_at_3}`;h+=`<table><tr><td>BM25 alone</td><td>${e(o.bm25)}</td></tr><tr><td>BM25 + rerank</td><td>${e(o.reranked)}</td></tr></table><div class="small">Still missed after rerank:</div><table>${o.reranked.rows.filter(x=>x.rr<1).map(x=>`<tr><td>${esc(x.query)}</td><td>wanted ${x.gold}, got ${x.ranked.join(' ')}</td><td>RR ${x.rr}</td></tr>`).join('')}</table>`}
+h+=`<div class="small">${esc(r.label)}</div></div>`;$('#cellOut').innerHTML=h}
+async function showTeam(i){const t=await j('/api/team/'+i.id);let h=`<div class="card"><b>${esc(t.title)}</b> <span class="tag ${t.blocking?'block':t.findings.length?'warn':'ok'}">${esc(t.verdict)}</span><div class="small">${t.size} fellows, ${t.days_to_demo_day} days to Demo Day</div></div>`;
+h+=`<div class="card"><b>Evaluation runs</b><table><tr><th>Run</th><th>MRR</th><th>Hit@3</th><th>Judge pass</th></tr>${t.evals.map(e=>`<tr><td>${e.run}</td><td>${e.mrr}</td><td>${e.hit_at_3}</td><td>${e.judge_pass}</td></tr>`).join('')}</table></div>`;
+h+=`<div class="card"><b>Ship checklist</b><table>${t.checks.map(c=>`<tr><td>${esc(c.label)}</td><td><span class="tag ${c.ok?'ok':'block'}">${c.ok?'yes':'no'}</span></td></tr>`).join('')}</table><div class="small">Commits this sprint: ${t.members.map(m=>m.name+' '+m.commits).join(', ')}</div></div>`;
+h+=`<div class="card"><b>Findings</b>${t.findings.length?t.findings.map(f=>`<div>${tag(f.severity)} <code>${f.rule}</code> ${esc(f.text)}</div>`).join(''):'None.'}<p><b>Next coaching session:</b> ${esc(t.next_session)}</p></div><div id="nbox2"></div>`;$('#teamOut').innerHTML=h;noteBox('team',i.id,$('#nbox2'))}
+j('/api/catalog').then(c=>{picks($('#sprintPick'),c.sprints,showSprint);picks($('#cellPick'),c.cells,runCell);picks($('#teamPick'),c.teams,showTeam);$('#sprintPick .pick').click();})
+</script></body></html>
