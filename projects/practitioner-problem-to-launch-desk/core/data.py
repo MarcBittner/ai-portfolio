@@ -31,7 +31,7 @@ THEMES = {
                 "build_days": 8, "ai_cost": 0.0, "slice": "Superbill PDF generated from the visit with codes suggested",
                 "learn": "Superbills generated without manual edits", "kill": "Fewer than half of superbills sent unedited",
                 "probe": "Which clients actually get a superbill and what do they do with it?"},
-    "charting": {"name": "After-visit charting", "words": ["chart", "charting", "notes after"],
+    "charting": {"name": "After-visit charting", "words": ["charting"],
                  "build_days": 10, "ai_cost": 0.06, "slice": "Visit transcript to SOAP-style note draft",
                  "learn": "Minutes from visit end to signed note", "kill": "Signed-note time not reduced by a third",
                  "probe": "When you chart at night, what do you skip, and what do you wish you had written down?"},

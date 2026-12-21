@@ -5608,5 +5608,10 @@
     "name": "live-migration-regression-lab",
     "tag": "Live VM migration breaks in two ways: a rare kernel race corrupts memory, or the downtime tail breaks the limit. This lab searches every ordering of the race, runs a kernel-build matrix, attributes tail latency to a code path and writes the design note.",
     "url": "https://live-migration-regression-lab-demo.tanglement.dev"
+  },
+  {
+    "name": "practitioner-problem-to-launch-desk",
+    "tag": "Turns what independent practitioners say on customer calls into a decision. It finds the problems, ranks them by how many practitioners raised them and the hours they cost, shows whether each is worth building at a given price, and writes the one-week slice and the iteration log.",
+    "url": "https://practitioner-problem-to-launch-desk-demo.tanglement.dev"
   }
 ]
