@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 
 type Screen = { recoverable: boolean; reasons: string[]; gross: number; expected: number; solDate: string; daysToSol: number; forum: string; evidenceScore: number; priority: number };
 type Row = { id: string; lossDate: string; state: string; description: string; paid: number; deductible: number; tortCarrier: string; insuredFaultPct: number; evidence: string[]; status: string; screen: Screen };
-type Draft = { text: string; tier: string; label: string; problems: string[] };
+type Draft = { text: string; tier: string; label: string; problems: string[]; rejected?: string[] };
 type Snap = { depth: { screen: number; letter: number; dlq: number }; dlq: { id: string; error: string; receives: number }[]; objects: string[]; trace: { at: number; text: string }[] };
 
 const call = (u: string, body?: unknown) =>
@@ -92,6 +92,7 @@ function Cases() {
             <div data-testid="draft">
               <div className="letter">{draft.text}</div>
               <p className="muted">Answered by: <b>{draft.tier}</b>{draft.label && ` · ${draft.label}`}</p>
+              {draft.rejected && <p className="muted" data-testid="rejected">Rejected model draft: {draft.rejected.join(" ")}</p>}
               <p className={draft.problems.length ? "err" : "muted"}>Figure check: {draft.problems.length ? draft.problems.join(" ") : "every dollar amount matches the case file, demanded amount and 30-day deadline present."}</p>
             </div>
           )}

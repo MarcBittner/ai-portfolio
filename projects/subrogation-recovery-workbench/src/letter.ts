@@ -1,7 +1,7 @@
 import type { ClaimCase } from "./data.ts";
 import type { Screen } from "./subro.ts";
 
-export type Draft = { text: string; tier: string; label: string; problems: string[] };
+export type Draft = { text: string; tier: string; label: string; problems: string[]; rejected?: string[] };
 
 export function promptFor(c: ClaimCase, s: Screen): { system: string; prompt: string } {
   return {
@@ -44,7 +44,8 @@ export async function draftLetter(c: ClaimCase, s: Screen, visitor: string, gate
         const text = d.choices[0]!.message.content.trim();
         const problems = checkDraft(text, c, s);
         if (!problems.length) return { text, tier: d.x_tier ?? "model", label: d.x_label ?? "", problems };
-        return { text: offlineDraft(c, s), tier: "template", label: `The model draft failed the figure check (${problems.join(" ")}), so the fixed template is shown instead.`, problems };
+        const fixed = offlineDraft(c, s);
+        return { text: fixed, tier: "template", label: "The model's draft failed the figure check, so the fixed template is shown instead.", problems: checkDraft(fixed, c, s), rejected: problems };
       }
     } catch {
       /* fall through to the template */

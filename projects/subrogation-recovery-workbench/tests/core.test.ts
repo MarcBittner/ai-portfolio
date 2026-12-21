@@ -54,6 +54,8 @@ test("a model draft that fails the check is replaced by the template", async () 
   const d = await draftLetter(c, s, "v", "http://gw", fake);
   assert.equal(d.tier, "template");
   assert.match(d.label, /failed the figure check/);
+  assert.deepEqual(d.problems, []);
+  assert.ok(d.rejected!.length > 0);
   const good = (async () =>
     new Response(JSON.stringify({ choices: [{ message: { content: `Please pay $${s.expected.toLocaleString("en-US")} within 30 days.` } }], x_tier: "fallback", x_label: "small model" }))) as typeof fetch;
   assert.equal((await draftLetter(c, s, "v", "http://gw", good)).tier, "fallback");
