@@ -10,7 +10,6 @@ import json
 import sys
 from pathlib import Path
 
-from resolver import ai
 from resolver.engine import Engine, clusters, pairs_in
 from resolver.rules import MERGE, REVIEW
 
@@ -39,7 +38,7 @@ def _klass(e: Engine, pair: tuple[str, str]) -> str:
 def _predict(e: Engine, mode: str) -> set[tuple[str, str]]:
     merges = {(p.a, p.b) for p in e.pairs.values() if p.decision == MERGE}
     for p in e.by_decision(REVIEW):
-        if mode == "rules + proposer" and ai.heuristic(p).verdict == "merge":
+        if mode == "rules + proposer" and e.prompt.heuristic(p).verdict == "merge":
             merges.add((p.a, p.b))
         if mode == "rules + proposer + reviewer" and (p.a, p.b) in e.truth:
             merges.add((p.a, p.b))
@@ -48,7 +47,8 @@ def _predict(e: Engine, mode: str) -> set[tuple[str, str]]:
 
 def run_eval(e: Engine | None = None) -> dict:
     e = e or Engine()
-    out: dict = {"modes": {}, "gate": GATE}
+    gate = e.gate or GATE
+    out: dict = {"modes": {}, "gate": gate}
     for mode in ("rules only", "rules + proposer", "rules + proposer + reviewer"):
         pred = _predict(e, mode)
         row = {"overall": _prf(pred, e.truth), "classes": {}}
@@ -62,7 +62,7 @@ def run_eval(e: Engine | None = None) -> dict:
             row["false_positives_by_trap"][t] = row["false_positives_by_trap"].get(t, 0) + 1
         out["modes"][mode] = row
     grey = e.by_decision(REVIEW)
-    props = [(p, ai.heuristic(p).verdict) for p in grey]
+    props = [(p, e.prompt.heuristic(p).verdict) for p in grey]
     committed = [(p, v) for p, v in props if v != "unsure"]
     out["grey_zone"] = {
         "pairs": len(grey),
@@ -72,14 +72,14 @@ def run_eval(e: Engine | None = None) -> dict:
     }
     out["gate_failures"] = [
         f"{m}: {k} {out['modes'][m]['overall'][k]} < {floor}"
-        for m, floors in GATE["modes"].items()
+        for m, floors in gate["modes"].items()
         for k, floor in floors.items()
         if out["modes"][m]["overall"][k] < floor
     ]
     gz = out["grey_zone"]
     if (
         gz["proposer_committed"]
-        and gz["proposer_correct"] / gz["proposer_committed"] < GATE["proposer_accuracy"]
+        and gz["proposer_correct"] / gz["proposer_committed"] < gate["proposer_accuracy"]
     ):
         out["gate_failures"].append(f"proposer accuracy {gz['proposer_correct']}/{gz['proposer_committed']}")
     return out

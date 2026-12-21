@@ -8,6 +8,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from resolver.rules import FIELDS, Pair
@@ -31,6 +32,17 @@ class Proposal:
     reason: str
     tier: str
     label: str
+
+
+@dataclass(frozen=True)
+class Prompt:
+    """What a dataset gives the proposer: its question, its fields and its own evidence checks."""
+
+    system: str
+    fields: tuple[str, ...]
+    card: Callable
+    agreeing: Callable
+    heuristic: Callable
 
 
 def gateway_url() -> str:
@@ -74,13 +86,14 @@ def heuristic(pair: Pair) -> Proposal:
     return Proposal(v, ag if v == "merge" else [], reason, "offline", "offline rule-based proposer")
 
 
-def validate(raw: object, pair: Pair) -> tuple[Proposal, str] | None:
+def validate(raw: object, pair: Pair, spec: Prompt | None = None) -> tuple[Proposal, str] | None:
+    spec = spec or CUSTOMER
     if not isinstance(raw, dict) or raw.get("verdict") not in VERDICTS:
         return None
     fields = raw.get("fields")
-    cited = [f for f in fields if f in FIELDS] if isinstance(fields, list) else []
+    cited = [f for f in fields if f in spec.fields] if isinstance(fields, list) else []
     reason = str(raw.get("reason", ""))[:160]
-    if raw["verdict"] == "merge" and (not cited or not set(cited) <= set(agreeing(pair))):
+    if raw["verdict"] == "merge" and (not cited or not set(cited) <= set(spec.agreeing(pair))):
         return (
             Proposal("unsure", cited, reason, "", ""),
             "merge cited evidence that is not in the match card, downgraded to unsure",
@@ -88,12 +101,12 @@ def validate(raw: object, pair: Pair) -> tuple[Proposal, str] | None:
     return Proposal(raw["verdict"], cited, reason, "", ""), ""
 
 
-def _gateway(prompt: str) -> tuple[str, str, str]:
+def _gateway(prompt: str, system: str = SYSTEM) -> tuple[str, str, str]:
     req = urllib.request.Request(
         gateway_url() + "/v1/chat/completions",
         data=json.dumps(
             {
-                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}],
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
                 "max_tokens": 70,
             }
         ).encode(),
@@ -109,19 +122,23 @@ def _gateway(prompt: str) -> tuple[str, str, str]:
     )
 
 
-def propose(pair: Pair, x: Tokens, y: Tokens) -> Proposal:
+CUSTOMER = Prompt(SYSTEM, FIELDS, card, agreeing, heuristic)
+
+
+def propose(pair: Pair, x: Tokens, y: Tokens, spec: Prompt = CUSTOMER) -> Proposal:
     if not gateway_url():
-        return heuristic(pair)
+        return spec.heuristic(pair)
     try:
-        text, tier, label = _gateway(card(pair, x, y))
+        question = spec.card(pair, x, y)
+        text, tier, label = _gateway(question) if spec is CUSTOMER else _gateway(question, spec.system)
         m = re.search(r"\{.*\}", text, re.S)
-        parsed = validate(json.loads(m.group(0)), pair) if m else None
+        parsed = validate(json.loads(m.group(0)), pair, spec) if m else None
     except (urllib.error.URLError, OSError, ValueError, KeyError, TimeoutError):
-        h = heuristic(pair)
+        h = spec.heuristic(pair)
         h.label = "gateway unreachable: offline rule-based proposer"
         return h
     if tier == "offline" or parsed is None:
-        h = heuristic(pair)
+        h = spec.heuristic(pair)
         why = "gateway answered offline" if tier == "offline" else "model reply was not valid JSON"
         h.label = f"{why}: offline rule-based proposer"
         return h

@@ -42,7 +42,18 @@ def pairs_in(cl: list[list[str]]) -> set[tuple[str, str]]:
 
 
 class Engine:
+    sources = SOURCES
+    priority = PRIORITY
+    golden_fields = ("name", "email", "phone", "dob", "address")
+    gate: dict | None = None
+    prompt = ai.CUSTOMER
+
     def __init__(self, seed: int = 7):
+        self.lock = threading.Lock()
+        self.load(seed)
+        self.reset()
+
+    def load(self, seed: int) -> None:
         self.ds: Dataset = build(seed)
         self.raw = {r.id: r for r in self.ds.records}
         self.toks: dict[str, Tokens] = {r.id: tokenize(r) for r in self.ds.records}
@@ -54,8 +65,6 @@ class Engine:
             p = compare(order[i], order[j])
             self.pairs[(p.a, p.b)] = p
         self.truth = true_pairs(self.ds)
-        self.lock = threading.Lock()
-        self.reset()
 
     def reset(self) -> None:
         with self.lock:
@@ -71,7 +80,7 @@ class Engine:
         p = self.pairs[(a, b)]
         if p.decision != REVIEW:
             raise KeyError("only grey-zone pairs go to the proposer")
-        prop = ai.propose(p, self.toks[a], self.toks[b])
+        prop = ai.propose(p, self.toks[a], self.toks[b], self.prompt)
         with self.lock:
             self.proposals[(a, b)] = prop
         return prop
@@ -80,7 +89,7 @@ class Engine:
         p = self.pairs[(a, b)]
         if p.decision != REVIEW or verdict not in ("merge", "no_merge"):
             raise ValueError("bad decision")
-        prop = self.proposals.get((a, b)) or ai.heuristic(p)
+        prop = self.proposals.get((a, b)) or self.prompt.heuristic(p)
         entry = {"t": time.strftime("%H:%M:%S", time.gmtime()), "pair": [a, b], "verdict": verdict,
                  "who": who, "proposal": prop.verdict, "proposal_label": prop.label,
                  "overrode_proposal": prop.verdict in ("merge", "no_merge") and prop.verdict != verdict}
@@ -98,9 +107,9 @@ class Engine:
         ids = [r.id for r in self.ds.records]
         out = []
         for c in clusters(ids, self.merges()):
-            members = sorted(c, key=lambda i: (PRIORITY[self.toks[i].source], i))
+            members = sorted(c, key=lambda i: (self.priority[self.toks[i].source], i))
             golden = {}
-            for field in ("name", "email", "phone", "dob", "address"):
+            for field in self.golden_fields:
                 for i in members:
                     v = self.toks[i].mask[field]
                     if v != "-":
@@ -111,7 +120,7 @@ class Engine:
                      for p in self.pairs.values()
                      if p.a in c and p.b in c and (p.a, p.b) in self.merges()]
             out.append({"id": f"ENT-{members[0]}", "size": len(c), "records": members,
-                        "sources": sorted({self.toks[i].source for i in c}, key=PRIORITY.get),
+                        "sources": sorted({self.toks[i].source for i in c}, key=self.priority.get),
                         "golden": golden, "links": links})
         return out
 
@@ -120,7 +129,7 @@ class Engine:
         return {"a": p.a, "b": p.b, "score": p.score, "rule": p.rule, "feats": p.feats,
                 "mask": {"a": self.toks[p.a].mask, "b": self.toks[p.b].mask},
                 "src": [self.toks[p.a].source, self.toks[p.b].source],
-                "proposal": asdict(prop) if prop else asdict(ai.heuristic(p)),
+                "proposal": asdict(prop) if prop else asdict(self.prompt.heuristic(p)),
                 "proposal_live": bool(prop), "decision": self.decisions.get((p.a, p.b))}
 
     def queue(self) -> list[dict]:
@@ -137,7 +146,7 @@ class Engine:
     def run(self) -> dict:
         n = len(self.ds.records)
         return {"records": n, "sources": {s: sum(1 for r in self.ds.records if r.source == s)
-                                          for s in SOURCES},
+                                          for s in self.sources},
                 "all_pairs": n * (n - 1) // 2, "candidates": self.n_candidates,
                 "merged_by_rule": len(self.by_decision(MERGE)),
                 "review": len(self.by_decision(REVIEW)),

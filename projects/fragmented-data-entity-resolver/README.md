@@ -2,13 +2,27 @@
 
 ![entity resolver](docs/screenshot.png)
 
+Two datasets run on the same engine. The site opens on **college transfers**; the **customer records** version is one click away at `/customer`.
+
+## College transfers (opens first)
+
+Portal entries, new-school rosters and JUCO records list the same athletes with nicknames, typos, abbreviated schools, position changes and missing fields, and with no shared ID. The app works out where each portal entry landed. Athletes and schools are made up.
+
+1. **1 · Transfers**: every portal entry, its destination, and the rule or reviewer that linked it.
+2. **2 · Review queue**: same-name athletes the rules will not link. **Ask AI** gives a verdict and the fields it relied on; a person approves or rejects, and the destination updates.
+3. **4 · Accuracy**: precision and recall per source pair against the hidden answer key. The rules alone link 58 of 72 true pairs with no wrong links; the rest go to a person.
+
+The traps are brothers from the same town, two athletes with the same name and position, and a namesake in another sport. Listings are public, so nothing is masked in this version. Code: `src/resolver/sports.py`, gate: `src/resolver/gate_sports.json`.
+
+## Customer records (`/customer`)
+
 Customer records for the same people sit in three systems (a CRM, a billing tool, a support desk) under different spellings, nicknames, phone formats and the occasional swapped birth date. This app links them into one entity per person without letting the matching step see anyone's raw data, asks an AI to triage the unclear cases, and keeps a person in charge of the final call.
 
 **Live:** https://fragmented-data-entity-resolver.demo.tanglement.ai (synthetic data; decisions you make are kept in memory and can be reset)
 
 ## Try this (about 3 minutes)
 
-1. **1 · Link** shows 134 records, 8,911 possible pairs, the 528 that survive blocking, and how many were merged by rule, sent to review, or rejected.
+1. Open **Customer records**. **1 · Link** shows 134 records, 8,911 possible pairs, the 528 that survive blocking, and how many were merged by rule, sent to review, or rejected.
 2. **2 · Entities**: each person is one entity. Every field says which record it came from and every link says which rule joined it. Values are masked.
 3. **3 · Review queue**: ten grey-zone pairs. Press **Ask AI** on one: it answers with a verdict, the fields it relied on and a short reason, and the page says which model tier answered. Approve or reject. Namesakes with different emails are the traps.
 4. **Audit log** lists your decision and whether you overrode the proposal.

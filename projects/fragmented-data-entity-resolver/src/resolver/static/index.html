@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fragmented-data entity resolver</title>
+<title>Transfer portal athlete resolver</title>
 <style>
 :root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--dim:#8b9bab;--ac:#4fb3ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
@@ -18,20 +18,43 @@ th{color:var(--dim);font-weight:500}.pill{display:inline-block;padding:1px 8px;b
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.stat{font-size:22px;font-weight:600}.stat small{display:block;font-size:12px;color:var(--dim);font-weight:400}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
 .label{font-size:12px;color:var(--warn)}
-</style></head><body>
-<header><h1>Fragmented-data entity resolver</h1>
-<p>Three systems hold the same people under different spellings. Sources tokenise their own data, so the linker only sees hashes and Bloom filters. Rules decide the clear cases, an AI triages the grey zone, a person approves or rejects, and every decision is audited and scored against a hidden answer key. Synthetic data only.</p></header>
+.switch{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:13px}
+.switch a{color:var(--dim);text-decoration:none;border:1px solid var(--line);border-radius:14px;padding:3px 12px}
+.switch a.on{color:#04121f;background:var(--ac);border-color:var(--ac);font-weight:600}
+.scroll{overflow-x:auto}.nw{white-space:nowrap}</style></head><body>
+<header><div class="switch"><a href="/" id="to-sports">College transfers</a><a href="/customer" id="to-customer">Customer records</a><span class="dim">Same engine, two datasets</span></div><h1 id="title">Fragmented-data entity resolver</h1>
+<p id="intro">Three systems hold the same people under different spellings. Sources tokenise their own data, so the linker only sees hashes and Bloom filters. Rules decide the clear cases, an AI triages the grey zone, a person approves or rejects, and every decision is audited and scored against a hidden answer key. Synthetic data only.</p></header>
 <nav id="nav"></nav><main id="main"></main>
 <script>
-const TABS=[["start","1 · Link"],["entity","2 · Entities"],["queue","3 · Review queue"],["eval","4 · Eval"],["audit","Audit log"],["src","Sources vs linker view"]];
-let tab="start",status={},busy=false;
+const SPORTS=location.pathname!=="/customer";
+const D=SPORTS?"sports":"customer";
+const TABS=SPORTS?[["transfers","1 · Transfers"],["queue","2 · Review queue"],["entity","3 · Athletes"],["eval","4 · Accuracy"],["audit","Audit log"],["src","Source records"]]:[["start","1 · Link"],["entity","2 · Entities"],["queue","3 · Review queue"],["eval","4 · Eval"],["audit","Audit log"],["src","Sources vs linker view"]];
+let tab=SPORTS?"transfers":"start",status={},busy=false;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+const j=async(u,o)=>{const r=await fetch(u+"?d="+D,o);if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
 const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});
 function nav(){$("#nav").innerHTML=TABS.map(([k,l])=>`<button data-t="${k}" class="${k==tab?"on":""}">${l}</button>`).join("");
  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;show()})}
-async function show(){nav();$("#main").innerHTML='<p class="dim">loading…</p>';({start,entity,queue,eval:evalTab,audit,src}[tab])()}
+async function show(){nav();$("#main").innerHTML='<p class="dim">loading…</p>';({start,transfers,entity,queue,eval:evalTab,audit,src}[tab])()}
+document.getElementById("to-"+D).classList.add("on");
+if(SPORTS){$("#title").textContent="Transfer portal athlete resolver";
+ $("#intro").textContent="Portal entries, new-school rosters and JUCO records list the same athletes with nicknames, typos, abbreviated schools, position changes and missing fields, and with no shared ID. Rules link the clear cases, an AI suggests on the unclear ones, a person approves, and every link is scored against a hidden answer key. Athletes and schools are made up."}
+else document.title="Fragmented-data entity resolver";
+const STATE={landed:["ok","landed"],review:["warn","needs review"],open:["dim","still in the portal"],conflict:["bad","conflict"]};
+async function transfers(){
+ status=await j("/api/status");const [r,t]=await Promise.all([j("/api/run"),j("/api/transfers")]);const n=s=>t.filter(x=>x.state===s).length;
+ $("#main").innerHTML=`<div class="card"><div class="row">
+ <div class="stat">${t.length}<small>portal entries</small></div>
+ <div class="stat ok">${n("landed")}<small>destination found</small></div>
+ <div class="stat warn">${n("review")}<small>need a person</small></div>
+ <div class="stat">${n("open")}<small>no roster match yet</small></div>
+ ${n("conflict")?`<div class="stat bad">${n("conflict")}<small>two destinations</small></div>`:""}
+ <div class="stat">${r.records}<small>records in ${Object.keys(r.sources).length} sources</small></div></div></div>
+ <div class="card"><p><b>Try this:</b> open <b>2 · Review queue</b>, press <b>Ask AI</b> on a pair, approve or reject it, then come back here. The destination updates. <b>4 · Accuracy</b> shows precision and recall per source pair.</p>
+ <p class="dim">Proposer: ${esc(status.proposer)}. Every AI answer is labelled with the tier that produced it. <button class="ghost" id="reset">Reset reviewer decisions</button></p></div>
+ <div class="card scroll"><table><tr><th>athlete</th><th>sport</th><th>entered</th><th>from</th><th>destination</th><th>status</th><th>why</th></tr>${t.map(x=>`<tr><td><b>${esc(x.name)}</b><br><span class="dim">${esc(x.position)} · ${esc(x.class)}</span></td><td>${esc(x.sport)}</td><td class="nw">${esc(x.entered)}</td><td>${esc(x.from)}${x.juco.length?`<br><span class="dim">earlier: ${esc(x.juco.join(", "))}</span>`:""}</td><td>${x.to.length?`<b>${esc(x.to.join(" / "))}</b>`:"–"}</td><td class="nw ${STATE[x.state][0]}">${STATE[x.state][1]}</td><td class="dim">${esc(x.how.join("; "))||"–"}</td></tr>`).join("")}</table></div>`;
+ $("#reset").onclick=async()=>{await post("/api/reset");show()}}
 async function start(){
  status=await j("/api/status");const r=await j("/api/run");
  $("#main").innerHTML=`<div class="card"><div class="row">
@@ -50,7 +73,7 @@ async function start(){
  $("#reset").onclick=async()=>{await post("/api/reset");show()}}
 async function entity(){
  const es=(await j("/api/entities")).filter(e=>e.size>1).sort((a,b)=>b.size-a.size);
- $("#main").innerHTML=`<p class="dim">${es.length} multi-record entities. Values are masked: the review view never shows full personal data.</p>`+es.map(e=>`<div class="card">
+ $("#main").innerHTML=`<p class="dim">${es.length} ${SPORTS?"athletes found in more than one source. Every field names the listing it came from.":"multi-record entities. Values are masked: the review view never shows full personal data."}</p>`+es.map(e=>`<div class="card">
  <div class="row"><b>${e.id}</b><span class="pill">${e.size} records · ${e.sources.join(" + ")}</span></div>
  <table><tr><th>field</th><th>value</th><th>taken from</th></tr>${Object.entries(e.golden).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v.value)}</td><td><code>${v.from}</code> <span class="dim">${v.source}</span></td></tr>`).join("")}</table>
  <p class="dim">links: ${e.links.map(l=>`<code>${l.pair.join("↔")}</code> ${esc(l.rule)}`).join(" · ")}</p></div>`).join("")}
@@ -58,9 +81,10 @@ function feats(f){return Object.entries(f).map(([k,v])=>`<span class="pill">${k}
 async function queue(){
  const q=await j("/api/queue");const open=q.filter(x=>!x.decision);
  $("#main").innerHTML=`<p class="dim">${open.length} open of ${q.length}. The proposer suggests; only you decide. <button class="ghost" id="all">Ask AI for all open</button> <span class="dim">(the small CPU model can take up to a minute per pair)</span></p><div id="items"></div>`;
+ const side=m=>SPORTS?Object.entries(m).filter(([k])=>k!=="name").map(([k,v])=>`<span class="dim">${esc(k)}</span> ${esc(v)}`).join("<br>"):`${esc(m.email)} · ${esc(m.phone)}<br>${esc(m.dob)} · ${esc(m.address)}`;
  const draw=x=>`<div class="card" id="p-${x.a}-${x.b}"><div class="cols">
- <div><b>${x.a}</b> <span class="dim">${x.src[0]}</span><br>${esc(x.mask.a.name)}<br>${esc(x.mask.a.email)} · ${esc(x.mask.a.phone)}<br>${esc(x.mask.a.dob)} · ${esc(x.mask.a.address)}</div>
- <div><b>${x.b}</b> <span class="dim">${x.src[1]}</span><br>${esc(x.mask.b.name)}<br>${esc(x.mask.b.email)} · ${esc(x.mask.b.phone)}<br>${esc(x.mask.b.dob)} · ${esc(x.mask.b.address)}</div></div>
+ <div><b>${x.a}</b> <span class="dim">${x.src[0]}</span><br>${esc(x.mask.a.name)}<br>${side(x.mask.a)}</div>
+ <div><b>${x.b}</b> <span class="dim">${x.src[1]}</span><br>${esc(x.mask.b.name)}<br>${side(x.mask.b)}</div></div>
  <p>${feats(x.feats)} <span class="dim">score ${x.score}</span></p>
  <p>Proposal: <b class="${x.proposal.verdict=="merge"?"ok":x.proposal.verdict=="no_merge"?"bad":"warn"}">${x.proposal.verdict}</b> — ${esc(x.proposal.reason)}<br>
  <span class="label">${x.proposal_live?"":"not asked yet · showing rule-based triage · "}${esc(x.proposal.label)}</span></p>
@@ -85,6 +109,8 @@ async function audit(){
  $("#main").innerHTML=a.length?`<table><tr><th>time (UTC)</th><th>pair</th><th>decision</th><th>proposal</th><th>overrode</th></tr>${a.map(x=>`<tr><td>${x.t}</td><td><code>${x.pair.join(" ↔ ")}</code></td><td>${x.verdict}</td><td>${x.proposal} <span class="dim">${esc(x.proposal_label)}</span></td><td>${x.overrode_proposal?"yes":"no"}</td></tr>`).join("")}</table>`:'<p class="dim">No decisions yet.</p>'}
 async function src(){
  const r=await j("/api/records");
+ if(SPORTS){$("#main").innerHTML=`<p class="dim">All ${r.length} listings as each source holds them. Blank cells are missing in that source.</p><div class="scroll"><table><tr><th>id</th><th>name</th><th>sport</th><th>pos</th><th>class</th><th>home town</th><th>height</th><th>listed at</th><th>previous school</th></tr>
+ ${r.map(({raw:x})=>`<tr><td><code>${x.id}</code></td><td>${esc(x.first+" "+x.last)}</td><td>${esc(x.sport)}</td><td>${esc(x.position)}</td><td>${esc(x.cls)}</td><td>${esc(x.home_town)}</td><td>${esc(x.height)}</td><td>${esc(x.school)}</td><td>${esc(x.previous_school)}</td></tr>`).join("")}</table></div>`;return}
  $("#main").innerHTML=`<p class="dim">Left: what each source holds (synthetic). Right: all the linker receives. First 40 records.</p><table><tr><th>id</th><th>name</th><th>email</th><th>phone</th><th>dob</th><th>linker: email / phone / dob tokens</th></tr>
  ${r.slice(0,40).map(x=>`<tr><td><code>${x.raw.id}</code></td><td>${esc(x.raw.first+" "+x.raw.last)}</td><td>${esc(x.raw.email)}</td><td>${esc(x.raw.phone)}</td><td>${esc(x.raw.dob)}</td><td><code>${x.linker.email||"–"} / ${x.linker.phone||"–"} / ${x.linker.dob[0]||"–"}</code></td></tr>`).join("")}</table>`}
 show();

@@ -15,7 +15,10 @@ from resolver.tokens import dice, norm_email, norm_phone, tokenize
 @pytest.fixture()
 def client():
     api.engine.reset()
-    return TestClient(api.app)
+    api.sports.reset()
+    c = TestClient(api.app)
+    c.params = {"d": "customer"}
+    return c
 
 
 def test_dataset_deterministic_with_traps():

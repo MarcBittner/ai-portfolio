@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from dataclasses import asdict
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -12,9 +13,11 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from resolver import __version__, ai
 from resolver.engine import Engine
 from resolver.evaluate import run_eval
+from resolver.sports import SportsEngine
 
 STATIC = Path(__file__).parent / "static"
 engine = Engine()
+sports = SportsEngine()
 app = FastAPI(title="fragmented-data-entity-resolver", version=__version__)
 
 
@@ -41,7 +44,17 @@ class DecisionIn(PairIn):
     verdict: str
 
 
-def _pair(body: PairIn) -> tuple[str, str]:
+def _engine(d: str = "sports") -> Engine:
+    """?d=customer picks the CRM, billing and support records; the college transfer records are the default."""
+    if d not in ("sports", "customer"):
+        raise HTTPException(404, "unknown dataset")
+    return engine if d == "customer" else sports
+
+
+Data = Annotated[Engine, Depends(_engine)]
+
+
+def _pair(engine: Engine, body: PairIn) -> tuple[str, str]:
     key = tuple(sorted((body.a, body.b)))
     if key not in engine.pairs or engine.pairs[key].decision != "review":
         raise HTTPException(404, "not a grey-zone pair")
@@ -61,7 +74,9 @@ def status() -> dict:
 
 
 @app.get("/api/records")
-def records() -> list[dict]:
+def records(engine: Data) -> list[dict]:
+    if engine is sports:
+        return sports.records()
     out = []
     for r in engine.ds.records:
         t = engine.toks[r.id]
@@ -73,30 +88,35 @@ def records() -> list[dict]:
 
 
 @app.get("/api/run")
-def run() -> dict:
+def run(engine: Data) -> dict:
     return engine.run()
 
 
+@app.get("/api/transfers")
+def transfers() -> list[dict]:
+    return sports.transfers()
+
+
 @app.get("/api/entities")
-def entities() -> list[dict]:
+def entities(engine: Data) -> list[dict]:
     return engine.entities()
 
 
 @app.get("/api/queue")
-def queue() -> list[dict]:
+def queue(engine: Data) -> list[dict]:
     return engine.queue()
 
 
 @app.post("/api/propose")
-def propose(body: PairIn) -> dict:
-    a, b = _pair(body)
+def propose(engine: Data, body: PairIn) -> dict:
+    a, b = _pair(engine, body)
     engine.propose(a, b)
     return engine.view(engine.pairs[(a, b)])
 
 
 @app.post("/api/decide")
-def decide(body: DecisionIn) -> dict:
-    a, b = _pair(body)
+def decide(engine: Data, body: DecisionIn) -> dict:
+    a, b = _pair(engine, body)
     if body.verdict not in ("merge", "no_merge"):
         raise HTTPException(422, "verdict must be merge or no_merge")
     engine.decide(a, b, body.verdict)
@@ -104,23 +124,24 @@ def decide(body: DecisionIn) -> dict:
 
 
 @app.get("/api/audit")
-def audit() -> list[dict]:
+def audit(engine: Data) -> list[dict]:
     return engine.audit
 
 
 @app.get("/api/eval")
-def evaluation() -> dict:
+def evaluation(engine: Data) -> dict:
     r = run_eval(engine)
     r["live_proposals"] = engine.ai_scorecard()
     return r
 
 
 @app.post("/api/reset")
-def reset() -> dict:
+def reset(engine: Data) -> dict:
     engine.reset()
     return {"ok": True}
 
 
 @app.get("/")
+@app.get("/customer")
 def index() -> FileResponse:
     return FileResponse(STATIC / "index.html")
