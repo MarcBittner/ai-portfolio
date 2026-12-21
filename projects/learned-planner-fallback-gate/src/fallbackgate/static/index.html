@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learned planner with a calibrated fall-back gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1d2330;background:#f6f7f9}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.lead{color:#445;margin:0 0 16px}
+section{background:#fff;border:1px solid #dde;border-radius:8px;padding:14px 16px;margin:0 0 14px}
+button{font:inherit;padding:7px 14px;border:0;border-radius:6px;background:#1f5fd1;color:#fff;cursor:pointer}
+button:disabled{background:#9ab}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #eef;padding:4px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}
+.bad{color:#b3261e;font-weight:600}.good{color:#1a7f37;font-weight:600}.muted{color:#667;font-size:13px}
+svg{background:#fbfbfd;border:1px solid #dde;border-radius:6px;width:100%;max-width:360px}
+.chip{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:12px;background:#eef2fb;cursor:pointer;font-size:13px}
+</style></head><body><main>
+<h1>Learned planner with a calibrated fall-back gate</h1>
+<p class="lead">A robot cell plans a two-leg path past four obstacles. A classical planner checks 441 candidate via-points. A small neural network proposes one via-point from the scene, then a 25-check local search repairs it. A second model predicts whether that plan will be collision-free, and its confidence is calibrated. Above the threshold the cell uses the learned plan; below it, the cell falls back to the classical planner. Data is simulated fleet logs.</p>
+
+<section><h2>1. Build the dataset and train</h2>
+<button id="run">Generate logs, train, calibrate</button> <span id="runmsg" class="muted"></span>
+<div id="offline"></div></section>
+
+<section><h2>2. Evaluate in the loop</h2>
+<label>Data: <select id="split"><option value="fleet">fleet logs (same distribution as training)</option><option value="shifted">new cell layout (obstacles crowd the line)</option></select></label>
+&nbsp; <label>Use learned plan when confidence ≥ <b id="tauv">0.80</b> <input id="tau" type="range" min="0" max="0.99" step="0.01" value="0.8"></label>
+<div id="policies"></div>
+<div class="row"><div><h2>Success vs share of learned plans used</h2><svg id="sweep" viewBox="0 0 360 240"></svg></div>
+<div><h2>Failure modes</h2><div id="modes"></div></div></div></section>
+
+<section><h2>3. Look at single scenes</h2>
+<div id="examples" class="muted">Run step 1 first.</div>
+<div class="row"><div><svg id="scene" viewBox="0 0 360 360"></svg></div><div id="sceneinfo"></div></div></section>
+<p class="muted">Technical details: numpy models (MLP imitation planner, MLP feasibility model, temperature scaling), FastAPI. Everything is recomputed from a fixed seed.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const f=(u,o)=>fetch(u,o).then(r=>r.json());
+const pct=x=>(x*100).toFixed(1)+'%';
+let ready=false;
+async function run(){
+  $('run').disabled=true;$('runmsg').textContent='training… (up to a minute on a cold start)';
+  const d=await f('/api/pipeline',{method:'POST'});
+  const s=d.summary;
+  let h=`<p>Planner imitates the classical planner on ${s.sizes.planner} scenes (mean error ${s.planner_mean_abs_error_fleet} on unseen scenes). Feasibility model trained on ${s.sizes.feasibility} logged plans, temperature ${s.temperature} fitted on ${s.sizes.calibration} held-out ones.</p>
+  <table><tr><th>Offline metrics</th><th>scenes</th><th>learned plan works</th><th>AUC</th><th>calibration error before</th><th>after</th></tr>`;
+  for(const [k,v] of Object.entries(d.offline)) h+=`<tr><td>${k=='fleet'?'fleet logs':'new cell layout'}</td><td>${v.n}</td><td>${pct(v.learned_plan_collision_free)}</td><td>${v.auc}</td><td>${v.ece_raw}</td><td>${v.ece_calibrated}</td></tr>`;
+  $('offline').innerHTML=h+'</table>';
+  $('runmsg').textContent='done';ready=true;$('run').disabled=false;evaluate();
+}
+async function evaluate(){
+  if(!ready)return;
+  const split=$('split').value,tau=$('tau').value;$('tauv').textContent=(+tau).toFixed(2);
+  const e=await f(`/api/evaluate?split=${split}&tau=${tau}`);
+  let h='<table><tr><th>Policy</th><th>success</th><th>silent failures</th><th>learned plans used</th><th>path vs best</th><th>collision checks / scene</th></tr>';
+  for(const p of e.policies)h+=`<tr><td>${p.policy}</td><td class="${p.success_rate<0.99?'bad':'good'}">${pct(p.success_rate)}</td><td>${p.silent_failures}</td><td>${pct(p.learned_used)}</td><td>${p.mean_path_vs_best}</td><td>${p.collision_checks_per_scene}</td></tr>`;
+  $('policies').innerHTML=h+'</table>';
+  const W=360,H=240,x=u=>30+u*310,y=v=>H-25-(v-0.3)/0.7*190;
+  let g=`<line x1="30" y1="${H-25}" x2="340" y2="${H-25}" stroke="#889"/><line x1="30" y1="15" x2="30" y2="${H-25}" stroke="#889"/><text x="150" y="${H-5}" font-size="11">learned plans used →</text><text x="2" y="25" font-size="11">success</text><text x="2" y="${H-25}" font-size="10">30%</text><text x="2" y="52" font-size="10">100%</text>`;
+  g+='<polyline fill="none" stroke="#1f5fd1" stroke-width="2" points="'+e.sweep.map(p=>x(p.learned_used)+','+y(p.success_rate)).join(' ')+'"/>';
+  const cur=e.policies[2];g+=`<circle cx="${x(cur.learned_used)}" cy="${y(cur.success_rate)}" r="5" fill="#b3261e"/>`;
+  $('sweep').innerHTML=g;
+  let m='<table><tr><th>Mode</th><th>n</th><th>learned fails</th><th>mean confidence</th><th>falls back</th><th>silent</th></tr>';
+  for(const r of e.failure_modes)m+=`<tr><td>${r.mode}</td><td>${r.n}</td><td>${pct(r.learned_collision_rate)}</td><td>${r.mean_confidence}</td><td>${pct(r.fallback_rate)}</td><td>${r.silent_failures}</td></tr>`;
+  $('modes').innerHTML=m+'</table>';
+  const ex=await f(`/api/examples?split=${split}&tau=${tau}`);
+  let c='';for(const [k,v] of Object.entries(ex))c+=`<div>${k}: `+(v.length?v.map(i=>`<span class="chip" data-i="${i}">scene ${i}</span>`).join(''):'<span class="muted">none at this threshold</span>')+'</div>';
+  $('examples').innerHTML=c;
+  document.querySelectorAll('.chip').forEach(el=>el.onclick=()=>show(+el.dataset.i));
+  const first=document.querySelector('.chip');if(first)show(+first.dataset.i);else $('scene').innerHTML='';
+}
+async function show(i){
+  const s=await f(`/api/scene?split=${$('split').value}&index=${i}&tau=${$('tau').value}`);
+  const T=360,x=u=>u*T,y=v=>T-v*T;let g='';
+  for(const [ox,oy,r] of s.obstacles)g+=`<circle cx="${x(ox)}" cy="${y(oy)}" r="${r*T}" fill="#c7cbd6" stroke="#889"/>`;
+  const line=(v,col,dash)=>`<polyline fill="none" stroke="${col}" stroke-width="3" ${dash?'stroke-dasharray="6 4"':''} points="${x(s.start[0])},${y(s.start[1])} ${x(v[0])},${y(v[1])} ${x(s.goal[0])},${y(s.goal[1])}"/>`;
+  g+=line(s.classical_via,'#1a7f37',true)+line(s.learned_via,s.learned_collision_free?'#1f5fd1':'#b3261e',false);
+  g+=`<circle cx="${x(s.start[0])}" cy="${y(s.start[1])}" r="6" fill="#222"/><circle cx="${x(s.goal[0])}" cy="${y(s.goal[1])}" r="6" fill="#222"/>`;
+  $('scene').innerHTML=g;
+  $('sceneinfo').innerHTML=`<p><b>Scene ${s.index}</b> · ${s.mode}</p><p>Dashed green: classical plan. Solid: learned plan (${s.learned_collision_free?'blue, collision-free':'red, collides'}).</p>
+  <p>Gate confidence ${s.confidence} (before calibration ${s.raw_confidence}) → <b>${s.decision}</b></p><p class="${s.outcome=='ok'?'good':'bad'}">${s.outcome=='ok'?'Executed plan is safe.':'Silent failure: the gate trusted a plan that collides.'}</p>`;
+}
+$('run').onclick=run;$('tau').oninput=evaluate;$('split').onchange=evaluate;
+</script></body></html>
