@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Node.js REST API for a work-request desk with signed-token roles, plus a reusable web-component kit that Angular, React and Vue can all consume.",
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test tests/*.test.js",
     "start": "node src/server.js"
   }
 }
