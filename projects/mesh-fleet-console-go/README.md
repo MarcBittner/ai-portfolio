@@ -9,7 +9,7 @@ A small control plane for a mesh network and the customer console built on top o
 ## Try it in three minutes
 
 1. **Services and APIs.** Press *Add peer* twice with the same key. The second call returns the first peer instead of creating a duplicate, and the API log shows `Idempotent-Replay: true`. Change the name but keep the key and the API refuses with 409.
-2. **Customer-facing feature.** Take `plant-gw` down, then ask for a route `hq-gateway` to `branch-sf`. The route moves to a longer path and says what it cost in milliseconds. Take down `hq-gateway` and `warehouse-gw` as well and the console shows a partition banner.
+2. **Customer-facing feature.** Take `lab-edge` down, then ask for a route `hq-gateway` to `branch-sf`. The route moves to a longer path and says what it cost in milliseconds. Take down `hq-gateway` and `warehouse-gw` as well and the console shows a partition banner.
 3. **Requirement to software.** Press *Make plan* on the sample requirement. You get the endpoints to add, the console changes, the tests to write first, and the open questions.
 
 ## Why it is built this way
