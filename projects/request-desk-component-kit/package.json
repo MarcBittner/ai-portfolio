@@ -1,0 +1,11 @@
+{
+  "name": "request-desk-component-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node.js REST API for a work-request desk with signed-token roles, plus a reusable web-component kit that Angular, React and Vue can all consume.",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "node src/server.js"
+  }
+}

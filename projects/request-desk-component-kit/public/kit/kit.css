@@ -1,0 +1,13 @@
+.kit-badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.78rem;background:#e5e7eb;color:#111827;text-transform:capitalize}
+.kit-new{background:#dbeafe}.kit-in-review{background:#fef3c7}.kit-approved{background:#d1fae5}.kit-rejected{background:#fee2e2}.kit-done{background:#e0e7ff}
+.kit-urgent{background:#fecaca}.kit-low{background:#f3f4f6}
+.kit-table{width:100%;border-collapse:collapse}.kit-table th,.kit-table td{text-align:left;padding:8px 10px;border-bottom:1px solid #e5e7eb}
+.kit-table tbody tr[data-id]{cursor:pointer}.kit-table tbody tr[data-id]:hover{background:#f9fafb}.kit-empty{color:#6b7280}
+.kit-pager{display:flex;gap:12px;align-items:center;justify-content:flex-end;padding:8px 0;color:#374151;font-size:.9rem}
+.kit-form{display:grid;gap:10px}.kit-form label{display:grid;gap:4px;font-size:.9rem}.kit-form .kit-check{display:flex;gap:6px;align-items:center}
+.kit-form input:not([type=checkbox]),.kit-form select,.kit-form textarea{padding:7px;border:1px solid #9ca3af;border-radius:6px;font:inherit}
+.kit-error{margin:0;padding:8px 8px 8px 24px;background:#fef2f2;color:#991b1b;border-radius:6px}
+.kit-toast:empty{display:none}.kit-toast{display:block;padding:10px 14px;border-radius:6px;margin:8px 0}
+.kit-toast-ok{background:#ecfdf5;color:#065f46}.kit-toast-err{background:#fef2f2;color:#991b1b}
+button{padding:7px 14px;border:1px solid #1f2937;border-radius:6px;background:#1f2937;color:#fff;font:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.alt{background:#fff;color:#1f2937}

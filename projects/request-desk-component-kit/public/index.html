@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request desk: Node.js REST API and a reusable component kit</title>
+<link rel="stylesheet" href="kit/kit.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Request desk</h1>
+  <p>A Node.js REST API with signed-token roles, and a front end built only from a small reusable component kit
+  (<code>kit-table</code>, <code>kit-form</code>, <code>kit-badge</code>, <code>kit-toast</code>). The kit is standard web components, so an
+  Angular, React or Vue app uses the same elements; the <a href="#frameworks">snippets below</a> show how.</p>
+</header>
+<main>
+  <section id="who">
+    <h2>1. Sign in as</h2>
+    <p class="hint">Each user gets a signed bearer token with a role. Everything below calls the API with that token.</p>
+    <div id="users"></div>
+    <p id="me" class="hint">Not signed in.</p>
+  </section>
+  <section id="desk" hidden>
+    <h2>2. Requests</h2>
+    <div class="bar">
+      <label>Status <select id="statusFilter"><option value="">all</option></select></label>
+      <label>Search <input id="search" placeholder="title or detail"></label>
+    </div>
+    <kit-table id="table"></kit-table>
+    <p class="hint" id="rowHint">Click a row to open it.</p>
+    <div id="detail"></div>
+  </section>
+  <section id="newReq" hidden>
+    <h2>3. New request</h2>
+    <p class="hint">Submit, then press the retry button: the retry carries the same Idempotency-Key, so no second request is created.</p>
+    <kit-form id="form" submit-label="Submit"></kit-form>
+    <button class="alt" id="dupe" type="button">Submit the same request again (a retry)</button>
+  </section>
+  <kit-toast id="toast"></kit-toast>
+  <section>
+    <h2>Guided path (3 minutes)</h2>
+    <ol>
+      <li>Sign in as <b>Ana</b>, open a request, and try to move it: the API answers 403 because requesters cannot change status.</li>
+      <li>Sign in as <b>Raj</b>, open the SSO request and move it to <i>in review</i>, then try <i>approved</i>: 403, it is security-flagged.</li>
+      <li>Sign in as <b>Mei</b> and approve it. The history under the request records who did what.</li>
+      <li>Create a request with a one-word title to see the 422 field errors, then a valid one and retry it.</li>
+    </ol>
+  </section>
+  <section>
+    <h2>What the page called</h2>
+    <pre id="trace">No calls yet.</pre>
+  </section>
+  <section id="frameworks">
+    <h2>The same kit in Angular, React and Vue</h2>
+    <p class="hint">This page loads the kit with a plain script tag. The three snippets are how a framework app consumes the identical elements; they are not running here.</p>
+    <details><summary>Angular 17+</summary><pre>// app.module.ts or a standalone component
+schemas: [CUSTOM_ELEMENTS_SCHEMA]
+
+&lt;kit-table #t (row-select)="open($event.detail)" (page-change)="load($event.detail)"&gt;&lt;/kit-table&gt;
+ngAfterViewInit() { this.t.nativeElement.columns = COLS; this.t.nativeElement.rows = this.rows; }</pre></details>
+    <details><summary>React</summary><pre>const ref = useRef(null);
+useEffect(() =&gt; { ref.current.columns = COLS; ref.current.rows = rows; }, [rows]);
+useEffect(() =&gt; { const el = ref.current; const h = (e) =&gt; open(e.detail);
+  el.addEventListener("row-select", h); return () =&gt; el.removeEventListener("row-select", h); }, []);
+return &lt;kit-table ref={ref} /&gt;;</pre></details>
+    <details><summary>Vue 3</summary><pre>// vite.config: vue({ template: { compilerOptions: { isCustomElement: t =&gt; t.startsWith("kit-") } } })
+&lt;kit-table ref="t" @row-select="open($event.detail)" /&gt;
+onMounted(() =&gt; { t.value.columns = COLS; t.value.rows = rows.value; });</pre></details>
+  </section>
+  <section>
+    <h2>API contract</h2>
+    <pre id="contract">loading…</pre>
+  </section>
+</main>
+<script type="module" src="kit/kit.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

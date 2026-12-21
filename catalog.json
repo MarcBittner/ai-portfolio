@@ -5648,5 +5648,10 @@
     "name": "crm-sync-sql-console",
     "tag": "Pull contacts out of third-party CRM APIs, keep them in one table, and answer questions about 300,000 product usage events with SQL.",
     "url": "https://crm-sync-sql-console.demo.tanglement.ai"
+  },
+  {
+    "name": "request-desk-component-kit",
+    "tag": "A work-request desk: a Node.js REST API with signed-token roles and safe retries, and a front end made only of a reusable web-component kit that Angular, React and Vue can use.",
+    "url": "https://request-desk-component-kit-demo.tanglement.dev"
   }
 ]

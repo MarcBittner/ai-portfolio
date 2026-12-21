@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1223](https://img.shields.io/badge/projects-1223-blueviolet)](#live-demos)
+[![Projects: 1224](https://img.shields.io/badge/projects-1224-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 921 demos run as **[live demos](#live-demos)**;
@@ -1315,6 +1315,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1120 | **legal-plan-enrollment-portal** | A group legal plan open-enrollment and member portal: employers open an enrollment window, members elect a plan and payroll takes the premium, then the same members use the plan for matter intake. | Python · UI · LLM | [open ↗](https://legal-plan-enrollment-portal-demo.tanglement.dev) | [README](projects/legal-plan-enrollment-portal/README.md) |
 | 1121 | **crm-sync-sql-console** | Pull contacts out of third-party CRM APIs, keep them in one table, and answer questions about 300,000 product usage events with SQL. | FastAPI · UI | [open ↗](https://crm-sync-sql-console.demo.tanglement.ai) | [README](projects/crm-sync-sql-console/README.md) |
 | 1122 | **crm-sync-sql-console** | Pull contacts from paginated, rate-limited CRM-style APIs into one store, then answer questions with SQL over 300,000 usage events. | FastAPI · UI · SQL | [open ↗](https://crm-sync-sql-console.demo.tanglement.ai) | [README](projects/crm-sync-sql-console/README.md) |
+| 1123 | **request-desk-component-kit** | A work-request desk: a Node.js REST API with signed-token roles and safe retries, and a front end made only of a reusable web-component kit that Angular, React and Vue can use. | Node · UI | [open ↗](https://request-desk-component-kit-demo.tanglement.dev) | [README](projects/request-desk-component-kit/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

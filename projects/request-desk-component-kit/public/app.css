@@ -1,0 +1,6 @@
+body{font:16px/1.5 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:16px;color:#111827}
+header p{max-width:70ch}section{margin:22px 0;padding-top:6px;border-top:1px solid #e5e7eb}
+.hint{color:#4b5563;font-size:.9rem}.bar{display:flex;gap:16px;margin-bottom:8px}.bar label{display:grid;gap:2px;font-size:.85rem}
+#users{display:flex;gap:8px;flex-wrap:wrap}#users button.on{background:#2563eb;border-color:#2563eb}
+pre{background:#f3f4f6;padding:10px;border-radius:6px;overflow:auto;font-size:.82rem;white-space:pre-wrap}
+#detail{margin-top:10px;padding:10px;border:1px solid #e5e7eb;border-radius:6px}#detail:empty{display:none}#detail .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
