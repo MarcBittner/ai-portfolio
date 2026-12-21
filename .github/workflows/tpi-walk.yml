@@ -22,6 +22,7 @@ jobs:
         with: { python-version: "3.11" }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: curl -s -m 20 -o /dev/null -w "curl %{http_code} %{remote_ip}\n" "${{ inputs.url }}/health" || true
+      - run: python3 projects/transfer-portal-intelligence/walk/diag.py "${{ inputs.url }}" || true
       - run: mkdir -p walk-out && python3 projects/transfer-portal-intelligence/walk/walk.py "${{ inputs.url }}" walk-out "${{ inputs.pages }}" "${{ inputs.ip }}" 2>&1 | tee walk-out/walk.txt
       - uses: actions/upload-artifact@v4
         if: always()
