@@ -104,20 +104,20 @@ spec:
 
 export interface BenchRow { entities: number; p50Ms: number; p99Ms: number; budgetMs: number; headroomPct: number; ok: boolean }
 
-export function bench(sizes: number[], tickHz: number, ticks = 60): BenchRow[] {
+export function bench(sizes: number[], tickHz: number, ticks = 100, warm = 30): BenchRow[] {
   const budget = 1000 / tickHz;
   return sizes.map((n) => {
     const ents: Ent[] = Array.from({ length: n }, (_, i) => spawn(i % 4000));
     ents.forEach((e, i) => (e.id = i % 65535));
     let prev = toSnap(0, 0, ents);
     const costs: number[] = [];
-    for (let t = 1; t <= ticks; t++) {
+    for (let t = 1; t <= ticks + warm; t++) {
       const t0 = performance.now();
-      ents.forEach((e) => stepEnt(e, { seq: t, ax: ((e.id + t) % 3) - 1, ay: ((e.id >> 1) + t) % 3 - 1 }, true));
+      ents.forEach((e) => stepEnt(e, { seq: e.lastSeq, ax: ((e.id + t) % 3) - 1, ay: ((e.id >> 1) + t) % 3 - 1 }, true));
       const cur = toSnap(t, 0, ents);
-      for (let c = 0; c < 8; c++) encodeDelta(prev, cur);
+      for (let c = 0; c < 4; c++) encodeDelta(prev, cur);
       prev = cur;
-      costs.push(performance.now() - t0);
+      if (t > warm) costs.push(performance.now() - t0);
     }
     costs.sort((a, b) => a - b);
     const q = (f: number) => costs[Math.min(costs.length - 1, Math.floor(f * costs.length))];

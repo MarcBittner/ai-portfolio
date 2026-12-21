@@ -10,7 +10,7 @@ A multiplayer backend in TypeScript on Node: an authoritative server that ticks 
 2. **Sessions, reconnection and recovery.** A drop inside the grace window keeps the session: the server resends a delta against the last snapshot the client acknowledged. A drop past the window expires the session, starts a new epoch and resets the client to spawn.
 3. **Delta snapshots.** Snapshots are real binary frames, sent as a delta against the last acknowledged tick or in full when no baseline exists. Every decoded snapshot is checksummed against what the server had at that tick; the page shows the mismatch count.
 4. **Dedicated-server fleet.** Rooms are packed onto servers by region and utilisation. Draining a server migrates its rooms by serialising each room's state, decoding it and comparing checksums, and says so when a room has nowhere to go. The page also prints the Agones `Fleet` manifest for the regions used.
-5. **Tick-cost benchmark.** Measures the world step plus delta encoding for 8 clients at 200 to 4000 entities on the machine serving the page, against the tick budget.
+5. **Tick-cost benchmark.** Measures the world step plus delta encoding for 4 clients at 100 to 2000 entities on the machine serving the page, against the tick budget.
 
 ## Technical details
 
@@ -18,4 +18,4 @@ A multiplayer backend in TypeScript on Node: an authoritative server that ticks 
 - The link is a seeded queue with per-packet latency, jitter and loss in both directions; the same seed gives the same run.
 - Server input handling: out-of-order and duplicate inputs are dropped by sequence number, an input older than the last accepted is ignored, a missing input holds the last direction for two ticks and then stops the entity.
 - Not modelled: the real engine's replication layer, UDP, interest management and encryption.
-- `npm test` builds and runs `node --test` (9 tests): determinism, delta round-trip, no checksum mismatch in any preset, validation versus trust, prediction convergence, reconnect inside and past the grace window, drain with and without spare capacity, benchmark shape.
+- `npm test` builds and runs `node --test` (10 tests): determinism, delta round-trip, no checksum mismatch in any preset, validation versus trust, prediction convergence, reconnect inside and past the grace window, drain with and without spare capacity, benchmark shape.

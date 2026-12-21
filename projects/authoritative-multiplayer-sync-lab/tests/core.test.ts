@@ -29,6 +29,11 @@ test("no snapshot ever decodes to a state the server did not have", () => {
   }
 });
 
+test("delta snapshots save bytes over full ones in a default run", () => {
+  const r = run({});
+  assert.ok(r.stats.bytesSavedPct > 20, String(r.stats.bytesSavedPct));
+});
+
 test("server validation rejects speed-hack inputs, a trusting server lets the entity run", () => {
   const safe = run({ ...SYNC_PRESETS.ocean.params });
   const trusting = run({ ...SYNC_PRESETS.trust.params });
@@ -68,7 +73,7 @@ test("a drain with no spare capacity reports the rooms it cannot move", () => {
 });
 
 test("benchmark reports tick cost per entity count", () => {
-  const rows = bench([100, 400], 20, 10);
+  const rows = bench([100, 400], 20, 10, 2);
   assert.equal(rows.length, 2);
   assert.ok(rows.every((x) => x.p50Ms >= 0 && x.budgetMs === 50));
 });

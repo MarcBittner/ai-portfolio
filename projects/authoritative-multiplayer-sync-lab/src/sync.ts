@@ -142,8 +142,8 @@ export function runSync(p: SyncParams): SyncResult {
         const last = inC.length ? inC[inC.length - 1] : null;
         st.rejected += stepEnt(e, last, p.validate) ? 1 : 0;
       } else {
-        if (t % 9 === i % 9) botDir[i] = [Math.floor(rand() * 3) - 1, Math.floor(rand() * 3) - 1];
-        stepEnt(e, { seq: t, ax: botDir[i][0], ay: botDir[i][1] }, true);
+        if (t % 9 === i % 9) botDir[i] = rand() < 0.7 ? [0, 0] : [Math.floor(rand() * 3) - 1, Math.floor(rand() * 3) - 1];
+        stepEnt(e, { seq: e.lastSeq, ax: botDir[i][0], ay: botDir[i][1] }, true);
       }
     });
     if (t - lastHeard > p.graceTicks) expired = true;

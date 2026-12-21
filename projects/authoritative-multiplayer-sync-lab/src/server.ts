@@ -80,7 +80,7 @@ createServer(async (req, res) => {
     }
     if (url === "/api/bench") {
       const hz = b.tickHz === undefined ? 20 : num(b.tickHz, 10, 60, "tickHz");
-      return send(200, { rows: bench([200, 800, 2000, 4000], hz) });
+      return send(200, { rows: bench([100, 400, 1000, 2000], hz) });
     }
     send(404, { error: "not found" });
   } catch (e) {

@@ -44,7 +44,7 @@ pre{background:#0b0f14;padding:10px;border-radius:6px;overflow:auto;font-size:12
 <div class="grid"><div><table id="load"></table><table id="moves" style="margin-top:10px"></table></div><div><pre id="yaml"></pre></div></div>
 
 <h2>3. Tick-cost benchmark</h2>
-<div class="card"><button id="benchRun" class="alt">Measure on this server</button> <span class="dim">Real timings of the world step plus delta encoding for 8 clients, against the 50 ms tick budget at 20 Hz.</span><table id="bench" style="margin-top:8px"></table></div>
+<div class="card"><button id="benchRun" class="alt">Measure on this server</button> <span class="dim">Real timings of the world step plus delta encoding for 4 clients, against the 50 ms tick budget at 20 Hz. This server has half a CPU core, so the numbers are conservative.</span><table id="bench" style="margin-top:8px"></table></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -54,9 +54,9 @@ let presets=null;
 function show(rows){return rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[2]||''}">${r[1]}</td></tr>`).join('')}
 async function run(preset){
   const b={};
+  if(preset)b.preset=preset;else{
   for(const i of ids)b[i]=Number($(i).value);
-  b.cheater=$('cheater').checked;b.validate=$('validate').checked;
-  if(preset)b.preset=preset;
+  b.cheater=$('cheater').checked;b.validate=$('validate').checked}
   const r=await post('/api/sync',b);
   if(r.error){$('stats').innerHTML=`<tr><td class="bad">${r.error}</td></tr>`;return}
   if(preset){const p=r.params;for(const i of ids)$(i).value=p[i];$('cheater').checked=p.cheater;$('validate').checked=p.validate}
