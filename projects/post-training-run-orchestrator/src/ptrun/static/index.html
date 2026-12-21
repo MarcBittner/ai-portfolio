@@ -44,7 +44,7 @@ function chart(r){const v=r.series,mn=Math.min(...v),mx=Math.max(...v);const pts
 return `<svg viewBox="0 0 600 105" preserveAspectRatio="none"><polyline fill="none" stroke="#0b5fff" stroke-width="2" points="${pts}"/></svg><div class="note">${r.metric_name} over ${v.length} steps (synthetic), curve hash ${r.series_hash}</div>`}
 function show(r){return `<div><span class="k"><b>${fmt(r.wall_seconds)}</b>turnaround</span><span class="k"><b>${(r.goodput_utilization*100).toFixed(0)}%</b>goodput GPU use</span><span class="k"><b>${r.recomputed_steps}</b>steps recomputed</span><span class="k"><b>${r.final_metric}</b>${r.metric_name}</span></div>
 <p><b>Bottleneck:</b> ${r.bottleneck}</p>
-<table><tr><th>Stage</th><th>Critical-path time</th></tr>${Object.entries(r.stage_seconds).map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('')}</table>
+<table><tr><th>Stage</th><th>Stage time, summed over steps</th></tr>${Object.entries(r.stage_seconds).map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('')}</table>
 ${chart(r)}<details><summary>Event log (${r.events.length})</summary><pre>${r.events.map(e=>`${String(e.t).padStart(7)}s  ${e.kind.padEnd(10)} ${e.detail}`).join('\n')}</pre></details>
 <div class="note">run ${r.run_id} · dataset ${r.dataset}</div>`}
 async function go(el,cfg){try{const r=await post('/api/run',cfg);prev=last;last=r;$(el).innerHTML=show(r);return r}catch(e){$(el).innerHTML='<p class="bad">'+e.message+'</p>'}}
@@ -59,7 +59,7 @@ $('crash0').onclick=()=>crash({fault:'worker_crash'});
 $('crash10').onclick=()=>crash({fault:'worker_crash',checkpoint_every:10});
 $('nan').onclick=()=>crash({fault:'nan_loss',checkpoint_every:10});
 $('sweep').onclick=async()=>{const j=await post('/api/sweep',{mode:'rl',fault:'worker_crash',fault_step:42});
-$('r2').innerHTML=`<p>Worker crash at step 42 of an RL run. Best interval: <b>every ${j.best||'never'}</b>.</p><table><tr><th>Checkpoint every</th><th>Turnaround</th><th>Steps recomputed</th><th>Goodput</th></tr>${j.rows.map(r=>`<tr><td>${r.checkpoint_every||'never'}</td><td>${fmt(r.wall_seconds)}</td><td>${r.recomputed_steps}</td><td>${(r.goodput*100).toFixed(0)}%</td></tr>`).join('')}</table>`};
+$('r2').innerHTML=`<p>Worker crash at 7 different points of a 60-step RL run, averaged. Best interval: <b>every ${j.best||'never'}</b>.</p><table><tr><th>Checkpoint every</th><th>Turnaround</th><th>Steps recomputed (mean)</th><th>Goodput</th></tr>${j.rows.map(r=>`<tr><td>${r.checkpoint_every||'never'}</td><td>${fmt(r.wall_seconds)}</td><td>${r.recomputed_steps}</td><td>${(r.goodput*100).toFixed(0)}%</td></tr>`).join('')}</table>`};
 $('reg').onclick=async()=>{const [a,b]=await Promise.all([fetch('/api/runs?session='+S).then(r=>r.json()),fetch('/api/registry?session='+S).then(r=>r.json())]);
 $('r3').innerHTML=`<table><tr><th>Run</th><th>Mode</th><th>Config</th><th>Turnaround</th><th>Curve hash</th></tr>${a.runs.map(r=>`<tr><td>${r.run_id}</td><td>${r.config.mode}</td><td>overlap ${r.config.overlap}, ckpt ${r.config.checkpoint_every||'none'}, fault ${r.config.fault}</td><td>${fmt(r.wall_seconds)}</td><td>${r.series_hash}</td></tr>`).join('')||'<tr><td colspan=5>No runs yet: run something above.</td></tr>'}</table>
 <p><b>Datasets:</b> ${b.datasets.join(', ')||'none'}</p><table><tr><th>Model version</th><th>Parent</th><th>Dataset</th></tr>${b.models.slice(-12).map(m=>`<tr><td>${m.version}</td><td>${m.parent||'(root)'}</td><td>${m.dataset}</td></tr>`).join('')}</table>`};

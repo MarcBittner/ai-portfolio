@@ -36,7 +36,8 @@ def test_nan_loss_rolls_back_to_last_checkpoint():
 
 
 def test_sweep_picks_a_middle_interval_for_a_late_crash():
-    rows = sim.checkpoint_sweep(sim.Config(mode="rl", fault="worker_crash", fault_step=55))
+    rows = sim.checkpoint_sweep(sim.Config(mode="rl"))
+    assert rows[0]["wall_seconds"] > 1.3 * min(r["wall_seconds"] for r in rows)
     best = min(rows, key=lambda r: r["wall_seconds"])
     assert 0 < best["checkpoint_every"] < 40
 

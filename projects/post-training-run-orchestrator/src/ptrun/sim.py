@@ -197,17 +197,19 @@ def bottleneck(cfg: Config, totals: dict[str, float], ratios: list[float], waste
 
 
 def checkpoint_sweep(cfg: Config) -> list[dict]:
+    """Mean over crashes at evenly spaced steps, so one lucky fault position cannot pick the interval."""
+    points = [round(cfg.steps * f) for f in (0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 0.95)]
     out = []
     for every in (0, 5, 10, 20, 40):
         if every > cfg.steps:
             continue
-        r = run(Config(**{**asdict(cfg), "checkpoint_every": every}))
+        rs = [run(Config(**{**asdict(cfg), "checkpoint_every": every, "fault": "worker_crash", "fault_step": p})) for p in points]
         out.append(
             {
                 "checkpoint_every": every,
-                "wall_seconds": r["wall_seconds"],
-                "recomputed_steps": r["recomputed_steps"],
-                "goodput": r["goodput_utilization"],
+                "wall_seconds": round(sum(r["wall_seconds"] for r in rs) / len(rs), 1),
+                "recomputed_steps": round(sum(r["recomputed_steps"] for r in rs) / len(rs), 1),
+                "goodput": round(sum(r["goodput_utilization"] for r in rs) / len(rs), 3),
             }
         )
     return out
