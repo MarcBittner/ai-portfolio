@@ -1,0 +1,26 @@
+name: tpi-walk
+run-name: tpi-walk ${{ inputs.pages }}
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "public URL of the demo"
+        default: "https://transfer-portal-intelligence-demo.tanglement.dev"
+      pages:
+        description: "comma list of screens to walk"
+        default: "search,feed,review,lists"
+jobs:
+  walk:
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: mkdir -p walk-out && python3 projects/transfer-portal-intelligence/walk/walk.py "${{ inputs.url }}" walk-out "${{ inputs.pages }}" 2>&1 | tee walk-out/walk.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tpi-walk
+          path: walk-out
