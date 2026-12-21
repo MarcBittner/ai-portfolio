@@ -1,0 +1,607 @@
+{
+ "name": "identity-access-posture-review",
+ "title": "Identity and access posture review",
+ "tagline": "A weekly check of one directory tenant: MFA, Conditional Access, admin rights, joiner-mover-leaver timing, credential storage, pipeline controls, recovery and AI-assisted access reviews, each checked against a written bar.",
+ "intro": "An identity platform team owns the sign-in path for a whole company: Entra ID and Active Directory accounts, MFA and passwordless sign-in, Conditional Access, group and admin-unit delegation, the C#/.NET tools that provision users, the pipelines that ship them and the on-call that keeps them up. Pick a tenant or edit its numbers; the review answers block, review, pass or needs-info and names the control that failed and how to fix it. Missing measurements are flagged, not guessed. Tenants shown are fictional and no real directory is contacted.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "tenant-healthy",
+   "label": "Healthy tenant"
+  },
+  {
+   "id": "mfa-gap",
+   "label": "MFA gap"
+  },
+  {
+   "id": "ai-auto-revoke",
+   "label": "AI decides, no person"
+  },
+  {
+   "id": "unknown-mfa",
+   "label": "MFA not measured: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "MFA registered and enforced for every user",
+   "field": "mfa_coverage_pct",
+   "op": "ge",
+   "value": 100,
+   "sev": "block",
+   "why": "a single account without MFA is the usual way in",
+   "fix": "enforce MFA through a Conditional Access policy for all users, no exclusions"
+  },
+  {
+   "id": "R2",
+   "title": "Administrators use passwordless or phishing-resistant sign-in",
+   "field": "admin_phishing_resistant_mfa",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "admin accounts are the first target and password plus SMS is not enough",
+   "fix": "require FIDO2 keys or Windows Hello for every admin role"
+  },
+  {
+   "id": "R3",
+   "title": "Legacy authentication blocked by Conditional Access",
+   "field": "legacy_auth_blocked",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "legacy protocols skip MFA entirely",
+   "fix": "add a Conditional Access policy that blocks legacy client apps"
+  },
+  {
+   "id": "R4",
+   "title": "Conditional Access baseline policies in force, not report-only",
+   "field": "conditional_access_baseline",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a policy left in report-only mode protects nothing",
+   "fix": "switch the baseline policies from report-only to enforced"
+  },
+  {
+   "id": "R5",
+   "title": "At most 5 permanent Global Administrators",
+   "field": "permanent_global_admins",
+   "op": "le",
+   "value": 5,
+   "sev": "block",
+   "why": "standing admin rights widen the blast radius of one stolen session",
+   "fix": "move admin roles to just-in-time activation and remove standing assignments"
+  },
+  {
+   "id": "R6",
+   "title": "Leavers disabled within 24 hours",
+   "field": "leaver_disable_hours",
+   "op": "lt",
+   "value": 24,
+   "sev": "block",
+   "why": "a leaver whose account stays live is an open door and an audit finding",
+   "fix": "connect the HR termination feed to the lifecycle job and alert when it lags"
+  },
+  {
+   "id": "R7",
+   "title": "At most 5 percent of groups without an owner",
+   "field": "orphaned_group_pct",
+   "op": "le",
+   "value": 5,
+   "sev": "review",
+   "why": "an ownerless group never gets its membership reviewed",
+   "fix": "assign owners and expire groups nobody claims"
+  },
+  {
+   "id": "R8",
+   "title": "Helpdesk and regional admins scoped with Administrative Units",
+   "field": "admin_units_scoped",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "delegated admins should reach only their own users",
+   "fix": "create Administrative Units and re-scope helpdesk role assignments"
+  },
+  {
+   "id": "R9",
+   "title": "Stored secrets and credentials encrypted, keys kept apart",
+   "field": "credentials_encrypted_at_rest",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a database dump must not yield usable credentials",
+   "fix": "encrypt the credential columns and move keys to a vault"
+  },
+  {
+   "id": "R10",
+   "title": "Branch protection and code review on the identity tooling repos",
+   "field": "pipeline_branch_protection",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "unreviewed code in identity tooling is a supply-chain risk",
+   "fix": "require pull requests with an approving review on the default branch"
+  },
+  {
+   "id": "R11",
+   "title": "Automated security tests run in the pipeline",
+   "field": "pipeline_security_tests",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "dependency and secret scans catch most mistakes before release",
+   "fix": "add dependency, secret and static analysis stages to the build"
+  },
+  {
+   "id": "R12",
+   "title": "Backup restore tested in the last 90 days",
+   "field": "restore_tested_days",
+   "op": "le",
+   "value": 90,
+   "sev": "review",
+   "why": "an untested backup is not a recovery plan",
+   "fix": "schedule a restore drill and record the result"
+  },
+  {
+   "id": "R13",
+   "title": "On-call runbooks cover the sign-in and sync services",
+   "field": "oncall_runbooks",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "24/7 support needs steps a tired engineer can follow",
+   "fix": "write runbooks for sign-in failures, sync lag and lockouts"
+  },
+  {
+   "id": "R14",
+   "title": "AI-suggested access review decisions approved by a person",
+   "field": "ai_review_human_approval",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "an automated revoke or approve with no human check is an unaccountable change",
+   "fix": "route model suggestions to the reviewer as proposals, never as actions"
+  }
+ ],
+ "cases": [
+  {
+   "id": "tenant-healthy",
+   "title": "Tenant that meets the whole bar",
+   "expected": "pass",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "tenant-edge",
+   "title": "Tenant exactly on every limit",
+   "expected": "pass",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 5,
+    "leaver_disable_hours": 23.5,
+    "orphaned_group_pct": 5,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 90,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "mfa-gap",
+   "title": "Ninety-four percent MFA coverage",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 94,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "admin-password-only",
+   "title": "Admins sign in with password and SMS",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": false,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "legacy-auth-open",
+   "title": "Legacy authentication still allowed",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": false,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "ca-report-only",
+   "title": "Conditional Access left in report-only",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": false,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "standing-admins",
+   "title": "Nine standing Global Administrators",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 9,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "slow-leaver",
+   "title": "Leavers disabled after three days",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 72,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "plain-credentials",
+   "title": "Credential store not encrypted",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": false,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "open-main-branch",
+   "title": "Identity repos without branch protection",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": false,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "ai-auto-revoke",
+   "title": "AI review decisions applied without a person",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": false
+   }
+  },
+  {
+   "id": "mfa-and-legacy",
+   "title": "Weak MFA and legacy auth together",
+   "expected": "block",
+   "facts": {
+    "mfa_coverage_pct": 80,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": false,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "ownerless-groups",
+   "title": "Fifteen percent of groups have no owner",
+   "expected": "review",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 15,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "no-admin-units",
+   "title": "Helpdesk reaches every user",
+   "expected": "review",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": false,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "no-pipeline-scans",
+   "title": "No security tests in the build",
+   "expected": "review",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": false,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "stale-restore",
+   "title": "Last restore test eight months ago",
+   "expected": "review",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 240,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "no-runbooks",
+   "title": "No on-call runbooks",
+   "expected": "review",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": false,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "groups-and-scans",
+   "title": "Ownerless groups and no scans",
+   "expected": "review",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 12,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": false,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "unknown-mfa",
+   "title": "MFA coverage not measured: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  },
+  {
+   "id": "unknown-ai",
+   "title": "AI review approval not recorded: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "leaver_disable_hours": 4,
+    "orphaned_group_pct": 2,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true
+   }
+  },
+  {
+   "id": "unknown-leaver",
+   "title": "Leaver timing unknown: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "mfa_coverage_pct": 100,
+    "admin_phishing_resistant_mfa": true,
+    "legacy_auth_blocked": true,
+    "conditional_access_baseline": true,
+    "permanent_global_admins": 3,
+    "orphaned_group_pct": 15,
+    "admin_units_scoped": true,
+    "credentials_encrypted_at_rest": true,
+    "pipeline_branch_protection": true,
+    "pipeline_security_tests": true,
+    "restore_tested_days": 30,
+    "oncall_runbooks": true,
+    "ai_review_human_approval": true
+   }
+  }
+ ]
+}
