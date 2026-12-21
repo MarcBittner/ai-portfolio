@@ -34,7 +34,7 @@ jobs:
       - name: walk every guided example
         env:
           UI_WALK_URL_INPUT: ${{ github.event.inputs.url }}
-        run: python3 scripts/ui-walk.py --out ui-walk-out ${{ github.event.inputs.require_live == 'true' && '--require-live' || '' }} ${{ github.event.inputs.demos }}
+        run: mkdir -p ui-walk-out && python3 scripts/pg-walk.py ${{ github.event.inputs.url }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
