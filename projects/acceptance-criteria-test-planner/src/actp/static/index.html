@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceptance criteria test planner</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}header p{margin:0;color:var(--dim);max-width:1100px}
+a{color:var(--acc)}nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1200px;margin:auto}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h3{margin:0 0 6px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin-right:4px}
+.ok,.complete,.cover,.measurable{color:var(--ok);border-color:var(--ok)}
+.warn,.partial,.vague,.defer{color:var(--warn);border-color:var(--warn)}
+.bad,.missing,.vague-term,.gap{color:var(--bad);border-color:var(--bad)}
+.banner{font-size:15px;padding:12px;border-radius:8px;border:1px solid;margin-bottom:12px;background:var(--panel)}
+textarea{width:100%;min-height:220px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px/1.4 ui-monospace,monospace}
+input[type=number]{width:80px;background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500}.dim{color:var(--dim)}.hidden{display:none}.tier{font-size:12px;color:var(--dim)}
+ul{margin:4px 0 4px 18px;padding:0}li{margin:2px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Acceptance criteria test planner</h1>
+<p>Paste a release scope. See what to test first by customer impact, technical risk and release scope, what each acceptance criterion actually proves (happy path, edge cases, negative path), and the clarification questions for product and engineering where criteria are vague or missing. All release scopes here are synthetic examples. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/acceptance-criteria-test-planner#technical-details">Technical details</a></p>
+</header>
+<nav><button class="on" data-tab="work">Plan a release</button><button data-tab="evalrep">Eval</button></nav>
+<main>
+<section id="work">
+<div class="guide"><b>Try this (3 minutes):</b> <span id="samples"></span> Then press <b>Plan the release</b>. Change <b>Test hours</b> to 4 and press it again to see the tradeoffs change. Open a story card to read its criteria, test cases and questions, then press <b>Draft clarification note</b>.</div>
+<textarea id="scope" maxlength="8000" placeholder="Release: My release&#10;Budget hours: 8&#10;---&#10;Story: ...&#10;Impact: high&#10;Risk: high&#10;Scope: new&#10;Criteria:&#10;- ..."></textarea>
+<div class="bar">
+<label>Test hours <input type="number" id="budget" value="8" min="0" max="80" step="0.25"></label>
+<button class="p" id="b-plan">Plan the release</button>
+<button class="s" id="b-clarify" disabled>Draft clarification note</button>
+<span class="tier dim">Planning is deterministic; the model is only asked for extra questions and a summary.</span>
+</div>
+<div id="err" class="banner bad hidden"></div>
+<div id="out"></div>
+<div id="clarify"></div>
+</section>
+<section id="evalrep" class="hidden">
+<div id="evalout" class="card">Loading the labelled scopes...</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function badge(text,cls){return `<span class="badge ${esc(cls||'')}">${esc(text)}</span>`}
+function stateCls(s){return {complete:'complete',partial:'partial',vague:'vague',missing:'missing'}[s]||''}
+function decisionCls(d){return d==='cover'?'cover':'defer'}
+function fmt(n){return Number.isInteger(n)?String(n):String(Number(n).toFixed(2))}
+
+let samplesLoaded=false;
+async function loadSamples(){
+  const r=await (await fetch('/api/samples')).json();
+  $('#samples').innerHTML=r.map((s,i)=>`<button class="s sample" data-i="${i}">${esc(s.title)}</button>`).join(' ');
+  document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{
+    const s=r[Number(b.dataset.i)];$('#scope').value=s.text;
+    const m=s.text.match(/Budget hours:\s*([\d.]+)/);$('#budget').value=m?m[1]:'8';
+    runPlan();
+  });
+  samplesLoaded=true;
+}
+function planBody(){
+  const text=$('#scope').value; const raw=$('#budget').value;
+  const body={text};
+  if(raw!==''&&!Number.isNaN(Number(raw))) body.budget_hours=Number(raw);
+  return body;
+}
+function showErr(msg){const e=$('#err');if(!msg){e.classList.add('hidden');return;}e.textContent=msg;e.classList.remove('hidden');}
+
+function renderPlan(p){
+  const t=p.totals;
+  const deferred=p.deferred.length?`Deferred: ${p.deferred.join(', ')}.`:'No story is deferred.';
+  const extra=p.extra_hours_for_full_coverage>0?`Total work is ${fmt(p.hours_needed_total)} h; ${fmt(p.extra_hours_for_full_coverage)} h more would cover every ranked story.`:`The ${fmt(p.budget_hours)} h budget covers every ranked story (${fmt(p.hours_needed_total)} h needed).`;
+  let html=`<div class="banner ${p.deferred.length?'warn':'ok'}">With ${fmt(p.budget_hours)} test hours the plan covers <b>${t.covered_stories} of ${t.stories}</b> stories. ${esc(deferred)} ${t.gap_stories} stories have criteria gaps (${t.gaps} gaps); ${t.questions} clarification questions are ready for product and engineering.</div>`;
+  html+=`<div class="card"><h3>Tradeoffs</h3><p class="dim">${esc(extra)} Remaining time after the walk: ${fmt(p.remaining_hours)} h.</p>`+
+    (p.tradeoffs.length?`<ul>${p.tradeoffs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="dim">No story was deferred, so there is no tradeoff to accept here.</p>')+`</div>`;
+  html+=`<div class="card"><h3>Priority order</h3><table><tr><th>#</th><th>Story</th><th>Impact</th><th>Risk</th><th>Scope</th><th>Score</th><th>Needs</th><th>Decision</th><th>Criteria</th></tr>`+
+    p.stories.map(s=>`<tr><td>${s.rank}</td><td>${esc(s.sid)} ${esc(s.title)}</td><td>${esc(s.impact)}</td><td>${esc(s.risk)}</td><td>${esc(s.scope)}</td><td>${s.score}</td><td>${fmt(s.hours_needed)} h</td><td>${badge(s.decision,decisionCls(s.decision))}${s.decision==='defer'?`<span class="dim"> short ${fmt(s.shortfall_hours)} h</span>`:''}</td><td>${badge(s.criteria_state,stateCls(s.criteria_state))}</td></tr>`).join('')+`</table></div>`;
+  html+=`<div class="card"><h3>Coverage gaps (${p.coverage_gaps.length})</h3>`+
+    (p.coverage_gaps.length?`<table><tr><th>Story</th><th>Gap</th><th>What it means</th></tr>`+p.coverage_gaps.map(g=>`<tr><td>${esc(g.sid)} ${esc(g.title)}</td><td>${badge(g.gap,'gap')}</td><td>${esc(g.statement)}</td></tr>`).join('')+`</table>`:'<p class="dim">Every expected category is covered by a measurable criterion.</p>')+`</div>`;
+  html+=`<h3 style="margin:16px 0 8px">Stories, criteria, test cases and questions</h3>`;
+  p.stories.forEach(s=>{
+    html+=`<div class="card"><h3>${esc(s.sid)} · ${esc(s.title)} ${badge('rank '+s.rank,'')}${badge('score '+s.score,'')}${badge(s.criteria_state,stateCls(s.criteria_state))}${badge(s.decision,decisionCls(s.decision))}</h3>`;
+    html+=`<div class="dim">Impact ${esc(s.impact)} · Risk ${esc(s.risk)} · Scope ${esc(s.scope)} · Needs ${fmt(s.hours_needed)} h${s.decision==='defer'?` · Short by ${fmt(s.shortfall_hours)} h`:''}</div>`;
+    if(s.gaps.length) html+=`<div style="margin-top:6px">Open gaps: ${s.gaps.map(g=>badge(g,'gap')).join('')}</div>`;
+    if(s.criteria.length){
+      html+=`<table style="margin-top:8px"><tr><th>Criterion</th><th>Status</th></tr>`+s.criteria.map((c,i)=>`<tr><td>${esc(s.sid)}-C${i+1}: ${esc(c.text)}</td><td>${c.measurable?badge('measurable','measurable'):badge('vague: '+c.vague_terms.join(', '),'vague-term')}</td></tr>`).join('')+`</table>`;
+    } else {
+      html+=`<p class="bad">No acceptance criteria are written for this story.</p>`;
+    }
+    html+=`<div class="two" style="margin-top:10px"><div><h3>Test cases</h3><table><tr><th>Kind</th><th>Case</th></tr>`+
+      s.test_cases.map(c=>`<tr><td>${badge(c.kind.replace(/_/g,' '),c.kind==='gap'||c.kind==='clarify'?'gap':'')}</td><td>${esc(c.text)}</td></tr>`).join('')+`</table></div>`;
+    html+=`<div><h3>Clarification questions</h3>`+(s.questions.length?`<table><tr><th>Owner</th><th>Question</th></tr>`+
+      s.questions.map(q=>`<tr><td>${badge(q.owner,q.owner==='Product'?'warn':'ok')}</td><td>${esc(q.question)} <span class="dim">(${esc(q.about)})</span></td></tr>`).join('')+`</table>`:'<p class="dim">No open questions: the criteria are measurable and cover the expected categories.</p>')+`</div></div></div>`;
+  });
+  $('#out').innerHTML=html;
+}
+
+async function runPlan(){
+  showErr('');
+  $('#clarify').innerHTML='';
+  try{
+    const r=await fetch('/api/plan',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(planBody())});
+    const d=await r.json();
+    if(!r.ok){showErr(d.detail||'Could not plan this scope');$('#b-clarify').disabled=true;return;}
+    renderPlan(d);$('#b-clarify').disabled=false;
+  }catch(e){showErr('Request failed: '+e.message);}
+}
+async function runClarify(){
+  showErr('');
+  $('#b-clarify').disabled=true;$('#clarify').innerHTML='<div class="card">Asking the model for extra questions and a summary...</div>';
+  try{
+    const r=await fetch('/api/clarify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(planBody())});
+    const d=await r.json();
+    if(!r.ok){showErr(d.detail||'Could not draft the note');$('#b-clarify').disabled=false;return;}
+    renderPlan(d.plan);
+    const s=d.summary,m=d.model;
+    let html=`<div class="card"><h3>Clarification note</h3>`;
+    html+=`<p><span class="tier">${esc(m.ran?'Model tier: ':'Built-in ')}${esc(s.tier)} — ${esc(s.label)}</span></p>`;
+    html+=`<p>${esc(s.text)}</p>`;
+    if(d.extra_questions.length){
+      html+=`<h3>Model-proposed questions (kept only with a quote from the scope)</h3><table><tr><th>Owner</th><th>Question</th><th>Quote</th><th>Story</th></tr>`+
+        d.extra_questions.map(q=>`<tr><td>${badge(q.owner,q.owner==='Product'?'warn':'ok')}</td><td>${esc(q.question)}</td><td class="dim">“${esc(q.quote)}”</td><td>${esc(q.sid||'—')}</td></tr>`).join('')+`</table>`;
+    } else {
+      html+=`<p class="dim">No extra model questions were kept; the rule-based questions above stand on their own.</p>`;
+    }
+    if(d.rejected_questions.length){
+      html+=`<h3>Rejected proposals</h3><table><tr><th>Question</th><th>Why</th></tr>`+d.rejected_questions.map(q=>`<tr><td>${esc(q.question)}</td><td class="dim">${esc(q.why)}</td></tr>`).join('')+`</table>`;
+    }
+    html+=`</div>`;
+    $('#clarify').innerHTML=html;$('#b-clarify').disabled=false;
+  }catch(e){showErr('Request failed: '+e.message);$('#b-clarify').disabled=false;}
+}
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));
+  if(b.dataset.tab==='evalrep'&&!$('#evalout').dataset.done){
+    fetch('/api/eval').then(r=>r.json()).then(r=>{
+      $('#evalout').dataset.done=1;
+      const f=r.field_checks,t=r.tight_checks,q=r.question_checks;
+      const misses=[...f.misses,...t.misses];
+      $('#evalout').innerHTML=`<div class="banner ${r.gate_pass?'ok':'bad'}">${r.cases} hand-labelled scopes: story field and classification checks ${f.ok}/${f.total}, budget allocation and tradeoff checks ${t.ok}/${t.total}, clarification question checks ${q.ok}/${q.total}. Gate ${r.gate_pass?'PASS':'FAIL'}.</div>
+      <p class="dim">The scopes and expected values were written by hand before the rules were tuned. This checks known phrasings, not real release scopes.</p>
+      ${misses.length?`<div class="card"><h3>Misses, kept visible</h3><table>`+misses.map(m=>`<tr><td>${esc(m.case)} ${esc(m.sid||'')} ${esc(m.field)}</td><td>expected ${esc(JSON.stringify(m.expected))}, got ${esc(JSON.stringify(m.got))}</td></tr>`).join('')+`</table></div>`:''}
+      <div class="card"><h3>Question checks</h3><table><tr><th>Scope</th><th>Story</th><th>Check</th><th>Ok</th></tr>`+q.rows.map(x=>`<tr><td>${esc(x.case)}</td><td>${esc(x.story)}</td><td>${esc(x.check)}</td><td>${badge(x.ok?'yes':'no',x.ok?'ok':'bad')}</td></tr>`).join('')+`</table></div>`;
+    });
+  }
+});
+$('#b-plan').onclick=runPlan;
+$('#b-clarify').onclick=runClarify;
+loadSamples().then(()=>{if(!$('#scope').value){document.querySelector('.sample').click();}});
+</script>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body>
+</html>
