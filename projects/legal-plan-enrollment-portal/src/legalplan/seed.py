@@ -7,7 +7,18 @@ from decimal import Decimal
 
 from django.db import transaction
 
-from .models import AuditEvent, Election, EmployerGroup, EnrollmentWindow, IntegrationEvent, Matter, Member, Plan, PlanCoverage, WebhookEvent
+from .models import (
+    AuditEvent,
+    Election,
+    EmployerGroup,
+    EnrollmentWindow,
+    IntegrationEvent,
+    Matter,
+    Member,
+    Plan,
+    PlanCoverage,
+    WebhookEvent,
+)
 
 GROUPS = [
     ("NWL-100", "Northwind Logistics"),
