@@ -4803,5 +4803,10 @@
     "name": "table-health-monitor-console",
     "tag": "Data-table health console: monitors learn a normal band per metric (weekday dips included), flag days outside it, name the segment that moved, and take expected or real-issue feedback; React and TypeScript front end with reusable components on a FastAPI and SQL back end.",
     "url": "https://table-health-monitor-console-demo.tanglement.ai"
+  },
+  {
+    "name": "storage-volume-reconciler",
+    "tag": "GPU training jobs need fast shared storage, and someone has to turn \"this job needs 512 GiB of checkpoint space and 1.5 TB of dataset\" into exports, quotas and bandwidth limits on the storage system, then notice when it drifts or slows down.",
+    "url": "https://storage-volume-reconciler-demo.tanglement.ai"
   }
 ]

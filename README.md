@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1012](https://img.shields.io/badge/projects-1012-blueviolet)](#live-demos)
+[![Projects: 1013](https://img.shields.io/badge/projects-1013-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 959 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 960 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -169,7 +169,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 959 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 960 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1137,6 +1137,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 950 | **site-work-order-triage-agent** | A C# / .NET 8 work-order service for industrial and construction sites with an agent on top: it orders crews' work by dependency, refuses jobs on locked-out machines, and shows the overdue bug a patch fixes. | C# · .NET 8 · UI | [open ↗](https://site-work-order-triage-agent-demo.tanglement.ai) | [README](projects/site-work-order-triage-agent/README.md) |
 | 951 | **agent-governance-roadmap-desk** | Ranks customer asks for an agent governance product into a monthly roadmap with success measures, integration priorities, and the control that enforces each policy. | FastAPI · UI | [open ↗](https://agent-governance-roadmap-desk-demo.tanglement.ai) | [README](projects/agent-governance-roadmap-desk/README.md) |
 | 952 | **table-health-monitor-console** | Data-table health console: monitors learn a normal band per metric (weekday dips included), flag days outside it, name the segment that moved, and take expected or real-issue feedback; React and TypeScript front end with reusable components on a FastAPI and SQL back end. | React · TypeScript · FastAPI · SQL | [open ↗](https://table-health-monitor-console-demo.tanglement.ai) | [README](projects/table-health-monitor-console/README.md) |
+| 953 | **storage-volume-reconciler** | GPU training jobs need fast shared storage, and someone has to turn "this job needs 512 GiB of checkpoint space and 1.5 TB of dataset" into exports, quotas and bandwidth limits on the storage system, then notice when it drifts or slows down. | Go · UI | [open ↗](https://storage-volume-reconciler-demo.tanglement.ai) | [README](projects/storage-volume-reconciler/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
