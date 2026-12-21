@@ -28,7 +28,7 @@ ol li{margin:4px 0}.blockedstep{color:#98a2b3}
 </main>
 <script>
 const $=id=>document.getElementById(id);let S=null;
-fetch('/api/samples').then(r=>r.json()).then(j=>{S=j});
+fetch('/api/samples').then(r=>r.json()).then(j=>{S=j;const h=location.hash.slice(1);if(h==='bad'||h==='good'){load(h);run()}});
 function load(k){$('ci').value=S[k].ci;$('values').value=S[k].values;$('tf').value=S[k].terraform}
 $('bad').onclick=()=>{load('bad');run()};$('good').onclick=()=>{load('good');run()};$('run').onclick=run;
 function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
