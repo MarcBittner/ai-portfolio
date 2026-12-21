@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent telemetry routing desk</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1216;color:#e6e9ee}
+main{max-width:1050px;margin:0 auto;padding:20px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.sub{color:#9aa4b2;margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;background:#1b212a;color:inherit;border:1px solid #333d4b;border-radius:6px;padding:8px 12px;cursor:pointer}
+button.on{border-color:#5b9dff;background:#16263f}
+.card{background:#161b22;border:1px solid #2a323e;border-radius:8px;padding:14px;margin-top:10px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #2a323e;padding:6px 8px;text-align:left;vertical-align:top}
+code{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+.bad{color:#ff7b72}.good{color:#56d364}.warn{color:#e3b341}
+.bar{height:14px;background:#2563eb;border-radius:3px;min-width:2px}.bar.brk{background:#ff7b72}
+textarea{font:12px ui-monospace,monospace;background:#0b0e12;color:inherit;border:1px solid #333d4b;border-radius:6px;padding:8px;box-sizing:border-box;width:100%;height:160px}
+.big{font-size:22px;font-weight:700}
+a{color:#5b9dff}
+</style></head><body><main>
+<h1>Agent telemetry routing desk</h1>
+<p class="sub">Telemetry design for a Kubernetes platform in a US government cloud (AKS in Azure Government) where engineers run LLM agents inside CI/CD. Follow one agent from pipeline job to merge request, decide which logs go to the SIEM, and see the cluster alerts that matter. All data is made up.</p>
+<div class="tabs" id="tabs"></div>
+<div id="out"></div>
+<p class="sub" style="margin-top:16px"><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/agent-telemetry-routing-desk#technical-details">Technical details</a></p>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(u,body){const r=await fetch(u,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j}
+const TABS=[['trace','1 · Follow an agent'],['routing','2 · Log routing'],['cluster','3 · Cluster alerts'],['boundary','4 · Gov boundary']];
+$('tabs').innerHTML=TABS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+$('tabs').onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};
+function show(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));({trace,routing,cluster,boundary})[k]()}
+async function trace(){
+ const runs=await api('/api/runs');
+ $('out').innerHTML=`<div class="card"><h2>Agent runs (each has a short-lived identity)</h2><table><tr><th>Run</th><th>Pipeline</th><th>Identity</th><th>Trace</th><th></th></tr>${runs.map(r=>`<tr><td>${r.id}</td><td>${r.pipeline}</td><td><code>${esc(r.identity)}</code></td><td class="${r.complete?'good':'bad'}">${r.complete?'end to end':'broken'}</td><td><button data-r="${r.id}">Open</button></td></tr>`).join('')}</table></div><div id="det"></div>`;
+ $('out').onclick=e=>{if(e.target.dataset.r)open(e.target.dataset.r)};
+ open(runs.find(r=>!r.complete).id);
+}
+async function open(id){
+ const {run,analysis:a}=await api('/api/runs/'+id);
+ const max=a.total_ms;
+ $('det').innerHTML=`<div class="card"><h2>${run.id} · ${esc(run.pipeline)} · <span class="${a.complete?'good':'bad'}">${a.complete?'one connected trace':'trace breaks'}</span></h2>
+ <p>Identity <code>${esc(run.identity)}</code> (expires in ${run.ttl_s/60} min) · total ${a.total_ms} ms · model gateway ${a.gateway_ms} ms · ${a.tokens} tokens · identity followed through every span: <b class="${a.identity_followed?'good':'bad'}">${a.identity_followed?'yes':'no'}</b></p>
+ <table>${run.spans.map(s=>{const brk=a.breaks.find(b=>b.span===s.id);return `<tr><td>${esc(s.name)}</td><td>${esc(s.service)}</td><td style="width:45%"><div class="bar ${brk?'brk':''}" style="margin-left:${s.start_ms/max*100}%;width:${Math.max(1,s.dur_ms/max*100)}%"></div></td><td>${s.dur_ms} ms</td><td class="${brk?'bad':'warn'}">${brk?esc(brk.reason):esc(s.attrs.error||'')}</td></tr>`}).join('')}</table>
+ ${a.breaks.length?`<p class="bad">Fix: ${a.breaks.map(b=>esc(b.service)).join(', ')} must pass the <code>traceparent</code> header and the agent identity on to the next call. Until then the merge request this agent opened cannot be tied back to the job that started it.</p>`:''}</div>`;
+}
+let presets;
+async function routing(){
+ presets=await api('/api/routing/presets');
+ $('out').innerHTML=`<div class="card"><h2>Which events go to the security team's SIEM, which stay local, which are dropped</h2><p>First matching rule wins. Pick a policy or edit it, then press Evaluate.</p><div class="tabs">${Object.keys(presets).map(k=>`<button data-p="${k}">${k}</button>`).join('')}</div><textarea id="pol"></textarea><p><button id="ev" style="background:#2563eb">Evaluate</button></p><div id="res"></div></div>`;
+ $('out').onclick=e=>{if(e.target.dataset.p){$('pol').value=JSON.stringify(presets[e.target.dataset.p],null,1);ev()}};
+ $('ev').onclick=ev;$('pol').value=JSON.stringify(presets['all-to-siem'],null,1);ev();
+}
+async function ev(){
+ try{const r=await api('/api/routing',JSON.parse($('pol').value));
+ $('res').innerHTML=`<table><tr><th>SIEM</th><th>Local</th><th>Dropped</th><th>SIEM volume</th><th>SIEM cost</th><th>Audit events kept in SIEM</th></tr><tr><td>${r.events.siem}</td><td>${r.events.local}</td><td>${r.events.drop}</td><td class="big">${r.siem_gb_per_day} GB/day</td><td class="big">$${r.siem_usd_per_month.toLocaleString()}/mo</td><td class="${r.ok?'good':'bad'}">${r.ok?'all':'MISSING '+r.audit_not_in_siem}</td></tr></table>`}
+ catch(e){$('res').innerHTML=`<p class="bad">${esc(e.message)}</p>`}
+}
+async function cluster(){
+ const c=await api('/api/cluster');
+ $('out').innerHTML=`<div class="card"><h2>${esc(c.cluster)} (Azure Government)</h2><table><tr><th>Node</th><th>Pool</th><th>Ready</th><th>Memory</th><th>CPU</th><th>CPU throttled</th></tr>${c.nodes.map(n=>`<tr><td>${n.node}</td><td>${n.pool}</td><td class="${n.ready?'good':'bad'}">${n.ready?'yes':'NotReady'}</td><td class="${n.mem_pct>90?'bad':''}">${n.mem_pct}%</td><td>${n.cpu_pct}%</td><td class="${n.throttle_pct>25?'bad':''}">${n.throttle_pct}%</td></tr>`).join('')}</table></div>
+ <div class="card"><h2>Alerts firing (${c.firing.length})</h2><table>${c.firing.map(f=>`<tr><td class="bad">${f.alert}</td><td>${f.node}</td><td>${f.why}: ${f.value}</td><td><code>${esc(f.expr)}</code></td></tr>`).join('')}</table></div>`;
+}
+async function boundary(){
+ const b=await api('/api/boundary');
+ $('out').innerHTML=`<div class="card"><h2>Where each telemetry exporter sends data</h2><table><tr><th>Exporter</th><th>Endpoint</th><th>In the government cloud?</th></tr>${b.map(e=>`<tr><td>${esc(e.name)}</td><td><code>${esc(e.endpoint)}</code></td><td class="${e.ok?'good':'bad'}">${e.ok?'yes':'NO — '+esc(e.fix)}</td></tr>`).join('')}</table></div>`;
+}
+show('trace');
+</script></body></html>
