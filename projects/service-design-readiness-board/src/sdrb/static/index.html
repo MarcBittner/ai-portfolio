@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service design readiness board</title>
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--line:#d9dfe5;--bg:#f6f8fa;--acc:#14507a;--red:#b42318;--amb:#b54708;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:980px}
+.opts{margin-top:8px;font-size:13px;color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1200px}section{display:none}section.on{display:block}
+h2{font-size:16px;margin:14px 0 8px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef2f6;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr.click{cursor:pointer}tr.click:hover{background:#f0f6fb}tr.sel{background:#e4f0fa}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.Critical{background:#7a1b12}.High{background:var(--red)}.Medium{background:var(--amb)}.Low{background:#4b6272}.None{background:var(--grn)}
+.ok{color:var(--grn);font-weight:600}.bad{color:var(--red);font-weight:600}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button.s{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+textarea{width:100%;min-height:180px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:6px}
+.rag{font-size:22px;font-weight:700}.Red{color:var(--red)}.Amber{color:var(--amb)}.Green{color:var(--grn)}
+.err{color:var(--red);font-size:13px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.zone{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.zone h3{margin:0 0 2px;font-size:14px}.zone .mut{font-size:12px}
+.chip{display:inline-block;background:#eef2f6;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:3px 3px 0 0;font-size:12px}
+.chip.svc{background:#e4f0fa;border-color:#b9d4ea}
+.facts{font-size:13px}
+.facts code{font-size:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:2px 10px;font-size:13px}
+</style>
+</head><body>
+<header>
+<h1>Service design readiness board</h1>
+<p>One place where a staff engineer owns a design from draft to production: review it across backend, API, database, frontend and infrastructure plus testing, security and observability; turn the gaps into a plan with a critical path; size the write path and its cost; and record each trade-off with who owns it. Synthetic data: a fictional wallet top-up and refunds service.</p>
+<div class="opts"><label><input type="checkbox" id="use-model" checked> let the model write the review note (it reads only the computed facts; the page says which source answered)</label></div>
+</header>
+<nav id="nav">
+<button data-tab="review" class="on">1. Design review</button>
+<button data-tab="plan">2. Plan to production</button>
+<button data-tab="cap">3. Capacity and cost</button>
+<button data-tab="dec">4. Decision ledger</button>
+</nav>
+<main>
+<section id="s-review" class="on">
+<p class="mut">Pick a version of the design. Twenty-three checks read the declared facts; the verdict is plain rules, not a mood.</p>
+<div class="row" id="samples"></div>
+<div id="verdict"></div><div class="chips" id="layers"></div><div id="findings"></div>
+<div class="row"><button class="s" id="note-btn" style="display:none">Write review note</button></div>
+<pre id="note" style="display:none"></pre>
+</section>
+<section id="s-plan">
+<p class="mut">Open findings ordered by what must land first. The longest chain is the critical path; the rest can run in parallel.</p>
+<div class="row"><button class="p" id="plan-btn">Build plan for the selected design</button></div>
+<div id="plan"></div>
+</section>
+<section id="s-cap">
+<p class="mut">Nodes and shards are sized to run at 60 % of capacity at peak. Change the peak or the growth and read what it costs.</p>
+<div class="row" id="cap-in"></div>
+<div class="row"><button class="p" id="cap-btn">Size it</button></div>
+<div id="cap"></div>
+</section>
+<section id="s-dec">
+<p class="mut">A decision is accepted only with at least two options, a reason for each one rejected, 1 to 5 scores on five axes, an owner on the team and a review date. Edit the JSON and press Record.</p>
+<textarea id="dec-in"></textarea>
+<div class="row"><button class="p" id="dec-btn">Record decision</button><button class="s" id="dec-bad">Blank the owner and a reason</button></div>
+<div id="dec"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+let S=null,cur=null,decSample=null;
+const tag=s=>`<span class="tag ${s[0].toUpperCase()+s.slice(1)}">${s}</span>`;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id==="s-"+b.dataset.tab));});
+async function pick(i){
+  cur=S.samples[i];
+  document.querySelectorAll("#samples button").forEach((b,j)=>b.className=j===i?"p":"s");
+  const r=await post("/api/review",{facts:cur.facts});
+  const cls=r.verdict==="HOLD"?"Red":r.verdict==="SHIP"?"Green":"Amber";
+  $("verdict").innerHTML=`<div class="card"><span class="rag ${cls}">${r.verdict}</span> <span class="mut">${r.score} of ${r.checks_run} checks pass &middot; ${r.counts.critical} critical, ${r.counts.high} high, ${r.counts.medium} medium</span></div>`;
+  $("layers").innerHTML=r.layers.map(l=>`<span>${l.layer}: ${l.passed}/${l.of}</span>`).join("");
+  $("findings").innerHTML=r.findings.length?`<table><tr><th>Severity</th><th>Layer</th><th>Finding</th><th>Pattern to adopt</th><th>Question for the author</th></tr>`+
+   r.findings.map(f=>`<tr><td>${tag(f.severity)}</td><td>${f.layer}</td><td>${esc(f.title)}<div class="mut facts">read: <code>${esc(f.read)}</code></div></td><td>${esc(f.pattern)}</td><td>${esc(f.question)}</td></tr>`).join("")+"</table>":`<p class="ok">No open findings.</p>`;
+  $("note-btn").style.display="";$("note").style.display="none";
+  $("plan").innerHTML="";
+}
+$("note-btn").onclick=async()=>{
+  $("note").style.display="";$("note").textContent="Writing...";
+  const n=await post("/api/note",{facts:cur.facts,label:cur.label,model:$("use-model").checked});
+  $("note").textContent=n.text+"\n\n[source: "+n.source+"]";};
+$("plan-btn").onclick=async()=>{
+  const p=await post("/api/plan",{facts:cur.facts});
+  if(!p.steps.length){$("plan").innerHTML='<p class="ok">Nothing open: ready to ship.</p>';return;}
+  $("plan").innerHTML=`<div class="chips"><span>critical path: ${p.critical_path_days} days</span><span>total effort: ${p.effort_days} days</span><span>engineers in parallel: ${p.parallel_lanes}</span></div>
+  <table><tr><th>Done by day</th><th>Item</th><th>Layer</th><th>Severity</th><th>Waits for</th></tr>`+
+  p.steps.map(s=>`<tr><td>${s.finish_day}</td><td>${esc(s.title)}</td><td>${s.layer}</td><td>${tag(s.severity)}</td><td>${s.after.join(", ")||"-"}</td></tr>`).join("")+"</table>";};
+const CAP=[["peak_rps","Peak requests/s",800],["write_share","Write share",0.3],["node_rps","Requests/s per node",120],["shard_write_rps","Writes/s per shard",400],["node_cost","Node $/month",70],["shard_cost","Shard $/month",310],["growth","Growth factor",1]];
+$("cap-in").innerHTML=CAP.map(c=>`<label>${c[1]}<br><input id="c-${c[0]}" size="9" value="${c[2]}"></label>`).join("");
+$("cap-btn").onclick=async()=>{
+  const b={};CAP.forEach(c=>b[c[0]]=parseFloat($("c-"+c[0]).value));
+  const r=await fetch("/api/capacity",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+  const d=await r.json();
+  $("cap").innerHTML=r.ok?`<div class="card"><div class="chips"><span>target ${d.target_rps} requests/s</span><span>writes ${d.write_rps}/s</span><span>${d.service_nodes} service nodes</span><span>${d.db_shards} database shard(s)</span><span>headroom ${d.headroom_pct} %</span><span><b>$${d.monthly_cost}/month</b></span></div><p class="mut">${d.note}</p></div>`:`<p class="err">${esc(d.detail)}</p>`;};
+async function dec(txt){
+  let d;try{d=JSON.parse(txt)}catch(e){$("dec").innerHTML='<p class="err">Not valid JSON.</p>';return;}
+  const r=await post("/api/decision",{decision:d});
+  $("dec").innerHTML=r.accepted?`<div class="card"><p class="ok">Accepted: ${esc(r.chosen)}</p><table><tr><th>Option</th><th>Weighted</th><th>Scores</th></tr>`+
+   r.ranked.map(o=>`<tr><td>${esc(o.name)}</td><td>${o.weighted}</td><td class="mut">${Object.entries(o.scores).map(e=>e.join(" ")).join(", ")}</td></tr>`).join("")+
+   `</table><p>Weakest axis of the choice: <b>${r.weakest_axis}</b>${r.mitigation_required?" (score 2 or less: a mitigation must be written down)":""}.</p><p class="mut">${esc(r.note)}</p></div>`:
+   `<div class="card"><p class="bad">Refused</p><ul>${r.errors.map(e=>`<li class="err">${esc(e)}</li>`).join("")}</ul></div>`;}
+$("dec-btn").onclick=()=>dec($("dec-in").value);
+$("dec-bad").onclick=()=>{const d=JSON.parse($("dec-in").value);d.owner="";d.options[0].rejected_because="";$("dec-in").value=JSON.stringify(d,null,1);dec($("dec-in").value);};
+fetch("/api/samples").then(r=>r.json()).then(s=>{S=s;
+  $("samples").innerHTML=s.samples.map((x,i)=>`<button class="s" data-i="${i}">${esc(x.label)}</button>`).join("");
+  document.querySelectorAll("#samples button").forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  $("dec-in").value=JSON.stringify(s.decision,null,1);pick(0);});
+</script></body></html>
