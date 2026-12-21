@@ -56,7 +56,7 @@ function loadSilver<T extends { updated_at: string }>(
   return { ...mergeInto(target, ok, key), quarantined };
 }
 
-export function buildGold(w: Warehouse): GoldClientMonth[] {
+export function buildGold(w: Warehouse): (GoldClientMonth & { updated_at: string })[] {
   const acc = new Map<string, GoldClientMonth & { updated_at: string }>();
   const row = (client: string, month: string, at: string) => {
     const k = `${client}|${month}`;
