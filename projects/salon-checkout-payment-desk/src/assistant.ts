@@ -22,7 +22,7 @@ export const BUDGET_MICROS = 5000;
 const DOWNSHIFT_AT = 0.6;
 
 const INJECTION = /ignore (all |the |your )?(previous|prior|above)|system prompt|you are now|developer mode|reveal .*(instructions|prompt)/i;
-const PAN = /\b(?:\d[ -]?){13,19}\b/g;
+const PAN = /\b\d(?:[ -]?\d){12,18}\b/g;
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/g;
 
 export const redact = (s: string) => s.replace(PAN, "[card]").replace(EMAIL, "[email]");
