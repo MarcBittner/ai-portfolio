@@ -9,7 +9,6 @@ const CATALOG_URL =
   "https://cdn.jsdelivr.net/gh/MarcBittner/ai-portfolio@main/catalog.json";
 const FALLBACK: App[] = [
   { name: "persona-twin", tag: "RAG digital-twins: chunking/embedding/rerank, eval, streaming chat, ob…", url: "https://persona-twin.demo.tanglement.ai" },
-  { name: "tanglement-showcase", tag: "P2P multi-provider LLM routing network (proprietary showcase)", url: "https://tanglement-teaser-mtvc.onrender.com" },
   { name: "pii-redactor", tag: "PII detect/redact — regex+checksum core + LLM NER", url: "https://pii-redactor.demo.tanglement.ai" },
   { name: "evalkit", tag: "Offline-first LLM eval toolkit + LLM-judge + regression gate", url: "https://evalkit.demo.tanglement.ai" },
   { name: "doc-extract", tag: "Schema-driven extraction + provenance + LLM fill", url: "https://doc-extract.demo.tanglement.ai" },
@@ -30,7 +29,6 @@ const FALLBACK: App[] = [
   { name: "trueline", tag: "Invoice line-item verification — LLM extract → verify math in code → r…", url: "https://trueline.demo.tanglement.ai" },
   { name: "postureline", tag: "Security posture & compliance — one engine, two scanners: warehouse (S…", url: "https://postureline.demo.tanglement.ai" },
   { name: "relaytoken", tag: "Scoped WebRTC room access tokens on the livekit/protocol auth lib + 8/…", url: "https://relaytoken.demo.tanglement.ai" },
-  { name: "cycleledger", tag: "High-volume contributions data layer — Postgres cycle-partitioning, FE…", url: "https://cycleledger-jxmr.onrender.com" },
   { name: "quorum", tag: "Vendor-neutral multi-agent orchestrator — workflow DAG + parallel fan-…", url: "https://quorum.demo.tanglement.ai" },
   { name: "burnrate", tag: "Instrumented Flask SRE service — Prometheus RED metrics, multi-window…", url: "https://burnrate.demo.tanglement.ai" },
   { name: "baseplate", tag: "Platform paved-road — reusable Terraform/EKS/RDS + ArgoCD + golden CI,…", url: "https://baseplate.demo.tanglement.ai" },

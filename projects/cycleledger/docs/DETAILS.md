@@ -9,8 +9,6 @@
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](../LICENSE)
 ![cycleledger — contributions data layer](screenshot.png)
 
-**[▶ Live demo](https://cycleledger-jxmr.onrender.com)**
-
 A Rails **API** for a high-volume **campaign-contributions data layer**.
 Contributions live in a PostgreSQL table **declaratively partitioned by election
 cycle**; FEC-style rollups split **itemized vs unitemized at $200**; the
