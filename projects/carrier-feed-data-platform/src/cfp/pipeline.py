@@ -88,7 +88,7 @@ class Warehouse:
                 reasons = Counter(b["reason"] for b in parsed["bad"]).most_common(3)
                 raise ContractError("bad_rate", {"rows": parsed["rows"], "bad": len(parsed["bad"]), "bad_rate": parsed["bad_rate"], "threshold": cfg["threshold"], "top_reasons": reasons})
         except ContractError as e:
-            run["steps"].append({"step": "contract", "ok": False})
+            run["steps"] = [{"step": "contract", "ok": False}]
             run["rows_seen"] = e.detail.get("rows")
             run.update(status="failed", failure={"code": e.code, "detail": e.detail})
             parsed = None
