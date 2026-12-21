@@ -57,7 +57,8 @@ def segment_blame(seg_values: dict[str, list[float]], first_weekday: int, day: i
     devs = {}
     for seg, vals in seg_values.items():
         expected = weekday_baseline(vals, first_weekday)
-        devs[seg] = {"value": vals[day], "expected": expected[day], "delta": vals[day] - expected[day]}
+        delta = vals[day] - expected[day]
+        devs[seg] = {"value": vals[day], "expected": expected[day], "delta": delta}
     total = sum(abs(d["delta"]) for d in devs.values()) or 1.0
     rows = [
         {"segment": s, **d, "share": abs(d["delta"]) / total} for s, d in devs.items()

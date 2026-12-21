@@ -65,7 +65,8 @@ def test_rejects_bad_input():
     assert client.get("/api/monitors/orders/row_count?sensitivity=2").status_code == 422
     assert client.put("/api/monitors/orders/row_count", json={"sensitivity": -1}).status_code == 422
     assert client.put("/api/monitors/nope/x", json={"sensitivity": 0.5}).status_code == 404
-    assert client.post("/api/anomalies/nope@1/feedback", json={"verdict": "issue"}).status_code == 404
+    r = client.post("/api/anomalies/nope@1/feedback", json={"verdict": "issue"})
+    assert r.status_code == 404
     assert client.post(
         "/api/anomalies/orders.row_count@41/feedback", json={"verdict": "maybe"}
     ).status_code == 422

@@ -38,7 +38,9 @@ def day_label(i: int) -> str:
 
 def build() -> sqlite3.Connection:
     db = sqlite3.connect(":memory:", check_same_thread=False)
-    db.execute("CREATE TABLE metric (tbl TEXT, name TEXT, agg TEXT, unit TEXT, PRIMARY KEY (tbl, name))")
+    db.execute(
+        "CREATE TABLE metric (tbl TEXT, name TEXT, agg TEXT, unit TEXT, PRIMARY KEY (tbl, name))"
+    )
     db.execute(
         "CREATE TABLE daily (tbl TEXT, name TEXT, day INTEGER, segment TEXT, value REAL,"
         " PRIMARY KEY (tbl, name, day, segment))"

@@ -91,7 +91,8 @@ def monitor(tbl: str, name: str, sensitivity: float | None = None):
     found = _found(tbl, name, sens)
     vals = data.series(DB, tbl, name)
     b = detect.band(vals, FIRST_WD, sens)
-    unit = next(m["unit"] for m in data.metric_info(DB) if m["table"] == tbl and m["metric"] == name)
+    info = {(m["table"], m["metric"]): m["unit"] for m in data.metric_info(DB)}
+    unit = info[(tbl, name)]
     return {
         "table": tbl,
         "metric": name,
