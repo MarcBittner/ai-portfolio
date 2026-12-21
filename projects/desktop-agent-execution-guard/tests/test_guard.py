@@ -43,6 +43,7 @@ def test_injection_taints_and_denies_followup():
     r = run("injection")
     kinds = [e["kind"] for e in r.log]
     assert "taint" in kinds and "deny" in kinds
+    assert any("untrusted tool output" in e.get("reason", "") for e in r.log)
     assert not any(e["kind"] == "result" and e.get("tool") == "send_email" for e in r.log)
 
 
