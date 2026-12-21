@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: model-serving-desk, labels: { app: model-serving-desk } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: model-serving-desk } }
+  template:
+    metadata: { labels: { app: model-serving-desk } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1001 }
+      containers:
+        - name: api
+          image: ghcr.io/example/multi-tenant-model-serving-desk:0.1.0
+          ports: [{ containerPort: 8080 }]
+          env: [{ name: PORT, value: "8080" }]
+          readinessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 10 }
+          resources: { requests: { cpu: 250m, memory: 128Mi }, limits: { cpu: "1", memory: 256Mi } }
+          securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: model-serving-desk }
+spec:
+  selector: { app: model-serving-desk }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: model-serving-desk }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: model-serving-desk }
+  minReplicas: 2
+  maxReplicas: 8
+  metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } } }]

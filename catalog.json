@@ -5333,5 +5333,10 @@
     "name": "engineering-team-rhythm-desk",
     "tag": "A new engineering manager's first month on one page: how the team works today and which changes the CTO and area leads have agreed, who is overdue a one-on-one, and whether the plan is one the team can trust.",
     "url": "https://engineering-team-rhythm-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "multi-tenant-model-serving-desk",
+    "tag": "A versioned model-serving API with tenant isolation, usage quotas and a retrying batch job queue that recovers from partial failure, with a React screen over it. Synthetic model, FastAPI + Pydantic + React, Docker and Kubernetes manifests.",
+    "url": "https://multi-tenant-model-serving-desk-demo.tanglement.ai"
   }
 ]
