@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:4px 8px;
 <div class="card"><h2>4 · Platform on Kubernetes (AWS EKS)</h2><div class="dim">The manifest is checked by code, and capacity is computed from the autoscaler bounds. The 40 events a second per pod is an assumption stated in code, not a measurement.</div>
 <div style="margin:8px 0">Incoming events per second: <input id="rate" type="range" min="0" max="1000" value="20" aria-label="Events per second"> <b id="rv">20</b></div>
 <div id="cap"></div><div id="checks"></div><details><summary>k8s/platform.yaml</summary><pre id="yaml"></pre></details></div>
-<p class="dim">Fictional applicants, properties and feeds. Payloads you send are parsed and stored in an in-memory PostgreSQL, never executed.</p>
+<p class="dim">Fictional applicants, properties and feeds. Payloads you send are parsed and stored in PostgreSQL, never executed.</p>
 </main><script>
 const $=s=>document.querySelector(s);
 const el=(t,x,c)=>{const n=document.createElement(t);if(x!==undefined)n.textContent=x;if(c)n.className=c;return n};

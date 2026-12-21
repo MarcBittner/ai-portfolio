@@ -1,4 +1,4 @@
-import { PGlite } from "@electric-sql/pglite";
+import pg from "pg";
 import { readFileSync } from "node:fs";
 import { parseFeed } from "./feeds.js";
 import { reviewDocs, type Review } from "./fraud.js";
@@ -7,19 +7,51 @@ import { FeedError } from "./types.js";
 export type Outcome = "accepted" | "duplicate" | "dead_letter";
 export type Result = { outcome: Outcome; source: string; externalId: string; reason?: string; review?: Review };
 
-export async function openDb(): Promise<PGlite> {
-  const db = new PGlite();
-  await db.exec(readFileSync("sql/schema.sql", "utf8"));
-  return db;
+const URL = () => process.env.DATABASE_URL ?? "postgres://postgres@127.0.0.1:5432/postgres";
+
+export class Db {
+  constructor(private pool: pg.Pool, private schema: string) {}
+  query<T extends pg.QueryResultRow = any>(sql: string, params?: unknown[]) {
+    return this.pool.query<T>(sql, params as any[]);
+  }
+  async transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
+    const c = await this.pool.connect();
+    try {
+      await c.query("BEGIN");
+      const r = await fn(new Db({ query: (s: string, p: any[]) => c.query(s, p) } as unknown as pg.Pool, this.schema));
+      await c.query("COMMIT");
+      return r;
+    } catch (e) {
+      await c.query("ROLLBACK");
+      throw e;
+    } finally {
+      c.release();
+    }
+  }
+  async close() {
+    await this.pool.query(`DROP SCHEMA IF EXISTS ${this.schema} CASCADE`);
+    await this.pool.end();
+  }
 }
 
-export async function ingest(db: PGlite, source: string, raw: string, idemKey?: string): Promise<Result> {
+let n = 0;
+export async function openDb(): Promise<Db> {
+  const schema = `desk_${process.pid}_${Date.now()}_${n++}`;
+  const admin = new pg.Pool({ connectionString: URL(), max: 1 });
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  await admin.end();
+  const pool = new pg.Pool({ connectionString: URL(), max: 4, options: `-c search_path=${schema}` });
+  await pool.query(readFileSync("sql/schema.sql", "utf8"));
+  return new Db(pool, schema);
+}
+
+export async function ingest(db: Db, source: string, raw: string, idemKey?: string): Promise<Result> {
   let app;
   try {
     app = parseFeed(source, raw);
   } catch (e) {
     if (!(e instanceof FeedError)) throw e;
-    await db.query("INSERT INTO dead_letters(source, reason, raw) VALUES ($1,$2,$3)", [source, e.message, raw.slice(0, 4000)]);
+    await db.query("INSERT INTO dead_letters(source, reason, raw) VALUES ($1,$2,$3)", [source, e.message, raw.replaceAll("\0", "").slice(0, 4000)]);
     await db.query("INSERT INTO deliveries(source, external_id, outcome) VALUES ($1,'?','dead_letter')", [source]);
     return { outcome: "dead_letter", source, externalId: "?", reason: e.message };
   }
@@ -51,7 +83,7 @@ export async function ingest(db: PGlite, source: string, raw: string, idemKey?: 
   });
 }
 
-export async function queue(db: PGlite) {
+export async function queue(db: Db) {
   const r = await db.query(
     `SELECT id, source, external_id AS "externalId", property, unit, applicant, score, verdict, flags
      FROM applications ORDER BY score DESC, id`,
@@ -59,11 +91,11 @@ export async function queue(db: PGlite) {
   return r.rows;
 }
 
-export async function deadLetters(db: PGlite) {
+export async function deadLetters(db: Db) {
   return (await db.query(`SELECT id, source, reason, raw FROM dead_letters ORDER BY id`)).rows;
 }
 
-export async function feedHealth(db: PGlite) {
+export async function feedHealth(db: Db) {
   const r = await db.query<{ source: string; delivered: number; accepted: number; duplicate: number; dead: number; review: number; hold: number }>(
     `SELECT s.source,
        count(d.*)::int AS delivered,

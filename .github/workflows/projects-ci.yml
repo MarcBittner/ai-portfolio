@@ -1549,6 +1549,14 @@ jobs:
 
   lease-integration-fraud-desk:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-retries 15
+    env:
+      DATABASE_URL: postgres://postgres@127.0.0.1:5432/postgres
     defaults:
       run:
         working-directory: projects/lease-integration-fraud-desk

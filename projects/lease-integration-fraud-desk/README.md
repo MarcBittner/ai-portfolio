@@ -22,10 +22,10 @@ Live: https://lease-integration-fraud-desk-demo.tanglement.ai (fictional applica
 
 ## Technical details
 
-TypeScript on Node 22, `node:http`, no framework. PostgreSQL is PGlite (real Postgres compiled to WASM, in memory) so the demo needs no database server; the schema in `sql/schema.sql` is plain PostgreSQL.
+TypeScript on Node 22, `node:http`, no framework. PostgreSQL 16 through `pg`; the live demo runs a small Postgres in the same container and each test run gets its own schema. The schema in `sql/schema.sql` is plain PostgreSQL.
 
 ```
-npm ci && npm test        # build + node:test
+DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres npm test   # build + node:test, needs a PostgreSQL
 npm run build && npm start   # http://localhost:8080
 ```
 
@@ -38,4 +38,4 @@ npm run build && npm start   # http://localhost:8080
 | `src/platform.ts` | manifest checks and autoscaler capacity |
 | `k8s/platform.yaml` | Deployment, Service, HorizontalPodAutoscaler, PodDisruptionBudget |
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to enable the model. Limits: the throughput per pod (40 events a second) is an assumption, not a measurement; document metadata is supplied by the feed rather than extracted from files; rules and samples were written together, so they are a regression gate, not an accuracy measure. The data lives in memory and resets on restart.
+Set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint to enable the model. Limits: the throughput per pod (40 events a second) is an assumption, not a measurement; document metadata is supplied by the feed rather than extracted from files; rules and samples were written together, so they are a regression gate, not an accuracy measure. The demo database is not persistent and resets on restart.
