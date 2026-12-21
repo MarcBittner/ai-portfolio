@@ -5158,5 +5158,10 @@
     "name": "shop-outreach-agent-desk",
     "tag": "Outreach for HVAC, plumbing and electrical shops: a texting agent that books jobs and hands off to a person, a who-to-contact list that explains every row, and a cleaner for messy customer exports.",
     "url": "https://shop-outreach-agent-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "review-cycle-goals-app",
+    "tag": "A performance-review and goals feature built the way a product team ships one: React front end, Python API, MongoDB data layer, one Docker image, with the rules (goal weights, review order, read-only closed cycle) written once.",
+    "url": "https://review-cycle-goals-app-demo.tanglement.ai"
   }
 ]

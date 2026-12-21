@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review cycle and goals</title>
+<style>
+  :root { --ink:#1d2433; --mute:#667085; --line:#e4e7ec; --brand:#2f5bea; --ok:#127a4b; --bad:#b42318; --bg:#f6f7fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:12px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0; }
+  main { max-width:980px; margin:20px auto; padding:0 16px; display:grid; gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .card h2 { margin:0 0 8px; font-size:16px; }
+  .muted { color:var(--mute); }
+  .pill { display:inline-block; padding:1px 9px; border-radius:99px; font-size:12px; border:1px solid var(--line); }
+  .pill.open { color:var(--ok); border-color:var(--ok); } .pill.closed { color:var(--bad); border-color:var(--bad); }
+  select, input, textarea, button { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { cursor:pointer; background:var(--brand); color:#fff; border-color:var(--brand); }
+  button.ghost { background:#fff; color:var(--brand); }
+  textarea { width:100%; min-height:64px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; flex:1; min-width:90px; }
+  .bar > i { display:block; height:100%; background:var(--brand); }
+  .goal { padding:8px 0; border-top:1px solid var(--line); display:grid; gap:4px; }
+  .msg { padding:8px 12px; border-radius:6px; margin-top:8px; }
+  .msg.err { background:#fef3f2; color:var(--bad); } .msg.ok { background:#ecfdf3; color:var(--ok); }
+  table { width:100%; border-collapse:collapse; } td, th { text-align:left; padding:6px 8px; border-top:1px solid var(--line); }
+  .try ol { margin:6px 0 0; padding-left:20px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="/static/react.min.js"></script>
+<script src="/static/react-dom.min.js"></script>
+<script src="/static/app.js?v=__V__"></script>
+</body>
+</html>

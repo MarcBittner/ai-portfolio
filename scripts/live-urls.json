@@ -1011,5 +1011,6 @@
  "valuation-feed-monitor": "https://valuation-feed-monitor.demo.tanglement.ai",
  "vivienne-portfolio": "https://vivienne-portfolio.demo.tanglement.ai",
  "voice-edge-failover-desk": "https://voice-edge-failover-desk.demo.tanglement.ai",
- "zentail-demo": "https://zentail-demo.demo.tanglement.ai"
+ "zentail-demo": "https://zentail-demo.demo.tanglement.ai",
+ "review-cycle-goals-app": "https://review-cycle-goals-app-demo.tanglement.ai"
 }
