@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Freight price adjustment gate</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2330}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;background:#e8ecf3}
+.tag.ai{background:#e3ecff}.tag.human{background:#fdeed6}
+.ok{color:#0a7a3c}.bad{color:#b3261e}
+button{background:#1d4ed8;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:disabled{background:#9aa5b8;cursor:not-allowed}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 8px;border-bottom:1px solid #eceff4;font-size:13px}
+small,.muted{color:#5b6677}.grow{flex:1}
+pre{background:#10151f;color:#cfe3ff;padding:8px;border-radius:6px;font-size:12px;overflow:auto;max-height:180px}
+</style></head><body><main>
+<h1>Freight price adjustment gate</h1>
+<p class="muted">A fitted cost model prices simulated freight quote events. AI and human price adjustments must pass verification guardrails, then run as a live holdback experiment on the event stream. An adjustment is kept only when measured profit per quote is higher. All lanes, quotes and rates are synthetic.</p>
+<div class="card" id="model"></div>
+<h2>1. Pick an adjustment (guardrails run before anything moves)</h2>
+<div id="adjs"></div>
+<h2>2. Live experiment</h2>
+<div class="card" id="exp"><span class="muted">Press <b>Run 600 events</b> on a passing adjustment. Run it again to keep collecting; half of the touched quotes stay on the model price as the holdback.</span></div>
+<h2>3. Pipeline observability</h2>
+<div class="card" id="obs"><span class="muted">Appears after the first run. The same numbers are at <a href="/metrics">/metrics</a>.</span></div>
+<h2>Decisions</h2>
+<div class="card" id="audit"><span class="muted">None yet.</span></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json();if(!r.ok)throw b;return b};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+let cur=null;
+async function init(){
+  const m=await j('/api/model');
+  $('model').innerHTML=`<b>Cost model</b> fitted by least squares on 600 historical lanes: ${m.features.map((f,i)=>f+' '+m.coef[i]).join(' · ')} · error ${m.mape_pct}% (MAPE). Quote price = model cost x 1.10.`;
+  const a=await j('/api/adjustments');
+  $('adjs').innerHTML=a.map(x=>`<div class="card"><div class="row"><span class="tag ${x.source}">${x.source==='ai'?'AI proposal':'human proposal'}</span><b class="grow">${x.title}</b>
+  <button id="b-${x.id}" ${x.gate==='blocked'?'disabled title="blocked by guardrails"':''} onclick="runIt('${x.id}')">Run 600 events</button></div>
+  <small>${x.rationale}</small>
+  <table>${x.checks.map(c=>`<tr><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'}</td><td>${c.rule}</td><td class="muted">${c.detail}</td></tr>`).join('')}</table>
+  ${x.gate==='blocked'?'<small class="bad">Blocked: this never reaches live traffic.</small>':''}</div>`).join('');
+}
+async function runIt(id){
+  cur=id;$('exp').textContent='Running...';
+  const r=await post('/api/run',{adjustment:id,events:600});
+  const row=(n,a)=>`<tr><td>${n}</td><td>${a.n}</td><td>${(a.win_rate*100).toFixed(1)}%</td><td>$${a.profit_per_quote}</td></tr>`;
+  const v=r.verdict;
+  $('exp').innerHTML=`<b>${r.title}</b><table><tr><th>Arm</th><th>Quotes touched</th><th>Win rate</th><th>Profit per quote</th></tr>${row('control (model price)',r.control)}${row('treatment (adjusted)',r.treatment)}</table>
+  <p>z = ${r.z} · verdict: <b id="verdict" class="${v==='keep'?'ok':v==='collecting'?'':'bad'}">${v}</b> <small>(keep needs z ≥ 1.64 with 60+ quotes per arm; run again to collect more)</small></p>
+  <small>${r.pipeline.events} events at ${r.pipeline.events_per_sec}/s this run, ${r.pipeline.clamped} quotes lifted to the margin floor.</small>
+  <div class="row"><button id="approve" onclick="decide(true)">Approve</button><button id="reject" onclick="decide(false)">Reject</button><small class="muted">Approval is refused unless the measured verdict is keep.</small></div><div id="msg" class="bad"></div>`;
+  obs();
+}
+async function decide(ok){
+  try{await post('/api/decide',{adjustment:cur,approve:ok});$('msg').textContent='';aud()}
+  catch(e){$('msg').textContent=e.detail||'refused'}
+}
+async function aud(){
+  const a=await j('/api/audit');
+  $('audit').innerHTML=a.length?`<table>${a.map(x=>`<tr><td>${x.at}</td><td>${x.adjustment}</td><td>${x.decision}</td><td>measured: ${x.verdict} (z ${x.z})</td></tr>`).join('')}</table><small>Approving simulates the change; nothing is priced for real.</small>`:'None yet.';
+}
+async function obs(){
+  const o=await j('/api/observability');
+  $('obs').innerHTML=`<table><tr><th>Stage</th><th>p95 latency</th></tr>${Object.entries(o.p95_us).map(([k,v])=>`<tr><td>${k}</td><td>&le; ${v} µs</td></tr>`).join('')}</table>
+  <small>Counters: ${Object.entries(o.counters).map(([k,v])=>k+' '+v).join(' · ')}</small>
+  <pre>${o.recent.map(e=>JSON.stringify(e)).join('\n')}</pre>`;
+}
+init();
+</script></body></html>
