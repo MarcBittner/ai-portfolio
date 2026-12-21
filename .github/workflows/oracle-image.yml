@@ -15,26 +15,35 @@ permissions:
   packages: write
 jobs:
   build:
-    runs-on: [self-hosted, dsc]
+    runs-on: [self-hosted, paradox]
+    timeout-minutes: 60
+    env:
+      PROJECT: ${{ inputs.project }}
+      NOCACHE: ${{ inputs.nocache }}
     steps:
       - name: Clear root-owned leftovers in the workspace
         run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine sh -c 'rm -rf /w/* /w/.[!.]* 2>/dev/null; true'
       - uses: actions/checkout@v4
-      - run: '[ ! -f projects/${{ inputs.project }}/Dockerfile ] || ! grep -q live-urls.json projects/${{ inputs.project }}/Dockerfile || cp scripts/live-urls.json projects/${{ inputs.project }}/live-urls.json'
+      - run: '[ ! -f "projects/$PROJECT/Dockerfile" ] || ! grep -q live-urls.json "projects/$PROJECT/Dockerfile" || cp scripts/live-urls.json "projects/$PROJECT/live-urls.json"'
       - uses: docker/setup-qemu-action@v3
         with:
           platforms: arm64
       - uses: docker/setup-buildx-action@v3
+        with:
+          driver-opts: |
+            cpu-shares=128
+            cpu-quota=600000
+            cpu-period=100000
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v6
-        with:
-          context: projects/${{ inputs.project }}
-          platforms: linux/arm64
-          push: true
-          tags: ghcr.io/marcbittner/aip-${{ inputs.project }}:latest
-          cache-from: ${{ inputs.nocache != 'true' && format('type=gha,scope={0}', inputs.project) || '' }}
-          cache-to: ${{ inputs.nocache != 'true' && format('type=gha,mode=max,scope={0}', inputs.project) || '' }}
+      - name: Build and push, one at a time on this machine
+        run: |
+          image=ghcr.io/marcbittner/aip-$PROJECT
+          cache=()
+          if [ "$NOCACHE" != true ]; then cache=(--cache-from "type=registry,ref=$image:buildcache" --cache-to "type=registry,ref=$image:buildcache,mode=max"); fi
+          exec 9>"$HOME/.oracle-image.lock"
+          flock 9
+          nice -n 19 docker buildx build --platform linux/arm64 --push -t "$image:latest" "${cache[@]}" "projects/$PROJECT"
