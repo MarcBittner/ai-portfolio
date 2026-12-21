@@ -319,6 +319,20 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  delivery-integration-webhook-console:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/delivery-integration-webhook-console
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   tuition-plan-reconciler:
     runs-on: ubuntu-latest
     defaults:
