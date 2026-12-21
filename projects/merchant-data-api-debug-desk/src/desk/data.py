@@ -1,5 +1,6 @@
 import datetime as dt
 import random
+import threading
 
 from django.db import connection
 
@@ -11,6 +12,7 @@ N_TX = 120_000
 START = dt.datetime(2026, 9, 1)
 BRANDS = ["visa", "mastercard", "amex", "discover"]
 _ready = False
+LOCK = threading.Lock()
 
 
 def bootstrap():

@@ -4,7 +4,7 @@ import time
 from django.db import connection
 from django.db.models import Count, Sum
 
-from .data import plan, set_index
+from .data import has_index, plan, set_index
 from .models import Transaction
 
 
@@ -77,7 +77,6 @@ def list_with_names(merchant, fixed):
 
 
 def merchant_lookup(merchant, fixed):
-    set_index(fixed)
     sql = "select count(*), sum(amount_cents) from desk_transaction where merchant_id=%s and ts>=%s"
     p = [merchant, "2026-10-01"]
 
@@ -86,8 +85,14 @@ def merchant_lookup(merchant, fixed):
             c.execute(sql, p)
             return c.fetchone()
 
-    (n, total), ms, q = best_ms(run)
-    return {"count": n, "sum_cents": total or 0}, {"ms": ms, "queries": [sql] * q}, plan(sql, p)
+    set_index(fixed)
+    try:
+        (n, total), ms, q = best_ms(run)
+        pl = plan(sql, p)
+        present = has_index()
+    finally:
+        set_index(True)
+    return {"count": n, "sum_cents": total or 0}, {"ms": ms, "queries": [sql] * q}, pl, present
 
 
 def brand_summary(day):

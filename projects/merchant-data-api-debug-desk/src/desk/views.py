@@ -71,24 +71,31 @@ def paging(request):
     if merchant is None or depth is None:
         return JsonResponse({"error": "merchant 1-40, depth 0-100000"}, status=400)
     total = Transaction.objects.filter(merchant_id=merchant).count()
-    return JsonResponse({"merchant": merchant, "rows_for_merchant": total, "depth": depth, **service.compare_paging(merchant, min(depth, max(total - 60, 0)))})
+    with data.LOCK:
+        both = service.compare_paging(merchant, min(depth, max(total - 60, 0)))
+    return JsonResponse({"merchant": merchant, "rows_for_merchant": total, "depth": depth, **both})
 
 
 @require_GET
 def debug(request):
+    with data.LOCK:
+        return _debug(request)
+
+
+def _debug(request):
     scenario = request.GET.get("scenario")
     fixed = request.GET.get("fixed") == "1"
     merchant = intarg(request, "merchant", 1, 1, data.N_MERCHANTS)
     if scenario not in ("n_plus_one", "missing_index") or merchant is None:
         return JsonResponse({"error": "scenario n_plus_one|missing_index"}, status=400)
     if scenario == "n_plus_one":
-        data.set_index(True)
         rows, m = service.list_with_names(merchant, fixed)
         p = data.plan("select * from desk_transaction where merchant_id=%s order by ts, id limit 50", [merchant])
         shown = {"rows": len(rows), "sample": rows[:2]}
+        present = True
     else:
-        shown, m, p = service.merchant_lookup(merchant, fixed)
-    return JsonResponse({"scenario": scenario, "fixed": fixed, "queries": len(m["queries"]), "ms": m["ms"], "sql_sample": m["queries"][:3], "plan": p, "result": shown, "findings": diagnose.finding(len(m["queries"]), p), "index_present": data.has_index()})
+        shown, m, p, present = service.merchant_lookup(merchant, fixed)
+    return JsonResponse({"scenario": scenario, "fixed": fixed, "queries": len(m["queries"]), "ms": m["ms"], "sql_sample": m["queries"][:3], "plan": p, "result": shown, "findings": diagnose.finding(len(m["queries"]), p), "index_present": present})
 
 
 @require_GET

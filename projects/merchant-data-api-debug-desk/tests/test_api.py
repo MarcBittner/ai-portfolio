@@ -68,3 +68,9 @@ def test_export_streams_ndjson_matching_summary(c):
 
 def test_export_bad_day(c):
     assert c.get("/api/v1/export/daily", {"day": "x"}, **K).status_code == 400
+
+
+def test_dropped_index_does_not_leak_into_other_requests(c):
+    c.get("/demo/debug", {"scenario": "missing_index", "merchant": 8})
+    r = c.get("/demo/paging", {"merchant": 1, "depth": 5000}).json()
+    assert "SCAN" not in " ".join(r["offset"]["plan"] + r["keyset"]["plan"])
