@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client brief to build plan</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#556;margin:0 0 14px}
+nav button{padding:8px 14px;border:1px solid #9ab;background:#fff;cursor:pointer;border-radius:6px 6px 0 0}
+nav button.on{background:#1b4b8a;color:#fff}
+textarea{width:100%;height:190px;font:13px/1.4 ui-monospace,monospace;box-sizing:border-box}
+.run{margin:8px 0;padding:8px 16px;background:#1b4b8a;color:#fff;border:0;border-radius:6px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:6px 0 14px}td,th{border:1px solid #cdd;padding:4px 8px;text-align:left;vertical-align:top;font-size:13px}
+th{background:#eef2f7}h3{margin:14px 0 2px}.high{color:#b00020;font-weight:600}.medium{color:#a15c00;font-weight:600}.low{color:#556}
+.box{background:#f5f8fb;border:1px solid #cdd;padding:8px 12px;border-radius:6px}.step{background:#fffbe6;border:1px solid #e6d98a;padding:6px 10px;border-radius:6px;margin-bottom:10px}
+</style></head><body>
+<h1>Client brief to build plan</h1>
+<p class="sub">Paste what a client wrote. Get the requirements, the questions to ask back, an API sketch and acceptance tests. Or paste existing code and get a review with architecture advice. Rules run in the server, no model call, so results are repeatable.</p>
+<nav><button id="t1" class="on">1 · Client brief</button><button id="t2">2 · Existing code review</button></nav>
+<div id="p1"><div class="step">Try it: the sample brief is already loaded. Press <b>Build plan</b>, then read the open questions: each one is a thing to ask the client before quoting.</div>
+<textarea id="brief"></textarea><br><button class="run" id="go1">Build plan</button><div id="out1"></div></div>
+<div id="p2" hidden><div class="step">Try it: the sample is an order sync with a hard-coded key, SQL built from text, a query per customer and a swallowed error. Press <b>Review code</b>.</div>
+<textarea id="code"></textarea><br><button class="run" id="go2">Review code</button><div id="out2"></div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tbl=(h,rows)=>'<table><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+$('t1').onclick=()=>{$('p1').hidden=false;$('p2').hidden=true;$('t1').className='on';$('t2').className=''};
+$('t2').onclick=()=>{$('p2').hidden=false;$('p1').hidden=true;$('t2').className='on';$('t1').className=''};
+fetch('/api/samples').then(r=>r.json()).then(s=>{$('brief').value=s.brief;$('code').value=s.code});
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.ok?r.json():{error:'Input rejected ('+r.status+')'}}
+$('go1').onclick=async()=>{const d=await post('/api/plan',{brief:$('brief').value});if(d.error){$('out1').textContent=d.error;return}
+ const e=d.effort;
+ $('out1').innerHTML='<h3>Estimate</h3><div class="box">'+e.functional+' functional and '+e.non_functional+' non-functional requirements, '+e.open_questions+' open questions. Roughly <b>'+e.dev_days_low+' to '+e.dev_days_high+' developer days</b>. '+esc(e.note)+'</div>'
+ +'<h3>Questions to ask the client</h3>'+tbl(['Req','Because of','Ask'],d.questions.map(q=>[q.req,esc(q.trigger),esc(q.question)]))
+ +'<h3>Requirements</h3>'+tbl(['Id','Kind','Who','Action','Resource','Client wording'],d.requirements.map(r=>[r.id,r.kind,r.actor,r.action,r.resource,esc(r.text)]))
+ +'<h3>API sketch</h3>'+tbl(['Method','Path','Req','Actor'],d.api.map(a=>[a.method,'<code>'+esc(a.path)+'</code>',a.req,a.actor]))
+ +'<h3>Acceptance tests</h3>'+tbl(['Req','Given','When','Then'],d.acceptance.map(a=>[a.req,esc(a.given),esc(a.when),esc(a.then)]))};
+$('go2').onclick=async()=>{const d=await post('/api/review',{code:$('code').value});if(d.error){$('out2').textContent=d.error;return}
+ const s=d.summary;
+ $('out2').innerHTML='<h3>Summary</h3><div class="box"><span class="high">'+s.high+' high</span> · <span class="medium">'+s.medium+' medium</span> · <span class="low">'+s.low+' low</span></div>'
+ +'<h3>Findings</h3>'+tbl(['Line','Severity','Rule','What to do'],d.findings.map(f=>[f.line,'<span class="'+f.severity+'">'+f.severity+'</span>',f.rule+(f.function?' in '+esc(f.function):''),esc(f.advice)]))
+ +'<h3>Architecture recommendations</h3><ul>'+d.architecture.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>'};
+</script></body></html>
