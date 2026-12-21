@@ -8,7 +8,7 @@ import numpy as np
 WEEKS = 26
 EXPERIMENT_WEEK = 8
 REASONS = ("price", "variety", "delivery", "life")
-FEATURES = ("tenure", "skips_4w", "late_4w", "support_4w", "repeat_rate", "plan_size")
+FEATURES = ("tenure", "skips_4w", "late_4w", "support_4w", "repeat_rate", "plan_size", "deal_views_4w")
 OFFER_EFFECT = {"price": -1.6, "variety": -0.7, "delivery": 0.6, "life": 0.0}
 MARGIN = 80.0
 OFFER_COST = 6.0
@@ -47,13 +47,14 @@ def generate(seed: int, n: int, shift: Shift | None = None) -> dict:
         late = rng.poisson(route * (0.15 + shift.late_rate) + 0.9 * f * (reason == 2))
         support = rng.poisson(0.15 + 0.35 * f * (reason == 2))
         repeat = np.clip(0.3 + 0.22 * f * (reason == 1) + rng.normal(0, 0.06, n), 0, 1)
+        deals = rng.poisson(0.25 + 1.4 * (reason == 0) * (0.5 + f))
         logit = -5.0 + 1.2 * skips + shift.late_coef * late + 0.6 * support + 4.5 * (repeat - 0.3) + 0.5 * (reason == 0) * f
         if t > EXPERIMENT_WEEK and t <= EXPERIMENT_WEEK + 6:
             logit = logit + np.where(treated, np.take(list(OFFER_EFFECT.values()), reason), 0.0)
         hazard = 1 / (1 + np.exp(-logit))
         died = alive & (rng.random(n) < hazard)
         idx = np.where(alive)[0]
-        rows.append(np.column_stack([idx, np.full(idx.size, t), skips[idx], late[idx], support[idx], repeat[idx], plan[idx], died[idx]]))
+        rows.append(np.column_stack([idx, np.full(idx.size, t), skips[idx], late[idx], support[idx], repeat[idx], plan[idx], died[idx], deals[idx]]))
         churn_week[died] = t
         alive &= ~died
     panel = np.vstack(rows)
@@ -80,7 +81,7 @@ def feature_matrix(panel: np.ndarray) -> np.ndarray:
     late = rolling(panel, 3)
     support = rolling(panel, 4)
     repeat = rolling(panel, 5) / np.minimum(panel[:, 1], 4)
-    return np.column_stack([panel[:, 1], skips, late, support, repeat, panel[:, 6]])
+    return np.column_stack([panel[:, 1], skips, late, support, repeat, panel[:, 6], rolling(panel, 8)])
 
 
 def lifecycle_state(skips_4w: np.ndarray) -> np.ndarray:
