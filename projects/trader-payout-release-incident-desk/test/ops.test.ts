@@ -39,6 +39,18 @@ test("healthy canary is promoted and a defective one cannot be promoted by hand"
   await assert.rejects(bad.promote(), (e: HttpError) => e.status === 409);
 });
 
+test("a healthy canary after a rolled-back one starts with a clean record and is promoted", async () => {
+  const s = await badCanary();
+  await s.autoRollout();
+  s.tick(60);
+  await s.dispatch();
+  await s.startCanary(false, 30);
+  assert.equal(s.candidate?.build, "v3");
+  await s.traffic(AVERY, 10);
+  assert.equal((await s.autoRollout()).decision, "promote");
+  assert.equal(s.stable, "v3");
+});
+
 test("gate waits until the canary has enough deliveries", async () => {
   const s = await PayoutService.create();
   await s.startCanary(true, 30);

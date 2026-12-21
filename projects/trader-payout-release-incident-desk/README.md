@@ -9,7 +9,7 @@ The operating side of a payments back end for funded traders: how a new build re
 1. **Ship a bad build, safely.** Build v2 has a defect: the gateway rejects its payloads. Press *Start canary v2 (defective)*, then *Send 10 payouts*. Three of the ten ride on v2 and fail; seven on v1 are paid. The live state panel shows the delivery success rate under its 99% objective, and a page.
 2. **Run the release gate.** It sees the canary failing and rolls v2 back on its own. Unpaid payouts move back to v1. The runbook in step 2 fills in as the incident is confirmed and mitigated.
 3. **Recover and close.** *Wait 60 seconds, dispatch* delivers the three moved payouts. *Resolve* refuses while anything is queued, then closes the incident and prints the postmortem: time to detect, mitigate and resolve, payouts lost (0), duplicate payments (0).
-4. **Ship a good build.** Start the healthy canary, send ten payouts, run the gate: it promotes v2 to all payouts.
+4. **Ship a good build.** Start the healthy canary, send ten payouts, run the gate: it promotes v3 to all payouts.
 5. **Payout correctness.** Casey is still onboarding and is refused. Avery sends $200 twice with one Idempotency-Key and gets one payout. The invariants panel checks that ledger lines sum to zero, no balance is negative and no payout reached the gateway twice.
 
 ## Why it is built this way

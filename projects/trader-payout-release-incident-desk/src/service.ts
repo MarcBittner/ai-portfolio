@@ -42,6 +42,7 @@ export class PayoutService {
   metrics = { requests: 0, overdraftRejects: 0, idempotentReplays: 0, deliveries: 0, deliveryFailures: 0 };
   private traceSeq = 0;
   private payoutSeq = 0;
+  private buildSeq = 1;
   stable = "v1";
   candidate: Candidate | null = null;
   releases: { t: number; event: string }[] = [];
@@ -277,7 +278,7 @@ export class PayoutService {
 
   async startCanary(defect: boolean, percent = 30) {
     if (this.candidate) throw new HttpError(409, "a canary is already running");
-    const build = this.stable === "v1" ? "v2" : "v3";
+    const build = `v${++this.buildSeq}`;
     this.candidate = { build, percent: Math.min(Math.max(percent, 10), 100), defect };
     this.releases.push({ t: this.now, event: `canary ${build} started at ${this.candidate.percent}% of payouts` });
     this.trace("release", `canary ${build} at ${this.candidate.percent}%`);

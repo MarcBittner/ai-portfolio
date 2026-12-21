@@ -89,8 +89,8 @@ function App() {
         <button id="resolve" className="go" onClick={act("s2", () => post("/api/incidents/resolve"))}>Resolve and write the postmortem</button>
       </Step>
 
-      <Step id="s3" title="3. Ship a good build" text="Same path with a healthy v2: the gate sees every canary delivery succeed and promotes it to all payouts." out={out.s3}>
-        <button id="canary-good" onClick={act("s3", () => post("/api/release/canary", { defect: false, percent: 30 }))}>Start canary v2 (healthy)</button>
+      <Step id="s3" title="3. Ship a good build" text="Same path with a healthy build (v3, after the rollback of v2): the gate sees every canary delivery succeed and promotes it to all payouts." out={out.s3}>
+        <button id="canary-good" onClick={act("s3", () => post("/api/release/canary", { defect: false, percent: 30 }))}>Start canary v3 (healthy)</button>
         <button id="traffic-good" onClick={act("s3", () => post("/api/traffic", { accountId: 1, count: 10 }))}>Send 10 payouts</button>
         <button id="gate-good" className="go" onClick={act("s3", () => post("/api/release/evaluate"))}>Run the release gate</button>
       </Step>
