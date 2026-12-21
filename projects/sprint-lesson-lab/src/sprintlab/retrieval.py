@@ -42,7 +42,7 @@ QUESTIONS = [
     ("q18", "how does keyword ranking handle very common words", "d02"),
 ]
 
-STOP = frozenset("a an the of to in is it and or for how do i with by on at as be that this so not are can its than from".split())
+STOP = frozenset(["a", "an", "the", "of", "to", "in", "is", "it", "and", "or", "for", "how", "do", "i", "with", "by", "on", "at", "as", "be", "that", "this", "so", "not", "are", "can", "its", "than", "from"])
 
 
 def tokens(text: str) -> list[str]:
