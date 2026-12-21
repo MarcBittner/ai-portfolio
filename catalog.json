@@ -5478,5 +5478,15 @@
     "name": "irrigation-iot-backend-lab",
     "tag": "A sprinkler controller in a yard and a phone app in someone's hand both depend on one backend.",
     "url": "https://irrigation-iot-backend-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "ledger-holds-settlement-core",
+    "tag": "A small banking core where being right is the whole job: holds and settlement, limits, approvals with a second person, interest with no lost cents, statements that close on the live balance, signed webhooks in and out, and an exception queue for settlements that fail.",
+    "url": "https://ledger-holds-settlement-core.demo.tanglement.ai"
+  },
+  {
+    "name": "release-pipeline-workbench",
+    "tag": "A workbench for the team that runs the delivery system other engineers ship through. It does three jobs: it shows where a CI/CD pipeline spends its time and what each change would save, it runs releases on a durable workflow engine that survives a dead worker, and it gives an engineer one page to start a release, approve it, and watch every zone roll out or roll back.",
+    "url": "https://release-pipeline-workbench.demo.tanglement.ai"
   }
 ]
