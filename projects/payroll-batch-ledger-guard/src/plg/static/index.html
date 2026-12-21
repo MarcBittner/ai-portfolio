@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Payroll batch ledger guard</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:20px;color:#1b1f24}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:22px 0 6px}.sub{color:#555;margin:4px 0 16px}
+button{padding:7px 12px;margin:2px 4px 2px 0;border:1px solid #345;background:#fff;border-radius:5px;cursor:pointer}
+button.p{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+pre{background:#f4f5f7;padding:10px;overflow:auto;font-size:12px;border-radius:5px;max-height:190px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #ddd;padding:4px 6px;text-align:left}
+.ok{color:#0a7a2f;font-weight:600}.bad{color:#b42318;font-weight:600}.box{border:1px solid #ddd;border-radius:6px;padding:10px;margin-top:6px}
+ol li{margin:3px 0}
+</style></head><body>
+<h1>Payroll batch ledger guard</h1>
+<p class="sub">A payroll payment backend where a wrong cent is an incident. It validates an ACH credit file, accepts it once however many times the client retries, keeps a double-entry ledger, and proves after every step that the books still balance.</p>
+<ol>
+<li>Load the <b>tampered total</b> file and submit it: it is refused with the exact reason, and nothing is written.</li>
+<li>Load the <b>good</b> file, submit it, then submit it again with the same key: the second call is a replay, not a second payroll.</li>
+<li>Settle payment 1, then return it as R01: money moves back and the invariants stay green.</li>
+<li>Press a <b>corruption</b> button: the same checks run on a broken copy and must fail.</li>
+</ol>
+<h2>1. ACH file</h2>
+<button id="g">Load good file</button><button id="t">Load tampered total</button><button id="r">Load bad routing number</button>
+<pre id="file" contenteditable="true" spellcheck="false" style="max-height:160px;white-space:pre"></pre>
+Idempotency key <input id="key" value="payroll-2026-12-21"> <button class="p" id="sub">Submit batch</button>
+<div id="subres" class="box">No submission yet.</div>
+<h2>2. Payments</h2><div id="pay" class="box">-</div>
+<h2>3. Invariants</h2>
+<button id="chk">Check live ledger</button>
+<button data-c="drop_leg">Corrupt: drop a ledger leg</button><button data-c="edit_amount">Corrupt: edit an amount</button><button data-c="silent_status">Corrupt: skip a status change</button>
+<div id="inv" class="box">-</div>
+<button id="rs" style="margin-top:14px">Reset demo ledger</button>
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,o)=>{const r=await fetch(u,o);let b={};try{b=await r.json()}catch(e){}return{s:r.status,b}};
+const cents=c=>(c/100).toFixed(2);
+async function load(k){$('file').textContent=(await j('/api/sample?kind='+k)).b.file}
+$('g').onclick=()=>load('good');$('t').onclick=()=>load('tampered_total');$('r').onclick=()=>load('bad_routing');
+$('sub').onclick=async()=>{
+ const r=await j('/api/batches',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':$('key').value},body:JSON.stringify({file:$('file').textContent})});
+ if(r.s===422)$('subres').innerHTML='<span class="bad">422 rejected, nothing written</span><ul>'+r.b.rejected.map(i=>`<li><b>${i.code}</b> (record ${i.line}): ${i.message}</li>`).join('')+'</ul>';
+ else if(r.s===409)$('subres').innerHTML='<span class="bad">409 conflict</span>: '+r.b.detail;
+ else $('subres').innerHTML=`<span class="ok">${r.s} ${r.b.replayed?'replay of an earlier submission (no new payments)':'accepted'}</span>: batch ${r.b.batch_id}, ${r.b.payments} payments, $${cents(r.b.total_cents)}`;
+ refresh()};
+async function act(id,kind,code){const r=await j(`/api/payments/${id}/${kind}`,{method:'POST',headers:{'Content-Type':'application/json'},body:code?JSON.stringify({code}):undefined});
+ if(r.s!==200)alert(r.s+': '+r.b.detail);refresh()}
+async function refresh(){
+ const {b}=await j('/api/payments');
+ $('pay').innerHTML=b.payments.length?'<table><tr><th>#</th><th>Payee</th><th>Amount</th><th>Status</th><th></th></tr>'+b.payments.map(p=>`<tr><td>${p.id}</td><td>${p.name}</td><td>$${cents(p.amount_cents)}</td><td>${p.status}${p.return_code?' '+p.return_code:''}</td><td><button onclick="act(${p.id},'settle')">Settle</button><button onclick="act(${p.id},'return','R01')">Return R01</button></td></tr>`).join('')+'</table><p>Balances: '+Object.entries(b.balances).map(([k,v])=>`${k} $${cents(v)}`).join(' · ')+'</p>':'No payments yet.';
+ inv()}
+async function inv(c){const {b}=await j('/api/invariants'+(c?'?corrupt='+c:''));
+ $('inv').innerHTML=(c?`<b>Corrupted copy (${c}); the live ledger is untouched</b>`:'<b>Live ledger</b>')+'<table>'+b.checks.map(x=>`<tr><td>${x.name}</td><td class="${x.ok?'ok':'bad'}">${x.ok?'PASS':'FAIL'}</td><td>${x.detail}</td></tr>`).join('')+'</table>'}
+$('chk').onclick=()=>inv();document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>inv(b.dataset.c));
+$('rs').onclick=async()=>{await j('/api/reset',{method:'POST'});$('subres').textContent='No submission yet.';refresh()};
+load('tampered_total');refresh();
+</script></body></html>
