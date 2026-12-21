@@ -2,6 +2,8 @@
 
 A retail shelf-intelligence platform runs autonomous robots that scan store shelves and turns what they see into compliance and availability insights for retail clients. The data engineering foundation behind that looks like this: ingest the application Postgres database, product catalogs from Google Cloud Storage, inbound client planograms, Jira issues and web analytics into a warehouse; build dbt-style staging, dimension and mart models for AI and BI tools; run traceable inbound feeds and outbound client extracts; hold data quality, role-based access with PII masking, and query cost under control; and publish governed metric definitions anyone can query. This page runs that whole cycle on synthetic data: pick a sample, press **Run the guided pipeline**, and read each stage. Every company, store, product and event is invented.
 
+**Live:** https://retail-mart-dataops-desk-demo.tanglement.dev · all data is synthetic.
+
 ## Try it (about three minutes)
 
 1. Open the page. **Clean daily run** is selected. Press **Run the guided pipeline**. Walk the sections: A ingest and feed checksums, B dbt-style models and lineage, C data-quality tests, D inbound batches and the two client extracts with row trace, E access and PII checks, F cost guard, G governed metrics and the AI/BI answer.

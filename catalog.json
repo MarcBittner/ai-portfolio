@@ -5688,5 +5688,10 @@
     "name": "portfolio-calc-etl-console",
     "tag": "A month-end portfolio rebalance as a configured ETL pipeline: bad feed rows are rejected by rule and a high reject rate halts the run, then a calculation engine produces capped target weights, trades, turnover and tracking error, proved by checks.",
     "url": "https://portfolio-calc-etl-console-demo.tanglement.dev"
+  },
+  {
+    "name": "retail-mart-dataops-desk",
+    "tag": "A retail shelf-intelligence platform's analytics desk: ingest Postgres, cloud-storage catalog, planogram feeds, Jira and web analytics into a warehouse, build dbt-style marts, trace inbound feeds and client extracts, run data-quality tests, enforce role-based access with PII masking, hold query cost under budget and serve governed metrics to AI and BI tools.",
+    "url": "https://retail-mart-dataops-desk-demo.tanglement.dev"
   }
 ]
