@@ -40,7 +40,7 @@ with sync_playwright() as p:
         try:
             pg.wait_for_selector(f"#dec tr:nth-child({n}) td:has-text('{name}')", timeout=8000)
         except Exception:
-            print("DEC:", pg.inner_text("#dec"), "| ERRS:", errs)
+            print("DEC:", repr(pg.inner_text("#dec")), "| ERRS:", errs)
             raise
         if n == 2:
             pg.wait_for_selector("#dec:has-text('needs one approval from an architect')")
