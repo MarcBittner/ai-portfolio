@@ -1,5 +1,5 @@
 import { chat, extractJson } from "./llm";
-import { q } from "./db";
+import { rows as rpcRows } from "./db";
 import { inches } from "./queries";
 
 export const CITE_FIELDS = ["first", "last", "sport", "position", "class", "home_town", "height", "previous_school"] as const;
@@ -63,16 +63,9 @@ export function checkModel(j: Record<string, unknown>, rec: Record<string, unkno
 }
 
 export async function suggest(recordId: string, visitor: string): Promise<Suggestion | null> {
-  const rows = await q<{ fields: Record<string, unknown>; candidates: { athlete_id: string; score: number; reasons: string[] }[] }>(
-    "SELECT r.fields, i.candidates FROM review_items i JOIN source_records r ON r.id = i.record_id WHERE i.record_id = $1",
-    [recordId],
-  );
+  const rows = await rpcRows<{ fields: Record<string, unknown>; candidates: { athlete_id: string; score: number; reasons: string[] }[]; cands: { id: string; first: string; last: string; position: string; cls: string; height: number; home_town: string; origin: string }[] }>("tpi_review_suggest", { p_record: recordId });
   if (!rows.length) return null;
-  const { fields: rec, candidates } = rows[0];
-  const cs = await q<{ id: string; first: string; last: string; position: string; cls: string; height: number; home_town: string; origin: string }>(
-    "SELECT a.id, a.first, a.last, a.position, a.cls, a.height, a.home_town, COALESCE(s.name, a.juco_school) AS origin FROM athletes a LEFT JOIN schools s ON s.id = a.school_id WHERE a.id = ANY($1::text[])",
-    [candidates.map((c) => c.athlete_id)],
-  );
+  const { fields: rec, candidates, cands: cs } = rows[0];
   const views: CandView[] = candidates.map((c) => ({ ...(cs.find((x) => x.id === c.athlete_id)!), score: c.score, reasons: c.reasons }));
   const key = recordId;
   const hit = cache.get(key);

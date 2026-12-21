@@ -13,7 +13,6 @@ ENV NODE_ENV=production PORT=8080 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1 NOD
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/commit.txt ./commit.txt
-COPY --from=build /app/node_modules/@electric-sql/pglite ./node_modules/@electric-sql/pglite
 USER node
 EXPOSE 8080
 CMD ["node", "server.js"]
