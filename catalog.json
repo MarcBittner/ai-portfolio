@@ -5458,5 +5458,10 @@
     "name": "growth-reporting-hub",
     "tag": "A multi-tenant growth-marketing hub: client-scoped spend and subscription reports with a month-end projection and read-only share links, a creative library with resumable large-file upload and team-folder sync, and monitored data feeds with retry history.",
     "url": "https://growth-reporting-hub-demo.tanglement.ai"
+  },
+  {
+    "name": "chronic-care-agent-api",
+    "tag": "A physician-supervised chronic-care agent's backend: FHIR sync from a flaky third-party service with retries, bad readings quarantined, urgency decided by rules, a model-drafted message that is safety-checked, a clinician sign-off, an audit trail and metrics.",
+    "url": "https://chronic-care-agent-api.demo.tanglement.ai"
   }
 ]
