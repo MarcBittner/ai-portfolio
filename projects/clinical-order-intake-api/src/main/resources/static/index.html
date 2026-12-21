@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical order intake API</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:16px;color:#1b2430;background:#f7f9fb}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}p.s{margin:0 0 12px;color:#4a5a6a}
+section{background:#fff;border:1px solid #d9e1e8;border-radius:8px;padding:14px;margin:12px 0}
+label{display:block;font-size:13px;color:#4a5a6a;margin-top:6px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:6px;border:1px solid #b9c5d0;border-radius:4px;font:inherit}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+button{margin:8px 6px 0 0;padding:7px 12px;border:0;border-radius:5px;background:#1f5fae;color:#fff;font:inherit;cursor:pointer}
+button.alt{background:#5b6b7b}
+pre{background:#10202f;color:#d7e6f3;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:260px;white-space:pre-wrap}
+.ok{color:#0a7a3d}.bad{color:#b3261e}.tag{display:inline-block;padding:1px 7px;border-radius:9px;background:#e3edf8;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e2e8ee;padding:3px 6px;text-align:left}
+</style></head><body>
+<h1>Clinical order intake API</h1>
+<p class="s">A small microservice that takes genetic-test orders from clinicians, keeps patient identity apart from the order, absorbs lab status events that arrive twice or out of order, and logs nothing identifiable. Made-up people only. Three steps, about three minutes.</p>
+
+<section><h2>1 · Place an order, then break the contract</h2>
+<p class="s">Paste a request in a clinician's own words, get a draft, then send it to the API. The model only ever sees the text with names and dates removed.</p>
+<label>Request text</label>
+<textarea id="txt" rows="2">CL-2044 requests tumor monitoring from a blood draw for Mira Delacroix, born 1975-09-30, follow-up after surgery.</textarea>
+<button id="bDraft">Draft the order</button>
+<div class="row">
+<div><label>Clinician</label><input id="clin"></div><div><label>Patient name</label><input id="name"></div><div><label>Date of birth</label><input id="dob"></div>
+<div><label>Panel</label><select id="panel"><option>tumor-monitoring</option><option>prenatal-screen</option><option>transplant-rejection</option></select></div>
+<div><label>Sample</label><select id="sample"><option>blood-plasma</option><option>tissue</option><option>urine</option></select></div></div>
+<div id="draftInfo" class="s"></div>
+<button id="bSend">Send to API (201)</button><button id="bRetry" class="alt">Retry same Idempotency-Key (200)</button><button id="bBad" class="alt">Send a bad order (422)</button>
+<pre id="o1">No call yet.</pre></section>
+
+<section><h2>2 · Lab events: duplicates and out-of-order</h2>
+<p class="s">Press the button after placing an order. It sends step 3 first (held, waiting for 1 and 2), then 1 (applied), then 1 again (absorbed as a duplicate), then 2 (applied, which also releases the held 3), then 4.</p>
+<button id="bEv">Replay lab events</button>
+<table id="evt"><tr><th>event</th><th>seq</th><th>outcome</th><th>detail</th><th>order status</th></tr></table></section>
+
+<section><h2>3 · Prove nothing identifiable leaked</h2>
+<button id="bLog">Show log, audit chain and topic</button>
+<div id="chk" class="s"></div><pre id="o3">Nothing yet.</pre></section>
+
+<section><h2>Contract</h2><table id="contract"></table></section>
+<script>
+const $=id=>document.getElementById(id),vid='v'+Math.random().toString(36).slice(2,8);
+let lastOrder=null,key='demo-'+Math.random().toString(36).slice(2,8),lastBody=null;
+const j=async(m,u,b,h)=>{const r=await fetch(u,{method:m,headers:Object.assign({'content-type':'application/json','x-visitor-id':vid},h||{}),body:b?JSON.stringify(b):undefined});return {s:r.status,b:await r.json().catch(()=>null)}};
+const body=()=>({clinicianId:$('clin').value,patientName:$('name').value,dob:$('dob').value,panel:$('panel').value,sampleType:$('sample').value});
+$('bDraft').onclick=async()=>{$('draftInfo').textContent='Drafting…';const r=await j('POST','/api/intake/draft',{text:$('txt').value});const d=r.b;
+$('clin').value=d.clinicianId||'';$('name').value=d.patientName||'';$('dob').value=d.dob||'';$('panel').value=d.panel;$('sample').value=d.sampleType;
+$('draftInfo').innerHTML='Panel and sample chosen by <b>'+d.panelSource+'</b> (model tier: '+d.modelTier+'). Text the model saw: <code>'+d.promptSentToModel.replace(/</g,'&lt;')+'</code>'};
+$('bSend').onclick=async()=>{key='demo-'+Math.random().toString(36).slice(2,8);lastBody=body();const r=await j('POST','/api/orders',lastBody,{'Idempotency-Key':key});if(r.s==201)lastOrder=r.b.id;$('o1').textContent='HTTP '+r.s+'\n'+JSON.stringify(r.b,null,2)};
+$('bRetry').onclick=async()=>{if(!lastBody){$('o1').textContent='Send an order first.';return}const r=await j('POST','/api/orders',lastBody,{'Idempotency-Key':key});$('o1').textContent='HTTP '+r.s+' (same order id, nothing created)\n'+JSON.stringify(r.b,null,2)};
+$('bBad').onclick=async()=>{const b=body();b.dob='2031-01-01';b.panel='prenatal-screen';b.sampleType='urine';b.clinicianId='x';const r=await j('POST','/api/orders',b);$('o1').textContent='HTTP '+r.s+'\n'+JSON.stringify(r.b,null,2)};
+$('bEv').onclick=async()=>{if(!lastOrder){alert('Place an order first (step 1).');return}const t=['SAMPLE_RECEIVED','ACCESSIONED','SEQUENCED','REPORTED'];const tb=$('evt');while(tb.rows.length>1)tb.deleteRow(1);
+const p=Math.random().toString(36).slice(2,6);const plan=[['a',3],['b',1],['b',1],['c',2],['d',4]];
+for(const [n,s] of plan){const eid='ev'+p+'-'+n;
+const r=await j('POST','/api/lab-events',{eventId:eid,orderId:lastOrder,seq:s,type:t[s-1]});const row=tb.insertRow();[eid,s+' '+t[s-1],r.b.outcome,r.b.detail,r.b.order?r.b.order.status:''].forEach(x=>row.insertCell().textContent=x)}};
+$('bLog').onclick=async()=>{const l=(await j('GET','/api/log')).b,a=(await j('GET','/api/audit')).b;const txt=l.lines.join('\n');const leak=/Mira|Delacroix|1975-09-30/.test(txt);
+$('chk').innerHTML=(leak?'<span class="bad">identifier found in log</span>':'<span class="ok">No name or birth date in the log.</span>')+' Audit chain: '+(a.verify.ok?'<span class="ok">verifies</span> ('+a.verify.entries+' entries)':'<span class="bad">broken</span>')+' · held events: '+l.held;
+$('o3').textContent='LOG\n'+txt+'\n\nSTATUS TOPIC\n'+l.published.join('\n')+'\n\nAUDIT (last 8)\n'+a.entries.slice(-8).map(e=>e.n+' '+e.actor+' '+e.action+' '+e.subject+' '+e.hash).join('\n')};
+j('GET','/api/contract').then(r=>{r.b.forEach(c=>{const x=$('contract').insertRow();x.insertCell().innerHTML='<span class="tag">'+c.method+'</span> '+c.path;x.insertCell().textContent=c.rule})});
+</script></body></html>
