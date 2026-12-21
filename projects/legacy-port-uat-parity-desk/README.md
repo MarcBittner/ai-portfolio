@@ -1,6 +1,6 @@
 # Legacy port parity and UAT desk
 
-Live demo: https://legacy-port-uat-parity-desk-demo.tanglement.ai
+Live demo: https://legacy-port-uat-parity-desk.demo.tanglement.ai
 
 A large system with a lot of business rules is being moved from a Winforms client to a React front end on a C# Web API. The risk is that a rule changes on the way across. This demo shows three habits that keep the rules intact:
 
