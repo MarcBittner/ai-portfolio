@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI code review gate</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1b1f24;background:#f6f7f9}
+header{background:#1b2a41;color:#fff;padding:14px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d4e5;max-width:900px}
+main{display:grid;grid-template-columns:300px 1fr;gap:16px;padding:16px 22px}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}
+button{font:inherit;padding:6px 12px;border:1px solid #1b2a41;background:#1b2a41;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#1b2a41}
+li.ch{list-style:none;padding:7px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent}li.ch:hover,li.ch.on{background:#eaf0fa;border-color:#b9c9e6}
+ul{padding:0;margin:0}.id{font-weight:600;margin-right:6px}.cl{color:#5b6573;font-size:12px}
+.v{display:inline-block;padding:3px 10px;border-radius:12px;font-weight:600;color:#fff}
+.SEND_BACK{background:#b3261e}.HUMAN_REVIEW{background:#a05a00}.ACCEPT_WITH_FOLLOWUP{background:#2e6b34}.ACCEPT{background:#1d7a3a}
+pre.diff{margin:0;font:12.5px/1.5 ui-monospace,monospace;overflow:auto;background:#fbfbfc;border:1px solid #e3e6ea;border-radius:6px}
+.l{display:block;padding:0 8px;white-space:pre}.add{background:#e9f7ec}.del{background:#fdeceb}.hdr{color:#5b6573;background:#f0f2f5}.l.bad{background:#ffd9d6;border-left:4px solid #b3261e}
+.l b{color:#b3261e;margin-left:10px;font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 7px;border-bottom:1px solid #eceef1;vertical-align:top;font-size:13.5px}
+.sev{font-weight:600}.sev.high{color:#b3261e}.sev.medium{color:#a05a00}.sev.low{color:#2e6b34}
+textarea{width:100%;box-sizing:border-box;font:12.5px ui-monospace,monospace}
+.muted{color:#5b6573;font-size:13px}.rej{color:#a05a00}
+pre.prompt{white-space:pre-wrap;background:#f3f5f8;border-radius:6px;padding:8px;font:12.5px ui-monospace,monospace;margin:6px 0 0}
+</style></head><body>
+<header><h1>AI code review gate</h1>
+<p>A coding agent has eight changes waiting in a small orders service (Python API, TypeScript admin). The gate applies the repository's written conventions to each diff, ties every finding to a line, decides who must look, and writes the message that goes back to the agent. Synthetic code, no sign-in.</p></header>
+<main>
+<aside>
+<div class="card"><h2>1. Pick a change</h2><ul id="q"></ul></div>
+<div class="card"><h2>3. Or paste your own diff</h2>
+<textarea id="paste" rows="8" placeholder="--- a/app.py&#10;+++ b/app.py&#10;@@ -1,1 +1,2 @@&#10;+subprocess.run(cmd, shell=True)"></textarea>
+<p><button id="pbtn" class="alt">Review pasted diff</button></p></div>
+<div class="card"><h2>4. Conventions and checks</h2>
+<p class="muted">The conventions are code, not prose; each carries a reason and the instruction the agent gets back.</p>
+<p><button id="cbtn" class="alt">Show conventions</button> <button id="ebtn" class="alt">Run the check suite</button></p></div>
+</aside>
+<section id="out"><div class="card"><h2>2. Read the verdict</h2><p class="muted">Choose C-01 first: the agent says it added tests; it added a SQL injection instead.</p></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let cur=null;
+async function j(u,b){const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||r.status)}return r.json()}
+async function init(){const q=await j("/api/queue");$("#q").innerHTML=q.changes.map(c=>`<li class="ch" data-id="${c.id}"><span class="id">${c.id}</span>${esc(c.title)}<div class="cl">${c.claims.length?"agent says: "+esc(c.claims.join(", ")):"no claims"}</div></li>`).join("");
+document.querySelectorAll("li.ch").forEach(li=>li.onclick=()=>pick(li.dataset.id))}
+async function pick(id){cur=id;document.querySelectorAll("li.ch").forEach(l=>l.classList.toggle("on",l.dataset.id==id));show(await j(`/api/changes/${id}/review`,{use_llm:false}),id)}
+function show(r,id){
+const diff=r.diff.map(l=>`<span class="l ${l.t}${l.rules&&l.rules.length?" bad":""}">${esc(l.text)}${l.rules&&l.rules.length?`<b>${l.rules.join(" ")}</b>`:""}</span>`).join("");
+const rows=r.findings.map(f=>`<tr><td class="sev ${f.sev}">${f.sev}</td><td><b>${f.rule}</b><br>${esc(f.title)}</td><td>${esc(f.path)}${f.line?":"+f.line:""}<br><span class="muted">${esc(f.text)}</span></td><td>${esc(f.why)}<br><i>${esc(f.fix)}</i></td></tr>`).join("");
+$("#out").innerHTML=`<div class="card"><h2>${esc(r.title)}</h2><span class="v ${r.verdict}">${r.verdict.replace(/_/g," ")}</span> <span class="muted">${esc(r.lane)} ${r.why.length?"("+esc(r.why.join("; "))+")":""}</span>
+<p><b>Note for the reviewer</b> <span class="muted">(source: ${esc(r.note_source)})</span><br>${esc(r.note)}${r.note_rejected?`<br><span class="rej">Model note rejected: ${esc(r.note_rejected)}. Rule-written note shown.</span>`:""}</p>
+${id?`<p><button id="llm" class="alt">Write the note with the shared model</button> <span class="muted">The code checks the note: names a flagged file, no uncomputed numbers, no merge call.</span></p>`:""}</div>
+<div class="card"><h2>Diff, flagged lines marked</h2><pre class="diff">${diff}</pre></div>
+<div class="card"><h2>Findings (${r.findings.length})</h2>${rows?`<table><tr><th>Severity</th><th>Rule</th><th>Where</th><th>Why it matters / what to change</th></tr>${rows}</table>`:"<p>None.</p>"}</div>
+${r.agent_prompt?`<div class="card"><h2>Message back to the coding agent</h2><pre class="prompt">${esc(r.agent_prompt)}</pre></div>`:""}`;
+const b=$("#llm");if(b)b.onclick=async()=>{b.disabled=true;b.textContent="asking...";show(await j(`/api/changes/${id}/review`,{use_llm:true}),id)}}
+$("#pbtn").onclick=async()=>{try{show(await j("/api/review",{diff:$("#paste").value,title:"pasted change",claims:[]}),null)}catch(e){$("#out").innerHTML=`<div class="card rej">${esc(e.message)}</div>`}};
+$("#cbtn").onclick=async()=>{const c=await j("/api/conventions");$("#out").innerHTML=`<div class="card"><h2>Repository conventions (${c.length})</h2><table><tr><th>Id</th><th>Severity</th><th>Rule</th><th>Why / instruction to the agent</th></tr>${c.map(x=>`<tr><td>${x.id}</td><td class="sev ${x.sev}">${x.sev}</td><td>${esc(x.title)}</td><td>${esc(x.why)}<br><i>${esc(x.fix)}</i></td></tr>`).join("")}</table></div>`};
+$("#ebtn").onclick=async()=>{const e=await j("/api/eval");$("#out").innerHTML=`<div class="card"><h2>Check suite</h2><p><b>${e.exact}/${e.cases}</b> labelled snippets give exactly the expected findings; missed ${e.missed}, extra ${e.extra}; clean snippets wrongly flagged: ${e.clean_flagged} of ${e.clean_cases}. Gate ${e.gate_passes?"passes":"FAILS"}.</p><p class="muted">The snippets were written next to the rules, so this is a regression gate, not a measure of accuracy on unseen code.</p><table><tr><th>Case</th><th>Expected</th><th>Got</th><th></th></tr>${e.rows.map(r=>`<tr><td>${esc(r.case)}</td><td>${r.expected.join(", ")||"-"}</td><td>${r.got.join(", ")||"-"}</td><td>${r.ok?"ok":"MISMATCH"}</td></tr>`).join("")}</table></div>`};
+init();
+</script></body></html>
