@@ -142,7 +142,7 @@ const SCRIPT = [
 
 function Memory() {
   const [session] = useState(() => "s" + Math.random().toString(36).slice(2, 10));
-  const [budget, setBudget] = useState(90);
+  const [budget, setBudget] = useState(160);
   const [msg, setMsg] = useState(SCRIPT[0]);
   const [n, setN] = useState(0);
   const [log, setLog] = useState<[string, string][]>([]);
@@ -179,7 +179,7 @@ function Memory() {
           </div>
           <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={2} maxLength={400} />
           <div className="row">
-            <label>Context budget: <b>{budget}</b> tokens <input type="range" min={40} max={300} value={budget} onChange={(e) => setBudget(+e.target.value)} /></label>
+            <label>Context budget: <b>{budget}</b> tokens <input type="range" min={60} max={300} value={budget} onChange={(e) => setBudget(+e.target.value)} /></label>
             <button onClick={send} disabled={busy || !msg.trim()}>{busy ? "Thinking…" : "Send"}</button>
             <button className="small" onClick={reset}>Reset</button>
           </div>
