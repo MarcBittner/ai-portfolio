@@ -175,7 +175,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1125 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1126 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1309,6 +1309,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1115 | **collector-vehicle-quote-to-purchase** | A customer-facing collector-vehicle insurance quote, application and purchase flow in Next.js, React and TypeScript over REST and GraphQL, with OIDC sign-in, a CSRF-protected purchase, and the engineering manager's side of the same service: a change-readiness gate and a team-health and quarterly capacity plan. | Next.js · UI · LLM | [open ↗](https://collector-vehicle-quote-to-purchase-demo.tanglement.ai) | [README](projects/collector-vehicle-quote-to-purchase/README.md) |
 | 1116 | **regulated-release-pipeline-desk** | How a change reaches production in a healthcare-regulated AWS estate: compliance checks (HIPAA, SOC 2, ISO) inside the pipeline that block a bad change, Terraform drift, and blue-green or canary rollout with automatic rollback. | FastAPI · UI | [open ↗](https://regulated-release-pipeline-desk-demo.tanglement.dev) | [README](projects/regulated-release-pipeline-desk/README.md) |
 | 1117 | **cluster-release-billing-console** | One control plane for a managed database service: create and watch customer clusters, promote a release from pre-prod to production only behind passing checks, and turn retried data-plane usage events into an invoice that reconciles with the billing provider. | Go · UI | [open ↗](https://cluster-release-billing-console-demo.tanglement.dev) | [README](projects/cluster-release-billing-console/README.md) |
+| 1118 | **agent-harness-design-studio** | Working prototype of an AI agent harness design surface: configure and steer an agent, eval review, a shared design library, prototypes composed from it, and a review of AI-built UI | Python · UI · LLM | [open ↗](https://agent-harness-design-studio-demo.tanglement.dev) | [README](projects/agent-harness-design-studio/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

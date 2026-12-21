@@ -927,5 +927,6 @@
  "practitioner-problem-to-launch-desk": "https://practitioner-problem-to-launch-desk-demo.tanglement.dev",
  "collector-vehicle-quote-to-purchase": "https://collector-vehicle-quote-to-purchase-demo.tanglement.ai",
  "regulated-release-pipeline-desk": "https://regulated-release-pipeline-desk-demo.tanglement.dev",
- "cluster-release-billing-console": "https://cluster-release-billing-console-demo.tanglement.dev"
+ "cluster-release-billing-console": "https://cluster-release-billing-console-demo.tanglement.dev",
+ "agent-harness-design-studio": "https://agent-harness-design-studio-demo.tanglement.dev"
 }
