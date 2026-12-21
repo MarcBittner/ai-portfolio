@@ -1,16 +1,16 @@
 name: dt-walk
 on:
-  workflow_dispatch:
+  push:
+    branches: ["demo/domain-feed-ingest-validator"]
+    paths: ["scripts/tmpwalk/**"]
 jobs:
   walk:
-    runs-on: [self-hosted, paradox]
+    runs-on: [self-hosted, dsc]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - run: pip install playwright && playwright install --with-deps chromium
-      - run: python3 scripts/tmpwalk/walk.py | tee out.txt
+      - run: |
+          docker run --rm -v "$PWD/scripts/tmpwalk:/w" -w /w mcr.microsoft.com/playwright/python:v1.49.1-jammy sh -c 'pip install -q playwright==1.49.1 && python walk.py' | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: dt, path: "out*" }
+        with: { name: dt, path: "scripts/tmpwalk/out*" }

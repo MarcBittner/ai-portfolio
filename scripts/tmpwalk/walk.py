@@ -10,3 +10,4 @@ with sync_playwright() as p:
     pg.click("#cons"); pg.wait_for_timeout(800); print(pg.inner_text("#msg"))
     pg.fill("#q","192.0.2.1"); pg.click("#go"); pg.wait_for_timeout(500)
     pg.screenshot(path=O+"full.png",full_page=True); b.close()
+# t2
