@@ -88,6 +88,20 @@ jobs:
       - run: npm test
       - run: npm run build:web
 
+  legacy-code-evidence-orchestrator:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/legacy-code-evidence-orchestrator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run eval
+
   fraud-signal-collector-repair-ts:
     runs-on: ubuntu-latest
     defaults:

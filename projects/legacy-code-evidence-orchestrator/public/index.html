@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legacy codebase evidence orchestrator</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--dim:#5b6470;--line:#dde1e6;--blue:#2b5fd9;--ok:#17692b;--okbg:#e1f5e5;--bad:#8a1111;--badbg:#fde8e8;--warn:#7a4b00;--warnbg:#fff1d6}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:17px;margin:22px 0 6px}
+h3{font-size:14px;margin:12px 0 4px}
+.sub{color:var(--dim);margin:0 0 14px}
+button{font:inherit;padding:6px 12px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+select,input,textarea{font:inherit;font-size:13px;padding:6px 8px;border:1px solid #bbb;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:64px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0}
+.card.ok{border-left:5px solid var(--ok)}
+.card.bad{border-left:5px solid var(--bad)}
+.card.warn{border-left:5px solid #c98a00}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#e8eaf0;margin-right:5px}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+.tag.blue{background:#e3ebfb;color:#1c3f9c}
+.small,small{color:var(--dim);font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+code{font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:#0f1420;color:#e6ebf5;border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:6px 0;max-height:260px}
+.tryit-b{margin:0 6px 6px 0}
+.pipeline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.step{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:12px;background:#fbfcfe}
+.step.active{border-color:var(--blue);background:#eef3ff}
+.step.skipped{opacity:.55}
+.arrow{color:var(--dim)}
+.cite{display:block;border-top:1px dashed var(--line);margin-top:5px;padding-top:5px}
+.cite b{font-weight:600}
+.claim{border:1px solid var(--line);border-radius:8px;padding:9px 11px;margin:7px 0;background:#fbfcfe}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+.hint{color:var(--dim);font-size:13px;margin:0 0 8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.free-model-note{max-width:1000px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center}
+</style></head><body><main>
+<h1 id="title">Legacy codebase evidence orchestrator</h1>
+<p class="sub" id="tagline">Ask a question about a legacy benefits-claims codebase in plain English. A planner picks a reusable workflow, a retrieval agent ranks evidence, a tracer calls structured code tools, and a verifier rejects any claim the cited line does not support.</p>
+<p class="hint" id="corpusstats"></p>
+
+<section class="card">
+  <div class="row" id="tryit">
+    <span class="small" style="width:100%">Try one of the guided questions:</span>
+    <!-- sample buttons are added here -->
+  </div>
+  <div style="margin-top:8px">
+    <textarea id="question" aria-label="Question about the legacy codebase" placeholder="Ask a question about the legacy codebase, for example: Where is the out-of-network penalty calculated?"></textarea>
+    <div class="row" style="margin-top:6px">
+      <button id="ask">Run the agents</button>
+      <small id="askstate"></small>
+    </div>
+  </div>
+</section>
+
+<h2>Answer</h2>
+<div id="result"><p class="hint">Press a guided question or type your own. The planner chooses a workflow, the retrieval agent ranks evidence, the tracer calls code tools, and the verifier checks every cited line before anything is answered.</p></div>
+
+<h2>Agent trace</h2>
+<div id="trace"><p class="hint">Each run shows its workflow pattern, the agents that ran, the tool calls they made and the evidence they ranked.</p></div>
+
+<h2>Reusable orchestration patterns</h2>
+<div id="patterns"></div>
+
+<h2>Offline eval and regression gate</h2>
+<div class="card">
+  <p class="hint">An offline eval set scores groundedness, citation traceability and evidence recall on the synthetic codebase. The gate fails when a regression drops answer quality. The degraded run simulates a stale index (line offsets shifted by 3) to prove the gate catches it.</p>
+  <div class="row">
+    <button id="evalNormal">Run eval</button>
+    <button id="evalDegraded" class="alt">Run eval with stale index (simulate regression)</button>
+    <small id="evalstate"></small>
+  </div>
+  <div id="evalout"></div>
+</div>
+
+<p class="small">All code, procedure codes and fees in this demo are synthetic. See the README "Technical details" section for how it works.</p>
+</main>
+<p class="free-model-note">AI narration in this demo is optional and backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When no model is reachable, the page shows its built-in template and says so. Claims, citations and verification are always computed by code.</p>
+<script>
+const $=id=>document.getElementById(id);
+const state={meta:null,run:null};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined&&text!==null)e.textContent=String(text);if(cls)e.className=cls;return e}
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+ const j=await r.json();if(!r.ok)throw new Error(j.error||r.detail||('HTTP '+r.status));return j}
+
+function renderPatternPipeline(pattern,activeIds){
+ const p=el('div','','pipeline');
+ pattern.steps.forEach((s,i)=>{
+  const c=el('span',s.id+(s.gate?' · human gate':'')+(s.tools?' · '+s.tools.length+' tools':''),'step'+(activeIds===null?'':(activeIds.includes(s.id)?' active':' skipped')));
+  c.title=s.agent+' — '+s.title;
+  p.append(c);
+  if(i<pattern.steps.length-1)p.append(el('span','→','arrow'));
+ });
+ return p;
+}
+
+function renderPatterns(){
+ const box=$('patterns');box.replaceChildren();
+ for(const p of state.meta.patterns){
+  const c=el('div','','card');
+  const active=state.run&&state.run.pattern.id===p.id?[state.run.pattern.steps.map(s=>s.id).filter(id=>state.run.trace.some(t=>t.id===id))]:null;
+  c.append(el('b',p.name+' '),el('span',p.id,'tag'+(active?' blue':'')),el('div',p.description,'small'));
+  c.append(renderPatternPipeline(p,active));
+  for(const s of p.steps){const r=el('div','');r.append(el('span',s.agent,'tag'),el('span',s.title+(s.tools?' — tools: '+s.tools.join(', '):''),'small'));c.append(r);}
+  box.append(c);
+ }
+}
+
+function renderApproval(run){
+ const box=$('approval');box.replaceChildren();
+ const a=run.approval;if(!a)return;
+ const card=el('div','','card '+(a.status==='approved'?'ok':a.status==='rejected'?'bad':'warn'));
+ card.append(el('h3','Human approval gate'),el('div',''));
+ card.append(el('span','status: '+a.status,'tag '+(a.status==='approved'?'ok':a.status==='rejected'?'bad':'warn')));
+ if(a.approver)card.append(el('span','approved by '+a.approver+' at '+a.decidedAt,'small'));
+ else card.append(el('span','The change plan below is a draft and is not released until a named person approves it.','small'));
+ const ol=el('ol','');ol.style.margin='6px 0 4px 18px';
+ for(const s of a.plan){const li=el('li',s.action);const cites=s.citations.map(x=>x.file+':'+x.line).join(', ');li.append(el('span',' ['+cites+']','mono small'));ol.append(li)}
+ card.append(ol);
+ if(a.status==='pending'){
+  const row=el('div','','row');
+  const who=el('input');who.id='approver';who.placeholder='approver name';who.maxLength=80;
+  const yes=el('button','Approve change plan');yes.id='approve';
+  const no=el('button','Reject','alt');no.id='reject';
+  yes.onclick=()=>decide('approve',who.value);
+  no.onclick=()=>decide('reject',who.value);
+  row.append(who,yes,no);card.append(row);
+  const msg=el('div','','small');msg.id='approvalMsg';card.append(msg);
+ }
+ box.append(card);
+ renderAudit(run);
+}
+function renderAudit(run){
+ const box=$('audit');box.replaceChildren();
+ const card=el('div','','card');
+ card.append(el('h3','Hash-chained audit log'));
+ if(!run.audit||!run.audit.length){card.append(el('p','No audit entries yet.','small'));box.append(card);return}
+ for(const e of run.audit){
+  const d=el('div','');d.append(el('span','#'+e.n+' '+e.action+' by '+e.who,'tag'),el('span',e.hash,'mono small'));card.append(d);
+ }
+ box.append(card);
+}
+async function decide(decision,approver){
+ try{
+  const r=await api('/api/approve',{runId:state.run.runId,approver,decision});
+  state.run.approval=r.approval;state.run.audit=r.audit;renderResult(state.run);
+ }catch(e){const m=$('approvalMsg');if(m)m.textContent=e.message;else alert(e.message)}
+}
+
+function renderResult(run){
+ const res=$('result');res.replaceChildren();
+ const card=el('div','','card '+(run.answer.status==='grounded'?'ok':'warn'));
+ card.append(el('span',run.answer.status.replace('_',' '),'tag '+(run.answer.status==='grounded'?'ok':'warn')));
+ card.append(el('span','pattern: '+run.pattern.id,'tag blue'));
+ card.append(el('span','run '+run.runId,'tag'));
+ const q=el('div','');q.append(el('b','Question: '),el('span',run.question));card.append(q);
+ const ans=el('p','','');ans.id='answerText';ans.textContent=run.answer.text;card.append(ans);
+ const lab=el('div','','small');lab.id='answerLabel';
+ lab.textContent='Narration: '+(run.answer.modelUsed?run.answer.tier+(run.answer.label?' — '+run.answer.label:''):run.answer.label||run.answer.tier)+' · claims, citations and verification are computed by code; the model only phrases verified claims.';
+ card.append(lab);
+ res.append(card);
+
+ const claimsBox=el('div','');claimsBox.id='claims';
+ claimsBox.append(el('h3','Verified claims ('+run.verified.length+')'));
+ if(!run.verified.length)claimsBox.append(el('p','No claim survived verification, so the answer is a refusal.','small'));
+ for(const c of run.verified){
+  const cc=el('div','','claim');
+  cc.append(el('span',c.kind,'tag ok'),el('span','anchors: '+c.tokens.join(', '),'tag'));
+  cc.append(el('div',c.text,'mono'));
+  for(const cite of c.citations){
+   const hit=run.citations.find(x=>x.file===cite.file&&x.line===cite.line);
+   cc.append(el('span',cite.file+':'+cite.line+(hit?'  '+hit.code:''),'cite mono small'));
+  }
+  claimsBox.append(cc);
+ }
+ res.append(claimsBox);
+
+ if(run.rejected.length){
+  const rej=el('div','');rej.id='rejected';rej.append(el('h3','Rejected by the verifier ('+run.rejected.length+')'));
+  const rc=el('div','','card bad');
+  for(const r of run.rejected){const d=el('div','');d.append(el('b',r.claim.text,'mono small'),el('div','rejected: '+r.reasons.join('; '),'small'));rc.append(d)}
+  rej.append(rc);res.append(rej);
+ }
+ if(run.approval){
+  const a=el('div','');a.id='approval';res.append(a);
+  const au=el('div','');au.id='audit';res.append(au);
+  renderApproval(run);
+ }
+}
+
+function renderTrace(run){
+ const box=$('trace');box.replaceChildren();
+ const card=el('div','','card');
+ card.append(el('b',run.pattern.name+' '),el('span',run.pattern.id,'tag blue'),el('div',run.pattern.description,'small'));
+ card.append(renderPatternPipeline(run.pattern,run.trace.map(t=>t.id)));
+ for(const t of run.trace){
+  const c=el('div','','card '+(t.status==='skipped'?'':'ok'));
+  c.append(el('span',t.agent,'tag blue'),el('span',t.title,'tag'),el('b',' '),el('div',t.detail,'small'));
+  if(t.data!==undefined&&t.data!==null){const pre=el('pre',JSON.stringify(t.data,null,2));pre.style.maxHeight='150px';c.append(pre)}
+  card.append(c);
+ }
+ box.append(card);
+
+ if(run.toolCalls.length){
+  const tc=el('div','','card');tc.id='toolcalls';tc.append(el('h3','Tool calls ('+run.toolCalls.length+')'));
+  const tbl=el('table');const hr=el('tr');for(const h of ['tool','args','ok','result']){hr.append(el('th',h))}tbl.append(hr);
+  for(const c of run.toolCalls){const tr=el('tr');tr.append(el('td',c.tool,'mono'),el('td',JSON.stringify(c.args),'mono'),el('td',c.ok?'yes':'no'),el('td',c.summary,'small'));tbl.append(tr)}
+  tc.append(tbl);box.append(tc);
+ }
+ if(run.evidence.length){
+  const ev=el('div','','card');ev.id='evidence';ev.append(el('h3','Ranked evidence ('+run.evidence.length+')'));
+  for(const h of run.evidence){
+   const d=el('div','','claim');
+   d.append(el('span',h.symbol,'tag blue'),el('span',h.file+':'+h.startLine+'-'+h.endLine,'mono small'),el('span',' score '+h.score,'tag'),el('span',' matched: '+h.matchedTerms.join(', '),'small'));
+   const pre=el('pre',h.text);pre.style.maxHeight='170px';d.append(pre);ev.append(d);
+  }
+  box.append(ev);
+ }
+}
+
+async function ask(question){
+ $('askstate').textContent='Running the agents…';
+ $('ask').disabled=true;
+ try{
+  const run=await api('/api/ask',{question});
+  state.run=run;
+  renderResult(run);renderTrace(run);renderPatterns();
+  $('askstate').textContent='';
+ }catch(e){$('askstate').textContent=e.message}
+ finally{$('ask').disabled=false}
+}
+
+async function loadEval(mode){
+ $('evalstate').textContent='Running the offline eval…';
+ try{
+  const r=await api('/api/eval'+(mode==='degraded'?'?mode=degraded':''));
+  const box=$('evalout');box.replaceChildren();
+  const head=el('div','','row');head.style.margin='8px 0';
+  head.append(el('span',r.degraded?'degraded: '+r.degraded:'normal run','tag blue'));
+  head.append(el('span','Regression gate: '+(r.gate.pass?'PASS':'FAIL'),'tag '+(r.gate.pass?'ok':'bad')));
+  for(const c of r.gate.checks)head.append(el('span',c.metric+' '+c.measured+' (floor '+c.floor+') '+(c.pass?'pass':'FAIL'),'tag '+(c.pass?'ok':'bad')));
+  box.append(head);
+  const tbl=el('table');const hr=el('tr');
+  for(const h of ['question','pattern','status','claims','verified','rejected','golden','recall','precision','pass']){hr.append(el('th',h))}tbl.append(hr);
+  for(const row of r.rows){
+   const tr=el('tr');
+   tr.append(el('td',row.id,'mono'),el('td',row.pattern,'small'),el('td',row.status,row.status==='grounded'?'small':'small bad'),el('td',row.claims),el('td',row.verified),el('td',row.rejected),el('td',row.goldenMatched+'/'+row.goldenTotal),el('td',row.recall===null?'-':row.recall.toFixed(2)),el('td',row.precision===null?'-':row.precision.toFixed(2)),el('td',row.pass?'yes':'NO'));
+   tbl.append(tr);
+  }
+  box.append(tbl);
+  if(!r.gate.pass)box.append(el('p','Gate failed: at least one metric is below its floor, so this build would not ship.','small bad'));
+  else box.append(el('p','All metrics are at or above their floors.','small'));
+ }catch(e){$('evalstate').textContent=e.message;return}
+ $('evalstate').textContent='';
+}
+
+async function init(){
+ const m=await api('/api/meta');state.meta=m;
+ $('title').textContent=m.title;$('tagline').textContent=m.tagline;
+ $('corpusstats').textContent='Synthetic legacy codebase: '+m.corpus.files+' files, '+m.corpus.lines+' lines, '+m.corpus.methods+' methods, '+m.corpus.chunks+' indexed chunks, '+m.corpus.procedureRules+' procedure rule rows, '+m.corpus.feeRows+' fee rows. No sign-in.';
+ const tryit=$('tryit');
+ for(const s of m.samples){
+  const b=el('button',s.label,'alt tryit-b');b.type='button';
+  b.onclick=()=>{$('question').value=s.question;ask(s.question)};
+  tryit.append(b);
+ }
+ renderPatterns();
+ $('ask').onclick=()=>{const q=$('question').value.trim();if(q)ask(q)};
+ $('evalNormal').onclick=()=>loadEval('normal');
+ $('evalDegraded').onclick=()=>loadEval('degraded');
+}
+init().catch(e=>{$('tagline').textContent='Could not load: '+e.message});
+</script></body></html>

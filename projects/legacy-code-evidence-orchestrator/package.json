@@ -1,0 +1,18 @@
+{
+  "name": "legacy-code-evidence-orchestrator",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "eval": "node src/eval.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "tsx": "4.23.16",
+    "typescript": "5.7.2"
+  }
+}
