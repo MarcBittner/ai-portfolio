@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practitioner problem to launch desk</title>
+<style>
+:root{--ink:#1d2a24;--mut:#66756d;--bg:#f6f4ee;--card:#fff;--ac:#2f6f55;--line:#e1ddd0;--warn:#a5521a}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:28px 18px 80px}h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}
+.lead{color:var(--mut);margin:0 0 22px}section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 16px}
+section.off{opacity:.45;pointer-events:none}.step{color:var(--ac);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+button{font:inherit;background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9cc9b6}
+button.ghost{background:none;color:var(--ac);border:1px solid var(--ac)}textarea{width:100%;min-height:96px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px}
+.iv{border-left:3px solid var(--line);padding:4px 12px;margin:8px 0;color:#38453e}.iv b{display:block;font-size:13px;color:var(--mut)}
+.prob{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;display:grid;gap:6px}.prob.sel{border-color:var(--ac);box-shadow:0 0 0 2px #cfe6db}
+.q{font-size:14px;color:var(--mut);margin:2px 0}.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;background:#eef3ef;color:var(--ac);margin-right:6px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:10px 0}label{font-size:13px;color:var(--mut);display:block}
+input,select{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:8px}input[aria-invalid=true]{border-color:var(--warn)}.err{color:var(--warn);font-size:13px;min-height:18px}
+.verdict{font-size:22px;font-weight:700}.build{color:var(--ac)}.probe{color:#8a6d00}.skip{color:var(--warn)}.empty{color:var(--mut);font-style:italic}
+ul{margin:6px 0 6px 18px;padding:0}.src{font-size:13px;color:var(--mut)}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2a24;color:#fff;padding:10px 16px;border-radius:10px}.toast button{background:none;text-decoration:underline;padding:0 0 0 10px}
+</style></head><body><main>
+<h1>Practitioner problem to launch desk</h1>
+<p class="lead">Take what independent practitioners tell you on calls, decide which problem is worth building, ship one small slice, and write down what you learn. Four steps, about three minutes.</p>
+
+<section id="s1"><div class="step">1 · What practitioners said</div><h2>Three sample customer calls</h2>
+<div id="ivs"><p class="empty">Loading the calls…</p></div>
+<p><button id="go" type="button">Find the problems</button> <button class="ghost" id="own" type="button">Paste my own notes</button></p>
+<div id="ownbox" hidden><textarea id="ownta" placeholder="Paste one call per paragraph. Include numbers like '4 hours a week'."></textarea><div class="err" id="ownerr"></div></div></section>
+
+<section id="s2" class="off"><div class="step">2 · What is actually broken</div><h2>Problems, ranked by how many practitioners raised them</h2>
+<div id="probs"><p class="empty">Run step 1 and the problems appear here, each with the practitioners' own words.</p></div><div class="src" id="psrc"></div></section>
+
+<section id="s3" class="off"><div class="step">3 · Is it worth solving</div><h2>Decide with the numbers visible</h2>
+<div class="row"><div><label for="adopters">Practitioners who adopt (of ~1,000)</label><input id="adopters" type="number" value="150"></div>
+<div><label for="price">Price per month ($)</label><input id="price" type="number" value="29"></div>
+<div><label for="rate">What an hour is worth to them ($)</label><input id="rate" type="number" value="90"></div>
+<div><label for="day_cost">Cost of one build day ($)</label><input id="day_cost" type="number" value="600"></div></div>
+<div class="err" id="serr" role="alert"></div><div id="verdict"><p class="empty">Pick a problem in step 2.</p></div></section>
+
+<section id="s4" class="off"><div class="step">4 · Ship a slice, then learn</div><h2>Launch brief and iteration log</h2>
+<div id="brief"><p class="empty">The brief appears once you have a verdict.</p></div>
+<div id="logform" hidden><div class="row"><div><label for="obs">What happened after launch</label><input id="obs" maxlength="300" placeholder="e.g. 7 of 10 sent drafts unedited"></div>
+<div><label for="dec">Decision</label><select id="dec"><option value="keep">Keep going</option><option value="change">Change it</option><option value="kill">Stop</option></select></div></div>
+<div class="err" id="lerr" role="alert"></div><button id="addlog" type="button">Add to the log</button><div id="logs"></div></div></section>
+</main><div id="toast" class="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const session=(localStorage.dq=localStorage.dq||Math.random().toString(36).slice(2,12));
+let probs=[],cur=null,verdict=null,custom=null;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,d:await r.json()}));
+fetch('/api/interviews').then(r=>r.json()).then(v=>{$('ivs').innerHTML=v.map(i=>`<div class="iv"><b>${esc(i.who)}</b>${esc(i.notes)}</div>`).join('')});
+$('own').onclick=()=>{$('ownbox').hidden=!$('ownbox').hidden;$('ownta').focus()};
+$('go').onclick=async()=>{
+  custom=null;
+  if(!$('ownbox').hidden){const t=$('ownta').value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+    if(t.length<2){$('ownerr').textContent='Add at least two calls, one per paragraph, so a pattern can show.';return}$('ownerr').textContent='';custom=t}
+  $('go').disabled=true;$('go').textContent='Reading the calls…';
+  const {d}=await post('/api/extract',custom?{interviews:custom}:{});
+  $('go').disabled=false;$('go').textContent='Find the problems';probs=d.problems;
+  $('s2').classList.remove('off');$('psrc').textContent='Problem statements: '+d.statement_source;
+  $('probs').innerHTML=probs.length?probs.map((p,i)=>`<div class="prob" id="p${i}"><div><b>${esc(p.name)}</b></div>
+   <div><span class="pill">${p.mentions} of ${custom?custom.length:3} raised it</span><span class="pill">~${p.hours_week} h/week</span></div>
+   ${p.statement?`<div>“${esc(p.statement)}”</div>`:''}${p.quotes.slice(0,2).map(q=>`<div class="q">“${esc(q.text)}” <i>(${q.interview})</i></div>`).join('')}
+   <div class="q"><b>Ask next:</b> ${esc(p.next_question)}</div><div><button type="button" class="ghost" data-i="${i}">Evaluate this one</button></div></div>`).join(''):'<p class="empty">No known problem pattern in those notes. Mention tasks and hours, like “3 hours a week on reminders”.</p>';
+  document.querySelectorAll('#probs button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+};
+function nums(){const o={};let bad=null;for(const [k,lo,hi] of [['adopters',1,1000],['price',1,500],['rate',10,500],['day_cost',100,3000]]){const e=$(k),v=parseFloat(e.value);
+  const ok=!isNaN(v)&&v>=lo&&v<=hi;e.setAttribute('aria-invalid',!ok);if(!ok)bad=bad||`${e.previousElementSibling.textContent}: enter ${lo} to ${hi}`;o[k]=v}
+  $('serr').textContent=bad||'';return bad?null:o}
+async function pick(i){cur=probs[i];document.querySelectorAll('.prob').forEach((e,j)=>e.classList.toggle('sel',i===j));$('s3').classList.remove('off');evalNow();$('s3').scrollIntoView({behavior:'smooth'})}
+async function evalNow(){const n=nums();if(!n||!cur)return;const {ok,d}=await post('/api/score',{problem:cur,...n});if(!ok){$('serr').textContent=d.error;return}
+  verdict=d.verdict;$('verdict').innerHTML=`<div class="verdict ${d.verdict}">${d.verdict.toUpperCase()}: ${esc(cur.name)}</div>
+  <ul><li>Saves a practitioner about $${d.value_per_month}/month; price is ${Math.round(d.price_ratio*100)}% of that</li><li>Monthly margin $${d.monthly_margin} after $${d.ai_cost_month} of AI cost</li>
+  <li>Build cost $${d.build_cost}; payback ${d.payback_months===null?'never':d.payback_months+' months'}</li>${d.reasons.map(r=>`<li><b>Watch:</b> ${esc(r)}</li>`).join('')}</ul>`;
+  const b=await post('/api/brief',{key:cur.key,verdict:d.verdict});renderBrief(b.d)}
+['adopters','price','rate','day_cost'].forEach(k=>$(k).addEventListener('input',evalNow));
+function renderBrief(b){$('s4').classList.remove('off');$('brief').innerHTML=`<p><b>${b.verdict==='skip'?'Do not build yet':'Slice to ship in '+b.timebox_days+' days'}:</b> ${esc(b.first_slice)}</p>
+  ${b.design_details.length?`<p><b>Design details that are not optional</b></p><ul>${b.design_details.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${b.verdict==='skip'?'':`<p><b>What we will learn:</b> ${esc(b.learn)}<br><b>Stop if:</b> ${esc(b.stop_if)}</p>`}<p class="q"><b>Ask next:</b> ${esc(b.next_question)}</p>`;
+  $('logform').hidden=b.verdict==='skip';loadLog()}
+async function loadLog(){const r=await (await fetch('/api/log?session='+session)).json();
+  $('logs').innerHTML=r.length?'<ul>'+r.map(x=>`<li><span class="pill">${esc(x.decision)}</span>${esc(x.problem)}: ${esc(x.observation)}</li>`).join('')+'</ul>':'<p class="empty">Nothing logged yet. After the slice is live, write what happened and decide.</p>'}
+$('addlog').onclick=async()=>{if(!$('obs').value.trim()){$('lerr').textContent='Say what you saw, even one line.';$('obs').setAttribute('aria-invalid','true');return}
+  $('lerr').textContent='';$('obs').removeAttribute('aria-invalid');
+  const row={problem:cur.key,observation:$('obs').value,decision:$('dec').value};const li=document.createElement('li');li.innerHTML=`<span class="pill">${esc(row.decision)}</span>${esc(row.problem)}: ${esc(row.observation)}`;
+  ($('logs').querySelector('ul')||$('logs').appendChild(document.createElement('ul'))).prepend(li);$('logs').querySelector('.empty')?.remove();
+  let undone=false;const t=$('toast');t.hidden=false;t.innerHTML='Logged <button type="button" id="undo">Undo</button>';$('undo').onclick=()=>{undone=true;li.remove();t.hidden=true};
+  setTimeout(async()=>{t.hidden=true;if(!undone){const r=await post('/api/log',{session,...row});if(!r.ok){li.remove();$('lerr').textContent=r.d.error}else $('obs').value=''}},5000)};
+</script></body></html>

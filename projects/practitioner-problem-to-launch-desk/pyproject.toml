@@ -1,0 +1,25 @@
+[project]
+name = "practitioner-problem-to-launch-desk"
+version = "0.1.0"
+description = "From practitioner interview notes to a build, probe or skip decision, a one-week launch slice and an iteration log"
+readme = "README.md"
+license = { text = "LicenseRef-Proprietary" }
+requires-python = ">=3.11"
+dependencies = ["django>=5.0,<5.3", "djangorestframework>=3.15", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6"]
+
+[tool.setuptools]
+packages = ["desk", "core"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "desk.settings"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
