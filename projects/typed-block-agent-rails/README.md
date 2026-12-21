@@ -8,7 +8,7 @@ An online-community product is built from typed blocks: discussions, courses, ev
 AI coding agents to extend it needs two things: a way to decide what to build next, and rails that refuse a bad change with a
 reason the agent can act on. This demo shows both on an invented community space.
 
-Live: https://typed-block-agent-rails-demo.tanglement.ai
+Live: https://typed-block-agent-rails-demo.tanglement.dev
 
 ## Try it (about 3 minutes)
 

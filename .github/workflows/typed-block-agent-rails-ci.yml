@@ -1,0 +1,19 @@
+name: typed-block-agent-rails-ci
+on:
+  workflow_dispatch:
+  push:
+    paths: ['projects/typed-block-agent-rails/**', '.github/workflows/typed-block-agent-rails-ci.yml']
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: projects/typed-block-agent-rails
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund
+      - run: npm test
