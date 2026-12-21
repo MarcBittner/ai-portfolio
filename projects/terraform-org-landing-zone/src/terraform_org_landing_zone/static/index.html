@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>terraform-org-landing-zone</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:140px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.file{margin:10px 0}.file b{display:block;margin-bottom:4px;font:12px ui-monospace,monospace;color:var(--acc)}
+</style></head><body>
+<header><h1>terraform-org-landing-zone</h1>
+<p>A synthetic multi-account AWS landing zone: Terraform modules for dev, staging and production, remote state backends, a workspace strategy and an AWS Organizations account factory. Code plans the accounts, renders the Terraform files and finds guardrail gaps; each fix is a proposal with a diff and blast-radius checks that needs approval; an AI explains it. All names and numbers are fictional.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Plan the landing zone</button>
+<button class="try" data-run="2">2. Try the unsafe shortcut (blocked)</button>
+<button class="try" data-run="3">3. Stand up prod safely</button>
+<button class="try" data-run="4">4. Generate the Terraform</button>
+<button class="try" data-run="5">5. Draft the PR note</button>
+<button class="try" data-run="6">6. Evidence and eval</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the explanation (code validates every number in it)</label>
+ &nbsp;<button class="sec" id="b-reset">Reset landing zone</button></p></div>
+
+<div class="card"><h2>Landing zone now</h2><div class="kpi" id="kpi"></div></div>
+
+<div class="card"><h2>1 · AWS Organizations layout</h2><div id="org" class="dim">Press Plan the landing zone.</div>
+<h2 style="margin-top:12px">Remote state and workspace strategy</h2><div id="st" class="dim"></div>
+<h2 style="margin-top:12px">Scaling as services onboard</h2><div id="scale" class="dim"></div></div>
+
+<div class="card"><h2>2 · Guardrail findings</h2><div class="row"><button id="b-plan">Plan</button><span class="dim" id="plan-note"></span></div><div id="finds" class="dim">Press Plan.</div></div>
+
+<div class="card" id="detail-card"><h2>3 · Proposed change</h2><div id="detail" class="dim">Open a finding above.</div></div>
+
+<div class="card"><h2>4 · Audit log</h2><div id="audit" class="dim">Nothing approved or applied yet.</div></div>
+
+<div class="card" id="tf-card"><h2>5 · Terraform files for prod</h2><div class="row"><button id="b-tf">Render Terraform</button></div>
+<div id="tf" class="dim" style="margin-top:8px">Press Render Terraform.</div></div>
+
+<div class="card" id="ev-card"><h2>6 · Guardrail evidence</h2><div class="row"><button id="b-ev" class="sec">Show evidence</button><button id="b-evj" class="sec">Download JSON</button></div><div id="evid" class="dim">Computed from the current configuration, so it changes as you apply fixes.</div></div>
+
+<div class="card"><h2>7 · Eval (offline, reproducible)</h2><div class="row"><button id="b-eval" class="sec">Run eval</button></div><div id="evalr" class="dim"></div></div>
+<p class="dim">Details: README "Technical details". The numbers come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let applied=[],finds=[],cur=null,plan=null;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){alert(e.message)}};
+const MET={accounts:['AWS accounts',v=>v],workload_accounts:['Workload accounts',v=>v],guardrails_ok:['Guardrails in place',v=>v+' / 8'],
+ state_usd:['State cost a month',v=>'$'+v.toFixed(2)],findings:['Open findings',v=>v]};
+function renderSummary(s){const m=s.metrics;
+  $('kpi').innerHTML=Object.entries(MET).map(([k,[l,f]])=>`<div><span class="dim">${l}</span><b class="${k==='findings'&&m[k]>0?'warn':'ok'}">${f(m[k])}</b></div>`).join('')}
+function renderPlan(p){plan=p;renderSummary(p.summary);
+  $('org').innerHTML='<table><tr><th>OU</th><th>Accounts</th><th>Guardrails inherited</th></tr>'+p.org.ous.map(o=>`<tr><td>${esc(o.path)}</td>
+    <td>${o.accounts.length?o.accounts.map(a=>`<div><b>${esc(a.name)}</b> <span class="dim">${esc(a.role)}</span></div>`).join(''):'<span class="dim">none yet</span>'}</td>
+    <td class="dim">${o.scps.map(esc).join(', ')}</td></tr>`).join('')+'</table>';
+  const st=p.state;
+  $('st').innerHTML=`<table>
+    <tr><td class="dim">Backend</td><td><code>s3://${esc(st.bucket)}/${esc(st.key)}</code> in ${esc(st.region)}</td></tr>
+    <tr><td class="dim">Encryption</td><td>${esc(st.encryption)}</td></tr>
+    <tr><td class="dim">Lock</td><td>${esc(st.lock)}</td></tr>
+    <tr><td class="dim">Bucket hardening</td><td class="${st.hardened?'ok':'bad'}">${st.hardened?'Block Public Access and versioning on':'not set'}</td></tr>
+    <tr><td class="dim">Workspaces</td><td>${esc(st.workspaces)}</td></tr>
+    <tr><td class="dim">Module versions</td><td>Terraform ${esc(st.version_pin)}; state-backend v2.3.0, service-baseline v2.4.0</td></tr></table>`;
+  $('scale').innerHTML='<table><tr><th>Services</th><th>Accounts</th><th>Workload accounts</th><th>Guardrails ok</th><th>How</th></tr>'+p.scale.map(r=>`<tr><td>${r.services}</td><td>${r.accounts}</td><td>${r.workload_accounts}</td><td>${r.prod_guarded} of 8</td><td class="dim">${esc(r.added_via)}</td></tr>`).join('')+'</table>';
+  finds=p.findings;$('plan-note').textContent=finds.length+' finding(s), most urgent first';
+  $('finds').innerHTML=finds.length?finds.map((f,i)=>`<div class="find ${cur&&cur.id===f.id?'sel':''}" data-i="${i}"><b>${esc(f.title)}</b>
+    <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes checks'}</span><span class="pill dim">${esc(f.kind)}</span><div class="dim">${esc(f.rationale)}</div></div>`).join('')
+    :'<span class="ok">No findings: the landing zone matches the guardrail baseline.</span>';
+  document.querySelectorAll('.find').forEach(el=>el.onclick=()=>openRec(finds[+el.dataset.i]));
+}
+async function planRun(){cur=null;const p=await api('/api/plan',{applied});renderPlan(p);return p}
+async function renderTf(){const d=await api('/api/render',{applied});
+  $('tf').innerHTML=d.files.map(f=>`<div class="file"><b>${esc(f.path)}</b><pre>${esc(f.content)}</pre></div>`).join('');
+  $('tf-card').scrollIntoView({block:'nearest'});return d}
+function checks(b){return b.checks.map(c=>`<div class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAIL'} <b>${esc(c.rule)}</b> <span class="dim">${esc(c.detail)}</span></div>`).join('')}
+function diffHtml(d){return '<pre class="diff">'+d.map(l=>`<span class="${l[0]==='-'?'a':l[0]==='+'?'b':''}">${esc(l)}</span>`).join('\n')+'</pre>'}
+function openAlt(f){const a=f.alternative;return {...f,id:a.id,title:a.label,rationale:f.rationale+' '+a.rationale,blast:a.blast,diff:a.diff,isAlt:true,kind:f.kind,save:f}}
+async function openRec(f){cur=f;
+  let note='';try{const ex=await api('/api/explain',{applied,change:f.id,use_llm:$('llm').checked,session:sid});note=`<div class="dim" style="margin-top:6px"><b>AI note</b> (${esc(ex.source)}): ${esc(ex.text)}</div>`}catch(e){note=''}
+  $('detail').innerHTML=`<b>${esc(f.title)}</b> <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes checks'}</span>
+    <div>${esc(f.rationale)}</div><div style="margin-top:8px">${checks(f.blast)}</div>
+    <div style="margin-top:8px">${diffHtml(f.diff)}</div>${note}
+    <div class="row" style="margin-top:10px">
+      <button id="b-apply" ${f.blast.blocked?'disabled':''}>Approve and apply</button>
+      ${f.alternative?`<button class="sec" id="b-alt">${esc(f.isAlt?'Try the direct change':'Use the safe alternative: '+f.alternative.label)}</button>`:''}
+    </div><div id="result" class="dim" style="margin-top:8px"></div>`;
+  $('b-apply').onclick=guard(applyCur);
+  if($('b-alt')) $('b-alt').onclick=guard(async()=>{await openRec(f.isAlt?f.save:openAlt(f))});
+  $('detail-card').scrollIntoView({block:'nearest'});
+}
+async function applyCur(){if(!cur)return;
+  await api('/api/approve',{applied,change:cur.id,session:sid});
+  const r=await api('/api/apply',{applied,change:cur.id,session:sid});
+  applied=r.applied;const done=cur.title;
+  await planRun();await auditLoad();
+  $('detail').innerHTML=`<b class="ok">Applied (simulated):</b> ${esc(done)}<div class="dim">${esc(r.audit.detail)}</div><div class="dim">Open a finding above or press Render Terraform.</div>`;
+}
+async function auditLoad(){const d=await api('/api/audit?session='+sid);
+  $('audit').innerHTML=d.audit.length?d.audit.map(e=>`<div>#${e.n} ${esc(e.at)} <b>${esc(e.action)}</b> ${esc(e.change)} <span class="dim">${esc(e.detail)}</span></div>`).join(''):'Nothing approved or applied yet.'}
+async function evidence(){const d=await api('/api/evidence',{applied});
+  $('evid').innerHTML='<table><tr><th>Control</th><th>Guardrail</th><th>Status</th><th>Detail</th></tr>'+d.controls.map(c=>`<tr><td>${esc(c.control)}</td><td>${esc(c.title)}</td><td class="${c.status==='pass'?'ok':'bad'}">${esc(c.status)}</td><td class="dim">${esc(c.detail)}</td></tr>`).join('')+'</table>';
+  $('ev-card').scrollIntoView({block:'nearest'});return d}
+async function evalRun(){const d=await api('/api/eval');
+  $('evalr').innerHTML=`<div class="${d.passed?'ok':'bad'}"><b>${d.passed?'PASS':'FAIL'}</b> — ${d.cases} configurations, findings precision ${(+d.findings.precision).toFixed(2)}, recall ${(+d.findings.recall).toFixed(2)}, converged ${(+d.converged).toFixed(2)}, blocked shortcut ${(+d.blocked_shortcut.accuracy).toFixed(2)}</div><div class="dim">${esc(d.note)}</div>`;return d}
+async function guided(n){
+  if(n==1){await planRun();$('org').scrollIntoView({block:'nearest'})}
+  if(n==2){await planRun();const f=finds.find(x=>x.kind==='account_isolation');if(f)await openRec(f)}
+  if(n==3){await planRun();const f=finds.find(x=>x.kind==='account_isolation'&&x.alternative);if(f)await openRec(openAlt(f))}
+  if(n==4){await planRun();await renderTf()}
+  if(n==5){await planRun();const f=finds.find(x=>x.kind==='state_encryption')||finds[0];if(f)await openRec(f)}
+  if(n==6){await evidence();await evalRun()}}
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+$('b-plan').onclick=guard(planRun);$('b-tf').onclick=guard(renderTf);$('b-ev').onclick=guard(evidence);$('b-eval').onclick=guard(evalRun);
+$('b-evj').onclick=guard(async()=>{const d=await evidence();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d.controls,null,2)],{type:'application/json'}));a.download='guardrail-evidence.json';a.click()});
+$('b-reset').onclick=guard(async()=>{applied=[];cur=null;$('detail').textContent='Open a finding above.';await planRun();auditLoad()});
+planRun().then(auditLoad).then(()=>fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false}));
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
