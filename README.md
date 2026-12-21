@@ -9,7 +9,7 @@
 [![Projects: 1160](https://img.shields.io/badge/projects-1160-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1097 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1098 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -172,7 +172,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1097 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1098 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1278,6 +1278,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1088 | **clinical-site-activation-ts** | A research study cannot enrol anyone until each site has a signed contract, an ethics (IRB) approval, trained staff and working equipment. | Python · UI | [open ↗](https://clinical-site-activation-ts.demo.tanglement.ai) | [README](projects/clinical-site-activation-ts/README.md) |
 | 1089 | **consent-agent-gateway-desk** | A consent platform exposed to AI agents: per-agent tokens and scopes, safety-annotated MCP tools, a GPC publish gate with rollback, and the Claude Code context, skill and hook a team shares. Ruby on Rails. | Ruby on Rails · UI · LLM | [open ↗](https://consent-agent-gateway-desk.demo.tanglement.ai) | [README](projects/consent-agent-gateway-desk/README.md) |
 | 1090 | **agent-media-deal-gateway** | A small backend where ad inventory can be bought by a person or by an AI agent, and a booking is safe either way. | Python · UI | [open ↗](https://agent-media-deal-gateway.demo.tanglement.ai) | [README](projects/agent-media-deal-gateway/README.md) |
+| 1091 | **agent-output-quality-loop** | A small system for making a coding agent's output better over time, and proving it. The agent writes five payment-plan functions (split a purchase, cap a late fee, clamp a refund, keep a card number out of a log, find the next due date). | FastAPI · UI | [open ↗](https://agent-output-quality-loop.demo.tanglement.ai) | [README](projects/agent-output-quality-loop/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
