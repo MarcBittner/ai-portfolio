@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facility risk dispatch and improvement loop</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f7;color:#1c2024}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}h2{margin-top:28px;border-bottom:2px solid #d0d5da;padding-bottom:4px}
+.card{background:#fff;border:1px solid #d0d5da;border-radius:8px;padding:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8eb;padding:4px 6px;text-align:left}
+.bad{background:#fdecea}.ok{background:#e9f7ec}.warn{background:#fff6e0}
+button{background:#1f5fa8;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px}
+button.on{background:#0d3a6b}small{color:#555}
+</style></head><body><main>
+<h1>Facility risk dispatch and improvement loop</h1>
+<p>Facilities teams look after hospitals, plants and stores at once: unsafe equipment, sterilizer loads that did not meet spec, machines drifting toward failure. This C# / .NET 8 service puts them in <b>one ranked work queue</b>, and shows the weekly review an engineering manager runs to keep the platform and its AI-assisted changes improving. All data is invented; the ranking uses fixed rules and no language model.</p>
+<p><small>Try this (3 minutes): 1) press <b>Hospital</b> in step 1 and read why each item ranks where it does; 2) in step 2 see which cycle was held back and why; 3) in step 3 read what the weekly review recommends.</small></p>
+
+<h2>1. One queue across safety, healthcare and predictive maintenance</h2>
+<div class="card">
+ <button id="b-all" onclick="queue('')">All sites</button>
+ <button id="b-S-HOSP" onclick="queue('S-HOSP')">Hospital</button>
+ <button id="b-S-PLANT" onclick="queue('S-PLANT')">Plant</button>
+ <button id="b-S-STORE" onclick="queue('S-STORE')">Store</button>
+ <div id="queue"></div>
+</div>
+
+<h2>2. Sterilizer cycles: release or quarantine</h2>
+<div class="card"><div id="steri"></div></div>
+
+<h2>3. Predictive maintenance: weeks until each asset reaches its limit</h2>
+<div class="card"><div id="assets"></div></div>
+
+<h2>4. Weekly improvement review</h2>
+<div class="card"><div id="improve"></div></div>
+
+<h2>Technical details</h2>
+<div class="card"><small>ASP.NET Core 8 minimal API: <code>/health</code>, <code>/api/dispatch?site=</code>, <code>/api/sterilizer</code>, <code>/api/assets</code>, <code>/api/improvement</code>. Trend = least-squares slope over six weekly readings; sterilizer rule = temperature, hold time, pressure and indicator against a fixed spec; queue score = hazard severity, sector weight and band. xunit tests cover each rule.</small></div>
+<script>
+const J=u=>fetch(u).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function queue(site){
+ document.querySelectorAll('[id^=b-]').forEach(b=>b.className='');
+ document.getElementById('b-'+(site||'all')).className='on';
+ const q=await J('/api/dispatch'+(site?'?site='+site:''));
+ document.getElementById('queue').innerHTML='<table><tr><th>#</th><th>Ref</th><th>Site</th><th>Action</th><th>Score</th><th>Why it ranks here</th></tr>'+
+  q.map(i=>`<tr class="${i.score>=150?'bad':i.score>=110?'warn':''}"><td>${i.rank}</td><td>${esc(i.ref)}</td><td>${esc(i.siteId)}</td><td>${esc(i.action)}</td><td>${i.score}</td><td>${esc(i.why)}</td></tr>`).join('')+'</table>';
+}
+async function steri(){
+ const s=await J('/api/sterilizer');
+ document.getElementById('steri').innerHTML=`<small>Spec: at least ${s.spec.minTempC} C, ${s.spec.minHoldMin} min hold, ${s.spec.minPressureKpa} kPa, indicator changed.</small><table><tr><th>Cycle</th><th>Sterilizer</th><th>Temp</th><th>Hold</th><th>kPa</th><th>Decision</th></tr>`+
+  s.cycles.map(c=>`<tr class="${c.verdict.release?'ok':'bad'}"><td>${esc(c.cycle.id)}</td><td>${esc(c.cycle.sterilizer)}</td><td>${c.cycle.tempC}</td><td>${c.cycle.holdMin}</td><td>${c.cycle.pressureKpa}</td><td>${c.verdict.release?'Release':'Quarantine: '+esc(c.verdict.reasons.join('; '))}</td></tr>`).join('')+'</table>';
+}
+async function assets(){
+ const a=await J('/api/assets');
+ document.getElementById('assets').innerHTML='<table><tr><th>Asset</th><th>Weekly readings</th><th>Limit</th><th>Weeks to limit</th><th>Band</th></tr>'+
+  a.map(x=>`<tr class="${x.prediction.band==='act-now'?'bad':x.prediction.band==='plan'?'warn':'ok'}"><td>${esc(x.name)}</td><td>${x.weekly.join(', ')}</td><td>${x.limit} ${esc(x.unit)}</td><td>${x.prediction.weeksToLimit??'not trending up'}</td><td>${x.prediction.band}</td></tr>`).join('')+'</table>';
+}
+async function improve(){
+ const r=await J('/api/improvement');
+ document.getElementById('improve').innerHTML='<table><tr><th>Week</th><th>Lead time h</th><th>Reopened</th><th>Deploys</th><th>AI-assisted changes reviewed</th></tr>'+
+  r.weeks.map(x=>`<tr><td>${x.w.week}</td><td>${x.w.leadTimeHours}</td><td>${x.w.reopened}</td><td>${x.w.deploys}</td><td>${x.w.aiChangesReviewed} / ${x.w.aiAssistedChanges}</td></tr>`).join('')+'</table><h3>Review findings and countermeasures</h3>'+
+  r.findings.map(f=>`<div class="card warn"><b>${esc(f.metric)}</b>: ${esc(f.observation)}.<br>Countermeasure: ${esc(f.countermeasure)}</div>`).join('');
+}
+queue('');steri();assets();improve();
+</script></main></body></html>
