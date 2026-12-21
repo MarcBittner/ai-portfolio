@@ -7,7 +7,7 @@ A front door for technology requests at an e-commerce company. Storefront, subsc
 ## Try this (about 3 minutes)
 
 1. Read the ranked queue. The checkout bug and the warehouse sync drop rank first: revenue is leaking and the system can fail. The cheap quarterly restore test ranks above the large loyalty rebuild.
-2. Under **Plan the quarter** set 60 engineering days and press **Build the plan**. Start and end dates run in order, and the loyalty replacement is deferred ("needs 45 days, 9 left"). Move to 160 days and it fits.
+2. Under **Plan the quarter** set 60 engineering days and press **Build the plan**. Start and end dates run in order, and the loyalty replacement (routed to buy) is deferred ("needs 45 days, 5 left"). Move to 160 days and it fits.
 3. Add a request: repeatable, low judgment, 6 days, so it routes to **automate**. Set it to 30 days and it routes to **buy**: over 10 days of repeatable work, compare a vendor first.
 
 ## Why it is built this way
