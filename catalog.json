@@ -5573,5 +5573,10 @@
     "name": "post-training-run-orchestrator",
     "tag": "The control layer a research team needs under model post-training: how supervised fine-tuning, reinforcement learning and on-policy distillation runs are scheduled across GPU workers, what happens when a worker dies, and how every run and model checkpoint stays tracked and reproducible.",
     "url": "https://post-training-run-orchestrator.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-agent-harness",
+    "tag": "A tool-using AI agent that serves several customers from one code base, and runs either as a shared service or inside a single customer's network.",
+    "url": "https://tenant-agent-harness.demo.tanglement.ai"
   }
 ]

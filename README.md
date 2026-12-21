@@ -9,7 +9,7 @@
 [![Projects: 1194](https://img.shields.io/badge/projects-1194-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1112 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1113 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -174,7 +174,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1112 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1113 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1295,6 +1295,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1103 | **inspection-approval-call-desk** | When a dealership finishes a vehicle inspection, a voice call walks the customer through the findings and collects approvals, so a service advisor does not have to phone each one. | Python | [open ↗](https://inspection-approval-call-desk.demo.tanglement.ai) | [README](projects/inspection-approval-call-desk/README.md) |
 | 1104 | **poc-scoping-desk** | Turns a customer's discovery notes into something an engineering team can start on: the constraints and decision criteria that were actually stated, a screen and trade study of candidate system architectures, the targeted spikes that would settle the open risks, and a scoped proof of concept with interfaces, measurable success criteria and a hand-off plan for Solutions Engineers. | FastAPI · UI | [open ↗](https://poc-scoping-desk.demo.tanglement.ai) | [README](projects/poc-scoping-desk/README.md) |
 | 1105 | **post-training-run-orchestrator** | The control layer a research team needs under model post-training: how supervised fine-tuning, reinforcement learning and on-policy distillation runs are scheduled across GPU workers, what happens when a worker dies, and how every run and model checkpoint stays tracked and reproducible. | FastAPI · UI | [open ↗](https://post-training-run-orchestrator.demo.tanglement.ai) | [README](projects/post-training-run-orchestrator/README.md) |
+| 1106 | **tenant-agent-harness** | A tool-using AI agent that serves several customers from one code base, and runs either as a shared service or inside a single customer's network. | Python · UI · LLM | [open ↗](https://tenant-agent-harness.demo.tanglement.ai) | [README](projects/tenant-agent-harness/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
