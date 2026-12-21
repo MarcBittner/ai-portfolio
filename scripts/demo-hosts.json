@@ -398,5 +398,6 @@
  "workforce-access-lifecycle-desk": "A",
  "zero-ticket-tenant-onboarding": "A",
  "zero-trust-access-explainer": "A",
- "bilingual-agent-eval-desk": "B"
+ "bilingual-agent-eval-desk": "B",
+ "poc-scoping-desk": "B"
 }
