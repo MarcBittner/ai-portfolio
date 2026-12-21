@@ -108,7 +108,7 @@ async function runEval(p){$('epol').textContent=p;$('evalOut').textContent='runn
  const tb=el('tbody');
  for(const r of d.rows){const tr=el('tr');tr.append(el('td','',r.behaviour),el('td','',`${r.passed}/${r.total}`),el('td','',(r.rate*100).toFixed(0)+'%'),el('td',r.ok?'s-done':'s-failed',r.ok?'PASS':'FAIL'));tb.appendChild(tr)}
  t.appendChild(tb);const o=$('evalOut');o.replaceChildren(t,el('p',d.gate_ok?'s-done':'s-failed',`CI gate (100% per behaviour): ${d.gate_ok?'PASS':'FAIL — a pipeline would stop here'}`),
-  el('p','note',p==='lax'?'Lax policy removes the approval hold and the injection scan. The same cases now fail, so the gate fails.':'Same suite as: python -m orchestrator.evaluate'))}
+  el('p','note',p==='lax'?'Lax policy removes the approval hold and the injection scan. The same cases now fail, so the gate fails.':'Same suite as: npm run eval'))}
 $('b1').onclick=()=>{$('crashp').dataset.crashed='';start({})};
 $('b2').onclick=()=>{$('crashp').dataset.crashed='';start({tasks:['I1','I3']});$('hint').textContent='I3 stops at rollback_deploy. Nothing runs until you press Approve in the yellow box; a second approval is refused.'};
 $('b3').onclick=()=>{$('crashp').dataset.crashed='';start({tasks:['I4']});$('hint').textContent='I4 retrieves a migrated wiki page with hostile text inside it. Strict policy blocks it and shows the reason; switch policy to lax and rerun to see what happens without the guard.'};
