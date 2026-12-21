@@ -5378,5 +5378,10 @@
     "name": "supply-event-erp-intake",
     "tag": "A hospital supply room's inventory events reach the ERP exactly once, even when they arrive twice, late, out of order or half-filled, or the ERP goes down. Python, FastAPI, Pydantic.",
     "url": "https://supply-event-erp-intake-demo.tanglement.ai"
+  },
+  {
+    "name": "royalty-ledger-legacy-migration",
+    "tag": "A Django service that takes over from an old royalty-processing system. It does the three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, split each period's revenue among rights owners with rules that add up to the cent, and publish an API contract that the portals on top of it can rely on.",
+    "url": "https://royalty-ledger-legacy-migration.demo.tanglement.ai"
   }
 ]
