@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATO evidence pipeline</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2330}
+main{max-width:1050px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}.mut{color:#5c6675}.small{font-size:13px}
+.card{background:#fff;border:1px solid #d9dde4;border-radius:8px;padding:14px;margin-bottom:12px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #aab2bf;background:#fff;cursor:pointer}
+button.pri{background:#1f4fd8;color:#fff;border-color:#1f4fd8}button.on{background:#e6ecff;border-color:#1f4fd8}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.log{background:#10151d;color:#d6e0ee;font:13px/1.45 ui-monospace,monospace;padding:12px;border-radius:8px;white-space:pre-wrap;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef}
+.high{background:#fde0e0}.moderate{background:#fff0cc}.implemented{background:#dcf5e3}.partially{background:#fff0cc}.not{background:#fde0e0}
+.steps{background:#eef3ff;border-color:#c6d4ff}.steps ol{margin:6px 0 0 18px;padding:0}
+</style></head><body><main>
+<h1>ATO evidence pipeline</h1>
+<div class="mut">Cloud security findings in, authorization paperwork out: control status, a System Security Plan, a POA&amp;M and a pipeline gate, from the same evidence. All data is synthetic.</div>
+<div class="card steps" style="margin-top:12px"><b>Try it (about 3 minutes)</b><ol>
+<li>Pick <b>Claims portal account, as found</b> and press <b>Run the scan</b>. The black panel is what the CI step prints; high-severity weaknesses block and the exit code is 1.</li>
+<li>Open <b>POA&amp;M</b>: every failure became an item with controls, owner, scheduled date by severity and milestones. Download the CSV.</li>
+<li>Open <b>SSP statements</b>, pick a control that is only partly met (for example <b>SC-28</b>) and press <b>Reword with model</b>. A draft is kept only if code verifies it; otherwise the plain statement stands.</li>
+<li>Switch to <b>Pull request: Terraform plan</b> and scan: the gate stops the merge before the weakness exists. Then scan <b>after the sprint</b> to see a package that is ready with a POA&amp;M.</li>
+<li>Open <b>Test the checks</b>: each check is proven on a passing and a failing fixture.</li></ol></div>
+<nav class="row" id="tabs" style="margin-bottom:10px"><button data-t="gate" class="on" data-testid="tab-gate">Pipeline gate</button><button data-t="poam" data-testid="tab-poam">POA&amp;M</button><button data-t="ssp" data-testid="tab-ssp">SSP statements</button><button data-t="ctl" data-testid="tab-ctl">Controls and readiness</button><button data-t="st" data-testid="tab-st">Test the checks</button></nav>
+<div class="card"><div class="row" id="samples" data-testid="samples"></div><div class="mut small" id="blurb" style="margin-top:6px"></div>
+<div class="row" style="margin-top:8px"><button class="pri" id="go" data-testid="run">Run the scan</button><span class="mut small" id="meta"></span></div></div>
+<section id="t-gate"><div class="log" id="log" data-testid="gate-log">Run a scan.</div></section>
+<section id="t-poam" hidden><div class="card"><div class="row"><span id="pcount" data-testid="poam-count"></span><a id="csv" href="#" data-testid="poam-csv">Download CSV</a></div><table><thead><tr><th>ID</th><th>Weakness</th><th>Controls</th><th>Severity</th><th>Owner</th><th>Due</th></tr></thead><tbody id="prows" data-testid="poam-rows"></tbody></table></div></section>
+<section id="t-ssp" hidden><div class="card"><div class="row" id="sctl" data-testid="ssp-controls"></div><div id="sdetail" data-testid="ssp-detail" style="margin-top:10px" class="mut">Select a control.</div></div></section>
+<section id="t-ctl" hidden><div class="card"><div id="ready" data-testid="readiness"></div><table><thead><tr><th>Control</th><th>Requirement</th><th>Status</th><th>Checks pass</th></tr></thead><tbody id="crows"></tbody></table></div></section>
+<section id="t-st" hidden><div class="card"><table><thead><tr><th>Check</th><th>Title</th><th>Passes good fixture</th><th>Fails bad fixture</th><th>Fails when field missing</th></tr></thead><tbody id="strows" data-testid="selftest"></tbody></table></div></section>
+</main><script>
+let snap='current',run=null,ssp=null;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ for(const t of['gate','poam','ssp','ctl','st'])$('#t-'+t).hidden=t!==b.dataset.t});
+(async()=>{const s=await j('/api/snapshots'),box=$('#samples');
+ s.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.label;b.dataset.id=x.id;b.dataset.testid='snap-'+x.id;b.setAttribute('data-testid','snap-'+x.id);
+  b.onclick=()=>{snap=x.id;$('#blurb').textContent=x.blurb;box.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===b))};box.appendChild(b);if(i==0)b.click()});
+ const st=await j('/api/selftest');$('#strows').innerHTML=st.map(r=>`<tr><td>${r.check}</td><td>${esc(r.title)}</td><td>${r.good_passes?'yes':'NO'}</td><td>${r.bad_fails?'yes':'NO'}</td><td>${r.missing_fails?'yes':'NO'}</td></tr>`).join('')})();
+$('#go').onclick=async()=>{$('#go').disabled=true;try{run=await j('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({snapshot:snap})});
+ $('#log').textContent=run.log;$('#meta').textContent='run '+run.id+' · evidence date '+run.date;
+ $('#pcount').textContent=run.poam.length+' open POA&M items';$('#csv').href='/api/run/'+run.id+'/poam.csv';
+ $('#prows').innerHTML=run.poam.map(i=>`<tr><td>${i.id}</td><td>${esc(i.weakness)}<div class="mut small">${esc(i.source)}<br>${i.milestones.map(esc).join('<br>')}</div></td><td>${i.controls.join(', ')}</td><td><span class="b ${i.severity}">${i.severity}</span></td><td>${esc(i.owner)}</td><td>${i.scheduled_completion}</td></tr>`).join('')||'<tr><td colspan=6>No open items.</td></tr>';
+ const r=run.readiness;$('#ready').innerHTML=`<b>${esc(r.label)}</b><div class="mut small">${r.implemented} of ${r.controls} controls fully evidenced · ${r.open_items} open items. ${esc(r.note)}</div>`;
+ const cs=Object.values(run.controls);$('#crows').innerHTML=cs.map(c=>`<tr><td>${c.control}</td><td>${esc(c.text)}</td><td><span class="b ${c.status.split(' ')[0]}">${c.status}</span></td><td>${c.pass} of ${c.pass+c.fail}</td></tr>`).join('');
+ ssp=await j('/api/run/'+run.id+'/ssp');const sc=$('#sctl');sc.innerHTML='';
+ ssp.controls.forEach(c=>{const b=document.createElement('button');b.textContent=c.control;b.setAttribute('data-testid','ctl-'+c.control);b.onclick=()=>showSsp(c);sc.appendChild(b)});
+ $('#sdetail').textContent='Select a control.'}catch(e){$('#log').textContent=String(e)}finally{$('#go').disabled=false}};
+function showSsp(c){const d=$('#sdetail');d.className='';d.innerHTML=`<div data-testid="ssp-plain"><b>${c.control}</b> <span class="b ${c.status.split(' ')[0]}">${c.status}</span><p>${esc(c.statement)}</p></div><button class="pri" data-testid="reword">Reword with model</button><div id="draft" data-testid="draft" class="mut small" style="margin-top:8px"></div>`;
+ d.querySelector('button').onclick=async()=>{const o=$('#draft');o.textContent='Asking the model (a CPU model can take a minute)...';
+  const {job}=await j(`/api/run/${run.id}/draft/${encodeURIComponent(c.control)}`,{method:'POST'});
+  for(let i=0;i<120;i++){const r=await j('/api/job/'+job);if(r.state==='done'){
+   o.innerHTML=r.accepted?`<b>Accepted model wording</b> (tier ${esc(r.tier)}, ${esc(r.model)}, ${r.ms} ms):<p>${esc(r.text)}</p>`:`<b>Model draft not used</b> (${esc(r.reason)}; tier ${esc(r.tier)}). Plain statement stands:<p>${esc(r.text)}</p>`;return}
+   await new Promise(s=>setTimeout(s,2000))}o.textContent='Timed out; plain statement stands.'}}
+</script></body></html>
