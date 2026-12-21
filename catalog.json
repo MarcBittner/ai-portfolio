@@ -5398,5 +5398,10 @@
     "name": "cross-border-payout-ledger-sandbox",
     "tag": "A small payments backend you can poke at: quote a cross-border payment in AED, EUR, USD or SGD, pay it out through a REST API that is safe to retry, break the banking partner on purpose, and check that the ledger still balances and the daily reconciliation still agrees.",
     "url": "https://cross-border-payout-ledger-sandbox-demo.tanglement.ai"
+  },
+  {
+    "name": "identity-access-posture-review",
+    "tag": "A weekly posture check of one directory tenant: MFA, Conditional Access, admin rights, leaver timing, credential storage, pipeline controls, recovery and AI-assisted access reviews, with code-decided verdicts. C#, ASP.NET Core.",
+    "url": "https://identity-access-posture-review-demo.tanglement.ai"
   }
 ]
