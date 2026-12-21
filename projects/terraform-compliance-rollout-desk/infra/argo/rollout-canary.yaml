@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: imaging-api
+  namespace: imaging
+spec:
+  replicas: 6
+  strategy:
+    canary:
+      analysis:
+        templates:
+          - templateName: error-rate-and-p95
+        startingStep: 1
+      steps:
+        - setWeight: 5
+        - pause: { duration: 4m }
+        - setWeight: 25
+        - pause: { duration: 4m }
+        - setWeight: 50
+        - pause: { duration: 4m }
+      abortScaleDownDelaySeconds: 86400
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: error-rate-and-p95
+  namespace: imaging
+spec:
+  metrics:
+    - name: error-rate
+      interval: 1m
+      count: 4
+      successCondition: result[0] <= 0.014
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: sum(rate(http_requests_total{job="imaging-api",status=~"5.."}[1m])) / sum(rate(http_requests_total{job="imaging-api"}[1m]))
+    - name: p95-latency
+      interval: 1m
+      count: 4
+      successCondition: result[0] <= 225
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job="imaging-api"}[1m])) by (le))

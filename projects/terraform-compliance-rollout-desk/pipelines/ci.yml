@@ -1,0 +1,38 @@
+# Golden-path pipeline template (stored outside .github on purpose: the
+# portfolio's own CI runs one job per project from the project manifest).
+name: terraform-compliance-release
+
+on:
+  pull_request:
+    paths: ["infra/**"]
+  push:
+    branches: [main]
+    paths: ["infra/**"]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Format and validate (modular, reproducible)
+        run: |
+          terraform fmt -check -recursive infra
+          terraform -chdir=infra init -backend=false
+          terraform -chdir=infra validate
+      - name: Drift check against live state
+        run: terraform -chdir=infra plan -detailed-exitcode -out=tfplan
+      - name: Compliance gate (HIPAA, SOC 2, ISO 27001)
+        run: |
+          terraform -chdir=infra show -json tfplan > plan.json
+          conftest test plan.json --policy policies/ --all-namespaces
+          checkov -d infra --framework terraform --check CKV_AWS_8,CKV_AWS_17,CKV_AWS_19,CKV_AWS_23,CKV_AWS_24,CKV_AWS_25
+      - name: Sign image and sync GitOps
+        run: |
+          cosign sign --yes "$IMAGE_DIGEST"
+          cosign verify "$IMAGE_DIGEST"
+          argocd app sync imaging-prod --prune

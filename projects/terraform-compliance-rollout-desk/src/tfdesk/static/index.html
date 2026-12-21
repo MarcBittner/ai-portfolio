@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terraform compliance and safe rollout desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:16px 0 8px}h3{font-size:15px;margin:12px 0 4px}
+.lead{color:#444;margin:0 0 16px}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:16px;margin:16px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2c5fd1;background:#2c5fd1;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2c5fd1}
+button.small{font-size:13px;padding:3px 8px}
+label{display:block;margin:2px 0}
+pre{background:#101418;color:#d8e1ea;padding:10px;border-radius:6px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.f{border-left:4px solid #999;padding:6px 10px;margin:8px 0;background:#fafafa}
+.f.high{border-color:#c0392b}.f.medium{border-color:#d68910}.f.low{border-color:#2e86c1}
+.f.done{border-color:#1e8449;opacity:.8}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.ok{color:#1e8449;font-weight:600}.no{color:#c0392b;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.pill{padding:1px 8px;border-radius:10px;font-size:13px;color:#fff;background:#555}
+.pill.promoted,.pill.pass{background:#1e8449}.pill.rolled-back,.pill.fail,.pill.blocked{background:#c0392b}.pill.ready{background:#2c5fd1}.pill.skipped{background:#777}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:4px 8px;border-bottom:1px solid #e3e6ea;text-align:left;vertical-align:top}
+small{color:#555}
+.tag{display:inline-block;background:#eef2f8;border-radius:4px;padding:0 5px;margin:0 2px 2px 0;font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:720px){.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Terraform compliance and safe rollout desk</h1>
+<p class="lead">One pipeline that keeps AWS infrastructure modular, reproducible and drift-free in Terraform, runs HIPAA, SOC 2 and ISO 27001 controls on every change, and only lets a change ship through a canary or blue-green rollout with automatic rollback. Everything is simulated: the checks run against the real Terraform files in <code>infra/</code> and a simulated live estate, and nothing touches an AWS account.</p>
+
+<section id="s1"><h2>1. Terraform modules and drift</h2>
+<p><small id="estate-summary"></small></p>
+<div id="inj"></div>
+<div class="row"><button id="runpipe">Run drift and compliance pipeline</button><button class="alt" id="reset">Reset to all hand edits</button></div>
+<div id="pipelineout"></div>
+</section>
+
+<section id="s2"><h2>2. Compliance gate in the pipeline</h2>
+<p><small>Each finding cites the HIPAA, SOC 2 and ISO 27001 control it relates to. High findings and any drift block the deploy.</small></p>
+<div id="compout"></div>
+<h3>Pipeline template</h3>
+<details><summary>show <code>pipelines/ci.yml</code></summary><pre id="cityaml"></pre></details>
+</section>
+
+<section id="s3"><h2>3. Safe release: blue-green or canary, with automatic rollback</h2>
+<p><small>The release only runs when the gate above is green. Pick how the new version goes live and what is wrong with it.</small></p>
+<div class="row"><b>Strategy</b> <span id="strat"></span></div>
+<div class="row"><b>Release</b> <span id="scen"></span></div>
+<button id="runroll">Run release</button>
+<div id="rollout"></div></section>
+
+<section><h2>Try this (3 minutes)</h2><ol>
+<li>Press <b>Run drift and compliance pipeline</b> with the default hand edits. The pipeline shows 5 drift findings and the blocking compliance findings (SSH open, backups cut, orphan bucket, load balancer logs off).</li>
+<li>Press <b>Apply</b> on each finding (apply, codify the node count, import the bucket). The Terraform change is shown each time. When the list is empty the gate turns green: drift clean, HIPAA / SOC 2 / ISO 27001 controls satisfied.</li>
+<li>Choose <b>Canary</b> and <b>Error spike appears at 25% traffic</b>, press <b>Run release</b>: traffic returns to blue by itself at 25%.</li>
+<li>Choose <b>Blue-green</b> with the same release: all traffic flips at once, so the same fault reaches everyone before the gate rolls it back.</li>
+<li>Reset to all hand edits and press <b>Run release</b>: the CI/CD gate refuses to deploy until the findings are fixed.</li></ol></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let active=[],strategy='canary',scenario='clean';
+async function j(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return r.json()}
+function radios(el,name,opts,cur,set){el.innerHTML=Object.entries(opts).map(([k,v])=>`<label><input type="radio" name="${name}" value="${k}" ${k===cur?'checked':''}> ${esc(v)}</label>`).join('');el.querySelectorAll('input').forEach(i=>i.onchange=()=>set(i.value))}
+function controls(f){return ['HIPAA','SOC 2','ISO 27001'].map(k=>`<span class="tag">${esc(k)} ${esc(f.controls?.[k]||'')}</span>`).join('')}
+function renderInj(list){
+  $('inj').innerHTML=list.map(i=>`<label><input type="checkbox" class="inj" value="${i.id}" ${active.includes(i.id)?'checked':''}> ${esc(i.label)} <small>(${esc(i.severity)})</small></label>`).join('');
+  document.querySelectorAll('.inj').forEach(c=>c.onchange=()=>{active=c.checked?[...new Set([...active,c.value])]:active.filter(x=>x!==c.value);runPipe()});
+}
+function stageTable(stages){
+  return `<table><tr><th>Pipeline stage</th><th>Status</th><th>Detail</th></tr>${stages.map(s=>`<tr><td>${esc(s.name)}</td><td><span class="pill ${esc(s.status)}">${esc(s.status)}</span></td><td>${esc(s.detail)}</td></tr>`).join('')}</table>`;
+}
+function renderPipeline(p){
+  const d=p.drift,c=p.compliance;
+  let html=`<h3>Pipeline gate: ${p.gate.passed?'<span class="ok">green, deploy allowed</span>':'<span class="no">blocked</span>'} <small>${esc(p.gate.reason)}</small></h3>`+stageTable(p.stages);
+  html+=`<h3>Drift against reviewed Terraform (${c.checked} resources checked)</h3>`;
+  if(!d.findings.length) html+='<p class="ok">No drift. The live estate matches the .tf files.</p>';
+  html+=d.findings.map(f=>`<div class="f ${esc(f.severity)}"><b>${esc(f.addr)}</b> <span class="pill ${esc(f.severity)}">${esc(f.severity)}</span> <small>${esc(f.kind)} · fix: ${esc(f.action)}</small><br>${esc(f.why)}<pre>${esc(f.plan)}</pre><button class="small" onclick="fix('${esc(f.id)}')">${f.action==='apply'?'Apply: revert with terraform apply':f.action==='codify'?'Apply: codify in module':'Apply: import into Terraform'}</button></div>`).join('');
+  let ch='';
+  for(const [fw,v] of Object.entries(c.by_framework)) ch+=`<span class="tag">${esc(fw)}: ${v.failed} open, ${v.high} high</span>`;
+  ch+=`<div style="margin:8px 0">${ch}</div>`;
+  if(!c.findings.length) ch+='<p class="ok">All HIPAA, SOC 2 and ISO 27001 checks pass on the effective estate.</p>';
+  ch+=c.findings.map(f=>`<div class="f ${esc(f.severity)}"><b>${esc(f.title)}</b> <span class="pill ${esc(f.severity)}">${esc(f.severity)}</span><br><small>${esc(f.addr)}</small><br>${esc(f.detail)}<br>${controls(f)}<div><small>Fix: ${esc(f.fix)}</small></div>${f.caused_by?`<button class="small" onclick="fix('${esc(f.id)}')">Apply fix in Terraform</button>`:''}</div>`).join('');
+  $('compout').innerHTML=ch;
+  $('pipelineout').innerHTML=html;
+  $('estate-summary').textContent=`${estate.modules.length-1} Terraform modules, ${estate.resources.length} resources parsed from infra/*.tf at request time.`;
+}
+let estate=null;
+async function runPipe(r){const p=await j('/api/pipeline',{active});renderPipeline(p);return p}
+async function fix(id){
+  const r=await j('/api/fix',{active,id});
+  if(r.error){alert(r.error);return}
+  active=r.active;renderInj(estate.injections);renderPipeline(r.pipeline);
+  const rem=r.remediation;
+  $('pipelineout').insertAdjacentHTML('afterbegin',`<div class="f done"><b>Remediated:</b> ${esc(r.message)}<pre># ${esc(rem.file)}\n- ${esc(rem.old)}\n+ ${esc(rem.new)}</pre></div>`);
+}
+function pill(o){return `<span class="pill ${esc(o)}">${esc(o)}</span>`}
+function renderRollout(r){
+  if(r.blocked){
+    $('rollout').innerHTML=`<p class="no">${esc(r.message)}</p>`+stageTable(r.stages||[]);return;
+  }
+  let h=`<p>Outcome: ${pill(r.outcome)} <small>blast radius ${r.blast_radius_pct??0}% of traffic · ${r.exposed_requests} requests on the bad version · reached ${r.reached}%</small></p>`;
+  if(r.warning)h+=`<p class="warn">${esc(r.warning)}</p>`;
+  h+='<table><tr><th>Min</th><th>Green share</th><th>Event</th><th>Gate</th></tr>'+r.timeline.map(t=>`<tr><td>${t.minute}</td><td>${t.green_share}%</td><td>${esc(t.event||'')}</td><td>${t.gate?pill(t.gate.verdict)+(t.gate.note?`<br><small>${esc(t.gate.note)}</small>`:''):''}</td></tr>`).join('')+'</table>';
+  h+='<h3>Runbook</h3><ul>'+r.runbook.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>';
+  h+='<h3>Manifest</h3><pre>'+esc(r.manifest)+'</pre>';
+  $('rollout').innerHTML=h;
+}
+(async()=>{
+  estate=await j('/api/estate');active=estate.default_active.slice();
+  renderInj(estate.injections);
+  $('cityaml').textContent=estate.ci_template;
+  radios($('strat'),'strat',estate.strategies,strategy,v=>strategy=v);
+  radios($('scen'),'scen',estate.scenarios,scenario,v=>scenario=v);
+  $('runpipe').onclick=()=>runPipe();
+  $('reset').onclick=()=>{active=estate.default_active.slice();renderInj(estate.injections);runPipe();$('rollout').innerHTML=''};
+  $('runroll').onclick=async()=>{const r=await j('/api/release',{strategy,scenario,active});renderRollout(r)};
+  await runPipe();
+})();
+</script></body></html>
