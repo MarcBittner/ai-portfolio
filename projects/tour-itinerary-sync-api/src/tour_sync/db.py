@@ -61,6 +61,14 @@ SEED = {
 }
 
 
+def reset(con):
+    with LOCK:
+        for t in ("changes", "provider_events", "legs", "personnel", "shows", "tours"):
+            con.execute(f"DELETE FROM {t}")
+        con.execute("DELETE FROM sqlite_sequence")
+        seed(con)
+
+
 def seed(con):
     with LOCK:
         cur = con.execute("INSERT INTO tours(name) VALUES (?)", (SEED["tour"],))

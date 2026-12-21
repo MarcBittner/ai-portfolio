@@ -45,3 +45,13 @@ def test_reconcile_flags_time_mismatch_then_cancellation(c):
 
 def test_unknown_field_is_rejected(c):
     assert c.patch("/api/person/1", json={"rev": 1, "fields": {"tour_id": "9"}}).status_code == 422
+
+
+def test_reset_restores_seed_and_clears_client_cursors(c):
+    c.post("/api/clients/ios/sync")
+    c.post("/api/integrations/flights/poll")
+    assert c.post("/api/reset").json() == {"reset": True}
+    assert c.get("/api/tours/1").json()["legs"][0]["status"] == "booked"
+    assert c.post("/api/clients/ios/sync").json()["pulled"] > 0
+    assert {r["result"] for r in c.post("/api/integrations/flights/poll").json()["results"]} != {
+        "duplicate-ignored"}

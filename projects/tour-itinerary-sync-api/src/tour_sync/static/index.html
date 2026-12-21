@@ -5,12 +5,12 @@ h1{margin:0 0 4px}ol li{margin:6px 0}button{padding:6px 12px;margin:2px 4px 2px 
 pre{background:#f4f5f7;padding:10px;overflow:auto;max-height:260px;border-radius:6px}
 .step{border:1px solid #d0d7de;border-radius:8px;padding:10px 14px;margin:12px 0}.n{font-weight:700}</style></head><body>
 <h1>Tour itinerary sync API</h1>
-<p>One data model for a tour: shows, personnel and flight legs. Every write bumps a revision and lands in a change feed. Client apps pull the feed from a cursor, a stale edit is refused, and the flight-status feed is reconciled against the bookings. Walk the five steps.</p>
+<p>One data model for a tour: shows, personnel and flight legs. Every write bumps a revision and lands in a change feed. Client apps pull the feed from a cursor, a stale edit is refused, and the flight-status feed is reconciled against the bookings. Walk the five steps in order. <button id="b0">Reset demo data</button></p>
 <div class="step"><span class="n">1. Data model.</span> Tour, shows, crew and legs.
 <button id="b1">Load tour</button><pre id="o1">-</pre></div>
 <div class="step"><span class="n">2. Two apps sync.</span> iOS and web each pull from their own cursor.
 <button id="b2">Sync iOS</button><button id="b2b">Sync web</button><pre id="o2">-</pre></div>
-<div class="step"><span class="n">3. Conflicting edits.</span> Both apps edit the same crew role from revision 1. The second gets a 409 with the current row.
+<div class="step"><span class="n">3. Conflicting edits.</span> Both apps edit the same crew role from the same revision. The second gets a 409 with the current row.
 <button id="b3">Edit from iOS, then web</button><pre id="o3">-</pre></div>
 <div class="step"><span class="n">4. Reconcile before the feed.</span> Compare our bookings with the provider manifest.
 <button id="b4">Reconcile</button><pre id="o4">-</pre></div>
@@ -21,11 +21,12 @@ const j=async(u,o)=>{const r=await fetch(u,o);return {status:r.status,body:await
 const show=(id,v)=>document.getElementById(id).textContent=JSON.stringify(v,null,1);
 const P=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:b&&JSON.stringify(b)});
 const sum=s=>({client:s.body.client,pulled:s.body.pulled,cursor:s.body.cursor,legs:s.body.legs.map(l=>l.flight+' '+l.status+' '+l.depart)});
+b0.onclick=async()=>{await P('/api/reset');for(const i of ['o1','o2','o3','o4','o5'])document.getElementById(i).textContent='-'};
 b1.onclick=async()=>{const t=(await j('/api/tours/1')).body;show('o1',{tour:t.tour.name,shows:t.shows.map(s=>s.city+' '+s.show_date),crew:t.personnel.map(p=>p.name+' ('+p.role+')'),legs:t.legs.length,cursor:t.cursor})};
 b2.onclick=async()=>show('o2',sum(await P('/api/clients/ios/sync')));
 b2b.onclick=async()=>show('o2',sum(await P('/api/clients/web/sync')));
-b3.onclick=async()=>{const a=await j('/api/person/2',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({rev:1,fields:{role:'Front of house'}})});
-const b=await j('/api/person/2',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({rev:1,fields:{role:'Monitor engineer'}})});
+b3.onclick=async()=>{const rev=(await j('/api/tours/1')).body.personnel[1].rev;const a=await j('/api/person/2',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({rev:rev,fields:{role:'Front of house'}})});
+const b=await j('/api/person/2',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({rev:rev,fields:{role:'Monitor engineer'}})});
 show('o3',{ios:{status:a.status,rev:a.body.rev,role:a.body.role},web:{status:b.status,error:b.body.error,current_rev:b.body.current&&b.body.current.rev,current_role:b.body.current&&b.body.current.role}})};
 const rec=async id=>show(id,(await j('/api/tours/1/reconcile')).body);
 b4.onclick=()=>rec('o4');b5d.onclick=()=>rec('o5');

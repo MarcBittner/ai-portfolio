@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel
 
 from . import service
-from .db import LOCK, connect, seed
+from .db import LOCK, connect, reset, seed
 
 STATIC = Path(__file__).parent / "static"
 
@@ -28,6 +28,14 @@ def create_app() -> FastAPI:
     @api.get("/health")
     def health():
         return {"ok": True}
+
+    @api.post("/api/reset")
+    def reset_demo():
+        with LOCK:
+            reset(con)
+            replicas.clear()
+            cursors.clear()
+        return {"reset": True}
 
     @api.get("/api/tours/{tour_id}")
     def tour(tour_id: int):
