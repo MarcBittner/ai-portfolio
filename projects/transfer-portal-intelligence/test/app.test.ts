@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { q } from "../lib/db";
 import { validateFilters } from "../lib/filters";
 import { validateRow } from "../lib/pipeline";
-import { ruleParse } from "../lib/nl";
+import { parseQuery, ruleParse } from "../lib/nl";
 import { accuracy, decide, reviewQueue } from "../lib/review";
 import { feedEvents, searchAthletes } from "../lib/queries";
 import { advanceDay, ensureVisitor, resetVisitor, SESSION_CAP } from "../lib/state";
@@ -28,6 +28,14 @@ describe("filter validation", () => {
   it("maps status synonyms from a model reply to allowed values", () => {
     expect(validateFilters({ status: "uncommitted" }).filters).toEqual({ status: ["portal"] });
     expect(validateFilters({ status: ["available", "committed"] }).filters).toEqual({ status: ["portal", "committed"] });
+  });
+
+  it("answers from the rule parser alone when no model gateway is configured", async () => {
+    delete process.env.LLM_GATEWAY_URL;
+    const r = await parseQuery("elite pitchers taller than 6'3\"", randomUUID());
+    expect(r.tier).toBe("rules");
+    expect(r.tierNote).toMatch(/gateway busy or down/);
+    expect(r.filters).toMatchObject({ sport: "Baseball", position: ["RHP", "LHP"], prod: ["Elite"], height_min: 75 });
   });
 
   it("answers a plain-English request with visible filters and lists what it could not map", () => {

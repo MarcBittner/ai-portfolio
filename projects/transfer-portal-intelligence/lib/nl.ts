@@ -104,13 +104,17 @@ export async function parseQuery(text: string, visitor: string): Promise<NlResul
       const { unknown_terms, ...rest } = j as Record<string, unknown>;
       const v = validateFilters(rest);
       if (Object.keys(v.filters).length) {
-        const merged = validateFilters({ ...rules.filters, ...v.filters }).filters;
+        const modelOnly = Object.keys(v.filters).filter((k) => !(k in rules.filters));
+        const take = rules.unknown.length > 0 ? modelOnly : [];
+        const merged = validateFilters({ ...Object.fromEntries(take.map((k) => [k, (v.filters as Record<string, unknown>)[k]])), ...rules.filters }).filters;
         const stray = new Set(rules.unknown);
-        const unk = (Array.isArray(unknown_terms) ? unknown_terms.map((x) => String(x).slice(0, 30).toLowerCase()) : []).filter((t) => stray.has(t)).slice(0, 8);
-        const filled = Object.keys(merged).filter((k) => !(k in v.filters));
+        const unk = rules.unknown.length ? (Array.isArray(unknown_terms) ? unknown_terms.map((x) => String(x).slice(0, 30).toLowerCase()).filter((t) => stray.has(t)) : rules.unknown).slice(0, 8) : [];
+        const left = modelOnly.filter((k) => !take.includes(k));
         return {
-          filters: merged, unknown: unk, rejected: v.rejected.filter((r) => !filled.some((k) => r.startsWith(`${k}:`))), tier: "model",
-          tierNote: `language model via gateway (${res.label})${filled.length ? `; the rule parser filled in ${filled.join(", ")}` : ""}`, summary: describeFilters(merged),
+          filters: merged, unknown: unk, tier: "model",
+          rejected: [...v.rejected.filter((r) => take.some((k) => r.startsWith(`${k}:`))), ...left.map((k) => `model suggested ${k}, which is not in your words, so it was left out`)],
+          tierNote: `language model via gateway (${res.label}); every filter is checked against your words${take.length ? `, the model added ${take.join(", ")}` : ", the model added nothing the rules had missed"}`,
+          summary: describeFilters(merged),
         };
       }
     }
