@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maritime fleet application security desk</title>
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--line:#d9dfe5;--bg:#f6f8fa;--acc:#14507a;--red:#b42318;--amb:#b54708;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:1000px}
+.opts{margin-top:8px;font-size:13px;color:var(--mut)}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+.tryit{display:flex;gap:6px;flex-wrap:wrap;padding:10px 24px;background:#eef4f9;border-bottom:1px solid var(--line)}
+.tryit b{font-size:13px;color:var(--mut);align-self:center;margin-right:4px}
+.tryit-b{background:#fff;border:1px solid #b9d4ea;border-radius:16px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+.tryit-b:hover{background:#e4f0fa}
+main{padding:20px 24px;max-width:1220px}section{display:none}section.on{display:block}
+h2{font-size:16px;margin:16px 0 8px}h3{font-size:14px;margin:14px 0 6px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#eef2f6;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr.click{cursor:pointer}tr.click:hover{background:#f0f6fb}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.Critical{background:#7a1b12}.High{background:var(--red)}.Medium{background:var(--amb)}.Low{background:#4b6272}.None,.covered,.closed,.PASS,.SHIP{background:var(--grn)}.open,.BLOCK,.HOLD{background:var(--red)}.WARN,.SHIP-WITH-CONDITIONS{background:var(--amb)}.accepted{background:#4b6272}.mitigating{background:var(--acc)}
+.ok{color:var(--grn);font-weight:600}.bad{color:var(--red);font-weight:600}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+button.s{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+textarea{width:100%;min-height:170px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.mut{color:var(--mut)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
+.err{color:var(--red);font-size:13px}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.zone{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.zone h4{margin:0 0 2px;font-size:14px}.zone .mut{font-size:12px}
+.chip{display:inline-block;background:#eef2f6;border:1px solid var(--line);border-radius:10px;padding:1px 8px;margin:3px 3px 0 0;font-size:12px}
+.chip.svc{background:#e4f0fa;border-color:#b9d4ea}
+code{font-size:12px;background:#eef2f6;padding:1px 4px;border-radius:3px}
+.kv{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0}.kv span{background:#fff;border:1px solid var(--line);border-radius:14px;padding:3px 11px;font-size:13px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:4px 14px;margin:8px 0}
+.knobs label{font-size:13px;display:flex;gap:6px;align-items:flex-start}
+.finding{border-left:3px solid var(--line);padding:6px 10px;margin:8px 0;background:#fff;border-radius:0 6px 6px 0}
+.finding.Critical{border-color:#7a1b12}.finding.High{border-color:var(--red)}.finding.Medium{border-color:var(--amb)}
+.small{font-size:12px}
+</style></head><body>
+<header>
+<h1>Maritime fleet application security desk</h1>
+<p>An application security desk for a distributed maritime fleet platform: map the trust zones and data flows, threat-model each service and review new designs before build, review the code and probe the running API (whitebox, greybox and blackbox), tune the scanners that gate CI/CD, and triage what is left by real-world risk. Synthetic data: a fictional fleet platform; every name, token and finding is invented. Rules and code decide every verdict; a model may word a reviewer note from computed facts only, and the page says which source answered.</p>
+<div class="opts"><label><input type="checkbox" id="use-model" checked> let the model write reviewer notes (it reads only the computed facts; the page says which source answered)</label></div>
+</header>
+<div class="tryit" id="tryit"><b>Try this:</b>
+<button class="tryit-b" data-run="1">1. Threat-model the fleet</button>
+<button class="tryit-b" data-run="2">2. Review a new design</button>
+<button class="tryit-b" data-run="3">3. Review the code and probe the API</button>
+<button class="tryit-b" data-run="4">4. Tune the CI/CD gate</button>
+<button class="tryit-b" data-run="5">5. Triage, decide and check the eval</button>
+</div>
+<nav>
+<button data-tab="arch" class="on">1 · Architecture &amp; threat model</button>
+<button data-tab="design">2 · Design review</button>
+<button data-tab="assess">3 · Code &amp; API assessment</button>
+<button data-tab="cicd">4 · CI/CD scanners</button>
+<button data-tab="triage">5 · Triage &amp; eval</button>
+</nav>
+<main>
+<div id="errbar" class="err"></div>
+
+<section id="s-arch" class="on">
+<h2>Trust zones and data flows</h2>
+<div class="kv" id="counts"></div>
+<div class="zones" id="zones"></div>
+<div id="flows"></div>
+<h2>Service portfolio, ordered by open exposure</h2>
+<div id="portfolio"></div>
+<h2>Threat model &amp; register</h2>
+<div class="row" id="regHead">
+<button class="s" id="b-pattern">Show secure design pattern</button>
+<a class="s" id="csv-link" href="#" download style="text-decoration:none">Download register CSV</a>
+<button class="s" id="b-regnote">Write reviewer note</button>
+<span class="mut small" id="regNoteSrc"></span>
+</div>
+<div id="register"></div>
+<pre id="pattern" hidden></pre>
+<div class="card" id="regNote" hidden></div>
+</section>
+
+<section id="s-design">
+<h2>Secure design review before build</h2>
+<p class="mut small">Each check reads one declared design fact, names the secure pattern and gives the question to ask the author. A fact set to n/a is skipped.</p>
+<div class="row">
+<select id="dsmp"></select>
+<button class="p" id="b-design">Review this design</button>
+<button class="s" id="b-dnote">Write reviewer note</button>
+<span class="mut small" id="dNoteSrc"></span>
+</div>
+<div id="designSummary"></div>
+<div id="designFindings"></div>
+<div class="card" id="designNote" hidden></div>
+</section>
+
+<section id="s-assess">
+<h2>Secure code review (whitebox) and API assessment (greybox + blackbox)</h2>
+<div class="row">
+<button class="p" id="b-wb">Run the whitebox code review</button>
+<button class="p" id="b-bb">Assess the API (greybox + blackbox)</button>
+</div>
+<div class="row">
+<button class="s" id="b-scope">Try an out-of-scope request</button>
+<button class="s" id="b-kill">Press the kill switch</button>
+<button class="s" id="b-resetkill">Clear kill switch</button>
+</div>
+<div class="card" id="guardres" hidden></div>
+<h3>Whitebox findings</h3>
+<div id="wbSummary"></div>
+<div id="wbFindings"></div>
+<div id="wbCleared"></div>
+<h3>API assessment</h3>
+<div id="assessSummary"></div>
+<div id="assessMatrix"></div>
+<div id="assessProbes"></div>
+<div id="assessCleared"></div>
+<h3>Merged findings across whitebox, greybox and blackbox</h3>
+<div id="assessFindings"></div>
+</section>
+
+<section id="s-cicd">
+<h2>Tune the CI/CD security pipeline</h2>
+<div class="knobs" id="knobs"></div>
+<div class="row">
+<button class="s" id="b-baseline">Run baseline (all tuning off)</button>
+<button class="p" id="b-tuned">Apply tuning and run</button>
+</div>
+<div id="cicdSummary"></div>
+<div id="cicdGate"></div>
+<div id="cicdTools"></div>
+<div id="cicdItems"></div>
+<div id="cicdCleared"></div>
+<h2>Workflow review (GitHub Actions)</h2>
+<div class="row">
+<select id="wfsmp"></select>
+<button class="p" id="b-wf">Review the workflow</button>
+</div>
+<textarea id="wftxt" aria-label="workflow YAML"></textarea>
+<div id="wfres"></div>
+</section>
+
+<section id="s-triage">
+<h2>Remediation register, ranked by real-world risk</h2>
+<div class="row">
+<a class="s" href="/api/triage/csv" download style="text-decoration:none">Download register CSV</a>
+<button class="s" id="b-rollup">Update roll-up</button>
+<button class="s" id="b-tnote">Write summary note</button>
+<span class="mut small" id="tNoteSrc"></span>
+</div>
+<div id="triageSummary"></div>
+<div id="tnote" class="card" hidden></div>
+<div id="triageTable"></div>
+<h3>Record a decision</h3>
+<div class="row">
+<select id="dfind"></select>
+<select id="daction"><option value="mitigate">mitigate</option><option value="accept">accept</option><option value="close">close</option></select>
+<input id="dnote" placeholder="reason or mitigation plan" size="34">
+<input id="dapprover" placeholder="approver (accept only)" size="20">
+<input id="devidence" placeholder="evidence (close only)" size="26">
+<input id="ddays" type="number" min="0" max="90" value="30" style="width:70px" title="acceptance expiry in days">
+<button class="p" id="b-decide">Record decision</button>
+</div>
+<div id="decideRes"></div>
+<div id="rollupRes"></div>
+<h2>Offline eval against the answer keys</h2>
+<div class="row"><button class="p" id="b-eval">Run eval</button></div>
+<div id="evalOut"></div>
+</section>
+</main>
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a shared CPU model. When they are busy, the page shows its built-in rules-written note instead.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const session='s-'+Math.random().toString(36).slice(2,10);
+let curService=null, designLabel='', wfSamples={}, decisions={}, register=[];
+function err(e){$('errbar').textContent=e?('Error: '+(e.message||e)):'';}
+async function api(path,opts){
+ const o=opts||{}; if(o.body!==undefined&&typeof o.body!=='string'){o.headers={'Content-Type':'application/json',...(o.headers||{})};o.body=JSON.stringify(o.body);}
+ const r=await fetch(path,o); if(!r.ok){let t=await r.text();throw new Error(t.slice(0,200));} return r.headers.get('content-type')&&!r.headers.get('content-type').includes('json')?r.text():r.json();
+}
+function tag(s){return `<span class="tag ${esc(s)}">${esc(s)}</span>`;}
+function guard(fn){return async(ev)=>{try{err(null);await fn(ev);}catch(e){err(e);console.error(e);}};}
+
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach(b=>b.onclick=()=>openTab(b.dataset.tab));
+function openTab(id){tabs.forEach(x=>x.classList.toggle('on',x.dataset.tab===id));
+ document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));}
+
+async function loadArch(){
+ const a=await api('/api/architecture');
+ const c=a.counts;
+ $('counts').innerHTML=`<span><b>${c.services}</b> services</span><span><b>${c.zones}</b> trust zones</span>`+
+  `<span><b>${c.controls}</b> controls</span><span><b>${c.threats}</b> threat rows</span><span><b>${c.flows}</b> data flows</span>`;
+ $('zones').innerHTML=a.zones.map(z=>`<div class="zone"><h4>${esc(z.name)}</h4><div class="mut">${esc(z.note)}</div>`+
+  (z.services&&z.services.length?`<div>${z.services.map(n=>`<span class="chip svc">${esc(n)}</span>`).join('')}</div>`:'')+
+  (z.systems&&z.systems.length?`<div>${z.systems.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:'')+`</div>`).join('');
+ $('flows').innerHTML=`<table><thead><tr><th>From</th><th>To</th><th>Protocol</th><th>Data</th><th>Crosses</th></tr></thead><tbody>`+
+  a.flows.map(f=>`<tr><td>${esc(f.from)}</td><td>${esc(f.to)}</td><td>${esc(f.protocol)}</td><td>${esc(f.data)}</td><td class="mut">${esc(f.note)}</td></tr>`).join('')+`</tbody></table>`;
+ $('portfolio').innerHTML=`<table><thead><tr><th>#</th><th>Service</th><th>Zone</th><th>Data</th><th>Criticality</th><th>Open</th><th>Worst</th><th>Exposure</th><th>Why</th></tr></thead><tbody>`+
+  a.portfolio.map(p=>`<tr class="click" data-svc="${esc(p.id)}"><td>${p.order}</td><td><strong>${esc(p.name)}</strong></td><td>${esc(p.zone)}</td>`+
+   `<td>${esc(p.data)}</td><td>${p.criticality}/5</td><td>${p.gaps} of ${p.threats}</td><td>${tag(p.worst)}</td><td>${p.exposure}</td>`+
+   `<td class="mut">${esc(p.why)}</td></tr>`).join('')+`</tbody></table>`;
+ document.querySelectorAll('#portfolio tr.click').forEach(tr=>tr.onclick=guard(()=>openReg(tr.dataset.svc)));
+ if(a.portfolio.length) await openReg(a.portfolio[0].id);
+}
+
+async function openReg(sid){
+ curService=sid;
+ const r=await api('/api/register/'+encodeURIComponent(sid));
+ const s=r.summary;
+ $('regHead').style.display='';
+ $('csv-link').href='/api/register/'+encodeURIComponent(sid)+'/csv';
+ $('pattern').hidden=true; $('regNote').hidden=true; $('regNote').textContent=''; $('regNoteSrc').textContent='';
+ $('register').innerHTML=`<div class="card"><strong>${esc(r.app.name)}</strong> · ${esc(r.app.zone)} · data: ${esc(r.app.data)} · owner: ${esc(r.app.owner)} · criticality ${r.app.criticality}/5`+
+  `<div class="kv"><span><b>${s.triggered}</b> triggered</span><span><b>${s.open}</b> open</span><span><b>${s.covered}</b> covered</span>`+
+  `<span><b>${s.exposure}</b> open exposure</span><span>worst: ${tag(s.worst)}</span></div></div>`+
+  `<table><thead><tr><th>Threat</th><th>STRIDE</th><th>OWASP / CWE</th><th>Rating</th><th>Status</th><th>Control</th><th>Why (fact read)</th><th>Owner / due</th></tr></thead><tbody>`+
+  r.rows.map(x=>`<tr><td><strong>${esc(x.title)}</strong><div class="mut small">${esc(x.rule)}</div></td><td>${esc(x.stride)}</td>`+
+   `<td>${esc(x.owasp)}<div class="mut small">${esc(x.cwe)}</div></td><td>${tag(x.rating)}</td><td>${tag(x.status)}</td>`+
+   `<td>${esc(x.control)}</td><td class="mut">${esc(x.why)}</td><td>${esc(x.owner)}<div class="mut small">${x.due_days} days</div></td></tr>`).join('')+`</tbody></table>`;
+}
+$('b-pattern').onclick=guard(async()=>{
+ if(!curService)return;
+ const t=await api('/api/pattern/'+encodeURIComponent(curService));
+ $('pattern').textContent=t; $('pattern').hidden=false;
+ $('pattern').scrollIntoView({block:'nearest'});
+});
+$('b-regnote').onclick=guard(async()=>{
+ if(!curService)return;
+ $('regNoteSrc').textContent='asking…';
+ const n=await api('/api/register/'+encodeURIComponent(curService)+'/note',{method:'POST',body:{model:$('use-model').checked,session}});
+ $('regNote').textContent=n.text; $('regNote').hidden=false; $('regNoteSrc').textContent='source: '+n.source;
+});
+
+let designFactsCache=null;
+async function loadDesignSamples(){
+ const d=await api('/api/design/samples');
+ if(!$('dsmp').options.length){
+  $('dsmp').innerHTML=Object.entries(d.samples).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('');
+ }
+}
+async function runDesign(){
+ await loadDesignSamples();
+ const sample=$('dsmp').value;
+ const r=await api('/api/design',{method:'POST',body:{sample}});
+ designFactsCache=sample; designLabel=r.label;
+ $('designSummary').innerHTML=`<div class="card"><span class="tag ${esc(r.verdict.replace(/ /g,'-'))}">${esc(r.verdict)}</span> `+
+  `<strong>${esc(r.label)}</strong> · score ${r.score} · ${r.checks_run} checks run · `+
+  `${r.counts.critical} critical, ${r.counts.high} high, ${r.counts.medium} medium`+
+  `<div class="mut small">Facts: ${esc(Object.entries((await api('/api/design/samples')).samples[sample].facts).map(([k,v])=>k+'='+JSON.stringify(v)).join(' · '))}</div></div>`;
+ $('designFindings').innerHTML=r.findings.length?
+  `<table><thead><tr><th>Severity</th><th>Finding</th><th>Fact read</th><th>Secure pattern</th><th>Question for the author</th></tr></thead><tbody>`+
+  r.findings.map(f=>`<tr><td>${tag(f.severity.replace(/^./,c=>c.toUpperCase()))}</td><td><strong>${esc(f.title)}</strong></td>`+
+   `<td class="mut"><code>${esc(f.read)}</code></td><td>${esc(f.pattern)}</td><td>${esc(f.question)}</td></tr>`).join('')+`</tbody></table>`
+  :`<div class="card"><span class="ok">SHIP</span>: every check passed on this design.</div>`;
+ $('designNote').hidden=true; $('designNote').textContent=''; $('dNoteSrc').textContent='';
+}
+$('b-design').onclick=guard(runDesign);
+$('b-dnote').onclick=guard(async()=>{
+ await loadDesignSamples();
+ $('dNoteSrc').textContent='asking…';
+ const n=await api('/api/design/note',{method:'POST',body:{sample:$('dsmp').value,model:$('use-model').checked,session}});
+ $('designNote').textContent=n.text; $('designNote').hidden=false; $('dNoteSrc').textContent='source: '+n.source;
+});
+
+async function runWhitebox(){
+ const r=await api('/api/code/review',{method:'POST',body:{}});
+ $('wbSummary').innerHTML=`<div class="kv"><span><b>${r.counts.files}</b> files</span><span><b>${r.counts.findings}</b> findings</span>`+
+  `<span><b>${r.counts.cleared}</b> look-alikes cleared</span>`+
+  Object.entries(r.counts.by_severity).map(([k,v])=>`<span>${tag(k)} ${v}</span>`).join('')+`</div>`;
+ $('wbFindings').innerHTML=`<table><thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Location</th><th>CWE / OWASP</th><th>Evidence</th><th>Suggested fix</th></tr></thead><tbody>`+
+  r.findings.map(f=>`<tr><td>${esc(f.id)}</td><td>${tag(f.severity)}<div class="mut small">${f.score}</div></td>`+
+   `<td><strong>${esc(f.title)}</strong><div class="mut small">${esc(f.class)} on ${esc(f.asset)}</div><div class="small">${esc(f.why)}</div></td>`+
+   `<td><code>${esc(f.file)}:${f.line}</code></td><td>${esc(f.cwe)}<div class="mut small">${esc(f.owasp)}</div></td>`+
+   `<td><code>${esc(f.evidence)}</code>${f.via.length?`<div class="mut small">via lines ${f.via.join(', ')}</div>`:''}</td>`+
+   `<td><pre>${esc(f.fix.join('\n'))}</pre></td></tr>`).join('')+`</tbody></table>`;
+ $('wbCleared').innerHTML=`<h3>Considered and cleared (${r.cleared.length})</h3><table><thead><tr><th>Location</th><th>Rule</th><th>Why cleared</th></tr></thead><tbody>`+
+  r.cleared.map(c=>`<tr><td><code>${esc(c.file)}:${c.line}</code></td><td>${esc(c.class)}</td><td>${esc(c.reason)}</td></tr>`).join('')+`</tbody></table>`;
+}
+$('b-wb').onclick=guard(runWhitebox);
+
+function renderMerged(merged){
+ $('assessFindings').innerHTML=merged.map(f=>{
+  const wb=f.whitebox.map(w=>`<div class="small"><code>${esc(w.file)}:${w.line}</code> ${esc(w.evidence)} <span class="mut">(${esc(w.id)})</span></div>`).join('');
+  const as=f.assessment.map(a=>`<div class="small"><strong>${esc(a.source)}</strong>: ${esc(a.evidence)}<div class="mut">request: <code>${esc(a.request)}</code>${a.control?' · control: '+esc(a.control):''}</div><pre>${esc(a.curl)}</pre></div>`).join('');
+  return `<div class="finding ${esc(f.severity)}"><div><strong>${esc(f.id)} · ${esc(f.title)}</strong> ${tag(f.severity)} `+
+   `<span class="mut small">${esc(f.class)} on ${esc(f.asset)} · score ${f.score} · sources: ${f.sources.map(esc).join(', ')}`+
+   `${f.corroborated?' · corroborated':''}</span></div>`+
+   `<div class="small">${esc(f.cwe)} · ${esc(f.owasp)} — ${esc(f.why)}</div>${wb}${as}`+
+   (f.whitebox.length&&f.whitebox[0].fix?`<pre>${esc(f.whitebox[0].fix.join('\n'))}</pre>`:'')+`</div>`;
+ }).join('');
+}
+
+async function runAssess(){
+ const r=await api('/api/assess',{method:'POST',body:{session}});
+ if(r.stopped){
+  $('assessSummary').innerHTML=`<div class="card bad">${esc(r.reason)}</div>`;
+  $('assessMatrix').innerHTML=''; $('assessProbes').innerHTML=''; $('assessCleared').innerHTML=''; $('assessFindings').innerHTML='<div class="mut">No probes were sent while the kill switch is on.</div>';
+  return;
+ }
+ const gb=r.greybox, bb=r.probes;
+ $('assessSummary').innerHTML=`<div class="kv"><span><b>${r.requests_used}</b> of ${r.budget} requests used</span>`+
+  `<span><b>${gb.tests.length}</b> greybox authz tests · <b>${gb.violations}</b> violations</span>`+
+  `<span><b>${bb.filter(p=>p.class!=='decoy').length}</b> blackbox probes · <b>${bb.filter(p=>p.confirmed).length}</b> confirmed</span>`+
+  `<span><b>${r.cleared.length}</b> decoys cleared</span><span><b>${r.merged.length}</b> merged findings · <b>${r.merged.filter(f=>f.corroborated).length}</b> corroborated</span>`+
+  `<span>scope: <code>${esc(r.guard.scope)}</code></span></div>`;
+ $('assessMatrix').innerHTML=`<h3>Greybox authorization matrix</h3><table><thead><tr><th>Caller</th><th>Request</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead><tbody>`+
+  gb.tests.map(t=>`<tr><td>${esc(t.caller)}</td><td><code>${esc(t.request)}</code></td><td>${esc(t.expected)}</td><td>${t.got}</td>`+
+   `<td>${t.ok?'<span class="ok">pass</span>':'<span class="bad">violation</span>'}</td></tr>`).join('')+`</tbody></table>`;
+ $('assessProbes').innerHTML=`<h3>Blackbox probes and controls</h3><table><thead><tr><th>ID</th><th>Probe</th><th>Request</th><th>Status</th><th>Control</th><th>Result / evidence</th></tr></thead><tbody>`+
+  bb.map(p=>`<tr><td>${esc(p.id)}</td><td><strong>${esc(p.name)}</strong></td><td><code>${esc(p.request)}</code></td><td>${p.status}</td>`+
+   `<td class="mut small">${esc(p.control)}${p.control_status!=null?' → '+p.control_status:''}</td>`+
+   `<td>${p.class==='decoy'?'<span class="ok">cleared</span>':(p.confirmed?'<span class="bad">confirmed</span>':'<span class="mut">not proven</span>')}`+
+   `<div class="small">${esc(p.evidence)}</div></td></tr>`).join('')+`</tbody></table>`;
+ $('assessCleared').innerHTML=r.cleared.length?`<h3>Decoys cleared (${r.cleared.length})</h3><table><thead><tr><th>ID</th><th>Name</th><th>Request</th><th>Status</th><th>Why cleared</th></tr></thead><tbody>`+
+  r.cleared.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.name)}</td><td><code>${esc(c.request)}</code></td><td>${c.status}</td><td>${esc(c.reason)}</td></tr>`).join('')+`</tbody></table>`:'';
+ renderMerged(r.merged);
+}
+$('b-bb').onclick=guard(runAssess);
+$('b-scope').onclick=guard(async()=>{
+ const out=await api('/api/assess/scope',{method:'POST',body:{session,method:'GET',path:'/latest/meta-data/iam/security-credentials/',host:'https://metadata.example'}});
+ const okr=await api('/api/assess/scope',{method:'POST',body:{session,method:'GET',path:'/voyages/active',host:'fleet-target.internal'}});
+ $('guardres').hidden=false;
+ $('guardres').innerHTML=`<div><strong>Out-of-scope request</strong> ${esc(out.host)} <code>${esc(out.path)}</code>: `+
+  `<span class="bad">${out.allowed?'allowed':'refused'}</span> — <span class="mut">${esc(out.reason)}</span></div>`+
+  `<div><strong>In-scope request</strong> ${esc(okr.host)} <code>${esc(okr.path)}</code>: `+
+  `<span class="ok">${okr.allowed?'allowed':'refused'}</span> — <span class="mut">${esc(okr.reason)}${okr.status?' (HTTP '+okr.status+')':''}</span></div>`;
+});
+$('b-kill').onclick=guard(async()=>{
+ await api('/api/assess/kill',{method:'POST',body:{session}});
+ $('guardres').hidden=false; $('guardres').innerHTML='<div class="bad">Kill switch is on: the next assessment sends no requests. Press “Clear kill switch” to reset.</div>';
+});
+$('b-resetkill').onclick=guard(async()=>{
+ await api('/api/assess/reset',{method:'POST',body:{session}});
+ $('guardres').hidden=false; $('guardres').innerHTML='<div class="ok">Kill switch cleared: assessments run again.</div>';
+});
+
+async function loadKnobs(){
+ const d=await api('/api/cicd/knobs');
+ if(!$('knobs').children.length){
+  $('knobs').innerHTML=d.knobs.map(k=>`<label><input type="checkbox" class="knob" data-knob="${esc(k.id)}" data-tool="${esc(k.tool)}"> ${esc(k.label)}</label>`).join('');
+ }
+ wfSamples=d.samples;
+ if(!$('wfsmp').options.length){
+  $('wfsmp').innerHTML=Object.entries(d.samples).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('');
+  $('wftxt').value=d.samples.baseline.workflow;
+ }
+}
+function setAllKnobs(on){document.querySelectorAll('.knob').forEach(c=>c.checked=on);}
+async function runCicd(){
+ await loadKnobs();
+ const tuning={}; document.querySelectorAll('.knob').forEach(c=>{tuning[c.dataset.knob]=c.checked;});
+ const r=await api('/api/cicd/scan',{method:'POST',body:{tuning}});
+ $('cicdSummary').innerHTML=`<div class="kv"><span><b>${r.overall.tp}</b> true positives</span><span><b>${r.overall.fp}</b> false positives</span>`+
+  `<span><b>${r.overall.fn}</b> missed</span><span>overall precision <b>${r.overall.precision}</b></span>`+
+  `<span>overall recall <b>${r.overall.recall}</b></span><span><b>${r.applied.length}</b> tuning steps on</span></div>`;
+ $('cicdGate').innerHTML=`<div class="card"><span class="tag ${esc(r.gate.verdict)}">${esc(r.gate.verdict)}</span> <strong>${esc(r.gate.mode)}</strong> — ${esc(r.gate.summary)}</div>`;
+ $('cicdTools').innerHTML=`<table><thead><tr><th>Scanner</th><th>Reported</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th></tr></thead><tbody>`+
+  Object.entries(r.tools).map(([id,t])=>`<tr><td><strong>${esc(t.name)}</strong></td><td>${t.reported} of ${t.items}</td><td>${t.tp}</td><td>${t.fp}</td><td>${t.fn}</td><td>${t.precision}</td><td>${t.recall}</td></tr>`).join('')+`</tbody></table>`;
+ $('cicdItems').innerHTML=`<table><thead><tr><th>ID</th><th>Tool</th><th>Finding</th><th>Location</th><th>Severity</th><th>Status</th><th>Note</th></tr></thead><tbody>`+
+  r.items.map(i=>`<tr><td>${esc(i.id)}</td><td>${esc(i.tool)}</td><td>${esc(i.title)}</td>`+
+   `<td><code>${esc(i.file)}${i.line?':'+i.line:''}</code></td><td>${tag(i.severity)}</td>`+
+   `<td>${tag(i.status)}</td><td class="mut small">${esc(i.reason||(i.truth?'':'look-alike'))}</td></tr>`).join('')+`</tbody></table>`;
+ $('cicdCleared').innerHTML=r.false_positives_cleared.length?`<h3>False positives cleared by tuning (${r.false_positives_cleared.length})</h3><ul>`+
+  r.false_positives_cleared.map(f=>`<li><code>${esc(f.id)}</code> ${esc(f.title)} (${esc(f.tool)}) — ${esc(f.reason)}</li>`).join('')+`</ul>`:'';
+}
+$('b-tuned').onclick=guard(async()=>{await loadKnobs();setAllKnobs(true);await runCicd();});
+$('b-baseline').onclick=guard(async()=>{await loadKnobs();setAllKnobs(false);await runCicd();});
+
+async function reviewWf(){
+ await loadKnobs();
+ const sample=$('wfsmp').value;
+ const body={sample};
+ const r=await api('/api/workflow/review',{method:'POST',body});
+ $('wftxt').value=wfSamples[sample].workflow;
+ $('wfres').innerHTML=`<div class="card"><span class="tag ${esc(r.verdict)}">${esc(r.verdict)}</span> ${esc(r.explanation)}</div>`+
+  (r.findings.length?`<table><thead><tr><th>Line</th><th>Severity</th><th>Rule</th><th>Finding</th><th>Fix</th></tr></thead><tbody>`+
+  r.findings.map(f=>`<tr><td>${f.line}</td><td>${tag(f.severity)}</td><td>${esc(f.rule)}</td><td><strong>${esc(f.title)}</strong>`+
+   `<div class="mut small"><code>${esc(f.evidence)}</code></div></td><td>${esc(f.fix)}</td></tr>`).join('')+`</tbody></table>`:'');
+}
+$('b-wf').onclick=guard(reviewWf);
+$('wfsmp').onchange=()=>{if(wfSamples[$('wfsmp').value])$('wftxt').value=wfSamples[$('wfsmp').value].workflow;};
+
+async function loadTriage(){
+ const r=await api('/api/triage');
+ register=r.findings;
+ $('triageTable').innerHTML=`<table><thead><tr><th>#</th><th>Finding</th><th>Service</th><th>Severity</th><th>CVSS</th><th>Priority</th><th>Sources</th><th>Due</th><th>Owner</th></tr></thead><tbody>`+
+  r.findings.map(f=>`<tr><td>${esc(f.id)}</td><td><strong>${esc(f.title)}</strong><div class="mut small">${esc(f.class)} on ${esc(f.asset)}</div></td>`+
+   `<td>${esc(f.service)}</td><td>${tag(f.severity)}</td><td>${f.score}<div class="mut small">${esc(f.priority_reason)}</div></td>`+
+   `<td><b>${f.priority}</b></td><td class="small">${f.sources.map(esc).join(', ')}${f.corroborated?'<div class="ok">corroborated</div>':''}</td>`+
+   `<td>${f.due_days} days</td><td>${esc(f.owner)}</td></tr>`).join('')+`</tbody></table>`;
+ if(!$('dfind').options.length){
+  $('dfind').innerHTML=r.findings.map(f=>`<option value="${esc(f.id)}">${esc(f.id)} ${esc(f.severity)} — ${esc(f.title)}</option>`).join('');
+ }
+ renderSummary(r.summary);
+}
+function renderSummary(s){
+ $('triageSummary').innerHTML=`<div class="kv"><span><b>${s.total}</b> findings</span><span><b>${s.open}</b> open</span>`+
+  `<span><b>${s.mitigating}</b> mitigating</span><span><b>${s.accepted}</b> accepted</span><span><b>${s.closed}</b> closed</span>`+
+  `<span>exposure remaining <b>${s.exposure_remaining}</b> of ${s.exposure_total}</span>`+
+  (s.errors.length?`<span class="bad">${esc(s.errors.join('; '))}</span>`:'')+`</div>`;
+}
+$('b-rollup').onclick=guard(async()=>{
+ const s=await api('/api/triage/rollup',{method:'POST',body:{decisions}});
+ renderSummary(s);
+});
+$('b-decide').onclick=guard(async()=>{
+ const body={finding:$('dfind').value,action:$('daction').value,note:$('dnote').value,approver:$('dapprover').value,
+  evidence:$('devidence').value,days:parseInt($('ddays').value||'0',10)};
+ const r=await api('/api/triage/decide',{method:'POST',body});
+ if(r.ok){
+  decisions[body.finding]=r.decision;
+  $('decideRes').innerHTML=`<div class="card ok">Recorded: ${esc(r.decision.finding)} → ${esc(r.decision.status)}.</div>`;
+  const s=await api('/api/triage/rollup',{method:'POST',body:{decisions}});
+  renderSummary(s);
+ }else{
+  $('decideRes').innerHTML=`<div class="card bad">Refused: ${esc(r.errors.join('; '))}</div>`;
+ }
+});
+$('b-tnote').onclick=guard(async()=>{
+ $('tNoteSrc').textContent='asking…';
+ const n=await api('/api/triage/note',{method:'POST',body:{model:$('use-model').checked,session,decisions}});
+ $('tnote').textContent=n.text; $('tnote').hidden=false; $('tNoteSrc').textContent='source: '+n.source;
+});
+
+async function runEval(){
+ const r=await api('/api/eval');
+ const wb=r.whitebox, a=r.assessment, ci=r.cicd;
+ $('evalOut').innerHTML=`<div class="card"><span class="tag ${r.passed?'PASS':'BLOCK'}">${r.passed?'PASS':'FAIL'}</span> `+
+  `<span class="mut small">${esc(r.note)}</span></div>`+
+  `<table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>`+
+  `<tr><td>Whitebox rules</td><td>${wb.tp} tp, ${wb.fp} fp, ${wb.fn} fn · precision ${wb.precision} · recall ${wb.recall} · decoys cleared ${wb.decoys_cleared}/${wb.decoys_total}</td></tr>`+
+  `<tr><td>API assessment</td><td>${a.tp} tp, ${a.fp} fp, ${a.fn} fn · precision ${a.precision} · recall ${a.recall} · probes confirmed ${a.confirmed}/${a.probes} · decoys cleared ${a.decoys_cleared}/${a.decoys_total} · corroborated ${a.corroborated} of ${a.merged} · ${a.requests_used} requests</td></tr>`+
+  `<tr><td>CI scanners (tuned)</td><td>${ci.overall.tp} tp, ${ci.overall.fp} fp, ${ci.overall.fn} fn · precision ${ci.overall.precision} · recall ${ci.overall.recall} · false positives cleared ${ci.false_positives_cleared} · gate ${esc(ci.gate)}</td></tr>`+
+  `<tr><td>Workflow review</td><td>${ci.workflow.rows.map(x=>esc(x.sample)+': '+esc(x.got)+(x.ok?' ✓':' ✗')).join(' · ')}</td></tr>`+
+  `<tr><td>Design verdicts</td><td>${r.design.rows.map(x=>esc(x.sample)+': '+esc(x.got)+(x.ok?' ✓':' ✗')).join(' · ')}</td></tr>`+
+  `<tr><td>Triage register</td><td>${r.triage.findings} findings · exposure total ${r.triage.exposure_total}</td></tr>`+
+  `</tbody></table>`;
+}
+$('b-eval').onclick=guard(runEval);
+
+async function guided(n){
+ if(n===1){openTab('arch');await loadArch();}
+ if(n===2){openTab('design');await loadDesignSamples();$('dsmp').value='command_edge_v2';await runDesign();await $('b-dnote').onclick();}
+ if(n===3){openTab('assess');await runWhitebox();await runAssess();}
+ if(n===4){openTab('cicd');await loadKnobs();setAllKnobs(true);await runCicd();$('wfsmp').value='hardened';await reviewWf();}
+ if(n===5){openTab('triage');await loadTriage();$('b-rollup').onclick();await runEval();}
+}
+document.querySelectorAll('.tryit-b').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('use-model').checked=false}).catch(()=>{});
+</script>
+</body></html>
