@@ -1055,5 +1055,6 @@
  "member-protection-mobile-service": "https://member-protection-mobile-service-demo.tanglement.ai",
  "payroll-batch-ledger-guard": "https://payroll-batch-ledger-guard-demo.tanglement.ai",
  "lab-claim-validation-desk": "https://lab-claim-validation-desk-demo.tanglement.ai",
- "mesh-fleet-console-go": "https://mesh-fleet-console-go-demo.tanglement.ai"
+ "mesh-fleet-console-go": "https://mesh-fleet-console-go-demo.tanglement.ai",
+ "supply-event-erp-intake": "https://supply-event-erp-intake-demo.tanglement.ai"
 }

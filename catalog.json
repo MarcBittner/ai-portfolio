@@ -5373,5 +5373,10 @@
     "name": "lab-claim-validation-desk",
     "tag": "A laboratory claim line is about to be submitted by an AI agent. Code checks units, fee schedule, diagnosis, prior authorization, duplicate submission and filing deadline; a model proposes the fix, a person approves, and an evaluation scores each rule.",
     "url": "https://lab-claim-validation-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "supply-event-erp-intake",
+    "tag": "A hospital supply room's inventory events reach the ERP exactly once, even when they arrive twice, late, out of order or half-filled, or the ERP goes down. Python, FastAPI, Pydantic.",
+    "url": "https://supply-event-erp-intake-demo.tanglement.ai"
   }
 ]

@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1117](https://img.shields.io/badge/projects-1117-blueviolet)](#live-demos)
+[![Projects: 1116](https://img.shields.io/badge/projects-1116-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1071 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1069 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -42,6 +42,7 @@ Demos that show the core AI-engineering skills.
 - [auto-underwriting](https://underwriting.demo.tanglement.ai) -- Automated loan underwriting: pulls data, applies rules, decides with reasons and sends exceptions to a person. C#, SQL Server, Angular. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/auto-underwriting/README.md)
 - [handwritten-note-picker](https://handwritten-note-picker.demo.tanglement.ai) -- Picks which accounts get a handwritten sales note this week, writes and checks it, and measures the lift against a held-back group. C#, ASP.NET Core, SQL Server. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/handwritten-note-picker/README.md)
 - [order-erp-ledger-sync](https://order-ledger-sync.demo.tanglement.ai) -- Posts shop orders to an accounting ledger through outages and retries without double posting, then reconciles the two. C#, SQL Server, Angular. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/order-erp-ledger-sync/README.md)
+- [supply-event-erp-intake](https://supply-event-erp-intake-demo.tanglement.ai) -- Hospital supply-room events posted to an ERP exactly once through duplicates, late and incomplete events, outages and lost replies, with a data contract, service auth and a trace dashboard. Python, FastAPI. [README](https://github.com/MarcBittner/ai-portfolio/blob/main/projects/supply-event-erp-intake/README.md)
 - [auth-platform-failure-mode-explorer](https://auth-platform-failure-mode-explorer.demo.tanglement.ai) — Failure-mode explorer for an auth and identity platform: injected IdP outage, key rotation, rate-limit storm and failovers with simulated blast radius and error-budget burn, a diagnosis agent with linked evidence, approval-gated mitigations and an agent access policy check.
 - [ai-soc-platform-ops](https://ai-soc-platform-ops.demo.tanglement.ai) — Operations agent for an AI security-analyst platform on GKE and AKS: metrics, deploys and Terraform or Pulumi applies, cost and latency per investigation, gated fixes with an audit trail, and an offline eval over seeded incidents.
 - [pulumi-preview-risk-reviewer](https://pulumi-preview-risk-reviewer.demo.tanglement.ai) — Reviews a Pulumi preview for an AI-workload platform on GKE and AKS: stateful replaces, open ingress, plaintext secrets, capacity against the next growth step, missing observability and cloud parity, with a gated apply and an offline eval.
@@ -170,7 +171,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1071 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1069 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
