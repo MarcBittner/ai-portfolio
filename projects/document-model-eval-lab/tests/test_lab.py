@@ -42,8 +42,10 @@ def test_gates_flag_overconfident_model():
 
 def test_recommend_prefers_smaller_within_tolerance():
     ok = [{"pass": True}]
-    rows = [{"name": "big", "kind": "learned", "params": 100, "ms_per_doc": 1, "gates": ok, "report": {"macro_f1": 0.95}},
-            {"name": "small", "kind": "learned", "params": 10, "ms_per_doc": 1, "gates": ok, "report": {"macro_f1": 0.945}}]
+    rows = [
+        {"name": "big", "kind": "learned", "params": 100, "ms_per_doc": 1, "gates": ok, "report": {"macro_f1": 0.95}},
+        {"name": "small", "kind": "learned", "params": 10, "ms_per_doc": 1, "gates": ok, "report": {"macro_f1": 0.945}},
+    ]
     assert evalkit.recommend(rows)["name"] == "small"
 
 
