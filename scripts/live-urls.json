@@ -904,5 +904,6 @@
  "it-ops-ai-tool-gateway": "https://it-ops-ai-tool-gateway.demo.tanglement.ai",
  "firm-intake-matter-workspace": "https://firm-intake-matter-workspace.demo.tanglement.ai",
  "therapy-practice-claims-desk": "https://therapy-practice-claims-desk.demo.tanglement.ai",
- "trader-payout-release-incident-desk": "https://trader-payout-release-incident-desk.demo.tanglement.ai"
+ "trader-payout-release-incident-desk": "https://trader-payout-release-incident-desk.demo.tanglement.ai",
+ "transfers-serving-rollout-lab": "https://transfers-serving-rollout-lab-demo.tanglement.dev"
 }
