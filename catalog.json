@@ -5498,5 +5498,10 @@
     "name": "clinical-site-activation-ts",
     "tag": "A research study cannot enrol anyone until each site has a signed contract, an ethics (IRB) approval, trained staff and working equipment.",
     "url": "https://clinical-site-activation-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-media-deal-gateway",
+    "tag": "A small backend where ad inventory can be bought by a person or by an AI agent, and a booking is safe either way.",
+    "url": "https://agent-media-deal-gateway.demo.tanglement.ai"
   }
 ]

@@ -1078,5 +1078,6 @@
  "ledger-holds-settlement-core": "https://ledger-holds-settlement-core.demo.tanglement.ai",
  "release-pipeline-workbench": "https://release-pipeline-workbench.demo.tanglement.ai",
  "clinical-site-activation-ts": "https://clinical-site-activation-ts.demo.tanglement.ai",
- "consent-agent-gateway-desk": "https://consent-agent-gateway-desk.demo.tanglement.ai"
+ "consent-agent-gateway-desk": "https://consent-agent-gateway-desk.demo.tanglement.ai",
+ "agent-media-deal-gateway": "https://agent-media-deal-gateway.demo.tanglement.ai"
 }

@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1158](https://img.shields.io/badge/projects-1158-blueviolet)](#live-demos)
+[![Projects: 1159](https://img.shields.io/badge/projects-1159-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1096 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1097 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -172,7 +172,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1096 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1097 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1277,6 +1277,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1087 | **release-pipeline-workbench** | A workbench for the team that runs the delivery system other engineers ship through. It does three jobs: it shows where a CI/CD pipeline spends its time and what each change would save, it runs releases on a durable workflow engine that survives a dead worker, and it gives an engineer one page to start a release, approve it, and watch every zone roll out or roll back. | Go · UI | [open ↗](https://release-pipeline-workbench.demo.tanglement.ai) | [README](projects/release-pipeline-workbench/README.md) |
 | 1088 | **clinical-site-activation-ts** | A research study cannot enrol anyone until each site has a signed contract, an ethics (IRB) approval, trained staff and working equipment. | Python · UI | [open ↗](https://clinical-site-activation-ts.demo.tanglement.ai) | [README](projects/clinical-site-activation-ts/README.md) |
 | 1089 | **consent-agent-gateway-desk** | A consent platform exposed to AI agents: per-agent tokens and scopes, safety-annotated MCP tools, a GPC publish gate with rollback, and the Claude Code context, skill and hook a team shares. Ruby on Rails. | Ruby on Rails · UI · LLM | [open ↗](https://consent-agent-gateway-desk.demo.tanglement.ai) | [README](projects/consent-agent-gateway-desk/README.md) |
+| 1090 | **agent-media-deal-gateway** | A small backend where ad inventory can be bought by a person or by an AI agent, and a booking is safe either way. | Python · UI | [open ↗](https://agent-media-deal-gateway.demo.tanglement.ai) | [README](projects/agent-media-deal-gateway/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
