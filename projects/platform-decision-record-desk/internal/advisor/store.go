@@ -84,7 +84,7 @@ func (s *Store) Propose(p Proposal) (*Decision, error) {
 	s.seq++
 	d := &Decision{
 		ID: fmt.Sprintf("ADR-%03d", s.seq), ScenarioID: sc.ID, Title: sc.Title, Author: p.Author,
-		Weights: p.Weights, Chosen: p.Chosen, Override: p.Override, Exceptions: p.Exceptions, Analysis: an,
+		Weights: p.Weights, Chosen: p.Chosen, Override: p.Override, Exceptions: p.Exceptions, Analysis: an, Reviews: []Review{},
 	}
 	s.all = append(s.all, d)
 	refresh(d)
@@ -166,7 +166,7 @@ func refresh(d *Decision) {
 			changes++
 		}
 	}
-	d.Reasons = nil
+	d.Reasons = []string{}
 	for _, rk := range d.Analysis.Ranking {
 		if rk.Option.ID == d.Chosen && rk.Blocked {
 			d.Status = "rejected"

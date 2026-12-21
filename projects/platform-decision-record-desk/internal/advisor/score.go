@@ -56,7 +56,7 @@ func fieldValue(s Stack, f string) string {
 }
 
 func DriftOf(s Stack) []Drift {
-	var out []Drift
+	out := []Drift{}
 	for _, st := range Standards {
 		v := fieldValue(s, st.Field)
 		ok := false
@@ -110,7 +110,7 @@ func ValidateWeights(w map[string]int) error {
 }
 
 func Analyse(sc Scenario, w map[string]int) Analysis {
-	a := Analysis{}
+	a := Analysis{Flips: []Flip{}}
 	for _, v := range w {
 		a.WeightTotal += v
 	}

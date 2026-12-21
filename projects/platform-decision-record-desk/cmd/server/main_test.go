@@ -41,6 +41,9 @@ func TestEndToEnd(t *testing.T) {
 	if c := do(h, "POST", "/api/decisions/ADR-404/reviews", `{"reviewer":"bo","role":"architect","verdict":"approve"}`).Code; c != 404 {
 		t.Fatal(c)
 	}
+	if b := do(h, "GET", "/api/decisions", "").Body.String(); strings.Contains(b, `"reasons":null`) || strings.Contains(b, `"drift":null`) || strings.Contains(b, `"reviews":null`) {
+		t.Fatal("the page iterates these lists: they must be [] not null")
+	}
 	if !strings.Contains(do(h, "GET", "/api/decisions/ADR-001/adr.md", "").Body.String(), "# ADR-001") {
 		t.Fatal("adr")
 	}
