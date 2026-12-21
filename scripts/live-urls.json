@@ -1069,5 +1069,6 @@
  "payer-app-release-console": "https://payer-app-release-console-demo.tanglement.ai",
  "food-benefit-audit-ledger": "https://food-benefit-audit-ledger-demo.tanglement.ai",
  "chronic-care-agent-api": "https://chronic-care-agent-api.demo.tanglement.ai",
- "soil-survey-data-ops": "https://soil-survey-data-ops.demo.tanglement.ai"
+ "soil-survey-data-ops": "https://soil-survey-data-ops.demo.tanglement.ai",
+ "growth-reporting-hub": "https://growth-reporting-hub-demo.tanglement.ai"
 }
