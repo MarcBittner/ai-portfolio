@@ -118,6 +118,7 @@ DEMOS = {
     "postureline": generic_tryit(["Warehouse scan", "Exposure scan", "HIPAA crosswalk"], [["#findings", "#controls"]] * 3),
     "burnrate": generic_tryit(["Healthy traffic", "Fast burn: 8% errors", "Slow burn + summary"],
                               [["#avail", "#burn"], ["#avail", "#burn"], ["#out"]]),
+    "toolchain-sre-estate-desk": generic_tryit(["SEV2: Artifact pulls slow after storage tier migration", "Draft blameless postmortem"], [["#inc"], ["#pm"]]),
     "baseplate": generic_tryit(["Python API + Postgres", "Go batch worker", "Data-quality check"],
                                [["#files"], ["#files"], ["#dq"]]),
     "counsel": generic_tryit(["Net worth", "Unusual charges", "Guardrail: stock tip"], [["#result"]] * 3),
