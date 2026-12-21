@@ -25,6 +25,8 @@ redistribution program has to get right together:
 Everything is synthetic: the SKU catalogue, the four seeded health systems and the partner messages are invented. The
 state rule table is an illustrative demo dataset, not legal advice.
 
+**Live:** https://medication-donation-platform-demo.tanglement.dev
+
 ## Try it in three minutes
 
 Every button on the page calls the live Django API.

@@ -909,5 +909,6 @@
  "medallion-merge-sync-dashboard": "https://medallion-merge-sync-dashboard-demo.tanglement.dev",
  "healthcare-agent-engagement-desk": "https://healthcare-agent-engagement-desk-demo.tanglement.dev",
  "portfolio-calc-etl-console": "https://portfolio-calc-etl-console-demo.tanglement.dev",
- "retail-mart-dataops-desk": "https://retail-mart-dataops-desk-demo.tanglement.dev"
+ "retail-mart-dataops-desk": "https://retail-mart-dataops-desk-demo.tanglement.dev",
+ "medication-donation-platform": "https://medication-donation-platform-demo.tanglement.dev"
 }

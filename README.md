@@ -176,7 +176,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1136 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1137 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1323,6 +1323,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1128 | **healthcare-agent-engagement-desk** | A working session for a forward-deployed engineer taking an AI agent into a health system. | FastAPI · UI | [open ↗](https://healthcare-agent-engagement-desk-demo.tanglement.dev) | [README](projects/healthcare-agent-engagement-desk/README.md) |
 | 1129 | **[portfolio-calc-etl-console](https://portfolio-calc-etl-console-demo.tanglement.dev)** | A month-end portfolio rebalance as a configured ETL pipeline: bad feed rows are rejected by rule and a high reject rate halts the run, then a calculation engine produces capped target weights, trades, turnover and tracking error, proved by checks. | Python · FastAPI · SQLite | [open ↗](https://portfolio-calc-etl-console-demo.tanglement.dev) | [README](projects/portfolio-calc-etl-console/README.md) |
 | 1130 | **[retail-mart-dataops-desk](https://retail-mart-dataops-desk-demo.tanglement.dev)** | A retail shelf-intelligence platform's analytics desk: ingest Postgres, cloud-storage catalog, planogram feeds, Jira and web analytics into a warehouse, build dbt-style marts, trace inbound feeds and client extracts, run data-quality tests, enforce role-based access with PII masking, hold query cost under budget and serve governed metrics to AI and BI tools. | Python · FastAPI · SQLite | [open ↗](https://retail-mart-dataops-desk-demo.tanglement.dev) | [README](projects/retail-mart-dataops-desk/README.md) |
+| 1131 | **[medication-donation-platform](https://medication-donation-platform-demo.tanglement.dev)** | A donation management platform that lets health systems donate medications through one portal instead of email, with 50-state compliance rules, multi-state transfers, expiration tracking across 2,000 SKUs, pharmacist recertification and PHI-safe partner integrations. | Django · PostgreSQL · React · UI | [open ↗](https://medication-donation-platform-demo.tanglement.dev) | [README](projects/medication-donation-platform/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

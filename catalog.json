@@ -5693,5 +5693,10 @@
     "name": "retail-mart-dataops-desk",
     "tag": "A retail shelf-intelligence platform's analytics desk: ingest Postgres, cloud-storage catalog, planogram feeds, Jira and web analytics into a warehouse, build dbt-style marts, trace inbound feeds and client extracts, run data-quality tests, enforce role-based access with PII masking, hold query cost under budget and serve governed metrics to AI and BI tools.",
     "url": "https://retail-mart-dataops-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "medication-donation-platform",
+    "tag": "A donation management platform that lets health systems donate medications through one portal instead of email, with 50-state compliance rules, multi-state transfers, expiration tracking across 2,000 SKUs, pharmacist recertification and PHI-safe partner integrations.",
+    "url": "https://medication-donation-platform-demo.tanglement.dev"
   }
 ]
