@@ -1,0 +1,35 @@
+:root { font-family: system-ui, sans-serif; color: #1c2430; background: #f6f7f9; }
+body { margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+nav { display: flex; gap: 8px; margin: 18px 0; }
+nav button { background: #fff; color: #1c2430; border: 1px solid #c8ced8; }
+nav button.on { background: #1f4fd8; color: #fff; border-color: #1f4fd8; }
+button { background: #1f4fd8; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font-size: 14px; cursor: pointer; }
+button.small { padding: 4px 10px; background: #fff; color: #1f4fd8; border: 1px solid #1f4fd8; }
+button:disabled { opacity: .5; cursor: default; }
+.lead { max-width: 860px; line-height: 1.5; }
+.sub { color: #5b6573; font-size: 13px; }
+.row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+table { border-collapse: collapse; width: 100%; background: #fff; margin: 10px 0; }
+th, td { border: 1px solid #dde1e8; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+th { background: #eef1f6; }
+.ok { color: #0f7a3c; font-weight: 600; } .bad { color: #b3261e; font-weight: 600; }
+.tag { padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #eef1f6; }
+.tag.live { background: #dff3e6; color: #0f5a2d; } .tag.off { background: #fdecc8; color: #7a4b00; } .tag.bad { background: #fde1df; }
+.busy { color: #1f4fd8; }
+.big { font-size: 20px; }
+textarea { width: 100%; box-sizing: border-box; padding: 8px; font: inherit; border: 1px solid #c8ced8; border-radius: 6px; }
+select { padding: 7px; }
+.steps { padding-left: 20px; } .steps li { margin-bottom: 14px; }
+.stephead { display: flex; gap: 12px; align-items: baseline; }
+pre { background: #fff; border: 1px solid #dde1e8; border-radius: 6px; padding: 8px; white-space: pre-wrap; margin: 6px 0; font-size: 13px; }
+.arrow code { background: #e8eefc; padding: 2px 6px; border-radius: 4px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+.chat { background: #fff; border: 1px solid #dde1e8; border-radius: 6px; padding: 10px; min-height: 140px; margin-bottom: 8px; }
+.chat p { margin: 6px 0; font-size: 14px; } .chat .coach { color: #1f4fd8; }
+aside { background: #fff; border: 1px solid #dde1e8; border-radius: 6px; padding: 12px; }
+aside h3, aside h4 { margin: 8px 0 4px; }
+.meter { height: 10px; background: #e5e8ee; border-radius: 5px; overflow: hidden; } .meter div { height: 100%; background: #1f4fd8; }
+.kept, .mem { font-size: 13px; margin: 4px 0; }
