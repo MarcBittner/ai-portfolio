@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hospital operations assistant workbench</title>
+<style>body{font:15px system-ui;max-width:980px;margin:1.5rem auto;padding:0 1rem;color:#1b2430}h1{font-size:1.4rem}h2{font-size:1.05rem;margin-top:1.6rem}
+button{padding:.35rem .7rem;margin:.15rem;cursor:pointer}textarea,input{font:inherit;width:100%;box-sizing:border-box;padding:.4rem}
+.card{border:1px solid #cfd6df;border-radius:6px;padding:.7rem;margin:.5rem 0}.ok{color:#0a7a3d}.fail{color:#b3261e}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e7ec;padding:.3rem;text-align:left}
+.pill{display:inline-block;padding:.05rem .5rem;border-radius:10px;background:#e8eef6}</style></head><body>
+<h1>Hospital operations assistant workbench</h1>
+<p>Staff send a plain request ("P-101 is medically cleared but nothing is arranged"). The assistant picks a workflow, walks it step by step through typed tools (patient census, payer authorization, skilled-nursing beds, transport, clinic slots, OR blocks), and either resolves the request or escalates to a person. All patients and figures are made up.</p>
+<h2>1. Try a request</h2>
+<div id="cases"></div>
+<textarea id="text" rows="2" placeholder="Type a request, or press a sample above"></textarea>
+<label>Rules: <select id="ver"><option value="v2">v2 (tuned)</option><option value="v1">v1 (first release)</option></select></label>
+<button id="go">Run assistant</button>
+<div id="out"></div>
+<h2>2. A/B regression: v1 rules vs tuned v2 on 12 labelled requests</h2>
+<button id="ev">Run regression</button><div id="evout"></div>
+<h2>3. Monitoring: requests the assistant could not place</h2>
+<button id="mon">Refresh</button><div id="monout"></div>
+<h2>4. Conversation logic, generated from the workflow definitions</h2>
+<button id="doc">Show document</button><pre id="docout"></pre>
+<script>
+const $=id=>document.getElementById(id),j=(u,o)=>fetch(u,o).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+j("/api/cases").then(cs=>{$("cases").innerHTML=cs.map(c=>`<button data-t="${esc(c.text)}" data-p="${c.patient}">${c.id}</button>`).join("");
+ $("cases").onclick=e=>{if(e.target.dataset.t!==undefined){$("text").value=e.target.dataset.t;run(e.target.dataset.p)}}});
+async function run(p){const r=await j("/api/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({text:$("text").value,version:$("ver").value,patient:p||""})});
+ if(r.detail){$("out").textContent="Rejected: "+JSON.stringify(r.detail);return}
+ $("out").innerHTML=`<div class="card"><b>Intent:</b> ${r.intent} &nbsp; <b>Outcome:</b> <span class="pill">${r.outcome}</span>
+ <table>${r.trace.map(t=>`<tr><td>${t.state}</td><td>${t.tool||""}</td><td class="${t.result=="ok"?"ok":"fail"}">${t.result}</td><td>${esc(t.note)}</td></tr>`).join("")}</table>
+ ${r.actions.length?"<p><b>Actions:</b> "+r.actions.map(esc).join(", ")+"</p>":""}
+ <p><b>Summary:</b> ${esc(r.summary.text)}<br><small>${r.summary.used_model_text?"worded by model":"code's own wording used"}: ${esc(r.summary.model.label)}</small></p></div>`}
+$("go").onclick=()=>run("");
+$("ev").onclick=async()=>{const r=await j("/api/eval");const row=v=>`<tr><td>${v.version}</td><td>${(v.intent_acc*100).toFixed(0)}%</td><td>${(v.outcome_acc*100).toFixed(0)}%</td><td>${(v.fallback_rate*100).toFixed(0)}%</td></tr>`;
+ $("evout").innerHTML=`<table><tr><th>rules</th><th>intent correct</th><th>outcome correct</th><th>wrongly sent to fallback</th></tr>${row(r.v1)}${row(r.v2)}</table>
+ <p>Fixed by v2: ${r.fixed.join(", ")||"none"}. New regressions: ${r.regressions.join(", ")||"none"}.</p>
+ <details><summary>v1 misses</summary><table>${r.v1.misses.map(m=>`<tr><td>${m.id}</td><td>${esc(m.text)}</td><td>got ${m.got_intent}/${m.got_outcome}</td></tr>`).join("")}</table></details>`};
+$("mon").onclick=async()=>{const m=await j("/api/monitor");$("monout").innerHTML=`<p>${m.runs} runs; outcomes ${esc(JSON.stringify(m.by_outcome))}</p><ul>${m.fallbacks.map(f=>`<li>${esc(f.text)} <small>(${f.version})</small></li>`).join("")}</ul>`};
+$("doc").onclick=async()=>{$("docout").textContent=await (await fetch("/api/doc")).text()};
+</script></body></html>
