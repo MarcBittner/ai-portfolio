@@ -5603,5 +5603,10 @@
     "name": "donation-match-desk-ts",
     "tag": "Surplus goods leave a brand's warehouse and have to land with a charity that can take them: the right kind of goods, close enough to arrive before they expire, with cold storage if needed, and in good standing.",
     "url": "https://donation-match-desk-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "live-migration-regression-lab",
+    "tag": "Live VM migration breaks in two ways: a rare kernel race corrupts memory, or the downtime tail breaks the limit. This lab searches every ordering of the race, runs a kernel-build matrix, attributes tail latency to a code path and writes the design note.",
+    "url": "https://live-migration-regression-lab-demo.tanglement.dev"
   }
 ]
