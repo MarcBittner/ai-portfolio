@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Managed service fleet desk</title>
+<style>
+:root{--bg:#0f1419;--card:#18202a;--line:#2a3644;--tx:#e6edf3;--mut:#8b9bab;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:13px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.sub,.mut{color:var(--mut)}.sub{margin-bottom:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+button{background:#21303f;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}button:hover{border-color:var(--acc)}
+button.primary{background:#1f6feb;border-color:#1f6feb}button.sel{border-color:var(--acc);background:#16324f}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%}td,th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top;overflow-wrap:anywhere}
+.finding{border-left:3px solid var(--bad);padding:4px 8px;margin:4px 0}.finding b{font:12px ui-monospace,monospace}
+.good{color:var(--ok)}.badc{color:var(--bad)}.blk{border:1px solid var(--bad);border-radius:6px;padding:6px 8px;margin:6px 0}.pass{border:1px solid var(--ok);border-radius:6px;padding:6px 8px;margin:6px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;padding:8px;border-radius:6px;margin:6px 0;max-height:300px;overflow:auto;font-size:12px}
+</style></head><body><main>
+<h1>Managed service fleet desk</h1>
+<div class="sub">Take an open-source component (PostgreSQL, Kafka, Valkey, ClickHouse) and offer it to product teams as a simple managed service on a fleet of three Kubernetes clusters. Rules decide what is allowed; nothing touches a real cluster. Synthetic fleet.</div>
+
+<div class="card"><h2>1. Offer an open-source component as a managed service</h2>
+<div class="row" id="samples"></div>
+<div id="req" class="mut"></div>
+<div class="row"><button class="primary" id="check">Check against platform standards</button><button id="fix">Apply platform defaults and render files</button></div>
+<div id="out1"></div></div>
+
+<div class="card"><h2>2. Standards across every team's services</h2>
+<div class="row"><button class="primary" id="audit">Audit all 5 services</button><span id="adopts"></span></div>
+<div id="out2"></div></div>
+
+<div class="card"><h2>3. Roll a Kubernetes version across the fleet</h2>
+<div class="row" id="clusters"></div>
+<div class="row"><label><input type="checkbox" id="adoptall"> the standards from step 2 are adopted first</label></div>
+<div id="out3"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let C,cur,adopt=new Set();
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+function showReq(){const r=cur;$('req').innerHTML=`<table><tr><th>name</th><th>team</th><th>component</th><th>plan</th><th>version</th><th>replicas</th><th>cluster</th><th>backups</th><th>TLS</th><th>public</th></tr><tr><td>${r.name}</td><td>${r.team}</td><td>${C.components[r.component].label}</td><td>${r.plan}</td><td>${r.version}</td><td>${r.replicas}</td><td>${r.cluster}</td><td>${r.backups}</td><td>${r.tls}</td><td>${r.public}</td></tr></table>`}
+function findings(f){return f.length?f.map(x=>`<div class="finding"><b>${x.id} ${esc(x.name)}</b>: ${esc(x.message)}<br><span class="mut">Fix: ${esc(x.fix)}</span></div>`).join(''):'<div class="pass good">Meets every platform standard.</div>'}
+async function init(){C=await (await fetch('/api/catalog')).json();
+ $('samples').innerHTML=Object.keys(C.samples).map(k=>`<button data-k="${k}">${k} (${C.components[C.samples[k].component].label})</button>`).join('');
+ document.querySelectorAll('#samples button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+ $('adopts').innerHTML=C.standards.map(s=>`<label title="${esc(s.fix)}"><input type="checkbox" class="ad" value="${s.id}"> ${s.id} ${esc(s.name)}</label> `).join('');
+ $('clusters').innerHTML=C.clusters.map(c=>`<button data-c="${c.name}" data-t="${c.next}">${c.name}: ${c.k8s} to ${c.next} <span class="mut">(${c.nodes} nodes, ${c.free_cpu} CPU free)</span></button>`).join('')+`<button data-c="region-a-prod" data-t="1.31">region-a-prod: 1.29 to 1.31 (skips a version)</button>`;
+ document.querySelectorAll('#clusters button').forEach(b=>b.onclick=()=>up(b.dataset.c,b.dataset.t));
+ pick('orders-db')}
+function pick(k){cur=C.samples[k];document.querySelectorAll('#samples button').forEach(b=>b.classList.toggle('sel',b.dataset.k==k));showReq();$('out1').innerHTML=''}
+$('check').onclick=async()=>{const r=await post('/api/check',cur);$('out1').innerHTML=findings(r.findings)+`<div class="mut">Monthly cost as asked: $${r.price.total.toLocaleString()} (compute $${r.price.compute}, storage $${r.price.storage}, backup $${r.price.backup}). Best-fit cluster for this size: ${r.suggested_cluster||'none has room'}.</div>`};
+$('fix').onclick=async()=>{const r=await post('/api/fix',cur);cur=r.request;showReq();$('out1').innerHTML=findings(r.findings)+`<div class="mut">Monthly cost with defaults: $${r.price.total.toLocaleString()}</div><pre>${esc(r.manifests)}</pre>`};
+$('audit').onclick=async()=>{adopt=new Set([...document.querySelectorAll('.ad:checked')].map(x=>x.value));const a=await post('/api/audit',{adopt:[...adopt]});
+ $('out2').innerHTML=`<div>Conformance <b class="${a.conformance_pct==100?'good':'badc'}">${a.conformance_pct}%</b>; ${a.clean} of ${a.rows.length} services clean.</div><table><tr><th>service</th><th>team</th>${a.standards.map(s=>`<th title="${esc(s.name)}">${s.id}</th>`).join('')}</tr>${a.rows.map(r=>`<tr><td>${r.name}</td><td>${r.team}</td>${a.standards.map(s=>`<td class="${r.cells[s.id]?'good':'badc'}">${r.cells[s.id]?'ok':'FAIL'}</td>`).join('')}</tr>`).join('')}</table><div class="mut">Tick standards above to adopt their defaults for every team, then audit again.</div>`};
+async function up(c,t){const p=await post('/api/upgrade',{cluster:c,target:t,adopt:$('adoptall').checked?C.standards.map(s=>s.id):[]});
+ $('out3').innerHTML=`<div class="${p.blocked?'blk':'pass'}"><b>${p.cluster} ${p.from} to ${p.to}: ${p.blocked?'BLOCKED':'safe to roll'}</b>${p.blocked?'<ul>'+p.blocks.map(b=>`<li>${esc(b)}</li>`).join('')+'</ul>':'<ol>'+p.steps.map(s=>`<li>${esc(s)}</li>`).join('')+'</ol>'}</div><div class="mut">Managed services on this cluster: ${p.services.join(', ')||'none'}</div>`}
+init();
+</script></body></html>
