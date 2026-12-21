@@ -15,7 +15,7 @@ CREATE TABLE entry (
   txn_id BIGINT NOT NULL REFERENCES txn (id),
   account VARCHAR(64) NOT NULL REFERENCES account (code),
   amount_minor BIGINT NOT NULL CHECK (amount_minor <> 0),
-  currency CHAR(3) NOT NULL DEFAULT 'USD'
+  currency CHAR(3) DEFAULT 'USD' NOT NULL
 );
 CREATE INDEX entry_txn ON entry (txn_id);
 CREATE INDEX entry_account ON entry (account);
