@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wellness launch decision desk</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f6f4ef;color:#222}
+main{max-width:900px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}.sub{color:#555;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+button.card{text-align:left;background:#fff;border:2px solid #ddd;border-radius:10px;padding:12px;cursor:pointer;font:inherit}
+button.card[aria-pressed=true]{border-color:#3b6e4f}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:13px;color:#fff}
+.ship{background:#3b6e4f}.iterate{background:#b7791f}.hold{background:#b03a2e}
+section{background:#fff;border-radius:10px;padding:14px;margin-top:14px}
+table{border-collapse:collapse}td,th{padding:4px 12px 4px 0;text-align:left}
+label{display:block}ul{padding-left:20px}
+</style></head><body><main>
+<h1>Wellness launch decision desk</h1>
+<p class="sub">Four candidate features for a self-care and game app. Each has an A/B read-out; rules decide ship, iterate or hold, and a launch checklist gates the rollout. Synthetic data.</p>
+<div id="cards" class="grid"></div>
+<section id="detail" hidden aria-live="polite"></section>
+<section><strong>Rules</strong> <span id="rules"></span></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const pct=x=>(x*100).toFixed(1)+"%";
+let LABELS={},current=null;
+async function load(){
+  const r=await (await fetch("/api/features")).json();
+  LABELS=Object.fromEntries(r.checklist.map(c=>[c.key,c.label]));
+  $("#rules").textContent=`Ship needs a significant lift (p < ${r.rules.alpha}), at least ${r.rules.min_per_arm} users per arm, opt-outs rising under ${r.rules.optout_guardrail_points} points, and feedback that agrees.`;
+  $("#cards").innerHTML=r.features.map(f=>`<button class="card" data-id="${f.id}" aria-pressed="false"><strong>${f.id} ${f.name}</strong><br><span class="tag ${f.verdict}">${f.verdict}</span><br><small>${f.idea}</small></button>`).join("");
+  document.querySelectorAll(".card").forEach(b=>b.onclick=()=>open(b.dataset.id));
+}
+async function open(id){
+  document.querySelectorAll(".card").forEach(b=>b.setAttribute("aria-pressed",b.dataset.id===id));
+  current=id;
+  render(await (await fetch("/api/features/"+id)).json());
+}
+async function tick(key,done){
+  render(await (await fetch(`/api/features/${current}/checklist/${key}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({done})})).json());
+}
+function render(f){
+  const r=f.readout,d=$("#detail");d.hidden=false;
+  d.innerHTML=`<h2>${f.id} ${f.name} <span class="tag ${f.verdict}">${f.verdict}</span></h2>
+  <table><tr><th>${f.primary}</th><th>control</th><th>variant</th></tr>
+  <tr><td>rate</td><td>${pct(r.control_rate)}</td><td>${pct(r.variant_rate)}</td></tr>
+  <tr><td>opted out</td><td>${pct(r.optout_control)}</td><td>${pct(r.optout_variant)}</td></tr></table>
+  <p>Lift ${r.lift_points} points, p = ${r.p_value}. Negative feedback ${Math.round(f.negative_feedback*100)}%.</p>
+  <ul>${f.reasons.map(x=>`<li>${x}</li>`).join("")}</ul>
+  <h3>Launch checklist</h3>${Object.entries(f.checklist).map(([k,v])=>`<label><input type="checkbox" data-k="${k}" ${v?"checked":""}> ${LABELS[k]}</label>`).join("")}
+  <h3>Rollout</h3><ol id="roll">${f.rollout.map(s=>`<li><b>${s.stage}</b> ${s.percent}%: ${s.gate}</li>`).join("")}</ol>
+  <p><small>Ticking a box re-runs the rules on your what-if; nothing is saved.</small></p>`;
+  d.querySelectorAll("input").forEach(i=>i.onchange=()=>tick(i.dataset.k,i.checked));
+}
+load();
+</script></body></html>
