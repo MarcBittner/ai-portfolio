@@ -89,3 +89,14 @@ def test_health_index_and_unknown_session():
     assert "Home procedure guidance relay" in c.get("/").text
     assert c.get("/api/sessions/nope/verify").status_code == 404
     assert c.post("/api/sessions/nope/tokens/clinician").status_code == 404
+
+
+def test_replay_survives_a_tampered_log():
+    sid, tok = new_session()
+    with c.websocket_connect(f"/ws/{sid}?token={tok('clinician')}") as clin:
+        clin.receive_json()
+        clin.send_json({"type": "step", "n": 2})
+        clin.receive_json()
+    c.post(f"/api/sessions/{sid}/demo-tamper/2")
+    r = c.get(f"/api/sessions/{sid}/replay")
+    assert r.status_code == 200 and r.json()["chain"]["ok"] is False

@@ -89,7 +89,7 @@ def replay(sid: str):
         if e["outcome"] != "ok":
             state["refused"] += 1
         elif e["kind"] == "step":
-            state["step"] = e["payload"]["n"]
+            state["step"] = e["payload"].get("n", state["step"])
         elif e["kind"] == "guidance":
             state["guidance"] += 1
         elif e["kind"] == "telemetry":
