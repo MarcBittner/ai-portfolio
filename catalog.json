@@ -5618,5 +5618,10 @@
     "name": "collector-vehicle-quote-to-purchase",
     "tag": "A customer-facing collector-vehicle insurance quote, application and purchase flow in Next.js, React and TypeScript over REST and GraphQL, with OIDC sign-in, a CSRF-protected purchase, and the engineering manager's side of the same service: a change-readiness gate and a team-health and quarterly capacity plan.",
     "url": "https://collector-vehicle-quote-to-purchase-demo.tanglement.ai"
+  },
+  {
+    "name": "regulated-release-pipeline-desk",
+    "tag": "How a change reaches production in a healthcare-regulated AWS estate: compliance checks (HIPAA, SOC 2, ISO) inside the pipeline that block a bad change, Terraform drift, and blue-green or canary rollout with automatic rollback.",
+    "url": "https://regulated-release-pipeline-desk-demo.tanglement.dev"
   }
 ]

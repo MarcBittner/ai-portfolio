@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Regulated release pipeline: drift, compliance gates, safe rollout</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0 0 8px}
+.lead{color:#444;margin:0 0 16px}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:16px;margin:16px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2c5fd1;background:#2c5fd1;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2c5fd1}
+label{display:block;margin:2px 0}
+pre{background:#101418;color:#d8e1ea;padding:10px;border-radius:6px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.f{border-left:4px solid #999;padding:6px 10px;margin:8px 0;background:#fafafa}
+.f.high{border-color:#c0392b}.f.medium{border-color:#d68910}.f.low{border-color:#2e86c1}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}
+.bar{height:14px;background:#e3e6ea;border-radius:7px;overflow:hidden;width:240px}.bar i{display:block;height:100%;background:#2e9d5b}
+.ok{color:#1e8449}.no{color:#c0392b;font-weight:600}
+.pill{padding:1px 8px;border-radius:10px;font-size:13px;color:#fff}.pill.promoted{background:#1e8449}.pill.rolled-back{background:#c0392b}
+small{color:#555}
+</style></head><body><main>
+<h1>A release pipeline for a regulated AWS estate</h1>
+<p class="lead">Three things an infrastructure team in a HIPAA, SOC 2 and ISO environment runs every day: do security and compliance checks run inside the CI/CD pipeline and block a bad change, does what is running in AWS still match the reviewed Terraform, and can a new version go live in blue-green or canary steps and come back by itself. First, the pipeline; then (the older two questions)  does what is running in AWS still match the reviewed Terraform? Second: can a new version go live with blue-green or canary steps, and come back by itself when it misbehaves? All data is simulated and nothing touches a real account.</p>
+
+<section id="s0"><h2>1. Compliance checks in the pipeline</h2>
+<p><small>Six checks run on every change before any environment is touched. Pick what is wrong with the change, then run the pipeline.</small></p>
+<div class="row"><b>Change</b> <span id="pscen"></span></div>
+<button id="runpipe">Run pipeline</button>
+<div id="pipeout"></div></section>
+
+<section id="s1"><h2>2. Drift against Terraform state</h2>
+<p><small>Six resources are managed in four modules. Choose which hand edits happened in the console, then run the check.</small></p>
+<div id="inj"></div>
+<button id="rundrift">Run drift check</button>
+<div id="driftout"></div></section>
+
+<section id="s2"><h2>3. Deploy with blue-green or canary, with automatic rollback</h2>
+<p><small>Pick how the new version goes live and what is wrong with it. The gate compares the new version with the old one at every step.</small></p>
+<div class="row"><b>Strategy</b> <span id="strat"></span></div>
+<div class="row"><b>Release</b> <span id="scen"></span></div>
+<button id="runroll">Run release</button>
+<div id="rollout"></div></section>
+
+<section><h2>Try this (3 minutes)</h2><ol>
+<li>Choose <b>Terraform makes the patient database public</b> and press <b>Run pipeline</b>: the change is blocked, with the HIPAA, SOC 2 and ISO controls it breaks and the fix. Choose <b>Clean change</b> and it passes.</li>
+<li>Press <b>Run drift check</b>: four findings, the SSH one first.</li>
+<li>Untick all boxes and run again: a clean plan.</li>
+<li>Choose <b>Canary</b> and <b>Error spike appears at 25% traffic</b>, press <b>Run release</b>: it stops at 25% and returns traffic by itself.</li>
+<li>Choose <b>Blue-green</b> with the same release and compare how many users were exposed.</li></ol></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let strategy='canary',scenario='clean',pscenario='public-db';
+async function j(u,b){const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});return r.json()}
+function radios(el,name,opts,cur,set){el.innerHTML=Object.entries(opts).map(([k,v])=>`<label><input type="radio" name="${name}" value="${k}" ${k===cur?'checked':''}> ${esc(v)}</label>`).join('');el.querySelectorAll('input').forEach(i=>i.onchange=()=>set(i.value))}
+(async()=>{const e=await j('/api/estate');
+$('inj').innerHTML=e.injections.map(i=>`<label><input type="checkbox" class="inj" value="${i.id}" checked> ${esc(i.label)} <small>(${i.severity})</small></label>`).join('');
+radios($('strat'),'strat',e.strategies,strategy,v=>strategy=v);radios($('scen'),'scen',e.scenarios,scenario,v=>scenario=v);radios($('pscen'),'pscen',e.pipeline_scenarios,pscenario,v=>pscenario=v);})();
+$('runpipe').onclick=async()=>{const r=await j('/api/pipeline',{scenario:pscenario});
+$('pipeout').innerHTML=`<p><span class="pill ${r.blocked?'rolled-back':'promoted'}">${r.blocked?'BLOCKED':'PASSED'}</span> ${esc(r.label)}<br>${esc(r.decision)}</p>`+r.stages.map(s=>`<div class="f ${s.ok?'':'high'}"><span class="${s.ok?'ok':'no'}">${s.ok?'pass':'FAIL'}</span> ${esc(s.name)} <small>(${esc(s.tool)})</small><br>${esc(s.detail)}<br><small>Controls: ${s.controls.map(esc).join('; ')}</small>${s.fix?`<br><b>Fix:</b> ${esc(s.fix)}`:''}</div>`).join('')+`<small>${esc(r.evidence.records_kept)}.</small><h2>Pipeline definition</h2><pre>${esc(r.workflow)}</pre>`};
+$('rundrift').onclick=async()=>{const active=[...document.querySelectorAll('.inj:checked')].map(i=>i.value);const d=await j('/api/drift',{active});
+$('driftout').innerHTML=`<p>${d.resources} resources checked, ${d.managed} managed in state. <b>${d.clean?'No drift':d.findings.length+' finding'+(d.findings.length>1?'s':'')}</b></p>`+d.findings.map(f=>`<div class="f ${f.severity}"><b>${f.severity.toUpperCase()}</b> ${esc(f.addr)}<br>${esc(f.why)}<br><small>Action: ${f.action==='apply'?'apply to revert':f.action==='import'?'import into state':'codify in the module'}</small></div>`).join('')+`<pre>${esc(d.plan)}</pre>`};
+$('runroll').onclick=async()=>{const r=await j('/api/rollout',{strategy,scenario});
+const rows=r.timeline.map(t=>{const g=t.gate;const checks=g?g.checks.map(c=>`<div><span class="${c.ok?'ok':'no'}">${c.ok?'pass':'FAIL'}</span> ${esc(c.name)} <small>${esc(c.detail)}</small></div>`).join(''):'';
+return `<div class="f"><div class="row"><b>minute ${t.minute}</b><div class="bar"><i style="width:${t.green_share}%"></i></div>${t.green_share}% on new version</div>${esc(t.event)}${checks}${g&&g.note?`<small>${esc(g.note)}</small>`:''}</div>`}).join('');
+$('rollout').innerHTML=`<p><span class="pill ${r.outcome}">${r.outcome==='promoted'?'PROMOTED':'ROLLED BACK AUTOMATICALLY'}</span> ${esc(r.label)}${r.blast_radius_pct!=null?`<br>Users exposed to the bad version: ${r.exposed_requests} requests (${r.blast_radius_pct}% of traffic), ${r.failed_requests} failed.`:''}</p>${r.warning?`<p class="no">${esc(r.warning)}</p>`:''}${rows}<h2>Runbook</h2><ul>${r.runbook.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><h2>${r.strategy==='canary'?'Argo Rollouts':'Terraform'} definition</h2><pre>${esc(r.manifest)}</pre>`};
+</script></body></html>
