@@ -9,7 +9,7 @@
 [![Projects: 1058](https://img.shields.io/badge/projects-1058-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1042 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1043 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1042 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1043 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1221,6 +1221,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1033 | **cross-chain-message-relay** | A message sent on one chain must execute on another exactly once. Seven runnable cases show retries, a relayer crash, replay and forgery, validators down, and a reorg that makes a message executed too early untrue. | Go · UI | [open ↗](https://cross-chain-message-relay-demo.tanglement.ai) | [README](projects/cross-chain-message-relay/README.md) |
 | 1034 | **cross-border-order-sync-dlq-desk** | Orders from an online store must be booked with carriers that time out, overload and reject bad customs data: idempotency keys, backoff retries, a dead-letter queue with replay, and tracking events that arrive out of order. | Node · UI | [open ↗](https://cross-border-order-sync-dlq-desk-demo.tanglement.ai) | [README](projects/cross-border-order-sync-dlq-desk/README.md) |
 | 1035 | **[hospital-ops-assistant-workbench](https://hospital-ops-assistant-workbench-demo.tanglement.ai)** | Choose which hospital workflow the connected systems can run, run referral scheduling as a state machine where code owns every step and a model only labels unclear replies, then tune it with a regression and A/B suite. | FastAPI · UI · LLM | [open ↗](https://hospital-ops-assistant-workbench-demo.tanglement.ai) | [README](projects/hospital-ops-assistant-workbench/README.md) |
+| 1036 | **stream-lake-ingest-quality-desk** | A data-platform team's daily problem in one page: events from a messaging product arrive on a partitioned stream, a consumer group lands them in a data lake, and the platform has to keep the lake correct and the lag inside its target while workers fail. | FastAPI · UI | [open ↗](https://stream-lake-ingest-quality-desk-demo.tanglement.ai) | [README](projects/stream-lake-ingest-quality-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

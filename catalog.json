@@ -5248,5 +5248,10 @@
     "name": "payments-slo-iac-postmortem-desk",
     "tag": "Keep card payments up on Google Cloud: SLOs with multi-window burn-rate alerts, Terraform for the monitoring that enforces them with drift plans, and blameless post-mortems drafted from incident timelines.",
     "url": "https://payments-slo-iac-postmortem-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "stream-lake-ingest-quality-desk",
+    "tag": "A data-platform team's daily problem in one page: events from a messaging product arrive on a partitioned stream, a consumer group lands them in a data lake, and the platform has to keep the lake correct and the lag inside its target while workers fail.",
+    "url": "https://stream-lake-ingest-quality-desk-demo.tanglement.ai"
   }
 ]
