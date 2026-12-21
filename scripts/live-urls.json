@@ -923,5 +923,6 @@
  "sleep-clinic-patient-portal": "https://sleep-clinic-patient-portal-demo.tanglement.ai",
  "approval-flow-graph-bridge": "https://approval-flow-graph-bridge-demo.tanglement.dev",
  "donation-match-desk-ts": "https://donation-match-desk-ts.demo.tanglement.ai",
- "live-migration-regression-lab": "https://live-migration-regression-lab-demo.tanglement.dev"
+ "live-migration-regression-lab": "https://live-migration-regression-lab-demo.tanglement.dev",
+ "practitioner-problem-to-launch-desk": "https://practitioner-problem-to-launch-desk-demo.tanglement.dev"
 }
