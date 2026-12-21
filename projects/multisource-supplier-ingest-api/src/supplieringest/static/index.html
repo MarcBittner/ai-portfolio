@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-source supplier ingest API</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{margin:0 0 16px;color:#444}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:14px 16px;margin:0 0 14px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fc7;background:#2b5fc7;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fc7}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e8ec;padding:4px 6px;text-align:left;vertical-align:top}
+.ok{color:#18794e;font-weight:600}.bad{color:#b42318;font-weight:600}
+code{background:#eef0f3;padding:1px 4px;border-radius:4px}
+input{font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;min-width:260px}
+.bar{display:inline-block;height:10px;background:#2b5fc7;border-radius:3px;vertical-align:middle}
+</style></head><body><main>
+<h1>Multi-source supplier ingest API</h1>
+<p class="lead">Supplier data arrives from several enterprise sources in different shapes: ERP CSV exports, supplier-portal JSON, EDI flat files. Each source gets its own adapter, every row is checked, clean rows go through a partitioned log into a tenant-scoped store, and a crash mid-batch replays without a duplicate. All suppliers, plants and parts are made up.</p>
+
+<section id="s1"><h2>1. Incoming feeds (one adapter per source shape)</h2>
+<div id="feeds"></div><div id="report"></div></section>
+
+<section id="s2"><h2>2. Publish to the partitioned log, then consume into the index</h2>
+<div class="row"><button id="pub" class="alt" disabled>Publish clean rows to the log</button>
+<button id="crash" class="alt">Consume, crash after 100 rows</button>
+<button id="cons">Consume all (replay from last commit)</button>
+<button id="rst" class="alt">Reset</button></div>
+<div id="msg" aria-live="polite"></div><div id="log"></div></section>
+
+<section id="s3"><h2>3. Query the store (scoped to one tenant)</h2>
+<div class="row"><input id="q" placeholder="a supplier name part, or a part number like PN-1100" value="alder"><select id="tn"><option>northwind-med</option><option>tidewater-auto</option></select><button id="go">Search</button></div>
+<div id="hits"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let cur=null;
+const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadFeeds(){const fs=await j('/api/feeds');$('feeds').innerHTML=fs.map(f=>`<div class="row"><button data-f="${f.id}">Validate</button><b>${esc(f.title)}</b> <span>${f.rows} rows · ${f.format.toUpperCase()} · tenant <code>${esc(f.tenant)}</code></span></div>`).join('');
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>val(b.dataset.f))}
+async function val(id){cur=id;const r=await j(`/api/feeds/${id}/validate`,{method:'POST'});
+ const ok=r.verdict==='accept';$('pub').disabled=!ok;
+ $('report').innerHTML=`<p>Verdict: <span class="${ok?'ok':'bad'}" id="verdict">${ok?'ACCEPT':'QUARANTINE'}</span> — ${r.bad_rows} of ${r.rows} rows bad (${(r.bad_rate*100).toFixed(1)}%, limit ${(r.threshold*100).toFixed(0)}%).
+ It would add <b>${r.new_records}</b> new records; <b>${r.already_known}</b> are already held (added value ${(r.added_value*100).toFixed(0)}%).</p>
+ <table><tr><th>Rule</th><th>Rows</th><th>Example</th></tr>${r.rules.map(x=>`<tr><td>${esc(x.text)}</td><td class="${x.count?'bad':''}">${x.count}</td><td><code>${x.samples[0]?esc(JSON.stringify(x.samples[0])):'—'}</code></td></tr>`).join('')}</table>`;
+ $('msg').textContent=''}
+$('pub').onclick=async()=>{try{const r=await j(`/api/feeds/${cur}/publish`,{method:'POST'});$('msg').textContent=`Published ${r.published} rows. Consumer lag ${r.lag.reduce((a,b)=>a+b,0)}.`}catch(e){$('msg').textContent=e.message}refresh()};
+async function consume(body){const r=await j('/api/consume',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ $('msg').textContent=r.crashed?`Consumer crashed after ${r.handled} rows, before committing. Press consume again to replay: ${r.index.duplicate_writes} duplicate writes so far are ignored by the index.`:`Consumed ${r.handled} rows. Duplicate writes ignored by the index: ${r.index.duplicate_writes}.`;refresh()}
+$('crash').onclick=()=>consume({crash_after:100});$('cons').onclick=()=>consume({});
+$('rst').onclick=async()=>{await j('/api/reset',{method:'POST'});$('report').innerHTML='';$('hits').innerHTML='';$('msg').textContent='Reset.';$('pub').disabled=true;loadFeeds();refresh()};
+async function refresh(){const l=await j('/api/log');const mx=Math.max(1,...l.partitions.map(p=>p.records));
+ $('log').innerHTML=`<table><tr><th>Partition</th><th>Records</th><th>Committed offset</th><th>Lag</th></tr>${l.partitions.map(p=>`<tr><td>${p.partition}</td><td><span class="bar" style="width:${Math.round(p.records/mx*160)}px"></span> ${p.records}</td><td>${p.committed}</td><td class="${p.lag?'bad':'ok'}">${p.lag}</td></tr>`).join('')}</table>
+ <p>Index: ${l.index.documents} records (${Object.entries(l.index.tenants).map(([k,v])=>k+': '+v).join(', ')}), ${l.index.duplicate_writes} duplicate writes ignored.</p>`}
+async function search(){const r=await j('/api/search?tenant='+$('tn').value+'&q='+encodeURIComponent($('q').value));
+ $('hits').innerHTML=`<p>${r.total||0} matching records${r.pivot&&r.pivot.length?`; ${r.kind==='part'?(r.single_source?'SINGLE SOURCE, suppliers':'suppliers of this part'):'other suppliers of the same parts'}: ${r.pivot.slice(0,8).map(d=>`<code>${esc(d)}</code>`).join(' ')}`:''}</p>
+ <table><tr><th>Supplier</th><th>Site</th><th>Country</th><th>Part</th><th>Lead days</th><th>Reported</th></tr>${(r.hits||[]).slice(0,10).map(h=>`<tr><td>${esc(h.supplier)}</td><td>${esc(h.site)}</td><td>${esc(h.country)}</td><td>${esc(h.part)}</td><td>${h.lead_days}</td><td>${esc(h.reported_at)}</td></tr>`).join('')}</table>`}
+$('go').onclick=search;$('tn').onchange=search;$('q').onkeydown=e=>{if(e.key==='Enter')search()};
+loadFeeds();refresh();search();
+</script></body></html>
