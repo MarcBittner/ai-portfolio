@@ -36,10 +36,10 @@ with sync_playwright() as p:
     page.click("button:text-is('3') >> nth=0")
     page.wait_for_selector("text=recorded: level 3")
     page.click("text=3. Term report")
-    page.wait_for_selector("text=Share of artifacts")
+    page.wait_for_selector("td:has-text('Evidence-based argument')")
     shot(page, "3-report.png")
     page.click("text=4. Did it work?")
-    page.wait_for_selector("text=Ship rule")
+    page.wait_for_selector("td:has-text('Scientific communication')")
     print("eval:", page.inner_text("table"))
     shot(page, "4-eval.png")
     assert not errors, errors
