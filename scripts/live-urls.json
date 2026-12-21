@@ -1034,5 +1034,6 @@
  "player-account-integration-hub": "https://player-account-integration-hub-demo.tanglement.ai",
  "returns-event-pipeline": "https://returns-event-pipeline-demo.tanglement.ai",
  "ai-automation-change-control-desk": "https://ai-automation-change-control-desk-demo.tanglement.ai",
- "research-index-cost-planner": "https://research-index-cost-planner-demo.tanglement.ai"
+ "research-index-cost-planner": "https://research-index-cost-planner-demo.tanglement.ai",
+ "turnover-task-api-flask-graphql": "https://turnover-task-api-flask-graphql-demo.tanglement.ai"
 }
