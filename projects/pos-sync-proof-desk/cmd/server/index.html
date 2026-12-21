@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POS sync proof desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f4ef;color:#1f2328}
+header{background:#1d2b27;color:#f3efe4;padding:18px 24px}
+header h1{margin:0 0 4px;font-size:22px}header p{margin:0;max-width:820px;color:#cfd8d2}
+main{max-width:1100px;margin:0 auto;padding:16px 24px}
+section{background:#fff;border:1px solid #ddd8cb;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:16px}
+ol.path{margin:0;padding-left:20px}
+button{font:inherit;padding:6px 12px;border:1px solid #1d2b27;background:#1d2b27;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#1d2b27}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{border:1px solid #ddd8cb;border-radius:8px;padding:10px 12px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.proven{background:#d5efd9;color:#14532d}.built{background:#fde9c8;color:#7a4b00}
+.ok{color:#14532d}.no{color:#9b1c1c}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eee}
+.rule{font-family:ui-monospace,monospace;background:#fbeaea;padding:0 4px;border-radius:3px}
+.log{font:12px ui-monospace,monospace;max-height:220px;overflow:auto}
+.small{color:#555;font-size:13px}
+</style></head><body>
+<header><h1>POS sync proof desk</h1>
+<p>Point-of-sale exports from bar groups arrive in different shapes. Each one is queued, retried, checked and only then shown to an operator. An integration is marked <b>proven</b> only when it passes live checks on real-looking customer data, not when it is merely built.</p></header>
+<main>
+<section><h2>Guided path</h2>
+<ol class="path">
+<li>Sync <b>Brass Rail Group</b>. Watch the retry, the dead-letter page, the page held for a wrong total, and the quarantined rows.</li>
+<li>Click <b>Fit tabline adapter</b> to fix the dead-letter page and redrive it. Then <b>Replay</b> the group: zero duplicates.</li>
+<li>Sync the other two groups, replay them, and watch the scorecard flip from built to proven.</li>
+<li>Click <b>Add invoice source</b>, sync again: a new data source with no pipeline change.</li>
+</ol></section>
+<section><h2>Customer groups</h2><div id="groups"></div>
+<p><button class="alt" id="addsrc">Add invoice source</button><button class="alt" id="fit">Fit tabline adapter</button><button class="alt" id="reset">Reset</button></p></section>
+<section><h2>Integrations: built to proven</h2><div class="grid" id="proofs"></div></section>
+<section><h2>Pipeline</h2><p id="pipe"></p><div class="log" id="events"></div></section>
+<section><h2>Checks that catch bad data before operators see it</h2><div id="issues"></div></section>
+<section><h2>Operator digest (only clean rows)</h2><div id="digest"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const post=u=>fetch(u,{method:'POST'});
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+$('addsrc').onclick=()=>post('/api/source');
+$('fit').onclick=()=>post('/api/fit?provider=tabline');
+$('reset').onclick=()=>post('/api/reset');
+function groupBtns(g){return `<div class="card"><b>${esc(g.Name)}</b> <span class="small">${esc(g.Note)}</span><br>
+<span class="small">${g.Venues.map(v=>esc(v.Name)+' ('+v.Provider+')').join(', ')}</span><br>
+<button data-g="${esc(g.Name)}" data-r="0">Sync</button><button class="alt" data-g="${esc(g.Name)}" data-r="1">Replay</button></div>`}
+let built=false;
+async function tick(){
+ const s=await (await fetch('/api/state')).json();
+ if(!built){$('groups').innerHTML='<div class="grid">'+s.groups.map(groupBtns).join('')+'</div>';
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>post('/api/sync?group='+encodeURIComponent(b.dataset.g)+'&replay='+b.dataset.r));built=true}
+ $('proofs').innerHTML=(s.proofs||[]).map(p=>`<div class="card"><b>${p.provider}</b> <span class="small">(${p.kind} source)</span>
+ <span class="badge ${p.proven?'proven':'built'}">${p.proven?'proven':'built'}</span>
+ <div class="small">${p.rows} rows stored, ${(p.cents/100).toFixed(2)} USD, ${p.pages} pages, ${p.held} held</div>
+ <ul style="margin:6px 0 0;padding-left:18px">${p.criteria.map(c=>`<li class="${c.ok?'ok':'no'}">${c.ok?'pass':'open'}: ${esc(c.name)} <span class="small">(${esc(c.note)})</span></li>`).join('')}</ul></div>`).join('');
+ $('pipe').innerHTML=`queued or in flight: <b>${s.pending}</b> · retries: <b>${s.retries}</b> · dead-letter: <b>${s.dead}</b> · stored rows: <b>${s.stored}</b> · quarantined: <b>${s.quarantined}</b> · sources: ${s.registry.join(', ')}`;
+ $('events').innerHTML=(s.events||[]).map(e=>`<div>${e.at} <b>${e.kind}</b> ${esc(e.msg)}</div>`).join('');
+ $('issues').innerHTML=(s.issues&&s.issues.length)?'<table><tr><th>Rule</th><th>Venue</th><th>Row</th><th>Detail</th></tr>'+s.issues.map(i=>`<tr><td><span class="rule">${i.rule}</span></td><td>${esc(i.venue)}</td><td>${esc(i.row)}</td><td>${esc(i.detail)}</td></tr>`).join('')+'</table>':'<span class="small">Nothing yet. Sync a group.</span>';
+ $('digest').innerHTML=(s.digests&&s.digests.length)?'<table>'+s.digests.map(d=>`<tr><td>${esc(d.group)}</td><td>${esc(d.text)}</td></tr>`).join('')+'</table>':'<span class="small">No digest until a group has synced.</span>';
+}
+tick();setInterval(tick,800);
+</script></body></html>
