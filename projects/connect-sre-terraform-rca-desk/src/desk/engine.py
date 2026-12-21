@@ -42,7 +42,7 @@ def review_plan(pid: str) -> dict:
             checks.append({"address": addr, "command": CLI[t]})
     verdict = "block" if any(f["severity"] == "block" for f in findings) else ("review" if findings else "apply")
     return {"id": pid, "title": plan["title"], "changes": plan["resource_changes"], "findings": findings, "cli_checks": checks, "verdict": verdict,
-            "next": {"apply": "Safe to apply after the standard approval.", "review": "Needs a named reviewer before apply.", "block": "Do not apply. Revise the plan; the checks above are the read-only evidence to attach."}[verdict]}
+            "next": {"apply": "Safe to apply after the standard approval.", "review": "Needs a named reviewer before apply.", "block": "Do not apply. Revise the plan; the checks below are the read-only evidence to attach."}[verdict]}
 
 
 def rca(iid: str) -> dict:

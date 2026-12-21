@@ -9,7 +9,7 @@ The people who run a contact center on AWS get three recurring jobs: decide whet
 ## Try this (about three minutes)
 
 1. **Terraform plan review.** Pick "Rename the production Connect instance alias...". The plan replaces the Connect instance and phone number, turns off versioning on the recordings bucket and opens an agent port to the internet: verdict BLOCK, each finding with its reason, and the read-only AWS CLI commands (`aws connect describe-instance`, `aws s3api get-bucket-versioning`...) to attach as evidence. Pick "Add an overflow queue..." for a clean APPLY.
-2. **Incident RCA.** Pick "Answered contacts fell to zero after a flow publish". Of four CloudTrail events, the desk names the Lambda reserved-concurrency change one minute before onset, not the earlier retention tweak, reports a 97% drop and 9 minutes to recover, and lists follow-ups (a pre-publish concurrency check, a baseline alarm). The second incident shows the opposite: an unrelated change in the window is not blamed and no incident is declared.
+2. **Incident RCA.** Pick "Answered contacts fell to zero after a flow publish". Of four CloudTrail events, the desk names the Lambda reserved-concurrency change one minute before onset, not the earlier retention tweak, reports a 98% drop and 9 minutes to recover, and lists follow-ups (a pre-publish concurrency check, a baseline alarm). The second incident shows the opposite: an unrelated change in the window is not blamed and no incident is declared.
 3. **Disaster-recovery drill.** The clean failover passes (RTO 41, RPO 10). The stale-replica drill misses both targets; the fast drill with no data validation fails anyway.
 
 ## Technical details
