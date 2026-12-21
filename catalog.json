@@ -4748,5 +4748,10 @@
     "name": "agentic-semantic-layer-analyst",
     "tag": "An analytics agent that answers business questions only through a governed semantic layer: plans validated before they run, grounded answers, refusals, a labelled evaluation gate. TypeScript, React, FastAPI.",
     "url": "https://agentic-semantic-layer-analyst-demo.tanglement.ai"
+  },
+  {
+    "name": "platform-team-operating-model-desk",
+    "tag": "Operating-model desk for an enterprise developer-platform team: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, team capacity that follows the budget, an incident with a drafted blameless postmortem, and a budget-gated modernization roadmap.",
+    "url": "https://platform-team-operating-model-desk-demo.tanglement.ai"
   }
 ]

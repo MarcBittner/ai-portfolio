@@ -920,5 +920,6 @@
  "sensor-telemetry-platform": "https://sensor-telemetry-platform-demo.tanglement.ai",
  "writepath-cutover-ml-shadow": "https://writepath-cutover-ml-shadow-demo.tanglement.ai",
  "ai-dlc-defect-triage-delivery-desk": "https://ai-dlc-defect-triage-delivery-desk-demo.tanglement.ai",
- "agentic-semantic-layer-analyst": "https://agentic-semantic-layer-analyst-demo.tanglement.ai"
+ "agentic-semantic-layer-analyst": "https://agentic-semantic-layer-analyst-demo.tanglement.ai",
+ "platform-team-operating-model-desk": "https://platform-team-operating-model-desk-demo.tanglement.ai"
 }

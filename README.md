@@ -9,7 +9,7 @@
 [![Projects: 984](https://img.shields.io/badge/projects-984-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 947 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 948 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -169,7 +169,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 947 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 948 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1125,6 +1125,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 941 | **ai-dlc-defect-triage-delivery-desk** | An engineering manager checks a team that builds EMS and hospital software: AI-assisted development with human sign-off, delivery and quality metrics, customer-defect triage and secure cloud delivery, with code-decided verdicts. C#, ASP.NET Core. | ASP.NET Core · UI · LLM | [open ↗](https://ai-dlc-defect-triage-delivery-desk-demo.tanglement.ai) | [README](projects/ai-dlc-defect-triage-delivery-desk/README.md) |
 | 937 | **aws-paved-road-desk** | One way to get a service onto AWS: Terraform plans are checked and approved by a named person, the pipeline stops at the first failed stage, alerts page on error-budget burn, and new services come from a template. | FastAPI · UI | [open ↗](https://aws-paved-road-desk.demo.tanglement.ai) | [README](projects/aws-paved-road-desk/README.md) |
 | 938 | **agentic-semantic-layer-analyst** | An analytics agent that answers business questions only through a governed semantic layer: plans validated before they run, grounded answers, refusals, a labelled evaluation gate. TypeScript, React, FastAPI. | FastAPI · UI · LLM | [open ↗](https://agentic-semantic-layer-analyst-demo.tanglement.ai) | [README](projects/agentic-semantic-layer-analyst/README.md) |
+| 942 | **platform-team-operating-model-desk** | Operating-model desk for an enterprise developer-platform team: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, team capacity that follows the budget, an incident with a drafted blameless postmortem, and a budget-gated modernization roadmap. | FastAPI · UI | [open ↗](https://platform-team-operating-model-desk-demo.tanglement.ai) | [README](projects/platform-team-operating-model-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
