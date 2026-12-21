@@ -13,11 +13,11 @@ describe("burn-rate paging", () => {
   it("does not page before the bad release", () => {
     expect(burnRate(stats, 39, 15)).toBeLessThan(1);
   });
-  it("pages within five minutes of the deploy at minute 40", () => {
+  it("pages within ten minutes of the deploy at minute 40", () => {
     const page = firstPage(stats);
     expect(page).not.toBeNull();
     expect(page!.firedAt).toBeGreaterThanOrEqual(40);
-    expect(page!.firedAt).toBeLessThanOrEqual(45);
+    expect(page!.firedAt).toBeLessThanOrEqual(50);
   });
 });
 

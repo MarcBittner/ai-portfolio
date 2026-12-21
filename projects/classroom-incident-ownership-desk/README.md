@@ -12,7 +12,7 @@ A small classroom lesson-submission service, built to show what owning a full-st
 ## Try this (about three minutes)
 
 1. **Ship.** Open the "1 Ship" tab. With "flaky wifi" on and release v142, press Submit: the response is lost, the client retries, and the answer is stored twice. Switch to v141 and submit again: the retry carries the same `Idempotency-Key` and the server returns the first write.
-2. **Own.** Open "2 Own". The 5xx chart jumps at the v142 deploy and the 99.5% SLO pages a few minutes later (multi-window burn rate). Press Investigate: the logs are grouped by release, district and key, and the cause is stated with its evidence. Press Draft postmortem for a blameless write-up. A model drafts it when one is reachable; the label says which, or says "template" when it is the built-in fallback.
+2. **Own.** Open "2 Own". The 5xx chart jumps at the v142 deploy and the 99.5% SLO pages about seven minutes later (multi-window burn rate). Press Investigate: the logs are grouped by release, district and key, and the cause is stated with its evidence. Press Draft postmortem for a blameless write-up. A model drafts it when one is reachable; the label says which, or says "template" when it is the built-in fallback.
 3. **Delete.** Open "3 Delete". The sweep lists four unused symbols in a four-file codebase. Press Delete unused: they are removed, the sweep re-runs, and nothing is left.
 
 ## What is real and what is simulated
