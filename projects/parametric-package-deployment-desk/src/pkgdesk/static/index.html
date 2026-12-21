@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parametric package deployment desk</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--dim:#5f6b7a;--line:#d9dde3;--acc:#1d4f91;--ok:#1f7a4d;--warn:#a86b00;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:14px 22px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:19px}header p{margin:2px 0 0;color:var(--dim)}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;background:#e6e9ee;padding:8px 14px;cursor:pointer;font:inherit}
+nav button[aria-selected=true]{background:var(--card);font-weight:600}
+main{background:var(--card);margin:0 22px 22px;border:1px solid var(--line);padding:18px;border-radius:0 8px 8px 8px}
+button.go{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:7px 14px;font:inherit;cursor:pointer}
+button.alt{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:6px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.dim,.note{color:var(--dim)}.note{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.kpi b{display:block;font-size:22px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:#fbfcfd}
+.badge{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid}
+.high{color:var(--bad)}.med{color:var(--warn)}.info{color:var(--acc)}.okc{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 8px;text-align:left}
+pre{background:#10151c;color:#d7e0ea;padding:10px;border-radius:6px;overflow:auto;font-size:12px}
+.bar{height:10px;background:#e6e9ee;border-radius:5px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--acc)}
+</style>
+<style>
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.st{flex:1;min-width:130px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+.st.done{border-color:var(--ok);background:#eef8f2}.st.current{border-color:var(--acc);background:#eef3fa;font-weight:600}
+textarea{width:100%;min-height:290px;font:12.5px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+input,select{font:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+.err{color:var(--bad);font-weight:600}.msg{margin:8px 0;padding:8px 12px;border-radius:6px;background:#fff4e5;border:1px solid #e8c48a}
+</style>
+</head>
+<body>
+<header><h1>Parametric package deployment desk</h1>
+<p>One customer project, from kickoff to a delivered engineering package: set the customer's standards, sync the CAD/BIM export, run the sizing engine, pass the gate, hand off.</p></header>
+<nav id="tabs" role="tablist"></nav>
+<main>
+<div class="row"><label>Customer project <select id="proj"></select></label><span class="note" id="who"></span><button class="alt" id="reset">Reset demo</button></div>
+<div id="msg"></div>
+<div id="view"></div>
+</main>
+<script>
+const TABS=[["dep","1 Deployment"],["std","2 Customer standards"],["cad","3 CAD/BIM sync"],["pkg","4 Package and delivery"],["field","5 Field notes"]];
+let tab="dep",pid=null,D=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){msg(j.detail||"error",true);return null}msg("");return j}
+function msg(t,bad){$("#msg").innerHTML=t?`<div class="msg ${bad?"err":""}" id="msgtext">${esc(t)}</div>`:""}
+function tabs(){$("#tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${l}</button>`).join("");
+ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;tabs();render()})}
+async function load(){const r=await fetch("/api/projects/"+pid);D=await r.json();render()}
+function stages(){return `<div class="stages">${D.stages.map(s=>`<div class="st ${s.state}">${s.state==="done"?"✓ ":""}${esc(s.label)}</div>`).join("")}</div>`}
+function render(){if(!D)return;$("#who").textContent=`${D.customer} · ${D.site} · ${D.rows.length} feeders`;
+ ({dep,std,cad,pkg,field})[tab]()}
+function dep(){const cur=D.stages.find(s=>s.state==="current");
+ $("#view").innerHTML=`${stages()}<p>${cur?`Next step: <b>${esc(cur.label)}</b>.`:"Package delivered."} The five tabs follow the job: configure the engine to the customer's standards, connect it to their CAD/BIM export, run it, gate it, deliver it.</p>
+ <h3>Same loads under each customer's template</h3><table><tr><th>Template</th><th>System</th><th>Feeders sized</th><th>Parallel sets</th><th>Worst drop</th></tr>
+ ${D.compare.map(c=>`<tr><td>${esc(c.name)} ${c.current?"<b>(this project)</b>":""}</td><td>${c.volts}</td><td>${c.sized}/${c.of}</td><td>${c.parallel_sets}</td><td>${c.max_drop_pct??"-"}%</td></tr>`).join("")}</table>
+ <p class="note">Nothing is customer-specific in code. The engine reads the template, so a new customer is a new YAML file, not a new build.</p>
+ <h3>Project log</h3><pre>${esc(D.log.join("\n"))}</pre>`}
+function std(){$("#view").innerHTML=`${stages()}<p>The customer's standards, as the engine reads them. Edit and save; the engine re-runs and the confirmation is withdrawn. Invalid values are refused with the reason.</p>
+ <textarea id="yaml" spellcheck="false">${esc(D.standards_yaml)}</textarea>
+ <div class="row"><button class="go" id="save">Save standards</button><button class="alt" id="conf" ${D.confirmed?"disabled":""}>${D.confirmed?"Confirmed":"Confirm standards"}</button>
+ <span class="note">Rules are an extension point: any field of a sized feeder, an operator, a value, and warn or block.</span></div>`;
+ $("#save").onclick=async()=>{const r=await api(`/api/projects/${pid}/standards`,{yaml:$("#yaml").value});if(r){D=r;render();msg("Saved. Engine re-run with the new template.")}};
+ $("#conf").onclick=async()=>{const r=await api(`/api/projects/${pid}/confirm`,{});if(r){D=r;render()}}}
+function cad(){const pend=D.rows.filter(r=>r.tag_status==="rename"&&!r.tag).length;
+ $("#view").innerHTML=`${stages()}<p>The BIM export arrives with the designer's tags. The customer's convention is <code>${esc(D.standard.tag_pattern)}</code>.</p>
+ <div class="row"><button class="go" id="ren" ${pend?"":"disabled"}>Apply ${pend} suggested renames</button></div>
+ <table><tr><th>BIM tag</th><th>Status</th><th>Resolved tag</th><th>Length ft</th><th>Fix</th></tr>
+ ${D.rows.map(r=>`<tr><td><code>${esc(JSON.stringify(r.bim_tag))}</code></td><td>${r.tag?'<span class="okc">conforms</span>':r.tag_status==="rename"?`<span class="med">rename to ${esc(r.proposal)}</span>`:'<span class="high">unmatched</span>'}</td>
+ <td>${esc(r.tag||"")}</td><td>${r.length_ft??'<span class="high">missing</span>'}</td>
+ <td>${!r.tag||r.length_ft==null?`<input size="14" placeholder="${!r.tag?"tag":"length ft"}" id="f-${r.guid}"><button class="alt" data-g="${r.guid}" data-k="${!r.tag?"tag":"len"}">Set</button>`:""}</td></tr>`).join("")}</table>
+ <h3>Export format read</h3><pre>${esc(JSON.stringify(D.bim_sample,null,1))}</pre>`;
+ $("#ren").onclick=async()=>{const r=await api(`/api/projects/${pid}/renames`,{});if(r){D=r;render()}};
+ document.querySelectorAll("button[data-g]").forEach(b=>b.onclick=async()=>{const v=$("#f-"+b.dataset.g).value.trim();
+  const body={guid:b.dataset.g};if(b.dataset.k==="tag")body.tag=v;else body.length_ft=parseFloat(v);const r=await api(`/api/projects/${pid}/fix`,body);if(r){D=r;render()}})}
+function pkg(){const blockers=D.rows.filter(r=>r.rule_hits.some(h=>h.severity==="block"));
+ $("#view").innerHTML=`${stages()}<table><tr><th>Tag</th><th>kW</th><th>Amps</th><th>Breaker A</th><th>Conductor</th><th>Drop %</th><th>Load %</th><th>Notes</th></tr>
+ ${D.rows.map(r=>`<tr><td>${esc(r.tag||r.bim_tag.trim())}</td><td>${r.kw}</td><td>${r.amps??"-"}</td><td>${r.breaker_a??"-"}</td><td>${esc(r.label)}</td><td>${r.drop_pct??"-"}</td><td>${r.load_pct??"-"}</td>
+ <td>${r.rule_hits.map(h=>`<span class="${h.severity==="block"?"high":"med"}">${esc(h.rule)}</span>`).join("<br>")}${r.reason?`<span class="high">${esc(r.reason)}</span>`:""}
+ ${r.rule_hits.some(h=>h.severity==="block")&&r.tag?`<button class="alt" data-s="${r.guid}">Split in two</button>`:""}</td></tr>`).join("")}</table>
+ <h3>Delivery gate</h3><table>${D.checks.map(c=>`<tr><td>${c.pass?'<span class="okc">pass</span>':'<span class="high">open</span>'}</td><td>${esc(c.label)}</td><td class="note">${esc(c.detail)}</td></tr>`).join("")}</table>
+ <div class="row"><button class="go" id="del">Deliver package rev A</button><a href="/api/projects/${pid}/schedule.csv" target="_blank">Feeder schedule CSV</a></div>
+ ${D.delivered?`<h3>Delivered</h3><table><tr><th>Sheet</th><th>Title</th><th>Rev</th></tr>${D.delivered.register.map(s=>`<tr><td>${s.sheet}</td><td>${esc(s.title)}</td><td>${s.rev}</td></tr>`).join("")}</table>
+ <p>Project-management hand-off (simulated, nothing leaves this page):</p><pre id="pm">${esc(JSON.stringify(D.delivered.pm_payload,null,1))}</pre>`:""}`;
+ document.querySelectorAll("button[data-s]").forEach(b=>b.onclick=async()=>{const r=await api(`/api/projects/${pid}/split`,{guid:b.dataset.s});if(r){D=r;render()}});
+ $("#del").onclick=async()=>{const r=await api(`/api/projects/${pid}/deliver`,{});await load()}}
+async function field(){const n=(await api("/api/notes")).notes;
+ $("#view").innerHTML=`${stages()}<p>What the field teaches goes back to the product as a written requirement, not a hallway remark.</p>
+ <table><tr><th>#</th><th>Project</th><th>Kind</th><th>Note</th><th>Status</th></tr>${n.map(x=>`<tr><td>${x.id}</td><td>${esc(x.project)}</td><td>${x.kind}</td><td>${esc(x.text)}</td><td>${x.status}</td></tr>`).join("")}</table>
+ <div class="row"><select id="nk"><option>requirement</option><option>bug</option><option>config</option></select><input id="nt" size="60" placeholder="What did the customer need that the engine did not do?"><button class="go" id="add">Add to backlog</button></div>`;
+ $("#add").onclick=async()=>{const t=$("#nt").value.trim();if(!t){msg("Write the note first.",true);return}const r=await api("/api/notes",{project:pid,kind:$("#nk").value,text:t});if(r)field()}}
+async function init(){const ps=(await api("/api/projects")).projects;
+ $("#proj").innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.title)} (${esc(p.stage)})</option>`).join("");pid=ps[0].id;
+ $("#proj").onchange=e=>{pid=e.target.value;load()};
+ $("#reset").onclick=async()=>{await api("/api/reset",{});init()};tabs();load()}
+init();
+</script>
+</body>
+</html>
