@@ -1,0 +1,37 @@
+{
+  "name": "fragmented-data-entity-resolver",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Privacy-preserving record linkage across fragmented sources, for college transfers and customer records: tokens, blocking, rules, an AI-triaged review queue, audit and accuracy against a hidden answer key. Self-hosted Supabase (Postgres, Auth, row-level security), Next.js, Tailwind CSS.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand",
+    "eval": "jest --runInBand test/gate",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@supabase/ssr": "0.6.1",
+    "@supabase/supabase-js": "2.49.4",
+    "next": "15.5.31",
+    "react": "19.2.9",
+    "react-dom": "19.2.9"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "15.5.31",
+    "jest": "^29.7.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "ts-jest": "^29.2.5",
+    "typescript": "^5.7.0"
+  }
+}
