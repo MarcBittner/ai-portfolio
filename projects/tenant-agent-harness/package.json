@@ -1,0 +1,13 @@
+{
+  "name": "tenant-agent-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One TypeScript code base that runs a tool-using agent for several tenants, deployable as SaaS or on-premise: deny-by-default permissions, tenant isolation on every tool call, prompt-injection quarantine, and a trace of every decision.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/"
+  },
+  "devDependencies": { "@types/node": "^20", "typescript": "^5.7.0" }
+}

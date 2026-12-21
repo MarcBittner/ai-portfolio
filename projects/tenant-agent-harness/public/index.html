@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenant agent harness</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Tenant agent harness</h1>
+<p>One code base, many customers, every tool call checked. The same build runs as a shared service or inside one customer's network.</p></header>
+<main>
+<section id="setup">
+<h2>1. Pick who is asking, what they ask, and where it runs</h2>
+<div class="row">
+<label>Person <select id="person"></select></label>
+<label>Request <select id="scenario"></select></label>
+<label>Deployment <select id="mode"><option value="saas">Shared service (SaaS)</option><option value="onprem">On-premise (one customer)</option></select></label>
+</div>
+<p id="hint" class="muted"></p>
+<details><summary>Agent configuration for this tenant (edit and run again)</summary>
+<label>Enabled tools (comma separated) <input id="tools"></label>
+<label>Allowed export hosts <input id="hosts"></label>
+<label>Max steps <input id="max" type="number" min="1" max="12"></label>
+<label><input id="usemodel" type="checkbox"> Let the model write the briefing</label>
+</details>
+<button id="go">Run the agent</button>
+<p class="muted">Try: Ada + "hidden instructions" (SaaS), then Ana + "another tenant's report", then switch to On-premise.</p>
+</section>
+<section id="out" hidden>
+<h2>2. What the agent did</h2>
+<p id="who" class="muted"></p>
+<ol id="trace"></ol>
+<h2>3. Briefing</h2>
+<div id="brief"></div>
+</section>
+<section>
+<h2>Deployment profiles resolved from the same code</h2>
+<div id="profiles" class="row"></div>
+</section>
+</main>
+<script src="app.js"></script></body></html>
