@@ -38,6 +38,19 @@ describe("filter validation", () => {
   });
 });
 
+describe("example searches", () => {
+  it("each suggested request returns athletes on day 1", async () => {
+    const vid = randomUUID();
+    await ensureVisitor(vid);
+    for (const text of ["junior corners from Texas still uncommitted", "basketball guards with an agent", "quarterbacks with 2 years left in the Tri-River Conference", "elite pitchers taller than 6'3\""]) {
+      const r = ruleParse(text);
+      expect(r.rejected).toEqual([]);
+      const { total } = await searchAthletes(vid, 1, r.filters);
+      expect(total).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe("pipeline", () => {
   it("rejects bad rows with a reason", () => {
     const ctx = () => ({ feed: "portal" as const, day: 3, seen: new Set<string>() });

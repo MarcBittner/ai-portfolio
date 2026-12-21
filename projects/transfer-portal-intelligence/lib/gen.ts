@@ -103,8 +103,31 @@ export function generate(seed = SEED): World {
   const college = athletes.slice();
 
   const entrants: { a: AthleteRow; day: number }[] = [];
-  const eligible = r.shuffle(college.filter((a) => a.elig_left >= 1));
-  for (const a of eligible.slice(0, 190)) entrants.push({ a, day: r.int(-9, DAYS - 6) });
+  const planted = new Set<string>();
+  const plant = (n: number, ok: (a: AthleteRow) => boolean, edit: (a: AthleteRow) => void) => {
+    for (const a of r.shuffle(college.filter((x) => ok(x) && !planted.has(x.id))).slice(0, n)) {
+      edit(a);
+      planted.add(a.id);
+      entrants.push({ a, day: r.int(-8, 4) });
+    }
+  };
+  const setHome = (a: AthleteRow, st: string) => {
+    const town = r.pick(TOWNS[st]);
+    a.home_state = st;
+    a.home_town = `${town}, ${st}`;
+    a.hs_school = `${town} High`;
+  };
+  const junior = (a: AthleteRow) => {
+    a.cls = "JR";
+    a.redshirt = false;
+    a.elig_left = 1;
+  };
+  plant(5, (a) => a.position === "CB", (a) => { junior(a); setHome(a, "TX"); });
+  plant(4, (a) => a.position === "QB" && a.school_id !== null && SCHOOLS.find((s) => s.id === a.school_id)!.conf === "c1", (a) => { a.elig_left = 2; });
+  plant(4, (a) => a.sport === "Basketball" && (a.position === "PG" || a.position === "SG"), (a) => { a.agent_base = r.pick(AGENTS); });
+  plant(4, (a) => a.position === "RHP" || a.position === "LHP", (a) => { a.height = r.int(76, 79); a.stat_value = Math.round(a.stat_value * 1.4); });
+  const eligible = r.shuffle(college.filter((a) => a.elig_left >= 1 && !planted.has(a.id)));
+  for (const a of eligible.slice(0, 186)) entrants.push({ a, day: r.int(-9, DAYS - 6) });
   for (let i = 0; i < 40; i++) {
     const sport = r.weighted([["Football", 5], ["Basketball", 2], ["Baseball", 2]] as const) as Sport;
     const pos = r.pick(POSITIONS[sport]).pos;
@@ -137,7 +160,7 @@ export function generate(seed = SEED): World {
     const a = e.a;
     const withdrew = r.chance(0.08);
     let commit: number | null = null;
-    if (!withdrew && r.chance(0.7)) commit = e.day + r.int(1, 16);
+    if (!withdrew && !planted.has(a.id) && r.chance(0.7)) commit = e.day + r.int(1, 16);
     if (commit !== null && commit > DAYS) commit = null;
     plans.push({ a, entry: e.day, commit, dest: commit !== null ? commitDest(a).id : null });
     events.push({ athlete_id: a.id, day: e.day, type: "entered", agent: null, detail: "" });
