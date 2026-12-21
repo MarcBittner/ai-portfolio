@@ -20,7 +20,7 @@ pre{background:#101418;color:#d8e1ea;padding:10px;border-radius:6px;overflow:aut
 small{color:#555}
 </style></head><body><main>
 <h1>A release pipeline for a regulated AWS estate</h1>
-<p class="lead">Three things an infrastructure team in a HIPAA, SOC 2 and ISO environment runs every day: do security and compliance checks run inside the CI/CD pipeline and block a bad change, does what is running in AWS still match the reviewed Terraform, and can a new version go live in blue-green or canary steps and come back by itself. First, the pipeline; then (the older two questions)  does what is running in AWS still match the reviewed Terraform? Second: can a new version go live with blue-green or canary steps, and come back by itself when it misbehaves? All data is simulated and nothing touches a real account.</p>
+<p class="lead">Three things an infrastructure team in a HIPAA, SOC 2 and ISO environment runs every day. Do security and compliance checks run inside the CI/CD pipeline and block a bad change? Does what is running in AWS still match the reviewed Terraform? Can a new version go live in blue-green or canary steps and come back by itself when it misbehaves? All data is simulated and nothing touches a real account.</p>
 
 <section id="s0"><h2>1. Compliance checks in the pipeline</h2>
 <p><small>Six checks run on every change before any environment is touched. Pick what is wrong with the change, then run the pipeline.</small></p>
