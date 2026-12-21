@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>People Ops agent hub</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0}.sub{color:#51606f;margin:4px 0 12px}
+section{border:1px solid #d5dce4;border-radius:8px;padding:12px 14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 6px}button,select,input{font:inherit;padding:5px 9px;margin:2px 3px 2px 0}
+button{background:#1f5fbf;color:#fff;border:0;border-radius:5px;cursor:pointer}button.alt{background:#51606f}
+pre{background:#f3f6f9;padding:8px;border-radius:6px;overflow:auto;max-height:260px;margin:6px 0 0;white-space:pre-wrap}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;background:#e6edf5}.ok{background:#d8f1de}.bad{background:#f8d9d9}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e8ee;padding:3px 6px;text-align:left}
+.note{color:#51606f;font-size:13px}
+</style></head><body>
+<h1>People Ops agent hub</h1>
+<p class="sub">Four agents, one connected record, an MCP endpoint with role permissions, and a check of agent output against real hiring decisions. All people are fictional; messages are simulated.</p>
+
+<section id="s1"><h2>1. One event moves a person across platforms</h2>
+<p class="note">An accepted offer is a webhook. The hub marks the hire, creates the record, enrols the academy course, books the calendar and invites Slack, with nothing copied by hand.</p>
+<select id="hook"></select><button id="hookBtn">Send "offer accepted"</button><button class="alt" id="hookBtn2">Send it again (duplicate)</button>
+<pre id="hookOut">Pick a hired candidate and send the event.</pre></section>
+
+<section id="s2"><h2>2. Agents that remove manual work</h2>
+<p><b>CV screening</b> (structured score, flags to validate)</p>
+<select id="cand"></select><select id="ver"></select><label><input type="checkbox" id="useModel"> ask the model too</label> <button id="screenBtn">Screen</button>
+<pre id="screenOut">Screen a candidate.</pre>
+<p><b>Time off with a coverage plan</b></p>
+<select id="emp"></select><input id="from" value="2026-12-22" size="10"><input id="to" value="2026-12-24" size="10"><button id="toBtn">Request</button>
+<span class="note">Try Pablo Nunez 12-22 to 12-24: the only other backend engineer is on leave and one is new.</span>
+<pre id="toOut">Submit a request.</pre>
+<p><b>Onboarding reminders</b> by stage, and <b>stale records</b></p>
+<button id="obBtn">Remind Sami Roca (new hire)</button><button id="recBtn" class="alt">Find outdated or incomplete records</button>
+<pre id="agOut">Run an agent.</pre></section>
+
+<section id="s3"><h2>3. People data through MCP, by role</h2>
+<p class="note">Same JSON-RPC <code>tools/call</code> an MCP client sends. The role comes from the <code>x-role</code> header.</p>
+<select id="role"></select><select id="tool"></select><button id="mcpBtn">Call tool</button>
+<pre id="mcpOut">Call okr_dashboard as leadership, then list_candidates as leadership (refused), then as people_ops.</pre></section>
+
+<section id="s4"><h2>4. Measure the agent against real decisions before upgrading the model</h2>
+<p class="note">Compares a newer screening version with the current one on candidates the hiring managers actually decided.</p>
+<button id="evBtn">Compare screen-v1 to screen-v2</button><div id="evOut"></div></section>
+
+<section><h2>Outbox and audit</h2><button id="obx" class="alt">Refresh</button><button id="rst" class="alt">Reset demo data</button><pre id="outbox"></pre></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,b,h)=>{const r=await fetch(u,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json',...(h||{})},body:JSON.stringify(b)});return {status:r.status,body:await r.json()}};
+const show=(el,x)=>{$(el).textContent=typeof x==='string'?x:JSON.stringify(x,null,2)};
+let S;
+async function init(){S=(await j('/api/state')).body;
+ const fill=(id,items,f)=>{$(id).replaceChildren(...items.map(i=>{const o=document.createElement('option');o.value=f.v(i);o.textContent=f.t(i);return o}))};
+ fill('hook',S.candidates.filter(c=>c.decision==='hired'),{v:c=>c.id,t:c=>c.name});
+ fill('cand',S.candidates,{v:c=>c.id,t:c=>c.name+' ('+c.years+'y)'});
+ fill('ver',S.versions,{v:v=>v,t:v=>v});$('ver').value='screen-v2';
+ fill('emp',S.employees,{v:e=>e.id,t:e=>e.name+' - '+e.team});$('emp').value='e04';
+ fill('role',S.roles,{v:r=>r,t:r=>r});$('role').value='leadership';
+ fill('tool',S.tools,{v:t=>t,t:t=>t});}
+let evt=0;
+$('hookBtn').onclick=async()=>{evt=Date.now();const r=await j('/webhooks/offer-accepted',{event_id:'evt-'+evt,candidate:$('hook').value});show('hookOut',r.body);obx()};
+$('hookBtn2').onclick=async()=>{const r=await j('/webhooks/offer-accepted',{event_id:'evt-'+evt,candidate:$('hook').value});show('hookOut',r.body)};
+$('screenBtn').onclick=async()=>{show('screenOut','working...');const r=await j('/api/screen',{candidate:$('cand').value,version:$('ver').value,use_model:$('useModel').checked});show('screenOut',r.body)};
+$('toBtn').onclick=async()=>{const r=await j('/api/time-off',{employee:$('emp').value,start:$('from').value,end:$('to').value});show('toOut',r.body);obx()};
+$('obBtn').onclick=async()=>{const r=await j('/api/onboarding',{employee:'e07'});show('agOut',r.body);obx()};
+$('recBtn').onclick=async()=>{show('agOut',(await j('/api/records')).body)};
+$('mcpBtn').onclick=async()=>{const r=await j('/mcp',{jsonrpc:'2.0',id:1,method:'tools/call',params:{name:$('tool').value,arguments:{}}},{'x-role':$('role').value});show('mcpOut',r.body.error?{refused:r.body.error}:r.body.result.structuredContent)};
+$('evBtn').onclick=async()=>{const r=(await j('/api/eval?current=screen-v1&candidate=screen-v2')).body;
+ const t=(e)=>'<tr><td>'+e.version+'</td><td>'+e.agreement+'</td><td>'+e.auc+'</td><td>'+(e.false_advance.join(', ')||'none')+'</td><td>'+(e.missed_hire.join(', ')||'none')+'</td></tr>';
+ $('evOut').innerHTML='<table><tr><th>version</th><th>agrees with decision</th><th>ranking (AUC)</th><th>advanced, then rejected</th><th>skipped, then hired</th></tr>'+t(r.current)+t(r.candidate)+'</table><p><span class="tag '+(r.gate?'ok':'bad')+'">'+(r.gate?'upgrade allowed':'upgrade blocked')+'</span> '+r.verdict.replace(/[<>&]/g,'')+'</p>'};
+async function obx(){const r=(await j('/api/outbox')).body;show('outbox',{outbox:r.outbox.map(m=>m.channel+' -> '+m.to+': '+m.subject+' [simulated]'),audit:r.audit.map(a=>a.actor+' '+a.action+': '+a.detail)})}
+$('obx').onclick=obx;$('rst').onclick=async()=>{await j('/api/reset',{});obx()};
+init();
+</script></body></html>
