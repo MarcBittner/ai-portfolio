@@ -6,6 +6,10 @@ on:
       project:
         description: projects/<name> to build for linux/arm64 and push to ghcr
         required: true
+      nocache:
+        description: skip the gha layer cache when its service is down
+        required: false
+        default: 'false'
 permissions:
   contents: read
   packages: write
@@ -30,5 +34,5 @@ jobs:
           platforms: linux/arm64
           push: true
           tags: ghcr.io/marcbittner/aip-${{ inputs.project }}:latest
-          cache-from: type=gha,scope=${{ inputs.project }}
-          cache-to: type=gha,mode=max,scope=${{ inputs.project }}
+          cache-from: ${{ inputs.nocache != 'true' && format('type=gha,scope={0}', inputs.project) || '' }}
+          cache-to: ${{ inputs.nocache != 'true' && format('type=gha,mode=max,scope={0}', inputs.project) || '' }}
