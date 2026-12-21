@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consent-gated outreach platform lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}.lead{color:#444;margin:0 0 14px}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:12px 14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 6px}p.s{margin:0 0 8px;color:#555}
+button{margin:2px 4px 2px 0;padding:6px 10px;border:1px solid #57606a;background:#f6f8fa;border-radius:6px;cursor:pointer;font:inherit}
+button:hover{background:#eaeef2}select{font:inherit;padding:5px}
+pre{background:#0d1117;color:#e6edf3;padding:10px;border-radius:6px;overflow:auto;max-height:230px;margin:8px 0 0;white-space:pre-wrap;font-size:13px}
+.bad{color:#b42318}.ok{color:#1a7f37}
+</style></head><body>
+<h1>Consent-gated outreach platform lab</h1>
+<p class="lead">Three tenants share one control plane that decides who may be contacted, then sends email and SMS. This page lets you break it on purpose: scrambled sync events, a dropped event, a noisy tenant, a provider outage. It then shows what held and what the incident review says. Made-up data, in memory, no sign-in.</p>
+
+<div class="card"><h2>1. Sync pipeline: change events must apply once, in version order</h2>
+<p class="s">Source edits emit change events. The replica applies them idempotently by sequence and version.</p>
+<button id="edit">Revoke email consent for acme-p1 (source)</button>
+<button id="edit2">Grant sms consent for acme-p3 (source)</button><br>
+<button id="syncOrdered">Deliver events in order</button><button id="syncScr">Deliver scrambled + one duplicate</button><button id="syncDrop">Deliver with a dropped event</button>
+<button id="recon">Reconcile replica against source</button>
+<pre id="o1">Press a button.</pre></div>
+
+<div class="card"><h2>2. Contact gate: fail closed</h2>
+<p class="s">Each send passes consent, quiet hours and tenant checks. Unknown consent is a denial, not a default yes.</p>
+<select id="who"><option>acme-p1</option><option>acme-p2</option><option>acme-p3</option><option>acme-p6</option><option>nobody</option><option>acme-p5</option></select>
+<select id="ch"><option>email</option><option>sms</option></select>
+<button id="send">Send as acme</button><button id="sendX">Send an acme person as globex</button><button id="night">Set clock to 23:00</button><button id="day">Set clock to 14:00</button>
+<pre id="o2">Pick a person and press Send. acme-p6 has unknown sms consent; acme-p1 has email consent until you revoke it in step 1.</pre></div>
+
+<div class="card"><h2>3. Rate limit: one tenant cannot starve the others</h2>
+<p class="s">Token bucket per tenant: 5 sends, then 1 per second.</p>
+<button id="burst">Burst 8 sends as acme, then 1 as globex</button>
+<pre id="o3">Press the button.</pre></div>
+
+<div class="card"><h2>4. Delivery outbox: retry, dead-letter, never send twice</h2>
+<button id="down">Take the SMS/email provider down</button><button id="up">Bring it back</button><button id="work">Run delivery worker</button>
+<pre id="o4">Queue a few sends in steps 2 and 3, then run the worker.</pre></div>
+
+<div class="card"><h2>5. Post-incident review</h2>
+<button id="rev">Generate review from the audit log</button><button id="iso">Run isolation checks</button><button id="reset">Reset everything</button>
+<pre id="o5">After running the steps above, generate the review.</pre></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const J=async(path,body,headers={})=>{const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:{"content-type":"application/json",...headers},body:body===undefined?undefined:JSON.stringify(body)});return {status:r.status,body:await r.json()}};
+const show=(id,x)=>{$(id).textContent=typeof x==="string"?x:JSON.stringify(x,null,2)};
+let n=0;
+$("edit").onclick=async()=>{const r=await J("/api/source/edit",{id:"acme-p1",consent:{email:false}});show("o1","Source edit "+JSON.stringify(r.body)+"\nThe replica still allows email to acme-p1 until the event is applied.\n"+JSON.stringify((await J("/api/state")).body.drift))};
+$("edit2").onclick=async()=>{const r=await J("/api/source/edit",{id:"acme-p3",consent:{sms:true}});show("o1","Source edit "+JSON.stringify(r.body))};
+const sync=(o)=>async()=>{const r=await J("/api/sync",{order:o});const d=(await J("/api/state")).body.drift;show("o1","Applied/duplicate/stale: "+JSON.stringify(r.body)+"\nRows where replica differs from source: "+d.length+"\n"+JSON.stringify(d,null,1))};
+$("syncOrdered").onclick=sync("ordered");$("syncScr").onclick=sync("scrambled");$("syncDrop").onclick=sync("dropped");
+$("recon").onclick=async()=>show("o1",(await J("/api/reconcile",{})).body);
+const send=async(t,id,ch)=>J("/api/send",{tenant:t,id,channel:ch},{"idempotency-key":"k"+(++n)});
+$("send").onclick=async()=>{const r=await send("acme",$("who").value,$("ch").value);show("o2","HTTP "+r.status+" "+JSON.stringify(r.body))};
+$("sendX").onclick=async()=>{const r=await send("globex",$("who").value,$("ch").value);show("o2","HTTP "+r.status+" "+JSON.stringify(r.body)+"\n(A person of another tenant answers the same as an unknown id.)")};
+$("night").onclick=async()=>show("o2",(await J("/api/hour",{hour:23})).body);
+$("day").onclick=async()=>show("o2",(await J("/api/hour",{hour:14})).body);
+$("burst").onclick=async()=>{const out=[];for(let i=0;i<8;i++)out.push("acme  #"+(i+1)+" -> "+(await send("acme","acme-p2","email")).status);out.push("globex #1 -> "+(await send("globex","globex-p1","email")).status);show("o3",out.join("\n")+"\n202 queued, 429 rate limited. The other tenant is unaffected.")};
+$("down").onclick=async()=>show("o4",(await J("/api/provider",{down:true})).body);
+$("up").onclick=async()=>show("o4",(await J("/api/provider",{down:false})).body);
+$("work").onclick=async()=>{const r=await J("/api/worker",{});const s=(await J("/api/state")).body;show("o4","Worker: "+JSON.stringify(r.body)+"\n"+s.outbox.map(o=>o.tenant+" "+o.person+" "+o.channel+" "+o.status+" attempts="+o.attempts).join("\n"))};
+$("rev").onclick=async()=>{const r=(await J("/api/review")).body;show("o5","Findings\n- "+r.findings.join("\n- ")+"\n\nInvariants: "+JSON.stringify(r.invariants)+"\n\nTimeline\n"+r.timeline.map(a=>a.at+" ["+a.tenant+"] "+a.kind+" "+a.detail).join("\n"))};
+$("iso").onclick=async()=>show("o5",(await J("/api/isolation")).body);
+$("reset").onclick=async()=>{await J("/api/reset",{});show("o5","Reset.")};
+</script></body></html>
