@@ -7,7 +7,7 @@ The server side of an electronic lab notebook, in Node.js. Scientists write entr
 
 This demo is that backend plus three ways to check it: its unit tests, a set of attacks against it, and a load benchmark, all runnable from the page.
 
-**Live:** https://lab-notebook-record-api-demo.tanglement.ai
+**Live:** https://lab-notebook-record-api.demo.tanglement.ai
 
 ## Try it (about three minutes)
 

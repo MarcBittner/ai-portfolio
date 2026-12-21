@@ -5432,7 +5432,7 @@
   {
     "name": "lab-notebook-record-api",
     "tag": "Node.js backend for an electronic lab notebook: versioned entries that refuse lost updates, witness signing, tenant isolation and a hash-chained audit trail, with a built-in test run, security probes and load benchmark.",
-    "url": "https://lab-notebook-record-api-demo.tanglement.ai"
+    "url": "https://lab-notebook-record-api.demo.tanglement.ai"
   },
   {
     "name": "storefront-graphql-slo-lab",
