@@ -48,7 +48,8 @@ def parse_name(raw: str) -> tuple[str, str]:
     if "," in raw:
         family, given = (p.strip() for p in raw.split(",", 1))
     else:
-        given, _, family = raw.strip().rpartition(" ")
+        *head, family = raw.split() or [""]
+        given = " ".join(head)
     if not given or not family:
         raise ValueError(f"unreadable name {raw!r}")
     return given.title(), family.title()

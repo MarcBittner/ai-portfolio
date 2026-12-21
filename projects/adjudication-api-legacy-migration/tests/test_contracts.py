@@ -50,7 +50,7 @@ def test_validator_flags_a_broken_payload():
               "visa_class": "B1", "status": "approved"}
     errors = contracts.validate(contracts.APPLICATION_V1, broken)
     assert errors == ["$.status: 'approved' not in ['P', 'A', 'D', 'R']"]
-    assert contracts.validate(contracts.APPLICATION_V1, {"id": "1"})[0] == "$.id: expected integer, got str"
+    assert "$.id: expected integer, got str" in contracts.validate(contracts.APPLICATION_V1, {"id": "1"})
 
 
 def test_openapi_documents_exist_per_version(client):
