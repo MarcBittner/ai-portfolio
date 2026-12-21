@@ -20,11 +20,10 @@ def screen(cid: str, version: str = "screen-v2") -> dict:
     c, r = CAND[cid], data.ROLE
     must = sum(s in c["skills"] for s in r["must"]) / len(r["must"])
     nice = sum(s in c["skills"] for s in r["nice"]) / len(r["nice"])
-    if version == "screen-v1":
-        parts = {"must_have_skills": 60 * must, "nice_to_have": 20 * nice, "years": 20 * min(c["years"] / (r["min_years"] * 3), 1)}
-    else:
-        parts = {"must_have_skills": 45 * must, "nice_to_have": 10 * nice, "years": 10 * min(c["years"] / (r["min_years"] * 2), 1),
-                 "outcomes_stated": 25 if c["verified"] else 0, "people_tech": 10 * min(c["people_tech_years"] / 2, 1)}
+    v1 = {"must_have_skills": 60 * must, "nice_to_have": 20 * nice, "years": 20 * min(c["years"] / (r["min_years"] * 3), 1)}
+    v2 = {"must_have_skills": 45 * must, "nice_to_have": 10 * nice, "years": 10 * min(c["years"] / (r["min_years"] * 2), 1),
+          "outcomes_stated": 25 if c["verified"] else 0, "people_tech": 10 * min(c["people_tech_years"] / 2, 1)}
+    parts = v1 if version == "screen-v1" else v2
     score = round(sum(parts.values()))
     flags = [f"missing: {s}" for s in r["must"] if s not in c["skills"]]
     if version == "screen-v2" and not c["verified"]:

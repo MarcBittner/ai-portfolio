@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from peopleops import agents, evalm, store
 from gw import make_gateway
+from peopleops import agents, evalm, store
 
 
 def test_v2_beats_v1_on_real_decisions():
