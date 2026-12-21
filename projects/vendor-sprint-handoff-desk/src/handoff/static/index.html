@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor sprint handoff desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 6px}
+.sub{color:#51606f;margin:0 0 12px}.box{background:#f4f7fa;border:1px solid #d5dde5;border-radius:6px;padding:10px 12px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e1e7ed;padding:5px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:#51606f;text-transform:uppercase}
+button{font:inherit;padding:6px 12px;border:1px solid #20507f;background:#20507f;color:#fff;border-radius:5px;cursor:pointer;margin:6px 6px 6px 0}
+button.alt{background:#fff;color:#20507f}
+.bad{color:#9b1c1c}.good{color:#176a35}.warn{color:#8a5a00}
+.row-bad{background:#fdf0f0}textarea{width:100%;height:170px;font:12px monospace;box-sizing:border-box}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #d5dde5;border-radius:6px;padding:8px;margin:6px 0}
+.bar{display:inline-block;height:10px;background:#20507f;vertical-align:middle}.cap{color:#51606f;font-size:13px}
+</style></head><body>
+<h1>Vendor sprint handoff desk</h1>
+<p class="sub">An architecture decision becomes a sprint commitment for an in-house team and an outside vendor, and the rules that protect patient data, delivery order and capacity are checked before anyone commits. All stories are invented.</p>
+
+<div class="box" id="brief"></div>
+
+<h2>1. Sprint plan from the brief</h2>
+<p class="sub">Change an owner or sprint if you like, then press <b>Check the commitment</b>.</p>
+<table id="plan"></table>
+<button id="check">Check the commitment</button>
+<button id="fix" class="alt">Apply suggested changes</button>
+<button id="msg" class="alt">Draft the message to the vendor</button>
+<div id="load" class="cap"></div>
+<div id="issues"></div>
+<div id="changes"></div>
+<pre id="message" hidden></pre>
+
+<h2>2. Review the vendor's FHIR output before it merges</h2>
+<p class="sub">An Observation from a vendor pull request. Press <b>Review resource</b>; fix the JSON and press it again until nothing blocks.</p>
+<textarea id="fhir"></textarea><br>
+<button id="rev">Review resource</button>
+<div id="findings"></div>
+
+<script>
+let stories=[],cap={};
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function draw(bad=new Set()){
+  $('plan').innerHTML='<tr><th>Story</th><th>Pts</th><th>Tags</th><th>Owner</th><th>Sprint</th><th>Depends on</th><th>Acceptance criteria</th></tr>'+
+  stories.map((s,i)=>`<tr class="${bad.has(s.id)?'row-bad':''}"><td><b>${s.id}</b> ${esc(s.title)}</td><td>${s.points}</td><td>${s.tags.join(', ')}</td>
+  <td><select data-i="${i}" data-k="owner"><option${s.owner=='internal'?' selected':''}>internal</option><option${s.owner=='vendor'?' selected':''}>vendor</option></select></td>
+  <td><select data-i="${i}" data-k="sprint">${[0,1,2,3].map(n=>`<option value="${n}"${s.sprint==n?' selected':''}>${n||'backlog'}</option>`).join('')}</select></td>
+  <td>${s.deps.join(', ')||'-'}</td><td><input type="checkbox" data-i="${i}" data-k="ac"${s.ac?' checked':''}></td></tr>`).join('');
+  document.querySelectorAll('#plan select,#plan input').forEach(e=>e.onchange=()=>{
+    const s=stories[e.dataset.i],k=e.dataset.k;s[k]=k=='ac'?e.checked:k=='sprint'?+e.value:e.value;});
+}
+function show(r){
+  const ids=new Set(r.issues.map(i=>i.id).filter(Boolean));draw(ids);
+  $('issues').innerHTML=r.issues.length?'<ul>'+r.issues.map(i=>`<li class="bad">${esc(i.text)}</li>`).join('')+'</ul>':'<p class="good"><b>Every check passes. This sprint can be committed.</b></p>';
+  if(r.load)$('load').innerHTML='Points per sprint: '+Object.entries(r.load).filter(([,v])=>v).map(([k,v])=>{const[o,sp]=k.split(':');return `${o} S${sp} <span class="bar" style="width:${v*5}px"></span> ${v}/${r.capacity[o]}`}).join(' &nbsp; ');
+}
+$('check').onclick=async()=>{$('changes').innerHTML='';show(await post('/api/check',{stories}))};
+$('fix').onclick=async()=>{const r=await post('/api/fix',{stories});stories=r.stories;show(r);
+  $('changes').innerHTML='<p><b>Changes made:</b></p><ul>'+r.changes.map(c=>`<li>${esc(c)}</li>`).join('')+'</ul>'};
+$('msg').onclick=async()=>{const r=await post('/api/message',{stories});const m=$('message');m.hidden=false;
+  m.textContent=r.text+'\n\n['+(r.source=='model'?'written by the model: '+(r.label||''):'written by rules'+(r.note?' ('+r.note+')':''))+']'};
+$('rev').onclick=async()=>{const r=await post('/api/fhir',{resource:$('fhir').value});
+  $('findings').innerHTML=(r.blocked?'<p class="bad"><b>Blocked: do not merge.</b></p>':'<p class="good"><b>Nothing blocks the merge.</b></p>')+
+  '<ul>'+r.findings.map(f=>`<li class="${f.level=='error'?'bad':'warn'}"><code>${esc(f.path)}</code> ${esc(f.text)}</li>`).join('')+'</ul>'};
+fetch('/api/sample').then(r=>r.json()).then(d=>{stories=d.stories;cap=d.capacity;
+  $('brief').innerHTML=`<b>${esc(d.brief.title)}</b><br>${esc(d.brief.decision)}<br><span class="cap">Rules: ${d.brief.constraints.map(esc).join(' · ')}</span>`;
+  $('fhir').value=JSON.stringify(d.fhir,null,2);draw()});
+</script></body></html>
