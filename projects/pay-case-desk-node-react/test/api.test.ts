@@ -47,8 +47,8 @@ test("approval rules: supervisor limit, security route, own cases, state machine
   assert.equal(go("C-1002", "rae.sec", "rejected").status, 409);
   assert.equal(go("C-1003", "sam.super", "approved").status, 422);
   const own = call(d, "POST", "/api/cases", "sam.super", { kind: "pay_correction", employee: "E1600", amount: 10 }).body as { id: string };
-  go(own.id, "sam.super", "in_review");
-  assert.equal(go(own.id, "sam.super", "approved").status, 403);
+  assert.equal(go(own.id, "sam.super", "in_review").status, 403);
+  assert.equal(go(own.id, "sam.super", "rejected").status, 403);
 });
 
 test("the trace records who called what, including refusals", () => {
