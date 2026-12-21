@@ -1038,5 +1038,6 @@
  "turnover-task-api-flask-graphql": "https://turnover-task-api-flask-graphql-demo.tanglement.ai",
  "incident-response-agents": "https://incident-response-agents-demo.tanglement.ai",
  "clinical-release-gate-desk": "https://clinical-release-gate-desk-demo.tanglement.ai",
- "clinical-event-integration-gateway": "https://clinical-event-integration-gateway-demo.tanglement.ai"
+ "clinical-event-integration-gateway": "https://clinical-event-integration-gateway-demo.tanglement.ai",
+ "course-content-drift-review-desk": "https://course-content-drift-review-desk-demo.tanglement.ai"
 }
