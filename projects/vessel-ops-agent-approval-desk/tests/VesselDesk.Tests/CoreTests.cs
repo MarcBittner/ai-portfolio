@@ -141,7 +141,7 @@ public class CoreTests
     public void ReleasePlanFindsCriticalPathThroughOfflineModel()
     {
         var json = JsonSerializer.Serialize(Release.Plan(null, 1.0));
-        Assert.Contains("\"criticalPath\":[\"T3\",\"T8\",\"T12\"]", json);
+        Assert.Contains("\"criticalPath\":[\"T8\",\"T12\"]", json);
         Assert.Contains("\"gaDate\":\"2027-01-12\"", json);
         Assert.Contains("\"ready\":true", json);
     }

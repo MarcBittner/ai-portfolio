@@ -66,6 +66,7 @@ public static class Release
         while (cur.DependsOn.Length > 0)
         {
             var next = Tickets.Where(t => cur.DependsOn.Contains(t.Id)).OrderByDescending(t => finish[t.Id]).First();
+            if (next.Status == "Done") break;
             path.Add(next.Id);
             cur = next;
         }
