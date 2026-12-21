@@ -96,6 +96,7 @@ DEMOS = {
                                          "results": [["#headline"]] * 3},
     "agent-harness-bench": {"kind": "harness"},
     "lab-agent-eval-bench": {"kind": "lab-bench"},
+    "multi-tenant-stream-platform-desk": generic_tryit(["1 · Crash a job mid-window", "2 · Noisy neighbour and alerts", "3 · What ML and product read, and is Flink right?", "4 · Review the Terraform change"], [["#out1"], ["#out2"], ["#out3"], ["#out4"]]),
     "managed-service-fleet-desk": generic_tryit(["Check an unsafe service", "Audit every team", "Block an upgrade"], [["#out1"], ["#out2"], ["#out3"]]),
     "agency-data-onboarding-workbench": generic_tryit(["Run the sample files", "Treat State A sentences as months", "Break State B config"], [["#out"]] * 3),
     "eks-fleet-iac-desk": generic_tryit(["1 · EKS fleet", "2 · AWS accounts", "3 · Terragrunt change"], [["#out"]] * 3),

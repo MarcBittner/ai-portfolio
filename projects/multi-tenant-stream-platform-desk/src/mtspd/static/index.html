@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-tenant stream platform desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:16px;margin:14px 0}
+.lead{color:#444;margin:0 0 6px}
+button{font:inherit;padding:8px 12px;margin:0 8px 8px 0;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button:hover{background:#1f49ad}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{border:1px solid #d9dde3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#eef1f5}
+.ok{color:#0a7a3b;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.out{min-height:24px}.muted{color:#5b6470;font-size:13px}
+textarea{width:100%;height:150px;font:12px monospace}
+</style></head><body><main>
+<h1>Multi-tenant stream platform desk</h1>
+<p class="lead">One stream-processing platform serving several teams has three jobs: keep window state correct when a worker dies, keep one team's burst from slowing the others, and tell the on-call engineer which of those happened. This desk runs each one on a seeded event stream with event-time windows and watermarks, and shows what the platform decides and why. Synthetic data only.</p>
+<div class="card" id="tryit"><h2>Guided path</h2>
+<div class="row"><button class="tryit-b" id="g1">1 · Crash a job mid-window</button><button class="tryit-b" id="g2">2 · Noisy neighbour and alerts</button><button class="tryit-b" id="g3">3 · What ML and product read, and is Flink right?</button><button class="tryit-b" id="g4">4 · Review the Terraform change</button></div>
+<p class="muted">Each button runs real code on the server; nothing is canned. Step 4 has a second sample and a paste box below.</p></div>
+<div class="card"><h2>1 · Worker crash: state, watermarks, checkpoints</h2><div class="out" id="out1">Press step 1.</div></div>
+<div class="card"><h2>2 · One tenant's burst: shared pool against reserved quotas</h2><div class="out" id="out2">Press step 2.</div></div>
+<div class="card"><h2>3 · Serving ML and product, and when to use Flink</h2><div class="out" id="out3">Press step 3.</div></div>
+<div class="card"><h2>4 · Terraform review for a new tenant's stream app</h2>
+<button id="s-risky">Review the risky change</button><button id="s-clean">Review the complete change</button><button id="s-paste">Review pasted text</button>
+<textarea id="paste" aria-label="Terraform to review" placeholder="paste resource blocks here"></textarea>
+<div class="out" id="out4">Press step 4.</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tbl=(h,rows)=>"<table><tr>"+h.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(c=>"<td>"+c+"</td>").join("")+"</tr>").join("")+"</table>";
+const yn=(v,t,f)=>v?`<span class="ok">${t}</span>`:`<span class="bad">${f}</span>`;
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+async function get(u){const r=await fetch(u);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+const guard=(id,fn)=>async()=>{$(id).textContent="Running...";try{await fn()}catch(e){$(id).innerHTML=`<span class="bad">Could not run: ${esc(e.message)}</span>`}};
+const g1=guard("out1",async()=>{
+ const d=await post("/api/crash",{crash_after:337});
+ let h=`<p>${d.events} events in ${d.window_s}-second event-time windows; watermark = newest event time minus ${d.out_of_orderness_s} s. The worker crashes after event ${d.crash_after}. Without a crash the job closes ${d.baseline.windows} windows and drops ${d.baseline.late_dropped} events as too late.</p>`;
+ h+=tbl(["Recovery policy","What it does","Correct windows","Wrong","Missing","Duplicates","Events replayed","Exact?"],d.policies.map(p=>[`<b>${esc(p.policy)}</b>`,esc(p.note),p.correct+" / "+p.expected,p.wrong,p.missing,p.duplicates,p.recovery_replay_events,yn(p.exact,"yes","no")]));
+ h+="<p class='muted'>Watermark as the job runs:</p>"+tbl(["After event","Newest event time (s)","Watermark (s)","Open windows"],d.watermark_trace.map(t=>[t.offset,t.max_event_time,t.watermark,t.open_windows]));
+ $("out1").innerHTML=h});
+const g2=guard("out2",async()=>{
+ const d=await post("/api/tenancy",{noisy:"product-analytics",factor:5});
+ let h=`<p>${d.capacity_per_s} events a second of capacity; product-analytics sends 5x its normal rate for 20 seconds. Objective: ${(d.slo_target*100)}% of seconds within each tenant's lag target; page when both the ${d.windows_s[0]} s and ${d.windows_s[1]} s windows burn the error budget at ${d.page_at_burn}x or more.</p>`;
+ d.runs.forEach(r=>{h+=`<h3>${esc(r.policy)}</h3><p class="muted">${esc(r.note)} <b>${esc(r.incident.diagnosis)}</b> (${r.incident.blast_radius} of 3 tenants paged)</p>`+tbl(["Tenant","Team","Lag target (s)","Worst lag (s)","Seconds over target","Meets target?","Alert","Why"],r.tenants.map((t,i)=>[esc(t.tenant),esc(t.team),t.slo_s,t.max_lag_s,t.ticks_over_slo,yn(t.meets_slo,"yes","no"),r.alerts[i].action==="page"?'<span class="bad">page</span>':'<span class="ok">'+esc(r.alerts[i].action)+'</span>',esc(r.alerts[i].why)]))});
+ $("out2").innerHTML=h});
+const g3=guard("out3",async()=>{
+ const d=await get("/api/serving");const v=d.views;
+ let h=`<p>One sink feeds both consumers. Both views below come from the same closed windows: ${yn(v.single_source,"they reconcile","they disagree")}.</p><h3>ML feature rows (latest closed window)</h3>`;
+ h+=tbl(["Seller","Bids","Bid value","Previous window","Trend","Freshness (s)"],v.ml_feature_rows.map(r=>[esc(r.seller),r.bids_last_window,r.bid_value,r.bids_previous_window,r.trend===null?"n/a":r.trend,r.freshness_s]));
+ h+="<h3>Product dashboard (per window)</h3>"+tbl(["Window start (s)","Bids","Bid value"],v.product_dashboard.map(r=>[r.window_start,r.bids,r.bid_value]));
+ h+="<h3>Is a Flink job the right tool?</h3>"+tbl(["Workload","Consumer","Needs","Use","Why","Would change if"],d.decisions.map(w=>[esc(w.name),esc(w.consumer),`${w.stateful?"state":"stateless"}, ${w.event_time?"event time":"no event time"}, ${w.latency_s} s, ${w.events_per_s}/s`,`<b>${esc(w.pick)}</b>`,esc(w.why),esc(w.would_change_if)]));
+ $("out3").innerHTML=h});
+const show4=d=>{$("out4").innerHTML=`<p>${d.resources} resources. Verdict: <b class="${d.verdict==="block"?"bad":d.verdict==="approve"?"ok":"warn"}">${esc(d.verdict)}</b></p>`+(d.findings.length?tbl(["Severity","Rule","Resource","Finding","Fix"],d.findings.map(f=>[esc(f.severity),esc(f.rule),esc(f.resource),esc(f.finding),esc(f.fix)])):"<p>No findings.</p>")};
+const iacSample=s=>guard("out4",async()=>{const smp=await get("/api/iac/samples");$("paste").value=smp[s].text;show4(await post("/api/iac",{sample:s}))});
+$("g1").onclick=g1;$("g2").onclick=g2;$("g3").onclick=g3;$("g4").onclick=iacSample("risky");
+$("s-risky").onclick=iacSample("risky");$("s-clean").onclick=iacSample("clean");
+$("s-paste").onclick=guard("out4",async()=>show4(await post("/api/iac",{text:$("paste").value})));
+</script></main></body></html>
