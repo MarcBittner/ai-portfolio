@@ -19,6 +19,7 @@ WALKS = {
     "cyble-demo": [T("[data-tab=brief]"), T("[data-tab=feed]"), A("[data-claim]"), T("[data-tab=cto]"), O("[data-sub=creds]"), O("[data-sub=findings]")],
     "luthor-demo": [T("#tab-queue"), A("tr.row"), T("#tab-review"), O("#submit"), T("#tab-legal"), O("#do-eval")],
     "pocketsuite-demo": [T("[data-tab=booking]"), A("#b-go"), A("#p-once"), A("#p-double"), T("[data-tab=webhooks]"), A("[data-chaos=duplicate]"), A("[data-chaos=out_of_order]"), T("[data-tab=risk]"), A("[data-payout]")],
+    "endpoint-diagnosis-grounding-gate": [T("#ask"), A("#go"), A("#pw"), A("#ghost"), T("#gate"), T("#evalsec")],
     "julius-demo": [T("[data-tab=fleet]"), T("[data-tab=isolation]"), A("#p-go"), T("[data-tab=ops]"), A("#c-apply"), T("[data-tab=fleet]"), A("#b-burst"), A("#b-fail"), T("[data-tab=ops]")],
 }
 BAD = re.compile(r"\bundefined\b|\bNaN\b|\[object Object\]|Traceback")
