@@ -5,8 +5,11 @@ import { usePathname } from "next/navigation";
 export const SCREENS: [string, string][] = [
   ["/", "Search"],
   ["/lists", "Smart lists"],
+  ["/teams", "Team pages"],
   ["/feed", "Activity feed"],
   ["/review", "Destinations review"],
+  ["/insights", "Insights"],
+  ["/pipeline", "Data pipeline"],
 ];
 
 export function Nav({ screens }: { screens: [string, string][] }) {
