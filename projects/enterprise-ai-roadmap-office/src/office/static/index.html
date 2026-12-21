@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enterprise AI roadmap office</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:8px 0}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border-bottom:1px solid #e5e8ee;padding:6px 8px;text-align:left;vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8ecf3}
+.Cleared,.Scale,.Move{background:#d6f0dc}.Conditional{background:#fff0c2}.Needs,.Stop,.Pause{background:#f9d6d6}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5cb8;background:#2b5cb8;color:#fff;border-radius:6px;cursor:pointer}
+.steps li{margin:3px 0}.muted{color:#5b6675}
+</style></head><body><main>
+<h1>Enterprise AI roadmap office</h1>
+<p class="muted">Each department brings its own AI pilots. This board turns them into one company roadmap: which pilots pass the approval gates, which are blocked and on what, what fits the budget, and who needs training first. Fictional company, made-up figures.</p>
+<div class="card"><b>Try it in three minutes</b><ol class="steps">
+<li>Read <b>Approval gates</b>: three pilots are blocked on missing data, not on opinion.</li>
+<li>Press <b>Fix the gaps for Renewal risk summaries</b>: its data is classified and personal data reviewed, and it enters the roadmap.</li>
+<li>Lower the <b>budget</b> and watch the lowest-scoring pilots move to deferred.</li>
+<li>Read <b>Governance</b> and <b>One toolset</b>: student-data pilots need security and privacy sign-off; overlapping tools are folded into the most effective one.</li>
+<li>Read <b>Enablement</b>: training goes first where pilots run and skills are low.</li></ol></div>
+<h2>Company success metrics</h2><div id="metrics" class="card"></div>
+<h2>Approval gates and next step per pilot</h2><div id="gates"></div>
+<h2>Prioritized roadmap</h2>
+<div class="card">Budget (thousand $): <input id="budget" type="number" value="900" min="0" step="50" style="width:90px">
+<button id="rebudget">Update</button> <button id="fix">Fix the gaps for Renewal risk summaries</button> <span id="note" class="muted"></span></div>
+<div id="plan"></div>
+<h2>Governance: who must approve</h2><div id="gov"></div>
+<h2>One toolset: cost and efficacy</h2><div id="tools"></div>
+<h2>Enablement plan</h2><div id="enable"></div>
+<script>
+let fixed=false;
+const tag=v=>`<span class="tag ${v.split(' ')[0]}">${v}</span>`;
+const $=id=>document.getElementById(id);
+async function load(){
+  const b=+$('budget').value;
+  const d=await (await fetch('/api/board?budget_k='+b)).json();
+  if(fixed){
+    const r=await fetch('/api/what-if',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pilot_id:'P3',gates:['data_classified','pii_reviewed'],budget_k:b})});
+    d.roadmap=(await r.json()).roadmap;
+  }
+  const m=d.metrics;
+  $('metrics').innerHTML=`${m.pilots} pilots, ${m.measured} with a measured result. Average progress to target: <b>${m.avg_progress===null?'n/a':Math.round(m.avg_progress*100)+'%'}</b>. Value in production: <b>$${m.value_in_production_k}k</b>; value still in the pipeline: <b>$${m.value_pipeline_k}k</b>.`+(m.without_metric.length?` <b>No success metric yet:</b> ${m.without_metric.join(', ')}.`:'');
+  const rows=d.roadmap.all.map(r=>`<tr><td>${r.dept}</td><td>${r.name}<div class="muted">${r.metric||'no metric'}</div></td><td>${r.stage}</td><td>${tag(r.verdict)}${r.missing.length?'<div class="muted">Missing: '+r.missing.join('; ')+'</div>':''}</td><td>${r.progress===null?'-':Math.round(r.progress*100)+'%'}</td><td>${tag(r.next)}</td></tr>`).join('');
+  $('gates').innerHTML=`<table><tr><th>Dept</th><th>Pilot</th><th>Stage</th><th>Gate</th><th>To target</th><th>Next</th></tr>${rows}</table>`;
+  const R=d.roadmap;
+  const pl=R.plan.map(r=>`<tr><td>${r.quarter}</td><td>${r.dept}: ${r.name}</td><td>$${r.cost_k}k</td><td>${r.score}</td><td>${r.next}</td></tr>`).join('');
+  const df=R.deferred.map(r=>`<tr><td>${r.dept}: ${r.name}</td><td>${r.why}</td></tr>`).join('');
+  $('plan').innerHTML=`<p><b>$${R.spent_k}k of $${R.budget_k}k</b> committed. Score = (value - cost) / effort.</p><table><tr><th>Quarter</th><th>Pilot</th><th>Cost</th><th>Score</th><th>Next</th></tr>${pl||'<tr><td colspan=5>Nothing fits.</td></tr>'}</table><h3>Deferred</h3><table><tr><th>Pilot</th><th>Why</th></tr>${df}</table>`;
+  $('gov').innerHTML='<table><tr><th>Pilot</th><th>Risk tier</th><th>Approvals needed</th><th>Gates cleared</th></tr>'+d.governance.map(g=>`<tr><td>${g.dept}: ${g.name}</td><td>${tag(g.tier==='High'?'Needs review':'Cleared')} ${g.tier}</td><td>${g.approvers.join(', ')}</td><td>${g.ready?'yes':'no'}</td></tr>`).join('')+'</table>';
+  const T=d.toolset;
+  $('tools').innerHTML=`<p>$${T.total_k}k a year on ${T.groups.reduce((n,g)=>n+g.tools.length,0)} tools. Folding overlaps saves up to <b>$${T.gross_saving_k}k</b>. ${T.note}</p><table><tr><th>Category</th><th>Tool</th><th>Dept</th><th>Seats</th><th>$ / seat</th><th>Efficacy</th><th>Action</th></tr>`+T.groups.flatMap(g=>g.tools.map(t=>`<tr><td>${g.category}</td><td>${t.name}</td><td>${t.dept}</td><td>${t.seats}</td><td>$${t.cost_per_seat}</td><td>${Math.round(t.efficacy*100)}%</td><td>${t.action}</td></tr>`)).join('')+'</table>';
+  const en=d.enablement.map(e=>`<tr><td>${e.dept}</td><td>${e.people}</td><td>${e.level}/5</td><td>${e.live_pilots}</td><td>${e.needs.join('; ')}</td><td>${tag(e.priority)}</td></tr>`).join('');
+  $('enable').innerHTML=`<table><tr><th>Dept</th><th>People</th><th>AI literacy</th><th>Live pilots</th><th>Teach</th><th>Priority</th></tr>${en}</table>`;
+  $('note').textContent=fixed?'Gaps fixed for the renewal pilot (recomputed on a copy, not saved).':'';
+}
+$('rebudget').onclick=load;
+$('fix').onclick=()=>{fixed=true;load()};
+load();
+</script></main></body></html>
