@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-currency QR payment ledger</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#555;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px}
+h2{font-size:15px;margin:0 0 8px}
+button{font:inherit;padding:7px 11px;margin:3px 4px 3px 0;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eee}
+.ok{color:#117a36;font-weight:600}.bad{color:#b3261e;font-weight:600}
+pre{white-space:pre-wrap;font-size:12.5px;margin:0}
+.step{color:#555;font-size:13px;margin:0 0 6px}
+</style></head><body><main>
+<h1>Multi-currency QR payment ledger</h1>
+<p class="sub">A traveller pays a local QR code in baht or reais from a dollar wallet. Every cent is a double-entry line, every retry is safe, and the provider's settlement file is checked against the books. Work through the five steps.</p>
+<div class="grid">
+<div class="card"><h2>Try it</h2>
+<p class="step">1. Pay a Thai QR for 250.00 THB. The rate is locked and dollars are held.</p>
+<button id="b1">Pay 250.00 THB</button>
+<p class="step">2. The app is retried with the same key (flaky network). Nothing is charged twice.</p>
+<button id="b2" class="alt">Retry same payment</button>
+<p class="step">3. The provider's webhooks arrive out of order and duplicated.</p>
+<button id="b3" class="alt">Send settled first, then authorized, then settled again</button>
+<p class="step">4. A second payment (Brazil, 30.00 BRL) fails at the provider; the hold is released.</p>
+<button id="b4" class="alt">Pay 30.00 BRL then fail it</button>
+<p class="step">5. Compare the books to the provider's settlement file.</p>
+<button id="b5" class="alt">Reconcile (clean file)</button><button id="b6" class="alt">Reconcile (file with errors)</button>
+<button id="rs" class="alt" style="float:right">Reset</button>
+</div>
+<div class="card"><h2>What happened</h2><pre id="log">Press a button.</pre></div>
+<div class="card"><h2>Balances (minor units)</h2><table id="bal"></table><p id="tb" style="margin:8px 0 0"></p></div>
+<div class="card"><h2>Reconciliation</h2><div id="rec">Not run yet.</div></div>
+<div class="card" style="grid-column:1/-1"><h2>Journal (append-only)</h2><table id="txns"></table></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const api=(p,b)=>fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(async r=>({ok:r.ok,j:await r.json()}));
+let n=0;
+async function pay(cur,local,key){return api('/api/pay',{key,currency:cur,local,merchant:cur==='THB'?'cafe_bkk':'bar_gru'})}
+const ev=(eventId,paymentId,seq,type)=>api('/api/webhook',{eventId,paymentId,seq,type});
+async function render(){
+ const s=(await api('/api/state')).j;
+ $('log').textContent=s.log.map(l=>l.at+'. '+l.text).join('\n')||'Press a button.';
+ $('bal').innerHTML='<tr><th>Account</th><th>Cur</th><th>Balance</th></tr>'+Object.entries(s.balances).filter(([,v])=>v!==0).map(([k,v])=>{const i=k.lastIndexOf(':');return `<tr><td>${k.slice(0,i)}</td><td>${k.slice(i+1)}</td><td>${v}</td></tr>`}).join('');
+ const bad=Object.entries(s.trialBalance).filter(([,v])=>v!==0);
+ $('tb').innerHTML=bad.length?'<span class="bad">Books do not balance: '+bad.map(x=>x.join(' ')).join(', ')+'</span>':'<span class="ok">Every currency sums to zero.</span>';
+ $('txns').innerHTML='<tr><th>#</th><th>Key</th><th>Memo</th><th>Lines</th></tr>'+s.txns.map(t=>`<tr><td>${t.id}</td><td>${t.key}</td><td>${t.memo}</td><td>${t.lines.map(l=>l.account+' '+(l.amount>0?'+':'')+l.amount+' '+l.currency).join('<br>')}</td></tr>`).join('');
+}
+$('b1').onclick=async()=>{await pay('THB',25000,'qr1');render()};
+$('b2').onclick=async()=>{await pay('THB',25000,'qr1');render()};
+$('b3').onclick=async()=>{const id='pay_qr1';await ev('w3',id,3,'settled');await ev('w2',id,2,'authorized');await ev('w3',id,3,'settled');render()};
+$('b4').onclick=async()=>{const r=await pay('BRL',3000,'br1');const id=r.j.payment.id;await ev('f2',id,2,'authorized');await ev('f3',id,3,'failed');render()};
+const rec=async t=>{const r=(await api('/api/reconcile',{tamper:t})).j;$('rec').innerHTML=`<p><span class="ok">${r.matched} matched</span>, <span class="${r.breaks.length?'bad':'ok'}">${r.breaks.length} breaks</span></p>`+r.breaks.map(b=>`<p><b>${b.paymentId}</b> ${b.kind.replaceAll('_',' ')} (ledger ${b.ledger??'-'}, provider ${b.provider??'-'})<br>${b.fix}</p>`).join('')};
+$('b5').onclick=()=>rec(false);$('b6').onclick=()=>rec(true);
+$('rs').onclick=async()=>{await api('/api/reset',{});$('rec').textContent='Not run yet.';render()};
+render();
+</script></body></html>
