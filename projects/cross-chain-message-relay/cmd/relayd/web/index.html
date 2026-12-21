@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-chain message relay: deliver exactly once</title>
+<style>
+:root{--ink:#1b2430;--mute:#5b6675;--line:#d9dee5;--ok:#17703a;--bad:#a4262c;--bg:#f6f8fa;--acc:#1f5fae}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:#fff}
+main{max-width:960px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:26px 0 8px}
+p.lead{color:var(--mute);margin:0 0 14px;max-width:760px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card:hover,.card.on{border-color:var(--acc);background:#eef4fc}
+.card b{display:block;margin-bottom:2px}.card span{color:var(--mute);font-size:13px}
+.story{border-left:3px solid var(--acc);padding:6px 12px;margin:14px 0;background:var(--bg)}
+.knobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.knobs label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:2px}
+.knobs input{padding:5px;border:1px solid var(--line);border-radius:5px;font:inherit}
+button.run{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.k-delivered,.k-attack-refused{color:var(--ok)}.k-dead-letter,.k-attack-accepted,.k-reorg{color:var(--bad)}.k-retry{color:#8a5a00}
+code,pre{background:var(--bg);border-radius:4px;font-size:12.5px}pre{padding:10px;overflow:auto}
+#err{color:var(--bad)}footer{margin-top:30px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Move a message between two chains and run it exactly once</h1>
+<p class="lead">A message sent on chain A must execute on chain B once: not twice after a retry or a relayer restart, not at all if chain A rewrites history before the message is final, and never without enough validator signatures. This is a small, runnable model of that delivery path: a source chain with reorgs, ed25519 validator signatures, a destination gateway and a retrying relayer. Everything is invented and deterministic.</p>
+
+<h2>1. Pick a case</h2>
+<div class="cards" id="cards"></div>
+<div class="story" id="story"></div>
+
+<h2>2. Adjust the parameters (optional)</h2>
+<div class="knobs" id="knobs"></div>
+<button class="run" id="run">Run it</button> <span id="err"></span>
+
+<h2>3. What the invariants say</h2>
+<table id="checks"><tbody><tr><td>Press "Run it".</td></tr></tbody></table>
+
+<h2>4. What happened, tick by tick</h2>
+<table id="trace"><tbody></tbody></table>
+
+<h2>Use it as a library</h2>
+<p class="lead">The delivery logic is the Go package <code>relay</code> in this project, standard library only, with tests. The page above calls the same <code>relay.Run</code> your code would.</p>
+<pre>gw := relay.NewGateway("chain-b", 2, validators)   // 2-of-n signatures
+r  := relay.NewRelayer(src, gw, validators, 3, 5)  // 3 confirmations, 5 attempts
+for i := 0; i &lt; 30; i++ { r.Step() }               // deterministic ticks, no sleeps</pre>
+
+<footer>Technical details: Go, standard library only; ed25519 signatures over a SHA-256 message ID that covers source, destination, nonce, sender and payload; the destination records executed IDs; retries back off 2, 4, 8 ticks; run <code>relayd eval</code> to check every case against its documented outcome.</footer>
+</main>
+<script>
+const KNOBS=[["messages","Messages"],["confirmations","Confirmations required"],["validators","Validators"],["threshold","Signatures required"],["dstFailures","Destination failures"],["maxAttempts","Max attempts"],["offlineValidators","Validators offline"],["corruptValidators","Validators corrupt"],["reorgAtTick","Reorg at tick"],["reorgDepth","Reorg depth"],["crashAtTick","Relayer crash at tick"],["extraMine","Extra blocks mined"]];
+let scenarios=[],cur=null,params={};
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function drawKnobs(){
+  $("knobs").innerHTML=KNOBS.map(([k,l])=>`<label>${l}<input type="number" data-k="${k}" value="${params[k]}"></label>`).join("")+
+   `<label>Attacker after delivery<input type="checkbox" data-k="attack" ${params.attack?"checked":""}></label>`;
+  $("knobs").querySelectorAll("input").forEach(i=>i.onchange=()=>{params[i.dataset.k]=i.type==="checkbox"?i.checked:Number(i.value)});
+}
+function pick(s){
+  cur=s;params={...s.params};
+  document.querySelectorAll(".card").forEach(c=>c.classList.toggle("on",c.dataset.id===s.id));
+  $("story").innerHTML=`<b>${esc(s.title)}</b><br>${esc(s.story)}<br><i>Expected: ${esc(s.expect)}</i>`;
+  drawKnobs();run();
+}
+async function run(){
+  $("err").textContent="";
+  const r=await fetch("/api/run",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(params)});
+  const d=await r.json();
+  if(!r.ok){$("err").textContent=d.error;return}
+  $("checks").innerHTML="<thead><tr><th>Invariant</th><th>Result</th><th>Detail</th></tr></thead><tbody>"+d.checks.map(c=>`<tr><td>${esc(c.name)}</td><td class="${c.pass?"pass":"fail"}">${c.pass?"holds":"VIOLATED"}</td><td>${esc(c.detail)}</td></tr>`).join("")+"</tbody>";
+  const rows=d.trace.filter(e=>e.kind!=="seen");
+  $("trace").innerHTML="<thead><tr><th>Tick</th><th>Event</th><th>Message</th><th>Detail</th></tr></thead><tbody>"+rows.map(e=>`<tr class="k-${e.kind}"><td>${e.tick}</td><td>${esc(e.kind)}</td><td><code>${esc(e.message||"")}</code></td><td>${esc(e.detail)}</td></tr>`).join("")+"</tbody>";
+}
+$("run").onclick=run;
+fetch("/api/scenarios").then(r=>r.json()).then(s=>{
+  scenarios=s;
+  $("cards").innerHTML=s.map(x=>`<button class="card" data-id="${x.id}"><b>${esc(x.title)}</b><span>${esc(x.expect)}</span></button>`).join("");
+  document.querySelectorAll(".card").forEach(c=>c.onclick=()=>pick(scenarios.find(x=>x.id===c.dataset.id)));
+  pick(s[0]);
+});
+</script>
+</body>
+</html>

@@ -669,6 +669,22 @@ jobs:
       - run: bundle exec rails db:prepare
       - run: bundle exec rails test
 
+  cross-chain-message-relay:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/cross-chain-message-relay
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/cross-chain-message-relay/go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/relayd eval
+
   airgap-package-agent:
     runs-on: ubuntu-latest
     defaults:
