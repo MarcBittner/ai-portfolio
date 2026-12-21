@@ -9,7 +9,6 @@ import (
 	"gateway/internal/gw"
 )
 
-
 func assist(t *testing.T, s *server, ws string) (int, gw.Result) {
 	w := httptest.NewRecorder()
 	body := `{"workspace":"` + ws + `","dataset":"clinic_visits","language":"r","ask":"mean charge by region"}`
