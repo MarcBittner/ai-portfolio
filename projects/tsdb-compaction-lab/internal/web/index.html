@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time-series storage lab: compaction, queries and a leak hunt</title>
+<style>
+body{font:15px/1.5 Arial,Helvetica,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430;background:#f6f8fa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+.card{background:#fff;border:1px solid #d8dee4;border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2b5fd9}
+pre{background:#0f1720;color:#d6e2f0;padding:10px;border-radius:6px;overflow:auto;font-size:13px;margin:8px 0 0;min-height:1.4em}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e8ee;padding:4px 6px;text-align:left;vertical-align:top}
+.bar{display:inline-block;height:10px;background:#2b5fd9;border-radius:2px}
+.muted{color:#586374}.ok{color:#0a7d33;font-weight:600}.bad{color:#b42318;font-weight:600}
+#seg td:first-child{white-space:nowrap}
+</style></head><body>
+<h1>Time-series storage lab</h1>
+<p class="muted">A small columnar time-series engine written in Go. Write metrics, watch segments pile up, compact them, query by time range, then reproduce and fix two production-style faults: a memory leak and a compaction stall. Follow steps 1 to 4 (about 3 minutes).</p>
+
+<div class="card"><h2>Engine state</h2><div id="state" class="muted">loading</div>
+<table id="seg"><thead><tr><th>segment</th><th>level</th><th>time range</th><th>points</th><th>bytes</th></tr></thead><tbody></tbody></table></div>
+
+<div class="card"><h2>1. Write metrics</h2>
+<p>Four series, 20,000 points each, with a late correction for the last 5% of every series. Every flush becomes an immutable columnar segment.</p>
+<button id="load">Write a batch</button><button class="alt" id="reset">Reset engine</button>
+<pre id="o1">Press "Write a batch" two or three times. Compare encoded bytes with the raw equivalent in the state panel.</pre></div>
+
+<div class="card"><h2>2. Query by time range</h2>
+<p>Mean per 5 minutes over the newest 2,000 seconds. Segments outside the range are skipped without decoding.</p>
+<button id="q">Run query</button><pre id="o2"></pre></div>
+
+<div class="card"><h2>3. Compact</h2>
+<p>Merges one level into the next: newest write wins on equal timestamps. Watch segment count, duplicates removed and write amplification.</p>
+<button id="c">Compact now</button><pre id="o3"></pre></div>
+
+<div class="card"><h2>4. Debug two production faults</h2>
+<p><b>Leak.</b> 300 distinct queries against an unbounded result cache keep every scanned buffer alive. <b>Stall.</b> Compaction that merges while holding the write lock blocks every query behind it. Reproduce each, read the numbers, apply the fix, run it again. (Stall needs two or more segments: write batches first.)</p>
+<div>
+<button id="leakbad" class="alt">Reproduce leak</button><button id="leakfix">Apply fix, re-run</button>
+<button id="stallbad" class="alt">Reproduce stall</button><button id="stallfix">Apply fix, re-run</button></div>
+<pre id="o4"></pre></div>
+
+<div class="card"><h2>Requirements and the design choices behind them</h2><table id="design"></table></div>
+<p class="muted">The two faults are switches inside this engine, so they can be reproduced on demand. The numbers are measured live (Go heap after a forced collection; query latency while compaction runs). This is a teaching engine, not InfluxDB.</p>
+<script>
+const $=id=>document.getElementById(id);
+const j=async(m,u)=>{const r=await fetch(u,{method:m});return r.json()};
+const fmt=o=>JSON.stringify(o,null,1);
+async function refresh(){
+ const s=await j('GET','/api/state');
+ $('state').innerHTML=`${s.segments.length} segments · memtable ${s.memtable_points} points · stored ${s.stored_points} points · encoded ${s.encoded_bytes} bytes vs raw ${s.raw_bytes_equivalent} (${s.encoded_bytes?(s.raw_bytes_equivalent/s.encoded_bytes).toFixed(1):'-'}x smaller) · write amplification ${s.write_amplification||'-'} · cache entries ${s.cache_entries} · leaky cache <b class="${s.modes.leaky_cache?'bad':'ok'}">${s.modes.leaky_cache?'ON':'off'}</b> · coarse lock <b class="${s.modes.coarse_lock?'bad':'ok'}">${s.modes.coarse_lock?'ON':'off'}</b>`;
+ const mx=Math.max(1,...s.segments.map(x=>x.bytes));
+ $('seg').tBodies[0].innerHTML=s.segments.map(x=>`<tr><td>#${x.id}</td><td>L${x.level}</td><td>${x.min_t} to ${x.max_t}</td><td>${x.points}</td><td><span class="bar" style="width:${Math.round(x.bytes/mx*120)}px"></span> ${x.bytes}</td></tr>`).join('');
+ return s;
+}
+$('load').onclick=async()=>{$('o1').textContent='writing';await j('POST','/api/load?series=4&points=20000');const s=await refresh();$('o1').textContent=`segments: ${s.segments.length}\nencoded ${s.encoded_bytes} bytes vs ${s.raw_bytes_equivalent} raw`};
+$('reset').onclick=async()=>{await j('POST','/api/reset');['o1','o2','o3','o4'].forEach(i=>$(i).textContent='');await refresh()};
+$('q').onclick=async()=>{const s=await refresh();if(!s.segments.length){$('o2').textContent='Write a batch first.';return}
+ const r=await j('GET',`/api/query?series=${s.series[0]}&from=${s.max_t-2000}&to=${s.max_t}&window=300&agg=mean`);
+ $('o2').textContent=`${r.series}\nsegments touched ${r.stats.segments_touched}, skipped by time range ${r.stats.segments_pruned}, points scanned ${r.stats.points_scanned}, ${r.stats.micros} µs\n`+r.buckets.map(b=>`${b.start}  mean ${b.value}  (${b.n} points)`).join('\n')};
+$('c').onclick=async()=>{const r=await j('POST','/api/compact?force=1');const x=r.result;
+ $('o3').textContent=x.segments_merged?`merged ${x.segments_merged} segments into ${x.segments_produced}\npoints in ${x.points_in}, out ${x.points_out}, duplicates resolved ${x.deduped}\nbytes in ${x.bytes_in}, out ${x.bytes_out}\nwrite amplification now ${r.state.write_amplification}\nwrite lock held ${x.write_lock_held_micros} µs of ${x.micros} µs`:'Nothing to compact: write more batches.';refresh()};
+const mode=async q=>{await j('POST','/api/modes?'+q);await refresh()};
+const leak=async()=>{const r=await j('POST','/api/probe/leak');$('o4').textContent=r.error||`300 distinct queries\nheap before ${r.heap_mb_before} MB, after ${r.heap_mb_after} MB (growth ${r.heap_growth_mb} MB)\ncache entries held: ${r.cache_entries}\nleaky cache: ${r.mode.leaky_cache}`;refresh()};
+const stall=async()=>{const r=await j('POST','/api/probe/stall');$('o4').textContent=r.error||`compaction ${r.compaction.micros} µs, write lock held ${r.compaction.write_lock_held_micros} µs\n${r.queries_during_compaction} queries ran during it: p50 ${r.query_p50_micros} µs, worst ${r.query_worst_micros} µs\ncoarse lock: ${r.mode.coarse_lock}`;refresh()};
+$('leakbad').onclick=async()=>{await mode('leaky_cache=1');await leak()};
+$('leakfix').onclick=async()=>{await mode('leaky_cache=0');await leak()};
+$('stallbad').onclick=async()=>{await mode('coarse_lock=1');await stall()};
+$('stallfix').onclick=async()=>{await mode('coarse_lock=0');await stall()};
+(async()=>{await refresh();const d=await j('GET','/api/design');$('design').innerHTML='<tr><th>Requirement</th><th>Design</th><th>Cost</th><th>See it</th></tr>'+d.map(x=>`<tr><td>${x.requirement}</td><td>${x.decision}</td><td>${x.tradeoff}</td><td>${x.try}</td></tr>`).join('')})();
+</script></body></html>

@@ -2380,3 +2380,31 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: projects/swarm-media-distribution-lab }
       - run: cargo test --release
+
+  tsdb-compaction-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tsdb-compaction-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/tsdb-compaction-lab/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  tsdb-compaction-lab:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/tsdb-compaction-lab
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/tsdb-compaction-lab/go.mod
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...

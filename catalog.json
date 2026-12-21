@@ -5218,5 +5218,10 @@
     "name": "course-content-drift-review-desk",
     "tag": "Training lessons and roleplays keep teaching last quarter's price, trial and policy: find each stale claim, draft the corrected sentence, and hold it for a person to approve; Django and GraphQL with a job queue behind a React and TypeScript review screen.",
     "url": "https://course-content-drift-review-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "tsdb-compaction-lab",
+    "tag": "A small columnar time-series storage engine in Go, with the parts a database team argues about: flushing writes into immutable segments, compacting them, answering time-range queries, and finding two production-style faults (a memory leak and a compaction stall) from measured numbers.",
+    "url": "https://tsdb-compaction-lab-demo.tanglement.ai"
   }
 ]
