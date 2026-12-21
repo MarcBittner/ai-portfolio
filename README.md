@@ -9,7 +9,7 @@
 [![Projects: 1140](https://img.shields.io/badge/projects-1140-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1085 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1087 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -172,7 +172,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1085 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1087 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1266,6 +1266,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1076 | **finishing-cell-recipe-promoter** | A robotic sanding cell is tuned on a customer's floor. This tool turns operator remarks into defined problems, judges site tuning runs against an acceptance standard and promotes repeated site fixes to the platform recipe. | FastAPI · UI | [open ↗](https://finishing-cell-recipe-promoter-demo.tanglement.ai) | [README](projects/finishing-cell-recipe-promoter/README.md) |
 | 1077 | **[payer-app-release-console](https://payer-app-release-console-demo.tanglement.ai)** | A health-plan claim-audit app on a governed data layer: flagged claims need a person's decision, a field the platform does not expose becomes a recorded gap, and a bad release halts on its SLO and rolls back. | TypeScript · React · Node | [open ↗](https://payer-app-release-console-demo.tanglement.ai) | [README](projects/payer-app-release-console/README.md) |
 | 1078 | **food-benefit-audit-ledger** | A food-is-medicine meal benefit: idempotent authorizations, an at-least-once vendor queue that survives duplicates and crashes, and a hash-chained ledger that exposes tampering. TypeScript, Node. | Python | [open ↗](https://food-benefit-audit-ledger-demo.tanglement.ai) | [README](projects/food-benefit-audit-ledger/README.md) |
+| 1079 | **chronic-care-agent-api** | The backend behind an AI agent that helps manage a chronic disease under a doctor's supervision. | FastAPI · UI · LLM | [open ↗](https://chronic-care-agent-api.demo.tanglement.ai) | [README](projects/chronic-care-agent-api/README.md) |
+| 1080 | **soil-survey-data-ops** | A small field-data system shown the way a team owns a production service: the application, the pipeline and monitoring around it, and an AI reviewer for the changes that ship it. | FastAPI · UI · LLM | [open ↗](https://soil-survey-data-ops.demo.tanglement.ai) | [README](projects/soil-survey-data-ops/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

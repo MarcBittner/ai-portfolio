@@ -5443,5 +5443,15 @@
     "name": "finishing-cell-recipe-promoter",
     "tag": "A robotic sanding cell is tuned on a customer's floor. This tool turns operator remarks into defined problems, judges site tuning runs against an acceptance standard and promotes repeated site fixes to the platform recipe.",
     "url": "https://finishing-cell-recipe-promoter-demo.tanglement.ai"
+  },
+  {
+    "name": "chronic-care-agent-api",
+    "tag": "The backend behind an AI agent that helps manage a chronic disease under a doctor's supervision.",
+    "url": "https://chronic-care-agent-api.demo.tanglement.ai"
+  },
+  {
+    "name": "soil-survey-data-ops",
+    "tag": "A small field-data system shown the way a team owns a production service: the application, the pipeline and monitoring around it, and an AI reviewer for the changes that ship it.",
+    "url": "https://soil-survey-data-ops.demo.tanglement.ai"
   }
 ]
