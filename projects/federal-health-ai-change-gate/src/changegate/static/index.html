@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Federal health AI change gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+header{background:#12304a;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:18px;display:grid;gap:16px}
+section{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:14px 16px}
+h2{margin:0 0 8px;font-size:16px}
+button{font:inherit;padding:6px 12px;border:1px solid #12304a;background:#12304a;color:#fff;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:#12304a}
+pre{background:#101820;color:#d7e2ee;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;margin:6px 0}
+textarea,input{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;border:1px solid #c5ccd6;border-radius:6px;padding:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.row{grid-template-columns:1fr}}
+.f{border-left:4px solid #c0392b;padding:6px 10px;margin:6px 0;background:#fdf3f2}.f.medium{border-color:#d68910;background:#fef9ec}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#e6ebf1;margin-right:4px}
+.BLOCK{color:#c0392b;font-weight:700}.PASS{color:#1e8449;font-weight:700}.contradicted{color:#c0392b}.holds{color:#1e8449}
+small{color:#5a6877}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7ec;padding:4px 6px;text-align:left}
+</style></head><body>
+<header><h1>Federal health AI change gate</h1>
+<p>A model wrote this change for a federal healthcare system. Before it ships, something other than the model checks it: secure-coding rules, FHIR and HL7 output, what the model said it did, and which NIST 800-53 controls are involved. Everything here is invented.</p></header>
+<main>
+<section><h2>1. Pick a change a model proposed</h2>
+<div id="picks"></div>
+<div class="row"><div><small>Code the model added</small><pre id="code">Choose a change.</pre></div>
+<div><small>What the model said it did</small><pre id="desc"></pre><small>Output it produced when run (FHIR or HL7)</small><pre id="outs"></pre></div></div>
+<button id="run">Run the gate</button><button class="alt" id="clear">Clear</button></section>
+<section><h2>2. Gate result</h2><div id="result"><small>Nothing run yet.</small></div></section>
+<section><h2>3. Ask the control library</h2>
+<small>Embeddings and vector search over short paraphrases of NIST 800-53 controls (FedRAMP Moderate marked). Try: <i>patient birth date written to a log</i></small>
+<input id="q" value="patient birth date written to a log"><button id="ask" style="margin-top:6px">Search</button><div id="hits"></div></section>
+<section><h2>4. Test the tests</h2><small>Each check must fire on a bad fixture, stay silent on a good one, and find its control.</small><br>
+<button id="st">Run the self-test</button><div id="stout"></div></section>
+<section><h2>5. Paste your own change</h2><small>Code, a description with claims such as “no PHI is logged”, and optional FHIR JSON or an HL7 message.</small>
+<textarea id="mycode" rows="5" placeholder="code"></textarea><textarea id="mydesc" rows="2" placeholder="description"></textarea><textarea id="myout" rows="3" placeholder="sample output"></textarea>
+<button id="mine" style="margin-top:6px">Run the gate on mine</button></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let changes=[],cur=null;
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+function show(r){
+ let h=`<p>Verdict: <span class="${r.verdict}">${r.verdict}</span> · exit code ${r.exit_code} · <small>${esc(r.summary)}</small></p>`;
+ h+='<h3>Claims the model made</h3>'+(r.claims.length?'<ul>'+r.claims.map(c=>`<li class="${c.verdict}">${esc(c.claim)}: <b>${c.verdict}</b>${c.by.length?' by '+c.by.join(', '):''}</li>`).join('')+'</ul>':'<small>No recognised claims.</small>');
+ h+='<h3>Findings</h3>'+(r.findings.length?r.findings.map(f=>`<div class="f ${f.severity}"><b>${f.check} ${esc(f.name)}</b> <span class="tag">${f.severity}</span>${f.line?'line '+f.line:''}<br>${esc(f.message)}<pre>${esc(f.snippet)}</pre>Controls: ${f.controls.map(c=>`<span class="tag">${c.id} ${esc(c.title)} ${c.score}</span>`).join('')}</div>`).join(''):'<small>None.</small>');
+ $('result').innerHTML=h;}
+async function init(){changes=await j('/api/changes');
+ $('picks').innerHTML=changes.map(c=>`<button class="alt" data-id="${c.id}">${esc(c.title)}</button>`).join('');
+ document.querySelectorAll('#picks button').forEach(b=>b.onclick=()=>{cur=changes.find(c=>c.id==b.dataset.id);$('code').textContent=cur.code;$('desc').textContent=cur.description;$('outs').textContent=cur.outputs.join('\n\n')||'(none)'});}
+$('run').onclick=async()=>{if(!cur){$('result').textContent='Pick a change first.';return}show(await j('/api/validate/'+cur.id,{method:'POST'}))};
+$('clear').onclick=()=>{cur=null;$('code').textContent='Choose a change.';$('desc').textContent='';$('outs').textContent='';$('result').innerHTML='<small>Nothing run yet.</small>'};
+$('ask').onclick=async()=>{const h=await j('/api/controls/search?q='+encodeURIComponent($('q').value)+'&k=4');$('hits').innerHTML='<table><tr><th>Control</th><th>Score</th><th>FedRAMP Moderate</th></tr>'+h.map(x=>`<tr><td>${x.id} ${esc(x.title)}</td><td>${x.score}</td><td>${x.fedramp_moderate?'yes':'no'}</td></tr>`).join('')+'</table>'};
+$('st').onclick=async()=>{const s=await j('/api/selftest');$('stout').innerHTML=`<p>${s.ok?'<span class="PASS">All checks proven</span>':'<span class="BLOCK">A check failed</span>'}</p><table><tr><th>Check</th><th>Fires on bad</th><th>Silent on good</th><th>Expected control</th><th>Top 3 found</th></tr>`+s.rows.map(r=>`<tr><td>${r.check} ${esc(r.name)}</td><td>${r.fires_on_bad?'yes':'NO'}</td><td>${r.silent_on_good?'yes':'NO'}</td><td>${r.expected_control}</td><td>${r.retrieved_top3.join(', ')} ${r.control_found?'✓':'✗'}</td></tr>`).join('')+'</table>'};
+$('mine').onclick=async()=>{const o=$('myout').value.trim();show(await j('/api/validate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:$('mycode').value,description:$('mydesc').value,outputs:o?[o]:[]})}))};
+init();
+</script></body></html>
