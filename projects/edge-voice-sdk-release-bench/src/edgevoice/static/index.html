@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge voice SDK release bench</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:14px 22px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#c9d3ea;max-width:900px}
+nav{display:flex;gap:4px;padding:10px 22px 0;flex-wrap:wrap}nav button{border:1px solid #c5ccd8;border-bottom:0;background:#e9edf3;padding:8px 14px;border-radius:6px 6px 0 0;cursor:pointer;font:inherit}
+nav button.on{background:#fff;font-weight:600}
+main{background:#fff;margin:0 22px 22px;padding:18px;border:1px solid #c5ccd8;min-height:380px}
+section{display:none}section.on{display:block}
+button.act,select{font:inherit;padding:6px 12px;margin:2px 4px 2px 0}button.act{background:#14213d;color:#fff;border:0;border-radius:4px;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border-bottom:1px solid #e3e7ee;padding:5px 8px;text-align:left;vertical-align:top}
+.ok{color:#0a7a3d;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.box{padding:10px 12px;border-radius:5px;margin:10px 0}.box.ok{background:#e6f5ec}.box.bad{background:#fdeceb}
+code,pre{background:#f0f2f6;border-radius:3px;padding:1px 4px;font-size:13px}pre{padding:8px;overflow:auto;max-height:200px}
+.step{font-size:13px;color:#555}
+</style></head><body>
+<header><h1>Edge voice SDK release bench</h1>
+<p>What has to be true before a voice SDK ships to rugged handhelds and plant PCs that never see the internet: the public API did not break, the package builds the same twice, and licenses and model updates are signed and checked on the device.</p></header>
+<nav id="nav"></nav>
+<main>
+<section id="s0"><div class="step">Step 1. SDK 1.4.0 is released. Pick the proposed next release and press Check.</div>
+<select id="cand"></select> <button class="act" onclick="compat()">Check API compatibility</button>
+<div id="compat"></div>
+<h3>Stream lifecycle and error codes</h3>
+<div class="step">Calls in a wrong order return <code>BAD_STATE</code>, not a crash.</div>
+<input id="calls" size="60" value="init,start,push,push,stop,drain,close"> <button class="act" onclick="sess()">Run session</button>
+<button class="act" onclick="document.getElementById('calls').value='start,init,push,init,start,push,stop,push,close,start';sess()">Misuse it</button>
+<div id="sess"></div></section>
+<section id="s1"><div class="step">Step 2. Build a package for one target twice and compare the hashes.</div>
+<select id="tgt"></select> <button class="act" onclick="pkg(false)">Build twice</button> <button class="act" onclick="pkg(true)">Build twice with an unpinned step</button>
+<div id="pkg"></div>
+<h3>Inference backend on the device</h3>
+<div class="step">The package carries NPU, GPU and CPU backends; the device runs the best one it has.</div>
+<span id="bk"></span> <button class="act" onclick="backend()">Select backend</button><div id="bkout"></div></section>
+<section id="s2"><div class="step">Step 3. An offline site activates a license with a code carried on paper or USB.</div>
+<button class="act" onclick="act({})">Activate HH-001 for a year</button>
+<button class="act" onclick="act({tamper:'extend'})">Edit the file to extend it ten years</button>
+<button class="act" onclick="act({tamper:'other-device'})">Copy another device's license</button>
+<button class="act" onclick="act({days:5,today:410})">Run past expiry</button>
+<button class="act" onclick="act({last_seen_day:430})">Roll the clock back</button>
+<div id="act"></div></section>
+<section id="s3"><div class="step">Step 4. Push a signed speech-model update to 12 devices in waves of three. A failed wave holds the rest.</div>
+<div id="rolls"></div><div id="roll"></div>
+<h3>Fleet health</h3><button class="act" onclick="fl()">Refresh health</button><div id="fl"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const tabs=["API compatibility","Packages","Offline license","Updates and health"];
+tabs.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>show(i);b.id='t'+i;$('nav').appendChild(b)});
+function show(i){tabs.forEach((_,j)=>{$('s'+j).classList.toggle('on',i===j);$('t'+j).classList.toggle('on',i===j)})}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=async(u,o)=>(await fetch(u,o)).json();
+const cls=ok=>ok?'ok':'bad';
+async function init(){
+  const c=await j('/api/config');
+  $('cand').innerHTML=Object.entries(c.candidates).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  $('tgt').innerHTML=Object.keys(c.targets).map(k=>`<option>${k}</option>`).join('');
+  window.TG=c.targets; $('tgt').onchange=bkopts; bkopts();
+  $('rolls').innerHTML=c.rollouts.map(r=>`<button class="act" onclick="roll('${r}')">${{good:'Signed update v13',tampered:'Payload altered in transit',rogue:'Signed by another key',old:'Older version (rollback)','new-sdk':'Needs a newer SDK'}[r]}</button>`).join('');
+  show(0);
+}
+function bkopts(){const b=TG[$('tgt').value];$('bk').innerHTML=b.map(x=>`<label><input type="checkbox" value="${x}" checked> ${x}</label> `).join('')}
+async function compat(){const r=await j('/api/compat/'+$('cand').value);
+ $('compat').innerHTML=`<div class="box ${cls(r.pass)}"><b>${r.pass?'PASS':'BLOCKED'}</b>: ${esc(r.message)} Declared ${r.declared_bump}, required ${r.required_bump} (${r.from} to ${r.to}).</div><table><tr><th>Level</th><th>Where</th><th>Change</th></tr>${r.changes.map(c=>`<tr><td class="${c.level==='major'?'bad':'warn'}">${c.level}</td><td><code>${esc(c.where)}</code></td><td>${esc(c.what)}${c.policy?' - <b>'+esc(c.policy)+'</b>':''}</td></tr>`).join('')}</table>`}
+async function sess(){const r=await j('/api/session',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({calls:$('calls').value.split(',').map(s=>s.trim()).filter(Boolean)})});
+ $('sess').innerHTML='<table><tr><th>Call</th><th>Result</th><th>State after</th></tr>'+r.steps.map(s=>`<tr><td><code>${esc(s.call)}</code></td><td class="${cls(s.ok)}">${s.code}</td><td>${s.state}</td></tr>`).join('')+'</table>'}
+async function pkg(p){const r=await j(`/api/package/${$('tgt').value}?perturb=${p}`);const x=r.repro;
+ $('pkg').innerHTML=`<div class="box ${cls(x.identical)}"><b>${x.identical?'REPRODUCIBLE':'NOT REPRODUCIBLE'}</b><br>build 1: <code>${x.first.slice(0,32)}</code> (${x.files[0]} files)<br>build 2: <code>${x.second.slice(0,32)}</code> (${x.files[1]} files)${x.identical?'':'<br>The second build contains a file with a wall-clock stamp; the release is refused.'}</div><b>Software bill of materials</b> (${r.sbom.bomFormat} ${r.sbom.specVersion}, package SHA-256 <code>${r.sbom.metadata.component.hashes[0].content.slice(0,16)}</code>)<table><tr><th>Component</th><th>Version</th><th>License</th></tr>${r.sbom.components.map(c=>`<tr><td>${c.name}</td><td>${c.version}</td><td>${c.licenses[0].license.id}</td></tr>`).join('')}</table>`}
+async function backend(){const a=[...document.querySelectorAll('#bk input:checked')].map(i=>i.value);
+ const r=await j('/api/backend',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({target:$('tgt').value,available:a})});
+ $('bkout').innerHTML=`<div class="box ${r.backend?'ok':'bad'}">${r.backend?`Runs on <b>${r.backend}</b>${r.fell_back?' (fell back from '+r.order[0]+')':''}`:'No backend in this package runs on the device: the SDK returns MODEL_MISSING'}</div>`}
+async function act(b){const r=await j('/api/activate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+ $('act').innerHTML=`<div class="box ${cls(r.check.ok)}"><b>${r.check.code}</b>: ${esc(r.check.why)}</div><div class="step">Request code from the device: <code>${r.request_code}</code></div><pre>${esc(JSON.stringify(r.license,null,1))}</pre>`}
+async function roll(v){const r=await j('/api/rollout/'+v);
+ $('roll').innerHTML=`<div class="box ${r.failed&&r.halted?'bad':'ok'}">Installed ${r.installed}, failed ${r.failed}, held ${r.held}. ${r.halted?'Rollout halted by the wave gate.':''}</div><table><tr><th>Device</th><th>Wave</th><th>Result</th><th>Why</th></tr>${r.results.map(x=>`<tr><td>${x.id}</td><td>${x.wave}</td><td class="${x.ok?'ok':x.ok===false?'bad':'warn'}">${x.code}</td><td>${esc(x.why)}</td></tr>`).join('')}</table>`}
+async function fl(){const r=await j('/api/fleet');
+ $('fl').innerHTML='<table><tr><th>Device</th><th>Kind</th><th>Site</th><th>License</th><th>Model</th><th>Temp</th><th>Alerts</th></tr>'+r.devices.map(d=>`<tr><td>${d.id}</td><td>${d.kind}</td><td>${d.site}</td><td>${esc(d.license)}</td><td>v${d.model}</td><td>${d.temp_c} C</td><td class="${d.status==='green'?'ok':d.status==='red'?'bad':'warn'}">${d.alerts.join(', ')||'none'}</td></tr>`).join('')+'</table>'}
+init();fl();
+</script></body></html>
