@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1113](https://img.shields.io/badge/projects-1113-blueviolet)](#live-demos)
+[![Projects: 1114](https://img.shields.io/badge/projects-1114-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1065 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1068 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1065 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1068 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1246,6 +1246,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1058 | **cross-team-engineering-standards-review** | A technical lead reviews a financial-software platform: review rigor, test and analyzer standards, reliability, audit coverage and one named owner for a cross-team problem, with code-decided verdicts. C#, ASP.NET Core. | ASP.NET Core · UI · LLM | [open ↗](https://cross-team-engineering-standards-review-demo.tanglement.ai) | [README](projects/cross-team-engineering-standards-review/README.md) |
 | 1059 | **vendor-integration-hub** | Five outside identity and risk vendors (registry, ID scan, sanctions, device fraud, bank data) behind one versioned API in TypeScript: contract-tested adapters, v1 and v2, API keys, rate limits, idempotency, retries with backoff, dead letters with replay, circuit breakers and backpressure. | TypeScript · REST · SDK · UI | [open ↗](https://vendor-integration-hub-demo.tanglement.ai) | [README](projects/vendor-integration-hub/README.md) |
 | 1060 | **design-doc-pr-review-desk** | Review each pull request next to the design doc it implements: risky lines are outlined with the reason, so junior engineers learn from every comment. | React · Node · UI | [open ↗](https://design-doc-pr-review-desk-demo.tanglement.ai) | [README](projects/design-doc-pr-review-desk/README.md) |
+| 1061 | **member-protection-mobile-service** | Executives turn up on people-search sites and breach lists. A phone-sized app where a member scans their exposure, with cached and fault-tolerant source checks, and every real listing becomes one masked case. | Python · UI | [open ↗](https://member-protection-mobile-service-demo.tanglement.ai) | [README](projects/member-protection-mobile-service/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
