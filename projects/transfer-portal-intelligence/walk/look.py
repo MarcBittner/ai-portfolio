@@ -1,12 +1,10 @@
 """Open each demo at desktop and phone width; record HTTP status, page errors, failed requests and sideways scroll. Usage: walk.py <ignored> <outdir>"""
-import json, os, sys
-from concurrent.futures import ThreadPoolExecutor
+import json, os, subprocess, sys
 from playwright.sync_api import sync_playwright
 OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 URLS = json.loads('[["acuity-insurance", "https://ui-component-release-gate-demo.tanglement.dev"], ["affiliate-group", "https://slow-endpoint-triage-demo.tanglement.dev"], ["aligned", "https://squad-change-board-demo.tanglement.dev"], ["anyone-ai", "https://sprint-lesson-lab-demo.tanglement.dev"], ["bellese", "https://ato-evidence-pipeline-demo.tanglement.dev"], ["bjakcareer", "https://service-design-readiness-demo.tanglement.dev"], ["bold-penguin", "https://coverage-lineage-pipeline-demo.tanglement.dev"], ["cerence", "https://edge-voice-sdk-release-bench-demo.tanglement.dev"], ["chainalysis-careers", "https://transfers-serving-rollout-lab-demo.tanglement.dev"], ["cicero-integrated-consult", "https://marketing-analytics-agent-eval-ts-demo.tanglement.dev"], ["code-and-theory", "https://medallion-merge-sync-dashboard-demo.tanglement.dev"], ["continuum-resource-network", "https://healthcare-agent-engagement-desk-demo.tanglement.dev"], ["coreweave", "https://experiment-tracker-perf-lab-demo.tanglement.dev"], ["figure", "https://figure-document-model-eval-lab-demo.tanglement.dev"], ["fortitudegroupholdingsllc", "https://holdings-feed-incremental-lab-demo.tanglement.dev"], ["hagerty", "https://collector-vehicle-quote-to-purchase-demo.tanglement.ai"], ["lancedb", "https://cluster-release-billing-console-demo.tanglement.dev"], ["m3usa", "https://ai-code-review-gate-demo.tanglement.dev"], ["madisonreedcolorbar", "https://salon-checkout-payments-ai-ts-demo.tanglement.dev"], ["metlife-legal-plans", "https://legal-plan-enrollment-portal-demo.tanglement.dev"], ["moderntreasury", "https://postgres-runbook-terraform-desk-demo.tanglement.dev"], ["multi-media", "https://stream-viewer-feature-lab-demo.tanglement.dev"], ["nvidia", "https://finops-action-lake-desk-demo.tanglement.dev"], ["nylas", "https://cve-patch-harden-desk-demo.tanglement.dev"], ["proofline", "https://terraform-pr-evidence-review-demo.tanglement.ai"], ["rentana-io", "https://rent-feed-normalizer-demo.tanglement.dev"], ["rockstar", "https://typed-block-agent-rails-demo.tanglement.dev"], ["scan-com", "https://terraform-compliance-rollout-desk-demo.tanglement.dev"], ["sekai", "https://llm-task-queue-aws-demo.tanglement.dev"], ["shiftsmart", "https://shift-dispatch-fill-rate-lab-demo.tanglement.dev"], ["spatial-front-inc", "https://request-desk-component-kit-demo.tanglement.dev"], ["talkspace", "https://pr-review-mentoring-desk-demo.tanglement.dev"], ["aledade-senior-data-platform", "https://snowflake-platform-ops-desk-demo.tanglement.ai"], ["pathrobotics-machine-learnin", "https://learned-planner-fallback-gate-demo.tanglement.dev"], ["sagansystems-senior-product-", "https://agent-harness-design-studio-demo.tanglement.dev"], ["tilthq-senior-manager-ai-ena", "https://agent-containment-release-desk-demo.tanglement.dev"], ["twosixtechnologies-senior-so", "https://aws-llm-workflow-prototype-lab-demo.tanglement.dev"]]')
 
 def look(chunk):
-    rows = []
     with sync_playwright() as p:
         b = p.chromium.launch()
         for name, url in chunk:
@@ -18,7 +16,7 @@ def look(chunk):
             st = None
             try:
                 for _ in range(3):
-                    st = pg.goto(url, wait_until="load", timeout=90000).status
+                    st = pg.goto(url, wait_until="load", timeout=45000).status
                     if st < 500: break
                     errs.clear(); bad.clear(); pg.wait_for_timeout(8000)
                 pg.wait_for_timeout(3000)
@@ -26,13 +24,17 @@ def look(chunk):
                 n = len(pg.inner_text("body")); ctl = pg.locator("button, a[href], select, input").count()
                 pg.set_viewport_size({"width": 390, "height": 800}); pg.wait_for_timeout(600)
                 w = pg.evaluate("document.documentElement.scrollWidth")
-                rows.append(f"{name} | {st} | text {n} | controls {ctl} | 390px {w} | errs {errs[:3]} | bad {bad[:3]}")
+                print(f"{name} | {st} | text {n} | controls {ctl} | 390px {w} | errs {errs[:3]} | bad {bad[:3]}", flush=True)
             except Exception as e:
-                rows.append(f"{name} | {st} | FAILED {str(e)[:200]}")
+                print(f"{name} | {st} | FAILED {str(e)[:200]}", flush=True)
             pg.context.close()
         b.close()
-    return rows
 
-with ThreadPoolExecutor(4) as ex:
-    for rows in ex.map(look, [URLS[i::4] for i in range(4)]):
-        print("\n".join(rows), flush=True)
+part = os.environ.get("LOOK_PART")
+if part is None:
+    ps = [subprocess.Popen([sys.executable, __file__, *sys.argv[1:]], env={**os.environ, "LOOK_PART": str(i)}) for i in range(4)]
+    for p in ps:
+        try: p.wait(600)
+        except subprocess.TimeoutExpired: p.kill(); print("part killed after 600 s", flush=True)
+else:
+    look(URLS[int(part)::4][:int(os.environ.get("LOOK_MAX", "99"))])
