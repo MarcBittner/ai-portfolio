@@ -5633,5 +5633,10 @@
     "name": "agent-harness-design-studio",
     "tag": "Working prototype of an AI agent harness design surface: configure and steer an agent, eval review, a shared design library, prototypes composed from it, and a review of AI-built UI",
     "url": "https://agent-harness-design-studio-demo.tanglement.dev"
+  },
+  {
+    "name": "agent-containment-release-desk",
+    "tag": "Operating desk for a customer-support AI agent: containment by channel with ranges and handoff reasons, a change gate that replays logged conversations then releases in stages and rolls back, and dispute workflows that stop at a person for money and closure.",
+    "url": "https://agent-containment-release-desk-demo.tanglement.dev"
   }
 ]

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support agent operating desk</title>
+<style>
+:root{--ink:#1b2430;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f5f7fa;--ok:#1a7f4b;--bad:#b3261e;--warn:#9a6700;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:var(--mut);max-width:900px}
+nav{display:flex;gap:6px;padding:10px 24px 0;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut)}
+nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1150px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>.card{flex:1;min-width:230px}
+.big{font-size:28px;font-weight:650}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
+tr.pick{cursor:pointer}tr.pick:hover{background:#eef3fb}tr.sel{background:#e3edfb}
+button.act{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
+button.act.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}button.act.red{background:var(--bad)}
+.bar{height:10px;background:#e6ebf1;border-radius:5px;position:relative;margin-top:4px}.bar i{position:absolute;top:0;bottom:0;background:#7fa6e6;border-radius:5px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}.tag.ok{background:#dff3e8}.tag.bad{background:#fbe3e1}.tag.warn{background:#fff1cf}
+.try{background:#eaf2ff;border:1px solid #bcd3f7;border-radius:8px;padding:10px 14px;margin-bottom:14px}.try b{display:block;margin-bottom:2px}
+.step{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}.step .w{width:62px;font-weight:600}.who-person{color:var(--warn)}
+pre{white-space:pre-wrap;background:#f0f3f7;padding:8px;border-radius:6px;margin:6px 0}
+</style></head><body>
+<header><h1>Support agent operating desk</h1>
+<p>One AI support agent answers members on chat, voice and email. This desk is where its owner decides what it should take on next, which changes may reach members and how they roll back, and which manual risk processes become automated workflows. All data is synthetic.</p></header>
+<nav id="nav"><button data-t="agent" class="on">1 · The agent</button><button data-t="gate">2 · Changes and rollback</button><button data-t="auto">3 · Automating disputes</button></nav>
+<main>
+<section id="agent" class="on">
+<div class="try"><b>Try this</b>Compare the three channels, then open the top-ranked journey and read the conversations where members were handed off. The target is a range with its assumption, not a single number.</div>
+<div class="row" id="chan"></div>
+<div class="card"><h3 style="margin-top:0">Why members are handed to a person</h3><div id="reasons"></div></div>
+<div class="card"><h3 style="margin-top:0">Which journey should the agent take on next</h3>
+<p class="mut">Ranked by monthly value of the handoffs a fix could remove. Journeys that policy always sends to a person (money movement, case closure, bankruptcy) are listed with no containment target.</p>
+<table id="jt"></table></div>
+<div class="card" id="cases" style="display:none"></div>
+</section>
+<section id="gate">
+<div class="try"><b>Try this</b>Run <i>Approve fee reversals up to $25</i> (blocked: money moves without a person), then <i>Never hand off when the member asks for a person</i> (containment rises, satisfaction falls, blocked). Then release <i>New tool: change payment due date</i>, and release <i>Ask for the dispute reason</i> again with the regression switch on to watch it roll back.</div>
+<div class="card"><span class="mut">Live agent version:</span> <b id="live"></b></div>
+<div class="row"><div class="card" style="flex:1"><table id="ct"></table></div><div class="card" style="flex:2" id="gres"><span class="mut">Pick a change to replay it against 600 logged conversations.</span></div></div>
+<div class="card"><h3 style="margin-top:0">Release log</h3><table id="log"></table></div>
+</section>
+<section id="auto">
+<div class="try"><b>Try this</b>Read the process table (delete, fix, automate or send to engineering, each valued). Then run <i>CD-201</i> and <i>BD-101</i>: the workflow prepares the case and stops at a person. Press Approve and see the audit line.</div>
+<div class="card"><table id="pt"></table></div>
+<div class="row"><div class="card" style="flex:1"><h3 style="margin-top:0">Cases</h3><table id="wc"></table></div><div class="card" style="flex:2" id="wres"><span class="mut">Run a case.</span></div></div>
+<div class="card"><h3 style="margin-top:0">Before and after, and controls</h3><div id="ba"></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),pct=x=>(x*100).toFixed(1)+"%",usd=x=>"$"+Math.round(x).toLocaleString();
+const get=u=>fetch(u).then(r=>r.json()),post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b||{})}).then(async r=>({ok:r.ok,d:await r.json()}));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,section").forEach(e=>e.classList.remove("on"));b.classList.add("on");$("#"+b.dataset.t).classList.add("on")});
+async function agent(){
+ const o=await get("/api/overview");
+ $("#chan").innerHTML=Object.entries(o.channels).map(([c,s])=>`<div class="card"><div class="mut">${c}</div><div class="big">${pct(s.containment)}</div><div class="mut">contained, 90% range ${pct(s.ci90[0])} to ${pct(s.ci90[1])}, ${s.n} contacts</div><div>Satisfaction <b class="${s.csat<o.csat_floor?"bad":"ok"}">${s.csat}</b> (floor ${o.csat_floor}, ${s.responses} replies)</div></div>`).join("");
+ $("#reasons").innerHTML=o.reasons.map(r=>`<div>${r.label} <span class="mut">${r.count} · ${pct(r.share)}</span><div class="bar"><i style="left:0;width:${r.share*100}%"></i></div></div>`).join("");
+ const j=await get("/api/journeys");
+ $("#jt").innerHTML="<tr><th>#</th><th>Journey</th><th>Contacts / month</th><th>Contained now</th><th>Target range</th><th>Ceiling</th><th>Value / month</th><th>Main reason for handoff</th></tr>"+j.map(x=>`<tr class="pick" data-j="${x.id}" title="${x.assumptions}"><td>${x.rank}</td><td>${x.name}${x.requires_person?' <span class="tag warn">person by policy</span>':""}</td><td>${x.monthly_contacts.toLocaleString()}</td><td>${pct(x.containment)}</td><td>${x.requires_person?"intake only":pct(x.target_range[0])+" to "+pct(x.target_range[1])}</td><td>${pct(x.ceiling)}</td><td>${x.monthly_value?usd(x.monthly_value):"-"}</td><td>${x.top_reason}</td></tr>`).join("");
+ document.querySelectorAll("#jt tr.pick").forEach(tr=>tr.onclick=()=>openCases(tr.dataset.j,j.find(x=>x.id==tr.dataset.j)));
+}
+async function openCases(id,j){
+ document.querySelectorAll("#jt tr").forEach(t=>t.classList.toggle("sel",t.dataset.j==id));
+ const c=await get("/api/cases?journey="+id+"&outcome=handoff");
+ const e=$("#cases");e.style.display="block";
+ e.innerHTML=`<h3 style="margin-top:0">${j.name}: handed-off conversations</h3><p class="mut">${j.assumptions}</p>`+(c.length?c.slice(0,6).map(x=>`<div class="card"><b>${x.id}</b> · ${x.channel} · <span class="tag warn">${x.reason_label}</span> · satisfaction ${x.csat??"no reply"}<pre>${x.transcript.join("\n")}</pre></div>`).join(""):"<p>No handoffs in the sample.</p>");
+ e.scrollIntoView({behavior:"smooth"});
+}
+let cur="";
+async function gate(){
+ const d=await get("/api/changes");$("#live").textContent=d.live;
+ $("#ct").innerHTML="<tr><th>Change</th></tr>"+d.changes.map(c=>`<tr class="pick" data-c="${c.id}"><td><b>${c.id}</b> ${c.title}<div class="mut">${c.what}</div></td></tr>`).join("");
+ document.querySelectorAll("#ct tr.pick").forEach(tr=>tr.onclick=()=>pickChange(tr.dataset.c));
+ renderLog(d.log);
+}
+function renderLog(l){$("#log").innerHTML=l.length?"<tr><th>Change</th><th>Version</th><th>Result</th></tr>"+l.map(x=>`<tr><td>${x.change} ${x.title}</td><td>${x.version} (was ${x.previous})</td><td><span class="tag ${x.status=="released"?"ok":"bad"}">${x.status}</span></td></tr>`).join(""):"<tr><td class='mut'>No releases yet.</td></tr>"}
+async function pickChange(id){
+ cur=id;document.querySelectorAll("#ct tr").forEach(t=>t.classList.toggle("sel",t.dataset.c==id));
+ const r=await get("/api/changes/"+id),v=r.verdict;
+ $("#gres").innerHTML=`<h3 style="margin-top:0">${r.change.title} <span class="tag ${v=="release"?"ok":v=="blocked"?"bad":"warn"}">${v}</span></h3><p>${r.reason}</p>
+ <table><tr><th>Check</th><th></th><th>Detail</th></tr>${r.checks.map(c=>`<tr><td>${c.name}</td><td class="${c.ok?"ok":"bad"}">${c.ok?"pass":"fail"}</td><td class="mut">${c.detail}</td></tr>`).join("")}</table>
+ <p class="mut">Person minutes on the replay: ${r.handler_minutes.before} → ${r.handler_minutes.after}. ${r.caveat}</p>
+ ${v=="release"?`<label><input type="checkbox" id="reg"> inject a regression at 25% of traffic</label><br><button class="act" id="rel">Release in stages (5% → 25% → 100%)</button>`:"<p><b>This change cannot be released.</b></p>"}<div id="rres"></div>`;
+ if(v=="release")$("#rel").onclick=()=>release(id);
+}
+async function release(id){
+ const {d}=await post("/api/changes/"+id+"/release",{inject_regression:$("#reg").checked});
+ $("#rres").innerHTML=`<table><tr><th>Traffic</th><th>Containment</th><th>Satisfaction</th><th>Rollback rules</th></tr>${d.stages.map(s=>`<tr><td>${s.traffic_pct}% ${s.name}</td><td>${pct(s.containment)}</td><td>${s.csat}</td><td>${s.tripped.length?`<span class="bad">${s.tripped.join("; ")}</span>`:'<span class="ok">holding</span>'}</td></tr>`).join("")}</table>
+ <p><b class="${d.rolled_back?"bad":"ok"}">${d.rolled_back?`Rolled back at ${d.rolled_back.at_pct}%: members are back on ${d.rolled_back.restored}.`:`Released as ${d.version}.`}</b></p>`;
+ $("#live").textContent=d.live;renderLog(d.log);
+}
+async function auto(){
+ const w=await get("/api/workflows");
+ $("#pt").innerHTML="<tr><th>Process</th><th>Owner</th><th>Cases / month</th><th>Minutes each</th><th>Error rate</th><th>Decision</th><th>Build with</th><th>Person stays at</th><th>Value / year</th></tr>"+w.processes.map(p=>`<tr><td><b>${p.name}</b><div class="mut">${p.note}</div></td><td>${p.owner}</td><td>${p.volume}</td><td>${p.minutes}</td><td>${pct(p.error)}</td><td><span class="tag ${p.decision=="automate"?"ok":"warn"}">${p.decision}</span></td><td>${p.build}</td><td>${p.people.join(", ")||"-"}</td><td>${usd(p.annual_value)}</td></tr>`).join("");
+ $("#wc").innerHTML=w.cases.map(c=>`<tr class="pick" data-c="${c.id}"><td><b>${c.id}</b><div class="mut">${c.text}</div></td></tr>`).join("");
+ document.querySelectorAll("#wc tr.pick").forEach(tr=>tr.onclick=()=>runCase(tr.dataset.c));
+ $("#ba").innerHTML=`<table><tr><th>Process</th><th>Minutes</th><th>Errors</th><th>Saved / year</th></tr>${w.results.rows.map(r=>`<tr><td>${r.process}</td><td>${r.before.minutes} → ${r.after.minutes}</td><td>${pct(r.before.error)} → ${pct(r.after.error)}</td><td>${usd(r.annual_saved)}</td></tr>`).join("")}</table><p class="mut">${w.results.rows[0].basis}</p><ul>${w.results.controls.map(c=>`<li>${c}</li>`).join("")}</ul>`;
+}
+async function runCase(id){
+ document.querySelectorAll("#wc tr").forEach(t=>t.classList.toggle("sel",t.dataset.c==id));
+ const {d}=await post("/api/cases/"+id+"/run",{use_llm:false});
+ $("#wres").innerHTML=`<h3 style="margin-top:0">${d.case}: ${d.category.replace(/_/g," ")}</h3>${d.steps.map(s=>`<div class="step"><div class="w ${s.who=="person"?"who-person":""}">${s.who}</div><div><b>${s.step}</b><div class="mut">${s.result}</div></div></div>`).join("")}
+ <p><b>Handoff note</b> <span class="mut">(${d.packet_source})</span></p><pre>${d.packet}</pre>
+ <button class="act" id="ap">Approve as a person</button><button class="act alt" id="rw">Return for rework</button><div id="aud"></div>`;
+ const f=async ok=>{const r=await post("/api/cases/"+id+"/decide",{approve:ok});$("#aud").innerHTML=`<table><tr><th>Case</th><th>Proposal</th><th>State</th></tr>${r.d.audit.map(a=>`<tr><td>${a.case}</td><td>${a.proposal}</td><td>${a.state}</td></tr>`).join("")}</table><p class="mut">${r.d.audit[0].control}</p>`};
+ $("#ap").onclick=()=>f(true);$("#rw").onclick=()=>f(false);
+}
+agent();gate();auto();
+</script></body></html>
