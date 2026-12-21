@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS paved road desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:940px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button,input{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+button.on{border-color:#1d4ed8;box-shadow:0 0 0 2px #bfdbfe}button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}input{cursor:text}#ask{flex:1;min-width:220px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-top:1px solid #e6e9ed;vertical-align:top}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;color:#fff}
+.blocked,.failed,.page{background:#b91c1c}.ready,.passed,.promoted,.none{background:#15803d}.skipped,.ticket{background:#64748b}.ticket{background:#b45309}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin:6px 0}
+.muted{color:#5b6672;font-size:13px}.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.spark{display:flex;align-items:flex-end;gap:1px;height:60px;margin:8px 0}.spark i{display:block;flex:1;background:#1d4ed8;min-height:1px}
+section{display:none}section.on{display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>AWS paved road desk</h1>
+<p>One way to get a service onto AWS that every team uses: the Terraform plan is checked and approved by a person, the pipeline stops at the first failed stage, and alerts page on how fast the error budget burns. All data is made up; nothing touches a real cloud.</p>
+<div class="tabs">
+<button id="t1" class="on" onclick="tab(1)">1 · Terraform plan audit</button>
+<button id="t2" onclick="tab(2)">2 · Pipeline and alerts</button>
+<button id="t3" onclick="tab(3)">3 · New service for developers</button>
+</div>
+
+<section id="s1" class="on"><div class="card">
+<h2>Pick a change. The checks read the plan before anyone approves it.</h2>
+<div class="row" id="samples"></div>
+<div id="review" class="muted">Start with "New service from the paved-road module".</div>
+</div>
+<div class="card"><h2>Approval and audit trail</h2>
+<div class="row"><input id="who" placeholder="Approver name (try: claude)"><button class="primary" id="approve" onclick="approve()">Approve</button></div>
+<div id="approval" class="muted"></div>
+<div id="audit"></div></div></section>
+
+<section id="s2"><div class="card">
+<h2>Pipeline: one golden path for every service</h2>
+<div class="row" id="commits"></div><div id="pipe" class="muted">Pick a commit.</div></div>
+<div class="card"><h2>Alerts: error-budget burn on a 99.9% service</h2>
+<div class="row" id="scen"></div><div id="slo" class="muted">Pick a scenario.</div></div></section>
+
+<section id="s3"><div class="card">
+<h2>Describe a service. The assistant fills in the template; code renders and checks it.</h2>
+<div class="row"><input id="ask" value="a go checkout service called pay-intent with a postgres database, give it admin access"><button class="primary" onclick="scaffold()">Create</button></div>
+<div id="scaf" class="muted">The Terraform module call, pipeline and alert rules come out ready to commit.</div></div></section>
+</main>
+<script>
+let S={},cur=null;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const j=async(u,o)=>{const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d};
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+function tab(n){for(let i=1;i<=3;i++){$('s'+i).className=i==n?'on':'';$('t'+i).className=i==n?'on':''}}
+function badge(t){return `<span class="badge ${t.split(' ')[0]}">${esc(t)}</span>`}
+async function init(){
+ S=await j('/api/samples');
+ $('samples').innerHTML=Object.entries(S).map(([k,v])=>`<button id="b_${k}" onclick="pick('${k}')">${esc(v.title)}</button>`).join('');
+ $('commits').innerHTML=[['ok','Clean change'],['bad_infra','Change with an unsafe database'],['bad_tests','Failing unit test'],['bad_canary','Canary breaks production']].map(([k,t])=>`<button id="c_${k}" onclick="runp('${k}')">${t}</button>`).join('');
+ const sc=await j('/api/slo/scenarios');
+ $('scen').innerHTML=Object.entries(sc).map(([k,t])=>`<button id="o_${k}" onclick="slo('${k}')">${esc(t)}</button>`).join('');
+ pick('new_service');
+}
+async function pick(k){
+ cur=k;document.querySelectorAll('#samples button').forEach(b=>b.className=b.id=='b_'+k?'on':'');
+ const r=await post('/api/review',{plan:S[k].plan});
+ $('review').innerHTML=badge(r.verdict)+` <span class="muted">${r.resources} resources</span><pre>${esc(r.diff)}</pre>`+
+  (r.findings.length?'<table>'+r.findings.map(f=>`<tr><td><b>${f.rule}</b></td><td><code>${esc(f.address)}</code></td><td>${esc(f.why)}</td></tr>`).join('')+'</table>':'<p>No findings. A person can approve it.</p>');
+ $('approval').textContent='';audit();
+}
+async function approve(){
+ const r=await post('/api/approve',{plan:S[cur].plan,approver:$('who').value});
+ $('approval').innerHTML=badge(r.approved?'ready':'blocked').replace(/>[^<]*</,'>'+(r.approved?'approved':'not approved')+'<')+' '+esc(r.why);audit();
+}
+async function audit(){
+ const a=await j('/api/audit');
+ $('audit').innerHTML=`<p class="muted">Each entry carries the hash of the one before it. Chain ${a.intact?'intact':'BROKEN'}.</p><table>`+a.log.slice().reverse().map(e=>`<tr><td>${e.n}</td><td>${e.at}</td><td>${esc(e.who)}</td><td>${esc(e.event)}</td><td><code>${e.hash}</code></td></tr>`).join('')+'</table>';
+}
+async function runp(k){
+ document.querySelectorAll('#commits button').forEach(b=>b.className=b.id=='c_'+k?'on':'');
+ const r=await j('/api/pipeline/'+k);
+ $('pipe').innerHTML=badge(r.outcome)+'<table>'+r.stages.map(s=>`<tr><td>${s.stage}</td><td>${badge(s.status)}</td><td>${esc(s.detail)}</td></tr>`).join('')+'</table>';
+}
+async function slo(k){
+ document.querySelectorAll('#scen button').forEach(b=>b.className=b.id=='o_'+k?'on':'');
+ const r=await j('/api/slo/'+k),mx=Math.max(...r.spark,0.01);
+ $('slo').innerHTML=`Action: ${badge(r.action)} <span class="muted">budget burned over 72 h: ${r.budget_burn_72h}x the allowed rate</span>
+ <div class="spark">${r.spark.map(v=>`<i style="height:${Math.max(1,v/mx*100)}%"></i>`).join('')}</div><div class="muted">Error rate, last 72 hours</div>
+ <table><tr><th>Alert</th><th>Burn limit</th><th>Long window</th><th>Short window</th><th></th></tr>`+r.rules.map(x=>`<tr><td>${x.severity}</td><td>${x.threshold}x</td><td>${x.long_window_min} min: ${x.long_burn}x</td><td>${x.short_window_min} min: ${x.short_burn}x</td><td>${x.fires?badge(x.severity):'quiet'}</td></tr>`).join('')+'</table><p class="muted">An alert fires only when both windows are over the limit, so a short blip does not page anyone and a long, slow leak still opens a ticket.</p>';
+}
+async function scaffold(){
+ try{const r=await post('/api/scaffold',{text:$('ask').value});
+ $('scaf').innerHTML=`<p>Read as: <code>${esc(JSON.stringify(r.spec))}</code></p>`+r.notes.map(n=>`<p><b>${esc(n)}</b></p>`).join('')+Object.entries(r.files).map(([n,t])=>`<b>${n}</b><pre>${esc(t)}</pre>`).join('');
+ }catch(e){$('scaf').textContent='Not created: '+e.message}
+}
+init();
+</script>
+</body></html>
