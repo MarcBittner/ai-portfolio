@@ -124,7 +124,7 @@ public static class Seed
     {
         new("A-AUTO1", "S-HOSP", "autoclave", "Autoclave 1 door gasket", 8.0, "mm wear", new[] { 3.1, 3.6, 4.2, 4.9, 5.7, 6.4 }),
         new("A-CMP7", "S-PLANT", "compressor", "Compressor 7 bearing", 7.1, "mm/s vibration", new[] { 2.4, 2.5, 2.4, 2.6, 2.5, 2.6 }),
-        new("A-CONV3", "S-PLANT", "conveyor", "Conveyor 3 motor", 90.0, "C winding", new[] { 62.0, 65.0, 69.0, 72.0, 77.0, 82.0 }),
+        new("A-CONV3", "S-PLANT", "conveyor", "Conveyor 3 motor", 89.0, "C winding", new[] { 62.0, 65.0, 69.0, 72.0, 77.0, 82.0 }),
         new("A-WALK2", "S-STORE", "freezer", "Walk-in freezer 2 compressor", 6.0, "A draw", new[] { 3.0, 3.1, 3.1, 3.2, 3.4, 3.4 }),
     };
 
