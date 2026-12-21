@@ -5423,5 +5423,10 @@
     "name": "clinical-event-integration-gateway",
     "tag": "A clinic's scheduling system sends webhooks (appointment booked, cancelled, referral received, lab result ready) to a CRM.",
     "url": "https://clinical-event-integration-gateway-demo.tanglement.ai"
+  },
+  {
+    "name": "lab-notebook-record-api",
+    "tag": "Node.js backend for an electronic lab notebook: versioned entries that refuse lost updates, witness signing, tenant isolation and a hash-chained audit trail, with a built-in test run, security probes and load benchmark.",
+    "url": "https://lab-notebook-record-api-demo.tanglement.ai"
   }
 ]

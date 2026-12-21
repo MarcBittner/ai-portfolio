@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notebook record API</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:20px;color:#1c2430}
+h1{margin:0 0 4px}h2{margin-top:28px;border-bottom:1px solid #d5dbe3;padding-bottom:4px}
+.lead{color:#46526a}section{margin-bottom:8px}
+button{font:inherit;padding:6px 12px;margin:3px 4px 3px 0;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:4px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}button:disabled{opacity:.5}
+pre{background:#0f1720;color:#d6e2f0;padding:10px;border-radius:4px;overflow:auto;max-height:260px;font-size:12.5px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #d5dbe3;padding:4px 8px;text-align:left}
+.pass{color:#117a3d;font-weight:600}.fail{color:#b3261e;font-weight:600}
+code{background:#eef1f5;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<h1>Notebook record API</h1>
+<p class="lead">A Node.js backend for an electronic lab notebook. Scientists write entries, a colleague witnesses them, and every change must stay correct and provable years later even when two people edit at once, labs share one server, or someone edits the database by hand. Below you use the API, then run its tests, a set of attacks against it, and a load benchmark, all against this running server.</p>
+
+<h2>1. Use the API (about a minute)</h2>
+<p>You are user <code>alice</code> in lab <code>demo-lab</code>. Press the steps in order; each shows the real request and response.</p>
+<div>
+<button id="b1">1. Create an entry</button>
+<button id="b2" class="alt">2. Edit it (version 1)</button>
+<button id="b3" class="alt">3. Edit again with the same old version</button>
+<button id="b4" class="alt">4. Witness as alice</button>
+<button id="b5" class="alt">5. Witness as bob</button>
+<button id="b6" class="alt">6. Edit the witnessed entry</button>
+<button id="b7" class="alt">7. Verify the audit trail</button>
+<button id="b8" class="alt">8. Tamper with one audit row, then verify</button>
+</div>
+<pre id="api">Press step 1.</pre>
+
+<h2>2. Run the unit tests on the server</h2>
+<p>Runs this project's <code>node --test</code> suite inside the container and lists each case.</p>
+<button id="t">Run test suite</button>
+<div id="tests"></div>
+
+<h2>3. Security probes</h2>
+<p>Sends attacks at a fresh copy of the API: missing identity, one lab reading another's data, a lost update, self-witnessing, oversized and malformed bodies, prototype pollution, a flood of requests, and an edited audit row.</p>
+<button id="p">Run security probes</button>
+<div id="probes"></div>
+
+<h2>4. Performance and scale</h2>
+<p>Loads 1,000 then 10,000 entries into a lab and times 300 paged list requests (50 per page). Response times should stay flat as the lab grows because paging does not scan.</p>
+<button id="n">Run benchmark</button>
+<div id="bench"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const H=(u,extra={})=>({"x-lab":"demo-lab","x-user":u,"content-type":"application/json",...extra});
+let eid=null,ver=1,log="";
+async function call(label,method,path,user,body,extra){
+  const r=await fetch(path,{method,headers:H(user,extra),body:body&&JSON.stringify(body)});
+  const j=await r.json();
+  log=`${method} ${path}  as ${user}${extra&&extra["if-match"]?`  If-Match: ${extra["if-match"]}`:""}\n-> ${r.status}\n${JSON.stringify(j,null,1).slice(0,900)}`;
+  $("api").textContent=log;return j;
+}
+$("b1").onclick=async()=>{const e=await call("c","POST","/api/entries","alice",{title:"Gel run 14",body:"Lane 1: ladder. Lane 2: sample A."});eid=e.id;ver=e.version};
+$("b2").onclick=async()=>{if(!eid)return;const e=await call("e","PUT","/api/entries/"+eid,"alice",{body:"Lane 1: ladder. Lane 2: sample A. Lane 3: sample B added."},{"if-match":"1"});if(e.version)ver=e.version};
+$("b3").onclick=()=>eid&&call("e","PUT","/api/entries/"+eid,"alice",{body:"overwrite from a stale tab"},{"if-match":"1"});
+$("b4").onclick=()=>eid&&call("s","POST","/api/entries/"+eid+"/sign","alice");
+$("b5").onclick=()=>eid&&call("s","POST","/api/entries/"+eid+"/sign","bob");
+$("b6").onclick=()=>eid&&call("e","PUT","/api/entries/"+eid,"alice",{body:"change after witness"},{"if-match":String(ver)});
+$("b7").onclick=()=>call("v","GET","/api/audit/verify","alice");
+$("b8").onclick=async()=>{await call("t","POST","/api/demo/tamper","alice");const t=log;await call("v","GET","/api/audit/verify","alice");$("api").textContent=t+"\n\n"+log};
+async function run(btn,url,out,render){btn.disabled=true;out.textContent="Running...";try{const r=await(await fetch(url,{method:"POST"})).json();out.innerHTML=render(r)}catch(e){out.textContent="Request failed: "+e}btn.disabled=false}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const rows=(list)=>"<table>"+list.map(c=>`<tr><td class="${c.pass?"pass":"fail"}">${c.pass?"PASS":"FAIL"}</td><td>${esc(c.name)}</td></tr>`).join("")+"</table>";
+$("t").onclick=()=>run($("t"),"/review/tests",$("tests"),r=>`<p><b>${r.passed} of ${r.total} passed</b></p>`+rows(r.cases));
+$("p").onclick=()=>run($("p"),"/review/probes",$("probes"),r=>`<p><b>${r.passed} of ${r.total} attacks held</b></p>`+rows(r.results));
+$("n").onclick=()=>run($("n"),"/review/bench",$("bench"),r=>"<table><tr><th>Entries in lab</th><th>Requests</th><th>p50 ms</th><th>p95 ms</th><th>p99 ms</th><th>Requests/s</th></tr>"+r.rows.map(x=>`<tr><td>${x.entries}</td><td>${x.requests}</td><td>${x.p50}</td><td>${x.p95}</td><td>${x.p99}</td><td>${x.perSecond}</td></tr>`).join("")+"</table>");
+</script></body></html>

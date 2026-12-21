@@ -1,0 +1,11 @@
+{
+  "name": "lab-notebook-record-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node.js backend for an electronic lab notebook: versioned entries, witness signing, tenant isolation and a tamper-evident audit trail, with a built-in test run, security probes and a load benchmark.",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/"
+  }
+}
