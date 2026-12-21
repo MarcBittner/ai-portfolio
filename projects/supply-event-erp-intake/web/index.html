@@ -79,7 +79,7 @@ async function useOps(){ $("who").value="ops-console"; await signin() }
 (async()=>{
  clients=await (await fetch("/auth/clients")).json();
  $("who").innerHTML=clients.map(c=>`<option value="${c.client_id}">${c.client_id}  (${c.scopes.join(", ")})</option>`).join("");
- $("who").value="ops-console";$("signin").onclick=signin;await signin();
+ $("who").value="ops-console";$("signin").onclick=signin;
  bind("b-send",()=>call("POST","/v1/events",{...base(),event_id:id(++n),seq:n}));
  bind("b-dup",()=>call("POST","/v1/events",last));
  bind("b-clash",()=>call("POST","/v1/events",{...last,quantity:9}));
@@ -94,5 +94,6 @@ async function useOps(){ $("who").value="ops-console"; await signin() }
  bind("b-lose",()=>call("POST","/v1/ops/erp",{lose_next_reply:true}));
  bind("b-reset",async()=>{await call("POST","/v1/ops/reset");n=0;$("rows").innerHTML="";$("trace").textContent="Click an event."});
  bind("b-ro",async()=>{const keep=token;$("who").value="par-analytics";await signin();await call("POST","/v1/events",{...base(),event_id:id(900),seq:900});token=keep;$("who").value="ops-console";$("whoinfo").textContent="Back to ops-console after the refused call."});
+  await signin();
 })();
 </script></body></html>
