@@ -5678,5 +5678,10 @@
     "name": "medallion-merge-sync-dashboard",
     "tag": "An internal business-intelligence dashboard pulls from several source systems that each export their own way.",
     "url": "https://medallion-merge-sync-dashboard-demo.tanglement.dev"
+  },
+  {
+    "name": "healthcare-agent-engagement-desk",
+    "tag": "A working session for a forward-deployed engineer taking an AI agent into a health system.",
+    "url": "https://healthcare-agent-engagement-desk-demo.tanglement.dev"
   }
 ]

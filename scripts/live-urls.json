@@ -906,5 +906,6 @@
  "therapy-practice-claims-desk": "https://therapy-practice-claims-desk.demo.tanglement.ai",
  "trader-payout-release-incident-desk": "https://trader-payout-release-incident-desk.demo.tanglement.ai",
  "transfers-serving-rollout-lab": "https://transfers-serving-rollout-lab-demo.tanglement.dev",
- "medallion-merge-sync-dashboard": "https://medallion-merge-sync-dashboard-demo.tanglement.dev"
+ "medallion-merge-sync-dashboard": "https://medallion-merge-sync-dashboard-demo.tanglement.dev",
+ "healthcare-agent-engagement-desk": "https://healthcare-agent-engagement-desk-demo.tanglement.dev"
 }
