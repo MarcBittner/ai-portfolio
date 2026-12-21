@@ -4330,6 +4330,11 @@
     "url": "https://eng-metrics-ai-governance-review.demo.tanglement.ai"
   },
   {
+    "name": "cross-team-engineering-standards-review",
+    "tag": "A technical lead reviews one financial-software platform: review rigor, test and analyzer standards, reliability, audit coverage and one named owner for a problem that spans teams, with code-decided verdicts. C#, ASP.NET Core.",
+    "url": "https://cross-team-engineering-standards-review-demo.tanglement.ai"
+  },
+  {
     "name": "okta-app-onboarding-gate",
     "tag": "Built for a security engineer who owns application onboarding and identity integration: Okta (SAML and OIDC apps, provisioning, factor policy), Azure and AWS workload identity, Kubernetes, CI/CD policy checks and Splunk detections, all in Python.",
     "url": "https://okta-app-onboarding-gate.demo.tanglement.ai"

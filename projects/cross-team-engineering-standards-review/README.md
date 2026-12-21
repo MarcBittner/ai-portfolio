@@ -1,8 +1,11 @@
 # Cross-team engineering standards review
 
+[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512bd4.svg)](https://dotnet.microsoft.com)
+
 A technical lead's review of one financial-software platform: are changes reviewed and tested, is the build enforcing the shared standards, is reliability on target, and does a problem that spans several teams have one owner and a decision. Built in C# on ASP.NET Core.
 
-**Live demo:** https://cross-team-engineering-standards-review.demo.tanglement.ai (all data is made up)
+**Live demo:** https://cross-team-engineering-standards-review-demo.tanglement.ai (all data is made up)
 
 ## What it shows
 
