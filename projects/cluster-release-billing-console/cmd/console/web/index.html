@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cluster, release and billing console</title>
+<style>
+:root{--ink:#1b2430;--mut:#5b6877;--line:#d9dee5;--bg:#f6f7f9;--ok:#16794a;--bad:#b3261e;--warn:#9a6700;--acc:#1f4fd8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px}
+h1{margin:0 0 4px;font-size:21px}h2{font-size:17px;margin:0 0 4px}p{margin:4px 0}.mut{color:var(--mut)}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px;display:grid;gap:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.try{background:#eef3ff;border-left:3px solid var(--acc);padding:8px 12px;margin:8px 0 12px;border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:8px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--mut);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;padding:5px 10px;border:1px solid #b9c1cc;border-radius:5px;background:#fff}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}button.sec{background:#fff;color:var(--ink);border-color:#b9c1cc}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#e7ebf0}
+.pill.ok{background:#dff3e8;color:var(--ok)}.pill.bad{background:#fbe3e1;color:var(--bad)}.pill.warn{background:#fdf0cc;color:var(--warn)}
+.stages{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stage{border:1px solid var(--line);border-radius:6px;padding:10px}
+#msg{min-height:22px;font-weight:600}#msg.err{color:var(--bad)}#msg.good{color:var(--ok)}
+code{background:#eef0f3;padding:0 4px;border-radius:3px}.log{font:12.5px/1.5 ui-monospace,monospace;max-height:170px;overflow:auto;background:#f2f4f7;padding:8px;border-radius:5px}
+@media(max-width:760px){.stages{grid-template-columns:1fr}}
+</style></head><body>
+<header>
+<h1>Cluster, release and billing console</h1>
+<p class="mut">One control plane for a managed database service: create and watch customer clusters, promote a release from pre-prod to production behind checks, and turn metering events from the data plane into an invoice that reconciles. Everything here is synthetic and resets with your browser session.</p>
+<div id="msg" role="status"></div>
+</header>
+<main>
+<section id="s1">
+<h2>1 · Clusters: create, configure, monitor</h2>
+<div class="try"><b>Try this:</b> create a cluster named <code>launch-test</code> on AWS in <code>eu-west-1</code>, then press <b>Advance reconcile</b> twice and watch it go from provisioning to ready. Then try creating one in <code>us-east-1</code> on GCP: the region check refuses it.</div>
+<div class="row">
+<select id="tenant"><option>acme-research</option><option>northwind-labs</option></select>
+<input id="name" placeholder="cluster name" value="launch-test" size="16">
+<select id="cloud"></select><select id="region"></select>
+<select id="size"><option>small</option><option>medium</option><option>large</option></select>
+<select id="env"><option>pre-prod</option><option>prod</option></select>
+<button id="create">Create cluster</button><button class="sec" id="tick">Advance reconcile</button>
+</div>
+<table><thead><tr><th>Cluster</th><th>Tenant</th><th>Where</th><th>Size</th><th>Env</th><th>Freight</th><th>State</th><th class="n">Queries/s</th><th class="n">p99 ms</th><th class="n">Storage GB</th><th></th></tr></thead><tbody id="clusters"></tbody></table>
+</section>
+
+<section id="s2">
+<h2>2 · Release promotion: pre-prod to production</h2>
+<p class="mut">Freight is one application version plus one configuration revision, promoted together. Production accepts only freight whose pre-prod checks passed.</p>
+<div class="try"><b>Try this:</b> promote <code>fr-101</code> straight to prod (refused: it never ran in pre-prod). Promote it to pre-prod: its checks fail, so prod stays closed. Then promote <code>fr-100</code> to pre-prod, then to prod. Use <b>Roll back</b> on prod to return to <code>fr-099</code>.</div>
+<div class="stages" id="stages"></div>
+<table><thead><tr><th>Freight</th><th>Application</th><th>Configuration</th><th>Pre-prod checks</th><th>Promote</th></tr></thead><tbody id="freights"></tbody></table>
+</section>
+
+<section id="s3">
+<h2>3 · Usage billing: metering events to invoice</h2>
+<p class="mut">Data-plane events go into the control plane's ledger, a relay delivers them to the billing provider, and the invoice is priced from the ledger and checked against what the provider holds.</p>
+<div class="try"><b>Try this:</b> press <b>Send retry storm</b> (50 events, each delivered 5 times): only 50 are recorded. Press <b>Deliver to provider</b>, and reconciliation turns green. Then press <b>Provider down</b>, send a storm, deliver (it fails, events stay queued), bring the provider back and deliver again: nothing is lost or counted twice. <b>Send late event</b> adds usage dated in the closed November period; it is billed here as an adjustment.</div>
+<div class="row">
+<button id="storm">Send retry storm</button><button class="sec" id="late">Send late event</button><button class="sec" id="bad">Send event for another tenant's cluster</button>
+<button class="sec" id="flush">Deliver to provider</button><button class="sec" id="down">Provider down</button>
+</div>
+<div id="stats" class="row"></div>
+<table><thead><tr><th>Tenant</th><th>Metric</th><th class="n">Quantity</th><th class="n">Late adjustment</th><th class="n">Rate (USD)</th><th class="n">Amount (USD)</th></tr></thead><tbody id="inv"></tbody></table>
+<table><thead><tr><th>Reconciliation</th><th class="n">Ledger</th><th class="n">Provider</th><th></th></tr></thead><tbody id="recon"></tbody></table>
+</section>
+
+<section><h2>Audit log</h2><div class="log" id="audit"></div></section>
+</main>
+<script>
+const sid=localStorage.sid||(localStorage.sid=Math.random().toString(36).slice(2)+Date.now().toString(36));
+const $=id=>document.getElementById(id);let S=null,storms=0;
+const usd=m=>'$'+(m/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:6});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function say(t,cls){const m=$('msg');m.textContent=t;m.className=cls||''}
+async function api(path,body){
+  const r=await fetch('/api/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:sid,...body})});
+  const j=await r.json();if(!r.ok){say(j.error,'err');await load();return null}return j}
+async function load(){S=await (await fetch('/api/state?session='+sid)).json();draw()}
+const pill=(t,c)=>`<span class="pill ${c||''}">${esc(t)}</span>`;
+function draw(){
+  $('clusters').innerHTML=S.clusters.map(c=>`<tr><td><b>${esc(c.name)}</b> <span class="mut">${c.id}</span></td><td>${esc(c.tenant)}</td><td>${c.cloud} ${c.region}</td><td>${c.size} (${c.nodes})</td><td>${c.env}</td><td>${c.freight}</td><td>${pill(c.state,c.state=='ready'?'ok':'warn')}</td><td class="n">${c.state=='ready'?c.qps:'–'}</td><td class="n">${c.state=='ready'?c.p99Ms:'–'}</td><td class="n">${c.state=='ready'?c.storageGb:'–'}</td><td>${c.state=='ready'?`<button class="sec" data-r="${c.id}" data-s="${c.size=='large'?'medium':'large'}">Resize to ${c.size=='large'?'medium':'large'}</button>`:''}</td></tr>`).join('');
+  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{if(await api('resize',{id:b.dataset.r,size:b.dataset.s})){say('Resize started; advance the reconcile loop.','good');load()}});
+  $('stages').innerHTML=S.stages.map(s=>`<div class="stage"><b>${s.name}</b><p>Running <b>${s.current}</b> ${s.previous?`<span class="mut">(before: ${s.previous})</span>`:''}</p>${s.previous?`<button class="sec" data-rb="${s.name}">Roll back ${s.name}</button>`:''}</div>`).join('');
+  document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=async()=>{if(await api('rollback',{stage:b.dataset.rb})){say('Rolled back '+b.dataset.rb,'good');load()}});
+  $('freights').innerHTML=S.freights.map(f=>{const cs=f.checks['pre-prod']||[];return `<tr><td><b>${f.id}</b></td><td>${esc(f.app)}</td><td>${esc(f.config)}</td><td>${cs.length?cs.map(c=>pill(c.name+' '+c.value+' (limit '+c.limit+')',c.passed?'ok':'bad')).join(' '):pill('not run')}</td><td><button class="sec" data-p="${f.id}" data-st="pre-prod">to pre-prod</button> <button class="sec" data-p="${f.id}" data-st="prod">to prod</button></td></tr>`}).join('');
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{if(await api('promote',{freight:b.dataset.p,stage:b.dataset.st})){const f=S.freights.find(x=>x.id==b.dataset.p);await load();const f2=S.freights.find(x=>x.id==b.dataset.p);const ok=(f2.checks[b.dataset.st]||[]).every(c=>c.passed);say(b.dataset.p+' is now on '+b.dataset.st+(ok?'; checks passed.':'; its checks FAILED, so prod stays closed to it.'),ok?'good':'err')}});
+  const m=S.meter;
+  $('stats').innerHTML=[`received ${m.received}`,`recorded ${m.recorded}`,`duplicates ignored ${m.duplicates}`,`rejected ${m.rejected}`,`queued ${m.pending}`,`delivered ${m.delivered}`].map(t=>pill(t)).join(' ')+' '+pill(m.providerDown?'provider DOWN':'provider up',m.providerDown?'bad':'ok');
+  $('down').textContent=m.providerDown?'Provider up':'Provider down';
+  const L=S.invoice.lines;
+  $('inv').innerHTML=(L.map(l=>`<tr><td>${esc(l.tenant)}</td><td>${l.metric}</td><td class="n">${l.qty}</td><td class="n">${l.lateQty||''}</td><td class="n">${usd(S.rates[l.metric])}</td><td class="n">${usd(l.micros)}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">No usage yet. Send a retry storm.</td></tr>')+Object.entries(S.invoice.totals).map(([t,v])=>`<tr><td colspan="5"><b>Total ${esc(t)}, period ${S.invoice.period}</b></td><td class="n"><b>${usd(v)}</b></td></tr>`).join('');
+  $('recon').innerHTML=S.invoice.recon.map(r=>`<tr><td>${r.metric}</td><td class="n">${r.ledger}</td><td class="n">${r.provider}</td><td>${pill(r.match?'match':'differs',r.match?'ok':'bad')}</td></tr>`).join('')+`<tr><td colspan="4">${S.invoice.reconciled?pill('Invoice reconciled with provider','ok'):pill('Not reconciled: '+(m.pending?m.pending+' events still queued':'totals differ'),'warn')}</td></tr>`;
+  $('audit').innerHTML=S.audit.slice().reverse().map(a=>`#${a.seq} <b>${esc(a.actor)}</b> ${esc(a.action)} ${esc(a.detail)}`).join('<br>');
+}
+const fill=()=>{const c=$('cloud').value;$('region').innerHTML=(S?S.regions[c]:[]).map(r=>`<option>${r}</option>`).join('')};
+$('create').onclick=async()=>{const r=await api('clusters',{tenant:$('tenant').value,name:$('name').value,cloud:$('cloud').value,region:$('region').value,size:$('size').value,env:$('env').value});if(r){say('Provisioning '+r.name+'. Advance the reconcile loop.','good');load()}};
+$('tick').onclick=async()=>{if(await api('tick',{})){say('Reconcile step done.','good');load()}};
+$('storm').onclick=async()=>{const r=await api('storm',{count:50,copies:5,stage:'s'+(storms++)});if(r){say(`Sent ${r.sent} events: ${r.recorded} recorded, ${r.duplicates} duplicates ignored.`,'good');load()}};
+$('late').onclick=async()=>{const r=await api('event',{event:{id:'late-'+Date.now(),cluster:'cl-001',tenant:'acme-research',metric:'ingest_gb',qty:3,period:'2026-11'}});if(r){say('Event dated November was '+r.status+': billed here as an adjustment.','good');load()}};
+$('bad').onclick=async()=>{const r=await api('event',{event:{id:'x-'+Date.now(),cluster:'cl-003',tenant:'acme-research',metric:'ingest_gb',qty:3,period:'2026-12'}});if(r){say('Event '+r.status+': '+r.reason,'err');load()}};
+$('flush').onclick=async()=>{const r=await api('flush',{});if(r){say(r.delivered+' events delivered to the provider.','good');load()}};
+$('down').onclick=async()=>{await api('provider',{down:!S.meter.providerDown});load()};
+(async()=>{await load();$('cloud').innerHTML=Object.keys(S.regions).map(c=>`<option>${c}</option>`).join('');$('cloud').onchange=fill;fill()})();
+</script></body></html>

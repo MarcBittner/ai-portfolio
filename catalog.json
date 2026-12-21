@@ -5623,5 +5623,10 @@
     "name": "regulated-release-pipeline-desk",
     "tag": "How a change reaches production in a healthcare-regulated AWS estate: compliance checks (HIPAA, SOC 2, ISO) inside the pipeline that block a bad change, Terraform drift, and blue-green or canary rollout with automatic rollback.",
     "url": "https://regulated-release-pipeline-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "cluster-release-billing-console",
+    "tag": "One control plane for a managed database service: create and watch customer clusters, promote a release from pre-prod to production only behind passing checks, and turn retried data-plane usage events into an invoice that reconciles with the billing provider.",
+    "url": "https://cluster-release-billing-console-demo.tanglement.dev"
   }
 ]
