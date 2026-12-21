@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storage volume reconciler</title>
+<style>
+:root{--ink:#1d2330;--mut:#5d6677;--line:#d9dee7;--bg:#f6f7f9;--ok:#1b7f4b;--bad:#b3261e;--warn:#9a6700;--acc:#2b59c3}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:var(--mut);max-width:900px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 24px;max-width:1300px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px}section.wide{grid-column:1/-1}
+h2{margin:0 0 8px;font-size:15px}h2 span{color:var(--mut);font-weight:400}
+button{font:inherit;padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:hover{filter:brightness(.95)}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut)}
+code,textarea{font:12px ui-monospace,monospace}textarea{width:100%;height:230px;border:1px solid var(--line);border-radius:4px;padding:6px}
+.tag{display:inline-block;padding:0 6px;border-radius:9px;font-size:12px;background:#e8ecf4}.create,.expand,.repair-export,.set-qos{background:#e0efff}.orphan{background:#fff0d0}.refuse-shrink{background:#fde1df}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.mut{color:var(--mut)}
+.bar{height:8px;background:#e8ecf4;border-radius:4px;overflow:hidden;min-width:80px}.bar i{display:block;height:100%;background:var(--acc)}.bar.hot i{background:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}svg{display:block}
+.find{border-left:4px solid var(--bad);padding:6px 10px;margin:8px 0;background:#fffafa}.find.medium{border-color:var(--warn);background:#fffcf5}
+</style></head><body>
+<header><h1>Storage volume reconciler</h1>
+<p>Declare the volumes AI training jobs need in a manifest. A control loop makes two simulated storage backends match it, repairs drift, and reads bandwidth and latency telemetry to say why a volume is slow and which manifest edit fixes it.</p></header>
+<main>
+<section class="wide"><h2>Guided path</h2>
+<ol style="margin:0;padding-left:20px">
+<li><b>Reconcile</b> the empty backends: the plan is five creates.</li>
+<li>Click a <b>drift</b> button (someone deletes an export, shrinks a quota, leaves an orphan volume). Read the plan, reconcile again.</li>
+<li>In <b>Telemetry</b>, the two checkpoint volumes burst together and saturate the flash backend. <b>Apply the fix to the manifest</b>, then reconcile: the QoS cap clears it.</li>
+<li>Press <b>Fill dataset-text</b>: a quota finding appears with a grow patch.</li></ol></section>
+<section><h2>1 · Manifest <span>desired state, JSON</span></h2>
+<textarea id="manifest" spellcheck="false"></textarea>
+<div class="row"><button onclick="putManifest()">Load manifest</button><button onclick="post('/api/reset').then(load)">Reset demo</button><span id="mstat" class="mut"></span></div></section>
+<section><h2>2 · Plan <span>what the loop would do</span></h2>
+<div id="plan"></div>
+<div class="row"><button class="p" id="apply" onclick="apply(0)">Reconcile</button><button onclick="apply(1)">Reconcile and prune orphans</button></div>
+<div id="results"></div>
+<h2 style="margin-top:12px">Drift <span>changes made behind the controller's back</span></h2>
+<div class="row"><button onclick="drift('drop-export','dataset-text')">Delete export of dataset-text</button><button onclick="drift('shrink-quota','ckpt-train-a')">Shrink quota of ckpt-train-a</button><button onclick="drift('orphan','')">Leave an orphan volume</button><button onclick="drift('fill','dataset-text')">Fill dataset-text</button></div></section>
+<section class="wide"><h2>3 · Backends <span>what the drivers report</span></h2><div id="backends"></div></section>
+<section class="wide"><h2>4 · Telemetry and diagnosis <span>24 ticks of simulated load, p50 and p99 per volume</span></h2>
+<div id="findings"></div><div id="tel"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(u){return (await fetch(u)).json()}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return r.json()}
+function spark(xs,max,color){const w=150,h=30,p=xs.map((x,i)=>(i*w/(xs.length-1)).toFixed(1)+','+(h-2-(h-4)*Math.min(x,max)/max).toFixed(1)).join(' ');return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${color}" stroke-width="1.5" points="${p}"/></svg>`}
+function showPlan(p){
+  const rows=p.actions.map(a=>`<tr><td><span class="tag ${a.op}">${a.op}</span></td><td>${esc(a.claim)}</td><td>${esc(a.backend)}</td><td class="mut">${esc(a.detail)}</td></tr>`).join('');
+  $('plan').innerHTML=(p.errors.length?'<div class="bad">'+p.errors.map(esc).join('<br>')+'</div>':'')+
+    (p.actions.length?`<table><tr><th>Action</th><th>Claim</th><th>Backend</th><th>Detail</th></tr>${rows}</table>`:'<div class="ok">In sync: nothing to do.</div>');
+}
+async function load(){
+  const s=await get('/api/state');
+  $('manifest').value=JSON.stringify(s.desired,null,1);
+  showPlan(await get('/api/plan'));$('results').innerHTML='';
+  $('backends').innerHTML=s.backends.map(b=>{const pct=100*b.reservedGiB/b.capacityGiB;
+   return `<h3 style="margin:8px 0 2px;font-size:14px">${esc(b.name)} <span class="mut">${esc(b.profile.name)} · ${b.reservedGiB}/${b.capacityGiB} GiB reserved · ${b.bandwidthMBps} MB/s${b.profile.qos?' · QoS':''}</span></h3>`+
+   (b.volumes.length?`<table><tr><th>Volume</th><th>Quota</th><th>Used</th><th>Export</th><th>QoS</th></tr>${b.volumes.map(v=>`<tr><td>${esc(v.name)}</td><td>${v.sizeGiB} GiB</td><td><div class="bar ${v.usedGiB/v.sizeGiB>.9?'hot':''}"><i style="width:${Math.min(100,100*v.usedGiB/v.sizeGiB)}%"></i></div></td><td class="${v.exportActive?'ok':'bad'}">${v.exportActive?esc(v.exportPath)+' → '+esc(v.exportClients.join(', ')):'INACTIVE'}</td><td>${v.qosMBps?v.qosMBps+' MB/s':'<span class="mut">none</span>'}</td></tr>`).join('')}</table>`:'<div class="mut">no volumes</div>');}).join('');
+  const [t,f]=await Promise.all([get('/api/telemetry'),get('/api/diagnose')]);
+  $('findings').innerHTML=f.length?f.map((x,i)=>`<div class="find ${x.severity}"><b>${esc(x.rule)}</b> · ${esc(x.subject)}<br>${esc(x.evidence)}<br><span class="mut">${esc(x.advice)}</span>${x.patches.length?`<div class="row"><button class="p" onclick='fix(${JSON.stringify(x.patches)})'>Apply the fix to the manifest</button></div>`:''}</div>`).join(''):'<div class="ok">No findings: every backend is below 85% bandwidth at p95 and no quota is above 90%.</div>';
+  $('tel').innerHTML=t.backends.map(b=>`<h3 style="margin:8px 0 2px;font-size:14px">${esc(b.backend)} bandwidth use <span class="${b.utilP95>=.85?'bad':'ok'}">p95 ${(100*b.utilP95).toFixed(0)}%</span> ${spark(b.util,1,b.utilP95>=.85?'#b3261e':'#1b7f4b')}</h3>
+   <table><tr><th>Volume</th><th>MB/s</th><th>p50 ms</th><th>p99 ms</th><th>Latency</th></tr>${t.volumes.filter(v=>v.backend==b.backend).map(v=>`<tr><td>${esc(v.volume)}${v.qosMBps?` <span class="tag">cap ${v.qosMBps}</span>`:''}</td><td>${v.meanMBps} mean · ${v.peakMBps} peak</td><td>${v.p50Ms}</td><td class="${v.p99Ms>20?'bad':''}">${v.p99Ms}</td><td>${spark(v.latMs,70,'#2b59c3')}</td></tr>`).join('')}</table>`).join('');
+}
+async function putManifest(){
+  let d;try{d=JSON.parse($('manifest').value)}catch(e){$('mstat').textContent='Not valid JSON: '+e.message;return}
+  const r=await fetch('/api/desired',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(d)});
+  if(!r.ok){$('mstat').textContent=(await r.json()).error;return}
+  $('mstat').textContent='Loaded.';load();
+}
+async function apply(prune){
+  const r=await post('/api/apply'+(prune?'?prune=1':''));await load();
+  $('results').innerHTML='<table><tr><th>Result</th><th>Action</th></tr>'+r.results.map(x=>`<tr><td class="${x.status=='failed'||x.status=='refused'?'bad':x.status=='skipped'?'warn':'ok'}">${x.status}</td><td>${esc(x.action.op)} ${esc(x.action.claim)} <span class="mut">${esc(x.error||'')}</span></td></tr>`).join('')+'</table>';
+}
+async function drift(kind,volume){const r=await post('/api/drift',{kind,volume});if(r.error){$('results').innerHTML='<div class="bad">'+esc(r.error)+'</div>';return}await load()}
+async function fix(ps){for(const p of ps)await post('/api/patch',p);await load()}
+load();
+</script></body></html>
