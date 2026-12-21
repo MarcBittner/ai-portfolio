@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transfers serving and rollout desk: portfolio, validation, staged rollout, roadmap</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--mut:#5b6573;--card:#fff;--line:#d9dee5;--red:#b42318;--amb:#b54708;--grn:#067647;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 70px}h1{font-size:25px;margin:0 0 4px}h2{font-size:18px;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}
+.sec{border-top:3px solid var(--acc)}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;margin:0 6px 6px 0}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;margin:0 8px 6px 0}
+textarea{width:100%;height:86px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:6px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+.big{font-size:21px;font-weight:700}.err{color:var(--red)}.ok{color:var(--grn)}.warn{color:var(--amb)}.mut{color:var(--mut)}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;border:1px solid}
+.b-OK,.b-PASS,.b-scheduled,.b-done{color:var(--grn);border-color:var(--grn);background:#ecfdf3}
+.b-AT_RISK,.b-warn{color:var(--amb);border-color:var(--amb);background:#fffaeb}
+.b-BREACH,.b-BLOCKED,.b-deferred,.b-fail{color:var(--red);border-color:var(--red);background:#fef3f2}
+.b-current,.b-pending{color:var(--mut);border-color:var(--line);background:#f2f4f7}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>div{flex:1;min-width:170px;background:#fafbfc;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.stage{flex:1;min-width:130px;border:1px solid var(--line);border-radius:6px;padding:8px;background:#fafbfc}
+.stage.current{border-color:var(--acc);box-shadow:0 0 0 2px #c7d7fe}.stage.done{background:#ecfdf3}
+.bar{height:8px;background:#e4e7ec;border-radius:4px;overflow:hidden}.bar>span{display:block;height:8px;background:var(--acc)}
+ol,ul{margin:6px 0 0 20px;padding:0}li{margin:2px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Transfers serving and rollout desk</h1>
+<p class="sub">A blockchain-transfers data platform in one page: 12,000 synthetic transfers over six hours across six networks. Own the legacy portfolio, validate the next-generation ingestion, enrichment, streaming and serving path against an oracle, move live traffic in gated stages, query the serving API, and turn the quarter's goals into an executable roadmap. All data is synthetic; nothing here leaves the page.</p>
+<div class="card"><b>Try this in about three minutes</b>
+<ol>
+<li><b>Portfolio outcomes</b>: two SLO breaches show up on the legacy ingestion path. Read which services own them.</li>
+<li><b>Shadow validation</b>: press <i>Clean replay</i> (all gates pass), then <i>Late + duplicate deliveries</i> (legacy loses late transfers and double counts duplicates; next generation still passes). Then press <i>Stale price outage</i> and <i>Upstream schema drift</i>: both block the rollout with a named gate.</li>
+<li><b>Staged rollout</b>: press <i>Advance to next stage</i>. It moves to Canary 1% after the clean replay and refuses Canary 5% until the fault validation passes. Try <i>Roll back</i> after a stage.</li>
+<li><b>Serving query API</b>: press <i>USD by network</i> and <i>Arbitrum volume</i>. Legacy and next generation disagree on network because of dropped late events, duplicate deliveries and a network legacy does not serve.</li>
+<li><b>Roadmap</b>: plan the quarter with 4 engineers and 10 weeks, then switch the goal to <i>Network promise</i> and watch the dependency chain put the promise at risk, or to <i>Reliability freeze</i> to see new capabilities deferred with reasons.</li>
+</ol>
+<button class="alt" id="reset">Reset demo</button></div>
+
+<div class="card sec"><h2>1. Portfolio outcomes: legacy transfer ingestion, databases and serving</h2>
+<p class="mut">The existing platform this team owns: each service, its SLOs and the status computed from live numbers in the serving store.</p>
+<div id="folio"><span class="mut">Loading portfolio...</span></div></div>
+
+<div class="card sec"><h2>2. Shadow validation of the next-generation platform</h2>
+<p class="mut">Replay a day's traffic through both paths and compare the next-generation serving answers with an oracle built from the unique transfers. Gates decide whether traffic may move.</p>
+<div><button class="alt" id="b-clean">Clean replay</button><button class="alt" id="b-late">Late + duplicate deliveries</button><button class="alt" id="b-price">Stale price outage</button><button class="alt" id="b-drift">Upstream schema drift</button></div>
+<div id="valid"><span class="mut">No validation run yet.</span></div></div>
+
+<div class="card sec"><h2>3. Staged rollout: gates before live traffic moves</h2>
+<div id="roll"><span class="mut">Loading rollout state...</span></div>
+<div><button id="b-advance">Advance to next stage</button><button class="alt" id="b-rollback">Roll back one stage</button></div>
+<div id="rollmsg" class="mut"></div>
+<div id="rolllog"></div></div>
+
+<div class="card sec"><h2>4. Serving query API: legacy vs next generation</h2>
+<p class="mut">The query surface downstream products call. Every query runs against both serving stores; the page reports rows, latency and whether the answers match.</p>
+<div><button class="alt" id="btn-q1">USD by network</button><button class="alt" id="btn-q2">USDC by counterparty cluster</button><button class="alt" id="btn-q3">Top 5 counterparties</button><button class="alt" id="btn-q4">Arbitrum volume by hour</button></div>
+<textarea id="qbody" spellcheck="false"></textarea><button id="b-qrun">Run query</button>
+<div id="qout"><span class="mut">No query yet.</span></div></div>
+
+<div class="card sec"><h2>5. Executable roadmap: goals, capacity and dependencies</h2>
+<p class="mut">A fixed backlog with dependencies and effort. On-call time comes off capacity first; items that do not fit or that the goal deprioritises are listed with a reason.</p>
+<div>Engineers <input id="eng" type="number" min="1" max="40" value="4" style="width:70px">
+Weeks <input id="wks" type="number" min="1" max="52" value="10" style="width:70px">
+Goal <select id="goal"><option value="balanced">Balanced</option><option value="network_promise">Network promise</option><option value="reliability_freeze">Reliability freeze</option></select>
+<span id="pw">Promise week <input id="promiseWk" type="number" min="1" max="52" value="8" style="width:70px"></span>
+<button id="b-plan">Plan the quarter</button></div>
+<div id="pout"><span class="mut">No plan yet.</span></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=m=>'$'+(m/1e6).toLocaleString(undefined,{maximumFractionDigits:0});
+const pbc=(v)=>`<span class="badge b-${esc(v)}">${esc(String(v).replace('_',' '))}</span>`;
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:b===undefined?'{}':b});let j=null;try{j=await r.json()}catch(e){}return [r.ok,j]}
+async function get(u){const r=await fetch(u);return r.json()}
+
+let validation=null;
+function renderValidation(v){
+  validation=v;
+  const gates=v.gates.map(g=>`<tr><td><b>${esc(g.name)}</b></td><td>${esc(g.target)}</td><td>${esc(g.actual)}</td><td>${pbc(g.pass?'PASS':'BLOCKED')}</td><td class="mut">${esc(g.detail)}</td></tr>`).join('');
+  $('valid').innerHTML=`
+   <div class="row">
+    <div><span class="big ${v.verdict==='PASS'?'ok':'err'}">${esc(v.verdict)}</span><br><span class="mut">${esc(v.scenario)}: ${esc(v.description)}</span></div>
+    <div><span class="big">${v.v2.servedRows.toLocaleString()}</span><br><span class="mut">transfers served by next generation (${v.parity.expectedRows.toLocaleString()} expected)</span></div>
+    <div><span class="big">${v.v2.duplicateDeliveriesDropped}</span> dropped / <span class="big">${v.v2.lateApplied}</span> late applied<br><span class="mut">exactly-once and late-event handling</span></div>
+    <div><span class="big">${Math.round(v.v2.p95LagMs/1000)} s</span> vs <span class="big">${Math.round(v.v1.p95LagMs/1000)} s</span><br><span class="mut">event-to-served p95: next generation vs legacy</span></div>
+   </div>
+   <table><tr><th>Gate</th><th>Target</th><th>Actual</th><th></th><th>Detail</th></tr>${gates}</table>
+   <div class="grid2"><div><b>Legacy pipeline in this run</b><ul>
+     <li>${v.v1.rows.toLocaleString()} rows stored (${v.v1.duplicatesKept} duplicate deliveries kept)</li>
+     <li>${v.v1.lateDropped} late deliveries dropped after the partition seal</li>
+     <li>${v.v1.unsupportedNetworkDeliveries} deliveries for a network legacy does not serve</li>
+     <li>USD in legacy store: ${usd(v.v1.usdMicros)} vs oracle ${usd(v.parity.oracleUsdMicros)}</li></ul></div>
+    <div><b>Next-generation path</b><ul>
+     <li>${v.v2.servedRows.toLocaleString()} unique transfers served, ${v.v2.rejectedRows} rejected by the parser</li>
+     <li>${v.v2.stalePricedRows} transfers priced from stale cache</li>
+     <li>${v.parity.mismatchedAggregates} of ${v.parity.oracleAggregates} network/asset/hour aggregates differ from the oracle</li>
+     <li>USD served: ${usd(v.parity.v2UsdMicros)} vs oracle ${usd(v.parity.oracleUsdMicros)}</li></ul></div></div>
+   <p class="mut">${v.notes.map(esc).join(' ')}</p>`;
+}
+async function runValidation(scenario){
+  const [ok,v]=await post('/api/validate',JSON.stringify({scenario}));
+  if(ok)renderValidation(v);else $('valid').innerHTML=`<b class="err">${esc(v.error)}</b>`;
+  await loadRollout();
+}
+for(const [id,sc] of [['b-clean','clean'],['b-late','late_and_duplicate'],['b-price','price_outage'],['b-drift','schema_drift']])
+  $(id).onclick=()=>runValidation(sc);
+
+function renderRollout(s){
+  const cur=s.stages.find(x=>x.id===s.currentStage);
+  const stages=s.stages.map(x=>`<div class="stage ${esc(x.status)}"><b>${esc(x.label)}</b><br><span class="mut">${x.liveSharePct}% live · ${x.mirroredSharePct}% mirrored</span><br><span class="mut">${x.liveRps} rps · err ${x.errorRatePct}% · lag ${x.p95LagSec}s · cost +${x.costDeltaPct}%</span><br>${pbc(x.status)}</div>`).join('');
+  const reqs=s.nextRequirements.length?s.nextRequirements.map(r=>`<li>${esc(r.scenario)} validation passed: ${r.met?'<b class="ok">met</b>':'<b class="err">missing</b>'}</li>`).join(''):'<li>Full rollout reached; no further stage.</li>';
+  const failed=s.latestFailedGates&&s.latestFailedGates.length?`<li class="err">failed gates: ${esc(s.latestFailedGates.join(', '))}</li>`:'';
+  $('roll').innerHTML=`<div class="stages">${stages}</div>
+   <div class="row"><div><span class="big">${esc(cur.label)}</span><br><span class="mut">current stage · ${cur.liveSharePct}% live traffic · ${cur.liveRps} rps · error ${cur.errorRatePct}% · p95 lag ${cur.p95LagSec}s · cost +${cur.costDeltaPct}%</span></div>
+   <div><b>Latest validation</b><br>${s.latestScenario?esc(s.latestScenario)+' · '+pbc(s.latestVerdict):'<span class="mut">none yet</span>'}<ul>${failed}</ul></div>
+   <div><b>Requirements for ${s.nextStage?esc(s.nextStage):'full rollout'}</b><ul>${reqs}</ul></div></div>
+   <p>${esc(s.note)}</p>`;
+  $('rolllog').innerHTML=s.log.length?`<b>Rollout log</b><table><tr><th>#</th><th>time</th><th>action</th><th>detail</th></tr>${s.log.map(e=>`<tr><td>${e.n}</td><td class="mut">${esc(e.time)}</td><td><b>${esc(e.action)}</b></td><td>${esc(e.detail)}</td></tr>`).join('')}</table>`:'<span class="mut">No rollout actions yet.</span>';
+}
+async function loadRollout(){renderRollout(await get('/api/rollout'))}
+async function rolloutAction(u){
+  const [ok,r]=await post(u,'{}');
+  if(r&&r.state)renderRollout(r.state);
+  $('rollmsg').innerHTML=ok?'<span class="ok">Action applied.</span>':`<span class="err">Refused: ${esc(r.error)}</span>`;
+}
+$('b-advance').onclick=()=>rolloutAction('/api/rollout/advance');
+$('b-rollback').onclick=()=>rolloutAction('/api/rollout/rollback');
+$('reset').onclick=async()=>{const s=await post('/api/reset','{}');renderRollout(s[1]);$('rollmsg').textContent='Rollout reset to shadow.';$('valid').innerHTML='<span class="mut">No validation run yet.</span>';validation=null;};
+
+const Q={
+ q1:{queryType:'aggregate',groupBy:'network',mode:'compare'},
+ q2:{queryType:'aggregate',groupBy:'cluster',asset:'USDC',mode:'compare'},
+ q3:{queryType:'top',limit:5,mode:'compare'},
+ q4:{queryType:'aggregate',groupBy:'hour',network:'arbitrum',mode:'compare'}};
+function sideRows(side){if(!side||side.error||!side.rows)return new Map();const m=new Map();for(const r of side.rows)m.set(r.key,r);return m}
+function renderQuery(q){
+  const match=q.match?'<span class="badge b-PASS">answers match</span>':'<span class="badge b-BLOCKED">answers differ</span>';
+  const v1q=q.v1||{},v2q=q.v2||{};
+  let table='';
+  if(v1q.error&&v2q.error){table=`<p class="err">${esc(v1q.error||v2q.error)}</p>`}
+  else{
+    const m1=sideRows(q.v1),m2=sideRows(q.v2),keys=[...new Set([...m1.keys(),...m2.keys()])];
+    table=`<table><tr><th>key</th><th>legacy transfers</th><th>legacy USD</th><th>next-gen transfers</th><th>next-gen USD</th></tr>${keys.map(k=>{
+      const a=m1.get(k),b=m2.get(k);return `<tr><td>${esc(k)}</td><td>${a?a.transfers:'—'}</td><td>${a?usd(a.usdMicros):'—'}</td><td>${b?b.transfers:'—'}</td><td>${b?usd(b.usdMicros):'—'}</td></tr>`}).join('')}</table>`;
+  }
+  const st=x=>x&&!x.error?`${x.tookMicros} µs · rows scanned ${x.rowsScanned.toLocaleString()} of ${x.sourceRows.toLocaleString()} · USD in scope ${usd(x.totalUsdMicros)}`:(x&&x.error?`error: ${esc(x.error)}`:'not run');
+  $('qout').innerHTML=`<div>${match} <span class="mut">${esc(q.note)}</span></div>
+   <div class="grid2"><div><b>Legacy</b><br><span class="mut">${st(v1q)}</span></div><div><b>Next generation</b><br><span class="mut">${st(v2q)}</span></div></div>${table}`;
+}
+async function runQuery(){const [ok,r]=await post('/api/query',$('qbody').value);if(ok)renderQuery(r);else $('qout').innerHTML=`<b class="err">Rejected: ${esc(r.error)}</b>`}
+for(const k of ['q1','q2','q3','q4'])$('btn-'+k).onclick=()=>{$('qbody').value=JSON.stringify(Q[k],null,1);runQuery()};
+$('b-qrun').onclick=runQuery;$('qbody').value=JSON.stringify(Q.q1,null,1);
+
+$('goal').onchange=()=>{$('pw').style.display=$('goal').value==='network_promise'?'inline':'none'};
+$('pw').style.display='none';
+async function plan(){
+  const body={engineers:Number($('eng').value),weeks:Number($('wks').value),goal:$('goal').value,promiseWeek:Number($('promiseWk').value)};
+  const [ok,p]=await post('/api/roadmap/plan',JSON.stringify(body));
+  if(!ok){$('pout').innerHTML=`<b class="err">Rejected: ${esc(p.error)}</b>`;return}
+  const checks=p.checks.map(c=>`<li>${pbc(c.pass?'PASS':'BLOCKED')} <b>${esc(c.name)}</b>: ${esc(c.detail)}</li>`).join('');
+  const cats=p.categories.map(c=>`<div style="margin:6px 0"><b>${esc(c.category)}</b> <span class="mut">${c.scheduledEffortWeeks} eng-weeks (${c.sharePct}%, ${c.itemsScheduled} items)</span><div class="bar"><span style="width:${Math.min(100,c.sharePct)}%"></span></div><span class="mut">${esc(c.note)}</span></div>`).join('');
+  const rows=p.items.map(x=>`<tr><td><b>${esc(x.id)}</b></td><td>${esc(x.title)}</td><td>${esc(x.category)}</td><td>${x.effortWeeks}</td><td>${pbc(x.status)}</td><td>${x.status==='scheduled'?'week '+(x.startWeek+1)+'–'+x.endWeek:'—'}</td><td class="mut">${esc(x.status==='scheduled'?x.outcome:x.reason)}</td></tr>`).join('');
+  $('pout').innerHTML=`<p>${esc(p.summary)}</p>
+   <div class="row"><div><span class="big">${p.scheduledEngineerWeeks}</span> of ${p.capacityEngineerWeeks.toFixed(1)} eng-weeks<br><span class="mut">${p.loadPct}% loaded · ${p.effectiveEngineers} effective engineers (on-call 15% off the top)</span></div>
+   <div><b>Deferred (${p.deferred.length})</b><br><span class="mut">${p.deferred.length?esc(p.deferred.join(', ')):'none'}</span></div></div>
+   <div class="grid2"><div><b>Checks</b><ul>${checks}</ul></div><div><b>Balance by category</b>${cats}</div></div>
+   <table><tr><th>id</th><th>item</th><th>category</th><th>eng-wks</th><th>status</th><th>schedule</th><th>outcome or deferral reason</th></tr>${rows}</table>`;
+}
+$('b-plan').onclick=plan;
+
+async function loadPortfolio(){
+  const p=await get('/api/portfolio');
+  const svc=p.services.map(s=>`<tr><td><b>${esc(s.name)}</b><br><span class="mut">${esc(s.role)}</span></td><td>${pbc(s.status)}</td><td>${s.slos.map(x=>`<div><b>${esc(x.name)}</b> ${esc(x.actual)} <span class="mut">(target ${esc(x.target)})</span> ${pbc(x.status)} <span class="mut">${esc(x.detail)}</span></div>`).join('')}</td><td class="mut">${esc(s.outcome)}</td></tr>`).join('');
+  const cons=p.consumers.map(c=>`<li><b>${esc(c.name)}</b> — <code>${esc(c.surface)}</code> · contract ${esc(c.contractVersion)}, ${c.fields} fields ${c.compatible?'compatible':'BREAKING'}</li>`).join('');
+  $('folio').innerHTML=`<div class="row">
+    <div><span class="big">${p.summary.services}</span><br><span class="mut">services owned</span></div>
+    <div><span class="big ${p.summary.breaching?'err':'ok'}">${p.summary.breaching}</span><br><span class="mut">breaching SLO: ${esc(p.breaching.join(', ')||'none')}</span></div>
+    <div><span class="big ${p.summary.atRisk?'warn':'ok'}">${p.summary.atRisk}</span><br><span class="mut">at risk: ${esc(p.atRisk.join(', ')||'none')}</span></div>
+    <div><span class="big">${p.summary.ok}</span><br><span class="mut">within target</span></div></div>
+   <table><tr><th>service</th><th>status</th><th>SLOs (computed from the serving store)</th><th>outcome owned</th></tr>${svc}</table>
+   <p>${esc(p.finding)}</p>
+   <details><summary><b>Downstream consumer contracts (${p.consumers.length})</b></summary><ul>${cons}</ul></details>
+   <p class="mut">${esc(p.source)}</p>`;
+}
+loadPortfolio();loadRollout();plan();
+</script></main></body></html>
