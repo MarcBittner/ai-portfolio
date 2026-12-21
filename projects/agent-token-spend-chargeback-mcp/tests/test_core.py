@@ -49,6 +49,13 @@ def test_requester_and_agent_cannot_approve():
     s = Service()
     lead = s.principal("tok-risk-lead")
     r = s.request_increase(lead, "risk-fraud", 100, "x")
+    fin = s.principal("tok-finance")
+    own = s.request_increase(fin, "payments-core", 100, "x")
+    try:
+        s.approve(fin, own["id"])
+        raise AssertionError
+    except Denied as e:
+        assert e.control == "maker-checker"
     for tok, control in (("tok-risk-lead", "scope"), ("tok-agent-readonly", "scope")):
         try:
             s.approve(s.principal(tok), r["id"])

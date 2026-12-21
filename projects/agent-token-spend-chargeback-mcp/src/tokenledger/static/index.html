@@ -25,7 +25,7 @@ select,input{font-size:13px;padding:4px;margin:2px}.wide{grid-column:1/3}.note{c
 <div><button id="req">request_budget_increase</button><button class="alt" id="pii">Try with a card number in the reason</button></div>
 <div id="reqout"></div></section>
 <section><h2>4. Approve (different people)</h2>
-<button class="alt" id="selfap">Lead approves own request</button><button id="finap">Finance approves</button><button id="procap">Procurement approves</button>
+<button class="alt" id="selfap">Finance approves own request</button><button id="finap">Finance approves</button><button id="procap">Procurement approves</button>
 <button class="alt" id="agentap">Agent tries to approve</button><div id="apout"></div></section>
 <section><h2>5. Audit log</h2><button id="aud">Show log + verify chain</button><button class="alt" id="tam">Tamper with entry</button>
 <div id="auditout"></div></section>
@@ -49,7 +49,7 @@ $("cb").onclick=async()=>{const {data}=await rpc(T.agent,"chargeback_report",{})
 $("req").onclick=async()=>{const o=await rpc(T.lead,"request_budget_increase",{team:"risk-fraud",amount:+$("amt").value,reason:$("why").value});if(!o.err)lastId=o.data.id;show("reqout",o)};
 $("pii").onclick=async()=>show("reqout",await rpc(T.lead,"request_budget_increase",{team:"risk-fraud",amount:500,reason:"customer 4111 1111 1111 1111 disputed"}));
 async function ap(tok,id){if(!lastId){$("apout").innerHTML="<pre>Make a request first (section 3).</pre>";return}show("apout",await rpc(tok,"approve_budget_increase",{request_id:lastId}));budgets()}
-$("selfap").onclick=()=>ap(T.lead,0);$("finap").onclick=()=>ap(T.fin,0);$("procap").onclick=()=>ap(T.proc,0);$("agentap").onclick=()=>ap(T.agent,0);
+$("selfap").onclick=async()=>{const o=await rpc(T.fin,"request_budget_increase",{team:"payments-core",amount:100,reason:"test"});show("apout",await rpc(T.fin,"approve_budget_increase",{request_id:o.data.id}))};$("finap").onclick=()=>ap(T.fin,0);$("procap").onclick=()=>ap(T.proc,0);$("agentap").onclick=()=>ap(T.agent,0);
 async function audit(){const j=await (await fetch("/api/audit")).json();
  $("auditout").innerHTML="<p>Chain: <b class='"+(j.verify.ok?"ok":"over")+"'>"+(j.verify.ok?"intact":"BROKEN at entry "+j.verify.broken_at)+"</b> ("+j.verify.entries+" entries)</p>"+tbl(["#","Who","Action","Outcome","Detail"],j.entries.slice(-8).map(e=>[e.seq,e.actor,e.action,e.outcome,JSON.stringify(e.detail)]))}
 $("aud").onclick=audit;

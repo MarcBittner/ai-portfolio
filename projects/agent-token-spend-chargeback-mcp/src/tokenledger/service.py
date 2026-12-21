@@ -9,7 +9,7 @@ from tokenledger.audit import Audit
 TOKENS = {
     "tok-agent-readonly": {"name": "finops-agent", "role": "agent", "scopes": {"read"}},
     "tok-risk-lead": {"name": "li.w", "role": "team-lead", "scopes": {"read", "request"}, "team": "risk-fraud"},
-    "tok-finance": {"name": "fin.approver", "role": "finance", "scopes": {"read", "approve"}},
+    "tok-finance": {"name": "fin.approver", "role": "finance", "scopes": {"read", "request", "approve"}},
     "tok-procurement": {"name": "proc.approver", "role": "procurement", "scopes": {"read", "approve"}},
 }
 SINGLE_APPROVAL_LIMIT = 2500
@@ -80,7 +80,7 @@ class Service:
         self._need(p, "request", "request_budget_increase")
         if team not in self.teams:
             raise Denied("input", f"unknown team '{team}'")
-        if p.get("team") != team:
+        if p.get("team") and p["team"] != team:
             self.audit.append(p["name"], "request_budget_increase", "denied", {"control": "team-scope", "team": team})
             raise Denied("team-scope", f"{p['name']} can only request for {p.get('team')}")
         if not 0 < amount <= 50000:

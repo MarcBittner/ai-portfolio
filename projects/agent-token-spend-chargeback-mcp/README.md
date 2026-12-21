@@ -19,7 +19,7 @@ An MCP server that tells an AI agent, and the Finance team behind it, who spent 
 1. Open the page. The budgets table shows `risk-fraud` as *at-risk*: it is under budget today but its spend jumped about 1.9x nine days ago.
 2. **Run chargeback_report**: per-team charge with GL codes, shared pool allocated, spike named.
 3. As the risk team lead, request $4,000. Try the card-number reason first: it is refused.
-4. Click *Lead approves own request* and *Agent tries to approve*: both denied. Then Finance, then Procurement: the budget rises only after both.
+4. Click *Finance approves own request* (maker-checker) and *Agent tries to approve* (no approve scope): both denied. Then Finance, then Procurement: the budget rises only after both.
 5. Show the audit log, then *Tamper with entry*: the chain reports the entry where it broke.
 6. The panel at the bottom shows the raw JSON-RPC for each click. Point any MCP client at `POST /mcp` with a bearer token from the table in `service.py`.
 
