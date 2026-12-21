@@ -2,11 +2,14 @@ export class SingleFlightCache<V> {
   originCalls = 0;
   private entries = new Map<string, { value: V; expires: number }>();
   private inflight = new Map<string, Promise<V>>();
-  constructor(
-    private ttlMs: number,
-    private origin: (key: string) => Promise<V>,
-    private singleFlight = true,
-  ) {}
+  private ttlMs: number;
+  private origin: (key: string) => Promise<V>;
+  private singleFlight: boolean;
+  constructor(ttlMs: number, origin: (key: string) => Promise<V>, singleFlight = true) {
+    this.ttlMs = ttlMs;
+    this.origin = origin;
+    this.singleFlight = singleFlight;
+  }
 
   async get(key: string, now: number): Promise<V> {
     const hit = this.entries.get(key);

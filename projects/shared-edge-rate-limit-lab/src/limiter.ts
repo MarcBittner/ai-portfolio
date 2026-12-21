@@ -24,11 +24,14 @@ export class LocalBuckets {
 
 export class GlobalLimiter {
   private local = new LocalBuckets();
-  constructor(
-    private store: SharedStore,
-    private nodes: number,
-    private failMode: FailMode,
-  ) {}
+  private store: SharedStore;
+  private nodes: number;
+  private failMode: FailMode;
+  constructor(store: SharedStore, nodes: number, failMode: FailMode) {
+    this.store = store;
+    this.nodes = nodes;
+    this.failMode = failMode;
+  }
 
   check(tenant: string, plan: Plan, now: number): Decision {
     try {
