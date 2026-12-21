@@ -39,6 +39,29 @@ export function rulesSuggest(rec: Record<string, unknown>, cands: CandView[]): S
   return { verdict, candidate_id: top.id, fields, reason: why.charAt(0).toUpperCase() + why.slice(1), tier: "rules", tierNote: "rule-based comparison" };
 }
 
+export function checkModel(j: Record<string, unknown>, rec: Record<string, unknown>, views: CandView[], label: string): Suggestion | null {
+  const verdict = j.verdict === "merge" || j.verdict === "no_merge" || j.verdict === "unsure" ? j.verdict : null;
+  const cid = typeof j.candidate_id === "string" && views.some((v) => v.id === j.candidate_id) ? (j.candidate_id as string) : null;
+  const cited = Array.isArray(j.fields) ? (j.fields as unknown[]).map(String).filter((f) => (CITE_FIELDS as readonly string[]).includes(f)) : [];
+  const reason = typeof j.reason === "string" ? j.reason.slice(0, 160) : "";
+  if (!verdict || !reason || (verdict !== "no_merge" && !cid)) return null;
+  const cand = views.find((v) => v.id === cid);
+  const agree = new Set((cand?.reasons ?? []).map((r) => FIELD_OF[r]).filter(Boolean));
+  const fields = verdict === "no_merge" ? cited : cited.filter((f) => agree.has(f));
+  const trimmed = fields.length < cited.length;
+  const base = { candidate_id: verdict === "no_merge" ? null : cid, fields, tier: "model" as const };
+  const via = `language model via gateway (${label})`;
+  if (verdict === "merge" && (!fields.length || !rec.previous_school) && trimmed) {
+    const r = rulesSuggest(rec, cand ? [cand] : []);
+    return { ...base, verdict: "unsure", fields: r.fields, reason: r.reason, tierNote: `${via}; its cited fields did not match the data, so the explanation comes from the rule comparison` };
+  }
+  if (trimmed) {
+    const r = rulesSuggest(rec, cand ? [cand] : []);
+    return { ...base, verdict, reason: r.reason, tierNote: `${via}; fields it cited that do not agree were removed and the explanation comes from the rule comparison` };
+  }
+  return { ...base, verdict: verdict === "merge" && !fields.length ? "unsure" : verdict, reason, tierNote: via };
+}
+
 export async function suggest(recordId: string, visitor: string): Promise<Suggestion | null> {
   const rows = await q<{ fields: Record<string, unknown>; candidates: { athlete_id: string; score: number; reasons: string[] }[] }>(
     "SELECT r.fields, i.candidates FROM review_items i JOIN source_records r ON r.id = i.record_id WHERE i.record_id = $1",
@@ -59,15 +82,7 @@ Candidates: ${JSON.stringify(views.map((v) => ({ id: v.id, first: v.first, last:
   let out: Suggestion | null = null;
   const res = await chat(SYSTEM, prompt, visitor, 120, 25000);
   const j = res ? extractJson(res.text) : null;
-  if (res && j) {
-    const verdict = j.verdict === "merge" || j.verdict === "no_merge" || j.verdict === "unsure" ? j.verdict : null;
-    const cid = typeof j.candidate_id === "string" && views.some((v) => v.id === j.candidate_id) ? (j.candidate_id as string) : null;
-    const fields = Array.isArray(j.fields) ? (j.fields as unknown[]).map(String).filter((f) => (CITE_FIELDS as readonly string[]).includes(f)) : [];
-    const reason = typeof j.reason === "string" ? j.reason.slice(0, 160) : "";
-    if (verdict && reason && (verdict === "no_merge" || cid)) {
-      out = { verdict: verdict === "merge" && !fields.length ? "unsure" : verdict, candidate_id: verdict === "no_merge" ? null : cid, fields, reason, tier: "model", tierNote: `language model via gateway (${res.label})` };
-    }
-  }
+  if (res && j) out = checkModel(j, rec, views, res.label);
   if (!out) {
     out = rulesSuggest(rec, views);
     out.tierNote = res ? "rule-based comparison (the model reply was not usable)" : "rule-based comparison (model gateway busy or down)";

@@ -4,6 +4,7 @@ import { validateFilters } from "../lib/filters";
 import { validateRow } from "../lib/pipeline";
 import { parseQuery, ruleParse } from "../lib/nl";
 import { accuracy, decide, reviewQueue } from "../lib/review";
+import { checkModel } from "../lib/suggest";
 import { feedEvents, searchAthletes } from "../lib/queries";
 import { advanceDay, ensureVisitor, resetVisitor, SESSION_CAP } from "../lib/state";
 
@@ -231,5 +232,26 @@ describe("insights and pipeline", () => {
     expect(p.matched + p.adds).toBe(p.total);
     expect(p.adds).toBeGreaterThan(0);
     expect(p.dis_height + p.dis_position + p.dis_agent).toBeGreaterThan(0);
+  });
+});
+
+describe("model suggestions are checked against the data", () => {
+  const cand = { id: "a1", first: "Landon", last: "Marhart", position: "LB", cls: "FR", height: 72, home_town: "Rockford, IL", origin: "Carver Tech", score: 0.7, reasons: ["last name", "first name", "position", "class", "height"] };
+  const rec = { first: "Landon", last: "Marhart", previous_school: null, home_town: null };
+
+  it("removes cited fields that do not agree and refuses a confident merge on invented evidence", () => {
+    const s = checkModel({ candidate_id: "a1", verdict: "merge", fields: ["first", "last", "home_town", "previous_school"], reason: "All details match including hometown." }, rec, [cand], "test")!;
+    expect(s.fields).not.toContain("home_town");
+    expect(s.fields).not.toContain("previous_school");
+    expect(s.verdict).toBe("unsure");
+    expect(s.reason).not.toMatch(/hometown/i);
+  });
+
+  it("accepts a well-supported reply unchanged and drops unknown candidates", () => {
+    const ok = checkModel({ candidate_id: "a1", verdict: "merge", fields: ["last", "height"], reason: "Same name and height." }, { ...rec, previous_school: "Carver Tech" }, [cand], "test")!;
+    expect(ok.verdict).toBe("merge");
+    expect(ok.reason).toBe("Same name and height.");
+    expect(checkModel({ candidate_id: "zzz", verdict: "merge", fields: ["last"], reason: "x" }, rec, [cand], "test")).toBeNull();
+    expect(checkModel({ verdict: "maybe", reason: "x" }, rec, [cand], "test")).toBeNull();
   });
 });
