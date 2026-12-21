@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merge gate for agent-written changes to a patient-data system</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+main{max-width:960px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-top:16px;overflow-x:auto}
+button{font:inherit;padding:7px 12px;border:1px solid #b8c0c8;border-radius:6px;background:#fff;cursor:pointer}
+button.sel{border-color:#1d4ed8;background:#e8eefc}button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+textarea{width:100%;box-sizing:border-box;font:12px ui-monospace,monospace}
+#diff{height:220px}#manifest{height:150px}
+.badge{display:inline-block;padding:4px 12px;border-radius:20px;font-weight:700;color:#fff}
+.block{background:#b91c1c}.pass{background:#15803d}.hold{background:#b45309}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.stage{border-radius:6px;padding:4px 10px;color:#fff;font-size:13px}
+.f{border-top:1px solid #e6e9ed;padding:10px 0}.tag{background:#fde68a;border-radius:4px;padding:0 6px;font-size:12px}
+code{font-size:12.5px;overflow-wrap:anywhere}.muted{color:#5c6773;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 6px;border-top:1px solid #e6e9ed}
+</style>
+</head>
+<body><main>
+<h1>Merge gate for agent-written changes to a patient-data system</h1>
+<p class="muted">Most of the code is written by coding agents, so the pipeline has to judge it: tests, agent evals, CI integrity, and HIPAA controls, including the agent's own access. Made-up changes, no sign-in. Merging is simulated.</p>
+
+<div class="card"><h2>1. Pick a change an agent proposes</h2>
+<div id="samples"></div>
+<p class="muted">Each change is a diff plus the agent run record: what it was allowed to touch, what it claims, what its own run shows, and its eval scores. Edit either box and run again.</p>
+<textarea id="diff" aria-label="diff"></textarea>
+<textarea id="manifest" aria-label="agent run record"></textarea>
+<p><button class="primary" id="run">Run the pipeline</button></p></div>
+
+<div class="card" id="result" hidden><h2>2. Pipeline result</h2>
+<div><span id="verdict" class="badge"></span> <span id="decision" class="muted"></span></div>
+<div class="stages" id="stages"></div>
+<div id="findings"></div>
+<p id="approvebox" hidden>This change touches patient-data code, so a person signs off.
+<input id="reviewer" placeholder="Reviewer name" aria-label="reviewer name"> <button id="approve">Approve and merge</button></p>
+</div>
+
+<div class="card"><h2>3. Audit evidence</h2>
+<p class="muted">Every decision is one entry, each hash covers the one before it. An auditor can check the chain without trusting the page. <span id="chain"></span></p>
+<table><thead><tr><th>#</th><th>Change</th><th>Verdict</th><th>Rules</th><th>Decision</th><th>Hash</th></tr></thead><tbody id="log"></tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let samples=[],title="",last=null;
+async function j(u,o){const r=await fetch(u,o);const b=await r.json();if(!r.ok)throw new Error(b.error||r.status);return b}
+function pick(i){const s=samples[i];title=s.title;$("diff").value=s.diff;$("manifest").value=JSON.stringify(s.manifest,null,2);
+ [...$("samples").children].forEach((b,k)=>b.classList.toggle("sel",k===i));}
+async function evidence(){const e=await j("/api/evidence");$("chain").textContent=e.chain.ok?"Chain intact.":"Chain broken at #"+e.chain.brokenAt;
+ $("log").innerHTML=e.entries.slice().reverse().map(x=>`<tr><td>${x.seq}</td><td>${esc(x.title)}</td><td>${x.verdict}</td><td>${esc(x.rules.join(", ")||"none")}</td><td>${esc(x.decision)}</td><td><code>${x.hash.slice(0,10)}</code></td></tr>`).join("");}
+$("run").onclick=async()=>{try{
+ const manifest=JSON.parse($("manifest").value);
+ const r=await j("/api/review",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({title,diff:$("diff").value,manifest})});
+ last=r;$("result").hidden=false;$("verdict").className="badge "+r.verdict;$("verdict").textContent=r.verdict==="pass"?"PASS":r.verdict.toUpperCase();
+ $("decision").textContent=r.evidence.decision;
+ $("stages").innerHTML=r.stages.map(s=>`<span class="stage ${s.status}">${s.stage}: ${s.status}</span>`).join("");
+ $("findings").innerHTML=r.findings.length?r.findings.map(f=>`<div class="f"><span class="tag">${f.severity}</span> <b>${esc(f.rule)}</b> <code>${esc(f.file)}:${f.line}</code><br>${esc(f.message)}<br><span class="muted">Fix: ${esc(f.fix)} Control: ${esc(f.control)}</span></div>`).join(""):"<p>No findings.</p>";
+ $("approvebox").hidden=!r.humanReview;await evidence();
+}catch(e){alert(e.message)}};
+$("approve").onclick=async()=>{try{await j("/api/approve",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seq:last.evidence.seq,reviewer:$("reviewer").value})});
+ $("decision").textContent="merged after human review";$("approvebox").hidden=true;await evidence();}catch(e){alert(e.message)}};
+(async()=>{samples=await j("/api/samples");
+ $("samples").innerHTML=samples.map((s,i)=>`<button data-i="${i}">${esc(s.title.replace("Agent: ",""))}</button> `).join("");
+ $("samples").onclick=e=>{if(e.target.dataset.i!==undefined)pick(+e.target.dataset.i)};pick(0);await evidence();})();
+</script></body></html>
