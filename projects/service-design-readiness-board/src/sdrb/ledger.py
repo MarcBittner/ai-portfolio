@@ -45,24 +45,41 @@ def assess(d: dict) -> dict:
     chosen = next(r for r in ranked if r["name"] == d["chosen"])
     note = ""
     if ranked[0]["name"] != d["chosen"]:
-        note = (f"'{ranked[0]['name']}' scores higher ({ranked[0]['weighted']} against {chosen['weighted']}) "
-                "on these weights; the record must say what the scores do not capture.")
+        note = (
+            f"'{ranked[0]['name']}' scores higher ({ranked[0]['weighted']} against {chosen['weighted']}) "
+            "on these weights; the record must say what the scores do not capture."
+        )
     weakest = min(AXES, key=lambda a: chosen["scores"][a])
-    return {"accepted": True, "ranked": ranked, "chosen": d["chosen"], "weakest_axis": weakest,
-            "mitigation_required": chosen["scores"][weakest] <= 2, "note": note}
+    return {
+        "accepted": True,
+        "ranked": ranked,
+        "chosen": d["chosen"],
+        "weakest_axis": weakest,
+        "mitigation_required": chosen["scores"][weakest] <= 2,
+        "note": note,
+    }
+
 
 TEAM = {"Mina", "Tomas", "Ife", "Raúl"}
 SAMPLE = {
     "title": "Shard the ledger by account id",
-    "owner": "Mina", "review_on": "2027-03-01", "chosen": "Shard by account id",
+    "owner": "Mina",
+    "review_on": "2027-03-01",
+    "chosen": "Shard by account id",
     "options": [
-        {"name": "Single primary, bigger instance",
-         "rejected_because": "Writes cap out near 2x today's peak and the move later needs downtime.",
-         "scores": {"speed": 5, "scalability": 2, "reliability": 3, "cost": 3, "maintainability": 4}},
-        {"name": "Shard by account id",
-         "scores": {"speed": 3, "scalability": 5, "reliability": 4, "cost": 3, "maintainability": 3}},
-        {"name": "Event-sourced ledger on a log",
-         "rejected_because": "Best long-term fit but the team has not run one in production yet.",
-         "scores": {"speed": 2, "scalability": 5, "reliability": 4, "cost": 2, "maintainability": 2}},
+        {
+            "name": "Single primary, bigger instance",
+            "rejected_because": "Writes cap out near 2x today's peak and the move later needs downtime.",
+            "scores": {"speed": 5, "scalability": 2, "reliability": 3, "cost": 3, "maintainability": 4},
+        },
+        {
+            "name": "Shard by account id",
+            "scores": {"speed": 3, "scalability": 5, "reliability": 4, "cost": 3, "maintainability": 3},
+        },
+        {
+            "name": "Event-sourced ledger on a log",
+            "rejected_because": "Best long-term fit but the team has not run one in production yet.",
+            "scores": {"speed": 2, "scalability": 5, "reliability": 4, "cost": 2, "maintainability": 2},
+        },
     ],
 }

@@ -46,8 +46,13 @@ def index():
 
 @app.get("/api/samples")
 def samples():
-    return {"samples": checks.SAMPLES, "layers": checks.LAYERS, "team": sorted(ledger.TEAM),
-            "decision": ledger.SAMPLE, "axes": ledger.AXES}
+    return {
+        "samples": checks.SAMPLES,
+        "layers": checks.LAYERS,
+        "team": sorted(ledger.TEAM),
+        "decision": ledger.SAMPLE,
+        "axes": ledger.AXES,
+    }
 
 
 @app.post("/api/review")

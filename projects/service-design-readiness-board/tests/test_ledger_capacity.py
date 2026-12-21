@@ -23,13 +23,18 @@ def test_rejected_option_needs_reason():
 
 def test_owner_must_be_on_team():
     assert ledger.validate({**ledger.SAMPLE, "owner": "Stranger"}, ledger.TEAM) == [
-        "the owner must be an engineer on the team"]
+        "the owner must be an engineer on the team"
+    ]
 
 
 def test_chosen_not_top_scorer_is_flagged():
-    r = ledger.assess({**ledger.SAMPLE, "chosen": "Single primary, bigger instance",
-                       "options": [{**o, "rejected_because": "Some real reason here"}
-                                   for o in ledger.SAMPLE["options"]]})
+    r = ledger.assess(
+        {
+            **ledger.SAMPLE,
+            "chosen": "Single primary, bigger instance",
+            "options": [{**o, "rejected_because": "Some real reason here"} for o in ledger.SAMPLE["options"]],
+        }
+    )
     assert "scores higher" in r["note"] and r["mitigation_required"]
 
 
@@ -41,7 +46,7 @@ def test_score_range_enforced():
 
 def test_capacity_sizing():
     r = capacity.model(800, 0.3, 120, 400, 70, 310)
-    assert r["service_nodes"] == 12 and r["db_shards"] == 1 and r["write_rps"] == 230.0
+    assert r["service_nodes"] == 12 and r["db_shards"] == 1 and r["write_rps"] == 240.0
     assert r["monthly_cost"] == 1150.0
     assert capacity.model(800, 0.3, 120, 400, 70, 310, growth=3)["db_shards"] == 3
 

@@ -8,19 +8,28 @@ def test_final_sample_ships_clean():
     assert r["verdict"] == "SHIP" and r["findings"] == [] and r["score"] == r["checks_run"] == 23
 
 
-@pytest.mark.parametrize("cid,key,val", [
-    ("idempotency", "idempotency_keys", False), ("double-entry", "double_entry", False),
-    ("restore", "restore_tested", False), ("authz", "object_authz", False),
-    ("recon-metric", "recon_metric", False), ("rollout", "rollout", "big-bang"),
-    ("migrations", "migrations", "manual"), ("slo", "slo_defined", False),
-])
+@pytest.mark.parametrize(
+    "cid,key,val",
+    [
+        ("idempotency", "idempotency_keys", False),
+        ("double-entry", "double_entry", False),
+        ("restore", "restore_tested", False),
+        ("authz", "object_authz", False),
+        ("recon-metric", "recon_metric", False),
+        ("rollout", "rollout", "big-bang"),
+        ("migrations", "migrations", "manual"),
+        ("slo", "slo_defined", False),
+    ],
+)
 def test_each_check_fires_on_its_own_mutation(cid, key, val):
     r = checks.review({**checks.BASE_OK, key: val})
     assert cid in {f["id"] for f in r["findings"]}
 
 
 def test_load_test_needs_one_and_a_half_times_peak():
-    assert checks.review({**checks.BASE_OK, "peak_rps": 1000, "load_tested_rps": 1499})["findings"][0]["id"] == "load-test"
+    assert (
+        checks.review({**checks.BASE_OK, "peak_rps": 1000, "load_tested_rps": 1499})["findings"][0]["id"] == "load-test"
+    )
     assert checks.review({**checks.BASE_OK, "peak_rps": 1000, "load_tested_rps": 1500})["findings"] == []
 
 
