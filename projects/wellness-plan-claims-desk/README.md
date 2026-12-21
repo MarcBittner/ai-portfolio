@@ -4,6 +4,8 @@ Veterinary clinics sell monthly wellness plans: a bundle of yearly benefits (exa
 
 This demo shows that claims desk. A model helps map messy invoice lines to plan benefits. Code decides every dollar. Staff approve before anything is posted, and posting twice never spends a benefit twice. All pets, plans and prices are invented.
 
+**Live:** https://wellness-plan-claims-desk.demo.tanglement.ai
+
 ## Try it (about three minutes)
 
 1. Open the page and pick *Cat annual with messy invoice text*, then press **Run claim**. Rules map four lines. Two lines, "Cardiac eval" and a dental cleaning that includes extractions, are held for staff and billed at list price until someone confirms them.

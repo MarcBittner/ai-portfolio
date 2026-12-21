@@ -4,7 +4,7 @@ A support desk for the data files that specialty pharmacies, hubs and payers sen
 
 Everything is synthetic: patient ids look like `patient-0042`, NDCs are made up, nothing is stored or sent.
 
-Model-written text uses the shared free gateway and is labelled with the tier that answered.
+**Live:** https://pharma-feed-incident-desk.demo.tanglement.ai (model-written text uses the shared free gateway and is labelled with the tier that answered).
 
 ## Try this (about three minutes)
 

@@ -62,7 +62,7 @@
  "billing-webhook-filing-once": "B",
  "bioreactor-run-deviation-desk": "B",
  "biotech-filing-alert-desk": "B",
- "bitemporal-market-data-lake": "A",
+ "bitemporal-market-data-lake": "B",
  "bom-carbon-footprint-agent": "B",
  "bom-shortage-checker": "B",
  "booking-agent-detection-desk": "A",
@@ -254,7 +254,7 @@
  "pentest-agent-orchestrator": "B",
  "perf-test-self-service-kit": "A",
  "permission-aware-rag-connector": "B",
- "pharma-feed-incident-desk": "A",
+ "pharma-feed-incident-desk": "B",
  "pharmacy-claim-reject-desk": "A",
  "phi-database-terraform-gate": "B",
  "phi-database-terraform-gate-ts": "B",
@@ -334,7 +334,7 @@
  "ssai-manifest-lab": "A",
  "stablecoin-security-triage": "A",
  "startup-infra-audit": "A",
- "state-id-program-architect": "A",
+ "state-id-program-architect": "B",
  "steering-file-replay-gate": "B",
  "storage-design-security-review": "A",
  "street-condition-map": "B",
@@ -399,5 +399,6 @@
  "zero-ticket-tenant-onboarding": "A",
  "zero-trust-access-explainer": "A",
  "bilingual-agent-eval-desk": "B",
- "poc-scoping-desk": "B"
+ "poc-scoping-desk": "B",
+ "legacy-cfml-strangler-planner": "B"
 }

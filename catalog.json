@@ -592,7 +592,7 @@
   {
     "name": "state-id-program-architect",
     "tag": "A senior engineer's first deliverable for a state digital identity program: checks design choices against statute, budget and schedule, finds the cheapest design that works, and briefs the director.",
-    "url": ""
+    "url": "https://state-id-program-architect.demo.tanglement.ai"
   },
   {
     "name": "credential-issuance-review",
@@ -1377,7 +1377,7 @@
   {
     "name": "bitemporal-market-data-lake",
     "tag": "Point-in-time market-data lake: three vendor feeds with restatements, late rows, schema drift and outages; as-of SQL, split and delisting handling, role-gated AI query planner checked by code",
-    "url": ""
+    "url": "https://bitemporal-market-data-lake.demo.tanglement.ai"
   },
   {
     "name": "pulumi-preview-risk-reviewer",
@@ -1467,7 +1467,7 @@
   {
     "name": "wellness-plan-claims-desk",
     "tag": "Veterinary wellness-plan claims desk: a model maps messy invoice lines to plan benefits, integer-cents code adjudicates (allowance, yearly limit, discount, payment grace), staff approve, idempotent ledger; eval gate counts coverage granted in error (TypeScript, Node).",
-    "url": ""
+    "url": "https://wellness-plan-claims-desk.demo.tanglement.ai"
   },
   {
     "name": "point-of-injury-data-relay",
@@ -1517,7 +1517,7 @@
   {
     "name": "legacy-cfml-strangler-planner",
     "tag": "Scans ColdFusion and SQL Server modules for card and health data, ports one slice to Node/TypeScript on Postgres with the card columns replaced by a processor token, and schedules cutovers around the Open Enrollment freeze; a model writes the query statement and a readiness note, and code rejects unsafe SQL, sensitive fields, invented ids or numbers",
-    "url": ""
+    "url": "https://legacy-cfml-strangler-planner.demo.tanglement.ai"
   },
   {
     "name": "agent-platform-sdk",
@@ -1652,7 +1652,7 @@
   {
     "name": "pharma-feed-incident-desk",
     "tag": "Support desk for specialty pharmacy, hub and payer data feeds: code validates schema drift, volume, NDC and date quality, duplicates and PHI in free text, then sets severity, owner and SLA; the model drafts the customer update from computed facts and code rejects invented numbers; 30-day SLA and recurring-cause metrics with permanent-fix candidates.",
-    "url": ""
+    "url": "https://pharma-feed-incident-desk.demo.tanglement.ai"
   },
   {
     "name": "monitoring-miss-replay-desk",
@@ -1662,7 +1662,7 @@
   {
     "name": "lead-qualification-agent-audit",
     "tag": "An AI lead-qualification agent for a sale-leaseback business, replayed through the failures LLM agents hit in production (invented fields, injected instructions, PII echo, malformed output, wrong arithmetic, provider outage): a naive agent and a guarded one run side by side on the same model output, with a per-class eval and one declared gap.",
-    "url": ""
+    "url": "https://lead-qualification-agent-audit.demo.tanglement.ai"
   },
   {
     "name": "health-center-equity-analytics",
