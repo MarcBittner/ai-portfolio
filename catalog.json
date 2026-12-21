@@ -5493,5 +5493,10 @@
     "name": "consent-agent-gateway-desk",
     "tag": "A consent platform exposed to AI agents: per-agent tokens and scopes, safety-annotated MCP tools, a GPC publish gate with rollback, and the Claude Code context, skill and hook a team shares. Ruby on Rails.",
     "url": "https://consent-agent-gateway-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-site-activation-ts",
+    "tag": "A research study cannot enrol anyone until each site has a signed contract, an ethics (IRB) approval, trained staff and working equipment.",
+    "url": "https://clinical-site-activation-ts.demo.tanglement.ai"
   }
 ]

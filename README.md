@@ -9,7 +9,7 @@
 [![Projects: 1157](https://img.shields.io/badge/projects-1157-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1094 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1096 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -172,7 +172,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1094 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1096 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1275,6 +1275,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1085 | **design-system-agent-bridge** | A design system an AI agent can read: component metadata served over MCP, a Figma-to-React mapper that catches deprecated components and token drift, and a ranked office-hours queue. | Python · UI | [open ↗](https://design-system-agent-bridge.demo.tanglement.ai) | [README](projects/design-system-agent-bridge/README.md) |
 | 1086 | **ledger-holds-settlement-core** | A small banking core where being right is the whole job: holds and settlement, limits, approvals with a second person, interest with no lost cents, statements that close on the live balance, signed webhooks in and out, and an exception queue for settlements that fail. | Python · UI | [open ↗](https://ledger-holds-settlement-core.demo.tanglement.ai) | [README](projects/ledger-holds-settlement-core/README.md) |
 | 1087 | **release-pipeline-workbench** | A workbench for the team that runs the delivery system other engineers ship through. It does three jobs: it shows where a CI/CD pipeline spends its time and what each change would save, it runs releases on a durable workflow engine that survives a dead worker, and it gives an engineer one page to start a release, approve it, and watch every zone roll out or roll back. | Go · UI | [open ↗](https://release-pipeline-workbench.demo.tanglement.ai) | [README](projects/release-pipeline-workbench/README.md) |
+| 1088 | **clinical-site-activation-ts** | A research study cannot enrol anyone until each site has a signed contract, an ethics (IRB) approval, trained staff and working equipment. | Python · UI | [open ↗](https://clinical-site-activation-ts.demo.tanglement.ai) | [README](projects/clinical-site-activation-ts/README.md) |
+| 1089 | **consent-agent-gateway-desk** | A consent platform exposed to AI agents: per-agent tokens and scopes, safety-annotated MCP tools, a GPC publish gate with rollback, and the Claude Code context, skill and hook a team shares. Ruby on Rails. | Ruby on Rails · UI · LLM | [open ↗](https://consent-agent-gateway-desk.demo.tanglement.ai) | [README](projects/consent-agent-gateway-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

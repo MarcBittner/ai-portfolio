@@ -1076,5 +1076,7 @@
  "legacy-port-uat-parity-desk": "https://legacy-port-uat-parity-desk.demo.tanglement.ai",
  "design-system-agent-bridge": "https://design-system-agent-bridge.demo.tanglement.ai",
  "ledger-holds-settlement-core": "https://ledger-holds-settlement-core.demo.tanglement.ai",
- "release-pipeline-workbench": "https://release-pipeline-workbench.demo.tanglement.ai"
+ "release-pipeline-workbench": "https://release-pipeline-workbench.demo.tanglement.ai",
+ "clinical-site-activation-ts": "https://clinical-site-activation-ts.demo.tanglement.ai",
+ "consent-agent-gateway-desk": "https://consent-agent-gateway-desk.demo.tanglement.ai"
 }
