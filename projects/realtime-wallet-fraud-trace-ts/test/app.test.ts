@@ -15,7 +15,7 @@ async function withServer(fn: (base: string) => Promise<void>) {
 }
 
 const post = (base: string, path: string, body: unknown, s = "t1") =>
-  fetch(`${base}${path}?session=${s}`, { method: "POST", body: JSON.stringify(body) }).then((r) => r.json());
+  fetch(`${base}${path}?session=${s}`, { method: "POST", body: JSON.stringify(body) }).then((r) => r.json() as Promise<any>);
 
 test("health and the page answer", async () => {
   await withServer(async (base) => {
@@ -31,7 +31,7 @@ test("traffic, an attack, a trace and a tamper check work end to end", async () 
     const r = await post(base, "/api/scenario", { name: "cashout-wash" });
     assert.equal(r.alerts.length, 1);
     const player = r.alerts[0].player;
-    const tr = await (await fetch(`${base}/api/trace?player=${player}&session=t1`)).json();
+    const tr = await (await fetch(`${base}/api/trace?player=${player}&session=t1`)).json() as any;
     assert.equal(tr.alerts.length, 1);
     assert.equal(tr.chain.ok, true);
     const tp = await post(base, "/api/tamper", { seq: 0 });
@@ -43,7 +43,7 @@ test("traffic, an attack, a trace and a tamper check work end to end", async () 
 test("sessions are isolated and bad input is refused", async () => {
   await withServer(async (base) => {
     await post(base, "/api/traffic", { events: 50 }, "a");
-    const b = await (await fetch(`${base}/api/state?session=b`)).json();
+    const b = await (await fetch(`${base}/api/state?session=b`)).json() as any;
     assert.equal(b.entries, 0);
     const bad = await fetch(`${base}/api/scenario?session=a`, { method: "POST", body: JSON.stringify({ name: "nope" }) });
     assert.equal(bad.status, 400);

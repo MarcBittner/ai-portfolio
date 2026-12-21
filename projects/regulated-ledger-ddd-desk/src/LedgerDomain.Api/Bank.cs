@@ -1,6 +1,6 @@
 namespace LedgerDomain.Api;
 
-public sealed record Step(string Step, bool Ok, string? Rule, string Message);
+public sealed record StepResult(string Step, bool Ok, string? Rule, string Message);
 
 public sealed class Bank
 {
@@ -113,18 +113,18 @@ public sealed class Bank
         return 0;
     });
 
-    private static Step Try(string label, Action a)
+    private static StepResult Try(string label, Action a)
     {
-        try { a(); return new Step(label, true, null, "accepted"); }
-        catch (RuleViolation v) { return new Step(label, false, v.Rule, v.Message); }
+        try { a(); return new StepResult(label, true, null, "accepted"); }
+        catch (RuleViolation v) { return new StepResult(label, false, v.Rule, v.Message); }
     }
 
-    public List<Step> Scenario(string name) => Run(() => ScenarioCore(name));
+    public List<StepResult> Scenario(string name) => Run(() => ScenarioCore(name));
 
-    private List<Step> ScenarioCore(string name)
+    private List<StepResult> ScenarioCore(string name)
     {
         Reset();
-        var steps = new List<Step>();
+        var steps = new List<StepResult>();
         string cust = "", a1 = "", a2 = "";
         void Seed()
         {
@@ -164,10 +164,10 @@ public sealed class Bank
             case "tamper":
                 Seed();
                 Try("trade", () => RequestTransfer(a1, a2, 100, "teller-cy"));
-                steps.Add(new Step("Verify the audit chain", Audit.FirstBrokenSeq() is null, null, "chain intact"));
+                steps.Add(new StepResult("Verify the audit chain", Audit.FirstBrokenSeq() is null, null, "chain intact"));
                 Audit.TamperForDemo();
                 var broken = Audit.FirstBrokenSeq();
-                steps.Add(new Step("Edit one old audit entry, then verify again", broken is null, broken is null ? null : "AUDIT-1",
+                steps.Add(new StepResult("Edit one old audit entry, then verify again", broken is null, broken is null ? null : "AUDIT-1",
                     broken is null ? "chain intact" : $"chain broken at entry {broken}"));
                 break;
             default:
