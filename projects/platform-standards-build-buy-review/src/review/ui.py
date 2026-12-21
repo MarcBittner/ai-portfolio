@@ -31,22 +31,6 @@ input[type=number]{width:70px}button,select{font:inherit;padding:6px 12px}
 <h2>C. Engineering standards across product lines</h2>
 <div class="card" id="st"><table id="sv"></table><button id="stgo">Check conformance</button><div id="stout"></div></div>
 <script>
-let SM={};
-async function init2(){SM=await (await fetch('/api/samples')).json();
- $('ms').innerHTML=Object.entries(SM.models).map(([k,v])=>`<option value="${k}">${v.model}</option>`).join('');$('ms').onchange=loadm;loadm();
- $('sv').innerHTML='<tr><th>Service</th><th>Product line</th>'+SM.standards.map(x=>`<th title="${x.text}">${x.id}</th>`).join('')+'</tr>'+
-  Object.entries(SM.services).map(([n,v])=>`<tr data-n="${n}" data-p="${v.product_line}"><td>${n}</td><td>${v.product_line}</td>`+SM.standards.map(x=>`<td><input type="checkbox" data-s="${x.id}" ${v.checks.includes(x.id)?'checked':''}></td>`).join('')+'</tr>').join('');}
-function loadm(){const m=SM.models[$('ms').value];$('es').value=m.eval_score;$('et').value=m.eval_threshold;
- $('gt').innerHTML=SM.gates.map(g=>`<tr><td><input type="checkbox" data-g="${g.id}" ${m.checks[g.id]?'checked':''}></td><td>${g.text}</td></tr>`).join('');}
-$('lcgo').onclick=async()=>{const m=SM.models[$('ms').value];const checks={};document.querySelectorAll('[data-g]').forEach(e=>checks[e.dataset.g]=e.checked);
- const j=await (await fetch('/api/lifecycle',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:m.model,stage:m.stage,checks,eval_score:+$('es').value,eval_threshold:+$('et').value})})).json();
- $('lcout').innerHTML=`<p id="lcverdict"><span class="step">Verdict: ${j.verdict}.</span> ${j.reason}</p>`+'<table>'+j.gates.map(g=>`<tr class="${g.passed?'win':''}"><td>${g.passed?'pass':'FAIL'}${g.blocking?' (blocking)':''}</td><td>${g.text}</td></tr>`).join('')+'</table>';};
-$('stgo').onclick=async()=>{const services=[...document.querySelectorAll('#sv tr[data-n]')].map(r=>({name:r.dataset.n,product_line:r.dataset.p,checks:[...r.querySelectorAll('[data-s]')].filter(e=>e.checked).map(e=>e.dataset.s)}));
- const j=await (await fetch('/api/standards',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({services})})).json();
- $('stout').innerHTML='<table><tr><th>Service</th><th>Product line</th><th>Conformance</th><th>Missing</th></tr>'+j.services.map(r=>`<tr><td>${r.name}</td><td>${r.product_line}</td><td>${r.score}</td><td>${r.missing.join(', ')||'none'}</td></tr>`).join('')+'</table><p><span class="step">By product line:</span> '+Object.entries(j.by_product_line).map(([k,v])=>`${k} ${v}%`).join(' | ')+'</p><ul id="advice">'+j.advice.map(a=>`<li>${a}</li>`).join('')+'</ul>';};
-init2();
-</script>
-<script>
 let SC={};const C=["speed","cost","scale","reliability","evolvability"];
 const $=i=>document.getElementById(i);
 async function init(){SC=await (await fetch('/api/scenarios')).json();
@@ -71,4 +55,18 @@ $('go').onclick=async()=>{const s=SC[$('sc').value];
  <table><tr><th>Quarter</th><th>Tokens/s</th><th>Replicas needed</th></tr>`+K.horizon.map(h=>`<tr><td>+${h.quarter}</td><td>${h.tokens_per_sec}</td><td>${h.replicas_needed}</td></tr>`).join('')+`</table></div>
  <div class="card"><span class="step">Decision record</span><pre id="rec"></pre></div>`;$('rec').textContent=j.record;};
 init();
+let SM={};
+async function init2(){SM=await (await fetch('/api/samples')).json();
+ $('ms').innerHTML=Object.entries(SM.models).map(([k,v])=>`<option value="${k}">${v.model}</option>`).join('');$('ms').onchange=loadm;loadm();
+ $('sv').innerHTML='<tr><th>Service</th><th>Product line</th>'+SM.standards.map(x=>`<th title="${x.text}">${x.id}</th>`).join('')+'</tr>'+
+  Object.entries(SM.services).map(([n,v])=>`<tr data-n="${n}" data-p="${v.product_line}"><td>${n}</td><td>${v.product_line}</td>`+SM.standards.map(x=>`<td><input type="checkbox" data-s="${x.id}" ${v.checks.includes(x.id)?'checked':''}></td>`).join('')+'</tr>').join('');}
+function loadm(){const m=SM.models[$('ms').value];$('es').value=m.eval_score;$('et').value=m.eval_threshold;
+ $('gt').innerHTML=SM.gates.map(g=>`<tr><td><input type="checkbox" data-g="${g.id}" ${m.checks[g.id]?'checked':''}></td><td>${g.text}</td></tr>`).join('');}
+$('lcgo').onclick=async()=>{const m=SM.models[$('ms').value];const checks={};document.querySelectorAll('[data-g]').forEach(e=>checks[e.dataset.g]=e.checked);
+ const j=await (await fetch('/api/lifecycle',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({model:m.model,stage:m.stage,checks,eval_score:+$('es').value,eval_threshold:+$('et').value})})).json();
+ $('lcout').innerHTML=`<p id="lcverdict"><span class="step">Verdict: ${j.verdict}.</span> ${j.reason}</p>`+'<table>'+j.gates.map(g=>`<tr class="${g.passed?'win':''}"><td>${g.passed?'pass':'FAIL'}${g.blocking?' (blocking)':''}</td><td>${g.text}</td></tr>`).join('')+'</table>';};
+$('stgo').onclick=async()=>{const services=[...document.querySelectorAll('#sv tr[data-n]')].map(r=>({name:r.dataset.n,product_line:r.dataset.p,checks:[...r.querySelectorAll('[data-s]')].filter(e=>e.checked).map(e=>e.dataset.s)}));
+ const j=await (await fetch('/api/standards',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({services})})).json();
+ $('stout').innerHTML='<table><tr><th>Service</th><th>Product line</th><th>Conformance</th><th>Missing</th></tr>'+j.services.map(r=>`<tr><td>${r.name}</td><td>${r.product_line}</td><td>${r.score}</td><td>${r.missing.join(', ')||'none'}</td></tr>`).join('')+'</table><p><span class="step">By product line:</span> '+Object.entries(j.by_product_line).map(([k,v])=>`${k} ${v}%`).join(' | ')+'</p><ul id="advice">'+j.advice.map(a=>`<li>${a}</li>`).join('')+'</ul>';};
+init2();
 </script></body></html>"""
