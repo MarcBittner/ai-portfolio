@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checkout to ledger, with the compliance evidence</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}
+.card{border:1px solid #d5dbe3;border-radius:8px;padding:12px;margin:12px 0}
+button{padding:6px 10px;margin:2px 4px 2px 0;border:1px solid #2b5fb3;background:#fff;color:#2b5fb3;border-radius:6px;cursor:pointer}
+button:hover{background:#eef4ff}.bad{color:#b3261e}.ok{color:#1b7a3a}
+pre{background:#f4f6f9;padding:8px;border-radius:6px;overflow:auto;max-height:200px;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7ec;padding:3px 6px;text-align:left}
+textarea{width:100%;box-sizing:border-box}.note{color:#566}
+</style></head><body>
+<h1>Checkout to ledger, with the compliance evidence</h1>
+<p>Three small services (checkout, payments, ledger) joined by an at-least-once queue. Each step below breaks something a regulated shopping platform has to survive, and the evidence panel shows which rules still hold. All data is made up.</p>
+
+<div class="card"><h2>1. Duplicate delivery</h2>
+<p class="note">The queue will deliver the next charge event twice. The ledger must post it once.</p>
+<button id="s1">Run it</button><div id="o1"></div></div>
+
+<div class="card"><h2>2. Ledger outage, then replay</h2>
+<p class="note">Take the ledger down, check out, then bring it back and replay the dead letters.</p>
+<button id="s2a">Ledger down + checkout</button><button id="s2b">Ledger up + replay</button><div id="o2"></div></div>
+
+<div class="card"><h2>3. Refund rules</h2>
+<p class="note">Too late, too large with no approver, then approved by a second person.</p>
+<button id="s3">Run the three refunds</button><div id="o3"></div></div>
+
+<div class="card"><h2>4. Edit the audit trail</h2>
+<button id="s4">Change the first entry</button><div id="o4"></div></div>
+
+<div class="card"><h2>5. Review a proposed change</h2>
+<p class="note">A rule-based design review that explains why, so the author learns the reason and not just the verdict.</p>
+<textarea id="chg" rows="2">Drop the idempotency key on checkout to cut latency, and call the ledger inline from the request.</textarea>
+<button id="s5">Review</button><div id="o5"></div></div>
+
+<div class="card"><h2>Evidence</h2><div id="ev"></div>
+<h2>State</h2><div id="st"></div><button id="rs">Reset</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let n=0;
+async function call(path,body,key){
+  const h={"Content-Type":"application/json"};if(key)h["Idempotency-Key"]=key;
+  const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:h,body:body===undefined?undefined:JSON.stringify(body)});
+  const j=await r.json();return {ok:r.ok,j};
+}
+const show=(el,x)=>{$(el).innerHTML=x};
+const rule=r=>r.ok?`<span class="ok">accepted</span>`:`<span class="bad">refused by ${r.j.detail.rule}: ${r.j.detail.message}</span>`;
+async function refresh(){
+  const e=(await call("/api/evidence")).j, s=(await call("/api/state")).j;
+  show("ev",e.rules.map(r=>`<div class="${r.pass?'ok':'bad'}">${r.pass?'PASS':'FAIL'} ${r.id} ${r.text}</div>`).join("")+
+    `<div class="note">${e.audit_entries} audit entries${e.first_broken?`, chain breaks at entry ${e.first_broken}`:", chain intact"}</div>`);
+  show("st",`<div class="note">orders ${s.orders.length} · queue ${s.queue} · dead letters ${s.dead} · deliveries ${s.deliveries} · duplicates ignored ${s.dedup_hits} · ledger ${s.ledger_down?'DOWN':'up'}</div>`+
+   `<table><tr><th>event</th><th>order</th><th>account</th><th>debit</th><th>credit</th></tr>${s.ledger.map(l=>`<tr><td>${l.event}</td><td>${l.order_id}</td><td>${l.account}</td><td>${l.debit}</td><td>${l.credit}</td></tr>`).join("")}</table>`+
+   `<div class="note">reconciliation: ${s.reconcile.balanced?'balanced':'UNBALANCED'}, ${s.reconcile.mismatches.length} order(s) differ from the ledger</div>`);
+}
+const co=(id,amt,key)=>call("/api/checkout",{order_id:id,amount_cents:amt,disclosure_shown:true},key);
+$("s1").onclick=async()=>{await call("/api/flags",{duplicate_next:true});const id="D"+(++n);const a=await co(id,12000,"k-"+id);const d=await call("/api/deliver",{});
+  const b=await co(id,12000,"k-"+id);
+  show("o1",`Checkout ${rule(a)}. Delivered: ${JSON.stringify(d.j)}. Same request retried: replayed=${b.j.replayed}.`);refresh()};
+$("s2a").onclick=async()=>{await call("/api/flags",{ledger_down:true});const id="L"+(++n);const a=await co(id,25000,"k-"+id);const d=await call("/api/deliver",{});
+  show("o2",`Customer was charged (${rule(a)}) while the ledger was down: ${JSON.stringify(d.j)}. Note REG-6 below.`);refresh()};
+$("s2b").onclick=async()=>{await call("/api/flags",{ledger_down:false});const d=await call("/api/replay-dead",{});show("o2",`Replayed: ${JSON.stringify(d.j)}. REG-6 passes again.`);refresh()};
+$("s3").onclick=async()=>{const id="R"+(++n);await co(id,90000,"k-"+id);await call("/api/deliver",{});
+  const a=await call("/api/refund",{order_id:id,amount_cents:1000,days_since_purchase:75});
+  const b=await call("/api/refund",{order_id:id,amount_cents:60000,days_since_purchase:3});
+  const c=await call("/api/refund",{order_id:id,amount_cents:60000,days_since_purchase:3,approver:"lead"});await call("/api/deliver",{});
+  show("o3",`<div>75 days: ${rule(a)}</div><div>600.00 alone: ${rule(b)}</div><div>600.00 with a second approver: ${rule(c)}</div>`);refresh()};
+$("s4").onclick=async()=>{const e=(await call("/api/tamper",{})).j;show("o4",`<span class="bad">Chain reports the first broken entry: ${e.first_broken}</span>`);refresh()};
+$("s5").onclick=async()=>{const r=(await call("/api/review",{change:$("chg").value})).j;
+  show("o5",`<b class="${r.verdict==='ok'?'ok':'bad'}">Verdict: ${r.verdict}</b>`+r.findings.map(f=>`<div><b>${f.rule}</b> (${f.severity}): ${f.why}<br><i>Instead:</i> ${f.suggestion}</div>`).join(""))};
+$("rs").onclick=async()=>{await call("/api/reset",{});["o1","o2","o3","o4","o5"].forEach(i=>show(i,""));refresh()};
+refresh();
+</script></body></html>
