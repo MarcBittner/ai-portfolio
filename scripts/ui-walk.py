@@ -39,7 +39,7 @@ PROVIDER_SELS = ["#routing", "#servedby", "#providerState", "#metaProvider", "#n
                  "#dgprov", "#rptext", "#modepill", "#p-backend"]
 REQUIRE_LIVE = False
 NO_BAD = {"#advOut"}
-NO_BAD_DEMO = {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")} | {
+NO_BAD_DEMO = {("regulated-release-pipeline-desk", "#rollout")} | {("patient-trajectory-agent-bench", x) for x in ("#result", "#summary", "#timeline")} | {
     ("fde-deployment-tracker", x) for x in ("#art", "#diag")} | {
     ("compliance-integration-poc-assistant", x) for x in ("#art", "#diag", "#plan")}
 MUST = {("vigil", "#statusGrid"): re.compile(r"\bup\b", re.I)}
