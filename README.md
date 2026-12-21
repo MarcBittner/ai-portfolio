@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1092](https://img.shields.io/badge/projects-1092-blueviolet)](#live-demos)
+[![Projects: 1096](https://img.shields.io/badge/projects-1096-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1056 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1060 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1056 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1060 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1238,6 +1238,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1050 | **engineering-deployment-kit** | A field engineer's console: read a customer's standards, configure a sizing engine, connect CAD/BIM, documents and tracker, and deliver or hold the engineering package. | FastAPI · UI | [open ↗](https://engineering-deployment-kit-demo.tanglement.ai) | [README](projects/engineering-deployment-kit/README.md) |
 | 1051 | **healthcare-fde-delivery-outcomes-desk** | A desk for the director who runs several customer-facing engineering teams that put an AI product into hospitals, payers and life-science companies. | FastAPI · UI | [open ↗](https://healthcare-fde-delivery-outcomes-desk-demo.tanglement.ai) | [README](projects/healthcare-fde-delivery-outcomes-desk/README.md) |
 | 1052 | **youth-support-triage-desk** | Who should answer this young person, and how fast? A message arrives, rules route it to crisis hand-off, a care navigator, a coach or self-guided tools, with idempotent intake, on-call paging and an audit log that never holds the text. | TypeScript · Node · React · UI | [open ↗](https://youth-support-triage-desk-demo.tanglement.ai) | [README](projects/youth-support-triage-desk/README.md) |
+| 1053 | **delivery-lead-estimate-review-desk** | A desk for the person who leads delivery on a client project: keep a mixed-skill team on track for client milestones, give sales a defensible estimate, and review AI-assisted pull requests. | Ruby on Rails · LLM | [open ↗](https://delivery-lead-estimate-review-desk-demo.tanglement.ai) | [README](projects/delivery-lead-estimate-review-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
