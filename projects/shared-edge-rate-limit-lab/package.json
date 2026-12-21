@@ -1,0 +1,13 @@
+{
+  "name": "shared-edge-rate-limit-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "typecheck": "tsc",
+    "test": "node --test test/platform.test.ts"
+  },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.7.0" }
+}

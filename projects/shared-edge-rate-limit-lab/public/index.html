@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared edge rate-limit lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1b1f24}
+h1{font-size:1.5rem;margin-bottom:.2rem}h2{font-size:1.1rem;margin-top:2rem}
+button,select,input{font:inherit;padding:.35rem .7rem;margin:.15rem}
+pre{background:#f4f5f7;padding:.8rem;overflow:auto;border-radius:6px;font-size:13px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:.3rem .5rem;text-align:right}th:first-child,td:first-child{text-align:left}
+.bad{color:#b00020;font-weight:600}.good{color:#1a7f37;font-weight:600}.muted{color:#586069}
+</style></head><body>
+<h1>Shared edge rate-limit lab</h1>
+<p class="muted">Three API nodes share one customer limit, one sign-in check and one cache, and the whole thing has a 99.99% monthly target. Every number below is computed by running the code, with made-up traffic.</p>
+
+<h2>1. Does a limit still hold when requests spread across nodes?</h2>
+<p>60 requests in 600 ms from one free-plan customer (5 per second, burst 10), spread over 3 nodes.</p>
+<button id="b1">Run</button><div id="o1"></div>
+
+<h2>2. The shared store goes down for 30 s. What should the limiter do?</h2>
+<p>100 requests per second for 10 minutes; the store fails from second 300 to 330. Target: <input id="tgt" value="99.99" size="6">%</p>
+<button id="b2">Run all three policies</button><div id="o2"></div>
+
+<h2>3. A hot cache entry expires under 200 concurrent requests</h2>
+<button id="b3">Run</button><div id="o3"></div>
+
+<h2>4. Send a real request through the shared middleware chain</h2>
+<p>Chain: trace, sign-in and scope check, global rate limit. Pick a key, send several times quickly, then take the store down and watch the policy.</p>
+<select id="key"></select> <label><input type="checkbox" id="w"> needs write scope</label>
+<button id="send">Send 1</button><button id="burst">Send 15</button><br>
+Store: <button id="down">Take down</button><button id="up">Bring up</button>
+policy <select id="mode"><option value="local">local fallback</option><option value="closed">fail closed</option><option value="open">fail open</option></select>
+<pre id="o4">Responses appear here.</pre>
+
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,o)=>{const r=await fetch(u,o);return{s:r.status,b:await r.json()}};
+const post=(u,b)=>j(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+$("b1").onclick=async()=>{const{b}=await j("/api/limit");$("o1").innerHTML=`<table><tr><th></th><th>allowed</th></tr><tr><td>Limit kept on each node separately</td><td class="bad">${b.perNodeLimiterAllowed}</td></tr><tr><td>One shared limit (atomic token bucket)</td><td class="good">${b.globalLimiterAllowed}</td></tr><tr><td>Most the plan permits in this window</td><td>${b.maxLegitimate}</td></tr></table><p class="muted">Per-node counting lets through up to ${b.nodes}x the plan. The shared bucket costs ${b.storeOps} store calls for ${b.requests} requests.</p>`};
+$("b2").onclick=async()=>{const{s,b}=await j("/api/outage?target="+encodeURIComponent($("tgt").value));if(s!==200){$("o2").textContent=b.error;return}
+const n={closed:"Fail closed (reject)",open:"Fail open (allow)",local:"Local fallback (limit/3 per node)"};
+$("o2").innerHTML=`<p>Budget at this target: ${b.monthlyBudgetSeconds} s of downtime a month.</p><table><tr><th>Policy</th><th>failed</th><th>served unmetered</th><th>success %</th><th>budget used</th><th>meets target</th></tr>`+b.runs.map(r=>`<tr><td>${n[r.mode]}</td><td>${r.failedBecauseStoreDown}</td><td>${r.servedWithoutMetering}</td><td>${r.successPct}</td><td>${r.budgetConsumedPct}%</td><td class="${r.meetsTarget?"good":"bad"}">${r.meetsTarget?"yes":"no"}</td></tr>`).join("")+`</table><p class="muted">Closed turns a store blip into errors and burns the budget. Open keeps the target but stops enforcing every customer's limit. Local fallback keeps both, with a stricter limit while the store is away.</p>`};
+$("b3").onclick=async()=>{const{b}=await j("/api/cache");$("o3").innerHTML=`<table><tr><th></th><th>calls to the origin</th></tr><tr><td>Plain cache</td><td class="bad">${b.originCallsWithoutSingleFlight}</td></tr><tr><td>Single-flight cache</td><td class="good">${b.originCallsWithSingleFlight}</td></tr></table>`};
+let log=[];const show=(r)=>{log.unshift(r.s+" "+JSON.stringify(r.b));log=log.slice(0,16);$("o4").textContent=log.join("\n")};
+const send=()=>post("/api/call",{key:$("key").value,write:$("w").checked,path:"/v1/geocode"}).then(show);
+$("send").onclick=send;$("burst").onclick=async()=>{for(let i=0;i<15;i++)await send()};
+$("down").onclick=()=>post("/api/store",{down:true,failMode:$("mode").value}).then(r=>show({s:r.s,b:r.b}));
+$("up").onclick=()=>post("/api/store",{down:false,failMode:$("mode").value}).then(r=>show({s:r.s,b:r.b}));
+$("mode").onchange=()=>post("/api/store",{failMode:$("mode").value});
+j("/api/keys").then(({b})=>{$("key").innerHTML=b.keys.map(k=>`<option value="${k.key}">${k.label}</option>`).join("")});
+</script></body></html>
