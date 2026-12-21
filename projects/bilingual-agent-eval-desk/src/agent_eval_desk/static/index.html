@@ -90,7 +90,7 @@ async function refreshMetrics(){
   $("metrics").innerHTML=`<table><tr><th>window</th><th>p50</th><th>p95</th></tr><tr><td>${m.window} traces</td><td>${m.p50_ms.toFixed(1)} ms</td><td>${m.p95_ms.toFixed(1)} ms</td></tr></table>
   <table><tr><th>model</th><th>traces</th><th>blocked</th><th>tokens</th><th>est. cost</th></tr>${Object.entries(m.by_model).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.blocked}</td><td>${v.tokens}</td><td>$${v.cost}</td></tr>`).join("")}</table>
   <p class="note">Cost uses illustrative per-token prices.</p>`;
-  $("alerts").innerHTML=m.alerts.map(a=>`<div class="alert ${a.firing?"firing":""}">${a.firing?"FIRING":"ok"}: ${a.text} (now ${a.value}, needs ${m.window>=5?"":"5+ traces; "}limit ${a.threshold})</div>`).join("");
+  $("alerts").innerHTML=m.alerts.map(a=>`<div class="alert ${a.firing?"firing":""}">${a.firing?"FIRING":"ok"}: ${a.text} (now ${a.value}, limit ${a.threshold}${m.window>=5?"":", needs 5+ traces"})</div>`).join("");
 }
 function stream(){
   const es=new EventSource("/api/stream?after=0");
