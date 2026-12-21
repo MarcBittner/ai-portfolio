@@ -11,10 +11,10 @@ test("99.99% over 30 days allows 259.2 seconds", () => {
   assert.equal(allowedDowntimeSeconds(99.9), 2592);
 });
 
-test("burn: failures at exactly the budget consume 100%", () => {
-  const b = burn({ targetPct: 99.99, totalRequests: 100_000, failedRequests: 10 });
-  assert.equal(b.budgetConsumedPct, 100);
-  assert.equal(b.meetsTarget, true);
+test("burn: downtime equal to the budget uses 100%, a second more is over", () => {
+  assert.equal(burn(259.2, 99.99).budgetUsedPct, 100);
+  assert.equal(burn(259.2, 99.99).withinBudget, true);
+  assert.equal(burn(260, 99.99).withinBudget, false);
 });
 
 test("a global limiter never allows more than burst plus refill, however requests spread across nodes", () => {
@@ -37,8 +37,11 @@ test("store outage: closed fails requests, open meters nothing, local keeps mete
   const closed = outageScenario("closed");
   const open = outageScenario("open");
   const local = outageScenario("local");
-  assert.ok(closed.failedBecauseStoreDown > 0);
-  assert.equal(closed.meetsTarget, false);
+  assert.equal(closed.failedBecauseStoreDown, 3000);
+  assert.equal(closed.downtimeSeconds, 30);
+  assert.equal(closed.budgetUsedPct, 11.6);
+  assert.equal(outageScenario("closed", 99.999).withinBudget, false);
+  assert.equal(local.failedBecauseStoreDown, 0);
   assert.equal(open.failedBecauseStoreDown, 0);
   assert.ok(open.servedWithoutMetering > 0);
   assert.equal(local.servedWithoutMetering, 0);

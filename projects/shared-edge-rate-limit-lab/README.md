@@ -7,9 +7,9 @@ Live: https://shared-edge-rate-limit-lab-demo.tanglement.ai (all customers, keys
 ## Try it (about 3 minutes)
 
 1. **Run** step 1. A free-plan customer sends 60 requests across 3 nodes. Counting on each node separately lets through about three times the plan; one shared bucket stays inside it.
-2. Run step 2. The store fails for 30 seconds. Failing closed turns it into errors and spends the monthly budget (99.99% allows 259 seconds a month). Failing open ignores everyone's limit. The local fallback keeps both. Change the target to 99.9 and run again.
+2. Run step 2. The store fails for 30 seconds. Failing closed turns it into 30 seconds of errors, 12% of what 99.99% allows in a month (259 seconds). Failing open ignores everyone's limit. The local fallback keeps both. Change the target to 99.999 and run again: closed is now over budget.
 3. Run step 3. 200 requests hit an expired entry: a plain cache calls the origin 200 times, the single-flight cache once.
-4. In step 4, pick the free key and send 15. The first ten pass, then 429. Switch to the read-only key with the write box ticked for a 403, to the revoked or tampered key for a 401. Take the store down and send again under each policy.
+4. In step 4, pick the free key and send 15 at once. Ten pass, the rest get 429. Switch to the read-only key with the write box ticked for a 403, to the revoked or tampered key for a 401. Take the store down and send again under each policy.
 
 ## Why it is built this way
 

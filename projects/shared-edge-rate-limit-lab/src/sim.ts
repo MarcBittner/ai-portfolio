@@ -55,7 +55,7 @@ export function outageScenario(mode: FailMode, targetPct = 99.99) {
     for (let r = 0; r < rps; r++) {
       total++;
       const d = lim.check("globex-pro", plan, s * 1000 + r * 10);
-      if (d.reason === "limited") throttled++;
+      if (d.reason === "limited" || d.reason === "store-down-local" && !d.allowed) throttled++;
       else if (!d.allowed) failed++;
       else {
         served++;
@@ -63,7 +63,7 @@ export function outageScenario(mode: FailMode, targetPct = 99.99) {
       }
     }
   }
-  return { mode, total, served, throttledByPolicy: throttled, failedBecauseStoreDown: failed, servedWithoutMetering: unmetered, ...burn({ targetPct, totalRequests: total, failedRequests: failed }) };
+  return { mode, total, served, throttledByPolicy: throttled, failedBecauseStoreDown: failed, servedWithoutMetering: unmetered, successPct: Math.round((1 - failed / total) * 100000) / 1000, ...burn(failed / rps, targetPct) };
 }
 
 export async function cacheScenario() {
