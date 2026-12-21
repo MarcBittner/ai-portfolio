@@ -5348,5 +5348,10 @@
     "name": "platform-standards-build-buy-review",
     "tag": "Platform architecture review for several product lines: build-versus-buy scoring with reversibility, an AI model lifecycle promotion gate, engineering-standards conformance with shared-gap advice, replica and error-budget sizing.",
     "url": "https://platform-standards-build-buy-review-demo.tanglement.ai"
+  },
+  {
+    "name": "vendor-integration-hub",
+    "tag": "Five outside identity and risk vendors (registry, ID scan, sanctions, device fraud, bank data) behind one versioned API in TypeScript: contract-tested adapters, v1 and v2, API keys, rate limits, idempotency, retries with backoff, dead letters with replay, circuit breakers and backpressure.",
+    "url": "https://vendor-integration-hub-demo.tanglement.ai"
   }
 ]
