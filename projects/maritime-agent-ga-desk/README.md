@@ -27,6 +27,6 @@ All data is invented. No language model is called: the planner is rule-based, an
 - `src/GaDesk.Api`: C# / ASP.NET Core 8 minimal API. `Tools.cs` is the tool framework (scope check before every call), `Agent.cs` the loop, router and cache, `Store.cs` the approval queue, sign-offs and audit trail, `Mcp.cs` a JSON-RPC MCP endpoint at `/mcp`.
 - `Ledger.cs`: Npgsql writer for the `audit_log` table, active when `DATABASE_URL` is set. The public demo host has no database, so it runs in memory and the page says which one it is using. The CI job starts PostgreSQL and the test that writes and reads the table runs against it.
 - `Release.cs`: ticket graph, longest-path critical path, business-day dates, slip what-if, sign-off gate. `Evals.cs`: ten cases run live; the gate needs 90 percent.
-- `web/src/main.ts`: the page logic in TypeScript (strict), compiled to `wwwroot/app.js` by `tsc` in the Docker build; Vue 3 is a vendored build.
+- `web/src/app.ts`: the page logic in TypeScript (strict), compiled to `wwwroot/app.js` by `tsc` in the Docker build; Vue 3 is a vendored build.
 - `tests/GaDesk.Tests`: xunit; `dotnet test tests/GaDesk.Tests`. `cd web && npm install && npm run typecheck` for the front end.
 - Docker: listens on `$PORT`, `GET /health`.
