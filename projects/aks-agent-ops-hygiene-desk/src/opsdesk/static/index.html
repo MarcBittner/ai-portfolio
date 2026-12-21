@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKS agent ops and hygiene desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#14213d;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d3ea}
+main{max-width:1050px;margin:0 auto;padding:16px 24px}
+nav{display:flex;gap:8px;margin-bottom:12px}nav button{padding:8px 14px;border:1px solid #b9c2d3;background:#fff;border-radius:6px;cursor:pointer}nav button.on{background:#14213d;color:#fff}
+.try{background:#fff8e1;border:1px solid #f0d98a;border-radius:6px;padding:10px 14px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e3e7ee;vertical-align:top}th{background:#eef1f6;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;color:#fff}.red,.overdue,.high{background:#c0392b}.amber,.due_soon,.medium{background:#d98e04}.green,.ok,.low{background:#2e8b57}
+pre{background:#101828;color:#d6e2ff;padding:8px;border-radius:6px;overflow:auto;font-size:12px;margin:6px 0 0}
+.card{background:#fff;border:1px solid #dde2ec;border-radius:6px;padding:10px 14px;margin-bottom:10px}
+.bar{display:inline-block;height:8px;background:#4c78c9;vertical-align:middle}
+small{color:#5a6577}
+</style></head><body>
+<header><h1>AKS agent ops and hygiene desk</h1><p>One screen for the three jobs of running AI agents on Kubernetes: keep it reliable, see trouble early, keep it patched. All data is synthetic.</p></header>
+<main>
+<nav><button id="t-rel" class="on" onclick="show('rel')">1 Reliability</button><button id="t-obs" onclick="show('obs')">2 Observability</button><button id="t-hyg" onclick="show('hyg')">3 Hygiene</button></nav>
+<div id="rel"></div><div id="obs" hidden></div><div id="hyg" hidden></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pill=s=>`<span class="pill ${s}">${s.replace('_',' ')}</span>`;
+function show(t){for(const k of ['rel','obs','hyg']){$(k).hidden=k!==t;$('t-'+k).className=k===t?'on':''}}
+async function rel(){const d=await (await fetch('/api/reliability')).json();
+$('rel').innerHTML=`<div class="try"><b>Try this:</b> the scorecard is sorted worst first. Read the red row: it lists why it is not recoverable, not just that it is red.</div>
+<p>${d.red} red, ${d.amber} amber, ${d.green} green workloads. Score combines error-budget burn, recoverability gaps and deploy failures.</p>
+<table><tr><th>Workload</th><th>Status</th><th>Score</th><th>Burn rate</th><th>Deploys</th><th>Why</th></tr>${d.rows.map(r=>`<tr data-w="${r.id}"><td>${r.id}<br><small>${r.kind}, SLO ${r.slo}%</small></td><td>${pill(r.status)}</td><td>${r.score}</td><td>${r.burn_rate}x<br><small>${r.error_pct_7d}% errors, ${r.budget_min_month} min budget a month</small></td><td>${r.deploys.last_deploys.join(', ')}<br><small>${r.deploys.change_failure_pct}% failed</small></td><td>${r.gaps.length?r.gaps.map(g=>'&bull; '+g).join('<br>'):'<small>no recoverability gaps</small>'}</td></tr>`).join('')}</table>`}
+async function obs(){const d=await (await fetch('/api/observability')).json();
+$('obs').innerHTML=`<div class="try"><b>Try this:</b> each warning is something that has not paged anyone yet. Open the query under it: it is the Log Analytics query that would build the panel.</div>
+${d.warnings.map(w=>`<div class="card" data-sig="${w.signal}">${pill(w.severity)} <b>${w.workload}</b>: ${w.headline}<br><small>${w.why_it_matters}. Do: ${w.action}.</small><pre>${w.kql}</pre></div>`).join('')}
+<h3>Usage trend (daily tokens, thousands, against a ${d.usage.quota_k}k provider quota)</h3>
+<table><tr><th>Workload</th><th>Growth a day</th><th>14 days</th></tr>${d.usage.rows.map(r=>`<tr><td>${r.workload}</td><td>${r.growth_pct_per_day}%</td><td>${r.tokens_k.map(v=>`<span class="bar" style="width:${Math.max(2,v/40)}px"></span>`).join(' ')}</td></tr>`).join('')}</table>`}
+async function hyg(day){day=day||0;const d=await (await fetch('/api/hygiene?day='+day)).json();
+$('hyg').innerHTML=`<div class="try"><b>Try this:</b> drag the slider to 30 days from now. The plan shows what turns overdue if nothing is done, in the order to do it.</div>
+<p>Days from now: <input id="day" type="range" min="0" max="60" value="${day}"> <b>${day}</b> &nbsp; ${d.counts.cve_overdue} CVEs overdue, ${d.counts.secret_overdue} secrets overdue, ${d.counts.plan_items} plan items.</p>
+<h3>Plan</h3><table id="plan"><tr><th>State</th><th>Kind</th><th>Item</th><th>Do</th><th>Window</th></tr>${d.plan.map(p=>`<tr><td>${pill(p.state)}<br><small>${p.left} days</small></td><td>${p.kind}</td><td>${p.id}</td><td>${p.do}</td><td>${p.window}</td></tr>`).join('')}</table>
+<h3>CVEs against remediation deadline</h3><table><tr><th>CVE</th><th>Severity</th><th>Component</th><th>Age / SLA</th><th>State</th></tr>${d.cves.map(c=>`<tr><td>${c.id}</td><td>${pill(c.severity)}</td><td>${c.component}<br><small>${c.workload}</small></td><td>${c.age_days} / ${c.sla_days} d</td><td>${pill(c.state)}</td></tr>`).join('')}</table>
+<h3>Secrets rotation</h3><table><tr><th>Secret</th><th>Age / max</th><th>State</th><th>Rotation</th></tr>${d.secrets.map(s=>`<tr><td>${s.id}<br><small>${s.store}, owner ${s.owner}</small></td><td>${s.age_days} / ${s.max_days} d</td><td>${pill(s.state)}</td><td>${s.rotation}</td></tr>`).join('')}</table>
+<h3>Dependencies behind</h3><table><tr><th>Package</th><th>Pinned</th><th>Latest</th><th>Minors behind</th></tr>${d.deps.map(p=>`<tr><td>${p.name}</td><td>${p.pinned}</td><td>${p.latest}</td><td>${p.behind_minors}</td></tr>`).join('')}</table>`;
+$('day').onchange=e=>hyg(+e.target.value)}
+rel();obs();hyg();
+</script></body></html>
