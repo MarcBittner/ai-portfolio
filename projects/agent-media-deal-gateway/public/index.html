@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Media deal gateway: one transaction core for people and agents</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d3ea;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:18px 28px 60px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{font-size:16px;margin:0 0 4px}.why{color:#555;margin:0 0 10px}
+button{background:#14213d;color:#fff;border:0;border-radius:5px;padding:7px 12px;margin:3px 6px 3px 0;cursor:pointer;font:inherit}
+button:disabled{opacity:.5}button.alt{background:#5b6b8c}
+pre{background:#0f1520;color:#d8e2f5;padding:10px;border-radius:6px;overflow:auto;max-height:260px;margin:8px 0 0;font-size:12.5px;white-space:pre-wrap}
+.row{display:flex;gap:14px;flex-wrap:wrap}.row>div{flex:1;min-width:300px}
+.badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e3e8f4;margin-left:6px}
+.ok{background:#d9f2e0}.bad{background:#f8d9d9}
+footer{color:#666;font-size:13px;margin-top:20px}
+</style></head><body>
+<header><h1>Media deal gateway</h1>
+<p>Agents and people book ad inventory through the same core: REST (v1 and v2), an MCP server and an A2A endpoint. Every path shares one idempotency ledger, one inventory count and one event stream. All inventory, publishers and keys here are synthetic.</p></header>
+<main>
+<section><h2>1. See the inventory over REST (v2)</h2><p class="why">A person or a script reads placements with a scoped key.</p>
+<button id="b1">GET /v2/placements</button><button class="alt" id="b1b">Same call, v1 shape</button><pre id="o1">Press a button.</pre></section>
+
+<section><h2>2. Book a deal, then book it again</h2><p class="why">Same Idempotency-Key and body: the second call replays the first deal and books nothing. The same key with a different body is refused.</p>
+<button id="b2">Book 10,000 impressions</button><button id="b2b">Send the identical request again</button><button class="alt" id="b2c">Same key, different quantity</button><button class="alt" id="b2d">Bid below the floor</button><pre id="o2">Press a button.</pre></section>
+
+<section><h2>3. Let an agent do it over MCP</h2><p class="why">A buying agent lists tools, searches under a price cap and books through the same ledger. A read-only key can search but is refused when it tries to book.</p>
+<button id="b3a">tools/list</button><button id="b3b">search_inventory (floor under $5)</button><button id="b3c">create_deal as agent</button><button class="alt" id="b3d">create_deal with read-only key</button><pre id="o3">Press a button.</pre></section>
+
+<section><h2>4. Negotiate with another agent over A2A</h2><p class="why">The agent card is discoverable. A bid at the floor is accepted, a bid within 10% gets a counter-offer, a far-lower bid is rejected.</p>
+<button id="b4a">Read agent card</button><button id="b4b">Bid at floor</button><button id="b4c">Bid 7% under</button><button class="alt" id="b4d">Bid 50% under</button><button id="b4e">Book the counter-offer</button><pre id="o4">Press a button.</pre></section>
+
+<section><h2>5. Watch the live event stream, then burst it</h2><p class="why">Server-sent events with ids: a reconnecting client resumes where it left off. The burst books thousands of deals in-process in one Node thread and proves the inventory never goes negative.</p>
+<button id="b5a">Burst 5,000 requests</button><button class="alt" id="b5b">Reset demo data</button>
+<div class="row"><div><b>Burst result</b><pre id="o5">Press the button.</pre></div><div><b>Event stream <span class="badge" id="st">connecting</span></b><pre id="ev"></pre></div></div></section>
+<footer>Synthetic data. Nothing here is a real marketplace, price or publisher.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const K={human:"demo-human-key",agent:"demo-agent-key",ro:"demo-readonly-key"};
+const show=(id,title,req,res)=>{$(id).textContent=title+"\n"+req+"\n\n"+res};
+async function call(method,path,key,body,extra){
+  const h={"Content-Type":"application/json"};if(key)h.Authorization="Bearer "+key;Object.assign(h,extra||{});
+  const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  const t=await r.text();let j;try{j=JSON.stringify(JSON.parse(t),null,2)}catch{j=t}
+  const hs=["api-version","deprecation","sunset","idempotent-replay","retry-after"].map(n=>r.headers.get(n)?n+": "+r.headers.get(n):"").filter(Boolean).join("\n");
+  return `${r.status} ${r.statusText}\n${hs}${hs?"\n":""}${j}`;
+}
+const stamp=Date.now().toString(36);
+const deal={placementId:"pl_news_home_300x250",impressions:10000,bidCpm:{amountMicros:5000000,currency:"USD"}};
+const req=(m,p,k,b,x)=>`${m} ${p}  [key: ${k||"none"}${x?"; "+Object.entries(x).map(e=>e.join(": ")).join("; "):""}]${b?"\n"+JSON.stringify(b):""}`;
+const idk={"Idempotency-Key":"book-"+stamp};
+$("b1").onclick=async()=>show("o1","v2",req("GET","/v2/placements","human"),await call("GET","/v2/placements",K.human));
+$("b1b").onclick=async()=>show("o1","v1 (deprecated: see the Deprecation, Sunset and Api-Version headers)",req("GET","/v1/placements","human"),await call("GET","/v1/placements",K.human));
+$("b2").onclick=async()=>show("o2","First call",req("POST","/v2/deals","human",deal,idk),await call("POST","/v2/deals",K.human,deal,idk));
+$("b2b").onclick=async()=>show("o2","Identical request (expect 200 and Idempotent-Replay: true; same deal id)",req("POST","/v2/deals","human",deal,idk),await call("POST","/v2/deals",K.human,deal,idk));
+$("b2c").onclick=async()=>{const b={...deal,impressions:20000};show("o2","Same key, different body (expect 422)",req("POST","/v2/deals","human",b,idk),await call("POST","/v2/deals",K.human,b,idk))};
+$("b2d").onclick=async()=>{const b={...deal,bidCpm:{amountMicros:1000000,currency:"USD"}};const x={"Idempotency-Key":"low-"+Date.now()};show("o2","Below the floor (expect 409)",req("POST","/v2/deals","human",b,x),await call("POST","/v2/deals",K.human,b,x))};
+let id=1;const rpc=(method,params)=>({jsonrpc:"2.0",id:id++,method,params});
+const mcp=async(key,b)=>show("o3","MCP",req("POST","/mcp",key,b),await call("POST","/mcp",key,b));
+$("b3a").onclick=()=>mcp(K.agent,rpc("tools/list"));
+$("b3b").onclick=()=>mcp(K.agent,rpc("tools/call",{name:"search_inventory",arguments:{maxFloorCpmMicros:5000000}}));
+const mdeal={name:"create_deal",arguments:{idempotencyKey:"mcp-"+stamp,placementId:"pl_sport_live_banner",impressions:50000,bidCpmMicros:3500000}};
+$("b3c").onclick=()=>mcp(K.agent,rpc("tools/call",mdeal));
+$("b3d").onclick=()=>mcp(K.ro,rpc("tools/call",mdeal));
+const a2a=async(d)=>{const b=rpc("message/send",{message:{role:"user",parts:[{kind:"data",data:d}]}});show("o4","A2A",req("POST","/a2a","agent",b),await call("POST","/a2a",K.agent,b))};
+const pl="pl_ctv_homescreen";
+$("b4a").onclick=async()=>show("o4","Agent card",req("GET","/.well-known/agent.json"),await call("GET","/.well-known/agent.json"));
+$("b4b").onclick=()=>a2a({skill:"negotiate",placementId:pl,impressions:10000,bidCpmMicros:26000000});
+$("b4c").onclick=()=>a2a({skill:"negotiate",placementId:pl,impressions:10000,bidCpmMicros:24200000});
+$("b4d").onclick=()=>a2a({skill:"negotiate",placementId:pl,impressions:10000,bidCpmMicros:13000000});
+$("b4e").onclick=()=>a2a({skill:"book",idempotencyKey:"a2a-"+stamp,placementId:pl,impressions:10000,bidCpmMicros:26000000});
+$("b5a").onclick=async()=>{$("b5a").disabled=true;$("o5").textContent="Running...";const b={count:5000,placementId:"pl_news_home_300x250",impressionsEach:500};
+  $("o5").textContent=await call("POST","/v2/burst",K.agent,b);$("b5a").disabled=false};
+$("b5b").onclick=async()=>{await fetch("/demo-reset",{method:"POST"});$("o5").textContent="Reset.";$("ev").textContent="";connect(0)};
+let es,last=0;
+function connect(from){if(es)es.close();last=from;es=new EventSource("/v2/events?key="+K.agent+"&after="+last);
+  es.onopen=()=>{$("st").textContent="live";$("st").className="badge ok"};
+  es.onerror=()=>{$("st").textContent="reconnecting";$("st").className="badge bad"};
+  for(const t of ["deal.created","deal.rejected","inventory.low"])es.addEventListener(t,e=>{last=e.lastEventId;const l=$("ev");l.textContent=(t+" #"+e.lastEventId+" "+e.data+"\n"+l.textContent).slice(0,6000)})}
+connect(0);
+</script></body></html>
