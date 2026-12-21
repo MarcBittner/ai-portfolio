@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control plane desk: clusters, promotion, billing</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2430}
+header{background:#14213d;color:#fff;padding:14px 22px}header h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:#c8d0e0}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;padding:14px 22px}
+section{background:#fff;border:1px solid #d9dde4;border-radius:6px;padding:12px 14px}
+h2{margin:0 0 6px;font-size:15px}h2 small{font-weight:400;color:#5a6577}
+table{width:100%;border-collapse:collapse;margin:6px 0}th,td{text-align:left;padding:3px 6px;border-bottom:1px solid #eceef2;font-size:13px}
+button,select,input{font:inherit;padding:4px 8px;margin:2px 2px 2px 0}button{cursor:pointer}
+.ok{color:#0a7a3d}.bad{color:#b3261e}.muted{color:#5a6577}
+.msg{min-height:20px;margin:6px 0;padding:5px 8px;background:#eef1f6;border-radius:4px}
+.msg.err{background:#fde8e6;color:#8c1d18}
+#events{max-height:150px;overflow:auto;font:12px ui-monospace,monospace}
+.wide{grid-column:1/-1}
+ol{margin:4px 0 0 18px;padding:0}
+</style></head><body>
+<header><h1>Control plane desk</h1>
+<p>Create and monitor clusters, promote releases from preprod to prod behind a safety gate, and bill usage from metering events to an invoice you can audit. Synthetic data; one private copy per browser.</p></header>
+<main>
+<section class="wide"><h2>Try it in three minutes</h2><ol>
+<li><b>Clusters:</b> create a cluster twice with the same key (second call replays), then advance the clock one hour so it comes up.</li>
+<li><b>Promotion:</b> promote freight f-3 to preprod, advance two hours, then try prod. The gate refuses it on the error rate; roll preprod back.</li>
+<li><b>Billing:</b> press <i>Replay last batch</i> and <i>Send orphan event</i>: the counts change, the invoice total does not.</li></ol>
+Clock: hour <b id="tick">0</b> <button id="adv">Advance 1 hour</button> <button id="reset">Reset demo</button></section>
+
+<section><h2>1 &middot; Clusters <small>create, configure, monitor</small></h2>
+<table id="clusters"><thead><tr><th>Name</th><th>Region</th><th>Size</th><th>Status</th><th>Rev</th><th></th></tr></thead><tbody></tbody></table>
+<div><input id="cname" value="vector-eu" size="12" aria-label="cluster name">
+<select id="creg"><option>eu-west-1</option><option>us-east-1</option><option>ap-southeast-2</option></select>
+<select id="csize"><option>small</option><option>medium</option><option>large</option></select>
+<input id="ckey" value="create-1" size="9" aria-label="idempotency key"><button id="create">Create cluster</button></div>
+<div class="msg" id="cmsg"></div></section>
+
+<section><h2>2 &middot; Release promotion <small>freight = app version + config revision</small></h2>
+<table id="stages"><thead><tr><th>Stage</th><th>Running</th><th>Soak</th><th></th></tr></thead><tbody></tbody></table>
+<table id="freight"><thead><tr><th>Freight</th><th>App</th><th>Config</th><th>Preprod errors</th><th>Promote to</th></tr></thead><tbody></tbody></table>
+<div class="msg" id="pmsg"></div></section>
+
+<section><h2>3 &middot; Usage billing <small>meter events &rarr; relay &rarr; invoice</small></h2>
+<div><button id="replay">Replay last batch</button><button id="orphan">Send orphan event</button></div>
+<div id="counts" class="muted"></div>
+<table id="invoice"><thead><tr><th>Cluster</th><th>Metric</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody></tbody></table>
+<div><b>Total <span id="total"></span></b></div>
+<div class="msg" id="bmsg"></div></section>
+
+<section class="wide"><h2>Activity</h2><div id="events"></div></section>
+</main>
+<script>
+const sid = sessionStorage.sid || (sessionStorage.sid = 's' + Math.random().toString(36).slice(2, 12));
+const $ = id => document.getElementById(id);
+const usd = m => '$' + (m / 1e6).toFixed(m % 10000 ? 4 : 2);
+async function api(method, path, body, key) {
+  const h = {'X-Session': sid};
+  if (body) h['Content-Type'] = 'application/json';
+  if (key) h['Idempotency-Key'] = key;
+  const r = await fetch('/api/v1' + path, {method, headers: h, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json();
+  return {code: r.status, replay: r.headers.get('Idempotent-Replay') === 'true', j};
+}
+function say(id, res, okText) {
+  const el = $(id), bad = res.code >= 400;
+  el.className = 'msg' + (bad ? ' err' : '');
+  el.textContent = bad ? 'HTTP ' + res.code + ': ' + res.j.error : okText;
+}
+async function render() {
+  const s = (await api('GET', '/state')).j;
+  $('tick').textContent = s.tick;
+  $('clusters').tBodies[0].innerHTML = s.clusters.map(c =>
+    `<tr><td>${c.name}</td><td>${c.region}</td><td>${c.size} (${c.nodes})</td><td class="${c.status === 'running' ? 'ok' : 'muted'}">${c.status}</td><td>${c.revision}</td>
+     <td>${['small','medium','large'].filter(x => x !== c.size).map(x => `<button data-resize="${c.id}" data-size="${x}">&rarr; ${x}</button>`).join('')}</td></tr>`).join('');
+  const f = Object.fromEntries(s.freight.map(x => [x.id, x]));
+  $('stages').tBodies[0].innerHTML = s.stages.map(t =>
+    `<tr><td>${t.name}</td><td>${t.current} (${f[t.current].app_version}, cfg r${f[t.current].config_rev})</td><td>${t.soak_hours}h</td><td><button data-rollback="${t.name}">Roll back</button></td></tr>`).join('');
+  $('freight').tBodies[0].innerHTML = s.freight.map(x =>
+    `<tr><td>${x.id}</td><td>${x.app_version}</td><td>r${x.config_rev}</td><td>${x.error_pct}%</td>
+     <td><button data-promote="preprod" data-f="${x.id}">preprod</button><button data-promote="prod" data-f="${x.id}">prod</button></td></tr>`).join('');
+  const v = s.invoice, n = v.counts;
+  $('counts').textContent = `Relay: ${n.received} received, ${n.accepted} accepted, ${n.duplicates} duplicate, ${n.rejected} rejected`;
+  $('invoice').tBodies[0].innerHTML = v.lines.map(l =>
+    `<tr><td>${l.cluster}</td><td>${l.metric}</td><td>${l.qty}</td><td>${usd(l.rate_micros)}</td><td>${usd(l.amount_micros)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No usage yet. Advance the clock.</td></tr>';
+  $('total').textContent = usd(v.total_micros);
+  $('bmsg').className = 'msg' + (v.reconciled ? '' : ' err');
+  $('bmsg').innerHTML = (v.reconciled ? '<span class="ok">Reconciled.</span> ' : '') + v.audit + (v.rejects.length ? ' Dead-lettered: ' + v.rejects.map(r => r.event_id + ' (' + r.reason + ')').join(', ') : '');
+  $('events').innerHTML = s.events.slice().reverse().map(e => `<div>h${e.tick} [${e.kind}] ${e.text}</div>`).join('');
+}
+$('adv').onclick = async () => { await api('POST', '/tick'); render(); };
+$('reset').onclick = async () => { await api('POST', '/reset'); ['cmsg','pmsg'].forEach(i => $(i).textContent = ''); render(); };
+$('create').onclick = async () => {
+  const r = await api('POST', '/clusters', {name: $('cname').value, region: $('creg').value, size: $('csize').value}, $('ckey').value);
+  say('cmsg', r, r.replay ? 'Same key and body: the original cluster was returned, nothing new created (Idempotent-Replay: true).' : 'Created ' + r.j.name + ' (HTTP 201), provisioning.');
+  render();
+};
+$('replay').onclick = async () => { const r = await api('POST', '/billing/replay'); await render(); say('bmsg', r, ''); if (r.code < 400) $('bmsg').textContent = `Replayed batch: ${r.j.received} sent, ${r.j.duplicates} dropped as duplicates, invoice unchanged.`; };
+$('orphan').onclick = async () => { const r = await api('POST', '/billing/orphan'); await render(); if (r.code < 400) { $('bmsg').className = 'msg'; $('bmsg').textContent = `Event for a cluster that does not exist: ${r.j.rejected} rejected to the dead letter list, invoice unchanged.`; } };
+document.body.addEventListener('click', async e => {
+  const d = e.target.dataset;
+  if (d.resize) { const r = await api('POST', `/clusters/${d.resize}/size`, {size: d.size}); say('cmsg', r, `Resized to ${r.j.size}; config revision ${r.j.revision}. Billing follows the new node count from the next hour.`); render(); }
+  if (d.promote) { const r = await api('POST', '/promotions', {stage: d.promote, freight: d.f}); say('pmsg', r, `Promoted ${d.f} to ${d.promote}: ${r.j.reason}.`); render(); }
+  if (d.rollback) { const r = await api('POST', '/promotions/rollback', {stage: d.rollback}); say('pmsg', r, `${d.rollback} rolled back to ${r.j.current}.`); render(); }
+});
+render();
+</script></body></html>
