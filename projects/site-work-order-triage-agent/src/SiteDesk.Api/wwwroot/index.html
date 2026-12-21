@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Site work-order triage agent</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f7;color:#1c2024}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}h2{margin-top:28px;border-bottom:2px solid #d0d5da;padding-bottom:4px}
+.card{background:#fff;border:1px solid #d0d5da;border-radius:8px;padding:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8eb;padding:4px 6px;text-align:left}
+.bad{background:#fdecea}.ok{background:#e9f7ec}.warn{background:#fff6e0}
+button{background:#1f5fa8;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px}
+input{width:62%;padding:7px;border:1px solid #aab;border-radius:6px}
+pre{background:#14181c;color:#d8e6f2;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;background:#e0e4e8}
+.tag.red{background:#f5b7b1}.tag.grn{background:#b9e3c2}
+small{color:#555}
+</style></head><body><main>
+<h1>Site work-order triage agent</h1>
+<p>A maintenance and construction site has work orders on locked-out machines, crews that must work in dependency order, and a backend that reports the wrong things overdue. This C# / .NET 8 service and the agent on top of it handle all three. The site clock is fixed at <b id="now"></b> so every run gives the same answer. All data is invented.</p>
+<p><small>Try this (3 minutes): 1) press an example in step 1 and read the tool trace; 2) look at the overdue table in step 2 where the shipped code and the patched code disagree; 3) read step 3 for the computer-science basics the scheduler rests on.</small></p>
+
+<h2>1. Ask the agent</h2>
+<div class="card">
+ <input id="q" value="What must the crew do first in zone B?" maxlength="300">
+ <button onclick="ask()">Ask</button><br>
+ <button onclick="ex('What must the crew do first in zone B?')">Zone B</button>
+ <button onclick="ex('electrical work in zone C')">Electrical in zone C</button>
+ <button onclick="ex('everything in zone A')">Zone A</button>
+ <p><small>Planner: deterministic rules, no language model is called. The tools and the trace are the same boundary a model-driven agent would use.</small></p>
+ <div id="out"></div>
+</div>
+
+<h2>2. Debugging the existing backend service</h2>
+<div class="card">
+ <p>The shipped overdue check compared calendar dates only, so anything due earlier today (for example 06:00 shift change) was not flagged until tomorrow. Rows in red were missed by the shipped code and caught by the patch.</p>
+ <table id="od"><thead><tr><th>Order</th><th>Summary</th><th>Due</th><th>Shipped</th><th>Patched</th></tr></thead><tbody></tbody></table>
+ <pre id="patch"></pre>
+</div>
+
+<h2>3. Engineering fundamentals behind it</h2>
+<div class="card">
+ <table>
+ <tr><th>Topic</th><th>Where it is used</th></tr>
+ <tr><td>Graph algorithms</td><td>Kahn's topological sort with a priority queue orders dependent work orders, O(V+E); a dependency cycle is detected and reported.</td></tr>
+ <tr><td>Data structures</td><td>Hash sets and dictionaries for lookup, a priority queue for the ready set.</td></tr>
+ <tr><td>Correctness and testing</td><td>xunit tests pin the bug and its fix, the cycle case, the lockout guardrail and dependents held behind a locked-out order.</td></tr>
+ <tr><td>Safety guardrail</td><td>The agent cannot schedule work on a locked-out asset, or on anything that waits for one.</td></tr>
+ </table>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ex(t){$('q').value=t;ask()}
+async function ask(){
+ const r=await fetch('api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({request:$('q').value})});
+ if(!r.ok){$('out').innerHTML='<p class="bad">Request rejected.</p>';return}
+ const a=await r.json();
+ $('out').innerHTML=`<p><b>${esc(a.answer)}</b></p><p><small>${esc(a.planner)}</small></p>
+ <h4>Plan</h4><ol>${a.plan.map(p=>`<li class="${p.includes('OVERDUE')?'warn':'ok'}">${esc(p)}</li>`).join('')}</ol>
+ ${a.refused.length?`<h4>Held by guardrail</h4><ul>${a.refused.map(p=>`<li class="bad">${esc(p)}</li>`).join('')}</ul>`:''}
+ <h4>Tool trace</h4><table>${a.trace.map((t,i)=>`<tr><td>${i+1}</td><td><code>${esc(t.tool)}</code></td><td>${esc(t.input)}</td><td>${esc(t.output)}</td></tr>`).join('')}</table>`;
+}
+(async()=>{
+ const d=await (await fetch('api/orders')).json();
+ $('now').textContent=d.siteNow.replace('T',' ').slice(0,16);
+ $('od').tBodies[0].innerHTML=d.orders.filter(o=>o.status!=='Done').map(o=>
+  `<tr class="${o.fixedOverdue&&!o.legacyOverdue?'bad':''}"><td>${o.id}</td><td>${esc(o.summary)}</td><td>${o.dueLocal.replace('T',' ').slice(0,16)}</td>
+  <td><span class="tag ${o.legacyOverdue?'red':''}">${o.legacyOverdue?'overdue':'ok'}</span></td><td><span class="tag ${o.fixedOverdue?'red':'grn'}">${o.fixedOverdue?'overdue':'ok'}</span></td></tr>`).join('');
+ $('patch').textContent=d.patch;
+ ask();
+})();
+</script></body></html>
