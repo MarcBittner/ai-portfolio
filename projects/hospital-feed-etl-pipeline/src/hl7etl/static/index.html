@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hospital feed ETL pipeline</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#51606f;margin-bottom:16px}
+button{font:inherit;padding:8px 14px;margin:0 8px 8px 0;border:1px solid #2b5fb3;background:#2b5fb3;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fb3}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.card{border:1px solid #d5dce4;border-radius:8px;padding:8px 12px;min-width:110px}
+.card b{display:block;font-size:20px}table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0 16px}
+td,th{border-bottom:1px solid #e3e8ee;padding:4px 6px;text-align:left}pre{background:#f4f6f8;padding:10px;border-radius:6px;overflow:auto;font-size:12px}
+</style></head><body>
+<h1>Hospital feed ETL pipeline</h1>
+<div class="sub">Three fictional hospitals send HL7 v2 admit and lab-result messages. The pipeline fetches them concurrently under a rate limit, retries transient failures, quarantines bad messages, and loads each page in one transaction keyed on the message control ID. All data is synthetic.</div>
+<button id="b1">1. Run against flaky hospitals</button>
+<button id="b2" class="alt">2. Run again (no reset): nothing double-loads</button>
+<button id="b3" class="alt">3. Crash mid-page, then recover</button>
+<button id="b4" class="alt">Clean feeds</button>
+<div class="cards" id="cards"></div>
+<h3>What happened</h3><pre id="log">Press a button.</pre>
+<h3>Loaded events (first 12 by control ID)</h3><table id="rows"></table>
+<h3>Quarantined messages</h3><table id="quar"></table>
+<script>
+const $=id=>document.getElementById(id);
+async function go(body){
+  $('log').textContent='Running...';
+  const r=await (await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+  const p=r.report,c=r.counts;
+  $('cards').innerHTML=[['Events in table',c.events],['Quarantined',c.quarantined],['Pages loaded',p.pages],['Inserted this run',p.inserted],['Duplicates skipped',p.duplicates],['Retries',p.retries],['Rate limited (429)',p.rate_limited],['Rolled back',p.rolled_back]].map(([k,v])=>`<div class="card"><b>${v}</b>${k}</div>`).join('');
+  $('log').textContent=p.log.length?p.log.join('\n'):'No faults on this run.';
+  const esc=s=>String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+  $('rows').innerHTML='<tr><th>control id</th><th>type</th><th>MRN</th><th>patient</th><th>date</th><th>code</th><th>value</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.control_id)}</td><td>${esc(x.kind)}</td><td>${esc(x.mrn)}</td><td>${esc(x.family)}</td><td>${esc(x.event_time)}</td><td>${esc(x.code)}</td><td>${esc(x.value)} ${esc(x.unit)}</td></tr>`).join('');
+  $('quar').innerHTML='<tr><th>source</th><th>reason</th><th>message</th></tr>'+(r.quarantine.map(x=>`<tr><td>${esc(x.source)}</td><td>${esc(x.reason)}</td><td><code>${esc(x.raw.slice(0,90))}</code></td></tr>`).join('')||'<tr><td colspan=3>none</td></tr>');
+}
+$('b1').onclick=()=>go({scenario:'flaky',fresh:true});
+$('b2').onclick=()=>go({scenario:'flaky',fresh:false});
+$('b3').onclick=()=>go({scenario:'flaky',fresh:true,crash:true});
+$('b4').onclick=()=>go({scenario:'clean',fresh:true});
+</script></body></html>
