@@ -4788,5 +4788,10 @@
     "name": "personalization-lakehouse-rag-studio",
     "tag": "Personalization on a lakehouse: bronze, silver and gold SQL layers with quarantine, a hybrid recommender that gives a reason for every item and is scored against a popularity baseline, vector search over a playbook, and a tool-choosing RAG agent.",
     "url": "https://personalization-lakehouse-rag-studio-demo.tanglement.ai"
+  },
+  {
+    "name": "site-work-order-triage-agent",
+    "tag": "A C# / .NET 8 work-order service for industrial and construction sites with an agent on top: it orders crews' work by dependency, refuses jobs on locked-out machines, and shows the overdue bug a patch fixes.",
+    "url": "https://site-work-order-triage-agent-demo.tanglement.ai"
   }
 ]
