@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundraising feature design review desk</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:1.6rem;margin:0 0 4px} h2{font-size:1.15rem;margin:0 0 4px}
+  section{background:#fff;border:1px solid #dde1e6;border-radius:10px;padding:18px;margin-top:18px}
+  button{font:inherit;padding:7px 14px;margin:4px 6px 4px 0;border:1px solid #1f5f8f;background:#fff;color:#1f5f8f;border-radius:6px;cursor:pointer}
+  button:hover{background:#1f5f8f;color:#fff} button:disabled{opacity:.5;cursor:wait}
+  textarea{width:100%;box-sizing:border-box;font:13px/1.45 ui-monospace,monospace;padding:8px;border:1px solid #c9ced4;border-radius:6px}
+  input{font:inherit;padding:6px;width:110px;border:1px solid #c9ced4;border-radius:6px}
+  .muted{color:#5b6672;font-size:.92rem}
+  .verdict{font-weight:600;padding:10px 12px;border-radius:6px;margin:10px 0}
+  .ok{background:#e4f4ec;color:#14603f} .bad{background:#fdeaea;color:#8f1d1d}
+  .f{border-left:4px solid #b9c2cc;padding:6px 10px;margin:8px 0;background:#fafbfc}
+  .f.blocker{border-color:#b3261e} .f.major{border-color:#c77700} .f.minor{border-color:#6a7a8a}
+  .tag{font-size:.75rem;text-transform:uppercase;font-weight:700;margin-right:6px}
+  .why{color:#5b6672;font-size:.92rem}
+  table{border-collapse:collapse;font-size:.9rem;margin-top:8px}
+  td,th{text-align:left;padding:5px 12px;border-bottom:1px solid #e6e9ec}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fundraising feature design review desk</h1>
+  <p class="muted">A recurring-gift feature for a nonprofit fundraising product, taken the way a senior engineer takes it: design doc, architecture review, revision, then the code review that teaches why. Findings come from written rules, not a model. All data is made up.</p>
+
+  <section>
+    <h2>1. Design doc through architecture review</h2>
+    <p class="muted">Round 1 is a thin draft. Review it, revise it in the box (or load the revision), and review again: each finding shows as resolved or still open.</p>
+    <button id="d1">Load draft 1</button>
+    <button id="d2">Load revision</button>
+    <button id="dr">Review this doc</button>
+    <textarea id="doc" rows="14" aria-label="Design doc"></textarea>
+    <div id="docout" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>2. Code review that teaches</h2>
+    <p class="muted">A first pull request for the donation handler. Every comment says what, why it matters, and what to try. Edit the code and review again.</p>
+    <button id="c1">Load the pull request</button>
+    <button id="cr">Review this code</button>
+    <textarea id="code" rows="8" aria-label="Code"></textarea>
+    <div id="codeout" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>3. The feature itself, run for real</h2>
+    <p class="muted">An ASP.NET Core API on a real database. Each button runs requests against a fresh one.</p>
+    <button data-s="retry-unprotected">Donate pressed 3 times, no key</button>
+    <button data-s="retry-protected">Donate pressed 3 times, with a key</button>
+    <button data-s="rush">40 donors double-submit at once</button>
+    <div id="gifts" aria-live="polite"></div>
+    <p class="muted">Pledge schedule: split a pledge into monthly installments that add up to the cent.</p>
+    <label>Pledge $ <input id="amt" value="100.00"></label> <label>Months <input id="cnt" value="3" size="3"></label>
+    <button id="pl">Make schedule</button>
+    <div id="pledge" aria-live="polite"></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let round = 0, open = [];
+$('d1').onclick = async () => { $('doc').value = await (await fetch('api/design/sample/1')).text(); round = 0; open = []; $('docout').innerHTML = ''; };
+$('d2').onclick = async () => { $('doc').value = await (await fetch('api/design/sample/2')).text(); };
+$('dr').onclick = async () => {
+  round++;
+  const r = await fetch('api/design/review', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({doc: $('doc').value, round, previouslyOpen: open})});
+  if (!r.ok) { $('docout').innerHTML = '<div class="verdict bad">Paste a design doc first.</div>'; round--; return; }
+  const d = await r.json();
+  open = d.open.map(f => f.id);
+  $('docout').innerHTML = `<div class="verdict ${d.approved ? 'ok' : 'bad'}">Round ${d.round}: ${d.approved ? 'approved' : d.open.length + ' open finding(s)'}${d.resolved.length ? ', ' + d.resolved.length + ' resolved since last round' : ''}</div>` +
+    d.resolved.map(x => `<div class="f"><span class="tag">resolved</span>${esc(x)}</div>`).join('') +
+    d.open.map(f => `<div class="f ${f.severity}"><span class="tag">${f.severity}</span><b>${esc(f.where)}</b>: ${esc(f.comment)}<div class="why">Why: ${esc(f.why)}</div></div>`).join('');
+};
+$('c1').onclick = async () => { $('code').value = await (await fetch('api/code/sample')).text(); $('codeout').innerHTML = ''; };
+$('cr').onclick = async () => {
+  const r = await fetch('api/code/review', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({code: $('code').value})});
+  if (!r.ok) { $('codeout').innerHTML = '<div class="verdict bad">Paste code first.</div>'; return; }
+  const n = await r.json();
+  $('codeout').innerHTML = n.length ? n.map(x => `<div class="f ${x.severity}"><span class="tag">${x.severity}</span>line ${x.line}: ${esc(x.comment)}<div class="why">Why: ${esc(x.why)}</div><div class="why">Try: ${esc(x.try)}</div></div>`).join('') : '<div class="verdict ok">No comments. Looks ready.</div>';
+};
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  const r = await (await fetch('api/scenarios/' + b.dataset.s, {method: 'POST'})).json();
+  $('gifts').innerHTML = `<h3>${esc(r.title)}</h3><div class="verdict ${r.ok ? 'ok' : 'bad'}">${esc(r.verdict)}</div><ul>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
+  b.disabled = false;
+});
+$('pl').onclick = async () => {
+  const cents = Math.round(parseFloat($('amt').value) * 100), count = parseInt($('cnt').value);
+  const r = await fetch(`api/pledge?cents=${cents}&count=${count}`);
+  if (!r.ok) { $('pledge').innerHTML = '<div class="verdict bad">Enter an amount and 1 to 120 months.</div>'; return; }
+  const p = await r.json();
+  $('pledge').innerHTML = `<table><tr><th>#</th><th>Due</th><th>Amount</th></tr>${p.installments.map(i => `<tr><td>${i.number}</td><td>${i.due}</td><td>$${(i.cents / 100).toFixed(2)}</td></tr>`).join('')}</table><div class="verdict ${p.ok ? 'ok' : 'bad'}">Total $${(p.sumCents / 100).toFixed(2)} of $${(p.pledgeCents / 100).toFixed(2)}. ${esc(p.note)}</div>`;
+};
+$('d1').click(); $('c1').click();
+</script>
+</body>
+</html>
