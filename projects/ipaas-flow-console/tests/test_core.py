@@ -1,4 +1,5 @@
 import pytest
+
 from flowconsole.catalog import FLOWS, SAMPLES
 from flowconsole.engine import Console, MappingError, apply_mapping, get_path, parse_xml_ack
 
