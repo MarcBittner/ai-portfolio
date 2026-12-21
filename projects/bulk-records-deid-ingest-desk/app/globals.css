@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root { --bg:#0b0f17; --s1:#131a29; --s2:#1b2438; --line:#2a3550; --ink:#e8edf6; --dim:#9aa7c0; --accent:#6aa1ff; --ok:#43c98a; --warn:#e6ad52; --bad:#f15b6c; }
+body { background: var(--bg); color: var(--ink); font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
+.top { padding: 16px 22px 4px; }
+.top h1 { font-size: 20px; margin: 0 0 4px; }
+.top p { color: var(--dim); margin: 0; max-width: 78ch; }
+button { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: progress; }
+button.pri { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.lnk { color: var(--accent); cursor: pointer; }
+a.lnk:hover { text-decoration: underline; }
+.tryit { margin: 14px 22px 0; padding: 12px 16px; border: 1px solid var(--line); background: var(--s1); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.tryit-k { font-size: 11.5px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--accent); }
+.tryit-look { flex: 1 1 100%; margin: 0; font-size: 12.5px; color: var(--dim); }
+.fund { margin-left: auto; font-size: 12.5px; color: var(--dim); }
+select, input[type=text], input[type=number] { font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+main.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 16px 22px 40px; }
+@media (max-width: 1000px) { main.grid { grid-template-columns: 1fr; } }
+.card { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
+.tabs button.on { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { color: var(--dim); font-weight: 500; text-align: left; font-size: 12px; }
+td, th { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr.sec td { background: var(--s2); font-weight: 600; color: var(--accent); font-size: 12px; letter-spacing: .5px; text-transform: uppercase; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--s2); }
+tr.sel td { background: #1d2c4d; }
+.b { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); margin-left: 4px; color: var(--dim); }
+.ok { color: var(--ok); border-color: var(--ok); }
+.warn { color: var(--warn); border-color: var(--warn); }
+.bad { color: var(--bad); border-color: var(--bad); }
+.nf { color: var(--bad); }
+.dim { color: var(--dim); }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.sm { font-size: 12.5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.chips button { font-size: 12px; }
+.docs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.docs button.on { border-color: var(--accent); background: #1d2c4d; }
+pre.page { white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 420px; overflow: auto; }
+mark { background: #ffd54f; color: #111; border-radius: 3px; padding: 0 2px; }
+.item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.item h4 { margin: 0 0 4px; font-size: 14px; }
+.item form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.banner { padding: 8px 12px; border-radius: 8px; margin: 8px 0; font-weight: 600; }
+.banner.pass { background: #12341f; color: var(--ok); }
+.banner.fail { background: #3a1820; color: var(--bad); }
+h3 { margin: 14px 0 6px; font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: .6px; }

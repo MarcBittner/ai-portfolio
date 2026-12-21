@@ -1,0 +1,11 @@
+{
+  "/api/rows/route": "/api/rows",
+  "/api/model/route": "/api/model",
+  "/api/state/route": "/api/state",
+  "/api/spotcheck/route": "/api/spotcheck",
+  "/api/audit/route": "/api/audit",
+  "/_not-found/page": "/_not-found",
+  "/health/route": "/health",
+  "/api/run/route": "/api/run",
+  "/page": "/"
+}
