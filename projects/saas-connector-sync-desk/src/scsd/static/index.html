@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS connector sync desk</title>
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--line:#d9dfe5;--bg:#f6f8fa;--acc:#14507a;--red:#b42318;--amb:#b54708;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:980px}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1200px}section{display:none}section.on{display:block}
+h2{font-size:16px;margin:14px 0 8px}.mut{color:var(--mut)}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:14px}th{background:#eef2f6}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:8px 0 14px}.bar label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+select,button.go{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button.go{background:var(--acc);color:#fff;border-color:var(--acc);cursor:pointer}button.go.alt{background:#fff;color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.chip b{display:block;font-size:20px}.chip.bad b{color:var(--red)}.chip.ok b{color:var(--grn)}
+.k{display:inline-block;min-width:78px;font-weight:600;font-size:12px;text-transform:uppercase}
+.k-ok,.k-checkpoint,.k-refresh{color:var(--grn)}.k-retry,.k-replay,.k-resume,.k-deadline{color:var(--amb)}.k-fail,.k-crash,.k-drift,.k-duplicates{color:var(--red)}
+.ev{font-family:ui-monospace,monospace;font-size:13px;background:#fff;border:1px solid var(--line);padding:6px 10px;max-height:420px;overflow:auto}
+.ev div{padding:2px 0}.sev-critical{color:var(--red);font-weight:600}.sev-high{color:var(--amb);font-weight:600}.sev-medium{color:var(--mut);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}.card h3{margin:0 0 4px;font-size:15px}
+.warn{background:#fff7ed;border:1px solid #f4c79b;padding:8px 12px;border-radius:6px;margin:8px 0}
+.note{background:#eef6fb;border:1px solid #b6d4e8;padding:8px 12px;border-radius:6px;margin:8px 0}
+</style></head><body>
+<header><h1>SaaS connector sync desk</h1>
+<p>Pull settings and permissions out of SaaS APIs that rate-limit, fail and change under you, keep the copy correct, then show what the copy says is risky. Run a client that retries at once and one that follows the provider's limits, break each in six ways, and see what is stored, what is lost, who owns the fix and whether the reliability goal still holds. Synthetic data: three fictional SaaS providers, no real accounts.</p>
+<p class="mut"><b>Try this (3 minutes):</b> tab 2, pick <i>Rate-limit storm</i> with the <i>naive</i> client and run it. Then tab 4 and press <i>Verify fix</i>. Then tab 3 and tab 5.</p></header>
+<nav><button data-t="c" class="on">1. Connectors</button><button data-t="r">2. Run a sync</button><button data-t="p">3. Posture findings</button><button data-t="d">4. Troubleshoot</button><button data-t="s">5. Reliability goals</button></nav>
+<main>
+<section id="s-c" class="on"><h2>Three providers, three different limits</h2><div id="conns"></div>
+<h2>Six things that go wrong</h2><div id="scens"></div></section>
+<section id="s-r"><div class="bar">
+<label>Connector<select id="conn"></select></label><label>Scenario<select id="scen"></select></label>
+<label>Client<select id="pol"><option value="naive">naive: retry at once, no cursor, append rows</option><option value="resilient">resilient: Retry-After, backoff, cursor, upsert</option></select></label>
+<button class="go" id="run">Run sync</button></div>
+<div id="runout" class="mut">Nothing run yet.</div></section>
+<section id="s-p"><div id="postout" class="mut">Run a sync first (tab 2).</div></section>
+<section id="s-d"><div id="diagout" class="mut">Run a sync first (tab 2).</div></section>
+<section id="s-s"><div id="sloout" class="mut">Loading.</div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let CAT=null,LAST=null,BEFORE=null,SESSION=[];
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('s-'+b.dataset.t).classList.add('on');if(b.dataset.t==='s')slo()});
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+async function init(){CAT=await (await fetch('/api/catalog')).json();
+$('conns').innerHTML='<table><tr><th>Provider</th><th>Kind</th><th>Pulls</th><th>Objects</th><th>Pages</th><th>Rate limit</th></tr>'+Object.values(CAT.connectors).map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.kind)}</td><td>${esc(c.what)}</td><td>${c.objects}</td><td>${c.pages}</td><td>${esc(c.limit)}</td></tr>`).join('')+'</table>';
+$('scens').innerHTML='<table>'+Object.values(CAT.scenarios).map(s=>`<tr><td><b>${esc(s.title)}</b></td><td>${esc(s.blurb)}</td></tr>`).join('')+'</table>';
+$('conn').innerHTML=Object.entries(CAT.connectors).map(([k,c])=>`<option value="${k}">${esc(c.name)}</option>`).join('');
+$('scen').innerHTML=Object.entries(CAT.scenarios).map(([k,s])=>`<option value="${k}">${esc(s.title)}</option>`).join('');
+$('scen').value='rate-limited';$('pol').value='naive';$('conn').value='drive'}
+function view(r){const c=r.reconciliation,ok=r.final==='complete'&&c.consistent;
+return `<div class="chips"><div class="chip ${ok?'ok':'bad'}"><b>${esc(r.final)}</b>result</div><div class="chip ${c.coverage_pct===100?'ok':'bad'}"><b>${c.coverage_pct}%</b>coverage (${c.stored_distinct} of ${c.source_objects})</div>
+<div class="chip ${c.duplicate_rows?'bad':'ok'}"><b>${c.duplicate_rows}</b>duplicate rows</div><div class="chip"><b>${r.calls}</b>API calls</div><div class="chip ${r.rejected_429?'bad':''}"><b>${r.rejected_429}</b>rejected by limit</div>
+<div class="chip"><b>${r.runs.map(x=>x.elapsed_s).join(' + ')} s</b>virtual time</div></div>
+<div class="${ok?'note':'warn'}">${ok?'Store matches the source: no missing, stale or duplicate rows.':'Store does not match the source. '+esc(r.reason||'')}</div>
+<h2>Call-by-call timeline</h2><div class="ev">${r.events.map(e=>`<div><span class="mut">t=${e.t}s</span> <span class="k k-${e.kind}">${esc(e.kind)}</span> ${e.page?'page '+e.page+' ':''}${e.status?'['+e.status+'] ':''}${esc(e.note)}</div>`).join('')}</div>
+<p><button class="go alt" id="nb">Write engineer note</button></p><div id="nout"></div>`}
+async function run(pol){const b={connector:$('conn').value,scenario:$('scen').value,policy:pol||$('pol').value};$('runout').textContent='Running.';
+const r=await post('/api/sync',b);LAST=r;SESSION.push({final:r.final==='complete'&&r.reconciliation.consistent?'complete':'failed'});
+$('runout').innerHTML=view(r);$('nb').onclick=async()=>{$('nout').textContent='Writing.';const n=await post('/api/note',{...b,model:true});$('nout').innerHTML=`<div class="note">${esc(n.text)}<div class="mut">source: ${esc(n.source)}</div></div>`};
+posture(r);diag(r);return r}
+function posture(r){const p=r.posture;$('postout').innerHTML=`<h2>What the stored copy says is risky</h2>`+(p.caveat?`<div class="warn">${esc(p.caveat)}</div>`:'')+
+`<div class="chips"><div class="chip bad"><b>${p.counts.critical}</b>critical</div><div class="chip"><b>${p.counts.high}</b>high</div><div class="chip"><b>${p.counts.medium}</b>medium</div><div class="chip"><b>${p.objects_seen} / ${p.objects_total}</b>objects seen</div></div>`+
+(p.findings.length?'<table><tr><th>Severity</th><th>Finding</th><th>Object</th><th>Why it matters</th><th>Fix</th></tr>'+p.findings.slice(0,40).map(f=>`<tr><td class="sev-${f.severity}">${f.severity}</td><td>${esc(f.rule)} ${esc(f.title)}</td><td>${esc(f.name)}</td><td>${esc(f.why)}</td><td>${esc(f.fix)}</td></tr>`).join('')+'</table>'+(p.findings.length>40?`<p class="mut">${p.findings.length-40} more not shown.</p>`:''):'<p>No findings in what was synced.</p>')}
+function dcards(ds){return ds.length?ds.map(d=>`<div class="card"><h3>${esc(d.id)} ${esc(d.title)}</h3><div class="mut">Evidence: ${d.evidence.map(esc).join(' | ')}</div><p><b>Cause.</b> ${esc(d.cause)}<br><b>Fix.</b> ${esc(d.fix)}<br><b>Owner.</b> ${esc(d.owner)}<br><b>Acceptance test.</b> ${esc(d.acceptance_test)}</p></div>`).join(''):'<div class="note">No open diagnosis for this run.</div>'}
+function diag(r){BEFORE=r;$('diagout').innerHTML=`<h2>Diagnosis of the ${esc(r.policy)} client on ${esc(CAT.scenarios[r.scenario].title)}</h2>`+dcards(r.diagnosis)+
+(r.policy==='naive'?'<p><button class="go" id="vf">Verify fix: re-run with the resilient client</button></p><div id="vout"></div>':'')
+if($('vf'))$('vf').onclick=async()=>{const a=BEFORE;const b={connector:a.connector,scenario:a.scenario,policy:'resilient'};const r2=await post('/api/sync',b);SESSION.push({final:r2.final==='complete'&&r2.reconciliation.consistent?'complete':'failed'});
+const A=a.reconciliation,B=r2.reconciliation;$('vout').innerHTML=`<h2>Before and after</h2><table><tr><th></th><th>naive</th><th>resilient</th></tr><tr><td>Result</td><td>${esc(a.final)}</td><td>${esc(r2.final)}</td></tr><tr><td>Coverage</td><td>${A.coverage_pct}%</td><td>${B.coverage_pct}%</td></tr><tr><td>Duplicate rows</td><td>${A.duplicate_rows}</td><td>${B.duplicate_rows}</td></tr><tr><td>Calls rejected by limit</td><td>${a.rejected_429}</td><td>${r2.rejected_429}</td></tr></table>
+<h2>Still open after the fix</h2>${dcards(r2.diagnosis)}`;posture(r2)}}
+async function slo(){const s=await post('/api/slo',{runs:SESSION});$('sloout').innerHTML=`<h2>Reliability goals for a connector service</h2><div class="chips"><div class="chip ${s.state==='healthy'?'ok':'bad'}"><b>${esc(s.state)}</b>error budget</div><div class="chip"><b>${s.success_pct}%</b>sync success (goal ${s.success_goal_pct}%)</div><div class="chip"><b>${s.error_budget_left} of ${s.error_budget_runs}</b>failed runs left in budget</div><div class="chip"><b>${s.freshness_pct}%</b>synced within 15 min (goal ${s.freshness_goal_pct}%)</div></div>
+<p class="mut">${s.runs} runs over the ${esc(s.window)}; ${s.failed} failed or incomplete. A run that ends short of the source counts as failed. Run the naive client a few times and watch the budget go.</p>`}
+$('run').onclick=()=>run();init();
+</script></body></html>
