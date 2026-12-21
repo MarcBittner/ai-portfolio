@@ -1,6 +1,11 @@
-import { PGlite } from "@electric-sql/pglite";
-import { drizzle } from "drizzle-orm/pglite";
-import { index, integer, pgTable, primaryKey, serial, text, uniqueIndex } from "drizzle-orm/pg-core";
+import { newDb } from "pg-mem";
+import { drizzle } from "drizzle-orm/node-postgres";
+import type { Pool } from "pg";
+import { index, integer, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
+
+// pg-mem rejects `values (default, ...)`, which Drizzle emits for serial keys, so ids come from here.
+const ids = { posts: 0, notifications: 0, audit: 0 };
+const nextId = (t: keyof typeof ids) => () => ++ids[t];
 
 export const users = pgTable("users", {
   id: text("id").primaryKey(),
@@ -28,7 +33,7 @@ export const members = pgTable(
 export const posts = pgTable(
   "posts",
   {
-    id: serial("id").primaryKey(),
+    id: integer("id").primaryKey().$defaultFn(nextId("posts")),
     workspaceId: text("workspace_id").notNull(),
     authorId: text("author_id").notNull(),
     channel: text("channel").notNull(),
@@ -59,7 +64,7 @@ export const billingEvents = pgTable("billing_events", {
 export const notifications = pgTable(
   "notifications",
   {
-    id: serial("id").primaryKey(),
+    id: integer("id").primaryKey().$defaultFn(nextId("notifications")),
     userId: text("user_id").notNull(),
     kind: text("kind").notNull(),
     dedupeKey: text("dedupe_key").notNull(),
@@ -77,7 +82,7 @@ export const mutes = pgTable("mutes", {
 });
 
 export const audit = pgTable("audit", {
-  seq: serial("seq").primaryKey(),
+  seq: integer("seq").primaryKey().$defaultFn(nextId("audit")),
   at: integer("at").notNull(),
   actor: text("actor").notNull(),
   client: text("client").notNull(),
@@ -95,16 +100,16 @@ const DDL = `
 create table users (id text primary key, name text not null, email text not null);
 create table workspaces (id text primary key, name text not null, plan text not null default 'free', plan_event_at int not null default 0);
 create table members (workspace_id text not null, user_id text not null, role text not null, primary key (workspace_id, user_id));
-create table posts (id serial primary key, workspace_id text not null, author_id text not null, channel text not null, body text not null,
+create table posts (id int primary key, workspace_id text not null, author_id text not null, channel text not null, body text not null,
   run_at int not null, status text not null default 'scheduled', attempts int not null default 0, next_at int not null,
   lease_until int, last_error text, external_id text);
 create index posts_due on posts (status, next_at);
 create table channel_published (idempotency_key text primary key, channel text not null, body text not null, external_id text not null);
 create table billing_events (event_id text primary key, type text not null);
-create table notifications (id serial primary key, user_id text not null, kind text not null, dedupe_key text not null, via text not null, body text not null, at int not null);
+create table notifications (id int primary key, user_id text not null, kind text not null, dedupe_key text not null, via text not null, body text not null, at int not null);
 create unique index notifications_dedupe on notifications (user_id, dedupe_key, via);
 create table mutes (user_id text not null, kind text not null, via text not null);
-create table audit (seq serial primary key, at int not null, actor text not null, client text not null, action text not null, decision text not null, detail text not null);
+create table audit (seq int primary key, at int not null, actor text not null, client text not null, action text not null, decision text not null, detail text not null);
 create table clock (id int primary key, now int not null);`;
 
 const SEED = `
@@ -115,18 +120,36 @@ insert into mutes values ('cleo','post.published','email');
 insert into clock values (1, 0);`;
 
 export type Db = ReturnType<typeof drizzle>;
-export type Store = { client: PGlite; db: Db };
+export type Store = { client: Pool; db: Db };
 
-export async function openStore(): Promise<Store> {
-  const client = new PGlite();
-  await client.exec(DDL);
-  await client.exec(SEED);
+// pg-mem has no `rowMode: "array"`, and `types.getTypeParser`, which Drizzle's node-postgres driver asks for; rebuild the arrays from the row objects.
+function adapt(pool: Pool): Pool {
+  const query = async (q: any, values?: unknown[]) => {
+    if (q && typeof q === "object") {
+      const { rowMode, types: _t, ...rest } = q;
+      const out = await pool.query(rest, values);
+      return rowMode === "array" ? { ...out, rows: out.rows.map((r: object) => Object.values(r)) } : out;
+    }
+    return pool.query(q, values);
+  };
+  return { query, end: () => pool.end(), connect: async () => ({ query, release() {} }) } as unknown as Pool;
+}
+
+async function fresh(): Promise<Store> {
+  ids.posts = ids.notifications = ids.audit = 0;
+  const { Pool: MemPool } = newDb().adapters.createPg();
+  const pool = new MemPool() as Pool;
+  await pool.query(DDL);
+  await pool.query(SEED);
+  const client = adapt(pool);
   return { client, db: drizzle(client) };
 }
 
+export const openStore = fresh;
+
 export async function resetStore(s: Store): Promise<void> {
-  await s.client.exec(
-    "truncate users, workspaces, members, posts, channel_published, billing_events, notifications, mutes, audit, clock restart identity",
-  );
-  await s.client.exec(SEED);
+  const next = await fresh();
+  await s.client.end();
+  s.client = next.client;
+  s.db = next.db;
 }

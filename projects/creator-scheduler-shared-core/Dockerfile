@@ -7,7 +7,7 @@ RUN npm run typecheck && npm test
 
 FROM node:22.20-slim
 WORKDIR /app
-ENV NODE_ENV=production PORT=8080
+ENV NODE_ENV=production PORT=8080 NODE_OPTIONS=--max-old-space-size=100
 COPY package*.json ./
 RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY --from=test /app/src ./src

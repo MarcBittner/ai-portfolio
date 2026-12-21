@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, lte, or, sql } from "drizzle-orm";
 import { audit, billingEvents, channelPublished, clock, members, mutes, notifications, posts, workspaces, type Db, type Store } from "./db.ts";
 
 export const TOKEN_SECRET = "demo-token-secret";
@@ -214,10 +214,13 @@ export async function tick(store: Store, minutes: number): Promise<TickResult> {
   const out: TickResult = { now: t, published: 0, retried: 0, failed: 0, crashed: 0 };
   for (let guard = 0; guard < 200; guard++) {
     const p = await db.transaction(async (tx) => {
-      const r = await tx.execute(sql`select id from posts
-        where (status = 'scheduled' and next_at <= ${t}) or (status = 'publishing' and lease_until <= ${t})
-        order by id limit 1 for update skip locked`);
-      const id = (r.rows[0] as { id: number } | undefined)?.id;
+      const due = await tx
+        .select({ id: posts.id })
+        .from(posts)
+        .where(or(and(eq(posts.status, "scheduled"), lte(posts.nextAt, t)), and(eq(posts.status, "publishing"), lte(posts.leaseUntil, t))))
+        .orderBy(asc(posts.id))
+        .limit(1);
+      const id = due[0]?.id;
       if (id === undefined) return null;
       return (await tx.update(posts).set({ status: "publishing", attempts: sql`${posts.attempts} + 1`, leaseUntil: t + LEASE }).where(eq(posts.id, id)).returning())[0];
     });

@@ -68,8 +68,8 @@ test("the worker publishes a due post once and respects a muted email channel", 
   assert.equal((await tick(s, 1)).published, 1);
   const n = await s.db.select().from(notifications).where(eq(notifications.userId, "ben"));
   assert.deepEqual(n.map((x) => x.via).sort(), ["email", "in-app"]);
-  await post(s, ben, "hi", "instagram", 0);
-  await s.db.update(posts).set({ authorId: "cleo" }).where(eq(posts.id, 2));
+  const second = await post(s, ben, "hi", "instagram", 0);
+  await s.db.update(posts).set({ authorId: "cleo" }).where(eq(posts.id, second.id));
   await tick(s, 1);
   const c = await s.db.select().from(notifications).where(eq(notifications.userId, "cleo"));
   assert.deepEqual(c.map((x) => x.via), ["in-app"]);

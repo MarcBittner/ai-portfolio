@@ -27,7 +27,7 @@ Use **Expired token** and **Tampered token** to see sign-in refuse a bad session
 | What may you do | Role per action: viewer reads, editor schedules and cancels, owner manages billing |
 | What does the plan allow | Scheduled-post limit and channel list per plan, checked on every schedule |
 | Payment provider events | HMAC signature, event id recorded once, stale events ignored |
-| Publishing | Jobs claimed with a lease and `FOR UPDATE SKIP LOCKED`, backoff of 2, 4, 8 minutes, four tries |
+| Publishing | Jobs claimed with a lease that expires if the worker dies, backoff of 2, 4, 8 minutes, four tries |
 | Notifications | One per person, kind and key, with per-person mutes; failures also reach workspace owners |
 
 ## Run it
@@ -43,11 +43,12 @@ npm test
 
 ## Technical details
 
-**Stack:** TypeScript on Node 22 (type stripping, no build step), GraphQL (`graphql-js` schema and resolvers), PostgreSQL through [PGlite](https://pglite.dev/) in the process, [Drizzle ORM](https://orm.drizzle.team/) for the tables and queries, Docker.
+**Stack:** TypeScript on Node 22 (type stripping, no build step), GraphQL (`graphql-js` schema and resolvers), a Postgres-dialect database held in memory by [pg-mem](https://github.com/oguimbal/pg-mem), [Drizzle ORM](https://orm.drizzle.team/) for the tables and queries (the same Drizzle code runs on a real PostgreSQL through `drizzle-orm/node-postgres`), Docker.
 
 - `src/core.ts`: tokens, `authorize` (sign-in, membership, role, channel, plan limit; every decision is written to the audit table), billing intake, notifications and the publishing worker.
 - `src/graphql.ts`: the schema and resolvers. Resolvers hold no rules; they call `core.ts`, so a second client gets the same answers.
 - `src/db.ts`: Drizzle tables, the schema SQL and the seed data.
 - `src/server.ts`: `POST /graphql` (`Authorization: Bearer`, optional `x-client: mobile`), `POST /webhooks/billing` (header `x-signature`: hex HMAC-SHA256 of the body, demo secret in `src/core.ts`), `/api/tick` to move the simulated clock, `GET /health`.
 - The clock is simulated in whole minutes so the worker can be driven from the page. There is no real social network, payment provider or email; the demo secrets are public on purpose.
+- pg-mem has no `FOR UPDATE SKIP LOCKED` and no array row mode, so the claim is a plain select-then-update inside one transaction and `src/db.ts` adapts the driver; on a real PostgreSQL with several workers the claim should use `SKIP LOCKED`.
 - One embedded database is shared by all visitors, so requests run one at a time and **Reset** restores the seed.
