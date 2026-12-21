@@ -1520,6 +1520,19 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/hunter eval
 
+  agent-team-spec-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/agent-team-spec-gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
   api-contract-gate:
     runs-on: ubuntu-latest
     defaults:

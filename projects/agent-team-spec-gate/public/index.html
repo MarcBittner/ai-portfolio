@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent team spec gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:20px;color:#1d2330}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+.lead{color:#445;max-width:760px}.card{border:1px solid #d6dbe6;border-radius:8px;padding:14px;margin:10px 0;background:#fafbfd}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}select,input{font:inherit;padding:5px}
+.ok{color:#117a3a;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#8a6100;font-weight:600}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e7ef;padding:5px 8px;text-align:left;vertical-align:top}
+code,pre{background:#eef1f7;border-radius:4px;padding:1px 4px;font-size:13px}pre{padding:8px;overflow:auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style></head><body>
+<h1>Agent team spec gate</h1>
+<p class="lead">An engineering team that scales through agents needs three things that humans used to supply by habit: tickets precise enough for an agent to execute, a way to check what the agents hand back, and a storefront experiment layer you can trust. This page runs all three on a fictional subscription storefront. The agents here are scripted so you see the same run every time; the specs, the checks, the contract verifier and the experiment maths are real code.</p>
+
+<h2>1. Is the ticket precise enough for an agent?</h2>
+<div class="card">
+<div class="row"><label>Ticket <select id="ticket"></select></label><button id="lintBtn" class="alt">Check the ticket</button><button id="runBtn">Send it to the agent team</button></div>
+<div id="spec"></div><div id="lint"></div>
+</div>
+
+<h2>2. What did the agents hand back, and is it true?</h2>
+<div class="card" id="pipe"><span class="lead">Pick a ticket and send it to the team. Each agent claims it passed every criterion; the verifier replays the criteria against what the agent built, checks the API contract, and sends failures back with the exact failing assertion.</span></div>
+
+<h2>3. Storefront experiment: assignment and read-out</h2>
+<div class="card">
+<div class="row"><label>Visitors <input id="n" type="number" value="20000" step="1000" style="width:90px"></label><label>Base conversion <input id="base" value="0.04" style="width:60px"></label><label>True lift <input id="lift" value="0.2" style="width:60px"></label><button id="simBtn">Run the experiment</button></div>
+<div id="sim"></div>
+<div class="row" style="margin-top:10px"><label>User <input id="uid" value="visitor-42"></label><button class="alt" id="asgBtn">Assign this user</button><span id="asg"></span></div>
+</div>
+
+<h2>Technical details</h2>
+<p class="lead">Node 22 and TypeScript, no framework, one process. Tickets carry a typed contract and machine-checkable criteria; the verifier replays them against a handler and compares each response to the contract (types, required fields, undeclared fields, declared error statuses). Assignment is a SHA-256 bucket of experiment and user, so the same user always sees the same variant; the read-out checks the traffic split (chi-square) before it reads the conversion difference (two-proportion z-test) and says how many visitors the lift needs. Live endpoints: <code>POST /api/checkout/subscription</code>, <code>POST /api/experiments/assign</code>, <code>GET /api/ab/simulate</code>.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tickets=[];
+const cur=()=>tickets.find(t=>t.id===$("ticket").value);
+function showSpec(){const t=cur();
+ $("spec").innerHTML=`<p><b>${esc(t.title)}</b> &middot; <code>${esc(t.contract.method)} ${esc(t.contract.path)}</code> &middot; errors ${esc(t.contract.errors.join(", ")||"none declared")}</p>`+
+ `<table><tr><th>Criterion</th><th>Machine checks</th></tr>${t.criteria.map(k=>`<tr><td><code>${esc(k.id)}</code> ${esc(k.text)}</td><td>${esc(k.checks.map(c=>c.kind==="status"?"status = "+c.equals:c.path+" "+c.op+(c.value!==undefined?" "+c.value:"")).join("; ")||"none")}</td></tr>`).join("")}</table>`;
+ $("lint").innerHTML="";$("pipe").innerHTML="";}
+function lintView(l){return `<p class="${l.executable?"ok":"bad"}">${l.executable?"Executable: an agent can be given this ticket.":"Not executable: an agent would have to guess."}</p>`+
+ (l.findings.length?`<ul>${l.findings.map(f=>`<li><span class="${f.level==="error"?"bad":"warn"}">${f.level}</span> <code>${esc(f.rule)}</code> ${esc(f.message)}</li>`).join("")}</ul>`:"<p>No findings.</p>")}
+$("lintBtn").onclick=()=>{$("lint").innerHTML=lintView(cur().lint)};
+$("runBtn").onclick=async()=>{
+ $("lint").innerHTML=lintView(cur().lint);
+ const r=await (await fetch("/api/pipeline",{method:"POST",body:JSON.stringify({ticket:cur().id})})).json();
+ if(r.refused){$("pipe").innerHTML=`<p class="bad">Refused before any agent started. ${r.findings.filter(f=>f.level==="error").length} errors above must be fixed first.</p>`;return}
+ $("pipe").innerHTML=`<p class="${r.merged?"ok":"bad"}">${esc(r.summary)}</p>`+r.workers.map(w=>`<h3>${esc(w.name)} &mdash; <span class="${w.outcome==="merged"?"ok":"bad"}">${w.outcome}</span></h3>`+
+  w.rounds.map(x=>`<p><b>Round ${x.round}</b>: claimed ${esc(x.claimed.join(", "))} &middot; verified ${esc(x.verified.join(", ")||"none")} &middot; <span class="${x.falseClaims.length?"bad":"ok"}">${x.falseClaims.length?"false claims: "+esc(x.falseClaims.join(", ")):"every claim holds"}</span></p>`+
+  (x.feedback.length?`<pre>${esc(x.feedback.join("\n"))}</pre>`:"")).join("")).join("")};
+$("simBtn").onclick=async()=>{
+ const q=new URLSearchParams({visitors:$("n").value,base:$("base").value,lift:$("lift").value,seed:7});
+ const r=await (await fetch("/api/ab/simulate?"+q)).json();
+ $("sim").innerHTML=`<table><tr><th>Arm</th><th>Visitors</th><th>Conversions</th><th>Rate</th></tr>${r.arms.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.visitors}</td><td>${a.conversions}</td><td>${(a.rate*100).toFixed(2)}%</td></tr>`).join("")}</table>`+
+  `<p>Split check p = ${r.sampleRatioPValue.toFixed(3)} (<span class="${r.sampleRatioOk?"ok":"bad"}">${r.sampleRatioOk?"balanced":"broken"}</span>) &middot; z = ${r.zScore.toFixed(2)} &middot; p = ${r.pValue.toFixed(4)} &middot; needs about ${r.neededPerArm} per arm</p><p><b>${esc(r.verdict)}</b></p>`};
+$("asgBtn").onclick=async()=>{const r=await (await fetch("/api/experiments/assign",{method:"POST",body:JSON.stringify({experiment:"checkout-annual-nudge",userId:$("uid").value})})).json();$("asg").textContent=r.variant?`${r.variant} (bucket ${r.bucket}); ask again and you get the same answer`:JSON.stringify(r)};
+fetch("/api/tickets").then(r=>r.json()).then(t=>{tickets=t;$("ticket").innerHTML=t.map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join("");$("ticket").onchange=showSpec;showSpec()});
+</script></body></html>
