@@ -29,7 +29,7 @@ def terraform(feed: str) -> str:
   source        = "./modules/carrier-feed"
   name          = "{feed}"
   kind          = "{cfg['kind']}"
-  landing_path  = "s3://$${{var.lake}}/landing/{feed}/"
+  landing_path  = "s3://${{var.lake}}/landing/{feed}/"
   schedule      = "{cfg['schedule']}"
   definition    = file("generated/{feed}.asl.json")
   bad_row_limit = {cfg['threshold']}
