@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authoritative multiplayer sync lab</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1419;color:#e6e6e6}
+main{max-width:1060px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 6px}
+p.lead{color:#aab;margin:0 0 14px}
+.card{background:#171d25;border:1px solid #2a3340;border-radius:8px;padding:14px;margin:10px 0}
+button,select,input{font:inherit;background:#222c38;color:#e6e6e6;border:1px solid #3a4658;border-radius:6px;padding:6px 10px}
+button{cursor:pointer;background:#2f6fed;border-color:#2f6fed}button.alt{background:#222c38;border-color:#3a4658}
+label{margin-right:12px;display:inline-block;margin-bottom:6px}input[type=number]{width:80px}
+canvas{background:#0b0f14;border:1px solid #2a3340;border-radius:6px;width:100%;max-width:640px;height:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #2a3340;padding:4px 8px;text-align:left}
+.ok{color:#5fd68a}.bad{color:#ff7a7a}.dim{color:#8a95a5}
+.grid{display:flex;gap:16px;flex-wrap:wrap}.grid>div{flex:1;min-width:280px}
+pre{background:#0b0f14;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:240px}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:middle}
+</style></head><body><main>
+<h1>Authoritative multiplayer sync lab</h1>
+<p class="lead">A multiplayer backend in TypeScript: an authoritative server ticks the world, clients predict and reconcile over a lossy, laggy link, snapshots go out as deltas, dropped players reconnect with their state, and rooms are packed onto a fleet of dedicated servers. The network and the traffic are simulated and seeded; nothing touches a real cloud or a game engine.</p>
+
+<h2>1. Authoritative state sync</h2>
+<div class="card">
+<div id="presets"></div>
+<p id="note" class="dim"></p>
+<label>Latency ms <input id="latencyMs" type="number" value="80"></label>
+<label>Jitter ms <input id="jitterMs" type="number" value="20"></label>
+<label>Loss % <input id="lossPct" type="number" value="2"></label>
+<label>Players <input id="players" type="number" value="24"></label>
+<label><input id="cheater" type="checkbox"> speed hacker present</label>
+<label><input id="validate" type="checkbox" checked> server validates inputs</label><br>
+<label>Drop at tick <input id="dropAt" type="number" value="-1"></label>
+<label>Drop length (ticks) <input id="dropTicks" type="number" value="0"></label>
+<label>Grace window (ticks) <input id="graceTicks" type="number" value="100"></label>
+<button id="run">Run the simulation</button>
+</div>
+<div class="grid"><div><canvas id="cv" width="640" height="420"></canvas>
+<div class="dim"><span class="k" style="background:#5fd68a"></span>server (truth) <span class="k" style="background:#4aa3ff"></span>what the player sees with prediction <span class="k" style="background:#e8b64a"></span>without prediction <span class="k" style="background:#ff7a7a"></span>the other client</div></div>
+<div><table id="stats"></table></div></div>
+
+<h2>2. Dedicated-server fleet</h2>
+<div class="card"><label>Scenario <select id="fleetPreset"></select></label><label>Drain server <select id="drain"></select></label><button id="fleetRun">Place rooms and drain</button></div>
+<div class="grid"><div><table id="load"></table><table id="moves" style="margin-top:10px"></table></div><div><pre id="yaml"></pre></div></div>
+
+<h2>3. Tick-cost benchmark</h2>
+<div class="card"><button id="benchRun" class="alt">Measure on this server</button> <span class="dim">Real timings of the world step plus delta encoding for 8 clients, against the 50 ms tick budget at 20 Hz.</span><table id="bench" style="margin-top:8px"></table></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const ids=['latencyMs','jitterMs','lossPct','players','dropAt','dropTicks','graceTicks'];
+let presets=null;
+function show(rows){return rows.map(r=>`<tr><td>${r[0]}</td><td class="${r[2]||''}">${r[1]}</td></tr>`).join('')}
+async function run(preset){
+  const b={};
+  for(const i of ids)b[i]=Number($(i).value);
+  b.cheater=$('cheater').checked;b.validate=$('validate').checked;
+  if(preset)b.preset=preset;
+  const r=await post('/api/sync',b);
+  if(r.error){$('stats').innerHTML=`<tr><td class="bad">${r.error}</td></tr>`;return}
+  if(preset){const p=r.params;for(const i of ids)$(i).value=p[i];$('cheater').checked=p.cheater;$('validate').checked=p.validate}
+  draw(r);
+  const s=r.stats;
+  $('stats').innerHTML=show([
+    ['Prediction corrections',`${s.corrections} (max ${s.maxCorrection.toFixed(2)} cells)`],
+    ['Predicted position converges to server',s.converged?'yes':'no',s.converged?'ok':'bad'],
+    ['Snapshots applied / checksum mismatches',`${s.snapshotsApplied} / ${s.desyncs}`,s.desyncs?'bad':'ok'],
+    ['Bytes sent, full vs delta',`${s.bytesFull.toLocaleString()} vs ${s.bytesDelta.toLocaleString()} (${s.bytesSavedPct}% saved)`],
+    ['Inputs rejected by the server',s.rejectedInputs],
+    ['Other client travelled',`${s.cheaterDistance} cells`,s.cheaterDistance>20?'bad':'ok'],
+    ['Session after outage',s.recovered===null?'no outage':s.recovered?'recovered, same epoch':`expired, new epoch (${s.epochs})`,s.recovered===false?'bad':'ok'],
+  ]);
+}
+function draw(r){
+  const c=$('cv'),g=c.getContext('2d');g.clearRect(0,0,640,420);
+  g.strokeStyle='#1d2530';for(let i=0;i<=64;i+=8){g.beginPath();g.moveTo(i*10,0);g.lineTo(i*10,420);g.stroke()}
+  const line=(key,col,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();r.series.forEach((p,i)=>{const v=p[key];if(!v)return;const x=v[0]*10,y=v[1]*6.5;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
+  line('naive','#e8b64a',1.5);line('auth','#5fd68a',2);line('predicted','#4aa3ff',1.5);line('cheater','#ff7a7a',1.5);
+}
+function renderPresets(){
+  $('presets').innerHTML=presets.sync.map(p=>`<button class="alt" data-p="${p.id}">${p.title}</button> `).join('');
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('note').textContent=presets.sync.find(p=>p.id===b.dataset.p).note;run(b.dataset.p)});
+  $('fleetPreset').innerHTML=presets.fleet.map(f=>`<option value="${f.id}">${f.title}</option>`).join('');
+  fillDrain();
+}
+function fillDrain(){const f=presets.fleet.find(x=>x.id===$('fleetPreset').value);$('drain').innerHTML=f.spec.servers.map(s=>`<option ${s.id===f.spec.drain?'selected':''}>${s.id}</option>`).join('')+'<option value="">none</option>'}
+async function fleet(){
+  const r=await post('/api/fleet',{preset:$('fleetPreset').value,drain:$('drain').value});
+  if(r.error){$('load').innerHTML=`<tr><td class="bad">${r.error}</td></tr>`;return}
+  $('load').innerHTML='<tr><th>Server</th><th>Region</th><th>Players</th><th></th></tr>'+r.load.map(l=>`<tr><td>${l.server}${l.draining?' (draining)':''}</td><td>${l.region}</td><td>${l.used}/${l.slots}</td><td>${l.pct}%</td></tr>`).join('');
+  const m=r.migrations.map(x=>`<tr><td>${x.room}</td><td>${x.from} → ${x.to||'nowhere'}</td><td>${x.bytes} B</td><td class="${x.checksumMatch&&x.to?'ok':'bad'}">${x.to?(x.checksumMatch?'state checksum matches':'MISMATCH'):'no capacity'}</td></tr>`).join('');
+  const q=r.queued.map(x=>`<tr><td>${x}</td><td colspan=3 class="bad">queued: no server has enough free slots</td></tr>`).join('');
+  $('moves').innerHTML='<tr><th>Room</th><th>Migration</th><th>State</th><th>Check</th></tr>'+(m+q||'<tr><td colspan=4 class="dim">nothing to move</td></tr>');
+  $('yaml').textContent=r.yaml;
+}
+async function benchRun(){
+  $('bench').innerHTML='<tr><td class="dim">measuring…</td></tr>';
+  const r=await post('/api/bench',{});
+  $('bench').innerHTML='<tr><th>Entities</th><th>p50 ms</th><th>p99 ms</th><th>Headroom at p99</th><th></th></tr>'+r.rows.map(x=>`<tr><td>${x.entities}</td><td>${x.p50Ms}</td><td>${x.p99Ms}</td><td>${x.headroomPct}%</td><td class="${x.ok?'ok':'bad'}">${x.ok?'within 70% of budget':'over budget'}</td></tr>`).join('');
+}
+$('run').onclick=()=>run();$('fleetRun').onclick=fleet;$('benchRun').onclick=benchRun;$('fleetPreset').onchange=fillDrain;
+fetch('/api/presets').then(r=>r.json()).then(p=>{presets=p;renderPresets();$('note').textContent=p.sync[1].note;run('ocean');fleet()});
+</script></main></body></html>

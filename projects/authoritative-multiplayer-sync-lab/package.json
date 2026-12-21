@@ -1,0 +1,15 @@
+{
+  "name": "authoritative-multiplayer-sync-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Authoritative server, client prediction, delta snapshots, reconnection and dedicated-server fleet placement for a real-time multiplayer backend, in TypeScript on Node.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "typescript": "~5.7.0" },
+  "devDependencies": { "@types/node": "^22" }
+}
