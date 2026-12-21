@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI assistant for data science workspaces, with a policy per workspace</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:980px;margin:0 auto;padding:24px 16px}
+h1{font-size:24px;margin:0 0 4px}p.lead{margin:0 0 20px;color:#475066}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:#fff;border:2px solid #dfe3ea;border-radius:8px;padding:12px;cursor:pointer}
+.card.sel{border-color:#2a6df4}.card small{color:#5b6579;display:block}
+.tag{font-size:12px;padding:1px 8px;border-radius:10px;background:#e8ecf3}
+.tag.off{background:#fde2e2}.tag.schema-only{background:#fff1cc}.tag.redacted{background:#dcf5e3}
+section{background:#fff;border:1px solid #dfe3ea;border-radius:8px;padding:14px;margin-top:16px}
+label{display:inline-block;margin-right:12px}input[type=text]{width:100%;box-sizing:border-box;padding:8px;margin:8px 0}
+button{background:#2a6df4;color:#fff;border:0;border-radius:6px;padding:8px 16px;font-size:15px;cursor:pointer}
+pre{background:#101521;color:#e6ebf5;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap;margin:6px 0}
+.bad{color:#b3261e;font-weight:600}.ok{color:#14733a;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ee;padding:4px 6px;text-align:left}
+</style></head><body><main>
+<h1>Give data scientists an AI assistant, and let each workspace decide how much it may see</h1>
+<p class="lead">Some teams want AI in their notebooks. Others are not allowed to use it at all. Every request goes through one gateway that applies the workspace's policy, shows exactly what would leave, and writes an audit line. Datasets here are invented.</p>
+<div class="grid" id="ws"></div>
+<section>
+<b>Ask the assistant in the selected workspace</b><br>
+<label>Dataset <select id="ds"></select></label>
+<label><input type="radio" name="lang" value="r" checked> R</label>
+<label><input type="radio" name="lang" value="python"> Python</label>
+<label>Policy <select id="mode"><option value="off">AI off</option><option value="schema-only">Schema only</option><option value="redacted">Masked sample</option></select></label>
+<input type="text" id="ask" value="Average charge by region" maxlength="500">
+<button id="go">Ask</button>
+<div id="out"></div>
+</section>
+<section><b>Audit log</b><table><thead><tr><th>#</th><th>Workspace</th><th>Policy</th><th>Sent</th><th>Bytes</th><th>Leak check</th></tr></thead><tbody id="audit"></tbody></table></section>
+</main>
+<script>
+let sel=null,wss=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(m,u,b){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return {code:r.status,data:await r.json()}}
+function draw(){
+ $('ws').innerHTML=wss.map(w=>`<div class="card ${w.id===sel?'sel':''}" data-id="${w.id}"><b>${esc(w.name)}</b> <span class="tag ${w.mode}">${w.mode}</span><small>${esc(w.note)}</small></div>`).join('');
+ document.querySelectorAll('.card').forEach(c=>c.onclick=()=>{sel=c.dataset.id;draw()});
+ const w=wss.find(x=>x.id===sel);if(w)$('mode').value=w.mode;
+}
+async function load(){
+ const {data}=await api('GET','/api/workspaces');wss=data.workspaces;sel=sel||wss[0].id;
+ $('ds').innerHTML=data.datasets.map(d=>`<option value="${d.name}">${d.name} (${d.columns.length} columns)</option>`).join('');
+ draw();audit();
+}
+async function audit(){
+ const {data}=await api('GET','/api/audit');
+ $('audit').innerHTML=data.entries.slice().reverse().map(e=>`<tr><td>${e.id}</td><td>${esc(e.workspace)}</td><td>${e.mode}</td><td>${e.allowed?'yes':'refused'}</td><td>${e.sentBytes}</td><td>${esc(e.leakCheck)}</td></tr>`).join('');
+}
+$('mode').onchange=async()=>{await api('PUT',`/api/workspaces/${sel}/mode`,{mode:$('mode').value});await load()};
+$('go').onclick=async()=>{
+ const lang=document.querySelector('input[name=lang]:checked').value;
+ const {code,data}=await api('POST','/api/assist',{workspace:sel,dataset:$('ds').value,language:lang,ask:$('ask').value});
+ let h='';
+ if(data.error){h=`<p class="bad">${esc(data.error)}</p>`}
+ else if(!data.allowed){h=`<p class="bad">Refused (${code}): ${esc(data.reason)}</p>`}
+ else{
+  h=`<p class="ok">${esc(data.reason)}</p><b>What left this workspace (${data.sentBytes} bytes, sha ${data.sentSha256})</b><pre>${esc(data.sent)}</pre>`
+   +`<p>Masked columns: ${data.maskedColumns.length?esc(data.maskedColumns.join(', ')):'none'}. Leak check: ${esc(data.leakCheck)}.</p>`
+   +`<b>Suggested ${lang==='r'?'R':'Python'} (drafted by ${esc(data.draftedBy)})</b><pre>${esc(data.code)}</pre>`;
+ }
+ $('out').innerHTML=h;audit();
+};
+load();
+</script></body></html>
