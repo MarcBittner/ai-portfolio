@@ -1,5 +1,7 @@
 # sleep-clinic-patient-portal
 
+![The patient diary with a weekly recommendation and a seven-night efficiency chart](docs/screenshot.png)
+
 A small working version of a consumer telehealth product: patients keep a sleep diary and get a weekly recommendation, and a clinician sees who needs attention first. One Go GraphQL API sits behind two React screens.
 
 **Live:** https://sleep-clinic-patient-portal-demo.tanglement.ai · all patients are invented, nothing here is medical advice.
