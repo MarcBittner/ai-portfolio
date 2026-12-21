@@ -36,7 +36,7 @@ with sync_playwright() as p:
     for n, (name, role) in enumerate((("bo", "engineer"), ("cy", "engineer"), ("di", "architect")), 1):
         pg.fill("#rv", name)
         pg.select_option("#rr", role)
-        pg.click("text=Approve")
+        pg.click("#dec button:text-is('Approve')")
         try:
             pg.wait_for_selector(f"#dec tr:nth-child({n}) td:has-text('{name}')", timeout=8000)
         except Exception:
