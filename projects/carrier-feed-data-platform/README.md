@@ -2,7 +2,7 @@
 
 A health-benefits data team gets eligibility and claims files from many carriers, each with its own columns, delimiter and date format. If every carrier needs its own code, every launch and every provider switch becomes an engineering project. This demo turns a carrier into configuration. Pick a file, run it, and see it checked against a data contract, loaded, transformed by tested SQL models, and watched by alert rules. The infrastructure for each feed is generated from the same configuration.
 
-**Live:** https://carrier-feed-data-platform-demo.tanglement.ai · all people, claims and files are made up.
+**Live:** https://carrier-feed-data-platform-demo.tanglement.dev · all people, claims and files are made up.
 
 ## Try this (about four minutes)
 
