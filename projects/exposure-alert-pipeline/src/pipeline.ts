@@ -59,7 +59,15 @@ export function makeNotifier(): Notifier {
 }
 
 export class Pipeline {
-  constructor(readonly db: DatabaseSync, readonly clock: Clock, readonly notifier: Notifier) {}
+  readonly db: DatabaseSync;
+  readonly clock: Clock;
+  readonly notifier: Notifier;
+
+  constructor(db: DatabaseSync, clock: Clock, notifier: Notifier) {
+    this.db = db;
+    this.clock = clock;
+    this.notifier = notifier;
+  }
 
   ingest(key: string, raw: unknown): { id: number; replay: boolean } {
     const inc = validate(raw);
