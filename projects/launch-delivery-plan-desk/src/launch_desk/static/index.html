@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>launch-delivery-plan-desk</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.b{background:#1f6feb}button:hover{filter:brightness(1.15)}
+textarea,input{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+textarea{width:100%;height:150px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.green,.done{color:var(--ok)}.red,.bad{color:var(--bad)}.amber,.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#2b3540;border-radius:4px;min-width:120px;position:relative}.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+.big{font-size:28px;font-weight:600}
+</style></head><body>
+<header><h1>launch-delivery-plan-desk</h1>
+<p>For the person who owns a customer's AI deployment from scoping to adoption: a scoping table becomes an integrated plan with owners, dependencies and success measures; weekly updates become delivery health, risks, decisions and launch confidence, in English and Spanish. Synthetic data, rules only, no key needed.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="b" data-step="1">1. Build the plan: bank voice assistant (Spanish)</button>
+<button class="b" data-step="2">2. Review week 6: health, risks, launch confidence</button>
+<button class="b" data-step="3">3. Customer review in Spanish</button>
+<button class="b" data-step="4">4. Same programme, on track</button>
+<button class="b" data-step="5">5. A plan that cannot be committed</button>
+</div>
+<p class="dim">A pilot of an AI voice assistant for a retail bank's Spanish-speaking contact centre. The tables below are editable: change a duration, owner, dependency or percentage and run again.</p></div>
+
+<div class="card"><h2>Scoping table (one milestone per line)</h2>
+<textarea id="plan" spellcheck="false"></textarea>
+<div class="row"><button id="bplan">Build integrated plan</button></div>
+<div id="planout"></div></div>
+
+<div class="card"><h2>Weekly updates</h2>
+<div class="row"><label>Review week <input id="week" type="number" min="0" max="104" value="6" style="width:60px"></label></div>
+<textarea id="upd" spellcheck="false"></textarea>
+<div class="row"><button id="brev">Run delivery review</button></div>
+<div id="revout"></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={};
+async function post(u,b){const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});return r.json()}
+function load(k){const s=S[k];$("plan").value=s.plan;$("upd").value=s.updates;$("week").value=s.week}
+function problems(p){return p.length?`<p class="bad"><b>This plan cannot be committed:</b></p><ul>${p.map(x=>`<li class="bad">line ${x.line} [${esc(x.kind)}] ${esc(x.text)}</li>`).join("")}</ul>`:""}
+async function doPlan(){
+  const d=await post("/api/plan",{plan:$("plan").value});
+  let h=problems(d.problems);
+  if(d.committable){
+    const max=d.launch_week;
+    h+=`<p>Launch in <b>week ${d.launch_week}</b>. Critical path: ${d.milestones.filter(m=>m.critical).map(m=>m.id).join(" → ")}. ${d.owners.length} accountable owners.</p>`;
+    h+=`<table><tr><th>id</th><th>milestone</th><th>owner</th><th>after</th><th>timeline (weeks)</th><th>success measure</th></tr>`+
+    d.milestones.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}${m.critical?' <span class="pill warn">critical</span>':""}</td><td>${esc(m.owner)}</td><td>${esc(m.after.join(", ")||"-")}</td>
+    <td><div class="bar"><i style="margin-left:${100*m.start/max}%;width:${100*m.weeks/max}%"></i></div><span class="dim">${m.start}–${m.end}</span></td><td>${esc(m.measure)}</td></tr>`).join("")+"</table>";
+  }
+  $("planout").innerHTML=h;return d;
+}
+async function doRev(){
+  const d=await post("/api/review",{plan:$("plan").value,updates:$("upd").value,week:+$("week").value});
+  if(!d.committable){$("revout").innerHTML=problems(d.problems);return d}
+  const c=d.confidence;const cls=c.band==="go"?"green":c.band==="not ready"?"red":"amber";
+  let h=`<div class="row"><span class="big ${cls}">${c.score}/100</span><span class="pill ${cls}">${esc(c.band)}</span>
+  <span>Planned launch week ${d.planned_launch_week}; forecast week <b class="${d.slip_weeks?"red":"green"}">${d.forecast_launch_week}</b>${d.slip_weeks?` (${d.slip_weeks} week(s) late)`:""}</span></div>`;
+  if(d.errors.length)h+=`<p class="bad">${d.errors.map(esc).join("<br>")}</p>`;
+  h+=`<table><tr><th>id</th><th>milestone</th><th>owner</th><th>health</th><th>done / expected</th><th>planned → forecast end</th><th>note</th></tr>`+
+  d.milestones.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.owner)}</td><td><span class="pill ${m.health}">${m.health}</span></td><td>${m.pct}% / ${m.expected}%</td><td>${m.planned_end} → ${m.forecast_end}</td><td>${esc(m.note)}</td></tr>`).join("")+"</table>";
+  h+=`<h2 style="margin-top:12px">Risks (each with its source)</h2>`+(d.risks.length?"<ul>"+d.risks.map(r=>`<li>${esc(r.text)} <span class="dim">— ${esc(r.source)}</span></li>`).join("")+"</ul>":'<p class="dim">None.</p>');
+  h+=`<h2>Decisions needed</h2>`+(d.decisions.length?"<ul>"+d.decisions.map(r=>`<li><b>${esc(r.owner)}</b> by week ${r.needed_by_week}: ${esc(r.decision)}</li>`).join("")+"</ul>":'<p class="dim">None.</p>');
+  h+=`<h2>Why this confidence</h2><ul>`+c.reasons.map(r=>`<li>${r.points} ${esc(r.why)}</li>`).join("")+`</ul>`;
+  h+=`<h2 id="es">Customer review (Español)</h2><pre id="essum">${esc(d.summary_es)}</pre><h2>Internal review (English)</h2><pre id="ensum">${esc(d.summary_en)}</pre>`;
+  $("revout").innerHTML=h;return d;
+}
+$("bplan").onclick=doPlan;$("brev").onclick=doRev;
+document.querySelectorAll("[data-step]").forEach(b=>b.onclick=async()=>{
+  const n=+b.dataset.step;
+  if(n===1){load("clean");await doPlan();$("planout").scrollIntoView()}
+  if(n===2){load("clean");await doPlan();await doRev();$("revout").scrollIntoView()}
+  if(n===3){load("clean");await doRev();$("es").scrollIntoView()}
+  if(n===4){load("ontrack");await doPlan();await doRev();$("revout").scrollIntoView()}
+  if(n===5){load("broken");await doPlan();$("planout").scrollIntoView()}
+});
+fetch("/api/samples").then(r=>r.json()).then(s=>{S=s;load("clean")});
+</script></body></html>
