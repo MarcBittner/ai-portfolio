@@ -5613,5 +5613,10 @@
     "name": "practitioner-problem-to-launch-desk",
     "tag": "Turns what independent practitioners say on customer calls into a decision. It finds the problems, ranks them by how many practitioners raised them and the hours they cost, shows whether each is worth building at a given price, and writes the one-week slice and the iteration log.",
     "url": "https://practitioner-problem-to-launch-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "collector-vehicle-quote-to-purchase",
+    "tag": "A customer-facing collector-vehicle insurance quote, application and purchase flow in Next.js, React and TypeScript over REST and GraphQL, with OIDC sign-in, a CSRF-protected purchase, and the engineering manager's side of the same service: a change-readiness gate and a team-health and quarterly capacity plan.",
+    "url": "https://collector-vehicle-quote-to-purchase-demo.tanglement.ai"
   }
 ]
