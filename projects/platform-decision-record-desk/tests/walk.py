@@ -33,16 +33,14 @@ with sync_playwright() as p:
     pg.click("#propose")
     pg.wait_for_selector("#dec .status")
     check(pg.inner_text("#dec .status") == "proposed", "record proposed")
-    for name, role in (("bo", "engineer"), ("cy", "engineer")):
+    for n, (name, role) in enumerate((("bo", "engineer"), ("cy", "engineer"), ("di", "architect")), 1):
         pg.fill("#rv", name)
         pg.select_option("#rr", role)
         pg.click("text=Approve")
-        pg.wait_for_timeout(300)
-    pg.wait_for_selector("#dec:has-text('needs one approval from an architect')")
-    check(True, "still needs an architect")
-    pg.fill("#rv", "di")
-    pg.select_option("#rr", "architect")
-    pg.click("text=Approve")
+        pg.wait_for_selector(f"#dec tr:nth-child({n}) td:has-text('{name}')")
+        if n == 2:
+            pg.wait_for_selector("#dec:has-text('needs one approval from an architect')")
+            check(True, "still needs an architect")
     pg.wait_for_selector("#dec .status:has-text('accepted')")
     check("# ADR-001" in pg.inner_text("#adr"), "decision record shown")
     check(not errs, "no page errors")
