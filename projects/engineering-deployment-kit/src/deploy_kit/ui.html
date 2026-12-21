@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Engineering deployment kit</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1b2430;background:#f5f7fa}
+header{background:#12304a;color:#fff;padding:14px 22px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;opacity:.85}
+main{display:grid;grid-template-columns:300px 1fr;gap:18px;padding:18px 22px;max-width:1200px;margin:auto}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+button{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border:1px solid #b9c6d3;background:#fff;border-radius:6px;cursor:pointer;font:inherit}
+button:hover{background:#e8f0f7}
+.card{background:#fff;border:1px solid #d5dde5;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e8ee;padding:4px 6px;text-align:left;font-size:13.5px}
+pre{background:#101820;color:#d6e4f0;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;margin:6px 0 0}
+.ok{color:#117a3d;font-weight:600}.bad{color:#b3261e;font-weight:600}
+.sev-high{color:#b3261e}.sev-medium{color:#a45b00}
+#banner{font-weight:600;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+.good{background:#dff3e6}.hold{background:#fde4e1}
+small{color:#5a6b7c}
+</style></head><body>
+<header><h1>Engineering deployment kit</h1>
+<p>A field engineer's console: read the customer's standards, set the sizing engine, connect their CAD/BIM, documents and tracker, and ship the engineering package. Fictional customers; nothing here calls a language model.</p></header>
+<main>
+<nav>
+<div class="card"><h2>Try this (3 minutes)</h2>
+<button data-s="1">1. Hyperscale hall: read the standards and size it</button>
+<button data-s="2">2. Hyperscale: add the missing CAD layer rule</button>
+<button data-s="3">3. Hyperscale: regenerate the BIM schedule and deliver</button>
+<button data-s="4">4. Edge sites: a standard the engine cannot model</button>
+<button data-s="5">5. Colocation build: the other customer's formats</button>
+<small>Each press runs the real pipeline on the server.</small></div>
+</nav>
+<section id="out"><div class="card">Press step 1 to start. Each customer has a plain-text standards document, a CAD export and a tracker with its own fields.</div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const state={};
+async function run(cust,extra,accept){
+  const r=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({customer:cust,extra_layers:extra||{},accept_model:!!accept})});
+  return r.json();
+}
+function table(rows,cols){const t=el('table');const h=el('tr');cols.forEach(c=>h.append(el('th','',c)));t.append(h);
+  rows.forEach(r=>{const tr=el('tr');cols.forEach(c=>tr.append(el('td','',String(r[c]??''))));t.append(tr)});return t}
+function show(cust,res,intro){
+  const out=$('#out');out.replaceChildren();
+  const b=el('div','','');b.id='banner';
+  b.className=res.delivered?'good':'hold';b.id='banner';
+  b.textContent=(res.delivered?'Package delivered: ':'Package held: ')+res.customer+'. '+intro;out.append(b);
+  const st=el('div','card');st.append(el('h2','','Deployment stages'));
+  st.append(table(res.stages.map(s=>({Stage:s.stage,Status:s.ok?'OK':'Open',Note:s.note})),['Stage','Status','Note']));out.append(st);
+  const sz=el('div','card');sz.append(el('h2','','Engine sizing (from the customer\'s own parameters)'));
+  const s=res.sized;sz.append(table([
+   {Item:'IT load',Value:s.it_kw+' kW'},{Item:'Design load with margin',Value:s.design_kw+' kW'},
+   {Item:'Cooling units (N, then with redundancy '+res.config.cooling_redundancy+')',Value:s.cooling_n+' / '+s.cooling_units+' at '+s.cooling_unit_effective_kw+' kW each after heat derating'},
+   {Item:'UPS modules (N, then with '+res.config.power_redundancy+')',Value:s.ups_n+' / '+s.ups_modules},
+   {Item:'Generators',Value:s.generators+' x '+s.generator_kw+' kW'}],['Item','Value']));out.append(sz);
+  const lay=el('div','card');lay.append(el('h2','','CAD/BIM layer mapping'));
+  const rows=Object.entries(res.layers.mapped).map(([a,b])=>({Source:a,Customer:b,State:'mapped'}))
+    .concat(res.layers.unmapped.map(a=>({Source:a,Customer:'',State:'UNMAPPED'})));
+  lay.append(table(rows,['Source','Customer','State']));out.append(lay);
+  const f=el('div','card');f.append(el('h2','','Open items'));
+  if(!res.findings.length)f.append(el('div','ok','None. The model, layers and numbering all match the standards.'));
+  else f.append(table(res.findings.map(x=>({Severity:x.severity,Item:x.title,Detail:x.detail})),['Severity','Item','Detail']));out.append(f);
+  const d=el('div','card');d.append(el('h2','','Document register'));d.append(table(res.register,['number','title']));out.append(d);
+  const pm=el('div','card');pm.append(el('h2','','Payload for the customer\'s tracker: '+res.pm_payload.system));
+  pm.append(el('pre','',JSON.stringify(res.pm_payload.items,null,1)));out.append(pm);
+}
+const steps={
+ 1:async()=>{const r=await run('hyperscale');show('hyperscale',r,'Three open items: one CAD layer with no rule, and a BIM schedule that is short of the engine\'s count. They went to the tracker as issues.')},
+ 2:async()=>{const r=await run('hyperscale',{'E-POWR-TEMP':'HS-ELEC-TEMP'});show('hyperscale',r,'The layer rule is added (a small script, not a code change). The schedule mismatch remains.')},
+ 3:async()=>{const r=await run('hyperscale',{'E-POWR-TEMP':'HS-ELEC-TEMP'},true);show('hyperscale',r,'The BIM schedule now matches the engine and every check passes.')},
+ 4:async()=>{const r=await run('developer',{'M-HVAC-OLD':'HED-M-OLD'},true);show('developer',r,'The standard asks for 2N+1 power, which the engine does not model. It is held, filed as a product requirement, and the design falls back to 2N only as a labelled placeholder.')},
+ 5:async()=>{const r=await run('epc');show('epc',r,'Different layer scheme, 4-digit sequence numbers and a different tracker with other field names; the same engine and connectors.')}
+};
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>steps[b.dataset.s]());
+</script></body></html>
