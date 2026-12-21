@@ -10,7 +10,7 @@ A working page for the engineering manager of a blockchain-transfers data platfo
 2. **Validate and roll out the next generation.** Replay traffic through both paths and compare the next-generation answers with an oracle, then move live traffic in stages (shadow, 1%, 5%, 25%, 50%, 100%). Every advance is checked by named gates; a failing validation or a missing scenario blocks it with the reason, and rollback is one step.
 3. **Turn goals into an executable roadmap.** A ten-item backlog with dependencies and effort is scheduled against real capacity (on-call time comes off the top), with named reasons for everything deferred and a check for a customer promise date.
 
-**Live:** <the demo link is in the application>. All data is synthetic and held in memory; nothing real is used and nothing leaves the page.
+**Live:** https://transfers-serving-rollout-lab-demo.tanglement.dev. All data is synthetic and held in memory; nothing real is used and nothing leaves the page.
 
 ## Try this (about three minutes)
 

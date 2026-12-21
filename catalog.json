@@ -5668,5 +5668,10 @@
     "name": "trader-payout-release-incident-desk",
     "tag": "Payments back end operations in TypeScript, React and PostgreSQL: a canary release gate that rolls itself back, a burn-rate page, an incident runbook and a postmortem over a payout ledger.",
     "url": "https://trader-payout-release-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "transfers-serving-rollout-lab",
+    "tag": "A working page for the engineering manager of a blockchain-transfers data platform. One team owns the existing transfer ingestion, database and serving services and their query and API surfaces, and at the same time has to validate and roll out the next-generation streaming path.",
+    "url": "https://transfers-serving-rollout-lab-demo.tanglement.dev"
   }
 ]
