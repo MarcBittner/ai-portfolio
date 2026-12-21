@@ -5143,5 +5143,10 @@
     "name": "landing-zone-iac-standards-desk",
     "tag": "Plans a multi-account cloud landing zone (account tree, hub-and-spoke network, identity, guardrails) and gates Terraform modules against one standard with line-level findings.",
     "url": "https://landing-zone-iac-standards-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "vessel-ops-agent-approval-desk",
+    "tag": "A C# / .NET 8 assistant for a fleet-maintenance product: it works within each person's permissions, queues every change for human approval, serves the same tools over MCP, routes models to cut token cost, and gates a release on evals and a critical-path plan (Vue 3).",
+    "url": "https://vessel-ops-agent-approval-desk-demo.tanglement.ai"
   }
 ]
