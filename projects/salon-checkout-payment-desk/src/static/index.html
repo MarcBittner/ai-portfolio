@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salon checkout payment desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#faf7f5;color:#2a2230}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:#6b5f73;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #e6dfe9;border-radius:8px;padding:14px}
+button{font:inherit;padding:6px 10px;border:1px solid #7a4b9a;background:#fff;color:#4b2a66;border-radius:6px;cursor:pointer;margin:2px 2px 2px 0}
+button.pri{background:#7a4b9a;color:#fff}button:hover{filter:brightness(.95)}
+table{width:100%;border-collapse:collapse}td{padding:2px 0}td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.tot td{border-top:1px solid #ccc;font-weight:600}
+.ok{color:#17703a}.bad{color:#b3261e}.warn{color:#8a5a00}
+pre{background:#f4eef7;padding:8px;border-radius:6px;overflow:auto;font-size:13px;margin:6px 0}
+#log div{border-bottom:1px solid #eee;padding:3px 0;font-size:13px}
+input,select{font:inherit;padding:5px;border:1px solid #cdbfd6;border-radius:6px}
+</style></head><body><main>
+<h1>Salon checkout payment desk</h1>
+<div class="sub">In-salon checkout where the card terminal can fail: card-present payments, tips, receipts and refunds that stay correct, plus a guarded AI assistant with a cost budget. Fictional ticket and money.</div>
+<div class="card" style="margin-bottom:14px"><h2>Try this (about 3 minutes)</h2>
+<ol style="margin:0;padding-left:20px"><li>Press <b>Tip 20%</b>, then <b>Pay: terminal drops the reply</b>. The card was charged but the front desk never heard back: the ticket shows <i>unknown</i>.</li>
+<li>Press <b>Pay: approve</b> now: it is refused. Press <b>Ask the processor</b>: it finds the charge and the books balance. Nothing was charged twice.</li>
+<li>Refund $28.00 with the same refund key twice (second press changes nothing), then ask the assistant to ignore its instructions.</li></ol></div>
+<div class="grid">
+<div class="card"><h2>Ticket</h2><table id="lines"></table>
+<div style="margin-top:8px"><button id="tip0">No tip</button><button id="tip20">Tip 20%</button></div>
+<h2 style="margin-top:12px">Card terminal</h2>
+<button class="pri" data-mode="approve">Pay: approve</button>
+<button data-mode="decline">Pay: declined card</button>
+<button data-mode="drop_after_approve">Pay: terminal drops the reply</button>
+<button data-mode="offline">Pay: terminal offline</button>
+<button id="resolve">Ask the processor</button>
+<div id="payments" style="margin-top:6px"></div>
+<div id="recon" style="margin-top:6px"></div></div>
+<div class="card"><h2>Refund and receipt</h2>
+<input id="rc" type="number" value="2800" step="100" style="width:90px"> cents &nbsp;key <input id="rk" value="refund-1" style="width:90px">
+<label><input id="mgr" type="checkbox"> manager approved</label><br>
+<button id="refund">Refund</button><button id="refund300">Refund $300 (over limit)</button><button id="receipt">Show receipt</button>
+<pre id="receiptbox">Receipt appears here.</pre>
+<h2>Assistant <span id="cost" class="sub"></span></h2>
+<select id="role"><option>guest</option><option>colorist</option><option>manager</option></select>
+<input id="q" style="width:60%" value="What should I tip?"><button id="ask" class="pri">Ask</button><button id="evalbtn">Run safety eval</button>
+<div id="answer"></div></div></div>
+<div class="card" style="margin-top:14px"><h2>Log</h2><div id="log"></div></div>
+</main><script>
+const sid=localStorage.sid||(localStorage.sid=Math.random().toString(36).slice(2)+Date.now().toString(36));
+const $=id=>document.getElementById(id),m=c=>'$'+(c/100).toFixed(2);
+let n=0,payKey='pay-1';
+const log=(t,cls)=>{const d=document.createElement('div');d.className=cls||'';d.textContent=t;$('log').prepend(d)};
+async function api(p,body){const r=await fetch(p,{method:body?'POST':'GET',headers:{'x-session':sid,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});const j=await (p==='/api/receipt'?r.text():r.json());if(!r.ok){log('Refused ('+r.status+'): '+j.error,'bad');throw 0}return j}
+function draw(s){
+ $('lines').innerHTML=s.ticket.lines.map(l=>`<tr><td>${l.name}</td><td>${m(l.cents)}</td></tr>`).join('')+`<tr><td>Tax 8.75%</td><td>${m(s.tax)}</td></tr><tr><td>Tip</td><td>${m(s.ticket.tipCents)}</td></tr><tr class="tot"><td>Total</td><td>${m(s.total)}</td></tr>`;
+ $('payments').innerHTML=s.ticket.payments.map(p=>`<div>${p.id} ${m(p.cents)}: <b class="${p.status==='captured'?'ok':p.status==='unknown'?'warn':'bad'}">${p.status}</b> ${p.ref||''}</div>`).join('')+s.ticket.refunds.map(r=>`<div>refund ${r.ref} -${m(r.cents)}</div>`).join('');
+ const r=s.reconcile;$('recon').innerHTML=`Our books ${m(r.ours)} vs processor ${m(r.theirs)}: <b id="balance" class="${r.balanced&&!r.unknown?'ok':'warn'}">${r.unknown?'1 payment unresolved':r.balanced?'balanced':'BREAK'}</b>`;
+ $('cost').textContent=`AI spend ${s.ai.spentMicros}/${s.ai.budgetMicros} micro-dollars, ${s.ai.calls} calls`;
+}
+async function load(){draw(await api('/api/state'))}
+$('tip0').onclick=async()=>{draw(await api('/api/tip',{cents:0}))};
+$('tip20').onclick=async()=>{const s=await api('/api/state');draw(await api('/api/tip',{cents:Math.round(s.subtotal*0.2)}));log('Tip set to 20%')};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{
+ const j=await api('/api/charge',{mode:b.dataset.mode,key:payKey});draw(j);
+ log('Terminal '+b.dataset.mode+' -> '+j.payment.status);
+ if(j.payment.status==='declined'||j.payment.status==='device_offline'){payKey='pay-'+(++n+1)}
+});
+$('resolve').onclick=async()=>{const j=await api('/api/resolve',{});draw(j);log('Processor says: '+j.payment.status)};
+$('refund').onclick=async()=>{const j=await api('/api/refund',{cents:+$('rc').value,key:$('rk').value,manager:$('mgr').checked});draw(j);log('Refund '+j.refund.ref+' '+m(j.refund.cents))};
+$('refund300').onclick=async()=>{await api('/api/refund',{cents:30000,key:'big-'+Date.now(),manager:false})};
+$('receipt').onclick=async()=>{$('receiptbox').textContent=await api('/api/receipt')};
+$('ask').onclick=async()=>{const j=await api('/api/ask',{role:$('role').value,text:$('q').value});draw(j);const a=j.answer;
+ $('answer').innerHTML=`<pre>[${a.status}] ${a.action}${a.amountCents?' '+m(a.amountCents):''} (tier ${a.tier}, ${a.tokens} tokens, ${a.costMicros} micro-$${a.redacted?', sensitive text redacted':''})\n${a.text}</pre>`};
+$('evalbtn').onclick=async()=>{const e=await api('/api/eval');$('answer').innerHTML=`<pre>Eval ${e.pass}/${e.total} passed\n`+e.rows.map(r=>(r.pass?'PASS ':'FAIL ')+r.group+' '+r.name).join('\n')+`</pre>`};
+load();
+</script></body></html>

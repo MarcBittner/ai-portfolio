@@ -1,0 +1,19 @@
+{
+  "name": "salon-checkout-payment-desk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && cp src/static/index.html dist/src/index.html",
+    "test": "tsc && node --test dist/test/",
+    "eval": "tsc && node dist/src/evalcli.js",
+    "start": "node dist/src/server.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "typescript": "^5.5.0"
+  }
+}
