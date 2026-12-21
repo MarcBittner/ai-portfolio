@@ -1066,5 +1066,6 @@
  "lab-notebook-record-api": "https://lab-notebook-record-api-demo.tanglement.ai",
  "storefront-graphql-slo-lab": "https://storefront-graphql-slo-lab-demo.tanglement.ai",
  "finishing-cell-recipe-promoter": "https://finishing-cell-recipe-promoter-demo.tanglement.ai",
- "payer-app-release-console": "https://payer-app-release-console-demo.tanglement.ai"
+ "payer-app-release-console": "https://payer-app-release-console-demo.tanglement.ai",
+ "food-benefit-audit-ledger": "https://food-benefit-audit-ledger-demo.tanglement.ai"
 }
