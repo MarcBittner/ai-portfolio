@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support agent ops desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d1e6}
+nav{display:flex;gap:4px;padding:10px 24px 0;background:#e6e9ef}nav button{border:0;padding:10px 16px;background:#d3d8e2;cursor:pointer;border-radius:6px 6px 0 0;font:inherit}
+nav button.on{background:#fff;font-weight:600}main{padding:20px 24px;max-width:1000px}
+section{display:none}section.on{display:block}table{border-collapse:collapse;width:100%;background:#fff;margin:8px 0}
+th,td{border:1px solid #dde1e8;padding:6px 10px;text-align:left}th{background:#eef1f6}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px 16px;margin:10px 0}
+button.act{background:#2a5bd7;color:#fff;border:0;padding:7px 14px;border-radius:6px;cursor:pointer;font:inherit;margin:4px 6px 4px 0}
+button.alt{background:#fff;color:#2a5bd7;border:1px solid #2a5bd7}
+.v{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700}.promote,.automate_with_approval{background:#d6f3e0;color:#146c37}
+.hold,.request_evidence{background:#fff0c9;color:#7a5600}.rollback,.person_only,.engineering{background:#fadadd;color:#9b1c28}
+.ok{color:#146c37}.no{color:#9b1c28;font-weight:600}.muted{color:#5b6573}.bar{height:10px;background:#2a5bd7;border-radius:4px}
+.item{cursor:pointer}.item.sel{outline:2px solid #2a5bd7}
+</style></head><body>
+<header><h1>Support agent ops desk</h1><p>One place to run a member-support AI agent: how it does by channel, whether each change may ship, and which dispute work can be automated. All data is generated and fictional; approvals are simulated.</p></header>
+<nav><button data-t="score" class="on">1 · Agent by channel</button><button data-t="gate">2 · Change gate</button><button data-t="disp">3 · Dispute automation</button><button data-t="log">Audit</button></nav>
+<main>
+<section id="score" class="on"><p class="muted">Try this: read containment per channel (must-hand-off journeys are not counted against the agent), then the journeys that cost the most when the agent hands them off.</p><div id="scoreBody"></div></section>
+<section id="gate"><p class="muted">Try this: pick each change, press <b>Run it</b>. Then press <b>Ask the model first</b>, then try the three wrong proposals. Code owns the verdict.</p><div id="changes"></div><div id="gateOut"></div><h3>Wrong proposals</h3><div id="badChange"></div></section>
+<section id="disp"><p class="muted">Try this: route each dispute. Money movement and case closure always keep a person; the clock is Reg E for card disputes and FCRA for bureau disputes.</p><div id="disputes"></div><div id="dispOut"></div><h3>Wrong proposals</h3><div id="badDisp"></div><h3>What the automations are worth (assumed timings)</h3><div id="val"></div></section>
+<section id="log"><table id="auditT"></table></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),j=(u,o)=>fetch(u,o).then(r=>r.json().then(d=>({ok:r.ok,d})));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const pc=x=>(x*100).toFixed(1)+'%';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');if(b.dataset.t==='log')audit()});
+async function score(){const s=(await j('/api/scorecard')).d;let h='<table><tr><th>Channel</th><th>Contacts</th><th>Containment (containable)</th><th>Containment (all contacts)</th><th>Member satisfaction</th></tr>';
+for(const[k,v]of Object.entries(s.channels))h+=`<tr><td>${k}</td><td>${v.contacts}</td><td>${pc(v.containment)}<div class="bar" style="width:${v.containment*100}%"></div></td><td>${pc(v.raw_containment)}</td><td>${v.csat}</td></tr>`;
+h+=`</table><div class="card">Overall containment of containable contacts: <b>${pc(s.overall_containable)}</b>. Target range for next quarter: <b>${pc(s.target.low)} to ${pc(s.target.high)}</b>.<br><span class="muted">Assumptions: ${s.target.assumptions.join('; ')}.</span></div>`;
+h+='<h3>Where members get stuck (journeys by cost of the handoff)</h3><table><tr><th>Journey</th><th>Handed-off contacts</th><th>Cost of a person handling them</th></tr>'+s.stuck_journeys.map(x=>`<tr><td>${x.journey}</td><td>${x.contacts}</td><td>$${x.person_cost}</td></tr>`).join('')+'</table>';
+h+='<h3>Handoff reasons</h3><table><tr><th>Reason</th><th>Contacts</th></tr>'+s.handoff_reasons.map(x=>`<tr><td>${x.reason}</td><td>${x.contacts}</td></tr>`).join('')+'</table>';$('#scoreBody').innerHTML=h}
+let sel={};
+function list(id,items,kind,fmt){$(id).innerHTML=items.map(i=>`<div class="card item" data-id="${i.id}"><b>${i.title}</b> <span class="muted">${fmt(i)}</span><br><span class="muted">${i.guided}</span></div>`).join('');
+document.querySelectorAll(id+' .item').forEach(e=>e.onclick=()=>{document.querySelectorAll(id+' .item').forEach(x=>x.classList.remove('sel'));e.classList.add('sel');sel[kind]=e.dataset.id;show(kind,null,true)})}
+function checks(r){return r.checks?'<table><tr><th>Check</th><th>Value</th><th>Limit</th><th></th></tr>'+r.checks.map(c=>`<tr><td>${c.name}</td><td>${c.value}</td><td>${c.limit}</td><td class="${c.ok?'ok':'no'}">${c.ok?'pass':'fail'}</td></tr>`).join('')+'</table>':''}
+function body(r,kind){const k=kind==='change'?'verdict':'route';return `<span class="v ${r[k]}">${r[k].replaceAll('_',' ')}</span>`+(r.reasons?'<ul>'+r.reasons.map(x=>`<li>${x}</li>`).join('')+'</ul>':'')+checks(r)+(r.plan?'<b>Steps</b><ol>'+r.plan.map(x=>`<li>${x}</li>`).join('')+'</ol>':'')}
+async function show(kind,model,pick){const out=kind==='change'?'#gateOut':'#dispOut';if(!sel[kind]){$(out).innerHTML='<p class="muted">Pick one first.</p>';return}
+$(out).innerHTML='<div class="card muted">'+(model?'Asking the shared model (the small CPU model can take a minute)…':'Pick an item and press Run it.')+'</div>';
+if(pick){$(out).innerHTML=`<div class="card"><button class="act" id="run-${kind}">Run it</button><button class="act alt" id="runm-${kind}">Ask the model first</button></div>`;$('#run-'+kind).onclick=()=>show(kind,false);$('#runm-'+kind).onclick=()=>show(kind,true);return}
+const r=(await post('/api/run',{kind,id:sel[kind],use_model:!!model})).d;const shown=r.chosen==='model'?r.model.result:r.deterministic;
+let h=`<div class="card"><b>${r.chosen==='model'?'Model proposal, verified by code':'Rules answer'}</b><br>${body(shown,kind)}`;
+if(r.model)h+=`<p class="muted">${r.model.label}</p>`;
+h+=`<button class="act" id="ap-${kind}">Approve (simulated)</button><button class="act alt" id="rj-${kind}">Reject</button><div id="dec-${kind}"></div></div>`;$(out).innerHTML=h;
+const dec=a=>async()=>{const x=await post('/api/decide',{run:r.run,approve:a});$('#dec-'+kind).innerHTML=x.ok?`<p class="ok">Recorded ${x.d.decision} (simulated). See the Audit tab.</p>`:`<p class="no">${x.d.detail}</p>`};$('#ap-'+kind).onclick=dec(true);$('#rj-'+kind).onclick=dec(false)}
+async function bad(kind,id){const l=(await j('/api/bad-proposals/'+kind)).d;$(id).innerHTML=l.map(b=>`<div class="card"><b>${b.title}</b> <code>${JSON.stringify(b.proposal)}</code> <button class="act alt" data-b="${b.id}">Try it</button><div class="muted" id="o${b.id}"></div></div>`).join('');
+document.querySelectorAll(id+' button').forEach(e=>e.onclick=async()=>{const x=(await post('/api/bad-proposals',{kind,id:e.dataset.b})).d;$('#o'+x.id).innerHTML=x.accepted?'<span class="no">accepted (bug)</span>':'<span class="ok">Rejected:</span> '+x.reason})}
+async function audit(){const a=(await j('/api/audit')).d;$('#auditT').innerHTML='<tr><th>Time (UTC)</th><th>Kind</th><th>Item</th><th>Decision</th><th>Simulated</th></tr>'+a.map(e=>`<tr><td>${e.at}</td><td>${e.kind}</td><td>${e.item}</td><td>${e.decision}</td><td>${e.simulated}</td></tr>`).join('')}
+(async()=>{score();list('#changes',(await j('/api/changes')).d,'change',c=>`${c.channel}, ${c.stage}% canary, ${c.n} replays`);list('#disputes',(await j('/api/disputes')).d,'dispute',d=>`${d.kind.replace('_',' ')}, day ${d.days_open}`);bad('change','#badChange');bad('dispute','#badDisp');
+$('#val').innerHTML='<table><tr><th>Workflow</th><th>Monthly volume</th><th>Minutes before → after</th><th>Hours saved / month</th><th>Dollars / month</th></tr>'+(await j('/api/value')).d.map(v=>`<tr><td>${v.workflow}</td><td>${v.monthly_volume}</td><td>${v.minutes_before} → ${v.minutes_after}</td><td>${v.hours_saved_month}</td><td>$${v.dollars_saved_month}</td></tr>`).join('')+'</table><p class="muted">Timings are assumptions to be replaced by a measured before and after.</p>'})();
+</script></body></html>
