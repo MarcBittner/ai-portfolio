@@ -4778,5 +4778,10 @@
     "name": "catalog-taxonomy-vector-mapper",
     "tag": "E-commerce catalog pipeline: products are mapped onto a category taxonomy by vector search held in DuckDB, validated against three channel schemas, repaired by code and by a model limited to the retrieved candidates, and held with a reason when they cannot be fixed.",
     "url": "https://catalog-taxonomy-vector-mapper-demo.tanglement.ai"
+  },
+  {
+    "name": "ai-platform-decision-ledger",
+    "tag": "Architecture decisions for an AI platform: speed-now versus long-term scoring, reversibility, replica and error-budget sizing for a reliability target, and a generated decision record.",
+    "url": "https://ai-platform-decision-ledger-demo.tanglement.ai"
   }
 ]
