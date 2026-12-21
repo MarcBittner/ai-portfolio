@@ -9,7 +9,7 @@
 [![Projects: 979](https://img.shields.io/badge/projects-979-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 941 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 942 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 941 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 942 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1118,6 +1118,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 935 | **model-lifecycle-agent-desk** | A tool-calling agent checks a model or prompt release (eval, monitoring, cost against budget, sign-off from each region) and proposes promote, hold or rollback; code re-derives the verdict and overrules an over-optimistic proposal. | FastAPI · UI | [open ↗](https://model-lifecycle-agent-desk-demo.tanglement.ai) | [README](projects/model-lifecycle-agent-desk/README.md) |
 | 936 | **toolchain-sre-estate-desk** | SRE desk for an enterprise developer-tool estate: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, a worked incident with a drafted blameless postmortem, and migration waves gated on those budgets. | FastAPI · UI | [open ↗](https://toolchain-sre-estate-desk-demo.tanglement.ai) | [README](projects/toolchain-sre-estate-desk/README.md) |
 | 937 | **interview-practice-api** | A small backend for a technical-interview preparation product: REST APIs for interview content, practice sessions and learning progress over a relational question bank; measured improvements to database queries, caching and background processing; and owner-only access, strict input validation and redacted user data. | FastAPI · UI | [open ↗](https://interview-practice-api-demo.tanglement.ai) | [README](projects/interview-practice-api/README.md) |
+| 938 | **sensor-telemetry-platform** | A working cloud platform for connected environmental field stations: CO₂, CH₄, N₂O, air temperature, soil moisture and PAR readings arrive from 24 simulated stations over ten days. | FastAPI · UI · LLM | [open ↗](https://sensor-telemetry-platform-demo.tanglement.ai) | [README](projects/sensor-telemetry-platform/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

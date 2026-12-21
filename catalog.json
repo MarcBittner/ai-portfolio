@@ -4728,5 +4728,10 @@
     "name": "interview-practice-api",
     "tag": "A small backend for a technical-interview preparation product: REST APIs for interview content, practice sessions and learning progress over a relational question bank; measured improvements to database queries, caching and background processing; and owner-only access, strict input validation and redacted user data.",
     "url": "https://interview-practice-api-demo.tanglement.ai"
+  },
+  {
+    "name": "sensor-telemetry-platform",
+    "tag": "A working cloud platform for connected environmental field stations: CO₂, CH₄, N₂O, air temperature, soil moisture and PAR readings arrive from 24 simulated stations over ten days.",
+    "url": "https://sensor-telemetry-platform-demo.tanglement.ai"
   }
 ]
