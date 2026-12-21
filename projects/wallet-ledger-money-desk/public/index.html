@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet ledger: money is the source of truth</title>
+<style>
+body{font:15px/1.45 Arial,Helvetica,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:1040px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px} p.lede{margin:0 0 16px;color:#44505c}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:800px){.grid{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px}
+h2{font-size:15px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse} td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eef0f2;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;padding:5px 10px;border:1px solid #9aa5b1;border-radius:6px;background:#fff;cursor:pointer;margin:2px 4px 2px 0}
+button:hover{background:#eef3f8}
+#books{font-weight:600;padding:6px 10px;border-radius:6px;display:inline-block}
+.ok{background:#e1f5e6;color:#14552a}.bad{background:#fde4e1;color:#8a1f12}
+#msg{margin-top:10px;padding:8px 10px;border-radius:6px;background:#eef3f8;min-height:20px;white-space:pre-wrap}
+code{background:#eef0f2;padding:1px 4px;border-radius:4px}
+.rev{font-size:12px;padding:1px 6px}
+</style></head><body><main>
+<h1>Wallet ledger</h1>
+<p class="lede">Every cent is a pair of entries that nets to zero. Press the buttons below to break things: retries, overdrafts, races, a bad hand edit and a schema rollback. The books should stay right, or say plainly that they are not.</p>
+<p><span id="books" class="ok">Books: checking…</span> <span id="ver"></span></p>
+<div class="grid">
+<section><h2>1. Retry the same payment</h2>
+<p>A phone retries a 10.00 transfer from ana to ben three times with one idempotency key.</p>
+<button id="b-retry">Send it 3 times, same key</button> <button id="b-retry-bad">Send 3 times, new key each time</button></section>
+<section><h2>2. Spend more than you have</h2>
+<p>Withdraw 1,000.00 from ana, then race two withdrawals of her whole balance.</p>
+<button id="b-over">Overdraw ana</button> <button id="b-race">Race two withdrawals</button></section>
+<section><h2>3. Undo a payment</h2>
+<p>Reversals add opposite entries. History is never edited. Use <b>Reverse</b> on a row in the history table.</p>
+<button id="b-dep">Deposit 20.00 to ben</button> <button id="b-xfer">Pay 5.00 ana → ben</button></section>
+<section><h2>4. Ship and roll back</h2>
+<p>Schema version <b id="v2"></b>. Migrate down and up again behind the same balances.</p>
+<button id="b-down">Roll back to v1</button> <button id="b-up">Migrate to v2</button>
+<button id="b-corrupt">Hand-edit a bad row</button> <button id="b-reset">Reset demo</button></section>
+</div>
+<div id="msg">Ready.</div>
+<div class="grid" style="margin-top:16px">
+<section><h2>Balances (sum of entries)</h2><table id="acc"></table></section>
+<section><h2>Transfers, newest first</h2><table id="hist"></table></section>
+</div>
+<p style="color:#6b7785;font-size:12px">All money here is made up. Endpoints: <code>POST /api/transfer</code>, <code>/api/withdraw</code>, <code>/api/deposit</code>, <code>/api/reverse</code>, <code>/api/migrate</code>, <code>GET /api/state</code>.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=c=>(c<0?"-":"")+(Math.abs(c)/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=()=>Math.random().toString(36).slice(2,10);
+async function call(path,body){const r=await fetch(path,body?{method:"POST",body:JSON.stringify(body)}:{});return {status:r.status,body:await r.json()}}
+const say=t=>{$("msg").textContent=t};
+const line=r=>r.status===200?(r.body.replayed?`replayed #${r.body.id} (nothing new posted)`:`posted #${r.body.id}`):`${r.status} ${r.body.error}: ${r.body.message}`;
+async function refresh(){
+  const s=(await call("/api/state")).body;
+  $("books").textContent=s.reconcile.ok?"Books: balanced":`Books: BROKEN (${s.reconcile.unbalanced.length} unbalanced transfer, ${s.reconcile.overdrawn.length} overdrawn)`;
+  $("books").className=s.reconcile.ok?"ok":"bad";
+  $("ver").textContent=`schema v${s.version} of ${s.latest}`; $("v2").textContent=`v${s.version}`;
+  $("acc").innerHTML="<tr><th>Account</th><th>Kind</th><th class=n>Balance</th></tr>"+s.accounts.map(a=>`<tr><td>${a.id}</td><td>${a.kind}</td><td class=n>${money(a.balance)}</td></tr>`).join("");
+  $("hist").innerHTML="<tr><th>#</th><th>Kind</th><th>Entries</th><th></th></tr>"+s.history.map(t=>`<tr><td>${t.id}</td><td>${t.kind}</td><td>${t.legs.map(l=>l.account+" "+money(l.cents)).join(", ")}</td><td>${t.kind==="reversal"||t.kind==="manual"?"":`<button class=rev data-id=${t.id}>Reverse</button>`}</td></tr>`).join("");
+  document.querySelectorAll(".rev").forEach(b=>b.onclick=async()=>{const r=await call("/api/reverse",{key:"rev-"+uid(),transferId:Number(b.dataset.id)});say(`Reverse #${b.dataset.id}: `+line(r));refresh()});
+}
+const act=(id,fn)=>$(id).onclick=async()=>{try{await fn()}catch(e){say(String(e))}refresh()};
+act("b-retry",async()=>{const key="phone-"+uid(),out=[];for(let i=0;i<3;i++)out.push(line(await call("/api/transfer",{key,from:"ana",to:"ben",cents:1000})));say("Same key x3:\n"+out.join("\n"))});
+act("b-retry-bad",async()=>{const out=[];for(let i=0;i<3;i++)out.push(line(await call("/api/transfer",{key:"naive-"+uid(),from:"ana",to:"ben",cents:1000})));say("New key each time (a client with no idempotency key):\n"+out.join("\n"))});
+act("b-over",async()=>say("Withdraw 1,000.00: "+line(await call("/api/withdraw",{key:"over-"+uid(),account:"ana",cents:100000}))));
+act("b-race",async()=>{await call("/api/deposit",{key:"top-"+uid(),account:"ana",cents:10000});const bal=(await call("/api/state")).body.accounts.find(a=>a.id==="ana").balance;const r=await Promise.all([1,2].map(()=>call("/api/withdraw",{key:"race-"+uid(),account:"ana",cents:bal})));say(`Two withdrawals of ${money(bal)} at once:\n`+r.map(line).join("\n")+"\nBalance is never negative.")});
+act("b-dep",async()=>say("Deposit: "+line(await call("/api/deposit",{key:"dep-"+uid(),account:"ben",cents:2000}))));
+act("b-xfer",async()=>say("Transfer: "+line(await call("/api/transfer",{key:"x-"+uid(),from:"ana",to:"ben",cents:500}))));
+act("b-down",async()=>{const r=await call("/api/migrate",{version:1});say(r.status===200?`Rolled back to schema v${r.body.version}. Balances are unchanged; new transfers still post.`:line(r))});
+act("b-up",async()=>{const r=await call("/api/migrate",{version:2});say(`Schema v${r.body.version}.`)});
+act("b-corrupt",async()=>{await call("/api/corrupt",{});say("A row with one entry and no partner was written. The reconcile check flags it.")});
+act("b-reset",async()=>{await call("/api/reset",{});say("Demo reset.")});
+refresh();
+</script></body></html>
