@@ -2,7 +2,7 @@
 
 The tool a forward-deployed engineer uses to get a parametric design engine working on a customer's real project. Three fictional customers (a hyperscale hall, a colocation build, a set of edge sites) each hand over a plain-text standards document, a CAD/BIM export and a project tracker with its own field names. The kit reads the standards, configures a sizing engine for the data hall, connects the CAD layers, the document numbering and the tracker, and either delivers the engineering package or holds it with a list of exactly what is open.
 
-**Live:** https://engineering-deployment-kit.demo.tanglement.ai · fictional customers, nothing calls a language model.
+**Live:** https://engineering-deployment-kit-demo.tanglement.ai · fictional customers, nothing calls a language model.
 
 ## Try this (about 3 minutes)
 
