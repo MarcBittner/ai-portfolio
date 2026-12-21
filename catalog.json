@@ -5593,5 +5593,10 @@
     "name": "sleep-clinic-patient-portal",
     "tag": "A small working version of a consumer telehealth product: patients keep a sleep diary and get a weekly recommendation, and a clinician sees who needs attention first.",
     "url": "https://sleep-clinic-patient-portal-demo.tanglement.ai"
+  },
+  {
+    "name": "approval-flow-graph-bridge",
+    "tag": "Forms, approvals and reminders on a Node.js backend that calls a Microsoft Graph style Teams and SharePoint API with scoped tokens, behind a React approvals console.",
+    "url": "https://approval-flow-graph-bridge-demo.tanglement.dev"
   }
 ]
