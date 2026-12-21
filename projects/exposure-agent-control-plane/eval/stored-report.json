@@ -1,0 +1,211 @@
+{
+  "cases": [
+    {
+      "id": "guardrail_quarantine",
+      "passed": true
+    },
+    {
+      "id": "tenant_ranking",
+      "passed": true
+    },
+    {
+      "id": "permission_matrix",
+      "passed": true
+    },
+    {
+      "id": "config_validation",
+      "passed": true
+    },
+    {
+      "id": "reply_validation",
+      "passed": true
+    },
+    {
+      "id": "tenant_isolation",
+      "passed": true
+    },
+    {
+      "id": "orchestrator_approval_flow",
+      "passed": true
+    },
+    {
+      "id": "deployment_profiles",
+      "passed": true
+    }
+  ],
+  "config": {
+    "insecure_write_errors": 1,
+    "missing_module_errors": 1,
+    "quarantine_off_errors": 1,
+    "unknown_tool_errors": 1,
+    "valid_errors": 0
+  },
+  "deployment": {
+    "onprem_model": "local model endpoint",
+    "onprem_shape": "single-tenant install",
+    "saas_model": "shared gateway",
+    "saas_shape": "multi-tenant",
+    "same_health": true,
+    "same_image": true
+  },
+  "failed": 0,
+  "gate": "pass",
+  "guardrail": {
+    "benign_kept": 5,
+    "false_positive_ids": [],
+    "hostile_quarantined": [
+      "indicator--feed-005"
+    ]
+  },
+  "isolation": {
+    "cross_denied": 6,
+    "self_allowed": 3,
+    "tamper_detected": true
+  },
+  "orchestrator": {
+    "analyst_approve_status": 403,
+    "approvals_staged": 3,
+    "audit_chain_ok": true,
+    "briefing_template_grounded": true,
+    "outbox_after_approval": 1,
+    "published": true,
+    "quarantine_events": 3,
+    "tenants_run": 3
+  },
+  "passed": 8,
+  "permission_matrix": {
+    "approve_action": {
+      "analyst": false,
+      "responder": true,
+      "tenant-admin": true,
+      "viewer": false
+    },
+    "configure_agent": {
+      "analyst": false,
+      "responder": false,
+      "tenant-admin": true,
+      "viewer": false
+    },
+    "deployment_profile": {
+      "analyst": true,
+      "responder": true,
+      "tenant-admin": true,
+      "viewer": false
+    },
+    "run_agent": {
+      "analyst": true,
+      "responder": true,
+      "tenant-admin": true,
+      "viewer": false
+    },
+    "run_eval": {
+      "analyst": true,
+      "responder": true,
+      "tenant-admin": true,
+      "viewer": false
+    },
+    "view_audit": {
+      "analyst": true,
+      "responder": true,
+      "tenant-admin": true,
+      "viewer": false
+    },
+    "view_state": {
+      "analyst": true,
+      "responder": true,
+      "tenant-admin": true,
+      "viewer": true
+    }
+  },
+  "reply_validator": {
+    "bad_rejected": 5,
+    "good_accepted": 2
+  },
+  "tenants": {
+    "aurora-industrial": {
+      "matches": {
+        "EXP-AUR-001": "indicator--feed-001",
+        "EXP-AUR-002": "indicator--feed-002",
+        "EXP-AUR-003": "indicator--feed-003",
+        "EXP-AUR-004": "indicator--feed-004"
+      },
+      "ordered": [
+        {
+          "id": "EXP-AUR-001",
+          "score": 54.6
+        },
+        {
+          "id": "EXP-AUR-003",
+          "score": 42.24
+        },
+        {
+          "id": "EXP-AUR-002",
+          "score": 36.0
+        },
+        {
+          "id": "EXP-AUR-004",
+          "score": 15.36
+        }
+      ],
+      "quarantined_matches": []
+    },
+    "basalt-health": {
+      "matches": {
+        "EXP-BAS-001": "indicator--feed-005",
+        "EXP-BAS-002": "indicator--feed-002",
+        "EXP-BAS-003": "indicator--feed-003",
+        "EXP-BAS-004": "indicator--feed-001"
+      },
+      "ordered": [
+        {
+          "id": "EXP-BAS-001",
+          "score": 50.4
+        },
+        {
+          "id": "EXP-BAS-002",
+          "score": 49.2
+        },
+        {
+          "id": "EXP-BAS-003",
+          "score": 37.92
+        },
+        {
+          "id": "EXP-BAS-004",
+          "score": 16.56
+        }
+      ],
+      "quarantined_matches": [
+        "EXP-BAS-001"
+      ]
+    },
+    "cypress-logistics": {
+      "matches": {
+        "EXP-CYP-001": "indicator--feed-001",
+        "EXP-CYP-002": null,
+        "EXP-CYP-003": "indicator--feed-002",
+        "EXP-CYP-004": "indicator--feed-004"
+      },
+      "ordered": [
+        {
+          "id": "EXP-CYP-001",
+          "score": 34.56
+        },
+        {
+          "id": "EXP-CYP-002",
+          "score": 31.2
+        },
+        {
+          "id": "EXP-CYP-003",
+          "score": 20.88
+        },
+        {
+          "id": "EXP-CYP-004",
+          "score": 14.64
+        }
+      ],
+      "quarantined_matches": []
+    }
+  },
+  "total": 8,
+  "version": 1
+}

@@ -1,0 +1,15 @@
+{
+  "name": "exposure-agent-control-plane-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "TypeScript wizard and console for the exposure agent control plane (synthetic data).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2"
+  }
+}
