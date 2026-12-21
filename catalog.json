@@ -5663,5 +5663,10 @@
     "name": "trader-payout-release-incident-desk",
     "tag": "The operating side of a payments back end for funded traders: how a new build reaches payouts without hurting them, what pages someone, and how the incident is closed.",
     "url": "https://trader-payout-release-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "trader-payout-release-incident-desk",
+    "tag": "Payments back end operations in TypeScript, React and PostgreSQL: a canary release gate that rolls itself back, a burn-rate page, an incident runbook and a postmortem over a payout ledger.",
+    "url": "https://trader-payout-release-incident-desk.demo.tanglement.ai"
   }
 ]
