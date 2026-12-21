@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maritime agent: from product idea to general availability</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#1b2430}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}h2{margin-top:28px;border-bottom:2px solid #cfd6de;padding-bottom:4px}
+.card{background:#fff;border:1px solid #cfd6de;border-radius:8px;padding:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e4e8ec;padding:4px 6px;text-align:left;vertical-align:top}
+button{background:#1d5c9c;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px}
+button.alt{background:#5b6672}button.no{background:#a63d32}
+input[type=text]{width:60%;padding:7px;border:1px solid #9aa;border-radius:6px}
+select,input[type=number]{padding:6px;border-radius:6px;border:1px solid #9aa}
+pre{background:#12171d;color:#d6e4f0;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;white-space:pre-wrap}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;background:#e0e5ea}
+.ok{background:#bfe5c8}.denied{background:#f2b8b1}.pending{background:#f7e2a4}.failed{background:#ddd}
+.crit{background:#fff3d6}.bad{color:#a63d32;font-weight:600}.good{color:#1c7a3a;font-weight:600}
+small{color:#555}
+</style></head><body><main id="app">
+<h1>Maritime ops agent: approvals, sign-offs and the road to general availability</h1>
+<p>Crews and shore teams ask in plain words for a record, a report or a change to a maintenance job. The agent works only inside the signed-in person's permissions, and it never writes: a change waits in an approval queue until a person with write rights accepts it. The same tools are served over MCP so a customer's own AI assistant can use them. The data is invented, the clock is fixed at {{ today }}, and no language model is called: the planner is rule-based and the page shows every tool call it makes.</p>
+<p><small>Try this (3 minutes): 1) as Ben press "Which work orders are overdue" and see it refused; 2) switch to Ana, ask the same, then ask her to complete WO-1003 and approve it in step 2; 3) open step 4 and slip the offline-model ticket by 10 days to watch the release gate fail.</small></p>
+
+<h2>1. Ask the agent</h2>
+<div class="card">
+ <label>Signed in as
+  <select v-model="user"><option v-for="u in users" :value="u.id">{{ u.name }}, {{ u.role }}</option></select></label>
+ <label style="margin-left:12px"><input type="checkbox" v-model="offline"> offline model on the vessel server</label>
+ <p><small>Permissions: {{ scopes }}</small></p>
+ <input type="text" v-model="msg" maxlength="300" @keyup.enter="ask">
+ <button @click="ask">Ask</button><br>
+ <button class="alt" v-for="e in examples" @click="msg=e; ask()">{{ e }}</button>
+ <div v-if="reply">
+  <p style="white-space:pre-wrap"><b>Answer</b><br>{{ reply.answer }}</p>
+  <table><thead><tr><th>Tool call</th><th>Arguments</th><th>Result</th></tr></thead><tbody>
+   <tr v-for="s in reply.trace"><td>{{ s.tool }}</td><td><code>{{ JSON.stringify(s.args) }}</code></td><td><span :class="['tag', s.outcome]">{{ s.outcome }}</span></td></tr>
+  </tbody></table>
+  <p><small>Model route: <b>{{ reply.model }}</b> · tokens in {{ reply.tokensIn }} (would be {{ reply.tokensIfAllTools }} with every tool in the prompt) · tokens out {{ reply.tokensOut }} · illustrative cost ${{ reply.costUsd }}<span v-if="reply.cacheHit"> · served from cache</span></small></p>
+ </div>
+</div>
+
+<h2>2. Approval queue</h2>
+<div class="card">
+ <p v-if="!approvals.length"><small>Nothing waiting. Ask Ana to "complete WO-1003".</small></p>
+ <table v-else><thead><tr><th>Id</th><th>Change</th><th>Proposed by</th><th>Status</th><th></th></tr></thead><tbody>
+  <tr v-for="a in approvals"><td>{{ a.id }}</td><td>{{ a.action }} {{ a.workOrderId }}<span v-if="a.newDue"> until {{ a.newDue }}</span></td><td>{{ a.proposer }}</td>
+   <td><span :class="['tag', a.status==='pending'?'pending':a.status==='approved'?'ok':'failed']">{{ a.status }}</span></td>
+   <td><span v-if="a.status==='pending'"><button @click="decide(a.id,'approve')">Approve as {{ user }}</button><button class="no" @click="decide(a.id,'reject')">Reject</button></span></td></tr>
+ </tbody></table>
+ <p v-if="decisionNote"><b>{{ decisionNote }}</b></p>
+ <table><thead><tr><th>Work order</th><th>Vessel</th><th>Equipment</th><th>Job</th><th>Due</th><th>Status</th></tr></thead><tbody>
+  <tr v-for="o in orders"><td>{{ o.id }}</td><td>{{ o.vessel }}</td><td>{{ o.equipment }}</td><td>{{ o.title }}</td><td>{{ o.due }}</td><td>{{ o.status }}</td></tr>
+ </tbody></table>
+ <p><small>Audit trail</small></p><pre>{{ audit.join('\n') || '(empty)' }}</pre>
+ <button class="alt" @click="reset">Reset demo data</button>
+</div>
+
+<h2>3. Same tools over MCP</h2>
+<div class="card">
+ <p>A customer's own AI assistant connects to <code>/mcp</code> and gets the same permission checks. The header picks the signed-in person.</p>
+ <pre>curl -s -X POST {{ origin }}/mcp -H 'X-Demo-User: ben' -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"run_report","arguments":{"kind":"overdue"}}}'</pre>
+ <button class="alt" @click="runMcp">Run it as {{ user }}</button>
+ <pre v-if="mcp">{{ mcp }}</pre>
+</div>
+
+<h2>4. Release board: from product idea to general availability</h2>
+<div class="card">
+ <p>Each product or UX request is broken into estimable tickets with an owner. The plan finds the longest chain of remaining work and the release date it implies. The gate also needs the evaluation suite to pass, and that suite is run live on every page load: {{ evals.length }} cases, {{ evalPass }} pass.</p>
+ <p v-if="rel">Release target <b>{{ rel.target }}</b> · plan ends <b>{{ rel.gaDate }}</b> · slack <b :class="rel.slackDays<0?'bad':'good'">{{ rel.slackDays }} days</b> · gate <b :class="rel.gate.ready?'good':'bad'">{{ rel.gate.ready ? 'ready' : 'blocked' }}</b>
+  <span v-for="r in rel.gate.reasons"> · {{ r }}</span></p>
+ <label>What if ticket <select v-model="slipId"><option v-for="t in (rel?rel.tickets:[])" :value="t.id">{{ t.id }}</option></select> slips by <input type="number" v-model.number="slipDays" min="0" max="60" style="width:70px"> business days</label>
+ <button class="alt" @click="loadRelease">Recalculate</button>
+ <div v-if="rel && rel.signoffs"><b>General-availability sign-off</b> (needs someone with write rights, so try it as Ben, then as Ana):
+  <span v-for="s in rel.signoffs" style="margin-left:10px"><span class="tag" :class="s.signed?'ok':'pending'">{{ s.role }}: {{ s.signed ? 'signed' : 'waiting' }}</span> <button class="alt" v-if="!s.signed" @click="signoff(s.role)">Sign as {{ user }}</button></span>
+  <p v-if="signNote"><small>{{ signNote }}</small></p></div>
+ <table v-if="rel"><thead><tr><th>Ticket</th><th>What</th><th>Owner</th><th>Days</th><th>Needs</th><th>Status</th><th>Done by</th><th>Raised by</th></tr></thead><tbody>
+  <tr v-for="t in rel.tickets" :class="{crit:t.onCriticalPath}"><td>{{ t.id }}</td><td>{{ t.title }}</td><td>{{ t.owner }}</td><td>{{ t.days }}</td><td>{{ t.dependsOn.join(', ') }}</td><td>{{ t.status }}</td><td>{{ t.doneBy }}</td><td>{{ t.source }}</td></tr>
+ </tbody></table>
+ <p v-if="rel"><small>Highlighted rows are the critical path: {{ rel.criticalPath.join(' → ') }}. Weekends are skipped, holidays are not modelled.</small></p>
+ <table><thead><tr><th>Eval case</th><th>Who</th><th>Ask</th><th>Expected</th><th>Got</th></tr></thead><tbody>
+  <tr v-for="e in evals" :class="{crit:!e.pass}"><td>{{ e.name }}</td><td>{{ e.user }}</td><td>{{ e.message }}</td><td>{{ e.expected }}</td><td>{{ e.actual }} {{ e.pass ? '✓' : '✗' }}</td></tr>
+ </tbody></table>
+</div>
+<h2>5. Stored in PostgreSQL</h2>
+<div class="card"><p>Every audit line is written to a <code>audit_log</code> table when a database is configured. This page is running with: <b>{{ database }}</b>. <button class="alt" @click="loadLedger">Read the table</button></p>
+ <pre v-if="ledger">{{ ledger }}</pre></div>
+</main>
+<script src="vue.global.prod.js"></script>
+<script src="app.js"></script>
+</body></html>

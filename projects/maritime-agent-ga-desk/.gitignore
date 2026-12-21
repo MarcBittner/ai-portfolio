@@ -1,0 +1,4 @@
+bin/
+obj/
+web/node_modules/
+src/GaDesk.Api/wwwroot/app.js
