@@ -1,5 +1,7 @@
 # incident-hunt-query-desk
 
+![The guided hunt: five queries over one intrusion](docs/screenshot.png)
+
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
@@ -7,7 +9,7 @@
 
 A response manager has to run a serious intrusion with people whose skills differ. This desk hunts one invented intrusion three ways (KQL, SQL and OSQuery), plans the forensic collection, and checks whether the responders on the roster hold the credentials each step needs.
 
-**Live:** see the link in the application. Every company, host, person and address is invented, and nothing touches a real system.
+**Live:** https://incident-hunt-query-desk-demo.tanglement.ai Every company, host, person and address is invented, and nothing touches a real system.
 
 ## Try this (about three minutes)
 
