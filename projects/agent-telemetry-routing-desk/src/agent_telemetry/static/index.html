@@ -33,7 +33,7 @@ $('tabs').onclick=e=>{if(e.target.dataset.k)show(e.target.dataset.k)};
 function show(k){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));({trace,routing,cluster,boundary})[k]()}
 async function trace(){
  const runs=await api('/api/runs');
- $('out').innerHTML=`<div class="card"><h2>Agent runs (each has a short-lived identity)</h2><table><tr><th>Run</th><th>Pipeline</th><th>Identity</th><th>Trace</th><th></th></tr>${runs.map(r=>`<tr><td>${r.id}</td><td>${r.pipeline}</td><td><code>${esc(r.identity)}</code></td><td class="${r.complete?'good':'bad'}">${r.complete?'end to end':'broken'}</td><td><button data-r="${r.id}">Open</button></td></tr>`).join('')}</table></div><div id="det"></div>`;
+ $('out').innerHTML=`<div id="det"></div><div class="card"><h2>Agent runs (each has a short-lived identity)</h2><table><tr><th>Run</th><th>Pipeline</th><th>Identity</th><th>Trace</th><th></th></tr>${runs.map(r=>`<tr><td>${r.id}</td><td>${r.pipeline}</td><td><code>${esc(r.identity)}</code></td><td class="${r.complete?'good':'bad'}">${r.complete?'end to end':'broken'}</td><td><button data-r="${r.id}">Open</button></td></tr>`).join('')}</table></div>`;
  $('out').onclick=e=>{if(e.target.dataset.r)open(e.target.dataset.r)};
  open(runs.find(r=>!r.complete).id);
 }
