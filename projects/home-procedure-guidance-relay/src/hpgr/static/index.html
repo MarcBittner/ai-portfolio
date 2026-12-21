@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home procedure guidance relay</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2430}
+header{background:#12324a;color:#fff;padding:14px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1100px;margin:16px auto;padding:0 16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.row{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:16px}button{background:#12324a;color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:2px 4px 2px 0;cursor:pointer}
+button.alt{background:#8a2c2c}button:disabled{opacity:.45}
+input[type=text]{width:62%;padding:6px;border:1px solid #bbb;border-radius:6px}
+#log{font:12px/1.5 ui-monospace,monospace;max-height:300px;overflow:auto;background:#0e1620;color:#cfe3f3;padding:8px;border-radius:6px;white-space:pre-wrap}
+.ok{color:#1b7a3a;font-weight:600}.bad{color:#b02a2a;font-weight:600}.muted{color:#5a6674;font-size:13px}
+#steps li.cur{font-weight:700;color:#12324a}#steps li.done{color:#1b7a3a}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;background:#e3edf5;font-size:12px;margin-right:4px}
+</style></head><body>
+<header><h1>Home procedure guidance relay</h1>
+<p>A clinician guides a patient through a procedure at home, live, across two devices. Every message is signed, role-checked and written to a tamper-evident log. Synthetic data only.</p></header>
+<main>
+<div class="card"><h2>Try this (about 2 minutes)</h2>
+<ol class="muted"><li>Press <b>Run the guided scenario</b>: it opens a session, connects a clinician console and a headset, walks six steps, sends headset telemetry (one reading out of range) and has the headset attempt to send guidance, which is refused.</li>
+<li>Press <b>Verify log</b>: the hash chain checks out. Press <b>Tamper with event 3</b> then <b>Verify log</b> again: the break is found at event 3.</li>
+<li>Press <b>Replay from log</b> to rebuild the session state from the log alone.</li></ol>
+<button id="run">Run the guided scenario</button><button id="verify" disabled>Verify log</button>
+<button id="tamper" class="alt" disabled>Tamper with event 3</button><button id="replay" disabled>Replay from log</button>
+<span id="status" class="muted"></span></div>
+<div class="row">
+<div class="card"><h2>Clinician console</h2><div class="muted">Roster: <span id="roster">-</span></div>
+<ol id="steps"></ol>
+<button id="next" disabled>Send next step</button><br>
+<input type="text" id="gtext" placeholder="Guidance text" value="Slow down, keep the angle steady"><button id="gsend" disabled>Send guidance</button>
+<div id="alerts" class="bad"></div></div>
+<div class="card"><h2>Patient headset</h2><div id="hs" class="muted">Not connected.</div>
+<p><button id="tel" disabled>Send telemetry (in range)</button><button id="telbad" disabled>Send telemetry (angle 72)</button><button id="forge" class="alt" disabled>Headset tries to send guidance</button></p>
+<div id="guid" style="font-size:16px;min-height:44px"></div></div></div>
+<div class="card"><h2>Live event stream <span class="muted">(what the server accepted or refused)</span></h2><div id="log"></div></div>
+<div class="card"><h2>Result</h2><div id="result" class="muted">Nothing checked yet.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let sid,clin,head,STEPS=[],cur=0;
+const log=t=>{const l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
+const api=(p,m='GET')=>fetch(p,{method:m}).then(r=>r.json());
+const wsurl=(t)=>`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws/${sid}?token=${encodeURIComponent(t)}`;
+function drawSteps(){$('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i+1<cur?'done':i+1==cur?'cur':''}">${s}</li>`).join('')}
+function open(role,onmsg){return new Promise(async(res,rej)=>{const t=(await api(`/api/sessions/${sid}/tokens/${role}`,'POST')).token;const w=new WebSocket(wsurl(t));
+ w.onopen=()=>res(w);w.onerror=rej;w.onmessage=e=>onmsg(JSON.parse(e.data),role)})}
+function onmsg(m,role){
+ if(m.type==='presence'){$('roster').textContent=m.roster.join(', ');return}
+ if(m.type==='refused'){log(`[${role}] REFUSED: ${m.reason}`);return}
+ if(m.type==='event'&&role==='clinician'){const e=m.event;log(`#${e.seq} ${e.role}/${e.device} ${e.kind} ${JSON.stringify(e.payload)} ${e.hash.slice(0,10)}`);
+  if(e.kind==='step'){cur=e.payload.n;drawSteps()}
+  if(m.alerts.length)$('alerts').textContent='ALERT: '+m.alerts.join('; ')}
+ if(m.type==='event'&&role==='headset'){const e=m.event;if(e.kind==='guidance')$('guid').textContent='Clinician: '+e.payload.text;
+  if(e.kind==='step')$('guid').textContent='Step '+e.payload.n+': '+STEPS[e.payload.n-1]}}
+const send=(w,o)=>w.send(JSON.stringify(o));const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+$('run').onclick=async()=>{$('run').disabled=true;$('log').textContent='';$('result').textContent='Running...';
+ STEPS=(await api('/api/steps')).steps;cur=0;drawSteps();
+ sid=(await api('/api/sessions','POST')).session;$('status').textContent='session '+sid;
+ clin=await open('clinician',onmsg);head=await open('headset',onmsg);$('hs').textContent='Connected as headset.';
+ for(const b of ['next','gsend','tel','telbad','forge','verify','tamper','replay'])$(b).disabled=false;
+ for(let i=1;i<=STEPS.length;i++){send(clin,{type:'step',n:i});await sleep(150);if(i===3){send(head,{type:'telemetry',angle:44,depth_mm:3,hold_s:0})}
+  if(i===4){send(head,{type:'telemetry',angle:72,depth_mm:3.5,hold_s:0});await sleep(150);send(clin,{type:'guidance',text:'Angle too steep, lower to about 45 degrees'})}
+  if(i===5){send(head,{type:'telemetry',angle:46,depth_mm:4,hold_s:10})}}
+ await sleep(150);send(head,{type:'guidance',text:'forged instruction'});await sleep(200);
+ $('result').textContent='Scenario finished. Press Verify log.';$('run').disabled=false};
+$('next').onclick=()=>{if(cur<STEPS.length)send(clin,{type:'step',n:cur+1})};
+$('gsend').onclick=()=>send(clin,{type:'guidance',text:$('gtext').value});
+$('tel').onclick=()=>send(head,{type:'telemetry',angle:45,depth_mm:3,hold_s:5});
+$('telbad').onclick=()=>send(head,{type:'telemetry',angle:72,depth_mm:3,hold_s:5});
+$('forge').onclick=()=>send(head,{type:'guidance',text:'forged instruction'});
+$('verify').onclick=async()=>{const v=await api(`/api/sessions/${sid}/verify`);
+ $('result').innerHTML=v.ok?`<span class="ok">Chain intact</span>: ${v.events} events, head ${v.head.slice(0,16)}`:`<span class="bad">Chain broken</span> at event ${v.first_bad_seq} of ${v.events}`};
+$('tamper').onclick=async()=>{const r=await api(`/api/sessions/${sid}/demo-tamper/3`,'POST');$('result').textContent=r.changed?'Event 3 rewritten in the database (no re-hash). Press Verify log.':'No event 3 yet.'};
+$('replay').onclick=async()=>{const r=await api(`/api/sessions/${sid}/replay`);const s=r.state;
+ $('result').innerHTML=`Replayed ${r.events} events: step ${s.step}, ${s.guidance} guidance, ${s.telemetry} telemetry (${s.alerts} out of range), ${s.refused} refused. Chain ${r.chain.ok?'<span class="ok">intact</span>':'<span class="bad">broken at '+r.chain.first_bad_seq+'</span>'}`};
+</script></body></html>
