@@ -37,7 +37,10 @@ public sealed class Engine
 
     public Engine(int seedRows = 20000)
     {
-        InitialLoad = Ingest(Seed.Planted.Concat(Seed.Generate(seedRows, 7, "E-")).ToList());
+        var all = Seed.Planted.Concat(Seed.Generate(seedRows, 7, "E-")).ToList();
+        var parts = all.Chunk(MaxBatch).Select(c => Ingest(c)).ToList();
+        InitialLoad = new IngestReport(all.Count, parts.Sum(p => p.Added), 0, 0, new List<Rejected>(),
+            Math.Round(parts.Sum(p => p.ValidateMs), 3), Math.Round(parts.Sum(p => p.NormalizeMs), 3), Math.Round(parts.Sum(p => p.IndexMs), 3));
     }
 
     public int AliveCount => _alive;
