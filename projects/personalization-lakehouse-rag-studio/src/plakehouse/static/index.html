@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personalization on a lakehouse: recommendations with reasons, vector search and a RAG agent</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+.lead{color:#445;margin:0 0 14px}
+section{border:1px solid #d5dbe3;border-radius:8px;padding:12px 14px;margin:12px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2a5bd7}
+input,select{font:inherit;padding:5px 8px;border:1px solid #b8c0cc;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border-bottom:1px solid #e3e7ee;padding:4px 6px;text-align:left;vertical-align:top}
+code,pre{background:#f3f5f8;border-radius:4px;padding:1px 4px;font-size:13px;white-space:pre-wrap}
+.note{color:#556;font-size:13px}.ok{color:#0a7a3d;font-weight:600}.bad{color:#b3261e;font-weight:600}
+</style></head><body>
+<h1>Personalization on a lakehouse</h1>
+<p class="lead">Member activity lands in bronze, is validated into silver, and becomes gold tables with SQL. A hybrid recommender ranks opportunities from those tables and says why. A small agent answers questions by choosing between recommendations, reviewed SQL, and a vector search of the platform playbook. All data is synthetic.</p>
+
+<section><h2>1. Build the lakehouse</h2>
+<button id="b1">Ingest batch 1</button><button id="b2" class="alt">Add batch 2 (incremental)</button>
+<div id="pipe" class="note">Press a button. Broken rows (missing member, unknown opportunity, bad action) go to quarantine; re-sent events are merged, not counted twice.</div></section>
+
+<section><h2>2. Recommendations with reasons</h2>
+<select id="user"><option value="U001">U001 (member with history)</option><option value="U002">U002</option><option value="U041">U041 (new member, no events)</option></select>
+<button id="r1">Hybrid</button><button id="r2" class="alt">Popularity only</button><button id="ev" class="alt">Run offline evaluation</button>
+<div id="rec"></div><div id="evl"></div></section>
+
+<section><h2>3. Ask the lakehouse (reviewed SQL)</h2>
+<div id="qs"></div><div id="sql"></div></section>
+
+<section><h2>4. Vector search over the playbook</h2>
+<input id="sq" size="40" value="what happens for a new member with no events"> <button id="sb">Search</button>
+<div id="srch"></div></section>
+
+<section><h2>5. Ask the agent</h2>
+<input id="aq" size="50" value="How should retrieval chunk documents?"> <button id="ab">Ask</button>
+<p class="note">Try also: “What should U003 look at next?”, “Which opportunities are most popular?”</p>
+<div id="agent"></div></section>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const tbl=(cols,rows)=>'<table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table>';
+async function pipe(n){const d=await fetch('/api/pipeline?batches='+n).then(r=>r.json());
+ $('pipe').innerHTML=tbl(['batch','bronze rows','quarantined','duplicates merged','added to silver','failed rules'],d.batches.map(b=>[b.batch,b.bronze_rows,b.quarantined,b.duplicates_merged,b.silver_added,Object.entries(b.failed_rules).map(e=>e.join(': ')).join(', ')||'none']))
+ +'<p class="note">Tables: '+Object.entries(d.tables).map(e=>e[0]+' '+e[1]).join(' · ')+'</p>';}
+async function rec(mode){const d=await fetch('/api/recommend?user='+$('user').value+'&mode='+mode).then(r=>r.json());
+ $('rec').innerHTML='<p class="note">'+(d.cold_start?'<b>New member: no events, so the list falls back to popularity.</b> ':'History: '+d.history+' opportunities. ')+'Mode: '+d.mode+'</p>'
+ +tbl(['opportunity','score','why'],d.items.map(i=>[i.title,i.score,i.reasons.join('; ')]));}
+async function ev(){const d=await fetch('/api/eval').then(r=>r.json());
+ $('evl').innerHTML='<p>Hit rate at '+d.k+' over '+d.members+' members, last event held out: popularity <b>'+d.hit_rate.popularity+'</b>, hybrid <b>'+d.hit_rate.hybrid+'</b> (<span class="'+(d.lift>0?'ok':'bad')+'">'+(d.lift>0?'+':'')+d.lift+'</span>).</p>';}
+async function sql(q){const d=await fetch('/api/sql?q='+encodeURIComponent(q)).then(r=>r.json());
+ $('sql').innerHTML=d.answered?'<p><code>'+esc(d.sql)+'</code></p>'+tbl(d.columns,d.rows):'<p class="bad">'+esc(d.reason)+'</p>';}
+async function search(){const d=await fetch('/api/search?q='+encodeURIComponent($('sq').value)).then(r=>r.json());
+ $('srch').innerHTML='<p class="note">Index: '+d.index.documents+' passages, '+d.index.dimensions+' dimensions, '+d.index.kind+'. These vectors are lexical, not a neural embedding.</p>'+(d.hits.length?d.hits.map(h=>'<p><b>'+h.rank+'. '+esc(h.title)+'</b> <span class="note">similarity '+h.score+'</span><br>'+esc(h.text)+'</p>').join(''):'<p class="bad">No passage is close enough.</p>');}
+async function agent(){$('agent').innerHTML='<p class="note">Asking...</p>';
+ const d=await fetch('/api/ask?q='+encodeURIComponent($('aq').value),{method:'POST'}).then(r=>r.json());
+ $('agent').innerHTML='<p><b>Tool chosen</b>: '+d.trace.tool+' <code>'+esc(JSON.stringify(d.trace.input))+'</code></p><p><b>Answer</b> ('+(d.answered_by==='model'?'worded by the model, tier '+esc(d.model.tier):'extracted from the tool result; no model text used')+'): '+esc(d.answer)+'</p><p class="note">'+esc(d.model.label||'')+'</p>'
+ +'<details><summary>Tool result</summary><pre>'+esc(JSON.stringify(d.trace.result,null,1))+'</pre></details>';}
+$('b1').onclick=()=>pipe(1);$('b2').onclick=()=>pipe(2);$('r1').onclick=()=>rec('hybrid');$('r2').onclick=()=>rec('popularity');$('ev').onclick=ev;$('sb').onclick=search;$('ab').onclick=agent;
+fetch('/api/questions').then(r=>r.json()).then(qs=>{$('qs').innerHTML=qs.map(q=>'<button class="alt" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'<button class="alt" data-q="hello there">Something unrelated</button>';
+ document.querySelectorAll('#qs button').forEach(b=>b.onclick=()=>sql(b.dataset.q));});
+</script></body></html>
