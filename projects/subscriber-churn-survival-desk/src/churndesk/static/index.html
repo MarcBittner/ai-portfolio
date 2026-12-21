@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Subscriber churn and survival desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f5f2;color:#1d1d1b}
+header{background:#1d3b2f;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;max-width:880px}
+main{max-width:1060px;margin:0 auto;padding:18px 24px 60px}
+section{background:#fff;border:1px solid #ddd9d0;border-radius:8px;padding:16px 20px;margin:16px 0}
+h2{font-size:17px;margin:0 0 4px}.sub{color:#555;margin:0 0 10px}
+button{background:#1d3b2f;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer;margin:2px 6px 2px 0}
+button.alt{background:#8a4b12}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eee}th{color:#555;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8e4d9}
+.persuadable{background:#cfe8d2}.sleeping{background:#f4cdc5}.sure{background:#dfe7f3}.lost{background:#e4e4e4}
+.bad{color:#a02a1b;font-weight:600}.good{color:#1d6b3a;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{border:1px solid #ddd9d0;border-radius:6px;padding:12px;background:#fbfaf7}
+svg{width:100%;height:150px}.small{font-size:12px;color:#555}
+tr.row{cursor:pointer}tr.row:hover{background:#f3f0e8}
+</style></head><body>
+<header><h1>Subscriber churn and survival desk</h1>
+<p>A weekly-box subscription loses customers a few weeks after they start skipping. This desk finds who is leaving, why, who an offer can actually move, and whether the model watching all this is still right. All customers are invented.</p></header>
+<main>
+<section id="s0"><h2>Where customers are heading</h2><p class="sub">Survival curve of 8,000 launch-cohort subscribers and the weekly lifecycle-state transitions the models learn from.</p><div class="grid"><div id="km"></div><div id="mx"></div></div><p class="small" id="mdl"></p></section>
+<section id="s1"><h2>1 · Who is at risk, why, and what to do</h2><p class="sub">Top at-risk subscribers this week. Click a row for the survival curve, the 4-week lifecycle outlook and the reason behind the score.</p>
+<button id="load">Show the 10 most at-risk subscribers</button><div id="risk"></div><div id="detail"></div></section>
+<section id="s2"><h2>2 · Who is worth an offer</h2><p class="sub">Offers were sent to a random half of customers in week 8. Comparing the two halves gives measured uplift, so the desk spends the offer where it changes the outcome, not where customers would stay anyway.</p>
+<button id="upl">Run the incrementality check</button><div id="uplout"></div></section>
+<section id="s3"><h2>3 · Is the model still right?</h2><p class="sub">Inject a delivery-carrier change, watch drift and calibration alarms fire, then retrain. A new model ships only if it beats the live one on held-out customers.</p>
+<button id="mon">Show model health</button><button id="drift" class="alt">A new delivery carrier starts</button><button id="retrain" class="alt">Retrain and gate</button><button id="reset">Back to normal traffic</button><div id="monout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const j=async(u,o)=>(await fetch(u,o)).json();
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})});
+function line(vals,w=420,h=150,label=''){const mx=Math.max(...vals,1e-9),n=vals.length-1;const pts=vals.map((v,i)=>`${30+i*(w-40)/n},${h-20-(v/mx)*(h-34)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#1d3b2f" stroke-width="2.5" points="${pts}"/><text x="30" y="12" font-size="11" fill="#555">${label}</text><text x="30" y="${h-4}" font-size="10" fill="#777">week 0</text><text x="${w-40}" y="${h-4}" font-size="10" fill="#777">week ${n}</text></svg>`}
+(async()=>{let tries=0,o;while(tries++<90){const r=await fetch('/api/overview');if(r.ok){o=await r.json();break}await new Promise(r=>setTimeout(r,1000))}
+if(!o){$('mdl').textContent='The models did not finish training; reload.';return}
+$('km').innerHTML=`<b>Still subscribed, by week</b>${line(o.km,420,150,'Kaplan-Meier survival (median '+o.median_weeks+' weeks)')}`;
+$('mx').innerHTML='<b>Week-to-week lifecycle moves</b><table><tr><th>from \\ to</th>'+o.states.map(s=>`<th>${s}</th>`).join('')+'</tr>'+o.matrix.map((r,i)=>`<tr><th>${o.states[i]}</th>${r.map(v=>`<td>${(v*100).toFixed(0)}%</td>`).join('')}</tr>`).join('')+'</table>';
+$('mdl').textContent=`Live model ${o.model.version}: AUC ${o.model.auc}, Brier ${o.model.brier}, predicted 4-week churn ${o.model.mean_predicted} vs actual ${o.model.mean_actual} on held-out customers.`})();
+const seg=s=>({'persuadable':'persuadable','sleeping dog':'sleeping','sure thing':'sure','lost cause':'lost'}[s]);
+let rows=[];
+$('load').onclick=async()=>{rows=await j('/api/at-risk?limit=10');$('risk').innerHTML='<table><tr><th>Customer</th><th>4-wk churn risk</th><th>Now</th><th>Likely reason</th><th>Uplift of an offer</th><th>Segment</th><th>Action</th></tr>'+rows.map((r,i)=>`<tr class="row" data-i="${i}"><td>${r.id}</td><td>${r.risk_4w}%</td><td>${r.state}</td><td>${r.reason}</td><td>${r.uplift_pp>0?'+':''}${r.uplift_pp} pp</td><td><span class="pill ${seg(r.segment)}">${r.segment}</span></td><td>${r.action}</td></tr>`).join('')+'</table>';
+document.querySelectorAll('tr.row').forEach(t=>t.onclick=()=>show(rows[+t.dataset.i]));show(rows[0])};
+function show(r){$('detail').innerHTML=`<div class="card" style="margin-top:12px"><b>${r.id}</b> · ${r.segment} · offer net value ${r.offer_net_value>=0?'+':''}$${r.offer_net_value} per customer
+<div class="grid"><div>${line(r.survival,420,150,'Chance still subscribed over the next 8 weeks')}<p class="small">Signals this month: ${r.signals.skips_4w} skipped boxes, ${r.signals.late_4w} late deliveries, ${r.signals.support_4w} support contacts, ${(r.signals.repeat_rate*100).toFixed(0)}% repeat meals, ${r.signals.tenure_weeks} weeks tenure.</p></div>
+<div><b>State in 4 weeks</b> (from "${r.state}")<table>${Object.entries(r.state_in_4w).map(([k,v])=>`<tr><td>${k}</td><td>${v}%</td></tr>`).join('')}</table><b>Why they leave</b><table>${Object.entries(r.reason_probability).map(([k,v])=>`<tr><td>${k}</td><td>${v}%</td></tr>`).join('')}</table><p class="small">Churn if left alone: ${r.churn_if_untouched}%</p></div></div></div>`}
+$('upl').onclick=async()=>{const u=await j('/api/uplift');$('uplout').innerHTML=`<table><tr><th>Who gets the offer</th><th>Share offered</th><th>Extra customers kept per 100 offers</th><th>Net $ per offer</th></tr>`+u.policies.map(p=>`<tr><td>${p.targeting}</td><td>${p.offered_pct}%</td><td>${p.extra_retained_per_100_offers}</td><td class="${p.net_dollars_per_offer>0?'good':'bad'}">${p.net_dollars_per_offer>0?'+':''}$${p.net_dollars_per_offer}</td></tr>`).join('')+`</table><p class="sub" style="margin-top:12px">Measured effect of the offer in the random experiment, by true cancel reason (positive = fewer cancellations):</p><table><tr><th>Reason</th><th>Customers</th><th>Effect</th></tr>`+u.by_reason.map(b=>`<tr><td>${b.reason}</td><td>${b.customers}</td><td class="${b.measured_effect_pp>0?'good':'bad'}">${b.measured_effect_pp>0?'+':''}${b.measured_effect_pp} pp</td></tr>`).join('')+`</table><p class="small">An offer costs $${u.offer_cost}; a kept customer is worth $${u.margin} margin. Offers sent to delivery-unhappy customers backfire.</p>`};
+function renderMon(m){const l=m.live;$('monout').innerHTML=`<p><b>Live model ${m.model}</b> on this week's traffic: ${m.live.scenario_label}.</p><table><tr><th>AUC</th><th>Brier</th><th>Predicted 4-wk churn</th><th>Actual</th><th>Status</th></tr><tr><td>${l.auc}</td><td>${l.brier}</td><td>${l.mean_predicted}</td><td>${l.mean_actual}</td><td class="${m.alert?'bad':'good'}">${m.alert?'ALERT: '+(m.alarms.length?'drift on '+m.alarms.join(', '):'')+(m.miscalibrated?' · calibration off':''):'healthy'}</td></tr></table>
+<table style="margin-top:10px"><tr><th>Feature</th><th>PSI vs training</th><th>Status</th></tr>${m.psi.map(p=>`<tr><td>${p.feature}</td><td>${p.psi}</td><td class="${p.status==='drift'?'bad':''}">${p.status}</td></tr>`).join('')}</table>
+<p class="small" style="margin-top:10px"><b>Registry</b></p><table>${m.registry.map(r=>`<tr><td>${r.version}</td><td>${r.event}</td><td>${r.note}</td><td>${r.at}</td></tr>`).join('')}</table>`}
+$('mon').onclick=async()=>renderMon(await j('/api/monitoring'));
+$('drift').onclick=async()=>{$('drift').disabled=true;renderMon(await post('/api/drift',{scenario:'carrier_change'}));$('drift').disabled=false};
+$('reset').onclick=async()=>renderMon(await post('/api/drift',{scenario:'none'}));
+$('retrain').onclick=async()=>{$('retrain').disabled=true;const r=await post('/api/retrain');renderMon(r.monitoring);$('monout').insertAdjacentHTML('afterbegin',`<p class="${r.promoted?'good':'bad'}">${r.promoted?'Promoted':'Rejected'}: candidate Brier ${r.candidate.brier}, AUC ${r.candidate.auc} vs live Brier ${r.incumbent.brier}, AUC ${r.incumbent.auc}.</p>`);$('retrain').disabled=false};
+</script></body></html>
