@@ -5428,5 +5428,10 @@
     "name": "lab-notebook-record-api",
     "tag": "Node.js backend for an electronic lab notebook: versioned entries that refuse lost updates, witness signing, tenant isolation and a hash-chained audit trail, with a built-in test run, security probes and load benchmark.",
     "url": "https://lab-notebook-record-api-demo.tanglement.ai"
+  },
+  {
+    "name": "storefront-graphql-slo-lab",
+    "tag": "A retail storefront GraphQL layer over six upstream services: self-service returns and order changes, a model-built shopping list and a Pro account dashboard, with SLOs, error budget, circuit breakers, burn-rate alerts, phased feature rollouts and fault injection you can run.",
+    "url": "https://storefront-graphql-slo-lab-demo.tanglement.ai"
   }
 ]

@@ -2,9 +2,11 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+![Reliability tab after an orders-service outage: error budget spent, fast-burn page firing, breaker and structured logs](docs/screenshot.png)
+
 A retail storefront back end in miniature. One GraphQL schema sits in front of six upstream services (orders, catalog, returns policy, inventory, shopping lists, Pro accounts) and serves four customer experiences: self-service returns and order changes, shopping lists with a model-built starter list, and a Pro account dashboard. The point is how it behaves when things go wrong: you can break any upstream service and watch the service level objective, the error budget, the circuit breakers and the alerts react.
 
-**Live demo:** see the link in the repository catalog · synthetic orders, products and accounts.
+**Live demo:** https://storefront-graphql-slo-lab-demo.tanglement.ai · synthetic orders, products and accounts.
 
 ## Try it in three minutes
 
