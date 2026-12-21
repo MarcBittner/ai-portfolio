@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integration go-live desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:#555;margin:0 0 14px}
+section{border:1px solid #d0d7de;border-radius:8px;padding:12px 14px;margin:12px 0}
+select,button,textarea{font:inherit;padding:5px 8px;margin:2px 4px 2px 0}
+button{background:#0b5fff;color:#fff;border:0;border-radius:6px;cursor:pointer}
+button.alt{background:#eef1f5;color:#1b1f24;border:1px solid #c5ccd3}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eceff2;padding:3px 6px;text-align:left}
+.ok{color:#116329;font-weight:600}.bad{color:#a40e26;font-weight:600}.mut{color:#666}
+.verdict{font-size:22px;font-weight:700;padding:6px 0}
+pre{background:#f6f8fa;padding:8px;border-radius:6px;overflow:auto;font-size:12px;max-height:180px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:260px}
+</style></head><body>
+<h1>Integration go-live desk</h1>
+<p class="sub">Take a customer from technical handoff to a go or no-go for production: order events flow from the OMS webhook through middleware into the ERP and TMS, and identity is checked before cutover. Try it in order, 1 to 4.</p>
+
+<section><h2>1. Handoff</h2>
+Customer <select id="customer"></select> <button id="b-handoff">Read the handoff</button>
+<div id="handoff" class="mut"></div></section>
+
+<section><h2>2. Run the integration</h2>
+Scenario <select id="scenario"></select>
+Middleware <select id="policy"></select>
+<button id="b-run">Run 10 orders</button>
+<div class="mut" id="scn"></div><div id="run"></div></section>
+
+<section><h2>3. Check identity</h2>
+Case <select id="idp"></select> <button id="b-idp">Check</button>
+<div id="idpout"></div>
+<h2 style="margin-top:12px">Webhook receiver and GraphQL connector</h2>
+<button class="alt" id="b-wh-ok">Send signed webhook</button><button class="alt" id="b-wh-bad">Send tampered webhook</button>
+<span id="whout" class="mut"></span>
+<div><textarea id="gq" rows="3" cols="46">{ orders(first: 3) { id sku qty total } }</textarea>
+<button class="alt" id="b-gq">Run GraphQL</button></div><pre id="gqout">Storefront connector answer appears here.</pre></section>
+
+<section><h2>4. Go-live gate</h2>
+<button id="b-gate">Decide with the choices above</button>
+<div id="gate"></div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let cat;
+const fill=(id,o)=>$(id).innerHTML=Object.entries(o).map(([k,v])=>`<option value="${k}">${esc(typeof v==='string'?v:v.name||k)}</option>`).join('');
+function runTable(r){
+  const c=r.reconciliation;
+  return `<p>Orders in ERP <b>${c.orders_in_erp}/${c.orders_expected}</b> · shipments in TMS <b>${c.shipments_in_tms}/${c.shipments_expected}</b> · duplicate orders <b>${c.duplicate_orders_in_erp}</b> · dead-lettered <b>${c.dead_lettered}</b> · ERP calls ${r.erp_calls} · waited ${r.virtual_wait_ms} ms for backoff · <span class="${c.balanced?'ok':'bad'}">${c.balanced?'balanced':'not balanced'}</span></p>`+
+  `<table><tr><th>Event</th><th>Order</th><th>Type</th><th>Outcome</th><th>Detail</th></tr>`+
+  r.log.filter(l=>l.outcome!=='delivered'||l.attempts>1).map(l=>`<tr><td>${l.event}</td><td>${l.order}</td><td>${l.type}</td><td class="${l.outcome==='delivered'?'ok':'bad'}">${l.outcome}${l.attempts>1?' after '+l.attempts+' attempts':''}</td><td>${esc(l.detail)}</td></tr>`).join('')+`</table>`+
+  (r.log.every(l=>l.outcome==='delivered'&&l.attempts===1)?'<p class="mut">Every event delivered on the first attempt.</p>':'');
+}
+function idpTable(i){return `<p><b>${esc(i.label)}</b> (${i.kind}) <span class="${i.ok?'ok':'bad'}">${i.ok?'passes':'fails'}</span></p><table>`+i.checks.map(c=>`<tr><td>${esc(c.check)}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'ok':'fail'}</td></tr>`).join('')+'</table>'}
+async function init(){
+  cat=await (await fetch('/api/catalog')).json();
+  fill('customer',cat.customers);fill('scenario',cat.scenarios);fill('policy',cat.policies);fill('idp',cat.idp);
+  $('scenario').innerHTML=Object.keys(cat.scenarios).map(k=>`<option value="${k}">${k}</option>`).join('');
+  $('policy').value='hardened';$('scenario').value='duplicates';$('customer').value='distributor';
+  const show=()=>$('scn').textContent=cat.scenarios[$('scenario').value]+' '+cat.policies[$('policy').value];
+  $('scenario').onchange=show;$('policy').onchange=show;show();
+}
+$('b-handoff').onclick=async()=>{const p=await (await fetch('/api/handoff/'+$('customer').value)).json();
+  $('handoff').innerHTML=`<p><b>${esc(p.customer)}</b> · ${esc(p.go_live)}</p><div class="row"><div><b>Received at handoff</b><ul>${p.handoff.map(h=>`<li>${esc(h)}</li>`).join('')}</ul><b>Risks</b><ul>${p.risks.map(h=>`<li>${esc(h)}</li>`).join('')||'<li>None recorded</li>'}</ul></div><div><b>Integrations</b><table>${p.integrations.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.proto}</td><td>${esc(i.role)}</td></tr>`).join('')}</table></div><div><b>Phases and exit criteria</b><ol>${p.phases.map(h=>`<li>${esc(h.phase)}: ${esc(h.exit)}</li>`).join('')}</ol></div></div>`};
+$('b-run').onclick=async()=>{$('run').innerHTML=runTable(await post('/api/run',{scenario:$('scenario').value,policy:$('policy').value}))};
+$('b-idp').onclick=async()=>{const g=await post('/api/gate',{customer:$('customer').value,scenario:'clean',policy:'hardened',idp:$('idp').value});$('idpout').innerHTML=idpTable(g.identity)};
+const wh=async bad=>{const s=await (await fetch('/api/webhook/sample')).json();
+  const r=await fetch('/api/webhook',{method:'POST',headers:{'content-type':'application/json','x-signature':bad?'0'.repeat(64):s.signature},body:JSON.stringify(s.event)});
+  $('whout').textContent=` ${r.status} ${r.status===200?'accepted':'rejected: signature mismatch'}`};
+$('b-wh-ok').onclick=()=>wh(false);$('b-wh-bad').onclick=()=>wh(true);
+$('b-gq').onclick=async()=>{$('gqout').textContent=JSON.stringify(await post('/api/graphql',{query:$('gq').value}),null,1)};
+$('b-gate').onclick=async()=>{const g=await post('/api/gate',{customer:$('customer').value,scenario:$('scenario').value,policy:$('policy').value,idp:$('idp').value});
+  $('gate').innerHTML=`<div class="verdict ${g.decision==='GO'?'ok':'bad'}">${g.decision}</div><table>`+g.items.map(i=>`<tr><td>${esc(i.item)}</td><td class="${i.ok?'ok':'bad'}">${i.ok?'ok':'blocked'}</td><td>${esc(i.why)}</td></tr>`).join('')+'</table>'+
+  (g.blockers.length?`<p><b>Next actions</b></p><ul>${g.blockers.map(b=>`<li>${esc(b.item)}: ${esc(b.owner)}</li>`).join('')}</ul>`:'<p>All gates pass. Start cutover and two weeks of hypercare.</p>')};
+init();
+</script></body></html>
