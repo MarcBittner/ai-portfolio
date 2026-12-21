@@ -1092,5 +1092,6 @@
  "bilingual-agent-eval-desk": "https://bilingual-agent-eval-desk.demo.tanglement.ai",
  "inspection-approval-call-desk": "https://inspection-approval-call-desk.demo.tanglement.ai",
  "poc-scoping-desk": "https://poc-scoping-desk.demo.tanglement.ai",
- "post-training-run-orchestrator": "https://post-training-run-orchestrator.demo.tanglement.ai"
+ "post-training-run-orchestrator": "https://post-training-run-orchestrator.demo.tanglement.ai",
+ "design-doc-pr-review-desk": "https://design-doc-pr-review-desk-demo.tanglement.ai"
 }
