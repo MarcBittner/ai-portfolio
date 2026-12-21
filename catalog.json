@@ -5488,5 +5488,10 @@
     "name": "release-pipeline-workbench",
     "tag": "A workbench for the team that runs the delivery system other engineers ship through. It does three jobs: it shows where a CI/CD pipeline spends its time and what each change would save, it runs releases on a durable workflow engine that survives a dead worker, and it gives an engineer one page to start a release, approve it, and watch every zone roll out or roll back.",
     "url": "https://release-pipeline-workbench.demo.tanglement.ai"
+  },
+  {
+    "name": "consent-agent-gateway-desk",
+    "tag": "A consent platform exposed to AI agents: per-agent tokens and scopes, safety-annotated MCP tools, a GPC publish gate with rollback, and the Claude Code context, skill and hook a team shares. Ruby on Rails.",
+    "url": "https://consent-agent-gateway-desk.demo.tanglement.ai"
   }
 ]
