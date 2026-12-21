@@ -5353,5 +5353,10 @@
     "name": "vendor-integration-hub",
     "tag": "Five outside identity and risk vendors (registry, ID scan, sanctions, device fraud, bank data) behind one versioned API in TypeScript: contract-tested adapters, v1 and v2, API keys, rate limits, idempotency, retries with backoff, dead letters with replay, circuit breakers and backpressure.",
     "url": "https://vendor-integration-hub-demo.tanglement.ai"
+  },
+  {
+    "name": "design-doc-pr-review-desk",
+    "tag": "Review each pull request next to the design doc it implements: risky lines are outlined with the reason, so junior engineers learn from every comment.",
+    "url": "https://design-doc-pr-review-desk-demo.tanglement.ai"
   }
 ]
