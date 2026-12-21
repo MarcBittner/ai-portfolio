@@ -4,7 +4,7 @@
 
 A small backend where ad inventory can be bought by a person or by an AI agent, and a booking is safe either way. The same transaction core sits behind a versioned REST API (v1 and v2), an MCP server and an A2A endpoint, with scoped keys, rate limits and a live event stream. Written in TypeScript on Node with no runtime dependencies.
 
-**Live:** https://agent-media-deal-gateway-demo.tanglement.ai. Every publisher, placement, price and key is synthetic.
+**Live:** https://agent-media-deal-gateway.demo.tanglement.ai. Every publisher, placement, price and key is synthetic.
 
 ## Try it in three minutes
 
