@@ -120,3 +120,90 @@ describe("advance one day", () => {
     expect(await decide(vid, day, item.record_id, "a0001-not-a-candidate")).not.toBeNull();
   });
 });
+
+import { createList, listViews, markSeen, saveNote } from "../lib/lists";
+import { teamFits, teamNeeds } from "../lib/teams";
+import { insights } from "../lib/insights";
+import { coverage, feedSummary, providerCompare, rejectReasons } from "../lib/pipelineq";
+import { POSITIONS } from "../lib/domain";
+
+describe("smart lists", () => {
+  it("shows who joined and who left after the day advances, and clears on mark seen", async () => {
+    const vid = randomUUID();
+    await ensureVisitor(vid);
+    expect(await createList(vid, 1, "portal football", { sport: "Football", status: "portal" })).toBeNull();
+    expect(await createList(vid, 1, "bad", { sport: "Football", salary: "9" })).toMatch(/not accepted/);
+    expect(await createList(vid, 1, "empty", {})).toMatch(/at least one filter/);
+    const before = (await listViews(vid, 1))[0];
+    expect(before.joined.length).toBe(0);
+    expect(before.left.length).toBe(0);
+    const later = (await listViews(vid, 20))[0];
+    expect(later.joined.length).toBeGreaterThan(0);
+    expect(later.left.length).toBeGreaterThan(0);
+    expect(later.total).toBeGreaterThan(0);
+    await markSeen(vid, 20, later.id);
+    const cleared = (await listViews(vid, 20))[0];
+    expect(cleared.joined.length + cleared.left.length).toBe(0);
+  });
+
+  it("keeps notes per visitor and rejects unknown statuses", async () => {
+    const a = randomUUID(), b = randomUUID();
+    await ensureVisitor(a);
+    await ensureVisitor(b);
+    expect(await saveNote(a, "a0005", "offered", "film on Tuesday")).toBeNull();
+    expect(await saveNote(a, "a0005", "signed", "")).toBe("unknown status");
+    expect(await saveNote(a, "zzzz", "", "x")).toBe("unknown athlete");
+    expect((await q("SELECT 1 FROM notes WHERE visitor = $1", [b])).length).toBe(0);
+  });
+});
+
+describe("team needs", () => {
+  it("computes open slots from the roster and offers only fitting portal athletes", async () => {
+    const vid = randomUUID();
+    await ensureVisitor(vid);
+    const needs = await teamNeeds(vid, 30, "s3");
+    expect(needs.length).toBe(Object.values(POSITIONS).flat().length);
+    for (const n of needs) expect(n.open).toBe(Math.max(0, n.target - n.returning));
+    expect(needs.some((n) => n.open > 0)).toBe(true);
+    const fits = await teamFits(vid, 30, "s3", "Football", needs);
+    expect(fits.length).toBeGreaterThan(0);
+    for (const f of fits) {
+      expect(f.athlete.status).toBe("portal");
+      expect(f.athlete.sport).toBe("Football");
+      expect(f.need.position).toBe(f.athlete.position);
+      expect(f.need.open).toBeGreaterThan(0);
+      expect(f.athlete.elig_left).toBeGreaterThanOrEqual(1);
+      expect(f.reason).toContain("open");
+    }
+  });
+});
+
+describe("insights and pipeline", () => {
+  it("move with the day and agree with each other", async () => {
+    const vid = randomUUID();
+    await ensureVisitor(vid);
+    const a = await insights(vid, 1);
+    const b = await insights(vid, 30);
+    expect(b.totals.entered).toBeGreaterThan(a.totals.entered);
+    expect(b.totals.committed).toBeGreaterThan(a.totals.committed);
+    expect(b.conf.reduce((n, c) => n + c.arrived, 0)).toBe(b.totals.committed);
+    expect(b.teams.reduce((n, t) => n + t.arrivals, 0)).toBe(b.totals.committed);
+    expect(b.ttc.n).toBe(b.totals.committed);
+  });
+
+  it("counts rejects, lag and coverage from the stored rows, and compares a provider", async () => {
+    const vid = randomUUID();
+    await ensureVisitor(vid);
+    const sum = await feedSummary(15);
+    expect(sum.map((s) => s.feed)).toEqual(["portal", "juco", "hs", "roster"]);
+    for (const s of sum) expect(s.rejected).toBeGreaterThan(0);
+    const reasons = await rejectReasons(15);
+    expect(reasons.reduce((n, r) => n + r.n, 0)).toBe(sum.reduce((n, s) => n + s.rejected, 0));
+    const cov = await coverage(15);
+    expect(cov.find((c) => c.feed === "roster")!.pct.first).toBe(100);
+    const p = await providerCompare(vid, 15);
+    expect(p.matched + p.adds).toBe(p.total);
+    expect(p.adds).toBeGreaterThan(0);
+    expect(p.dis_height + p.dis_position + p.dis_agent).toBeGreaterThan(0);
+  });
+});
