@@ -5453,5 +5453,10 @@
     "name": "soil-survey-data-ops",
     "tag": "A small field-data system shown the way a team owns a production service: the application, the pipeline and monitoring around it, and an AI reviewer for the changes that ship it.",
     "url": "https://soil-survey-data-ops.demo.tanglement.ai"
+  },
+  {
+    "name": "growth-reporting-hub",
+    "tag": "A multi-tenant growth-marketing hub: client-scoped spend and subscription reports with a month-end projection and read-only share links, a creative library with resumable large-file upload and team-folder sync, and monitored data feeds with retry history.",
+    "url": "https://growth-reporting-hub-demo.tanglement.ai"
   }
 ]
