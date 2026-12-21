@@ -53,6 +53,8 @@ def merge(fid: str):
         raise HTTPException(404, "unknown finding") from None
     except PermissionError as e:
         raise HTTPException(403, str(e)) from None
+    except ValueError as e:
+        raise HTTPException(409, str(e)) from None
 
 
 @app.post("/api/reset")

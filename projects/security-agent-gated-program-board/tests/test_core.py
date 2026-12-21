@@ -68,3 +68,10 @@ def test_api_flow_and_gate():
     assert c.post("/api/findings/F-109/decision", json={"approve": True}).json()["state"] == "merged"
     assert c.post("/api/findings/NOPE/decision", json={"approve": True}).status_code == 404
     assert severity({"exploitable": True, "phi": True, "real": True}) == "critical"
+
+
+def test_force_merge_on_merged_finding_is_a_conflict_not_a_gate_refusal():
+    c.post("/api/reset")
+    c.post("/api/triage")
+    c.post("/api/findings/F-101/decision", json={"approve": True})
+    assert c.post("/api/findings/F-101/merge").status_code == 409

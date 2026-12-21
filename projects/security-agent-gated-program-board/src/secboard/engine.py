@@ -73,6 +73,8 @@ class Board:
     def merge_without_approval(self, fid: str) -> None:
         with self.lock:
             f = self._find(fid)
+            if f["state"] == "merged":
+                raise ValueError(f"{fid} is already merged")
             raise PermissionError(f"{fid}: no approval recorded; merge gate refuses ({f['state']})")
 
     def metrics(self) -> dict:
