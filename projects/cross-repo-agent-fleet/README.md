@@ -4,6 +4,8 @@
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
 
+![page](docs/screenshot.png)
+
 A B2B platform for the materials industry is several applications on one cloud backbone: a Python SDK, a FastAPI service, a React/TypeScript front end and the infrastructure that runs them. One product change (here, a supplier lot number on every order) has to land in all four, correctly, at the same time. This demo does that with a fleet of agents: it splits the change into tasks that own different files, runs one agent per task in its own git worktree, has three reviewers try to refute the result, reconciles the branches, and only then moves `main`. A second panel stands up a new region for a tenant, migrates its data across regions and proves each step by reading it back.
 
 **Live:** https://cross-repo-agent-fleet-demo.tanglement.ai · everything is synthetic; the four repositories are created fresh for every run and deleted after it.
