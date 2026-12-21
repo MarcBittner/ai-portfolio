@@ -5368,5 +5368,10 @@
     "name": "mesh-fleet-console-go",
     "tag": "A small mesh-networking control plane: a versioned Go REST API for peers, links and routes with idempotent writes, the customer console built on it, and a planner that turns a product requirement into an API, console and test checklist.",
     "url": "https://mesh-fleet-console-go-demo.tanglement.ai"
+  },
+  {
+    "name": "lab-claim-validation-desk",
+    "tag": "A laboratory claim line is about to be submitted by an AI agent. Code checks units, fee schedule, diagnosis, prior authorization, duplicate submission and filing deadline; a model proposes the fix, a person approves, and an evaluation scores each rule.",
+    "url": "https://lab-claim-validation-desk-demo.tanglement.ai"
   }
 ]

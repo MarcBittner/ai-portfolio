@@ -2,7 +2,7 @@
 
 A laboratory test has been billed and an AI agent is about to submit the claim line to the payer. This tool takes the line, finds what the agent may not do, has a model propose the correction, and lets code check units, amount, diagnosis, prior authorization, duplicate submission and the filing deadline before anything goes out. Claims and numbers are invented.
 
-Live: https://lab-claim-validation-desk.demo.tanglement.ai
+Live: https://lab-claim-validation-desk-demo.tanglement.ai
 
 ## Try it (about three minutes)
 
