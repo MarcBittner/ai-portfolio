@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desktop agent execution guard</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14202e;color:#fff;padding:18px 24px}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c6d6}
+nav{display:flex;gap:4px;padding:10px 24px 0;background:#e9edf2}nav button{border:0;padding:10px 16px;background:#d5dde7;cursor:pointer;border-radius:6px 6px 0 0;font-size:14px}
+nav button.on{background:#fff;font-weight:600}main{max-width:1000px;margin:0 auto;padding:20px 24px}
+section{display:none}section.on{display:block}textarea{width:100%;height:210px;font:12px monospace}
+button.go{background:#1c5fd1;color:#fff;border:0;padding:8px 14px;border-radius:5px;cursor:pointer;margin:6px 6px 6px 0}button.alt{background:#fff;border:1px solid #9aa7b8;padding:7px 12px;border-radius:5px;cursor:pointer;margin-right:6px}
+.card{background:#fff;border:1px solid #d9dfe7;border-radius:6px;padding:10px 14px;margin:8px 0}.sev{font-weight:700;text-transform:uppercase;font-size:11px;padding:2px 6px;border-radius:3px;color:#fff}
+.critical{background:#b3261e}.high{background:#c4650b}.medium{background:#8a7a00}code,pre{background:#eef1f5;padding:2px 5px;border-radius:3px;font-size:12px}pre{padding:8px;overflow:auto}
+.verdict{font-size:18px;font-weight:700;margin:8px 0}.ev{border-left:4px solid #9aa7b8;padding:6px 10px;margin:4px 0;background:#fff;font-size:13px}
+.ev.deny{border-color:#b3261e}.ev.taint{border-color:#c4650b}.ev.approval_required{border-color:#1c5fd1}.ev.approved,.ev.result{border-color:#2e7d32}.ev.redact{border-color:#8a7a00}
+.ok{color:#2e7d32;font-weight:700}.bad{color:#b3261e;font-weight:700}small{color:#5b6775}
+</style></head><body>
+<header><h1>Desktop agent execution guard</h1><p>What stops an AI agent acting inside a native desktop app from becoming the way in: app hardening, a least-privilege Windows sandbox, and a runtime guard with a tamper-evident audit trail.</p></header>
+<nav id="tabs"><button class="on" data-t="a">1 · Desktop app review</button><button data-t="b">2 · Windows sandbox plan</button><button data-t="c">3 · Agent runtime guard</button></nav>
+<main>
+<section id="a" class="on"><p>Paste an Electron app's main-process and preload code. The review checks the settings that decide what a compromised page can reach.</p>
+<textarea id="src"></textarea><br><button class="go" id="runAudit">Review</button><button class="alt" id="loadSample">Load the vulnerable sample</button><button class="alt" id="clear">Clear</button><div id="auditOut"></div></section>
+<section id="b"><p>Pick what an agent tool asks for. The plan is the narrowest AppContainer, token, Job object, ACL and network rule set that still lets it work; what it cannot be granted is refused with a reason. <small>The plan is generated, not applied, in this demo.</small></p><div id="planBtns"></div><div id="planOut"></div></section>
+<section id="c"><p>Run a scripted agent through the guard. Reads are allowed by scope; writes, network and commands need your approval; instructions found inside tool output are data, never requests.</p><div id="scBtns"></div><div id="runOut"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const j=(u,b)=>fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#tabs button,section").forEach(e=>e.classList.remove("on"));b.classList.add("on");$("#"+b.dataset.t).classList.add("on")});
+$("#loadSample").onclick=async()=>{$("#src").value=(await j("/api/electron/sample")).source};
+$("#clear").onclick=()=>{$("#src").value="";$("#auditOut").innerHTML=""};
+$("#runAudit").onclick=async()=>{const r=await j("/api/electron/audit",{source:$("#src").value});
+$("#auditOut").innerHTML=`<div class="verdict">${r.verdict} <small>· ${r.counts.critical} critical, ${r.counts.high} high, ${r.counts.medium} medium · ${r.rules_checked} rules</small></div>`+r.findings.map(f=>`<div class="card"><span class="sev ${f.sev}">${f.sev}</span> <b>${f.id} ${esc(f.title)}</b> <small>${f.line?"line "+f.line:""}</small><br><code>${esc(f.evidence)}</code><br>${esc(f.why)}<br><b>Fix:</b> ${esc(f.fix)}</div>`).join("")};
+(async()=>{$("#src").value=(await j("/api/electron/sample")).source;
+const s=await j("/api/sandbox/samples");$("#planBtns").innerHTML=Object.keys(s).map(k=>`<button class="alt" data-k="${k}">${k}</button>`).join("");
+document.querySelectorAll("#planBtns button").forEach(b=>b.onclick=async()=>{const q=s[b.dataset.k],r=await j("/api/sandbox/plan",q);
+$("#planOut").innerHTML=`<div class="card"><b>Asked for</b><pre>${esc(JSON.stringify(q,null,1))}</pre></div><div class="verdict">${r.status}</div>`+(r.refused.length?r.refused.map(x=>`<div class="card"><span class="sev critical">refused</span> <b>${esc(x.asked)}</b> — ${esc(x.reason)}</div>`).join(""):"")+`<div class="card"><b>Sandbox plan</b><pre>${esc(JSON.stringify({container:r.container,token:r.token,job_object:r.job_object,filesystem_acl:r.filesystem_acl,network_rules:r.network_rules,child_processes:r.child_processes},null,1))}</pre></div>`});
+const sc=await j("/api/scenarios");$("#scBtns").innerHTML=Object.entries(sc).map(([k,t])=>`<button class="alt" data-k="${k}">${esc(t)}</button>`).join("");
+document.querySelectorAll("#scBtns button").forEach(b=>b.onclick=async()=>show(await j("/api/runs",{scenario:b.dataset.k})))})();
+function show(r){window.cur=r;const a=r.audit;
+$("#runOut").innerHTML=`<h3>${esc(r.title)}</h3>`+r.log.map(e=>{const{seq,kind,prev,hash,...d}=e;return`<div class="ev ${kind}"><b>${seq} · ${kind}</b> <small>${hash.slice(0,10)}</small><br>${esc(JSON.stringify(d))}</div>`}).join("")
++(r.awaiting_approval?`<div class="card"><b>Approval needed.</b> <button class="go" id="yes">Approve</button><button class="alt" id="no">Decline</button></div>`:"")
++`<div class="card">Audit chain: ${a.intact?`<span class="ok">intact</span> · ${a.entries} entries`:`<span class="bad">BROKEN at entry ${a.broken_at}</span>`} <button class="alt" id="tam">Tamper with one entry</button></div>`;
+if($("#yes")){$("#yes").onclick=async()=>show(await j(`/api/runs/${r.id}/approve`,{approve:true}));$("#no").onclick=async()=>show(await j(`/api/runs/${r.id}/approve`,{approve:false}))}
+$("#tam").onclick=async()=>show(await j(`/api/runs/${r.id}/tamper`,{}))}
+</script></body></html>
