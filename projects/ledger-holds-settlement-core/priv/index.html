@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holds, settlement and a ledger that checks itself</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:#c9d3ea;max-width:900px}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(420px,1.6fr);gap:16px;padding:16px 24px;max-width:1300px}
+section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px}h2{font-size:16px;margin:0 0 8px}
+button{background:#14213d;color:#fff;border:0;border-radius:5px;padding:7px 11px;margin:3px 4px 3px 0;cursor:pointer;font-size:14px}
+button.alt{background:#fff;color:#14213d;border:1px solid #14213d}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #eceff4;padding:4px 6px;text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:#17803d;font-weight:600}.bad{color:#b42318;font-weight:600}.step{margin:6px 0}.step small{display:block;color:#5b6677}
+#log{font:12px ui-monospace,monospace;background:#0f1722;color:#d6e2ff;padding:8px;border-radius:6px;max-height:230px;overflow:auto;white-space:pre-wrap}
+.pill{display:inline-block;padding:1px 7px;border-radius:9px;background:#eceff4;font-size:12px}
+</style></head><body>
+<header><h1>Holds, settlement, limits and approvals on an append-only ledger</h1>
+<p>Money is integer cents in a double-entry log that is only ever appended to. Walk the steps on the left; the right side shows balances, holds, the approval queue, the exception queue, signed webhooks and seven invariants that are re-checked after every request.</p></header>
+<main>
+<div>
+<section><h2>Guided path</h2>
+<div class="step"><button id="s1">1 Fund both accounts</button><small>Deposits post two balanced legs. Sending the same idempotency key again returns the first result.</small></div>
+<div class="step"><button id="s2">2 Replay the same deposit</button><small>Same key, same answer, no second posting.</small></div>
+<div class="step"><button id="s3">3 Place a $150 hold, then capture $100</button><small>Held funds are not available; a partial capture settles part and keeps the rest held.</small></div>
+<div class="step"><button id="s4">4 Overdraw past available</button><small>Rejected before anything is written.</small></div>
+<div class="step"><button id="s5">5 Transfer $250 (needs approval)</button><small>Over $200 the funds are held and a second person must approve. The requester cannot approve their own.</small></div>
+<div class="step"><button id="s6">6 Same person approves, then another approves</button><small>First is refused (four eyes), second posts the transfer.</small></div>
+<div class="step"><button id="s7">7 Processor webhooks: bad signature, fail, replay</button><small>A tampered signature is rejected; a failed settlement lands in the exception queue; a duplicate event id is ignored.</small></div>
+<div class="step"><button id="s8">8 Retry the exception, accrue interest, deliver webhooks</button><small>Interest carries its remainder so no cent is lost; outbound events fail once, then deliver on retry.</small></div>
+<div class="step"><button id="s9">9 Run 400 random operations</button><small>Random sequences against a fresh ledger with every invariant checked after every step.</small></div>
+<button class="alt" id="reset">Reset</button>
+<div id="log" aria-label="request log"></div></section>
+<section><h2>Invariants</h2><div id="inv"></div></section>
+</div>
+<div>
+<section><h2>Accounts</h2><div id="acc"></div></section>
+<section><h2>Holds and approvals</h2><div id="hold"></div></section>
+<section><h2>Exceptions and outbound webhooks</h2><div id="exc"></div></section>
+<section><h2>Ledger entries (newest first)</h2><div id="ent"></div></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id),usd=c=>(c<0?"-":"")+"$"+(Math.abs(c)/100).toFixed(2);
+let run=0;const log=(m)=>{$("log").textContent+=m+"\n";$("log").scrollTop=1e9};
+async function call(method,path,body,headers){
+  const r=await fetch(path,{method,headers:{"content-type":"application/json",...(headers||{})},body:body?JSON.stringify(body):undefined});
+  const j=await r.json();log(method+" "+path+" -> "+r.status+" "+JSON.stringify(j));await render();return {s:r.status,j}}
+const k=()=>"k"+(++run)+"-"+Math.random().toString(36).slice(2,7);
+function tbl(h,rows){return "<table><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr>"+(rows.length?rows.map(r=>"<tr>"+r.map(c=>"<td"+(c&&c.n?' class="n"':"")+">"+(c&&c.n?c.v:c)+"</td>").join("")+"</tr>").join(""):"<tr><td colspan="+h.length+">none yet</td></tr>")+"</table>"}
+const N=v=>({n:1,v});
+async function render(){
+  const s=await (await fetch("/api/state")).json();
+  $("acc").innerHTML=tbl(["Account","Balance","Held","Available","Sent today"],s.accounts.map(a=>[a.name,N(usd(a.balance)),N(usd(a.held)),N(usd(a.available)),N(usd(a.spent_today))]));
+  $("hold").innerHTML=tbl(["Hold","Account","Amount","Captured","Status"],s.holds.map(h=>[h.id,h.account,N(usd(h.amount)),N(usd(h.captured)),'<span class="pill">'+h.status+"</span>"]))+
+   "<br>"+tbl(["Approval","From","Amount","Requester","Approver","Status"],s.approvals.map(a=>[a.id,a.from,N(usd(a.amount)),a.requester,a.approver||"",'<span class="pill">'+a.status+"</span>"]));
+  $("exc").innerHTML=tbl(["Exception","Hold","Reason","Status"],s.exceptions.map(x=>[x.id,x.hold,x.reason,'<span class="pill">'+x.status+"</span>"]))+
+   "<br>"+tbl(["Event","Type","Attempts","Status","HMAC signature"],s.outbox.map(e=>[e.id,e.type,N(e.attempts),'<span class="pill">'+e.status+"</span>"+(e.last_error?" "+e.last_error:""),"<code>"+e.signature.slice(0,16)+"…</code>"]));
+  $("ent").innerHTML=tbl(["#","Tx","Account","Amount","Memo"],s.entries.map(e=>[N(e.seq),e.tx,e.account,N(usd(e.amount)),e.memo]));
+  $("inv").innerHTML=s.invariants.map(i=>'<div class="'+(i.ok?"ok":"bad")+'">'+(i.ok?"✔":"✘")+" "+i.name+"</div>").join("");
+  window.__state=s}
+const hold=async()=>{const s=window.__state;return s.holds.filter(h=>h.status==="open").map(h=>h.id)};
+$("s1").onclick=async()=>{await call("POST","/api/deposits",{key:"dep-acme-1",account:"cust:acme",amount:100000});await call("POST","/api/deposits",{key:"dep-globex-1",account:"cust:globex",amount:50000})};
+$("s2").onclick=()=>call("POST","/api/deposits",{key:"dep-acme-1",account:"cust:acme",amount:100000});
+$("s3").onclick=async()=>{const h=await call("POST","/api/holds",{key:k(),account:"cust:acme",amount:15000});if(h.j.hold)await call("POST","/api/holds/"+h.j.hold+"/capture",{amount:10000})};
+$("s4").onclick=()=>call("POST","/api/transfers",{key:k(),from:"cust:globex",to:"cust:acme",amount:900000,requester:"ana"});
+$("s5").onclick=()=>call("POST","/api/transfers",{key:"big-1",from:"cust:acme",to:"cust:globex",amount:25000,requester:"ana"});
+$("s6").onclick=async()=>{const a=window.__state.approvals.filter(x=>x.status==="pending").pop();if(!a){log("no pending approval: run step 5");return}await call("POST","/api/approvals/"+a.id+"/approve",{approver:"ana"});await call("POST","/api/approvals/"+a.id+"/approve",{approver:"bo"})};
+$("s7").onclick=async()=>{const h=await call("POST","/api/holds",{key:k(),account:"cust:globex",amount:12000});const id=h.j.hold;if(!id)return;
+  await call("POST","/api/demo/processor-event",{id:"evt-tampered",type:"settlement.completed",hold_id:id,tamper:true});
+  await call("POST","/api/demo/processor-event",{id:"evt-fail-1",type:"settlement.failed",hold_id:id,reason:"issuer timeout"});
+  await call("POST","/api/demo/processor-event",{id:"evt-fail-1",type:"settlement.failed",hold_id:id,reason:"issuer timeout"})};
+$("s8").onclick=async()=>{const x=window.__state.exceptions.filter(e=>e.status==="open").pop();if(x)await call("POST","/api/exceptions/"+x.id+"/retry");
+  await call("POST","/api/interest",{day:"day-1"});await call("POST","/api/interest",{day:"day-1"});await call("POST","/api/outbox/deliver");await call("POST","/api/outbox/deliver")};
+$("s9").onclick=async()=>{const r=await fetch("/api/check?seed="+(Math.floor(Math.random()*1e6)));const j=await r.json();log("random run seed "+j.seed+": "+j.steps+" operations, "+j.entries+" entries, "+j.failures.length+" invariant failures")};
+$("reset").onclick=async()=>{await call("POST","/api/reset");$("log").textContent=""};
+render();
+</script></body></html>
