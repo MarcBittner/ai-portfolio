@@ -2,7 +2,7 @@
 
 A merge gate for the platform engineer who owns a Kubernetes release end to end. One release is three files: the GitLab CI pipeline, the Helm values, and the Terraform for the cluster and its neighbours (DigitalOcean for the cluster, AWS for storage, Cloudflare for DNS). The gate reads all three together and says whether it is safe to ship, line by line, and in what order the change should roll out. All sample data is fictional and nothing touches a real cloud.
 
-**Live:** see the link beside this project in the portfolio README.
+**Live:** https://k8s-release-pipeline-gate-demo.tanglement.ai · nothing touches a real cloud. Open `/#bad` or `/#good` to load a sample directly.
 
 ## Try this (about three minutes)
 
