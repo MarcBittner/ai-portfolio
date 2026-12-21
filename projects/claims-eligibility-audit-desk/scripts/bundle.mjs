@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { copyFileSync, mkdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 mkdirSync("public", { recursive: true });
 await build({
@@ -12,5 +12,6 @@ await build({
   outfile: "public/app.js",
   define: { "process.env.NODE_ENV": '"production"' },
 });
-copyFileSync("web/index.html", "public/index.html");
+const v = Date.now();
+writeFileSync("public/index.html", readFileSync("web/index.html", "utf8").replace("/app.js", `/app.js?v=${v}`).replace("/style.css", `/style.css?v=${v}`));
 copyFileSync("web/style.css", "public/style.css");

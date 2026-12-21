@@ -153,7 +153,7 @@ export async function handle(req: IncomingMessage, res: ServerResponse) {
     const path = join(PUBLIC, file);
     if (!path.startsWith(PUBLIC) || !existsSync(path)) { res.writeHead(404); return res.end("not found"); }
     const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-    res.writeHead(200, { "content-type": types[extname(path)] ?? "text/plain" });
+    res.writeHead(200, { "content-type": types[extname(path)] ?? "text/plain", "cache-control": "no-cache" });
     res.end(readFileSync(path));
   } catch (e) {
     send(res, 500, { error: (e as Error).message });
