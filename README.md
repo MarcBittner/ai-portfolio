@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 968](https://img.shields.io/badge/projects-968-blueviolet)](#live-demos)
+[![Projects: 969](https://img.shields.io/badge/projects-969-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 938 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 940 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -168,7 +168,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 938 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 940 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1115,6 +1115,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 932 | **ai-soc-investigation-board** | Security alerts investigated by an agent that hands uncertain ones to a named analyst, with a production-readiness drill (SLO burn, paging, runbooks) and cost per investigation by model tier. | FastAPI · UI · LLM | [open ↗](https://ai-soc-investigation-board-demo.tanglement.ai) | [README](projects/ai-soc-investigation-board/README.md) |
 | 933 | **feature-pipeline-lead-desk** | A small team ships a debt-lawsuit help app. The lead needs to choose what helps the most people, stop risky changes skipping review or QA, and see who is overloaded and what is stuck. | FastAPI · UI · LLM | [open ↗](https://feature-pipeline-lead-desk-demo.tanglement.ai) | [README](projects/feature-pipeline-lead-desk/README.md) |
 | 934 | **aws-platform-options-desk** | A desk for the decisions a lead cloud architect has to defend: where a new service should run, how teams get generative AI, how accounts are governed. | FastAPI · UI · LLM | [open ↗](https://aws-platform-options-desk.demo.tanglement.ai) | [README](projects/aws-platform-options-desk/README.md) |
+| 935 | **model-lifecycle-agent-desk** | A tool-calling agent checks a model or prompt release (eval, monitoring, cost against budget, sign-off from each region) and proposes promote, hold or rollback; code re-derives the verdict and overrules an over-optimistic proposal. | FastAPI · UI | [open ↗](https://model-lifecycle-agent-desk-demo.tanglement.ai) | [README](projects/model-lifecycle-agent-desk/README.md) |
+| 936 | **toolchain-sre-estate-desk** | SRE desk for an enterprise developer-tool estate: SLOs and error budgets for the artifact registry, code-quality scanner, source control and portal, a worked incident with a drafted blameless postmortem, and migration waves gated on those budgets. | FastAPI · UI | [open ↗](https://toolchain-sre-estate-desk-demo.tanglement.ai) | [README](projects/toolchain-sre-estate-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
