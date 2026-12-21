@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Integration flow console</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mut:#667085;--line:#dde1e7;--ok:#127a3d;--bad:#b42318;--warn:#a15c00;--acc:#2456c8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;color:var(--mut);max-width:900px}
+main{display:grid;grid-template-columns:340px 1fr;gap:16px;padding:16px 24px;max-width:1300px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.flow{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px}
+.flow b{display:block}.flow small{color:var(--mut)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line)}
+.ok{color:var(--ok);border-color:var(--ok)}.failed{color:var(--bad);border-color:var(--bad)}.duplicate,.skipped,.idle{color:var(--warn);border-color:var(--warn)}
+.alert{background:#fde8e6;color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:2px 8px;font-size:12px;margin-left:6px}
+ol.guide{margin:0;padding-left:18px}ol.guide li{margin-bottom:4px}
+select,input,textarea,button{font:inherit}select,input{padding:6px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;height:210px;font:12px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+button{padding:7px 12px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}button:disabled{opacity:.5}
+pre{margin:0;background:#f2f4f7;border-radius:6px;padding:8px;overflow:auto;font:12px/1.4 ui-monospace,monospace;max-height:220px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.err{border-left:4px solid var(--bad);background:#fdf3f2;padding:8px 10px;border-radius:4px;margin:8px 0}
+.steps div{padding:2px 0}.steps span{display:inline-block;width:90px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:1000px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Integration flow console</h1>
+<p>Keep orders flowing between the shop, the ERP and the warehouse (3PL). Each flow is configuration: field mappings, lookup tables and a connector (webhook, REST, SOAP, SFTP). When a run fails, you see which field broke, fix the mapping or lookup, and re-run it. Endpoints are simulated; the mapping engine is real.</p></header>
+<main>
+<aside>
+<div class="card"><h2>Try this (3 minutes)</h2><ol class="guide">
+<li>Pick <b>Clean order</b>, press <b>Run flow</b>: see each step and the ERP record.</li>
+<li>Pick <b>Order with a new product SKU</b>, run it: it fails and an alert appears.</li>
+<li>Press <b>Add lookup entry</b> in the error box, then <b>Re-run</b>: the stuck order goes through.</li>
+<li>Run the same clean order again: it is caught as a duplicate.</li>
+<li>Run the <b>Released order</b> samples: the 3PL gets a SOAP envelope; the AU order fails on the warehouse lookup.</li>
+<li>Run <b>Tracking file</b> samples: the SFTP CSV is mapped back to the shop.</li></ol>
+<button class="alt" id="reset" style="margin-top:10px">Reset demo</button></div>
+<div class="card"><h2>Flows and health</h2><div id="flows"></div></div>
+</aside>
+<section>
+<div class="card"><h2>Run a flow</h2>
+<div class="row"><select id="sample"></select><button id="run">Run flow</button><span id="flowname" style="color:var(--mut)"></span></div>
+<textarea id="payload" spellcheck="false" aria-label="payload"></textarea>
+<div id="result"></div></div>
+<div class="cols">
+<div class="card"><h2>Field mappings</h2><div id="mappings"></div></div>
+<div class="card"><h2>Lookup tables</h2><div id="lookups"></div></div></div>
+<div class="card"><h2>Run log and audit trail</h2><div id="log"></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);let S=null,cur=null;
+const esc=s=>String(s??"").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+const post=(u,b,m="POST")=>j(u,{method:m,headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+async function load(){S=await j("/api/overview");
+ if(!$("sample").options.length){$("sample").innerHTML=Object.entries(S.samples).map(([k,s])=>`<option value="${k}">${esc(S.flows[s.flow].name)}: ${esc(s.label)}</option>`).join("");await pick()}
+ $("flows").innerHTML=Object.entries(S.flows).map(([id,f])=>{const h=S.health[id];
+  return `<div class="flow" data-flow="${id}"><b>${esc(f.name)}</b><small>${esc(f.source)} (${esc(f.trigger)}) → ${esc(f.target)} (${esc(f.target_protocol)})</small><div class="row" style="margin:6px 0 0"><span class="pill ${h.last}">${h.last}</span><small>${h.runs} runs, ${h.failed} failed</small>${h.alert?`<span class="alert">ALERT: ${h.open_failures} open failure(s)</span>`:""}<label style="margin-left:auto"><input type="checkbox" data-on="${id}" ${h.on?"checked":""}> on</label></div></div>`}).join("");
+ document.querySelectorAll("[data-on]").forEach(c=>c.onchange=async()=>{await post(`/api/flows/${c.dataset.on}/enabled`,{on:c.checked},"PUT");load()});
+ renderMap();
+ $("lookups").innerHTML=Object.entries(S.lookups).map(([t,m])=>`<b>${t}</b><table>${Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>`).join("<br>");
+ const runs=await j("/api/runs");
+ $("log").innerHTML=runs.length?`<table><tr><th>#</th><th>Time</th><th>Flow</th><th>Status</th><th>Detail</th></tr>${runs.map(r=>`<tr><td>${r.id}</td><td>${r.at}</td><td>${esc(S.flows[r.flow].name)}</td><td><span class="pill ${r.status}">${r.status}</span></td><td>${r.error?esc(r.error.field+": "+r.error.message):r.retry_of?"re-run of #"+r.retry_of:esc(r.steps.at(-1).detail)}</td></tr>`).join("")}</table>`:"<small>No runs yet.</small>"}
+function renderMap(){const f=S.flows[cur];if(!f)return;$("flowname").textContent=f.name;
+ $("mappings").innerHTML=`<table><tr><th>Target</th><th>Source</th><th>Rule</th></tr>${f.mappings.map(m=>`<tr><td>${m.target}</td><td>${esc(m.source||(m.join||[]).join(" + ")||"constant")}</td><td>${[m.lookup?"lookup "+m.lookup:"",...(m.transforms||[]),m.default?"default "+m.default:"",m.required===false?"optional":""].filter(Boolean).join(", ")}</td></tr>`).join("")}</table>`}
+async function pick(){const k=$("sample").value;const s=await j("/api/samples/"+k);cur=s.flow;$("payload").value=s.payload.file!==undefined?JSON.stringify(s.payload,null,2):JSON.stringify(s.payload,null,2);if(S)renderMap();$("result").innerHTML=""}
+function show(r){let h=`<div class="row"><span class="pill ${r.status}">${r.status}</span><b>Run #${r.id}</b></div><div class="steps">${r.steps.map(s=>`<div><span>${esc(s.step)}</span>${esc(s.detail)}</div>`).join("")}</div>`;
+ if(r.error){const fx=r.error.fix;h+=`<div class="err" id="err"><b>${esc(r.error.field)}</b>: ${esc(r.error.message)}${fx?`<div class="row" style="margin-top:8px">Map <b>${esc(fx.key)}</b> in <b>${esc(fx.table)}</b> to <input id="fixv" placeholder="target value" value=""><button id="fixb">Add lookup entry</button></div>`:"<div style='margin-top:6px'>Edit the payload above and run again, or correct it at the source.</div>"}<div class="row" style="margin-top:8px"><button class="alt" id="retry">Re-run</button></div></div>`}
+ if(r.output)h+=`<div class="cols"><div><small>Mapped record</small><pre>${esc(JSON.stringify(r.output,null,2))}</pre></div>${r.wire?`<div><small>SOAP request sent</small><pre>${esc(r.wire.replace(/></g,">\n<"))}</pre></div>`:"<div></div>"}</div>`;
+ $("result").innerHTML=h;
+ if($("fixb"))$("fixb").onclick=async()=>{const v=$("fixv").value.trim();if(!v)return;await post("/api/lookups",{table:r.error.fix.table,key:r.error.fix.key,value:v},"PUT");$("fixb").textContent="Added";$("fixb").disabled=true;await load()};
+ if($("retry"))$("retry").onclick=async()=>{show(await post(`/api/runs/${r.id}/retry`,{}));load()}}
+$("sample").onchange=pick;
+$("run").onclick=async()=>{let p;try{p=JSON.parse($("payload").value)}catch(e){$("result").innerHTML=`<div class="err">Payload is not valid JSON: ${esc(e.message)}</div>`;return}
+ show(await post("/api/runs",{flow:cur,payload:p}));load()};
+$("reset").onclick=async()=>{await post("/api/reset",{});$("result").innerHTML="";load()};
+load();
+</script></body></html>
