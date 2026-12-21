@@ -1,0 +1,47 @@
+import sys
+
+from playwright.sync_api import sync_playwright
+
+url = sys.argv[1].rstrip("/") + "/"
+out = sys.argv[2]
+
+
+def check(cond, msg):
+    print(("ok   " if cond else "FAIL ") + msg)
+    if not cond:
+        raise SystemExit(1)
+
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={"width": 1180, "height": 1000})
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(url)
+    pg.wait_for_selector("#rank table")
+    check("Keep rules in the policy monolith" in pg.inner_text("#rank"), "options ranked")
+    pg.select_option("#chosen", "event-service")
+    pg.click("#propose")
+    check("ranks #3" in pg.inner_text("#perr"), "non-top choice needs a reason")
+    pg.fill("#override", "replay on policy change")
+    pg.click("#propose")
+    check("exception" in pg.inner_text("#perr"), "standards departure needs an exception")
+    for i in pg.query_selector_all("[data-x]"):
+        i.fill("pilot with one health plan")
+    pg.click("#propose")
+    pg.wait_for_selector("#dec .status")
+    check(pg.inner_text("#dec .status") == "proposed", "record proposed")
+    for name, role in (("bo", "engineer"), ("cy", "engineer")):
+        pg.fill("#rv", name)
+        pg.select_option("#rr", role)
+        pg.click("text=Approve")
+        pg.wait_for_timeout(300)
+    check("architect" in pg.inner_text("#dec"), "still needs an architect")
+    pg.fill("#rv", "di")
+    pg.select_option("#rr", "architect")
+    pg.click("text=Approve")
+    pg.wait_for_selector("#dec .status:has-text('accepted')")
+    check("# ADR-001" in pg.inner_text("#adr"), "decision record shown")
+    check(not errs, "no page errors")
+    pg.screenshot(path=out, full_page=True)
+    b.close()
