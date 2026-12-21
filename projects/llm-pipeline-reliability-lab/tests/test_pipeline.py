@@ -66,3 +66,12 @@ def test_cli_exit_codes(capsys):
     assert evals.main(["v3"]) == 1
     assert "BLOCKED" in capsys.readouterr().out
     assert evals.main([]) == 2
+
+
+def test_sample_with_trailing_full_stop_resolves_to_a_real_employee():
+    from plrl.data import SAMPLES
+    from plrl.model import email_in
+
+    assert email_in(SAMPLES[0]) == "ben.okoye@acme.test"
+    r = P.run(V2, SAMPLES[0], "s0", P.PRESETS["resilient"])
+    assert r.ok and r.ticket["employee_email"] == "ben.okoye@acme.test"

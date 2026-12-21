@@ -9,7 +9,7 @@ import hashlib
 import json
 import re
 
-EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
+EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 URGENT = ("urgent", "asap", "down", "locked out", "breach", "now")
 SLOW = ("slow", "broken", "cannot", "stopped", "flicker")
 FAULT_MODES = ("prose", "prose", "bad_enum", "truncated", "bad_email", "timeout")
