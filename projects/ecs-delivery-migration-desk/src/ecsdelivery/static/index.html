@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECS delivery and migration desk</title>
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#2a3541;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:14px 20px;border-bottom:1px solid var(--line)}h1{font-size:18px;margin:0 0 2px}h2{font-size:15px;margin:14px 0 6px}
+header p{margin:0;color:var(--dim)}a{color:var(--acc)}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+nav button{background:none;border:1px solid transparent;color:var(--dim);padding:6px 12px;border-radius:6px;cursor:pointer}
+nav button.on{color:var(--fg);border-color:var(--line);background:var(--panel)}
+main{padding:16px 20px;max-width:1280px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+button.p{background:var(--acc);color:#04111f;border:0;padding:8px 16px;border-radius:6px;font-weight:600;cursor:pointer}
+button.s{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.sel{outline:2px solid var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.card h3{margin:0 0 4px;font-size:14px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid var(--line);color:var(--dim);margin:1px 4px 1px 0}
+.fail,.bad,.block,.rolled_back{color:var(--bad);border-color:var(--bad)}.warn,.needs_review{color:var(--warn);border-color:var(--warn)}
+.pass,.ok,.promoted,.promote,.continue{color:var(--ok);border-color:var(--ok)}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto;font-size:12px;margin:6px 0;white-space:pre-wrap;word-break:break-word;max-height:280px}
+.dim{color:var(--dim)}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}th{color:var(--dim);font-weight:500}
+.guide{background:#10202e;border:1px solid #1f4b6e;border-radius:8px;padding:8px 12px;margin-bottom:12px}
+select,input[type=text]{background:#0b0f14;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.hidden{display:none}.err{color:var(--bad)}.big{font-size:16px;font-weight:700;margin:4px 0}
+.note{border-left:3px solid var(--acc);padding-left:10px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>ECS delivery and migration desk</h1>
+<p>Terraform stacks from reusable modules, GitHub Actions pipelines that assume AWS roles through OIDC and promote one image digest, and a CodePipeline/CodeBuild migration with task-definition templating and automatic rollback. Code decides; the model only narrates. Illustrative data; nothing is applied to an AWS account. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ecs-delivery-migration-desk#technical-details" target="_blank" rel="noopener">Technical details</a></p>
+</header>
+<nav id="tabs">
+<button data-t="stack" class="on">1. Terraform stacks</button>
+<button data-t="pipe">2. GitHub Actions</button>
+<button data-t="mig">3. Legacy migration</button>
+<button data-t="eval">Eval</button>
+</nav>
+<main>
+<div class="guide"><b>Try this (3 minutes)</b>
+<ol style="margin:4px 0 0;padding-left:18px">
+<li>In <b>1. Terraform stacks</b>, pick the <i>prod</i> environment and open the stack: every service module is a reusable module call with its own account and state; resources cover ECS Fargate, IAM, S3, KMS, Secrets Manager, ALB, Cloud Map, MSK and RDS.</li>
+<li>Press <b>Review prod database upgrade</b>. The plan is blocked: replacing the RDS instance would drop data, ingress opens to 0.0.0.0/0, IAM action widens to *, and the documents bucket loses its public-access block. Review the passing dev plan too.</li>
+<li>In <b>2. GitHub Actions</b>, audit the four sample pipelines. The good one builds once in a reusable workflow, assumes per-environment roles through OIDC, promotes the same digest and rolls back on failure. The others show static keys, a shared deploy role and a mutable <code>latest</code> tag. Generate a clean workflow for any service name.</li>
+<li>In <b>3. Legacy migration</b>, press <b>Migrate and deploy</b> for <i>claims-api: new image serves /healthz</i>. The legacy CodePipeline stages map to Actions jobs, the task definition is templated from the image digest with Secrets Manager references, and the failed health checks trigger an automatic rollback to the previous revision.</li>
+<li>Press <b>Explain with model</b> on any result. The page shows which tier answered; if a number in the reply is not in the facts, the template is shown instead.</li>
+</ol></div>
+<section id="stack">
+  <div class="bar">
+    <span>Environment</span><span id="envs"></span>
+    <span style="margin-left:12px">Plan review</span><span id="plans"></span>
+  </div>
+  <div id="stack-out"></div>
+  <div id="plan-out"></div>
+</section>
+<section id="pipe" class="hidden">
+  <div class="bar"><span>Sample pipeline</span><span id="wfs"></span></div>
+  <div id="wf-out"></div>
+  <div class="card"><h3>Generate a clean release pipeline</h3>
+    <div class="bar"><input id="svc" type="text" value="claims-api" maxlength="40"> <button class="p" onclick="genPipeline()">Generate files</button></div>
+    <div id="gen-out"></div>
+  </div>
+</section>
+<section id="mig" class="hidden">
+  <div class="bar"><span>Legacy pipeline</span><span id="migs"></span></div>
+  <div id="mig-out"></div>
+</section>
+<section id="eval" class="hidden"><div id="eval-out"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge=(t,c)=>`<span class="badge ${esc(c)}">${esc(t)}</span>`;
+let CAT=null, envSel='prod', planSel='prod-rds-upgrade', wfSel='oidc-digest-release', migSel='claims-api-healthy';
+
+async function api(path, opts){
+  const r=await fetch(path, opts); if(!r.ok) throw new Error((await r.json().catch(()=>({detail:'error'}))).detail||r.statusText);
+  return r.json();
+}
+function noteBox(kind,id,extra=''){
+  return `<div class="bar"><button class="s" onclick="narrateNote('${kind}','${esc(id)}',this)">Explain with model</button><span class="dim">${esc(extra)}</span></div><div id="note-${kind}-${esc(id)}"></div>`;
+}
+async function narrateNote(kind,id,btn){
+  const el=$(`note-${kind}-${id}`); el.innerHTML='<span class="dim">Asking the shared gateway...</span>';
+  try{
+    const n=await api('/api/narrate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,id})});
+    el.innerHTML=`<div class="note">${esc(n.text)} <span class="dim">— ${esc(n.label)} (tier: ${esc(n.tier)}${n.grounded?'':' · ungrounded'})</span></div>`;
+  }catch(e){ el.innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+function tabs(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+    ['stack','pipe','mig','eval'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.t));
+    if(b.dataset.t==='eval') loadEval();
+  });
+}
+async function init(){
+  tabs();
+  CAT=await api('/api/catalog');
+  $('envs').innerHTML=CAT.stacks.map(s=>`<button class="s" data-e="${s.id}" onclick="selEnv('${s.id}')">${s.id}</button>`).join(' ');
+  $('plans').innerHTML=CAT.plans.map(p=>`<button class="s" data-p="${p.id}" onclick="selPlan('${p.id}')">${esc(p.title)}</button>`).join(' ');
+  $('wfs').innerHTML=CAT.workflows.map(w=>`<button class="s" data-w="${w.id}" onclick="selWf('${w.id}')">${esc(w.title)}</button>`).join(' ');
+  $('migs').innerHTML=CAT.migrations.map(m=>`<button class="s" data-m="${m.id}" onclick="selMig('${m.id}')">${esc(m.title)}</button>`).join(' ');
+  await selEnv('prod'); await selPlan('prod-rds-upgrade'); await selWf('oidc-digest-release'); await selMig('claims-api-healthy');
+}
+function mark(container, attr, val){ document.querySelectorAll(`#${container} button`).forEach(b=>b.classList.toggle('sel', b.dataset[attr]===val)); }
+function selEnv(e){ envSel=e; mark('envs','e',e); showStack(); }
+async function selPlan(p){ planSel=p; mark('plans','p',p); showPlan(); }
+async function selWf(w){ wfSel=w; mark('wfs','w',w); showWf(); }
+async function selMig(m){ migSel=m; mark('migs','m',m); showMig(); }
+
+async function showStack(){
+  const s=await api('/api/stack/'+envSel);
+  let h=`<div class="card"><div class="big">${esc(s.env)} stack · account ${esc(s.account)} · ${esc(s.region)}</div>
+  <div class="dim">Approval: ${esc(s.approval)}. ${s.modules.length} module calls, ${s.resources.length} resource types. Each environment has its own account and state file.</div></div>`;
+  h+=`<div class="two"><div class="card"><h3>Reusable module calls</h3><table><tr><th>Module</th><th>Version</th><th>Resources</th></tr>`;
+  for(const m of s.modules){ h+=`<tr><td><b>${esc(m.name)}</b><div class="dim">${esc(m.description||'')}</div></td><td>${esc(m.version)}</td><td>${(m.resources||[]).map(esc).join(', ')}</td></tr>`; }
+  h+=`</table></div><div class="card"><h3>stacks/${esc(s.env)}/main.tf</h3><pre>${esc(s.hcl)}</pre></div></div>`;
+  $('stack-out').innerHTML=h;
+}
+async function showPlan(){
+  const r=await api('/api/plan/'+planSel);
+  let h=`<div class="card"><div class="big">${badge(r.verdict.replace('_',' ').toUpperCase(),r.verdict)} ${esc(r.title)}</div>
+  <div class="dim">Environment ${esc(r.env)} · ${esc(r.verdicts[r.verdict])} · changes: ${Object.entries(r.counts).map(([k,v])=>`${v} ${k}`).join(', ')}</div></div>`;
+  h+=`<div class="card"><h3>Changes</h3><table><tr><th>Address</th><th>Action</th></tr>`;
+  for(const c of r.changes){ h+=`<tr><td>${esc(c.addr)}</td><td>${badge(c.action, c.action==='replace'||c.action==='delete'?'bad':'')}</td></tr>`; }
+  h+='</table></div>';
+  h+=`<div class="card"><h3>Findings (${r.findings.length})</h3>`;
+  h+=r.findings.length ? `<table><tr><th>Severity</th><th>Resource</th><th>Rule</th><th>Text</th></tr>${r.findings.map(f=>`<tr><td>${badge(f.severity,f.severity)}</td><td>${esc(f.addr)}</td><td>${esc(f.rule)}</td><td>${esc(f.text)}</td></tr>`).join('')}</table>` : '<div class="dim">No findings.</div>';
+  h+=`</div>`+noteBox('stack',r.plan);
+  $('plan-out').innerHTML=h;
+}
+async function showWf(){
+  const a=await api('/api/pipeline/'+wfSel);
+  let h=`<div class="card"><div class="big">${badge(a.verdict.toUpperCase(),a.verdict)} ${esc(a.title)}</div>
+  <div class="dim">Checks: OIDC role assumption ${a.checks.oidc?'yes':'no'} · reusable workflow ${a.checks.reusable?'yes':'no'} · digest promotion ${a.checks.digest?'yes':'no'}</div></div>`;
+  h+=`<div class="card"><h3>Findings (${a.findings.length})</h3>`;
+  h+=a.findings.length ? `<table><tr><th>Severity</th><th>Rule</th><th>Text</th></tr>${a.findings.map(f=>`<tr><td>${badge(f.severity,f.severity)}</td><td>${esc(f.rule)}</td><td>${esc(f.text)}</td></tr>`).join('')}</table>` : '<div class="dim">No findings.</div>';
+  h+='</div>';
+  for(const [name,text] of Object.entries(a.files)){ h+=`<div class="card"><h3>${esc(name)}</h3><pre>${esc(text)}</pre></div>`; }
+  h+=noteBox('pipeline',a.workflow);
+  $('wf-out').innerHTML=h;
+}
+async function genPipeline(){
+  const svc=$('svc').value||'claims-api'; const g=await api('/api/pipeline-generated/'+encodeURIComponent(svc));
+  let h=`<div class="card"><h3>Generated for ${esc(g.service)}</h3><ul>${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`;
+  for(const [name,text] of Object.entries(g.files)){ h+=`<h3>${esc(name)}</h3><pre>${esc(text)}</pre>`; }
+  h+='</div>'; $('gen-out').innerHTML=h;
+}
+async function showMig(){
+  const r=await api('/api/migration/'+migSel);
+  const maxH=r.stages.length?r.stages[0].desired:1;
+  let h=`<div class="card"><div class="big">${badge(r.outcome==='promoted'?'PROMOTED':'ROLLED BACK AUTOMATICALLY',r.outcome)} ${esc(r.title)}</div>
+  <div class="dim">${esc(r.service)} on ${esc(r.cluster)} · candidate revision ${r.new_revision} · active revision ${r.active_revision} · ${r.minutes} minutes${r.rolled_back_at?` · breach at stage ${esc(r.rolled_back_at)}`:''}</div>`;
+  if(r.rollback_command) h+=`<div class="note"><b>Automatic rollback ran:</b> <code>${esc(r.rollback_command)}</code> (${r.rollback_seconds} s)</div>`;
+  else h+=`<div class="note">All health gates held at every stage; revision ${r.new_revision} stays active.</div>`;
+  h+='</div>';
+  h+=`<div class="card"><h3>Deploy stages and health gates</h3><table><tr><th>Stage</th><th>Healthy / desired</th><th>ALB 5xx %</th><th>p99</th><th>Gates</th><th>Decision</th></tr>`;
+  for(const s of r.stages){
+    h+=`<tr><td>${esc(s.name)}</td><td>${s.healthy} / ${s.desired} <span class="dim">(rev ${s.revision})</span></td><td>${s.err_pct}</td><td>${s.p99_ms} ms</td>
+    <td>${s.gates.map(g=>`<span class="badge ${g.status}" title="${esc(g.label)}: ${g.value} (limit ${g.limit})">${esc(g.label.split(' (')[0])}: ${g.value}</span>`).join('')}</td>
+    <td>${badge(s.decision, s.decision==='rollback'?'fail':'pass')}</td></tr>`;
+  }
+  h+='</table></div>';
+  h+=`<div class="two"><div class="card"><h3>Legacy stage to GitHub Actions mapping</h3><table><tr><th>Legacy</th><th>GitHub Actions</th></tr>${r.mapping.map(m=>`<tr><td>${esc(m.legacy)}</td><td>${esc(m.actions)}</td></tr>`).join('')}</table></div>
+  <div class="card"><h3>ECS task-definition template (${esc(r.task_definition.family)})</h3><pre>${esc(JSON.stringify(r.task_definition,null,2))}</pre><div class="dim">${esc(r.task_definition_note)}</div></div></div>`;
+  h+=`<div class="card"><h3>Generated GitHub Actions workflow</h3>`;
+  for(const [name,text] of Object.entries(r.workflow_files)){ h+=`<h3>${esc(name)}</h3><pre>${esc(text)}</pre>`; }
+  h+='</div>';
+  h+=noteBox('migration',r.scenario);
+  $('mig-out').innerHTML=h;
+}
+async function loadEval(){
+  const e=await api('/api/eval');
+  let h=`<div class="card"><div class="big">${badge(e.passed?'ALL PASS':'FAILED',e.passed?'pass':'block')} ${esc(e.summary)}</div>
+  <div class="dim">Seeded answer keys for stack reviews, pipeline audits, migration rollbacks, task-definition secrets and grounded model notes.</div></div>`;
+  h+=`<div class="card"><table><tr><th>Kind</th><th>Case</th><th>Expected</th><th>Got</th><th>Result</th></tr>`;
+  for(const c of e.cases){ h+=`<tr><td>${esc(c.kind)}</td><td>${esc(c.id)}</td><td>${esc(c.expected)}</td><td>${esc(c.got)}</td><td>${badge(c.ok?'pass':'fail',c.ok?'pass':'fail')}</td></tr>`; }
+  h+='</table></div>'; $('eval-out').innerHTML=h;
+}
+init().catch(e=>{ $('stack-out').innerHTML=`<div class="err">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
