@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS stack governance desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+header{background:#12263f;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c7da}
+main{max-width:1060px;margin:0 auto;padding:18px 28px}
+.steps{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:12px 18px;margin-bottom:14px}
+nav button{border:1px solid #c5ccd8;background:#fff;padding:8px 16px;margin-right:6px;border-radius:6px;cursor:pointer;font:inherit}
+nav button.on{background:#12263f;color:#fff;border-color:#12263f}
+table{border-collapse:collapse;width:100%;background:#fff;margin-top:10px}th,td{border:1px solid #dde2ea;padding:6px 9px;text-align:left;font-size:14px;vertical-align:top}th{background:#eef1f6}
+.bad{color:#b3261e;font-weight:600}.ok{color:#1b7a3e;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:12px 18px;margin:10px 0}
+textarea{width:100%;height:150px;font:12px monospace}
+.big{font-size:22px;font-weight:700}
+</style></head><body>
+<header><h1>SaaS stack governance desk</h1><p>One registry of every system, owner and data flow. Then what to retire, and which SOC 2 controls an auditor could actually sample.</p></header>
+<main>
+<div class="steps"><b>Try it (3 minutes):</b> 1. Registry shows who owns what and where sensitive data sits outside sign-on. 2. Stack shows duplicate tools and idle seats with the yearly saving. 3. SOC 2 credits a control only when the registry is clean and evidence is on file. 4. Plan orders the fixes by week. Edit the JSON below, press Assess, and watch the numbers move.</div>
+<div class="card" id="sum"></div>
+<nav id="tabs"></nav>
+<div id="view"></div>
+<div class="card"><b>Registry (JSON, editable)</b><textarea id="src"></textarea><button id="go">Assess</button> <span id="err" class="bad"></span></div>
+</main>
+<script>
+let R=null,tab='Registry';const TABS=['Registry','Stack','SOC 2','Plan'];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function nm(id){const a=R.apps.find(x=>x.id==id);return a?a.name:id}
+function render(){
+ $('sum').innerHTML='<span class="big">'+R.inventory.count+' systems</span> &middot; '+esc(R.summary);
+ $('tabs').innerHTML=TABS.map(t=>'<button class="'+(t==tab?'on':'')+'" onclick="tab=\''+t+'\';render()">'+t+'</button>').join('');
+ let h='';
+ if(tab=='Registry'){
+  h='<table><tr><th>System</th><th>Owner</th><th>Data</th><th>SSO</th><th>MFA</th><th>Flows to</th></tr>'+R.apps.map(a=>'<tr><td>'+esc(a.name)+'</td><td class="'+(a.owner?'':'bad')+'">'+esc(a.owner||'NONE')+'</td><td>'+esc(a.data.join(', '))+'</td><td class="'+(a.sso?'ok':'bad')+'">'+(a.sso?'yes':'no')+'</td><td class="'+(a.mfa?'ok':'bad')+'">'+(a.mfa?'yes':'no')+'</td><td>'+esc(a.flows.map(nm).join(', '))+'</td></tr>').join('')+'</table>';
+  h+='<h3>Gaps ('+R.inventory.gaps.length+')</h3><table>'+R.inventory.gaps.map(g=>'<tr><td class="warn">'+g.gap+'</td><td>'+esc(g.text)+'</td></tr>').join('')+'</table>';
+ }else if(tab=='Stack'){
+  const r=R.rationalization;
+  h='<div class="card"><span class="big">$'+r.savings.toLocaleString()+'</span> saved of $'+r.total_cost.toLocaleString()+' a year ('+r.savings_pct+'%)</div><table><tr><th>System</th><th>Action</th><th>Saves / yr</th><th>Why</th></tr>'+r.actions.map(x=>'<tr><td>'+esc(nm(x.app))+'</td><td class="warn">'+x.action+(x.migrate_to?' &rarr; '+esc(nm(x.migrate_to)):'')+'</td><td>$'+x.saves.toLocaleString()+'</td><td>'+esc(x.reason)+'</td></tr>').join('')+'</table>';
+ }else if(tab=='SOC 2'){
+  h='<div class="card"><span class="big">'+R.soc2.credited+' of '+R.soc2.total+'</span> controls credited. Claimed is not credited.</div><table><tr><th>Control</th><th>Status</th><th>Failing systems</th><th>Evidence an auditor samples</th></tr>'+R.soc2.controls.map(c=>'<tr><td><b>'+c.id+'</b> '+esc(c.title)+'<br>'+esc(c.text)+'</td><td class="'+(c.status=='evidenced'?'ok':c.status=='gap'?'bad':'warn')+'">'+c.status+'</td><td>'+esc(c.failing.map(nm).join(', ')||'none')+'</td><td>'+esc(c.evidence_needed)+'</td></tr>').join('')+'</table>';
+ }else{
+  h='<table><tr><th>Week</th><th>Owner</th><th>Action</th></tr>'+R.plan.map(p=>'<tr><td>'+p.week+'</td><td>'+esc(p.owner)+'</td><td>'+esc(p.text)+'</td></tr>').join('')+'</table>';
+ }
+ $('view').innerHTML=h;
+}
+async function run(apps){
+ $('err').textContent='';
+ const r=await fetch('/api/assess',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({apps})});
+ if(!r.ok){$('err').textContent=(await r.json()).detail;return}
+ R=await r.json();render();
+}
+$('go').onclick=()=>{try{run(JSON.parse($('src').value))}catch(e){$('err').textContent='Not valid JSON: '+e.message}};
+fetch('/api/sample').then(r=>r.json()).then(d=>{$('src').value=JSON.stringify(d.apps,null,1);run(d.apps)});
+</script></body></html>
