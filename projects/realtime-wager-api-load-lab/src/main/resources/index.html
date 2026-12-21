@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real-time wager API load lab</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#0f1419;color:#e6e9ee}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p.lead{color:#aab4c0;margin:0 0 16px}
+section{background:#171d25;border:1px solid #28323e;border-radius:8px;padding:14px;margin-bottom:14px}
+button{background:#2f7de1;color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:pointer;font:inherit}
+button:disabled{opacity:.5}button.alt{background:#3a4553}
+input,select{background:#0f1419;color:#e6e9ee;border:1px solid #38434f;border-radius:5px;padding:6px;font:inherit;width:90px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #28323e;padding:5px 6px;text-align:left;vertical-align:top}
+.sel{display:inline-block;margin:2px 6px 2px 0}.pill{border-radius:10px;padding:1px 8px;font-size:13px}
+.ok{background:#17402b;color:#7be0a3}.bad{background:#47201f;color:#ff9b94}.muted{color:#8a96a4}
+pre{background:#0f1419;padding:8px;border-radius:5px;overflow:auto;margin:8px 0 0;font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+</style></head><body><main>
+<h1>Real-time wager API load lab</h1>
+<p class="lead">A backend that takes money on prices that change every second, for many people at once, and must never lose or double a debit. Everything below runs against the live service. Data is synthetic.</p>
+
+<section id="s-odds"><h2>1. Live odds and a wager (try it)</h2>
+<div class="muted">Prices change on the server every 1.5 s. A wager carries the price you saw; if the price moved you get a 409 with the current one, not a silent re-price.</div>
+<div class="row">Account <input id="acct" type="number" value="17" min="0" max="1999"> Stake (cents) <input id="stake" type="number" value="1000">
+<button id="tok" class="alt">Get token</button> <span id="tokinfo" class="muted"></span></div>
+<table id="odds"><tbody></tbody></table>
+<pre id="wres">Click a price to place a wager.</pre></section>
+
+<section id="s-retry"><h2>2. Retry storm: one wager sent 200 times at once</h2>
+<div class="muted">Idempotency key per account, checked before any debit. Expected: one accepted, 199 replays, the account debited once.</div>
+<div class="row"><button id="storm">Send 200 identical wagers</button></div><pre id="stormres">Not run yet.</pre></section>
+
+<section id="s-rate"><h2>3. Rate limit: 40 rapid wagers on one account</h2>
+<div class="muted">Token bucket of 20 refilling 10 per second, tested on an injected clock so the answer is the same every run.</div>
+<div class="row"><button id="burst">Fire 40, wait one second, fire 40 more</button></div><pre id="burstres">Not run yet.</pre></section>
+
+<section id="s-load"><h2>4. Load run and release bar</h2>
+<div class="muted">The same generated request set (retries and stale prices included) runs through two designs: a lock per account stripe, and one global lock. Both must give identical outcomes and conserve every cent; the release bar also needs p99 under 5 ms.</div>
+<div class="row">Requests <select id="n"><option>10000</option><option selected>30000</option><option>100000</option></select>
+Threads <select id="th"><option>2</option><option selected>4</option><option>8</option></select>
+<button id="load">Run load</button> <span id="bar"></span></div>
+<table id="loadtab"><thead><tr><th>design</th><th>req/s</th><th>p50 µs</th><th>p99 µs</th><th>accepted</th><th>replays</th><th>stale rejected</th><th>money kept</th><th>outcomes as expected</th></tr></thead><tbody></tbody></table></section>
+
+<section id="s-design"><h2>5. How it is built: decisions, workstreams, first-responder runbook</h2>
+<div id="design" class="muted">Loading…</div></section>
+
+<section id="s-ops"><h2>6. Live service health</h2>
+<div class="row"><button id="refresh" class="alt">Refresh</button></div><pre id="ops">…</pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let token=null;
+async function j(url,opt){const r=await fetch(url,opt);const t=await r.text();let b;try{b=JSON.parse(t)}catch(e){b=t}return {status:r.status,body:b}}
+function cell(tr,text,cls){const td=document.createElement('td');td.textContent=text;if(cls)td.className=cls;tr.appendChild(td);return td}
+async function getToken(){const a=$('acct').value;const r=await j('/api/token?account='+a,{method:'POST'});if(r.status!==200){$('tokinfo').textContent=JSON.stringify(r.body);return}token=r.body.token;$('tokinfo').textContent='token '+token.slice(0,8)+'…, balance '+r.body.balance+' cents'}
+$('tok').onclick=getToken;
+async function odds(){const r=await j('/api/odds');const tb=$('odds').firstElementChild;tb.textContent='';for(const m of r.body){const tr=document.createElement('tr');cell(tr,m.name+' (v'+m.version+')');const td=document.createElement('td');m.selections.forEach((s,i)=>{const b=document.createElement('button');b.className='sel';b.textContent=s.name+' '+(s.price/1000).toFixed(3);b.onclick=()=>place(m.id,i,s.price);td.appendChild(b)});tr.appendChild(td);tb.appendChild(tr)}}
+let seq=0;
+async function place(market,sel,price){if(!token)await getToken();const body={key:'ui-'+Date.now()+'-'+(seq++),account:+$('acct').value,market,selection:sel,stake:+$('stake').value,price};
+const r=await j('/api/wagers',{method:'POST',headers:{'X-Token':token},body:JSON.stringify(body)});$('wres').textContent='HTTP '+r.status+'\n'+JSON.stringify(r.body,null,1)+(r.body.code==='PRICE_CHANGED'?'\nThe price moved to '+r.body.currentPrice+' before your wager landed. Nothing was debited.':'');getToken()}
+$('storm').onclick=async()=>{$('storm').disabled=true;const r=await j('/api/storm?n=200',{method:'POST'});$('stormres').textContent=JSON.stringify(r.body,null,1)+'\n'+(r.body.singleDebit?'PASS: debited exactly once.':'FAIL');$('storm').disabled=false};
+$('burst').onclick=async()=>{const r=await j('/api/burst',{method:'POST'});const b=r.body;$('burstres').textContent=JSON.stringify(b,null,1)+'\n'+(b.ok===20&&b.limited===20&&b.okAfterOneSecond===10?'PASS: 20 allowed, 20 answered 429, 10 allowed after one second.':'FAIL')};
+$('load').onclick=async()=>{$('load').disabled=true;$('bar').textContent='running…';const r=await j('/api/load?n='+$('n').value+'&threads='+$('th').value,{method:'POST'});$('load').disabled=false;
+const tb=$('loadtab').lastElementChild;tb.textContent='';if(r.status!==200){$('bar').textContent=JSON.stringify(r.body);return}
+for(const x of r.body.runs){const tr=document.createElement('tr');cell(tr,x.mode);cell(tr,x.perSec);cell(tr,x.p50Micros);cell(tr,x.p99Micros);cell(tr,x.accepted+' / '+x.expectedAccepted);cell(tr,x.replays+' / '+x.expectedReplays);cell(tr,x.staleRejected+' / '+x.expectedStale);cell(tr,x.moneyConserved?'yes':'NO',x.moneyConserved?'ok':'bad');cell(tr,x.outcomesMatch?'yes':'NO',x.outcomesMatch?'ok':'bad');tb.appendChild(tr)}
+const bar=$('bar');bar.textContent='Release bar: '+r.body.releaseBar+' (p99 budget '+r.body.budgetP99Micros+' µs)';bar.className='pill '+(r.body.releaseBar==='PASS'?'ok':'bad')};
+async function design(){const r=await j('/api/design');const d=$('design');d.textContent='';const h=(t)=>{const e=document.createElement('h2');e.textContent=t;d.appendChild(e)};
+function tab(cols,rows){const t=document.createElement('table');const th=document.createElement('tr');cols.forEach(c=>{const x=document.createElement('th');x.textContent=c;th.appendChild(x)});t.appendChild(th);rows.forEach(r=>{const tr=document.createElement('tr');r.forEach(v=>cell(tr,v));t.appendChild(tr)});d.appendChild(t)}
+h('Decisions, each tied to the test that fails if it is broken');tab(['id','decision','why','guarded by'],r.body.adrs.map(a=>[a.id,a.title,a.why,a.guard]));
+h('Workstreams');tab(['workstream','scope','tests'],r.body.workstreams.map(a=>[a.name,a.scope,a.tests]));
+h('Runbook for the first responder');tab(['symptom','likely cause','first action'],r.body.runbook.map(a=>[a.symptom,a.cause,a.action]))}
+async function ops(){const [m,i]=await Promise.all([j('/api/metrics'),j('/api/invariants')]);$('ops').textContent='metrics '+JSON.stringify(m.body)+'\ninvariants '+JSON.stringify(i.body)}
+$('refresh').onclick=ops;odds();design();ops();setInterval(odds,1500);
+</script></body></html>
