@@ -1,0 +1,11 @@
+{
+  "name": "workbench-ui",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.6.0"
+  }
+}

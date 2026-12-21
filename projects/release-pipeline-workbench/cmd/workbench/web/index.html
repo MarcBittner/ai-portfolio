@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release pipeline workbench</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Release pipeline workbench</h1>
+  <p>Make the path from commit to production faster, run it on a durable workflow engine, and give engineers one place to ship from.</p>
+</header>
+<nav id="tabs" role="tablist">
+  <button role="tab" data-tab="pipelines" class="on">1 · Speed up a pipeline</button>
+  <button role="tab" data-tab="releases">2 · Ship a release</button>
+  <button role="tab" data-tab="about">How it works</button>
+</nav>
+<main>
+  <section id="pipelines"></section>
+  <section id="releases" hidden></section>
+  <section id="about" hidden>
+    <h2>How it works</h2>
+    <p><b>Pipeline templates</b> are written the way an Argo workflow is: tasks, dependencies, fan-out, retries and timeouts. The Go service lints a template, schedules it on a pool of runners and reports the critical path, then measures what each change would save before anyone edits the pipeline.</p>
+    <p><b>Releases</b> run on a small durable-execution engine in the style of Temporal. Workflow code is plain Go; every activity result, retry, timer and signal is appended to an event history. A new worker replays that history instead of re-running finished work, and workflow code that no longer matches the history is refused rather than guessed at.</p>
+    <p><b>The API</b> is JSON over HTTP: <code>GET /api/pipelines</code>, <code>POST /api/plan</code>, <code>POST /api/runs</code>, <code>POST /api/runs/{id}/signal</code> and <code>POST /api/runs/{id}/worker</code>. This page is a TypeScript client of it.</p>
+    <p>All pipelines, runners, zones and error rates are synthetic. Nothing is deployed anywhere.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
