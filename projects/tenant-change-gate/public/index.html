@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenant change gate</title>
+<style>
+:root{--ink:#1d2433;--mut:#5b6678;--line:#d9dee7;--bg:#f6f8fb;--ok:#16794c;--bad:#b3261e;--warn:#9a6700;--acc:#2455c3}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 22px}
+h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:var(--mut);max-width:80ch}
+.bar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 22px;background:#eef2f9;border-bottom:1px solid var(--line)}
+.bar label{font-size:13px;color:var(--mut)}select,input,button{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}button.sec{background:#fff;color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+nav{display:flex;gap:4px;padding:10px 22px 0}nav button{background:#fff;color:var(--ink);border-radius:6px 6px 0 0;border-bottom:none}nav button.on{background:var(--ink);color:#fff}
+main{padding:16px 22px 40px;max-width:1100px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8ecf3}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+pre{background:#101521;color:#d6e2ff;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;margin:6px 0}
+#msg{margin:10px 0;padding:8px 12px;border-radius:6px;display:none}#msg.err{display:block;background:#fdecea;color:var(--bad)}#msg.ok{display:block;background:#e6f4ec;color:var(--ok)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{display:flex;flex-direction:column;font-size:13px;color:var(--mut)}
+</style></head><body>
+<header><h1>Tenant change gate</h1>
+<p>One platform serves many tenants. A schema migration rolls out in waves (canary, cohort, everyone) and the platform refuses unsafe steps. Every change, from an engineer or a coding agent, is checked against rules that live in RFCs, runbooks and skills, not in people's heads. Synthetic data only.</p></header>
+<div class="bar">
+<label>Calling as <select id="lane"><option value="PLATFORM">Platform engineer (platform lane)</option><option value="TENANT">Implementation engineer (tenant lane)</option></select></label>
+<label id="tl" hidden>Tenant <select id="tenant"></select></label>
+<span id="who" class="pill"></span><button class="sec" id="reset">Reset my demo data</button>
+</div>
+<nav id="tabs"></nav>
+<main>
+<div id="msg"></div>
+<section id="rollout">
+<div class="card"><b>Step 1.</b> Roll migration M-014 out one wave at a time. Try the <i>cohort</i> wave first: it is refused because the canary has not finished. Then go in order. One cohort tenant (Pinecrest) is unhealthy, so the last wave is held until the runbook is run.</div>
+<div id="migs"></div>
+<div class="card"><b>Tenants and health</b> (healthy means error rate at or under 1%)<table id="tenants"></table></div>
+</section>
+<section id="check">
+<div class="card"><b>Step 2.</b> Describe a change as an agent or engineer would, and see which rules fire and which document each rule lives in. Try: tenant lane + <i>tenant-context</i> module; then add <i>RFC-012</i>.</div>
+<div class="card"><div class="row">
+<div>Title<input id="c_title" value="Add clinician role to intake"></div>
+<div>Module<select id="c_mod"></select></div>
+<div>Lane<select id="c_lane"><option>PLATFORM</option><option>TENANT</option></select></div>
+<div>Migration<select id="c_mig"><option value="">none</option><option>EXPAND</option><option>BACKFILL</option><option>CONTRACT</option></select></div>
+<div>RFC id<input id="c_rfc" size="9" placeholder="RFC-009"></div>
+<div>Runbook id<input id="c_rb" size="9" placeholder="RB-07"></div>
+<div><label><input type="checkbox" id="c_perm"> touches permissions</label><label><input type="checkbox" id="c_skill" checked> skill updated</label></div>
+<button id="c_go">Check change</button></div></div>
+<div id="verdict"></div>
+</section>
+<section id="docs"><div class="card"><b>Step 3.</b> The rules above are data. Each document carries an <code>agentContext</code> block that a coding agent loads and the gate enforces.</div><div id="doclist"></div></section>
+</main>
+<script>
+const sid=localStorage.sid||(localStorage.sid=Math.random().toString(36).slice(2,12));
+const $=s=>document.querySelector(s),H=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tenants=[];
+async function gql(q,v){const lane=$('#lane').value,h={'content-type':'application/json','x-session':sid,'x-lane':lane};
+ if(lane==='TENANT')h['x-tenant']=$('#tenant').value||'lakeside';
+ const r=await fetch('/graphql',{method:'POST',headers:h,body:JSON.stringify({query:q,variables:v||{}})});const j=await r.json();
+ if(j.errors){const e=new Error(j.errors[0].message);e.code=j.errors[0].extensions&&j.errors[0].extensions.code;throw e}return j.data}
+function say(t,ok){const m=$('#msg');m.className=ok?'ok':'err';m.textContent=t}
+const tabs=[['rollout','Rollout board'],['check','Change check'],['docs','Rules and docs']];
+$('#tabs').innerHTML=tabs.map(([id,l])=>`<button data-t="${id}">${l}</button>`).join('');
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
+$('#tabs').onclick=e=>{if(e.target.dataset.t){show(e.target.dataset.t);if(e.target.dataset.t==='docs')loadDocs()}};
+async function load(){
+ const d=await gql(`{caller{lane tenant allowedTenants} tenants{id name wave waveName errorRatePct healthy} modules{id name ownerLane}
+  migrations{id title sql log finished tenants{tenantId tenantName wave done state} nextPhase{wave waveName phase}}}`);
+ tenants=d.tenants;
+ $('#who').textContent=d.caller.lane==='PLATFORM'?'sees all '+d.tenants.length+' tenants':'sees only '+d.tenants.map(t=>t.name).join(', ');
+ const me=$('#tenant');if(!me.options.length)me.innerHTML=[['lakeside','Lakeside Community Clinic'],['harbor','Harbor Behavioral Group'],['pinecrest','Pinecrest Recovery']].map(([i,n])=>`<option value="${i}">${n}</option>`).join('');
+ $('#tl').hidden=$('#lane').value!=='TENANT';
+ $('#tenants').innerHTML='<tr><th>Tenant</th><th>Wave</th><th>Error rate</th><th>Health</th><th></th></tr>'+d.tenants.map(t=>`<tr><td>${H(t.name)}</td><td>${t.waveName}</td><td>${t.errorRatePct}%</td><td class="${t.healthy?'ok':'bad'}">${t.healthy?'healthy':'unhealthy'}</td><td>${t.healthy?'':`<button data-rb="${t.id}">Run RB-08 (drain errors)</button>`}</td></tr>`).join('');
+ $('#migs').innerHTML=d.migrations.map(m=>`<div class="card"><b>${m.id}</b> ${H(m.title)} ${m.finished?'<span class="pill ok">finished</span>':''}
+  <pre>${H(m.sql.join('\n'))}</pre>
+  <table><tr><th>Tenant</th><th>Wave</th><th>State</th><th></th></tr>${m.tenants.map(t=>`<tr><td>${H(t.tenantName)}</td><td>${t.wave}</td><td>${t.state}</td><td><button class="sec" data-rb2="${m.id}|${t.tenantId}">Roll back</button></td></tr>`).join('')}</table>
+  <p>${m.nextPhase.map(n=>`<button data-adv="${m.id}|${n.wave}" ${n.phase?'':'disabled'}>${n.phase?'Run '+n.phase+' on '+n.waveName:n.waveName+' done'}</button>`).join(' ')}</p>
+  ${m.log.length?`<pre>${H(m.log.join('\n'))}</pre>`:''}</div>`).join('');
+ $('#c_mod').innerHTML=d.modules.map(x=>`<option value="${x.id}">${H(x.id)} (${x.ownerLane.toLowerCase()}-owned)</option>`).join('');
+}
+async function act(f,okmsg){try{await f();say(okmsg,true)}catch(e){say(e.code+': '+e.message,false)}await load()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.adv){const[m,w]=b.dataset.adv.split('|');act(()=>gql('mutation($m:ID!,$w:Int!){advanceWave(migrationId:$m,wave:$w){id}}',{m,w:+w}),'Step applied.')}
+ if(b.dataset.rb2){const[m,t]=b.dataset.rb2.split('|');act(()=>gql('mutation($m:ID!,$t:ID!){rollbackTenant(migrationId:$m,tenantId:$t){id}}',{m,t}),'Rolled back.')}
+ if(b.dataset.rb)act(()=>gql('mutation($t:ID!){runRunbook(runbookId:"RB-08",tenantId:$t){id}}',{t:b.dataset.rb}),'Runbook RB-08 ran: retry queue drained, error rate back under 1%.')});
+$('#lane').onchange=load;$('#tenant').onchange=load;
+$('#reset').onclick=()=>act(()=>gql('mutation{resetSession}'),'Demo data reset.');
+$('#c_go').onclick=async()=>{try{
+ const d=await gql('mutation($i:ChangeInput!){checkChange(input:$i){verdict moduleOwner skillId findings{ruleId severity message docId}}}',{i:{title:$('#c_title').value,moduleId:$('#c_mod').value,lane:$('#c_lane').value,touchesPermissions:$('#c_perm').checked,migrationKind:$('#c_mig').value||null,rfcId:$('#c_rfc').value||null,runbookId:$('#c_rb').value||null,skillUpdated:$('#c_skill').checked}}).then(x=>x.checkChange);
+ $('#verdict').innerHTML=`<div class="card"><b class="${d.verdict==='CLEAR'?'ok':d.verdict==='WARN'?'warn':'bad'}" id="vtext">${d.verdict}</b> (module owned by the ${d.moduleOwner.toLowerCase()} lane, skill ${d.skillId})<ul>${d.findings.map(f=>`<li><b>${f.ruleId}</b> [${f.severity}] ${H(f.message)} See ${f.docId}.</li>`).join('')||'<li>No rule fires.</li>'}</ul></div>`}catch(e){say(e.message,false)}};
+async function loadDocs(){const d=await gql('{docs{id kind title summary agentContext}}');
+ $('#doclist').innerHTML=d.docs.map(x=>`<div class="card"><span class="pill">${x.kind}</span> <b>${x.id}</b> ${H(x.title)}<p>${H(x.summary)}</p><pre>${H(x.agentContext)}</pre></div>`).join('')}
+show('rollout');load();
+</script></body></html>
