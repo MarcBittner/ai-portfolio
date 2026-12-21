@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash|Write|Edit", "hooks": [{ "type": "command", "command": "bin/guard" }] }
+    ]
+  },
+  "permissions": {
+    "deny": ["Read(./.env*)", "Bash(curl:*)"]
+  }
+}

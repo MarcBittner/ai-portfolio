@@ -1,0 +1,8 @@
+/log/*
+/tmp/*
+/storage/*
+!/log/.keep
+!/tmp/.keep
+/db/*.sqlite3*
+/config/master.key
+/vendor/bundle

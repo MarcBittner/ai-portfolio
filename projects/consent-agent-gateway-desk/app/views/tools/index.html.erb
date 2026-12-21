@@ -1,0 +1,28 @@
+<section>
+  <h2>How an AI agent reaches a consent platform</h2>
+  <p>A consent platform decides what a visitor's browser may track, so an agent that can edit it can also break the law. Here every agent gets its own token, a fixed set of scopes and a small set of tools that say what they do to the world. Every call is checked, logged and, where it changes anything, reversible.</p>
+  <p>Next: <%= link_to "ask an agent to turn off GPC and publish", agent_path(req: "Turn off GPC for California and publish it", agent: "release-agent"), class: "chip" %> and watch it stop at the gate.</p>
+</section>
+<section>
+  <h2>Tools exposed to agents</h2>
+  <table>
+    <tr><th>Tool</th><th>What it does</th><th>Scope</th><th>Hints</th><th>If it goes wrong</th></tr>
+    <% @tools.each do |t| %>
+      <tr><td><code><%= t.name %></code></td><td><%= t.summary %><%= " (returns personal data)" if t.returns_pii %></td><td><code><%= t.scope %></code></td>
+        <td class="small"><%= t.read_only ? "read-only" : "writes" %><%= ", destructive" if t.destructive %><%= ", idempotent" if t.idempotent %></td><td><%= t.rollback %></td></tr>
+    <% end %>
+  </table>
+</section>
+<section>
+  <h2>Agents and their tokens</h2>
+  <table>
+    <tr><th>Agent</th><th>Tenant</th><th>Scopes</th><th>Demo token</th></tr>
+    <% @agents.each do |a| %>
+      <tr><td><%= a.label %></td><td><code><%= a.tenant %></code></td><td><%= a.scopes.join(", ") %></td><td><code><%= a.token %></code></td></tr>
+    <% end %>
+  </table>
+  <p class="muted">The tokens are public demo values for invented tenants. The same checks run for the page and for the real endpoint:</p>
+  <pre class="raw">curl -s -X POST <%= request.base_url %>/mcp \
+  -H 'Authorization: Bearer demo-claude-external' -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</pre>
+</section>

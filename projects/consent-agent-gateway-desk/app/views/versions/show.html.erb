@@ -1,0 +1,31 @@
+<section>
+  <h2>Published versions</h2>
+  <% if params[:note] %><p class="warn">Rollback: <%= params[:note] %></p><% end %>
+  <table>
+    <tr><th>#</th><th>Status</th><th>Change</th><th>By</th></tr>
+    <% @versions.each do |v| %><tr><td>v<%= v.number %></td><td><%= v.status %></td><td><%= v.note %></td><td><%= v.author %></td></tr><% end %>
+  </table>
+  <%= button_to "Roll back to the previous version", versions_rollback_path, method: :post %>
+  <p class="muted">Rollback is a new published version that copies the old one, so history only grows.</p>
+</section>
+<section>
+  <h2>What would a visitor get?</h2>
+  <p>The browser SDK and the server share one resolver. The publish gate runs it with GPC on in every region before anything goes live.</p>
+  <%= form_with url: versions_path, method: :get do %>
+    <div class="grid">
+      <label>Region<select name="region"><% %w[EU US-CA US-other other].each do |r| %><option <%= "selected" if r == @region %>><%= r %></option><% end %></select></label>
+      <label class="check"><input type="checkbox" name="gpc" value="1" <%= "checked" if @gpc %>> Browser sends Sec-GPC: 1</label>
+      <label>Stored choice<select name="stored"><option value="">none yet</option><option value="accepted" <%= "selected" if @stored == "accepted" %>>accepted all</option></select></label>
+    </div>
+    <button>Resolve</button>
+  <% end %>
+  <table id="preview">
+    <tr><th></th><th>Analytics</th><th>Advertising</th><th>Why</th></tr>
+    <tr><td>Live (v<%= @published.number %>)</td><td><%= @live.analytics ? "on" : "off" %></td><td><%= @live.advertising ? "on" : "off" %></td><td><%= @live.reason %></td></tr>
+    <% if @candidate %><tr><td>Draft (v<%= @draft.number %>)</td><td><%= @candidate.analytics ? "on" : "off" %></td><td><%= @candidate.advertising ? "on" : "off" %></td><td><%= @candidate.reason %></td></tr><% end %>
+  </table>
+  <% if @draft %>
+    <% if @problems.empty? %><p class="good">The draft passes the publish gate.</p>
+    <% else %><p class="bad">The draft would be blocked:</p><ul><% @problems.each do |p| %><li><%= p %></li><% end %></ul><% end %>
+  <% else %><p class="muted">No draft staged. Ask the release agent to draft one on page 2.</p><% end %>
+</section>

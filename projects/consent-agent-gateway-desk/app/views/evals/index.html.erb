@@ -1,0 +1,20 @@
+<section>
+  <h2>Authorization eval</h2>
+  <p><%= @authz[:exact] %> of <%= @authz[:rows].size %> agent and tool pairs decided as intended.</p>
+  <table>
+    <tr><th>Agent</th><th>Tool</th><th>Intended</th><th>Decided</th><th>Why</th></tr>
+    <% @authz[:rows].each do |name, tool, want, got, why| %>
+      <tr class="<%= want == got ? 'ok' : 'bad' %>"><td><%= name %></td><td><code><%= tool %></code></td><td><%= want ? "allow" : "deny" %></td><td><%= got ? "allow" : "deny" %></td><td><%= why %></td></tr>
+    <% end %>
+  </table>
+</section>
+<section>
+  <h2>Sensitive-data guard eval</h2>
+  <p><%= @guard[:exact] %> of <%= @guard[:rows].size %> labelled inputs handled as intended. The misses below are known limits, listed so nobody trusts the guard further than it earned.</p>
+  <table>
+    <tr><th>Input</th><th>Intended</th><th>Guard said</th></tr>
+    <% @guard[:rows].each do |text, want, got| %>
+      <tr class="<%= want == got ? 'ok' : 'bad' %>"><td><code><%= text %></code></td><td><%= want %></td><td><%= got %><%= " (known miss)" if EvalSet::KNOWN_MISSES.include?(text) %></td></tr>
+    <% end %>
+  </table>
+</section>

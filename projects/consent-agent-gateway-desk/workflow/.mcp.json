@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "consent-gateway": {
+      "type": "http",
+      "url": "https://consent-agent-gateway-desk.example/mcp",
+      "headers": { "Authorization": "Bearer ${CONSENT_AGENT_TOKEN}" }
+    }
+  }
+}

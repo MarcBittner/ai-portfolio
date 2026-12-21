@@ -1,0 +1,24 @@
+<section>
+  <h2>Claude Code workflow for the team</h2>
+  <p>These are the files a repo carries so every engineer's Claude Code starts from the same rules: a context file, a skill, an MCP connection and a hook that stops sensitive data from reaching the model or the shell. They live in <code>workflow/</code> and the hook is a real script, <code>bin/guard</code>.</p>
+  <% @files.each do |name, body| %>
+    <h3><code><%= name %></code></h3>
+    <pre class="raw"><%= body %></pre>
+  <% end %>
+</section>
+<section>
+  <h2>Try the guard</h2>
+  <p>Paste what an engineer might hand to the agent. Keys, card numbers and SSNs block the call; email addresses are redacted.</p>
+  <%= form_with url: workflow_scan_path, data: { turbo: false } do %>
+    <textarea name="text" rows="5"><%= @text %></textarea>
+    <button>Scan</button>
+  <% end %>
+  <% if @findings %>
+    <div id="scan">
+      <p><b>Verdict: <span class="<%= @verdict == :block ? 'bad' : 'good' %>"><%= @verdict %></span></b></p>
+      <table><% @findings.each do |f| %><tr><td><%= f.kind %></td><td><%= f.severity %></td><td><code><%= f.text %></code></td></tr><% end %></table>
+      <h3>What the model would see instead</h3>
+      <pre class="raw"><%= @redacted %></pre>
+    </div>
+  <% end %>
+</section>

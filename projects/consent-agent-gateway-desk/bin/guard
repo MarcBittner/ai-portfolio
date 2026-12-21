@@ -1,0 +1,15 @@
+#!/usr/bin/env ruby
+# Claude Code PreToolUse hook: reads the tool call as JSON on stdin; exit 2 blocks it.
+require "json"
+require_relative "../lib/sensitive_guard"
+
+payload = JSON.parse($stdin.read) rescue {}
+text = payload.fetch("tool_input", {}).values.map(&:to_s).join("\n")
+findings = SensitiveGuard.scan(text)
+high = findings.select { |f| f.severity == :high }
+if high.any?
+  warn "blocked: #{high.map(&:kind).uniq.join(', ')} in the tool input. Remove the sensitive value and retry."
+  exit 2
+end
+warn "note: #{findings.size} email address(es) in the tool input; prefer a placeholder." if findings.any?
+exit 0

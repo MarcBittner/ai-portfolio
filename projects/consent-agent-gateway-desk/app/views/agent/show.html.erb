@@ -1,0 +1,42 @@
+<section>
+  <h2>Ask an agent to do something</h2>
+  <p>Pick who is asking, then say what you want. A model turns the request into tool calls; the authorizer decides each one. Try the samples.</p>
+  <p><% Planner::SAMPLES.each do |s| %><%= link_to s, agent_path(req: s, agent: @agent), class: "chip" %><% end %></p>
+  <%= form_with url: agent_run_path, data: { turbo: false, controller: "busy", action: "submit->busy#start" } do %>
+    <div class="grid">
+      <label>Agent
+        <select name="agent"><% @agents.each do |a| %><option value="<%= a.name %>" <%= "selected" if a.name == @agent %>><%= a.label %></option><% end %></select>
+      </label>
+      <label class="check"><input type="checkbox" name="approved" value="1" <%= "checked" if @approved %>> A human approved destructive actions (ticket HA-1)</label>
+    </div>
+    <textarea name="request" rows="2" style="margin-top:8px"><%= @request_text %></textarea>
+    <button data-busy-target="button">Plan and run</button>
+    <span data-busy-target="note" hidden class="muted">Waiting for the model, up to a minute on the free tier.</span>
+  <% end %>
+</section>
+<% if @plan %>
+<section id="plan">
+  <h2>What happened</h2>
+  <% if @plan.source == :model %>
+    <p><span class="tier tier-model">Plan written by tier "<%= @plan.reply.tier %>": <%= @plan.reply.label %></span></p>
+  <% else %>
+    <p><span class="tier tier-rules"><%= @plan.reply ? "The model answered (tier \"#{@plan.reply.tier}\") but its plan failed validation" : "No model answered" %>. The plan below came from built-in keyword rules.</span></p>
+  <% end %>
+  <% @plan.dropped.each do |d| %><p class="warn">Model step rejected: <%= d %>.</p><% end %>
+  <% if @outcomes.empty? %><p>The request did not map to any tool, so nothing ran.</p><% end %>
+  <% @outcomes.each do |step, o| %>
+    <h3><code><%= step.tool %></code> <code><%= step.args.to_json %></code></h3>
+    <table>
+      <% o.decision.checks.each do |c| %><tr class="<%= c.ok ? 'ok' : 'bad' %>"><td><%= c.ok ? "pass" : "FAIL" %></td><td><%= c.name %></td><td><%= c.detail %></td></tr><% end %>
+    </table>
+    <% if o.ok? %>
+      <p class="good">Allowed.<%= " Personal data was masked for this token." if o.redactions.positive? %></p>
+      <pre class="raw"><%= JSON.pretty_generate(o.result) %></pre>
+    <% elsif o.decision.allowed %>
+      <p class="bad">Allowed to try, but it failed: <%= o.error %></p>
+    <% else %>
+      <p class="bad">Denied: <%= o.decision.reason %>. Nothing ran.</p>
+    <% end %>
+  <% end %>
+</section>
+<% end %>
