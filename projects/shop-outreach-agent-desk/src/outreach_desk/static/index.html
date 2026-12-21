@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop outreach agent desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2330}
+header{background:#12304f;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;opacity:.85;max-width:820px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;padding:16px 24px}
+section{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px #0002}
+h2{margin:0 0 4px;font-size:16px}.sub{color:#556;margin:0 0 10px;font-size:13px}
+button{background:#12304f;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;margin:2px 2px 2px 0}button.alt{background:#e3e8ef;color:#12304f}
+input[type=text]{width:calc(100% - 70px);padding:6px}textarea{width:100%;height:130px;font:12px monospace;box-sizing:border-box}
+#chat{height:230px;overflow:auto;border:1px solid #dde;border-radius:6px;padding:8px;background:#fafbfc;margin-bottom:6px}
+.m{margin:4px 0;padding:6px 9px;border-radius:8px;max-width:85%}.c{background:#e3e8ef}.a{background:#d6ecff;margin-left:auto}
+.tag{font-size:11px;background:#eef;border-radius:4px;padding:1px 6px;margin-left:4px}.tag.h{background:#ffd9d9;color:#900}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+.contact{color:#0a6b2f;font-weight:600}.skip{color:#a33;font-weight:600}.wait{color:#777}
+label{display:block;font-size:13px;margin:3px 0}input[type=range]{width:160px;vertical-align:middle}
+.note{font-size:12px;color:#556;margin-top:8px}
+</style></head><body>
+<header><h1>Shop outreach agent desk</h1>
+<p>For an HVAC, plumbing or electrical shop: a texting agent that books jobs and knows when to hand a customer to a person, a who-to-contact list that explains every row and can be tuned, and a cleaner for messy exports from the shop's own software. All data is made up.</p></header>
+<main>
+<section><h2>1. The texting agent</h2><p class="sub">Try: <i>yes</i> → <i>tuesday 1pm</i>. Then restart and try <i>I smell gas near the furnace</i> or <i>how much for a new unit?</i></p>
+<div id="chat"></div>
+<div><input id="msg" type="text" placeholder="Reply as the customer"> <button id="send">Send</button></div>
+<div><button class="alt" data-q="yes">yes</button><button class="alt" data-q="I smell gas near the furnace">gas smell</button><button class="alt" data-q="this is a scam, I want a refund">dispute</button><button class="alt" data-q="stop">stop</button><button class="alt" id="reset">Restart</button></div>
+<div class="note">Honest label: the agent is a written policy (intent rules and a booking state machine), no language model is called here. It shows the part that decides which action to take and when to bring in a person; a model would write the wording inside these limits.</div></section>
+
+<section><h2>2. Who to contact, when and why</h2><p class="sub">Change a setting and the list re-decides. "Pause" overrides one customer.</p>
+<label>Maintenance every <b id="v1">12</b> months <input type="range" id="maintenance_months" min="3" max="36" value="12"></label>
+<label>Follow up an estimate after <b id="v2">5</b> days <input type="range" id="estimate_followup_days" min="1" max="30" value="5"></label>
+<label>Lapsed after <b id="v3">24</b> months <input type="range" id="lapsed_months" min="6" max="72" value="24"></label>
+<label>Max texts per 30 days <b id="v4">2</b> <input type="range" id="max_texts_per_30d" min="1" max="10" value="2"></label>
+<table id="dec"></table></section>
+
+<section><h2>3. Messy export in, clean customers out</h2><p class="sub">A pasted export with doubled rows, odd phone formats and a bad date.</p>
+<textarea id="csv"></textarea><div><button id="runclean">Clean it</button> <button class="alt" id="loadcsv">Reset sample</button></div>
+<div id="cleaned"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let state={};
+function add(cls,text,tag,h){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;if(tag){const t=document.createElement('span');t.className='tag'+(h?' h':'');t.textContent=tag;d.appendChild(t)}$('chat').appendChild(d);$('chat').scrollTop=1e9}
+function restart(){state={};$('chat').innerHTML='';add('a','Hi Dana, it is time for your yearly AC tune-up. Want to book a visit?')}
+async function send(t){if(!t)return;add('c',t);const r=await (await fetch('/api/v1/agent/reply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:t,state})})).json();state=r.state;add('a',r.reply,r.handoff?'HANDED TO A PERSON: '+r.handoff_reason:'action: '+r.action,r.handoff);$('msg').value=''}
+$('send').onclick=()=>send($('msg').value);$('msg').onkeydown=e=>{if(e.key==='Enter')send($('msg').value)};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>send(b.dataset.q));$('reset').onclick=restart;
+const paused=new Set();const keys=['maintenance_months','estimate_followup_days','lapsed_months','max_texts_per_30d'];
+async function decide(){const body={paused:[...paused]};keys.forEach((k,i)=>{body[k]=+$(k).value;$('v'+(i+1)).textContent=$(k).value});
+const r=await (await fetch('/api/v1/decisions',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+$('dec').innerHTML='<tr><th>Customer</th><th>Decision</th><th>Reason / text</th><th></th></tr>'+r.decisions.map(d=>`<tr><td>${d.name}</td><td class="${d.action}">${d.action==='wait'&&d.send_on?'wait until '+d.send_on:d.action}</td><td>${d.reason}${d.message?'<br><i>"'+d.message+'"</i>':''}</td><td><button class="alt" data-p="${d.id}">${paused.has(d.id)?'Resume':'Pause'}</button></td></tr>`).join('');
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{paused.has(b.dataset.p)?paused.delete(b.dataset.p):paused.add(b.dataset.p);decide()})}
+keys.forEach(k=>$(k).oninput=decide);
+async function loadcsv(){$('csv').value=(await (await fetch('/api/v1/sample-export')).json()).csv}
+async function runclean(){const r=await (await fetch('/api/v1/clean',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({csv:$('csv').value})})).json();
+$('cleaned').innerHTML=`<p><b>${r.customers.length}</b> clean, <b>${r.merged.length}</b> merged, <b>${r.rejected.length}</b> rejected</p><table><tr><th>Name</th><th>Phone</th><th>Last visit</th><th>Equipment (age)</th><th>Flag</th></tr>${r.customers.map(c=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.last_visit}</td><td>${c.equipment} (${c.system_age??'age unknown'})</td><td>${c.do_not_text?'do not text':''}</td></tr>`).join('')}</table>`+r.merged.map(m=>`<div class="note">Row ${m.row} merged into row ${m.into_row}: ${m.why}</div>`).join('')+r.rejected.map(m=>`<div class="note skip">Row ${m.row} rejected: ${m.why}</div>`).join('')}
+$('runclean').onclick=runclean;$('loadcsv').onclick=async()=>{await loadcsv();runclean()};
+restart();decide();loadcsv().then(runclean);
+</script></body></html>
