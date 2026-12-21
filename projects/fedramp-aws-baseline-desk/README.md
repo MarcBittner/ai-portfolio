@@ -2,7 +2,7 @@
 
 A small desk for running AWS under an audit baseline. A new service comes from one template, every Terraform plan is checked against the baseline controls before anyone approves it, and a drift check compares what the code says with what the account holds and lists the images that need patching.
 
-**Live:** https://fedramp-aws-baseline-desk-demo.tanglement.ai · All data is made up. Nothing touches a real cloud.
+**Live:** https://fedramp-aws-baseline-desk-demo.tanglement.dev · All data is made up. Nothing touches a real cloud.
 
 ## Try it (about three minutes)
 
