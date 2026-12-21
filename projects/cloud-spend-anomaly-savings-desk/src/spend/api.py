@@ -211,10 +211,10 @@ def change_check(body: ChangeIn, request: Request):
         raise HTTPException(404, "unknown team") from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-    fallback = (f"This change adds ${res['monthly_delta']:,.0f} a month against {'-' if res['headroom'] < 0 else ''}${abs(res['headroom']):,.0f} of forecast headroom: {res["verdict"]}.")
+    fallback = (f"This change adds ${res['monthly_delta']:,.0f} a month against {'-' if res['headroom'] < 0 else ''}${abs(res['headroom']):,.0f} of forecast headroom: {res['verdict']}.")
     try:
         r = llm.chat(ai.SYSTEM, f"Pull request cost check. Monthly delta ${res['monthly_delta']:,.0f}, headroom {'-' if res['headroom'] < 0 else ''}${abs(res['headroom']):,.0f}, verdict {res['verdict']}. Write a two-sentence review comment.", visitor(request), 80)
-        known = {f"{res['monthly_delta']:,.0f}", f"{res['headroom']:,.0f}"}
+        known = {f"{res['monthly_delta']:,.0f}", f"{abs(res['headroom']):,.0f}"}
         ok = all(n.replace(",", "").split(".")[0] in {k.replace(",", "") for k in known} for n in re.findall(r"\$\s?([\d,]+(?:\.\d+)?)", r["text"]))
         comment = {"text": r["text"].strip(), "source": "model", "tier": r["tier"], "label": r["label"]} if ok else {"text": fallback, "source": "rule-based", "note": "model cited other figures; replaced"}
     except llm.GatewayUnavailable as exc:
