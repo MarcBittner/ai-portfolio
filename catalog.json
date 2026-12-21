@@ -5338,5 +5338,10 @@
     "name": "multi-tenant-model-serving-desk",
     "tag": "A versioned model-serving API with tenant isolation, usage quotas and a retrying batch job queue that recovers from partial failure, with a React screen over it. Synthetic model, FastAPI + Pydantic + React, Docker and Kubernetes manifests.",
     "url": "https://multi-tenant-model-serving-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "platform-standards-build-buy-review",
+    "tag": "Platform architecture review for several product lines: build-versus-buy scoring with reversibility, an AI model lifecycle promotion gate, engineering-standards conformance with shared-gap advice, replica and error-budget sizing.",
+    "url": "https://platform-standards-build-buy-review-demo.tanglement.ai"
   }
 ]
