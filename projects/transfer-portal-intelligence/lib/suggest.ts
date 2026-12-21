@@ -57,7 +57,7 @@ export async function suggest(recordId: string, visitor: string): Promise<Sugges
   const prompt = `Listing: ${JSON.stringify({ first: rec.first, last: rec.last, sport: rec.sport, position: rec.position, class: rec.class, home_town: rec.home_town ?? null, height: rec.height ? inches(Number(rec.height)) : null, previous_school: rec.previous_school ?? null })}
 Candidates: ${JSON.stringify(views.map((v) => ({ id: v.id, first: v.first, last: v.last, position: v.position, class: v.cls, home_town: v.home_town, height: inches(v.height), previous_school: v.origin })))}`;
   let out: Suggestion | null = null;
-  const res = await chat(SYSTEM, prompt, visitor, 200);
+  const res = await chat(SYSTEM, prompt, visitor, 120, 25000);
   const j = res ? extractJson(res.text) : null;
   if (res && j) {
     const verdict = j.verdict === "merge" || j.verdict === "no_merge" || j.verdict === "unsure" ? j.verdict : null;

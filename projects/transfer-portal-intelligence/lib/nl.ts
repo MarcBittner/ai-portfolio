@@ -97,7 +97,7 @@ Add "unknown_terms": a list of words in the request you could not map to any key
 export async function parseQuery(text: string, visitor: string): Promise<NlResult> {
   const clean = text.slice(0, 300);
   const rules = ruleParse(clean);
-  const res = await chat(SYSTEM, clean, visitor, 260);
+  const res = await chat(SYSTEM, clean, visitor, 160, 12000);
   if (res) {
     const j = extractJson(res.text);
     if (j) {

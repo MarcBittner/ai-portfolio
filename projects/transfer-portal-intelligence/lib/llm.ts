@@ -6,11 +6,11 @@ export function gatewayConfigured(): boolean {
   return !!process.env.LLM_GATEWAY_URL;
 }
 
-export async function chat(system: string, prompt: string, visitor: string, maxTokens = 300): Promise<LlmResult | null> {
+export async function chat(system: string, prompt: string, visitor: string, maxTokens = 300, timeoutMs = 12000): Promise<LlmResult | null> {
   const base = process.env.LLM_GATEWAY_URL;
   if (!base || Date.now() < downUntil) return null;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 6000);
+  const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
     const res = await fetch(base.replace(/\/$/, "") + "/v1/chat/completions", {
       method: "POST",
@@ -19,7 +19,7 @@ export async function chat(system: string, prompt: string, visitor: string, maxT
       signal: ctl.signal,
     });
     if (!res.ok) {
-      if (res.status !== 429) downUntil = Date.now() + 30000;
+      if (res.status !== 429) downUntil = Date.now() + 20000;
       return null;
     }
     const d = await res.json();
@@ -28,7 +28,7 @@ export async function chat(system: string, prompt: string, visitor: string, maxT
     if (typeof text !== "string" || tier === "offline") return null;
     return { text, tier, label: String(d?.x_label ?? tier) };
   } catch {
-    downUntil = Date.now() + 30000;
+    downUntil = Date.now() + 20000;
     return null;
   } finally {
     clearTimeout(timer);

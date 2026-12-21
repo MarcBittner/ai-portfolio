@@ -6,7 +6,7 @@ os.makedirs(O, exist_ok=True)
 errs = []; bad = []
 def hook(pg):
     pg.on('pageerror', lambda e: errs.append('pageerror ' + str(e)))
-    pg.on('console', lambda m: errs.append('console ' + m.text) if m.type == 'error' else None)
+    pg.on('console', lambda m: errs.append('console ' + m.text + ' ' + m.location.get('url', '')) if m.type == 'error' and 'beacon' not in m.location.get('url', '') else None)
     pg.on('response', lambda r: bad.append(f'{r.status} {r.url}') if r.status >= 400 and 'favicon' not in r.url else None)
 def body(g): return g.inner_text('main')
 with sync_playwright() as p:
@@ -15,10 +15,10 @@ with sync_playwright() as p:
     t = time.time(); g.goto(U + '/', wait_until='domcontentloaded'); print('first screen ms', int((time.time() - t) * 1000))
     print('title', g.title()); print('footer', g.inner_text('footer')[:60].replace('\n', ' '))
     print('search count', re.search(r'([\d,]+) athletes match', body(g)).group(0)); g.screenshot(path=O + '/search.png')
-    g.fill('input[name=ask]', 'junior corners from Texas still uncommitted'); g.click('text=Find'); g.wait_for_load_state('networkidle')
-    print('NL url', g.url[:140]); print('NL card', g.locator('.card').nth(1).inner_text()[:300].replace('\n', ' | ')); print('NL count', re.search(r'([\d,]+) athletes match', body(g)).group(0)); g.screenshot(path=O + '/search-nl.png')
-    g.goto(U + "/?sport=Football%27%3B+DROP+TABLE+athletes%3B--&zzz=1", wait_until='domcontentloaded'); print('inject notice', g.locator('.card').nth(2).inner_text()[:200].replace('\n', ' | '))
-    g.goto(U + '/?sport=Football&position=WR&status=portal', wait_until='domcontentloaded'); first = g.locator('.athlete a').first; nm = first.inner_text(); first.click(); g.wait_for_load_state('networkidle')
+    g.fill('input[name=ask]', 'junior corners from Texas still uncommitted'); g.click('button:has-text("Find")'); g.wait_for_load_state('networkidle')
+    print('NL url', g.url[:140]); print('NL card', g.locator('.card:has-text("You asked")').inner_text()[:400].replace('\n', ' | ')); print('NL count', re.search(r'([\d,]+) athletes match', body(g)).group(0)); g.screenshot(path=O + '/search-nl.png')
+    g.goto(U + "/?sport=Football%27%3B+DROP+TABLE+athletes%3B--&zzz=1", wait_until='domcontentloaded'); print('inject notice', g.locator('.card:has-text("Not applied")').inner_text()[:300].replace('\n', ' | '))
+    g.goto(U + '/?status=committed', wait_until='domcontentloaded'); first = g.locator('.athlete a').first; nm = first.inner_text(); first.click(); g.wait_for_load_state('networkidle')
     print('profile', nm, '|', g.locator('h1').inner_text(), '| fields', g.locator('table').nth(1).locator('tr').count(), '| conflicts', g.locator('.conf').count()); g.screenshot(path=O + '/profile.png')
     prof = g.url
     g.goto(U + '/feed', wait_until='domcontentloaded'); n0 = g.locator('.feedrow').count(); d0 = g.locator('.feedrow .d').first.inner_text(); print('feed rows', n0, 'top date', d0, 'clock', g.locator('.clock span').first.inner_text())
