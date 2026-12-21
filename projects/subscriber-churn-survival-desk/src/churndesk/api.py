@@ -64,6 +64,11 @@ def drift(body: Drift):
     return desk().set_drift(body.scenario)
 
 
+@app.post("/api/reset")
+def reset():
+    return desk().reset()
+
+
 @app.post("/api/retrain")
 def retrain():
     return desk().retrain()

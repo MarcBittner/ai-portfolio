@@ -27,7 +27,7 @@ tr.row{cursor:pointer}tr.row:hover{background:#f3f0e8}
 <section id="s2"><h2>2 · Who is worth an offer</h2><p class="sub">Offers were sent to a random half of customers in week 8. Comparing the two halves gives measured uplift, so the desk spends the offer where it changes the outcome, not where customers would stay anyway.</p>
 <button id="upl">Run the incrementality check</button><div id="uplout"></div></section>
 <section id="s3"><h2>3 · Is the model still right?</h2><p class="sub">Inject a delivery-carrier change, watch drift and calibration alarms fire, then retrain. A new model ships only if it beats the live one on held-out customers.</p>
-<button id="mon">Show model health</button><button id="drift" class="alt">A new delivery carrier starts</button><button id="retrain" class="alt">Retrain and gate</button><button id="reset">Back to normal traffic</button><div id="monout"></div></section>
+<button id="mon">Show model health</button><button id="drift" class="alt">A new delivery carrier starts</button><button id="retrain" class="alt">Retrain and gate</button><button id="reset">Reset to the launch model</button><div id="monout"></div></section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -52,6 +52,6 @@ function renderMon(m){const l=m.live;$('monout').innerHTML=`<p><b>Live model ${m
 <p class="small" style="margin-top:10px"><b>Registry</b></p><table>${m.registry.map(r=>`<tr><td>${r.version}</td><td>${r.event}</td><td>${r.note}</td><td>${r.at}</td></tr>`).join('')}</table>`}
 $('mon').onclick=async()=>renderMon(await j('/api/monitoring'));
 $('drift').onclick=async()=>{$('drift').disabled=true;renderMon(await post('/api/drift',{scenario:'carrier_change'}));$('drift').disabled=false};
-$('reset').onclick=async()=>renderMon(await post('/api/drift',{scenario:'none'}));
+$('reset').onclick=async()=>renderMon(await post('/api/reset'));
 $('retrain').onclick=async()=>{$('retrain').disabled=true;const r=await post('/api/retrain');renderMon(r.monitoring);$('monout').insertAdjacentHTML('afterbegin',`<p class="${r.promoted?'good':'bad'}">${r.promoted?'Promoted':'Rejected'}: candidate Brier ${r.candidate.brier}, AUC ${r.candidate.auc} vs live Brier ${r.incumbent.brier}, AUC ${r.incumbent.auc}.</p>`);$('retrain').disabled=false};
 </script></body></html>

@@ -31,6 +31,7 @@ class Desk:
         self.live = self._batch("none")
         self.scenario = "none"
         self.matrix = models.lifecycle_matrix(self.world)
+        self._initial = (self.world, self.active, self.train_x, self.matrix, list(self.registry))
 
     def log(self, version, event, note, metrics):
         self.registry.append({"version": version, "event": event, "note": note, "metrics": metrics, "at": datetime.now(UTC).strftime("%H:%M:%S UTC")})
@@ -152,6 +153,14 @@ class Desk:
         with self.lock:
             self.scenario = scenario
             self.live = self._batch(scenario)
+        return self.monitoring()
+
+    def reset(self) -> dict:
+        with self.lock:
+            self.world, self.active, self.train_x, self.matrix, reg = self._initial
+            self.registry = list(reg)
+            self.scenario = "none"
+            self.live = self._batch("none")
         return self.monitoring()
 
     def retrain(self) -> dict:

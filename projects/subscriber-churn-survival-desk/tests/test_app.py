@@ -69,3 +69,10 @@ def test_drift_alerts_then_retrain_gate(client):
     assert r["monitoring"]["model"] == "v2"
     assert r["monitoring"]["registry"][-1]["event"] == "promoted"
 
+
+
+def test_reset_restores_launch_model(client):
+    m = client.post("/api/reset").json()
+    assert m["model"] == "v1" and len(m["registry"]) == 1 and not m["alert"]
+    assert client.post("/api/drift", json={"scenario": "carrier_change"}).json()["alert"]
+    client.post("/api/reset")

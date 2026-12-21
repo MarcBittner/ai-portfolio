@@ -11,7 +11,7 @@ A retention desk for a weekly-box subscription. A customer who stops ordering is
 1. **Where customers are heading.** The top of the page shows how many of 8,000 launch-cohort subscribers are still active by week, and the week-to-week moves between engaged, drifting, lapsing and churned.
 2. **Who is at risk and why.** Press "Show the 10 most at-risk subscribers". Each row has a 4-week churn risk, the most likely reason (price, variety, delivery, life change), the measured effect of an offer on that person, and the action. Click a row for the 8-week survival curve and where the customer is likely to be in 4 weeks.
 3. **Who is worth an offer.** Press "Run the incrementality check". Offers went to a random half of customers in week 8, so the two halves show what the offer really did. Offering everyone loses money; offering the 30% with the highest modelled uplift pays for itself. Price-driven cancellers respond; delivery-unhappy customers cancel more when they get an offer.
-4. **Is the model still right.** Press "A new delivery carrier starts". Late boxes jump and now drive cancellations harder; the drift report and calibration check raise an alert. Press "Retrain and gate": a candidate is trained on the new traffic and ships only if it scores better on held-out customers. The registry records each decision.
+4. **Is the model still right.** Press "A new delivery carrier starts". Late boxes jump and now drive cancellations harder; the drift report and calibration check raise an alert. Press "Retrain and gate": a candidate is trained on the new traffic and ships only if it scores better on held-out customers. The registry records each decision. "Reset to the launch model" puts the demo back.
 
 ## Why it is built this way
 
