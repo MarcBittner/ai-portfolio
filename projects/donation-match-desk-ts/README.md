@@ -4,7 +4,7 @@ Surplus goods leave a brand's warehouse and have to land with a charity that can
 
 Everything is fictional and bundled in the app: 4,000 charities and eight incoming donations. Nothing real is read or sent.
 
-**Live:** https://donation-match-desk-ts-demo.tanglement.ai
+**Live:** https://donation-match-desk-ts.demo.tanglement.ai
 
 ## Try this (about three minutes)
 
