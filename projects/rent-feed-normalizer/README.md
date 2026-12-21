@@ -7,7 +7,7 @@ one table that is correct and fast. This app is that layer: a pipeline reads thr
 writes one SQL schema, refuses bad rows with a recorded reason, and serves the result through a GraphQL
 API. A last panel shows the query plan before and after an index at 200,000 rows.
 
-Live: <https://rent-feed-normalizer-demo.tanglement.ai>. All data is fictional.
+Live: <https://rent-feed-normalizer-demo.tanglement.dev>. All data is fictional.
 
 ## Try it (about three minutes)
 
