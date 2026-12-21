@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS license desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+header{background:#1c2330;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c2d3}
+main{max-width:1100px;margin:0 auto;padding:16px 24px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:16px}button{background:#2457d6;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;margin:2px 4px 2px 0}
+button.sec{background:#e8ebf2;color:#1c2330}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #eceff4;padding:5px 8px;text-align:left;font-size:13px}
+.sev{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;color:#fff}.critical{background:#b3261e}.high{background:#d9622b}.medium{background:#b58a00}.low{background:#6b7a99}.info{background:#3b8a5a}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}.kpi div{background:#f0f3fa;border-radius:6px;padding:8px 12px}.kpi b{font-size:18px;display:block}
+textarea,select,input{font:inherit;padding:6px;border:1px solid #c9cfda;border-radius:6px}textarea{width:100%;box-sizing:border-box}
+pre{background:#f0f3fa;padding:10px;border-radius:6px;white-space:pre-wrap}.muted{color:#5b6677}
+</style></head><body>
+<header><h1>SaaS license desk</h1><p>One IT lead, one register: who holds which seat, whether HR says they should, what it costs, and the SOP for fixing it. Synthetic company, 18 people, 12 apps.</p></header>
+<main>
+<section><div class="kpi" id="kpi"></div></section>
+<section><h2>1. Reconcile seats against the HR roster</h2>
+<p class="muted">Finds leavers who still hold seats, dormant seats, seats beyond what is purchased, apps with no owner, and MFA gaps. People on approved leave are left alone.</p>
+<button id="run">Run reconcile</button><button class="sec" id="reset">Reset demo data</button>
+<div id="find"></div></section>
+<section><h2>2. Apps register</h2><div id="apps"></div><a href="/api/register.csv">Download register (CSV)</a></section>
+<section><h2>3. Headcount growth: what do more hires cost?</h2>
+New hires <input id="nh" type="number" value="25" min="0" max="200" style="width:70px"> <button id="fc">Forecast</button>
+<div id="fcout"></div></section>
+<section><h2>4. Triage an IT request</h2>
+<textarea id="tt" rows="2">Hi, my laptop was stolen from my car last night.</textarea>
+<button id="tri">Triage</button> <button class="sec" onclick="ex('New hire Dana starts Monday, needs Salesforce and Slack')">Example: new hire</button>
+<button class="sec" onclick="ex('Can I get access to Figma?')">Example: access</button>
+<div id="triout"></div></section>
+<section><h2>5. New hire standard stack</h2>
+<select id="role"></select> <button id="hire">Show stack and cost</button><div id="hireout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),j=async(u,o)=>{const r=await fetch(u,o);const d=await r.json();if(!r.ok)throw new Error(d.detail||r.status);return d};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function kpis(){const s=await j('/api/summary');$('kpi').innerHTML=[['Active people',s.headcount_active],['Apps',s.apps],['Seats',s.seats],['Monthly spend','$'+s.monthly_spend.toLocaleString()],['Reclaimed this session',s.reclaimed+' ($'+s.reclaimed_saving+'/mo)']].map(x=>`<div><b>${x[1]}</b>${x[0]}</div>`).join('')}
+async function apps(){const a=await j('/api/apps');$('apps').innerHTML='<table><tr><th>App<th>Owner<th>Tier<th>Seats assigned / purchased<th>MFA<th>$/month</tr>'+a.map(r=>`<tr><td>${esc(r.app)}<td>${esc(r.owner)}<td>${esc(r.tier)}<td>${r.assigned} / ${r.purchased}<td>${r.mfa?'yes':'<b>no</b>'}<td>${r.monthly}</tr>`).join('')+'</table>'}
+async function find(){const r=await j('/api/reconcile');$('find').innerHTML=`<p><b>${r.findings.length}</b> findings. Reclaimable: <b>$${r.monthly_saving}/month</b>.</p><table><tr><th>ID<th>Severity<th>App<th>Who<th>Evidence<th>Action<th></tr>`+r.findings.map(f=>`<tr><td>${f.id}<td><span class="sev ${f.severity}">${f.severity}</span><td>${esc(f.app)}<td>${esc(f.employee)}<td>${esc(f.evidence)}<td>${esc(f.action)} <span class="muted">(owner: ${esc(f.owner)})</span><td>${(f.kind=='leaver-access'||f.kind=='dormant')?`<button data-id="${f.id}" class="rc">Reclaim</button>`:''}</tr>`).join('')+'</table>';
+document.querySelectorAll('.rc').forEach(b=>b.onclick=async()=>{await j('/api/reclaim',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({finding_id:b.dataset.id})});await refresh()})}
+async function refresh(){await kpis();await apps();await find()}
+$('run').onclick=find;$('reset').onclick=async()=>{await j('/api/reset',{method:'POST'});await refresh()};
+$('fc').onclick=async()=>{const r=await j('/api/forecast?new_hires='+$('nh').value);$('fcout').innerHTML=`<p>Monthly cost change: <b>$${r.monthly_delta}</b></p><table><tr><th>App<th>Users now to then<th>$/mo now to then<th>Flag</tr>`+r.apps.filter(a=>a.users_now!=a.users_then||a.over_purchased).map(a=>`<tr><td>${esc(a.app)}<td>${a.users_now} to ${a.users_then}<td>${a.cost_now} to ${a.cost_then}<td>${a.over_purchased?'over purchased seats. ':''}${esc(a.note)}</tr>`).join('')+'</table>'};
+function ex(t){$('tt').value=t;$('tri').click()}
+$('tri').onclick=async()=>{const r=await j('/api/triage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('tt').value})});$('triout').innerHTML=`<p>Category <b>${r.category}</b>, priority <b>${r.priority}</b>${r.apps_mentioned.length?', apps: '+r.apps_mentioned.join(', '):''}. ${esc(r.note)}</p><pre># SOP: ${esc(r.sop_title)}\n`+r.sop_steps.map((s,i)=>`${i+1}. ${esc(s)}`).join('\n')+'</pre>'};
+$('hire').onclick=async()=>{const r=await j('/api/hire?role='+encodeURIComponent($('role').value));$('hireout').innerHTML=`<p>Monthly cost for one ${esc(r.role)}: <b>$${r.monthly_cost}</b></p><table><tr><th>App<th>$/seat<th>Seat</tr>`+r.apps.map(a=>`<tr><td>${esc(a.app)}<td>${a.price}<td>${esc(a.note)}</tr>`).join('')+'</table>'};
+(async()=>{const roles=await j('/api/roles');$('role').innerHTML=roles.map(r=>`<option>${r}`).join('');await refresh()})();
+</script></body></html>
