@@ -11,8 +11,11 @@ import time
 from awslab import data
 from awslab.cloud import Cloud
 
-PRIORITY = [(r"flood|unknown device|did not start|generator", 5), (r"dropping packets|latency doubled|drifted", 3),
-            (r"chatter|false alarm|fan noise", 1)]
+PRIORITY = [
+    (r"flood|unknown device|did not start|generator", 5),
+    (r"dropping packets|latency doubled|drifted", 3),
+    (r"chatter|false alarm|fan noise", 1),
+]
 LABELS = {0: "routine", 1: "low", 2: "low", 3: "watch", 5: "act now"}
 MANUAL_MIN_PER_REPORT = 2.0  # assumption: a person reading and tagging one report
 MAX_ATTEMPTS = 3
@@ -28,7 +31,7 @@ class Transient(Exception):
 
 def score(text: str) -> int:
     for pat, p in PRIORITY:
-        if re.search(pat, text, re.I):
+        if re.search(pat, text, re.IGNORECASE):
             return p
     return 0
 
@@ -70,13 +73,24 @@ def run(mode: str) -> dict:
             except Poison as e:
                 cloud.send_message({"id": r["id"], "error": str(e)})
                 break
-    by_site = cloud.query("select site, count(*) from reports where priority >= 5 group by site order by 2 desc, 1")
+    by_site = cloud.query(
+        "select site, count(*) from reports where priority >= 5 group by site order by 2 desc, 1"
+    )
     act = cloud.query("select count(*) from reports where priority >= 5")[0][0]
-    return {"mode": mode, "total": len(rows), "stored": done, "retried": retried, "dead_lettered": len(cloud.dlq),
-            "dead_letter_ids": [m["id"] for m in cloud.dlq], "stopped_at": failed_at, "act_now": act,
-            "act_now_by_site": [{"site": s, "count": c} for s, c in by_site],
-            "manual_minutes": round(done * MANUAL_MIN_PER_REPORT), "run_ms": round((time.perf_counter() - t0) * 1000, 1),
-            "calls": dict(cloud.calls)}
+    return {
+        "mode": mode,
+        "total": len(rows),
+        "stored": done,
+        "retried": retried,
+        "dead_lettered": len(cloud.dlq),
+        "dead_letter_ids": [m["id"] for m in cloud.dlq],
+        "stopped_at": failed_at,
+        "act_now": act,
+        "act_now_by_site": [{"site": s, "count": c} for s, c in by_site],
+        "manual_minutes": round(done * MANUAL_MIN_PER_REPORT),
+        "run_ms": round((time.perf_counter() - t0) * 1000, 1),
+        "calls": dict(cloud.calls),
+    }
 
 
 STAGES = [
@@ -94,4 +108,10 @@ def prices(reports: int) -> dict:
     ddb = reports * 1.25 / 1_000_000
     s3 = 0.0000054 * 1
     sqs = reports * 0.4 / 1_000_000
-    return {"lambda": lam, "dynamodb": ddb, "s3": s3, "sqs": sqs, "total_per_run_usd": round(lam + ddb + s3 + sqs, 6)}
+    return {
+        "lambda": lam,
+        "dynamodb": ddb,
+        "s3": s3,
+        "sqs": sqs,
+        "total_per_run_usd": round(lam + ddb + s3 + sqs, 6),
+    }

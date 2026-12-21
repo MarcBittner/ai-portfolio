@@ -24,8 +24,10 @@ def health():
 
 @app.get("/api/stages")
 def stages():
-    return {"stages": [{"service": s, "does": d, "call": c} for s, d, c in workflow.STAGES],
-            "manual_minutes_per_report": workflow.MANUAL_MIN_PER_REPORT}
+    return {
+        "stages": [{"service": s, "does": d, "call": c} for s, d, c in workflow.STAGES],
+        "manual_minutes_per_report": workflow.MANUAL_MIN_PER_REPORT,
+    }
 
 
 @app.post("/api/run")
@@ -34,7 +36,12 @@ def run(req: RunReq, x_visitor_id: str = Header(default="")):
         raise HTTPException(422, "mode must be prototype or production")
     res = workflow.run(req.mode)
     res["cost"] = workflow.prices(res["stored"])
-    res["brief"] = {"text": llm.rules_brief(res), "source": "rules", "status": "code-written briefing", "rejected": []}
+    res["brief"] = {
+        "text": llm.rules_brief(res),
+        "source": "rules",
+        "status": "code-written briefing",
+        "rejected": [],
+    }
     if req.model:
         try:
             b = llm.brief(res, x_visitor_id)
@@ -42,11 +49,17 @@ def run(req: RunReq, x_visitor_id: str = Header(default="")):
             res["brief"]["status"] = f"model unavailable ({e}); showing the code-written briefing"
         else:
             if b["problems"]:
-                res["brief"]["status"] = "model text rejected by the checks; showing the code-written briefing"
+                res["brief"]["status"] = (
+                    "model text rejected by the checks; showing the code-written briefing"
+                )
                 res["brief"]["rejected"] = b["problems"]
             else:
-                res["brief"] = {"text": b["text"], "source": "model", "rejected": [],
-                                "status": f"worded by {b['label'] or 'a model'} ({b['tier']} tier); every number checked"}
+                res["brief"] = {
+                    "text": b["text"],
+                    "source": "model",
+                    "rejected": [],
+                    "status": f"worded by {b['label'] or 'a model'} ({b['tier']} tier); every number checked",
+                }
     return res
 
 
