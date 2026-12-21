@@ -1,60 +1,102 @@
-# fragmented-data-entity-resolver
+# Fragmented-data entity resolver
 
-![entity resolver](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://resolver-ts-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+![Claude Opus 5.5](https://img.shields.io/badge/Claude-Opus_5.5-D97757)
 
-Two datasets run on the same engine. The site opens on **college transfers**; the **customer records** version is one click away at `/customer`.
+The same person shows up in several systems under different spellings, with no shared ID. This app links those records into one entity per person, asks an AI to triage the unclear cases, keeps a person in charge of the final call, and scores every link against a hidden answer key. All data is invented.
+
+Two data sets run on the same engine. The site opens on **college transfers**; **customer records** are one click away at `/customer`.
+
+![Ask AI on a grey-zone pair, with the fields it relied on](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fragmented-data-entity-resolver/docs/readme-ask.png)
 
 ## College transfers (opens first)
 
-Portal entries, new-school rosters and JUCO records list the same athletes with nicknames, typos, abbreviated schools, position changes and missing fields, and with no shared ID. The app works out where each portal entry landed. Athletes and schools are made up.
+Portal entries, new-school rosters and JUCO records list the same athletes with nicknames, typos, abbreviated schools, position changes and missing fields. The app works out where each portal entry landed (113 records, 6,328 possible pairs).
 
 1. **1 · Transfers**: every portal entry, its destination, and the rule or reviewer that linked it.
-2. **2 · Review queue**: same-name athletes the rules will not link. **Ask AI** gives a verdict and the fields it relied on; a person approves or rejects, and the destination updates.
+2. **2 · Review queue**: 19 same-name athletes the rules will not link. **Ask AI** gives a verdict and the fields it relied on; a person approves or rejects, and the destination updates.
 3. **4 · Accuracy**: precision and recall per source pair against the hidden answer key. The rules alone link 58 of 72 true pairs with no wrong links; the rest go to a person.
 
-The traps are brothers from the same town, two athletes with the same name and position, and a namesake in another sport. Listings are public, so nothing is masked in this version. Code: `src/resolver/sports.py`, gate: `src/resolver/gate_sports.json`.
+The traps are brothers from the same town, two athletes with the same name and position, and a namesake in another sport. Listings are public, so nothing is masked in this data set.
 
 ## Customer records (`/customer`)
 
-Customer records for the same people sit in three systems (a CRM, a billing tool, a support desk) under different spellings, nicknames, phone formats and the occasional swapped birth date. This app links them into one entity per person without letting the matching step see anyone's raw data, asks an AI to triage the unclear cases, and keeps a person in charge of the final call.
+Records for the same people sit in a CRM, a billing tool and a support desk (134 records, 8,911 possible pairs, 528 left after blocking). The linker sees only hashes and Bloom filters, never a raw email address, phone number or birth date.
 
-**Live:** https://fragmented-data-entity-resolver.demo.tanglement.ai (synthetic data; decisions you make are kept in memory and can be reset)
+1. **1 · Link** shows how many pairs were merged by rule, sent to review or rejected.
+2. **2 · Entities**: each person is one entity. Every field says which record it came from, every link says which rule joined it. Values are masked.
+3. **3 · Review queue**: ten grey-zone pairs. **Ask AI**, then approve or reject. Namesakes with different emails are the traps.
+4. **Audit log** lists each decision and whether you overrode the proposal.
+5. **4 · Eval**: precision and recall per source pair, three ways (rules only, rules plus proposer, plus reviewer), and the regression gate.
 
-## Try this (about 3 minutes)
-
-1. Open **Customer records**. **1 · Link** shows 134 records, 8,911 possible pairs, the 528 that survive blocking, and how many were merged by rule, sent to review, or rejected.
-2. **2 · Entities**: each person is one entity. Every field says which record it came from and every link says which rule joined it. Values are masked.
-3. **3 · Review queue**: ten grey-zone pairs. Press **Ask AI** on one: it answers with a verdict, the fields it relied on and a short reason, and the page says which model tier answered. Approve or reject. Namesakes with different emails are the traps.
-4. **Audit log** lists your decision and whether you overrode the proposal.
-5. **4 · Eval**: precision and recall per source pair against the hidden answer key, three ways (rules only, rules plus proposer, plus reviewer), and the regression gate.
+![Eval tab: precision, recall and the regression gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fragmented-data-entity-resolver/docs/readme-eval.png)
 
 ## Why it is built this way
 
-- **Tokens, not records.** Each source normalises its own data and sends keyed hashes for exact fields (email, phone, birth date) and Bloom-filter encodings for names and addresses. The linker never holds an email address. The **Sources vs linker view** tab shows both sides.
-- **Rules decide the clear cases.** Shared email, phone plus birth date, and similar rules merge; vetoes (conflicting birth dates, same surname but a different given name) keep households and twins apart.
-- **The AI only proposes, and only on the grey zone.** It sees a masked match card. If it cites evidence that the card does not contain, the proposal is downgraded to "unsure". If the model tier is offline or fails, a rule-based proposer answers and the label says so.
+- **Tokens, not records.** Each source normalises its own data and sends keyed hashes for exact fields and Bloom-filter encodings for names and addresses.
+- **Rules decide the clear cases.** Shared email, phone plus birth date and similar rules merge; vetoes (conflicting birth dates, same surname but a different given name) keep households and twins apart.
+- **The AI only proposes, and only on the grey zone.** It sees a masked match card. If it cites evidence the card does not contain, the proposal is downgraded to "unsure". If Claude is busy or over its limit, a shared free-model gateway answers, then a rule-based proposer; the label says which one produced each answer.
 - **A person approves.** Nothing the AI says changes an entity until someone clicks.
-- **Measured.** `./run.sh eval` prints the same table every time and exits non-zero if a floor in `src/resolver/gate.json` is broken.
+- **Measured.** `npm run eval` prints the same table every time and fails if a floor in `lib/engine/gate.*.json` is broken.
 
-## Run locally
+## Architecture
 
-```bash
-./run.sh setup
-./run.sh serve     # http://127.0.0.1:8031
-./run.sh eval
-./run.sh test
+```mermaid
+flowchart LR
+  B[Browser] --> N[Next.js app]
+  N -->|supabase-js| S[Supabase API and Auth]
+  S --> D[(Postgres with row-level security)]
+  N -->|structured output| C[Claude Opus 5.5]
+  N -.->|fallback| G[LLM gateway]
+  N --> E[Engine: tokens, blocking, rules, eval]
 ```
 
-Set `LLM_GATEWAY_URL` to use a model for proposals; without it the rule-based proposer answers.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | TypeScript, Next.js 15 (App Router), React 19, Tailwind CSS |
+| Data | Supabase: Postgres, Auth and row-level security |
+| AI | Claude Opus 5.5 through the Anthropic TypeScript SDK, with structured outputs |
+| Tests | Jest, `parity/check.mjs` against a running app, and `supabase/tests/isolation.mjs` for visitor isolation |
+
+Supabase is self-hosted here from its open-source images (`supabase/infra/up.sh`).
+
+## Run it
+
+Needs Node 22 and a Supabase project with anonymous sign-ins on and the files in `supabase/migrations` applied in order (`supabase/infra/migrate.sh` does this on the server that runs them).
+
+```bash
+export SUPABASE_URL=...  SUPABASE_ANON_KEY=...  SUPABASE_SERVICE_KEY=...
+export ANTHROPIC_API_KEY=...   # optional
+npm ci
+npm run dev        # http://127.0.0.1:3000
+npm test           # engine, API handler and middleware tests
+npm run eval       # accuracy table and regression gate
+npm run lint && npm run typecheck
+BASE_URL=http://127.0.0.1:3000 node parity/check.mjs   # prints "parity: all equal"
+```
+
+| Variable | Use |
+|---|---|
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Server-side API access as the visitor |
+| `SUPABASE_SERVICE_KEY` | Server only: first data load, the answer key, clean-up |
+| `ANTHROPIC_API_KEY` | Enables Claude for Ask AI; without it the fallbacks answer |
+| `ASK_DAY_CAP` | Claude calls allowed per day (default 400); each visitor and each client address also has an hourly cap |
+| `LLM_GATEWAY_URL` | Second model endpoint tried when Claude declines |
+| `LINK_SALT` | Key for the demo tokens (a public default is used if unset) |
+| `COMMIT` | Shown by `/health`; read from `commit.txt` if unset |
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. No database: state is in memory and rebuilt on start. Container runs read-only as a non-root user and listens on `$PORT`; `GET /health`.
-- `data.py`: 40 people plus 9 trap entities (4 household members, 2 twins, 3 namesakes), spread over three sources with typos, nickname forms, day/month swaps, alternate email forms and phone formats. Fixed seed, 134 records, 124 true pairs.
-- `tokens.py`: HMAC-SHA256 tokens (`LINK_SALT`, a public demo default), 512-bit Bloom filters over character bigrams with 4 hashes, Dice similarity. Email normalisation strips `+tags` and Gmail dots. Date-of-birth tokens include the day/month swap.
-- `rules.py`: blocking on shared email, phone, birth-date or surname-fragment tokens, then ordered rules R1 to R4, vetoes V1/V2 and a weighted score for the grey zone.
-- `ai.py`: masked match card, JSON verdict `merge | no_merge | unsure`, cited fields validated against computed agreement, 70-token cap. Calls `POST $LLM_GATEWAY_URL/v1/chat/completions` and reports `x_tier`.
-- `engine.py`: union-find clusters, per-field provenance with source priority CRM, billing, support, audit log.
-- `evaluate.py`: pairwise precision, recall and F1 after transitive closure, per source pair, plus false positives by trap type. The "reviewer" row uses the answer key as a simulated reviewer and is an upper bound. The live-model score is shown separately on the Eval tab from the proposals you asked for.
-- Limits: the salt is public and the data synthetic, so this demonstrates the shape of privacy-preserving linkage rather than a security guarantee. All visitors share one in-memory session.
-- Tests: `tests/test_resolver.py` covers determinism, normalisation, Bloom tolerance, the no-raw-fields property, vetoes, exact eval reproduction, gate tripping, citation validation, gateway fallback labels and the API flow.
+- **Engine** (`lib/engine`): `tokens.ts` makes HMAC-SHA256 tokens and 512-bit Bloom filters; `customer.ts` and `sports.ts` block, apply the ordered rules and vetoes, and score the grey zone; `engine.ts` builds entities with per-field provenance; `evaluate.ts` scores pairs after transitive closure and applies the gate. Scores round half to even, so a score on a threshold lands the same way on every run.
+- **Parity:** `parity/golden.json` holds the reference results the engine must reproduce. `test/parity.test.ts` checks the engine against it, and `parity/check.mjs` checks a running app.
+- **Privacy:** each visitor is an anonymous Supabase user. Decisions, proposals and the audit log belong to that user through row-level security. The answer key has no visitor policy. `supabase/tests/isolation.mjs` tests this with direct API calls.
+- **Sessions:** a visitor is created on the first decision, not on a page view, and at most 30 per client address per hour. Visitors idle for 6 hours are removed by `rs_evict`.
+- **Limits:** the salt is public and the data synthetic, so this shows the shape of privacy-preserving linkage rather than a security guarantee. Container image is built with `npm ci` from the committed lockfile.
