@@ -17,7 +17,7 @@ AI and automation solutions built by an embedded engineer have to pass an enterp
 
 ## Try it (about 3 minutes)
 
-1. Open **Solutions** and click `S2 Clinical-document intake`: tests and evaluation pass, but the privacy review is still open, so it waits.
+1. Open **Solutions** and click `S2 Clinical-document intake`: tests and evaluation pass, but the privacy review and the change ticket are still open, so it waits.
 2. Click `S3 Policy question assistant`: every approval is in, but its evaluation score is 0.87 against a 0.90 floor.
 3. Open **Change window**. The proposed plan releases `S1` and `S4`: 100 staff hours a week freed for 9 support hours.
 4. Press **Delivery lead's ask**: it is blocked on S2, and it is over the 3 slots.

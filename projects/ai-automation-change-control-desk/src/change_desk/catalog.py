@@ -22,7 +22,7 @@ SOLUTIONS = [
      "monitoring": True, "runbook": True, "rollback": True},
     {"id": "S2", "name": "Clinical-document intake (document intelligence)", "kind": "ai",
      "owner_team": "Revenue cycle", "users": 320, "hours_saved_week": 110, "support_hours_week": 8,
-     "personal_data": True, "regulated": True, "approved": ["api", "architecture", "security", "privacy"],
+     "personal_data": True, "regulated": True, "approved": ["api", "architecture", "security"],
      "tests_passing": True, "coverage": 86, "eval_score": 0.93, "human_oversight": True,
      "monitoring": True, "runbook": True, "rollback": True},
     {"id": "S3", "name": "Policy question assistant (retrieval-augmented)", "kind": "ai",
