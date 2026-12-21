@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Merchant data API debug desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:900px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+.lead{color:#444;margin:0 0 18px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:0 0 16px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2b5fd9}
+pre{background:#101418;color:#d6e2ee;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;margin:8px 0 0;white-space:pre-wrap}
+.k{display:inline-block;margin-right:14px}.bad{color:#b3261e;font-weight:600}.good{color:#1c7c3a;font-weight:600}
+label{margin-right:10px}input{width:90px;font:inherit;padding:3px 6px}
+small{color:#555}
+</style></head><body><main>
+<h1>Merchant data API debug desk</h1>
+<p class="lead">A Django REST API serves card-transaction data to a data science team and to outside developers. Here you can see it stay fast as the table grows, find a production slowdown from what the database actually did, and pull a day of data as a stream. 120,000 made-up transactions across 40 merchants, in SQL on this page's own database.</p>
+
+<section id="s1"><h2>1. Keep it fast as the data grows</h2>
+<p>Fetch one page of 50 rows from deep inside one merchant's history. Offset paging reads and throws away every row before the page; a cursor (keyset) starts where the last page ended.</p>
+<label>Merchant <input id="m1" type="number" value="1" min="1" max="40"></label><label>Rows to skip <input id="d1" type="number" value="60000" min="0"></label>
+<button onclick="paging()">Compare paging</button><button class="alt" onclick="walk()">Walk three cursor pages</button>
+<div id="o1"></div></section>
+
+<section id="s2"><h2>2. Debug a production slowdown</h2>
+<p>Two regressions that ship in real deploys. Run each as shipped, read what the desk found, then apply the fix and run it again.</p>
+<b>Deploy A: "the transactions list got slow"</b><br>
+<button onclick="dbg('n_plus_one',0)">Run as shipped</button><button class="alt" onclick="dbg('n_plus_one',1)">Apply fix and run</button>
+<div id="oa"></div>
+<br><b>Deploy B: "the merchant total got slow" (a migration dropped an index)</b><br>
+<button onclick="dbg('missing_index',0)">Run as shipped</button><button class="alt" onclick="dbg('missing_index',1)">Apply fix and run</button>
+<div id="ob"></div></section>
+
+<section id="s3"><h2>3. Hand a day of data to the data team</h2>
+<p>The export is a streamed newline-delimited JSON file, read in chunks of 500 so memory stays flat, with a SQL-computed daily summary beside it to check the file against.</p>
+<label>Day <input id="d3" value="2026-10-01" style="width:120px"></label>
+<button onclick="exp()">Stream the export</button>
+<div id="o3"></div></section>
+<p><small>The API key for the examples is <code>demo-key-1234</code>, sent as <code>X-Api-Key</code>. All data is made up.</small></p>
+</main>
+<script>
+const K={'X-Api-Key':'demo-key-1234'};
+const j=async(u,h)=>{const r=await fetch(u,{headers:h||{}});return [r,await r.json()]};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function plan(p){return '<pre>'+p.map(esc).join('\n')+'</pre>'}
+async function paging(){
+  const [,d]=await j(`/demo/paging?merchant=${m1.value}&depth=${d1.value}`);
+  if(d.error){o1.innerHTML=`<span class=bad>${esc(d.error)}</span>`;return}
+  const row=(n,x)=>`<div><b>${n}</b> <span class=k>${x.ms} ms</span><span class=k>${x.queries} query</span><span class=k>${x.rows} rows</span>${plan(x.plan)}</div>`;
+  o1.innerHTML=`<p>${d.rows_for_merchant} rows for this merchant; page starts after row ${d.depth}.</p>`+row('Offset',d.offset)+row('Cursor (keyset)',d.keyset)+'<small>Timings are one run on a small container; the plans are the part to read.</small>';
+}
+async function walk(){
+  let cur='',out=[];
+  for(let i=0;i<3;i++){
+    const [r,b]=await j(`/api/v1/transactions?merchant=${m1.value}&limit=3${cur?'&cursor='+encodeURIComponent(cur):''}`,K);
+    out.push(`GET page ${i+1}: ${b.data.map(t=>'#'+t.id).join(' ')}   queries=${r.headers.get('X-Query-Count')}  ${r.headers.get('X-Query-Ms')} ms`);
+    cur=b.next_cursor;
+  }
+  o1.innerHTML='<pre>'+out.map(esc).join('\n')+'\nnext_cursor: '+esc(cur)+'</pre>';
+}
+async function dbg(s,f){
+  const [,d]=await j(`/demo/debug?scenario=${s}&fixed=${f}&merchant=${s==='n_plus_one'?1:8}`);
+  const el=s==='n_plus_one'?oa:ob;
+  const cls=d.findings[0].code==='healthy'?'good':'bad';
+  el.innerHTML=`<p><span class=k>${d.queries} queries</span><span class=k>${d.ms} ms</span><span class=k>index present: ${d.index_present}</span></p>`
+   +d.findings.map(x=>`<p class=${cls}>Found: ${esc(x.text)}<br><span style="font-weight:400">Fix: ${esc(x.fix)}</span></p>`).join('')
+   +'<small>First statements sent</small><pre>'+d.sql_sample.map(esc).join('\n')+'</pre><small>Query plan</small>'+plan(d.plan);
+}
+async function exp(){
+  const sum=await j(`/demo/summary?day=${d3.value}`);
+  const r=await fetch(`/api/v1/export/daily?day=${d3.value}`,{headers:K});
+  if(!r.ok){o3.innerHTML=`<span class=bad>${esc((await r.json()).error)}</span>`;return}
+  const txt=await r.text(),lines=txt.trim()?txt.trim().split('\n'):[];
+  const settled=lines.filter(l=>JSON.parse(l).status==='settled').length;
+  const tot=sum[1].settled_by_brand.reduce((a,b)=>a+b.n,0);
+  o3.innerHTML=`<p><span class=k>${lines.length} rows streamed</span><span class=k>settled in file: ${settled}</span><span class=k>settled in SQL summary: ${tot}</span> <span class=${settled===tot?'good':'bad'}>${settled===tot?'file matches summary':'MISMATCH'}</span></p><pre>${lines.slice(0,3).map(esc).join('\n')}</pre><pre>${esc(JSON.stringify(sum[1].settled_by_brand))}</pre>`;
+}
+</script></body></html>
