@@ -5298,5 +5298,10 @@
     "name": "clinical-release-gate-desk",
     "tag": "Release gate for a change to a behavioral-health practice-management app: estimate, review, tests, QA, security and privacy sign-offs, patient-data and audit checks and AI-draft safeguards decided in code, with a saved review history. C#, ASP.NET Core 8, EF Core.",
     "url": "https://clinical-release-gate-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "security-agent-gated-program-board",
+    "tag": "A security program run by two engineers and AI agents: agents triage and route findings, a person approves every change, and the board measures misses, triage time and fix time.",
+    "url": "https://security-agent-gated-program-board-demo.tanglement.ai"
   }
 ]
