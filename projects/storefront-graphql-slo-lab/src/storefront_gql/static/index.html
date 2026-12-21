@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Storefront GraphQL layer: returns, lists, SLOs, rollouts, fault injection</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1d2330}
+header{background:#c2410c;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;max-width:880px;color:#ffe9dc}
+main{max-width:1040px;margin:0 auto;padding:14px 24px}
+nav{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}nav button{border:1px solid #c5ccd9;background:#fff;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px}nav button.on{background:#1d2330;color:#fff;border-color:#1d2330}
+.card{background:#fff;border:1px solid #dde1ea;border-radius:8px;padding:14px;margin-bottom:12px}
+.step{color:#444f66;margin:0 0 10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eef0f4;font-size:14px}th{color:#5a6580}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e7ebf3}.ok{background:#dcf3e2;color:#17663a}.bad{background:#fde1de;color:#9b1c13}.warn{background:#fff0d1;color:#8a5a00}
+button.act,select,input,textarea{font:inherit;padding:6px 10px;border:1px solid #b9c1d1;border-radius:6px}button.act{background:#c2410c;color:#fff;border-color:#c2410c;cursor:pointer}button.alt{background:#fff!important;color:#c2410c!important}
+pre{background:#10182a;color:#d8e4ff;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:260px;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{border:1px solid #dde1ea;border-radius:8px;padding:10px}.kpi b{font-size:22px;display:block}.kpi span{color:#5a6580;font-size:12px}
+.msg{padding:8px 10px;border-radius:6px;background:#eef2fb;margin:6px 0;font-size:14px}.msg.e{background:#fde8e5}
+textarea{width:100%;box-sizing:border-box}
+</style></head><body>
+<header><h1>Storefront GraphQL layer</h1><p>One GraphQL schema in front of six upstream services: customer self-service returns and order changes, shopping lists with a model-built starter list, and a Pro account dashboard. Reliability is visible: SLOs, error budget, circuit breakers, burn-rate alerts, phased feature rollouts and fault injection. Tabs 1 to 5, about 3 minutes.</p></header>
+<main><nav id="nav"></nav><div id="view"></div></main>
+<script src="/static/app.js"></script>
+</body></html>

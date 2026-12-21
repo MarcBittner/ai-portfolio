@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "storefront-graphql-slo-lab"
+version = "0.1.0"
+description = "Retail storefront GraphQL aggregation layer over simulated upstream services, with partial-failure handling, circuit breakers, SLOs and burn alerts, feature flags with phased rollout, fault injection, and an LLM list builder with a labelled fallback."
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["flask>=3.0", "graphql-core>=3.2", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/storefront_gql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 600
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
