@@ -12,7 +12,7 @@ app = FastAPI(title="rent-feed-normalizer")
 app.include_router(GraphQLRouter(schema), prefix="/graphql")
 STATIC = Path(__file__).parent / "static"
 
-EXAMPLE = "{ properties { code name unitsTotal occupancy avgRent units(status: \"vacant\") { unit bedrooms rent asOf source } } runs(limit: 5) { id feed read inserted updated unchanged stale rejected } }"
+EXAMPLE = '{ properties { code name unitsTotal occupancy avgRent units(status: "vacant") { unit bedrooms rent asOf source } } runs(limit: 5) { id feed read inserted updated unchanged stale rejected } }'
 
 
 @app.get("/health")

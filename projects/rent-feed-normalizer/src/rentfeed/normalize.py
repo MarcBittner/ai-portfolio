@@ -5,8 +5,14 @@ from .feeds import PROPS
 
 NAME_TO_CODE = {v.lower(): k for k, v in PROPS.items()}
 STATUS = {
-    "occupied": "occupied", "occ": "occupied", "leased": "occupied", "y": "occupied",
-    "vacant": "vacant", "vac": "vacant", "n": "vacant", "avail": "vacant",
+    "occupied": "occupied",
+    "occ": "occupied",
+    "leased": "occupied",
+    "y": "occupied",
+    "vacant": "vacant",
+    "vac": "vacant",
+    "n": "vacant",
+    "avail": "vacant",
     "notice": "notice",
 }
 DATE_FORMATS = ("%m/%d/%Y", "%Y-%m-%d", "%b %d %Y")
@@ -75,14 +81,39 @@ def status(v: str) -> str:
 
 def normalize(feed: str, r: dict) -> dict:
     if feed == "a":
-        p, u, b, rent, st, d = r["Property"], r["Unit"], r["Beds"], rent_cents_from_text(r["Monthly Rent"]), r["Status"], r["As Of"]
+        p, u, b, rent, st, d = (
+            r["Property"],
+            r["Unit"],
+            r["Beds"],
+            rent_cents_from_text(r["Monthly Rent"]),
+            r["Status"],
+            r["As Of"],
+        )
     elif feed == "b":
-        p, u, b, rent, st, d = r["prop_code"], r["unit_no"], r["bedrooms"], int(r["rent_cents"]), r["occ"], r["updated"]
+        p, u, b, rent, st, d = (
+            r["prop_code"],
+            r["unit_no"],
+            r["bedrooms"],
+            int(r["rent_cents"]),
+            r["occ"],
+            r["updated"],
+        )
     else:
-        p, u, b, rent, st, d = r["prop"], r["unit"], r["beds"], rent_cents_from_text(r["rent"]), r["status"], r["asof"]
+        p, u, b, rent, st, d = (
+            r["prop"],
+            r["unit"],
+            r["beds"],
+            rent_cents_from_text(r["rent"]),
+            r["status"],
+            r["asof"],
+        )
     if rent <= 0:
         raise Reject("bad_rent", f"rent {rent / 100:.2f} is not positive")
     return {
-        "property": prop_code(p), "unit": unit_id(u), "bedrooms": bedrooms(b),
-        "rent_cents": rent, "status": status(st), "as_of": as_of(d).isoformat(),
+        "property": prop_code(p),
+        "unit": unit_id(u),
+        "bedrooms": bedrooms(b),
+        "rent_cents": rent,
+        "status": status(st),
+        "as_of": as_of(d).isoformat(),
     }

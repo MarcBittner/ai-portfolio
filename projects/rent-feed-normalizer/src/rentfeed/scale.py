@@ -18,8 +18,16 @@ def seed(store: db.Store, n: int) -> int:
         store.conn.executemany(
             "INSERT OR IGNORE INTO units VALUES (?,?,?,?,?,?,?,?)",
             (
-                (rnd.choice(["HRB", "ELM", "MKT"]), f"B{i}", rnd.randint(0, 4), rnd.randint(90_000, 450_000),
-                 rnd.choice(["occupied", "occupied", "vacant", "notice"]), "2026-12-01", BULK, f"{i:016x}")
+                (
+                    rnd.choice(["HRB", "ELM", "MKT"]),
+                    f"B{i}",
+                    rnd.randint(0, 4),
+                    rnd.randint(90_000, 450_000),
+                    rnd.choice(["occupied", "occupied", "vacant", "notice"]),
+                    "2026-12-01",
+                    BULK,
+                    f"{i:016x}",
+                )
                 for i in range(n)
             ),
         )
@@ -39,4 +47,11 @@ def query(store: db.Store, indexed: bool, lo: int = 200_000, hi: int = 210_000) 
         rows = [dict(r) for r in store.conn.execute(SQL, (lo, hi))]
         ms = (time.perf_counter() - t) * 1000
         total = store.conn.execute("SELECT COUNT(*) FROM units").fetchone()[0]
-    return {"indexed": indexed, "rows_in_table": total, "returned": len(rows), "ms": round(ms, 3), "plan": plan, "sql": SQL}
+    return {
+        "indexed": indexed,
+        "rows_in_table": total,
+        "returned": len(rows),
+        "ms": round(ms, 3),
+        "plan": plan,
+        "sql": SQL,
+    }

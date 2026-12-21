@@ -11,8 +11,8 @@ Live: <https://rent-feed-normalizer-demo.tanglement.dev>. All data is fictional.
 
 ## Try it (about three minutes)
 
-1. Press *Run feed A*. Five units go in, three rows are refused: a rent of "n/a", a date that does not
-   exist, and an unreadable one. The reasons are listed under *Rows the pipeline refused*.
+1. Press *Run feed A*. Six units go in, two rows are refused: a rent of "n/a" and a date that does not
+   exist. The reasons are listed under *Rows the pipeline refused*.
 2. Press *Run feed B*, then *Run feed C*. The same unit arrives as `101`, `0101` and `A-4` / `A4`; it is
    matched to one row, and the newer feed wins. Unit HRB 102 changes rent from the older feed to the newer.
 3. Press *Run all three again*. Every row reads "unchanged" and nothing is inserted: a re-run is safe.
