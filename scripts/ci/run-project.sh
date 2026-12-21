@@ -66,15 +66,20 @@ ci_php() {
 }
 
 ci_ruby() { # ci_ruby [command], in the ruby image named by .ruby-version (default 3.3)
-  local v gems default="bundle exec rake test"
+  local v gems image default="bundle exec rake test"
   v=$(sed 's/^ruby-//' .ruby-version 2>/dev/null | head -1 || true)
   v=${v:-3.3}
   gems="$HOME/.cache/projects-ci-gems-$v"
   mkdir -p "$gems"
+  image="ruby:$v"
+  if [ -f db/structure.sql ]; then
+    image="projects-ci-ruby-pg:$v"
+    printf 'FROM ruby:%s\nRUN apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*\n' "$v" | docker build -q -t "$image" - >/dev/null
+  fi
   if [ -x bin/rails ]; then default="bin/rails test"; fi
   docker run --rm --label "$label" --network host --user "$(id -u):$(id -g)" \
     -e HOME=/tmp -e BUNDLE_PATH=/gems -e RAILS_ENV=test -e DATABASE_URL -e REDIS_URL -e MONGO_URL \
-    -v "$gems:/gems" -v "$PWD:/app" -w /app "ruby:$v" \
+    -v "$gems:/gems" -v "$PWD:/app" -w /app "$image" \
     sh -ec "bundle install -j4 --quiet; ${1:-$default}"
 }
 

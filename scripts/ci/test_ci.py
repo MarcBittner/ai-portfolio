@@ -55,12 +55,13 @@ class Plan(unittest.TestCase):
             "net": {"tests/A/A.csproj": ""},
             "web": {"pyproject.toml": "", "web/package.json": "{}"},
             "own-steps": {"ci.sh": "# ci-tools: java\n"},
+            "pinned": {"ci.sh": "# ci-tools: node=20\n", "package.json": '{"engines": {"node": ">=18"}}'},
         })
         got = {j["name"]: {k: v for k, v in j.items() if k not in ("name", "projects", "sparse")} for j in jobs}
         self.assertEqual(got, {
             "py": {"python": "3.11"}, "node24": {"node": "24"}, "bun": {"node": "22", "bun": True},
             "go": {"go": "1.23"}, "net": {"dotnet": True}, "web": {"python": "3.11", "node": "22"},
-            "own-steps": {"java": "21"},
+            "own-steps": {"java": "21"}, "pinned": {"node": "20"},
         })
         self.assertEqual(notes, [])
 

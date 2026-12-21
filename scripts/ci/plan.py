@@ -48,16 +48,17 @@ def tools(files, read_file):
     has_ci = "ci.sh" in files
     if has_ci:
         m = re.search(r"^# ci-tools: *(.*)$", read_file("ci.sh"), re.M)
-        for name in m.group(1).split() if m else []:
-            t[name] = {"python": "3.11", "node": "22", "go": "stable", "java": "21"}.get(name, True)
+        for word in m.group(1).split() if m else []:
+            name, _, version = word.partition("=")
+            t[name] = version or {"python": "3.11", "node": "22", "go": "stable", "java": "21"}.get(name, True)
     if "pyproject.toml" in files:
         t["python"] = "3.11"
     if "package.json" in files or any(f"{d}/package.json" in files for d in WEB_DIRS):
-        t["node"] = "22"
+        t.setdefault("node", "22")
     if "package.json" in files:
         engine = (json.loads(read_file("package.json")).get("engines") or {}).get("node", "")
         m = re.match(r">=\s*(\d+)", engine)
-        if m and int(m.group(1)) > 22:
+        if m and int(m.group(1)) > int(t["node"]):
             t["node"] = m.group(1)
         if "package-lock.json" not in files and files & {"bun.lock", "bun.lockb"}:
             t["bun"] = True
