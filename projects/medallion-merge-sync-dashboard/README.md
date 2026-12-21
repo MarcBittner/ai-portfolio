@@ -7,6 +7,8 @@
 
 An internal business-intelligence dashboard pulls from several source systems that each export their own way. This demo shows the whole path in one small app: exports land in **bronze**, are merged through **silver** into **gold** with idempotent MERGE loads, are synced to a read-only read model, and are served to a Next.js page by typed tRPC. Replaying any export changes nothing. All data is invented and generated in code.
 
+**Live:** https://medallion-merge-sync-dashboard-demo.tanglement.dev
+
 ## Try it (about three minutes)
 
 1. Press *1. Load export 1*. Bronze, silver and gold fill and the dashboard appears.
