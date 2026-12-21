@@ -9,8 +9,8 @@ Turning an architecture decision into a sprint an in-house team and an outside v
 ## Try it (about three minutes)
 
 1. Read the brief at the top, then press **Check the commitment**. The sample plan breaks four rules and each one is named with its story.
-2. Press **Apply suggested changes**. The list of what moved and why appears (PHI story to the internal team, story without criteria pulled back, work reordered behind its dependency, lowest priority moved out of an overfull sprint). The checks now pass.
-3. Press **Draft the message to the vendor**. It is written by a model when one answers and by rules otherwise; the page says which.
+2. Press **Draft the message to the vendor**. It is written by a model when one answers and by rules otherwise; the page says which.
+3. Press **Apply suggested changes**. The list of what moved and why appears (PHI story to the internal team, story without criteria pulled back, work reordered behind its dependency, lowest priority moved out of an overfull sprint). The checks now pass.
 4. Change an owner or tick a box in the table and check again to see the rules react.
 5. In the second panel press **Review resource**: the vendor's lab result is blocked for a status outside the FHIR R4 value set, a missing patient reference, an impossible date, a quantity with no unit and a social security number in a note. Fix the JSON until it passes.
 
