@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensor telemetry platform</title>
+<style>
+:root{--bg:#0f1419;--card:#1a2129;--ink:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:16px 24px;border-bottom:1px solid #2b3540}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim)}
+main{max-width:1150px;margin:0 auto;padding:16px 24px 48px}
+.card{background:var(--card);border:1px solid #2b3540;border-radius:8px;padding:14px 16px;margin:14px 0}
+h2{margin:0 0 8px;font-size:15px}button{background:#238636;color:#fff;border:0;border-radius:6px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#2b3540}button.try{background:#1f6feb}button:disabled{opacity:.4;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(1.15)}
+select,input[type=number]{background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+input[type=number]{width:80px}
+textarea{width:100%;background:#0f1419;color:var(--ink);border:1px solid #2b3540;border-radius:6px;padding:6px;font:12px ui-monospace,monospace}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%}td,th{padding:4px 8px;border-bottom:1px solid #2b3540;text-align:left;vertical-align:top}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor}
+.bar{height:8px;background:#0f1419;border-radius:4px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--acc)}
+.kpi{display:flex;gap:24px;flex-wrap:wrap}.kpi div{min-width:130px}.kpi b{display:block;font-size:20px}
+.find{border:1px solid #2b3540;border-radius:6px;padding:8px 10px;margin:6px 0;cursor:pointer}.find:hover,.find.sel{border-color:var(--acc)}
+.diff .a{color:var(--bad)}.diff .b{color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Sensor telemetry platform: resilient ingestion, time-series API and AWS architecture</h1>
+<p>A working cloud platform for connected environmental field stations (CO₂, CH₄, N₂O, temperature, soil moisture, PAR). Replay a burst of gateway traffic through idempotent, event-driven ingestion with retries, deduplication, derived rollups and a dead-letter path; query the time series through a scoped API with retention and a hash-chained audit log; then review the AWS architecture as Terraform, gate each change on a blast-radius check and hold unsafe CI/CD release plans. Code decides every verdict; an AI only explains. All data is synthetic.</p></header>
+<main>
+<div class="card" id="tryit"><h2>Try this (about 3 minutes)</h2>
+<div class="row">
+<button class="try" data-run="1">1. Ingest a day of field traffic</button>
+<button class="try" data-run="2">2. Query the time series</button>
+<button class="try" data-run="3">3. Access, retention and audit</button>
+<button class="try" data-run="4">4. Review the AWS platform</button>
+<button class="try" data-run="5">5. Gate a release plan in CI/CD</button>
+</div>
+<p class="dim" style="margin:8px 0 0"><label><input type="checkbox" id="llm" checked> let a free hosted model write the explanation (code validates every number in it)</label>
+ &nbsp;<button class="sec" id="b-reset">Reset demo</button></p></div>
+
+<div class="card"><h2>Platform now</h2><div class="kpi" id="kpi"></div>
+<div id="slos" style="margin-top:10px" class="dim">Press step 1 to replay the fleet traffic.</div>
+<div id="controls-sum" class="dim" style="margin-top:10px"></div></div>
+
+<div class="card" id="ingest-card"><h2>1 · Fleet telemetry ingestion</h2>
+<div id="receipt" class="dim">No batch ingested yet.</div>
+<div id="dlq" style="margin-top:8px"></div></div>
+
+<div class="card" id="ts-card"><h2>2 · Time-series query</h2>
+<div class="row">
+  <label class="dim">Station <select id="q-device"></select></label>
+  <label class="dim">Metric <select id="q-metric"></select></label>
+  <label class="dim">Bucket <select id="q-bucket"><option value="raw">raw</option><option value="1h">1h hourly</option><option value="1d">1d daily</option></select></label>
+  <label class="dim">Role <select id="role"><option value="analyst">analyst</option><option value="partner">partner</option><option value="admin">admin</option></select></label>
+  <button id="b-query">Query</button>
+  <button class="sec" id="b-export">Export CSV</button>
+</div>
+<div id="ts-note" class="dim" style="margin-top:8px">Pick a station and press Query.</div>
+<div id="ts-chart" style="margin-top:8px"></div>
+<div id="ts-table" style="margin-top:8px"></div></div>
+
+<div class="card" id="retention-card"><h2>3 · Retention, access and audit</h2>
+<div class="row">
+  <label class="dim">raw days <input type="number" id="r-raw" value="3" min="1" max="3650"></label>
+  <label class="dim">hourly days <input type="number" id="r-hourly" value="5" min="1" max="3650"></label>
+  <label class="dim">daily days <input type="number" id="r-daily" value="30" min="1" max="3650"></label>
+  <button class="sec" id="b-preview">Preview expiry</button>
+  <button id="b-apply-ret">Apply retention as current role</button>
+</div>
+<div id="ret-out" class="dim" style="margin-top:8px">Preview a policy to see what would expire from each tier.</div>
+<h3 style="margin:14px 0 6px;font-size:14px">Audit log <span id="audit-verify" class="pill ok">chain valid</span></h3>
+<div id="audit" class="dim">No actions yet.</div></div>
+
+<div class="card" id="platform-card"><h2>4 · AWS platform architecture and Terraform</h2>
+<div class="row"><button id="b-analyze">Analyze the platform</button><span class="dim" id="an-note"></span></div>
+<div id="finds" class="dim" style="margin-top:6px">Press Analyze to list the gaps in the AWS reference architecture.</div>
+<div id="detail" class="dim" style="margin-top:10px">Open a finding above.</div>
+<h3 style="margin:14px 0 6px;font-size:14px">Generated Terraform (current state)</h3>
+<pre id="tf"></pre>
+<h3 style="margin:14px 0 6px;font-size:14px">Controls</h3>
+<div id="controls" class="dim"></div></div>
+
+<div class="card" id="pipeline-card"><h2>5 · Release plan gate for CI/CD</h2>
+<div class="row"><select id="smp"></select><button id="b-review">Review plan</button></div>
+<textarea id="plan" rows="14" style="margin-top:8px"></textarea>
+<div id="review" class="dim" style="margin-top:8px">Pick a sample release plan and press Review.</div></div>
+<p class="dim">Details: README "Technical details". The numbers come from tested code; the model only explains.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sid=(sessionStorage.sid=sessionStorage.sid||Math.random().toString(36).slice(2,12));
+let simulated=false, metrics=[], finds=[], cur=null, samples={};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d}
+const post=(p,b)=>api(p,{...b,session:sid});
+const ts=x=>new Date(x*1000).toISOString().replace('T',' ').slice(0,16);
+
+function renderSlos(d){
+  const st=d.stats||{};
+  $('slos').innerHTML='<table><tr><th>SLO</th><th>now</th><th>target</th><th></th><th>detail</th></tr>'+
+    d.slis.map(s=>`<tr><td>${esc(s.label)}</td><td><b>${esc(s.display)}</b></td><td class="dim">${esc(s.target)}</td>
+      <td class="${s.ok?'ok':'bad'}">${s.ok?'ok':'breaching'}</td><td class="dim">${esc(s.detail)}</td></tr>`).join('')+'</table>';
+  $('kpi').innerHTML=[
+    ['Events received',st.events_received??0],['Accepted',st.accepted_events??0],['Readings stored',st.readings_stored??0],
+    ['Duplicates dropped',st.duplicate_events??0],['Quarantined (DLQ)',st.quarantined_events??0],['Late accepted',st.late_events??0]
+  ].map(([l,v])=>`<div><span class="dim">${l}</span><b class="${(l.startsWith('Quarantined')&&v>0)?'warn':''}">${Number(v).toLocaleString('en-US')}</b></div>`).join('');
+}
+function renderReceipt(r){
+  if(!r){return}
+  $('receipt').innerHTML=`Batch of <b>${r.total_events}</b> events: <span class="ok">${r.accepted_events} accepted</span>,
+    ${r.duplicate_events} duplicate replays dropped, <span class="bad">${r.quarantined_events} quarantined</span>,
+    ${r.readings_stored.toLocaleString('en-US')} readings stored, ${r.late_events} late (over 300 s), ${r.retries} retries.
+    Batch ingest lag p95: ${r.batch_lag_p95_s} s.`;
+  const reasons=Object.entries(r.dlq_by_reason||{});
+  $('dlq').innerHTML=reasons.length?'<table><tr><th>DLQ reason</th><th>events</th><th>example</th></tr>'+
+    reasons.map(([k,v])=>{const ex=(r.dlq||[]).find(e=>e.reason===k);
+      return `<tr><td><b>${esc(k)}</b></td><td>${v}</td><td class="dim">${esc(ex?ex.detail+(ex.device_id?' ('+ex.device_id+')':''):'')}</td></tr>`}).join('')+'</table>':'<span class="ok">Dead-letter queue is empty.</span>';
+}
+async function refreshAudit(){
+  const d=await api('/api/audit?session='+sid);
+  const v=d.verify;
+  $('audit-verify').className='pill '+(v.ok?'ok':'bad');
+  $('audit-verify').textContent=v.ok?`chain valid (${v.entries} entries)`:`chain broken at entry ${v.broken_at}`;
+  const rows=d.entries.slice(-30).reverse();
+  $('audit').innerHTML=rows.length?'<table><tr><th>#</th><th>time (UTC)</th><th>action</th><th>subject</th><th>detail</th><th>hash</th></tr>'+
+    rows.map(e=>`<tr><td>${e.n}</td><td class="dim">${esc(e.at)}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td>
+      <td>${esc(e.subject)}</td><td class="dim">${esc(e.detail)}</td><td class="dim">${esc(e.hash.slice(0,10))}…</td></tr>`).join('')+'</table>':'No actions yet.';
+}
+async function refreshFleet(){
+  const d=await api('/api/fleet?session='+sid);
+  metrics=d.metrics;$('q-metric').innerHTML=metrics.map(m=>`<option value="${esc(m.key)}">${esc(m.label)} (${esc(m.unit)})</option>`).join('');
+  const devs=d.fleet.devices;
+  $('q-device').innerHTML=devs.length?devs.map(x=>`<option value="${esc(x.device_id)}">${esc(x.device_id)} — ${esc(x.site)}</option>`).join(''):'<option value="">(no stations yet)</option>';
+  renderSlos(d.slo);
+  if(d.receipt)renderReceipt(d.receipt);
+  return d;
+}
+async function simulate(){
+  const d=await post('/api/simulate',{seed:7});
+  simulated=true;renderReceipt(d.receipt);await refreshFleet();await refreshAudit();
+  return d;
+}
+function chart(rows){
+  const use=rows.length>80?rows.filter((_,i)=>i%Math.ceil(rows.length/80)===0):rows;
+  const vals=use.map(r=>r.avg);const lo=Math.min(...vals),hi=Math.max(...vals);const span=(hi-lo)||1;
+  const W=820,H=130,bw=W/use.length;
+  const bars=use.map((r,i)=>{const h=6+((r.avg-lo)/span)*(H-20);
+    return `<rect x="${(i*bw).toFixed(1)}" y="${(H-h).toFixed(1)}" width="${Math.max(1,bw-1).toFixed(1)}" height="${h.toFixed(1)}" fill="#58a6ff"></rect>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="average reading per bucket">${bars}</svg>
+    <div class="dim" style="font-size:12px">min ${lo} · max ${hi} · ${rows.length} buckets plotted${use.length<rows.length?' (sampled)':''}</div>`;
+}
+async function query(){
+  const body={device_id:$('q-device').value,metric:$('q-metric').value,bucket:$('q-bucket').value,role:$('role').value};
+  if(!body.device_id){$('ts-note').textContent='No stations yet: press step 1 first.';return}
+  try{
+    const r=await post('/api/timeseries',body);
+    const s=r.summary;
+    $('ts-note').innerHTML=s.points?`<b>${esc(r.device_id)}</b> · ${esc(r.metric)} (${esc(r.unit)}) · ${esc(r.bucket)} bucket · role ${esc(r.role)} ·
+      ${Number(s.points).toLocaleString('en-US')} readings in ${s.buckets} buckets · min ${s.min} · avg ${s.avg} · max ${s.max}
+      · retention raw ${r.retention.raw_days}d / hourly ${r.retention.hourly_days}d / daily ${r.retention.daily_days}d`:'No stored data for that station, metric and bucket.';
+    $('ts-chart').innerHTML=s.points?chart(r.series):'';
+    const first=r.series.slice(0,16);
+    $('ts-table').innerHTML=s.points?'<table><tr><th>bucket start (UTC)</th><th>count</th><th>min</th><th>max</th><th>avg</th></tr>'+
+      first.map(x=>`<tr><td>${ts(x.t)}</td><td>${x.count}</td><td>${x.min}</td><td>${x.max}</td><td>${x.avg}</td></tr>`).join('')+
+      (r.series.length>first.length?`<tr><td colspan="5" class="dim">… ${r.series.length-first.length} more rows (Export CSV for all)</td></tr>`:'')+'</table>':'';
+  }catch(e){$('ts-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+  await refreshAudit();
+}
+async function exportCsv(){
+  const body={device_id:$('q-device').value,metric:$('q-metric').value,bucket:$('q-bucket').value,role:$('role').value};
+  try{const r=await post('/api/export',body);
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.csv],{type:'text/csv'}));a.download=r.filename;a.click();
+    $('ts-note').innerHTML=`<span class="ok">Exported ${r.rows} rows to ${esc(r.filename)}; the export is recorded in the audit log.</span>`;
+  }catch(e){$('ts-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+  await refreshAudit();
+}
+async function previewRetention(){
+  const body={raw_days:+$('r-raw').value,hourly_days:+$('r-hourly').value,daily_days:+$('r-daily').value};
+  try{const r=await post('/api/retention/preview',body);
+    $('ret-out').innerHTML=`Policy ${r.policy.raw_days} / ${r.policy.hourly_days} / ${r.policy.daily_days} days would expire:
+      raw <b>${r.expiring.raw.toLocaleString('en-US')}</b> of ${r.current.raw.toLocaleString('en-US')} points,
+      hourly <b>${r.expiring.hourly.toLocaleString('en-US')}</b> of ${r.current.hourly.toLocaleString('en-US')} buckets,
+      daily <b>${r.expiring.daily.toLocaleString('en-US')}</b> of ${r.current.daily.toLocaleString('en-US')} buckets.
+      Kept: raw ${r.remaining.raw.toLocaleString('en-US')}, hourly ${r.remaining.hourly.toLocaleString('en-US')}, daily ${r.remaining.daily.toLocaleString('en-US')}.`;
+  }catch(e){$('ret-out').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+async function applyRetention(){
+  const body={raw_days:+$('r-raw').value,hourly_days:+$('r-hourly').value,daily_days:+$('r-daily').value,role:$('role').value};
+  try{const r=await post('/api/retention/apply',body);
+    $('ret-out').innerHTML=`<span class="ok">Applied as ${esc(body.role)}:</span> dropped raw ${r.dropped.raw.toLocaleString('en-US')}, hourly ${r.dropped.hourly.toLocaleString('en-US')}, daily ${r.dropped.daily.toLocaleString('en-US')}. Remaining raw ${r.tiers.raw.toLocaleString('en-US')}, hourly ${r.tiers.hourly.toLocaleString('en-US')}, daily ${r.tiers.daily.toLocaleString('en-US')}.`;
+    await refreshFleet();
+  }catch(e){$('ret-out').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+  await refreshAudit();
+}
+function checks(blast){
+  return '<ul style="margin:6px 0 0;padding-left:18px">'+blast.checks.map(c=>`<li class="${c.ok?'ok':'bad'}">${c.ok?'pass':'FAILED'} — ${esc(c.detail)}</li>`).join('')+'</ul>';
+}
+function diffHtml(diff){
+  return '<pre class="diff">'+diff.map(l=>{const c=l.startsWith('+')?'b':(l.startsWith('-')?'a':'dim');return `<span class="${c}">${esc(l)}</span>`}).join('\n')+'</pre>';
+}
+async function platformLoad(){
+  const d=await api('/api/platform?session='+sid);
+  $('tf').textContent=d.terraform;
+  $('controls').innerHTML='<table><tr><th>Area</th><th>Control</th><th>State</th><th>Detail</th></tr>'+
+    d.controls.map(c=>`<tr><td>${esc(c.area)}</td><td>${esc(c.item)}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'in place':'missing'}</td>
+      <td class="dim">${esc(c.detail)}</td></tr>`).join('')+'</table>';
+  $('controls-sum').innerHTML=`AWS platform controls in place: <b>${d.summary.controls_ok} of ${d.summary.controls_total}</b>`;
+  return d;
+}
+async function analyze(){
+  const d=await post('/api/platform/analyze',{});
+  finds=d.findings;
+  $('an-note').textContent=finds.length?`${finds.length} open finding(s), most urgent first`:'no open findings';
+  $('finds').innerHTML=finds.length?finds.map(f=>`<div class="find${cur&&cur.id===f.id?' sel':''}" data-id="${esc(f.id)}">
+      <span class="pill ${f.severity==='high'?'bad':'warn'}">${esc(f.severity)}</span> <b>${esc(f.title)}</b>
+      <span class="dim">· ${esc(f.area)}</span>${f.blast.blocked?' <span class="pill bad">blocked</span>':''}</div>`).join(''):'<span class="ok">No open findings: the reference architecture meets the controls.</span>';
+  document.querySelectorAll('#finds .find').forEach(el=>el.onclick=()=>openFinding(el.dataset.id));
+  await platformLoad();
+  return d;
+}
+function openAlt(f){const a=f.alternative;return {id:a.id,title:a.label,rationale:a.rationale,diff:a.diff,blast:a.blast,area:f.area,severity:f.severity,alternative:null,kind:f.kind}}
+function applyUi(d,id){
+  $('act-note').innerHTML=`<span class="ok">Applied (simulated): ${esc(id)}. Controls ${d.before.controls_ok} to ${d.after.controls_ok}; open findings ${d.before.open_findings} to ${d.after.open_findings}.</span>`;
+  $('tf').textContent=d.terraform;
+  $('controls').innerHTML='<table><tr><th>Area</th><th>Control</th><th>State</th><th>Detail</th></tr>'+d.controls.map(c=>`<tr><td>${esc(c.area)}</td><td>${esc(c.item)}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'in place':'missing'}</td><td class="dim">${esc(c.detail)}</td></tr>`).join('')+'</table>';
+  $('controls-sum').innerHTML=`AWS platform controls in place: <b>${d.after.controls_ok} of ${d.after.controls_total}</b>`;
+}
+async function renderDetail(f){
+  cur=f;
+  $('detail').innerHTML=`<div><span class="pill ${f.severity==='high'?'bad':'warn'}">${esc(f.severity)}</span> <b>${esc(f.title)}</b>
+    <span class="dim">· ${esc(f.area)}</span></div>
+    <p style="margin:6px 0">${esc(f.rationale)}</p>
+    <div style="margin:6px 0">${diffHtml(f.diff)}</div>
+    <div><b>Blast-radius check:</b> <span class="pill ${f.blast.blocked?'bad':'ok'}">${f.blast.blocked?'blocked':'passes'}</span>${checks(f.blast)}</div>
+    <div class="row" style="margin-top:10px">
+      <button id="b-appr">Approve</button>
+      <button id="b-apply" class="sec" disabled>Apply (simulated)</button>
+      <span class="dim" id="act-note">${f.blast.blocked?'Blocked by the blast-radius check: Approve records the refusal.':'Approve first; apply stays off until then.'}</span>
+    </div>
+    <div id="explain" class="dim" style="margin-top:8px"></div>
+    <div id="altbox"></div>`;
+  if(f.alternative){const al=f.alternative;
+    $('altbox').innerHTML=`<div class="card" style="margin:10px 0 0"><b>Safer path:</b> ${esc(al.label)}
+      <span class="pill ${al.blast.blocked?'bad':'ok'}">${al.blast.blocked?'blocked':'passes checks'}</span>${checks(al.blast)}
+      <div class="row" style="margin-top:6px"><button class="sec" id="b-alt">Open this smaller change</button></div></div>`;
+    $('b-alt').onclick=async()=>{await renderDetail(openAlt(f))};
+  }
+  $('b-appr').onclick=async()=>{try{await post('/api/platform/approve',{change:f.id});$('b-apply').disabled=false;$('b-appr').disabled=true;$('act-note').textContent='Approved. Apply runs the change in the simulation.';await refreshAudit()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;await refreshAudit()}};
+  $('b-apply').onclick=async()=>{try{const d=await post('/api/platform/apply',{change:f.id});applyUi(d,f.id);await analyze();await refreshAudit()}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;await refreshAudit()}};
+  try{const ex=await post('/api/platform/explain',{change:f.id,use_llm:$('llm').checked});
+    $('explain').innerHTML=`<b>AI note</b> <span class="dim">(${esc(ex.source)})</span>: ${esc(ex.text)}`}catch(e){$('explain').textContent=''}
+}
+async function openFinding(id){
+  const f=finds.find(x=>x.id===id);
+  if(!f)return;
+  document.querySelectorAll('#finds .find').forEach(el=>el.classList.toggle('sel',el.dataset.id===id));
+  await renderDetail(f);
+}
+async function batchApproveApply(id){
+  try{await post('/api/platform/approve',{change:id})}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;return null}
+  try{const d=await post('/api/platform/apply',{change:id});applyUi(d,id);return d}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`;return null}
+}
+function verdictClass(v){return v==='block'?'bad':(v==='needs_approval'?'warn':'ok')}
+function verdictText(v){return v==='block'?'BLOCKED by policy':(v==='needs_approval'?'needs a recorded approval':'passes policy')}
+function renderReview(r,label){
+  return `<div><div class="row"><b>${esc(label)}</b><span class="pill ${verdictClass(r.verdict)}">${verdictText(r.verdict)}</span>
+    <span class="dim">${r.plan.add} to add, ${r.plan.change} to change, ${r.plan.destroy} to destroy · ${r.lines} lines</span></div>
+    ${r.findings.length?'<table style="margin-top:6px"><tr><th>line</th><th>rule</th><th>evidence</th><th>fix</th></tr>'+
+      r.findings.map(f=>`<tr><td>${f.line}</td><td><b>${esc(f.rule)}</b></td><td class="dim">${esc(f.text)}</td><td>${esc(f.fix)}</td></tr>`).join('')+'</table>':'<p class="ok" style="margin:6px 0">No rule matched.</p>'}
+    <p style="margin:6px 0"><b>AI note</b> <span class="dim">(${esc(r.explanation.source)})</span>: ${esc(r.explanation.text)}</p></div>`;
+}
+async function reviewPlan(){
+  try{const r=await post('/api/pipeline/review',{plan:$('plan').value,use_llm:$('llm').checked});
+    $('review').innerHTML=renderReview(r,'Reviewed plan');await refreshAudit();
+  }catch(e){$('review').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+async function pickSample(){const s=samples[$('smp').value];if(s)$('plan').value=s.plan}
+async function reviewBoth(){
+  try{
+    const a=await post('/api/pipeline/review',{plan:samples['consumer-release-unsafe'].plan,use_llm:$('llm').checked});
+    const b=await post('/api/pipeline/review',{plan:samples['consumer-release-safe'].plan,use_llm:$('llm').checked});
+    $('smp').value='consumer-release-unsafe';pickSample();
+    $('review').innerHTML='<div class="two"><div>'+renderReview(a,'Unsafe release')+'</div><div>'+renderReview(b,'Same release with guardrails')+'</div></div>';
+    await refreshAudit();
+  }catch(e){$('review').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+}
+async function ensureSim(){if(!simulated)await simulate()}
+async function guided(n){
+  if(n==1){await simulate();$('ts-card').scrollIntoView({block:'nearest'})}
+  if(n==2){await ensureSim();$('q-device').value=$('q-device').value||'STN-001';$('q-metric').value='co2_ppm';
+    $('q-bucket').value='1h';$('role').value='analyst';await query();$('ts-card').scrollIntoView({block:'nearest'})}
+  if(n==3){await ensureSim();$('r-raw').value=3;$('r-hourly').value=5;$('r-daily').value=30;
+    await previewRetention();$('role').value='analyst';await applyRetention();
+    $('role').value='admin';await applyRetention();$('retention-card').scrollIntoView({block:'nearest'})}
+  if(n==4){await platformLoad();await analyze();
+    const f=finds.find(x=>x.kind==='api_no_auth');
+    if(f){
+      await renderDetail(f);
+      try{await post('/api/platform/approve',{change:f.id})}catch(e){$('act-note').innerHTML=`<span class="bad">${esc(e.message)}</span>`}
+      await refreshAudit();
+      await renderDetail(openAlt(f));
+      const d=await batchApproveApply(f.alternative.id);
+      if(d){await analyze();await refreshAudit()}
+    }
+    $('platform-card').scrollIntoView({block:'nearest'})}
+  if(n==5){await reviewBoth();$('pipeline-card').scrollIntoView({block:'nearest'})}
+}
+function guard(fn){return async ev=>{ev.preventDefault();try{await fn()}catch(e){console.error(e);alert(e.message)}}}
+$('b-query').onclick=guard(query);$('b-export').onclick=guard(exportCsv);
+$('b-preview').onclick=guard(previewRetention);$('b-apply-ret').onclick=guard(applyRetention);
+$('b-analyze').onclick=guard(analyze);$('b-review').onclick=guard(reviewPlan);
+$('smp').onchange=pickSample;
+$('b-reset').onclick=()=>{sessionStorage.removeItem('sid');location.reload()};
+document.querySelectorAll('[data-run]').forEach(b=>b.onclick=guard(()=>guided(+b.dataset.run)));
+api('/api/pipeline/samples').then(d=>{samples=d.samples;$('smp').innerHTML=Object.entries(samples).map(([k,v])=>`<option value="${esc(k)}">${esc(v.title)}</option>`).join('');pickSample()});
+refreshFleet().then(()=>platformLoad()).then(refreshAudit).then(()=>fetch('/health').then(r=>r.json()).then(h=>{if(!h.llm_gateway)$('llm').checked=false}));
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
