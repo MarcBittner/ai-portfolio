@@ -12,7 +12,7 @@ How a feature on an hourly-shift marketplace goes from a user's complaint to a c
 2. Press **Scope version 1** with the 8-day budget. The cash-out button, the payout endpoint it depends on and the earnings summary go in; the prediction model and the chart are deferred, each with its reason. Drop the budget to 3 and the page says the essential pieces do not fit rather than silently cutting them.
 3. In section 3 press **Move to next stage** straight away. It is blocked: no owner, design not reviewed, no rollback plan. Fill those in and it moves to build.
 4. Press it again: the version 1 pieces are not built, tests are not passing and there is no feature flag. Tick them and it moves to deliver.
-5. In section 4 enter a metric of 30 and a guardrail of 2 and press **Make the call**: widen the rollout. A guardrail of 9 rolls it back whatever the metric says.
+5. In section 4 enter a metric of 32 and a guardrail of 2 and press **Make the call**: widen the rollout. A guardrail of 9 rolls it back whatever the metric says.
 6. Section 5 shows three projects in flight with what blocks each one.
 
 ## Why it is built this way

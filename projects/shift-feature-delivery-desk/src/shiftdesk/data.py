@@ -68,5 +68,5 @@ BOARD = [
      "flag": False, "tests_pass": False, "done": [], "rollout_pct": 0, "observed": None},
     {"name": "Cancellation reasons", "request": "cancel-reason", "stage": "iterate", "owner": "Dev", "design_reviewed": True, "rollback": True,
      "flag": True, "tests_pass": True, "done": ["Reason code on every cancellation", "Cancellation card in the shift list"], "rollout_pct": 25,
-     "observed": {"metric": 24, "guardrail": 0.8}},
+     "observed": {"metric": 22, "guardrail": 0.8}},
 ]

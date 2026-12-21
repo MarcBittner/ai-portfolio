@@ -61,8 +61,8 @@ def test_decision_rolls_back_on_guardrail_before_looking_at_the_metric():
 
 def test_decision_by_share_of_gap_for_a_metric_that_should_fall():
     p = proj(request="cancel-reason", stage="iterate", rollout_pct=25)
-    assert lifecycle.decide({**p, "observed": {"metric": 24, "guardrail": 1}})["decision"] == "widen the rollout"
-    assert lifecycle.decide({**p, "observed": {"metric": 30, "guardrail": 1}})["decision"] == "iterate on the design"
+    assert lifecycle.decide({**p, "observed": {"metric": 22, "guardrail": 1}})["decision"] == "widen the rollout"
+    assert lifecycle.decide({**p, "observed": {"metric": 28, "guardrail": 1}})["decision"] == "iterate on the design"
     assert lifecycle.decide({**p, "observed": {"metric": 14, "guardrail": 1}})["decision"] == "ship to everyone"
 
 
