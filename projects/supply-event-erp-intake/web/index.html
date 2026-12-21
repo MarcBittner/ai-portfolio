@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supply events into an ERP, without duplicates</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f7f9;color:#1b2733}
+header{background:#12324a;color:#fff;padding:14px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:16px 22px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:12px 14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}
+button{font:inherit;margin:3px 3px 3px 0;padding:6px 10px;border:1px solid #12324a;background:#fff;color:#12324a;border-radius:6px;cursor:pointer}
+button:hover{background:#12324a;color:#fff}button.bad{border-color:#b3261e;color:#b3261e}button.bad:hover{background:#b3261e;color:#fff}
+select{font:inherit;padding:5px;max-width:100%}
+small{color:#5b6b79}
+.stat{display:inline-block;margin:2px 6px 2px 0;padding:3px 9px;border-radius:12px;background:#e8eef3}
+.s-posted{background:#d6f0dc}.s-pending_erp,.s-waiting_for_earlier{background:#fff0c9}.s-quarantined{background:#ffe0b8}.s-dead_letter{background:#f9d4d1}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:4px 6px;border-bottom:1px solid #e5eaee}tr.ev{cursor:pointer}tr.ev:hover{background:#eef4f9}
+pre{background:#0f1c27;color:#d6e4ef;padding:8px;border-radius:6px;overflow:auto;max-height:260px;font-size:12px;margin:6px 0 0;white-space:pre-wrap}
+.ok{color:#1b7a36;font-weight:600}.no{color:#b3261e;font-weight:600}
+ol.try{padding-left:18px;margin:0}ol.try li{margin:3px 0}
+</style></head><body>
+<header><h1>Supply events into an ERP, without duplicates</h1>
+<p>A hospital supply room sends inventory events. Some arrive twice, late, out of order or half-filled, and the ERP goes down. Nothing may post twice. All data is made up.</p></header>
+<main>
+<div>
+<section><h2>1 · Who is calling</h2>
+<select id="who"></select> <button id="signin">Get token</button>
+<div><small id="whoinfo">Service sign-in: a signed token with scopes, as an identity provider would issue.</small></div></section>
+<section><h2>2 · Try this (about 3 minutes)</h2>
+<ol class="try">
+<li><button id="b-send">Send event 1</button> posts to the ERP</li>
+<li><button id="b-dup">Send it again</button> same id, no second transaction</li>
+<li><button id="b-clash">Same id, other quantity</button> rejected with 409</li>
+<li><button id="b-late">Send seq 3 before seq 2</button> then <button id="b-fill">Send seq 2</button></li>
+<li><button id="b-bad">Send incomplete event</button> then <button id="b-fix">Fix the location</button></li>
+<li><button class="bad" id="b-down">ERP down</button> <button id="b-send2">Send event</button> <button id="b-retry">Run retry pass</button> <button id="b-up">ERP back</button></li>
+<li><button class="bad" id="b-lose">Lose next ERP reply</button> then send an event, then retry</li>
+<li><button id="b-ro">Send as read-only analytics</button> refused with 403</li>
+</ol>
+<p><button id="b-reset">Reset demo</button> <a href="/contract" target="_blank">data contract</a></p></section>
+<section><h2>Last call</h2><pre id="log">Pick a caller and press Get token.</pre></section>
+</div>
+<div>
+<section><h2>Operations dashboard</h2><div id="stats"></div><div id="inv"></div><div id="reasons"></div></section>
+<section><h2>Events <small>(click a row for its trace)</small></h2><table><thead><tr><th>Event</th><th>Stream</th><th>Seq</th><th>Change</th><th>Status</th><th>Tries</th><th>ERP doc</th></tr></thead><tbody id="rows"></tbody></table></section>
+<section><h2>Trace</h2><pre id="trace">Click an event.</pre></section>
+</div></main>
+<script>
+let token=null,n=0,clients=[],last=null;const $=i=>document.getElementById(i);
+const base=()=>({type:"consume",sku:"GLV-1042",location:"OR-3",quantity:4,occurred_at:new Date().toISOString()});
+const id=k=>"evt-"+String(k).padStart(8,"0");
+async function call(method,path,body,auth=true){if(path=="/v1/events"&&body&&body.seq<900)last=body;
+ const h={"Content-Type":"application/json"};if(auth&&token)h.Authorization="Bearer "+token;
+ const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});let j;try{j=await r.json()}catch{j={}}
+ $("log").textContent=method+" "+path+(body?"\n"+JSON.stringify(body):"")+"\n-> "+r.status+"\n"+JSON.stringify(j,null,1);
+ await refresh();return j}
+async function refresh(){
+ if(!token)return;
+ const d=await fetch("/v1/dashboard",{headers:{Authorization:"Bearer "+token}});
+ if(d.status!=200){$("stats").innerHTML="<small>This caller cannot read the dashboard (needs events:read).</small>";return}
+ const j=await d.json();
+ $("stats").innerHTML=Object.entries(j.by_status).map(([k,v])=>`<span class="stat s-${k}">${k.replace(/_/g," ")}: ${v}</span>`).join("")||"<small>No events yet.</small>";
+ $("inv").innerHTML=`ERP transactions: <b>${j.erp.transactions}</b> · ERP ${j.erp.outage?'<span class="no">DOWN</span>':'<span class="ok">up</span>'}${j.erp.lose_next_reply?' · next reply will be lost':''} · duplicate ERP transactions: <b class="${j.duplicate_erp_transactions?'no':'ok'}">${j.duplicate_erp_transactions}</b> · events vs ERP: ${Object.keys(j.drift_vs_erp).length?'<span class="no">drift '+JSON.stringify(j.drift_vs_erp)+'</span>':'<span class="ok">match</span>'}`;
+ $("reasons").innerHTML=Object.entries(j.failure_reasons).map(([k,v])=>`<div><small>${v}× ${k}</small></div>`).join("");
+ const e=await (await fetch("/v1/events",{headers:{Authorization:"Bearer "+token}})).json();
+ $("rows").innerHTML=e.map(x=>`<tr class="ev" data-id="${x.event_id}"><td>${x.event_id}</td><td>${x.stream||"-"}</td><td>${x.seq??"-"}</td><td>${x.delta??"-"}</td><td><span class="stat s-${x.status}">${x.status.replace(/_/g," ")}</span></td><td>${x.attempts}</td><td>${x.doc_no||"-"}</td></tr>`).join("");
+ document.querySelectorAll("tr.ev").forEach(t=>t.onclick=()=>showTrace(t.dataset.id));
+}
+async function showTrace(i){const r=await fetch("/v1/events/"+i+"/trace",{headers:{Authorization:"Bearer "+token}});const j=await r.json();
+ $("trace").textContent=i+"  ["+j.status+"]\n"+(j.trace||[]).map(s=>`#${s.step} ${s.at}  ${s.what}`).join("\n")}
+async function signin(){
+ const c=clients.find(x=>x.client_id==$("who").value);
+ const r=await fetch("/auth/token",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({client_id:c.client_id,client_secret:c.client_secret})});
+ const j=await r.json();token=j.access_token;$("whoinfo").textContent="Signed in as "+c.client_id+" with scopes: "+j.scope;
+ $("log").textContent="token issued for "+c.client_id+"\nscopes: "+j.scope;await refresh()}
+function need(s){if(!token){$("log").textContent="Press Get token first.";return false}return true}
+function bind(i,f){$(i).onclick=async()=>{if(need())await f()}}
+async function useOps(){ $("who").value="ops-console"; await signin() }
+(async()=>{
+ clients=await (await fetch("/auth/clients")).json();
+ $("who").innerHTML=clients.map(c=>`<option value="${c.client_id}">${c.client_id}  (${c.scopes.join(", ")})</option>`).join("");
+ $("who").value="ops-console";$("signin").onclick=signin;await signin();
+ bind("b-send",()=>call("POST","/v1/events",{...base(),event_id:id(++n),seq:n}));
+ bind("b-dup",()=>call("POST","/v1/events",last));
+ bind("b-clash",()=>call("POST","/v1/events",{...last,quantity:9}));
+ bind("b-late",async()=>{const k=n+2;await call("POST","/v1/events",{...base(),event_id:id(k),seq:k})});
+ bind("b-fill",async()=>{const k=n+1;await call("POST","/v1/events",{...base(),event_id:id(k),seq:k});n=k+1});
+ bind("b-bad",async()=>{const k=++n;const b={...base(),event_id:id(k),seq:k};delete b.location;await call("POST","/v1/events",b)});
+ bind("b-fix",()=>call("PATCH","/v1/events/"+id(n),{location:"OR-3"}));
+ bind("b-down",()=>call("POST","/v1/ops/erp",{outage:true}));
+ bind("b-up",()=>call("POST","/v1/ops/erp",{outage:false}));
+ bind("b-send2",()=>call("POST","/v1/events",{...base(),event_id:id(++n),seq:n}));
+ bind("b-retry",()=>call("POST","/v1/ops/retry"));
+ bind("b-lose",()=>call("POST","/v1/ops/erp",{lose_next_reply:true}));
+ bind("b-reset",async()=>{await call("POST","/v1/ops/reset");n=0;$("rows").innerHTML="";$("trace").textContent="Click an event."});
+ bind("b-ro",async()=>{const keep=token;$("who").value="par-analytics";await signin();await call("POST","/v1/events",{...base(),event_id:id(900),seq:900});token=keep;$("who").value="ops-console";$("whoinfo").textContent="Back to ops-console after the refused call."});
+})();
+</script></body></html>
