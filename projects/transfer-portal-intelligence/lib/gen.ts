@@ -146,7 +146,7 @@ export function generate(seed = SEED): World {
   });
 
   for (const a of college) {
-    raw.push({ feed: "roster", day: 0, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { school: schoolName(a.school_id!), school_id: a.school_id, height: a.height + (r.chance(0.18) ? r.pick([-1, 1]) : 0), previous_school: null }) });
+    raw.push({ feed: "roster", day: 0, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { school: schoolName(a.school_id!), school_id: a.school_id, height: a.height + (r.chance(0.25) ? r.pick([-1, 1]) : 0), previous_school: null }) });
     if (r.chance(0.5)) {
       const alt = COMPAT.find(([x, y]) => x === a.position || y === a.position);
       raw.push({ feed: "hs", day: 0, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { class: "HS", height: a.height - r.int(0, 2), weight: a.weight - r.int(5, 25), position: r.chance(0.2) && alt ? (alt[0] === a.position ? alt[1] : alt[0]) : a.position, previous_school: a.hs_school, hs_school: a.hs_school }) });
@@ -169,7 +169,7 @@ export function generate(seed = SEED): World {
     else if (a.agent_base && r.chance(0.2)) events.push({ athlete_id: a.id, day: Math.min(DAYS, e.day + r.int(1, 12)), type: "agent_change", agent: null, detail: "left agent" });
     const feed: Feed = a.school_id ? "portal" : "juco";
     const rd = e.day;
-    raw.push({ feed, day: rd, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { agent: a.agent_base, listed_day: Math.max(rd, 0), height: a.height + (r.chance(0.12) ? r.pick([-1, 1]) : 0) }) });
+    raw.push({ feed, day: rd, athlete_id: a.id, truth: a.id, trap: null, kind: "base", row: fields(a, { agent: a.agent_base, listed_day: Math.max(rd, 0), height: a.height + (r.chance(0.4) ? r.pick([-2, -1, 1]) : 0), weight: a.weight + (r.chance(0.3) ? r.pick([-5, 5, 10]) : 0) }) });
   }
 
   const arrivals: { plan: Plan; trap: string | null; hard: boolean }[] = [];
