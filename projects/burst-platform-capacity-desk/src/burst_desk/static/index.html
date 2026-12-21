@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>burst-platform-capacity-desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0}
+button,select,input{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #9aa4b0;background:#fff}
+button{background:#14532d;color:#fff;border-color:#14532d;cursor:pointer}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{padding:5px 8px;border-bottom:1px solid #eceff2;text-align:left}
+.ok{color:#14532d}.hot{color:#b45309;font-weight:600}.saturated{color:#b91c1c;font-weight:700}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow:auto;font-size:13px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muted{color:#5b6573;font-size:13px}
+.bar{height:10px;background:#e5e7eb;border-radius:5px;min-width:90px}.bar i{display:block;height:10px;border-radius:5px;background:#14532d}
+</style></head><body><main>
+<h1>burst-platform-capacity-desk</h1>
+<p>A payments platform on EKS, Redis, CockroachDB, Kafka and Temporal gets a burst. Find which layer breaks first and what to change; ship a new service from one short spec to Terraform and Pulumi; get the CI pipeline under 10 minutes. Synthetic numbers, computed by code, no model involved.</p>
+
+<section><h2>1. Burst traffic: what breaks first</h2>
+<label>Scenario <select id="sc"><option>payday</option><option>flash-sale</option><option>outage-retry-storm</option><option>normal</option></select></label>
+<button id="b1">Run the burst</button> <span class="muted">baseline 900 requests/s</span>
+<div id="o1"></div></section>
+
+<section><h2>2. One spec, two infrastructure languages</h2>
+<p class="muted">The product team writes six lines. The platform owns the rest. Try owner "ops" or 20 consumers on 12 partitions to see the policy checks refuse.</p>
+<div class="cols"><textarea id="spec" rows="9" style="width:100%;font:13px monospace">{"name":"refund-ledger","owner":"ledger","replicas":6,"database":true,"topic_partitions":12,"consumers":12,"redis":true}</textarea>
+<div><button id="b2">Render and check</button><div id="o2c"></div></div></div>
+<div class="cols"><div><b>Terraform</b><pre id="tf"></pre></div><div><b>Pulumi (Python)</b><pre id="pu"></pre></div></div>
+<div id="o2"></div></section>
+
+<section><h2>3. CI/CD: critical path under 10 minutes</h2>
+<label>Shard target (min) <input id="tgt" type="number" value="3" min="1" max="10" style="width:70px"></label>
+<button id="b3">Optimise the pipeline</button><div id="o3"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function stagesTable(r){return '<table><tr><th>Layer</th><th>Load/s</th><th>Capacity/s</th><th>Utilisation</th><th>p99</th><th></th></tr>'+r.stages.map(s=>`<tr><td>${esc(s.label)}</td><td>${s.arrival}</td><td>${s.capacity}</td><td><div class="bar"><i style="width:${Math.min(100,s.utilisation*100)}%"></i></div>${Math.round(s.utilisation*100)}%</td><td>${s.p99_ms??'queue grows'}</td><td class="${s.status}">${s.status}${s.lag_growth_per_min?` · lag +${s.lag_growth_per_min}/min`:''}${s.note?` · ${esc(s.note)}`:''}${s.evicting?' · evicting keys':''}</td></tr>`).join('')+'</table>'}
+$('b1').onclick=async()=>{const d=await (await fetch('/api/burst?scenario='+$('sc').value)).json();
+$('o1').innerHTML=`<h3>Before: ${d.before.rps} requests/s, bottleneck ${esc(d.before.bottleneck)}</h3>`+stagesTable(d.before)+
+`<h3>Changes</h3>`+(d.changes.length?'<table><tr><th>Layer</th><th>Knob</th><th>From</th><th>To</th><th>Why</th></tr>'+d.changes.map(c=>`<tr><td>${c.stage}</td><td>${esc(c.knob)}</td><td>${esc(c.from)}</td><td>${esc(c.to)}</td><td>${esc(c.why)}</td></tr>`).join('')+'</table>':'<p>None needed.</p>')+
+`<h3>After the changes</h3>`+stagesTable(d.after)+(d.advice?`<p class="saturated">${esc(d.advice)}</p>`:'<p class="ok">Every layer is under the saturation line.</p>')};
+$('b2').onclick=async()=>{let body;try{body=JSON.parse($('spec').value)}catch(e){$('o2c').textContent='Not valid JSON';return}
+const r=await fetch('/api/spec',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
+if(!r.ok){$('o2c').innerHTML='<p class="saturated">Rejected: '+esc(JSON.stringify(d.detail).slice(0,300))+'</p>';$('tf').textContent=$('pu').textContent='';$('o2').innerHTML='';return}
+$('o2c').innerHTML='<table>'+d.checks.map(c=>`<tr><td class="${c.ok?'ok':'saturated'}">${c.ok?'pass':'FAIL'}</td><td>${esc(c.rule)}</td></tr>`).join('')+'</table>';
+$('tf').textContent=d.terraform;$('pu').textContent=d.pulumi;
+$('o2').innerHTML=`<p>${d.ok?'Policy passes.':'<b class="saturated">Policy refused: nothing is applied.</b>'} The spec expands into ${d.platform_owns_resources} platform-owned pieces:</p><ul>`+d.expands_to.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>'};
+$('b3').onclick=async()=>{const d=await (await fetch('/api/ci?shard_target='+$('tgt').value)).json();
+$('o3').innerHTML=`<p><b>${d.before_min} min</b> → <b class="${d.within_budget?'ok':'saturated'}">${d.after_min} min</b> (${d.speedup}× faster; budget ${d.budget_min} min). Critical path now: ${d.after_path.join(' → ')}</p><table><tr><th>Stage</th><th>Before</th><th>After (per shard)</th><th>Shards</th></tr>`+Object.keys(d.stage_minutes_before).map(k=>`<tr><td>${k}</td><td>${d.stage_minutes_before[k]}</td><td>${d.stage_minutes_after[k]}</td><td>${d.shards[k]||1}</td></tr>`).join('')+'</table><ul>'+d.steps.map(s=>`<li>${esc(s)}</li>`).join('')+`</ul><p class="muted">Total runner minutes after: ${d.total_runner_min_after}.</p>`};
+</script></body></html>
