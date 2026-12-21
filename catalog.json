@@ -5533,5 +5533,10 @@
     "name": "hosting-fleet-health-watch",
     "tag": "A working console for the people who sit between hosting support and engineering. It watches an hour of metrics from twelve servers of a managed WordPress hosting platform (eight web nodes, two database nodes, two Redis cache nodes), spots trouble before a threshold is crossed, and turns each alert into an investigation: probable cause, the evidence, the commands to run next, and a status update safe to send to customers.",
     "url": "https://hosting-fleet-health-watch.demo.tanglement.ai"
+  },
+  {
+    "name": "entity-search-ingest-tuning-desk",
+    "tag": "A small working version of a back-end problem in identity and risk screening: millions of name records arrive from many sources, and analysts search them for people spelled a dozen ways.",
+    "url": "https://entity-search-ingest-tuning-desk.demo.tanglement.ai"
   }
 ]

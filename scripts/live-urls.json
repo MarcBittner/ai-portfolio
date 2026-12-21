@@ -1084,5 +1084,6 @@
  "erp-order-cutover-desk": "https://erp-order-cutover-desk.demo.tanglement.ai",
  "terraform-modules-state-org-planner": "https://terraform-modules-state-org-planner.demo.tanglement.ai",
  "custody-dfd-threat-modeler": "https://custody-dfd-threat-modeler.demo.tanglement.ai",
- "hosting-fleet-health-watch": "https://hosting-fleet-health-watch.demo.tanglement.ai"
+ "hosting-fleet-health-watch": "https://hosting-fleet-health-watch.demo.tanglement.ai",
+ "entity-search-ingest-tuning-desk": "https://entity-search-ingest-tuning-desk.demo.tanglement.ai"
 }
