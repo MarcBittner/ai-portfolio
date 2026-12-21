@@ -5683,5 +5683,10 @@
     "name": "healthcare-agent-engagement-desk",
     "tag": "A working session for a forward-deployed engineer taking an AI agent into a health system.",
     "url": "https://healthcare-agent-engagement-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "portfolio-calc-etl-console",
+    "tag": "A month-end portfolio rebalance as a configured ETL pipeline: bad feed rows are rejected by rule and a high reject rate halts the run, then a calculation engine produces capped target weights, trades, turnover and tracking error, proved by checks.",
+    "url": "https://portfolio-calc-etl-console-demo.tanglement.dev"
   }
 ]

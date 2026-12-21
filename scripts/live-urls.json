@@ -907,5 +907,6 @@
  "trader-payout-release-incident-desk": "https://trader-payout-release-incident-desk.demo.tanglement.ai",
  "transfers-serving-rollout-lab": "https://transfers-serving-rollout-lab-demo.tanglement.dev",
  "medallion-merge-sync-dashboard": "https://medallion-merge-sync-dashboard-demo.tanglement.dev",
- "healthcare-agent-engagement-desk": "https://healthcare-agent-engagement-desk-demo.tanglement.dev"
+ "healthcare-agent-engagement-desk": "https://healthcare-agent-engagement-desk-demo.tanglement.dev",
+ "portfolio-calc-etl-console": "https://portfolio-calc-etl-console-demo.tanglement.dev"
 }
