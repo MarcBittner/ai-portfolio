@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1022](https://img.shields.io/badge/projects-1022-blueviolet)](#live-demos)
+[![Projects: 1037](https://img.shields.io/badge/projects-1037-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1024 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1030 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -169,7 +169,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1024 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1030 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1205,6 +1205,9 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1018 | **vessel-ops-agent-approval-desk** | A C# / .NET 8 assistant for a fleet-maintenance product: it works within each person's permissions, queues every change for human approval, serves the same tools over MCP, routes models to cut token cost, and gates a release on evals and a critical-path plan (Vue 3). | C# · .NET 8 · Vue · UI | [open ↗](https://vessel-ops-agent-approval-desk-demo.tanglement.ai) | [README](projects/vessel-ops-agent-approval-desk/README.md) |
 | 1019 | **fundraising-feature-design-review** | A recurring-gift feature for a nonprofit fundraising product: the design doc through architecture review, a code review that explains why, and idempotent giving. C#, ASP.NET Core. | ASP.NET Core · UI | [open ↗](https://fundraising-feature-design-review-demo.tanglement.ai) | [README](projects/fundraising-feature-design-review/README.md) |
 | 1020 | **review-cycle-goals-app** | A performance-review and goals feature built the way a product team ships one: React front end, Python API, MongoDB data layer, one Docker image, with the rules (goal weights, review order, read-only closed cycle) written once. | Python · React · MongoDB | [open ↗](https://review-cycle-goals-app-demo.tanglement.ai) | [README](projects/review-cycle-goals-app/README.md) |
+| 1021 | **fhir-pas-service-engine** | An adaptor between AI service engines and an enterprise service bus: builds and validates FHIR PAS prior-authorization payloads, dead-letters bad requests with reasons, parses payer ClaimResponse decisions, runs a synchronous letter-generation engine with PHI redaction, a deadline and a structured-output guardrail, and promotes an agent configuration through validation, an eval gate and deploy checks to production with revisions, rollback, spans, latency percentiles and alerts. | FastAPI · UI · LLM | [open ↗](https://fhir-pas-service-engine-demo.tanglement.ai) | [README](projects/fhir-pas-service-engine/README.md) |
+| 1022 | **landing-zone-iac-standards-desk** | Plans a multi-account cloud landing zone (account tree, hub-and-spoke network, identity, guardrails) and gates Terraform modules against one standard with line-level findings. | FastAPI · UI | [open ↗](https://landing-zone-iac-standards-desk-demo.tanglement.ai) | [README](projects/landing-zone-iac-standards-desk/README.md) |
+| 1023 | **shop-outreach-agent-desk** | Outreach for HVAC, plumbing and electrical shops: a texting agent that books jobs and hands off to a person, a who-to-contact list that explains every row, and a cleaner for messy customer exports. | FastAPI · UI | [open ↗](https://shop-outreach-agent-desk-demo.tanglement.ai) | [README](projects/shop-outreach-agent-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

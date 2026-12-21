@@ -5163,5 +5163,10 @@
     "name": "review-cycle-goals-app",
     "tag": "A performance-review and goals feature built the way a product team ships one: React front end, Python API, MongoDB data layer, one Docker image, with the rules (goal weights, review order, read-only closed cycle) written once.",
     "url": "https://review-cycle-goals-app-demo.tanglement.ai"
+  },
+  {
+    "name": "fhir-pas-service-engine",
+    "tag": "An adaptor between AI service engines and an enterprise service bus: builds and validates FHIR PAS prior-authorization payloads, dead-letters bad requests with reasons, parses payer ClaimResponse decisions, runs a synchronous letter-generation engine with PHI redaction, a deadline and a structured-output guardrail, and promotes an agent configuration through validation, an eval gate and deploy checks to production with revisions, rollback, spans, latency percentiles and alerts.",
+    "url": "https://fhir-pas-service-engine-demo.tanglement.ai"
   }
 ]
