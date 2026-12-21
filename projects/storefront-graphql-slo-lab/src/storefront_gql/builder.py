@@ -13,7 +13,7 @@ import urllib.request
 from .upstream import CATALOG
 
 GATEWAY = os.environ.get("LLM_GATEWAY_URL", "https://llm-gateway.demo.tanglement.ai").rstrip("/")
-SYSTEM = "You build starter shopping lists for home projects. Reply with one JSON object only: " + '{"items": [{"sku": <one of the skus below>, "qty": integer 1-50}]}. Skus: ' + "; ".join(f"{k} = {v[0]}" for k, v in CATALOG.items())
+SYSTEM = "You build starter shopping lists for home projects. Reply with one JSON object only: " + '{"items": [{"sku": <one of the skus below>, "qty": integer 1-50}]}. Allowed skus: ' + ", ".join(CATALOG)
 
 RULES = [
     (re.compile(r"deck|patio|porch|fence", re.I), [("sku-deck-screws", 2), ("sku-pt-board", 16), ("sku-joist-hanger", 12), ("sku-post-base", 4), ("sku-stain", 2)]),
@@ -57,8 +57,8 @@ def extract(text: str) -> list[dict] | None:
         return None
 
 
-def call_gateway(text: str, visitor: str = "", timeout: float = 20) -> tuple[str, str]:
-    req = urllib.request.Request(GATEWAY + "/v1/chat/completions", data=json.dumps({"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text[:400]}], "max_tokens": 160}).encode(), headers={"content-type": "application/json", "x-visitor-id": visitor})
+def call_gateway(text: str, visitor: str = "", timeout: float = 45) -> tuple[str, str]:
+    req = urllib.request.Request(GATEWAY + "/v1/chat/completions", data=json.dumps({"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text[:400]}], "max_tokens": 90}).encode(), headers={"content-type": "application/json", "x-visitor-id": visitor})
     with urllib.request.urlopen(req, timeout=float(os.environ.get("LLM_TIMEOUT", timeout))) as r:  # noqa: S310
         d = json.loads(r.read())
     tier = d.get("x_tier", "unknown")

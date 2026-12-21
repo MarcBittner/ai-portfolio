@@ -6,4 +6,4 @@ COPY src/ /app/src/
 ENV PYTHONPATH=/app/src PORT=8080
 USER app
 EXPOSE 8080
-CMD ["sh", "-c", "gunicorn -w 1 --threads 4 -b 0.0.0.0:${PORT} 'storefront_gql.app:create_app()'"]
+CMD ["sh", "-c", "gunicorn -w 1 --threads 4 --timeout 90 -b 0.0.0.0:${PORT} 'storefront_gql.app:create_app()'"]
