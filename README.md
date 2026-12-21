@@ -9,7 +9,7 @@
 [![Projects: 1116](https://img.shields.io/badge/projects-1116-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1069 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1072 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -171,7 +171,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1069 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1072 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1251,6 +1251,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1062 | **payroll-batch-ledger-guard** | A payroll payment backend where a wrong cent is an incident. It checks an ACH credit file before anything is written, accepts a batch once however often the client retries, keeps a double-entry ledger through settlement and returns, and runs invariant checks that are shown failing on deliberately broken copies. | Python · UI | [open ↗](https://payroll-batch-ledger-guard-demo.tanglement.ai) | [README](projects/payroll-batch-ledger-guard/README.md) |
 | 1063 | **mesh-fleet-console-go** | A small mesh-networking control plane: a versioned Go REST API for peers, links and routes with idempotent writes, the customer console built on it, and a planner that turns a product requirement into an API, console and test checklist. | Go · UI | [open ↗](https://mesh-fleet-console-go-demo.tanglement.ai) | [README](projects/mesh-fleet-console-go/README.md) |
 | 1064 | **lab-claim-validation-desk** | A laboratory claim line is about to be submitted by an AI agent. Code checks units, fee schedule, diagnosis, prior authorization, duplicate submission and filing deadline; a model proposes the fix, a person approves, and an evaluation scores each rule. | Python · FastAPI · LLM · UI | [open ↗](https://lab-claim-validation-desk-demo.tanglement.ai) | [README](projects/lab-claim-validation-desk/README.md) |
+| 1065 | **supply-event-erp-intake** | A hospital supply room's inventory events reach the ERP exactly once, even when they arrive twice, late, out of order or half-filled, or the ERP goes down. Python, FastAPI, Pydantic. | FastAPI · UI | [open ↗](https://supply-event-erp-intake-demo.tanglement.ai) | [README](projects/supply-event-erp-intake/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
