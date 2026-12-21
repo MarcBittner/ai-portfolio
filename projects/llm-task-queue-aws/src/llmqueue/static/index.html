@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM task queue on AWS</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 6px;border-top:1px solid #d8dee6;padding-top:14px}
+p.lead{color:#445;margin:4px 0 12px}button{background:#1f5fbf;color:#fff;border:0;border-radius:4px;padding:7px 12px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#5b6573}label{margin-right:12px;white-space:nowrap}input[type=number]{width:70px}
+pre{background:#f4f6f8;padding:10px;overflow:auto;max-height:300px;font-size:12.5px}table{border-collapse:collapse;margin:8px 0}
+td,th{border:1px solid #d8dee6;padding:4px 9px;text-align:right}th{background:#eef1f5}.ok{color:#0a7a3b}.bad{color:#b3261e;font-weight:600}
+.note{color:#667;font-size:13px}
+</style></head><body>
+<h1>Backend for LLM jobs: API, queue and AWS</h1>
+<p class="lead">A job API that must stay correct under retries and bursts: an idempotent submit endpoint, an SQS-style queue with visibility timeout and dead-letter queue, a load simulation to tune it, and the Terraform and cost for running it on AWS. Work through the three steps.</p>
+
+<h2>1. Submit jobs to the live API</h2>
+<p class="note">Model answers come from a simulated model; the page says so on every result. Rate limit: 5 burst then 1 per second per tenant.</p>
+<button id="b-submit">Submit job (Idempotency-Key: demo-1)</button>
+<button id="b-replay">Submit the same request again</button>
+<button id="b-burst" class="alt">Send 8 rapid requests</button>
+<pre id="o1">Press a button.</pre>
+
+<h2>2. Load simulation and tuning</h2>
+<p class="note">Deterministic discrete-event run of the same queue code, in virtual time. Jobs fail transiently, a few are poison, and a visibility timeout shorter than the job time redelivers work that is still running.</p>
+<label>jobs <input id="s-jobs" type="number" value="500"></label>
+<label>workers <input id="s-workers" type="number" value="8"></label>
+<label>visibility timeout s <input id="s-vt" type="number" value="2"></label>
+<label>mean job s <input id="s-mean" type="number" value="3"></label>
+<label>failure rate <input id="s-fail" type="number" step="0.01" value="0.05"></label><br>
+<button id="b-sim">Run simulation</button><button id="b-tune" class="alt">Sweep visibility timeout</button>
+<div id="o2">Press a button. The default timeout (2 s) is shorter than the 3 s mean job, so you will see duplicate executions.</div>
+
+<h2>3. Terraform and cost on AWS</h2>
+<p class="note">ECS Fargate (API and workers), SQS with a dead-letter queue, RDS Postgres, S3 + CloudFront, VPC. Each plan is linted for least-privilege IAM, encryption, private networking and the dead-letter queue.</p>
+<label>worker tasks <input id="i-workers" type="number" value="8"></label>
+<label><input id="i-maz" type="checkbox" checked> Multi-AZ database and NAT</label>
+<button id="b-infra">Generate and lint plan</button><button id="b-sloppy" class="alt">Generate a sloppy plan</button>
+<div id="o3">Press a button.</div>
+<pre id="tf"></pre>
+<script>
+const $=id=>document.getElementById(id);
+const j=async(m,u,b,h)=>{const r=await fetch(u,{method:m,headers:{'content-type':'application/json',...(h||{})},body:b?JSON.stringify(b):undefined});let d={};try{d=await r.json()}catch(e){};return {status:r.status,retry:r.headers.get('retry-after'),body:d}};
+const show=(el,x)=>{$(el).textContent=JSON.stringify(x,null,2)};
+async function submit(){const r=await j('POST','/v1/jobs',{tenant:'demo',prompt:'Summarise the incident timeline for the on-call handover'},{'Idempotency-Key':'demo-1'});
+ if(r.body.id){await new Promise(s=>setTimeout(s,400));const g=await j('GET','/v1/jobs/'+r.body.id);r.job_after_400ms=g.body}return r}
+$('b-submit').onclick=async()=>show('o1',await submit());
+$('b-replay').onclick=async()=>show('o1',await submit());
+$('b-burst').onclick=async()=>{const t='burst-'+Date.now(),codes=[];let retry=null;for(let i=0;i<8;i++){const r=await j('POST','/v1/jobs',{tenant:t,prompt:'x'});codes.push(r.status);if(r.retry)retry=r.retry}
+ show('o1',{statuses:codes,retry_after_seconds:retry,note:'202 accepted, 429 rate limited with Retry-After'})};
+const sp=()=>({jobs:+$('s-jobs').value,workers:+$('s-workers').value,visibility_timeout:+$('s-vt').value,mean_seconds:+$('s-mean').value,failure_rate:+$('s-fail').value});
+const kv=o=>'<table>'+Object.entries(o).filter(([k])=>k!=='params').map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join('')+'</table>';
+$('b-sim').onclick=async()=>{const r=await j('POST','/v1/simulate',sp());if(r.status!==200){show('o2',r.body);return}const b=r.body;
+ $('o2').innerHTML=kv(b)+`<p>${b.duplicate_executions} duplicate executions, ${b.effects_applied} effects applied for ${b.completed} completed jobs (${b.effects_applied===b.completed?'<span class=ok>one effect per job: idempotent</span>':'<span class=bad>mismatch</span>'}); ${b.dead_lettered} in the dead-letter queue; lost: ${b.lost}.</p>`};
+$('b-tune').onclick=async()=>{const r=await j('POST','/v1/tune',sp());if(r.status!==200){show('o2',r.body);return}const rows=r.body.rows,k=Object.keys(rows[0]);
+ $('o2').innerHTML='<table><tr>'+k.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.map(o=>'<tr>'+k.map(x=>`<td>${o[x]}</td>`).join('')+'</tr>').join('')+'</table>'};
+async function infra(sloppy){const r=await j('POST','/v1/infra',{worker_tasks:+$('i-workers').value,multi_az:$('i-maz').checked,sloppy});if(r.status!==200){show('o3',r.body);return}const b=r.body;
+ $('o3').innerHTML='<table>'+b.lint.map(c=>`<tr><td style="text-align:left">${c.rule}</td><td class="${c.pass?'ok':'bad'}">${c.pass?'pass':'FAIL'}</td></tr>`).join('')+'</table>'+
+ '<p>Estimated monthly cost: <b>$'+b.cost.total_monthly_usd+'</b> '+JSON.stringify(b.cost.monthly_usd)+'<br><span class="note">'+b.cost.basis+'</span></p>';
+ $('tf').textContent=Object.entries(b.files).map(([n,t])=>'# '+n+'\n'+t).join('\n')}
+$('b-infra').onclick=()=>infra(false);$('b-sloppy').onclick=()=>infra(true);
+</script></body></html>
