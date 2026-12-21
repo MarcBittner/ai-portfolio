@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wholesale storefront: order guides, search, cart, checkout</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#dde2e8;--acc:#0b5cad;--ok:#146c43;--warn:#8a5a00;--bad:#a4262c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:0 0 4px}
+p{margin:4px 0 10px;color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+input,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px}
+input[type=number]{width:70px}
+button{font:inherit;padding:7px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.low{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}
+small,.mute{color:var(--mute)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.msg{margin:8px 0;padding:8px 10px;border-radius:8px;background:#eef3f9}
+.msg.bad{background:#fbeaea;color:var(--bad)}.msg.good{background:#e8f4ed;color:var(--ok)}
+.tot{font-size:18px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Wholesale storefront</h1>
+<p>An ordering storefront for a food distributor's customers: a personal order guide, search that survives typos, an assistant that reads a quick request, a cart with promotions, checkout and a barcode scanner. All products and kitchens are made up.</p>
+<div class="row"><label>Ordering as <select id="op"></select></label><span class="mute" id="opnote"></span></div>
+
+<div class="grid">
+<div>
+<section id="s-guide"><h2>1. Order guide</h2>
+<p>What this kitchen usually buys, with what is on the shelf against what it should hold. Press <b>Fill to par</b> and the cart gets exactly what is short.</p>
+<div class="row"><button class="go" id="fill">Fill to par</button><button id="usual">Use usual quantities</button></div>
+<div class="scroll"><table id="guide"></table></div></section>
+
+<section id="s-search"><h2>2. Find a product</h2>
+<p>Try <b>mozzerella</b>, <b>taters</b>, <b>evoo</b> or <b>chix wings</b>. Items already on this kitchen's guide rank first.</p>
+<div class="row"><input id="q" placeholder="search the catalog" size="30" value="mozzerella"><button id="dosearch">Search</button></div>
+<div class="scroll"><table id="results"></table></div></section>
+
+<section id="s-ask"><h2>3. Tell the assistant what you need</h2>
+<p>Write it the way you would say it. Clear matches are added by rules; when several items fit, a model chooses among them and the line says which model answered. Try <b>4 mozz, 2 tomatos, 1 parm and gloves</b>.</p>
+<div class="row"><input id="ask" size="48" value="4 mozz, 2 tomatos, 1 parm and gloves"><label><input type="checkbox" id="usemodel" checked> use the model</label><button class="go" id="doask">Read it</button></div>
+<div id="askout"></div></section>
+
+<section id="s-scan"><h2>4. Barcode scanner</h2>
+<p>A handheld scanner types the code and presses Enter. Try <b>0070010003</b> (parmesan) or a code that does not exist.</p>
+<div class="row"><input id="scan" placeholder="scan or type a UPC" size="22" value="0070010003"><button id="doscan">Scan</button></div>
+<div id="scanout"></div></section>
+</div>
+
+<section id="s-cart" style="align-self:start"><h2>Cart</h2>
+<div class="scroll"><table id="cart"></table></div>
+<div id="totals"></div>
+<div class="row"><input id="promo" placeholder="promo code" size="12" value=""><small>try WELCOME5</small></div>
+<div class="row"><input id="card" size="20" value="4242424242424242"></div>
+<small>4000000000000002 is declined, 4000000000009995 has no funds.</small>
+<div class="row"><button class="go" id="pay">Check out</button><button id="again" title="Same order key again">Press it twice</button></div>
+<div id="payout"></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=c=>"$"+(c/100).toFixed(2);
+let op="pizzeria",guide=null,cart={},key=null;
+const names={};
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+async function api(path,body){
+  const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);
+  return r.json();
+}
+function add(sku,qty,name){cart[sku]=(cart[sku]||0)+qty;if(name)names[sku]=name;key=null;renderCart()}
+function rows(tbl,head,body){tbl.replaceChildren();const h=el("tr");head.forEach(x=>h.append(el("th",x)));tbl.append(h);body.forEach(r=>tbl.append(r))}
+function tr(...cells){const r=el("tr");cells.forEach(c=>{const d=el("td");if(c instanceof Node)d.append(c);else d.textContent=c;r.append(d)});return r}
+function btn(txt,fn){const b=el("button",txt);b.onclick=fn;return b}
+
+async function loadGuide(){
+  guide=await api("/api/guide/"+op);
+  guide.rows.forEach(r=>names[r.sku]=r.name);
+  rows($("guide"),["Item","Pack","On hand","Par","Short","Usual",""],guide.rows.map(r=>
+    tr(r.name,r.pack,String(r.on_hand),String(r.par),
+      (()=>{const s=el("span",String(r.suggested_qty),r.suggested_qty?"low":"ok");return s})(),
+      String(r.usual_qty),btn("Add usual",()=>add(r.sku,r.usual_qty)))));
+}
+async function search(){
+  const hits=await api("/api/search?q="+encodeURIComponent($("q").value)+"&operator="+op);
+  hits.forEach(h=>names[h.sku]=h.name);
+  rows($("results"),["Item","Pack","Case","Match",""],hits.length?hits.map(h=>
+    tr(h.name+(h.on_guide?"  (on your guide)":""),h.pack,money(h.case_cents),String(h.score),btn("Add 1",()=>add(h.sku,1)))):
+    [tr("Nothing resembles that.","","","","")]);
+}
+async function ask(){
+  const b=$("doask");b.disabled=true;
+  const out=await api("/api/ask",{text:$("ask").value,operator:op,use_model:$("usemodel").checked});
+  b.disabled=false;const box=$("askout");box.replaceChildren();
+  out.forEach(r=>{
+    const d=el("div");d.className="msg"+(r.status==="matched"?" good":r.status==="not_found"?" bad":"");
+    if(r.status==="matched"){
+      r.options.forEach(o=>names[o.sku]=o.name);
+      d.append(el("b",r.qty+" x "+names[r.sku]),el("span","  ← \""+r.phrase+"\" ("+r.how+")"));
+      d.append(btn("Add to cart",()=>add(r.sku,r.qty)));
+    }else{
+      d.append(el("b","\""+r.phrase+"\": "),el("span",r.how+". "));
+      r.options.forEach(o=>{names[o.sku]=o.name;d.append(btn(o.name,()=>add(o.sku,r.qty)))});
+    }
+    box.append(d);
+  });
+}
+async function scan(){
+  const r=await api("/api/scan",{code:$("scan").value});
+  const d=$("scanout");d.replaceChildren();
+  const m=el("div",r.ok?("Scanned: "+r.name+" ("+r.pack+")"):r.error,"msg "+(r.ok?"good":"bad"));
+  if(r.ok){names[r.sku]=r.name;m.append(btn("Add 1",()=>add(r.sku,1)))}
+  d.append(m);
+}
+async function renderCart(){
+  const lines=Object.entries(cart).filter(([,q])=>q>0).map(([sku,qty])=>({sku,qty}));
+  const t=$("totals");
+  if(!lines.length){rows($("cart"),["Item","Cases","Line"],[tr("Empty","","")]);t.replaceChildren();return}
+  const q=await api("/api/price",{lines,promo:$("promo").value});
+  rows($("cart"),["Item","Cases","Line"],q.lines.map(l=>{
+    const qty=el("input");qty.type="number";qty.min="0";qty.value=l.qty;
+    qty.onchange=()=>{cart[l.sku]=Math.max(0,parseInt(qty.value)||0);key=null;renderCart()};
+    const c=el("span",money(l.net_cents));
+    if(l.discounts.length)c.title=l.discounts.map(d=>d.rule).join("; ");
+    return tr(l.name,qty,c);
+  }));
+  t.replaceChildren();
+  q.lines.forEach(l=>l.discounts.forEach(d=>t.append(el("div",l.name+": "+d.rule+" (-"+money(d.cents)+")","ok"))));
+  q.order_discounts.forEach(d=>t.append(el("div",d.rule+" (-"+money(d.cents)+")","ok")));
+  if(q.fee_cents)t.append(el("div",q.fee_note+" (+"+money(q.fee_cents)+")","warn"));
+  t.append(el("div","Total "+money(q.total_cents),"tot"));
+}
+async function pay(){
+  const lines=Object.entries(cart).filter(([,q])=>q>0).map(([sku,qty])=>({sku,qty}));
+  const o=$("payout");o.replaceChildren();
+  if(!lines.length){o.append(el("div","Add something first.","msg bad"));return}
+  if(!key)key="k"+Math.random().toString(36).slice(2,12);
+  const r=await api("/api/checkout",{lines,promo:$("promo").value,operator:op,card:$("card").value,key});
+  if(!r.ok){o.append(el("div",r.error+". Nothing was charged; the cart is kept.","msg bad"));return}
+  o.append(el("div",(r.replayed?"Same order key: no second charge. ":"")+"Order "+r.order_id+" placed, "+money(r.charged_cents)+" on card ending "+r.card_last4+".","msg good"));
+}
+$("op").onchange=async()=>{op=$("op").value;cart={};key=null;await loadGuide();renderCart()};
+$("fill").onclick=()=>{guide.rows.forEach(r=>{if(r.suggested_qty)add(r.sku,r.suggested_qty)})};
+$("usual").onclick=()=>{guide.rows.forEach(r=>add(r.sku,r.usual_qty))};
+$("dosearch").onclick=search;$("q").onkeydown=e=>{if(e.key==="Enter")search()};
+$("doask").onclick=ask;$("doscan").onclick=scan;$("scan").onkeydown=e=>{if(e.key==="Enter")scan()};
+$("promo").onchange=renderCart;$("pay").onclick=pay;$("again").onclick=pay;
+(async()=>{
+  const ops=await api("/api/operators");
+  Object.entries(ops).forEach(([k,v])=>{const o=el("option",v);o.value=k;$("op").append(o)});
+  await loadGuide();await search();renderCart();
+})();
+</script>
+</body>
+</html>
