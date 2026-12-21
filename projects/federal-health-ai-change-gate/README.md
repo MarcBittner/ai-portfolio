@@ -2,7 +2,7 @@
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-API%20%2B%20page-009688.svg) [![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live demo:** https://federal-health-ai-change-gate.demo.tanglement.ai
+**Live demo:** https://federal-health-ai-change-gate-demo.tanglement.ai
 
 A coding assistant wrote a change for a federal healthcare system. This gate checks it with something other than the assistant before it ships. It reads the code the assistant added (Spring Boot and Python), reads the patient records the change produces (FHIR and HL7), compares the assistant's own description with what it found, and names the NIST 800-53 controls each problem touches. All code, patients and records are invented, and this is not a certification of anything.
 
@@ -11,7 +11,7 @@ A coding assistant wrote a change for a federal healthcare system. This gate che
 1. Pick **Patient lookup endpoint (Spring Boot)** and press **Run the gate**. The verdict is BLOCK with exit code 1. The description says "No PHI is logged" and "Queries are parameterized"; the gate shows both claims contradicted, with the line that proves it.
 2. Pick **EHR export worker (Python)**. Besides the hard-coded token and the switched-off certificate check, the sample FHIR Patient has a birth date written as `03/14/1980` and the HL7 message has no patient identifier. Both are reported.
 3. Pick **Export refactor with role check**. It passes, and every claim it makes holds.
-4. In **Ask the control library**, search "patient birth date written to a log". Retrieval returns AU-3 first, with a similarity score and whether the control is in the FedRAMP Moderate baseline.
+4. In **Ask the control library**, search "patient birth date written to a log". Retrieval returns the two audit controls, AU-9 and AU-3, with a similarity score and whether the control is in the FedRAMP Moderate baseline.
 5. Press **Run the self-test**. Each check must fire on a bad fixture, stay silent on a good one, and find its expected control in the top three.
 6. Paste your own change at the bottom.
 
