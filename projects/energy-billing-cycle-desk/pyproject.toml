@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "energy-billing-cycle-desk"
+version = "0.1.0"
+description = "Retail-energy billing cycle on Django, DRF and Celery: meter reads to invoices with mid-cycle plan proration, estimated reads, idempotent re-runs and idempotent payment webhooks"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["django>=5.0,<5.3", "djangorestframework>=3.15", "celery>=5.4", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cycle_desk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+DJANGO_SETTINGS_MODULE = "cycle_desk.settings"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy billing cycle desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b2a2f}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:22px 0 6px}p.lead{color:#46585e}
+button{padding:7px 12px;margin:2px 6px 2px 0;border:1px solid #1d6b57;background:#e9f5f1;border-radius:6px;cursor:pointer}
+button:hover{background:#d3ece4}table{border-collapse:collapse;width:100%}th,td{padding:5px 8px;border-bottom:1px solid #dde5e7;text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.note{background:#f4f8f9;border-left:3px solid #1d6b57;padding:8px 12px;margin:8px 0;white-space:pre-wrap}
+.est{color:#9a5b00;font-weight:600}.dup{color:#a02020;font-weight:600}ol li{margin:4px 0}
+</style></head><body>
+<h1>Energy billing cycle desk</h1>
+<p class="lead">Five fictional commercial accounts, November meter reads. Run the billing cycle, see what each invoice is made of, then break it the ways production does: run it twice, send the same payment event twice, change a plan mid-cycle.</p>
+<ol>
+<li><b>Run the November cycle.</b> Invoices are built by an asynchronous task; Cedar Point has three missing reads and is billed on an estimate, flagged.</li>
+<li><b>Run it again.</b> Nothing is created twice; the run reports five skipped.</li>
+<li><b>Send a payment event, then send the same event again.</b> The second one is recognised, not applied.</li>
+<li><b>Birch Hollow switched plans on 16 November.</b> Open its invoice: two energy lines and two prorated base fees.</li>
+<li><b>Try to change a plan for November now.</b> Refused: the period is already invoiced.</li>
+</ol>
+<div>
+<button id="run">1 Run November cycle</button><button id="again">2 Run it again</button>
+<button id="pay">3 Pay Alder Street $200 (event evt-2001)</button><button id="pay2">3b Send evt-2001 again</button>
+<button id="late">5 Switch Alder Street to FLEX from 20 Nov</button><button id="reset">Reset demo data</button>
+</div>
+<div id="msg" class="note">Press a button.</div>
+<h2>Accounts</h2><table id="cust"></table>
+<h2>Invoice</h2><div id="inv">Choose an account.</div>
+<script>
+const $=id=>document.getElementById(id), usd=c=>(c<0?"-":"")+"$"+(Math.abs(c)/100).toFixed(2);
+async function api(path,body){const r=await fetch("/api/"+path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});return {status:r.status,data:await r.json()}}
+function say(t,x){$("msg").textContent=t+(x?"\n"+JSON.stringify(x):"")}
+async function load(){const {data}=await api("customers");
+ $("cust").innerHTML="<tr><th>Account</th><th>Customer</th><th>Plan</th><th class=n>Billed</th><th class=n>Paid</th><th class=n>Balance</th><th></th></tr>"+
+ data.map(c=>`<tr><td>${c.account_no}</td><td>${c.name}</td><td>${c.plan.name} since ${c.plan.since}</td><td class=n>${usd(c.billed_cents)}</td><td class=n>${usd(c.paid_cents)}</td><td class=n>${usd(c.balance_cents)}</td><td><button onclick="show('${c.account_no}')">Invoice</button></td></tr>`).join("")}
+async function show(a){const {data}=await api("invoices?account_no="+a);
+ $("inv").innerHTML=data.length?data.map(i=>`<b>${i.customer_name}</b> ${i.period} total ${usd(i.total_cents)}${i.estimated_days.length?` <span class=est>estimated reads: ${i.estimated_days.join(", ")}</span>`:""}<table>`+i.lines.map(l=>`<tr><td>${l.kind}</td><td>${l.description}</td><td class=n>${usd(l.amount_cents)}</td></tr>`).join("")+"</table>").join(""):"No invoice yet. Run the cycle."}
+async function run(){const r=await api("billing-runs",{period:"2026-11"});say(`Billing run: ${r.data.invoices_created} invoices created, ${r.data.invoices_skipped} skipped`,r.data.failures.length?r.data.failures:null);load()}
+$("run").onclick=run;$("again").onclick=run;
+const pay=async()=>{const r=await api("payments/webhook",{event_id:"evt-2001",account_no:"1001",amount_cents:20000});$("msg").className="note"+(r.data.duplicate?" dup":"");say(r.data.duplicate?"Duplicate event evt-2001 recognised, payment not applied again":"Payment evt-2001 applied",null);load()};
+$("pay").onclick=pay;$("pay2").onclick=pay;
+$("late").onclick=async()=>{const r=await api("customers/1001/plan",{plan:"FLEX",effective:"2026-11-20"});say(r.status===409?"Refused: "+r.data.error:"Plan switched",null);load()};
+$("reset").onclick=async()=>{await api("reset",{});say("Demo data reset");$("inv").textContent="Choose an account.";load()};
+load();
+</script></body></html>
