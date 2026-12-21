@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Money-path design review</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid #e6e9ed;text-align:left;font-size:14px}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #98a2ae;background:#fff;cursor:pointer}
+button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.sev{display:inline-block;min-width:22px;text-align:center;border-radius:4px;color:#fff;font-size:12px;padding:1px 5px}
+.s4{background:#7f1d1d}.s3{background:#b91c1c}.s2{background:#b45309}.s1{background:#4b5563}
+.bad{color:#b91c1c}.ok{color:#15803d}.muted{color:#5b6570;font-size:13px}
+.w{display:inline-block;margin-right:14px}input[type=range]{vertical-align:middle;width:90px}
+pre{white-space:pre-wrap;background:#f0f2f5;padding:10px;border-radius:6px;font-size:13px}
+.top td{background:#eaf2ff}
+</style></head><body><main>
+<h1>Money-path design review</h1>
+<p class="muted">A proposed change to a service that moves money, reviewed the way a staff engineer would: which option, which engineering-quality gaps block launch, what it costs to close them, and the decision record. All data is synthetic.</p>
+
+<div class="card"><b>1. Pick a design</b>
+<select id="design"></select> <select id="chosen"></select>
+<div id="problem" class="muted" style="margin-top:6px"></div>
+<div id="targets" class="muted"></div></div>
+
+<div class="card"><b>2. Weigh the trade-offs</b>
+<div id="weights" style="margin:6px 0"></div>
+<button class="primary" id="run">Review this design</button>
+<span class="muted"> Move a slider and the ranking re-runs. Options that fail a hard gate stay out whatever the weights.</span>
+<table id="rank" style="margin-top:8px"></table></div>
+
+<div class="card"><b>3. Engineering-quality gaps in the chosen option</b>
+<div id="findings"></div></div>
+
+<div class="card"><b>4. Execution plan</b><div id="plan"></div></div>
+
+<div class="card"><b>5. Decision record</b>
+<div><span id="verdict"></span> <button id="why">Phrase the rationale</button> <span id="why-label" class="muted"></span></div>
+<p id="why-text"></p><pre id="adr"></pre></div>
+
+<script>
+const $=id=>document.getElementById(id);let meta;
+const api=(p,b)=>fetch(p,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+function body(){const weights={};document.querySelectorAll("#weights input").forEach(i=>weights[i.dataset.a]=+i.value);
+ return {design:$("design").value,chosen:$("chosen").value,weights}}
+function fillChosen(keep){const d=meta.designs[$("design").value];
+ $("chosen").innerHTML=Object.entries(d.options).map(([k,l])=>`<option value="${k}">chosen: ${k}</option>`).join("");
+ $("chosen").value=keep||d.chosen;$("problem").textContent=d.problem;
+ $("targets").textContent=`Targets: ${d.target_tps} tps peak, budget ${d.budget} per month, ${d.deadline_weeks} weeks.`}
+async function run(){const r=await api("/api/review",body());window.last=r;
+ $("rank").innerHTML="<tr><th>#</th><th>Option</th>"+meta.axes.map(a=>`<th>${a}</th>`).join("")+"<th>Total</th><th>Gates</th></tr>"+
+  r.ranking.map(x=>`<tr class="${x.rank==1?"top":""}"><td>${x.rank}</td><td>${x.option}<div class="muted">${x.label}</div></td>`+
+  meta.axes.map(a=>`<td>${x.scores[a]}</td>`).join("")+`<td><b>${x.total}</b></td><td class="${x.eligible?"ok":"bad"}">${x.eligible?"eligible":x.gates.join("; ")}</td></tr>`).join("");
+ $("findings").innerHTML=r.findings.length?"<table>"+r.findings.map(f=>`<tr><td><span class="sev s${f.severity}">${f.severity}</span></td><td><b>${f.title}</b><div class="muted">${f.id} · fix: ${f.fix} (${f.days} days)</div></td></tr>`).join("")+"</table>":"<span class='ok'>No gaps.</span>";
+ const p=r.plan;$("plan").innerHTML=p.phases.map(x=>`<div><b>${x.phase}</b> — ${x.days} days<div class="muted">${x.items.join(", ")}</div></div>`).join("")+
+  `<p class="${p.fits?"ok":"bad"}">${p.days_needed} days of quality work against ${p.days_available} available: ${p.fits?`fits, ${p.slack_days} days spare`:`over by ${-p.slack_days} days`}.</p>`;
+ $("verdict").innerHTML=`Verdict: <b class="${r.decision.verdict=="approve"?"ok":"bad"}">${r.decision.verdict}</b>`;
+ $("adr").textContent=r.adr;$("why-text").textContent="";$("why-label").textContent=""}
+async function init(){meta=await api("/api/meta");
+ $("design").innerHTML=Object.entries(meta.designs).map(([k,d])=>`<option value="${k}">${d.label}</option>`).join("");
+ $("weights").innerHTML=meta.axes.map(a=>`<span class="w">${a} <input type="range" min="0" max="5" step="1" value="${meta.weights[a]}" data-a="${a}"> <span id="v-${a}">${meta.weights[a]}</span></span>`).join("");
+ document.querySelectorAll("#weights input").forEach(i=>i.oninput=()=>{$("v-"+i.dataset.a).textContent=i.value;run()});
+ $("design").onchange=()=>{fillChosen();run()};$("chosen").onchange=run;$("run").onclick=run;
+ $("why").onclick=async()=>{$("why-text").textContent="…";const r=await api("/api/rationale",body());
+  $("why-text").textContent=r.text;$("why-label").textContent=`[${r.tier}] ${r.label}`};
+ fillChosen();run()}
+init();
+</script></main></body></html>
