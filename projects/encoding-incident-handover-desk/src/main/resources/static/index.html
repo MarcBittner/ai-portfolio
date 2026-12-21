@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encoding incident handover desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2430}
+header{background:#14213d;color:#fff;padding:16px 24px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d0e0;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:16px 24px}
+.steps{background:#fff;border-left:4px solid #3a6ea5;padding:8px 16px;margin-bottom:16px}
+.steps li{margin:2px 0}
+nav button{border:0;background:#dfe4ec;padding:8px 16px;margin-right:4px;cursor:pointer;font-size:15px;border-radius:4px 4px 0 0}
+nav button.on{background:#fff;font-weight:600}
+section{display:none;background:#fff;padding:16px;border-radius:0 4px 4px 4px}section.on{display:block}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e7ee;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover{background:#f0f4fa}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;color:#fff}
+.ESCALATE{background:#b3261e}.RESOLVE{background:#2e7d32}.WATCH{background:#8a6d00}
+.P1{background:#b3261e}.P2{background:#c77700}.P3{background:#5f6b7a}
+pre{background:#f0f2f6;padding:12px;white-space:pre-wrap;border-radius:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+label{display:block;margin:6px 0 2px;font-size:13px}input,select,textarea{width:100%;box-sizing:border-box;padding:6px}
+button.go{margin-top:10px;background:#14213d;color:#fff;border:0;padding:8px 16px;border-radius:4px;cursor:pointer}
+small{color:#5f6b7a}
+</style></head><body>
+<header><h1>Encoding incident handover desk</h1>
+<p>It is evening in the US and the encoding team in Europe is offline. Nine customer incidents are open. Decide which ones you fix here, which ones wake up Europe, what you write in the handover, and what the pattern says the next sprint should fix.</p></header>
+<main>
+<ol class="steps"><b>Three-minute walk:</b>
+<li>Open the <b>Triage queue</b> and click INC-2041 (live event crashing) and INC-2043 (customer bucket policy). Read why one is escalated and one is resolved.</li>
+<li>Click INC-2042: the same failure sits on two accounts, so it is a product defect, not a customer mistake.</li>
+<li>Open <b>Handover note</b> for the message Europe reads when they log in.</li>
+<li>Open <b>Field learnings</b> for the ranked list of tickets for the next sprint, with acceptance checks.</li></ol>
+<nav><button class="on" data-t="q">Triage queue</button><button data-t="h">Handover note</button><button data-t="l">Field learnings</button><button data-t="n">Add your own incident</button></nav>
+<section id="q" class="on"><div class="grid"><div><table id="inc"><thead><tr><th>ID</th><th>Account</th><th>Error</th><th>Open</th></tr></thead><tbody></tbody></table></div>
+<div id="dec"><small>Click an incident.</small></div></div></section>
+<section id="h"><pre id="note">loading</pre><small>Built from the same decisions as the queue. Re-open after adding an incident.</small></section>
+<section id="l"><table id="lrn"><thead><tr><th>Cause</th><th>Incidents</th><th>Accounts</th><th>Score</th><th>Sprint ticket</th></tr></thead><tbody></tbody></table>
+<small>Score = incidents weighted by account tier, doubled when viewers were affected.</small></section>
+<section id="n"><form id="f" class="grid"><div>
+<label>Account<input name="account" value="Granite Broadcasting"></label>
+<label>Tier<select name="tier"><option>enterprise</option><option selected>growth</option><option>starter</option></select></label>
+<label>Kind<select name="kind"><option>vod</option><option>live</option></select></label>
+<label>Codec<input name="codec" value="HEVC"></label></div><div>
+<label>Error code<input name="code" value="HEVC_ENCODER_CRASH"></label>
+<label>Minutes open<input name="minutes" value="50"></label>
+<label>Message<textarea name="message" rows="2">Encoder exited during two-pass HDR ladder</textarea></label>
+<label><input type="checkbox" name="viewerImpact" style="width:auto"> Viewers affected</label>
+<button class="go" type="submit">Triage it</button></div></form><div id="out"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(d){return `<h3>${esc(d.incidentId)} <span class="tag ${d.action}">${d.action}</span> <span class="tag ${d.severity}">${d.severity}</span></h3>
+<p><b>Cause:</b> ${esc(d.cause)}</p><b>Why this call</b><ul>${d.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+<b>Reply to the customer</b><pre>${esc(d.customerReply)}</pre><b>Line in the handover note</b><pre>${esc(d.euNote)}</pre><small>Check again in ${d.nextCheckMinutes} min.</small>`}
+async function load(){
+ const inc=await (await fetch('/api/incidents')).json();
+ $('#inc tbody').innerHTML=inc.map(i=>`<tr class="row" data-id="${esc(i.id)}"><td>${esc(i.id)}</td><td>${esc(i.account)}<br><small>${esc(i.tier)} · ${esc(i.kind)} · ${esc(i.codec)} · ${esc(i.status)}</small></td><td>${esc(i.code)}</td><td>${i.minutesOpen} min</td></tr>`).join('');
+ document.querySelectorAll('tr.row').forEach(r=>r.onclick=async()=>{$('#dec').innerHTML=show(await (await fetch('/api/triage/'+r.dataset.id)).json())});
+ $('#note').textContent=(await (await fetch('/api/handover')).json()).markdown;
+ const l=await (await fetch('/api/learnings')).json();
+ $('#lrn tbody').innerHTML=l.map(x=>`<tr><td>${esc(x.cause)}<br><small>${esc(x.code)}</small></td><td>${x.incidents}</td><td>${x.accounts}</td><td>${x.score}</td><td><b>${esc(x.ticketTitle)}</b><br><small>module ${esc(x.module)}. ${esc(x.acceptance)}</small></td></tr>`).join('');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on');load()});
+$('#f').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/submit',{method:'POST',body:new URLSearchParams(new FormData(e.target))});const j=await r.json();$('#out').innerHTML=r.ok?show(j):`<p>${esc(j.error)}</p>`;};
+load();
+</script></body></html>
