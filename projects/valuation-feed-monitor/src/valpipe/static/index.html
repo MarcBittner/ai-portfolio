@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>valuation-feed-monitor</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:920px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;margin:2px 4px 2px 0}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 6px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.PUBLISH,.PROMOTE,.ok{background:#d9f2e4;color:var(--ok)}.HOLD,.BLOCK,.fail{background:#f9d7d4;color:var(--bad)}.PUBLISH_WITH_WARNING,.warn{background:#fdebd0;color:var(--warn)}
+.mute,.note{color:var(--mute);font-size:13px}.note{margin-top:8px}.err{color:var(--bad)}
+</style></head><body>
+<header><h1>valuation-feed-monitor</h1>
+<p>A home-value model's data feed and release path. Each day's closed sales are standardized, normalized, grouped into comparable homes, checked against the data contract, tested for drift and back-tested against actual sale prices before scores are published. A prototype model only replaces production if a gate says it is better everywhere and uses nothing unknown at valuation time. All data is synthetic and the model is fitted live.</p></header>
+<main>
+<div class="card"><h2>1. Run a day of the feed</h2><div id="feeds"></div></div>
+<div id="feedout"></div>
+<div class="card"><h2>2. Move a prototype to production</h2><div id="cands"></div></div>
+<div id="candout"></div>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/valuation-feed-monitor#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const tag=(c,t)=>`<span class="tag ${c}">${esc(t.replace(/_/g,' '))}</span>`;
+let S=null;
+const noteBlock=(r,btn)=>`<p><b>Review note</b> <span class="mute">(${esc(r.status)})</span></p><p>${esc(r.note)}</p>`+
+ (r.rejected?`<p class="err">Rejected wording: ${esc(r.rejected_text)}<br>${r.rejected.map(esc).join('; ')}</p>`:'')+
+ (r.source==='model'?`<p class="note">Answered by: ${esc(r.label||r.tier)}</p>`:'')+
+ `<button id="${btn}">Draft the review note with the model</button>`;
+async function feed(id,model){
+ document.querySelectorAll('#feeds button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ $('#feedout').innerHTML='<div class="card">Running the feed...</div>';
+ const r=await post('/api/feed',{id,model}),s=S.feeds.find(x=>x.id===id);
+ $('#feedout').innerHTML=`<div class="card"><p><b>${esc(s.title)}</b>: ${esc(s.blurb)}</p><p>Decision: ${tag(r.verdict,r.verdict)} ${esc(r.reasons.join('; '))}</p>
+ <table><tr><th>Stage</th><th>Result</th><th>Detail</th></tr>${r.log.map(l=>`<tr><td>${l.step}</td><td>${tag(l.status,l.status)}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table>${noteBlock(r,'fn')}</div>`;
+ $('#fn').onclick=()=>feed(id,true);
+}
+async function promote(id,model){
+ document.querySelectorAll('#cands button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+ $('#candout').innerHTML='<div class="card">Training and comparing...</div>';
+ const r=await post('/api/promote',{id,model}),s=S.candidates.find(x=>x.id===id),R=r.result;
+ $('#candout').innerHTML=`<div class="card"><p><b>${esc(s.title)}</b>: ${esc(s.blurb)}</p><p>Gate: ${tag(r.gate.verdict,r.gate.verdict)} ${esc(r.gate.reasons.join('; '))}</p>
+ <table><tr><th>Sales within 10% of sale price</th><th>Production</th><th>Prototype</th></tr>
+ <tr><td>All areas</td><td>${R.prod.ppe10}%</td><td>${R.cand.ppe10}%</td></tr>
+ ${R.segments.map(g=>`<tr><td>Area ${g.hood}</td><td>${g.prod}%</td><td>${g.cand}%</td></tr>`).join('')}
+ <tr><td>Median error</td><td>${R.prod.mdape}%</td><td>${R.cand.mdape}%</td></tr></table>${noteBlock(r,'cn')}</div>`;
+ $('#cn').onclick=()=>promote(id,true);
+}
+(async()=>{
+ S=await (await fetch('/api/scenarios')).json();
+ const mk=(a,k,f)=>{$(k).innerHTML=a.map(s=>`<button data-id="${s.id}" title="${esc(s.blurb)}">${esc(s.title)}</button>`).join('');
+  document.querySelectorAll(k+' button').forEach(b=>b.onclick=()=>f(b.dataset.id,false).catch(e=>{$(k==='#feeds'?'#feedout':'#candout').innerHTML=`<div class="card err">${esc(e.message)}</div>`}));};
+ mk(S.feeds,'#feeds',feed);mk(S.candidates,'#cands',promote);
+})();
+</script></body></html>
