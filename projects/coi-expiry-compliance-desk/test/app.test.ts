@@ -58,7 +58,7 @@ test("page size is capped", async () => {
 });
 
 test("the expiry pipeline keeps only the latest certificate per vendor and coverage", () => {
-  const rows = world.certificates.aggregate(summaryPipeline("t-county", "2026-12-20", 3650));
+  const rows = world.certificates.aggregate(summaryPipeline("t-county", "2026-12-20", 3650)) as { _id: { vendorId: string; coverage: string }; expiresOn: string }[];
   const keys = rows.map((r) => `${r._id.vendorId}|${r._id.coverage}`);
   assert.equal(new Set(keys).size, keys.length);
   const first = rows[0];
