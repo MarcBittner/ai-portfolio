@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinical site activation: TypeScript, React, Node and PostgreSQL</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#16202e;--dim:#5b6b80;--line:#d9e0ea;--acc:#1f6feb;--ok:#177a4b;--warn:#a86400;--bad:#b3261e;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px}header b{font-size:17px}header span{display:block;color:var(--dim);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:18px 24px 60px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font:inherit}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row.sp{justify-content:space-between}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{color:var(--dim);font-weight:600;font-size:12.5px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12.5px;border:1px solid var(--line);background:#eef2f7}
+.pill.active{background:#e3f5ec;color:var(--ok);border-color:#b9e3cc}.pill.paused{background:#fdf1dc;color:var(--warn);border-color:#f0d9a8}
+button.b{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:7px;padding:5px 11px;cursor:pointer;font:inherit}button.b.alt{background:#fff;color:var(--acc)}button.b:disabled{opacity:.45;cursor:default}
+select,input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.msg{padding:9px 12px;border-radius:8px;margin:10px 0;font-size:14px}.msg.ok{background:#e3f5ec;color:var(--ok)}.msg.err{background:#fdeceb;color:var(--bad)}
+.dim{color:var(--dim)}code,pre{font-family:var(--mono);font-size:12.5px}pre{background:#f0f3f8;padding:10px;border-radius:8px;overflow:auto;margin:6px 0}
+.chk{display:inline-flex;gap:4px;align-items:center;margin-right:10px;font-size:13px}
+</style>
+</head>
+<body>
+<header><b>Clinical site activation</b><span>Bring a research site from contract to its first booked visit, through an API that refuses what the rules refuse.</span></header>
+<main><div id="root"></div></main>
+<script src="/app.js"></script>
+</body>
+</html>
