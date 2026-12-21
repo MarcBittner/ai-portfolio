@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail shelf-analytics mart desk</title><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:1080px;margin:0 auto;padding:20px}h1{margin:.2em 0}.tag{color:#556;margin-bottom:14px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9;margin:0 6px 6px 0}button.on{background:#e6edff}
+input{font:inherit;padding:6px 8px;border:1px solid #c9ced8;border-radius:6px;width:min(520px,100%);box-sizing:border-box}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border-bottom:1px solid #e3e6ec;padding:4px 8px;text-align:left;font-size:13px;vertical-align:top}
+th{color:#556;font-weight:600}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;background:#eef;font-size:12px}
+.ok{background:#d8f3e2;color:#155c35}.bad{background:#fde3e3;color:#8c1d1d}.warn{background:#fff1d6;color:#7a4b00}
+.code{font:12px ui-monospace,monospace;background:#eef;padding:1px 5px;border-radius:4px}
+.why{color:#556;font-size:13px}pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,monospace;margin:4px 0;background:#f8f9fb;padding:6px;border-radius:6px}
+.mono{font:12.5px ui-monospace,monospace}.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1 1 420px}
+.f{border-left:4px solid #d9822b;padding:4px 10px;margin:6px 0;background:#fff7ee}.f.good{border-color:#2b9d5f;background:#effaf3}
+.answer{border-left:4px solid #2b5fd9;padding:8px 12px;background:#f3f7ff;margin-top:8px}
+</style></head><body><main>
+<h1 id="t"></h1><div class="tag" id="tag"></div>
+<div class="card"><b>1. Pick a sample run</b> <span class="why">(synthetic retail shelf-intelligence data; nothing leaves this page)</span>
+<div id="scn" style="margin-top:8px"></div><div class="why" id="why" style="margin:6px 0"></div>
+<label class="why" for="q">AI/BI question for this run:</label><br>
+<input id="q" placeholder="Ask about a governed metric">
+<p><button id="run">2. Run the guided pipeline</button></p></div>
+<div id="out" class="card"><span class="why">Result appears here: ingest, dbt-style models, data-quality tests, feeds, access policy, cost guard and metrics.</span></div>
+<div class="card"><b>Ask a governed metric question (AI/BI consumer)</b>
+<p><input id="ask-input" placeholder="e.g. What is our planogram compliance rate?"> <button id="ask-btn">Ask</button></p>
+<div id="ask-out" class="why">The model may only choose from the governed metric catalog; code executes the metric SQL.</div></div>
+<div class="card"><b>3. Eval on the labelled sample runs</b> <button class="alt" id="eval-btn">Run eval</button><div id="eval-out"></div></div>
+</main><script>
+const $=i=>document.getElementById(i);let cur="";
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=v=>(v==null?"":esc(v));
+const badge=(txt,cls)=>`<span class="badge ${cls||""}">${esc(txt)}</span>`;
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+function renderAnswer(a){
+  if(!a||!a.metric_id)return `<div class="answer"><b>Question:</b> ${esc(a?a.question:"")}<br><span class="why">${esc(a&&a.message||"No governed metric matched.")}</span></div>`;
+  const ai=a.ai||{};const src=a.source_kind+(ai.available?` · ${esc(ai.label||ai.tier)}${ai.model?" ("+esc(ai.model)+")":""}`:"");
+  return `<div class="answer" id="answer">
+  <div><b>Question:</b> ${esc(a.question)}</div>
+  <div><b>Metric:</b> <span class="code">${esc(a.metric_id)}</span> — ${esc(a.name)} = <b>${esc(a.value)} ${esc(a.unit)}</b></div>
+  <div class="why">Definition: ${esc(a.definition)} (owner ${esc(a.owner)}, ${esc(a.version)}, source ${esc(a.source)})</div>
+  <div class="why">SQL executed by code: <span class="code">${esc(a.sql)}</span></div>
+  <div class="why">Lineage: ${esc((a.lineage||[]).join(" -> "))}</div>
+  <div><b>Answered by:</b> ${badge(src,"")}</div>
+  ${a.note?`<div class="why">${esc(a.note)}</div>`:""}
+  ${(a.rejected||[]).length?`<div class="f">Rejected by code (not a governed metric): ${esc(a.rejected.join(", "))}</div>`:""}
+  </div>`;
+}
+function render(d){
+  let h=`<h2>${esc(d.scenario.title)} <span class="badge ${d.gate==="pass"?"ok":"bad"}" id="gate">gate: ${esc(d.gate)}</span></h2><div class="why">${esc(d.scenario.why)}</div>`;
+  h+=`<h3>A. Ingest and feed traceability</h3>`;
+  h+=table(["source table","system","object","rows","quarantined"],
+    d.ingest.sources.map(s=>[`<span class="code">${esc(s.table)}</span>`,esc(s.system),`<span class="mono">${esc(s.object)}</span>`,esc(s.rows),s.quarantined?badge(s.quarantined+" held","warn"):"0"]));
+  h+=`<div class="why">Registered inbound batches:</div>`;
+  h+=table(["batch","feed","received (UTC)","rows","checksum sha256","status"],
+    d.ingest.feeds.map(f=>[`<span class="code">${esc(f.batch_id)}</span>`,esc(f.feed_name),esc(f.received_at),esc(f.row_count),`<span class="mono">${esc(f.checksum_sha256.slice(0,16))}…</span>`,badge(f.status,f.status==="loaded"?"ok":"warn")]));
+  h+=`<h3>B. dbt-style models built (${d.build.models} models, ${esc(d.build.mb)} MB scanned, est. $${esc(d.build.cost_usd)} per build)</h3>`;
+  h+=table(["model","layer","depends on","version","rows","purpose"],
+    d.models.map(m=>[`<span class="code">${esc(m.name)}</span>`,esc(m.layer),`<span class="mono">${esc(m.depends_on.join(", "))}</span>`,esc(m.version),esc(m.rows),`<span class="why">${esc(m.description)}</span>`]));
+  const failedBefore=d.tests.failed_before;
+  h+=`<h3>C. Data-quality tests (${esc(d.tests.total)} dbt-style tests) ${badge(failedBefore?failedBefore+" failed before remediation":"all passed", failedBefore?"warn":"ok")} ${badge(d.tests.failed_after?"after: "+d.tests.failed_after+" failed":"after: clean", d.tests.failed_after?"bad":"ok")}</h3>`;
+  const shown=d.tests.after.length?d.tests.after:d.tests.before;
+  const beforeById={};d.tests.before.forEach(t=>beforeById[t.id]=t);
+  h+=table(["test","kind","model","target","before","after"],
+    shown.map(t=>{const b=beforeById[t.id]||t;return [`<span class="code">${esc(t.id)}</span>`,esc(t.kind),esc(t.model),`<span class="mono">${esc(t.target)}</span>`,badge(b.status+(b.failing_rows?" ("+b.failing_rows+")":""),b.status==="pass"?"ok":"bad"),badge(t.status+(t.failing_rows?" ("+t.failing_rows+")":""),t.status==="pass"?"ok":"bad")]}));
+  if(d.quarantined.length){
+    h+=`<div class="f"><b>Quarantined rows held from the inbound planogram feed</b>${table(["batch","store","slot","product","reason"],d.quarantined.map(q=>[`<span class="code">${esc(q.batch_id)}</span>`,esc(q.store_id),esc(q.shelf_slot),esc(q.product_id),esc(q.reason)]))}</div>`;
+  }
+  h+=`<h3>D. Inbound feeds and outbound client delivery</h3><div class="row">`;
+  d.feeds.outbound.forEach(e=>{
+    h+=`<div class="col"><div class="f good"><b>${esc(e.extract_id)}</b> · ${esc(e.client_name)}<br>
+    <span class="why">${esc(e.format)}</span><br>
+    <span class="why">rows ${esc(e.row_count)} · sha256 <span class="mono">${esc(e.sha256.slice(0,24))}…</span> · generated ${esc(e.generated_at)}</span><br>
+    <span class="why">models: ${e.models.map(m=>`<span class="code">${esc(m.name)}@${esc(m.version)}</span>`).join(" ")}</span><br>
+    <span class="why">source batches: ${e.batches.map(b=>`<span class="code">${esc(b.batch_id)}</span> (${esc(b.checksum_sha256.slice(0,12))}…)`).join(" ")}</span>
+    ${table(["store","compliance %","out of stock","open issues","report views","trace"],e.rows.map(r=>[esc(r.store_id),esc(r.compliance_rate_pct),esc(r.out_of_stock_scans),esc(r.open_issues),esc(r.report_views),`<span class="why">${esc(r.trace.scan_count)} scans, e.g. <span class="mono">${esc(r.trace.sample_scan_ids.join(", "))}</span></span>`]))}
+    </div></div>`;
+  });
+  h+=`</div>`;
+  const acc=d.access;
+  h+=`<h3>E. Access, PII and governance controls ${badge(acc.findings_after.length?acc.findings_after.length+" open findings":"policy clean",acc.findings_after.length?"bad":"ok")}</h3>`;
+  if(acc.findings_before.length){
+    h+=`<div class="f"><b>Findings caught before remediation</b>${acc.findings_before.map(f=>`<div><span class="code">${esc(f.code)}</span> ${esc(f.detail)}</div>`).join("")}<div class="why">Applied policy fix: ${esc(acc.applied.join(", "))}</div></div>`;
+  }
+  h+=table(["role","table","decision","row filter","masked columns","rows","preview"],
+    acc.checks.map(c=>[esc(c.role),`<span class="code">${esc(c.table)}</span>`,badge(c.decision,c.decision==="allowed"?"ok":"bad"),c.row_filter?`<span class="mono">${esc(c.row_filter)}</span>`:"—",c.columns_masked.length?esc(c.columns_masked.join(", ")):"—",esc(c.total_rows),`<span class="mono">${esc(JSON.stringify(c.preview_rows).slice(0,180))}</span>`]));
+  const co=d.cost;
+  h+=`<h3>F. Warehouse cost guard ${badge("projected $"+co.monthly_with_guard_usd+"/mo of $"+co.budget_usd+" budget",co.within_budget?"ok":"bad")} ${badge(co.blocked+" query blocked",co.blocked?"warn":"")}</h3>`;
+  h+=`<div class="why">Per-query scan cap ${esc(co.per_query_cap_mb)} MB · $${esc(co.rate_usd_per_tib)} per TiB scanned (on-demand equivalent) · ${esc(co.model_builds_per_day)} model builds/day (est. $${esc(co.model_cost_monthly_usd)}/mo) · without the guard: $${esc(co.monthly_without_guard_usd)}/mo</div>`;
+  h+=table(["query","table","partition filter","scanned MB","est. cost","decision","action"],
+    co.queries.map(q=>[`<span class="code">${esc(q.id)}</span> ${esc(q.title)}`,`<span class="code">${esc(q.table)}</span>`,q.partition_filter?`<span class="mono">${esc(q.partition_filter)}</span>`:badge("none","warn"),esc(q.scanned_mb),"$"+esc(q.cost_usd),badge(q.decision,q.decision==="allow"?"ok":"bad"),q.rewrite?`<span class="why">Rewrite with <span class="mono">${esc(q.rewrite.suggested_filter)}</span> → ${esc(q.rewrite.scanned_mb)} MB, $${esc(q.rewrite.cost_usd)}/run, saves $${esc(q.rewrite.savings_per_month_usd)}/mo</span>`:`<span class="why">${esc(q.reason)}</span>`]));
+  h+=`<h3>G. Governed metrics for AI and BI tools</h3>`;
+  const vals=d.metrics.values||{};
+  h+=table(["metric","name","definition","unit","owner","source","value"],
+    d.metrics.catalog.map(m=>[`<span class="code">${esc(m.id)}</span>`,esc(m.name),`<span class="why">${esc(m.definition)}</span>`,esc(m.unit),esc(m.owner),`<span class="code">${esc(m.source)}</span>`,`<b>${esc(vals[m.id])}</b>`]));
+  h+=`<h3>AI/BI answer for this run</h3>`+renderAnswer(d.answer);
+  $("out").innerHTML=h;
+}
+fetch("/api/meta").then(r=>r.json()).then(m=>{document.title=m.title;$("t").textContent=m.title;$("tag").textContent=m.tagline;
+m.scenarios.forEach((s,i)=>{const b=document.createElement("button");b.className="alt";b.textContent=s.title;b.id="s-"+s.id;
+b.onclick=()=>{cur=s.id;$("why").textContent=s.why;$("q").value="";document.querySelectorAll("#scn button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("out").innerHTML='<span class="why">Press Run.</span>'};
+$("scn").appendChild(b);if(!i){b.click();$("q").value="What is our planogram compliance rate?"}})});
+$("run").onclick=async()=>{$("out").innerHTML="Running...";$("run").disabled=true;
+try{const r=await fetch("/api/run",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({scenario:cur,question:$("q").value})});
+const d=await r.json();if(!r.ok){$("out").textContent=d.detail||"error";return}render(d)}finally{$("run").disabled=false}};
+$("ask-btn").onclick=async()=>{$("ask-out").innerHTML="Asking...";$("ask-btn").disabled=true;
+try{const r=await fetch("/api/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({question:$("ask-input").value})});
+const d=await r.json();if(!r.ok){$("ask-out").textContent=d.detail||"error";return}$("ask-out").innerHTML=renderAnswer(d)}finally{$("ask-btn").disabled=false}};
+$("eval-btn").onclick=async()=>{const d=await (await fetch("/api/eval")).json();
+let h=`<p>Gate: ${badge(d.gate,d.gate==="pass"?"ok":"bad")} ${esc(d.passed)}/${esc(d.total)} checks over ${esc(d.scenarios)} labelled runs</p><table><tr><th>check</th><th>result</th><th>detail</th></tr>`;
+d.checks.forEach(c=>h+=`<tr><td>${esc(c.name)}</td><td>${badge(c.ok?"pass":"fail",c.ok?"ok":"bad")}</td><td class="why">${esc(c.detail)}</td></tr>`);
+$("eval-out").innerHTML=h+"</table>"};
+</script><p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">All catalog, planogram, store-scan, issue and portal data in this page is synthetic. AI answers use limited free models through a shared gateway: a free hosted tier first, then a small CPU model; when they are busy or unavailable, the page shows the rule match instead.</p>
+</body></html>
