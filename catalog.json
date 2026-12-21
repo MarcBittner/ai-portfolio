@@ -5698,5 +5698,10 @@
     "name": "medication-donation-platform",
     "tag": "A donation management platform that lets health systems donate medications through one portal instead of email, with 50-state compliance rules, multi-state transfers, expiration tracking across 2,000 SKUs, pharmacist recertification and PHI-safe partner integrations.",
     "url": "https://medication-donation-platform-demo.tanglement.dev"
+  },
+  {
+    "name": "devops-roadmap-reliability-desk",
+    "tag": "An engineering manager's operating desk for DevOps, Database Engineering and Cloud Security Engineering: a quarter roadmap balanced between strategy and operations, a CI/GitOps/IaC delivery path, and a reliability desk for on-call, incidents and disaster recovery.",
+    "url": "https://devops-roadmap-reliability-desk-demo.tanglement.dev"
   }
 ]
