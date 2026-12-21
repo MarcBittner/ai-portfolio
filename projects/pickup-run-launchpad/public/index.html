@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pickup run launchpad</title><link rel="stylesheet" href="/style.css"></head><body><main>
+<h1>Move a basketball group chat into a hosted run</h1>
+<p class="muted">The group chat is where the run already lives. This turns it into a crew, a standing game, a public event page with a deep link, and a recap, and shows where a new host drops off.</p>
+
+<section id="s1"><h2>1. Import the group chat</h2>
+<p class="small">Paste an exported chat (WhatsApp style). A sample is loaded; press the button.</p>
+<textarea id="chat"></textarea>
+<button id="imp">Import crew in one tap</button><button class="alt" id="sample">Reload sample</button>
+<div id="impOut"></div></section>
+
+<section id="s2" class="hidden"><h2>2. Host the game</h2>
+<p class="small">Prefilled from the chat: most-mentioned slot and court.</p>
+<input id="title" placeholder="Run name"><input id="court" placeholder="Court" style="margin-top:6px">
+<button id="host">Host it and invite the crew</button><div id="hostOut"></div></section>
+
+<section id="s3" class="hidden"><h2>3. Event page, reminders and recap</h2>
+<div id="evOut"></div>
+<button id="rs" class="alt">Three crew members RSVP</button><button id="fin" class="alt">Play the game and write the recap</button><div id="recap"></div></section>
+
+<section><h2>Activation funnel</h2><p class="small">Every step above is an instrumented event. This is the live funnel across everyone using this demo.</p><div id="funnel"></div></section>
+<p class="small">All data lives in memory and resets when the demo restarts. Crew names in the sample are made up.</p>
+</main><script src="/app.js"></script></body></html>
