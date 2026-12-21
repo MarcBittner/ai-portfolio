@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ai-automation-change-control-desk</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:920px}
+main{max-width:1020px;margin:0 auto;padding:18px 24px}
+nav{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover{background:#eef1f8}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.READY{background:#d9f2e4;color:var(--ok)}.NOT{background:#f9d7d4;color:var(--bad)}.PEND{background:#fdebd0;color:var(--warn)}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}.err{color:var(--bad)}
+label.item{display:block;padding:3px 0}
+</style></head><body>
+<header><h1>ai-automation-change-control-desk</h1>
+<p>AI and automation solutions move from prototype to production only through approvals, tests, evaluation, monitoring and a rollback plan. This desk checks each solution against those controls, plans what enters the next change window against change-board slots and support hours, and watches what is already live. Code decides; a model words the note to the change board and code checks every number in it. All data is synthetic.</p></header>
+<main>
+<nav><button id="t-sol" class="on">1. Solutions</button><button id="t-plan">2. Change window</button><button id="t-live">3. In production</button></nav>
+<section id="v-sol"></section><section id="v-plan" hidden></section><section id="v-live" hidden></section>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/ai-automation-change-control-desk#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const j=(u,o)=>fetch(u,o).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const tag=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+const views=['sol','plan','live'],load={sol,plan,live};
+function show(v){for(const k of views){$('#v-'+k).hidden=k!==v;$('#t-'+k).classList.toggle('on',k===v)}}
+views.forEach(v=>$('#t-'+v).onclick=()=>{show(v);load[v]()});
+let S=null;
+const getS=async()=>S=S||await j('/api/solutions');
+const STAT={ready:['READY','ready'],'approvals pending':['PEND','approvals pending'],'not ready':['NOT','not ready']};
+async function sol(){
+ const d=await getS();
+ $('#v-sol').innerHTML=`<div class="card"><b>${d.ready} of ${d.solutions.length} solutions can be released today.</b> A solution needs the approvals that apply to it (API access, architecture, security, privacy if it handles personal data, quality if the workflow is regulated, a change ticket), passing automated tests above ${d.limits.coverage}% coverage, monitoring, a runbook and a rollback plan. AI solutions also need an evaluation score of at least ${d.limits.eval} and a human oversight step. Click a row to see exactly what is missing.</div>
+ <div class="card"><table><tr><th>Solution</th><th>Kind</th><th>Team</th><th>Hours saved / wk</th><th>Support hrs / wk</th><th>Status</th></tr>`+
+ d.solutions.map(s=>{const[c,t]=STAT[s.status];return `<tr class="row" data-id="${s.id}"><td>${s.id} ${esc(s.name)}</td><td>${s.kind}</td><td>${esc(s.owner_team)}</td><td>${s.hours_saved_week}</td><td>${s.support_hours_week}</td><td>${tag(c,t)}</td></tr>`}).join('')+
+ `</table></div><div id="detail"></div>`;
+ document.querySelectorAll('#v-sol tr.row').forEach(r=>r.onclick=()=>{const s=d.solutions.find(x=>x.id===r.dataset.id);
+  $('#detail').innerHTML=`<div class="card"><b>${s.id} ${esc(s.name)}</b><br>`+(s.missing.length?`<ul>${s.missing.map(m=>`<li class="bad">${esc(m)}</li>`).join('')}</ul>`:`<span class="ok">Every control is in place.</span>`)+
+  (s.kind==='ai'?`<div class="note">Evaluation score ${s.eval_score}; human oversight: ${s.human_oversight?'yes':'no'}.</div>`:'')+`<div class="note">Test coverage ${s.coverage}%; tests ${s.tests_passing?'passing':'failing'}.</div></div>`})
+}
+async function plan(){
+ const d=await getS(),def=await j('/api/plan');
+ $('#v-plan').innerHTML=`<div class="card"><b>Pick what enters the next change window.</b> The change board has ${d.limits.slots} slots and support has ${d.limits.support_hours_week} hours a week.<br>`+
+ d.solutions.map(s=>`<label class="item"><input type="checkbox" value="${s.id}"> ${s.id} ${esc(s.name)} <span class="mute">(${s.status})</span></label>`).join('')+
+ `<p><button id="b-prop">Proposed plan</button> <button id="b-ask">Delivery lead's ask: everything high-value</button> <button id="b-note">Draft the note</button></p></div><div id="out"></div>`;
+ const boxes=[...document.querySelectorAll('#v-plan input')];
+ const set=ids=>{boxes.forEach(b=>b.checked=ids.includes(b.value));run(false)};
+ const sel=()=>boxes.filter(b=>b.checked).map(b=>b.value);
+ boxes.forEach(b=>b.onchange=()=>run(false));
+ $('#b-prop').onclick=()=>set(def.proposed);$('#b-ask').onclick=()=>set(def.ask);$('#b-note').onclick=()=>run(true);
+ async function run(model){
+  $('#out').innerHTML='<div class="card mute">Checking…</div>';
+  try{const r=await post('/api/plan',{promote:sel(),model});
+   $('#out').innerHTML=`<div class="card"><b>${r.ok?'<span class="ok">Plan can go ahead</span>':'<span class="bad">Plan is blocked</span>'}</b>
+   <div>Slots used ${r.slots} of ${r.slots_available}; support ${r.support_hours_week} of ${r.capacity_hours_week} hours; ${r.hours_saved_week} staff hours saved a week for ${r.users} users.</div>`+
+   (r.blocked.map(b=>`<div class="bad">${esc(b.why)}</div>`).join(''))+
+   (!r.within_slots?`<div class="bad">More changes than change-board slots.</div>`:'')+(!r.within_capacity?`<div class="bad">Support hours over capacity.</div>`:'')+
+   `<hr><div>${esc(r.note)}</div><div class="note">${esc(r.status)}${r.label?' · '+esc(r.label):''}</div>`+
+   (r.rejected?`<div class="note err">Rejected: ${r.rejected.map(esc).join('; ')}</div>`:'')+`</div>`}
+  catch(e){$('#out').innerHTML=`<div class="card err">${esc(e.message)}</div>`}}
+ set(def.proposed);
+}
+async function live(){
+ const d=await j('/api/live');
+ $('#v-live').innerHTML=`<div class="card"><b>${d.flagged} of ${d.live.length} live solutions need attention.</b> Adoption, cycle time, error rate, reliability and evaluation score are read from production monitoring; a drop below a floor is flagged.</div><div class="card"><table><tr><th>Solution</th><th>Adopted</th><th>Cycle time (days)</th><th>Error rate</th><th>Uptime</th><th>Eval</th><th>Action</th></tr>`+
+ d.live.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.adopted_pct}%</td><td>${l.cycle_days_before} → ${l.cycle_days_after}</td><td>${l.error_rate_pct}%</td><td>${l.uptime_pct}%</td><td>${l.eval_score??'n/a'}</td><td>${l.flags.length?l.flags.map(f=>`<div class="bad">${esc(f)}</div>`).join(''):'<span class="ok">keep running</span>'}</td></tr>`).join('')+`</table></div>`;
+}
+sol();
+</script></body></html>
