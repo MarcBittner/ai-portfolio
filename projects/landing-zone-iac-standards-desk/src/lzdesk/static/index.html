@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landing zone and IaC standards desk</title>
+<style>
+:root{--ink:#14202b;--mut:#5b6b7a;--line:#d8e0e8;--bg:#f5f8fb;--ok:#1b7f4b;--bad:#b3261e;--warn:#9a6700;--acc:#0b5cab}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:var(--mut);max-width:900px}
+nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:12px 16px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--acc);border-color:var(--acc);font-weight:600}
+main{padding:20px 24px;max-width:1150px}section{display:none}section.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+select,input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+textarea{width:100%;min-height:300px;font:13px/1.45 ui-monospace,monospace}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}button.alt{background:#fff;color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}.pass{background:#dff3e8;color:var(--ok)}.block{background:#fbe3e1;color:var(--bad)}.warning{background:#fff1cc;color:var(--warn)}.error{background:#fbe3e1;color:var(--bad)}
+pre{background:#10202f;color:#dbe7f3;padding:12px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:380px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:20px}ul.tree li{margin:2px 0}.kind{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.mut{color:var(--mut)}.err{color:var(--bad)}
+</style></head><body>
+<header><h1>Landing zone and IaC standards desk</h1>
+<p>A platform team owns three domains, vends cloud environments from a landing zone, and keeps every Terraform module to one standard. This desk shows the three jobs on generated, fictional data. Nothing touches a real cloud.</p></header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="domains">1 Platform domains</button>
+<button role="tab" aria-selected="false" data-t="lz">2 Landing zone</button>
+<button role="tab" aria-selected="false" data-t="iac">3 IaC standards gate</button></nav>
+<main>
+<section id="domains" class="on">
+<div class="card"><b>Who owns what, and how far each domain meets the module standard.</b>
+<div class="mut">The scan below lints five team modules with the same rules as tab 3. A domain is only as healthy as its worst merge gate.</div></div>
+<div id="dom" class="grid"></div>
+<div class="card"><table id="mods"><thead><tr><th>Module</th><th>Domain</th><th>Owner</th><th>Errors</th><th>Warnings</th><th>Gate</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section id="lz">
+<div class="card"><div class="row">
+<label>Cloud<select id="cloud"><option value="aws">AWS</option><option value="azure">Azure</option></select></label>
+<label>Product line<input id="product" value="payments" size="14"></label>
+<label>Base CIDR<input id="cidr" value="10.64.0.0/16" size="14"></label>
+<label>Regions (comma)<input id="regions" value="us-east-1,us-west-2" size="22"></label>
+<label>Environments<select id="envs" multiple size="4"><option selected>prod</option><option selected>staging</option><option selected>dev</option><option>sandbox</option></select></label>
+<button class="go" id="plan">Plan landing zone</button><button class="alt" id="plan-bad">Try an overlapping plan</button></div>
+<div id="lzerr" class="err"></div></div>
+<div id="lzout"></div>
+</section>
+<section id="iac">
+<div class="card"><div class="row"><button class="alt" id="load-bad">Load module with problems</button><button class="alt" id="load-good">Load compliant module</button><button class="go" id="lint">Run standards gate</button></div>
+<p class="mut">Paste Terraform or load a sample. Findings carry the line, the rule and the fix.</p>
+<textarea id="src" spellcheck="false"></textarea></div>
+<div id="lintout"></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pill=(g)=>`<span class="pill ${g}">${g}</span>`;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return [r.ok,await r.json()]}
+async function domains(){const d=await (await fetch('/api/domains')).json();
+$('#dom').innerHTML=Object.entries(d.domains).map(([n,v])=>`<div class="card"><b>${esc(n)}</b> ${pill(v.passing===v.modules?'pass':'block')}<div>${v.passing} of ${v.modules} modules pass the gate</div><div class="mut">SLO: ${esc(v.slo)}</div><div class="mut">Risk: ${esc(v.risk)}</div><div class="mut">Next: ${esc(v.next)}</div></div>`).join('');
+$('#mods tbody').innerHTML=d.modules.map(m=>`<tr><td>${esc(m.path)}</td><td>${esc(m.domain)}</td><td>${esc(m.owner)}</td><td>${m.errors}</td><td>${m.warnings}</td><td>${pill(m.gate)}</td></tr>`).join('')}
+function tree(n){return `<li>${esc(n.node)} <span class="kind">${esc(n.kind)}</span>${n.children&&n.children.length?`<ul class="tree">${n.children.map(tree).join('')}</ul>`:''}</li>`}
+function lzrender(p){const n=p.network,c=n.checks;
+$('#lzout').innerHTML=`<div class="grid"><div class="card"><b>Account structure</b><ul class="tree">${p.hierarchy.map(tree).join('')}</ul></div>
+<div class="card"><b>Network</b> ${pill(c.no_overlap&&c.all_inside_base?'pass':'block')}<div class="mut">${n.used} of ${n.used+n.free_blocks} /22 blocks used in ${esc(n.base)}; no overlap: ${c.no_overlap}</div>
+<table><tr><th>Region</th><th>Hub</th><th>Spokes</th></tr>${n.regions.map(r=>`<tr><td>${esc(r.region)}</td><td>${esc(r.hub)}</td><td>${r.spokes.map(s=>`${esc(s.env)} ${esc(s.cidr)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
+<div class="grid"><div class="card"><b>Identity</b><table>${p.identity.map(i=>`<tr><td>${esc(i.principal)}</td><td>${esc(i.access)}</td></tr>`).join('')}</table></div>
+<div class="card"><b>Guardrails</b><table>${p.guardrails.map(g=>`<tr><td>${esc(g.name)}<div class="kind">${esc(g.type)}</div></td><td>${esc(g.effect)}</td></tr>`).join('')}</table></div></div>
+<div class="card"><b>Generated Terraform</b> ${pill(p.standards_check.gate)} <span class="mut">checked by the same gate as tab 3: ${p.standards_check.errors} errors, ${p.standards_check.warnings} warnings</span><pre>${esc(p.terraform)}</pre></div>`}
+async function plan(over){$('#lzerr').textContent='';
+const envs=[...$('#envs').selectedOptions].map(o=>o.value);
+const body={cloud:$('#cloud').value,product:$('#product').value,regions:$('#regions').value.split(',').map(s=>s.trim()).filter(Boolean),envs,base_cidr:over||$('#cidr').value};
+const [ok,d]=await post('/api/plan',body);if(!ok){$('#lzerr').textContent=d.detail;$('#lzout').innerHTML='';return}lzrender(d)}
+$('#plan').onclick=()=>plan();$('#plan-bad').onclick=()=>plan('10.64.0.0/22');
+$('#cloud').onchange=e=>{$('#regions').value=e.target.value==='aws'?'us-east-1,us-west-2':'eastus2,westus3'};
+let samples={};
+async function loadS(k){if(!samples.bad)samples=await (await fetch('/api/samples')).json();$('#src').value=samples[k];await lint()}
+$('#load-bad').onclick=()=>loadS('bad');$('#load-good').onclick=()=>loadS('good');
+async function lint(){const [,d]=await post('/api/lint',{source:$('#src').value,root:false});
+$('#lintout').innerHTML=`<div class="card"><b>Merge gate:</b> ${pill(d.gate)} score ${d.score} · ${d.errors} errors · ${d.warnings} warnings
+<table><tr><th>Line</th><th>Rule</th><th>Severity</th><th>Finding</th><th>Fix</th></tr>${d.findings.map(f=>`<tr><td>${f.line}</td><td>${f.rule}</td><td>${pill(f.severity)}</td><td>${esc(f.message)}</td><td class="mut">${esc(f.fix)}</td></tr>`).join('')||'<tr><td colspan=5>No findings. The change may merge.</td></tr>'}</table></div>`}
+$('#lint').onclick=lint;domains();
+</script></body></html>
