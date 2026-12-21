@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layered defense rollout desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 40px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{margin:0 0 8px;font-size:17px}table{border-collapse:collapse;width:100%}td,th{padding:5px 8px;border-bottom:1px solid #eceff2;text-align:left;font-size:14px}
+.c{text-align:center;font-weight:600;border-radius:4px}.s0{background:#f8c9c4;color:#7a1b12}.s1{background:#fbe6a8;color:#6b4e00}.s2{background:#c8ecd0;color:#175a2b}
+button{background:#14213d;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:14px;margin:2px 4px 2px 0}button.alt{background:#fff;color:#14213d;border:1px solid #14213d}
+.kpi{display:flex;gap:14px;flex-wrap:wrap}.kpi div{background:#eef1f6;border-radius:6px;padding:8px 14px}.kpi b{font-size:22px;display:block}
+.in{color:#9b1c1c;font-weight:600}.con{color:#8a5a00;font-weight:600}.out{color:#175a2b}small{color:#5b6570}
+</style></head><body>
+<header><h1>Layered defense rollout desk</h1>
+<p>One estate, twelve technology stacks of different ages, six defense layers. See where coverage is missing, how fast each missing control can reach each stack, and what that does to card-data (PCI) scope and the board's risk picture. Synthetic estate; all names and numbers are fictional.</p></header>
+<main>
+<section><h2>1. Coverage across layers</h2><div class="kpi" id="kpi"></div><div id="matrix"></div>
+<small>Red = no control, amber = partial, green = in place. Click a layer heading to plan the rollout for the control that closes it.</small></section>
+<section><h2>2. Stand it up quickly: rollout plan</h2><div id="plan"><small>Press a layer heading above, or a button here.</small></div><div id="caps"></div></section>
+<section><h2>3. Where card data puts systems in PCI scope</h2><div id="pci"></div></section>
+<section><h2>4. Biggest open risks</h2><div id="gaps"></div></section>
+<section><h2>5. Board brief</h2><button id="bb">Generate brief from the current state</button><ul id="brief"></ul></section>
+</main>
+<script>
+let applied=[];const $=id=>document.getElementById(id);
+const LN={0:"none",1:"partial",2:"in place"};
+async function J(u,b){const r=await fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{});return r.json()}
+async function refresh(){const s=await J("/api/state",{applied});
+ $("kpi").innerHTML=`<div><b>${s.coverage.pct}%</b>layer coverage (baseline ${s.baseline_pct}%)</div><div><b>${s.pci.counts["in scope"]}</b>systems in PCI scope</div><div><b>${s.pci.counts["connected-to"]}</b>connected-to</div><div><b>${s.high_risk_days}</b>engineer-days to close high risks</div><div><b>${applied.length}</b>controls rolled out</div>`;
+ let h="<table><tr><th>System</th><th>Stack</th>"+s.layers.map(l=>`<th class="c"><a href="#" data-l="${l}">${l}</a><br><small>${s.coverage.by_layer[l]}%</small></th>`).join("")+"</tr>";
+ for(const x of s.stacks)h+=`<tr><td>${x.name}</td><td><small>${x.tech} (${x.year})</small></td>`+s.layers.map(l=>`<td class="c s${x.level[l]}">${LN[x.level[l]]}</td>`).join("")+"</tr>";
+ $("matrix").innerHTML=h+"</table>";
+ document.querySelectorAll("[data-l]").forEach(a=>a.onclick=e=>{e.preventDefault();plan(CAPS.find(c=>c.layer==a.dataset.l).id)});
+ $("pci").innerHTML="<table><tr><th>System</th><th>Scope</th><th>Why</th></tr>"+s.pci.rows.map(r=>`<tr><td>${r.name}</td><td class="${r.scope=="in scope"?"in":r.scope=="connected-to"?"con":"out"}">${r.scope}</td><td>${r.why}</td></tr>`).join("")+"</table>";
+ $("gaps").innerHTML="<table><tr><th>Risk</th><th>System</th><th>Layer</th><th>Fastest route</th><th>Days</th></tr>"+s.gaps.slice(0,8).map(g=>`<tr><td>${g.risk}</td><td>${g.stack_name}</td><td>${g.layer} (${g.status})</td><td>${g.method||"<i>no hook: needs a wrapper</i>"}</td><td>${g.days??"-"}</td></tr>`).join("")+"</table>"}
+let CAPS=[];
+async function plan(id){const p=await J("/api/rollout/"+id);
+ let h=`<b>${p.name}</b>: ${p.ready} systems ready, ${p.wrapper} need a wrapper. Done in parallel: ${p.parallel_days} days; one engineer in series: ${p.serial_days} days.<table><tr><th>System</th><th>State</th><th>Route</th><th>Days</th><th></th></tr>`;
+ for(const r of p.plan){const done=applied.some(a=>a.cap==id&&a.stack==r.stack);
+  h+=`<tr><td>${r.name}</td><td>${done?"rolled out":r.state}</td><td>${r.method||""}</td><td>${r.days??""}</td><td>${r.state=="ready"&&!done?`<button data-s="${r.stack}">Roll out</button>`:""}</td></tr>`}
+ $("plan").innerHTML=h+"</table><button class='alt' id='all'>Roll out to every ready system</button>";
+ $("plan").querySelectorAll("[data-s]").forEach(b=>b.onclick=async()=>{applied.push({cap:id,stack:b.dataset.s});await refresh();plan(id)});
+ $("all").onclick=async()=>{for(const r of p.plan)if(r.state=="ready"&&!applied.some(a=>a.cap==id&&a.stack==r.stack))applied.push({cap:id,stack:r.stack});await refresh();plan(id)}}
+$("bb").onclick=async()=>{const b=await J("/api/brief",{applied});$("brief").innerHTML=b.lines.map(l=>`<li>${l}</li>`).join("")};
+(async()=>{CAPS=await J("/api/capabilities");$("caps").innerHTML=CAPS.map(c=>`<button class="alt" data-c="${c.id}">${c.name}</button>`).join("");
+ document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>plan(b.dataset.c));refresh()})();
+</script></body></html>
