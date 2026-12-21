@@ -4768,5 +4768,10 @@
     "name": "freight-price-adjustment-gate",
     "tag": "Freight pricing event pipeline: a fitted cost model prices quote events, AI and human price adjustments must pass verification guardrails, and a live holdback experiment measures margin and win rate before one is kept.",
     "url": "https://freight-price-adjustment-gate-demo.tanglement.ai"
+  },
+  {
+    "name": "security-ops-remediation-desk",
+    "tag": "Triages EDR-style alerts from context, contains with approval, drives each fix to closure across IT and business teams, and ships the preventive device policy in rings.",
+    "url": "https://security-ops-remediation-desk-demo.tanglement.ai"
   }
 ]
