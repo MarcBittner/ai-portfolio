@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud spend anomaly and savings desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2330}
+header{background:#14233a;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:16px 24px 60px}section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{font-size:16px;margin:0 0 8px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff3;font-size:14px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600}.ok{background:#dff3e3;color:#17612a}.warn{background:#fff0c9;color:#7a5600}.over,.block{background:#fbdcdc;color:#8e1d1d}.pass{background:#dff3e3;color:#17612a}
+button{font:inherit;padding:5px 12px;border:1px solid #14233a;background:#14233a;color:#fff;border-radius:5px;cursor:pointer;margin:2px 4px 2px 0}button.alt{background:#fff;color:#14233a}button:disabled{opacity:.4;cursor:default}
+.steps li{margin:3px 0}.card{border:1px solid #dde1e8;border-radius:6px;padding:10px 12px;margin:8px 0}.src{font-size:12px;color:#555}.err{color:#8e1d1d}
+textarea,input,select{font:inherit;padding:4px 6px}textarea{width:100%;height:84px;font-family:monospace;font-size:12px}#log div{font-size:13px;color:#444}
+.role{float:right}.big{font-size:20px;font-weight:700}.kpis{display:flex;gap:28px;flex-wrap:wrap}.kpis small{display:block;color:#555}
+</style></head><body>
+<header><h1>Cloud spend anomaly and savings desk</h1>
+<p>Billing rows in FOCUS shape turn into budgets, alerts, anomaly follow-up and tracked savings. A model explains anomalies and proposes the next action; code checks every figure and tool call, and a person approves. All data is generated.</p></header>
+<main>
+<section><b>Try this (about three minutes)</b><ol class="steps">
+<li>Budgets: <i>inference-platform</i> is forecast over budget. <b>Sign in as engineer</b> and try raising its budget: refused. Sign in as finance and it works.</li>
+<li>Anomalies: assign the top anomaly, press <b>Explain</b>, then <b>Agent: propose action</b> and approve it. The saving moves to accepted.</li>
+<li>Savings: take R1 through implemented to verified with the monthly saving realized.</li>
+<li>Change check: a pull request adds 8 GPUs; see the cost verdict. Ingest: send rows with one bad row.</li></ol></section>
+<section><span class="role">Signed in as: <b id="who">nobody</b> <button class="alt" onclick="signin('engineer')">engineer</button><button class="alt" onclick="signin('finance')">finance</button></span>
+<h2>Budgets and alerts <small id="asof"></small></h2><div class="kpis" id="kpis"></div><table id="budgets"></table><div id="budmsg" class="src"></div></section>
+<section><h2>Anomaly follow-up</h2><div id="anoms"></div></section>
+<section><h2>Optimization tracking and savings capture</h2><table id="recs"></table></section>
+<section><h2>Pull request cost check</h2>
+<select id="cteam"><option>inference-platform</option><option>web-services</option></select>
+<select id="csku"><option>gpu-h100-hour</option><option>cpu-general-hour</option></select>
+<input id="cqty" type="number" value="8" style="width:70px"> units, always on
+<button onclick="check()">Check the change</button><div id="cres"></div></section>
+<section><h2>Ingest a billing file (API key)</h2>
+<textarea id="rows">[{"ChargePeriodStart":"2026-12-18","SubAccountName":"ci-build","ServiceName":"Compute","SkuId":"build-runner-hour","BilledCost":410.5,"ChargeCategory":"Usage"},{"ChargePeriodStart":"2026-12-18","SubAccountName":"ci-build","ServiceName":"Compute","SkuId":"build-runner-hour","BilledCost":-5,"ChargeCategory":"Usage"},{"ChargePeriodStart":"2026-12-18","SubAccountName":"nobody","ServiceName":"Compute","SkuId":"x","BilledCost":1,"ChargeCategory":"Usage"}]</textarea>
+<button onclick="ingest()">Send with X-API-Key</button> <button class="alt" onclick="ingest(true)">Send with a wrong key</button><div id="ires"></div></section>
+<section><h2>Activity</h2><div id="log"></div> <button class="alt" onclick="reset()">Reset demo data</button></section>
+</main>
+<script>
+let TOKEN=null,ROLE=null;
+const $=id=>document.getElementById(id),usd=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString();
+async function api(path,method='GET',body,extra={}){const h={'content-type':'application/json',...extra};if(TOKEN&&!extra['x-api-key'])h.authorization='Bearer '+TOKEN;
+ const r=await fetch(path,{method,headers:h,body:body?JSON.stringify(body):undefined});let j={};try{j=await r.json()}catch(e){}return {ok:r.ok,status:r.status,j}}
+async function signin(role){const r=await api('/auth/token','POST',{role});TOKEN=r.j.token;ROLE=role;$('who').textContent=r.j.user+' ('+role+')';refresh()}
+async function refresh(){const s=(await api('/api/summary')).j;$('asof').textContent='as of '+s.as_of+' - '+s.rows+' billing rows';
+ $('kpis').innerHTML=`<div><span class="big">${usd(s.savings.identified)}</span><small>savings identified / month</small></div><div><span class="big">${usd(s.savings.accepted)}</span><small>accepted</small></div><div><span class="big">${usd(s.savings.captured)}</span><small>captured (verified)</small></div>`;
+ $('budgets').innerHTML='<tr><th>Team</th><th>Budget</th><th>Month to date</th><th>Forecast</th><th>Alert</th><th></th></tr>'+s.budgets.map(b=>`<tr><td>${b.team}</td><td>${usd(b.budget)}</td><td>${usd(b.mtd)}</td><td>${usd(b.forecast)} (${b.forecast_pct}%)</td><td><span class="pill ${b.state}">${b.state==='over'?'over budget':b.state==='warn'?'near limit':'on track'}</span></td><td><button class="alt" onclick="raise('${b.team}',${b.budget})">Raise budget 10%</button></td></tr>`).join('');
+ const an=(await api('/api/anomalies')).j;
+ $('anoms').innerHTML=an.map(a=>`<div class="card" id="${a.id}"><b>${a.team}</b> / ${a.service}: ${usd(a.baseline_daily)}/day became ${usd(a.latest_daily)}/day since ${a.since}; excess ${usd(a.excess)}. Driver <code>${a.top_sku}</code> (${a.top_sku_share}%). <span class="pill ${a.status==='resolved'?'ok':'warn'}">${a.status}</span> ${a.assignee?'owner '+a.assignee:''}<br>
+ <button onclick="assign('${a.id}','${a.owner}')" ${a.status!=='open'?'disabled':''}>Assign to ${a.owner}</button><button onclick="explain('${a.id}')">Explain</button><button onclick="agent('${a.id}')">Agent: propose action</button><button class="alt" onclick="resolve('${a.id}')" ${['explained','assigned'].includes(a.status)?'':'disabled'}>Resolve</button>
+ <div class="out"></div>${a.note?'<div class="src">saved note: '+a.note+'</div>':''}</div>`).join('')||'none';
+ const rc=(await api('/api/recommendations')).j;
+ $('recs').innerHTML='<tr><th>Id</th><th>Team</th><th>Action</th><th>Est / month</th><th>Status</th><th>Realized</th><th></th></tr>'+rc.map(r=>{const nx={proposed:'accepted',accepted:'implemented',implemented:'verified'}[r.status];return `<tr><td>${r.id}</td><td>${r.team}</td><td>${r.action}</td><td>${usd(r.est_monthly)}</td><td><span class="pill ok">${r.status}</span></td><td>${r.realized==null?'':usd(r.realized)}</td><td>${nx?`<button class="alt" onclick="rec('${r.id}','${nx}',${r.est_monthly})">Mark ${nx}</button>`:''}</td></tr>`}).join('');
+ const lg=(await api('/api/log')).j;$('log').innerHTML=lg.slice().reverse().map(e=>`<div>${e.n}. ${e.who}: ${e.what}</div>`).join('')}
+function need(){if(!TOKEN){alert('Sign in as engineer or finance first');return false}return true}
+async function raise(t,b){if(!need())return;const r=await api('/api/budgets/'+t,'PUT',{amount:b*1.1});$('budmsg').innerHTML=r.ok?'Budget updated.':`<span class="err">Refused (${r.status}): ${r.j.detail}</span>`;refresh()}
+async function assign(id,o){if(!need())return;await api(`/api/anomalies/${id}/assign`,'POST',{assignee:o});refresh()}
+function show(id,html){document.querySelector('#'+id+' .out').innerHTML=html}
+async function explain(id){show(id,'asking...');const r=await api(`/api/anomalies/${id}/explain`,'POST');const j=r.j;show(id,`<p>${j.text}</p><div class="src">source: ${j.source}${j.label?' ('+j.label+')':''} - ${j.note}</div>`);}
+async function agent(id){if(!need())return;show(id,'asking...');const r=await api(`/api/anomalies/${id}/agent`,'POST');const j=r.j;
+ show(id,`${j.rejected?`<p class="err">Model proposal rejected: ${j.rejected.reason}</p>`:''}<p>Proposed: <code>${j.proposal.tool}(${JSON.stringify(j.proposal.args)})</code><br>${j.proposal.reason}</p><div class="src">source: ${j.source}${j.label?' ('+j.label+')':''} - ${j.note}</div><button onclick="decide('${j.id}','approve')">Approve</button><button class="alt" onclick="decide('${j.id}','reject')">Reject</button>`)}
+async function decide(p,d){await api(`/api/proposals/${p}/${d}`,'POST');refresh()}
+async function resolve(id){if(!need())return;await api(`/api/anomalies/${id}/resolve`,'POST',{cause:'runaway job stopped',note:'confirmed with owner'});refresh()}
+async function rec(id,to,est){if(!need())return;const r=await api('/api/recommendations/'+id,'POST',{status:to,realized:to==='verified'?est*0.85:null});if(!r.ok)alert(r.j.detail);refresh()}
+async function check(){const r=await api('/api/change-check','POST',{team:$('cteam').value,resources:[{sku:$('csku').value,quantity:+$('cqty').value}]});const j=r.j;
+ $('cres').innerHTML=r.ok?`<p><span class="pill ${j.verdict}">${j.verdict}</span> adds ${usd(j.monthly_delta)} / month against ${usd(j.headroom)} headroom.</p><p>${j.comment.text}<br><span class="src">source: ${j.comment.source} ${j.comment.note||''}</span></p>`:`<span class="err">${j.detail}</span>`}
+async function ingest(wrong){let rows;try{rows=JSON.parse($('rows').value)}catch(e){$('ires').textContent='not valid JSON';return}
+ const r=await api('/api/ingest','POST',{rows},{'x-api-key':wrong?'guess':'demo-ingest-key'});$('ires').innerHTML=r.ok?`Accepted ${r.j.accepted}; rejected ${r.j.rejected.length}: ${r.j.rejected.map(x=>'row '+x.row+' '+x.reason).join('; ')}`:`<span class="err">${r.status}: ${r.j.detail}</span>`;refresh()}
+async function reset(){await api('/api/reset','POST');refresh()}
+refresh();
+</script></body></html>
