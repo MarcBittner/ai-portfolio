@@ -17,6 +17,8 @@ jobs:
   build:
     runs-on: [self-hosted, dsc]
     steps:
+      - name: Clear root-owned leftovers in the workspace
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine sh -c 'rm -rf /w/* /w/.[!.]* 2>/dev/null; true'
       - uses: actions/checkout@v4
       - run: '[ ! -f projects/${{ inputs.project }}/Dockerfile ] || ! grep -q live-urls.json projects/${{ inputs.project }}/Dockerfile || cp scripts/live-urls.json projects/${{ inputs.project }}/live-urls.json'
       - uses: docker/setup-qemu-action@v3
