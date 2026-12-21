@@ -2,8 +2,6 @@
 
 ![A run that survived losing its worker](docs/screenshot.png)
 
-**Live:** https://agent-run-engine.demo.tanglement.ai
-
 A small distributed engine for running AI agents, built on MongoDB. Each agent run is one document. Workers take runs from the queue, save every step into the document, and can die, freeze or race each other without losing work or doing anything twice. The page runs against a real MongoDB server. All data is synthetic.
 
 ## Try it (about three minutes)

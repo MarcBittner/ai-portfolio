@@ -2,7 +2,7 @@
 
 Before a scheduled visit, a provider's billing team wants to tell the patient what they will owe, and the input is an eligibility response from the payer in X12 271 segments. Nobody at a front desk can read those, and a language model reads them wrongly in a quiet way: the percentage on a coinsurance segment is what the patient pays, not what the plan pays. This page lets a model write the benefit summary as structured fields, has code parse the same segments and reject any number they do not support, and then computes the patient's out-of-pocket estimate from the verified numbers. Sending the estimate is simulated.
 
-**Live:** https://pre-service-patient-estimate-desk.demo.tanglement.ai · all patients, plans and numbers are made up.
+All patients, plans and numbers are made up.
 
 ## Try this (about three minutes)
 

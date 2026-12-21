@@ -6,7 +6,7 @@
 
 The first hour of a merchant integration, done before the sales call is over. A merchant emails about accepting HSA/FSA funds at checkout. The desk reads the email, replays the merchant's payment webhooks against an order state machine, and produces an integration plan with working days, the problems found, and the questions still to ask.
 
-**Live:** https://merchant-integration-scoping-desk.demo.tanglement.ai. All merchants, orders and logs are invented.
+All merchants, orders and logs are invented.
 
 ## Try it in three minutes
 

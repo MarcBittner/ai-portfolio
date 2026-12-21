@@ -2,7 +2,7 @@
 
 A wallet for a collectibles app that sells digital packs of real cards. You deposit money, rip a pack, keep the card in the vault, ship it, sell it back or withdraw. Every cent moves through a double-entry ledger, and the page shows that the books still balance after every click.
 
-**Live:** https://card-pack-wallet-ledger.demo.tanglement.ai · Fictional money and cards.
+Fictional money and cards.
 
 ![Wallet, failure scenarios and processor reconciliation](docs/screenshot.png)
 

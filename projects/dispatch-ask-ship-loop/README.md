@@ -9,8 +9,6 @@ A dispatcher drops a vague message in chat: "flatbed jobs just sit there before 
 
 The honest result is part of the demo: auto-assign cuts flatbed p90 time-to-assign from 62 to 20 minutes, the 10-minute target is **not** met, and the note says why (two flatbed drivers share 18 jobs; assignment logic cannot add drivers) and what to ask next.
 
-**Live:** https://dispatch-ask-ship-loop.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Open the page. The first sample ask is loaded. Press **Find the missing scope**: all five facts are missing, and five questions appear, each tagged `model` or `template`. The tier of the shared model that answered is shown; a small CPU model is labelled as such.

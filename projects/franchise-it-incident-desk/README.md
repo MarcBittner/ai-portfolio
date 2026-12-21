@@ -4,7 +4,7 @@
 
 The IT desk of a franchise network gets tickets from hundreds of locations. This page triages one ticket at a time: priority from an impact (share of locations) and urgency (blocks sales, workaround or not) matrix, the response clock, who owns it, and whether franchisees get told. A model proposes the triage; code recomputes every field and rejects a proposal that disagrees. Approving opens a simulated incident and shows the next steps.
 
-**Live:** https://franchise-it-incident-desk.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+All data is generated and fictional; approving simulates the change.
 
 ## Try this (about three minutes)
 

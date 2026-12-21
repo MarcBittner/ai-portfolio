@@ -2,7 +2,7 @@
 
 Plans a move from a data center to Google Cloud. It takes a server inventory, a month of observed traffic, the old firewall rules and the owners' notes, and answers: where does each server go, what has to move together, in which week, and is it safe to cut over. It writes the Terraform, the Cloud Build pipeline and the runbook from that same plan. An AI reads the free-text notes for the surprises that never show up in an inventory export.
 
-**Live:** https://onprem-to-gcp-migration-planner.demo.tanglement.ai · Synthetic company, servers, traffic and prices.
+Synthetic company, servers, traffic and prices.
 
 ![The planner on the sample estate](docs/screenshot.png)
 

@@ -4,8 +4,6 @@ An online seller keeps one stock count in a warehouse and shows it on a webstore
 
 This demo is the first pass of that job. It replays a synthetic day, finds every place where a channel disagrees with the true count, says why in plain words, and proposes a repair. Nothing is applied until you approve it.
 
-**Live:** https://channel-stock-drift-agent.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Open the page. *Flash sale: Marketplace B rate-limits the updates* is already selected. Press **Run the day**.

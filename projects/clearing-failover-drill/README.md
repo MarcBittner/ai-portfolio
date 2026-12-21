@@ -4,8 +4,6 @@ A broker-dealer clearing platform serves advisory firms from four AWS regions. Y
 proposes how to recover, tested code decides which steps may run, a person approves, and a report shows what the
 incident cost each firm's error budget.
 
-Live: https://clearing-failover-drill.demo.tanglement.ai
-
 All firms and data are fictional and every run is simulated. No cloud account is touched.
 
 ## Try it (about 3 minutes)

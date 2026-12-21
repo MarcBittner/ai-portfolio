@@ -2,8 +2,6 @@
 
 A threat-hunting desk for a Mac fleet that does not take the model's word for anything. It holds a fictional day of telemetry from 30 laptops (EDR process and file events, osquery launch items, firewall flows) with an intrusion planted in it and benign activity that looks like it. A language model turns a threat note into a SQL hunt. Code decides whether that query is allowed to page anyone.
 
-**Live:** https://macos-hunt-verifier.demo.tanglement.ai
-
 ## What to try (about three minutes)
 
 1. The page opens on **Fake updater LaunchAgent** with a reviewed query loaded. Press **Verify**: four checks, then the matching events, each marked attack or benign.

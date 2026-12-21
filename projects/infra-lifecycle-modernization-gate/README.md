@@ -2,8 +2,6 @@
 
 An AI drafts the delivery plan for a migration, consolidation, upgrade or decommission across on-premise and cloud estates. Typed rules check dependencies, budget and approvals, a manager signs off. All systems are simulated.
 
-Live: https://infra-lifecycle-modernization-gate.demo.tanglement.ai
-
 ## What it shows
 
 An infrastructure lead's work is lifecycle: migrations, consolidations, upgrades and decommissions across on-premise and cloud estates, with budget and customer commitments attached. This demo lets a small free AI model draft the delivery plan, and a rule engine checks each step: dependencies discovered before cutover, budget approved before building, hosts retired only after backup, archive and secure wipe, fleet upgrades staged, obsolete gear owned and funded. The AI proposes, the rules prove, a named manager approves.

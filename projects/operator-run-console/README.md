@@ -2,8 +2,6 @@
 
 A console for an AI operator that works a bank's card-dispute queue. You pick a case, watch the operator work it live, and approve or reject any refund over its limit. Every customer, card and policy is invented.
 
-**Live:** https://operator-run-console.demo.tanglement.ai
-
 ## Try this (about three minutes)
 
 1. **Simple refund.** Press **D-1001**. The operator opens the case on a simulated case screen, reads the transaction on a simulated banking screen, and the steps appear one by one. Notice the "redact" step: the customer's card number, email and name are replaced with placeholders, and only the placeholder text is ever sent to a model.

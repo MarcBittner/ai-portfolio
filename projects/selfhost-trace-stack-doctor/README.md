@@ -4,7 +4,7 @@
 
 Operating an LLM-trace platform means two jobs at once: keep the hosted service ahead of traffic, and help people who run the same stack on their own machines. This demo does both on invented data. Paste a self-hosted stack's compose file and logs, and it audits the file, patches it and re-checks the patch, works out which log errors the config actually explains, and plans the worker pool, storage, autoscaling and alerts for ten times the traffic. A language model only writes the reply to the user or the summary for the on-call lead; it never decides anything.
 
-**Live:** https://selfhost-trace-stack-doctor.demo.tanglement.ai. Every deployment, number and log line is invented.
+Every deployment, number and log line is invented.
 
 ## Try it in three minutes
 

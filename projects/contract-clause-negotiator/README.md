@@ -3,8 +3,6 @@
 Paste a contract. It finds the risky clauses, says why in plain words, drafts counter-wording, answers questions
 with the clause number, and sends nothing until a person approves it.
 
-Live: https://contract-clause-negotiator.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. The one-sided subscription draft is already loaded. Click **Review contract**.

@@ -2,7 +2,7 @@
 
 A small trading-rule engine on paper money that makes one promise: a rule fires once, an order is placed once, and what the simulated exchange says matches what the platform recorded.
 
-**Live demo:** https://coinrule-demo.demo.tanglement.ai (paper trading only, not investment advice; all data is synthetic)
+Paper trading only, not investment advice; all data is synthetic.
 
 Independent portfolio demo built for Coinrule; not affiliated with Coinrule and not their product.
 

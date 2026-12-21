@@ -4,7 +4,7 @@
 
 A reliability gate for a digital-payments team that sends government-to-person payments (benefits, refunds, instant pay) over ACH, push-to-card, RTP and FedNow. It reads one row per payout flow and checks the practices that keep money right: idempotency keys so a retry cannot pay twice, retries with backoff, a ledger that always balances, reconciliation inside its target, identity verification, and a dead-letter queue for payouts that keep failing. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
 
-**Live:** https://g2p-payout-reliability-gate.demo.tanglement.ai. All data is synthetic (made-up payout flows, no real rails or people).
+All data is synthetic (made-up payout flows, no real rails or people).
 
 ## Try it in three minutes
 

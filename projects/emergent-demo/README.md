@@ -11,7 +11,6 @@ Independent portfolio demo built for Emergent; not affiliated with Emergent and 
 
 What a user of an agent app builder sees, and the frontend guarantees that make it safe at scale. A plan streams into a step log, the component tree renders node by node in a sandboxed preview, every change passes design-token, accessibility and performance gates, and a build is published or rolled back. All apps, rows and numbers are synthetic.
 
-**Live (after deploy):** https://emergent-demo.demo.tanglement.ai
 
 ## Why this fits Emergent
 

@@ -4,7 +4,7 @@
 
 Security guardrails for an AWS estate that holds student records, written as code. Seven rules check Terraform-style resources: open admin ports, a database that is public, a role that can read across districts, wildcard IAM, an unprotected student bucket, an AI feature that sends student data to a model without controls, and an audit trail that misses student-data reads. A dashboard shows the findings by severity, control family, owner and due date. A drift report compares what the code declares with what is deployed. An agent turns each finding into a fix pull request: it builds the options, re-runs the rules on the patched state, measures the blast radius and recommends one. Nothing is applied without a named approver, and a change that is too large or cannot be undone is blocked. A second tab brings up a new environment as a pipeline run and shows a bad change being caught before and after apply. A language model writes the short notes; it never decides anything.
 
-**Live:** https://student-data-aws-guardrails.demo.tanglement.ai. Everything is synthetic and every apply is simulated.
+Everything is synthetic and every apply is simulated.
 
 ## Try it in three minutes
 

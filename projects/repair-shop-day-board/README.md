@@ -2,8 +2,6 @@
 
 An auto repair shop's day board, and the release gate for the engineering team that builds it.
 
-**Live demo:** https://repair-shop-day-board.demo.tanglement.ai
-
 ## What it shows
 
 A shop runs on repair orders. Each one moves from estimate, to sent, to approved, into the bay, to ready, to paid. The board shows every car in the shop today by stage. For each repair order the code prices the lines (labor hours at the shop rate, parts, shop supplies, tax) and checks it:

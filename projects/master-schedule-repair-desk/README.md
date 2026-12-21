@@ -4,8 +4,6 @@ A school's master schedule is a puzzle that breaks every term: a teacher goes pa
 
 Everything is invented. Nothing here is real school data.
 
-**Live:** https://master-schedule-repair-desk.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. **Schedule and repair.** The base schedule has no conflicts and every request has a seat. Tick **Lab 2 is closed**: three sections lose their room and the seat count falls.

@@ -2,8 +2,6 @@
 
 One front door for every model call a company's AI features make. A request comes in, a guardrail check runs before any provider is touched, the router ranks the available models for that kind of task and goal, tries the best one, falls back to the next if it fails, and records what it cost and how long it took. The same tools are exposed over the Model Context Protocol so an agent can use the platform without a custom client.
 
-**Live demo:** https://agent-platform-router-ts.demo.tanglement.ai
-
 ## Try it (about 3 minutes)
 
 1. Open the live page and press **Send through router** with the sample ticket. The result lists the ranking of every model, each attempt, the answer, its cost and its latency.

@@ -1,7 +1,5 @@
 # notebook-kernel-pool-tuner
 
-**Live:** https://notebook-kernel-pool-tuner.demo.tanglement.ai
-
 Every user of a notebook product gets their own kernel: a process that holds their variables between cells. Left alone, kernels pile up, one heavy cell can eat a node, and a pool sized for the busiest hour burns money all night. This demo shows both halves of that problem working together.
 
 1. **Live kernels.** Real per-user kernels with a memory limit, a per-cell timeout, refused network and file access, and an idle reaper. You can watch one get created, killed or reaped.

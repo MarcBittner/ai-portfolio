@@ -2,7 +2,7 @@
 
 A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool. A block executes them in order, then clears the book once, at a single price for everyone. Every block is hashed, so a second node can replay the log and must get the same hashes. A REST API, a WebSocket stream and a typed Go client sit on top.
 
-**Live demo:** https://onchain-orderbook-batch-matcher.demo.tanglement.ai · Synthetic market, fictional accounts. No chain is contacted and no funds exist.
+Synthetic market, fictional accounts. No chain is contacted and no funds exist.
 
 ## Try it (about three minutes)
 

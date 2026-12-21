@@ -4,7 +4,7 @@
 
 A principal architect holds sign-off on high-level designs and can block a release that breaks the standards. This page reviews one design submitted to a change board: the components in the request path with their availability, replicas and data handling, and a target SLO. A model proposes the composite availability, the components that block approval, and the decision. Code multiplies the path in integer parts per million and applies the standards, and rejects any proposal that disagrees. Recording the decision is simulated.
 
-**Live:** https://architecture-change-board-gate.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+All data is generated and fictional; approving simulates the change.
 
 ## Try this (about three minutes)
 

@@ -2,7 +2,7 @@
 
 A cost desk for game telemetry pipelines on AWS and Snowflake. A day of game events, including a live-ops tournament that nearly triples traffic, is replayed through every candidate setting for the stream (Kinesis shards or on-demand), the S3 buffer (Firehose), Snowpipe and the scheduled Snowflake merge. A change is kept only if the cost per million events drops at least 5%, freshness p95 stays inside the pipeline's SLO, and no more events are dropped at the peak than its completeness SLO allows. A model can propose a setting and write the roadmap note; the replay decides, and code checks every number the model writes.
 
-**Live:** https://game-event-cost-slo-desk.demo.tanglement.ai · all traffic is generated and fictional, prices are illustrative list prices, and approving simulates the change.
+All traffic is generated and fictional, prices are illustrative list prices, and approving simulates the change.
 
 ## Try this (about three minutes)
 

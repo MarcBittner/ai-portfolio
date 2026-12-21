@@ -2,7 +2,7 @@
 
 People outside engineering now get working automation scripts from an AI assistant: text the leads, refund the fees, push the deals to a spreadsheet. This is a gate that reads each script before it touches the CRM, SMS, email or payments. Fixed rules decide whether it ships, goes to an engineer, or is blocked. A rehearsal shows what one real run would do. A model explains the result in plain words and can propose a fix, but its words and its fix are accepted only if code agrees.
 
-**Live:** https://citizen-automation-safety-gate.demo.tanglement.ai (always on; a fictional brokerage, made-up data, no sign-in).
+A fictional brokerage, made-up data, no sign-in.
 
 ## Try it in three minutes
 

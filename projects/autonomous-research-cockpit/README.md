@@ -4,8 +4,6 @@
 
 Autonomous research agents are only useful if you can trust what they report. This is a small cockpit for a fleet of agents that hypothesize, run experiments and claim wins, with a reviewer that replays every claim on fresh data before it reaches the leaderboard.
 
-**Live:** https://autonomous-research-cockpit.demo.tanglement.ai
-
 ## What you see
 
 Four simulated research agents work on a small ML problem: predict a noisy target from three inputs. Each one proposes a model (which feature groups to add on top of a baseline, and how much to regularise), runs it on a few random train/validation splits, and claims a win if it beats the baseline. Two of them take the cheap path and test on one split; two use three. Two explore at random; two refine the best claim so far. Over six rounds the fleet makes 24 attempts and 13 claims.

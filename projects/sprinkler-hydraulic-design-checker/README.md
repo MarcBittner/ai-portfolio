@@ -2,8 +2,6 @@
 
 Describe a fire-sprinkler piping layout in plain English, or load a drawing, and see whether it works: how much water pressure the system needs, whether the water supply can give it, which pipes are too small or too fast, and what to change. The calculation is ordinary tested code. The language model only reads the description and words the review, and everything it says is checked against the computed numbers.
 
-**Live:** https://sprinkler-hydraulic-design-checker.demo.tanglement.ai
-
 All data is made up and the tables are demo values. This is not a code-compliance tool and does not stand in for a licensed designer.
 
 ## Try this (about 3 minutes)

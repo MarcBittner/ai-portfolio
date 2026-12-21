@@ -2,8 +2,6 @@
 
 Moving a production database from your own hardware to AWS has two questions: will the switch lose anything, and if it goes badly, can you get back without losing what arrived in the meantime? This demo answers both by doing it, on two real database servers, while an app keeps writing.
 
-Live: https://mysql-rds-cutover-rehearsal.demo.tanglement.ai
-
 ## Try it (about 3 minutes)
 
 1. Open the page. A worry is already typed in: "can we go back without losing sign-ups?" Press **Read my worry and rehearse it**.

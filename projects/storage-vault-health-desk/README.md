@@ -2,7 +2,7 @@
 
 A health scoreboard for an object-storage fleet that keeps each file as 20 shards on 20 different machines, any 17 of which can rebuild it. It answers the questions an on-call lead asks first: which vaults are close to losing data, whether the failures share a cause, what is safe to reboot today, and what to tell everyone.
 
-Live: https://storage-vault-health-desk.demo.tanglement.ai. All data is synthetic.
+All data is synthetic.
 
 ![Vault scoreboard and alerts](docs/screenshot.png)
 

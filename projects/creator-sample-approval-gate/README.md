@@ -2,7 +2,7 @@
 
 Brands that sell through creators get a steady stream of requests for free samples, and every approval costs a product and a commission promise. This page takes a brand's written sample policy and one creator's numbers (followers, 30-day sales, how many past samples were actually posted about, category, engagement, budget left). A model proposes approve, decline or review; code applies the five rules to the numbers and rejects a decision, a rule list or a commission tier that the rules do not give. Sending the decision is simulated.
 
-**Live:** https://creator-sample-approval-gate.demo.tanglement.ai · all data is made up.
+All data is made up.
 
 ## Try this (about three minutes)
 

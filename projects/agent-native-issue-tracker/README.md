@@ -2,8 +2,6 @@
 
 A small issue tracker where the AI is part of the product instead of a chat box beside it. You type a plain-language report and get a structured issue: title, team, priority, labels, owner and any duplicates. You can also hand an issue to an agent teammate, "Scout", whose work is durable, limited to what it was installed for, and approved by a person before anything changes. All teams, people and issues are invented.
 
-**Live:** https://agent-native-issue-tracker.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Pick *Clear report, known area* and press **Structure it**. Rules fill every field and the duplicate check finds PLAT-101. Press **Create issue**.

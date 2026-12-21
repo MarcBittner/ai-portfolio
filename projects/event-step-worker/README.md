@@ -4,8 +4,6 @@ A small Go service that runs event-triggered, multi-step jobs and finishes them 
 
 The job in the demo is an AI support agent: classify a ticket, draft a reply, send it. Each finished step is saved. If the worker dies, a new one replays the saved steps and carries on, so finished model calls are not repeated and the customer gets one email.
 
-Live: https://event-step-worker.demo.tanglement.ai
-
 ![A run whose worker was killed](docs/screenshot.png)
 
 ## Try it (3 minutes)

@@ -2,8 +2,6 @@
 
 Reviews an enterprise GenAI solution design against architecture standards (gateway, residency, PII, access control, approval, eval, monitoring, resilience) and explains the verdict with verified citations.
 
-**Live demo:** https://genai-solution-architecture-review-gate.demo.tanglement.ai
-
 ## What it shows
 
 An architecture board reviews many GenAI designs against the same standards. Pick a design or edit its facts: the gate answers block, review, pass or needs-info, showing which standard failed and why. A missing fact is never guessed. Designs shown are fictional.

@@ -2,7 +2,7 @@
 
 A shared fleet of workers pulls tasks from queues for several tenants. One tenant bursts, spot instances get taken back, a quota runs out. This desk shows what that does to start latency, goodput, cost per thousand tasks and margin, then lets a model propose a fix that code has to agree with before a person can approve it.
 
-**Live:** https://worker-autoscaler-goodput-desk.demo.tanglement.ai (simulated fleet, synthetic tenants, illustrative prices).
+Simulated fleet, synthetic tenants, illustrative prices.
 
 ## Try this (about 3 minutes)
 

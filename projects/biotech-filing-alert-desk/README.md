@@ -2,7 +2,7 @@
 
 A small pipeline that reads the news an investor in therapeutics companies has to watch (press releases, SEC filings, regulator pages, earnings-call transcripts) and turns each item into a ranked alert. It works out which company the item is about, pulls out the trial facts with the exact text each one came from, folds the second copy of the same news into the first, and scores how much it matters. A live stream, a sortable table, a document viewer with highlighted evidence, an eval table and an MCP endpoint all read the same alerts.
 
-**Live:** https://biotech-filing-alert-desk.demo.tanglement.ai. Every company, drug and number is made up.
+Every company, drug and number is made up.
 
 ## Try it in three minutes
 

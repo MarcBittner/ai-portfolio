@@ -4,7 +4,7 @@
 
 A scorecard for a lean engineering team that is adopting coding agents and wants the gains measured instead of assumed. It reads one row per team and checks five things: was a baseline recorded before agents were used, did delivery get faster while the defect rate got worse, does the agent spend exceed the value of the hours saved, are agents changing payment code without a review guardrail, and is the deal-alert data pipeline fresh enough. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
 
-**Live:** https://ai-adoption-roi-scorecard.demo.tanglement.ai. All data is synthetic (a made-up consumer travel-deals team).
+All data is synthetic (a made-up consumer travel-deals team).
 
 ## Try it in three minutes
 

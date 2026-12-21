@@ -2,7 +2,7 @@
 
 A review desk for one change to a multi-tenant tee-sheet and membership platform written in PHP on Symfony components, with MySQL and AWS underneath. Pick a planned change, see what it does to the monthly AWS bill and to the database, and get an architecture decision record (ADR) the engineering team can act on.
 
-**Live:** https://club-platform-change-review.demo.tanglement.ai · all numbers come from a fixed sample scenario; nothing here is a quote.
+All numbers come from a fixed sample scenario; nothing here is a quote.
 
 ## Try this (about three minutes)
 

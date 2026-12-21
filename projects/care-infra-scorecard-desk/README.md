@@ -4,8 +4,6 @@ An infrastructure manager usually has the error budgets in one dashboard, the in
 
 The data is a made-up virtual-care platform: video visits, appointment booking, member records and the deploy pipeline, run by four teams. Nothing is real.
 
-**Live:** https://care-infra-scorecard-desk.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. **Team scorecard.** Storage and networking have spent their error budget; compute is inside its budget for reliability but over it for cost.

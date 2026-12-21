@@ -2,7 +2,7 @@
 
 A policy-as-code security gate for a Google Cloud, Kubernetes (GKE) and Terraform estate. It reads a `terraform plan` in CI and blocks the changes that make a platform easy to attack: an open GKE API endpoint, a privileged pod, legacy node metadata, a public bucket, a secret written into state, a primitive IAM role, an image on a mutable tag. Each finding quotes the plan line and the fix. The same synthetic estate shows least-privilege IAM, firewall exposure, database recovery and drift, with every fix a proposal that needs approval. An AI explains each result; code decides every verdict.
 
-**Live:** https://gke-gcp-security-gate.demo.tanglement.ai · Synthetic estate, fictional names, counts and prices.
+Synthetic estate, fictional names, counts and prices.
 
 A variant of [gcp-secure-delivery-review](../gcp-secure-delivery-review) with GKE rules added to the plan gate.
 

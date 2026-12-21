@@ -2,8 +2,6 @@
 
 Which opening lines are making your ads money? This agent reads each ad's first line, tags the kind of hook it uses, works out which hooks are winning, and proposes rules for the team playbook that a person approves or rejects.
 
-**Live demo:** https://ad-creative-hook-analyst.demo.tanglement.ai
-
 The data is 38 synthetic ads for a made-up drink brand.
 
 ## Try it (about 3 minutes)

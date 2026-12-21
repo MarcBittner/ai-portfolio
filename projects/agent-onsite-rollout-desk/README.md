@@ -2,8 +2,6 @@
 
 **Install an AI agent into a customer's environment, wire it to their systems, and fix what breaks.**
 
-Live: https://agent-onsite-rollout-desk.demo.tanglement.ai
-
 ![A failed run, its diagnosis and the customer update](docs/screenshot.png)
 
 Getting an agent working on a laptop is the easy part. At a customer it has to accept their sign-in

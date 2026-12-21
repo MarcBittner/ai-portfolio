@@ -2,7 +2,7 @@
 
 A loan-collections phone agent being taken live at a credit union. It shows the work between "the credit union signed" and "the agent is calling members": the core system integration, the rules the model is never allowed to decide, the follow-up that runs days later, and the test suite that says whether a requested change may ship.
 
-**Live:** https://collections-agent-golive-desk.demo.tanglement.ai. All members and credit unions are made up.
+All members and credit unions are made up.
 
 ## Try this (about 3 minutes)
 

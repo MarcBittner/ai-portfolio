@@ -4,7 +4,7 @@
 
 A release gate for an applied-AI consulting practice that builds dashboards, automations and AI agents inside its clients' cloud environments. It reads one row per deployment and checks what the practice lead has to be sure of before anything reaches production: was the client security review done, does the deployment meet the reference architecture for identity, access control and audit logging, is any agent acting autonomously without a person watching, was consultant-built work reviewed, is AI coding tooling on a managed account, and is agent work on the right delivery model. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
 
-**Live:** https://ai-practice-delivery-gate.demo.tanglement.ai. All data is synthetic (made-up private-equity portfolio companies).
+All data is synthetic (made-up private-equity portfolio companies).
 
 ## Try it in three minutes
 

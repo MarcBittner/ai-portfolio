@@ -2,7 +2,7 @@
 
 A model reading ten thousand documents will time out, return broken output, quote text that is not on the page, or confidently call the wrong label. This project is the plumbing that makes a first-pass document review survive that: a batch job that can crash and resume, never does the same work twice, retries and fails over between models, rejects output it cannot verify, and sends the leftovers to a human. It labels a synthetic discovery set (hot, privileged, responsive, not responsive) for a fictional supply-contract dispute.
 
-**Live:** https://litigation-batch-review-pipeline.demo.tanglement.ai · Every document and person is fictional.
+Every document and person is fictional.
 
 ## Try this (about 3 minutes)
 

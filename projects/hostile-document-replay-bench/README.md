@@ -2,7 +2,7 @@
 
 Can a document your client sent you make your AI agent act against them? This bench replays booby-trapped invoices, bank statements and emails against an accounting agent, with a guard off and on, and shows what actually happened: money moved, files sent, formulas planted.
 
-**Live:** https://hostile-document-replay-bench.demo.tanglement.ai (made-up client, simulated tools)
+Made-up client, simulated tools.
 
 ## Try this (about 3 minutes)
 

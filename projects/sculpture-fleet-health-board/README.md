@@ -2,8 +2,6 @@
 
 Hundreds of Linux controllers drive kinetic sculptures on other people's networks, and each one calls home over a VPN. This board shows which ones went quiet, whose certificate is running out, which layer of a broken piece actually failed, and whether a new release is safe to send to the rest. The fleet is invented and its telemetry is simulated.
 
-Live: https://sculpture-fleet-health-board.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Look at the board: 240 controllers at eight sites. One whole site has stopped calling home.

@@ -2,8 +2,6 @@
 
 One screen set a security and privacy leader runs the whole program from: which controls are really operating, which risks are above appetite, which data subject requests are about to miss their legal deadline, which processing activities have no impact assessment, which vendors and AI tools are unsafe to approve, and what the board should be told.
 
-Live demo: https://security-privacy-program-cockpit.demo.tanglement.ai
-
 Everything is synthetic: a fictional remote-first brokerage with thousands of independent agents in the US, Canada and Europe. The control mappings and deadlines are short paraphrases made for the demo, not legal advice and not an official crosswalk.
 
 ## Try it (about 3 minutes)

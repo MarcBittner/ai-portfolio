@@ -4,7 +4,7 @@ Marketing from an asset manager has to be checked sentence by sentence before it
 show who approved what and why. This app does that for a fund flyer: each claim is checked against a marketing
 policy, each flag cites the rule it breaks, a reviewer decides, and every step lands in an audit trail.
 
-**Live:** https://fund-flyer-claim-review.demo.tanglement.ai (all firms, funds and rules are fictional).
+All firms, funds and rules are fictional.
 
 ![A flyer under review, with a flagged claim citing its rule](docs/screenshot.png)
 

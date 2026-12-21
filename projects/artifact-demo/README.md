@@ -2,8 +2,6 @@
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-checks%20API-009688.svg) ![React](https://img.shields.io/badge/React%2018-TypeScript%20SVG%20canvas-61dafb.svg)
 
-**Live:** https://artifact-demo.demo.tanglement.ai
-
 A verified copilot on a live schematic canvas: a synthetic sensor board is drawn as a pannable, zoomable system schematic, design-check findings pin to their parts, a proposed fix appears as a dashed ghost edit, the rules re-check the edited design, and a named reviewer approves it into a checkpoint with a diff. The bill of materials stays blocked until every finding is cleared. All boards, parts and people are synthetic.
 
 Independent portfolio demo built for Artifact; not affiliated with Artifact and not their product.

@@ -47,7 +47,7 @@
   {
     "name": "tanglement-showcase",
     "tag": "P2P multi-provider LLM routing network (proprietary showcase)",
-    "url": "https://tanglement-teaser-mtvc.onrender.com"
+    "url": ""
   },
   {
     "name": "pii-redactor",
@@ -92,7 +92,7 @@
   {
     "name": "synth-data",
     "tag": "Deterministic PII-free synthetic data + LLM fields",
-    "url": ""
+    "url": "https://synth-data.demo.tanglement.ai"
   },
   {
     "name": "forecast",
@@ -107,7 +107,7 @@
   {
     "name": "reconcile",
     "tag": "Document line-item reconciliation — extract → diff vs baseline + marke…",
-    "url": ""
+    "url": "https://reconcile.demo.tanglement.ai"
   },
   {
     "name": "llm-gateway",
@@ -122,7 +122,7 @@
   {
     "name": "field-vault",
     "tag": "Field-level de-identification + least-privilege access + tamper-eviden…",
-    "url": ""
+    "url": "https://field-vault.demo.tanglement.ai"
   },
   {
     "name": "rtc-guard",
@@ -132,7 +132,7 @@
   {
     "name": "rate-atlas",
     "tag": "Normalize inconsistent price-transparency files → one model; compare n…",
-    "url": ""
+    "url": "https://rate-atlas.demo.tanglement.ai"
   },
   {
     "name": "attack-surface",
@@ -167,7 +167,7 @@
   {
     "name": "cycleledger",
     "tag": "High-volume contributions data layer — Postgres cycle-partitioning, FE…",
-    "url": "https://cycleledger-jxmr.onrender.com"
+    "url": ""
   },
   {
     "name": "quorum",
@@ -192,7 +192,7 @@
   {
     "name": "vigil",
     "tag": "Observability + SOC monitor — probes every demo (and itself) for uptime/latency/error-rate, with control-mapped (SOC2/HIPAA/NIST) security findings, alerting, and an LLM incident summarizer",
-    "url": ""
+    "url": "https://vigil.demo.tanglement.ai"
   },
   {
     "name": "counsel",
@@ -207,7 +207,7 @@
   {
     "name": "mcp-forge",
     "tag": "MCP server plus a tool-using agent over four deterministic JSON-schema tools.",
-    "url": "https://mcp-forge.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "agent-evals",
@@ -227,7 +227,7 @@
   {
     "name": "synthetic-market-research-agents",
     "tag": "Agents run a small market-research study end to end: panel, interviews, coded answers, market simulation and a report whose figures and citations are verified.",
-    "url": ""
+    "url": "https://synthetic-market-research-agents.demo.tanglement.ai"
   },
   {
     "name": "bom-carbon-footprint-agent",
@@ -617,7 +617,7 @@
   {
     "name": "debt-lawsuit-response-assistant",
     "tag": "A consumer who has just been served with a debt lawsuit has a short, strict deadline and little help.",
-    "url": ""
+    "url": "https://debt-lawsuit-response-assistant.demo.tanglement.ai"
   },
   {
     "name": "detection-engineering-agent",
@@ -972,7 +972,7 @@
   {
     "name": "infra-strategy-advisor",
     "tag": "Platform strategy workbench for a multi-cluster Kubernetes fleet: error budgets, dollar cost levers, gated upgrade waves and identity findings feed a weight-ranked roadmap; the model drafts the design-doc recommendation and code rejects any number or citation not in the facts; incident diagnosis agent with approver-gated simulated fixes",
-    "url": ""
+    "url": "https://infra-strategy-advisor.demo.tanglement.ai"
   },
   {
     "name": "jsm-service-desk-agent",
@@ -1067,7 +1067,7 @@
   {
     "name": "ivr-crm-payment-flow-simulator",
     "tag": "Turns customer requirements into an IVR call flow, reviews it, then runs a scripted caller through CRM lookup, balance and card payment on mock OAuth APIs with injected faults: a naive and a hardened client side by side, diagnosis from the API log and the processor's charge export.",
-    "url": ""
+    "url": "https://ivr-crm-payment-flow-simulator.demo.tanglement.ai"
   },
   {
     "name": "student-data-aws-guardrails",
@@ -1077,7 +1077,7 @@
   {
     "name": "customer-ai-reference-deployment",
     "tag": "A support assistant built for production review: answers only from documents the caller's role may read, tools held to written limits, an audit log, and a scorecard that decides whether it may launch.",
-    "url": ""
+    "url": "https://customer-ai-reference-deployment.demo.tanglement.ai"
   },
   {
     "name": "msp-service-offer-builder",
@@ -1092,7 +1092,7 @@
   {
     "name": "rollout-fleet-scheduler",
     "tag": "Scheduler simulation for RL-style rollouts on preemptible GPU workers: retries, checkpoint resume, autoscaling, hedged stragglers, a cost dashboard and an LLM advisor whose pick is checked by code.",
-    "url": ""
+    "url": "https://rollout-fleet-scheduler.demo.tanglement.ai"
   },
   {
     "name": "agent-swarm-map-reduce-lab",
@@ -1227,7 +1227,7 @@
   {
     "name": "aws-console-walkthrough-lab",
     "tag": "Seeded EC2, S3, IAM and VPC faults in a synthetic AWS account: tested code finds the root cause and proves the fix on a copy, then writes the console click-path walkthrough with CLI and Terraform and exports a validated training record; a model writes the trainer note and code rejects invented ids or numbers",
-    "url": ""
+    "url": "https://aws-console-walkthrough-lab.demo.tanglement.ai"
   },
   {
     "name": "headless-erp-workflow-scoper",
@@ -1287,7 +1287,7 @@
   {
     "name": "team-agent-leverage-review",
     "tag": "Weekly review for a team using coding agents: time saved per engineer with rework counted, claim vs measurement, abstains on thin data, and 1:1 briefs a model words but code checks.",
-    "url": ""
+    "url": "https://team-agent-leverage-review.demo.tanglement.ai"
   },
   {
     "name": "supply-chain-policy-rollout-kit",
@@ -1397,7 +1397,7 @@
   {
     "name": "draw-request-work-verifier",
     "tag": "Checks a construction loan draw request against the inspector's free-text field report. Code reads percents and fractions and computes every amount; the model only buckets vague wording into a fixed list; releasing over a block needs a written reason and is audited. React front end, SQL ledger.",
-    "url": ""
+    "url": "https://draw-request-work-verifier.demo.tanglement.ai"
   },
   {
     "name": "inbox-action-agent",
@@ -1537,7 +1537,7 @@
   {
     "name": "service-resolution-copilot",
     "tag": "Ticket resolution RAG: hybrid retrieval eval, verified citations, abstain/escalate, PII redaction, approval gate",
-    "url": ""
+    "url": "https://service-resolution-copilot.demo.tanglement.ai"
   },
   {
     "name": "payment-requirements-to-graphql-spec",
@@ -1572,7 +1572,7 @@
   {
     "name": "rollout-slo-gate-review",
     "tag": "Incident desk for a GitOps-on-Kubernetes service in Go: multi-window burn-rate alerts, blame for the one change that fits onset, service and scope (decoys shown), a canary-versus-baseline rollout gate, human-approved simulated remediation, and a model-written blameless review whose citations and numbers are code-checked.",
-    "url": ""
+    "url": "https://rollout-slo-gate-review.demo.tanglement.ai"
   },
   {
     "name": "permit-plan-review-agents",
@@ -1697,7 +1697,7 @@
   {
     "name": "dataroom-claim-checker",
     "tag": "Opens a messy deal data room with unknown file layouts, checks every management claim with deterministic, source-traced numbers (confirmed, contradicted, needs review, no data), names the definition that explains a wrong figure, and gates changes with a per-class eval.",
-    "url": ""
+    "url": "https://dataroom-claim-checker.demo.tanglement.ai"
   },
   {
     "name": "embedded-analytics-sdk",
@@ -1712,7 +1712,7 @@
   {
     "name": "provider-event-orchestrator",
     "tag": "Plans a hire across payroll, benefits and bank providers, absorbs a scripted day of messy provider events (duplicates, out-of-order, outage, injected memo), finds ledger mismatches, and has a model propose fixes that code checks before a person approves, with a hash-chained audit trail (Java).",
-    "url": ""
+    "url": "https://provider-event-orchestrator.demo.tanglement.ai"
   },
   {
     "name": "repeat-incident-review-desk",
@@ -1782,7 +1782,7 @@
   {
     "name": "api-change-rollout-desk",
     "tag": "A shared-API change desk: breaking changes and gateway standards decided by code, affected teams and their traffic, a model-drafted notice that is fact-checked, an approval gate, a regional canary and agent tool definitions. TypeScript.",
-    "url": ""
+    "url": "https://api-change-rollout-desk.demo.tanglement.ai"
   },
   {
     "name": "member-api-change-desk",
@@ -1902,7 +1902,7 @@
   {
     "name": "claim-model-pipeline",
     "tag": "Gated release of a claim-note extraction model: IAM scan, per-field eval, canary rollback, two-person approval; a model reads a note and rules check it.",
-    "url": ""
+    "url": "https://claim-model-pipeline.demo.tanglement.ai"
   },
   {
     "name": "platform-change-adoption-desk",
@@ -1957,7 +1957,7 @@
   {
     "name": "mysql-rds-cutover-rehearsal",
     "tag": "Rehearses an on-prem MySQL to RDS cutover on two real database servers under live writes: GO only if the switch and the way back lose nothing; a model reads the worry and the log.",
-    "url": "https://mysql-rds-cutover-rehearsal.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "team-scorecard-desk",
@@ -2082,7 +2082,7 @@
   {
     "name": "ai-spend-key-desk",
     "tag": "One owner for model API keys, spend, vendors and offboarding: a model reads the request, policy code decides.",
-    "url": "https://ai-spend-key-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "onprem-to-gcp-migration-planner",
@@ -2137,7 +2137,7 @@
   {
     "name": "release-readiness-rollback-desk",
     "tag": "Should this agent release ship: named owners' readiness evidence, an error-budget burn gate with GitOps rollback, and a model review of the rollback plan.",
-    "url": ""
+    "url": "https://release-readiness-rollback-desk.demo.tanglement.ai"
   },
   {
     "name": "partner-launch-control",
@@ -2167,7 +2167,7 @@
   {
     "name": "infra-operating-review-desk",
     "tag": "Infrastructure operating review: a model reads incident writeups, code builds a funded roadmap with owners and blocks approval while a critical risk is unanswered.",
-    "url": ""
+    "url": "https://infra-operating-review-desk.demo.tanglement.ai"
   },
   {
     "name": "pipeline-hardening-agent",
@@ -2232,12 +2232,12 @@
   {
     "name": "multi-model-reliability-desk",
     "tag": "A reliability review for a multi-model AI backend: error-budget burn, a failover chain checked against the request deadline, and per-organization usage limits, with a model-written status note checked by code.",
-    "url": ""
+    "url": "https://multi-model-reliability-desk.demo.tanglement.ai"
   },
   {
     "name": "knowledge-graph-access-guard",
     "tag": "An agent answers from a labelled knowledge graph: a model proposes which facts to cite, code verifies every citation against the asker's role, freshness and retrieval before release.",
-    "url": ""
+    "url": "https://knowledge-graph-access-guard.demo.tanglement.ai"
   },
   {
     "name": "agent-reply-failure-explainer",
@@ -2302,7 +2302,7 @@
   {
     "name": "architecture-change-board-gate",
     "tag": "A principal architect holds sign-off on high-level designs and can block a release that breaks the standards.",
-    "url": "https://architecture-change-board-gate.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "architecture-review-board-gate",
@@ -2352,7 +2352,7 @@
   {
     "name": "cloud-service-architecture-reviewer",
     "tag": "A reviewer for the service inventory of a cloud platform on AWS.",
-    "url": ""
+    "url": "https://cloud-service-architecture-reviewer.demo.tanglement.ai"
   },
   {
     "name": "couple-shared-memory-privacy-gate",
@@ -2362,7 +2362,7 @@
   {
     "name": "creator-sample-approval-gate",
     "tag": "Brands that sell through creators get a steady stream of requests for free samples, and every approval costs a product and a commission promise.",
-    "url": "https://creator-sample-approval-gate.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "customer-cluster-incident-triage",
@@ -2442,7 +2442,7 @@
   {
     "name": "genai-solution-architecture-review-gate",
     "tag": "Reviews an enterprise GenAI solution design against architecture standards (gateway, residency, PII, access control, approval, eval, monitoring, resilience) and explains the verdict with verified citations.",
-    "url": "https://genai-solution-architecture-review-gate.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "golden-path-mcp-desk",
@@ -2482,7 +2482,7 @@
   {
     "name": "pe-portfolio-ai-opportunity-ranker",
     "tag": "An applied AI practice for private equity firms starts by choosing the first thing to build in a portfolio company.",
-    "url": ""
+    "url": "https://pe-portfolio-ai-opportunity-ranker.demo.tanglement.ai"
   },
   {
     "name": "petition-evidence-criteria-mapper",
@@ -2497,7 +2497,7 @@
   {
     "name": "quarterly-capacity-commitment-planner",
     "tag": "A director of engineering runs several teams on a SaaS product: a roadmap, work carried over from last quarter, escalations that eat capacity, new hires who are not productive yet, and a hiring budget.",
-    "url": ""
+    "url": "https://quarterly-capacity-commitment-planner.demo.tanglement.ai"
   },
   {
     "name": "quorum-safe-storage-operator",
@@ -2562,7 +2562,7 @@
   {
     "name": "vision-workflow-spec-builder",
     "tag": "A customer says what they want to inspect and gives a handful of example parts, each with a detector score and a human label.",
-    "url": "https://vision-workflow-spec-builder.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "voice-agent-release-rollback-gate",
@@ -2752,7 +2752,7 @@
   {
     "name": "hostile-document-replay-bench",
     "tag": "Can a client's document hijack an accounting agent? Booby-trapped invoices, statements and emails are replayed against it, guard off and on, and scored by the damage actually done.",
-    "url": "https://hostile-document-replay-bench.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "byoc-environment-lifecycle",
@@ -2817,7 +2817,7 @@
   {
     "name": "forensic-evidence-quarantine",
     "tag": "A gate in front of an AI breach investigator. Forensic files that carry instructions for the model, even hidden ones, are quarantined, secrets are masked, and every finding points at a real line of evidence.",
-    "url": ""
+    "url": "https://forensic-evidence-quarantine.demo.tanglement.ai"
   },
   {
     "name": "self-hosted-ci-upgrade-preflight",
@@ -2832,7 +2832,7 @@
   {
     "name": "ad-creative-hook-analyst",
     "tag": "Which opening lines are making your ads money? This agent reads each ad's first line, tags the kind of hook it uses, works out which hooks are winning, and proposes rules for the team playbook that a person approves or rejects.",
-    "url": "https://ad-creative-hook-analyst.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "borrower-assistant-handoff-lab",
@@ -2862,7 +2862,7 @@
   {
     "name": "coding-agent-change-evals",
     "tag": "When many engineers share one coding-agent setup, a small edit to it reaches everyone: a shorter rules file, a bigger context budget, a guardrail someone found annoying.",
-    "url": ""
+    "url": "https://coding-agent-change-evals.demo.tanglement.ai"
   },
   {
     "name": "support-agent-blast-radius",
@@ -2957,7 +2957,7 @@
   {
     "name": "grid-command-path-tracer",
     "tag": "A grid event is about to start and a command has to get from the cloud decision to a battery on a customer site, then show up as power at the meter.",
-    "url": "https://grid-command-path-tracer.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "hipaa-posture-fix-pr-bot",
@@ -3177,7 +3177,7 @@
   {
     "name": "card-pack-wallet-ledger",
     "tag": "A card-pack wallet on a double-entry ledger: no double credits, no double spend, AI-proposed reconciliation fixes.",
-    "url": "https://card-pack-wallet-ledger.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "self-serve-ship-rollback",
@@ -3292,7 +3292,7 @@
   {
     "name": "expense-reconciliation-slo-board",
     "tag": "An expense card API can answer every request and still leave the books wrong. This board treats \"every card transaction reaches the ledger, at the same amount, within 15 minutes\" as a service level objective with its own error budget, next to the usual availability ones.",
-    "url": "https://expense-reconciliation-slo-board.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "stolen-token-detection-replay",
@@ -3347,7 +3347,7 @@
   {
     "name": "event-pipeline-contract-console",
     "tag": "A data platform team gets asked three things about any pipeline: is it behind, did the data change shape, and why does it cost so much.",
-    "url": ""
+    "url": "https://event-pipeline-contract-console.demo.tanglement.ai"
   },
   {
     "name": "flight-log-divergence-viewer",
@@ -3387,7 +3387,7 @@
   {
     "name": "cloud-run-level-one-triage",
     "tag": "An alert arrives. This does the first ten minutes of on-call work: it decides whether anyone should be woken, how bad it is, what most likely broke, and writes the hand-off.",
-    "url": "https://cloud-run-level-one-triage.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "code-synced-part-modeler",
@@ -3442,7 +3442,7 @@
   {
     "name": "handwritten-note-picker",
     "tag": "Picks which accounts get a handwritten sales note this week, writes and checks it, and holds some back to measure whether letters book more meetings.",
-    "url": "https://handwritten-note-picker.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "ai-terraform-boundary-gate",
@@ -3482,7 +3482,7 @@
   {
     "name": "cloudformation-zero-change-import",
     "tag": "Moves an old CloudFormation stack into Terraform and keeps the apply locked until the plan changes nothing.",
-    "url": "https://cloudformation-zero-change-import.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "guardrail-gateway-desk",
@@ -3542,7 +3542,7 @@
   {
     "name": "partner-onboarding-as-config",
     "tag": "A pet benefits program that sells through employers gets a member file from every benefits administrator, and each one is different: its own file format, its own renewal cadence, its own group structure, its own rules about who can buy what.",
-    "url": ""
+    "url": "https://partner-onboarding-as-config.demo.tanglement.ai"
   },
   {
     "name": "platform-vuln-lasting-fix-desk",
@@ -3707,7 +3707,7 @@
   {
     "name": "field-station-access-desk",
     "tag": "A technician needs to restart the uplink on a ground station in the mountains, and the link there drops for hours.",
-    "url": ""
+    "url": "https://field-station-access-desk.demo.tanglement.ai"
   },
   {
     "name": "support-reply-writing-assistant",
@@ -3737,7 +3737,7 @@
   {
     "name": "cyber-quote-intake-agent",
     "tag": "A broker emails asking for a cyber insurance quote. An agent reads it, checks it against an outside security scan, prices it through MCP tools, and writes nothing until a person approves.",
-    "url": "https://cyber-quote-intake-agent.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "detection-blind-spot-watch",
@@ -3782,7 +3782,7 @@
   {
     "name": "order-status-agent-evals",
     "tag": "A shopper at an online apparel store asks where an order is. This agent answers through two read-only tools, shows every step it took, and carries an eval score that has to be 100% before a change ships.",
-    "url": "https://order-status-agent-evals.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "delivery-baseline-tracker",
@@ -3817,7 +3817,7 @@
   {
     "name": "tuition-plan-reconciler",
     "tag": "Student payment plans that never double charge on retries, with a daily reconciliation that explains every difference; TypeScript, React, Postgres",
-    "url": ""
+    "url": "https://tuition-plan-reconciler.demo.tanglement.ai"
   },
   {
     "name": "agent-vendor-scorecard",
@@ -3897,7 +3897,7 @@
   {
     "name": "dental-eligibility-ops-queue",
     "tag": "Every upcoming dental appointment needs an insurance eligibility check. Payer systems time out, rate-limit and go down, and the answer often hides a condition in a free-text note.",
-    "url": "https://dental-eligibility-ops-queue.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "pr-tenant-onboarding-eks",
@@ -3977,7 +3977,7 @@
   {
     "name": "youth-team-partner-api",
     "tag": "An outside app wants a youth team's schedule, scores and roster, and the roster is children.",
-    "url": ""
+    "url": "https://youth-team-partner-api.demo.tanglement.ai"
   },
   {
     "name": "ad-copy-flag-tracer",
@@ -4012,7 +4012,7 @@
   {
     "name": "ad-creative-learning-loop",
     "tag": "An agent writes three ads for a brand, reads its own simulated results, proposes lessons a person approves, and writes the next batch from them; brand-fact checks on every line, per-channel playbooks, eval",
-    "url": ""
+    "url": "https://ad-creative-learning-loop.demo.tanglement.ai"
   },
   {
     "name": "multi-silicon-gpu-cloud-console",
@@ -4022,7 +4022,7 @@
   {
     "name": "regulated-ai-practice-gate",
     "tag": "A governance and production-safety gate for an AI engineering practice that delivers LLM features, agents and data pipelines inside its clients' cloud environments, for clients in healthcare, life sciences, hospitality and the public sector.",
-    "url": ""
+    "url": "https://regulated-ai-practice-gate.demo.tanglement.ai"
   },
   {
     "name": "clinical-ai-reference-architecture-review",
@@ -4062,7 +4062,7 @@
   {
     "name": "vuln-platform-runbook-agent",
     "tag": "A page fires on a vulnerability-management platform: the services that ingest scanner results, de-duplicate findings, search assets and sync remediation tickets, running on Kubernetes in AWS and GCP.",
-    "url": ""
+    "url": "https://vuln-platform-runbook-agent.demo.tanglement.ai"
   },
   {
     "name": "pre-service-patient-estimate-desk",
@@ -4102,7 +4102,7 @@
   {
     "name": "secops-detection-tuning-desk",
     "tag": "A security operations desk for crafting alerts for specific adversarial behavior, tuning them until false positives are rare, and running the triage playbook on what fires.",
-    "url": "https://secops-detection-tuning-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "device-cloud-posture-fix-pr-bot",
@@ -4162,12 +4162,12 @@
   {
     "name": "drive-thru-voice-order-lab",
     "tag": "An AI agent that takes a real-time order at a drive-thru speaker, and the backend around it that keeps it fast, correct and safe under live traffic.",
-    "url": ""
+    "url": "https://drive-thru-voice-order-lab.demo.tanglement.ai"
   },
   {
     "name": "legal-ai-api-agentic-ops",
     "tag": "A legal AI platform exposes research, drafting and citation-check agents through one API. This is the operations side: an ops agent triages each alert, gathers evidence from the model and tool traces, names the release or prompt version at fault, and runs the matching runbook skill only when it is safe to undo.",
-    "url": ""
+    "url": "https://legal-ai-api-agentic-ops.demo.tanglement.ai"
   },
   {
     "name": "devprod-agent-run-host",
@@ -4207,12 +4207,12 @@
   {
     "name": "partial-rebuild-serve-guard",
     "tag": "Product pages are rebuilt every night and served from a cache. When the rebuild dies halfway through, the cache has to decide, page by page, what is safe to keep serving before a shopper sees a wrong price.",
-    "url": ""
+    "url": "https://partial-rebuild-serve-guard.demo.tanglement.ai"
   },
   {
     "name": "care-device-fleet-sync-lab",
     "tag": "The cloud side of an in-home health monitoring fleet. Sensors sit in residents' bathrooms in senior living communities, on Wi-Fi the platform team does not control.",
-    "url": ""
+    "url": "https://care-device-fleet-sync-lab.demo.tanglement.ai"
   },
   {
     "name": "lab-result-access-monitor",
@@ -4247,7 +4247,7 @@
   {
     "name": "two-cloud-discovery-review",
     "tag": "Production AI for legal discovery, run the way an engineering team should run it. A first-pass document review (hot, privileged, responsive, not responsive) calls an Amazon Bedrock model first and fails over to an Azure OpenAI model, then to keyword rules.",
-    "url": ""
+    "url": "https://two-cloud-discovery-review.demo.tanglement.ai"
   },
   {
     "name": "agent-mcp-prelaunch-review",
@@ -4292,7 +4292,7 @@
   {
     "name": "agent-platform-release-gate-thryv",
     "tag": "AI platform release desk for a staff platform role: a governed data pipeline, an agentic triage workflow, an eval-gated release with canary and rollback, and per-tenant cost metering.",
-    "url": ""
+    "url": "https://agent-platform-release-gate-thryv.demo.tanglement.ai"
   },
   {
     "name": "build-fleet-ops-assistant-wwe",
@@ -4357,7 +4357,7 @@
   {
     "name": "av-event-mining-search",
     "tag": "Find rare driving events in a library of drive-log clips by describing them in plain words (\"cyclist cut-in after dark\", \"lorry slams on brakes on a freeway\").",
-    "url": ""
+    "url": "https://av-event-mining-search.demo.tanglement.ai"
   },
   {
     "name": "family-call-requirements-to-graphql-spec",
@@ -4437,12 +4437,12 @@
   {
     "name": "event-config-lifecycle-desk",
     "tag": "The back end of an event-configuration tool for sponsors, in TypeScript on Node with no runtime dependencies.",
-    "url": ""
+    "url": "https://event-config-lifecycle-desk.demo.tanglement.ai"
   },
   {
     "name": "it-ops-ai-tool-gateway",
     "tag": "Built for a systems and integrations engineer who connects an enterprise LLM platform to a company's identity, ticketing and endpoint systems, in a heavily audited business.",
-    "url": ""
+    "url": "https://it-ops-ai-tool-gateway.demo.tanglement.ai"
   },
   {
     "name": "page-translate-snippet-queue",
@@ -4462,7 +4462,7 @@
   {
     "name": "firm-intake-matter-workspace",
     "tag": "A multi-tenant intake and matter workspace for law firms, in TypeScript on Node and React. A client's message becomes a conflict-checked, deadline-aware engagement draft that a partner approves.",
-    "url": ""
+    "url": "https://firm-intake-matter-workspace.demo.tanglement.ai"
   },
   {
     "name": "prototype-to-production-desk",
@@ -4472,7 +4472,7 @@
   {
     "name": "datacenter-telemetry-platform-slice",
     "tag": "A thin, working slice of the platform underneath a data-centre operations product: one model of how a site is built (sites, halls, racks, sensors, readings, events), served through one versioned API to several operators who must never see each other's data, fast enough for a live console, and callable by an AI assistant as a set of tools.",
-    "url": "https://datacenter-telemetry-platform-slice.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "stem-job-cost-desk",
@@ -4482,12 +4482,12 @@
   {
     "name": "club-platform-change-review",
     "tag": "Change review for a PHP/Symfony tee-sheet platform on MySQL and AWS: per-line cloud cost delta, cache and savings-plan levers, MySQL index advice and an ADR.",
-    "url": "https://club-platform-change-review.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "endpoint-hardening-baseline-desk",
     "tag": "Windows endpoint hardening baseline: 18 controls (BitLocker, Defender and EDR sensor, AppLocker, Intune compliance, Entra join, critical-vulnerability age), each mapped to the Intune or Group Policy setting that delivers it, with model-drafted PowerShell fixes vetted by a script guard and approved by a reviewer.",
-    "url": "https://endpoint-hardening-baseline-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "payer-doc-llm-phi-cost-desk",
@@ -4527,7 +4527,7 @@
   {
     "name": "interview-research-pipeline",
     "tag": "A research pipeline for interview preparation, reduced to the part that decides whether it can be trusted: retrieval, grading, cost control, and the queue that keeps a multi-minute run from falling over.",
-    "url": "https://interview-research-pipeline.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "gke-realtime-relay-capacity-ts",
@@ -4537,12 +4537,12 @@
   {
     "name": "onchain-orderbook-batch-matcher",
     "tag": "A Go matching engine that behaves like a blockchain exchange module. Orders wait in a mempool.",
-    "url": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "onchain-orderbook-batch-matcher",
     "tag": "A Go order book that clears each block as one batch auction, hashes every block, and replays the log to show another node would agree, with REST, WebSocket and a Go client.",
-    "url": "https://onchain-orderbook-batch-matcher.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "security-privacy-program-cockpit",
@@ -4552,67 +4552,67 @@
   {
     "name": "exp-security-privacy-program-desk",
     "tag": "A security and privacy leader's first view of the program, on synthetic data. It ranks six systems by open exposure, shows which privacy laws apply to each, keeps a risk register with the control that closes each risk and its NIST, law, CSA CCM and ISO 27001 references, reviews an AI vendor's data-handling terms, redacts personal data from a prompt before it reaches a model, drafts a privacy impact assessment, and turns the register into an executive status update.",
-    "url": "https://exp-security-privacy-program-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "artifact-demo",
     "tag": "A verified copilot on a live schematic canvas: a synthetic sensor board is drawn as a pannable, zoomable system schematic, design-check findings pin to their parts, a proposed fix appears as a dashed ghost edit, the rules re-check the edited design, and a named reviewer approves it into a checkpoint with a diff.",
-    "url": "https://artifact-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "capix-demo",
     "tag": "Intent search over a synthetic private-company universe.",
-    "url": "https://capix-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "coinrule-demo",
     "tag": "A small trading-rule engine on paper money that makes one promise: a rule fires once, an order is placed once, and what the simulated exchange says matches what the platform recorded.",
-    "url": "https://coinrule-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "emergent-demo",
     "tag": "What a user of an agent app builder sees, and the frontend guarantees that make it safe at scale.",
-    "url": "https://emergent-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "isono-health-demo",
     "tag": "A simulation of the path a breast ultrasound scan takes from a clinic device that goes offline to a clinician's viewer: queued on the device, resumable chunked upload that is idempotent by scan id and checksum, verify, de-identify, convert, index, then a three-plane viewer, an audit log, an upload SLO and a model promotion gate.",
-    "url": "https://isono-health-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "kaipod-learning-demo",
     "tag": "A back office for a microschool founder, built the way the job description describes the work: from a customer's feedback line to a shipped feature.",
-    "url": "https://kaipod-learning-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "nest-genomics-demo",
     "tag": "A genetic test order and results desk where an order or a result is never lost or duplicated across the EHR, the lab and the patient, built on synthetic data with NestJS, GraphQL, PostgreSQL and React.",
-    "url": "https://nest-genomics-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "odeko-demo",
     "tag": "Paved road for cafe-business services: describe a service, tested code writes the repo, and a simulated console shows it surviving the morning rush.",
-    "url": "https://odeko-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "protex-ai-demo",
     "tag": "A console for the day an infrastructure team ships a release to a fleet of site edge devices plus a regional cloud: 24 invented sites in 5 regions, per-region SLO tiles, a staged rollout whose burn-rate gate halts and rolls back by itself, and an EU data-residency check.",
-    "url": "https://protex-ai-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "redbird-demo",
     "tag": "A release console for a workflow engine that ships to three places: a vendor cloud, a customer private VPC and an on-prem cluster.",
-    "url": "https://redbird-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "rulebricks-demo",
     "tag": "A decision table for a fictional retailer, Ridgeline Outfitters, that is edited, tested, backtested and published before a change goes live.",
-    "url": "https://rulebricks-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "zentail-demo",
     "tag": "One product edit fans out through a queue to four invented marketplaces, each with its own field mapping, validation rules and rate limit, while a guarded stock update keeps every channel from overselling.",
-    "url": "https://zentail-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "ehr-go-live-workbench",
@@ -4632,7 +4632,7 @@
   {
     "name": "therapy-practice-claims-desk",
     "tag": "The backend of a solo therapist's practice, on real PostgreSQL. A note is drafted from a session transcript without identifying details reaching the model, the billing code is decided from the clock, a claim is submitted exactly once even when the network loses the reply, and insurer payments are reconciled against what was billed.",
-    "url": ""
+    "url": "https://therapy-practice-claims-desk.demo.tanglement.ai"
   },
   {
     "name": "permitportal-demo",
@@ -4872,12 +4872,12 @@
   {
     "name": "ai-lifecycle-governance-desk",
     "tag": "A health plan runs several AI systems: a care management briefing, a provider support assistant, a coverage policy summarizer and others.",
-    "url": "https://ai-lifecycle-governance-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "ai-pilot-roadmap-board",
     "tag": "Departments each run their own AI pilots. This board turns them into one company roadmap: which pilots pass the approval gates, which are blocked and on what, what fits the budget, how far each is toward its success metric, and which teams need training first.",
-    "url": "https://ai-pilot-roadmap-board-demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "assistant-rollout-console",
@@ -4902,7 +4902,7 @@
   {
     "name": "background-agent-workflows",
     "tag": "Background coding agents for an engineering organisation's developer workflows. Six requests of the kinds such a platform takes all day (a chat message asking for a fix, a red CI build, a reviewer's comment, a dependency advisory, a release) each become a sandboxed agent run through five stages (triage, spec, implement, review, verify) that ends in a pull request or a stop with a reason.",
-    "url": "https://background-agent-workflows.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "claims-risk-workflow-desk",
@@ -4962,7 +4962,7 @@
   {
     "name": "cyble-demo",
     "tag": "A CTO-level exposure brief for a synthetic company (acme-demo.example). It shows how a technical leader turns external signals into a roadmap, KPIs and a board paragraph.",
-    "url": "https://cyble-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "design-diff-incident-desk",
@@ -4992,7 +4992,7 @@
   {
     "name": "equipmentshare-demo",
     "tag": "An engineering manager opens one page for four domain teams on a telematics-and-rentals platform and prepares the monthly business review: which product commitments are on track, where each team's time goes, what to change next.",
-    "url": "https://equipmentshare-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "exposure-alert-pipeline",
@@ -5027,7 +5027,7 @@
   {
     "name": "julius-demo",
     "tag": "A simulation, not real containers. Users upload a CSV, run Python and render a chart; every session is a sandbox started from a warm pool or cold-booted on a four-host fleet, reaped when idle, rate-limited per tenant, isolated by default-deny egress, and written to an append-only audit log.",
-    "url": "https://julius-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "layered-defense-rollout-desk",
@@ -5042,7 +5042,7 @@
   {
     "name": "luthor-demo",
     "tag": "A workflow demo for firms that must review marketing against policy before it goes out. It keeps the claim-by-claim reviewer and adds three things: precedent reuse, legal escalation and an exam-ready record.",
-    "url": "https://luthor-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "maritime-fleet-appsec-desk",
@@ -5057,12 +5057,12 @@
   {
     "name": "onechronos-demo",
     "tag": "A synthetic periodic-auction venue (\"Smart Market\", invented) where the thing that must not fail is the auction cycle and its cut-off.",
-    "url": "https://onechronos-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "order-erp-ledger-sync",
     "tag": "An online shop saves orders, and each one is posted to the accounting ledger, even when the accounting system fails.",
-    "url": "https://order-erp-ledger-sync.demo.tanglement.ai"
+    "url": "https://order-ledger-sync.demo.tanglement.ai"
   },
   {
     "name": "outcomes-assessment-review-agent",
@@ -5082,7 +5082,7 @@
   {
     "name": "pocketsuite-demo",
     "tag": "Deposit to payout for a solo pro, with money that never double-posts. A mobile dog groomer takes a 25% deposit at booking, a cancellation fee applies inside 24 hours, and a payout is held or released by a score you can read.",
-    "url": "https://pocketsuite-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "proxmox-ceph-capacity-rightsizing-desk",
@@ -5117,7 +5117,7 @@
   {
     "name": "shadeform-demo",
     "tag": "A GPU marketplace in miniature, built as an illustration for Shadeform's founding-engineer role.",
-    "url": "https://shadeform-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "stablecoin-supply-ledger",
@@ -5137,7 +5137,7 @@
   {
     "name": "third-chair-demo",
     "tag": "A synthetic, runnable demo of the hardest problem in a music-rights monitoring backend: pulling tens of millions of posts a month from unreliable sources, cheaply, without losing or double counting a post, then turning the unlicensed ads among them into cases and licensing revenue.",
-    "url": "https://third-chair-demo.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "tour-itinerary-sync-api",
@@ -5167,7 +5167,7 @@
   {
     "name": "vessel-ops-agent-approval-desk",
     "tag": "A C# / .NET 8 assistant for a fleet-maintenance product: it works within each person's permissions, queues every change for human approval, serves the same tools over MCP, routes models to cut token cost, and gates a release on evals and a critical-path plan (Vue 3).",
-    "url": "https://vessel-ops-agent-approval-desk-demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "fundraising-feature-design-review",
@@ -5192,7 +5192,7 @@
   {
     "name": "health-system-agent-integration-desk",
     "tag": "A working session for putting an AI agent into a health system. It reads the EHR, claims, specialty pharmacy and CRM, says why each specialty refill is stuck, and proposes fixes a named person must approve.",
-    "url": "https://health-system-agent-integration-desk.demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "member-protection-mobile-service",
@@ -5227,7 +5227,7 @@
   {
     "name": "crm-warehouse-sync-lab",
     "tag": "Sync deals from two differently shaped CRM APIs into one SQL warehouse (paging, rate limits, incremental watermarks, account matching) and query it with SQL over 300k rows.",
-    "url": "https://crm-warehouse-sync-lab-demo.tanglement.ai"
+    "url": ""
   },
   {
     "name": "driving-longtail-slice-trainer",

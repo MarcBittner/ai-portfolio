@@ -6,7 +6,7 @@ You describe an investment idea in plain words. A model turns each message into 
 
 The point of the project is the loop a person goes through with an AI when they build an index: say what you believe, see how it was turned into rules, look at what those rules would have done, change one thing, and see exactly what moved. The model helps with the conversation. It never decides who is in the index, at what weight, or what the numbers are.
 
-**Live:** https://index-methodology-chat.demo.tanglement.ai. Every company and price is invented. This is not investment advice.
+Every company and price is invented. This is not investment advice.
 
 ## Try this (about 3 minutes)
 

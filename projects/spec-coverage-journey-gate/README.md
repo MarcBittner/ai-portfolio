@@ -4,7 +4,7 @@
 
 When coding agents write the code, someone has to decide what ships. This demo takes a written task for a small driver-compliance app, lets an agent write the tests and then the code, and puts the result through a gate that no model can talk its way past.
 
-**Live:** https://spec-coverage-journey-gate.demo.tanglement.ai (invented drivers and code, no sign-in)
+Invented drivers and code, no sign-in.
 
 ## Try it (about three minutes)
 

@@ -4,8 +4,6 @@ An engineering head's hardest quarterly job is saying what fits. Sales wants a n
 
 The company is made up: a streaming data-replication platform with connector, runtime, control-plane, transform and AI teams. Nothing is real.
 
-**Live:** https://roadmap-capacity-negotiator.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. **Quarter plan.** Connectors has 70 engineer-weeks, loses 9 to sev1/sev2 bugs, 11 to on-call and 15 to a reliability hold because its error budget is at 140%. Tick **Runtime loses an engineer**: the encryption work for regulated customers now misses its week-9 deadline by one week, and the plan is flagged.

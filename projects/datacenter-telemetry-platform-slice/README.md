@@ -2,7 +2,7 @@
 
 A thin, working slice of the platform underneath a data-centre operations product: one model of how a site is built (sites, halls, racks, sensors, readings, events), served through one versioned API to several operators who must never see each other's data, fast enough for a live console, and callable by an AI assistant as a set of tools.
 
-**Live:** https://datacenter-telemetry-platform-slice.demo.tanglement.ai. All operators, sites and readings are synthetic: 3 operators, 108 sensors, about 93,000 readings over three days.
+All operators, sites and readings are synthetic: 3 operators, 108 sensors, about 93,000 readings over three days.
 
 ## Try it in three minutes
 

@@ -5,8 +5,6 @@ request, and a consumer group emails the applicant. You load-test it, see where 
 and the same load test decides whether the change is any good. Approved changes go into a tamper-evident log with the
 Helm values to apply.
 
-**Live:** https://graphql-kafka-load-review.demo.tanglement.ai
-
 ## Try it (3 minutes)
 
 1. Keep **Rate-drop email spike** selected and press **Run load test**. Latency, errors and consumer lag all breach.

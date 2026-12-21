@@ -2,7 +2,7 @@
 
 How much carried interest does each person on a fund's team get, and why? This app answers that for a small fictional fund. An AI reads the plan memo into terms, each backed by a sentence quoted from the memo. A second person approves them. Tested code, not the AI, computes the money to the cent, and every step goes on an audit log that cannot be edited.
 
-**Live:** https://carry-waterfall-engine.demo.tanglement.ai · Fictional fund, deals and team.
+Fictional fund, deals and team.
 
 ![Deal-by-deal waterfall with the clawback owed](docs/screenshot.png)
 

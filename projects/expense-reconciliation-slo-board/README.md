@@ -2,8 +2,6 @@
 
 An expense card API can answer every request and still leave the books wrong. This board treats "every card transaction reaches the ledger, at the same amount, within 15 minutes" as a service level objective with its own error budget, next to the usual availability ones. When it burns too fast it pages, a model investigates, and only a safe fix runs, after a named person approves it.
 
-**Live:** https://expense-reconciliation-slo-board.demo.tanglement.ai
-
 All services, transactions, telemetry and incidents are fictional. Every production action is simulated.
 
 ![The board paging on a reconciliation backlog](docs/screenshot.png)

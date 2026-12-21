@@ -3,8 +3,6 @@
 An agent that rewrites risky GitHub Actions workflows and Dockerfiles. A model writes the edits that need
 judgement. Plain code decides whether each edit may land.
 
-Live: https://pipeline-hardening-agent.demo.tanglement.ai
-
 ## What it shows
 
 - Outside text in a shell script, or pasted into an AI agent's instructions, gets moved into environment variables.

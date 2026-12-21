@@ -4,7 +4,7 @@ When a founder hands you a fuzzy idea and a week, the useful question at the end
 
 Two working prototypes label the same cases. A is a short hand-written keyword list, the kind written on day one. B is a classifier learned from 120 labelled examples. You choose how many cases to label, and the page shows accuracy with honest intervals, the cases where they disagree, a paired significance test, and how many cases you would need to be sure. Then you can add a third prototype, a model behind the shared free LLM gateway, and see that 12 cases is nowhere near enough to rank it.
 
-**Live:** https://prototype-ab-significance-lab.demo.tanglement.ai (synthetic messages; no real data).
+Synthetic messages; no real data.
 
 ## Try this (about 3 minutes)
 

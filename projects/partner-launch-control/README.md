@@ -2,7 +2,7 @@
 
 Take an API partner from sandbox to a go or no-go decision. A fictional business-formation platform lets partners order company filings through its API; this page shows what the team that owns that API has to be able to answer before a launch.
 
-**Live:** https://partner-launch-control.demo.tanglement.ai  (fictional partners, fictional data)
+Fictional partners, fictional data.
 
 ## Try this (about 3 minutes)
 
@@ -26,7 +26,7 @@ Pick a partner (start with Northwind Neobank) and press the six buttons in order
 ## Call it yourself
 
 ```bash
-curl -s https://partner-launch-control.demo.tanglement.ai/mcp \
+curl -s http://localhost:8080/mcp \
   -H 'Authorization: Bearer agt_test_northwind' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```

@@ -6,7 +6,7 @@
 
 A golden path for a small platform team that runs on both Google Cloud and AWS and holds sensitive support-line conversations. An engineer describes a service in plain English. The tool checks it against platform standards, writes the infrastructure code for Cloud Run and Fargate, the Datadog monitors and the deploy pipeline, and then fails any later change that would make production less safe.
 
-**Live:** https://two-cloud-golden-path.demo.tanglement.ai. All data is synthetic and nothing is ever provisioned.
+All data is synthetic and nothing is ever provisioned.
 
 ## Try it in three minutes
 

@@ -10,7 +10,7 @@ A credit and identity monitoring pipeline for one day of bureau events. Bureaus 
 
 Everything is fictional and bundled in the app. Nothing real is read or sent.
 
-**Live:** https://credit-alert-posting-desk.demo.tanglement.ai (model-written text uses the shared free gateway and is labelled with the tier that answered).
+Model-written text uses the shared free gateway and is labelled with the tier that answered.
 
 ## Try this (about three minutes)
 

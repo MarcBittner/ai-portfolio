@@ -4,7 +4,7 @@
 
 A compliance gate for AI agents and automation workflows in a consumer fintech. It reads one row per workflow and checks what a platform engineer has to get right before an agent touches customer data or money: is personal data redacted before it reaches a model, is every step written to an audit log, does the workflow pass its own evaluation suite, does a person approve each money movement, how much power does its tool server (MCP) have, and is there a runbook. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
 
-**Live:** https://agent-workflow-compliance-gate.demo.tanglement.ai. All data is synthetic.
+All data is synthetic.
 
 ## Try it in three minutes
 

@@ -2,7 +2,7 @@
 
 A design-review gate for a key-management or signing service. Give it an RFC (the prose and the design facts behind it). It runs 18 weighted checks, returns **SHIP**, **SHIP WITH CONDITIONS** or **HOLD**, lists the sign-offs the change needs, writes the questions to put to the author, and points at every sentence in the RFC that the design contradicts.
 
-**Live:** https://key-service-design-review.demo.tanglement.ai (three fictional RFCs; nothing here describes a real system).
+Three fictional RFCs; nothing here describes a real system.
 
 ## Try this (about 3 minutes)
 

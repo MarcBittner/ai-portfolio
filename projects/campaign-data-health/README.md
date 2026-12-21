@@ -2,7 +2,7 @@
 
 A client's ad spend is up a hundredfold this morning. Is that real, or did a data feed break? This app answers before the report reaches the client: it tests the data, decides whether to publish, and has a model write the explanation.
 
-**Live:** https://campaign-data-health.demo.tanglement.ai (synthetic data, fictional clients, no sign-in)
+Synthetic data, fictional clients, no sign-in.
 
 ![The held report after a unit error in the social ads feed](docs/screenshot.png)
 

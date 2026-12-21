@@ -2,7 +2,7 @@
 
 An agent that rewrites old COBOL business rules in Python, and a gate that will not take its word for it.
 
-Live: https://cobol-modernization-agent.demo.tanglement.ai (synthetic programs, no sign-in)
+Synthetic programs, no sign-in.
 
 ## What it shows
 

@@ -2,7 +2,7 @@
 
 Carries vital signs from a wounded person's wearable to a hospital record when the network is bad. Each reading is signed and linked to the one before it on the device. The device keeps alerting by itself when the link drops, queues what it captured, and sends it all when the link returns. The hub then checks every reading: a changed value, a lost stretch or a repeated batch is named, not hidden. A model writes the handoff note a receiving clinician reads, and code rejects the note if it states a number that was not measured.
 
-**Live:** https://point-of-injury-data-relay.demo.tanglement.ai (synthetic casualties only, not a medical device).
+Synthetic casualties only, not a medical device.
 
 ## Try this (about 3 minutes)
 

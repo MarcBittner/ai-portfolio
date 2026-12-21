@@ -2,7 +2,7 @@
 
 A shop's card processor starts failing at lunchtime. This shows a checkout that keeps the line moving and never charges a customer twice.
 
-**Live:** https://register-payment-outage-desk.demo.tanglement.ai (synthetic data, no sign-in)
+Synthetic data, no sign-in.
 
 ## Try it (about three minutes)
 

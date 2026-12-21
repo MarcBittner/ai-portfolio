@@ -4,8 +4,6 @@ A payment arrives and has to be approved, held or declined in milliseconds. This
 use AI there without letting it move money: rules in tested code decide, and the AI explains decisions
 and drafts new rules.
 
-**Live:** https://realtime-risk-decisioning.demo.tanglement.ai
-
 ![screenshot](docs/screenshot.png)
 
 ## Try it (about 3 minutes)

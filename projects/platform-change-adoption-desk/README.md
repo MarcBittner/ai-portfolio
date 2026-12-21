@@ -2,8 +2,6 @@
 
 A platform team rarely fails at writing a change. It stalls at getting it onto every cluster: a team still depends on the old way, another is in a freeze, a third never answers. This is a small working desk for that job, on a made-up fleet of 16 Kubernetes clusters across AWS, GCP and Azure.
 
-**Live:** https://platform-change-adoption-desk.demo.tanglement.ai
-
 ## Try it (about 3 minutes)
 
 1. Leave "Replace static cloud keys with workload identity" selected and press **Start the canary wave**, then **Run the next wave**. The health gate halts on a cluster with too many errors and holds every later wave.

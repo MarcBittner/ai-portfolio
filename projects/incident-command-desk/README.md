@@ -4,7 +4,7 @@ Running a security incident means three jobs at once: finding out what happened,
 
 The company, its logs and its incidents are invented. No action touches a real system.
 
-**Live:** https://incident-command-desk.demo.tanglement.ai (model text comes from a shared free gateway and is labelled with the tier that answered)
+Model text comes from a shared free gateway and is labelled with the tier that answered.
 
 ## Try it (about three minutes)
 

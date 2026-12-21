@@ -2,8 +2,6 @@
 
 A security and privacy leader's first view of the program, on synthetic data. It ranks six systems by open exposure, shows which privacy laws apply to each, keeps a risk register with the control that closes each risk and its NIST, law, CSA CCM and ISO 27001 references, reviews an AI vendor's data-handling terms, redacts personal data from a prompt before it reaches a model, drafts a privacy impact assessment, and turns the register into an executive status update.
 
-Live demo: https://exp-security-privacy-program-desk.demo.tanglement.ai
-
 Everything is synthetic: six fictional systems (agent onboarding, a transaction platform, an AI assistant, a call-transcription AI tool, a marketing CRM and an internal wiki) across the U.S., Canada and the EU.
 
 ## Why this fits Sr Director, IT Security and Privacy

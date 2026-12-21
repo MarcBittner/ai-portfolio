@@ -4,7 +4,7 @@
 
 An alert arrives. This does the first ten minutes of on-call work: it decides whether anyone should be woken, how bad it is, what most likely broke, and writes the hand-off.
 
-**Live:** https://cloud-run-level-one-triage.demo.tanglement.ai · the telehealth platform is fictional, all traffic is synthetic, and no command is executed.
+The telehealth platform is fictional, all traffic is synthetic, and no command is executed.
 
 ## Try it (about three minutes)
 

@@ -4,7 +4,7 @@
 
 A new video generation model is ready. Should it ship, and on which platforms? This tool runs render jobs for the new model and the current one on web, iOS, Android and a public API, then says **ship**, **hold** or **roll back** for each platform, names the team that owns the fix, drafts the update for leadership, and waits for a person to approve.
 
-**Live:** https://video-render-launch-gate.demo.tanglement.ai. All traffic is synthetic; no video is generated.
+All traffic is synthetic; no video is generated.
 
 ## Try it in three minutes
 

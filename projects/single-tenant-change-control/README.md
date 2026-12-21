@@ -2,8 +2,6 @@
 
 When every customer has their own instance, every settings change is a ticket, and one careless change can break an isolation or compliance promise. This app lets a customer admin ask in plain English, and only lets the change through if the rules allow it.
 
-Live: https://single-tenant-change-control.demo.tanglement.ai
-
 ## Try it (3 minutes)
 
 1. **Routine change** is already filled in. Press **Submit change**. You see what was understood, from which words, the exact change to the tenant model, and who must approve it. Approve it and watch the staged rollout.

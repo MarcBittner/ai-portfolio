@@ -2,8 +2,6 @@
 
 Security teams get thousands of findings. This answers three questions about each one: fix it now, can it wait, and how do you defend that choice to a board or an auditor.
 
-Live: https://exposure-decision-desk.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Open the page. The list is already ranked. Compare it with the severity column: a medium finding that was actually exploited sits above a "critical" one on an isolated machine.

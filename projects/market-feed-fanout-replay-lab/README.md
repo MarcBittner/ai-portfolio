@@ -4,7 +4,7 @@
 
 A small market-data feed service you can watch working. A synthetic exchange feed is fanned out to every connected browser over WebSockets. Each tick carries a sequence number. If a client falls behind, the server drops its oldest ticks, says exactly which sequence range was lost, and serves that range again on request. A latency panel shows delivery time per tick. On top of the feed, a model turns plain-English questions into feed queries that code checks and runs, and writes plain notes about data faults.
 
-**Live:** https://market-feed-fanout-replay-lab.demo.tanglement.ai. All prices are synthetic, for six invented symbols.
+All prices are synthetic, for six invented symbols.
 
 ## Try it in three minutes
 

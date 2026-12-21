@@ -8,8 +8,6 @@ A working version of an AI assistant for a fleet-maintenance product. Crews and 
 
 The page has a second half for the people who ship it: product and UX requests broken into estimable tickets, the critical path to a general-availability date, a "what if this ticket slips" control, and a release gate that stays closed unless the evaluation suite passes.
 
-**Live:** https://vessel-ops-agent-approval-desk-demo.tanglement.ai
-
 All data is invented. No language model is called: the planner is rule-based, and the page says so. Token counts use 4 characters per token and the prices are illustrative.
 
 ## Try this (about 3 minutes)

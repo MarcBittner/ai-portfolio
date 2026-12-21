@@ -4,7 +4,7 @@
 
 A capacity lab for a cloud of mobile devices: iOS simulators on Mac hosts, Android emulators on cloud VMs and build runners on Mac hosts. You load-test a fleet plan against four situations (a normal day, a partner launch that triples traffic, six months of growth, losing two Mac hosts), see which pool breaks first, and get a dated list of what to order and when. A language model proposes a better plan and writes a three-line memo; code grades the plan in the simulator and rejects any memo line that cites a finding or a number that does not exist.
 
-**Live:** https://device-fleet-capacity-lab.demo.tanglement.ai. The fleet, the prices and the traffic are invented; the arithmetic is real.
+The fleet, the prices and the traffic are invented; the arithmetic is real.
 
 ## Try it in three minutes
 

@@ -5,8 +5,6 @@ the start gets dropped, the same failing call repeats, a ticket carries someone 
 fixes each of those with a small, reusable [Pydantic AI capability](https://ai.pydantic.dev/capabilities/),
 and then measures whether each one earns its place.
 
-Live: https://agent-capability-harness.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. The page opens on **Migrate six configs**. Press **Run both side by side**. The bare agent overflows its

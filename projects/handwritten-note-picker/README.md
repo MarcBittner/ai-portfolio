@@ -4,7 +4,7 @@
 
 A sales team can send only so many handwritten notes. This picks the accounts where a note should add the most, writes it, checks it before it is mailed, and measures whether the letters booked more meetings.
 
-**Live:** https://handwritten-note-picker.demo.tanglement.ai · every business, person and number is made up, and nothing is mailed.
+Every business, person and number is made up, and nothing is mailed.
 
 ## Try this (about three minutes)
 

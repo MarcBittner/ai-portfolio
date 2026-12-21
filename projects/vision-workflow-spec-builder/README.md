@@ -4,7 +4,7 @@
 
 A customer says what they want to inspect and gives a handful of example parts, each with a detector score and a human label. This page turns that into a workflow: load images, run the detector, apply a threshold, send what is above it to a person, keep an audit log. A model proposes the workflow and its numbers; code recomputes the threshold and the review load from the examples. When the examples cannot support a workflow (no defects, unlabelled parts), the right output is a follow-up question, not a guess.
 
-**Live:** https://vision-workflow-spec-builder.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+All data is generated and fictional; approving simulates the change.
 
 ## Try this (about three minutes)
 

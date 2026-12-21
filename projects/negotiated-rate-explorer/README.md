@@ -4,7 +4,7 @@
 
 Hospitals and insurers publish what they have agreed to pay, but the files are huge and hard to read. This app answers the question people actually have: **what does each payer pay for the same procedure, and where?**
 
-**Live:** https://negotiated-rate-explorer.demo.tanglement.ai. All providers, payers and rates are synthetic.
+All providers, payers and rates are synthetic.
 
 ## Try it (about 3 minutes)
 

@@ -5,8 +5,6 @@ and the answer often hides a condition in a free-text note: a referral first, pr
 visit limit per year. This app runs the checks as a work queue, retries what can be retried, and hands a person only
 what needs a person, so the billing team stops re-checking by hand.
 
-**Live:** https://dental-eligibility-ops-queue.demo.tanglement.ai
-
 ## Try it (about two minutes)
 
 1. Press **Load tomorrow's appointments**. Ten checks run. Watch the retries.

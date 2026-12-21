@@ -2,7 +2,7 @@
 
 An accounts-payable check for construction pay applications. A subcontractor's monthly bill is read and checked against the budget, the approved change orders, the accounting system's ledger and the lien waiver. Code does every calculation. The model does two small jobs: it picks the budget line for a vaguely named bill line, and it writes a two-sentence summary. Both are checked.
 
-**Live:** https://pay-app-reconciliation-agent.demo.tanglement.ai (synthetic data only).
+Synthetic data only.
 
 ## Try this (about 3 minutes)
 

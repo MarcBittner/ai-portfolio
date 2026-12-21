@@ -4,7 +4,7 @@
 
 A broker emails asking for a cyber insurance quote. An agent reads it, checks it against an outside security scan, prices it through MCP tools, and writes nothing until a person approves. Every write can be rolled back.
 
-**Live:** https://cyber-quote-intake-agent.demo.tanglement.ai (all companies are invented)
+All companies are invented.
 
 ## Try it (about three minutes)
 

@@ -2,7 +2,7 @@
 
 An AI agent can write the Terraform, Helm, Istio and pipeline changes that clear a platform team's toil. The hard part is knowing when to believe it. This demo checks each change in code, lets the agent merge alone only where it has earned that, and takes the right away the first time a check fails.
 
-**Live:** https://infra-agent-trust-ledger.demo.tanglement.ai (synthetic data; nothing touches a real cloud)
+Synthetic data; nothing touches a real cloud.
 
 ## Try it (about 3 minutes)
 

@@ -2,7 +2,7 @@
 
 An online shop keeps its products in one messy spreadsheet. Shopping channels each want that data in their own shape, with their own limits, and they reject whatever does not fit. This pipeline takes the spreadsheet, checks every product against each channel's rules, fixes what code can prove, asks a model to propose the rest, and sends only the items that pass. Anything it cannot fix is held and says why.
 
-**Live:** https://product-feed-channel-pipeline.demo.tanglement.ai (synthetic data from a made-up trail-gear shop; the model is the shared free gateway and the page says which tier answered).
+Synthetic data from a made-up trail-gear shop; the model is the shared free gateway and the page says which tier answered.
 
 ## Try it in three minutes
 

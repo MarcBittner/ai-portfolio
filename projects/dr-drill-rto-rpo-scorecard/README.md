@@ -2,7 +2,7 @@
 
 Disaster-recovery automation is only worth having if every drill produces a number someone can trust. This page takes the timeline of a recurring failover drill (last good backup, outage begins, restore starts, services healthy, was the restored data validated) and scores it against the recovery targets: RTO 60 minutes, RPO 15 minutes. A model proposes the scorecard; code recomputes RTO and RPO from the timestamps, requires a validated restore, and rejects a scorecard that rounds a miss into a pass. Filing is simulated.
 
-**Live:** https://dr-drill-rto-rpo-scorecard.demo.tanglement.ai · all timelines are made up.
+All timelines are made up.
 
 ## Try this (about three minutes)
 

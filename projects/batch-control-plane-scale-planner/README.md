@@ -3,8 +3,6 @@
 A platform runs 100 million background jobs a day and expects ten times that in two years. This demo answers three
 questions about it: what breaks first, which fix is safe, and whether a five-person team can land the fix in time.
 
-Live: https://batch-control-plane-scale-planner.demo.tanglement.ai
-
 ![screenshot](docs/screenshot.png)
 
 ## Try it (about three minutes)

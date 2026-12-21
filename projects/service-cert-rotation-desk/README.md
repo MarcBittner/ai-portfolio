@@ -2,8 +2,6 @@
 
 Find the service certificates that are about to cause an outage, plan the rotation as a Git change, and prove each one with a real TLS handshake before it is applied.
 
-**Live demo:** https://service-cert-rotation-desk.demo.tanglement.ai
-
 ![The rotation desk](docs/screenshot.png)
 
 ## What it shows

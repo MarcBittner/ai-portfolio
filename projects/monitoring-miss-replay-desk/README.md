@@ -2,7 +2,7 @@
 
 Most outages that hurt are not the ones the alarms catch. This tool takes a production incident on a typical cloud API stack (gateway, containers on Fargate, an Aurora Postgres database, Lambda workers), replays it against the alarms that were in place, and shows which signals moved first with nobody watching them. A model then proposes the alarm that would have caught it, and code replays that alarm against the incident and against a quiet day before it is accepted. Accepted alarms come out as Terraform.
 
-**Live:** https://monitoring-miss-replay-desk.demo.tanglement.ai · All metrics are generated; no real system is involved.
+All metrics are generated; no real system is involved.
 
 ## Try this (about 3 minutes)
 

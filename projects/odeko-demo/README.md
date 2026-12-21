@@ -4,7 +4,7 @@ Paved road for cafe-business services: describe a service, tested code writes th
 
 Independent portfolio demo built for Odeko; not affiliated with Odeko and not their product.
 
-Live (after deploy): https://odeko-demo.demo.tanglement.ai. All data is synthetic and every run is simulated; no AWS account is used.
+All data is synthetic and every run is simulated; no AWS account is used.
 
 ## Try this
 

@@ -2,8 +2,6 @@
 
 Reads a Windows host's posture export, checks it against a 13-control security baseline mapped to SOC 2 criteria and to GDPR and CCPA references, and produces the evidence an auditor asks for: which controls hold, which do not, who owns the fix and by when (30, 90 or 180 days by severity). For each gap a language model can draft the PowerShell fix, but code vets the script before a named reviewer may approve it.
 
-Live demo: https://windows-baseline-evidence-agent.demo.tanglement.ai
-
 The hosts and data are synthetic. The baseline is a short paraphrase made for the demo, not the text of any standard, and nothing is executed on any machine: an approved script is shown as a dry run and the re-check is simulated.
 
 ## Try it (about 3 minutes)

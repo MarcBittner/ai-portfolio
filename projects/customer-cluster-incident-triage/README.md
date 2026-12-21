@@ -4,7 +4,7 @@
 
 An on-call engineer for single-tenant customer clusters gets an alert and a pile of evidence from one environment: pod states, events, node conditions, a Terraform plan. This page takes one alert at a time and produces one diagnosis: the cause, the customer environment, the severity (which depends on the customer's SLA tier), the runbook action and the signals that justify it. A model proposes the diagnosis; code re-derives every field from the evidence and rejects a proposal that disagrees. Paging is simulated.
 
-**Live:** https://customer-cluster-incident-triage.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+All data is generated and fictional; approving simulates the change.
 
 ## Try this (about three minutes)
 

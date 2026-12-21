@@ -4,7 +4,7 @@ Two systems should list the same trades. One is your own blotter; the other is a
 with different column names, `$1,234.50` prices, sales written as `(300)` and tickers in three
 spellings. This app lines them up, reports every disagreement, and keeps a record of each run.
 
-Live: https://trade-export-reconciliation-runs.demo.tanglement.ai (all data is made up)
+All data is made up.
 
 ## Try it (about 3 minutes)
 

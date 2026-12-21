@@ -2,7 +2,7 @@
 
 Pulls deals out of two CRMs that speak different dialects, lands them in one SQL warehouse, matches the accounts across both, and lets you query the result alongside 300,000 activity rows. The first screen is the sync; the second is a read-only SQL console with ready-made queries.
 
-**Live:** https://crm-warehouse-sync-lab-demo.tanglement.ai  (fictional companies and numbers)
+Fictional companies and numbers.
 
 ## Try this (about 3 minutes)
 

@@ -4,8 +4,6 @@ A customer describes how they want their orders handled, in a couple of plain se
 
 You pick a sample ask (or type your own). A model proposes workflow rules, code checks every proposed rule against the text of the ask, and the surviving rules run on eight synthetic orders. The same data is available through a real GraphQL API, where you can approve a held order.
 
-**Live:** https://headless-erp-workflow-scoper.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Open the page and pick *Wholesale credit hold and invoice sync*, then press **Scope it**. The first model call on a new ask can take up to a minute on the shared CPU model; the three sample asks are pre-cached and answer in about a second.

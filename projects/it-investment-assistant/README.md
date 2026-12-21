@@ -2,8 +2,6 @@
 
 Ask your IT estate what breaks, what to fund and what to drop, and get an answer you can check.
 
-Live: https://it-investment-assistant.demo.tanglement.ai
-
 Most mid-size organisations keep what they run in a spreadsheet and what depends on what in config files and
 people's heads. Budget meetings then argue from memory. This demo reads the exports, builds the dependency graph
 and answers from it. All data is synthetic and fictional.

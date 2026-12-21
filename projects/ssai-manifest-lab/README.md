@@ -4,8 +4,6 @@
 
 A small Go service that builds the live video playlists a streaming service hands each viewer, stitches ads into them server-side, and catches the defects that make players stall or crash. An AI step writes the on-call note; code decides the facts and checks every number and id the model quotes.
 
-Live: https://ssai-manifest-lab.demo.tanglement.ai
-
 ## Try this (about three minutes)
 
 1. **Open the page.** It starts on a clean per-session playlist. The shaded lines are a 30-second ad break stitched in between content segments, with the discontinuity and cue markers players need. Switch the device to `mobile` and the master playlist loses the 1080p rungs.

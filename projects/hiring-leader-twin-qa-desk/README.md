@@ -2,7 +2,7 @@
 
 An acceptance desk for an AI version of a hiring leader, the kind a candidate talks to before the first interview. Ask a question and two builds of the same persona answer side by side: a **guarded** build and a **naive** one that models the shortcuts a first agency delivery tends to ship. A scored eval then says which build you would accept, and what to push back on for the one you would not.
 
-**Live:** https://hiring-leader-twin-qa-desk.demo.tanglement.ai (a fictional leader at a fictional company; nothing here describes a real person).
+A fictional leader at a fictional company; nothing here describes a real person.
 
 ## Try this (about 3 minutes)
 

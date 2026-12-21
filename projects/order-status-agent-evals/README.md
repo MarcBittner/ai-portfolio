@@ -2,7 +2,7 @@
 
 A shopper at an online apparel store asks where an order is. This agent answers through two read-only tools, shows every step it took, and carries an eval score that has to be 100% before a change ships.
 
-**Live:** https://order-status-agent-evals.demo.tanglement.ai (all data is made up)
+All data is made up.
 
 ![The answer to a split order, with its trace](docs/screenshot.png)
 

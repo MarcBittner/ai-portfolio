@@ -7,8 +7,6 @@
 
 A working-session desk for putting an AI agent into a health system. The example workflow is specialty-drug refills that missed their ship date. Staff today open four systems per case: the EHR, the claims and prior-authorization system, the specialty pharmacy and the patient CRM. The agent reads all four, says why the refill is stuck, and proposes a fix. A named person in the right role has to approve every write. All data is invented.
 
-**Live:** https://health-system-agent-integration-desk.demo.tanglement.ai
-
 ## Try it in three minutes
 
 1. Read the four systems and what the agent may do in each. Three are read-only; pharmacy and CRM accept one approved write.

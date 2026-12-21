@@ -2,7 +2,7 @@
 
 A pull request reviewer that looks past the diff. It takes a Terraform plan, traces it to the IAM permissions each service actually runs with, and shows the evidence behind every finding.
 
-**Live:** https://terraform-iam-reach-review.demo.tanglement.ai. All data is fictional.
+All data is fictional.
 
 ![a three-line change that gives an internet-facing function access to customer data](docs/screenshot.png)
 

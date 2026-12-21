@@ -2,8 +2,6 @@
 
 A grid event is about to start and a command has to get from the cloud decision to a battery on a customer site, then show up as power at the meter. When it does not, the question is where it stopped and whether anyone needs to be woken up. This board follows one command hop by hop, shows the hop where it stalled, lets a model propose the response, and checks that proposal against safety rules before a runbook step exists. All sites and numbers are invented.
 
-Live: https://grid-command-path-tracer.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. The page opens on a command that never reached the site gateway, four minutes before the event. The hop is outlined in red and the current response is "wait".

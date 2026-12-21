@@ -6,7 +6,7 @@
 
 The control-plane work a GPU inference platform needs before a customer can run anything: sign the customer up, decide whether to trust the signup, give them an isolated Kubernetes tenant with a hard GPU quota, and admit the GPU hosts they bring. Each step shows its evidence and produces something you can apply.
 
-**Live:** https://inference-platform-onboarding-desk.demo.tanglement.ai. All customers and hosts are invented.
+All customers and hosts are invented.
 
 ## Try it in three minutes
 

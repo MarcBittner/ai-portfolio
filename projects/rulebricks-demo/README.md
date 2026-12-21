@@ -9,7 +9,6 @@ Independent portfolio demo built for Rulebricks; not affiliated with Rulebricks 
 
 A decision table for a fictional retailer, Ridgeline Outfitters, that is edited, tested, backtested and published before a change goes live. All orders, customers, cases and versions are synthetic.
 
-**Live (after deploy):** https://rulebricks-demo.demo.tanglement.ai
 
 ## Try this (about 3 minutes)
 

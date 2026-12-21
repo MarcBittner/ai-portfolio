@@ -3,7 +3,7 @@
 When many teams build on one API, a small edit to the contract can break callers nobody asked. This gate answers
 "what breaks, for whom, and how do we ship it anyway?" before the change merges.
 
-Live: https://api-contract-gate.demo.tanglement.ai (fictional database-service API and teams)
+Fictional database-service API and teams.
 
 ## Try it (about 3 minutes)
 

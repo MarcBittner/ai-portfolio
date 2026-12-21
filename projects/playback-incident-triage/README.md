@@ -4,8 +4,6 @@
 
 A working demo of how a video-infrastructure team finds out why playback got worse for some users. Playback events from mobile and web players go into an ingest service. Code finds which slice of the fleet is bad (platform, SDK version, CDN edge, rendition, codec, customer) and which release lines up with the start. A model then drafts the note to the customer's developer.
 
-**Live:** https://playback-incident-triage.demo.tanglement.ai
-
 All data is synthetic: 6,000 playback events over 12 hours, with three faults planted in them.
 
 ## Try this (about 3 minutes)

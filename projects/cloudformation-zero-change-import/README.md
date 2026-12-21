@@ -2,7 +2,7 @@
 
 An assistant for moving an old CloudFormation stack into Terraform without touching anything that is running. It writes the Terraform with `import` blocks, compares it with the real state of each resource, and keeps the apply locked until the plan changes nothing.
 
-**Live:** https://cloudformation-zero-change-import.demo.tanglement.ai · All data is made up (a fictional classroom-supplies fundraising site).
+All data is made up (a fictional classroom-supplies fundraising site).
 
 ## Try it (about three minutes)
 

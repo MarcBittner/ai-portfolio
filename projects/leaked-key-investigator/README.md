@@ -4,7 +4,7 @@ A cloud key leaks. This agent takes the one alert, works through the logs, and a
 
 ![The first investigator misses most of the intrusion](docs/screenshot.png)
 
-**Live:** https://leaked-key-investigator.demo.tanglement.ai · invented company, invented logs.
+Invented company, invented logs.
 
 ## Try this (about three minutes)
 

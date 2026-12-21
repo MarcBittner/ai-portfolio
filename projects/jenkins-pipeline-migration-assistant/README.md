@@ -2,7 +2,7 @@
 
 Moving a team off Jenkins is mostly a trust problem: the new pipeline has to do what the old one did, and someone has to prove it. This tool converts a declarative Jenkinsfile into pipeline YAML, then reads the YAML back on its own and lists every behaviour as **kept**, **changed**, **left for a person**, **added**, or **lost**. Anything it cannot convert becomes a step that fails on purpose, never a silent skip. It also flags security gaps and plans a migration for a whole fleet of jobs.
 
-**Live:** https://jenkins-pipeline-migration-assistant.demo.tanglement.ai (synthetic pipelines only)
+Synthetic pipelines only.
 
 ## Try this (about 3 minutes)
 

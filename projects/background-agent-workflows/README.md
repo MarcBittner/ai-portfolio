@@ -11,7 +11,7 @@ Background coding agents for an engineering organisation's developer workflows. 
 - **Reliability in a nondeterministic system:** the model proposes, code decides; risky actions wait for a person; a resumed run never repeats a side effect.
 - **Evals for quality and cost:** every run carries a cost column, and a regression suite fails the gate when a policy change makes agents less safe, the way CI stops a bad prompt change.
 
-**Live:** https://background-agent-workflows.demo.tanglement.ai · everything is synthetic, nothing touches a real repository.
+Everything is synthetic, nothing touches a real repository.
 
 ## Try this (about three minutes)
 

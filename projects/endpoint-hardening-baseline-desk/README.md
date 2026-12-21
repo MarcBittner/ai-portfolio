@@ -2,8 +2,6 @@
 
 Reads a Windows endpoint's posture export and checks it against an 18-control hardening baseline: BitLocker, Defender and EDR sensor, firewall, AppLocker application control, LAPS, SMBv1 and TLS, patch age, Intune enrolment and compliance, Entra ID join, and how long critical scanner findings stay open. For each control it shows where the fix is delivered (an Intune profile or a Group Policy setting), who owns it and the deadline by severity. For each gap a language model can draft the PowerShell fix, but code vets the script before a named reviewer may approve it.
 
-Live demo: https://endpoint-hardening-baseline-desk.demo.tanglement.ai
-
 The hosts and data are synthetic. The baseline is a short paraphrase made for the demo, not the text of any standard or vendor benchmark, and nothing is executed on any machine: an approved script is shown as a dry run and the re-check is simulated.
 
 ## Try it (about 3 minutes)

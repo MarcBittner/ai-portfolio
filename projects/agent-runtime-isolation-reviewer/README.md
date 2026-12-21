@@ -4,7 +4,7 @@
 
 A reviewer for the compute layer of a platform that hosts and deploys AI agents. It reads one row per compute pool and checks what an infrastructure engineer owns: is untrusted agent code isolated in a microVM instead of a shared-kernel container, is its network egress limited, do cold starts meet their target, does the pool run in more than one region, are image builds cached, and are deployments durable workflows that survive a crash. A language model explains each problem in plain words; it never decides whether something is a problem, and nothing changes until a person approves it.
 
-**Live:** https://agent-runtime-isolation-reviewer.demo.tanglement.ai. All data is synthetic (made-up compute pools).
+All data is synthetic (made-up compute pools).
 
 ## Try it in three minutes
 

@@ -2,7 +2,7 @@
 
 A pilot kit for an inspection-AI product sold to power utilities: size the work on the discovery call, prove the model on the customer's own labelled photos, push approved findings into their asset system, and answer the security review from facts you can cite.
 
-**Live:** https://grid-inspection-pilot-desk.demo.tanglement.ai (synthetic data, no sign-in)
+Synthetic data, no sign-in.
 
 ## Try this (about three minutes)
 

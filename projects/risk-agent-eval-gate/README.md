@@ -3,8 +3,6 @@
 A tool-calling agent that investigates fraud, AML, credit and onboarding cases, and the gate that
 stops a worse version of it from shipping. All data is made up.
 
-Live: https://risk-agent-eval-gate.demo.tanglement.ai
-
 ## What it shows
 
 - The model chooses which tool to call next. Code decides approve, review or block.

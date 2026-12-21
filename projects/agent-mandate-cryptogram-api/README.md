@@ -2,7 +2,7 @@
 
 A payment API for AI agents that buy things on a person's behalf. The person signs a mandate (which merchants, how much, for how long). The agent asks to buy; code checks the mandate; an approved purchase gets a cryptogram that works once, for that merchant and that amount, for two minutes. The agent never sees the card number.
 
-**Live:** https://agent-mandate-cryptogram-api.demo.tanglement.ai (simulated card network, test card, fictional merchants)
+Simulated card network, test card, fictional merchants.
 
 ## Try this (about three minutes)
 

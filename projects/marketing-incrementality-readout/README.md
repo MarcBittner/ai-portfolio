@@ -2,7 +2,7 @@
 
 A marketing team spends money on several channels and asks two questions: did this channel actually cause extra sales, and where should the next dollar go? Ad platforms answer the first one generously (they count buyers who would have bought anyway). This demo answers it the careful way, on synthetic data, and then has a model explain the result in plain language while code checks every number the model writes.
 
-**Live:** https://marketing-incrementality-readout.demo.tanglement.ai (synthetic data; no real customers or spend).
+Synthetic data; no real customers or spend.
 
 ## Try this (about 3 minutes)
 

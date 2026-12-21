@@ -2,7 +2,7 @@
 
 Moving a Windows platform to AWS is the easy half. The other half is being able to rebuild any server from a
 known image, keep it inside guardrails, and find out quickly why something is slower than it was before. This
-demo walks that half on made-up data. Live: https://windows-fleet-rehydrate-desk.demo.tanglement.ai
+demo walks that half on made-up data.
 
 ## Try it (about three minutes)
 

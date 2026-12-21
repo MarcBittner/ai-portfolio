@@ -4,8 +4,6 @@ A building plan has to be checked against a pile of rules before anyone may buil
 
 This demo does that check with three specialist agents running in parallel on a small invented building (one lot, one floor, seven rooms). Code does every measurement and decides every verdict. A model is allowed to do one thing: word the comment to the designer, and its sentence is thrown away if it leaves out a number or makes one up. Every finding points at the exact element on the plan. The building, the code and every number are invented.
 
-**Live:** https://permit-plan-review-agents.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Press **Run review** on Rev A. Three agents run at once and report nine problems. Click *Door clear width, D4*: the door lights up on the floor plan, with the clause it breaks and the measured and required numbers.

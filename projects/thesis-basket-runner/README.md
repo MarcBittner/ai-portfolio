@@ -6,7 +6,7 @@ You type what you believe about the world. A model turns it into a weighted bask
 
 The point of the project is the middle part: how to let a model suggest what to do with money while code decides what actually happens, and how to place orders that stay correct when a request times out, a process dies, or nobody knows whether an order went through.
 
-**Live:** https://thesis-basket-runner.demo.tanglement.ai. Every company, price and dollar is invented. This is not investment advice and nothing connects to a real broker.
+Every company, price and dollar is invented. This is not investment advice and nothing connects to a real broker.
 
 ## Try this (about 3 minutes)
 

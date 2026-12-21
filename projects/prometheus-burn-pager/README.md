@@ -2,8 +2,6 @@
 
 Decides whether an outage is worth waking someone for, helps find the cause, and only lets the matching fix run.
 
-Live: https://prometheus-burn-pager.demo.tanglement.ai
-
 The platform in the demo is made up: a service where store staff take product courses and redeem rewards. It has
 four services, including one old Java feed. All data is synthetic and every command is shown, never executed.
 

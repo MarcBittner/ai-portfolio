@@ -2,7 +2,7 @@
 
 Departments each run their own AI pilots. This board turns them into one company roadmap: which pilots pass the approval gates, which are blocked and on what, what fits the budget, how far each is toward its success metric, and which teams need training first.
 
-**Live:** https://ai-pilot-roadmap-board-demo.tanglement.ai (all data is made up: a fictional education software company).
+All data is made up: a fictional education software company.
 
 ## Try it in three minutes
 

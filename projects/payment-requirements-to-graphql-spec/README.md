@@ -2,7 +2,7 @@
 
 Paste a business requirement for a legal-payments product (client retainers held in a trust account) and get back: which trust-accounting rules the text actually states, a GraphQL schema generated from those rules, and end-to-end attack scenarios that show which dangerous behaviours the requirement leaves open.
 
-**Live:** https://payment-requirements-to-graphql-spec.demo.tanglement.ai (synthetic requirements, no real accounts or money)
+Synthetic requirements, no real accounts or money.
 
 ## Try this (about 3 minutes)
 

@@ -2,8 +2,6 @@
 
 Social posts arrive in three different shapes. This service cleans them up, stores them once, and lets an AI agent ask questions about them through an MCP endpoint, so a marketing team can ask "what is happening with this brand today?" and get an answer that is checked against the data.
 
-**Live demo:** https://social-signal-mcp.demo.tanglement.ai
-
 All data is synthetic: three fictional brands, fourteen days of posts from three fictional platforms.
 
 ## Try it (3 minutes)

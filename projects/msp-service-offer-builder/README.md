@@ -4,7 +4,7 @@ Turns a backup and restore runbook into a priced managed-service offer. Paste a 
 
 Everything is synthetic; nothing is sent anywhere.
 
-**Live:** https://msp-service-offer-builder.demo.tanglement.ai (model-written text uses the shared free gateway and is labelled with the tier that answered).
+Model-written text uses the shared free gateway and is labelled with the tier that answered.
 
 ## Try this (about three minutes)
 

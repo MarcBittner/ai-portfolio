@@ -4,7 +4,7 @@ A back-office tool for a travel agency that gets commission statements from many
 
 Here a model proposes the column mapping, code checks every part of its answer, a person can correct it, and the import reports what was accepted, what was rejected and why, and whether the supplier's total reconciles. An ops page shows what an on-call engineer would watch after shipping it.
 
-**Live:** https://travel-supplier-feed-onboarding.demo.tanglement.ai (synthetic data only; the model is the shared free gateway and the page says which tier answered, or that none did).
+Synthetic data only; the model is the shared free gateway and the page says which tier answered, or that none did.
 
 ## Try this (about three minutes)
 

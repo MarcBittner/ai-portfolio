@@ -4,7 +4,7 @@
 
 An agentic research run fills a spreadsheet: per row it finds a contact, verifies an email, enriches the company, sends outreach and charges credits. When a step times out, a worker dies or a stream drops, the cheap fix (retry) can send the email twice or charge the row twice. This page takes the run's event log and produces one recovery action: retry, mark done, refund a duplicate, fail the row or resume the stream. A model proposes; code checks the side effects and the credit ledger. Applying is simulated.
 
-**Live:** https://enrichment-run-recovery-gate.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+All data is generated and fictional; approving simulates the change.
 
 ## Try this (about three minutes)
 

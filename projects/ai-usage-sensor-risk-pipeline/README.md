@@ -2,7 +2,7 @@
 
 Employees use AI tools nobody listed: a chat site in a browser tab, a coding agent on a laptop, a notes app that syncs to a cloud model. This demo shows the back end that makes sense of it. Sensors on the endpoint report what they see; an event-driven pipeline turns each event into three things: an **inventory of AI applications** per tenant, a **risk score**, and a **real-time decision** (allow, coach or block) that follows that tenant's policy.
 
-**Live:** https://ai-usage-sensor-risk-pipeline.demo.tanglement.ai (fictional companies, apps and users; the events are synthetic).
+Fictional companies, apps and users; the events are synthetic.
 
 ## Try this (about 3 minutes)
 

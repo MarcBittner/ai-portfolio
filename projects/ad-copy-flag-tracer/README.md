@@ -6,7 +6,7 @@ and specialist agents. Every flag shows the rule and its version, the policy sec
 and the closest decision a reviewer made before. Reviewer decisions become eval cases, and a release gate blocks any
 rule change that makes one rule worse.
 
-**Live:** https://ad-copy-flag-tracer.demo.tanglement.ai (all brands, ads and rules are fictional).
+All brands, ads and rules are fictional.
 
 ![A credit card ad with four traced flags](docs/screenshot.png)
 

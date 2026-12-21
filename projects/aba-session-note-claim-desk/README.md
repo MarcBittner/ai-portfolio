@@ -4,8 +4,6 @@ After a therapy session, the technician writes a rough, timed note: "10:00-10:45
 
 This demo is that step. A model helps decide what kind of time each messy line is. Code counts every unit and checks every rule. A person confirms before anything is submitted, and submitting twice never uses the authorization twice. Children, providers, limits and rates are all invented.
 
-**Live:** https://aba-session-note-claim-desk.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Open the page, keep *Technician day, messy notes, near the limit* and press **Build claim**. Rules code three lines. Two lines are held because no known phrase matches.

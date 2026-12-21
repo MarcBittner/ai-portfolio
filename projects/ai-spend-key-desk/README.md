@@ -4,8 +4,6 @@ One desk for the person who owns IT and security at a small AI company: who hold
 
 All data is synthetic and in memory. Revocations are shown as the calls that would run; nothing is sent to any vendor.
 
-**Live:** https://ai-spend-key-desk.demo.tanglement.ai
-
 ## Try this (about three minutes)
 
 1. Press **Inside policy**. The agent reads the sentence, policy issues a scoped key with a limit and an expiry. Call the allowed model (200), then the other one (403).

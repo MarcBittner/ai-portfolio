@@ -4,7 +4,7 @@
 
 An AI sales agent for small-business lending. A business owner asks for money, the agent drafts the answer, and every claim in it (amount, price, funding speed, approval) is checked against the lender's offer sheet before a person can send it. In lending, one wrong sentence is a promise the lender cannot keep.
 
-**Live:** https://lender-outreach-claim-gate.demo.tanglement.ai · the lender and the businesses are invented, nothing is sent, nothing here is an offer of credit.
+The lender and the businesses are invented, nothing is sent, nothing here is an offer of credit.
 
 ## Try this (about three minutes)
 

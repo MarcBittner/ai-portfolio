@@ -2,7 +2,7 @@
 
 You ship a product as a container to customers who run it themselves. This app answers four questions about each update: may we publish it, can the customer trust what arrived, why did the build fail, and which old images are safe to delete.
 
-**Live:** https://signed-image-release-desk.demo.tanglement.ai (synthetic product and registry, no sign-in)
+Synthetic product and registry, no sign-in.
 
 ![A release blocked because two builds of the same source differ](docs/screenshot.png)
 

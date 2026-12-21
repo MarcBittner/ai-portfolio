@@ -2,8 +2,6 @@
 
 A browser check starts failing. Three questions follow: is it real enough to wake someone, what caused it, and what do customers get told? This app walks that path end to end, from the Playwright check to the public status page.
 
-Live: https://uptime-incident-status-page.demo.tanglement.ai
-
 All services and data are made up. Nothing outside the app is touched.
 
 ## Try it (3 minutes)

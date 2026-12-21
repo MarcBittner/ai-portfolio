@@ -2,7 +2,7 @@
 
 A planner for a long-form AI video studio: you hand it a story, a credit budget and a deadline, and it works out how to render the whole film. A language model breaks the story into shots. Code then chooses which generation model and quality tier renders each shot, prices the retries that failed renders cost, schedules the render queue, and tells you plainly when the budget or the deadline cannot be met.
 
-**Live:** https://film-render-budget-planner.demo.tanglement.ai (five invented video models with different prices, speeds, strengths and failure rates; no real renders happen).
+Five invented video models with different prices, speeds, strengths and failure rates; no real renders happen.
 
 ## Try it (about three minutes)
 

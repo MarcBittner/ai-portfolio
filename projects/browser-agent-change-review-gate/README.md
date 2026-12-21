@@ -2,7 +2,7 @@
 
 A coding agent wrote a change to a small browser-side signal-collection agent (device signals for bot and fraud detection). This page reviews it. A model proposes the review; code re-derives every finding (rule and line number) from the project's written rules and rejects a review that misses a problem, invents one or gets the verdict wrong. Sending the review is simulated.
 
-**Live:** https://browser-agent-change-review-gate.demo.tanglement.ai · all code shown is made up.
+All code shown is made up.
 
 ## Try this (about three minutes)
 

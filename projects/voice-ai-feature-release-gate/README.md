@@ -2,7 +2,7 @@
 
 A release gate for AI features built on a speech-to-text API. Before a feature ships, the gate tries three things against it: words a caller speaks that try to hijack the AI once speech-to-text turns them into transcript text (prompt injection), a check of what the AI's agent is allowed to do, and a test of whether transcript search can show one customer another customer's calls. It answers **ship**, **ship with exceptions** or **blocked**, says why, and writes the release record.
 
-**Live:** https://voice-ai-feature-release-gate.demo.tanglement.ai. All data is made up.
+All data is made up.
 
 ## Try it (about 3 minutes)
 

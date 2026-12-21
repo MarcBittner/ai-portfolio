@@ -2,8 +2,6 @@
 
 A new game server takes about ten minutes to arrive. A streamer featuring your game takes one. This demo reads the plain-English notice about tonight, forecasts concurrent players, scales the Kubernetes fleet before the rush, and reports what every 1,000 player-hours costs on AWS and on Google Cloud.
 
-Live demo: https://game-ccu-forecast-planner.demo.tanglement.ai
-
 ![Planner page](docs/screenshot.png)
 
 ## Try it (about 3 minutes)

@@ -2,8 +2,6 @@
 
 A pilot asks a question and gets the passage from the handbook, with the document, revision and page it came from. If the documents do not say, it says so instead of guessing. A model may rephrase the answer, but code checks it, and a daily token budget stops model calls before spend runs away. The aircraft (a "KT-70" turboprop) and every document are made up. **Not for flight use.**
 
-**Live:** https://flight-deck-document-assistant.demo.tanglement.ai
-
 ## Try this (about 3 minutes)
 
 1. **Ask** is open. Press **What do I do if hydraulic pressure is low?** The whole checklist comes back as written, its caution sits above the steps, and the source is cited by document, revision, page and section.

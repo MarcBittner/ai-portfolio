@@ -4,7 +4,7 @@
 
 A DevSecOps engineer receives findings from SAST, SCA, secrets and container scans on every build, and the score alone does not say what to fix first. This page ranks each finding by what matters in practice: is it exploited in the wild, is it reachable from our code, and where does the software run (our AWS account, or a customer-managed environment we cannot patch). A model proposes the priority and the fix deadline; code recomputes both and rejects a proposal that ranks by score alone. Opening tickets is simulated.
 
-**Live:** https://customer-hosted-vuln-triage.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+All data is generated and fictional; approving simulates the change.
 
 ## Try this (about three minutes)
 

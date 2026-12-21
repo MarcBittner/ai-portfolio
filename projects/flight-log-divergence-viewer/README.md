@@ -2,8 +2,6 @@
 
 After a test flight, the first question is when the aircraft stopped doing what it was told, and what happened just before. This viewer puts telemetry, operator commands, acknowledgements and faults on one timeline and marks that moment.
 
-**Live demo:** https://flight-log-divergence-viewer.demo.tanglement.ai
-
 All flights are synthetic, for a fictional long-endurance aircraft.
 
 - **Expected against measured.** The commands the operator sent are turned into the altitude, airspeed and heading the aircraft should show. The shaded band is that expectation; the black line is what was measured.

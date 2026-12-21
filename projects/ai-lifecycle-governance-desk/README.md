@@ -2,7 +2,7 @@
 
 A health plan runs several AI systems: a care management briefing, a provider support assistant, a coverage policy summarizer and others. Each one is usually governed in pieces: an intake form in one place, a review board in another, runtime monitoring somewhere else. This demo connects them into one loop: **intake and registration → automated governance gating → runtime policy checks on every request → monitoring and audit → containment**, with every decision traceable in one hash-chained log.
 
-**Live:** https://ai-lifecycle-governance-desk.demo.tanglement.ai (all plans, members and numbers are invented; text is written by a model through a shared free gateway and the page says which tier answered).
+All plans, members and numbers are invented; text is written by a model through a shared free gateway and the page says which tier answered.
 
 ## Try this (about three minutes)
 

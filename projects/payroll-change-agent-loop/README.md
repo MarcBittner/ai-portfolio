@@ -2,7 +2,7 @@
 
 A change request for a multi-country payroll service goes through an agent loop: spec, plan, execute, verify. A model drafts the rule change (a new contribution ceiling, a 13th-month pay, a new top tax bracket). Code applies the draft to a copy of the rules and runs the checks. If a check fails, the failure goes back to the model for another draft, up to three. Only a patch that passes every check reaches a person, and a person approves it.
 
-**Live:** https://payroll-change-agent-loop.demo.tanglement.ai (always on; four made-up country rule sets with illustrative rates, no sign-in).
+Four made-up country rule sets with illustrative rates, no sign-in.
 
 ## Try it in three minutes
 

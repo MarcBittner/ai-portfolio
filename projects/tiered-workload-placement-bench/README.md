@@ -5,8 +5,6 @@ behind it. The hard part is deciding where each workload lives. This demo times 
 workloads on three tiers (a row store, a columnar serving tier and a Parquet batch tier), then
 places each one by measured latency, cost and isolation instead of by vendor claims.
 
-Live: https://tiered-workload-placement-bench.demo.tanglement.ai
-
 ## Try it (about three minutes)
 
 1. Read the **Placement** table. Each row shows the tier chosen and the reason every other tier

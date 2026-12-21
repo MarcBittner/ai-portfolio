@@ -4,7 +4,7 @@ A console for the day an infrastructure team ships a release to a fleet of site 
 
 Independent portfolio demo built for Protex AI; not affiliated with Protex AI and not their product.
 
-**Live:** https://protex-ai-demo.demo.tanglement.ai (after deploy).
+After deploy.
 
 ## Try this (about 3 minutes)
 

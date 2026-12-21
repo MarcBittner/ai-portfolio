@@ -4,7 +4,7 @@
 
 A drug company will not send its compound structures to a software vendor, so the vendor's models have to run inside the company's own environment. This app is the installer for that: it checks a partner's environment, refuses to install anything that would let data out, installs, and hands the partner a signed security report that the partner can check without taking the vendor's word for it.
 
-**Live:** https://sealed-model-installer.demo.tanglement.ai. The partners are synthetic and the install is simulated.
+The partners are synthetic and the install is simulated.
 
 ## Try it in three minutes
 

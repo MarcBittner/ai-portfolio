@@ -2,7 +2,7 @@
 
 One front door for every AI agent at a company that builds software for long-term care homes. Each request is checked for who the agent is, which tools (MCP) it may use, which model may see the data those tools return (diagnoses and medication count as the most sensitive class), whether the team can pay for it, and whether the job got done. A routing change comes with a written decision record.
 
-**Live:** https://care-platform-agent-front-door.demo.tanglement.ai (a made-up care-software company, synthetic data)
+A made-up care-software company, synthetic data.
 
 ## Try this (about 3 minutes)
 

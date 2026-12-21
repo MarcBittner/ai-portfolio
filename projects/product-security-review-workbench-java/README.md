@@ -2,8 +2,6 @@
 
 Takes the three security reports one CI run produces for a product, SAST in SARIF, SCA as a CycloneDX SBOM and a secrets-scan report, and turns them into one deduplicated, risk-ranked list, a pipeline verdict, and a map to the EU Cyber Resilience Act (Annex I).
 
-Live demo: https://product-security-review-workbench-java.demo.tanglement.ai
-
 The sample is a fictional C++ edge-gateway firmware with a Java management service, scanned by two analyzers, an SBOM generator and a secrets scanner. All data is synthetic.
 
 ## Try it (about 2 minutes)

@@ -2,7 +2,7 @@
 
 A reviewer for infrastructure changes. The platform behind an AI security analyst runs model workers on two Kubernetes clusters, one on GCP and one on Azure, each with its own Pulumi stack. A change arrives as a `pulumi preview`. The reviewer reads it against the stack, the Prometheus intake numbers and the other cloud, lists what could go wrong with the evidence for each point, writes the review comment, and gates the apply.
 
-**Live:** https://pulumi-preview-risk-reviewer.demo.tanglement.ai · every stack, metric and resource is generated and fictional; nothing touches a real cloud.
+Every stack, metric and resource is generated and fictional; nothing touches a real cloud.
 
 ## Try this (about three minutes)
 

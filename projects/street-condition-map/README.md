@@ -2,7 +2,7 @@
 
 Cities now drive sensors down every street and get back thousands of detections: dumped trash, overgrown lots, abandoned cars, potholes, graffiti, blighted buildings. This is a map explorer for that kind of data. You ask a question in plain English, a model turns it into a structured map query, code checks and runs the query, and the map shows the answer as hexagon bins that open up into single detections as you zoom.
 
-**Live:** https://street-condition-map.demo.tanglement.ai (always on; a fictional city called Brightwater, 930 made-up detections from three survey passes, no sign-in).
+A fictional city called Brightwater, 930 made-up detections from three survey passes, no sign-in.
 
 ## Try it in three minutes
 
