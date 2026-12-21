@@ -921,5 +921,6 @@
  "design-doc-pr-review-desk": "https://design-doc-pr-review-desk-demo.tanglement.ai",
  "tenant-agent-harness": "https://tenant-agent-harness.demo.tanglement.ai",
  "sleep-clinic-patient-portal": "https://sleep-clinic-patient-portal-demo.tanglement.ai",
- "approval-flow-graph-bridge": "https://approval-flow-graph-bridge-demo.tanglement.dev"
+ "approval-flow-graph-bridge": "https://approval-flow-graph-bridge-demo.tanglement.dev",
+ "donation-match-desk-ts": "https://donation-match-desk-ts.demo.tanglement.ai"
 }

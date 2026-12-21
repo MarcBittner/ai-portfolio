@@ -5598,5 +5598,10 @@
     "name": "approval-flow-graph-bridge",
     "tag": "Forms, approvals and reminders on a Node.js backend that calls a Microsoft Graph style Teams and SharePoint API with scoped tokens, behind a React approvals console.",
     "url": "https://approval-flow-graph-bridge-demo.tanglement.dev"
+  },
+  {
+    "name": "donation-match-desk-ts",
+    "tag": "Surplus goods leave a brand's warehouse and have to land with a charity that can take them: the right kind of goods, close enough to arrive before they expire, with cold storage if needed, and in good standing.",
+    "url": "https://donation-match-desk-ts.demo.tanglement.ai"
   }
 ]

@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1201](https://img.shields.io/badge/projects-1201-blueviolet)](#live-demos)
+[![Projects: 1202](https://img.shields.io/badge/projects-1202-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 921 demos run as **[live demos](#live-demos)**;
@@ -174,7 +174,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1119 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1120 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1302,6 +1302,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1109 | **carrier-feed-data-platform** | Carrier eligibility and claims files arrive in different shapes. Each carrier is configuration: a data contract, tested SQL models, generated infrastructure and alert rules, with assisted file classification and failure summaries. | FastAPI · UI · LLM | [open ↗](https://carrier-feed-data-platform-demo.tanglement.dev) | [README](projects/carrier-feed-data-platform/README.md) |
 | 1110 | **sleep-clinic-patient-portal** | A small working version of a consumer telehealth product: patients keep a sleep diary and get a weekly recommendation, and a clinician sees who needs attention first. | Go · UI | [open ↗](https://sleep-clinic-patient-portal-demo.tanglement.ai) | [README](projects/sleep-clinic-patient-portal/README.md) |
 | 1111 | **approval-flow-graph-bridge** | Forms, approvals and reminders on a Node.js backend that calls a Microsoft Graph style Teams and SharePoint API with scoped tokens, behind a React approvals console. | Node.js · React · UI | [open ↗](https://approval-flow-graph-bridge-demo.tanglement.dev) | [README](projects/approval-flow-graph-bridge/README.md) |
+| 1112 | **donation-match-desk-ts** | Surplus goods leave a brand's warehouse and have to land with a charity that can take them: the right kind of goods, close enough to arrive before they expire, with cold storage if needed, and in good standing. | Python · UI · LLM | [open ↗](https://donation-match-desk-ts.demo.tanglement.ai) | [README](projects/donation-match-desk-ts/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
