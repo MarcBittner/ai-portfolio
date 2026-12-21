@@ -5283,5 +5283,10 @@
     "name": "research-index-cost-planner",
     "tag": "A research-literature index kept in a relational table and a search index: every query is planned, timed and priced across three storage strategies, bad records are quarantined at ingestion, and an index outage degrades to a labelled fallback with alerts.",
     "url": "https://research-index-cost-planner-demo.tanglement.ai"
+  },
+  {
+    "name": "turnover-task-api-flask-graphql",
+    "tag": "A task service for short-term-rental property operations: turnover cleans, inspections, repairs and guest requests served by one Flask and SQLAlchemy layer as REST and GraphQL, with a React task board and a model-assisted triage step that falls back to labelled rules.",
+    "url": "https://turnover-task-api-flask-graphql-demo.tanglement.ai"
   }
 ]
