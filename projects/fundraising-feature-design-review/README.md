@@ -2,7 +2,7 @@
 
 A recurring-gift feature for a nonprofit fundraising product, taken the way a senior engineer takes it: write the design doc, put it through architecture review, revise it, then review the first pull request in a way that teaches. The feature itself runs for real behind it.
 
-**Live demo:** LIVEURL (all data is made up)
+**Live demo:** https://fundraising-feature-design-review-demo.tanglement.ai (all data is made up)
 
 ## Try it (about 3 minutes)
 

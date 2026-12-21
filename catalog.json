@@ -5148,5 +5148,10 @@
     "name": "vessel-ops-agent-approval-desk",
     "tag": "A C# / .NET 8 assistant for a fleet-maintenance product: it works within each person's permissions, queues every change for human approval, serves the same tools over MCP, routes models to cut token cost, and gates a release on evals and a critical-path plan (Vue 3).",
     "url": "https://vessel-ops-agent-approval-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "fundraising-feature-design-review",
+    "tag": "A recurring-gift feature for a nonprofit fundraising product: the design doc through architecture review and revision, a code review that explains why, and idempotent giving that never double-charges. C#, ASP.NET Core.",
+    "url": "https://fundraising-feature-design-review-demo.tanglement.ai"
   }
 ]
