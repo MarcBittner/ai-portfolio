@@ -62,7 +62,7 @@ $("reg").onclick=async()=>{const d=await j("/api/regression");
   $("regsum").innerHTML=d.all_v2_pass?'<b class="pass">all v2 cases pass</b>':'<b class="fail">v2 has failing cases</b>';
   $("regout").innerHTML="<table><tr><th>form</th><th>matcher</th><th>expected fills</th><th>correct</th><th>wrong</th><th>result</th></tr>"+
    d.rows.map(r=>`<tr><td>${r.form}</td><td>${r.matcher}</td><td>${r.expected_fills}</td><td>${r.correct_fills}</td><td>${r.wrong_fills}</td><td class="${r.pass?"pass":"fail"}">${r.pass?"pass":"fail"}</td></tr>`).join("")+"</table>"};
-$("pipe").onclick=async()=>{const d=await j("/api/pipeline");
+$("pipe").onclick=async()=>{const d=await j("/api/pipeline",{});
   $("pipesum").textContent=`${d.in} listings in, ${d.out} unique out (${d.dropped_duplicates} duplicates dropped)`;
   $("pipeout").textContent=JSON.stringify({stage_ms:d.stage_ms,jobs:d.jobs},null,1)};
 init();

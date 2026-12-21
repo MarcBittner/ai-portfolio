@@ -9,7 +9,7 @@ Autofill breaks the moment one application form words a field differently: "Phon
 3. On **Terse labels**, "Current city" is left empty (v2 does not know that wording). Click **Run regression**: it reports a failing case.
 4. In step 2 of the page, add the rule "Current city" for `city`. The field fills, and the regression run turns green.
 5. On **Ambiguous and hidden-meaning fields**, "Company name", "Referrer name" and "Pronouns" are skipped on purpose, and an unlabelled field is filled from its `autocomplete` hint.
-6. Click **Run pipeline** for the job-feed pipeline: 12 listings from three sources become 4 after normalising and de-duplicating, with the time each stage took.
+6. Click **Run pipeline** for the job-feed pipeline: 1,200 listings (6 samples from three sources, repeated) become 4 after normalising and de-duplicating, with the time each stage took.
 7. Mark any filled field "wrong fill" to send feedback; the count shows in `/api/metrics`.
 
 ## Why it is built this way
