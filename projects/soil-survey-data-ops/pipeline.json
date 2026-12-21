@@ -1,0 +1,8 @@
+{"stages": [
+ {"name": "lint", "tool": "ruff", "gate": "no findings"},
+ {"name": "unit + API tests", "tool": "pytest", "gate": "all pass, SQL and validation paths covered"},
+ {"name": "typecheck + UI build", "tool": "tsc, vite", "gate": "strict TypeScript, bundle builds"},
+ {"name": "container build", "tool": "docker multi-stage", "gate": "non-root user, health check answers"},
+ {"name": "deploy", "tool": "one container, 128 MB cap", "gate": "GET /health 200 before traffic"},
+ {"name": "observe", "tool": "/metrics, request ids", "gate": "latency and error counters scraped"}
+]}

@@ -1,0 +1,25 @@
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#faf8f3;color:#2b2a26}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}.lede,.hint{color:#5a574d}.hint{background:#eef3e6;border-left:4px solid #6b8e3a;padding:8px 12px}
+nav{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+button{font:inherit;padding:7px 14px;border:1px solid #6b8e3a;background:#6b8e3a;color:#fff;border-radius:6px;cursor:pointer}
+button.on,button:hover{background:#3f5a1d}button:disabled{opacity:.6}
+button.chip,button.ghost{background:#fff;color:#3f5a1d}button.chip.on{background:#3f5a1d;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.grid{display:grid;grid-template-columns:minmax(260px,1fr) 1fr;gap:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+svg{width:100%;background:#fff;border-radius:6px}figcaption{font-size:13px;color:#5a574d}figure{margin:0}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3ded0;vertical-align:top}
+.kv th{width:42%;color:#5a574d;font-weight:500}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:6px}.form label{font-size:12px;color:#5a574d}
+.form input{display:block;width:100%;box-sizing:border-box;padding:5px;font:inherit}
+.ok{color:#1b5e20}.bad{color:#b71c1c}tr.bad td{color:#b71c1c}tr.warn td{color:#a15c00}
+.stats div{background:#fff;border:1px solid #e3ded0;border-radius:6px;padding:8px 14px;display:flex;flex-direction:column}
+.stats b{font-size:20px}.stats span{font-size:12px;color:#5a574d}
+.pipe{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.pipe li{background:#fff;border:1px solid #e3ded0;border-radius:6px;padding:8px;display:flex;flex-direction:column;font-size:13px}
+.pipe em{color:#5a574d}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;padding:8px}
+.log{font-size:13px}code{font-size:12px;background:#efeadd;padding:1px 4px}
+.v-block{color:#b71c1c}.v-changes-requested{color:#a15c00}.v-approve{color:#1b5e20}
+.label{font-size:12px;color:#5a574d}.explain{font-size:16px}
