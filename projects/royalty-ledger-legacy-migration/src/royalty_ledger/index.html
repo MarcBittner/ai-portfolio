@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Royalty ledger: legacy migration, exact allocation and versioned contracts</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem;color:#1b1b1b}
+h1{font-size:1.5rem}h2{font-size:1.15rem;margin:0}
+section{border:1px solid #c9c9c9;border-radius:4px;padding:1rem;margin:1rem 0}
+button{font:inherit;background:#005ea2;color:#fff;border:0;border-radius:4px;padding:.5rem 1rem;cursor:pointer;margin:.5rem .5rem .5rem 0}
+button:focus-visible{outline:3px solid #2491ff;outline-offset:2px}
+button.alt{background:#454545}
+pre{background:#f0f0f0;padding:.75rem;overflow:auto;max-height:18rem;font-size:.85rem;white-space:pre-wrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.ok{color:#216e1f;font-weight:bold}.bad{color:#b50909;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>Royalty ledger</h1>
+<p>An old royalty system holds 60 usage reports (plays of recordings on three services, July to September). A new Django service takes them over, splits each service's revenue pool among rights owners to the cent, and publishes the statement API that portals call. Walk the six steps; every button calls the live API. The data and revenue figures are generated for the demo.</p>
+
+<section aria-labelledby="s1"><h2 id="s1">1. The legacy system</h2>
+<p>Three period formats, ISRC codes with and without dashes, play counts with commas, two shards, and a payout the old system rounded one row at a time. Two rows are unreadable on purpose.</p>
+<button id="b1">Show legacy rows</button><pre id="o1" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s2"><h2 id="s2">2. Migrate into the relational model</h2>
+<p>The sync is keyed on the legacy id and compares a checksum, so running it twice changes nothing. Unreadable rows go to quarantine with the reason, not dropped and not guessed.</p>
+<button id="b2">Run sync</button><button id="b2b" class="alt">Run sync again</button><pre id="o2" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s3"><h2 id="s3">3. The old system keeps changing</h2>
+<p>During the transition both systems are live. Apply writes to the legacy side, reconcile to see the drift, then sync to close it. A purged row is reported as an orphan for a person to review; the sync never deletes.</p>
+<button id="b3a">Apply legacy writes</button><button id="b3b" class="alt">Reconcile</button><button id="b3c">Sync</button>
+<pre id="o3" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s4"><h2 id="s4">4. Allocate and compare with the old payouts</h2>
+<p>Each service's pool is split by plays, then by ownership share (some recordings have two owners), using largest-remainder rounding so the parts add back to the pool exactly. An unmatched recording goes to escrow; an owner under $1.00 is held. Running it again on the same inputs records nothing new. Parity compares each owner with the old system's row-by-row rounding.</p>
+<button id="b4a">Allocate all periods</button><button id="b4b" class="alt">Allocate again</button><button id="b4c" class="alt">Parity with legacy</button>
+<pre id="o4" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s5"><h2 id="s5">5. The same rules at volume</h2>
+<p>The allocation core runs on synthetic usage rows and checks that the cents still add up. The run time is measured on this host.</p>
+<button id="b5a">50,000 rows</button><button id="b5b" class="alt">120,000 rows</button><pre id="o5" aria-live="polite"></pre></section>
+
+<section aria-labelledby="s6"><h2 id="s6">6. Versioned contracts</h2>
+<p>The same statement line through v1 (flat, amount as text, deprecated, with a sunset header) and v2 (structured amount, rule version, staleness, cursor paging). The contract check validates live responses against the published schemas. Run steps 2 and 4 first.</p>
+<button id="b6a">Compare v1 and v2</button><button id="b6b" class="alt">Run contract check</button>
+<div class="cols"><pre id="o6a" aria-live="polite"></pre><pre id="o6b" aria-live="polite"></pre></div>
+<p><a href="/api/v1/openapi.json">v1 schema</a> · <a href="/api/v2/openapi.json">v2 schema</a></p></section>
+
+<p><button id="reset" class="alt">Reset the demo</button></p>
+<script>
+const show=(id,v)=>{document.getElementById(id).textContent=typeof v==="string"?v:JSON.stringify(v,null,2)};
+const call=async(m,u)=>{const r=await fetch(u,{method:m});return {r,j:await r.json()}};
+const on=(id,fn)=>document.getElementById(id).addEventListener("click",async()=>{try{await fn()}catch(e){show("o1","error: "+e)}});
+on("b1",async()=>show("o1",(await call("GET","/api/legacy")).j));
+const sync=async o=>show(o,(await call("POST","/api/ops/sync")).j);
+on("b2",()=>sync("o2"));on("b2b",()=>sync("o2"));
+on("b3a",async()=>show("o3",(await call("POST","/api/ops/legacy-writes")).j));
+on("b3b",async()=>show("o3",(await call("GET","/api/ops/reconcile")).j));
+on("b3c",()=>sync("o3"));
+const alloc=async()=>{const r=await call("POST","/api/ops/allocate");show("o4",r.r.ok?r.j:r.j.error.message)};
+on("b4a",alloc);on("b4b",alloc);
+on("b4c",async()=>show("o4",(await call("GET","/api/ops/parity")).j));
+const scale=n=>async()=>{show("o5","running...");show("o5",(await call("POST","/api/ops/scale?n="+n)).j)};
+on("b5a",scale(50000));on("b5b",scale(120000));
+on("b6a",async()=>{
+ const a=await call("GET","/api/v1/statements?limit=1");
+ const id=a.j.items&&a.j.items[0]?a.j.items[0].id:null;if(!id){show("o6a","Run the sync and the allocation first.");return}
+ const v1=await call("GET","/api/v1/statements/"+id);const v2=await call("GET","/api/v2/statements/"+id);
+ show("o6a","v1  Deprecation: "+v1.r.headers.get("Deprecation")+"  Sunset: "+v1.r.headers.get("Sunset")+"\n"+JSON.stringify(v1.j,null,2));
+ show("o6b","v2\n"+JSON.stringify(v2.j,null,2));
+});
+on("b6b",async()=>{const c=(await call("GET","/api/contract-check")).j;
+ show("o6a",c.checked.map(x=>(x.valid?"valid   ":"INVALID ")+x.status+"  "+x.path).join("\n"));show("o6b",c.all_valid?"all valid":c)});
+on("reset",async()=>{await call("POST","/api/ops/reset");["o1","o2","o3","o4","o5","o6a","o6b"].forEach(i=>show(i,""))});
+</script>
+</body>
+</html>
