@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Live migration regression lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:24px auto;padding:0 16px;color:#1b1f24}
+h1{margin:0 0 4px}h2{margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #ccc;padding:4px 10px;text-align:left}
+.ok{background:#e3f6e6}.bad{background:#fde3e1}button{padding:6px 12px;margin:2px;cursor:pointer}
+pre{background:#f4f5f7;padding:10px;overflow:auto}.bar{display:inline-block;height:12px;background:#456;vertical-align:middle}
+select{padding:4px}.muted{color:#566}</style></head><body>
+<h1>Live migration regression lab</h1>
+<p>Moving a running VM between hosts breaks in two ways: a rare kernel race corrupts memory, or the
+downtime tail blows the limit. This lab checks both across kernel builds. Everything here is a model
+with fixed constants, not a measurement of real hardware.</p>
+<h2 id="s1">1. Which builds corrupt memory?</h2>
+<p class="muted">Every ordering of the migration thread and the guest is run, not a random sample.</p>
+<button id="runm">Run the matrix</button><div id="matrix"></div><div id="repro"></div>
+<h2 id="s2">2. Where does the downtime tail come from?</h2>
+<p>Workload <select id="wl"></select> build <select id="bd"></select> <button id="runp">Measure 400 migrations</button></p>
+<div id="perf"></div>
+<h2 id="s3">3. Design note from the findings</h2>
+<p>Race case <select id="cs"></select> <button id="runn">Write the design note</button></p><div id="paper"></div>
+<script>
+const $=id=>document.getElementById(id);const j=u=>fetch(u).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let meta;
+(async()=>{meta=await j('/api/meta');
+ $('wl').innerHTML=meta.workloads.map(w=>`<option value="${w.id}">${esc(w.title)}</option>`).join('');
+ $('bd').innerHTML=meta.builds.map(b=>`<option value="${b.id}">${esc(b.label)} (${esc(b.dirty_tracking)})</option>`).join('');
+ $('cs').innerHTML=meta.cases.map(c=>`<option value="${c.id}">${esc(c.title)}</option>`).join('');
+ $('wl').value='db';$('bd').value='el8-4.18.0-305';})();
+$('runm').onclick=async()=>{const m=await j('/api/matrix');
+ const t=Object.fromEntries(meta.cases.map(c=>[c.id,c.title]));
+ $('matrix').innerHTML='<table id="mt"><tr><th>Build</th>'+m.cases.map(c=>`<th>${esc(t[c])}</th>`).join('')+'<th>Verdict</th></tr>'+
+ m.rows.map(r=>`<tr class="${r.pass?'ok':'bad'}"><td>${esc(r.label)}<br><small>${esc(r.build)}</small></td>`+
+  m.cases.map(c=>{const x=r.cells[c];return `<td>${x.failing} of ${x.schedules} orderings corrupt `+
+   (x.failing?`<br><button data-c="${c}" data-b="${r.build}" class="rp">show reproducer</button>`:'')+'</td>'}).join('')+
+  `<td>${r.pass?'PASS':'FAIL'}</td></tr>`).join('')+'</table>';
+ document.querySelectorAll('.rp').forEach(b=>b.onclick=async()=>{const r=await j(`/api/race/${b.dataset.c}/${b.dataset.b}`);
+  $('repro').innerHTML='<h3>Shortest failing ordering</h3><table id="rt"><tr><th>#</th><th>Actor</th><th>Step</th><th>Source page</th><th>Destination page</th><th>Dirty bit</th></tr>'+
+  r.reproducer.trace.map((s,i)=>`<tr><td>${i+1}</td><td>${s.actor}</td><td>${esc(s.step)}</td><td>${s.src}</td><td>${s.dst}</td><td>${s.dirty}</td></tr>`).join('')+
+  `</table><p>Ends with source=${r.reproducer.final.src}, destination=${r.reproducer.final.dst}: the guest resumes on stale memory.</p>`;});};
+$('runp').onclick=async()=>{const p=await j(`/api/perf/${$('wl').value}/${$('bd').value}`);const d=p.downtime_ms;
+ const bar=(o)=>Object.entries(o).map(([k,v])=>`<tr><td>${k}</td><td><span class="bar" style="width:${v*3}px"></span> ${v}%</td></tr>`).join('');
+ $('perf').innerHTML=`<p id="pf">Downtime p50 <b>${d.p50} ms</b>, p99 <b>${d.p99} ms</b>, p99.9 <b>${d.p999} ms</b> against a ${p.slo_ms} ms limit.
+ ${p.slo_miss_pct}% of runs miss it; ${p.converged_pct}% converge; median ${p.rounds_p50} pre-copy rounds; ${p.total_s_p50} s total.</p>
+ <p>Tail bottleneck: <b>${esc(p.tail_bottleneck.phase)}</b> (+${p.tail_bottleneck.lift_points} points of downtime share in the slowest 1%): ${esc(p.tail_bottleneck.path)}.</p>
+ <table><tr><th>Median half</th><th>Slowest 1%</th></tr><tr><td><table>${bar(p.median_share)}</table></td><td><table>${bar(p.tail_share)}</table></td></tr></table>`;};
+$('runn').onclick=async()=>{const p=await j(`/api/paper/${$('wl').value}/${$('bd').value}/${$('cs').value}`);
+ $('paper').innerHTML=`<h3 id="pt">${esc(p.title)}</h3>`+p.sections.map(s=>`<h4>${esc(s.heading)}</h4><p>${esc(s.body)}</p>`).join('');};
+</script></body></html>
