@@ -5253,5 +5253,10 @@
     "name": "stream-lake-ingest-quality-desk",
     "tag": "A data-platform team's daily problem in one page: events from a messaging product arrive on a partitioned stream, a consumer group lands them in a data lake, and the platform has to keep the lake correct and the lag inside its target while workers fail.",
     "url": "https://stream-lake-ingest-quality-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "telemetry-pipeline-design-review",
+    "tag": "A review desk for a multi-tenant telemetry platform that several engineering orgs change at once: options, ingest and lag targets, tenant isolation, Git delivery and AI-drafted designs are checked by code, a model explains, the architect signs off.",
+    "url": "https://telemetry-pipeline-design-review-demo.tanglement.ai"
   }
 ]

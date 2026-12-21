@@ -1028,5 +1028,6 @@
  "encoding-incident-handover-desk": "https://encoding-incident-handover-desk-demo.tanglement.ai",
  "cross-border-order-sync-dlq-desk": "https://cross-border-order-sync-dlq-desk-demo.tanglement.ai",
  "hospital-ops-assistant-workbench": "https://hospital-ops-assistant-workbench-demo.tanglement.ai",
- "stream-lake-ingest-quality-desk": "https://stream-lake-ingest-quality-desk-demo.tanglement.ai"
+ "stream-lake-ingest-quality-desk": "https://stream-lake-ingest-quality-desk-demo.tanglement.ai",
+ "telemetry-pipeline-design-review": "https://telemetry-pipeline-design-review-demo.tanglement.ai"
 }
