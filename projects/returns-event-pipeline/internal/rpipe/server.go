@@ -73,7 +73,7 @@ func (s *Server) Handler() http.Handler {
 	})
 	m.HandleFunc("GET /api/rollups", func(w http.ResponseWriter, r *http.Request) { j(w, 200, s.pipe().Rollups()) })
 	m.HandleFunc("GET /api/dead", func(w http.ResponseWriter, r *http.Request) {
-		d := s.pipe().Dead()
+		d := append([]DeadLetter{}, s.pipe().Dead()...)
 		if len(d) > 40 {
 			d = d[len(d)-40:]
 		}

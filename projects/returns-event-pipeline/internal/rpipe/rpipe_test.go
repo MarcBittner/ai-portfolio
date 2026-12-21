@@ -1,6 +1,8 @@
 package rpipe
 
 import (
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 )
@@ -87,5 +89,14 @@ func TestBench(t *testing.T) {
 	n, rate := Bench(3000)
 	if n != 3000 || rate <= 0 {
 		t.Fatal(n, rate)
+	}
+}
+
+func TestDeadListIsNeverNilJSON(t *testing.T) {
+	srv := NewServer(nil)
+	rec := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/api/dead", nil))
+	if got := strings.TrimSpace(rec.Body.String()); got != "[]" {
+		t.Fatalf("empty dead list must encode as [], got %s", got)
 	}
 }
