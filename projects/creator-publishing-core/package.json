@@ -1,0 +1,37 @@
+{
+  "name": "creator-publishing-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared core for a creator social publishing workspace: auth, permissions, plan entitlements and billing, notifications, a retrying publish pipeline, and one vertical slice from Drizzle schema and GraphQL resolvers to React 19 web and a React Native screen.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@apollo/client": "3.13.8",
+    "@apollo/server": "4.13.0",
+    "@graphql-tools/schema": "10.1.5",
+    "@radix-ui/react-switch": "1.4.6",
+    "@radix-ui/react-tabs": "1.2.6",
+    "@tailwindcss/postcss": "4.3.5",
+    "drizzle-orm": "0.45.4",
+    "graphql": "16.11.0",
+    "next": "15.5.31",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-native-web": "0.22.0",
+    "sql.js": "1.13.0",
+    "tailwindcss": "4.3.5"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "@types/sql.js": "1.4.9",
+    "typescript": "5.9.3",
+    "vitest": "2.1.8"
+  }
+}
