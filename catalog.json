@@ -5193,5 +5193,10 @@
     "name": "edge-service-core-lab",
     "tag": "Shared layer for a high-traffic API: API-key auth and IAM-style policy, a rate limit that holds across servers, a stampede-safe cache, a conformance suite any service runs, and a 99.99% error-budget view, in TypeScript.",
     "url": "https://edge-service-core-lab-demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-node-pool-drain-planner",
+    "tag": "Patching a mixed GPU fleet without downtime: which nodes can be drained together while every service keeps its PodDisruptionBudget, planned in waves with the Linux and GPU faults that trigger the work",
+    "url": "https://gpu-node-pool-drain-planner-demo.tanglement.ai"
   }
 ]
