@@ -1,0 +1,24 @@
+{
+  "name": "claims-eligibility-audit-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Eligibility and claims desk: SQL reporting with data-quality checks, an expand/contract migration with rollback, role-based PHI minimization, and a hash-chained audit trail, with a gate for agent-written SQL.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "tsc -p tsconfig.json && node --test dist/tests/"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "esbuild": "0.24.0",
+    "typescript": "^5.7.0"
+  }
+}

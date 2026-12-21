@@ -1,0 +1,32 @@
+:root { --ink:#1b2430; --mut:#5d6b7a; --line:#d8dee6; --bg:#f6f8fa; --acc:#0b6b5d; --bad:#a3262a; --warn:#8a5a00; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; color:var(--ink); background:var(--bg); }
+header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; }
+h1 { margin:0 0 2px; font-size:20px; }
+header p { margin:0; color:var(--mut); max-width:900px; }
+main { max-width:1100px; margin:0 auto; padding:16px 24px 48px; }
+.bar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin:12px 0; }
+.bar label { color:var(--mut); font-size:13px; }
+select, input, textarea, button { font:inherit; padding:6px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+button { cursor:pointer; background:var(--acc); color:#fff; border-color:var(--acc); }
+button.ghost { background:#fff; color:var(--acc); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+nav { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:14px; flex-wrap:wrap; }
+nav button { background:none; color:var(--mut); border:0; border-bottom:3px solid transparent; border-radius:0; }
+nav button.on { color:var(--ink); border-bottom-color:var(--acc); font-weight:600; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; }
+.guide { border-left:4px solid var(--acc); }
+.guide li { margin:3px 0; }
+table { width:100%; border-collapse:collapse; background:#fff; font-size:14px; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+th { color:var(--mut); font-weight:600; font-size:12px; text-transform:uppercase; }
+.bad { color:var(--bad); font-weight:600; }
+.ok { color:var(--acc); font-weight:600; }
+.warn { color:var(--warn); font-weight:600; }
+pre { background:#101820; color:#d7e3ee; padding:10px; border-radius:6px; overflow:auto; font-size:12.5px; white-space:pre-wrap; }
+textarea { width:100%; min-height:90px; font-family:ui-monospace,Menlo,monospace; font-size:13px; }
+.muted { color:var(--mut); font-size:13px; }
+.steps { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+.pill { padding:2px 8px; border-radius:99px; border:1px solid var(--line); font-size:12px; background:#fff; }
+.pill.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+.alert { border-left:4px solid var(--bad); }
