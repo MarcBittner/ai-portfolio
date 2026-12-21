@@ -113,7 +113,7 @@ def reconcile() -> dict:
                 "evidence": f"On approved leave; idle {idle} days. Not a finding: keep the seat.",
                 "action": "none", "owner": roster_owner(app),
             })
-    for app, (cat, owner, tier, price, bought, mfa) in data.APPS.items():
+    for app, (_, owner, _, _, bought, mfa) in data.APPS.items():
         n = len(seats_of(app))
         if n > bought:
             findings.append({
@@ -189,7 +189,7 @@ def summary() -> dict:
 
 def app_table() -> list[dict]:
     rows = []
-    for app, (cat, owner, tier, price, bought, mfa) in data.APPS.items():
+    for app, (cat, _, tier, price, bought, mfa) in data.APPS.items():
         n = len(seats_of(app))
         rows.append({
             "app": app, "category": cat, "tier": tier, "owner": roster_owner(app),
@@ -237,7 +237,7 @@ def hire(role: str, name: str, extra_hires: int = 0) -> dict:
 
 def forecast(new_hires: int) -> dict:
     out, delta = [], 0.0
-    for app, (cat, owner, tier, price, bought, mfa) in data.APPS.items():
+    for app, (_, _, _, price, bought, _) in data.APPS.items():
         n = len(seats_of(app))
         users_now = n
         grows = app in ("Google Workspace", "Slack", "1Password", "Jamf")
