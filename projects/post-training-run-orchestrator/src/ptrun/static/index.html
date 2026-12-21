@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post-training run orchestrator</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:16px;margin:16px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button{background:#0b5fff;color:#fff;border:0;border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+button.alt{background:#fff;color:#0b5fff;border:1px solid #0b5fff}
+select,input{font:inherit;padding:5px;border:1px solid #b8bec7;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e4e7eb;padding:4px 8px;text-align:left}
+.k{display:inline-block;margin:4px 14px 4px 0}.k b{font-size:20px;display:block}
+.note{color:#5b6573;font-size:13px}.good{color:#0a7a3b}.bad{color:#b42318}
+pre{background:#f0f2f5;padding:8px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:190px}
+svg{width:100%;height:110px;background:#fafbfc;border:1px solid #e4e7eb;border-radius:6px}
+</style></head><body><main>
+<h1>Post-training run orchestrator</h1>
+<p class="note">A simulated 16-GPU cluster running supervised fine-tuning, reinforcement learning and on-policy distillation. Stage times, faults and curves are synthetic and deterministic; the scheduling, recovery and versioning logic is real code. No GPU is used.</p>
+
+<section id="s1"><h2>1. Launch a run and find the bottleneck</h2>
+<p class="note">Reinforcement learning on 8 rollout GPUs and 8 learner GPUs. Press <b>Run synchronous</b>, then <b>Run overlapped</b> and read the comparison.</p>
+<div class="row">Mode <select id="mode"><option value="rl">RL (rollouts + reward)</option><option value="opd">On-policy distillation (rollouts + teacher)</option><option value="sft">Supervised fine-tuning</option></select>
+<button id="runsync">Run synchronous</button><button id="runover" class="alt">Run overlapped</button></div>
+<div id="r1"></div></section>
+
+<section id="s2"><h2>2. Break a worker and recover</h2>
+<p class="note">A worker dies at step 42 of 60. Run it with no checkpoints, then with a checkpoint every 10 steps. The loss curve must come out identical to a clean run.</p>
+<div class="row"><button id="crash0">Crash, no checkpoints</button><button id="crash10" class="alt">Crash, checkpoint every 10</button><button id="nan" class="alt">NaN loss, checkpoint every 10</button><button id="sweep" class="alt">Sweep checkpoint interval</button></div>
+<div id="r2"></div></section>
+
+<section id="s3"><h2>3. Tracking, versions and reproducibility</h2>
+<p class="note">Every run is stored with its config hash, dataset version and a lineage of model checkpoints. Replay re-executes a stored run and checks it matches exactly.</p>
+<div class="row"><button id="reg">Show runs and model lineage</button><button id="replay" class="alt">Replay the last run</button></div>
+<div id="r3"></div></section>
+</main>
+<script>
+const S=localStorage.ptS||(localStorage.ptS=Math.random().toString(36).slice(2));
+const $=id=>document.getElementById(id);let last=null,prev=null;
+const post=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:S,...b})});const j=await r.json();if(!r.ok)throw new Error(j.detail);return j};
+const fmt=s=>s>=120?(s/60).toFixed(1)+' min':s.toFixed(0)+' s';
+function chart(r){const v=r.series,mn=Math.min(...v),mx=Math.max(...v);const pts=v.map((y,i)=>`${i*(600/(v.length-1))},${100-(y-mn)/(mx-mn||1)*90}`).join(' ');
+return `<svg viewBox="0 0 600 105" preserveAspectRatio="none"><polyline fill="none" stroke="#0b5fff" stroke-width="2" points="${pts}"/></svg><div class="note">${r.metric_name} over ${v.length} steps (synthetic), curve hash ${r.series_hash}</div>`}
+function show(r){return `<div><span class="k"><b>${fmt(r.wall_seconds)}</b>turnaround</span><span class="k"><b>${(r.goodput_utilization*100).toFixed(0)}%</b>goodput GPU use</span><span class="k"><b>${r.recomputed_steps}</b>steps recomputed</span><span class="k"><b>${r.final_metric}</b>${r.metric_name}</span></div>
+<p><b>Bottleneck:</b> ${r.bottleneck}</p>
+<table><tr><th>Stage</th><th>Critical-path time</th></tr>${Object.entries(r.stage_seconds).map(([k,v])=>`<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('')}</table>
+${chart(r)}<details><summary>Event log (${r.events.length})</summary><pre>${r.events.map(e=>`${String(e.t).padStart(7)}s  ${e.kind.padEnd(10)} ${e.detail}`).join('\n')}</pre></details>
+<div class="note">run ${r.run_id} · dataset ${r.dataset}</div>`}
+async function go(el,cfg){try{const r=await post('/api/run',cfg);prev=last;last=r;$(el).innerHTML=show(r);return r}catch(e){$(el).innerHTML='<p class="bad">'+e.message+'</p>'}}
+async function cmp(el){if(!prev||prev.config.mode!==last.config.mode)return;const c=await fetch(`/api/compare?session=${S}&a=${prev.run_id}&b=${last.run_id}`).then(r=>r.json());
+const d=Object.keys(c.config_diff).join(', ');$(el).insertAdjacentHTML('afterbegin',`<p class="good"><b>vs previous run (${d}):</b> turnaround ${c.turnaround_change>=0?'-':'+'}${Math.abs(c.turnaround_change*100).toFixed(0)}%, goodput ${(c.goodput.a*100).toFixed(0)}% to ${(c.goodput.b*100).toFixed(0)}%, same curve: ${c.same_curve}</p>`)}
+const mode=()=>$('mode').value;
+$('runsync').onclick=async()=>{await go('r1',{mode:mode()})};
+$('runover').onclick=async()=>{await go('r1',{mode:mode(),overlap:true});await cmp('r1')};
+async function crash(cfg){const clean=await post('/api/run',{mode:'sft'});const r=await go('r2',{mode:'sft',fault_step:42,...cfg});
+$('r2').insertAdjacentHTML('afterbegin',`<p class="${r.series_hash===clean.series_hash?'good':'bad'}"><b>Recovered curve matches a fault-free run: ${r.series_hash===clean.series_hash}</b> (clean run ${fmt(clean.wall_seconds)}, this run ${fmt(r.wall_seconds)})</p>`)}
+$('crash0').onclick=()=>crash({fault:'worker_crash'});
+$('crash10').onclick=()=>crash({fault:'worker_crash',checkpoint_every:10});
+$('nan').onclick=()=>crash({fault:'nan_loss',checkpoint_every:10});
+$('sweep').onclick=async()=>{const j=await post('/api/sweep',{mode:'rl',fault:'worker_crash',fault_step:42});
+$('r2').innerHTML=`<p>Worker crash at step 42 of an RL run. Best interval: <b>every ${j.best||'never'}</b>.</p><table><tr><th>Checkpoint every</th><th>Turnaround</th><th>Steps recomputed</th><th>Goodput</th></tr>${j.rows.map(r=>`<tr><td>${r.checkpoint_every||'never'}</td><td>${fmt(r.wall_seconds)}</td><td>${r.recomputed_steps}</td><td>${(r.goodput*100).toFixed(0)}%</td></tr>`).join('')}</table>`};
+$('reg').onclick=async()=>{const [a,b]=await Promise.all([fetch('/api/runs?session='+S).then(r=>r.json()),fetch('/api/registry?session='+S).then(r=>r.json())]);
+$('r3').innerHTML=`<table><tr><th>Run</th><th>Mode</th><th>Config</th><th>Turnaround</th><th>Curve hash</th></tr>${a.runs.map(r=>`<tr><td>${r.run_id}</td><td>${r.config.mode}</td><td>overlap ${r.config.overlap}, ckpt ${r.config.checkpoint_every||'none'}, fault ${r.config.fault}</td><td>${fmt(r.wall_seconds)}</td><td>${r.series_hash}</td></tr>`).join('')||'<tr><td colspan=5>No runs yet: run something above.</td></tr>'}</table>
+<p><b>Datasets:</b> ${b.datasets.join(', ')||'none'}</p><table><tr><th>Model version</th><th>Parent</th><th>Dataset</th></tr>${b.models.slice(-12).map(m=>`<tr><td>${m.version}</td><td>${m.parent||'(root)'}</td><td>${m.dataset}</td></tr>`).join('')}</table>`};
+$('replay').onclick=async()=>{if(!last){$('r3').innerHTML='<p class="bad">Run something first.</p>';return}const j=await post('/api/replay',{run_id:last.run_id});
+$('r3').innerHTML=`<p class="${j.identical?'good':'bad'}"><b>Replay of ${j.run_id}: ${j.identical?'identical':'MISMATCH'}</b> (curve hash ${j.series_hash}, turnaround ${fmt(j.wall_seconds)})</p>`};
+</script></body></html>
