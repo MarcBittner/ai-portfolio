@@ -2400,6 +2400,22 @@ jobs:
       - run: go test -race ./...
       - run: go run ./cmd/vrec eval
 
+  returns-event-pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/returns-event-pipeline
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: projects/returns-event-pipeline/go.mod
+          cache: false
+      - run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go run ./cmd/retpipe eval
+
   swarm-media-distribution-lab:
     runs-on: ubuntu-latest
     defaults:

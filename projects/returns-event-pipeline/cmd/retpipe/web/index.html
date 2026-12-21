@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Returns event pipeline</title>
+<style>
+:root{--ink:#1c2430;--mute:#5b6675;--line:#d9dee5;--bg:#f6f7f9;--ok:#16794a;--warn:#a15c00;--bad:#b3261e;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1020px;margin:0 auto;padding:24px 16px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p.lead{color:var(--mute);margin:0 0 16px;max-width:760px}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+button{font:inherit;padding:7px 12px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}
+button.sec{background:#fff;color:var(--acc)}table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}.num{text-align:right;font-variant-numeric:tabular-nums}.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.tile{border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:110px}.tile b{display:block;font-size:20px}.tile span{color:var(--mute);font-size:12px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}code,pre,textarea{font:12.5px/1.45 ui-monospace,monospace}pre{background:#f0f2f5;padding:10px;border-radius:6px;overflow:auto;margin:6px 0}
+textarea{width:100%;height:120px;border:1px solid var(--line);border-radius:6px;padding:8px}.note{color:var(--mute);font-size:13px}
+.step{display:flex;gap:10px;align-items:baseline}.step i{font-style:normal;font-weight:700;color:var(--acc)}.msg{margin:6px 0;min-height:20px}
+</style></head><body><main>
+<h1>Returns event pipeline</h1>
+<p class="lead">Drop-off kiosks, carriers, warehouses and the refund system each report what happened to a return, and they repeat themselves, arrive late and sometimes send nonsense. This service takes those events, applies each one exactly once, rebuilds every return's status, flags the returns that have stopped moving, and rolls up the numbers an operations team asks for. All data is invented.</p>
+
+<div class="card"><h2>1. Run the feed</h2>
+<div class="note">400 returns, 12 drop-off locations, about 2,000 events with duplicates, delayed deliveries and bad events mixed in.</div>
+<button id="load">Load the feed</button><button id="again" class="sec">Send the same feed again</button><button id="reset" class="sec">Reset</button>
+<div class="msg" id="loadmsg"></div><div class="tiles" id="tiles"></div></div>
+
+<div class="card"><h2>2. Where each event went</h2>
+<div class="note">Every event gets exactly one outcome. Rejected and conflicting events are kept, with the reason, for someone to look at.</div>
+<div id="outcomes"></div><table id="dead"><thead><tr><th>Outcome</th><th>Reason</th><th>Source</th><th>Type</th><th>Return</th></tr></thead><tbody></tbody></table></div>
+
+<div class="card"><h2>3. Returns that stopped moving</h2>
+<div class="note">Four declared rules, each with a limit and a next action. Ages are measured against the feed's clock (2026-12-14 12:00 UTC).</div>
+<div id="rules"></div><table id="stuck"><thead><tr><th>Return</th><th>Location</th><th>Rule</th><th class="num">Waiting (h)</th><th class="num">Limit (h)</th><th>Do this</th></tr></thead><tbody></tbody></table>
+<div class="note" id="stuckmore"></div></div>
+
+<div class="card"><h2>4. Roll-ups</h2>
+<div class="tiles" id="e2e"></div>
+<table id="roll"><thead><tr><th>Location</th><th class="num">Drop-offs</th><th class="num">Picked up</th><th class="num">Drop to pickup p50 (h)</th><th class="num">p90 (h)</th></tr></thead><tbody></tbody></table></div>
+
+<div class="card"><h2>5. Is the state trustworthy?</h2>
+<button id="replay">Rebuild from the log in reverse order</button><button id="bench" class="sec">Measure ingest speed</button>
+<div class="msg" id="proof"></div></div>
+
+<div class="card"><h2>6. Design review</h2>
+<div class="note">The questions a design review asks about this pipeline, with the answer and where to check it.</div>
+<table id="design"><thead><tr><th>Area</th><th>Question</th><th>Answer</th><th>Evidence</th></tr></thead><tbody></tbody></table></div>
+
+<div class="card"><h2>7. Send your own events</h2>
+<div class="note">A JSON array. Try a refund from the kiosk (rejected), or the same id twice with a different time (conflict).</div>
+<textarea id="own">[{"id":"k-demo-1","source":"kiosk","return_id":"R-DEMO-1","type":"drop_off_scanned","at":"2026-12-14T09:00:00Z","location":"bar-sm-01"},
+ {"id":"k-demo-2","source":"kiosk","return_id":"R-DEMO-1","type":"refund_issued","at":"2026-12-14T09:05:00Z"}]</textarea>
+<button id="send">Send</button><span class="note">then look up </span><input id="rid" value="R-DEMO-1" size="12"><button id="look" class="sec">Look up return</button>
+<pre id="ownout">(nothing sent yet)</pre></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(p,o){const r=await fetch(p,o);return r.json()}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function oc(o){return Object.entries(o||{}).map(([k,v])=>`<span class="${k=='applied'?'ok':k=='duplicate'?'':k=='conflict'?'warn':'bad'}">${k} ${v}</span>`).join(' &middot; ')||'none yet'}
+async function refresh(){
+ const st=await api('/api/state');
+ $('tiles').innerHTML=[['Events accepted',st.events_accepted],['Returns',st.returns],['Late arrivals applied',st.late_arrivals],['Orphans (no initiation yet)',st.orphans],['Dead letters',st.dead_letters]]
+  .map(([a,b])=>`<div class="tile"><b>${b}</b><span>${a}</span></div>`).join('')+
+  '<div class="tile"><b>'+Object.entries(st.by_status||{}).map(([k,v])=>k+' '+v).join(', ')+'</b><span>status of each return</span></div>';
+ $('outcomes').innerHTML='<p>'+oc(st.outcomes)+'</p>';
+ const d=await api('/api/dead');$('dead').tBodies[0].innerHTML=d.map(x=>`<tr><td class="${x.outcome=='conflict'?'warn':'bad'}">${x.outcome}</td><td>${x.reason}</td><td>${esc(x.event.source)}</td><td>${esc(x.event.type)}</td><td>${esc(x.event.return_id)}</td></tr>`).join('');
+ const s=await api('/api/stuck');
+ $('rules').innerHTML=s.rules.map(r=>`<code>${r.name}</code>: reached ${r.after}, no ${r.missing} after ${r.limit_hours}h`).join('<br>');
+ $('stuck').tBodies[0].innerHTML=s.stuck.slice(0,15).map(x=>`<tr><td>${x.return_id}</td><td>${x.location}</td><td>${x.rule}</td><td class="num">${x.age_hours}</td><td class="num">${x.limit_hours}</td><td>${x.action}</td></tr>`).join('');
+ $('stuckmore').textContent=s.stuck.length?`${s.stuck.length} stuck in total, oldest first, showing 15.`:'Nothing stuck. Load the feed first.';
+ const r=await api('/api/rollups');
+ $('e2e').innerHTML=`<div class="tile"><b>${r.completed}</b><span>returns drop-off to refund</span></div><div class="tile"><b>${r.drop_to_refund_p50_h} h</b><span>median</span></div><div class="tile"><b>${r.drop_to_refund_p90_h} h</b><span>90th percentile</span></div>`;
+ $('roll').tBodies[0].innerHTML=(r.locations||[]).map(x=>`<tr><td>${x.location}</td><td class="num">${x.drop_offs}</td><td class="num">${x.picked_up}</td><td class="num">${x.drop_to_pickup_p50_h}</td><td class="num">${x.drop_to_pickup_p90_h}</td></tr>`).join('');
+ const g=await api('/api/design');$('design').tBodies[0].innerHTML=g.map(x=>`<tr><td>${x.area}</td><td>${x.question}</td><td>${x.answer}</td><td class="note">${esc(x.evidence)}</td></tr>`).join('');
+}
+async function feed(again){
+ const j=await api('/api/feed',{method:'POST'});const o=j.result.outcomes;
+ $('loadmsg').innerHTML=(again?'Same feed sent again: ':'Feed loaded: ')+j.result.total+' events. '+oc(o)+(again?'. <b>Nothing new was applied.</b>':'');
+ await refresh();
+}
+$('load').onclick=()=>feed(false);$('again').onclick=()=>feed(true);
+$('reset').onclick=async()=>{await api('/api/reset',{method:'POST'});$('loadmsg').textContent='Reset.';$('proof').textContent='';refresh()};
+$('replay').onclick=async()=>{const r=await api('/api/replay');$('proof').innerHTML=r.events?`Rebuilt ${r.events} events in ${r.order} order: live <code>${r.live_digest}</code>, rebuilt <code>${r.rebuilt_digest}</code> &rarr; <b class="${r.identical?'ok':'bad'}">${r.identical?'identical':'DIFFERENT'}</b>`:'Load the feed first.'};
+$('bench').onclick=async()=>{$('proof').textContent='Measuring...';const r=await api('/api/bench',{method:'POST'});$('proof').innerHTML=r.error?r.error:`Ingested ${r.events} events at ${Math.round(r.events_per_second).toLocaleString()} per second.`;refresh()};
+$('send').onclick=async()=>{let b;try{b=JSON.parse($('own').value)}catch(e){$('ownout').textContent='Not valid JSON: '+e.message;return}
+ const r=await fetch('/api/events',{method:'POST',body:JSON.stringify(b)});$('ownout').textContent=JSON.stringify(await r.json(),null,1);refresh()};
+$('look').onclick=async()=>{$('ownout').textContent=JSON.stringify(await api('/api/returns/'+encodeURIComponent($('rid').value)),null,1)};
+refresh();
+</script></body></html>

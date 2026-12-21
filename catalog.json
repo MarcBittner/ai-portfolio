@@ -5268,5 +5268,10 @@
     "name": "player-account-integration-hub",
     "tag": "Player signup routed through identity, AML, geolocation, self-exclusion and messaging services: per-service owner, contract check and latency budget, plus a ship / needs review / blocked check on stakeholder change requests.",
     "url": "https://player-account-integration-hub-demo.tanglement.ai"
+  },
+  {
+    "name": "returns-event-pipeline",
+    "tag": "Drop-off kiosks, carriers, warehouses and refunds each report pieces of a return, repeating themselves and arriving late. A Go service applies every event exactly once, rebuilds each return's status, flags returns that stopped moving and rolls up the numbers, with the PostgreSQL schema and queries beside it.",
+    "url": "https://returns-event-pipeline-demo.tanglement.ai"
   }
 ]
