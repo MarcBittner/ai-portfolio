@@ -5383,5 +5383,10 @@
     "name": "royalty-ledger-legacy-migration",
     "tag": "A Django service that takes over from an old royalty-processing system. It does the three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, split each period's revenue among rights owners with rules that add up to the cent, and publish an API contract that the portals on top of it can rely on.",
     "url": "https://royalty-ledger-legacy-migration.demo.tanglement.ai"
+  },
+  {
+    "name": "authoritative-multiplayer-sync-lab",
+    "tag": "A multiplayer backend in TypeScript on Node: an authoritative server that ticks a shared world, clients that predict and reconcile over a lossy link, delta snapshots, reconnection with state recovery, and room placement onto a fleet of dedicated servers.",
+    "url": "https://authoritative-multiplayer-sync-lab.demo.tanglement.ai"
   }
 ]

@@ -9,7 +9,7 @@
 [![Projects: 1120](https://img.shields.io/badge/projects-1120-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1073 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1074 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -171,7 +171,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1073 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1074 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1253,6 +1253,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1064 | **lab-claim-validation-desk** | A laboratory claim line is about to be submitted by an AI agent. Code checks units, fee schedule, diagnosis, prior authorization, duplicate submission and filing deadline; a model proposes the fix, a person approves, and an evaluation scores each rule. | Python · FastAPI · LLM · UI | [open ↗](https://lab-claim-validation-desk-demo.tanglement.ai) | [README](projects/lab-claim-validation-desk/README.md) |
 | 1065 | **supply-event-erp-intake** | A hospital supply room's inventory events reach the ERP exactly once, even when they arrive twice, late, out of order or half-filled, or the ERP goes down. Python, FastAPI, Pydantic. | FastAPI · UI | [open ↗](https://supply-event-erp-intake-demo.tanglement.ai) | [README](projects/supply-event-erp-intake/README.md) |
 | 1066 | **royalty-ledger-legacy-migration** | A Django service that takes over from an old royalty-processing system. It does the three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, split each period's revenue among rights owners with rules that add up to the cent, and publish an API contract that the portals on top of it can rely on. | Python · UI | [open ↗](https://royalty-ledger-legacy-migration.demo.tanglement.ai) | [README](projects/royalty-ledger-legacy-migration/README.md) |
+| 1067 | **authoritative-multiplayer-sync-lab** | A multiplayer backend in TypeScript on Node: an authoritative server that ticks a shared world, clients that predict and reconcile over a lossy link, delta snapshots, reconnection with state recovery, and room placement onto a fleet of dedicated servers. | Python · UI | [open ↗](https://authoritative-multiplayer-sync-lab.demo.tanglement.ai) | [README](projects/authoritative-multiplayer-sync-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
