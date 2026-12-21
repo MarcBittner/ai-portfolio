@@ -5183,5 +5183,10 @@
     "name": "wellness-launch-decision-desk",
     "tag": "Feature ideas for a self-care and game app get an A/B read-out, a ship, iterate or hold verdict from stated rules (significant lift, enough users, opt-out guardrail, user feedback) and a launch checklist that gates a staged flag rollout.",
     "url": "https://wellness-launch-decision-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "full-duplex-turn-taking-lab",
+    "tag": "A streaming turn detector and barge-in handler for live voice calls: when the agent may start talking, when it must stop, scored per situation against labelled calls and gated like a model release.",
+    "url": "https://full-duplex-turn-taking-lab-demo.tanglement.ai"
   }
 ]
