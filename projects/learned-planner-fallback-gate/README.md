@@ -2,7 +2,7 @@
 
 A robot cell plans a two-leg path from one corner of a work area to the other, around four obstacles. A classical planner checks 441 candidate via-points and always finds the shortest safe path, but it is slow. A small neural network looks at the scene and proposes a via-point, then a 25-check local search repairs it. That is fast, but it sometimes fails. A second model predicts, before the cell commits, whether the learned plan will be collision-free. Its confidence is calibrated, and it decides when the cell falls back to the classical planner.
 
-**Live:** https://learned-planner-fallback-gate.demo.tanglement.ai. The data is simulated fleet logs.
+**Live:** https://learned-planner-fallback-gate-demo.tanglement.dev. The data is simulated fleet logs.
 
 ## Try it in three minutes
 
