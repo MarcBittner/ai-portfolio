@@ -5658,5 +5658,10 @@
     "name": "request-desk-component-kit",
     "tag": "A work-request desk: a Node.js REST API with signed-token roles and safe retries, and a front end made only of a reusable web-component kit that Angular, React and Vue can use.",
     "url": "https://request-desk-component-kit-demo.tanglement.dev"
+  },
+  {
+    "name": "trader-payout-release-incident-desk",
+    "tag": "The operating side of a payments back end for funded traders: how a new build reaches payouts without hurting them, what pages someone, and how the incident is closed.",
+    "url": "https://trader-payout-release-incident-desk.demo.tanglement.ai"
   }
 ]
