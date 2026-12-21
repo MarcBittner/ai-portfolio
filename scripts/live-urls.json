@@ -1063,5 +1063,6 @@
  "cross-border-payout-ledger-sandbox": "https://cross-border-payout-ledger-sandbox-demo.tanglement.ai",
  "device-identity-edge-lab": "https://device-identity-edge-lab-demo.tanglement.ai",
  "identity-access-posture-review": "https://identity-access-posture-review-demo.tanglement.ai",
- "lab-notebook-record-api": "https://lab-notebook-record-api-demo.tanglement.ai"
+ "lab-notebook-record-api": "https://lab-notebook-record-api-demo.tanglement.ai",
+ "storefront-graphql-slo-lab": "https://storefront-graphql-slo-lab-demo.tanglement.ai"
 }
