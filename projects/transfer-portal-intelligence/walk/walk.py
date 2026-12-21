@@ -1,6 +1,7 @@
 import sys, os, re, time
 from playwright.sync_api import sync_playwright
 U = sys.argv[1].rstrip('/'); O = sys.argv[2]; PAGES = sys.argv[3].split(',') if len(sys.argv) > 3 else ['search', 'feed', 'review', 'lists']
+IP = sys.argv[4] if len(sys.argv) > 4 else ''
 os.makedirs(O, exist_ok=True)
 errs = []; bad = []
 def hook(pg):
@@ -9,7 +10,7 @@ def hook(pg):
     pg.on('response', lambda r: bad.append(f'{r.status} {r.url}') if r.status >= 400 and 'favicon' not in r.url else None)
 def body(g): return g.inner_text('main')
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(args=[f'--host-resolver-rules=MAP {U.split("//")[1]} {IP}'] if IP else [])
     c = b.new_context(viewport={'width': 1280, 'height': 900}); g = c.new_page(); hook(g)
     t = time.time(); g.goto(U + '/', wait_until='load'); print('first screen ms', int((time.time() - t) * 1000))
     print('title', g.title()); print('footer', g.inner_text('footer')[:60].replace('\n', ' '))
