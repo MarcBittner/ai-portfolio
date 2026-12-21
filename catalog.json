@@ -5153,5 +5153,10 @@
     "name": "fundraising-feature-design-review",
     "tag": "A recurring-gift feature for a nonprofit fundraising product: the design doc through architecture review and revision, a code review that explains why, and idempotent giving that never double-charges. C#, ASP.NET Core.",
     "url": "https://fundraising-feature-design-review-demo.tanglement.ai"
+  },
+  {
+    "name": "shop-outreach-agent-desk",
+    "tag": "Outreach for HVAC, plumbing and electrical shops: a texting agent that books jobs and hands off to a person, a who-to-contact list that explains every row, and a cleaner for messy customer exports.",
+    "url": "https://shop-outreach-agent-desk-demo.tanglement.ai"
   }
 ]
