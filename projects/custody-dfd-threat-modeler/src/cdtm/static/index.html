@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custody data-flow threat modeler</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1b2430;background:#f6f7f9}
+header{background:#14213d;color:#fff;padding:18px 28px}
+header h1{margin:0 0 4px;font-size:21px}header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:18px 28px 60px}
+h2{font-size:16px;margin:26px 0 8px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+button{font:inherit;padding:6px 12px;border:1px solid #14213d;background:#fff;border-radius:6px;cursor:pointer}
+button.primary{background:#14213d;color:#fff}button:hover{filter:brightness(.95)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff3;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#5b6675}
+select{font:inherit;padding:2px 4px}
+.zone{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:#e8ecf3}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.Critical{background:#b00020}.High{background:#d9480f}.Medium{background:#b08900}.Low{background:#5b6675}
+.v-HOLD{background:#b00020}.v-SHIP{background:#2b8a3e}.v-SHIP\ WITH\ CONDITIONS{background:#b08900}
+.big{font-size:26px;font-weight:700}.row{display:flex;gap:14px;flex-wrap:wrap}.row>.card{flex:1;min-width:200px}
+.muted{color:#5b6675;font-size:13px}.ok{color:#2b8a3e}.mit td{opacity:.55}
+.diff{background:#fff8e1;border:1px solid #f0d98a;border-radius:6px;padding:6px 10px;margin:8px 0}
+</style></head><body>
+<header><h1>Custody data-flow threat modeler</h1>
+<p>Draw how a Bitcoin custody backend moves data, and get the threat model, the risk and a ship / hold call for the design. Change one control and watch the exposure move. Synthetic systems; no real keys, chain or funds.</p></header>
+<main>
+<div class="card"><b>Try this:</b> 1) press <i>Withdrawal path v1</i>: HOLD, with critical threats at the signer and the builder-to-signer flow. 2) Press <i>Apply</i> on the top suggested change and read the exposure drop. 3) Press <i>Withdrawal path v2</i>: only the ledger restore gap is left. 4) Press <i>Lightning hot wallet add-on</i>, then change <i>keys_in_hsm</i> on the node yourself.</div>
+<div id="samples" class="row" style="margin-bottom:10px"></div>
+<div id="out"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let schema,design,baseline,last;
+async function j(url,body){const r=await fetch(url,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{});if(!r.ok)throw new Error(await r.text());return r}
+async function init(){
+  schema=await (await j("/api/schema")).json();
+  const list=await (await j("/api/samples")).json();
+  $("#samples").innerHTML=list.map(s=>`<div class="card"><b>${esc(s.name)}</b><div class="muted">${esc(s.summary)}</div><p><button data-k="${s.key}" class="primary">Load</button></p></div>`).join("");
+  document.querySelectorAll("#samples button").forEach(b=>b.onclick=()=>load(b.dataset.k));
+}
+async function load(k){design=await (await j("/api/samples/"+k)).json();baseline=JSON.parse(JSON.stringify(design));await run();}
+function sel(kind,id,field,val,opts){return `<select data-kind="${kind}" data-id="${esc(id)}" data-f="${field}">`+opts.map(o=>`<option ${String(o)===String(val)?"selected":""}>${esc(o)}</option>`).join("")+`</select>`}
+function editor(){
+  const cf=["authn","audit","validates_input","priv","encrypt","restore_tested","keys_in_hsm","policy_checks","quorum"];
+  const ff=["transport","signed","authz","ratelimit"];
+  let h=`<h2>Components (${design.components.length}) and flows (${design.flows.length}) &mdash; ${esc(design.name)}</h2><div class="card"><div style="overflow:auto"><table><tr><th>component</th><th>kind</th><th>zone</th>`+cf.map(f=>`<th>${f}</th>`).join("")+`</tr>`;
+  for(const c of design.components){
+    const show=f=>c.kind==="signer"||!["keys_in_hsm","policy_checks","quorum"].includes(f);
+    h+=`<tr><td>${esc(c.name)}</td><td>${c.kind}</td><td><span class="zone">${c.zone}</span></td>`+cf.map(f=>`<td>${show(f)?sel("component",c.id,f,c[f],schema.component_fields[f]):""}</td>`).join("")+`</tr>`}
+  h+=`</table></div><div style="overflow:auto;margin-top:12px"><table><tr><th>flow</th><th>from &rarr; to</th><th>data</th>`+ff.map(f=>`<th>${f}</th>`).join("")+`</tr>`;
+  const nm=Object.fromEntries(design.components.map(c=>[c.id,c.name]));
+  for(const f of design.flows)h+=`<tr><td>${esc(f.label)}</td><td>${esc(nm[f.src])} &rarr; ${esc(nm[f.dst])}</td><td>${f.data}</td>`+ff.map(k=>`<td>${sel("flow",f.id,k,f[k],schema.flow_fields[k])}</td>`).join("")+`</tr>`;
+  return h+`</table></div></div>`;
+}
+function parse(v){return v==="true"?true:v==="false"?false:/^\d+$/.test(v)?Number(v):v}
+async function run(){
+  last=await (await j("/api/analyze",{design})).json();
+  const cmp=await (await j("/api/compare",{before:baseline,after:design})).json();
+  const r=last,br=r.by_rating;
+  let h=editor();
+  h+=`<h2>Result</h2><div class="row"><div class="card"><div class="muted">Verdict</div><span class="pill v-${r.verdict.call}" style="font-size:16px">${r.verdict.call}</span><div class="muted">${esc(r.verdict.why)}</div></div>
+  <div class="card"><div class="muted">Open exposure</div><div class="big">${r.exposure}</div><div class="muted">${r.open} open, ${r.mitigated} mitigated</div></div>
+  <div class="card"><div class="muted">Open by rating</div>${["Critical","High","Medium","Low"].map(k=>`<span class="pill ${k}">${k} ${br[k]}</span> `).join("")}</div>
+  <div class="card"><div class="muted">Open by STRIDE</div>${Object.entries(r.by_stride).map(([k,v])=>`${k} <b>${v}</b>`).join(" · ")}</div></div>`;
+  if(cmp.closed.length||cmp.introduced.length)h+=`<div class="diff">Since you loaded it: exposure ${cmp.before.exposure} &rarr; <b>${cmp.after.exposure}</b>; ${cmp.closed.length} threat(s) closed, ${cmp.introduced.length} introduced; verdict ${cmp.before.verdict} &rarr; <b>${cmp.after.verdict}</b>.</div>`;
+  h+=`<h2>Biggest wins (apply one and the model is re-run)</h2><div class="card"><table><tr><th>change</th><th>removes exposure</th><th>addresses</th><th></th></tr>`;
+  r.next_changes.forEach((c,i)=>{h+=`<tr><td>${esc(c.label)}</td><td><b>${c.removes}</b></td><td>${esc(c.addresses)}</td><td><button data-i="${i}">Apply</button></td></tr>`});
+  if(!r.next_changes.length)h+=`<tr><td colspan="4" class="ok">Nothing open that a single change would fix.</td></tr>`;
+  h+=`</table></div><h2>Threat register</h2><div class="card"><p><button id="csv">Download CSV</button> <button id="md">Design review note</button></p><div style="overflow:auto"><table><tr><th>id</th><th>element</th><th>STRIDE</th><th>threat</th><th>L&times;I</th><th>rating</th><th>control</th><th>refs</th><th>due</th></tr>`;
+  for(const f of r.findings)h+=`<tr class="${f.status==="open"?"":"mit"}"><td>${f.id}</td><td>${esc(f.element_name)}</td><td>${f.stride_name}</td><td>${esc(f.title)}</td><td>${f.likelihood}&times;${f.impact}=${f.score}</td><td>${f.status==="open"?`<span class="pill ${f.rating}">${f.rating}</span>`:`<span class="ok">mitigated</span>`}</td><td>${esc(f.control)}</td><td>${esc(f.references)}</td><td>${f.status==="open"?f.due_days+" d":""}</td></tr>`;
+  h+=`</table></div></div><div id="note"></div>`;
+  $("#out").innerHTML=h;
+  document.querySelectorAll("select").forEach(s=>s.onchange=async()=>{const items=s.dataset.kind==="flow"?design.flows:design.components;items.find(x=>x.id===s.dataset.id)[s.dataset.f]=parse(s.value);await run()});
+  document.querySelectorAll("[data-i]").forEach(b=>b.onclick=async()=>{const o=await (await j("/api/apply",{design,change:r.next_changes[b.dataset.i].change})).json();design=o.design;await run()});
+  $("#csv").onclick=async()=>{const t=await (await j("/api/register.csv",{design})).text();const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="threat-register.csv";a.click()};
+  $("#md").onclick=async()=>{$("#note").innerHTML=`<h2>Design review note</h2><div class="card"><pre style="white-space:pre-wrap;margin:0">${esc(await (await j("/api/review.md",{design})).text())}</pre></div>`};
+}
+init();
+</script></body></html>
