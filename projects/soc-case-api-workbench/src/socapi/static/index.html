@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analyst feedback to a shipped API change</title>
+<style>
+:root{--bg:#0e1116;--panel:#171c24;--line:#2a3240;--ink:#e6e9ef;--dim:#98a2b3;--bad:#ff7a7a;--good:#6fd49a;--warn:#f2c265;--acc:#7fb2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+header{padding:16px 22px;border-bottom:1px solid var(--line)}h1{font-size:20px;margin:0 0 4px}h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+header p{margin:0;color:var(--dim);max-width:900px}
+nav{display:flex;gap:6px;padding:12px 22px 0;flex-wrap:wrap}main{padding:12px 22px 40px;max-width:1100px}
+button{background:#202836;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer;font:inherit}
+button:hover{border-color:var(--acc)}button.on{border-color:var(--acc);background:#1d2a40}button.main{background:#24477a;border-color:var(--acc)}button:disabled{opacity:.55;cursor:wait}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.dim{color:var(--dim)}.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+pre{background:#0b0e13;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:340px;font-size:12px;margin:6px 0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 8px;font-size:12px;margin-right:4px}
+.big{font-size:20px;font-weight:700}select,input{background:#0b0e13;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+</style>
+</head>
+<body>
+<header><h1>Analyst feedback to a shipped API change</h1>
+<p>One small security-operations product, followed from the analyst's complaint to a safe change: read the feedback and rank it, call the tenant-scoped API that implements it, check an API change for breakage, and review a code change with checks the model cannot overrule. Walk the four steps in order.</p></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sid=sessionStorage.getItem('sid');if(!sid){sid=Math.random().toString(36).slice(2);sessionStorage.setItem('sid',sid)}
+async function api(path,body,h){const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-session':sid,...(h||{})},body:body===undefined?undefined:JSON.stringify(body)});
+ const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j=t}return {status:r.status,body:j}}
+const TABS=['1 · Read the feedback','2 · Call the API','3 · Check an API change','4 · Review a code change'];
+let tab=0,meta=null,notes=null,picked=null,log=[];
+function nav(){$('#nav').innerHTML=TABS.map((t,i)=>`<button class="${i===tab?'on':''}" data-tab="${i}">${t}</button>`).join('')}
+function tierLine(t,m){return t==='none'||t==='error'||!t?'No model answered; the keyword reader and the code did everything.':`Model tier: ${esc(t)}${m?' · '+esc(m):''}`}
+async function show(){nav();const m=$('#main');
+ if(tab===0){m.innerHTML=`<div class="box"><p>Eight customer notes. A model labels each one; a keyword reader labels it too, and a disagreement is marked. Code ranks the themes by customers affected, and the model never changes the ranking.</p><button class="main" id="read">Read the notes</button><div id="out"></div></div>`}
+ if(tab===1){m.innerHTML=`<div class="box"><p>The feature from step 1, as the API that ships it. Every call below is a real request to this server's <code>/api/v1</code>. Tenant comes from the <code>X-Tenant</code> header.</p><div id="calls"></div><p class="dim">The full contract is at <a style="color:var(--acc)" href="/docs">/docs</a>.</p><div id="out"></div></div>`;calls()}
+ if(tab===2){m.innerHTML=`<div class="box"><p>Propose a change to the API's published schemas. Code compares it with the current contract and lists which clients would break. There is no model in this step.</p>${meta.changes.map(c=>`<button data-change="${c.id}" style="margin:0 6px 6px 0">${esc(c.title)}</button>`).join('')}<div id="out"></div></div>`}
+ if(tab===3){m.innerHTML=`<div class="box"><p>Pick a code change. Four checks run over the diff; the merge gate is decided by them. A model writes the review comment, and its comment is thrown away unless it cites exactly the failing checks and does not call a failing change good.</p>${meta.reviews.map(c=>`<button data-review="${c.id}" style="margin:0 6px 6px 0">${esc(c.title)}</button>`).join('')}<div id="out"></div></div>`}}
+const CALLS=[
+ ['List Harbor Bank open alerts, 3 at a time','GET','/api/v1/alerts?status=open&limit=3','harbor-bank'],
+ ['Ask Harbor Bank for a Lumen Health alert','GET','/api/v1/alerts/AL-111','harbor-bank'],
+ ['Close the repeated port scans as one group','POST','/api/v1/alerts/bulk-close','harbor-bank',{dedup_key:'harbor-bank:dk-scan',reason:'guest wifi scanner'}],
+ ['Send the same group close again','POST','/api/v1/alerts/bulk-close','harbor-bank',{dedup_key:'harbor-bank:dk-scan',reason:'guest wifi scanner'}],
+ ['Close the same group as the other customer','POST','/api/v1/alerts/bulk-close','lumen-health',{dedup_key:'harbor-bank:dk-scan',reason:'try it'},'k-other'],
+ ['Open a case on an alert','POST','/api/v1/cases','harbor-bank',{alert_id:'AL-101',title:'Travel sign-ins for the CFO'}]];
+function calls(){$('#calls').innerHTML=CALLS.map((c,i)=>`<button data-call="${i}" style="margin:0 6px 6px 0">${esc(c[0])}</button>`).join('')+'<div id="log"></div>';drawLog()}
+function drawLog(){const l=$('#log');if(l)l.innerHTML=log.map(e=>`<div class="box"><b>${e.method} ${esc(e.path)}</b> <span class="tag">tenant: ${e.tenant}</span><span class="tag ${e.status<300?'good':'bad'}">${e.status}</span>${e.note?`<span class="dim"> ${esc(e.note)}</span>`:''}<pre>${esc(JSON.stringify(e.body,null,1))}</pre></div>`).join('')}
+const NOTE={1:'Tenant isolation: another tenant\'s alert is a 404, not a 403, so its existence is not revealed.',2:'The first call closes the group.',3:'Same Idempotency-Key: the first result is returned, nothing closes twice.',4:'A different tenant cannot touch these alerts: nothing matches.'};
+document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t)return;
+ if(t.dataset.tab!==undefined){tab=+t.dataset.tab;return show()}
+ t.disabled=true;
+ try{
+ if(t.id==='read'){$('#out').innerHTML='<p class="dim">Reading…</p>';const r=(await api('/api/feedback/read',{})).body;notes=r;
+  $('#out').innerHTML=`<p class="dim">${tierLine(r.tier,r.model_name)}</p><table><tr><th>Note</th><th>Customer</th><th>Model</th><th>Keywords</th></tr>${r.rows.map(x=>`<tr><td>${x.id} ${esc(x.text)}</td><td>${esc(x.customer)}</td><td>${esc(x.model||'—')}</td><td>${esc(x.keyword)}${x.disagree?' <span class="warn">differs</span>':''}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:12px">Ranking (customers × weight, computed by code)</h3><table>${r.ranking.map(x=>`<tr><td><b>${esc(x.title)}</b><br><span class="dim">${x.notes.join(', ')||'no notes'} · ${x.customers.length} customer(s)</span></td><td class="big">${x.score}</td><td>${x.score?`<button class="main" data-brief="${x.theme}">Write the feature brief</button>`:''}</td></tr>`).join('')}</table><div id="brief"></div>`}
+ if(t.dataset.brief){$('#brief').innerHTML='<p class="dim">Writing…</p>';const b=(await api('/api/feedback/brief',{theme:t.dataset.brief})).body;
+  $('#brief').innerHTML=`<div class="box"><h3>Feature brief</h3><p><b>${esc(b.theme)}</b></p><p>${esc(b.why)} <span class="dim">(written by ${esc(b.why_by)}; the counts are code's)</span></p><p>Proposed endpoint: <code>${esc(b.endpoint)}</code></p><p>Screen: ${esc(b.screen)}</p><ul>${b.criteria.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="dim">Step 2 shows the first one built.</p></div>`}
+ if(t.dataset.call!==undefined){const c=CALLS[+t.dataset.call];const h={'x-tenant':c[3]};if(c[1]==='POST')h['idempotency-key']=c[5]||'k-'+c[3];
+  const r=await api(c[2],c[1]==='POST'?c[4]:undefined,h);log.unshift({method:c[1],path:c[2],tenant:c[3],status:r.status,body:r.body,note:NOTE[+t.dataset.call]||''});drawLog()}
+ if(t.dataset.change){const r=(await api('/api/contract/check',{id:t.dataset.change})).body;
+  $('#out').innerHTML=`<div class="box"><div class="big ${r.breaking?'bad':'good'}">${r.breaking?'Breaking':'Safe'}</div><p>${esc(r.verdict)}</p><table>${r.findings.map(f=>`<tr><td>${esc(f.model)}.${esc(f.field)}</td><td class="${f.kind==='breaking'?'bad':'good'}">${f.kind}</td><td>${esc(f.why)}</td></tr>`).join('')}</table>${r.affected.length?`<p>Clients that break: ${r.affected.map(a=>`<span class="tag">${esc(a)}</span>`).join('')}</p>`:''}</div>`}
+ if(t.dataset.review){$('#out').innerHTML='<p class="dim">Running checks…</p>';const r=(await api('/api/review',{id:t.dataset.review})).body;
+  $('#out').innerHTML=`<div class="box"><div class="big ${r.gate==='BLOCKED'?'bad':'good'}">Merge gate: ${esc(r.gate)}</div><pre>${esc(r.diff)}</pre><table>${r.checks.map(c=>`<tr><td><b>${c.id}</b></td><td>${esc(c.rule)}</td><td class="${c.ok?'good':'bad'}">${c.ok?'pass':'FAIL'}${c.offending.length?'<br><span class="dim">'+c.offending.map(esc).join('<br>')+'</span>':''}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:12px">Review comment · by ${esc(r.comment_by)}</h3><p>${esc(r.comment)}</p><p class="dim">${r.model_comment_rejected?'The model\'s comment was rejected by the checker, so the code wrote this one. ':''}${tierLine(r.tier)}</p></div>`}
+ }finally{t.disabled=false}});
+(async()=>{meta=(await api('/api/meta')).body;show()})();
+</script>
+</body>
+</html>
