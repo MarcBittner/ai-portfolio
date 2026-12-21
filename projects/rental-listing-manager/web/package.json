@@ -1,0 +1,13 @@
+{
+  "name": "rental-listing-manager-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild main.tsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dist/app.js && cp index.html app.css dist/"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": {
+    "@types/react": "^18.3.12", "@types/react-dom": "^18.3.1", "esbuild": "^0.24.0", "typescript": "^5.7.2"
+  }
+}
