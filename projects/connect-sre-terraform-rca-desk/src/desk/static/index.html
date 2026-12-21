@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact-center SRE desk: Terraform, RCA, DR</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1b1f24}h1{font-size:22px}h2{font-size:17px;margin-top:28px}
+button{margin:2px 4px 2px 0;padding:6px 10px;border:1px solid #888;border-radius:6px;background:#f4f6f8;cursor:pointer}button:hover{background:#e3e8ee}
+.card{border:1px solid #ccd;border-radius:8px;padding:12px;margin-top:10px;background:#fafbfc}.block,.fail{color:#b00020;font-weight:600}.review{color:#9a6700;font-weight:600}.apply,.pass{color:#1a7f37;font-weight:600}
+code{background:#eef;padding:1px 4px;border-radius:4px;font-size:13px}table{border-collapse:collapse}td,th{border:1px solid #ccd;padding:3px 8px;text-align:left}</style></head><body>
+<h1>Contact-center SRE desk</h1>
+<p>Runs on an AWS estate for Amazon Connect: review a Terraform plan before apply, get the read-only AWS CLI checks for each changed resource, find the change behind an incident (RCA), and score a disaster-recovery drill against RTO 60 / RPO 15 minutes. All data is synthetic. Nothing here touches AWS.</p>
+<h2>1. Terraform plan review</h2><div id="plans"></div><div id="plan-out"></div>
+<h2>2. Incident RCA</h2><div id="incidents"></div><div id="rca-out"></div>
+<h2>3. Disaster-recovery drill</h2><div id="drills"></div><div id="dr-out"></div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function j(u){return (await fetch(u)).json()}
+function btns(el,list,fn){$(el).innerHTML=list.map(x=>`<button data-id="${x.id}">${esc(x.title)}</button>`).join('');$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.id))}
+(async()=>{const c=await j('/api/catalog');
+btns('plans',c.plans,async id=>{const r=await j('/api/plan/'+id);
+$('plan-out').innerHTML=`<div class="card"><b>${esc(r.title)}</b> &rarr; <span class="${r.verdict}" id="plan-verdict">${r.verdict.toUpperCase()}</span><p>${esc(r.next)}</p>
+<table><tr><th>Resource</th><th>Action</th></tr>${r.changes.map(x=>`<tr><td><code>${esc(x.address)}</code></td><td>${esc(x.actions.join('+'))}</td></tr>`).join('')}</table>
+${r.findings.map(f=>`<p><span class="${f.severity}">${f.severity}</span> <code>${esc(f.address)}</code> ${esc(f.rule)}: ${esc(f.why)}</p>`).join('')||'<p>No findings.</p>'}
+<p><b>Read-only checks to run first</b></p>${r.cli_checks.map(k=>`<div><code>${esc(k.command)}</code></div>`).join('')}</div>`});
+btns('incidents',c.incidents,async id=>{const r=await j('/api/rca/'+id);
+$('rca-out').innerHTML=`<div class="card"><b>${esc(r.title)}</b><p id="rca-statement">${esc(r.statement)}</p>
+<p>${esc(r.metric)}: ${r.series.map(s=>s[0]+'='+s[1]).join(', ')} (baseline ${r.baseline}, drop ${r.drop_percent}%)${r.mttr_minutes!=null?`, time to recover ${r.mttr_minutes} min`:''}</p>
+<table><tr><th>Time</th><th>Event</th><th>Detail</th></tr>${r.timeline.map(t=>`<tr><td>${t[0]}</td><td>${esc(t[1])}</td><td>${esc(t[2])}</td></tr>`).join('')}</table>
+${r.actions.length?'<p><b>Follow-ups</b></p><ul>'+r.actions.map(a=>`<li>${esc(a)}</li>`).join('')+'</ul>':''}</div>`});
+btns('drills',c.drills,async id=>{const r=await j('/api/dr/'+id);
+$('dr-out').innerHTML=`<div class="card"><b>${esc(r.title)}</b> &rarr; <span class="${r.verdict}" id="dr-verdict">${r.verdict.toUpperCase()}</span>
+<p>RTO ${r.rto_minutes} min (target ${r.targets.rto}), RPO ${r.rpo_minutes} min (target ${r.targets.rpo})</p>
+<table>${r.checks.map(k=>`<tr><td>${esc(k.name)}</td><td>${esc(k.value)}</td><td class="${k.ok?'pass':'fail'}">${k.ok?'ok':'miss'}</td></tr>`).join('')}</table>
+${r.follow_ups.map(a=>`<p>&bull; ${esc(a)}</p>`).join('')}</div>`})})();
+</script></body></html>
