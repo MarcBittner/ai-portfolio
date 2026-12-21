@@ -2,7 +2,7 @@
 
 When an insurer pays a claim that someone else caused, it can ask the at-fault party's insurer to pay it back. That is subrogation. This workbench shows how a small engineering team can find the paid claims worth chasing, explain why, draft the demand with AI that is checked against the case file, and process the "claim paid" events behind it with queues and serverless functions.
 
-**Live demo:** https://subrogation-recovery-workbench-demo.tanglement.ai
+**Live demo:** https://subrogation-recovery-workbench.demo.tanglement.ai
 
 ## Try it (about 3 minutes)
 
