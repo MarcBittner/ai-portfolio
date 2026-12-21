@@ -10,8 +10,9 @@ const INDEX = readFileSync(join(__dirname, "static", "index.html"), "utf8");
 const log = new EvidenceLog();
 
 const send = (res: ServerResponse, code: number, body: unknown, type = "application/json") => {
-  res.writeHead(code, { "content-type": type, "cache-control": "no-store" });
-  res.end(type === "application/json" ? JSON.stringify(body) : String(body));
+  const payload = Buffer.from(type === "application/json" ? JSON.stringify(body) : String(body));
+  res.writeHead(code, { "content-type": type, "cache-control": "no-store", "content-length": payload.length });
+  res.end(payload);
 };
 
 function readBody(req: IncomingMessage): Promise<unknown> {
