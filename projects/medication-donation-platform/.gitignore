@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+web/node_modules/
+web/dist/
+web/dist-test/
+src/medication_donation/static/app.js

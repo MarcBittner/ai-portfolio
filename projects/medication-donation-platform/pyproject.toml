@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "medication-donation-platform"
+version = "0.1.0"
+description = "Medication donation platform for health systems: structured intake instead of email, 50-state compliance rules, expiration tracking across thousands of SKUs, pharmacist recertification, and PHI-safe partner integrations on Django, PostgreSQL and React"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["django>=5.1,<5.3", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6", "psycopg[binary]>=3.2"]
+postgres = ["psycopg[binary]>=3.2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/medication_donation"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+DJANGO_SETTINGS_MODULE = "medication_donation.settings"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

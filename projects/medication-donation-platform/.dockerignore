@@ -1,0 +1,9 @@
+.venv
+web/node_modules
+web/dist
+web/dist-test
+tests
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
