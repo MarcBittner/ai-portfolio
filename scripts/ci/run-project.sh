@@ -74,7 +74,7 @@ ci_ruby() { # ci_ruby [command], in the ruby image named by .ruby-version (defau
   image="ruby:$v"
   if [ -f db/structure.sql ]; then
     image="projects-ci-ruby-pg:$v"
-    printf 'FROM ruby:%s\nRUN apt-get update -qq && apt-get install -y -qq --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*\n' "$v" | docker build -q -t "$image" - >/dev/null
+    printf 'FROM ruby:%s\nRUN if grep -q bullseye /etc/os-release; then printf "deb http://archive.debian.org/debian bullseye main\\n" >/etc/apt/sources.list; fi; apt-get -o Acquire::Check-Valid-Until=false update -qq && apt-get install -y -qq --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*\n' "$v" | docker build -q -t "$image" - >/dev/null
   fi
   if [ -x bin/rails ]; then default="bin/rails test"; fi
   docker run --rm --label "$label" --network host --user "$(id -u):$(id -g)" \
