@@ -1273,6 +1273,23 @@ jobs:
       - run: bundle exec rails test
       - run: bundle exec rails db:schema:load eval
 
+  delivery-lead-estimate-review-desk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/delivery-lead-estimate-review-desk
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: projects/delivery-lead-estimate-review-desk
+      - run: bundle exec rails test
+      - run: bundle exec rails eval
+
   rails-kube-cutover-desk:
     runs-on: ubuntu-latest
     defaults:

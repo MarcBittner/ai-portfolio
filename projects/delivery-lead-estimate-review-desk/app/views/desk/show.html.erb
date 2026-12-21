@@ -1,0 +1,57 @@
+<header id="top"><h1>Delivery lead desk</h1>
+<p>You lead a project with a project manager and a team of five at different skill levels, and sales wants a number for the next one. Three jobs, three steps: even out the team's week so the client milestones hold, give an estimate you can defend with a stated confidence, and review the pull requests where a coding assistant wrote the first draft. Synthetic project and people.</p></header>
+<main>
+<div class="card" id="team"><h2>1 · Is the week deliverable for this team?</h2>
+  <p class="dim">Planned hours are the task's base hours times the owner's speed (junior 1.6, mid 1.25, senior 1.0 for developers). Capacity is focus hours per week.</p>
+  <div class="row"><%= link_to "1 · Rebalance the week", root_path(step: "rebalance", anchor: "team"), class: "btn" %><%= link_to "Reset", root_path(anchor: "team"), class: "btn alt" %></div>
+  <% rows = @rebalanced ? @rebalanced[:loads] : @team %>
+  <table><tr><th>Person</th><th>Level</th><th>Load</th><th>Tasks</th></tr>
+  <% rows.each do |l| %>
+    <tr><td><%= l[:name] %> <span class="dim">(<%= l[:role] %>)</span></td><td><%= l[:level] %></td>
+    <td><span class="bar"><i class="<%= 'over' if l[:over] %>" style="width:<%= [l[:pct], 100].min %>%"></i></span>
+      <%= tag.span("#{l[:hours]} of #{l[:capacity]} h (#{l[:pct]}%)", class: l[:over] ? "bad" : "ok") %></td>
+    <td><%= l[:tasks].map { |t| "#{t[:id]} #{t[:title]}#{' [client milestone]' if t[:milestone]}" }.join(", ") %></td></tr>
+  <% end %></table>
+  <% if @rebalanced %>
+    <div class="result"><b>Moves:</b> <%= @rebalanced[:moves].empty? ? "none possible" : "" %>
+      <% @rebalanced[:moves].each do |m| %><div><%= m %></div><% end %>
+      <% @rebalanced[:pairings].each do |m| %><div class="warn">Pair: <%= m %></div><% end %>
+      <% @rebalanced[:unresolved].each do |m| %><div class="bad">Open: <%= m %></div><% end %></div>
+  <% else %>
+    <% Planner.pairings(Planner::TASKS).each do |m| %><div class="warn">Pair: <%= m %></div><% end %>
+  <% end %></div>
+
+<div class="card" id="estimate"><h2>2 · Quote the next engagement</h2>
+  <p class="dim">Each item has a best, likely and worst case in person-days. The total is shown at 50% and 80% confidence against a <%= Rom::BUDGET_DAYS %>-day budget and <%= Rom::WEEKS_AVAILABLE %> weeks at <%= Rom::VELOCITY.to_i %> person-days a week. Untick an item to see the effect.</p>
+  <%= form_with url: root_path, method: :get, local: true do %>
+    <table><tr><th></th><th>Item</th><th>Best / likely / worst</th><th>Open question</th></tr>
+    <% Rom::ITEMS.each do |i| %>
+      <tr><td><%= check_box_tag "items[]", i[:id], @included.include?(i[:id]), id: "item_#{i[:id]}" %></td><td><%= i[:title] %> <%= tag.span("must have", class: "dim") if i[:must] %></td>
+      <td><%= i[:o] %> / <%= i[:m] %> / <%= i[:p] %></td><td class="dim"><%= i[:note] %></td></tr>
+    <% end %></table>
+    <div class="row"><button type="submit">2 · Recompute estimate</button></div>
+  <% end %>
+  <div class="result" id="rom-result">
+    <b>50% confidence: <%= @rom[:p50] %> days (<%= @rom[:weeks50] %> weeks). 80% confidence: <%= @rom[:p80] %> days (<%= @rom[:weeks80] %> weeks).</b>
+    Budget <%= @rom[:budget] %> days.
+    <div><%= tag.span(@rom[:verdict], class: @rom[:verdict] == "defensible" ? "ok" : "bad") %></div>
+    <% if @rom[:cut] %><div class="warn">To fit at 80%: <%= @rom[:cut][:drop].empty? ? "no optional item left to drop" : "drop " + @rom[:cut][:drop].join(", ") %><%= @rom[:cut][:fits] ? "." : ", and it still does not fit: renegotiate the must-haves." %></div><% end %>
+    <% @rom[:unknowns].each do |u| %><div class="dim">Assumption to confirm: <%= u %></div><% end %></div></div>
+
+<div class="card" id="review"><h2>3 · Review the AI-assisted pull requests</h2>
+  <p class="dim">Code finds the problems (tests, size, secrets, dependencies, sensitive areas, undisclosed AI use). A model only words the mentoring note, and the page falls back to the rule-written note if it leaves a finding out.</p>
+  <table><tr><th>PR</th><th>Author</th><th>AI-assisted</th><th>Files</th><th></th></tr>
+  <% @prs.each do |p| %>
+    <tr><td><%= p[:id] %> <%= p[:title] %></td><td><%= p[:author] %></td><td><%= p[:ai] ? (p[:disclosed] ? "yes, disclosed" : "yes, not disclosed") : "no" %></td>
+    <td class="dim"><%= p[:files].map { |f| f[:path] }.join(", ") %></td>
+    <td><%= button_to "Review #{p[:id]}", review_path(p[:id]), class: "alt" %></td></tr>
+  <% end %></table>
+  <% if @reviewed %>
+    <div class="result" id="review-result"><b><%= @reviewed["id"] %> <%= @reviewed["title"] %>:</b> <%= tag.span(@reviewed["verdict"], class: @reviewed["verdict"] == "Ready to merge" ? "ok" : "bad") %>
+      <% @reviewed["found"].each do |f| %><div class="warn">Finding: <%= f %></div><% end %>
+      <div><b>Note for the author</b> <span class="dim">(<%= @reviewed["source"] %>)</span>: <%= @reviewed["note"] %></div></div>
+  <% end %></div>
+
+<div class="card dim"><h2>Labelled checks, run on every load</h2>
+  <% @evals.each do |r| %><div><%= r[:kind] %>: <%= r[:passed] %>/<%= r[:total] %></div><% end %></div>
+</main>
