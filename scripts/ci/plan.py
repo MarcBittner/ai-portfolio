@@ -54,9 +54,13 @@ def tools(files, read_file):
     if "pyproject.toml" in files:
         t["python"] = "3.11"
     if "package.json" in files or any(f"{d}/package.json" in files for d in WEB_DIRS):
+        pinned = "node" in t
         t.setdefault("node", "22")
     if "package.json" in files:
-        engine = (json.loads(read_file("package.json")).get("engines") or {}).get("node", "")
+        pkg = json.loads(read_file("package.json"))
+        if not pinned and re.search(r"node --test [^\s*&|;]+(?<!\.js)(?<!\.ts)(?<!\.mjs)(?=\s|&|;|$)", (pkg.get("scripts") or {}).get("test", "")):
+            t["node"] = "20"  # Node 22 no longer accepts a directory after --test
+        engine = (pkg.get("engines") or {}).get("node", "")
         m = re.match(r">=\s*(\d+)", engine)
         if m and int(m.group(1)) > int(t["node"]):
             t["node"] = m.group(1)
