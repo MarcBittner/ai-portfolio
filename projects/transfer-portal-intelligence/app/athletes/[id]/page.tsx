@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { inches, profile } from "@/lib/queries";
 import { view } from "@/lib/view";
 import { StatusBadge, when } from "@/components/format";
+import { NoteEditor } from "@/components/NoteEditor";
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -35,6 +36,10 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             {p.stats.map((s) => <tr key={s.season}><td>{s.season}</td><td>{s.source === "juco" ? "JUCO feed" : "Roster feed"}</td><td>{s.games}</td><td>{s.stat_value} {s.stat_label}</td></tr>)}
           </tbody></table></div>
         </div>
+      </div>
+      <div className="card">
+        <h3>Your note and status</h3>
+        <NoteEditor athleteId={c.id} status={p.note?.status ?? null} note={p.note?.note ?? null} />
       </div>
       <div className="card">
         <h3>Where each field came from</h3>

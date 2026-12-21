@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 
 export const SCREENS: [string, string][] = [
   ["/", "Search"],
+  ["/lists", "Smart lists"],
   ["/feed", "Activity feed"],
   ["/review", "Destinations review"],
 ];

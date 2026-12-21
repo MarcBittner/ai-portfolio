@@ -6,6 +6,7 @@ import { parseQuery } from "@/lib/nl";
 import { PAGE, filtersFromParams, searchAthletes } from "@/lib/queries";
 import { view } from "@/lib/view";
 import { AthleteRow } from "@/components/format";
+import { SaveList } from "@/components/SaveList";
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -79,6 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         </div>
         <div className="muted" style={{ marginTop: 6 }}>Key stat is the latest season&apos;s main stat for the position, so the unit differs by position (shown on each row).</div>
       </form>
+      {chips.length ? <div className="card"><SaveList filters={f as Record<string, unknown>} /></div> : null}
       <div className="card">
         <div className="muted" style={{ marginBottom: 6 }}>{total.toLocaleString()} athletes match · showing {rows.length ? (page - 1) * PAGE + 1 : 0}–{(page - 1) * PAGE + rows.length}</div>
         {rows.length ? rows.map((a) => <AthleteRow key={a.id} a={a} />) : <p>No athletes match these filters on this day. Advance the day or clear a filter.</p>}
