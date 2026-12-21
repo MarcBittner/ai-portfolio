@@ -4808,5 +4808,335 @@
     "name": "storage-volume-reconciler",
     "tag": "GPU training jobs need fast shared storage, and someone has to turn \"this job needs 512 GiB of checkpoint space and 1.5 TB of dataset\" into exports, quotas and bandwidth limits on the storage system, then notice when it drifts or slows down.",
     "url": "https://storage-volume-reconciler-demo.tanglement.ai"
+  },
+  {
+    "name": "llm-feature-guardrail-evals",
+    "tag": "A study assistant for learners shipped the way an LLM feature should be: guardrails on every question, a golden eval suite that blocks risky changes, and real usage turned into new eval cases.",
+    "url": "https://llm-feature-guardrail-evals-demo.tanglement.ai"
+  },
+  {
+    "name": "acceptance-criteria-test-planner",
+    "tag": "A release-planning desk for a QA engineer. Paste a release scope: stories with customer impact, technical risk, release scope and acceptance criteria.",
+    "url": "https://acceptance-criteria-test-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "adjudication-api-legacy-migration",
+    "tag": "A Django service that takes over from an old distributed system. It does three jobs a platform like this has to get right at the same time: move the data across without losing or doubling anything while the old system is still taking writes, decide each application with rules that can be explained, and publish an API contract that other teams can build against without being surprised.",
+    "url": "https://adjudication-api-legacy-migration.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-scoped-access-oidc",
+    "tag": "How an AI agent should get access to other systems: it never holds a standing password. It proves who it is, asks for exactly the scopes one task needs, receives a token that dies in minutes, and every call is checked against policy.",
+    "url": "https://agent-scoped-access-oidc.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-team-spec-gate",
+    "tag": "A team that gets its leverage from AI agents needs tickets an agent can execute, a check on what the agents hand back, and experiment code you can trust.",
+    "url": "https://agent-team-spec-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-telemetry-routing-desk",
+    "tag": "Engineers on a government-cloud Kubernetes platform start running LLM agents inside their CI/CD pipelines.",
+    "url": "https://agent-telemetry-routing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-token-spend-chargeback-mcp",
+    "tag": "An MCP server that tells an AI agent, and the Finance team behind it, who spent what on model tokens, what the month will cost, and who may change a budget in a regulated company.",
+    "url": "https://agent-token-spend-chargeback-mcp.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-work-judge-financial-ledger",
+    "tag": "AI agents now write much of the code behind financial reports. The risk is code that looks right, passes its own tests and is quietly wrong by a cent, leaks one customer's numbers into another's, or slows to a crawl on real volume.",
+    "url": "https://agent-work-judge-financial-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-detection-response-desk",
+    "tag": "Detection and response for a company's own AI systems, in one page. It holds fifteen fictional alerts: an assistant following hidden instructions from a retrieved web page, a live key and customer records in model replies, an agent given a write tool without a ticket, an unapproved AI service receiving gigabytes of files, a model key found in a public repository, and a knowledge-base page edited to carry instructions for a model.",
+    "url": "https://ai-detection-response-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-lifecycle-governance-desk",
+    "tag": "A health plan runs several AI systems: a care management briefing, a provider support assistant, a coverage policy summarizer and others.",
+    "url": "https://ai-lifecycle-governance-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-pilot-roadmap-board",
+    "tag": "Departments each run their own AI pilots. This board turns them into one company roadmap: which pilots pass the approval gates, which are blocked and on what, what fits the budget, how far each is toward its success metric, and which teams need training first.",
+    "url": "https://ai-pilot-roadmap-board.demo.tanglement.ai"
+  },
+  {
+    "name": "assistant-rollout-console",
+    "tag": "The internal tool a small product team needs when it adds an AI assistant to a consumer app.",
+    "url": "https://assistant-rollout-console.demo.tanglement.ai"
+  },
+  {
+    "name": "auto-underwriting",
+    "tag": "A loan application goes in, and a decision comes out with its reasons.",
+    "url": "https://auto-underwriting.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-paved-road-desk",
+    "tag": "One way to get a service onto AWS that every team uses. The Terraform plan is checked and a named person approves it, the pipeline stops at the first failed stage, and alerts page on how fast the error budget is burning.",
+    "url": "https://aws-paved-road-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "backend-security-architecture-desk",
+    "tag": "A security architect's desk for a digital-asset backend. It maps the trust zones and data flows of a fictional wallet and custody platform, threat-models each service into a risk register, reviews a new backend design before build, and rolls the decisions into a risk status for engineering.",
+    "url": "https://backend-security-architecture-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "background-agent-workflows",
+    "tag": "Background coding agents for an engineering organisation's developer workflows. Six requests of the kinds such a platform takes all day (a chat message asking for a fix, a red CI build, a reviewer's comment, a dependency advisory, a release) each become a sandboxed agent run through five stages (triage, spec, implement, review, verify) that ends in a pull request or a stop with a reason.",
+    "url": "https://background-agent-workflows.demo.tanglement.ai"
+  },
+  {
+    "name": "claims-risk-workflow-desk",
+    "tag": "A claims desk for a property and casualty insurer's high-cost claim risk program. Incoming claims carry structured fields (projected medical cost, lost days, prior claims) and an unstructured intake note written by a person.",
+    "url": "https://claims-risk-workflow-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "classroom-incident-ownership-desk",
+    "tag": "A small classroom lesson-submission service, built to show what owning a full-stack feature looks like after it ships: it has to survive bad school wifi, it pages when it breaks, someone has to find the cause and write it up, and the dead code gets deleted.",
+    "url": "https://classroom-incident-ownership-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "claude-code-enablement-lab",
+    "tag": "A kit for running an AI coding-assistant workshop with a customer's engineering team. It finds where the team really is, runs a hands-on lab, and turns the results of each engagement into a method the next team starts from.",
+    "url": "https://claude-code-enablement-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "cnapp-attack-path-desk",
+    "tag": "Cloud posture checks tell you what is misconfigured. This shows what an attacker can actually reach: it chains misconfigurations across two AWS accounts into paths from the internet to patient data, then ranks fixes by how many paths each one breaks.",
+    "url": "https://cnapp-attack-path-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "coding-agent-approval-ledger",
+    "tag": "A coding agent works on a task, and the controls around it are plain code: every tool call is checked against a policy, risky calls wait for a named person, every prompt is kept, the audit log is hash-chained, and a CI gate decides whether the change may merge.",
+    "url": "https://coding-agent-approval-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "commerce-tech-request-desk",
+    "tag": "A front door for technology requests at an e-commerce company. Storefront, subscriptions, customer care, fulfillment and finance all send work to the same place.",
+    "url": "https://commerce-tech-request-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "connect-sre-terraform-rca-desk",
+    "tag": "The people who run a contact center on AWS get three recurring jobs: decide whether a Terraform change to Amazon Connect is safe to apply, work out which change broke the call flow when answered contacts fall off a cliff, and prove that a disaster-recovery drill really met its recovery targets.",
+    "url": "https://connect-sre-terraform-rca-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "consent-gated-outreach-platform-lab",
+    "tag": "A small backend, in TypeScript on Node, for a service that decides who a company may contact and then sends the email or SMS.",
+    "url": "https://consent-gated-outreach-platform-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "crawl-api-refactor-bench",
+    "tag": "Crawled pages feed a Python API, and the parsing code behind it is where the compute bill grows.",
+    "url": "https://crawl-api-refactor-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "cs-signal-problem-finder",
+    "tag": "A customer-success platform has the answer to \"what should we build next\" sitting in its own usage data, long before anyone files a ticket.",
+    "url": "https://cs-signal-problem-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "customer-ai-change-router",
+    "tag": "A bank is onboarding an enterprise AI platform that reads how work gets done and suggests what to automate.",
+    "url": "https://customer-ai-change-router.demo.tanglement.ai"
+  },
+  {
+    "name": "cyble-demo",
+    "tag": "A CTO-level exposure brief for a synthetic company (acme-demo.example). It shows how a technical leader turns external signals into a roadmap, KPIs and a board paragraph.",
+    "url": "https://cyble-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "design-diff-incident-desk",
+    "tag": "One change on a small payments-style service, followed through the three jobs of a hands-on lead engineer: judge the design before it is built, review the code that implements it, and debug the production incident when it fails.",
+    "url": "https://design-diff-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "desktop-agent-execution-guard",
+    "tag": "An AI agent that works inside a native desktop program (CAD, an IDE, an engineering tool) acts on a locked-down workstation with valuable files.",
+    "url": "https://desktop-agent-execution-guard.demo.tanglement.ai"
+  },
+  {
+    "name": "ecs-delivery-migration-desk",
+    "tag": "A desk for the day-to-day work of an AWS platform team: review Terraform for ECS services built from reusable modules and per-environment stacks, audit GitHub Actions pipelines that assume AWS roles through OIDC and promote one image digest across dev, staging and production, and move legacy CodePipeline/CodeBuild releases onto GitHub Actions with task-definition templating and automatic rollback on a failed deploy.",
+    "url": "https://ecs-delivery-migration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "eks-fleet-iac-desk",
+    "tag": "The questions a platform engineer on a multi-account AWS and Kubernetes estate asks before something breaks: which clusters are about to hurt, can the accounts reach each other safely, and what does this Terragrunt change touch before it is merged.",
+    "url": "https://eks-fleet-iac-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "enterprise-ai-roadmap-office",
+    "tag": "Departments each run their own AI pilots and buy their own tools. This office turns them into one company roadmap: which pilots pass the approval gates, who must sign off on student-data work, what fits the budget, how far each is toward its success metric, which overlapping tools to fold into one shared toolset by cost and efficacy, and which teams need AI training first.",
+    "url": "https://enterprise-ai-roadmap-office.demo.tanglement.ai"
+  },
+  {
+    "name": "equipmentshare-demo",
+    "tag": "An engineering manager opens one page for four domain teams on a telematics-and-rentals platform and prepares the monthly business review: which product commitments are on track, where each team's time goes, what to change next.",
+    "url": "https://equipmentshare-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "exposure-alert-pipeline",
+    "tag": "When an executive's personal data turns up somewhere it should not be (a data-broker listing, a breached password, a home address, malware on a device), someone has to find out fast and the right person has to act.",
+    "url": "https://exposure-alert-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "federal-health-ai-change-gate",
+    "tag": "A coding assistant wrote a change for a federal healthcare system. This gate checks it with something other than the assistant before it ships.",
+    "url": "https://federal-health-ai-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "financial-product-security-design-desk",
+    "tag": "Security design done with the business instead of after it. A bank wants to launch a product; the desk takes the customer journey, the revenue model and the regulatory intent, and works out which security controls to build, what each costs in lost customers as well as in dollars, and what the business is agreeing to accept.",
+    "url": "https://financial-product-security-design-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "implementation-rollout-desk",
+    "tag": "A desk for an implementation engineer who runs several customer software rollouts at the same time, for example a statewide transportation agency, a regional geotechnical firm and a consultancy.",
+    "url": "https://implementation-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "incident-hunt-query-desk",
+    "tag": "A response manager has to run a serious intrusion with people whose skills differ. This desk hunts one invented intrusion three ways (KQL, SQL and OSQuery), plans the forensic collection, and checks whether the responders on the roster hold the credentials each step needs.",
+    "url": "https://incident-hunt-query-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ipaas-flow-console",
+    "tag": "A small console for keeping orders, shipments and tracking data moving between a web shop, an ERP and a warehouse (3PL) provider.",
+    "url": "https://ipaas-flow-console.demo.tanglement.ai"
+  },
+  {
+    "name": "julius-demo",
+    "tag": "A simulation, not real containers. Users upload a CSV, run Python and render a chart; every session is a sandbox started from a warm pool or cold-booted on a four-host fleet, reaped when idle, rate-limited per tenant, isolated by default-deny egress, and written to an append-only audit log.",
+    "url": "https://julius-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "layered-defense-rollout-desk",
+    "tag": "A software vendor runs twelve systems of very different ages, from a 1999 IBM i batch job to a 2023 serverless API, and holds card, payroll and citizen data in the United States, Australia and New Zealand.",
+    "url": "https://layered-defense-rollout-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "lease-integration-fraud-desk",
+    "tag": "A leasing platform lives or dies on the feeds from property-management systems: each vendor sends applications in its own shape, retries events, and sometimes renames a field without telling anyone.",
+    "url": "https://lease-integration-fraud-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "luthor-demo",
+    "tag": "A workflow demo for firms that must review marketing against policy before it goes out. It keeps the claim-by-claim reviewer and adds three things: precedent reuse, legal escalation and an exam-ready record.",
+    "url": "https://luthor-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "maritime-fleet-appsec-desk",
+    "tag": "An application security desk for a distributed maritime fleet platform — vessel edge agents, a satellite uplink, cloud APIs, an operator console, a data pipeline and the pipeline that builds them.",
+    "url": "https://maritime-fleet-appsec-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "neobank-onboarding-risk-desk",
+    "tag": "A small money app and the back-office behind it, in one repo. A customer applies, gets checked, opens an account, sends money across currencies and earns rewards.",
+    "url": "https://neobank-onboarding-risk-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "onechronos-demo",
+    "tag": "A synthetic periodic-auction venue (\"Smart Market\", invented) where the thing that must not fail is the auction cycle and its cut-off.",
+    "url": "https://onechronos-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "order-erp-ledger-sync",
+    "tag": "An online shop saves orders, and each one is posted to the accounting ledger, even when the accounting system fails.",
+    "url": "https://order-erp-ledger-sync.demo.tanglement.ai"
+  },
+  {
+    "name": "outcomes-assessment-review-agent",
+    "tag": "A college stores student work and rubrics for learning-outcomes assessment, but nobody reviews it until a committee samples a folder once a year.",
+    "url": "https://outcomes-assessment-review-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-change-release-gate",
+    "tag": "A gate in front of platform changes for AWS, Kubernetes and Terraform. It reads a Terraform plan and says what is dangerous in it, decides each step of a canary rollout from how fast the error budget is burning, and checks every tool call an AI agent wants to make against a default-deny policy.",
+    "url": "https://platform-change-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-roadmap-environment-planner",
+    "tag": "A platform engineering manager has one quarter, a fixed team and a product that ships three ways: shared multi-tenant SaaS, enterprise single-tenant installs, and a government cloud.",
+    "url": "https://platform-roadmap-environment-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "pocketsuite-demo",
+    "tag": "Deposit to payout for a solo pro, with money that never double-posts. A mobile dog groomer takes a 25% deposit at booking, a cancellation fee applies inside 24 hours, and a payout is held or released by a score you can read.",
+    "url": "https://pocketsuite-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "proxmox-ceph-capacity-rightsizing-desk",
+    "tag": "A desk for the engineer who owns a self-run Proxmox and Ceph platform across OVH, Hetzner and bare metal, with some workloads left in AWS and GCP.",
+    "url": "https://proxmox-ceph-capacity-rightsizing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "realtime-wallet-fraud-trace-ts",
+    "tag": "A game wallet moves money on every spin. Deposits, plays and payouts arrive thousands of times a second, and three questions have to stay answerable: can anyone take money out without playing, can the books be quietly changed afterwards, and when an alert fires, can you show exactly which transactions caused it.",
+    "url": "https://realtime-wallet-fraud-trace-ts.demo.tanglement.ai"
+  },
+  {
+    "name": "regulated-ledger-ddd-desk",
+    "tag": "A small retail-bank core where the compliance rules live inside the domain model, not in the controllers.",
+    "url": "https://regulated-ledger-ddd-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "service-case-triage-desk",
+    "tag": "A case desk for a service team, shaped like Salesforce Service Cloud. A request comes in through a REST API, validation rules check it, an AI suggests a category, priority and reply, a person reviews the suggestion, and ordered routing rules put the case in the right queue.",
+    "url": "https://service-case-triage-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "service-pillar-release-board",
+    "tag": "A home-services platform has several jobs that must all stay up: matching a customer to a professional, scheduling the visit, taking payment and sending messages.",
+    "url": "https://service-pillar-release-board.demo.tanglement.ai"
+  },
+  {
+    "name": "shadeform-demo",
+    "tag": "A GPU marketplace in miniature, built as an illustration for Shadeform's founding-engineer role.",
+    "url": "https://shadeform-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "stablecoin-supply-ledger",
+    "tag": "Turns raw stablecoin events from several chains into supply, holder and yield datasets that internal teams, finance and external partners can all rely on.",
+    "url": "https://stablecoin-supply-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "support-floor-copilot",
+    "tag": "It is 10:00 and chat has just jumped by 60%. Email is quiet.",
+    "url": "https://support-floor-copilot.demo.tanglement.ai"
+  },
+  {
+    "name": "terraform-org-landing-zone",
+    "tag": "Plan a multi-account AWS landing zone and the Terraform that runs on it. Given a service, its environments and a region, the planner lays out AWS Organizations accounts and OUs, chooses the remote state backend and workspace strategy, renders the Terraform modules and backend files for dev, staging and production, and finds the guardrail gaps before anything is applied.",
+    "url": "https://terraform-org-landing-zone.demo.tanglement.ai"
+  },
+  {
+    "name": "third-chair-demo",
+    "tag": "A synthetic, runnable demo of the hardest problem in a music-rights monitoring backend: pulling tens of millions of posts a month from unreliable sources, cheaply, without losing or double counting a post, then turning the unlicensed ads among them into cases and licensing revenue.",
+    "url": "https://third-chair-demo.demo.tanglement.ai"
+  },
+  {
+    "name": "tour-itinerary-sync-api",
+    "tag": "A small Python API for the data a touring crew depends on: the tour, its shows, who is on it and which flights each person is on.",
+    "url": "https://tour-itinerary-sync-api.demo.tanglement.ai"
+  },
+  {
+    "name": "valuation-feed-monitor",
+    "tag": "The data feed and release path behind a home-value model, small enough to read. Every day's closed sales are cleaned, normalized, grouped into comparable homes, checked against a data contract, tested for drift and back-tested against what the homes actually sold for, and only then are scores published.",
+    "url": "https://valuation-feed-monitor.demo.tanglement.ai"
+  },
+  {
+    "name": "vivienne-portfolio",
+    "tag": "vivienne-portfolio",
+    "url": "https://vivienne-portfolio.demo.tanglement.ai"
+  },
+  {
+    "name": "voice-edge-failover-desk",
+    "tag": "An incident desk for the edge of a cloud voice platform: SIP signaling and WebRTC media across three regions, each pool of session border controllers behind a different load balancer (F5 BIG-IP, Citrix ADC, Fortinet FortiGate).",
+    "url": "https://voice-edge-failover-desk.demo.tanglement.ai"
   }
 ]

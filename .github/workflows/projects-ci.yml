@@ -2013,6 +2013,21 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  llm-feature-guardrail-evals:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/llm-feature-guardrail-evals
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci --no-audit --no-fund
+      - run: npm --prefix web ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   room-list-order-desk:
     runs-on: ubuntu-latest
     defaults:
