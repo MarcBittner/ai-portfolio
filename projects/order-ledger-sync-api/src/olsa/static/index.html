@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order ledger sync API</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1b2430}
+h1{margin:.2em 0}.sub{color:#556}
+section{border:1px solid #d6dbe3;border-radius:8px;padding:12px 14px;margin:12px 0}
+button{padding:6px 12px;margin:3px 4px 3px 0;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2b5fd9}
+input{padding:5px;border:1px solid #bbc;border-radius:5px;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e4e7ec;padding:3px 6px;text-align:left}
+.ok{color:#117a3d}.bad{color:#b3261e}pre{background:#f4f6f9;padding:8px;border-radius:6px;overflow:auto;max-height:180px;font-size:12px}
+.pill{display:inline-block;padding:0 8px;border-radius:10px;background:#eef;font-size:12px}
+</style></head><body>
+<h1>Order ledger sync API</h1>
+<div class="sub">A small backend service: orders arrive over a REST API, are posted to a double-entry ledger and pushed to a downstream system that sometimes fails. Amounts are integer cents. The API is documented at <a href="/docs">/docs</a>.</div>
+
+<section><b>1. Send an order</b> (the <code>Idempotency-Key</code> header makes a retry safe)<br>
+<input id="key" value="key-1001" size="10" title="Idempotency-Key"><input id="oid" value="ORD-1001" size="10">
+<input id="cust" value="Acme Supply" size="12"><input id="amt" value="125.00" size="7">
+<button onclick="send()">POST /api/orders</button>
+<button class="alt" onclick="send(true)">Same key, changed amount</button>
+<pre id="resp">Press POST. Then press it again with the same key: the stored answer comes back with replayed=true and the ledger is unchanged.</pre></section>
+
+<section><b>2. Break the downstream</b> — the ERP fails its next calls; the service retries up to 4 times per order<br>
+<button onclick="fail(2)">Fail next 2 calls</button><button onclick="fail(99)">Fail everything</button>
+<button class="alt" onclick="fail(0)">Heal the ERP</button><button class="alt" onclick="retryFailed()">Post failed orders</button>
+<span id="erp" class="pill"></span><br>Use a new key and order id for each try (change the three fields above).</section>
+
+<section><b>3. Reconcile</b> — compare every order to its ledger lines<br>
+<input id="tam" value="ORD-1001" size="10"><button onclick="tamper()">Corrupt a ledger line</button>
+<button onclick="recon(false)">Find drift</button><button class="alt" onclick="recon(true)">Repair</button>
+<pre id="rec">No reconciliation run yet.</pre></section>
+
+<section><b>4. State</b> <span id="tb" class="pill"></span> <button class="alt" onclick="reset()">Reset</button>
+<table id="orders"></table><br><table id="entries"></table><pre id="log"></pre></section>
+
+<section><b>5. Run the checks</b> — the same named invariants the unit tests use, run live on the server<br>
+<button onclick="checks()">Run checks</button> <span id="cs"></span><table id="chk"></table></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const money=c=>(c/100).toFixed(2);
+async function api(p,o){const r=await fetch(p,o);let b;try{b=await r.json()}catch{b={}}return{status:r.status,body:b}}
+async function send(changed){
+  let cents=Math.round(parseFloat($('amt').value)*100)||0; if(changed)cents+=100;
+  const r=await api('/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':$('key').value},
+    body:JSON.stringify({order_id:$('oid').value,customer:$('cust').value,subtotal_cents:cents})});
+  $('resp').textContent='HTTP '+r.status+'\n'+JSON.stringify(r.body,null,2); load();
+}
+async function fail(n){await api('/api/erp/fail',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({next_calls:n})});load()}
+async function retryFailed(){const r=await api('/api/retry-failed',{method:'POST'});$('resp').textContent='posted later: '+JSON.stringify(r.body.posted);load()}
+async function tamper(){const r=await api('/api/tamper/'+encodeURIComponent($('tam').value),{method:'POST'});$('rec').textContent='HTTP '+r.status+' '+JSON.stringify(r.body);load()}
+async function recon(rep){const r=await api('/api/reconcile?repair='+rep,{method:'POST'});
+  const i=r.body.issues;$('rec').textContent=(rep?'Repair run. ':'')+(i.length?i.length+' mismatch(es):\n'+i.map(x=>x.order_id+' '+x.account+' expected '+JSON.stringify(x.expected)+' found '+JSON.stringify(x.found)).join('\n'):'Ledger matches every order.');load()}
+async function reset(){await api('/api/reset',{method:'POST'});$('resp').textContent='Reset.';$('rec').textContent='';load()}
+async function load(){const s=(await api('/api/state')).body;
+  $('erp').textContent='ERP will fail next '+s.erp_fail_next+' call(s)';
+  $('tb').innerHTML='debits '+money(s.trial_balance.debits)+' / credits '+money(s.trial_balance.credits)+' '+(s.trial_balance.balanced?'<span class="ok">balanced</span>':'<span class="bad">OUT OF BALANCE</span>');
+  $('orders').innerHTML='<tr><th>order</th><th>customer</th><th>subtotal</th><th>tax</th><th>total</th><th>status</th><th>attempts</th></tr>'+s.orders.map(o=>`<tr><td>${o.order_id}</td><td>${o.customer}</td><td>${money(o.subtotal)}</td><td>${money(o.tax)}</td><td>${money(o.total)}</td><td class="${o.status=='posted'?'ok':'bad'}">${o.status}</td><td>${o.attempts}</td></tr>`).join('');
+  $('entries').innerHTML='<tr><th>ledger: order</th><th>account</th><th>debit</th><th>credit</th></tr>'+s.entries.map(e=>`<tr><td>${e.order_id}</td><td>${e.account}</td><td>${money(e.debit)}</td><td>${money(e.credit)}</td></tr>`).join('');
+  $('log').textContent=s.log.join('\n')}
+async function checks(){const r=(await api('/api/checks')).body;
+  $('cs').innerHTML=`<b class="${r.passed==r.total?'ok':'bad'}">${r.passed}/${r.total} passed</b>`;
+  $('chk').innerHTML=r.results.map(x=>`<tr><td class="${x.ok?'ok':'bad'}">${x.ok?'PASS':'FAIL'}</td><td>${x.name}</td><td>${x.detail}</td></tr>`).join('')}
+load();
+</script></body></html>
