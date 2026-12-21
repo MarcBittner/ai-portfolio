@@ -21,4 +21,4 @@ A platform team sells Kubernetes and builds simple managed services on top of op
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. `standards.py` holds the seven checks and their fixes, `placement.py` the best-fit cluster and price, `upgrade.py` the version-skew, operator-range, single-replica and drain-capacity rules and the wave plan, `render.py` the manifests. Endpoints: `GET /health`, `GET /api/catalog`, `POST /api/check`, `/api/fix`, `/api/audit`, `/api/upgrade`. Stateless; the fleet is a fixed fixture in `model.py`. Tests: `./run.sh setup && ./run.sh test`.
+Python 3.11, FastAPI and one static page. `standards.py` holds the seven checks and their fixes, `placement.py` the best-fit cluster and price, `upgrade.py` the version-skew, operator-range, single-replica and drain-capacity rules and the wave plan, `render.py` the manifests. Endpoints: `GET /health`, `GET /api/catalog`, `POST /api/check`, `/api/fix`, `/api/audit`, `/api/upgrade`. Stateless; the fleet is a fixed fixture in `model.py`. Tests: `./run.sh setup && ./run.sh test`.
