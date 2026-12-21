@@ -5388,5 +5388,10 @@
     "name": "authoritative-multiplayer-sync-lab",
     "tag": "A multiplayer backend in TypeScript on Node: an authoritative server that ticks a shared world, clients that predict and reconcile over a lossy link, delta snapshots, reconnection with state recovery, and room placement onto a fleet of dedicated servers.",
     "url": "https://authoritative-multiplayer-sync-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "order-ledger-sync-api",
+    "tag": "A small backend service in FastAPI: a REST API takes orders, posts them to a double-entry ledger with idempotency keys, retries a flaky downstream a bounded number of times, and reconciles the ledger against the orders, with named invariants you can run live.",
+    "url": "https://order-ledger-sync-api-demo.tanglement.ai"
   }
 ]

@@ -1058,5 +1058,6 @@
  "mesh-fleet-console-go": "https://mesh-fleet-console-go-demo.tanglement.ai",
  "supply-event-erp-intake": "https://supply-event-erp-intake-demo.tanglement.ai",
  "royalty-ledger-legacy-migration": "https://royalty-ledger-legacy-migration.demo.tanglement.ai",
- "authoritative-multiplayer-sync-lab": "https://authoritative-multiplayer-sync-lab.demo.tanglement.ai"
+ "authoritative-multiplayer-sync-lab": "https://authoritative-multiplayer-sync-lab.demo.tanglement.ai",
+ "order-ledger-sync-api": "https://order-ledger-sync-api-demo.tanglement.ai"
 }
