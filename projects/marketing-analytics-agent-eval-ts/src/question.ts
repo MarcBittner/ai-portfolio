@@ -22,7 +22,7 @@ export function readQuestion(q: string): Intake {
   const cues: string[] = [];
   let groupBy: Plan["groupBy"] = null;
   const g = /(?:by|per|each|across)\s+(region|segment|channel)/.exec(t);
-  if (g) { groupBy = g[1] as Plan["groupBy"]; cues.push(g[1]!); }
+  if (g) { groupBy = g[1] as Plan["groupBy"]; cues.push("by:" + g[1]!); }
   const filters: Plan["filters"] = {};
   if (/not opted|opted.?out|unsubscribed/.test(t)) { filters.opted_in = false; cues.push("opted_in"); }
   else if (/opted.?in|subscribed|consent/.test(t)) { filters.opted_in = true; cues.push("opted_in"); }

@@ -28,7 +28,7 @@ function covers(cues: string[], p: Plan): string | null {
   for (const c of cues) {
     if (c === "region" && p.filters.region === undefined) return "question names a region the plan does not filter on";
     if ((c === "opted_in" || c === "lapsed") && p.filters[c] === undefined) return `question mentions ${c} but the plan has no such filter`;
-    if ((c === "segment" || c === "channel") && p.groupBy !== c) return `question groups by ${c} but the plan does not`;
+    if (c.startsWith("by:") && p.groupBy !== c.slice(3)) return `question groups by ${c.slice(3)} but the plan does not`;
   }
   return null;
 }
