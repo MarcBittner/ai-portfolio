@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kubernetes release pipeline gate</title>
+<style>
+body{font:15px system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2330}
+header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c4cbe0}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+label{font-weight:600;font-size:13px}textarea{width:100%;height:230px;font:12px ui-monospace,monospace;box-sizing:border-box}
+button{background:#14213d;color:#fff;border:0;padding:9px 14px;border-radius:5px;cursor:pointer;margin:10px 8px 10px 0}
+button.alt{background:#fff;color:#14213d;border:1px solid #14213d}
+#gate{font-size:20px;font-weight:700;margin:8px 0}.block{color:#b42318}.pass{color:#067647}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #e3e6ec;padding:6px 8px;text-align:left;vertical-align:top}
+.error{color:#b42318;font-weight:600}.warn{color:#b54708;font-weight:600}
+ol li{margin:4px 0}.blockedstep{color:#98a2b3}
+</style></head><body>
+<header><h1>Kubernetes release pipeline gate</h1>
+<p>Paste the GitLab CI pipeline, the Helm values and the Terraform (DigitalOcean cluster, AWS bucket, Cloudflare DNS) for one release. Get line-level findings and the order it is safe to ship in.</p></header>
+<main>
+<button id="bad">1. Load release with problems</button><button id="good" class="alt">Load reviewed release</button><button id="run">2. Run the gate</button>
+<div class="row">
+<div><label for="ci">.gitlab-ci.yml</label><textarea id="ci"></textarea></div>
+<div><label for="values">Helm values.yaml</label><textarea id="values"></textarea></div>
+<div><label for="tf">Terraform</label><textarea id="tf"></textarea></div></div>
+<div id="gate"></div><div id="sum"></div>
+<h3>Findings</h3><table id="f"><thead><tr><th>File</th><th>Line</th><th>Rule</th><th>Problem</th><th>Fix</th></tr></thead><tbody></tbody></table>
+<h3>Release order</h3><ol id="order"></ol>
+</main>
+<script>
+const $=id=>document.getElementById(id);let S=null;
+fetch('/api/samples').then(r=>r.json()).then(j=>{S=j});
+function load(k){$('ci').value=S[k].ci;$('values').value=S[k].values;$('tf').value=S[k].terraform}
+$('bad').onclick=()=>{load('bad');run()};$('good').onclick=()=>{load('good');run()};$('run').onclick=run;
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+async function run(){
+ const r=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ci:$('ci').value,values:$('values').value,terraform:$('tf').value})});
+ const j=await r.json();
+ $('gate').innerHTML='Merge gate: <span class="'+j.gate+'">'+j.gate.toUpperCase()+'</span>';
+ $('sum').textContent=j.errors+' errors, '+j.warnings+' warnings';
+ $('f').querySelector('tbody').innerHTML=j.findings.map(f=>'<tr><td>'+f.artifact+'</td><td>'+f.line+'</td><td>'+f.rule+' <span class="'+f.severity+'">'+f.severity+'</span></td><td>'+esc(f.message)+'</td><td>'+esc(f.fix)+'</td></tr>').join('');
+ $('order').innerHTML=j.order.map(s=>'<li class="'+(s.blocked?'blockedstep':'')+'"><b>'+esc(s.name)+'</b> - '+esc(s.why)+(s.blocked?' (held by the gate)':'')+'</li>').join('');
+}
+</script></body></html>
