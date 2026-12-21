@@ -9,7 +9,7 @@
 [![Projects: 1000](https://img.shields.io/badge/projects-1000-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 955 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 956 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -169,7 +169,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 955 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 956 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1133,6 +1133,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 946 | **security-ops-remediation-desk** | Triages EDR-style alerts from context, contains with approval, drives each fix to closure across IT and business teams, and ships the preventive device policy in rings. | FastAPI · UI · LLM | [open ↗](https://security-ops-remediation-desk-demo.tanglement.ai) | [README](projects/security-ops-remediation-desk/README.md) |
 | 947 | **catalog-taxonomy-vector-mapper** | E-commerce catalog pipeline: products are mapped onto a category taxonomy by vector search held in DuckDB, validated against three channel schemas, repaired by code and by a model limited to the retrieved candidates, and held with a reason when they cannot be fixed. | Django · UI · LLM | [open ↗](https://catalog-taxonomy-vector-mapper-demo.tanglement.ai) | [README](projects/catalog-taxonomy-vector-mapper/README.md) |
 | 948 | **ai-platform-decision-ledger** | Architecture decisions for an AI platform: speed-now versus long-term scoring, reversibility, replica and error-budget sizing for a reliability target, and a generated decision record. | FastAPI | [open ↗](https://ai-platform-decision-ledger-demo.tanglement.ai) | [README](projects/ai-platform-decision-ledger/README.md) |
+| 949 | **personalization-lakehouse-rag-studio** | Personalization on a small lakehouse: SQL layers with quarantine, a hybrid recommender with a reason per item scored against a popularity baseline, vector search and a tool-choosing RAG agent. | FastAPI · UI · LLM | [open ↗](https://personalization-lakehouse-rag-studio-demo.tanglement.ai) | [README](projects/personalization-lakehouse-rag-studio/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

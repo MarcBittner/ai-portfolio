@@ -927,5 +927,6 @@
  "freight-price-adjustment-gate": "https://freight-price-adjustment-gate-demo.tanglement.ai",
  "security-ops-remediation-desk": "https://security-ops-remediation-desk-demo.tanglement.ai",
  "catalog-taxonomy-vector-mapper": "https://catalog-taxonomy-vector-mapper-demo.tanglement.ai",
- "ai-platform-decision-ledger": "https://ai-platform-decision-ledger-demo.tanglement.ai"
+ "ai-platform-decision-ledger": "https://ai-platform-decision-ledger-demo.tanglement.ai",
+  "personalization-lakehouse-rag-studio": "https://personalization-lakehouse-rag-studio-demo.tanglement.ai"
 }

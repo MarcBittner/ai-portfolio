@@ -4783,5 +4783,10 @@
     "name": "ai-platform-decision-ledger",
     "tag": "Architecture decisions for an AI platform: speed-now versus long-term scoring, reversibility, replica and error-budget sizing for a reliability target, and a generated decision record.",
     "url": "https://ai-platform-decision-ledger-demo.tanglement.ai"
+  },
+  {
+    "name": "personalization-lakehouse-rag-studio",
+    "tag": "Personalization on a lakehouse: bronze, silver and gold SQL layers with quarantine, a hybrid recommender that gives a reason for every item and is scored against a popularity baseline, vector search over a playbook, and a tool-choosing RAG agent.",
+    "url": "https://personalization-lakehouse-rag-studio-demo.tanglement.ai"
   }
 ]
