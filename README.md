@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1045](https://img.shields.io/badge/projects-1045-blueviolet)](#live-demos)
+[![Projects: 1047](https://img.shields.io/badge/projects-1047-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1033 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1035 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -170,7 +170,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1033 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1035 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1212,6 +1212,8 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1024 | **wellness-launch-decision-desk** | Feature ideas for a self-care and game app get an A/B read-out, a ship, iterate or hold verdict from stated rules (significant lift, enough users, opt-out guardrail, user feedback) and a launch checklist that gates a staged flag rollout. | FastAPI · UI | [open ↗](https://wellness-launch-decision-desk-demo.tanglement.ai) | [README](projects/wellness-launch-decision-desk/README.md) |
 | 1025 | **full-duplex-turn-taking-lab** | A streaming turn detector and barge-in handler for live voice calls: when the agent may start talking, when it must stop, scored per situation against labelled calls and gated like a model release. | FastAPI · UI | [open ↗](https://full-duplex-turn-taking-lab-demo.tanglement.ai) | [README](projects/full-duplex-turn-taking-lab/README.md) |
 | 1026 | **edge-service-core-lab** | Shared layer for a high-traffic API: API-key auth and IAM-style policy, a rate limit that holds across servers, a stampede-safe cache, a conformance suite any service runs, and a 99.99% error-budget view, in TypeScript. | TypeScript · UI | [open ↗](https://edge-service-core-lab-demo.tanglement.ai) | [README](projects/edge-service-core-lab/README.md) |
+| 1027 | **gpu-node-pool-drain-planner** | Patching a mixed GPU fleet without downtime: which nodes can be drained together while every service keeps its PodDisruptionBudget, planned in waves with the Linux and GPU faults that trigger the work | FastAPI · UI | [open ↗](https://gpu-node-pool-drain-planner-demo.tanglement.ai) | [README](projects/gpu-node-pool-drain-planner/README.md) |
+| 1028 | **swarm-media-distribution-lab** | Peer-to-peer distribution of large media in Rust: signed, hash-addressed pieces, DHT and tracker peer discovery, rarest-first piece selection under heavy churn, and every piece verified by the client. | Python · UI | [open ↗](https://swarm-media-distribution-lab-demo.tanglement.ai) | [README](projects/swarm-media-distribution-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
