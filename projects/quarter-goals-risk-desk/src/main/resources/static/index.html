@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quarter goals and risk desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b1f24}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}
+.card{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.bar{height:8px;background:#e6e9ee;border-radius:4px;margin:6px 0}.bar i{display:block;height:8px;border-radius:4px}
+.on{background:#2e8b57}.risk{background:#d99a00}.off{background:#c0392b}
+button{font:inherit;padding:5px 10px;border:1px solid #2a5db0;background:#2a5db0;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2a5db0}
+.muted{color:#5b6572;font-size:13px}.tag{font-size:12px;padding:1px 7px;border-radius:10px;background:#e6e9ee}
+ol.try li{margin:3px 0}#msg{position:sticky;top:0;background:#fff8dc;border:1px solid #e3c96a;border-radius:6px;padding:8px;margin:8px 0;display:none}
+ul{margin:4px 0;padding-left:18px}
+</style></head><body><main>
+<h1>Quarter goals and risk desk</h1>
+<p class="muted">A team of five owns four goals this quarter. Open questions block scope, issues sit unowned, and every choice costs someone's days. Everything here is synthetic.</p>
+<div class="card"><b>Try this (about 3 minutes)</b>
+<ol class="try">
+<li>Under <b>Issues</b>, resolve Ben's overload: the desk moves a task to someone with room.</li>
+<li>Under <b>Decisions</b>, pick "CSV and Parquet" for the export, then watch Eli's load and the goal's confidence move.</li>
+<li>Pick "Keep every page, dedupe" too: Eli goes over capacity and a new issue appears. Raise it and see that nobody has room: the answer is a scope cut for product.</li>
+<li>Press <b>Write the weekly update</b>. Every number in it is checked against the plan.</li>
+</ol><button class="alt" onclick="act('/api/reset')">Reset the plan</button></div>
+<div id="msg"></div>
+<h2>Goals</h2><div class="grid" id="goals"></div>
+<h2>Team load <span class="muted" id="cap"></span></h2><div class="grid" id="eng"></div>
+<h2>Decisions that need product, design or analytics</h2><div id="dec"></div>
+<h2>Issues spotted by the desk</h2><div id="iss"></div>
+<h2>Weekly update</h2><div class="card"><button id="bb" onclick="brief()">Write the weekly update</button><p id="brief" class="muted"></p><p id="bl" class="muted"></p></div>
+<h2>What was decided and led</h2><div class="card"><ul id="log"></ul></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function act(path){const r=await fetch(path,{method:'POST'});const s=await r.json();draw(s);if(s.message){const m=$('msg');m.style.display='block';m.textContent=s.message}}
+async function load(){draw(await (await fetch('/api/state')).json())}
+async function brief(){const b=$('bb');b.disabled=true;b.textContent='Writing...';$('brief').textContent='';
+ const r=await (await fetch('/api/brief',{method:'POST'})).json();$('brief').textContent=r.text;$('bl').textContent=r.label;b.disabled=false;b.textContent='Write the weekly update'}
+function draw(s){
+ $('cap').textContent='(capacity '+s.capacity+' days each, on-call included)';
+ $('goals').innerHTML=s.goals.map(g=>{const c=g.status=='on track'?'on':g.status=='at risk'?'risk':'off';
+  return `<div class="card" data-goal="${g.id}"><b>${esc(g.title)}</b><div class="bar"><i class="${c}" style="width:${g.confidence}%"></i></div>
+  <span class="tag">${g.status}</span> confidence ${g.confidence}%
+  <ul class="muted">${g.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')||'<li>nothing in the way</li>'}</ul>
+  <div class="muted">${g.tasks.map(t=>esc(t.title)+' ('+t.days+'d, '+(t.owner||'<b>no owner</b>')+')').join('<br>')}</div></div>`}).join('');
+ $('eng').innerHTML=s.engineers.map(e=>{const p=Math.min(100,Math.round(100*e.load/s.capacity)),c=e.load>s.capacity?'off':p>85?'risk':'on';
+  return `<div class="card"><b>${esc(e.name)}</b> ${e.load} of ${s.capacity} days <div class="bar"><i class="${c}" style="width:${p}%"></i></div>
+  <span class="muted">on-call ${e.onCall}d, reviews wait ${e.reviewWait}d</span></div>`}).join('');
+ $('dec').innerHTML=s.decisions.map(d=>`<div class="card"><b>${esc(d.question)}</b> <span class="muted">with ${d.weighIn.join(' and ')}</span><br>`+
+  d.options.map(o=>d.chosen?`<span class="tag" style="${d.chosen==o.id?'background:#cfe8d8':''}">${esc(o.label)}${d.chosen==o.id?' (chosen)':''}</span> `:
+  `<button onclick="act('/api/decide?id=${d.id}&option=${o.id}')">${esc(o.label)}</button><span class="muted">+${o.extraDays} days; risk: ${esc(o.risk)}</span><br>`).join('')+`</div>`).join('');
+ $('iss').innerHTML=s.issues.length?s.issues.map(i=>`<div class="card">${esc(i.text)} <button onclick="act('/api/resolve?id=${encodeURIComponent(i.id)}')">Raise and resolve</button></div>`).join(''):'<div class="card muted">No open issues.</div>';
+ $('log').innerHTML=s.log.map(l=>'<li>'+esc(l)+'</li>').join('')||'<li class="muted">nothing yet</li>';
+}
+load();
+</script></body></html>
