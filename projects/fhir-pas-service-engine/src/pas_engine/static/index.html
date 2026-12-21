@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>fhir-pas-service-engine: bus adaptor, letter engine, agent to production</title>
+<style>
+:root{--bg:#0b0e14;--s:#141925;--s2:#1b2233;--line:#27314a;--ink:#e8edf6;--dim:#98a3ba;--acc:#6aa1ff;
+--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;gap:14px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header b{font-size:16px}header span{color:var(--dim);font-size:13px}
+main{max-width:1240px;margin:0 auto;padding:18px 24px 60px}
+.tryit{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border:1px solid var(--line);
+border-radius:12px;background:var(--s);margin-bottom:16px}
+.tryit-k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc)}
+.tryit-b{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);
+border-radius:8px;padding:6px 12px}
+.tryit-b:hover{border-color:var(--acc)}.tryit-b:disabled{opacity:.55;cursor:progress}
+.tryit-look{flex:1 1 100%;margin:0;color:var(--dim);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+h2{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+h3{margin:12px 0 4px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--dim)}
+pre{background:#0a0d15;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow:auto;font:12px/1.5 var(--mono);margin:6px 0;white-space:pre-wrap;word-break:break-word}
+pre.tall{max-height:300px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}td.l,th.l{text-align:left}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.dim{color:var(--dim)}.warn{color:var(--warn)}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);display:inline-block}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+.chip.warn{color:var(--warn);border-color:var(--warn)}.chip.dim{color:var(--dim)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+button.sm{font:inherit;font-size:12.5px;background:var(--s2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+button.sm:hover{border-color:var(--acc)}button.sm.ok{border-color:var(--ok);color:var(--ok)}
+button.sm.bad{border-color:var(--bad);color:#ff9aa6}
+select{background:#0a0d15;color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 8px;font:inherit}
+.msg{padding:2px 0;border-bottom:1px dashed #1f2840;font:12px var(--mono);word-break:break-all}
+.alert{border-left:3px solid var(--bad);padding:4px 8px;margin:4px 0;background:var(--s2);border-radius:4px;font-size:12.5px}
+.okline{border-left:3px solid var(--ok);padding:4px 8px;margin:4px 0;background:var(--s2);border-radius:4px;font-size:12.5px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 10px;font-size:13px;margin:4px 0}
+.kv div:nth-child(odd){color:var(--dim)}
+#err{display:none;margin:0 0 12px;padding:8px 12px;border:1px solid var(--bad);border-radius:8px;color:#ffb3bd;background:#2a151b}
+a{color:var(--acc)}code{font-family:var(--mono);font-size:12px}
+.mini{font-size:11.5px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><b>fhir-pas-service-engine</b><span>bus adaptor for FHIR PAS payloads · synchronous letter-generation engine · agent configuration to production</span>
+<span style="margin-left:auto" id="llmstat" class="mini"></span></header>
+<main>
+<div id="err"></div>
+<div class="tryit" role="region" aria-label="Guided examples">
+  <span class="tryit-k">Try this</span>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button type="button" class="tryit-b" id="b1">1. Bus event → FHIR PAS bundle</button>
+    <button type="button" class="tryit-b" id="b2">2. Bad request → dead letter</button>
+    <button type="button" class="tryit-b" id="b3">3. Payer response → decision</button>
+    <button type="button" class="tryit-b" id="b4">4. Letter (live model)</button>
+    <button type="button" class="tryit-b" id="b5">5. Slow model → deadline template</button>
+    <button type="button" class="tryit-b" id="b6">6. Promote agent config → production</button>
+    <button type="button" class="tryit-b" id="b0">Reset</button>
+  </div>
+  <p class="tryit-look" id="look">A synthetic prior-authorization request moves through an enterprise service bus adaptor into a FHIR PAS Bundle, a payer decision comes back, a synchronous engine writes the notice, and an agent configuration is promoted to production. All data is invented; about three minutes.</p>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h2>Service bus adaptor → FHIR PAS</h2>
+    <div id="adsummary" class="dim">An inbound bus event is validated, built into a PAS Claim bundle and checked before it goes to the payer.</div>
+    <h3>Checks</h3>
+    <div id="adchecks" class="mini">No request run yet.</div>
+    <h3>Outbound PAS Bundle</h3>
+    <pre id="adbundle" class="tall">(nothing published yet)</pre>
+    <h3>Dead-letter message</h3>
+    <div id="adlq" class="mini">none</div>
+    <h3>X12 278 crosswalk</h3>
+    <div id="adxwalk" class="mini"></div>
+    <h3>Bus log</h3>
+    <div id="busstats" class="mini"></div>
+    <div id="buslog"></div>
+  </div>
+
+  <div class="card">
+    <h2>Synchronous letter engine</h2>
+    <div id="lmeta" class="mini">No letter generated yet.</div>
+    <pre id="letterout" style="min-height:80px">The notice appears here after step 4.</pre>
+    <h3>Guardrail</h3>
+    <div id="lguard" class="mini">No model reply yet.</div>
+    <h3>Spans</h3>
+    <div id="spans" class="mini">No trace yet.</div>
+    <h3>Sent to the model (redacted)</h3>
+    <pre id="redacted" class="mini">-</pre>
+  </div>
+
+  <div class="card">
+    <h2>Payer response → decision</h2>
+    <div class="row">
+      <label for="rsel" class="mini">ClaimResponse</label>
+      <select id="rsel"></select>
+      <button type="button" class="sm" id="parse">Parse response</button>
+    </div>
+    <div id="decision" class="mini">Pick a case and press Parse response, or use step 3.</div>
+    <h3>Async Triage engine (existing)</h3>
+    <div class="row">
+      <button type="button" class="sm" id="triage">Send to async Triage queue</button>
+      <button type="button" class="sm" id="drain">Drain triage worker</button>
+    </div>
+    <div id="triageout" class="mini">The Triage engine queues the decision event and answers later; the letter engine answers in the request.</div>
+  </div>
+
+  <div class="card">
+    <h2>Agent: config → production</h2>
+    <div class="row">
+      <span>State <span id="agstate" class="chip dim">draft</span></span>
+      <span>Active <span id="agprod" class="chip dim">-</span></span>
+    </div>
+    <div class="row">
+      <button type="button" class="sm" id="agvalidate">Validate config</button>
+      <button type="button" class="sm" id="agstage">Eval gate &amp; stage</button>
+      <button type="button" class="sm ok" id="agpromote">Promote</button>
+      <button type="button" class="sm" id="agrollback">Rollback</button>
+      <button type="button" class="sm bad" id="agbroken">Try broken config</button>
+      <button type="button" class="sm" id="agrequest">Send production request</button>
+    </div>
+    <div id="agerr" class="fail mini"></div>
+    <div id="gates" class="mini">No gates run yet.</div>
+    <h3>Candidate configuration</h3>
+    <pre id="agcfg" class="tall">-</pre>
+    <h3>Deployments and events</h3>
+    <div id="aglog" class="mini">-</div>
+  </div>
+
+  <div class="card" style="grid-column:1/-1">
+    <h2>Observability</h2>
+    <div id="metrics" class="mini">No requests recorded yet.</div>
+    <div id="alerts"></div>
+  </div>
+</div>
+
+<p class="free-model-note" style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function get(url){const r=await fetch(url);const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d;}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));return d;}
+function err(e){$('err').textContent=String(e&&e.message?e.message:e);$('err').style.display='block';}
+function clearErr(){$('err').style.display='none';$('err').textContent='';}
+function guard(fn){return async()=>{clearErr();try{await fn();}catch(e){err(e);}};}
+
+function checksTable(checks){
+  return '<table><tr><th class="l">Check</th><th>Result</th><th class="l">Detail</th></tr>'+checks.map(c=>
+    `<tr><td class="l">${esc(c.name)}</td><td class="${c.pass?'pass':'fail'}">${c.pass?'pass':'FAIL'}</td><td class="l">${esc(c.detail)}</td></tr>`).join('')+'</table>';
+}
+function errorsTable(errors){
+  return '<table><tr><th class="l">Code</th><th class="l">Field</th><th class="l">Detail</th></tr>'+errors.map(e=>
+    `<tr><td class="l">${esc(e.code)}</td><td class="l">${esc(e.field||'')}</td><td class="l">${esc(e.detail||'')}</td></tr>`).join('')+'</table>';
+}
+function renderXwalk(rows){
+  $('adxwalk').innerHTML='<table><tr><th class="l">X12 278 element</th><th class="l">FHIR PAS element</th></tr>'+
+    rows.map(r=>`<tr><td class="l">${esc(r.x12)}</td><td class="l">${esc(r.pas)}</td></tr>`).join('')+'</table>';
+}
+function renderAdaptor(r){
+  $('adsummary').innerHTML=(r.accepted?'<span class="chip ok">accepted</span>':'<span class="chip bad">'+(r.duplicate?'duplicate':'dead-lettered')+'</span>')+' '+esc(r.summary||'');
+  if(r.checks&&r.checks.length){$('adchecks').innerHTML=checksTable(r.checks);}
+  else if(r.errors&&r.errors.length){$('adchecks').innerHTML='<div class="fail">Request rejected before payload build:</div>'+errorsTable(r.errors);}
+  else {$('adchecks').textContent='No checks returned.';}
+  $('adbundle').textContent=r.bundle?JSON.stringify(r.bundle,null,2):'(no payload sent to the payer; dead-lettered)';
+  $('adlq').innerHTML=r.dead_letter?`<pre>${esc(JSON.stringify(r.dead_letter,null,2))}</pre>`:'<span class="dim">none</span>';
+  renderXwalk(r.crosswalk&&r.crosswalk.length?r.crosswalk:W.crosswalk);
+  renderTrace(Array.isArray(r.trace)?r.trace:[], 'bus');
+}
+let LAST_ADAPTOR_SPANS=null;
+function renderTrace(spans, where){
+  spans=spans.slice().sort((a,b)=>(a.at_ms||0)-(b.at_ms||0));
+  const html='<table><tr><th class="l">Span</th><th>Status</th><th>Duration</th></tr>'+spans.map(s=>
+    `<tr><td class="l">${esc(s.name)} <span class="dim">${esc(JSON.stringify(s.attrs||{}))}</span></td><td class="${s.status==='ok'?'pass':(s.status==='skipped'?'dim':'warn')}">${esc(s.status)}</td><td>${esc(s.dur_ms)} ms</td></tr>`).join('')+'</table>';
+  if(where==='bus'){$('adsummary').dataset.spans=spans.length;}
+  else{$('spans').innerHTML=html;}
+}
+function renderBus(b){
+  const s=b.stats;
+  $('busstats').textContent=`inbound ${s.inbound} · outbound ${s.outbound} · decisions ${s.decisions} · dead-lettered ${s.dead_lettered} · duplicates ${s.duplicates}`;
+  const msgs=(b.messages||[]).slice(-8).reverse();
+  $('buslog').innerHTML=msgs.map(m=>`<div class="msg"><b>${esc(m.topic)}</b> ${esc(m.type)} · ${esc(m.message_id)} · corr ${esc(m.correlation_id)}</div>`).join('')||'<span class="mini dim">no messages yet</span>';
+  if(LAST_ADAPTOR_SPANS){$('adsummary').dataset.spans=LAST_ADAPTOR_SPANS.length;LAST_ADAPTOR_SPANS=null;}
+}
+function renderDecision(r){
+  if(!r.ok||!r.decision){$('decision').innerHTML='<span class="fail">Response rejected: '+esc((r.errors||[]).map(e=>e.detail).join('; '))+'</span>';return;}
+  const d=r.decision;
+  $('decision').innerHTML='<div class="kv">'+
+    [['Request',d.request_id],['Status',d.status_title],['Review action',d.action_code+' - '+d.action],
+     ['Approved quantity',d.approved_quantity+' of '+d.requested_quantity],['Authorization reference',d.auth_reference||'not issued'],
+     ['Plan reason',d.reason||'none'],['Service',d.service.display+' (code '+d.service.code+')'],
+     ['Member',d.patient.name+' (member '+d.patient.member_id+')'],['Payer',d.payer],['Urgency',d.urgency],['Decided at',d.decided_at]]
+    .map(([k,v])=>`<div>${esc(k)}</div><div>${esc(v)}</div>`).join('')+'</div>'+
+    '<pre class="mini">'+esc(JSON.stringify(d,null,2))+'</pre>';
+}
+function renderLetter(r){
+  const cls=r.path==='model'?'ok':(r.path==='template-deadline'?'warn':(r.path==='template-guardrail'?'bad':'dim'));
+  const tier=r.llm&&r.llm.tier?r.llm.tier:'offline';
+  $('lmeta').innerHTML=`<span class="chip ${cls}">${esc(r.path_label||r.path)}</span> · ${esc(r.latency_ms)} ms against a ${esc(r.deadline_ms)} ms deadline · model tier: <b>${esc(tier)}</b>`+
+    (r.llm&&r.llm.label?` <span class="dim">(${esc(r.llm.label)})</span>`:'')+
+    (r.revision?` · served by revision ${esc(r.revision)} (v${esc(r.version)})`:'');
+  $('letterout').textContent=r.letter.subject+'\n\n'+r.letter.body;
+  $('lguard').innerHTML=r.guardrail.pass?'<span class="pass">passed</span> · structured JSON shape and decision consistency checked; facts come from code, not the model.':'<span class="fail">rejected</span> · '+esc((r.guardrail.problems||[]).join('; '));
+  $('redacted').textContent=JSON.stringify(r.redacted_for_model,null,2);
+  renderTrace(r.spans||[],'letter');
+}
+function renderMetrics(m){
+  const rate=Math.round((m.template_rate||0)*100);
+  $('metrics').innerHTML='<table><tr><th class="l">Requests</th><th>Model answers</th><th>Deterministic templates</th><th>Deterministic rate</th><th>Guardrail rejects</th><th>p50</th><th>p95</th><th>Deadline</th></tr>'+
+    `<tr><td class="l">${m.requests}</td><td>${m.model_answers}</td><td>${m.deterministic_answers}</td><td>${rate}%</td><td class="${m.guardrail_rejects?'fail':'pass'}">${m.guardrail_rejects}</td><td>${m.p50_ms} ms</td><td>${m.p95_ms} ms</td><td>${m.deadline_ms} ms</td></tr></table>`;
+  $('alerts').innerHTML=(m.alerts&&m.alerts.length)?m.alerts.map(a=>`<div class="alert">${esc(a)}</div>`).join(''):'<div class="okline">No alerts: latency, deterministic rate and guardrail rejects are inside the SLO.</div>';
+}
+function renderAgent(s){
+  const st=s.state;
+  $('agstate').className='chip '+(st==='production'?'ok':(st==='staged'?'warn':(st==='validated'?'warn':'dim')));
+  $('agstate').textContent=st;
+  if(s.production){$('agprod').className='chip ok';$('agprod').textContent=`rev ${s.production.revision} · v${s.production.version}`;}
+  else{$('agprod').className='chip dim';$('agprod').textContent='none';}
+  let html='';
+  if(s.validation){
+    const passed=s.validation.checks.filter(c=>c.pass).length;
+    html+=`<h3>Validation: ${passed}/${s.validation.checks.length} ${s.validation.pass?'passed':'FAILED'}</h3>`;
+    html+=s.validation.pass?'':'<div class="fail">'+s.validation.checks.filter(c=>!c.pass).map(c=>esc(c.name)+': '+esc(c.detail)).join('<br>')+'</div>';
+    html+='<details><summary class="mini">all validation checks</summary>'+checksTable(s.validation.checks)+'</details>';
+  }
+  if(s.eval){
+    html+=`<h3>Eval gate: ${Math.round(s.eval.pass_rate*100)}% (threshold ${Math.round(s.eval.threshold*100)}%) - ${s.eval.pass?'pass':'FAIL'}</h3>`;
+    html+='<table><tr><th class="l">Case</th><th>Result</th><th class="l">Failed checks</th></tr>'+s.eval.cases.map(c=>
+      `<tr><td class="l">${esc(c.case)}</td><td class="${c.pass?'pass':'fail'}">${c.pass?'pass':'FAIL'}</td><td class="l">${esc(c.checks.filter(x=>!x.pass).map(x=>x.name).join('; ')||'-')}</td></tr>`).join('')+'</table>';
+  }
+  if(s.deploy){
+    html+=`<h3>Deploy checks: ${s.deploy.pass?'passed':'FAILED'}</h3>`+checksTable(s.deploy.checks);
+  }
+  $('gates').innerHTML=html||'No gates run yet.';
+  $('agcfg').textContent=JSON.stringify(s.proposed,null,2);
+  const hist=(s.history||[]).slice().reverse().map(h=>`<div class="msg">rev ${h.revision} · v${esc(h.version)} · ${esc(h.action)} · ${esc(h.at)}</div>`).join('');
+  const evs=(s.events||[]).slice(-8).reverse().map(e=>`<div class="msg ${e.ok?'pass':'fail'}">${esc(e.step)} ${e.ok?'ok':'failed'} · ${esc(e.detail)} · ${esc(e.at)}</div>`).join('');
+  $('aglog').innerHTML='<div class="mini">Deployments</div>'+hist+'<div class="mini" style="margin-top:6px">Recent events</div>'+evs;
+  if(s.metrics)renderMetrics(s.metrics);
+}
+async function refreshAgent(){const s=await get('/api/agent/state');renderAgent(s);}
+async function refreshBus(){renderBus(await get('/api/bus'));}
+async function refreshMetrics(){renderMetrics(await get('/api/metrics'));}
+
+let W=null;
+async function stepAdaptor(scenario,lookText){
+  const r=await post('/api/adaptor/ingest',{scenario:scenario});
+  LAST_ADAPTOR_SPANS=r.trace||[];
+  renderAdaptor(r); await refreshBus();
+  $('look').textContent=lookText;
+  $('lmeta').dataset.lastAdaptor=JSON.stringify(r.trace||[]);
+}
+async function stepLetter(body,lookText){
+  const r=await post('/api/engine/letter',body);
+  renderLetter(r); await refreshMetrics();
+  $('look').textContent=lookText;
+}
+async function promoteFlow(){
+  const errs=[];
+  const v=await post('/api/agent/validate'); await refreshAgent();
+  if(!v.ok){$('agerr').textContent='Validation refused the configuration: '+v.validation.checks.filter(c=>!c.pass).map(c=>c.name).join('; ');$('look').textContent='Validation refused the configuration; it stays a draft.';return;}
+  const st=await post('/api/agent/stage'); await refreshAgent();
+  if(!st.ok){$('agerr').textContent=st.error||'Eval gate held the configuration.';$('look').textContent='The eval gate held the configuration back.';return;}
+  const p=await post('/api/agent/promote');
+  if(!p.ok){$('agerr').textContent=p.error||'Deploy checks failed.';await refreshAgent();$('look').textContent='Deploy checks held the configuration.';return;}
+  await refreshAgent();
+  const q=await post('/api/agent/request',{scenario:$('rsel').value});
+  renderLetter(q); await refreshMetrics(); await refreshAgent();
+  $('look').textContent=`Revision ${p.revision} (v${p.version}) is in production and answered a ${$('rsel').value} request.`;
+}
+function resetView(){
+  $('adsummary').textContent='An inbound bus event is validated, built into a PAS Claim bundle and checked before it goes to the payer.';
+  $('adchecks').textContent='No request run yet.';
+  $('adbundle').textContent='(nothing published yet)';
+  $('adlq').innerHTML='none';
+  $('decision').textContent='Pick a case and press Parse response, or use step 3.';
+  $('letterout').textContent='The notice appears here after step 4.';
+  $('lmeta').textContent='No letter generated yet.';
+  $('lguard').textContent='No model reply yet.';
+  $('spans').textContent='No trace yet.';
+  $('redacted').textContent='-';
+  $('triageout').textContent='The Triage engine queues the decision event and answers later; the letter engine answers in the request.';
+  $('agerr').textContent='';
+  $('look').textContent='A synthetic prior-authorization request moves through an enterprise service bus adaptor into a FHIR PAS Bundle, a payer decision comes back, a synchronous engine writes the notice, and an agent configuration is promoted to production. All data is invented; about three minutes.';
+}
+$('b1').onclick=guard(()=>stepAdaptor('approve','A bus event arrived. The adaptor validated the fields, built a collection Bundle with a preauthorization Claim, checked references and supporting information, and published it to the outbound topic.'));
+$('b2').onclick=guard(()=>stepAdaptor('invalid','The request is missing the member id, has an invalid NPI, zero quantity, no diagnosis and no clinical note. Nothing is sent to the payer: the adaptor dead-letters it with field-level reasons.'));
+$('b3').onclick=guard(async()=>{const r=await post('/api/adaptor/response',{scenario:$('rsel').value});renderDecision(r);$('look').textContent='The payer ClaimResponse was parsed into a normalized decision and published on the pas.decision topic for the service engines.';});
+$('b4').onclick=guard(()=>stepLetter({scenario:$('rsel').value},'The synchronous letter engine redacted patient identifiers, asked the shared gateway for a small structured narrative inside its deadline, checked the reply with a guardrail, and rendered the notice from decision facts.'));
+$('b5').onclick=guard(()=>stepLetter({scenario:$('rsel').value,simulate_timeout:true},'The model was simulated at 3000 ms against a 1200 ms deadline. The engine returned the deterministic notice in time, labelled as a template rather than a model answer.'));
+$('b6').onclick=guard(promoteFlow);
+$('b0').onclick=guard(async()=>{await post('/api/reset');resetView();await refreshAgent();await refreshMetrics();await refreshBus();$('rsel').value='approved';});
+$('parse').onclick=guard(async()=>{const r=await post('/api/adaptor/response',{scenario:$('rsel').value});renderDecision(r);});
+$('triage').onclick=guard(async()=>{const r=await post('/api/engine/triage',{scenario:$('rsel').value});$('triageout').innerHTML=`<span class="chip warn">queued</span> ${esc(r.message_id)} · queue depth ${r.queue_depth} · async engine returns no answer in the request. Next: drain the triage worker.`;});
+$('drain').onclick=guard(async()=>{const r=await post('/api/engine/triage/drain');$('triageout').innerHTML=(r.processed.length?r.processed.map(p=>`<div class="msg">${esc(p.message_id)} · ${esc(p.request_id)} · ${esc(p.status)} → ${esc(p.queue)} · ${p.turnaround_hours} h · ${esc(p.action)}</div>`).join(''):'<span class="dim">queue empty; send a decision first.</span>');});
+$('agvalidate').onclick=guard(async()=>{const r=await post('/api/agent/validate');$('agerr').textContent=r.ok?'':('Validation refused: '+r.validation.checks.filter(c=>!c.pass).map(c=>c.name).join('; '));await refreshAgent();});
+$('agstage').onclick=guard(async()=>{const r=await post('/api/agent/stage');$('agerr').textContent=r.ok?'':(r.error||'Eval gate held the configuration.');await refreshAgent();});
+$('agpromote').onclick=guard(async()=>{const r=await post('/api/agent/promote');$('agerr').textContent=r.ok?'':(r.error||'Deploy checks failed.');await refreshAgent();});
+$('agrollback').onclick=guard(async()=>{const r=await post('/api/agent/rollback');$('agerr').textContent=r.ok?'':(r.error||'');await refreshAgent();});
+$('agbroken').onclick=guard(async()=>{const s=await post('/api/agent/broken');renderAgent(s);$('agerr').textContent='Loaded a broken candidate: blank prompt, unknown tool and route, PHI redaction off, zero deadline and binding delay.';});
+$('agrequest').onclick=guard(async()=>{const r=await post('/api/agent/request',{scenario:$('rsel').value});renderLetter(r);await refreshMetrics();await refreshAgent();});
+
+(async()=>{
+  try{
+    W=await get('/api/samples');
+    renderXwalk(W.crosswalk);
+    $('rsel').innerHTML=['approved','denied','pended'].map(x=>`<option value="${x}">${x}</option>`).join('');
+    $('agcfg').textContent=JSON.stringify(W.config,null,2);
+    const h=await get('/health');
+    $('llmstat').textContent=h.gateway?'shared model gateway reachable':'no model gateway: deterministic templates only';
+    await refreshAgent(); await refreshBus();
+  }catch(e){err(e);}
+})();
+</script>
+</body>
+</html>
