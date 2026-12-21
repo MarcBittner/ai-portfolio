@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cross-repo-agent-fleet</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--line:#30363d;--fg:#d6dde6;--dim:#8b949e;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+header{padding:12px 18px;border-bottom:1px solid var(--line)}h1{font-size:15px;margin:0;color:var(--blue)}
+header p{margin:4px 0 0;color:var(--dim);max-width:900px}main{padding:14px 18px;max-width:1180px;margin:auto}
+button,select{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:6px 10px;font:inherit;border-radius:4px;cursor:pointer}
+button:hover{border-color:var(--blue)}button.go{border-color:var(--ok);color:var(--ok)}button:disabled{opacity:.4}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-bottom:12px}
+.panel h2{font-size:12px;margin:0 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:normal}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.dim{color:var(--dim)}code{color:var(--blue)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}label{color:var(--dim)}
+.bar{position:relative;height:14px;background:#0d1117;border:1px solid var(--line)}.bar i{position:absolute;top:1px;bottom:1px;background:var(--blue);opacity:.8}
+.bar i.r{background:var(--warn)}pre{margin:4px 0;white-space:pre-wrap;color:var(--dim);max-height:180px;overflow:auto}
+.verdict{font-size:14px;margin:6px 0 10px}
+</style></head><body>
+<header><h1>cross-repo-agent-fleet</h1>
+<p>One change has to land in four repositories at once: an SDK, an API, a web app and the cloud task definition. Agents do the four parts in parallel, each in its own git worktree. Reviewers try to refute the result. Only a merge that passes every gate reaches main. Then a new region is stood up and each step is proven, not assumed.</p></header>
+<main>
+<div class="panel"><h2>The change</h2><div id="change" class="dim">loading</div></div>
+
+<div class="panel"><h2>1 · Direct the fleet (about a second)</h2>
+<div class="row"><button class="go" onclick="fleet({})">Run the fleet</button>
+<button onclick="fleet({review:false})">Run with the reviewers off</button>
+<button onclick="fleet({plan:'overlapping'})">Split it badly (two tasks, one file)</button>
+<button onclick="fleet({plan:'overlapping',force:true})">Split badly and fan out anyway</button>
+<button onclick="fleet({seed_defects:false})">Agents with no mistakes</button></div>
+<div id="fleet" class="dim">Press a button. The first run seeds three realistic mistakes into the agents' first pass: an unscoped query, a not-null column, a type that cannot be null.</div></div>
+
+<div class="panel"><h2>2 · Stand up an environment and prove it</h2>
+<div class="row"><button class="go" onclick="env('none')">Provision eu-west for one tenant</button>
+<button onclick="env('dropped_row')">Lose a row in the copy</button>
+<button onclick="env('leaky_scope')">Leak across tenants</button></div>
+<div id="env" class="dim">Each step ends in a read-back. A step that cannot prove itself holds the environment back.</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok){let m=r.status;try{m=(await r.json()).detail}catch(e){}throw new Error(m)}return r.json()}
+api('/api/brief').then(b=>{$('change').innerHTML='<b>'+esc(b.change.title)+'</b><br>'+esc(b.change.ask)+'<br><br>'+Object.entries(b.tasks).filter(([k])=>b.plans.disjoint.includes(k)).map(([k,t])=>'<code>'+k+'</code> '+esc(t.goal)).join(' · ')});
+function bar(a,total,cls){return '<i class="'+(cls||'')+'" style="left:'+(100*a.start_ms/total)+'%;width:'+Math.max(1,100*(a.end_ms-a.start_ms)/total)+'%"></i>'}
+function fleet(o){const b=$('fleet');b.className='dim';b.textContent='running…';api('/api/fleet/runs',o).then(r=>{
+ const col={merged:'ok',refused:'warn',conflict:'bad',held:'bad',blocked:'bad',error:'bad'}[r.status]||'';
+ let h='<div class="verdict '+col+'">'+r.status.toUpperCase()+' · '+esc(r.reason)+' · '+r.total_ms+' ms</div>';
+ const span=Math.max(...r.tasks&&Object.values(r.tasks).flatMap(t=>t.attempts.map(a=>a.end_ms)).concat(1),1);
+ if(r.reconcile.overlaps&&r.reconcile.overlaps.length)h+='<p class="warn">Overlap found before any agent started: '+r.reconcile.overlaps.map(o=>'<code>'+o.a+'</code> and <code>'+o.b+'</code> both own '+o.files.join(', ')).join('; ')+'</p>';
+ const names=Object.keys(r.tasks);
+ if(names.length){h+='<table><tr><th>agent</th><th>repo</th><th>worktree branch</th><th>runs (bars share one clock)</th><th>result</th></tr>';
+  names.forEach(n=>{const t=r.tasks[n];h+='<tr><td><code>'+n+'</code><br><span class="dim">'+esc(t.goal)+'</span></td><td>'+t.repo+'</td><td>'+t.branch+'</td><td style="width:34%"><div class="bar">'+t.attempts.map((a,i)=>bar(a,span,i?'r':'')).join('')+'</div><span class="dim">blue first pass, amber rework</span></td><td>'+t.attempts.map(a=>(a.check_ok?'<span class="ok">check ok</span>':'<span class="bad">check failed</span>')+' <span class="dim">'+a.commit+' '+esc(a.note)+'</span>').join('<br>')+'</td></tr>'});h+='</table>'}
+ r.rounds.forEach(rd=>{h+='<h3 class="dim">Review round '+rd.round+' · '+rd.findings.length+' finding(s)</h3><table><tr><th>reviewer</th><th>read</th><th>finding</th></tr>'+rd.reviewers.map(v=>{const fs=rd.findings.filter(f=>f.reviewer===v.name);return '<tr><td><code>'+v.name+'</code><br><span class="dim">'+esc(v.charter)+'</span></td><td class="dim">'+esc(v.read)+'</td><td>'+(fs.length?fs.map(f=>'<span class="bad">'+f.file+':'+f.line+'</span> '+esc(f.message)).join('<br>'):'<span class="ok">could not refute</span>')+'</td></tr>'}).join('')+'</table>'});
+ (r.reconcile.conflicts||[]).forEach(c=>{h+='<p class="bad">Merge conflict in '+c.repo+' ('+c.files.join(', ')+') between '+c.task+' and an earlier branch:</p><pre>'+esc(c.markers)+'</pre>'});
+ if(r.gates.length)h+='<h3 class="dim">Gates on the merged tree</h3><table>'+r.gates.map(g=>'<tr><td class="'+(g.ok?'ok':'bad')+'">'+(g.ok?'pass':'FAIL')+'</td><td>'+esc(g.gate)+'</td><td class="dim">'+esc(g.detail)+'</td></tr>').join('')+'</table>';
+ if(r.reconcile.main)h+='<h3 class="dim">Main after the merge</h3>'+Object.entries(r.reconcile.main).map(([k,v])=>'<pre><b>'+k+'</b>\n'+esc(v.join('\n'))+'</pre>').join('');
+ const dn=names.filter(n=>r.tasks[n].diff);if(dn.length)h+='<h3 class="dim">What each agent changed</h3>'+dn.map(n=>'<details><summary><code>'+n+'</code></summary><pre>'+esc(r.tasks[n].diff)+'</pre></details>').join('');
+ h+='<h3 class="dim">Timeline</h3><pre>'+r.events.map(e=>String(e.t_ms).padStart(5)+' ms  '+esc(e.what)).join('\n')+'</pre>';
+ b.className='';b.innerHTML=h}).catch(e=>{b.className='bad';b.textContent=e.message})}
+function env(f){const b=$('env');b.className='dim';b.textContent='running…';api('/api/environments',{fault:f}).then(r=>{
+ let h='<div class="verdict '+(r.status==='live'?'ok':'bad')+'">'+r.status.toUpperCase()+' · '+esc(r.reason)+'</div><table><tr><th></th><th>step</th><th>what it does</th><th>expected</th><th>read back</th></tr>';
+ r.steps.forEach(s=>{h+='<tr><td class="'+(s.proven?'ok':'bad')+'">'+(s.proven?'proven':'UNPROVEN')+'</td><td><code>'+s.step+'</code></td><td>'+esc(s.does)+'</td><td class="dim">'+esc(s.expected)+'</td><td class="'+(s.proven?'':'bad')+'">'+esc(s.actual)+'</td></tr>'});
+ b.className='';b.innerHTML=h+'</table>'}).catch(e=>{b.className='bad';b.textContent=e.message})}
+</script></body></html>
