@@ -4798,5 +4798,10 @@
     "name": "agent-governance-roadmap-desk",
     "tag": "Ranks customer asks for an agent governance product into a monthly roadmap with success measures, integration priorities, and the control that enforces each policy.",
     "url": "https://agent-governance-roadmap-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "table-health-monitor-console",
+    "tag": "Data-table health console: monitors learn a normal band per metric (weekday dips included), flag days outside it, name the segment that moved, and take expected or real-issue feedback; React and TypeScript front end with reusable components on a FastAPI and SQL back end.",
+    "url": "https://table-health-monitor-console-demo.tanglement.ai"
   }
 ]
