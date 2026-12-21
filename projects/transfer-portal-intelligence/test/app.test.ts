@@ -25,6 +25,11 @@ describe("filter validation", () => {
     expect((await q<{ n: number }>("SELECT count(*)::int AS n FROM athletes"))[0].n).toBeGreaterThan(1500);
   });
 
+  it("maps status synonyms from a model reply to allowed values", () => {
+    expect(validateFilters({ status: "uncommitted" }).filters).toEqual({ status: ["portal"] });
+    expect(validateFilters({ status: ["available", "committed"] }).filters).toEqual({ status: ["portal", "committed"] });
+  });
+
   it("answers a plain-English request with visible filters and lists what it could not map", () => {
     const r = ruleParse("junior corners from Texas still uncommitted with a flurble");
     expect(r.filters).toMatchObject({ sport: "Football", position: ["CB"], cls: ["JR"], state: ["TX"], status: ["portal"] });

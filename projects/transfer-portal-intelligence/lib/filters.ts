@@ -56,7 +56,7 @@ export function validateFilters(raw: Record<string, unknown>): Validated {
       }
       case "position": f.position = listOf(key, ALL_POSITIONS, (s) => s.toUpperCase()); break;
       case "cls": f.cls = listOf(key, CLASSES, (s) => s.toUpperCase()); break;
-      case "status": f.status = listOf(key, STATUSES, (s) => s.toLowerCase()); break;
+      case "status": f.status = listOf(key, STATUSES, (s) => ({ uncommitted: "portal", available: "portal", "in portal": "portal", "in the portal": "portal", unsigned: "portal", "on roster": "rostered" } as Record<string, string>)[s.toLowerCase()] ?? s.toLowerCase()); break;
       case "prod": f.prod = listOf(key, PRODS, (s) => PRODS.find((p) => p.toLowerCase() === s.toLowerCase())); break;
       case "state": {
         const codes = Object.keys(STATES);

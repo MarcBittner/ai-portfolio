@@ -104,8 +104,14 @@ export async function parseQuery(text: string, visitor: string): Promise<NlResul
       const { unknown_terms, ...rest } = j as Record<string, unknown>;
       const v = validateFilters(rest);
       if (Object.keys(v.filters).length) {
-        const unk = Array.isArray(unknown_terms) ? unknown_terms.map((x) => String(x).slice(0, 30)).slice(0, 8) : [];
-        return { filters: v.filters, unknown: unk, rejected: v.rejected, tier: "model", tierNote: `language model via gateway (${res.label})`, summary: describeFilters(v.filters) };
+        const merged = validateFilters({ ...rules.filters, ...v.filters }).filters;
+        const stray = new Set(rules.unknown);
+        const unk = (Array.isArray(unknown_terms) ? unknown_terms.map((x) => String(x).slice(0, 30).toLowerCase()) : []).filter((t) => stray.has(t)).slice(0, 8);
+        const filled = Object.keys(merged).filter((k) => !(k in v.filters));
+        return {
+          filters: merged, unknown: unk, rejected: v.rejected.filter((r) => !filled.some((k) => r.startsWith(`${k}:`))), tier: "model",
+          tierNote: `language model via gateway (${res.label})${filled.length ? `; the rule parser filled in ${filled.join(", ")}` : ""}`, summary: describeFilters(merged),
+        };
       }
     }
     return { ...rules, tierNote: "rule-based parser (the model reply was not usable)" };
