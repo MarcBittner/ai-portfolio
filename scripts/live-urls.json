@@ -1023,5 +1023,6 @@
  "gpu-node-pool-drain-planner": "https://gpu-node-pool-drain-planner-demo.tanglement.ai",
  "swarm-media-distribution-lab": "https://swarm-media-distribution-lab-demo.tanglement.ai",
  "driving-longtail-slice-trainer": "https://driving-longtail-slice-trainer-demo.tanglement.ai",
- "tsdb-compaction-lab": "https://tsdb-compaction-lab-demo.tanglement.ai"
+ "tsdb-compaction-lab": "https://tsdb-compaction-lab-demo.tanglement.ai",
+ "encoding-incident-handover-desk": "https://encoding-incident-handover-desk-demo.tanglement.ai"
 }
