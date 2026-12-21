@@ -1,0 +1,514 @@
+{
+ "name": "cross-team-engineering-standards-review",
+ "title": "Cross-team engineering standards review",
+ "tagline": "A technical lead's review of one platform: review rigor, quality metrics, reliability and ownership of a problem that spans teams, checked against an engineering bar for regulated financial software.",
+ "intro": "A senior engineer who leads across teams keeps the standards that make a compliance and lending platform safe to change: reviewed and tested code, enforced analyzers, a reliability target, audit coverage, and one named owner for any problem that crosses team lines. Pick a platform state or edit its numbers; the review answers block, review, pass or needs-info and shows which standard failed and why. Missing data is flagged, not guessed. Teams shown are fictional.",
+ "guided": [
+  {
+   "id": "platform-healthy",
+   "label": "Healthy platform"
+  },
+  {
+   "id": "unreviewed-merges",
+   "label": "Unreviewed merges"
+  },
+  {
+   "id": "orphan-problem",
+   "label": "Cross-team problem, no owner"
+  },
+  {
+   "id": "unknown-ownership",
+   "label": "Ownership unknown: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "Every change to regulated code is reviewed (at least 95%)",
+   "field": "pr_review_pct",
+   "op": "ge",
+   "value": 95,
+   "sev": "block",
+   "why": "unreviewed changes to code that handles loans or compliance data are the largest audit exposure",
+   "fix": "require a reviewed pull request before merge on every service in the shared repositories"
+  },
+  {
+   "id": "R2",
+   "title": "Regulated modules need two reviewers",
+   "field": "two_person_review_regulated",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "one reviewer cannot be the control for a change examiners will read",
+   "fix": "set two required reviewers on the regulated-module path rules"
+  },
+  {
+   "id": "R3",
+   "title": "Test coverage at least 80%",
+   "field": "test_coverage_pct",
+   "op": "ge",
+   "value": 80,
+   "sev": "review",
+   "why": "below this the shared quality bar is not backed by tests",
+   "fix": "add tests on the changed modules first, then raise the gate in steps"
+  },
+  {
+   "id": "R4",
+   "title": "Code analyzers enforced in the build",
+   "field": "analyzers_enforced",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "standards that only live in a wiki drift between teams",
+   "fix": "turn analyzer warnings into build errors from one shared editorconfig"
+  },
+  {
+   "id": "R5",
+   "title": "Change failure rate at most 15%",
+   "field": "change_failure_pct",
+   "op": "le",
+   "value": 15,
+   "sev": "block",
+   "why": "failed releases in a compliance product reach customers who must report them",
+   "fix": "shrink release size and add a staged rollout with automatic rollback"
+  },
+  {
+   "id": "R6",
+   "title": "Availability at least 99.9%",
+   "field": "availability_pct",
+   "op": "ge",
+   "value": 99.9,
+   "sev": "block",
+   "why": "institutions rely on the platform during their own exam windows",
+   "fix": "name the failing dependency and fund its reliability work before new features"
+  },
+  {
+   "id": "R7",
+   "title": "p95 latency at most 800 ms",
+   "field": "p95_latency_ms",
+   "op": "le",
+   "value": 800,
+   "sev": "review",
+   "why": "slow screens push users to export data and work outside the system",
+   "fix": "profile the slowest queries and add the missing index or cache"
+  },
+  {
+   "id": "R8",
+   "title": "Cross-team problem has one named owner",
+   "field": "cross_team_owner_named",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a problem owned by everyone is closed by no one",
+   "fix": "assign one accountable engineer with authority to pull in the other teams"
+  },
+  {
+   "id": "R9",
+   "title": "Cross-team problem open at most 14 days",
+   "field": "cross_team_open_days",
+   "op": "le",
+   "value": 14,
+   "sev": "review",
+   "why": "long-open spanning problems signal missing ownership or a missing decision",
+   "fix": "hold a decision meeting this week and record the outcome"
+  },
+  {
+   "id": "R10",
+   "title": "Architecture decision recorded for cross-team changes",
+   "field": "adr_for_cross_team_change",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "without a written decision each team re-argues it and the designs diverge",
+   "fix": "write a short decision record and link it from every affected repository"
+  },
+  {
+   "id": "R11",
+   "title": "Schema migrations tested on production-sized data",
+   "field": "migration_tested_prod_size",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a migration that passes on a small copy can lock tables in production",
+   "fix": "rehearse the migration on an anonymised full-size copy and time it"
+  },
+  {
+   "id": "R12",
+   "title": "Audit log covers every change to regulated records",
+   "field": "audit_log_complete",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "examiners ask who changed a record and when; a gap is a finding",
+   "fix": "route all writes through the shared audit component and add a gap test"
+  },
+  {
+   "id": "R13",
+   "title": "Flaky tests at most 2%",
+   "field": "flaky_test_pct",
+   "op": "le",
+   "value": 2,
+   "sev": "review",
+   "why": "flaky tests teach teams to ignore red builds",
+   "fix": "quarantine the flaky tests and fix the top three"
+  }
+ ],
+ "cases": [
+  {
+   "id": "platform-healthy",
+   "title": "Platform team meeting every standard",
+   "expected": "pass",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "two-teams-healthy",
+   "title": "Two teams sharing one service, standards met",
+   "expected": "pass",
+   "facts": {
+    "pr_review_pct": 96,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 81,
+    "analyzers_enforced": true,
+    "change_failure_pct": 12,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 700,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 13,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "unreviewed-merges",
+   "title": "Direct merges to regulated code",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 71,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "single-reviewer",
+   "title": "One reviewer on regulated modules",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": false,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "fragile-releases",
+   "title": "Releases failing 24 percent of the time",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 24,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "slo-miss",
+   "title": "Availability 99.6 percent in the month",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.6,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "orphan-problem",
+   "title": "Cross-team incident with no named owner",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": false,
+    "cross_team_open_days": 21,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "migration-untested",
+   "title": "Migration never run on full-size data",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": false,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "audit-gap",
+   "title": "Writes that skip the audit log",
+   "expected": "block",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": false,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "low-coverage",
+   "title": "Coverage 62 percent",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 62,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "no-analyzers",
+   "title": "Analyzers advisory only",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": false,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "slow-screens",
+   "title": "p95 latency 1.4 seconds",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 1400,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "stale-problem",
+   "title": "Cross-team problem open 31 days",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 31,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "no-decision-record",
+   "title": "Cross-team change without a decision record",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": false,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "flaky-suite",
+   "title": "9 percent flaky tests",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 9
+   }
+  },
+  {
+   "id": "drift-combo",
+   "title": "Low coverage, no analyzers, flaky suite",
+   "expected": "review",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 70,
+    "analyzers_enforced": false,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 5
+   }
+  },
+  {
+   "id": "unknown-ownership",
+   "title": "Ownership and age of the problem unknown: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "pr_review_pct": 98,
+    "two_person_review_regulated": true,
+    "test_coverage_pct": 84,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  },
+  {
+   "id": "unknown-quality",
+   "title": "No review or coverage data: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "two_person_review_regulated": true,
+    "analyzers_enforced": true,
+    "change_failure_pct": 9,
+    "availability_pct": 99.95,
+    "p95_latency_ms": 420,
+    "cross_team_owner_named": true,
+    "cross_team_open_days": 6,
+    "adr_for_cross_team_change": true,
+    "migration_tested_prod_size": true,
+    "audit_log_complete": true,
+    "flaky_test_pct": 1
+   }
+  }
+ ]
+}
