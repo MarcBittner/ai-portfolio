@@ -929,5 +929,6 @@
  "catalog-taxonomy-vector-mapper": "https://catalog-taxonomy-vector-mapper-demo.tanglement.ai",
  "ai-platform-decision-ledger": "https://ai-platform-decision-ledger-demo.tanglement.ai",
   "personalization-lakehouse-rag-studio": "https://personalization-lakehouse-rag-studio-demo.tanglement.ai",
- "site-work-order-triage-agent": "https://site-work-order-triage-agent-demo.tanglement.ai"
+ "site-work-order-triage-agent": "https://site-work-order-triage-agent-demo.tanglement.ai",
+ "agent-governance-roadmap-desk": "https://agent-governance-roadmap-desk-demo.tanglement.ai"
 }

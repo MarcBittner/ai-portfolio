@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent governance roadmap desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1d2433;background:#f6f7f9}
+header{background:#1d2433;color:#fff;padding:14px 22px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#b9c2d6;font-size:13px}
+nav{display:flex;gap:4px;padding:10px 22px 0;border-bottom:1px solid #d7dbe3;background:#fff}
+nav button{border:0;background:none;padding:9px 14px;cursor:pointer;font-size:14px;border-bottom:3px solid transparent}
+nav button.on{border-color:#2f6fed;font-weight:600}
+main{padding:18px 22px;max-width:1100px}section{display:none}section.on{display:block}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #e1e4ea;padding:6px 9px;text-align:left;vertical-align:top}th{background:#eef0f5;font-size:13px}
+.card{background:#fff;border:1px solid #e1e4ea;border-radius:6px;padding:12px;margin:0 0 12px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{font-size:13px;display:flex;flex-direction:column;gap:2px}
+button.a{background:#2f6fed;color:#fff;border:0;border-radius:4px;padding:6px 12px;cursor:pointer}button.s{background:#e8ecf6;border:0;border-radius:4px;padding:3px 8px;cursor:pointer}
+.bar{height:9px;background:#e1e4ea;border-radius:5px;overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:#2f6fed}
+.allow{color:#0a7a3c;font-weight:600}.deny{color:#b3261e;font-weight:600}.muted{color:#667}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.m{background:#fff;border:1px solid #e1e4ea;border-radius:6px;padding:8px}.m h4{margin:0 0 6px}.m div{font-size:13px;margin:4px 0;padding:4px;background:#f1f4fb;border-radius:4px}
+</style></head><body>
+<header><h1>Agent governance roadmap desk</h1>
+<p>Customers need to know which agents they have, set a rule for each, make the rule hold where the agent runs, and prove it. This desk turns those asks into a roadmap, measures, integration priorities and the control that enforces each policy. All data is synthetic.</p></header>
+<nav id="tabs"></nav>
+<main>
+<section id="roadmap"><div class="card"><div class="row" id="w"></div>
+<p class="muted">Change what matters most, or log that another design partner asked for an item, and the order and the monthly plan recompute. Capacity is engineer-weeks per month; what does not fit is deferred.</p></div>
+<h3>Ranked customer asks</h3><div id="ranked"></div><h3>Plan: Jan to Jun</h3><div class="months" id="plan"></div><p id="deferred" class="muted"></p></section>
+<section id="metrics"><p>Each roadmap item is tied to one product measure with a target. The gap to target feeds the item's impact score.</p><div id="mt"></div></section>
+<section id="integ"><p>Integrations ranked by the value of the asks they unlock per engineer-week, weighted by market size. "Enforces" means the integration can block an action where the agent runs, not only report it.</p><div id="ig"></div></section>
+<section id="ctl"><div class="card"><h3>1. Translate a governance policy into an operational control</h3>
+<div class="row"><label>Policy<select id="pol"></select></label><label>Integration<select id="int"></select></label><button class="a" id="tr">Translate</button></div><div id="trout"></div></div>
+<div class="card"><h3>2. The control holding at runtime</h3><div class="row"><label>Agent<select id="ag"></select></label><label>Tool<input id="tool" value="read_file"></label><label>Scope<input id="scope" value="repo/src/app.py"></label><button class="a" id="ck">Run agent call</button><button class="s" id="demo">Run 4 sample calls</button></div>
+<div id="ckout"></div><h4>Audit record</h4><div id="au"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=(p,b)=>fetch(p,b===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+let S,cur;const tabs=[['roadmap','Roadmap'],['metrics','Success measures'],['integ','Integrations'],['ctl','Policy to control']];
+$('tabs').innerHTML=tabs.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+function show(k){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+$('tabs').onclick=e=>e.target.dataset.k&&show(e.target.dataset.k);
+const W=[['demand','Customer demand'],['revenue','Revenue at stake'],['impact','Impact on measure'],['ease','Ease']];
+function weights(){const o={};W.forEach(([k])=>o[k]=+$('w_'+k).value);o.weeks_per_month=+$('w_cap').value;return o}
+function buildW(){$('w').innerHTML=W.map(([k,n])=>`<label>${n}<input type="range" id="w_${k}" min="0" max="1" step="0.05" value="${S.defaults[k]}"></label>`).join('')+`<label>Weeks per month<input type="number" id="w_cap" min="1" max="20" value="6" style="width:70px"></label>`;$('w').oninput=refresh}
+async function refresh(){cur=await api('/api/plan',weights());if(cur.detail){$('ranked').textContent=cur.detail;return}
+$('ranked').innerHTML=`<table><tr><th>#</th><th>Ask</th><th>Stage</th><th>Score</th><th>Partners</th><th>Effort</th><th>Measure</th><th></th></tr>`+cur.ranked.map(r=>`<tr><td>${r.rank}</td><td><b>${esc(r.title)}</b><br><span class="muted">"${esc(r.quote)}"</span></td><td>${r.stage}</td><td>${r.score}<div class="bar"><i style="width:${Math.min(100,r.score*1.4)}%"></i></div></td><td>${r.partners+(cur.signals[r.id]||0)}</td><td>${r.effort} wk</td><td>${esc(S.metrics.find(m=>m.key===r.metric).label)}</td><td><button class="s" data-a="${r.id}">+1 partner asked</button></td></tr>`).join('')+'</table>';
+$('plan').innerHTML=cur.plan.months.map(m=>`<div class="m"><h4>${m.month} <span class="muted">${m.quarter}</span></h4>${m.items.map(i=>`<div><b>${esc(i.id)}</b> ${esc(i.title)}<br><span class="muted">${i.effort} wk · ${esc(i.outcome)}</span></div>`).join('')||'<span class="muted">nothing placed</span>'}<span class="muted">${m.free_weeks} wk free</span></div>`).join('');
+$('deferred').textContent=cur.plan.deferred.length?'Deferred (does not fit capacity): '+cur.plan.deferred.map(d=>d.id+' '+d.title).join('; '):'Everything fits.';
+$('ig').innerHTML=`<table><tr><th>Integration</th><th>Unlocks</th><th>Effort</th><th>Market</th><th>Value per week</th><th>Enforces?</th></tr>`+cur.integrations.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.asks.join(', ')}</td><td>${i.effort} wk</td><td>${i.market}/5</td><td>${i.value_per_week}<div class="bar"><i style="width:${Math.min(100,i.value_per_week*4)}%"></i></div></td><td>${i.enforces?'<span class="allow">yes</span>':'reports only'}</td></tr>`).join('')+'</table>'}
+$('ranked').onclick=async e=>{if(e.target.dataset.a){await api('/api/signal',{ask_id:e.target.dataset.a,partners:1});refresh()}};
+function buildM(){$('mt').innerHTML=`<table><tr><th>Measure</th><th>Now</th><th>Target</th><th>Progress needed</th><th>Roadmap items</th></tr>`+S.metrics.map(m=>`<tr><td>${esc(m.label)}</td><td>${m.now}${m.unit}</td><td>${m.target}${m.unit}</td><td>${Math.round(m.gap*100)}% gap<div class="bar"><i style="width:${m.gap*100}%"></i></div></td><td>${m.asks.join(', ')}</td></tr>`).join('')+'</table>'}
+function buildC(){const o=(a,f)=>a.map(([k,v])=>`<option value="${k}">${esc(f(v))}</option>`).join('');
+$('pol').innerHTML=o(Object.entries(S.policies),p=>p.text);$('int').innerHTML=o(Object.entries(S.integrations),i=>i.name);$('ag').innerHTML=o(Object.entries(S.agents),(a)=>'')
+.replace(/<option value="([^"]+)">/g,(m,k)=>`<option value="${k}">${esc(k)}${S.agents[k].owner?'':' (no owner)'}`)}
+$('tr').onclick=async()=>{const r=await api('/api/translate',{policy:$('pol').value,integration:$('int').value});
+$('trout').innerHTML=r.supported?`<p><b>Policy:</b> ${esc(r.policy)}<br><b>Control:</b> ${esc(r.control.control)} · enforced at: <b>${esc(r.control.enforcement_point)}</b> · evidence: ${r.control.evidence.join(', ')}</p><ul>${r.requirements.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="deny">Not supported.</p><p>${esc(r.reason)} Use instead: ${r.use_instead.map(esc).join('; ')}</p>`};
+const row=r=>`<tr><td>${r.n}</td><td>${esc(r.agent)}</td><td>${esc(r.tool)}</td><td>${esc(r.scope)}</td><td class="${r.decision}">${r.decision}</td><td>${r.policy}</td><td>${esc(r.why)}</td></tr>`;
+async function audit(){const a=await api('/api/audit');$('au').innerHTML='<table><tr><th>#</th><th>Agent</th><th>Tool</th><th>Scope</th><th>Decision</th><th>Policy</th><th>Why</th></tr>'+a.log.slice().reverse().map(row).join('')+'</table>'}
+async function call(a,t,s){const r=await api('/api/check',{agent:a,tool:t,scope:s});$('ckout').innerHTML=`<p class="${r.decision}">${r.decision.toUpperCase()}: ${esc(r.why)} (policy ${r.policy})</p>`}
+$('ck').onclick=async()=>{await call($('ag').value,$('tool').value,$('scope').value);audit()};
+$('demo').onclick=async()=>{for(const c of [['code-review-bot','comment_pr','repo/src/app.py'],['code-review-bot','run_shell','repo/src'],['release-agent','read_file','repo/secrets'],['scratch-agent','read_file','repo/tmp']])await call(...c);audit()};
+(async()=>{S=await api('/api/state');buildW();buildM();buildC();show('roadmap');refresh();audit()})();
+</script></body></html>

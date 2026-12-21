@@ -4793,5 +4793,10 @@
     "name": "site-work-order-triage-agent",
     "tag": "A C# / .NET 8 work-order service for industrial and construction sites with an agent on top: it orders crews' work by dependency, refuses jobs on locked-out machines, and shows the overdue bug a patch fixes.",
     "url": "https://site-work-order-triage-agent-demo.tanglement.ai"
+  },
+  {
+    "name": "agent-governance-roadmap-desk",
+    "tag": "Ranks customer asks for an agent governance product into a monthly roadmap with success measures, integration priorities, and the control that enforces each policy.",
+    "url": "https://agent-governance-roadmap-desk-demo.tanglement.ai"
   }
 ]
