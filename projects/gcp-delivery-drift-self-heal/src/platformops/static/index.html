@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery, infrastructure code and self-healing on Google Cloud</title>
+<style>
+:root{--ink:#1a2330;--mute:#5d6b7d;--line:#dde3ea;--bg:#f6f8fa;--blue:#1a5fd0;--red:#b3261e;--amber:#8a5a00;--green:#1c7c43}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1050px;margin:0 auto;padding:16px 20px}h1{font-size:23px;margin:8px 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 8px}.mute{color:var(--mute);font-size:13px}
+nav{display:flex;gap:8px;margin:8px 0}nav button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+section.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px;overflow-x:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 11px}
+button.on2{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+pre{background:#101722;color:#dbe5f3;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px;max-height:320px}
+.passed{color:var(--green)}.failed,.high{color:var(--red);font-weight:600}.skipped,.low{color:var(--mute)}.medium{color:var(--amber)}
+.banner{padding:8px 12px;border-radius:6px;background:#eef3fb;margin:8px 0}.ok{background:#e8f5ec}.bad{background:#fcebe9}
+svg{width:100%;height:150px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Delivery, infrastructure code and self-healing on Google Cloud</h1>
+  <p>One small data and AI platform, run by a team where nobody is the only one who knows how. Three things platform engineering has to get right: shipping safely, keeping the cloud equal to the code, and fixing what breaks before anyone is woken.</p>
+  <p class="mute">A fictional platform. Every number is generated and nothing touches a real cloud account.</p>
+  <nav>
+    <button data-tab="ship" class="on">1 · Ship</button><button data-tab="iac">2 · Infrastructure as code</button><button data-tab="heal">3 · Detect and self-heal</button>
+  </nav>
+</header>
+<main>
+<div id="ship">
+  <section class="card"><h2>Pick a service and a change</h2>
+    <div class="row" id="svc"></div><div class="row" id="scn"></div>
+    <div id="runout"></div></section>
+  <section class="card"><h2>The pipeline file this service gets</h2><pre id="wf"></pre></section>
+</div>
+<div id="iac" hidden>
+  <section class="card"><h2>What the code says versus what is live</h2>
+    <div class="row" id="dscn"></div><div id="driftout"></div></section>
+  <section class="card"><h2>The same code builds any environment</h2>
+    <div class="row"><button data-env="prod" class="on2">prod</button><button data-env="staging">staging</button></div>
+    <p class="mute" id="fp"></p><pre id="hcl"></pre></section>
+</div>
+<div id="heal" hidden>
+  <section class="card"><h2>An hour of signals</h2><div class="row" id="oscn"></div><div id="opsout"></div></section>
+  <section class="card"><h2>Who can run what</h2><div id="cov"></div></section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);const j=u=>fetch(u).then(r=>r.json());const t=u=>fetch(u).then(r=>r.text());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['ship','iac','heal'].forEach(id=>$(id).hidden=id!==b.dataset.tab)});
+let sid='ingest-api',scn='clean';
+function pick(box,items,cur,fn){box.innerHTML='';items.forEach(([k,label])=>{const b=document.createElement('button');b.textContent=label;if(k===cur)b.classList.add('on2');b.onclick=()=>fn(k);box.appendChild(b)})}
+async function ship(){const d=await j('/api/services');
+  pick($('svc'),d.services.map(s=>[s.id,s.id+' · '+s.kind]),sid,k=>{sid=k;ship()});
+  pick($('scn'),Object.entries(d.scenarios).map(([k,v])=>[k,k]),scn,k=>{scn=k;ship()});
+  const r=await j(`/api/pipeline/${sid}/run/${scn}`);
+  $('runout').innerHTML=`<p class="mute">${esc(d.scenarios[scn])} (${esc(r.stack)})</p><table><tr><th>Stage</th><th>Result</th><th>Seconds</th><th>What happened</th></tr>`+
+   r.stages.map(s=>`<tr><td>${s.stage}</td><td class="${s.status}">${s.status}</td><td>${s.seconds}</td><td>${esc(s.detail)}</td></tr>`).join('')+`</table>
+   <div class="banner ${r.outcome==='promoted'?'ok':'bad'}"><b>Outcome: ${r.outcome}</b> after ${r.seconds} seconds of pipeline time.</div>`;
+  $('wf').textContent=await t(`/api/pipeline/${sid}/workflow`)}
+let ds='console-hotfix',env='prod';
+async function drift(){const sc=await j('/api/iac/scenarios');
+  pick($('dscn'),Object.keys(sc).map(k=>[k,k]),ds,k=>{ds=k;drift()});
+  const r=await j('/api/iac/drift/'+ds);
+  const rows=r.drift.map(x=>`<tr><td>${esc(x.resource)}</td><td>${x.attr||''}</td><td>${esc(x.want??'')}</td><td>${esc(x.have??'')}</td><td>${esc(x.action)}</td><td class="${x.risk}">${x.risk}</td></tr>`).join('');
+  $('driftout').innerHTML=`<p class="mute">${esc(r.note)}</p>`+(rows?`<table><tr><th>Resource</th><th>Setting</th><th>Code says</th><th>Live is</th><th>Plan</th><th>Risk</th></tr>${rows}</table>`:'<div class="banner ok">No drift.</div>')+
+   `<div class="banner ${r.after_apply.length?'bad':'ok'}">After applying the plan: ${r.after_apply.length?r.after_apply.length+' item(s) left for a person (cloud resources the code does not know about are never deleted automatically).':'live equals the code.'}</div>`}
+async function hcl(){$('hcl').textContent=await t('/api/iac/hcl/'+env);const f=await j('/api/iac/fingerprint/'+env);$('fp').textContent=`Fingerprint of the rendered ${env} code: ${f.fingerprint}. Same input, same output, every time.`}
+document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{env=b.dataset.env;document.querySelectorAll('[data-env]').forEach(x=>x.classList.toggle('on2',x===b));hcl()});
+function chart(v,th,det,fix){const W=600,H=140,mx=Math.max(...v,th*1.2);const X=i=>i*W/59,Y=y=>H-y/mx*H;
+ const line=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${a.map((y,i)=>X(i)+','+Y(y)).join(' ')}"/>`;
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${line(v,'#b3261e')}${fix?line(fix,'#1c7c43'):''}<line x1="0" x2="${W}" y1="${Y(th)}" y2="${Y(th)}" stroke="#8a5a00" stroke-dasharray="4"/>${det!=null?`<line x1="${X(det)}" x2="${X(det)}" y1="0" y2="${H}" stroke="#1a5fd0"/>`:''}</svg>`}
+let os='etl-stalled';
+async function heal(){const sc=await j('/api/ops/scenarios');pick($('oscn'),Object.entries(sc),os,k=>{os=k;heal()});
+  const r=await j('/api/ops/run/'+os);
+  $('opsout').innerHTML=`<p><b>${esc(r.title)}</b> · rule: ${esc(r.rule.signal)}, over ${r.rule.threshold}${r.rule.unit} for ${r.rule.for_minutes} minutes</p>`+chart(r.fixed_series?r.series:r.series,r.rule.threshold,r.detected_at,r.fixed_series&&r.fixed_series!==r.series?r.fixed_series:null)+
+   (r.events.length?`<table><tr><th>Minute</th><th>Who</th><th>What</th></tr>${r.events.map(e=>`<tr><td>${e.minute}</td><td>${esc(e.who)}</td><td>${esc(e.what)}</td></tr>`).join('')}</table>`:'')+
+   `<div class="banner ${r.self_healed||r.detected_at==null?'ok':'bad'}"><b>${esc(r.outcome)}</b></div>`;
+  const c=await j('/api/ops/coverage');
+  $('cov').innerHTML=`<table><tr><th>Service</th><th>People who can deploy</th><th>Alerts</th><th>Runbook</th><th>Gaps</th></tr>`+c.map(x=>`<tr><td>${x.service}</td><td>${x.deployers.join(', ')}</td><td>${x.alerts.join(', ')||'none'}</td><td>${x.runbook?'yes':'no'}</td><td class="${x.gaps.length?'high':'passed'}">${x.gaps.join('; ')||'none'}</td></tr>`).join('')+'</table>'}
+ship();drift();hcl();heal();
+</script>
+</body>
+</html>
