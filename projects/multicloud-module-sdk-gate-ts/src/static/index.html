@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared Terraform module gate: AWS and Azure</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{font-size:22px;margin:.2em 0}h2{font-size:17px;margin:.2em 0 .5em}
+.card{border:1px solid #d0d7de;border-radius:8px;padding:12px 14px;margin:12px 0}
+.muted{color:#57606a}button{font:inherit;padding:5px 11px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#1f6feb}
+.chg{display:grid;grid-template-columns:1fr auto;gap:6px;border-top:1px solid #eaeef2;padding:8px 0}.chg:first-of-type{border-top:0}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;background:#eaeef2}.agent{background:#ddf4ff}
+.st{display:inline-block;min-width:68px;text-align:center;border-radius:4px;padding:1px 6px;font-size:13px;font-weight:600}
+.passed{background:#dafbe1;color:#116329}.failed{background:#ffebe9;color:#a40e26}.skipped{background:#eaeef2;color:#57606a}.manual{background:#fff8c5;color:#7d4e00}.ready{background:#dafbe1;color:#116329}
+pre{background:#f6f8fa;border-radius:6px;padding:8px;overflow:auto;font-size:12.5px;max-height:300px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:280px}
+.tabs button{background:#fff;color:#1f6feb}.tabs button.on{background:#1f6feb;color:#fff}
+</style></head><body>
+<h1>Shared Terraform module gate for AWS and Azure</h1>
+<p>One typed module spec generates the Terraform for both clouds, a typed SDK and the composition that calls them. Every change to the module goes through a GitLab-style pipeline (validate, policy gate, contract check, manual release) and can be driven by an agent over MCP. Written in TypeScript. All data is made up and nothing touches a real cloud.</p>
+<div class="card"><h2>1. Open merge requests against <span id="mod"></span></h2>
+<p class="muted">Three were written by an agent, three by people. Press <b>Run pipeline</b> on any of them.</p><div id="list"></div></div>
+<div class="card" id="detail" hidden><h2 id="dtitle"></h2><p id="dsum" class="muted"></p><div id="stages"></div>
+<div id="fixbox" hidden><h2>Drafted fix</h2><ul id="edits"></ul><div id="after"></div></div></div>
+<div class="card" id="codecard" hidden><h2>Generated code</h2>
+<div class="tabs" id="tabs"></div><pre id="code"></pre></div>
+<div class="card" id="agentcard" hidden><h2>Agent over MCP</h2><p class="muted">The agent calls the same tools a coding assistant would: <code>check_policy</code>, <code>run_pipeline</code>, <code>draft_fix</code>, <code>plan_release</code>, as JSON-RPC requests to <code>/mcp</code>. Then it writes the merge request note.</p>
+<button id="runagent">Ask the agent</button><div id="agent"></div></div>
+<div class="card"><h2>The pipeline file</h2><pre id="ci"></pre>
+<p class="muted">Talk to the MCP endpoint yourself: <code>curl -s -X POST $URL/mcp -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></p></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+let cur=null,view=null,tab='aws.main.tf',after=false;
+async function jget(u){return (await fetch(u)).json()}
+async function init(){
+  const d=await jget('/api/changes');
+  $('mod').textContent=d.module.name+' v'+d.module.version;$('ci').textContent=d.gitlabCi;
+  for(const c of d.changes){
+    const r=el('div','chg');const l=el('div');
+    const t=el('b',null,c.title);l.append(t,document.createTextNode(' '),el('span','tag '+c.author,c.author),document.createTextNode(' '),el('span','tag','declared '+c.declaredBump));
+    l.append(el('div','muted',c.summary));
+    const b=el('button',null,'Run pipeline');b.onclick=()=>open(c.id);r.append(l,b);$('list').append(r);
+  }
+}
+function stagesView(p){
+  const box=el('div');
+  box.append(el('div',null,'Pipeline: '));
+  box.firstChild.append(el('span','st '+p.status,p.status.toUpperCase()),document.createTextNode(p.nextVersion?'  next tag v'+p.nextVersion:''));
+  for(const s of p.stages){
+    const r=el('div');r.style.margin='6px 0';r.append(el('span','st '+s.status,s.status),document.createTextNode(' '+s.job+' '));
+    for(const l of s.log)r.append(el('div','muted','  '+l));
+    for(const f of s.findings){const x=el('div',null,'  '+f.rule+': '+f.message);x.style.color='#a40e26';r.append(x)}
+    box.append(r);
+  }
+  return box;
+}
+async function open(id){
+  cur=id;view=await jget('/api/change/'+id);after=false;
+  $('detail').hidden=false;$('codecard').hidden=false;$('agentcard').hidden=false;$('agent').replaceChildren();
+  $('dtitle').textContent=view.change.title+' ('+view.change.author+', declared '+view.change.declaredBump+')';
+  $('dsum').textContent=view.change.summary+' The interface change needs a '+view.required+' bump.';
+  $('stages').replaceChildren(stagesView(view.pipeline));
+  const fb=$('fixbox');fb.hidden=view.fix.edits.length===0;
+  if(!fb.hidden){
+    $('edits').replaceChildren(...view.fix.edits.map(e=>el('li',null,e)));
+    const b=el('button','alt','Apply fix and re-run pipeline');b.onclick=()=>{after=true;$('after').replaceChildren(el('div','muted','Re-run on the amended change:'),stagesView(view.fix.pipelineAfter));drawTabs()};
+    $('after').replaceChildren(b);
+  }
+  drawTabs();$('detail').scrollIntoView();
+}
+function files(){
+  const g=after?view.generatedAfter||view.fix.generatedAfter:view.generated,e=after?view.fix.extrasAfter:view.extras,o={};
+  for(const x of g){o[x.cloud+'.variables.tf']=x.files['variables.tf'];o[x.cloud+'.main.tf']=x.files['main.tf']}
+  o['sdk.ts']=e['sdk.ts'];o['composition.tf']=e['composition/main.tf'];return o;
+}
+function drawTabs(){
+  const f=files();if(!f[tab])tab='aws.main.tf';
+  $('tabs').replaceChildren(...Object.keys(f).map(k=>{const b=el('button',k===tab?'on':'',k);b.onclick=()=>{tab=k;drawTabs()};return b}));
+  $('code').textContent=f[tab];
+}
+$('runagent').onclick=async()=>{
+  const out=$('agent');out.replaceChildren(el('p','muted','Calling tools...'));
+  const r=await fetch('/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({change_id:cur})});
+  const d=await r.json();out.replaceChildren();
+  d.steps.forEach((s,i)=>{const p=el('div');p.append(el('b',null,(i+1)+'. '+s.tool+' '),el('code',null,JSON.stringify(s.args)),el('div','muted','   '+s.summary));out.append(p)});
+  const n=el('div','card');n.append(el('b',null,'Merge request note ('+d.noteSource+')'),el('p',null,d.note),el('div','muted','Note source: '+d.noteLabel));out.append(n);
+};
+init();
+</script></body></html>
