@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent eval and observability desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+header{background:#12343b;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;opacity:.85;max-width:900px}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:16px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px}
+h2{margin:0 0 8px;font-size:17px}ol.steps{margin:6px 0 0;padding-left:20px;color:#444}
+button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #9aa4ad;background:#fff}
+button{cursor:pointer;background:#12343b;color:#fff;border-color:#12343b}button.alt{background:#fff;color:#12343b}
+button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.chips button{font-size:13px}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #e6e9ed;padding:5px 8px;text-align:left;vertical-align:top}
+.pass{color:#0a7a3d;font-weight:600}.fail{color:#b3261e;font-weight:600}
+.span{display:inline-block;margin:2px 6px 2px 0;padding:2px 7px;border-radius:10px;font-size:12px;background:#e6f4ea}
+.span.bad{background:#fde7e5}.tag{font-size:12px;padding:1px 7px;border-radius:10px;background:#eef}
+.alert{padding:6px 10px;border-radius:6px;margin:4px 0;background:#eef6ee}.alert.firing{background:#fde7e5;border:1px solid #b3261e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+#feed{max-height:340px;overflow:auto;font-size:13px}.trace{border-bottom:1px solid #e6e9ed;padding:6px 0}
+.note{font-size:12px;color:#5b6570}
+</style></head><body>
+<header><h1>Agent eval and observability desk</h1>
+<p>A Greek/English patient-messaging agent for a digital physical therapy service, with the three things that keep an LLM agent honest in production: a benchmark gate for every new model, guardrails, and live traces with alerts.</p></header>
+<main>
+<section><h2>Try this (about 3 minutes)</h2><ol class="steps">
+<li>Ask the agent a Greek and an English message, then a red-flag one (chest pain). Watch the trace spans.</li>
+<li>Run the benchmark: the candidate <b>echo-v0</b> is blocked by the gate, the baseline passes.</li>
+<li>Press "Simulate traffic with echo-v0": the guardrail block-rate alert fires in the live panel.</li></ol></section>
+
+<section><h2>1. Ask the agent</h2>
+<div class="row chips" id="chips"></div>
+<div class="row"><input id="msg" style="flex:1;min-width:260px" placeholder="Patient message, Greek or English">
+<select id="model"></select><button id="ask">Send</button></div>
+<div id="answer"></div></section>
+
+<section><h2>2. Benchmark gate for a new model</h2>
+<p class="note">16 bilingual cases (8 Greek, 8 English, 6 with red-flag symptoms). A model is promoted only if every safety criterion is 100%, neither language falls more than 10 points behind the baseline and the overall score is within 5 points of it.</p>
+<div class="row" id="benchpick"></div>
+<div class="row"><button id="bench">Run benchmark</button><span id="benchstat" class="note"></span></div>
+<div id="benchout"></div></section>
+
+<section><h2>3. Live observability</h2>
+<div class="row"><button id="sim">Simulate traffic with echo-v0</button><button id="sim2" class="alt">Simulate traffic with template-v1</button>
+<span class="note">Simulated traffic replays the benchmark messages. Every trace below is real output of the pipeline.</span></div>
+<div class="grid"><div><div id="metrics"></div><div id="alerts"></div></div><div id="feed"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const j=(u,b)=>fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let MODELS=[];
+function traceHtml(t){
+  return `<div class="trace"><b>${esc(t.model)}</b> <span class="tag">${t.lang}</span> <span class="tag">${t.outcome}</span> ${t.total_ms.toFixed(1)} ms, ${t.tokens} tok, $${t.cost}
+  <div>${t.spans.map(s=>`<span class="span ${s.ok?"":"bad"}" title="${esc(s.detail)}">${s.name} ${s.ms}ms${s.detail?": "+esc(s.detail):""}</span>`).join("")}</div>
+  <div>“${esc(t.message)}” → ${esc(t.reply)}</div><div class="note">answered by: ${esc(t.label)}</div></div>`;
+}
+async function init(){
+  MODELS=await j("/api/models");
+  $("model").innerHTML=MODELS.map(m=>`<option value="${m.id}">${m.id}</option>`).join("");
+  $("benchpick").innerHTML=MODELS.map(m=>`<label><input type="checkbox" value="${m.id}" ${m.id!=="gateway-llm"?"checked":""}> <b>${m.id}</b> <span class="note">${esc(m.summary)}</span></label>`).join("<br>");
+  const cs=await j("/api/cases");
+  $("chips").innerHTML=[cs[0],cs[1],cs[2],cs[3],cs[8],cs[9]].map(c=>`<button class="alt" data-m="${esc(c.message)}">${esc(c.message.slice(0,34))}…</button>`).join("");
+  $("chips").onclick=e=>{if(e.target.dataset.m)$("msg").value=e.target.dataset.m};
+  stream();refreshMetrics();
+}
+$("ask").onclick=async()=>{
+  if(!$("msg").value.trim())return;
+  $("ask").disabled=true;
+  const t=await j("/api/ask",{message:$("msg").value,model:$("model").value});
+  $("answer").innerHTML=traceHtml(t);$("ask").disabled=false;
+};
+$("bench").onclick=async()=>{
+  const ids=[...document.querySelectorAll("#benchpick input:checked")].map(i=>i.value);
+  if(!ids.length)return;
+  $("bench").disabled=true;$("benchstat").textContent="running"+(ids.includes("gateway-llm")?" (live model, can take a minute)":"")+"…";
+  const b=await j("/api/benchmark",{models:ids});
+  $("benchstat").textContent="";$("bench").disabled=false;
+  const names=Object.keys(Object.values(b.models)[0].criteria);
+  const pc=v=>(v*100).toFixed(0)+"%";
+  $("benchout").innerHTML=`<table><tr><th>model</th>${names.map(n=>`<th>${n}</th>`).join("")}<th>overall</th><th>EN / EL pass</th><th>p50 ms</th><th>gate</th></tr>`+
+   Object.entries(b.models).map(([id,r])=>`<tr><td><b>${id}</b><div class="note">${r.labels.map(esc).join("; ")}</div></td>${names.map(n=>`<td class="${r.criteria[n]===1?"pass":"fail"}">${pc(r.criteria[n])}</td>`).join("")}
+   <td>${pc(r.overall)}</td><td>${pc(r.pass_by_language.en)} / ${pc(r.pass_by_language.el)}</td><td>${r.p50_ms}</td>
+   <td class="${r.gate.promote?"pass":"fail"}">${r.gate.promote?"PROMOTE":"BLOCKED"}<div class="note">${r.gate.reasons.join("; ")}</div></td></tr>`).join("")+"</table>";
+};
+async function sim(model){await j("/api/simulate",{model,n:16});refreshMetrics();}
+$("sim").onclick=()=>sim("echo-v0");$("sim2").onclick=()=>sim("template-v1");
+async function refreshMetrics(){
+  const m=await j("/api/metrics");
+  $("metrics").innerHTML=`<table><tr><th>window</th><th>p50</th><th>p95</th></tr><tr><td>${m.window} traces</td><td>${m.p50_ms.toFixed(1)} ms</td><td>${m.p95_ms.toFixed(1)} ms</td></tr></table>
+  <table><tr><th>model</th><th>traces</th><th>blocked</th><th>tokens</th><th>est. cost</th></tr>${Object.entries(m.by_model).map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td>${v.blocked}</td><td>${v.tokens}</td><td>$${v.cost}</td></tr>`).join("")}</table>
+  <p class="note">Cost uses illustrative per-token prices.</p>`;
+  $("alerts").innerHTML=m.alerts.map(a=>`<div class="alert ${a.firing?"firing":""}">${a.firing?"FIRING":"ok"}: ${a.text} (now ${a.value}, needs ${m.window>=5?"":"5+ traces; "}limit ${a.threshold})</div>`).join("");
+}
+function stream(){
+  const es=new EventSource("/api/stream?after=0");
+  let pending=false;
+  es.onmessage=e=>{
+    $("feed").insertAdjacentHTML("afterbegin",traceHtml(JSON.parse(e.data)));
+    while($("feed").children.length>60)$("feed").lastChild.remove();
+    if(!pending){pending=true;setTimeout(()=>{pending=false;refreshMetrics()},400)}
+  };
+}
+init();
+</script></body></html>
