@@ -123,7 +123,7 @@ async function refreshAudit(){
   $('audit-verify').textContent=v.ok?`chain valid (${v.entries} entries)`:`chain broken at entry ${v.broken_at}`;
   const rows=d.entries.slice(-30).reverse();
   $('audit').innerHTML=rows.length?'<table><tr><th>#</th><th>time (UTC)</th><th>action</th><th>subject</th><th>detail</th><th>hash</th></tr>'+
-    rows.map(e=>`<tr><td>${e.n}</td><td class="dim">${esc(e.at)}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td>
+    rows.map(e=>`<tr><td>${e.n}</td><td class="dim" style="white-space:nowrap">${esc(e.at)}</td><td class="${e.action==='refused'?'bad':'ok'}">${esc(e.action)}</td>
       <td>${esc(e.subject)}</td><td class="dim">${esc(e.detail)}</td><td class="dim">${esc(e.hash.slice(0,10))}…</td></tr>`).join('')+'</table>':'No actions yet.';
 }
 async function refreshFleet(){
@@ -265,8 +265,10 @@ function verdictText(v){return v==='block'?'BLOCKED by policy':(v==='needs_appro
 function renderReview(r,label){
   return `<div><div class="row"><b>${esc(label)}</b><span class="pill ${verdictClass(r.verdict)}">${verdictText(r.verdict)}</span>
     <span class="dim">${r.plan.add} to add, ${r.plan.change} to change, ${r.plan.destroy} to destroy · ${r.lines} lines</span></div>
-    ${r.findings.length?'<table style="margin-top:6px"><tr><th>line</th><th>rule</th><th>evidence</th><th>fix</th></tr>'+
-      r.findings.map(f=>`<tr><td>${f.line}</td><td><b>${esc(f.rule)}</b></td><td class="dim">${esc(f.text)}</td><td>${esc(f.fix)}</td></tr>`).join('')+'</table>':'<p class="ok" style="margin:6px 0">No rule matched.</p>'}
+    ${r.findings.length?'<div style="margin-top:6px">'+r.findings.map(f=>`<div style="border-top:1px solid #2b3540;padding:5px 0">
+      <b>line ${f.line} · ${esc(f.rule)}</b>
+      <div class="dim" style="font:12px ui-monospace,monospace">${esc(f.text)}</div>
+      <div>${esc(f.fix)}</div></div>`).join('')+'</div>':'<p class="ok" style="margin:6px 0">No rule matched.</p>'}
     <p style="margin:6px 0"><b>AI note</b> <span class="dim">(${esc(r.explanation.source)})</span>: ${esc(r.explanation.text)}</p></div>`;
 }
 async function reviewPlan(){
