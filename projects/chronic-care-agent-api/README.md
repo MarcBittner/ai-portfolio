@@ -2,7 +2,7 @@
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-Pydantic%20v2-009688.svg) ![Tests](https://img.shields.io/badge/tests-pytest-brightgreen.svg)
 
-**Live:** https://chronic-care-agent-api-demo.tanglement.ai
+**Live:** https://chronic-care-agent-api.demo.tanglement.ai
 
 The backend behind an AI agent that helps manage a chronic disease under a doctor's supervision. The agent is the easy part. This shows the part that has to be right: pulling patient data from an outside health system that sometimes fails, refusing data that cannot be true, deciding in code what is urgent, letting a model write the patient message, and making a clinician sign off before anything goes out.
 
