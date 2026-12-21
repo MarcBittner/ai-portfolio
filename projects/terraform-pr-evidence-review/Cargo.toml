@@ -1,0 +1,23 @@
+[package]
+name = "terraform-pr-evidence-review"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Proprietary"
+
+[lib]
+name = "pr_evidence"
+path = "src/lib.rs"
+
+[[bin]]
+name = "terraform-pr-evidence-review"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time"] }
+serde = { version = "1", features = ["std"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
