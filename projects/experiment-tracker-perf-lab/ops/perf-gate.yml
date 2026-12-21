@@ -1,0 +1,15 @@
+name: perf-gate
+on:
+  push:
+    paths: ["service/**"]
+jobs:
+  perf-gate:
+    runs-on: [self-hosted, perf]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e .
+      - name: A/B load run against main, fail on a regression outside the noise
+        run: python -m perflab.cli --candidate "$VARIANT" --reps 5
+      - name: Publish run metrics to Prometheus pushgateway
+        if: always()
+        run: curl -s localhost:8080/metrics | curl -s --data-binary @- "$PUSHGATEWAY/metrics/job/perf-gate/branch/$GITHUB_REF_NAME"

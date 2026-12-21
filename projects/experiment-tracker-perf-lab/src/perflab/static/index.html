@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>experiment-tracker-perf-lab</title>
+<style>
+:root{--bg:#0e1318;--card:#18202a;--line:#2a3643;--ink:#e8eef4;--dim:#8fa0b0;--ok:#3fb950;--bad:#f85149;--warn:#d29922}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
+header{padding:14px 16px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:18px}header p{margin:4px 0 0;color:var(--dim);font-size:13px}
+main{max-width:980px;margin:0 auto;padding:10px 12px 48px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:13px;color:var(--dim);font-weight:600}
+button{background:#1f6feb;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;font-size:14px;min-height:40px}
+button.sec{background:#2a3643}button:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dim{color:var(--dim)}.pass,.faster{color:var(--ok)}.fail{color:var(--bad)}.inconclusive{color:var(--warn)}.verdict{font-size:22px;font-weight:700;text-transform:uppercase}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;word-break:break-word}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:12px ui-monospace,monospace;background:#0e1318;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:300px;overflow:auto}
+.bar{height:14px;background:#58a6ff;border-radius:3px;min-width:2px}.hide{display:none}
+@media(max-width:600px){button{flex:1 1 100%}}
+</style></head><body>
+<header><h1>experiment-tracker-perf-lab</h1>
+<p>Performance engineering for an experiment-tracking service: A/B load runs against main, a scaling sweep, a regression gate for CI, Prometheus metrics and OpenTelemetry traces. The service is a small made-up metric store; every timing on this page is measured live on this host.</p></header>
+<main>
+<div class="card"><h2>Try this (about 3 minutes)</h2><div class="row">
+<button data-go="refactor-only">1. A refactor: should it pass?</button>
+<button data-go="dropped-index">2. A migration drops an index</button>
+<button data-go="rowwise-ingest">3. Writes commit per point</button>
+<button class="sec" id="b-sweep">4. Scaling sweep</button>
+<button class="sec" id="b-ci">5. CI job, metrics, dashboard</button></div>
+<p class="dim" style="margin:8px 0 0">Each run takes a few seconds: 5 interleaved repetitions of 160 operations (80% series reads, 20% batched writes) against main and the candidate.</p></div>
+
+<div class="card hide" id="cmp"><h2 id="ctitle"></h2>
+<div class="verdict" id="verdict"></div><p id="concl"></p>
+<table id="ctab"></table>
+<h3>p95 per repetition (ms): main vs candidate</h3><div id="reps"></div>
+<div id="tr" class="hide"><h3>One traced request through the candidate (OpenTelemetry spans)</h3><table id="spans"></table></div></div>
+
+<div class="card hide" id="swp"><h2>Scaling sweep on main: latency and throughput as concurrency rises</h2>
+<table id="stab"></table><p class="dim" id="knee"></p></div>
+
+<div class="card hide" id="cid"><h2>Regression gate in CI</h2><pre id="wf"></pre>
+<h3>Prometheus metrics from the last runs (<a href="/metrics" style="color:#58a6ff">/metrics</a>)</h3><pre id="met"></pre>
+<h3>Grafana dashboard JSON (panels)</h3><pre id="dash"></pre></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+function busy(on){document.querySelectorAll('button').forEach(b=>b.disabled=on)}
+function bars(a,b){const m=Math.max(...a,...b);return a.map((x,i)=>`<div class="row"><span class="dim" style="width:90px">rep ${i+1}</span><div class="bar" style="width:${40*x/m}%"></div><span>${x}</span><div class="bar" style="background:#d29922;width:${40*b[i]/m}%"></div><span>${b[i]}</span></div>`).join('')}
+async function go(c){busy(true);$('swp').classList.add('hide');$('cid').classList.add('hide');
+ try{const r=await post('/api/compare',{candidate:c});$('cmp').classList.remove('hide');
+ $('ctitle').textContent='main vs '+c;$('verdict').textContent=r.verdict;$('verdict').className='verdict '+r.verdict;$('concl').textContent=r.conclusion;
+ $('ctab').innerHTML=`<tr><th>main p95</th><th>candidate p95</th><th>change</th><th>run-to-run noise</th><th>z</th></tr><tr><td>${r.base_p95_ms} ms</td><td>${r.cand_p95_ms} ms</td><td>${r.change_pct}%</td><td>${r.noise_ms} ms</td><td>${r.z}</td></tr>`;
+ $('reps').innerHTML=bars(r.base_p95_runs,r.cand_p95_runs);
+ if(r.trace){$('tr').classList.remove('hide');$('spans').innerHTML='<tr><th>span</th><th>ms</th><th>share</th><th>attributes</th></tr>'+r.trace.spans.map(s=>`<tr><td>${s.parent_id?'&nbsp;&nbsp;':''}${s.name}</td><td>${s.ms}</td><td>${s.share_pct}%</td><td class="dim">${JSON.stringify(s.attributes)}</td></tr>`).join('')}else $('tr').classList.add('hide');
+ }catch(e){alert('run failed: '+e.message)}busy(false)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('b-sweep').onclick=async()=>{busy(true);$('cmp').classList.add('hide');$('cid').classList.add('hide');try{const r=await post('/api/sweep',{variant:'main'});$('swp').classList.remove('hide');
+ $('stab').innerHTML='<tr><th>concurrency</th><th>p50 ms</th><th>p95 ms</th><th>p99 ms</th><th>ops/s</th></tr>'+r.points.map(p=>`<tr><td>${p.concurrency}</td><td>${p.p50_ms}</td><td>${p.p95_ms}</td><td>${p.p99_ms}</td><td>${p.throughput_ops_s}</td></tr>`).join('');
+ $('knee').textContent=r.knee?`p95 more than doubles at concurrency ${r.knee.concurrency}: the single database connection lock and the interpreter lock are the bottleneck, so extra clients queue instead of adding throughput.`:'p95 never doubled in this sweep.'}catch(e){alert(e.message)}busy(false)};
+$('b-ci').onclick=async()=>{busy(true);$('cmp').classList.add('hide');$('swp').classList.add('hide');try{const c=await (await fetch('/api/ci')).json();$('wf').textContent=c.workflow;
+ $('dash').textContent=c.dashboard.panels.map(p=>p.title+'\n  '+p.targets[0].expr).join('\n\n');$('met').textContent=(await (await fetch('/metrics')).text()).split('\n').filter(l=>l.includes('le="2.5"')||l.startsWith('#')||l.includes('_count')).join('\n')||'(run an A/B comparison first)';$('cid').classList.remove('hide')}catch(e){alert(e.message)}busy(false)};
+</script></body></html>
