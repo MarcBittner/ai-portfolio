@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payments SLO, infrastructure code and post-mortem desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.8}
+main{max-width:1000px;margin:0 auto;padding:16px}section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin:14px 0}h2{margin:0 0 6px;font-size:17px}.hint{color:#59627a;margin:0 0 10px}
+button,select{font:inherit;padding:6px 10px;margin:2px;border:1px solid #9aa3b8;border-radius:6px;background:#fff;cursor:pointer}button.on{background:#14213d;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap}.card{flex:1 1 280px;border:1px solid #dde1e8;border-radius:8px;padding:10px}.bar{height:10px;background:#e4e8ef;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%}
+.ok{color:#1a7f37}.bad{color:#b42318;font-weight:600}.warn{color:#9a6700;font-weight:600}pre{background:#0f172a;color:#d6e2ff;padding:10px;border-radius:6px;overflow:auto;max-height:260px;font-size:12.5px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e4e8ef;padding:4px 6px;text-align:left;vertical-align:top}textarea{width:100%;height:80px;font:inherit;box-sizing:border-box}small{color:#59627a}
+</style></head><body>
+<header><h1>Keep card payments up: SLOs, infrastructure code, post-mortems</h1><p>A fictional card-payments platform on Google Cloud. Every number is generated; nothing touches a cloud account.</p></header>
+<main>
+<section><h2>1. Are we inside our reliability targets?</h2><p class="hint">Each service has a measurable promise (SLO). Pick what happened this month and see the error budget, the burn rate, and which alert fires.</p>
+<div id="sc"></div><div id="slo" class="row"></div></section>
+<section><h2>2. Is the monitoring that enforces them the same as the code?</h2><p class="hint">The SLOs and alert policies are Terraform for Google Cloud, one module per environment. Pick a change someone made by hand and see what <code>plan</code> would do.</p>
+<div id="env"></div><div id="dr"></div><div id="plan"></div><details><summary>Generated Terraform</summary><pre id="hcl"></pre></details></section>
+<section><h2>3. What did we learn, without blaming anyone?</h2><p class="hint">Pick an incident. The timeline comes from the same numbers as section 1; the draft ends in actions, and most of them are automation.</p>
+<div id="inc"></div><div id="pm"></div>
+<h3>Check your own write-up</h3><textarea id="txt">Human error: Dana pushed the change and forgot to run the canary.</textarea><div><button id="chk">Check for blame</button></div><div id="bl"></div></section>
+<p><small>Technical details: see the README in the project folder.</small></p></main>
+<script>
+const $=id=>document.getElementById(id),j=u=>fetch(u).then(r=>r.json());let S={sc:'bad-deploy',env:'prod',dr:'console-edit',inc:'bad-deploy'};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function btns(el,opts,key,fn){$(el).innerHTML=Object.entries(opts).map(([k,v])=>`<button data-k="${k}" class="${S[key]==k?'on':''}">${esc(v)}</button>`).join('');$(el).querySelectorAll('button').forEach(b=>b.onclick=()=>{S[key]=b.dataset.k;fn()})}
+async function init(){const c=await j('/api/scenarios');S.c=c;run()}
+async function run(){const c=S.c;
+btns('sc',c.slo,'sc',run);btns('env',Object.fromEntries(c.envs.map(e=>[e,e])),'env',run);btns('dr',c.drift,'dr',run);btns('inc',Object.fromEntries(c.incidents.map(e=>[e,e])),'inc',run);
+const r=await j('/api/slo/'+S.sc);
+$('slo').innerHTML=r.services.map(s=>{const cls=s.status=='healthy'?'ok':'bad';const w=Math.max(0,Math.min(100,s.budget_remaining_pct));return `<div class="card"><b>${s.service}</b> <span class="${cls}">${s.status}</span><br><small>${esc(s.sli_definition)}</small><br>SLI ${s.sli}% vs target ${s.target}%<div class="bar"><i style="width:${w}%;background:${w<25?'#b42318':'#1a7f37'}"></i></div>${s.budget_remaining_pct}% of the monthly error budget left<br>`+s.alerts.map(a=>`<div class="${a.firing?'bad':'ok'}">${a.severity}: ${a.burn_long}x over ${a.long_window_h} h and ${a.burn_short}x over ${a.short_window_h} h (fires at ${a.threshold}x) ${a.firing?'FIRING':'quiet'}</div>`).join('')+'</div>'}).join('');
+$('hcl').textContent=await (await fetch('/api/iac/hcl/'+S.env)).text();
+const p=await j(`/api/iac/plan/${S.env}/${S.dr}`);
+$('plan').innerHTML=`<p>${esc(p.note)} Plan fingerprint <code>${p.fingerprint}</code>. Policy check: ${p.policy_problems.length?p.policy_problems.join('; '):'every service has an SLO, a page alert and a ticket alert'}.</p>`+(p.clean?'<p class="ok">No changes. Infrastructure matches the code.</p>':`<table><tr><th>action</th><th>resource</th><th>why</th><th>risk</th></tr>${p.changes.map(c=>`<tr><td>${c.action}</td><td>${c.resource}${c.diff?'<br><small>'+esc(JSON.stringify(c.diff))+' (live, code)</small>':''}</td><td>${c.why}</td><td class="${c.risk=='high'?'bad':'warn'}">${c.risk}</td></tr>`).join('')}</table>`);
+const d=await j('/api/incident/'+S.inc);
+$('pm').innerHTML=`<h4>${esc(d.title)}</h4><p>Impact: ${d.impact.elevated_error_hours} h of elevated errors, ${d.impact.budget_consumed_pct_of_month}% of the month's budget spent, ${d.impact.budget_remaining_pct}% left, ${d.impact.bad_events.toLocaleString()} failed requests. Blameless check on this draft: <span class="${d.blameless_check.clean?'ok':'bad'}">${d.blameless_check.clean?'clean':'flagged'}</span>.</p><table>${d.timeline.map(e=>`<tr><td>${e.t}</td><td>${e.kind}</td><td>${esc(e.text)}</td></tr>`).join('')}</table><p><b>Contributing factors</b></p><ul>${d.contributing_factors.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p><b>Went well</b></p><ul>${d.went_well.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul><p><b>Actions</b> (${d.automation_share} are automation)</p><table>${d.actions.map(a=>`<tr><td>${esc(a.action)}</td><td>${a.owner_role}</td><td>${a.automation?'automation':'process'}</td><td><small>prevents: ${esc(a.prevents)}</small></td></tr>`).join('')}</table>`}
+$('chk').onclick=async()=>{const r=await (await fetch('/api/blameless',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('txt').value})})).json();$('bl').innerHTML=r.clean?'<p class="ok">No fault language found.</p>':'<table>'+r.findings.map(f=>`<tr><td class="bad">${esc(f.phrase)}</td><td>${esc(f.why)}</td></tr>`).join('')+'</table>'};
+init();
+</script></body></html>
