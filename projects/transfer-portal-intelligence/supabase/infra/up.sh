@@ -64,7 +64,7 @@ fi
 $D start tpi-sb-auth >/dev/null
 
 if ! $D ps -a --format '{{.Names}}' | grep -qx tpi-sb-rest; then
-  $D run -d --name tpi-sb-rest $COMMON --memory 160m --memory-swap 160m --cpus 1 \
+  $D run -d --name tpi-sb-rest $COMMON --memory 256m --memory-swap 256m --cpus 1 \
     -e PGRST_DB_URI="postgres://authenticator:$POSTGRES_PASSWORD@tpi-sb-db:5432/postgres" -e PGRST_DB_SCHEMAS=public \
     -e PGRST_DB_ANON_ROLE=anon -e PGRST_JWT_SECRET="$JWT_SECRET" -e PGRST_DB_MAX_ROWS=5000 -e PGRST_DB_POOL=8 \
     $REST_IMG >/dev/null
