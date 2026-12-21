@@ -6,6 +6,7 @@ from datetime import date, timedelta
 TODAY = date(2026, 12, 17)
 MONTH_START = date(2026, 12, 1)
 MONTH_END = date(2026, 12, 31)
+SCALE = 19
 
 PRICES = {  # USD per 1M tokens (input, output)
     "frontier-large": (5.00, 25.00),
@@ -14,10 +15,10 @@ PRICES = {  # USD per 1M tokens (input, output)
 }
 
 TEAMS = {
-    "payments-core": {"gl": "6410-PAY", "budget": 9000, "owner": "dana.k", "shared": False},
+    "payments-core": {"gl": "6410-PAY", "budget": 2500, "owner": "dana.k", "shared": False},
     "risk-fraud": {"gl": "6420-RSK", "budget": 6500, "owner": "li.w", "shared": False},
-    "merchant-onboarding": {"gl": "6430-MOB", "budget": 3200, "owner": "sam.t", "shared": False},
-    "platform-shared": {"gl": "6490-PLT", "budget": 4000, "owner": "ari.m", "shared": True},
+    "merchant-onboarding": {"gl": "6430-MOB", "budget": 600, "owner": "sam.t", "shared": False},
+    "platform-shared": {"gl": "6490-PLT", "budget": 800, "owner": "ari.m", "shared": True},
 }
 
 # per-day input tokens (millions), output ratio, model mix, growth per day
@@ -45,7 +46,7 @@ def generate() -> list[dict]:
             if team == "risk-fraud" and d >= TODAY - timedelta(days=9):
                 level *= 1.9
             for model, share in mix.items():
-                tin = level * share * 1e6
+                tin = level * share * 1e6 * SCALE
                 rows.append({"date": d.isoformat(), "team": team, "model": model, "tokens_in": round(tin),
                              "tokens_out": round(tin * ratio)})
         d += timedelta(days=1)

@@ -19,7 +19,7 @@ EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
 def _luhn(s: str) -> bool:
     d = [int(c) for c in s][::-1]
-    return sum(d[0::2]) + sum(sum(divmod(x * 2, 10)) for x in d[1::2]) % 10 == 0
+    return (sum(d[0::2]) + sum(sum(divmod(x * 2, 10)) for x in d[1::2])) % 10 == 0
 
 
 def contains_pii(text: str) -> bool:
