@@ -6,10 +6,10 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1146](https://img.shields.io/badge/projects-1146-blueviolet)](#live-demos)
+[![Projects: 1147](https://img.shields.io/badge/projects-1147-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
-source-available (proprietary). All 1090 demos run as **[live demos](#live-demos)**;
+source-available (proprietary). All 1091 demos run as **[live demos](#live-demos)**;
 persona-twin also ships Kubernetes and Argo CD manifests for a local cluster.
 
 ## Start here
@@ -172,7 +172,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1090 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1091 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1271,6 +1271,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1081 | **growth-reporting-hub** | A multi-tenant growth-marketing hub: client-scoped spend and subscription reports with a month-end projection and read-only share links, a creative library with resumable large-file upload and team-folder sync, and monitored data feeds with retry history. | Node · GraphQL · React | [open ↗](https://growth-reporting-hub-demo.tanglement.ai) | [README](projects/growth-reporting-hub/README.md) |
 | 1082 | **chronic-care-agent-api** | A physician-supervised chronic-care agent's backend: FHIR sync from a flaky third-party service with retries, bad readings quarantined, urgency decided by rules, a model-drafted message that is safety-checked, a clinician sign-off, an audit trail and metrics. | FastAPI · Pydantic · FHIR · LLM | [open ↗](https://chronic-care-agent-api.demo.tanglement.ai) |
 | 1083 | **[legacy-port-uat-parity-desk](https://legacy-port-uat-parity-desk-demo.tanglement.ai)** | A Winforms-to-React port of a rule-heavy benefits calculator: requirements written down, legacy and ported results compared claim by claim, acceptance defects triaged until parity returns. C#, ASP.NET Core, React, SQL. | ASP.NET Core · React · UI | [open ↗](https://legacy-port-uat-parity-desk-demo.tanglement.ai) | [README](projects/legacy-port-uat-parity-desk/README.md) |
+| 1084 | **irrigation-iot-backend-lab** | A sprinkler controller in a yard and a phone app in someone's hand both depend on one backend. | FastAPI · UI | [open ↗](https://irrigation-iot-backend-lab.demo.tanglement.ai) | [README](projects/irrigation-iot-backend-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -5468,5 +5468,10 @@
     "name": "legacy-port-uat-parity-desk",
     "tag": "A Winforms-to-React port of a rule-heavy benefits calculator on a C# Web API: write the rules down, prove the port pays the same as the old form claim by claim, and triage acceptance defects until parity returns.",
     "url": "https://legacy-port-uat-parity-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "irrigation-iot-backend-lab",
+    "tag": "A sprinkler controller in a yard and a phone app in someone's hand both depend on one backend.",
+    "url": "https://irrigation-iot-backend-lab.demo.tanglement.ai"
   }
 ]
