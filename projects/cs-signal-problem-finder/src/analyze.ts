@@ -34,7 +34,7 @@ export function findProblems(accounts: Account[]): Problem[] {
   const colCount = new Map<string, number>();
   for (const a of exp) for (const c of a.exportColumns) colCount.set(c, (colCount.get(c) ?? 0) + 1);
   const topCols = [...colCount.entries()].sort((x, y) => y[1] - x[1]).slice(0, 3);
-  const mk = (p: Omit<Problem, "arrAtRisk" | "ticketsFiled"> & { list: Account[] }): Problem => {
+  const mk = (p: Omit<Problem, "accounts" | "arrAtRisk" | "ticketsFiled"> & { list: Account[] }): Problem => {
     const { list, ...rest } = p;
     return { ...rest, accounts: list.map((a) => a.id), arrAtRisk: sum(list, (a) => a.arr), ticketsFiled: sum(list, (a) => a.tickets90d) };
   };
