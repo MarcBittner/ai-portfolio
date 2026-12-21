@@ -2,7 +2,7 @@
 
 A small backend, in TypeScript on Node, for a service that decides who a company may contact and then sends the email or SMS. Three tenants share one control plane. The page lets you break it on purpose (scrambled and dropped sync events, a noisy tenant, a provider outage) and shows what held.
 
-**Live:** see the link in the portfolio README (made-up data, no sign-in, everything in memory).
+**Live:** https://consent-gated-outreach-platform-lab-demo.tanglement.ai (made-up data, no sign-in, everything in memory).
 
 ## Try it in three minutes
 

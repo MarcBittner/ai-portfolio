@@ -4723,5 +4723,10 @@
     "name": "aws-platform-options-desk",
     "tag": "A desk for the decisions a lead cloud architect has to defend: where a new service should run, how teams get generative AI, how accounts are governed.",
     "url": "https://aws-platform-options-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "consent-gated-outreach-platform-lab",
+    "tag": "A small multi-tenant backend, in TypeScript on Node, that decides who may be contacted, then sends email and SMS. Break it on purpose: scrambled sync events, a noisy tenant, a provider outage.",
+    "url": "https://consent-gated-outreach-platform-lab-demo.tanglement.ai"
   }
 ]
