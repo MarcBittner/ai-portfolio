@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research index cost planner</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+header{background:#13294b;color:#fff;padding:14px 22px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1050px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:16px}
+.steps button{margin:0 6px 6px 0}
+button{background:#13294b;color:#fff;border:0;border-radius:5px;padding:7px 12px;cursor:pointer;font:inherit}
+button.alt{background:#e8edf5;color:#13294b}
+input,select{font:inherit;padding:6px;border:1px solid #b9c2d0;border-radius:5px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+.bar{height:10px;background:#3b7ddd;border-radius:3px}.muted{color:#5a6678;font-size:13px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8edf5}
+.warn{background:#fff3cd;border:1px solid #f0d98c;padding:8px;border-radius:6px;margin:8px 0}
+.crit{background:#fde2e1;border-color:#f1a9a6}
+.good{background:#dff3e3;border-color:#a5d6ae}
+pre{white-space:pre-wrap;margin:0;font-size:13px}
+</style></head><body>
+<header><h1>Research index cost planner</h1>
+<p>One corpus of papers and patents held in a relational table and a search index. Each query is planned, timed and priced. Synthetic data, 6,000 records.</p></header>
+<main>
+<div class="card steps"><h2>Try it in three minutes</h2>
+<button id="s1">1 · Filtered search: planner picks</button>
+<button id="s2">2 · Compare all three strategies</button>
+<button id="s3">3 · Load a batch with bad records</button>
+<button id="s4">4 · Take the search index down</button>
+<button id="s5" class="alt">5 · Bring it back</button>
+<div class="muted" id="hint">Each step fills the form below and runs it. Read the plan card, then the Operations card at the bottom.</div></div>
+
+<div class="card"><h2>Search</h2>
+<input id="q" placeholder="words, e.g. lithium dendrite" size="26">
+<select id="kind"><option value="">any kind</option><option>paper</option><option>patent</option></select>
+<input id="year" type="number" placeholder="from year" style="width:100px">
+<select id="org"><option value="">any organisation</option></select>
+<select id="strategy"><option>auto</option><option>relational</option><option>search</option><option>hybrid</option></select>
+<button id="go">Search</button> <button id="cmp" class="alt">Compare strategies</button>
+<div id="plan"></div><div id="results"></div></div>
+
+<div class="card"><h2>Ingestion</h2><div id="ingest" class="muted">No batch loaded yet. Step 3 sends three good and three bad records.</div></div>
+
+<div class="card"><h2>Operations</h2><div id="ops" class="muted">loading</div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+  const j=await r.json();if(!r.ok)throw new Error(j.error||JSON.stringify(j.detail||j));return j}
+function form(){return{q:$('q').value,kind:$('kind').value||null,year_from:$('year').value?+$('year').value:null,org:$('org').value||null,limit:8,strategy:$('strategy').value}}
+function set(q,kind,year,org,strat){$('q').value=q;$('kind').value=kind;$('year').value=year;$('org').value=org;$('strategy').value=strat}
+function table(head,rows){const t=el('table'),h=el('tr');head.forEach(x=>h.append(el('th',x)));t.append(h);
+  rows.forEach(r=>{const tr=el('tr');r.forEach(c=>{const td=el('td');if(c instanceof Node)td.append(c);else td.textContent=c;tr.append(td)});t.append(tr)});return t}
+async function search(){
+  const p=$('plan'),r=$('results');p.replaceChildren();r.replaceChildren();
+  try{const o=await api('/api/search',form());
+  p.append(el('p',`Strategy: ${o.strategy} · ${o.ms} ms · ${o.units} cost units · modeled $${o.usd_per_million_queries} per million queries`,'pill'));
+  p.append(el('div','Why: '+o.reason,'muted'));
+  p.append(el('div','Work done: '+Object.entries(o.detail).map(([k,v])=>k.replace(/_/g,' ')+' '+v).join(' · '),'muted'));
+  if(o.degraded)p.append(el('div','Degraded answer: '+o.degraded,'warn'));
+  r.append(table(['id','kind','year','organisation','title','cites'],o.results.map(d=>[d.id,d.kind,d.year,d.org,d.title,d.cites])));
+  if(!o.results.length)r.append(el('div','No results.','muted'));
+  }catch(e){p.append(el('div',e.message,'warn crit'))}
+  ops()}
+async function compare(){
+  const p=$('plan'),r=$('results');p.replaceChildren();r.replaceChildren();
+  try{const o=await api('/api/compare',form());const max=Math.max(...o.rows.map(x=>x.units||0),1);
+  p.append(el('div',`Auto would pick: ${o.auto_pick}. ${o.auto_reason}. ${o.reference}.`,'muted'));
+  r.append(table(['strategy','ms','cost units','relative cost','returned','recall vs exact ranking','work'],o.rows.map(x=>{
+    if(x.error)return[x.strategy,'','','','','',x.error];
+    const b=el('div','','bar');b.style.width=Math.max(3,x.units/max*100)+'%';
+    return[x.strategy,x.ms,x.units,b,x.returned,x.recall_vs_exact_ranking===null?'n/a':x.recall_vs_exact_ranking,Object.entries(x.detail).map(([k,v])=>k.replace(/_/g,' ')+' '+v).join(' · ')]})));
+  }catch(e){p.append(el('div',e.message,'warn crit'))}
+  ops()}
+async function loadBatch(){
+  const b=await api('/api/sample-batch');const o=await api('/api/ingest',b);const d=$('ingest');d.replaceChildren();
+  d.append(el('p',`Batch ${o.batch}: received ${o.received}, accepted ${o.accepted}, updated ${o.updated}, quarantined ${o.quarantined}. Corpus now ${o.total_docs}. Send it again: the three good records become updates, not duplicates.`));
+  if(o.quarantined)d.append(table(['record id','why it was quarantined'],o.quarantine_detail.map(x=>[x.id===''?'(empty id)':String(x.id),x.reasons.join('; ')])));
+  ops()}
+async function fault(v){await api('/api/faults',{search_index:v});await ops()}
+async function ops(){
+  const m=await api('/api/metrics'),s=await api('/api/stats'),d=$('ops');d.replaceChildren();
+  d.append(el('p',`${s.docs} documents · ${s.terms_indexed} indexed terms · search index ${s.search_index} · ${s.quarantined} quarantined · ${m.fallbacks} degraded answers`));
+  if(!m.alerts.length)d.append(el('div','No alerts.','warn good'));
+  m.alerts.forEach(a=>{const w=el('div','','warn'+(a.severity==='critical'?' crit':''));w.append(el('b',`${a.severity.toUpperCase()} · ${a.name}`),el('div',a.detail),el('div','Runbook: '+a.runbook,'muted'));d.append(w)});
+  d.append(table(['route','requests','errors','p50 ms','p95 ms'],Object.entries(m.routes).map(([k,v])=>[k,v.requests,v.errors,v.p50_ms,v.p95_ms])));
+  d.append(el('div',`Latency budget ${m.latency_budget_ms} ms at p95.`,'muted'))}
+$('go').onclick=search;$('cmp').onclick=compare;
+$('s1').onclick=()=>{set('lithium dendrite','patent',2025,'','auto');search()};
+$('s2').onclick=()=>{set('lithium dendrite','patent',2025,'','auto');compare()};
+$('s3').onclick=loadBatch;
+$('s4').onclick=async()=>{await fault('down');set('lithium dendrite','patent',2025,'','auto');search()};
+$('s5').onclick=async()=>{await fault('up');search()};
+api('/api/stats').then(s=>{s.orgs.forEach(o=>{const e=el('option',o);$('org').append(e)});ops()});
+</script></body></html>
