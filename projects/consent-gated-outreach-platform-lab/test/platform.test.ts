@@ -63,7 +63,7 @@ test("rate limit is per tenant and refills with the clock", () => {
 test("same idempotency key queues once and delivers once", () => {
   const { p } = fresh();
   p.send("acme", "acme-p2", "email", "same");
-  assert.equal(p.send("acme", "acme-p2", "email", "same").body.replay, true);
+  assert.deepEqual((p.send("acme", "acme-p2", "email", "same").body as { replay?: boolean }).replay, true);
   p.worker(); p.worker();
   assert.equal(p.outbox.length, 1);
   assert.equal(p.review().invariants.duplicateDeliveries, 0);
