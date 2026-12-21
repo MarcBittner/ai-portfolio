@@ -23,9 +23,16 @@ def reports() -> list[dict]:
     out = []
     for i in range(N):
         text, base = KINDS[rng.randrange(len(KINDS))]
-        out.append({"id": f"R{i:03d}", "site": SITES[rng.randrange(len(SITES))],
-                    "text": text.format(n=rng.randrange(2, 40)), "base": base,
-                    "malformed": i in MALFORMED, "transient": i in TRANSIENT})
+        out.append(
+            {
+                "id": f"R{i:03d}",
+                "site": SITES[rng.randrange(len(SITES))],
+                "text": text.format(n=rng.randrange(2, 40)),
+                "base": base,
+                "malformed": i in MALFORMED,
+                "transient": i in TRANSIENT,
+            }
+        )
     for r in out:
         if r["malformed"]:
             r["text"] = None
