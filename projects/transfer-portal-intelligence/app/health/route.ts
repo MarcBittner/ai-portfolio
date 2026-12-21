@@ -1,5 +1,5 @@
 import { readFileSync } from "fs";
-import { getCtx } from "@/lib/db";
+import { seeded } from "@/lib/seed";
 import { visitorCount } from "@/lib/state";
 
 export const dynamic = "force-dynamic";
@@ -13,16 +13,13 @@ export async function GET() {
       commit = "dev";
     }
   }
-  let ready: number | null = null;
+  let ready = false;
   let sessions = 0;
   try {
-    const c = await Promise.race([getCtx(), new Promise<null>((r) => setTimeout(() => r(null), 1500))]);
-    if (c) {
-      ready = c.ready;
-      sessions = await visitorCount();
-    }
+    ready = await Promise.race([seeded(), new Promise<boolean>((r) => setTimeout(() => r(false), 1500))]);
+    if (ready) sessions = await visitorCount();
   } catch {
-    ready = null;
+    ready = false;
   }
-  return Response.json({ ok: true, commit, data_ready: ready !== null, seed_ms: ready, sessions });
+  return Response.json({ ok: true, commit, data_ready: ready, backend: "supabase", sessions });
 }

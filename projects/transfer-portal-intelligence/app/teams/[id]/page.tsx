@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CLASSES, CONFERENCES, SCHOOLS, SPORTS, type Sport } from "@/lib/domain";
-import { q } from "@/lib/db";
+import { sb } from "@/lib/db";
+import { ok } from "@/lib/queries";
 import { rosterMatrix, teamFits, teamMoves, teamNeeds } from "@/lib/teams";
 import { view } from "@/lib/view";
 import { Act } from "@/components/Act";
@@ -16,7 +17,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { vid, day } = await view();
   const [matrix, needs, moves, fol] = await Promise.all([
     rosterMatrix(vid, day, id, sport), teamNeeds(vid, day, id), teamMoves(vid, day, id),
-    q("SELECT 1 FROM follows WHERE visitor = $1 AND kind = 'team' AND ref = $2", [vid, id]),
+    sb().then((c) => c.from("follows").select("ref").eq("visitor", vid).eq("kind", "team").eq("ref", id)).then(ok),
   ]);
   const fits = await teamFits(vid, day, id, sport, needs);
   const conf = CONFERENCES.find((c) => c.id === school.conf)!.name;

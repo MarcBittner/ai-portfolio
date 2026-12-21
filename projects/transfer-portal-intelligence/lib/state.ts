@@ -1,5 +1,5 @@
 import { DAYS } from "./domain";
-import { q } from "./db";
+import { admin, rpc, sb } from "./db";
 
 export const SESSION_CAP = 200;
 export const SESSION_TTL_MS = 6 * 3600 * 1000;
@@ -9,44 +9,53 @@ const UUID = /^[a-f0-9-]{36}$/;
 export async function ensureVisitor(vid: string): Promise<{ day: number }> {
   if (!UUID.test(vid)) throw new Error("bad visitor id");
   const now = Date.now();
-  const rows = await q<{ day: number }>("SELECT day FROM visitors WHERE id=$1", [vid]);
-  if (rows.length) {
+  const c = await sb();
+  const { data, error } = await c.from("visitors").select("day").eq("id", vid).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (data) {
     if (now - (touched.get(vid) ?? 0) > 30000) {
       touched.set(vid, now);
-      await q("UPDATE visitors SET seen_at=$2 WHERE id=$1", [vid, now]);
+      await c.from("visitors").update({ seen_at: now }).eq("id", vid);
     }
-    return { day: rows[0].day };
+    return { day: data.day };
   }
-  await q("INSERT INTO visitors (id, day, created_at, seen_at) VALUES ($1, 1, $2, $2) ON CONFLICT DO NOTHING", [vid, now]);
+  const ins = await c.from("visitors").upsert({ id: vid, day: 1, created_at: now, seen_at: now }, { onConflict: "id", ignoreDuplicates: true });
+  if (ins.error) throw new Error(ins.error.message);
   touched.set(vid, now);
-  await evict(vid);
+  void evict().catch(() => {});
   return { day: 1 };
 }
 
-async function purge(ids: string[]) {
-  if (!ids.length) return;
-  for (const t of ["decisions", "lists", "notes", "follows"]) await q(`DELETE FROM ${t} WHERE visitor = ANY($1::text[])`, [ids]);
-  await q("DELETE FROM visitors WHERE id = ANY($1::text[])", [ids]);
-  for (const i of ids) touched.delete(i);
+let lastEvict = 0;
+
+export async function evict(force = false) {
+  const now = Date.now();
+  if (!force && now - lastEvict < 60000) return;
+  lastEvict = now;
+  const a = admin();
+  const stale = await a.from("visitors").select("id").lt("seen_at", now - SESSION_TTL_MS).limit(500);
+  const over = await a.from("visitors").select("id").order("seen_at", { ascending: false }).range(SESSION_CAP, SESSION_CAP + 499);
+  const ids = new Set([...(stale.data ?? []), ...(over.data ?? [])].map((x: { id: string }) => x.id));
+  for (const id of ids) {
+    await a.auth.admin.deleteUser(id);
+    touched.delete(id);
+  }
+  const page = await a.auth.admin.listUsers({ page: 1, perPage: 200 });
+  const keep = new Set((await a.from("visitors").select("id")).data?.map((x: { id: string }) => x.id) ?? []);
+  for (const u of page.data?.users ?? []) {
+    if (u.is_anonymous && !keep.has(u.id) && now - Date.parse(u.created_at) > 15 * 60000) await a.auth.admin.deleteUser(u.id);
+  }
 }
 
-export async function evict(keep: string) {
-  const stale = await q<{ id: string }>("SELECT id FROM visitors WHERE seen_at < $1 AND id <> $2", [Date.now() - SESSION_TTL_MS, keep]);
-  await purge(stale.map((x) => x.id));
-  const over = await q<{ id: string }>("SELECT id FROM visitors WHERE id <> $1 ORDER BY seen_at DESC OFFSET $2", [keep, SESSION_CAP - 1]);
-  await purge(over.map((x) => x.id));
+export async function advanceDay(_vid: string): Promise<number> {
+  return Number(await rpc<number | null>("tpi_advance", { p_max: DAYS })) || 1;
 }
 
-export async function advanceDay(vid: string): Promise<number> {
-  const rows = await q<{ day: number }>("UPDATE visitors SET day = LEAST(day + 1, $2::int) WHERE id=$1 RETURNING day", [vid, DAYS]);
-  return rows[0]?.day ?? 1;
-}
-
-export async function resetVisitor(vid: string) {
-  for (const t of ["decisions", "lists", "notes", "follows"]) await q(`DELETE FROM ${t} WHERE visitor=$1`, [vid]);
-  await q("UPDATE visitors SET day = 1 WHERE id=$1", [vid]);
+export async function resetVisitor(_vid: string) {
+  await rpc("tpi_reset");
 }
 
 export async function visitorCount(): Promise<number> {
-  return (await q<{ n: number }>("SELECT count(*)::int AS n FROM visitors"))[0].n;
+  const r = await admin().from("visitors").select("id", { count: "exact", head: true });
+  return r.count ?? 0;
 }

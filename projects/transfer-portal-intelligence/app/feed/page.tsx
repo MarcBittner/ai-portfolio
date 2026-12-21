@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { q } from "@/lib/db";
-import { feedEvents, memberIds, type FeedEvent } from "@/lib/queries";
+import { sb } from "@/lib/db";
+import { feedEvents, memberIds, ok, type FeedEvent } from "@/lib/queries";
 import { validateFilters } from "@/lib/filters";
 import { view } from "@/lib/view";
 import { Act } from "@/components/Act";
@@ -22,8 +22,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
   const sp = await searchParams;
   const { vid, day } = await view();
   const mode = sp.show === "following" ? "following" : "all";
-  const teams = await q<{ ref: string; name: string }>("SELECT f.ref, s.name FROM follows f JOIN schools s ON s.id = f.ref WHERE f.visitor = $1 AND f.kind = 'team' ORDER BY s.name", [vid]);
-  const lists = await q<{ id: number; name: string; filters: Record<string, unknown> }>("SELECT l.id, l.name, l.filters FROM follows f JOIN lists l ON f.kind = 'list' AND l.id = (CASE WHEN f.kind = 'list' THEN f.ref::int END) WHERE f.visitor = $1 AND f.kind = 'list' AND l.visitor = $1 ORDER BY l.name", [vid]);
+  const c = await sb();
+  const follows = await c.from("follows").select("kind, ref").eq("visitor", vid).then(ok<{ kind: string; ref: string }>);
+  const teamRefs = follows.filter((f) => f.kind === "team").map((f) => f.ref);
+  const listRefs = follows.filter((f) => f.kind === "list").map((f) => Number(f.ref)).filter((n) => Number.isInteger(n));
+  const teams = teamRefs.length ? await c.from("schools").select("ref:id, name").in("id", teamRefs).order("name").then(ok<{ ref: string; name: string }>) : [];
+  const lists = listRefs.length ? await c.from("lists").select("id, name, filters").eq("visitor", vid).in("id", listRefs).order("name").then(ok<{ id: number; name: string; filters: Record<string, unknown> }>) : [];
   let ids: string[] = [];
   for (const l of lists) ids = ids.concat(await memberIds(vid, day, validateFilters(l.filters).filters));
   const events = await feedEvents(vid, day, mode === "all", teams.map((t) => t.ref), Array.from(new Set(ids)));

@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { q } from "@/lib/db";
+import { sb } from "@/lib/db";
 import { describeFilters, filtersToQuery } from "@/lib/filters";
 import { listViews } from "@/lib/lists";
-import { searchAthletes } from "@/lib/queries";
+import { ok, searchAthletes } from "@/lib/queries";
 import { view } from "@/lib/view";
 import { Act } from "@/components/Act";
 import { AthleteRow, when } from "@/components/format";
@@ -11,7 +11,7 @@ import { NoteEditor } from "@/components/NoteEditor";
 export default async function Page() {
   const { vid, day } = await view();
   const lists = await listViews(vid, day);
-  const notes = await q<{ athlete_id: string; status: string | null; note: string | null }>("SELECT athlete_id, status, note FROM notes WHERE visitor = $1", [vid]);
+  const notes = await (await sb()).from("notes").select("athlete_id, status, note").eq("visitor", vid).then(ok<{ athlete_id: string; status: string | null; note: string | null }>);
   const noteOf = new Map(notes.map((n) => [n.athlete_id, n]));
   const members = await Promise.all(lists.map((l) => searchAthletes(vid, day, l.filters, 1)));
   return (
