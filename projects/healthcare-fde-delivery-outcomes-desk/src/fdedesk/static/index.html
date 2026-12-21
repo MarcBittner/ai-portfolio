@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Healthcare FDE delivery and outcomes desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:22px 0 6px}.sub{color:#556;margin:4px 0 14px}
+button{font:inherit;padding:7px 12px;margin:2px;border:1px solid #2a5bd7;background:#fff;color:#2a5bd7;border-radius:6px;cursor:pointer}
+button.on,button:hover{background:#2a5bd7;color:#fff}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #dde;padding:5px 8px;text-align:left}
+.ok{color:#117a3d}.bad{color:#b3261e;font-weight:600}.warn{color:#9a6700;font-weight:600}
+.bar{display:inline-block;height:12px;background:#9db7f5;vertical-align:middle;border-radius:2px}.bar.c{background:#d9534f}
+.card{border:1px solid #dde;border-radius:8px;padding:10px 14px;margin:8px 0;background:#fafbff}
+</style></head><body>
+<h1>Healthcare FDE delivery and outcomes desk</h1>
+<p class="sub">Four customer-facing engineering teams in three regions. All data is fictional. Every number below is computed by tested rules, not guessed.</p>
+<p><b>Try this (3 minutes):</b> 1. Look at the portfolio. 2. Open Harbor's delivery plan. 3. Press "Suggest a move". 4. Check outcomes.</p>
+<div>
+<button id="b1" class="on" onclick="show(1)">1. Teams and regions</button>
+<button id="b2" onclick="show(2)">2. Delivery plan and sign-off</button>
+<button id="b3" onclick="show(3)">3. Customer outcomes</button>
+</div>
+<div id="v1"></div><div id="v2" hidden></div><div id="v3" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const J=(u,o)=>fetch(u,o).then(r=>r.json());
+function show(n){[1,2,3].forEach(i=>{$('v'+i).hidden=i!==n;$('b'+i).className=i===n?'on':''});
+ if(n===1)loadP();if(n===2)loadT($('tsel')?$('tsel').value:'harbor');if(n===3)loadO();}
+async function loadP(){const p=await J('/api/portfolio');
+ let h='<h2>Scale and govern multiple teams</h2><p class="sub">Peak demand is the most engineers the delivery plan needs at once. Under-staffed teams stretch; spare engineers pull the critical path in (at most 1 week each, 2 engineers).</p><table><tr><th>Team / customer</th><th>Region</th><th>Engineers</th><th>Peak demand</th><th>Forecast vs go-live (weeks)</th></tr>';
+ for(const t of p.teams)h+=`<tr><td>${t.team}<br><small>${t.customer}</small></td><td>${t.region}</td><td>${t.engineers}</td><td>${t.peak_demand}</td><td class="${t.slip>0?'bad':'ok'}">${t.forecast} vs ${t.go_live} (${t.slip>0?'+'+t.slip+' late':'on time'})</td></tr>`;
+ h+='</table><p>Late weeks across the portfolio: <b id="late">'+p.total_late_weeks+'</b>. Regions: '+Object.entries(p.regions).map(([k,v])=>`${k} ${v.engineers} engineers`).join(', ')+'.</p>';
+ h+='<button id="sug" onclick="suggest()">Suggest a move</button><div id="sugout"></div>';$('v1').innerHTML=h;}
+async function suggest(){const s=await J('/api/suggest');
+ $('sugout').innerHTML=s.from?`<div class="card" id="sugcard"><b>Move 1 engineer from ${s.from} to ${s.to}.</b> ${s.reason}. Late weeks ${s.before_late_weeks} &rarr; ${s.after_late_weeks}.<br><button onclick="tryBad()">Try an unsafe move instead: 2 from meridian to harbor</button></div>`:`<div class="card">${s.reason}</div>`;}
+async function tryBad(){const r=await J('/api/move',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({frm:'meridian',to:'harbor',n:2})});
+ $('sugout').innerHTML+=`<div class="card" id="badcard"><span class="${r.accepted?'ok':'bad'}">${r.reason}</span></div>`;}
+async function loadT(t){const d=await J('/api/team/'+t);
+ let h='<h2>Delivery plan accountability</h2><p>Team: <select id="tsel" onchange="loadT(this.value)">'+['ridgeline','harbor','meridian','alpine'].map(x=>`<option ${x===t?'selected':''}>${x}</option>`).join('')+`</select> &mdash; ${d.customer}, ${d.region}</p><table><tr><th>Task</th><th>Weeks</th><th></th></tr>`;
+ for(const r of d.tasks)h+=`<tr><td>${r.name}${r.critical?' <b>(critical path)</b>':''}</td><td>${r.start}&ndash;${r.end}</td><td><span class="bar${r.critical?' c':''}" style="margin-left:${r.start*14}px;width:${(r.end-r.start)*14}px"></span></td></tr>`;
+ h+=`</table><h2>Go-live sign-off</h2><table>`;
+ for(const s of d.signoff)h+=`<tr><td>${s.criterion}</td><td class="${s.ok?'ok':'bad'}">${s.ok?'PASS':'OPEN'}</td><td>${s.detail}</td></tr>`;
+ const open=d.signoff.filter(s=>!s.ok).length;
+ h+=`</table><div class="card" id="verdict"><b class="${open?'bad':'ok'}">${open?'NOT READY for go-live: '+open+' sign-off item(s) open':'READY for go-live'}</b></div>`;$('v2').innerHTML=h;}
+async function loadO(){const o=await J('/api/outcomes');
+ let h='<h2>Customer outcome management</h2><table><tr><th>Customer</th><th>Outcome metric</th><th>Baseline &rarr; now &rarr; target</th><th>Progress</th><th>NPS</th><th>Retention risk</th></tr>';
+ for(const r of o)h+=`<tr><td>${r.team}<br><small>${r.customer}</small></td><td>${r.metric}</td><td>${r.baseline} &rarr; ${r.current} &rarr; ${r.target}</td><td>${r.progress_pct}%</td><td>${r.nps}</td><td class="${r.retention_risk==='high'?'bad':r.retention_risk==='watch'?'warn':'ok'}">${r.retention_risk}${r.reasons.length?'<br><small>'+r.reasons.join('; ')+'</small>':''}</td></tr>`;
+ $('v3').innerHTML=h+'</table>';}
+loadP();
+</script></body></html>
