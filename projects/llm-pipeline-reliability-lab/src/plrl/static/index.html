@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM pipeline reliability lab</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#1b1f24}
+h1{margin:.2em 0}h2{margin-top:1.6em;border-bottom:1px solid #ddd;padding-bottom:4px}
+.lede{color:#444}.card{border:1px solid #d6d9de;border-radius:8px;padding:12px;margin:10px 0;background:#fafbfc}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;cursor:pointer;margin:2px}
+button.alt{background:#fff;color:#2b5fd9}textarea,select,input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:6px}
+textarea{min-height:70px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #ddd;padding:4px 8px;text-align:left}th{background:#f0f2f5}
+.ok{color:#0a7a32;font-weight:600}.bad{color:#b3261e;font-weight:600}.warn{color:#9a6700;font-weight:600}.mono{font-family:ui-monospace,monospace;font-size:12.5px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>*{flex:1;min-width:280px}.chips span{display:inline-block;background:#eef1f6;border-radius:12px;padding:1px 9px;margin:2px;font-size:12.5px}
+label{margin-right:12px;white-space:nowrap}
+</style></head><body>
+<h1>LLM pipeline reliability lab</h1>
+<p class="lede">An intake pipeline that turns a free-text IT or HR request into a validated ticket (category, priority, the employee it is about). Around the model call sit the parts that make it safe to run in production: schema validation, a tool check against the employee directory, retries with a repair prompt, a cheaper fallback model, a circuit breaker and a trace of every step. Then the same pipeline is measured on 24 labelled requests and a prompt change goes through a regression gate. Both models are offline stand-ins with injected faults, so every run repeats exactly; the live check at the end uses a real model.</p>
+
+<h2>1. Send one request through the pipeline</h2>
+<div class="card">
+<select id="sample"></select>
+<textarea id="text"></textarea>
+<div>
+<label>Pipeline <select id="preset" style="width:auto"></select></label>
+<label>Prompt <select id="pv" style="width:auto"></select></label>
+<label><input type="checkbox" id="outage"> primary model is down</label>
+<button id="go">Run</button>
+</div>
+<div id="run"></div>
+</div>
+
+<h2>2. What the guards buy: three pipelines on 24 labelled requests</h2>
+<div class="card"><p>The same prompt (v2) and the same injected faults (about a third of primary calls return prose around the JSON, a wrong category word, truncated output, an employee that does not exist, or a timeout).</p>
+<button id="sweep">Run all three</button> <label><input type="checkbox" id="sweepoutage"> primary model is down</label>
+<div id="sweepout"></div></div>
+
+<h2>3. Change a prompt, run the gate</h2>
+<div class="card"><p>Production runs prompt v1 on the resilient pipeline. A candidate is measured against it on the same 24 requests and is blocked on accuracy, a collapsed category, invalid output, latency or cost.</p>
+<div class="row"><div><label>Candidate prompt <select id="cand" style="width:auto"></select></label> <button id="gatebtn">Run gate</button> <button class="alt" id="editbtn">Edit a copy</button>
+<textarea id="prompttext" class="mono" style="display:none;min-height:140px"></textarea></div></div>
+<div id="gateout"></div></div>
+
+<h2>4. Spot check on a live model</h2>
+<div class="card"><p>Sends the request above to a real model through the shared gateway. Its answer goes through the same parser and validator; the page names the model tier that answered.</p>
+<button id="livebtn">Spot-check the request above</button><div id="liveout"></div></div>
+
+<details><summary>Technical details</summary><p class="mono">POST /api/run, /api/eval, /api/gate, /api/live · GET /api/state, /health. CLI: <code>plrl-gate v3</code> exits 1 when blocked.</p></details>
+
+<script>
+const $=id=>document.getElementById(id);let ST;
+const j=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+const pct=x=>Math.round(x*100)+'%';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function opt(sel,vals,def){sel.innerHTML=vals.map(v=>`<option>${v}</option>`).join('');if(def)sel.value=def}
+(async()=>{ST=await j('/api/state');
+ $('sample').innerHTML=ST.samples.map((s,i)=>`<option value="${i}">${esc(s.slice(0,90))}</option>`).join('');
+ $('sample').onchange=()=>$('text').value=ST.samples[$('sample').value];$('sample').onchange();
+ opt($('preset'),Object.keys(ST.presets),'resilient');opt($('pv'),Object.keys(ST.prompts),'v2');
+ opt($('cand'),Object.keys(ST.prompts).filter(k=>k!='v1'),'v2');})();
+function setup(pv,preset,outage){return {prompt_version:pv,preset,outage}}
+$('go').onclick=async()=>{const r=await j('/api/run',{text:$('text').value,...setup($('pv').value,$('preset').value,$('outage').checked)});
+ $('run').innerHTML=`<p>${r.ok?`<span class="ok">Ticket accepted</span> from the ${r.served_by} model`:`<span class="bad">Rejected</span>: ${esc(r.error)}`} · ${r.attempts} attempt(s) · ${r.latency_ms} ms · $${r.cost.toFixed(6)}</p>`+
+ (r.ticket?`<pre class="mono">${esc(JSON.stringify(r.ticket,null,1))}</pre>`:'')+
+ `<table><tr><th>Step</th><th>Status</th><th>ms</th><th>Detail</th></tr>${r.spans.map(s=>`<tr><td>${esc(s.step)}</td><td class="${s.status=='ok'?'ok':s.status=='rejected'||s.status=='timeout'?'bad':'warn'}">${s.status}</td><td>${s.ms}</td><td>${esc(s.detail)}</td></tr>`).join('')}</table>`};
+function metrics(rows){const k=[['valid_rate','Valid tickets',pct],['accuracy','Fully correct',pct],['category_acc','Category right',pct],['mean_attempts','Model calls per request',x=>x],['fallback_share','Served by fallback',pct],['rejected','Requests with no ticket',x=>x],['p95_ms','p95 latency (ms)',x=>x],['cost_per_1k','Cost per 1k requests ($)',x=>x]];
+ return `<table><tr><th></th>${rows.map(r=>`<th>${esc(r.label)}</th>`).join('')}</tr>${k.map(([f,n,fm])=>`<tr><td>${n}</td>${rows.map(r=>`<td>${fm(r.m[f])}</td>`).join('')}</tr>`).join('')}</table>`}
+$('sweep').onclick=async()=>{const o=$('sweepoutage').checked;const out=[];
+ for(const p of ['naive','validated','resilient'])out.push({label:p,m:await j('/api/eval',setup('v2',p,o))});
+ $('sweepout').innerHTML=metrics(out)+`<p class="chips">naive: strict parse, no validation, no retry · validated: lenient parse, schema and directory checks, 2 retries with a repair prompt · resilient: adds the fallback model and the circuit breaker</p>`};
+let edited=null;
+$('editbtn').onclick=()=>{const t=$('prompttext');t.style.display='block';t.value=ST.prompts[$('cand').value].text;edited=true};
+$('gatebtn').onclick=async()=>{const c={preset:'resilient',...(edited&&$('prompttext').value?{prompt_text:$('prompttext').value}:{prompt_version:$('cand').value})};
+ const r=await j('/api/gate',{baseline:setup('v1','resilient',false),candidate:c});const g=r.gate;
+ $('gateout').innerHTML=`<p>${g.passed?'<span class="ok">PASS: safe to promote</span>':'<span class="bad">BLOCKED</span>'}</p>`+(g.reasons.length?`<ul>${g.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+
+ metrics([{label:'production (v1)',m:r.baseline},{label:'candidate ('+esc(r.candidate.prompt)+')',m:r.candidate}])+
+ `<p>Per-category recall: ${Object.keys(r.baseline.per_class).map(k=>`${k} ${pct(r.baseline.per_class[k])} → ${pct(r.candidate.per_class[k])}`).join(' · ')}</p><p>Cases fixed: ${g.fixed.join(', ')||'none'} · cases broken: ${g.broken.join(', ')||'none'}</p>`};
+$('livebtn').onclick=async()=>{$('liveout').textContent='asking the model…';const r=await j('/api/live',{text:$('text').value,prompt_version:$('pv').value});
+ $('liveout').innerHTML=!r.served?`<p class="warn">No live answer: ${esc(r.label)}. The offline models above are unaffected.</p>`:`<p>Answered by: <b>${esc(r.label)}</b></p><pre class="mono">${esc(r.raw)}</pre><p>${r.ticket?'<span class="ok">Passed the validator</span>':'<span class="bad">Rejected by the validator: '+esc(r.rejected)+'</span>'}</p>`};
+</script></body></html>
