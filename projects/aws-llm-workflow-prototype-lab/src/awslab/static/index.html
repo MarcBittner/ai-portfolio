@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>aws-llm-workflow-prototype-lab</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#dde1ea;--bg:#f6f7fa;--ok:#0b7a43;--warn:#a15c00;--bad:#b3261e}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:var(--mute);max-width:900px}
+main{max-width:1000px;margin:0 auto;padding:18px 24px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;margin-right:6px}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}.mute{color:var(--mute)}.note{font-size:13px;color:var(--mute);margin-top:8px}
+h2{font-size:16px;margin:0 0 8px}
+</style></head><body>
+<header><h1>aws-llm-workflow-prototype-lab</h1>
+<p>An analyst's idea &mdash; "which of this week's 240 field reports need a person now?" &mdash; written in Python as an AWS-shaped LLM workflow, then run twice: as a quick prototype, and as the same code hardened for production. Synthetic data; the AWS services are in-memory stand-ins with the same call shapes.</p></header>
+<main>
+<div class="card"><h2>The workflow</h2><table id="stages"></table></div>
+<div class="card"><h2>Run it</h2>
+<button id="b-proto" class="go">1. Run the prototype</button><button id="b-prod" class="go">2. Run the production version</button>
+<label style="margin-left:8px"><input type="checkbox" id="m"> let a model word the briefing</label>
+<p class="note">The prototype is a single loop. Six reports are malformed and three are throttled once: watch what each version does.</p></div>
+<div class="grid"><div class="card" id="r-proto" hidden></div><div class="card" id="r-prod" hidden></div></div>
+<div class="card" id="brief" hidden></div>
+<p class="note">How it works and what it does not do: <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/aws-llm-workflow-prototype-lab#technical-details">README, Technical details</a>.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.ok?r.json():r.json().then(e=>{throw new Error(e.detail||r.status)}));
+fetch('/api/stages').then(r=>r.json()).then(d=>{$('#stages').innerHTML=d.stages.map(s=>`<tr><td><b>${esc(s.service)}</b></td><td>${esc(s.does)}</td><td class="mute"><code>${esc(s.call)}</code></td></tr>`).join('')});
+function card(r){
+ const stop=r.stopped_at?`<p class="bad">Stopped at ${esc(r.stopped_at.id)} (${esc(r.stopped_at.error)}). ${r.total-r.stored} reports never processed.</p>`:`<p class="ok">All ${r.total} reports accounted for.</p>`;
+ return `<h2>${r.mode==='prototype'?'Prototype':'Production version'}</h2>${stop}
+ <table><tr><td>Reports processed</td><td><b>${r.stored}</b> of ${r.total}</td></tr>
+ <tr><td>Retried after a throttle</td><td>${r.retried}</td></tr>
+ <tr><td>Set aside in a dead-letter queue</td><td>${r.dead_lettered} ${esc(r.dead_letter_ids.join(', '))}</td></tr>
+ <tr><td>Need action now</td><td><b>${r.act_now}</b> ${r.act_now_by_site.map(s=>esc(s.site)+' '+s.count).join(', ')}</td></tr>
+ <tr><td>Hand-tagging time replaced</td><td>${r.manual_minutes} min (assumes 2 min per report)</td></tr>
+ <tr><td>Run time</td><td>${r.run_ms} ms</td></tr>
+ <tr><td>Cloud cost, list-price estimate</td><td>$${r.cost.total_per_run_usd} per run</td></tr></table>`}
+async function run(mode){
+ const el=$('#r-'+(mode==='prototype'?'proto':'prod'));el.hidden=false;el.innerHTML='Running…';
+ try{const r=await post('/api/run',{mode,model:$('#m').checked});el.innerHTML=card(r);
+  const b=$('#brief');b.hidden=false;
+  b.innerHTML=`<h2>Shift briefing</h2><p>${esc(r.brief.text)}</p><p class="note" id="bstat">${esc(r.brief.status)}${r.brief.rejected.length?' — '+esc(r.brief.rejected.join('; ')):''}</p>`;
+ }catch(e){el.innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+$('#b-proto').onclick=()=>run('prototype');$('#b-prod').onclick=()=>run('production');
+</script></body></html>
