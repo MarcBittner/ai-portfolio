@@ -4305,6 +4305,11 @@
     "url": "https://integration-drift-desk.demo.tanglement.ai"
   },
   {
+    "name": "marketing-analytics-agent-eval-ts",
+    "tag": "A TypeScript data agent for marketing analytics with a plan allow-list, a second execution path, cheapest-first model escalation, and an eval bench that blocks a cheaper model that silently gets answers wrong.",
+    "url": "https://marketing-analytics-agent-eval-ts-demo.tanglement.dev"
+  },
+  {
     "name": "agent-platform-router-ts",
     "tag": "One front door for model calls: a TypeScript service on the Vercel AI SDK with a provider flag for AWS Bedrock, per-request model routing with fallback, guardrails before any provider call, an eval endpoint, cost and latency metrics, and an MCP server.",
     "url": ""
