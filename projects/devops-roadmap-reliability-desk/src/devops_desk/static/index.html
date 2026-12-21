@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevOps roadmap and reliability desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1080px;margin:0 auto;padding:20px;color:#1a1a1a;background:#fbfcfd}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 6px}h3{font-size:15px;margin:16px 0 4px}
+.sub{color:#555;margin:0 0 14px}
+button{font:inherit;padding:6px 12px;border:1px solid #888;border-radius:6px;background:#f4f4f4;cursor:pointer}
+button.on{background:#1f4e79;color:#fff;border-color:#1f4e79}
+.sc{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #ddd;padding:5px 8px;text-align:left;vertical-align:top;font-size:14px}
+th{background:#eef2f6}.in{background:#e8f5e9}.next{background:#fff8e1}.off{background:#fdecea}.leave{background:#eef}
+.pass{background:#e8f5e9}.manual{background:#fdecea}.wait{background:#fff8e1}.gap{background:#fdecea}.ok{background:#e8f5e9}.done{background:#eef}
+.note{background:#f6f8fa;border-left:4px solid #1f4e79;padding:8px 12px;margin:8px 0}
+.bad{border:1px solid #ddd;border-radius:6px;padding:8px 12px;margin:8px 0;background:#fff}.rej{color:#b3261e}.acc{color:#1b6e2d}
+.meter{height:14px;background:#e3e8ee;border-radius:7px;overflow:hidden;margin:4px 0}.meter i{display:block;height:100%;background:#1f4e79}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}
+.card{border:1px solid #dde3ea;border-radius:6px;padding:8px 10px;background:#fff}
+.card b{display:block;font-size:19px}.card span{color:#555;font-size:13px}
+.chip{display:inline-block;padding:2px 8px;border-radius:10px;background:#e8eef5;margin:2px 4px 2px 0;font-size:13px}
+.brief{white-space:pre-wrap;background:#f6f8fa;border-left:4px solid #1f4e79;padding:10px 12px;margin:8px 0}
+.steps{list-style:none;padding:0;margin:6px 0}.steps li{border:1px solid #ddd;border-radius:6px;padding:6px 10px;margin:5px 0}
+small{color:#666}
+</style></head><body>
+<h1>DevOps roadmap and reliability desk</h1>
+<p class="sub">A working desk for an engineering manager who owns DevOps, Database Engineering and Cloud Security Engineering for a therapy platform. One team, one quarter: plan the roadmap across the three disciplines, balance strategic work with on-call and operations, walk a change through the delivery path of CI, infrastructure as code, GitOps and environment promotion, and run the reliability desk for monitoring, alerting, on-call coverage, incident follow-through and disaster-recovery readiness. All data is synthetic and made up.</p>
+
+<h2>1. Pick the quarter</h2>
+<div class="sc" id="sc"></div>
+<p class="sub" id="sc-blurb"></p>
+<div id="plan"></div>
+
+<h2>2. Developer experience: walk a change through the delivery path</h2>
+<p class="sub">Pick a change and run it through the pipeline the funded plan buys. Every manual step names the roadmap item that would close it.</p>
+<div class="sc" id="changes"></div>
+<div id="delivery"><p class="sub">No change picked yet.</p></div>
+
+<h2>3. Reliability desk: on-call, alerting, incidents and disaster recovery</h2>
+<div id="ops"></div>
+
+<h2>4. Operating brief</h2>
+<p class="sub">The brief is written from the computed numbers. Tick the box to word it with the shared model; code rejects a model draft that invents a number, skips a discipline or promises compliance or zero downtime.</p>
+<label><input type="checkbox" id="use-llm"> Use the shared model to word the brief</label>
+<button id="brief-btn">Draft the operating brief</button>
+<div id="brief"></div>
+
+<h2>5. Plans a hurried manager might approve</h2>
+<p class="sub">Each one is checked by code against the same capacity, dependency, commitment and three-discipline rules.</p>
+<div id="bad"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const j=(u,b)=>fetch(u,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const cls=s=>s==='in'?'in':s==='next quarter'?'next':s==='off the roadmap'?'off':s==='leave'?'leave':'';
+const mcls=s=>s==='pass'?'pass':s==='skip'?'done':'manual';
+const scls=s=>s==='ship'?'pass':s.includes('gate')||s.includes('variant')?'wait':'gap';
+let current=null;
+
+async function show(id){
+  current=id;
+  document.querySelectorAll('#sc button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  const p=await j('/api/plan',{scenario:id});
+  const scn=SCENARIOS.find(x=>x.id===id);
+  $('sc-blurb').textContent=scn?scn.blurb:'';
+  const cap=p.capacity;
+  const pct=Math.min(100,100*p.spent/cap.strategic);
+  const ds=p.discipline_split;
+  let h=`<div class="grid">
+    <div class="card"><b>${cap.gross}</b><span>effective engineer-quarters (new hires count half)</span></div>
+    <div class="card"><b>${cap.oncall_cost}</b><span>on-call cost this quarter</span></div>
+    <div class="card"><b>${cap.ops_reserve}</b><span>operations reserve for run work</span></div>
+    <div class="card"><b>${cap.strategic}</b><span>strategic capacity for roadmap work</span></div>
+    <div class="card"><b>${p.spent}</b><span>committed to the roadmap</span></div>
+    <div class="card"><b>${p.headroom}</b><span>unallocated slack</span></div></div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <p><small>Operations take ${cap.ops_share_pct}% of the quarter. Roadmap spend: ${p.strategy_split.strategic} strategic, ${p.strategy_split.operational} operational hygiene.</small></p>
+    <p>${['devops','database','security'].map(d=>`<span class="chip">${esc(p.discipline_labels[d])}: ${ds[d].count} initiative(s), ${ds[d].spend} EQ</span>`).join('')}</p>`;
+  h+='<h3>Roadmap, ranked by value per engineer-quarter</h3><table><tr><th>Initiative</th><th>Discipline</th><th>Kind</th><th>Call</th><th>Cost</th><th>Outcome</th></tr>';
+  for(const r of p.rows){
+    h+=`<tr class="${cls(r.outcome)}"><td>${esc(r.name)}</td><td>${esc(p.discipline_labels[r.discipline])}</td><td>${esc(r.kind)}</td><td>${esc(r.decision)}</td><td>${r.cost}</td><td><b>${esc(r.outcome)}</b>. ${esc(r.note)}</td></tr>`;
+  }
+  h+='</table><h3>Delivery order and status per environment</h3><table><tr><th>#</th><th>Initiative</th>';
+  const envs=Object.keys(p.env_labels);
+  for(const e of envs)h+=`<th>${esc(p.env_labels[e])}</th>`;
+  h+='</tr>';
+  const nm=Object.fromEntries(p.rows.map(r=>[r.id,r.name]));
+  p.order.forEach((x,i)=>{
+    h+=`<tr><td>${i+1}</td><td>${esc(nm[x])}</td>`;
+    for(const e of envs){const m=p.matrix[x][e];h+=`<td class="${scls(m.status)}"><b>${esc(m.status)}</b>${m.why?'<br>'+esc(m.why):''}</td>`}
+    h+='</tr>';
+  });
+  h+='</table><h3>Manager notes</h3>'+p.team.map(t=>`<div class="note">${esc(t)}</div>`).join('');
+  h+='<h3>DORA measures before and after this plan</h3><table><tr><th>Measure</th><th>Today</th><th>After funded items</th></tr>';
+  for(const m of p.dora.metrics)h+=`<tr><td>${esc(m.label)}</td><td>${esc(m.before)}</td><td><b>${esc(m.after)}</b></td></tr>`;
+  h+='</table>'+`<p><small>Moved by: ${p.dora.moved_by.map(esc).join(' · ')||'nothing yet'}</small></p>`;
+  $('plan').innerHTML=h;
+  renderOps(p.ops);
+  $('brief').innerHTML='';
+  if(CHANGES.length) showChange(CHANGES[0].id);
+}
+
+function renderOps(o){
+  let h='<h3>On-call coverage across the three rotations</h3><table><tr><th>Rotation</th><th>Discipline</th><th>Engineers</th><th>Required</th><th>Today</th><th>After funded plan</th></tr>';
+  for(const r of o.rotations){
+    h+=`<tr class="${r.gap_today?'gap':'ok'}"><td>${esc(r.name)}</td><td>${esc(r.discipline)}</td><td>${r.engineers}</td><td>${r.min_cover}</td><td><b>${r.gap_today?'gap':'covered'}</b><br>${esc(r.note_today)}</td><td class="${r.gap_after?'gap':'ok'}">${r.after_engineers} engineer(s) · <b>${r.gap_after?'gap':'covered'}</b>${r.note_after?'<br>'+esc(r.note_after):''}</td></tr>`;
+  }
+  h+='</table>';
+  h+='<h3>Alerting and SLO</h3>';
+  h+=`<p>${o.paging.today} pages a week today against a target of ${o.paging.target}. With the funded plan: <b>${o.paging.after} pages a week</b> ${o.paging.meets_target?'(meets target)':'(still above target)'}${o.paging.why?' — '+esc(o.paging.why):''}. ${esc(o.slo.name)} error budget used: ${o.slo.error_budget_used_pct}% today, ${o.slo.error_budget_used_after_pct}% after funded items (target ${o.slo.target_pct}%).</p>`;
+  h+='<table><tr><th>Paging cause</th><th>Pages a week today</th><th>After funded items</th></tr>';
+  for(const c of o.paging.causes)h+=`<tr><td>${esc(c.cause)}</td><td>${c.pages}</td><td>${c.pages_after}</td></tr>`;
+  h+='</table>';
+  h+='<h3>Disaster-recovery readiness</h3><table><tr><th>Check</th><th>Today</th><th>After funded plan</th></tr>';
+  const d0=o.dr.today,d1=o.dr.after;
+  h+=`<tr class="${d0.ready?'ok':'gap'}"><td>Restore tested within ${d0.max_restore_age_days} days</td><td>${d0.restore_tested_days_ago} days ago</td><td class="${d1.ready?'ok':'gap'}">${d1.restore_tested_days_ago} days ago</td></tr>`;
+  h+=`<tr class="${d0.rpo_achieved_minutes<=d0.rpo_target_minutes?'ok':'gap'}"><td>Recovery point objective (RPO)</td><td>${d0.rpo_achieved_minutes} min vs ${d0.rpo_target_minutes} min target</td><td class="${d1.rpo_achieved_minutes<=d1.rpo_target_minutes?'ok':'gap'}">${d1.rpo_achieved_minutes} min vs ${d1.rpo_target_minutes} min target</td></tr>`;
+  h+=`<tr class="${d0.rto_achieved_minutes<=d0.rto_target_minutes?'ok':'gap'}"><td>Recovery time objective (RTO)</td><td>${d0.rto_achieved_minutes} min vs ${d0.rto_target_minutes} min target</td><td class="${d1.rto_achieved_minutes<=d1.rto_target_minutes?'ok':'gap'}">${d1.rto_achieved_minutes} min vs ${d1.rto_target_minutes} min target</td></tr>`;
+  h+=`<tr class="${d0.failover_drilled?'ok':'gap'}"><td>Failover drill run</td><td>${d0.failover_drilled?'yes':'no'}</td><td class="${d1.failover_drilled?'ok':'gap'}">${d1.failover_drilled?'yes':'no'}</td></tr>`;
+  h+=`<tr class="${d0.ready?'ok':'gap'}"><td><b>Readiness</b></td><td><b>${d0.ready?'ready':'not ready'}</b>${d0.reasons.length?'<br>'+d0.reasons.map(esc).join('<br>'):''}</td><td class="${d1.ready?'ok':'gap'}"><b>${d1.ready?'ready':'not ready'}</b>${d1.reasons.length?'<br>'+d1.reasons.map(esc).join('<br>'):''}</td></tr>`;
+  h+='</table>';
+  h+='<h3>Incidents and post-incident follow-through</h3>';
+  for(const inc of o.incidents){
+    h+=`<div class="card" style="margin:10px 0"><b style="font-size:15px">${esc(inc.id)} · ${esc(inc.severity)} · ${esc(inc.title)}</b><br><small>Started ${esc(inc.started)} · detected in ${inc.minutes_to_detect} min · mitigated in ${inc.minutes_to_mitigate} min · commander: ${esc(inc.commander)} · manager escalation: ${inc.manager_escalation?'yes':'no'}</small>`;
+    h+='<table><tr><th>When</th><th>Step</th><th>Who</th></tr>';
+    for(const t of inc.timeline)h+=`<tr><td>${esc(t.time)}</td><td>${esc(t.step)}</td><td>${esc(t.who)}</td></tr>`;
+    h+='</table><table><tr><th>Action</th><th>Owner</th><th>Due</th><th>State</th><th>After funded plan</th></tr>';
+    for(const a of inc.actions){
+      h+=`<tr class="${a.state==='done'?'done':a.gaps.length?'gap':'wait'}"><td>${esc(a.id)} · ${esc(a.action)}</td><td>${a.owner?esc(a.owner):'<b>missing</b>'}</td><td>${esc(a.due)}</td><td>${esc(a.state)}${a.gaps.length?' ('+esc(a.gaps.join(', '))+')':''}</td><td>${esc(a.after_state)}${(a.state!=='done'&&!a.owner)?' — assign an owner':''}</td></tr>`;
+    }
+    h+='</table></div>';
+  }
+  h+=`<div class="note"><b>Operating gaps today: ${o.gaps_today.length}.</b> The funded plan closes ${o.gaps_closed.length}; ${o.gaps_remaining.length} remain.<br>${o.gaps_remaining.map(g=>'• '+esc(g)).join('<br>')}</div>`;
+  $('ops').innerHTML=h;
+}
+
+let CHANGES=[], CHANGE_ID=null;
+async function showChange(id){
+  CHANGE_ID=id;
+  document.querySelectorAll('#changes button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  if(!current)return;
+  const d=await j('/api/delivery',{scenario:current,change:id});
+  let h=`<p><b>${esc(d.change.title)}</b> — verdict: <b>${esc(d.verdict)}</b>${d.manual_steps?` (${d.manual_steps} manual step(s))`:''}</p><ul class="steps">`;
+  for(const s of d.steps){
+    h+=`<li class="${mcls(s.status)}"><b>${esc(s.name)}</b> · <small>${esc(s.tool)}</small> — <b>${esc(s.status)}</b><br>${esc(s.why)}${s.extra?'<br><small>'+esc(s.extra)+'</small>':''}</li>`;
+  }
+  h+='</ul>';
+  if(d.closes_with.length)h+='<p>Next quarter would close the manual steps with: '+d.closes_with.map(x=>`<span class="chip">${esc(x.name)}</span>`).join('')+'</p>';
+  else h+='<p class="note">The funded plan automates every step of this change path.</p>';
+  $('delivery').innerHTML=h;
+}
+
+let SCENARIOS=[];
+async function init(){
+  SCENARIOS=await j('/api/scenarios');
+  $('sc').innerHTML=SCENARIOS.map(s=>`<button data-id="${s.id}" title="${esc(s.blurb)}">${esc(s.title)}</button>`).join('');
+  $('sc').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.id));
+  CHANGES=await j('/api/changes');
+  $('changes').innerHTML=CHANGES.map(c=>`<button data-id="${c.id}">${esc(c.title)}</button>`).join('');
+  $('changes').querySelectorAll('button').forEach(b=>b.onclick=()=>showChange(b.dataset.id));
+  $('brief-btn').onclick=async()=>{
+    if(!current)return;
+    $('brief').innerHTML='<p class="sub">Drafting…</p>';
+    const r=await j('/api/brief',{scenario:current,use_llm:$('use-llm').checked});
+    $('brief').innerHTML=`<div class="brief">${esc(r.text)}</div><p><small>Source: ${esc(r.source)}${r.note?' · '+esc(r.note):''}</small></p>`;
+  };
+  show(SCENARIOS[0].id);
+  const bad=await j('/api/bad-plans');
+  $('bad').innerHTML=bad.map(b=>`<div class="bad"><b>${esc(b.title)}</b><br><small>${esc(b.lesson)}</small><br><small>${b.names.map(esc).join(' → ')}</small><br><button data-id="${b.id}">Check this plan</button> <span id="r-${b.id}"></span></div>`).join('');
+  $('bad').querySelectorAll('button').forEach(btn=>btn.onclick=async()=>{
+    const b=bad.find(x=>x.id===btn.dataset.id);
+    const r=await j('/api/check',{scenario:b.scenario,picks:b.picks});
+    $('r-'+b.id).innerHTML=r.accepted?'<span class="acc">accepted</span>':`<span class="rej">Rejected:</span> ${esc(r.reason)}`;
+  });
+}
+init();
+</script></body></html>
