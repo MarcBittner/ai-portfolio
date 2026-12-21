@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fleet incident desk</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#0f1419;color:#dfe6ee}
+header{padding:14px 20px;border-bottom:1px solid #263040}
+h1{font-size:18px;margin:0}header p{margin:4px 0 0;color:#8fa0b3;max-width:900px}
+nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid #263040}
+nav button{background:none;border:0;color:#8fa0b3;padding:6px 12px;cursor:pointer;font:inherit;border-radius:4px}
+nav button.on{background:#1d2a3a;color:#fff}
+main{padding:16px 20px;max-width:1100px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #202b3a;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover{background:#17212d}
+.tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:12px;background:#223}
+.open{background:#5a2330}.mitigating{background:#5a4a1a}.resolved{background:#1f4a32}
+.bad{color:#ff8a8a}.ok{color:#8fe3a8}
+pre{background:#0a0e13;border:1px solid #202b3a;padding:8px;overflow:auto;white-space:pre-wrap;margin:4px 0}
+button.act{background:#2b6cb0;color:#fff;border:0;border-radius:4px;padding:4px 10px;cursor:pointer}
+button.act:disabled{background:#2a3442;color:#788}
+.card{border:1px solid #263040;border-radius:6px;padding:10px 12px;margin:10px 0}
+.bar{height:8px;background:#202b3a;border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#d9822b}
+#msg{min-height:20px;margin:8px 0}
+</style></head><body>
+<header><h1>Fleet incident desk</h1>
+<p>A Linux GPU fleet run by Slurm (training) and Kubernetes (inference) has five open incidents. Pick one: the desk ranks the likely root causes from the node signals, proposes a fix, refuses any step that would take too many nodes out of service, and writes the update the customer can read.</p></header>
+<nav><button id="t-inc" class="on">Incidents</button><button id="t-fleet">Fleet</button><button id="t-log">Change log</button><button id="reset">Reset demo</button></nav>
+<main><div id="msg"></div><div id="view"></div></main>
+<script>
+const $=s=>document.querySelector(s), view=$('#view'), msg=$('#msg');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let tab='inc', cur=null;
+async function j(u,o){const r=await fetch(u,o);const b=await r.json();if(!r.ok)throw new Error(b.detail||r.status);return b}
+function show(t){tab=t;cur=null;for(const k of['inc','fleet','log'])$('#t-'+k).classList.toggle('on',k===t);render()}
+$('#t-inc').onclick=()=>show('inc');$('#t-fleet').onclick=()=>show('fleet');$('#t-log').onclick=()=>show('log');
+$('#reset').onclick=async()=>{await j('/api/reset',{method:'POST'});msg.textContent='';show('inc')};
+async function render(){
+  if(tab==='inc'&&cur)return detail(cur);
+  if(tab==='inc'){const l=await j('/api/incidents');
+    view.innerHTML='<table><tr><th>ID</th><th>Sev</th><th>Incident</th><th>Most likely cause</th><th>Status</th></tr>'+
+    l.map(i=>`<tr class="row" data-id="${i.id}"><td>${i.id}</td><td>${i.severity}</td><td>${esc(i.title)}<br><small>${esc(i.service)}</small></td><td>${esc(i.top)} (${Math.round(i.confidence*100)}%)</td><td><span class="tag ${i.status}">${i.status}</span></td></tr>`).join('')+'</table>';
+    view.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{cur=r.dataset.id;render()});return}
+  if(tab==='fleet'){const f=await j('/api/fleet');
+    view.innerHTML='<p>Limit: no more than '+f.limit_pct+'% of a partition may be out of service for a fix.</p>'+f.partitions.map(p=>`<div class="card"><b>${p.partition}</b> (${p.scheduler}, ${p.gpus} GPUs): ${p.unavailable.length} of ${p.nodes} nodes out, ${p.unavailable_pct}%<div class="bar"><i style="width:${p.unavailable_pct}%"></i></div></div>`).join('')+
+    '<table><tr><th>Node</th><th>Partition</th><th>GPUs</th><th>State</th><th>Kernel</th><th>Reason</th></tr>'+f.nodes.map(n=>`<tr><td>${n.id}</td><td>${n.partition}</td><td>${n.gpus}x ${n.gpu_model}</td><td class="${/drain|drng|down|NotReady|cordoned/.test(n.state)?'bad':'ok'}">${n.state}</td><td>${n.kernel}</td><td>${esc(n.reason)}</td></tr>`).join('')+'</table>';return}
+  const l=await j('/api/log');view.innerHTML=l.length?'<table><tr><th>Incident</th><th>Step</th><th>Command (simulated)</th></tr>'+l.map(e=>`<tr><td>${e.incident}</td><td>${e.step}</td><td><code>${esc(e.cmd)}</code></td></tr>`).join('')+'</table>':'<p>Nothing applied yet.</p>'}
+async function detail(id){
+  const [i,n]=await Promise.all([j('/api/incidents/'+id),j('/api/incidents/'+id+'/customer-note')]);
+  view.innerHTML=`<p><a href="#" id="back">&larr; all incidents</a></p><h2>${i.id} ${esc(i.title)} <span class="tag ${i.status}">${i.status}</span></h2><p>${esc(i.report)}</p>
+  <h3>What the on-call engineer sees</h3>${i.evidence.map(e=>`<code>$ ${esc(e.cmd)}</code><pre>${esc(e.out)}</pre>`).join('')}
+  <h3>Ranked root causes</h3><table><tr><th>Cause</th><th>Score</th><th>Signals seen</th><th>Not seen</th></tr>${i.hypotheses.map(h=>`<tr><td><b>${esc(h.name)}</b><br><small>${esc(h.explain)}</small></td><td>${Math.round(h.score*100)}%</td><td>${h.matched.join(', ')}</td><td>${h.missing.join(', ')}</td></tr>`).join('')}</table>
+  <h3>Fix plan (simulated, in order)</h3><table>${i.plan.map(s=>`<tr><td>${esc(s.label)}<br><code>${esc(s.cmd)}</code></td><td><button class="act" data-s="${s.id}" ${s.done?'disabled':''}>${s.done?'Applied':'Apply'}</button></td></tr>`).join('')||'<tr><td>No fix is proposed: the leading cause is not strong enough.</td></tr>'}</table>
+  <h3>Customer update</h3><pre>${esc(n.text)}</pre>`;
+  $('#back').onclick=e=>{e.preventDefault();cur=null;msg.textContent='';render()};
+  view.querySelectorAll('button.act').forEach(b=>b.onclick=async()=>{try{await j('/api/incidents/'+id+'/apply',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({step:b.dataset.s})});msg.className='ok';msg.textContent='Applied: '+b.dataset.s}catch(e){msg.className='bad';msg.textContent='Refused: '+e.message}detail(id)});
+}
+render();
+</script></body></html>
