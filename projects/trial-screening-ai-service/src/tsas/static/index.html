@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trial screening</title>
+<style>
+:root{--bg:#0f1419;--card:#171e26;--line:#2a3440;--fg:#e6edf3;--dim:#8b98a5;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--acc:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px}h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.dim{color:var(--dim)}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+button{background:#222c37;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;margin:2px;cursor:pointer;font:inherit}
+button.p{background:#1f6feb;border-color:#1f6feb}button:disabled{opacity:.5}
+textarea,input{width:100%;background:#0b1015;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}
+textarea{min-height:110px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.pass,.ok{color:var(--ok)}.fail,.bad{color:var(--bad)}.review{color:var(--warn)}a{color:var(--acc)}code{background:#0b1015;padding:1px 5px;border-radius:4px}
+</style></head><body><main>
+<h1 id="title"></h1><p class="dim" id="tagline"></p>
+<p class="dim"><a id="src" target="_blank" rel="noopener">Code</a></p>
+<div class="card"><h2>1. A visit note</h2><div id="notes"></div>
+<textarea id="text" aria-label="visit note"></textarea>
+<p><button class="p" id="go">Screen with AI extraction</button><button id="go2">Screen with the pattern extractor only</button></p></div>
+<div class="card" id="out" hidden><h2>2. What was extracted, and why</h2><div id="src2" class="dim"></div><div id="ext"></div>
+<h2 style="margin-top:14px">3. The rules</h2><div id="rules"></div><p id="dec"></p></div>
+<div class="card" id="conf" hidden><h2>4. A person confirms</h2>
+<input id="who" placeholder="Reviewer name" aria-label="reviewer name">
+<p><button id="enroll">Confirm enrol</button><button id="hold">Hold for review</button></p><p id="cres"></p></div>
+<div class="card"><h2>Offline eval (same code as the tests)</h2><div id="eval"></div></div>
+<div class="card"><h2>Design decisions</h2><div id="design"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function run(ai){
+  $('go').disabled=$('go2').disabled=true;$('out').hidden=false;$('src2').textContent='Working...';
+  try{const r=await api('/api/screen',{text:$('text').value,use_ai:ai});
+    $('src2').innerHTML='Extracted by: <b>'+esc(r.source)+'</b>'+(r.tier?' ('+esc(r.tier)+')':'')+' in '+r.ms+' ms'+(r.error?'<br><span class="review">'+esc(r.error)+'</span>':'');
+    const f=Object.entries(r.fields).map(([k,c])=>`<tr><td>${esc(k)}</td><td>${esc(c.value)}</td><td>&ldquo;${esc(c.quote)}&rdquo;</td><td class="pass">quote found in note</td></tr>`)
+      .concat(r.dropped.map(d=>`<tr><td>${esc(d.field)}</td><td>${esc(d.value)}</td><td>&ldquo;${esc(d.quote)}&rdquo;</td><td class="fail">dropped: ${esc(d.why)}</td></tr>`));
+    $('ext').innerHTML='<table><tr><th>field</th><th>value</th><th>quote</th><th>grounding</th></tr>'+f.join('')+'</table>';
+    $('rules').innerHTML='<table><tr><th>criterion</th><th>result</th><th>why</th></tr>'+r.rows.map(x=>`<tr><td>${esc(x.label)}</td><td class="${x.status}">${x.status}</td><td>${esc(x.why)}</td></tr>`).join('')+'</table>';
+    $('dec').innerHTML='Decision: <b class="'+(r.decision==='eligible'?'ok':r.decision==='ineligible'?'bad':'review')+'">'+r.decision+'</b>';
+    $('conf').hidden=false;$('cres').textContent='';
+  }catch(e){$('src2').textContent='Error: '+e.message}
+  $('go').disabled=$('go2').disabled=false}
+async function confirm(a){try{const r=await api('/api/confirm',{text:$('text').value,reviewer:$('who').value,action:a});
+  $('cres').innerHTML='<span class="ok">Recorded: '+a+' by '+esc(r.audit.reviewer)+'. Audit hash '+r.audit.hash+' chains to '+r.audit.prev+'.</span>'}
+  catch(e){$('cres').innerHTML='<span class="bad">'+esc(e.message)+'</span>'}}
+$('go').onclick=()=>run(true);$('go2').onclick=()=>run(false);
+$('enroll').onclick=()=>confirm('enroll');$('hold').onclick=()=>confirm('hold');
+(async()=>{const M=await api('/api/meta');document.title=M.title;$('title').textContent=M.title;$('tagline').textContent=M.tagline;
+  $('src').href='https://github.com/MarcBittner/ai-portfolio/tree/main/projects/trial-screening-ai-service';
+  for(const n of M.notes){const b=document.createElement('button');b.textContent=n.title;b.onclick=()=>{$('text').value=n.text;$('out').hidden=$('conf').hidden=true};$('notes').appendChild(b)}
+  $('text').value=M.notes[0].text;
+  $('design').innerHTML=M.design.map(d=>`<p><b>${esc(d.decision)}.</b> <span class="dim">${esc(d.why)}</span></p>`).join('');
+  const e=await api('/api/eval');const k=Object.keys(e.rows[0]);
+  $('eval').innerHTML='<div style="overflow:auto"><table><tr>'+k.map(x=>`<th>${x.replace(/_/g,' ')}</th>`).join('')+'</tr>'+e.rows.map(r=>'<tr>'+k.map(x=>`<td>${r[x]===true?'yes':r[x]===false?'NO':r[x]}</td>`).join('')+'</tr>').join('')+`</table></div><p class="${e.gate==='pass'?'ok':'bad'}">regression gate: ${e.gate}</p>`})();
+</script><p style="max-width:960px;margin:24px auto;padding:0 16px;font-size:12px;line-height:1.5;opacity:.75;text-align:center">AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead.</p>
+</body></html>
