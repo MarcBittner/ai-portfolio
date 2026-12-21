@@ -16,6 +16,7 @@ COPY package.json start.sh ./
 COPY public ./public
 COPY sql ./sql
 COPY k8s ./k8s
+USER postgres
 EXPOSE 8080
 ENTRYPOINT []
 CMD ["/app/start.sh"]
