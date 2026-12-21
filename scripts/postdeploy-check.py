@@ -22,6 +22,7 @@ import concurrent.futures
 import json
 import os
 import sys
+import sleeping
 import urllib.error
 import urllib.request
 
@@ -109,7 +110,8 @@ def check(name: str, base: str) -> dict:
 
 def main() -> int:
     sel = sys.argv[1] if len(sys.argv) > 1 else ""
-    items = [(n, u) for n, u in URLS.items() if sel in n]
+    pool = URLS if sel else sleeping.awake_only(URLS)
+    items = [(n, u) for n, u in pool.items() if sel in n]
     with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
         rows = list(ex.map(lambda it: check(*it), items))
     rows.sort(key=lambda r: r["name"])

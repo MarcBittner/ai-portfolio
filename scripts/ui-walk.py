@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import time
+import sleeping
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -548,7 +549,7 @@ def main(argv):
     if "--require-live" in args:
         REQUIRE_LIVE = True
         args.remove("--require-live")
-    names = args or [d for d in DEMOS if d in URLS]
+    names = args or [d for d in DEMOS if d in sleeping.awake_only(URLS)]
     os.makedirs(out, exist_ok=True)
     from playwright.sync_api import sync_playwright
 

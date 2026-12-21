@@ -28,6 +28,7 @@ import re
 import subprocess
 import sys
 import time
+import sleeping
 import urllib.error
 import urllib.request
 
@@ -61,8 +62,9 @@ def probe(item: tuple[str, str]) -> tuple[str, bool, str]:
 
 
 def check_live() -> list[tuple[str, bool, str]]:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=len(URLS)) as ex:
-        return sorted(ex.map(probe, URLS.items()))
+    awake = sleeping.awake_only(URLS)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(awake))) as ex:
+        return sorted(ex.map(probe, awake.items()))
 
 
 def check_drift() -> list[tuple[str, str]]:

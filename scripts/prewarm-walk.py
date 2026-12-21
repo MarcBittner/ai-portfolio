@@ -3,6 +3,7 @@
 (and its request recorder). For demos without an ui-walk.py entry. Usage: prewarm-walk.py URL [URL ...]"""
 import re
 import sys
+import sleeping
 
 from playwright.sync_api import sync_playwright
 
@@ -11,6 +12,9 @@ SKIP = re.compile(r"reset|clear|delete|kill|export|download|copy|close|cancel", 
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--no-sandbox"])
     for url in sys.argv[1:]:
+        if sleeping.url_is_sleeping(url):
+            print(f"{url}: sleeping demo, left alone (WAKE_SLEEPING=1 to include)", flush=True)
+            continue
         pg = b.new_page()
         pg.goto(url, timeout=60000)
         done = set()

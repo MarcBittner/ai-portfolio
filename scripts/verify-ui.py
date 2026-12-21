@@ -38,6 +38,7 @@ import json
 import os
 import sys
 import time
+import sleeping
 import urllib.error
 import urllib.request
 
@@ -154,7 +155,7 @@ def main(argv: list[str]) -> int:
     elif rest:
         targets = {n: URLS[n] for n in rest if n in URLS}
     else:
-        targets = dict(URLS)
+        targets = sleeping.awake_only(URLS)
 
     all_fails: list[str] = []
     for name, url in targets.items():
