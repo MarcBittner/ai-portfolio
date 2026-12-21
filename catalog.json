@@ -5238,5 +5238,10 @@
     "name": "cross-border-order-sync-dlq-desk",
     "tag": "Orders from an online store must be booked with carriers that time out, overload and reject bad customs data: idempotency keys, backoff retries, a dead-letter queue with replay, and tracking events that arrive out of order.",
     "url": "https://cross-border-order-sync-dlq-desk-demo.tanglement.ai"
+  },
+  {
+    "name": "hospital-ops-assistant-workbench",
+    "tag": "Hospital operations assistant workbench: rank which workflow a hospital's connected systems can run, run referral scheduling as a state machine (code owns transitions, a model may only label unclear replies), then tune with a 12-conversation regression and A/B suite and a breakdown report.",
+    "url": "https://hospital-ops-assistant-workbench-demo.tanglement.ai"
   }
 ]

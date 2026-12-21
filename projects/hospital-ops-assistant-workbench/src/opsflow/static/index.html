@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital operations assistant workbench</title>
+<style>
+:root{--bg:#0b0e15;--s:#141a28;--s2:#1b2338;--line:#27324c;--ink:#e8edf7;--dim:#94a1ba;--acc:#6aa1ff;--ok:#43c98a;--warn:#e6ad52;--bad:#f15b6c;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--line);background:#0e1320;flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:650}.sp{flex:1}
+.pill{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+nav{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line)}
+nav button{background:none;border:0;color:var(--dim);padding:10px 14px;border-bottom:2px solid transparent;border-radius:0}
+nav button.on{color:var(--ink);border-color:var(--acc)}
+main{max-width:1180px;margin:0 auto;padding:18px 22px 60px}
+button{font:inherit;font-size:13px;cursor:pointer;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.5;cursor:progress}
+button.primary{background:var(--acc);color:#06101f;border-color:var(--acc);font-weight:600}
+.tryit{padding:12px 16px;background:var(--s);border:1px solid var(--line);border-radius:12px;margin-bottom:16px}
+.tryit .k{font-size:11.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--acc);margin-right:8px}
+.tryit p{margin:6px 0 0;font-size:13px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:12px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--dim);font-weight:500;padding:5px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid #1d2740;vertical-align:top}
+tr.best td{background:#142a22}tr.rej td{color:var(--dim)}tr.fail td{background:#251319}
+.tag{font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap;display:inline-block;margin:1px 2px 1px 0}
+.tag.ok{color:var(--ok);border-color:#235c44}.tag.warn{color:var(--warn);border-color:#6b5127}.tag.bad{color:var(--bad);border-color:#6b2a33}.tag.acc{color:var(--acc);border-color:#2b4a85}
+.dim{color:var(--dim)}.mono{font-family:var(--mono);font-size:12.5px}
+#chat{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.msg{padding:9px 12px;border-radius:10px;max-width:92%;white-space:pre-wrap}
+.me{align-self:flex-end;background:#1d2a4d}.bot{align-self:flex-start;background:#162033;border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+input[type=text]{flex:1;min-width:160px;background:#0d1220;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+label.chk{font-size:12.5px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.flow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.node{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#0d1220;font-size:13px}
+.node.on{border-color:var(--acc);background:#18213a;color:var(--acc);font-weight:600}.node.end.on{border-color:var(--ok);color:var(--ok)}
+.big{font-size:22px;font-weight:650}
+.kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}.kpi{background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-width:140px}
+.kpi small{display:block;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Hospital operations assistant workbench</h1>
+  <span class="pill">made-up hospital, patients and systems · nothing is really booked</span>
+  <span class="sp"></span>
+  <span class="pill" id="gw">checking…</span>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+const $=(s)=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}for(const c of kids.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e}
+const api=async(p,b)=>{const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});if(!r.ok)throw new Error(p+' '+r.status);return r.json()};
+const sid='s'+Math.random().toString(36).slice(2,12);
+let ctx,tab='find',chatState=null,sys=new Set(),version='v2';
+const tabs=[['find','1 · Find the workflow'],['talk','2 · Run it'],['tune','3 · Tune it']];
+function nav(){const n=$('#nav');n.replaceChildren(...tabs.map(([k,l])=>h('button',{class:tab===k?'on':'',onclick:()=>{tab=k;nav();render()}},l)))}
+function render(){({find,talk,tune})[tab]()}
+function tag(t,c){return h('span',{class:'tag '+(c||'')},t)}
+async function find(){
+  const m=$('#main');
+  const rows=async()=>{const r=(await api('/api/rank',{systems:[...sys]})).ranking;
+    box.replaceChildren(h('table',{},h('tr',{},...['Workflow','Why it matters','Hours saved / month','Needs','Verdict'].map(x=>h('th',{},x))),
+      ...r.map((w,i)=>h('tr',{class:w.ready?(i===0?'best':''):'rej'},h('td',{},h('b',{},w.name)),h('td',{class:'dim'},w.why),h('td',{},w.hours_saved_month+''),
+        h('td',{},w.needs.map(n=>tag(ctx.systems[n].split(' (')[0],w.missing.includes(n)?'bad':'ok'))),
+        h('td',{},w.ready?tag(i===0?'start here · score '+w.score:'ready · score '+w.score,i===0?'ok':'acc'):tag('blocked: needs '+w.missing.length+' system(s)','warn'))))))};
+  const box=h('div',{});
+  m.replaceChildren(h('div',{class:'tryit'},h('span',{class:'k'},'Try this'),'Tick the hospital\u2019s connected systems. The ranking only offers workflows the client can actually run, scored by staff hours saved and clinical risk.',
+    h('p',{},'Then open step 2 to run the top pick.')),
+    h('div',{class:'card'},h('h2',{},'Client context: what is connected'),h('div',{class:'row'},...Object.entries(ctx.systems).map(([k,v])=>h('label',{class:'chk'},h('input',{type:'checkbox',...(sys.has(k)?{checked:''}:{}),onchange:e=>{e.target.checked?sys.add(k):sys.delete(k);rows()}}),v)))),
+    h('div',{class:'card'},h('h2',{},'Ranked opportunities'),box));
+  rows();
+}
+function flowBar(node){return h('div',{class:'flow'},...['greet','dob','offer','pref','confirm','end'].map(n=>h('span',{class:'node '+(n==='end'?'end ':'')+(n===node?'on':'')},n)))}
+async function talk(){
+  const m=$('#main');
+  const chat=h('div',{id:'chat'}),fl=h('div',{}),trace=h('div',{class:'mono dim'}),inp=h('input',{type:'text',placeholder:'Type as the patient…',id:'say'});
+  const say=(who,t)=>{chat.append(h('div',{class:'msg '+who},t));chat.scrollTop=chat.scrollHeight};
+  const turn=r=>{chatState=r.state;fl.replaceChildren(flowBar(r.to==='start'?'greet':r.state.node));say('bot',r.reply);
+    const extra=[];if(r.intent&&r.intent!=='start')extra.push(tag('intent: '+r.intent,r.intent==='unknown'?'bad':'acc'));
+    r.tools.forEach(t=>extra.push(tag(t.tool+' · '+t.detail,t.ok?'ok':'bad')));
+    if(r.model)extra.push(tag('model: '+(r.model.answered?r.model.label:'not used ('+r.model.label+')'),r.model.answered?'warn':''));
+    if(r.state.outcome)extra.push(tag('outcome: '+r.state.outcome,r.state.outcome==='booked'?'ok':'warn'));
+    trace.replaceChildren(...extra)};
+  const send=async t=>{if(!chatState||chatState.outcome||!t.trim())return;say('me',t);inp.value='';
+    turn(await api('/api/chat',{session:sid,state:chatState,text:t,version,use_model:true}))};
+  const start=async(down)=>{chat.replaceChildren();chatState=null;turn(await api('/api/chat',{session:sid,version,system_down:!!down}))};
+  const vsel=h('select',{onchange:e=>{version=e.target.value;start()}},...Object.entries(ctx.versions).map(([k,v])=>h('option',{value:k,...(k===version?{selected:''}:{})},v)));
+  inp.onkeydown=e=>{if(e.key==='Enter')send(inp.value)};
+  m.replaceChildren(h('div',{class:'tryit'},h('span',{class:'k'},'Try this'),'Referral scheduling outreach, run as a state machine. Say yes, give 03/14/1962, pick a slot, confirm.',
+      h('p',{},'Then try a casual reply ("yeah that\u2019s me", "the tuesday one") on v1 and on v2, ask about insurance, mention chest pain, or break the booking system.')),
+    h('div',{class:'grid'},h('div',{class:'card'},h('h2',{},'Conversation with the patient'),fl,chat,h('div',{class:'row'},inp,h('button',{class:'primary',onclick:()=>send(inp.value)},'Send')),
+        h('div',{class:'row'},'Agent version',vsel,h('button',{onclick:()=>start()},'Restart'),h('button',{onclick:()=>start(true)},'Restart with booking system down')),
+        h('div',{class:'row'},...['yes','03/14/1962','2','yes','yeah that\u2019s me','the tuesday one','will my insurance cover this?','I have chest pain'].map(t=>h('button',{onclick:()=>send(t)},t)))),
+      h('div',{class:'card'},h('h2',{},'What the agent did this turn'),trace,h('p',{class:'dim'},'Code owns every transition and every system call. v2 may ask a model to label an unclear reply, but only with an intent the current step accepts; anything else is ignored.'),h('h2',{},'Live monitor'),h('div',{id:'mon',class:'mono dim'}))));
+  await start();
+  const mon=async()=>{const d=await api('/api/monitor');$('#mon')&&($('#mon').textContent=`turns ${d.turns} · unclear replies ${d.fallback_turns} · outcomes ${JSON.stringify(d.outcomes)}`)};
+  mon();setInterval(()=>tab==='talk'&&mon(),4000);
+}
+async function tune(){
+  const m=$('#main'),out=h('div',{});
+  const run=async()=>{const d=await api('/api/ab');
+    const k=(v)=>h('div',{class:'kpi'},h('small',{},d[v].label),h('span',{class:'big'},Math.round(d[v].pass_rate*100)+'%'),h('small',{},'fallback '+Math.round(d[v].fallback_rate*100)+'% · '+d[v].avg_turns_booked+' turns to book'));
+    const replay=h('pre',{class:'mono',id:'replay'});
+    out.replaceChildren(h('div',{class:'kpis'},k('v1'),k('v2'),h('div',{class:'kpi'},h('small',{},'regressions v1\u2192v2'),h('span',{class:'big'},d.regressions.length+''),h('small',{},d.fixed.length+' scenarios fixed'))),
+      h('div',{class:'grid'},h('div',{class:'card'},h('h2',{},'Regression + A/B run (12 scripted conversations)'),h('table',{},h('tr',{},...['Scenario','Expected','v1','v2',''].map(x=>h('th',{},x))),
+        ...d.scenarios.map(s=>h('tr',{class:s.v1_pass?'':'fail'},h('td',{},s.name),h('td',{class:'dim'},s.expect),h('td',{},tag(s.v1,s.v1_pass?'ok':'bad')),h('td',{},tag(s.v2,s.v2_pass?'ok':'bad')),
+          h('td',{},h('button',{onclick:async()=>{const a=await api('/api/scenario/'+s.id+'/v1'),b=await api('/api/scenario/'+s.id+'/v2');
+            const fmt=(r)=>r.label+'\n'+r.turns.map(t=>'  patient: '+t.patient+'\n  agent:   '+t.assistant+'  ['+t.intent+' @ '+t.node+']').join('\n');
+            replay.textContent=fmt({label:'v1 → '+a.outcome,turns:a.turns})+'\n\n'+fmt({label:'v2 → '+b.outcome,turns:b.turns})}},'replay'))))),replay),
+        h('div',{class:'card'},h('h2',{},'Breakdowns found in v1 (what to tune)'),h('table',{},h('tr',{},...['Step','Patient said','Scenario'].map(x=>h('th',{},x))),
+          ...d.v1.breakdowns.map(b=>h('tr',{},h('td',{},tag(b.node,'warn')),h('td',{},'\u201c'+b.text+'\u201d'),h('td',{class:'dim'},b.scenario)))),
+          h('p',{class:'dim'},'v2 turns these into new wording, a coverage answer and one more re-prompt, then reruns the same suite: no scenario that passed in v1 may fail.'))))};
+  m.replaceChildren(h('div',{class:'tryit'},h('span',{class:'k'},'Try this'),'Run the regression suite on both versions. Red rows are breakdowns v1 had; click replay to see v1 and v2 side by side on one conversation.',
+    h('p',{},'Fixed list and regression count are computed from the runs, not typed in.')),out);
+  run();
+}
+(async()=>{try{const g=await api('/health');$('#gw').textContent=g.gateway?'model gateway on':'no model: code answers only'}catch(e){$('#gw').textContent='health failed'}
+ctx=await api('/api/context');['ehr_scheduling','sms','crm'].forEach(x=>sys.add(x));nav();render()})();
+</script>
+</body>
+</html>
