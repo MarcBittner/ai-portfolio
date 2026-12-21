@@ -7,7 +7,7 @@ import zlib
 DEFAULTS = {
     "returns_self_serve": {"percent": 100, "note": "Customers start a return without calling support"},
     "modify_order": {"percent": 100, "note": "Change a quantity before the order ships"},
-    "genai_list_builder": {"percent": 50, "note": "Describe a project, get a starter list from the model"},
+    "genai_list_builder": {"percent": 60, "note": "Describe a project, get a starter list from the model"},
     "pro_dashboard_v2": {"percent": 100, "note": "Pro account dashboard with credit and quote data"},
 }
 
