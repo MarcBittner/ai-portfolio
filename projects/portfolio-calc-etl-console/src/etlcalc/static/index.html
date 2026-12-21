@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio calculation ETL console</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1d2433;background:#f5f6f8}
+header{background:#14213d;color:#fff;padding:18px 28px}header h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:#c9d3ea;max-width:900px}
+main{max-width:1100px;margin:0 auto;padding:18px 28px 60px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px 18px;margin:14px 0}
+h2{font-size:16px;margin:0 0 8px}
+button{font:inherit;padding:8px 14px;border:1px solid #14213d;background:#fff;border-radius:6px;cursor:pointer;margin:0 8px 8px 0}
+button.primary{background:#14213d;color:#fff}button:hover{filter:brightness(.93)}
+.stages{display:flex;gap:8px;flex-wrap:wrap}.stage{flex:1;min-width:190px;border:1px solid #cfd5df;border-radius:6px;padding:8px 10px;background:#f9fafc}
+.stage b{text-transform:uppercase;font-size:12px;letter-spacing:.05em}.stage.halted{background:#fdeceb;border-color:#d9534f}
+.tiles{display:flex;gap:10px;flex-wrap:wrap}.tile{flex:1;min-width:140px;background:#f2f5fb;border-radius:6px;padding:8px 10px}.tile .n{font-size:20px;font-weight:600}.tile .l{font-size:12px;color:#5a6478}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:right;padding:4px 8px;border-bottom:1px solid #eceff4}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}th{color:#5a6478;font-weight:600}
+.ok{color:#1b7f3b}.bad{color:#b3261e}.banner{padding:8px 12px;border-radius:6px;margin-bottom:10px}.banner.ok{background:#e6f4ea}.banner.bad{background:#fdeceb}
+pre{background:#0f172a;color:#dbe4f5;padding:12px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:320px}
+.params label{display:inline-block;margin-right:14px;font-size:13px}.params input{width:70px}
+.sec{display:flex;gap:6px;flex-wrap:wrap}.sec span{background:#eef1f7;border-radius:4px;padding:2px 8px;font-size:13px}
+</style></head><body>
+<header><h1>Portfolio calculation ETL console</h1>
+<p>A month-end rebalance run as a configured pipeline: read the feeds, reject bad rows, load a staging table, calculate target weights, trades and tracking error, then prove the results with checks. Everything here is synthetic data; every threshold comes from <code>pipeline.yaml</code>.</p></header>
+<main>
+<section><h2>Try it: three runs, about three minutes</h2>
+<button class="primary" data-s="clean">1. Run a clean month-end feed</button>
+<button data-s="bad_feed">2. Run a feed with vendor errors</button>
+<button data-s="bad_feed_tolerant">3. Same bad feed, halt threshold 15%</button>
+<button data-s="tight_cap">4. Tighter 3% position cap</button>
+<div class="params"><label>Position cap <input id="max_weight" type="number" step="0.005" min="0.02" max="1" placeholder="config"></label>
+<label>Value tilt <input id="tilt_value" type="number" step="0.05" min="0" max="2" placeholder="config"></label>
+<label>Profit tilt <input id="tilt_profit" type="number" step="0.05" min="0" max="2" placeholder="config"></label>
+<label>Reject halt <input id="reject_rate_halt" type="number" step="0.01" min="0" max="1" placeholder="config"></label>
+<span style="color:#5a6478;font-size:12px">Blank means the value in the config file. Applies to the next run.</span></div></section>
+<div id="out"><section>Press a run button above.</section></div>
+<section><h2>The configuration that drives every run</h2><pre id="cfg"></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const f=(n,d=0)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(n,d=2)=>(n*100).toFixed(d)+'%';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function run(s){
+  const body={scenario:s};
+  for(const k of ['max_weight','tilt_value','tilt_profit','reject_rate_halt']){const v=$(k).value;if(v!=='')body[k]=Number(v)}
+  $('out').innerHTML='<section>Running…</section>';
+  const r=await fetch('/api/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){$('out').innerHTML='<section><div class="banner bad">Config rejected: '+esc(d.detail)+'</div></section>';return}
+  render(d);
+}
+function render(d){
+  let h='<section id="result" data-status="'+d.status+'"><h2>Pipeline</h2><div class="stages">'+d.stages.map(x=>'<div class="stage '+(x.status||'')+'"><b>'+x.stage+'</b><br>'+esc(x.detail)+'</div>').join('')+'</div></section>';
+  if(d.status==='halted'){
+    h+='<section><div class="banner bad"><b>Run halted before loading.</b> '+esc(d.reason)+'. Nothing was written to the staging table and no trades were produced.</div>'+rejects(d.rejects)+'</section>';
+  }else{
+    const s=d.summary,ok=d.checks.every(c=>c.ok);
+    h+='<section><h2>Checks (listed in the config)</h2><div class="banner '+(ok?'ok':'bad')+'">'+(ok?'All checks pass':'A check failed')+'</div><table><tr><th>Check</th><th>Result</th><th style="text-align:left">Detail</th></tr>'+d.checks.map(c=>'<tr><td>'+c.check+'</td><td class="'+(c.ok?'ok':'bad')+'">'+(c.ok?'pass':'FAIL')+'</td><td style="text-align:left">'+esc(c.detail)+'</td></tr>').join('')+'</table></section>';
+    h+='<section><h2>Calculation engine results</h2><div class="tiles">'+
+      tile(s.securities,'securities in the portfolio')+tile(s.trades,'trades above threshold')+tile(pct(s.turnover),'one-way turnover')+tile(pct(s.tracking_error),'tracking error vs cap-weighted')+tile(pct(s.max_target_weight),'largest target weight')+'</div>'+
+      '<p>Active weight by sector (target minus cap-weighted benchmark):</p><div class="sec">'+Object.entries(s.sector_active).map(([k,v])=>'<span>'+k+' '+(v>=0?'+':'')+pct(v,1)+'</span>').join('')+'</div></section>';
+    h+='<section><h2>Largest trades</h2><table><tr><th>Security</th><th>Sector</th><th>Price</th><th>Current</th><th>Target</th><th>Drift</th><th>Shares</th><th>Value</th></tr>'+
+      d.trades.slice(0,12).map(p=>'<tr><td>'+p.id+'</td><td>'+p.sector+'</td><td>'+f(p.price,2)+'</td><td>'+pct(p.current)+'</td><td>'+pct(p.target)+'</td><td>'+pct(p.drift)+'</td><td>'+(p.trade_shares>0?'buy ':'sell ')+f(Math.abs(p.trade_shares))+'</td><td>'+f(p.trade_value)+'</td></tr>').join('')+'</table></section>';
+    if(d.rejects.length)h+='<section><h2>Rows rejected in transform</h2>'+rejects(d.rejects)+'</section>';
+  }
+  $('out').innerHTML=h;
+}
+const tile=(n,l)=>'<div class="tile"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';
+const rejects=r=>'<table><tr><th>Id</th><th>Feed</th><th>Rule</th><th style="text-align:left">Detail</th></tr>'+r.map(x=>'<tr><td>'+x.id+'</td><td>'+x.feed+'</td><td>'+x.rule+'</td><td style="text-align:left">'+esc(x.detail)+'</td></tr>').join('')+'</table>';
+document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>run(b.dataset.s));
+fetch('/api/config').then(r=>r.json()).then(d=>{$('cfg').textContent=d.text});
+</script></body></html>

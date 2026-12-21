@@ -1,0 +1,26 @@
+# Every stage, threshold and invariant of the run is read from this file.
+name: monthly-rebalance
+universe:
+  securities: 60
+  seed: 7
+extract:
+  feeds: [securities, prices, holdings]
+  max_price_age_days: 5
+transform:
+  min_price: 0.5
+  max_price_jump: 0.5
+  reject_rate_halt: 0.08
+engine:
+  tilt_value: 0.35
+  tilt_profit: 0.25
+  max_weight: 0.06
+  trade_threshold: 0.0005
+  portfolio_value: 250000000
+checks:
+  - weights_sum_to_one
+  - no_weight_above_cap
+  - trades_net_to_zero
+  - holdings_reconcile
+  - rejects_explained
+release:
+  steps: [ruff check, pytest, docker build, GET /health]
