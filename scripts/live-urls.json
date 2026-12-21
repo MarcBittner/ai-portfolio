@@ -1085,5 +1085,8 @@
  "terraform-modules-state-org-planner": "https://terraform-modules-state-org-planner.demo.tanglement.ai",
  "custody-dfd-threat-modeler": "https://custody-dfd-threat-modeler.demo.tanglement.ai",
  "hosting-fleet-health-watch": "https://hosting-fleet-health-watch.demo.tanglement.ai",
- "entity-search-ingest-tuning-desk": "https://entity-search-ingest-tuning-desk.demo.tanglement.ai"
+ "entity-search-ingest-tuning-desk": "https://entity-search-ingest-tuning-desk.demo.tanglement.ai",
+ "launch-delivery-plan-desk": "https://launch-delivery-plan-desk.demo.tanglement.ai",
+ "multi-site-unit-rental-console": "https://multi-site-unit-rental-console.demo.tanglement.ai",
+ "tenant-change-gate": "https://tenant-change-gate.demo.tanglement.ai"
 }

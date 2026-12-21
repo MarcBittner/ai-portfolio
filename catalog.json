@@ -5538,5 +5538,20 @@
     "name": "entity-search-ingest-tuning-desk",
     "tag": "A small working version of a back-end problem in identity and risk screening: millions of name records arrive from many sources, and analysts search them for people spelled a dozen ways.",
     "url": "https://entity-search-ingest-tuning-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "launch-delivery-plan-desk",
+    "tag": "A working desk for the person who owns a customer's AI deployment from scoping to adoption.",
+    "url": "https://launch-delivery-plan-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "multi-site-unit-rental-console",
+    "tag": "A console for a chain of storage facilities. Renters search every available unit across 24 sites and rent one.",
+    "url": "https://multi-site-unit-rental-console.demo.tanglement.ai"
+  },
+  {
+    "name": "tenant-change-gate",
+    "tag": "A multi-tenant platform change gate: schema migrations roll out to tenants in safe waves, and every change, from an engineer or a coding agent, is checked against rules that live in RFCs, runbooks and skills.",
+    "url": "https://tenant-change-gate.demo.tanglement.ai"
   }
 ]
