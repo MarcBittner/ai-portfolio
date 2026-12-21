@@ -155,7 +155,7 @@ function Creative() {
       if (start !== undefined) offset = start;
       while (offset < file.size) {
         if (stopAt !== undefined && offset >= stopAt) return false;
-        const r = await fetch(`/upload/${s.id}?offset=${offset}`, { method: "PUT", body: file.slice(offset, offset + s.chunkSize) });
+        const r = await fetch(`/upload/${s.id}?offset=${offset}`, { method: "PUT", headers: { "content-type": "application/octet-stream" }, body: file.slice(offset, offset + s.chunkSize) });
         const j = await r.json();
         if (!r.ok) {
           if (r.status === 409) { offset = j.expected; continue; }

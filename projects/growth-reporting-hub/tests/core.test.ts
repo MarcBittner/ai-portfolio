@@ -108,6 +108,9 @@ test("http: graphql report, scoped error, health", async () => {
     assert.equal(ok.data.report.length, 4);
     const denied = await q("c1", '{ report(view:{groupBy:CHANNEL, appId:"a3", days:30}){ label } }');
     assert.match(denied.errors[0].message, /not in this client's scope/);
+    const up = await q("c1", 'mutation { startUpload(conceptId:"k1", name:"http_chunk.mp4", size:5){ id } }');
+    const put = await fetch(`${base}/upload/${up.data.startUpload.id}?offset=0`, { method: "PUT", body: Buffer.from("hello") });
+    assert.deepEqual([put.status, (await put.json()).done], [200, true]);
     const otherConcepts = await q("c2", "{ concepts { id } }");
     assert.deepEqual(otherConcepts.data.concepts.map((c: any) => c.id), ["k3"]);
   } finally {

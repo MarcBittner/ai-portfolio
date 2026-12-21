@@ -12,7 +12,7 @@ export function createApp(publicDir: string) {
   app.disable("x-powered-by");
   app.set("trust proxy", true);
   app.get("/health", (_req, res) => void res.json({ status: "ok" }));
-  app.put("/upload/:id", express.raw({ type: "*/*", limit: "1mb" }), (req, res) => {
+  app.put("/upload/:id", express.raw({ type: () => true, limit: "1mb" }), (req, res) => {
     try {
       res.json(appendChunk(req.params.id, Number(req.query.offset), req.body as Buffer));
     } catch (e) {
