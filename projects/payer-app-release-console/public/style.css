@@ -1,0 +1,14 @@
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1c2330}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.lead{color:#46526a;margin:0 0 16px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{padding:8px 14px;border:1px solid #c5ccd8;background:#fff;border-radius:6px;cursor:pointer}
+.tabs button.on{background:#1f4fd8;color:#fff;border-color:#1f4fd8}
+.card{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:14px;margin-bottom:12px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eef0f4;vertical-align:top}
+button.act{padding:5px 10px;border-radius:5px;border:1px solid #1f4fd8;background:#fff;color:#1f4fd8;cursor:pointer;margin-right:4px}
+button.act.fill{background:#1f4fd8;color:#fff}button.act.bad{border-color:#b3261e;color:#b3261e}button.act.bad.fill{background:#b3261e;color:#fff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8edf9}
+.ok{color:#1b7a3a}.warn{color:#b3261e}.note{color:#46526a;font-size:13px}
+pre{background:#101827;color:#d8e1f0;padding:10px;border-radius:6px;overflow:auto;font-size:13px}

@@ -1,0 +1,18 @@
+{
+  "name": "payer-app-release-console",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A health-plan claim-audit app built on a governed data-access layer, shipped through a canary release with SLO gates and one-click rollback.",
+  "scripts": {
+    "bundle": "esbuild web/app.tsx --bundle --minify --outfile=public/app.js",
+    "build": "tsc -p tsconfig.json && npm run bundle",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "tsc -p tsconfig.json && node --test dist/tests/"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": {
+    "@types/node": "^20", "@types/react": "^18.3.0", "@types/react-dom": "^18.3.0",
+    "esbuild": "^0.24.0", "typescript": "^5.7.0"
+  }
+}
