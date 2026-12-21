@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full-duplex turn-taking lab</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#1b2430}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}.sub{color:#556;margin:0 0 14px}
+section{border:1px solid #d5dbe3;border-radius:8px;padding:14px;margin:14px 0}
+button,select{font:inherit;padding:5px 10px;margin:2px}button{cursor:pointer}
+.tl{position:relative;height:96px;background:#f4f6f9;border-radius:6px;margin:10px 0;overflow:hidden}
+.lane{position:absolute;left:0;right:0;height:22px}.lane b{position:absolute;left:4px;top:2px;font-size:11px;color:#667;z-index:2}
+.bar{position:absolute;height:16px;top:3px;border-radius:3px}.speech{background:#2f7be0}.noise{background:#e0a02f}.agent{background:#7bbf7b}
+.mark{position:absolute;top:0;bottom:0;width:2px}.mk-end{background:#222}.mk-start{background:#c0392b}.mk-stop{background:#c0392b}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e4e8ee;padding:4px 6px;text-align:left}
+.ok{color:#17803d;font-weight:600}.bad{color:#b4231a;font-weight:600}.note{color:#667;font-size:13px}
+.verdict{padding:8px 10px;border-radius:6px;background:#eef3fa;margin:6px 0}
+</style></head><body>
+<h1>Full-duplex turn-taking lab</h1>
+<p class="sub">When should a voice agent start talking, and when must it stop? A streaming turn detector and barge-in handler run over 20 ms frames of simulated calls, scored against labelled ground truth and gated like a model release. The audio front end is simulated; the decision logic, metrics and gate are real code.</p>
+
+<section><h2>1. One call, frame by frame</h2>
+<div class="note">Try this: pick <b>mid-sentence pause</b> with the baseline settings (agent cuts in), then switch to <b>tuned</b>. Then <b>mm-hm backchannel</b> with tuned vs eager.</div>
+<select id="klass"></select> <select id="preset"><option>baseline</option><option>tuned</option><option>eager</option></select>
+seed <select id="seed"></select> <button id="runBtn">Run call</button>
+<div id="tl" class="tl"></div><div id="v1" class="verdict"></div></section>
+
+<section><h2>2. Whole corpus and release gate</h2>
+<div class="note">72 labelled calls, 6 situations. A configuration ships only if every gate metric passes, including the worst situation, not just the average.</div>
+<button data-p="baseline">Evaluate baseline</button><button data-p="tuned">Evaluate tuned</button><button data-p="eager">Evaluate eager</button>
+<div id="ev"></div></section>
+
+<section><h2>3. Codec and chunk size budget</h2>
+<div class="note">A toy residual quantizer (not a trained neural codec): more codebooks per frame = more bits, less error; bigger chunks delay the first audio.</div>
+stages <select id="stages"></select> chunk ms <select id="chunk"><option>20</option><option>40</option><option selected>80</option><option>160</option><option>320</option></select>
+<button id="codecBtn">Encode</button><div id="cd" class="verdict"></div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const j=(u,b)=>fetch(u,b?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}:{}).then(r=>r.json());
+const names={clean_turn:"clean turn",mid_sentence_pause:"mid-sentence pause",trailing_filler:"trailing filler (and... um)",backchannel:"mm-hm backchannel",real_barge_in:"real interruption",line_noise:"cough / line noise"};
+for(let i=0;i<8;i++){$("seed").add(new Option(i,i));$("stages").add(new Option(i+1,i+1))}$("stages").value=4;
+async function init(){const m=await j("/api/meta");for(const k in m.classes)$("klass").add(new Option(names[k]+" - "+m.classes[k],k));$("klass").value="mid_sentence_pause";run()}
+async function run(){
+ const r=await j("/api/run",{klass:$("klass").value,preset:$("preset").value,seed:+$("seed").value});
+ const c=r.call,res=r.result,W=$("tl").clientWidth,s=ms=>ms/c.duration_ms*100;
+ let h='<div class="lane" style="top:4px"><b>caller</b>';
+ for(const g of c.segments)if(g.kind!="silence")h+=`<div class="bar ${g.kind}" style="left:${s(g.start_ms)}%;width:${s(g.end_ms-g.start_ms)}%" title="${g.kind}"></div>`;
+ h+='</div><div class="lane" style="top:34px"><b>agent</b>';
+ if(c.agent_window){const stop=res.agent_stopped?res.barge_detected_at_ms+80:c.agent_window[1];h+=`<div class="bar agent" style="left:${s(c.agent_window[0])}%;width:${s(stop-c.agent_window[0])}%"></div>`}
+ else if(res.agent_start_ms!=null)h+=`<div class="bar agent" style="left:${s(res.agent_start_ms)}%;width:${Math.max(1,s(1400))}%"></div>`;
+ h+='</div>';
+ if(c.true_end_ms!=null)h+=`<div class="mark mk-end" style="left:${s(c.true_end_ms)}%" title="caller really finished"></div>`;
+ if(res.agent_start_ms!=null)h+=`<div class="mark mk-start" style="left:${s(res.agent_start_ms)}%" title="agent starts"></div>`;
+ if(res.agent_stopped)h+=`<div class="mark mk-stop" style="left:${s(res.barge_detected_at_ms)}%" title="agent stops"></div>`;
+ h+='<div style="position:absolute;bottom:2px;left:6px;font-size:11px;color:#667">black line = caller really finished · red line = agent starts / stops · blue = speech · amber = noise · green = agent audio</div>';
+ $("tl").innerHTML=h;
+ let t;
+ if(c.agent_window){const want=c.klass=="real_barge_in";
+  t=want?(res.agent_stopped?`<span class="ok">Agent stopped ${res.stop_latency_ms} ms after the caller started talking.</span>`:`<span class="bad">Missed the interruption: agent talked over the caller.</span>`)
+   :(res.agent_stopped?`<span class="bad">False stop: the agent went quiet for something that was not a real interruption.</span>`:`<span class="ok">Agent kept talking, as it should.</span>`)}
+ else t=res.cut_in?`<span class="bad">Cut-in: the agent started before the caller was done.</span>`:`<span class="ok">Agent started ${res.response_latency_ms} ms after the caller really finished.</span>`;
+ $("v1").innerHTML=t}
+$("runBtn").onclick=run;$("klass").onchange=run;$("preset").onchange=run;$("seed").onchange=run;
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=async()=>{
+ const e=await j("/api/eval",{preset:b.dataset.p});
+ let h=`<p class="verdict">${e.gate.ship?'<span class="ok">SHIP</span>':'<span class="bad">BLOCKED</span>'} - preset <b>${b.dataset.p}</b>: ${JSON.stringify(e.config)}</p><table><tr><th>situation</th><th>correct</th><th>p50 reply ms</th><th>p95 reply ms</th><th>p95 stop ms</th></tr>`;
+ for(const k in e.classes){const c=e.classes[k];h+=`<tr><td>${names[k]}</td><td class="${c.accuracy<0.9?'bad':'ok'}">${Math.round(c.accuracy*100)}%</td><td>${c.p50_response_ms??"-"}</td><td>${c.p95_response_ms??"-"}</td><td>${c.p95_stop_ms??"-"}</td></tr>`}
+ h+='</table><table><tr><th>gate metric</th><th>value</th><th>limit</th><th></th></tr>';
+ for(const c of e.gate.checks)h+=`<tr><td>${c.metric}</td><td>${c.value}</td><td>${c.direction} ${c.limit}</td><td class="${c.pass?'ok':'bad'}">${c.pass?'pass':'FAIL'}</td></tr>`;
+ $("ev").innerHTML=h+'</table>'});
+$("codecBtn").onclick=async()=>{const c=await j(`/api/codec?stages=${$("stages").value}&chunk_ms=${$("chunk").value}`);
+ $("cd").innerHTML=`${c.stages} codebooks/frame = <b>${c.bitrate_bps} bps</b>, reconstruction SNR <b>${c.snr_db} dB</b>; chunk ${c.chunk_ms} ms adds <b>${c.first_audio_extra_ms} ms</b> before first audio. <span class="note">${c.note}</span>`};
+init();$("codecBtn").click();
+</script></body></html>
