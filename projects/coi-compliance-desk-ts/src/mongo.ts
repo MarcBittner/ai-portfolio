@@ -15,7 +15,7 @@ class MongoCollection<T extends { _id: string }> implements Collection<T> {
     await this.c.insertOne(doc as Document);
   }
   async updateOne(id: string, set: Partial<T>) {
-    const r = await this.c.updateOne({ _id: id }, { $set: set as Document });
+    const r = await this.c.updateOne({ _id: id } as Document, { $set: set as Document });
     return r.matchedCount === 1;
   }
   async find(filter: Filter, opts: FindOptions = {}) {
