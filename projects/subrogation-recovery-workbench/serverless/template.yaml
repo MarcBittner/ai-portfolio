@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Claim-paid events flow SQS -> screen Lambda -> SQS -> demand-letter Lambda -> S3. Same handler code as src/pipeline.ts.
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 15
+    MemorySize: 256
+    Architectures: [arm64]
+
+Resources:
+  ScreenDlq:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+
+  ScreenQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 90
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt ScreenDlq.Arn
+        maxReceiveCount: 3
+
+  LetterQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 90
+      RedrivePolicy:
+        deadLetterTargetArn: !GetAtt ScreenDlq.Arn
+        maxReceiveCount: 3
+
+  DemandBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  ScreenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.screen
+      CodeUri: ../dist/lambda/
+      Environment:
+        Variables:
+          LETTER_QUEUE_URL: !Ref LetterQueue
+      Policies:
+        - SQSPollerPolicy: { QueueName: !GetAtt ScreenQueue.QueueName }
+        - SQSSendMessagePolicy: { QueueName: !GetAtt LetterQueue.QueueName }
+      Events:
+        Intake:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt ScreenQueue.Arn
+            BatchSize: 5
+            FunctionResponseTypes: [ReportBatchItemFailures]
+
+  LetterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.letter
+      CodeUri: ../dist/lambda/
+      Environment:
+        Variables:
+          DEMAND_BUCKET: !Ref DemandBucket
+      Policies:
+        - SQSPollerPolicy: { QueueName: !GetAtt LetterQueue.QueueName }
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub "${DemandBucket.Arn}/demands/*"
+      Events:
+        Demand:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt LetterQueue.Arn
+            BatchSize: 5
+            FunctionResponseTypes: [ReportBatchItemFailures]
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+
+  ClaimPaidFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: lambda.claimPaid
+      CodeUri: ../dist/lambda/
+      Environment:
+        Variables:
+          SCREEN_QUEUE_URL: !Ref ScreenQueue
+      Policies:
+        - SQSSendMessagePolicy: { QueueName: !GetAtt ScreenQueue.QueueName }
+      Events:
+        Post:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Method: POST
+            Path: /events/claim-paid

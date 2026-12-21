@@ -5413,5 +5413,10 @@
     "name": "device-identity-edge-lab",
     "tag": "A TypeScript Web SDK that keeps one device identifier alive across Safari, Firefox, Chrome, Brave and WebViews through a first-party reverse proxy (Cloudflare, Lambda@Edge, Fastly, NGINX), with identifier churn measured per browser and alerts when a browser privacy change makes it worse.",
     "url": "https://device-identity-edge-lab-demo.tanglement.ai"
+  },
+  {
+    "name": "subrogation-recovery-workbench",
+    "tag": "Find which paid insurance claims are worth recovering from the at-fault party's insurer: MongoDB-style queries over claim documents, a limitation-date and evidence ranking, AI-drafted demand letters checked against the case file, and a queue and serverless event pipeline with a dead-letter queue.",
+    "url": "https://subrogation-recovery-workbench-demo.tanglement.ai"
   }
 ]
