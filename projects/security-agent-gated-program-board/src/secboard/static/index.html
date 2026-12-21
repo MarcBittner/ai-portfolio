@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security program board</title>
+<style>
+body{font:15px system-ui;margin:0;background:#f5f6f8;color:#1b1f24}header{background:#12263f;color:#fff;padding:14px 22px}
+h1{margin:0;font-size:20px}main{padding:18px 22px;max-width:1150px;margin:auto}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px 16px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:16px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff2;vertical-align:top;font-size:14px}
+button{padding:6px 12px;border:1px solid #12263f;background:#12263f;color:#fff;border-radius:5px;cursor:pointer}button.alt{background:#fff;color:#12263f}
+.m{display:flex;gap:12px;flex-wrap:wrap}.m div{background:#eef2f7;border-radius:6px;padding:8px 12px;min-width:130px}.m b{font-size:20px;display:block}
+.critical{color:#b00020;font-weight:600}.high{color:#c25b00;font-weight:600}.tag{background:#e6ebf2;border-radius:4px;padding:1px 6px;font-size:12px}
+.steps li{margin:3px 0}#msg{color:#b00020;min-height:1.2em}
+</style>
+<header><h1>Security program board</h1><div>Agents do the first pass. A human approves every change. The numbers show whether the agents are helping.</div></header>
+<main>
+<section><h2>Try this (about 3 minutes)</h2><ol class="steps"><li>Press <b>Run security agents</b>: ten findings are triaged, rated and routed to the team that owns the fix.</li>
+<li>Approve the critical ones. Reject one to see it stay open. Try <b>Force merge</b>: the gate refuses without approval.</li>
+<li>Read the measures: the triage agent wrongly dismissed one real finding, and that miss is counted.</li></ol>
+<button id="run">Run security agents</button> <button class="alt" id="reset">Reset</button> <span id="msg"></span></section>
+<section><h2>Measures</h2><div class="m" id="metrics"></div></section>
+<section><h2>Findings queue</h2><table id="f"></table></section>
+<section><h2>Who owns what</h2><table id="own"></table></section>
+<section><h2>Agents are identities</h2><p>Inventory of the agents, their access, and whether they can write. Read-only is the default; the one writing agent cannot merge.</p><table id="ag"></table></section>
+<section><h2>Risk posture and tooling budget</h2><table id="risk"></table><p id="bud"></p><p id="team"></p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(u,m,b){const r=await fetch(u,{method:m||'GET',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return {s:r.status,j:await r.json()}}
+async function load(){const {j:s}=await api('/api/state'),m=s.metrics;
+$('metrics').innerHTML=[['Triaged',m.triaged+' / '+m.total],['Awaiting approval',m.awaiting_approval],['Merged',m.merged],['Open high risk',m.open_high_risk],
+['Triage time (agent / manual)',m.triaged?m.triage_min_agent+' / '+m.triage_min_manual+' min':'-'],['Agent misses',m.triaged?m.agent_fp_calls_wrong+' of '+m.agent_fp_calls+' dismissals':'-'],
+['Median time to remediate',m.median_remediation_h?m.median_remediation_h+' h':'-']].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+$('f').innerHTML='<tr><th>ID</th><th>Finding</th><th>Agent verdict</th><th>Severity / SLA</th><th>Owner</th><th>Proposed change</th><th>State</th><th></th></tr>'+s.findings.map(f=>{const a=f.agent;
+const act=f.state==='awaiting-approval'?`<button onclick="dec('${f.id}',true)">Approve</button> <button class="alt" onclick="dec('${f.id}',false)">Reject</button> `:'';
+return `<tr><td>${f.id}</td><td>${esc(f.title)}<br><span class="tag">${f.source}</span>${f.phi?' <span class="tag">PHI</span>':''}</td><td>${a?esc(a.verdict):'-'}</td>
+<td>${a?`<span class="${a.severity}">${a.severity}</span> / ${a.sla_hours} h`:'-'}</td><td>${a?esc(s.owners[a.owner].split(' (')[0]):'-'}</td><td>${a?esc(a.proposal):'-'}</td><td>${f.state}</td>
+<td>${act}<button class="alt" onclick="force('${f.id}')">Force merge</button></td></tr>`}).join('');
+$('own').innerHTML=Object.entries(s.owners).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('');
+$('ag').innerHTML='<tr><th>Agent</th><th>Job</th><th>Access</th><th>Write</th></tr>'+s.agents.map(a=>`<tr><td>${a.id}</td><td>${esc(a.role)}</td><td>${esc(a.scope)}</td><td>${a.write?'branch only':'no'}</td></tr>`).join('');
+$('risk').innerHTML='<tr><th>Risk</th><th>Level</th><th>Owner</th><th>Treatment</th></tr>'+s.risks.map(r=>`<tr><td>${esc(r.risk)}</td><td>${r.level}</td><td>${r.owner}</td><td>${esc(r.treatment)}</td></tr>`).join('');
+$('bud').textContent='Tooling budget: $'+s.budget.total_usd.toLocaleString()+' ('+s.budget.lines.map(b=>b.item).join(', ')+')';
+$('team').textContent='Team: '+s.team.engineers+' security engineers plus '+s.team.agents+' agents doing the first pass.'}
+async function dec(id,a){const r=await api('/api/findings/'+id+'/decision','POST',{approve:a});$('msg').textContent=r.s>=400?r.j.detail:'';load()}
+async function force(id){const r=await api('/api/findings/'+id+'/merge','POST');$('msg').textContent=r.s>=400?r.j.detail:'';}
+$('run').onclick=async()=>{await api('/api/triage','POST');$('msg').textContent='';load()};
+$('reset').onclick=async()=>{await api('/api/reset','POST');$('msg').textContent='';load()};
+load();
+</script>
