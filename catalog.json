@@ -5513,5 +5513,10 @@
     "name": "erp-order-cutover-desk",
     "tag": "Moving a customer's orders from their storefront and order system into their ERP is the risky part of an implementation: the first real week of traffic produces forged calls, double deliveries, a flaky ERP and payloads that do not match the mapping.",
     "url": "https://erp-order-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "erp-order-cutover-desk",
+    "tag": "Order-to-ERP cutover: signed webhooks, field mapping, idempotent delivery, retry and dead-letter replay, REST and GraphQL read API, and a go-live banner that stays red until each risk has been shown working.",
+    "url": "https://erp-order-cutover-desk.demo.tanglement.ai"
   }
 ]
