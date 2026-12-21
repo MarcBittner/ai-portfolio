@@ -2,7 +2,7 @@
 
 A small Java service that takes money on prices that change every second, for many people at once, and must never lose or double a debit. It shows the parts a backend owner has to get right: an idempotent wager API, stale-price handling, a per-account rate limit, a lock design that does not make two customers wait on each other, and a load run that gates a release on measured numbers. The data is synthetic.
 
-Live: https://realtime-wager-api-load-lab.demo.tanglement.ai
+Live: https://realtime-wager-api-load-lab-demo.tanglement.ai
 
 ## Try it (about 3 minutes)
 

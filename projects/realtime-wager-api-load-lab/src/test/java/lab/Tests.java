@@ -20,7 +20,7 @@ public final class Tests {
         return e;
     }
 
-    private static Engine.Wager w(String key, int acct, int stake, int price) {
+    private static Engine.Wager w(String key, int acct, long stake, int price) {
         return new Engine.Wager(key, acct, "m-nfl-1", 0, stake, price);
     }
 
