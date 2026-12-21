@@ -2,6 +2,8 @@
 
 [![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://soil-survey-data-ops.demo.tanglement.ai
+
 A small field-data system shown the way a team owns a production service: the application, the pipeline and
 monitoring around it, and an AI reviewer for the changes that ship it.
 
