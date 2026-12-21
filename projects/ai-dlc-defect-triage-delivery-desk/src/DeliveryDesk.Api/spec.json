@@ -1,0 +1,697 @@
+{
+ "name": "ai-dlc-defect-triage-delivery-desk",
+ "title": "AI-DLC delivery and defect-triage desk",
+ "tagline": "An engineering manager's weekly check of one team that builds software for EMS and hospital data: AI-assisted development with human sign-off, delivery and quality metrics, customer-defect triage, and secure cloud delivery.",
+ "intro": "An engineering manager is accountable for three things at once. First, that AI tools speed the team up without anyone shipping code nobody validated. Second, that delivery, quality and reliability are measured, and that customer-reported defects are triaged fast, with an ambulance crew's severity-1 report first. Third, that cloud releases stay secure and scalable for patient data. Pick a team or edit its numbers; the check answers block, review, pass or needs-info and shows which standard failed and why. Missing data is flagged, not guessed. Teams and numbers are fictional.",
+ "fields": [],
+ "guided": [
+  {
+   "id": "team-healthy",
+   "label": "Healthy team"
+  },
+  {
+   "id": "ai-no-human-review",
+   "label": "AI code, no human review"
+  },
+  {
+   "id": "slow-sev1",
+   "label": "Severity-1 defect acknowledged late"
+  },
+  {
+   "id": "unencrypted-data",
+   "label": "Patient data not encrypted"
+  },
+  {
+   "id": "unknown-dora",
+   "label": "No change-failure data: abstain"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "title": "AI-generated code is reviewed by a named engineer before merge",
+   "field": "ai_change_human_reviewed",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "AI output is a draft; the engineer who approves it owns it",
+   "fix": "require an approving human reviewer on every AI-assisted pull request"
+  },
+  {
+   "id": "R2",
+   "title": "AI-generated tests are validated by a human",
+   "field": "ai_tests_human_validated",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "a generated test can assert the wrong behaviour and still pass",
+   "fix": "have an engineer confirm each generated test fails without the fix"
+  },
+  {
+   "id": "R3",
+   "title": "AI changes on patient-record paths get a second reviewer",
+   "field": "ai_phi_path_second_reviewer",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "record, export and billing paths carry the most risk",
+   "fix": "add a code-owner rule for those paths"
+  },
+  {
+   "id": "R4",
+   "title": "No patient data in AI prompts",
+   "field": "phi_in_ai_prompts",
+   "op": "eq",
+   "value": false,
+   "sev": "block",
+   "why": "prompts leave the trust boundary",
+   "fix": "scrub or synthesize data before it reaches a prompt"
+  },
+  {
+   "id": "R5",
+   "title": "Change failure rate at most 15 percent",
+   "field": "change_failure_pct",
+   "op": "le",
+   "value": 15,
+   "sev": "block",
+   "why": "speed is being bought with incidents",
+   "fix": "add pre-merge checks on the services that fail most"
+  },
+  {
+   "id": "R6",
+   "title": "Lead time for changes under 3 days",
+   "field": "lead_time_days",
+   "op": "lt",
+   "value": 3,
+   "sev": "review",
+   "why": "long lead time hides queues in review and CI",
+   "fix": "measure queue time per stage and cut the largest"
+  },
+  {
+   "id": "R7",
+   "title": "At least 80 percent of sprint commitments delivered",
+   "field": "sprint_commit_met_pct",
+   "op": "ge",
+   "value": 80,
+   "sev": "review",
+   "why": "a roadmap commitment is only as good as the delivery rate behind it",
+   "fix": "cut sprint scope to the measured velocity"
+  },
+  {
+   "id": "R8",
+   "title": "Defects escaping to production at most 5 per release",
+   "field": "escaped_defects_per_release",
+   "op": "le",
+   "value": 5,
+   "sev": "review",
+   "why": "escapes show where quality gates are thin",
+   "fix": "add regression tests for the last escaped defects"
+  },
+  {
+   "id": "R9",
+   "title": "Severity-1 customer defects acknowledged within 1 hour",
+   "field": "sev1_ack_hours",
+   "op": "le",
+   "value": 1,
+   "sev": "block",
+   "why": "an ambulance crew or dispatcher cannot wait on a broken record",
+   "fix": "put a named on-call engineer on every severity-1 queue"
+  },
+  {
+   "id": "R10",
+   "title": "At least 90 percent of customer-reported defects triaged within 2 days",
+   "field": "triaged_in_2d_pct",
+   "op": "ge",
+   "value": 90,
+   "sev": "review",
+   "why": "untriaged reports age into escalations",
+   "fix": "run a daily triage slot with product and support"
+  },
+  {
+   "id": "R11",
+   "title": "Reopened defects at most 10 percent",
+   "field": "reopen_rate_pct",
+   "op": "le",
+   "value": 10,
+   "sev": "review",
+   "why": "reopens mean the fix was not verified against the customer's report",
+   "fix": "reproduce the report before closing"
+  },
+  {
+   "id": "R12",
+   "title": "Patient data encrypted in transit and at rest",
+   "field": "phi_encrypted",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "unencrypted health data is a reportable breach",
+   "fix": "enforce encryption in the platform template, not per service"
+  },
+  {
+   "id": "R13",
+   "title": "Agency data isolation tests run in the release pipeline",
+   "field": "tenant_isolation_tests",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "one agency must never read another agency's records",
+   "fix": "add cross-tenant read tests to the release gate"
+  },
+  {
+   "id": "R14",
+   "title": "Every record access is written to an audit log",
+   "field": "audit_log_access",
+   "op": "eq",
+   "value": true,
+   "sev": "block",
+   "why": "health-data rules require an access trail",
+   "fix": "log reads as well as writes"
+  },
+  {
+   "id": "R15",
+   "title": "Rollback tested before each production release",
+   "field": "rollback_tested",
+   "op": "eq",
+   "value": true,
+   "sev": "review",
+   "why": "an untested rollback turns a bad release into an outage",
+   "fix": "rehearse rollback in staging"
+  },
+  {
+   "id": "R16",
+   "title": "No open critical vulnerabilities in dependencies",
+   "field": "open_critical_vulns",
+   "op": "le",
+   "value": 0,
+   "sev": "block",
+   "why": "a known critical hole in a health platform is not a trade-off",
+   "fix": "patch or replace before release"
+  }
+ ],
+ "cases": [
+  {
+   "id": "team-healthy",
+   "title": "Team with disciplined AI-DLC and healthy delivery",
+   "expected": "pass",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "ai-no-human-review",
+   "title": "Team ships AI-written code without human review",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": false,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "ai-tests-unvalidated",
+   "title": "AI-generated tests merged unvalidated",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": false,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "no-second-reviewer",
+   "title": "AI change on record path, single reviewer",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": false,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "patient-data-in-prompts",
+   "title": "Patient data pasted into AI prompts",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": true,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "fragile-releases",
+   "title": "High change failure rate",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 27,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "slow-lead",
+   "title": "Slow lead time",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 6,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "missed-commitments",
+   "title": "Sprint commitments missed",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 55,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "defects-escaping",
+   "title": "Defects escaping to production",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 11,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "slow-sev1",
+   "title": "Severity-1 defect acknowledged late",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 5,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "triage-backlog",
+   "title": "Customer defect triage backlog",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 60,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "high-reopens",
+   "title": "Many reopened defects",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 22,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "unencrypted-data",
+   "title": "Patient data not encrypted",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": false,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "no-isolation-tests",
+   "title": "No agency isolation tests",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": false,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "no-audit-log",
+   "title": "No access audit log",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": false,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "rollback-untested",
+   "title": "Rollback never rehearsed",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": false,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "critical-vulns",
+   "title": "Open critical vulnerabilities",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 3
+   }
+  },
+  {
+   "id": "quality-spiral",
+   "title": "Failures, late severity-1 and triage backlog together",
+   "expected": "block",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 30,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 6,
+    "triaged_in_2d_pct": 50,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "slow-and-missing",
+   "title": "Slow and missing commitments",
+   "expected": "review",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 5,
+    "sprint_commit_met_pct": 60,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "unknown-dora",
+   "title": "No change-failure data: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "unknown-ai",
+   "title": "AI review practice not recorded: abstain",
+   "expected": "needs-info",
+   "facts": {
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 9,
+    "lead_time_days": 1.8,
+    "sprint_commit_met_pct": 88,
+    "escaped_defects_per_release": 2,
+    "sev1_ack_hours": 0.4,
+    "triaged_in_2d_pct": 96,
+    "reopen_rate_pct": 4,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  },
+  {
+   "id": "edge-values",
+   "title": "Every metric exactly at its limit",
+   "expected": "pass",
+   "facts": {
+    "ai_change_human_reviewed": true,
+    "ai_tests_human_validated": true,
+    "ai_phi_path_second_reviewer": true,
+    "phi_in_ai_prompts": false,
+    "change_failure_pct": 15,
+    "lead_time_days": 2.9,
+    "sprint_commit_met_pct": 80,
+    "escaped_defects_per_release": 5,
+    "sev1_ack_hours": 1,
+    "triaged_in_2d_pct": 90,
+    "reopen_rate_pct": 10,
+    "phi_encrypted": true,
+    "tenant_isolation_tests": true,
+    "audit_log_access": true,
+    "rollback_tested": true,
+    "open_critical_vulns": 0
+   }
+  }
+ ]
+}
