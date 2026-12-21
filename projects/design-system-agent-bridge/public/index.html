@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design system agent bridge</title>
+<style>
+:root{--b:#006f96;--g:#5c6670;--l:#f4f5f6;--r:#d6402b;--ok:#1a7f37}
+body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#1f2328}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px}.lead{color:var(--g);margin:0 0 14px;max-width:760px}
+nav{display:flex;gap:6px;border-bottom:2px solid var(--l);margin:14px 0}
+nav button{border:0;background:none;padding:10px 14px;cursor:pointer;font:inherit;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{border-color:var(--b);color:var(--b);font-weight:600}
+section{display:none}section.on{display:block}
+.card{background:var(--l);border-radius:8px;padding:12px 14px;margin:10px 0}
+button.act{background:var(--b);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit}
+pre{background:#1f2328;color:#e6edf3;padding:12px;border-radius:6px;overflow:auto;font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 300px;min-width:0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e3e6e8}
+.bad{color:var(--r)}.good{color:var(--ok)}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e6e8;vertical-align:top}
+.score{font-size:34px;font-weight:700}
+</style></head><body><main>
+<h1>Design system agent bridge</h1>
+<p class="lead">Agents that turn Figma into production React fail on small things: a deprecated component, a variant spelled differently, a pasted hex colour. This page shows the three fixes: component metadata an agent can read, a Figma-to-React mapper that catches drift, and a ranked queue of what the people using the system need next. Everything below is sample data.</p>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="meta">1 · Readable by agents</button>
+<button role="tab" aria-selected="false" data-t="map">2 · Figma to React</button>
+<button role="tab" aria-selected="false" data-t="hours">3 · Office hours queue</button>
+</nav>
+
+<section id="meta" class="on">
+<p>Try: press <b>Ask the MCP server</b>, then open the gaps. The score counts what a tool can actually read (descriptions, enum values, accessibility notes, examples, known tokens, a replacement for anything deprecated, a Figma name).</p>
+<div class="row"><div class="card"><div class="score" id="score">–</div><div>agent-readiness score</div><div id="gaps"></div></div>
+<div class="card"><button class="act" id="ask">Ask the MCP server</button> <a href="/llms.txt" target="_blank">/llms.txt</a>
+<p id="askdesc" style="color:var(--g)">Sends <code>tools/call get_component {"name":"button"}</code> to <code>POST /mcp</code>.</p><pre id="mcpout">press the button</pre></div></div>
+</section>
+
+<section id="map">
+<p>Try: choose <b>Checkout (drifted)</b> and press <b>Map to React</b>. The deprecated button is rewritten, the misspelled variant is flagged with the fix, off-palette colours point at the nearest token, and the component the system lacks is reported instead of invented.</p>
+<select id="sample" aria-label="Figma sample"></select> <button class="act" id="domap">Map to React</button>
+<p id="samplenote" style="color:var(--g)"></p>
+<div class="row"><div><h3>Figma node tree</h3><pre id="tree"></pre></div><div><h3>Production JSX</h3><pre id="jsx">–</pre><div id="finds"></div></div></div>
+</section>
+
+<section id="hours">
+<p>Try: set the number of engineer-days you have this week and press <b>Rank</b>. Impact is teams reached times severity; the order is impact per day, and what fits the budget is marked ship.</p>
+<label>Days available <input id="days" type="number" min="1" max="30" value="5" style="width:60px"></label> <button class="act" id="rank">Rank</button>
+<table><thead><tr><th>Ship</th><th>From</th><th>Request</th><th>Teams</th><th>Days</th><th>Score</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="sum"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t))});
+fetch("/api/components").then(r=>r.json()).then(d=>{const r=d.readiness;$("score").textContent=r.score+"%";$("gaps").innerHTML="<h4>Gaps an agent would hit</h4>"+r.gaps.map(g=>`<div><b>${esc(g.component)}</b>: <span class="bad">${esc(g.missing.join(", "))}</span></div>`).join("")});
+$("ask").onclick=async()=>{const r=await post("/mcp",{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"get_component",arguments:{name:"button"}}});$("mcpout").textContent=r.result.content[0].text};
+let samples=[];
+fetch("/api/samples").then(r=>r.json()).then(s=>{samples=s;$("sample").innerHTML=s.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("");show()});
+function show(){const s=samples.find(x=>x.id===$("sample").value);if(!s)return;$("tree").textContent=JSON.stringify(s.tree,null,1);$("samplenote").textContent=s.note;$("jsx").textContent="–";$("finds").innerHTML=""}
+$("sample").onchange=show;
+$("domap").onclick=async()=>{const r=await post("/api/map",{sample:$("sample").value});$("jsx").textContent=r.jsx;$("finds").innerHTML=`<p><b>${r.mapped}</b> components mapped, <b class="${r.findings.length?"bad":"good"}">${r.findings.length}</b> findings</p>`+r.findings.map(f=>`<div class="card"><span class="tag">${f.kind}</span> <b>${esc(f.node)}</b><br>${esc(f.message)}${f.fix?`<br>Fix: <code>${esc(f.fix)}</code>`:""}</div>`).join("")};
+$("rank").onclick=async()=>{const r=await post("/api/rank",{budgetDays:Number($("days").value)});if(r.error){$("sum").textContent=r.error;return}
+$("rows").innerHTML=r.plan.map(i=>`<tr><td>${i.ship?'<b class="good">ship</b>':"later"}</td><td>${i.from}</td><td>${esc(i.text)}<br><span class="tag">${i.theme}</span></td><td>${i.teams}</td><td>${i.effortDays}</td><td>${i.score}</td></tr>`).join("");
+$("sum").textContent=`${r.daysUsed} of ${$("days").value} days used. Impact by theme: ${Object.entries(r.themes).map(([k,v])=>k+" "+v).join(", ")}.`};
+$("rank").click();
+</script></body></html>
