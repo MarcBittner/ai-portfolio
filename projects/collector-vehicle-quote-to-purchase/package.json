@@ -1,0 +1,30 @@
+{
+  "name": "collector-vehicle-quote-to-purchase",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Customer-facing quote, application and purchase flow for collector-vehicle insurance: Next.js, React, TypeScript, REST and GraphQL APIs, simulated OIDC sign-in, plus a manager's change-readiness gate and team capacity plan.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "dependencies": {
+    "graphql": "^16.9.0",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.9.0",
+    "@swc/helpers": "^0.5.17",
+    "@swc/jest": "^0.2.37",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "jest": "^29.7.0",
+    "typescript": "^5.7.0"
+  }
+}

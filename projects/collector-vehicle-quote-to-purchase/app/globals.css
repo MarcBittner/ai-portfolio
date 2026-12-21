@@ -1,0 +1,51 @@
+:root { --bg:#0b0f17; --s1:#131a29; --s2:#1b2438; --line:#2a3550; --ink:#e8edf6; --dim:#9aa7c0; --accent:#6aa1ff; --ok:#43c98a; --warn:#e6ad52; --bad:#f15b6c; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; }
+.top { padding: 16px 22px 4px; }
+.top h1 { font-size: 20px; margin: 0 0 4px; }
+.top p { color: var(--dim); margin: 0; max-width: 92ch; }
+button { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+button:hover { border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: progress; }
+button.pri { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 600; }
+button.on { border-color: var(--accent); background: #22304f; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=text], input[type=email], input[type=number], input[type=date], select, textarea { font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
+textarea { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--dim); }
+.tryit { margin: 14px 22px 0; padding: 12px 16px; border: 1px solid var(--line); background: var(--s1); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.tryit-k { font-size: 11.5px; font-weight: 600; letter-spacing: .7px; text-transform: uppercase; color: var(--accent); }
+.tryit-look { flex: 1 1 100%; margin: 0; font-size: 12.5px; color: var(--dim); }
+.tabs { display: flex; gap: 8px; padding: 14px 22px 0; }
+.tab { font-size: 13.5px; }
+main { padding: 14px 22px 48px; display: grid; gap: 16px; }
+.card { border: 1px solid var(--line); background: var(--s1); border-radius: 12px; padding: 14px 16px; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card h3 { font-size: 13.5px; margin: 14px 0 6px; color: var(--dim); font-weight: 600; }
+.card p.sub { margin: 0 0 10px; color: var(--dim); font-size: 12.5px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 12px; }
+.field { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dim); }
+.field input, .field select { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.big { font-size: 26px; font-weight: 700; letter-spacing: -.5px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 13px; }
+.kv dt { color: var(--dim); }
+.kv dd { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-weight: 600; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; letter-spacing: .4px; }
+.badge.SHIP, .badge.ON-TRACK, .badge.pass { background: #143323; color: var(--ok); }
+.badge.BLOCK, .badge.REVISE, .badge.fail { background: #3a1620; color: var(--bad); }
+.badge.NEEDS-INFO, .badge.missing { background: #3a2f14; color: var(--warn); }
+.err { color: var(--bad); font-size: 12.5px; margin: 6px 0 0; }
+.msg { color: var(--warn); font-size: 12.5px; margin: 6px 0 0; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; white-space: pre-wrap; word-break: break-word; }
+pre.out { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; max-height: 280px; margin: 8px 0 0; }
+.small { font-size: 12px; color: var(--dim); }
+.note { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--s2); border-radius: 6px; font-size: 13px; }
+.ok { color: var(--ok); }
+.bad { color: var(--bad); }
+.warn { color: var(--warn); }
