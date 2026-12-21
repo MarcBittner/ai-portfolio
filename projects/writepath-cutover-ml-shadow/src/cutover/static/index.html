@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Write-path cutover and rule-to-model shadow</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;color:#1c2330}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}.sub{color:#556}
+section{border:1px solid #d5dbe5;border-radius:8px;padding:14px;margin:16px 0}
+button{font:inherit;padding:6px 12px;border:1px solid #2f5fd0;background:#2f5fd0;color:#fff;border-radius:6px;cursor:pointer;margin:2px 4px 2px 0}
+button.alt{background:#fff;color:#2f5fd0}
+table{border-collapse:collapse;width:100%;margin-top:8px}td,th{border-bottom:1px solid #e3e7ee;padding:4px 6px;text-align:left}
+.ok{color:#17803d;font-weight:600}.bad{color:#b42318;font-weight:600}.out{margin-top:8px}
+code{background:#eef1f6;padding:1px 4px;border-radius:3px}
+</style></head><body>
+<h1>Move a live write path, and replace a rule engine, without breaking customers</h1>
+<p class="sub">A freight-audit style invoice write path is cut over from a monolith to a service by dual write, reconciliation and staged traffic. A rule engine is replaced by a model that runs in shadow first, gated on accuracy, drift, latency and cost. Squad services are checked against one shared reference pattern. All data is synthetic and seeded. Try the three steps below, about three minutes.</p>
+
+<section id="s1"><h2>1. Decouple the write path (dual write, reconcile, stage traffic)</h2>
+<button id="c-ok">Cut over, clean service</button><button id="c-bug" class="alt">Cut over, service has a rounding bug</button>
+<div class="out" id="o1">Each stage writes to both paths and compares every record before moving more traffic.</div></section>
+
+<section id="s2"><h2>2. Rules to model, in shadow, with production gates</h2>
+<button id="m-base">Run on normal traffic</button><button id="m-drift" class="alt">Run after a fuel-surcharge shift (drift)</button>
+<div class="out" id="o2">The rule engine stays the decider. The model scores the same live invoices beside it.</div></section>
+
+<section id="s3"><h2>3. One reference pattern for every squad</h2>
+<button id="st">Check the three squads</button>
+<div class="out" id="o3">Each service manifest is checked against the shared standard.</div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+const cls=p=>p?'ok':'bad';
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function cut(bug){const r=await post('/api/cutover',{inject_bug:bug});
+ $('o1').innerHTML='<table><tr><th>Stage</th><th>Traffic to service</th><th>Writes</th><th>Mismatches</th><th>Customer errors</th><th>Action</th></tr>'+
+ r.stages.map(s=>`<tr><td>${s.stage}</td><td>${s.traffic_pct}%</td><td>${s.writes}</td><td class="${s.mismatches?'bad':'ok'}">${s.mismatches} (${(s.mismatch_rate*100).toFixed(1)}%)</td><td>${s.customer_errors}</td><td>${esc(s.action)}</td></tr>`).join('')+
+ `</table><p><b>Outcome:</b> <span class="${bug?'bad':'ok'}">${esc(r.outcome)}</span></p>`}
+async function sh(f){const r=await post('/api/shadow',{fuel_shift:f});
+ $('o2').innerHTML=`<table><tr><th></th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>Latency per invoice</th><th>Cost per 1k</th></tr>
+ <tr><td>Rule engine (decides)</td><td>${r.rules.accuracy}</td><td>${r.rules.precision}</td><td>${r.rules.recall}</td><td>${r.rules.latency_us} us</td><td>$${r.cost_per_1k.rules}</td></tr>
+ <tr><td>Model (shadow)</td><td>${r.model.accuracy}</td><td>${r.model.precision}</td><td>${r.model.recall}</td><td>${r.model.latency_us} us</td><td>$${r.cost_per_1k.model}</td></tr></table>
+ <p>Input drift (PSI, limit 0.2): `+Object.entries(r.drift_psi).map(([k,v])=>`<code>${k} ${v}</code>`).join(' ')+`</p>
+ <table><tr><th>Gate</th><th>Result</th><th>Detail</th></tr>`+r.gates.map(g=>`<tr><td>${g.name}</td><td class="${cls(g.pass)}">${g.pass?'pass':'fail'}</td><td>${esc(g.detail)}</td></tr>`).join('')+
+ `</table><p><b>Decision:</b> <span class="${r.decision.startsWith('hold')?'bad':'ok'}">${esc(r.decision)}</span> (${r.disagreements} of ${r.n} invoices decided differently)</p>`}
+async function stds(){const r=await fetch('/api/standards').then(r=>r.json());
+ $('o3').innerHTML='<table><tr><th>Squad</th><th>Met</th><th>Missing</th></tr>'+Object.entries(r.squads).map(([n,s])=>
+ `<tr><td>${n}</td><td class="${cls(s.pass)}">${s.met}/${s.of}</td><td>${s.gaps.map(g=>esc(g.rule)).join(', ')||'none'}</td></tr>`).join('')+'</table>'}
+$('c-ok').onclick=()=>cut(false);$('c-bug').onclick=()=>cut(true);
+$('m-base').onclick=()=>sh(0);$('m-drift').onclick=()=>sh(1.5);$('st').onclick=stds;
+</script></body></html>
