@@ -4,9 +4,8 @@
 
 A brand has 4,800 cartons of oat milk that expire in nine days. Several charities could use it, but only some have cold storage, valid tax-exempt status on the delivery date, room on their dock this week, and enough shelf life left on arrival. This demo shows the desk that finds them: describe what you need to place in plain words, see which charities pass or fail each check and why, approve a split, follow the shipments, and read the impact report.
 
-**Live demo:** https://surplus-goods-matching-desk-demo.tanglement.ai (all data is made up)
 
-## Try it (about three minutes)
+## Try it (about three minutes, once running)
 
 1. The page opens with a request typed in: *chilled yogurt or milk in New Jersey*. Press **Find lots**. A model turns the words into filters; the line under the box says which model did it.
 2. Press **Match** on a lot. The desk splits it across charities, nearest and neediest first, and shows every check with its reason. Below that, the charities it **ruled out** and why.
