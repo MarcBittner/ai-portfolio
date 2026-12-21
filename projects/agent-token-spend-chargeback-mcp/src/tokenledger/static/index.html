@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token spend, chargeback and budget MCP server</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1d2330}
+header{background:#14213d;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d0e0;max-width:900px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px 28px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px 16px}
+h2{font-size:15px;margin:0 0 8px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid #eef0f4;text-align:left}
+.ok{color:#137333}.at-risk{color:#b45f06;font-weight:600}.over{color:#b3261e;font-weight:600}
+button{background:#14213d;color:#fff;border:0;border-radius:5px;padding:6px 10px;margin:2px 4px 2px 0;cursor:pointer;font-size:13px}button.alt{background:#5b6b8c}
+pre{background:#101521;color:#d7e2ff;padding:10px;border-radius:6px;overflow:auto;max-height:260px;font-size:12px;margin:8px 0 0;white-space:pre-wrap}
+select,input{font-size:13px;padding:4px;margin:2px}.wide{grid-column:1/3}.note{color:#5a6376;font-size:13px}
+</style></head><body>
+<header><h1>Who spent what on AI tokens, and who may change a budget</h1>
+<p>An MCP server that lets an AI agent read budgets, forecasts and chargeback for Finance, and ask for more budget. It cannot grant it: a second, different person approves, and every call lands in a tamper-evident audit log. All data is synthetic.</p></header>
+<main>
+<section class="wide"><h2>1. Budgets by team (December, as of 17 Dec)</h2><div id="budgets">loading…</div>
+<p class="note">Projection = trailing 7-day run rate with a damped trend. <b>risk-fraud</b> jumped about 1.9x nine days ago: it is under budget today and will be over it by month end.</p></section>
+<section><h2>2. Chargeback for Finance</h2><button id="cb">Run chargeback_report</button><div id="chargeback"></div>
+<p class="note">Shared platform spend is allocated by each team's share of direct spend and posted to a GL code.</p></section>
+<section><h2>3. Ask for budget (as the risk team lead)</h2>
+<p class="note">Increases above $2,500 need Finance <i>and</i> Procurement.</p>
+<input id="amt" type="number" value="4000" style="width:80px"> <input id="why" value="fraud model backfill after rule change" style="width:290px">
+<div><button id="req">request_budget_increase</button><button class="alt" id="pii">Try with a card number in the reason</button></div>
+<div id="reqout"></div></section>
+<section><h2>4. Approve (different people)</h2>
+<button class="alt" id="selfap">Lead approves own request</button><button id="finap">Finance approves</button><button id="procap">Procurement approves</button>
+<button class="alt" id="agentap">Agent tries to approve</button><div id="apout"></div></section>
+<section><h2>5. Audit log</h2><button id="aud">Show log + verify chain</button><button class="alt" id="tam">Tamper with entry</button>
+<div id="auditout"></div></section>
+<section class="wide"><h2>The MCP traffic behind the last click</h2><pre id="raw">Click anything above: the JSON-RPC request and response show here.</pre></section>
+</main>
+<script>
+const T={agent:"tok-agent-readonly",lead:"tok-risk-lead",fin:"tok-finance",proc:"tok-procurement"};
+let lastId=null,n=0;
+async function rpc(tok,name,args){const body={jsonrpc:"2.0",id:++n,method:"tools/call",params:{name,arguments:args}};
+ const r=await fetch("/mcp",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify(body)});
+ const j=await r.json();document.getElementById("raw").textContent="POST /mcp  (Bearer "+tok+")\n"+JSON.stringify(body,null,1)+"\n\n"+JSON.stringify(j,null,1);
+ const res=j.result;return {err:res.isError,data:JSON.parse(res.content[0].text)}}
+const $=id=>document.getElementById(id);
+function tbl(h,rows){return "<table><tr>"+h.map(x=>"<th>"+x+"</th>").join("")+"</tr>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</table>"}
+const usd=x=>"$"+Number(x).toLocaleString(undefined,{maximumFractionDigits:0});
+async function budgets(){const {data}=await rpc(T.agent,"get_budget_status",{});
+ $("budgets").innerHTML=tbl(["Team","GL","Budget","Spent","Used","Projected month end","State"],data.map(b=>[b.team,b.gl_code,usd(b.budget),usd(b.spent_to_date),b.percent_used+"%",usd(b.projected_month_end),"<span class='"+b.state+"'>"+b.state+"</span>"]))}
+function show(id,o){$(id).innerHTML=o.err?"<pre>DENIED by "+o.data.denied_by+": "+o.data.message+"</pre>":"<pre>"+JSON.stringify(o.data,null,1)+"</pre>"}
+$("cb").onclick=async()=>{const {data}=await rpc(T.agent,"chargeback_report",{});
+ $("chargeback").innerHTML=tbl(["Team","GL","Direct","Shared","Charge"],data.lines.map(l=>[l.team,l.gl_code,usd(l.direct),usd(l.shared_allocation),usd(l.charge)]))+"<p>Total "+usd(data.total)+". Spend spike: "+(data.anomalies.map(a=>a.team+" ("+a.ratio+"x baseline)").join(", ")||"none")+"</p>"};
+$("req").onclick=async()=>{const o=await rpc(T.lead,"request_budget_increase",{team:"risk-fraud",amount:+$("amt").value,reason:$("why").value});if(!o.err)lastId=o.data.id;show("reqout",o)};
+$("pii").onclick=async()=>show("reqout",await rpc(T.lead,"request_budget_increase",{team:"risk-fraud",amount:500,reason:"customer 4111 1111 1111 1111 disputed"}));
+async function ap(tok,id){if(!lastId){$("apout").innerHTML="<pre>Make a request first (section 3).</pre>";return}show("apout",await rpc(tok,"approve_budget_increase",{request_id:lastId}));budgets()}
+$("selfap").onclick=()=>ap(T.lead,0);$("finap").onclick=()=>ap(T.fin,0);$("procap").onclick=()=>ap(T.proc,0);$("agentap").onclick=()=>ap(T.agent,0);
+async function audit(){const j=await (await fetch("/api/audit")).json();
+ $("auditout").innerHTML="<p>Chain: <b class='"+(j.verify.ok?"ok":"over")+"'>"+(j.verify.ok?"intact":"BROKEN at entry "+j.verify.broken_at)+"</b> ("+j.verify.entries+" entries)</p>"+tbl(["#","Who","Action","Outcome","Detail"],j.entries.slice(-8).map(e=>[e.seq,e.actor,e.action,e.outcome,JSON.stringify(e.detail)]))}
+$("aud").onclick=audit;
+$("tam").onclick=async()=>{const r=await fetch("/api/audit/tamper",{method:"POST"});if(r.ok)audit();else $("auditout").innerHTML="<pre>Make a request first (section 3).</pre>"};
+budgets();
+</script></body></html>
