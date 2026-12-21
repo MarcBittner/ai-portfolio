@@ -37,20 +37,28 @@ export interface VerificationV2 extends Omit<VerificationV1, "contract"> {
 
 export class RetryableError extends Error {
   readonly retryable = true;
-  constructor(message: string, readonly status = 503) {
+  readonly status: number;
+  constructor(message: string, status = 503) {
     super(message);
+    this.status = status;
   }
 }
 
 export class PermanentError extends Error {
   readonly retryable = false;
-  constructor(message: string, readonly status = 422) {
+  readonly status: number;
+  constructor(message: string, status = 422) {
     super(message);
+    this.status = status;
   }
 }
 
 export class BackpressureError extends Error {
-  constructor(readonly lag: number, readonly retryAfterMs: number) {
+  readonly lag: number;
+  readonly retryAfterMs: number;
+  constructor(lag: number, retryAfterMs: number) {
     super(`event bus lag ${lag} is at the high watermark`);
+    this.lag = lag;
+    this.retryAfterMs = retryAfterMs;
   }
 }

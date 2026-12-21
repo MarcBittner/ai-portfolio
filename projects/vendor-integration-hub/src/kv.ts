@@ -2,7 +2,11 @@ export type Clock = () => number;
 
 export class KeyValueStore {
   private readonly data = new Map<string, { v: unknown; exp: number }>();
-  constructor(private readonly now: Clock = Date.now) {}
+  private readonly now: Clock;
+
+  constructor(now: Clock = Date.now) {
+    this.now = now;
+  }
 
   get<T>(k: string): T | undefined {
     const e = this.data.get(k);
@@ -38,7 +42,13 @@ export interface LimitDecision {
 }
 
 export class RateLimiter {
-  constructor(private readonly kv: KeyValueStore, private readonly now: Clock = Date.now) {}
+  private readonly kv: KeyValueStore;
+  private readonly now: Clock;
+
+  constructor(kv: KeyValueStore, now: Clock = Date.now) {
+    this.kv = kv;
+    this.now = now;
+  }
 
   take(key: string, lim: Limit): LimitDecision {
     const t = this.now();

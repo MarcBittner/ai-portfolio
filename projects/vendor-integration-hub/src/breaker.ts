@@ -8,7 +8,15 @@ export class Breaker {
   private openedAt = 0;
   private trial = false;
 
-  constructor(private readonly threshold = 5, private readonly coolMs = 3000, private readonly now: Clock = Date.now) {}
+  private readonly threshold: number;
+  private readonly coolMs: number;
+  private readonly now: Clock;
+
+  constructor(threshold = 5, coolMs = 3000, now: Clock = Date.now) {
+    this.threshold = threshold;
+    this.coolMs = coolMs;
+    this.now = now;
+  }
 
   get state(): BreakerState {
     if (this.fails < this.threshold) return "closed";
@@ -38,7 +46,11 @@ export class Breaker {
 export class Bulkhead {
   private active = 0;
   private readonly waiters: (() => void)[] = [];
-  constructor(private readonly max: number) {}
+  private readonly max: number;
+
+  constructor(max: number) {
+    this.max = max;
+  }
 
   get inFlight(): number {
     return this.active;

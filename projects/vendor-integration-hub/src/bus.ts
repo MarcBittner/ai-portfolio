@@ -42,7 +42,10 @@ export class EventBus<T> {
   readonly partitions: number;
   private readonly o: Required<BusOptions>;
 
-  constructor(private readonly handler: (rec: Rec<T>) => Promise<void>, opts: BusOptions = {}) {
+  private readonly handler: (rec: Rec<T>) => Promise<void>;
+
+  constructor(handler: (rec: Rec<T>) => Promise<void>, opts: BusOptions = {}) {
+    this.handler = handler;
     this.o = {
       partitions: 3,
       highWatermark: 40,

@@ -12,8 +12,12 @@ export interface CheckV2 {
 }
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly detail: string) {
+  readonly status: number;
+  readonly detail: string;
+  constructor(status: number, detail: string) {
     super(`${status}: ${detail}`);
+    this.status = status;
+    this.detail = detail;
   }
 }
 

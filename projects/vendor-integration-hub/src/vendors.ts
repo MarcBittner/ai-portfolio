@@ -116,7 +116,12 @@ export class VendorFleet {
   private readonly defs = new Map<string, VendorDef>();
   private readonly rand: () => number;
 
-  constructor(private readonly latencyMs = 25, seed = 7, private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
+  private readonly latencyMs: number;
+  private readonly sleep: (ms: number) => Promise<void>;
+
+  constructor(latencyMs = 25, seed = 7, sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
+    this.latencyMs = latencyMs;
+    this.sleep = sleep;
     this.rand = mulberry32(seed);
     for (const d of DEFS) {
       this.defs.set(d.kind, d);
