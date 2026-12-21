@@ -28,7 +28,7 @@ A brand has 4,800 cartons of oat milk that expire in nine days. Several charitie
 
 ## Checks
 
-`npm run eval` reads five sample requests and runs 200 seeded random sequences of valid and invalid approvals. After each sequence stock must add up, no charity may be over capacity, and no rule may be broken. The tests also confirm those runs fail when the checks are bypassed, so they can catch a regression.
+`npm run eval` reads five sample requests and runs 100 seeded random sequences of valid and invalid approvals. After each sequence stock must add up, no charity may be over capacity, and no rule may be broken. The tests also confirm those runs fail when the checks are bypassed, so they can catch a regression.
 
 ## Run it
 

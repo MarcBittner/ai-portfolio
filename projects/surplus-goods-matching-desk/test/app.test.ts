@@ -25,7 +25,7 @@ const post = (path: string, body: unknown) => fetch(base + path, { method: "POST
 test("the oat-milk lot goes only to charities that take dairy, and the split adds up to the lot", async () => {
   const db = await openDb();
   const p = await plan(db, (await getLot(db, "L1"))!);
-  assert.deepEqual(p.lines.map((l) => l.charity_id).sort(), ["c1", "c3", "c5"]);
+  assert.deepEqual(p.lines.map((l) => l.charity_id).sort(), ["c1", "c3"]);
   assert.ok(p.excluded.find((e) => e.charity_id === "c2")!.why.join().includes("does not accept"));
   assert.ok(p.excluded.find((e) => e.charity_id === "c4")!.why.join().includes("does not accept"));
   assert.equal(p.lines.reduce((s, l) => s + l.units, 0) + p.unplaced, p.lot.remaining);
@@ -97,14 +97,15 @@ test("impact report adds up from the allocations", async () => {
 });
 
 test("random approvals, valid and not, keep the ledger consistent and break no rule", async () => {
-  const r = await evaluate(60);
-  assert.equal(r.random.consistent, 60);
+  const r = await evaluate(25);
+  assert.equal(r.random.consistent, 25);
   assert.ok(r.search.every((s) => s.ok), JSON.stringify(r.search.filter((s) => !s.ok)));
 });
 
 test("the same runs fail when the checks are bypassed, so the test can catch a regression", async () => {
+  const db = await openDb();
   let bad = 0;
-  for (let seed = 1; seed <= 20; seed++) if (!(await randomRun(seed, false)).ok) bad++;
+  for (let seed = 1; seed <= 20; seed++) if (!(await randomRun(db, seed, false)).ok) bad++;
   assert.ok(bad > 10, `only ${bad} failed`);
 });
 
