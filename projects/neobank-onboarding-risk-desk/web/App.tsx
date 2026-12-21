@@ -21,10 +21,10 @@ export function App() {
       <h1>Neobank onboarding and risk desk</h1>
       <p className="sub">One customer journey and the back-office that runs it: KYC onboarding, multi-currency payments with FX, rewards, a risk review queue and support triage, on one API and one ledger.</p>
       <ol className="steps" aria-label="guided path">
-        <li className={done.onboard ? "done" : ""}>1. Customer: pick the clean applicant and open an account.</li>
-        <li className={done.pay ? "done" : ""}>2. Wallet: send 100 USD to MYR, then click Send again with the same key and see it collapse.</li>
-        <li className={done.hold ? "done" : ""}>3. Wallet: send 3,000 USD; risk holds it. Ops: approve it.</li>
-        <li className={done.ticket ? "done" : ""}>4. Ops: file the "charged twice" ticket and read the ledger-backed answer.</li>
+        <li className={done.onboard ? "done" : ""}>Customer: pick the clean applicant and open an account.</li>
+        <li className={done.pay ? "done" : ""}>Wallet: send 100 USD to MYR, then click Send again with the same key and see it collapse.</li>
+        <li className={done.hold ? "done" : ""}>Wallet: send 3,000 USD; risk holds it. Ops: approve it.</li>
+        <li className={done.ticket ? "done" : ""}>Ops: file the "charged twice" ticket and read the ledger-backed answer.</li>
       </ol>
       <div className="tabs">
         {(["customer", "wallet", "ops"] as Tab[]).map((t) => (
