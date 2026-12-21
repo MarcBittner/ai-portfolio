@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical event integration gateway</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+.lead{color:#444;margin:0 0 16px}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:16px;margin:0 0 16px}
+label{margin-right:12px;display:inline-block}
+button{background:#14507a;color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer;font-size:14px}
+select,input[type=number],textarea{font:inherit;padding:4px}
+textarea{width:100%;box-sizing:border-box}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ee;padding:4px 6px;text-align:left;vertical-align:top}
+#trace{max-height:260px;overflow:auto;background:#101418;color:#d7e0ea;font:12px/1.5 ui-monospace,monospace;padding:8px;border-radius:6px;margin-top:8px}
+.bad{color:#b3261e}.good{color:#1b7f3b}.kv span{display:inline-block;margin:0 14px 4px 0}
+.muted{color:#59616b;font-size:13px}
+</style></head><body><main>
+<h1>Clinical event integration gateway</h1>
+<p class="lead">A clinic's scheduling system sends signed webhooks to a CRM that is sometimes slow, flaky or down. Break the downstream on purpose and watch the gateway verify, de-duplicate, retry with backoff, trip a circuit breaker and park what it cannot deliver. Then size the cloud deployment and test the prompt that answers patient messages. Fictional data only.</p>
+
+<section id="s1"><h2>1. Deliver webhooks to a CRM that misbehaves</h2>
+<label>CRM behaviour <select id="mode"></select></label>
+<label>Events <input id="n" type="number" value="12" min="1" max="40" style="width:60px"></label>
+<label><input id="breaker" type="checkbox" checked> circuit breaker</label>
+<label><input id="idem" type="checkbox" checked> de-duplicate by event id</label>
+<label><input id="key" type="checkbox"> CRM honours an idempotency key</label>
+<button id="go">Send events (live over WebSocket)</button>
+<p class="muted" id="modedesc"></p>
+<div class="kv" id="sum"></div><div id="trace" aria-label="trace"></div>
+<p class="muted">Every batch also contains 2 re-sent events and 1 forged signature. Try <b>slow</b> with the idempotency key off: the CRM wrote the same record several times because our timeout fired after its write.</p></section>
+
+<section id="s2"><h2>2. Size the cloud deployment</h2>
+<label>Events/s <input id="eps" type="number" value="50" style="width:70px"></label>
+<label>p95 budget ms <input id="p95" type="number" value="500" style="width:70px"></label>
+<label>Regions <input id="reg" type="number" value="1" min="1" max="3" style="width:50px"></label>
+<label><input id="phi" type="checkbox" checked> carries PHI</label>
+<button id="plan">Compare GCP, AWS, Azure</button><div id="planout"></div></section>
+
+<section id="s3"><h2>3. Answer patient messages with an LLM step, and evaluate the prompt</h2>
+<textarea id="msg" rows="2">I do not want to cancel, just move it to next week. I am Jane Roe, jane@mail.test</textarea>
+<p><label>Prompt <select id="ver"><option>v1</option><option selected>v2</option></select></label>
+<label><input id="um" type="checkbox"> let the hosted model word the reply</label>
+<button id="send">Run the pipeline</button> <button id="ev">Evaluate v1 vs v2</button></p>
+<pre id="msgout" class="muted"></pre><div id="evout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),J=(u,b)=>fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{}).then(r=>r.json());
+let MODES={};
+J('/api/modes').then(m=>{MODES=m.modes;$('mode').innerHTML=Object.keys(MODES).map(k=>`<option ${k=='flaky'?'selected':''}>${k}</option>`).join('');sd()});
+function sd(){$('modedesc').textContent=MODES[$('mode').value]||''}$('mode').onchange=sd;
+$('go').onclick=()=>{
+  $('trace').textContent='';$('sum').textContent='';
+  const ws=new WebSocket((location.protocol=='https:'?'wss://':'ws://')+location.host+'/ws/run');
+  ws.onopen=()=>ws.send(JSON.stringify({mode:$('mode').value,events:+$('n').value,duplicates:2,forged:1,breaker:$('breaker').checked,idempotent:$('idem').checked,idem_key:$('key').checked}));
+  ws.onmessage=e=>{const d=JSON.parse(e.data);
+    if(d.type=='trace'){const l=document.createElement('div');l.textContent=`t=${String(d.t).padStart(5)}ms ${d.event_id} ${d.step}: ${d.detail}`;$('trace').appendChild(l);$('trace').scrollTop=1e9}
+    else if(d.type=='summary'){const k=(a,b,c)=>`<span>${a}: <b class="${c||''}">${b}</b></span>`;
+      $('sum').innerHTML=k('sent',d.sent)+k('CRM records written',d.applied,'good')+k('written more than once',d.double_applied,d.double_applied?'bad':'good')+k('duplicates dropped',d.duplicates_dropped)+k('forged rejected',d.rejected)+k('dead-lettered',d.dead_lettered,d.dead_lettered?'bad':'good')+k('breaker trips',d.breaker_opened)+k('p50',d.p50_ms+' ms')+k('p95',d.p95_ms+' ms')}
+    else if(d.type=='error'){$('trace').textContent=d.detail}}};
+$('plan').onclick=async()=>{const r=await J('/api/plan',{events_per_sec:+$('eps').value,p95_budget_ms:+$('p95').value,phi:$('phi').checked,regions:+$('reg').value});
+  $('planout').innerHTML='<table><tr><th>Cloud</th><th>Shape</th><th>USD/month</th><th>Why</th></tr>'+r.options.map(o=>`<tr><td><b>${o.cloud}</b></td><td>${o.compute}<br>${o.instances_per_region}/region × ${o.regions}</td><td>${o.monthly_usd.total}<br><span class="muted">compute ${o.monthly_usd.compute}, queue ${o.monthly_usd.queue}, egress ${o.monthly_usd.egress}, LB ${o.monthly_usd.load_balancer}, NAT ${o.monthly_usd.nat}, security ${o.monthly_usd.security}</span></td><td>${o.notes.map(n=>'• '+n).join('<br>')}</td></tr>`).join('')+'</table><p class="muted">Illustrative list prices; the trade-offs are the point.</p>'};
+$('send').onclick=async()=>{const r=await J('/api/message',{message:$('msg').value,version:$('ver').value,use_model:$('um').checked});
+  $('msgout').textContent=`redacted:  ${r.redacted}\nPHI removed: ${r.removed}\nlabel:     ${r.label}\naction:    ${r.action}\nreply:     ${r.reply??'(none, a nurse takes it)'}\nsource:    ${r.source}`};
+$('ev').onclick=async()=>{const e=await J('/api/eval');
+  $('evout').innerHTML=Object.entries(e).map(([v,x])=>`<h3>${v}: accuracy ${x.accuracy}, urgent messages missed <span class="${x.urgent_missed?'bad':'good'}">${x.urgent_missed}</span></h3><p class="muted">${x.system_prompt}</p><table><tr><th>message</th><th>want</th><th>got</th></tr>${x.rows.map(r=>`<tr><td>${r.text}</td><td>${r.want}</td><td class="${r.ok?'good':'bad'}">${r.got}</td></tr>`).join('')}</table>`).join('')};
+</script></body></html>
