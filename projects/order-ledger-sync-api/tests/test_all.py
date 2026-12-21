@@ -39,3 +39,9 @@ def test_missing_key_and_bad_body_rejected():
 def test_checks_endpoint_all_pass():
     r = client.get("/api/checks").json()
     assert r["passed"] == r["total"] == len(selfcheck.CHECKS)
+
+
+def test_fail_everything_button_value_accepted():
+    assert client.post("/api/erp/fail", json={"next_calls": 99}).status_code == 200
+    r = client.post("/api/orders", json=O, headers={"Idempotency-Key": "k"})
+    assert r.json()["status"] == "failed"

@@ -21,7 +21,7 @@ class OrderIn(BaseModel):
 
 
 class FailIn(BaseModel):
-    next_calls: int = Field(ge=0, le=50)
+    next_calls: int = Field(ge=0, le=100)
 
 
 @app.get("/health")
