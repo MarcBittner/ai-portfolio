@@ -43,11 +43,11 @@ def generate(seed: int, n: int, shift: Shift | None = None) -> dict:
     for t in range(1, WEEKS + 1):
         drift = 0.85 * drift + rng.normal(0, 0.35, size=n) + 0.06 * base
         f = np.maximum(base + drift, 0)
-        skips = np.minimum(rng.poisson(0.35 + 0.9 * f), 4)
+        skips = (rng.random(n) < 1 - np.exp(-(0.2 + 0.5 * f))).astype(int)
         late = rng.poisson(route * (0.15 + shift.late_rate) + 0.9 * f * (reason == 2))
         support = rng.poisson(0.15 + 0.35 * f * (reason == 2))
         repeat = np.clip(0.3 + 0.22 * f * (reason == 1) + rng.normal(0, 0.06, n), 0, 1)
-        logit = -5.0 + 0.8 * skips + shift.late_coef * late + 0.6 * support + 4.5 * (repeat - 0.3) + 0.5 * (reason == 0) * f
+        logit = -5.0 + 1.2 * skips + shift.late_coef * late + 0.6 * support + 4.5 * (repeat - 0.3) + 0.5 * (reason == 0) * f
         if t > EXPERIMENT_WEEK and t <= EXPERIMENT_WEEK + 6:
             logit = logit + np.where(treated, np.take(list(OFFER_EFFECT.values()), reason), 0.0)
         hazard = 1 / (1 + np.exp(-logit))
@@ -84,7 +84,7 @@ def feature_matrix(panel: np.ndarray) -> np.ndarray:
 
 
 def lifecycle_state(skips_4w: np.ndarray) -> np.ndarray:
-    return np.where(skips_4w >= 4, 2, np.where(skips_4w >= 2, 1, 0))
+    return np.where(skips_4w >= 3, 2, np.where(skips_4w >= 2, 1, 0))
 
 
 STATES = ("engaged", "drifting", "lapsing", "churned")

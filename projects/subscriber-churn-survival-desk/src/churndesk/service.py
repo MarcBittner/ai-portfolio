@@ -58,7 +58,8 @@ class Desk:
         }
 
     def at_risk(self, limit: int = 10) -> list[dict]:
-        w, cid, x, _ = self.current()
+        w = self.live
+        cid, x, _ = models.snapshot(w, 10)
         risk = models.churn_within(self.active.risk, x)
         order = np.argsort(-risk)[:limit]
         return [self.customer_row(w, int(cid[i]), x[i], float(risk[i])) for i in order]
