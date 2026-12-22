@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver roster as a quantum annealing model</title>
+<style>
+  :root { --ink:#17202e; --muted:#5b6675; --line:#d9dee7; --bg:#f4f6f9; --accent:#1f5fd0; --bad:#b3261e; --good:#17703a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1180px; margin:0 auto; padding:18px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  p { margin:0 0 8px; }
+  .muted { color:var(--muted); }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:12px; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th,td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:center; white-space:nowrap; }
+  th:first-child,td:first-child { text-align:left; }
+  input[type=number] { width:68px; }
+  input,select,button { font:inherit; }
+  button { border:1px solid var(--accent); background:#fff; color:var(--accent); border-radius:6px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:10px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:10px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .big { font-size:26px; font-weight:600; }
+  .bad { color:var(--bad); } .good { color:var(--good); }
+  .shift { display:inline-block; min-width:30px; border-radius:4px; background:#dbe7fb; font-weight:600; padding:1px 4px; }
+  .shift.against { background:#fde6c4; }
+  .off { background:#eef0f4; color:var(--muted); }
+  .bar { height:10px; background:var(--accent); border-radius:3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Weekly delivery driver roster, solved as a binary quadratic model</h1>
+  <p>A depot needs every delivery shift covered without breaking driver rules. Set the customer's requirements, build the model with the open-source Ocean tools, and compare the annealing answer with a hand-filled roster and a proven optimum.</p>
+  <p class="muted">All data is invented. Sampling uses simulated annealing on an ordinary CPU, not quantum hardware.</p>
+
+  <div id="results" hidden>
+    <section>
+      <h2>This week's result for the customer</h2>
+      <div class="cards" id="cards"></div>
+    </section>
+    <section>
+      <h2>Annealing roster</h2>
+      <table id="roster"></table>
+      <p class="muted">Orange: a shift against the driver's preference. Grey: day off.</p>
+    </section>
+  </div>
+
+  <section>
+    <h2>Customer requirements</h2>
+    <table id="drivers"></table>
+    <p class="muted" style="margin-top:10px">Drivers needed per shift</p>
+    <table id="demand"></table>
+    <div class="row"><label><input type="checkbox" id="rest" checked> No morning shift straight after an evening shift</label></div>
+  </section>
+
+  <section>
+    <h2>Model and sampler</h2>
+    <div class="row">
+      <label>Penalty strength <input type="number" id="penalty" value="2" min="0.25" max="64" step="0.25"></label>
+      <label>Reads <input type="number" id="reads" value="100" min="1" max="300"></label>
+      <label>Sweeps <input type="number" id="sweeps" value="1000" min="10" max="2000"></label>
+      <button class="primary" id="solve">Solve roster</button>
+    </div>
+    <p id="status" class="muted" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Tune and check</h2>
+    <p class="muted">Too weak a penalty breaks rules; too strong a one drowns out preferences. Check which range works before a customer relies on it.</p>
+    <div class="row">
+      <button id="sweep">Sweep penalty strength</button>
+      <button id="embed">Check fit on annealer hardware graph</button>
+      <button id="lp">Download LP file</button>
+    </div>
+    <div id="sweepOut"></div>
+    <p id="embedOut"></p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RULES = {unfilled:'unfilled shift', overstaffed:'extra driver on a shift', two_shifts_in_a_day:'two shifts in one day',
+  no_rest:'no overnight rest', outside_hours:'shift outside agreed weekly hours'};
+let days = [], shifts = [], base = null;
+
+function renderRequirements() {
+  $('drivers').innerHTML = '<tr><th>Driver</th><th>Min shifts</th><th>Max shifts</th><th>Prefers</th>' +
+    days.map(d => `<th>${d} off</th>`).join('') + '</tr>' + base.drivers.map((d, i) =>
+    `<tr><td>${esc(d.name)}</td>
+     <td><input type="number" min="0" max="6" id="min${i}" value="${d.min_shifts}" aria-label="${esc(d.name)} min shifts"></td>
+     <td><input type="number" min="0" max="6" id="max${i}" value="${d.max_shifts}" aria-label="${esc(d.name)} max shifts"></td>
+     <td><select id="pref${i}" aria-label="${esc(d.name)} prefers">${['either', ...shifts].map(p => `<option ${p === d.prefers ? 'selected' : ''}>${p}</option>`).join('')}</select></td>` +
+    days.map(day => `<td><input type="checkbox" id="off${i}${day}" ${d.days_off.includes(day) ? 'checked' : ''} aria-label="${esc(d.name)} ${day} off"></td>`).join('') + '</tr>').join('');
+  $('demand').innerHTML = '<tr><th>Shift</th>' + days.map(d => `<th>${d}</th>`).join('') + '</tr>' + shifts.map(s =>
+    `<tr><td>${s}</td>` + days.map(d => `<td><input type="number" min="0" max="12" id="need${d}-${s}" value="${base.demand[d + '-' + s]}" aria-label="${d} ${s} drivers needed"></td>`).join('') + '</tr>').join('');
+}
+
+function request() {
+  const demand = {};
+  days.forEach(d => shifts.forEach(s => demand[d + '-' + s] = Number($(`need${d}-${s}`).value)));
+  return {
+    scenario: {
+      drivers: base.drivers.map((d, i) => ({name: d.name, min_shifts: Number($('min' + i).value), max_shifts: Number($('max' + i).value),
+        prefers: $('pref' + i).value, days_off: days.filter(day => $(`off${i}${day}`).checked)})),
+      demand, rest_rule: $('rest').checked,
+    },
+    penalty: Number($('penalty').value), reads: Number($('reads').value), sweeps: Number($('sweeps').value),
+  };
+}
+
+async function post(path, body, asText) {
+  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(Array.isArray(e.detail) ? e.detail.map(d => d.msg).join('; ') : 'request failed (' + r.status + ')');
+  }
+  return asText ? r.text() : r.json();
+}
+
+async function run(message, work) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  $('status').textContent = message;
+  $('status').className = 'muted';
+  try { await work(); $('status').textContent = ''; }
+  catch (e) { $('status').textContent = e.message; $('status').className = 'bad'; }
+  buttons.forEach(b => b.disabled = false);
+}
+
+function card(title, r, note) {
+  if (r.feasible === false) return `<div class="card"><h2>${title}</h2><p class="big bad">No legal roster</p><p>No roster can meet these requirements. Lower the demand or free up a driver.</p></div>`;
+  const list = Object.entries(r.violations).filter(([, n]) => n).map(([k, n]) => `<li>${n} × ${RULES[k]}</li>`).join('');
+  return `<div class="card"><h2>${title}</h2>
+    <p class="big ${r.broken ? 'bad' : 'good'}">${r.broken} rule break${r.broken === 1 ? '' : 's'}</p>
+    <p><b>${r.against_preference}</b> shift${r.against_preference === 1 ? '' : 's'} against driver preference</p><ul>${list}</ul><p class="muted">${note}</p></div>`;
+}
+
+function renderRoster(req, roster) {
+  const worked = new Set(roster.map(([n, slot]) => n + '|' + slot));
+  $('roster').innerHTML = '<tr><th>Driver</th>' + days.map(d => `<th>${d}</th>`).join('') + '<th>Shifts</th></tr>' +
+    req.scenario.drivers.map(d => {
+      let total = 0;
+      const cells = days.map(day => {
+        if (d.days_off.includes(day)) return '<td class="off">off</td>';
+        return '<td>' + shifts.filter(s => worked.has(`${d.name}|${day}-${s}`)).map(s => {
+          total++;
+          return `<span class="shift ${d.prefers !== 'either' && d.prefers !== s ? 'against' : ''}">${s}</span>`;
+        }).join(' ') + '</td>';
+      }).join('');
+      return `<tr><td>${esc(d.name)}</td>${cells}<td>${total}</td></tr>`;
+    }).join('');
+}
+
+const solve = () => run('Building the model and sampling…', async () => {
+  const req = request();
+  const out = await post('/api/solve', req);
+  const a = out.annealing, m = a.model;
+  $('cards').innerHTML =
+    card('Filled by hand', out.hand, 'First free driver takes each shift, in week order.') +
+    card('Annealing (Ocean sampler)', a, `${a.feasible_reads} of ${a.reads} reads broke no rule. Model: ${m.variables} binary variables (${m.slack_variables} slack), ${m.couplers} couplers. Sampled in ${a.solve_ms} ms.`) +
+    card('Exact optimum (HiGHS)', out.exact, `Same rules as a 0/1 linear program, solved in ${out.exact.solve_ms} ms. At this size the exact solver is the yardstick.`);
+  renderRoster(req, a.roster);
+  $('results').hidden = false;
+});
+
+$('solve').onclick = async () => { await solve(); $('results').scrollIntoView({behavior: 'smooth'}); };
+
+$('sweep').onclick = () => run('Sampling at seven penalty strengths…', async () => {
+  const {points} = await post('/api/sweep', request());
+  $('sweepOut').innerHTML = '<table id="sweepTable"><tr><th>Penalty</th><th>Reads with no rule broken</th><th style="width:35%"></th><th>Best read: rule breaks</th><th>Best read: against preference</th></tr>' +
+    points.map(p => `<tr><td>${p.penalty}</td><td>${p.feasible_reads} of ${p.reads}</td><td><div class="bar" style="width:${100 * p.feasible_reads / p.reads}%"></div></td><td class="${p.broken ? 'bad' : ''}">${p.broken}</td><td>${p.against_preference}</td></tr>`).join('') + '</table>';
+});
+
+$('embed').onclick = () => run('Searching for a minor embedding, this can take a minute on a small server…', async () => {
+  $('embedOut').textContent = '';
+  const e = await post('/api/embed', request());
+  $('embedOut').textContent = e.fits
+    ? `Fits on a Pegasus P16 graph: ${e.logical_variables} logical variables need ${e.physical_qubits} of ${e.hardware_qubits} qubits, longest chain ${e.longest_chain}. Found in ${e.embed_ms} ms.`
+    : `No embedding found for ${e.logical_variables} logical variables. Split the week or use a hybrid solver.`;
+});
+
+$('lp').onclick = () => run('Writing the LP file…', async () => {
+  const text = await post('/api/lp', request(), true);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
+  a.download = 'driver-roster.lp';
+  a.click();
+});
+
+fetch('/api/scenario').then(r => r.json()).then(d => { days = d.days; shifts = d.shifts; base = d.scenario; renderRequirements(); solve(); });
+</script>
+</body>
+</html>
