@@ -1,0 +1,7 @@
+/vendor
+/web/node_modules
+/public/app
+/.env
+.phpunit.cache
+.phpunit.result.cache
+/database/*.sqlite

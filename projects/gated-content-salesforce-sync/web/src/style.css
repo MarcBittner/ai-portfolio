@@ -1,0 +1,37 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #17212b; background: #f4f6f8; }
+body { margin: 0; }
+header { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; padding: 10px 24px; background: #12324f; color: #fff; }
+nav { display: flex; gap: 14px; flex: 1; }
+nav a { color: #cfe0f0; text-decoration: none; }
+nav a.router-link-exact-active { color: #fff; border-bottom: 2px solid #f2b134; }
+main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 40px; }
+h1 { margin: 18px 0 4px; font-size: 25px; }
+h2 { font-size: 17px; }
+.lede { margin-top: 0; color: #4b5a68; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dbe2e8; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6ebf0; vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; color: #637381; }
+small { color: #637381; }
+.bar { height: 6px; background: #e6ebf0; border-radius: 3px; margin-top: 6px; }
+.bar span { display: block; height: 6px; background: #2f7d5d; border-radius: 3px; }
+.warn { color: #b3261e; font-weight: 700; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.tag.good { background: #dcf1e6; color: #1d5c41; }
+.tag.bad { background: #fde4e1; color: #94231c; }
+.columns { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+.panel { background: #fff; border: 1px solid #dbe2e8; border-radius: 8px; padding: 6px 18px 18px; margin-bottom: 16px; }
+form.panel { padding-top: 14px; }
+button { font: inherit; padding: 7px 14px; border: 0; border-radius: 6px; background: #1f5f99; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.quiet { background: #5a6b7b; }
+button.link { background: none; color: #1f5f99; padding: 8px 0 0; }
+button.ticket { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; width: 100%; background: #fff; color: inherit; border: 1px solid #dbe2e8; margin-bottom: 6px; text-align: left; }
+button.ticket.current { border-color: #1f5f99; box-shadow: 0 0 0 1px #1f5f99; }
+code { font-size: 12px; color: #94231c; overflow-wrap: anywhere; }
+li code { color: #4b5a68; }
+label { display: block; margin-bottom: 8px; }
+label input:not([type='checkbox']), label select, label textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 6px 8px; border: 1px solid #c3ced8; border-radius: 5px; margin-top: 2px; }
+label.flagged input, label.flagged select { border: 2px solid #b3261e; }
+.body { white-space: pre-line; }
+.success { color: #1d5c41; font-weight: 600; }
+.error { color: #94231c; font-weight: 600; }
