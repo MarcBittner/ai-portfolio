@@ -124,7 +124,7 @@ function renderClean() {
   if ((waitClean || warned) && !running && state.clean_in_ms > 0) {
     waitClean = true;
     box.hidden = false;
-    box.textContent = `Waiting for one clean minute, ${Math.ceil(state.clean_in_ms / 1000)} s left. The lab evicted keys a moment ago and the review does not forget that early. It then runs by itself.`;
+    box.textContent = `Waiting until the metrics are clean, ${Math.ceil(state.clean_in_ms / 1000)} s left. The review reads the worst value in its window, so it does not forget the risky state early (one clean minute after an eviction). It then runs by itself.`;
     return;
   }
   box.hidden = true;
@@ -419,7 +419,7 @@ const TOUR = [
   {t: 'Review again', x: 'The tool was not told what changed. Expect "Not ready": a shard with no replica (FO1), identity keys that can be evicted (MEM3), one shard far above the rest (SK1).', b: 'Review again', hash: '#review', run: async () => { await review('MEM3'); }},
   {t: 'Prove the eviction finding', x: 'The same request stream against five set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
   {t: 'Make it risky again, then fix it', x: 'The fix sets the policy back, splits the big customer across 32 hash tags while serving, and restarts the replica.', b: 'Risky, then Fix it', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); await act('fix'); await done('fix'); }},
-  {t: 'Review once more', x: 'The same checks on the repaired cluster. If the lab evicted keys while it was risky, this first waits for one clean minute. The rule is not relaxed.', b: 'Wait and review', hash: '#review', run: async () => { window.scrollTo(0, 0); waitClean = false; await clean(); await new Promise(r => setTimeout(r, 1200)); await review(); }},
+  {t: 'Review once more', x: 'The same checks on the repaired cluster. It first waits until the metrics window holds nothing from the risky state (up to a minute if keys were evicted). The rule is not relaxed.', b: 'Wait and review', hash: '#review', run: async () => { window.scrollTo(0, 0); waitClean = false; await clean(); await new Promise(r => setTimeout(r, 1200)); await review(); }},
   {t: 'Try to fool it', x: 'A primary is stopped with SIGSTOP: alive, holding connections, answering nothing. Most health checks of a list of nodes would not notice for a while.', b: 'Freeze a primary', hash: '#review', run: async () => { $('#fool').scrollIntoView(); await fool('freeze'); $('#foolresult').scrollIntoView({block: 'nearest'}); }},
   {t: 'The plan against the live cluster', x: 'A plan that reads like tidying. Joined to the cluster, it would set allkeys-lru while tens of thousands of keys have no TTL. The replace-kms-key tab shows one that destroys the data.', b: 'Compare', hash: '#terraform', run: async () => { await showPlan((meta.plans.find(p => /risky/.test(p.name)) || meta.plans[0]).name); }},
   {t: 'Take it home', x: 'One read-only ACL user, two commands, or files only. That is how your team would run it next week.', b: 'Show me how', hash: '#yours', run: async () => {}}

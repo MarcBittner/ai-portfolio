@@ -68,6 +68,7 @@ type Lab struct {
 	FullRate, IdleRate atomic.Int64
 	lastWatch          atomic.Int64
 	lastEvict          atomic.Int64
+	fixedAt            atomic.Int64
 	// OnFrozen reviews the cluster while the freeze action holds a primary stopped.
 	OnFrozen func(context.Context, *Run) (string, error)
 
@@ -290,14 +291,21 @@ func (l *Lab) topology(ctx context.Context) {
 const (
 	MetricsWindow = 5 * time.Second
 	CleanWindow   = 72 * time.Second
+	// settle is how long the window still holds memory readings from before a fix.
+	settle = 12 * time.Second
 )
 
 func (l *Lab) cleanIn() int64 {
-	at := l.lastEvict.Load()
-	if at == 0 {
-		return 0
+	var left time.Duration
+	for _, x := range []struct {
+		at   int64
+		hold time.Duration
+	}{{l.lastEvict.Load(), CleanWindow}, {l.fixedAt.Load(), settle}} {
+		if x.at != 0 {
+			left = max(left, x.hold-time.Since(time.Unix(0, x.at)))
+		}
 	}
-	return max(0, (CleanWindow - time.Since(time.Unix(0, at))).Milliseconds())
+	return left.Milliseconds()
 }
 
 // State is what the page polls.
@@ -442,6 +450,9 @@ func (l *Lab) execute(ctx context.Context, cancel context.CancelFunc, a action, 
 		log.Printf("lab: %s: %v", r.Kind, err)
 	default:
 		r.State = "done"
+		if r.Kind == "fix" {
+			l.fixedAt.Store(time.Now().UnixNano())
+		}
 	}
 	r.Ended = time.Now()
 	runMu.Unlock()

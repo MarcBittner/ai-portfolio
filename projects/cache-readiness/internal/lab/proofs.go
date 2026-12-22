@@ -137,6 +137,7 @@ type failover struct {
 	suspect, failed, elected, steady, lastErr time.Duration
 	stats                                     Stats
 	acked, lost, unsure                       int
+	cut                                       time.Duration
 }
 
 func (l *Lab) failoverRound(ctx context.Context, r *Run, label string, cfg ClientSettings, useWait, planned bool) (failover, error) {
@@ -164,9 +165,16 @@ func (l *Lab) failoverRound(ctx context.Context, r *Run, label string, cfg Clien
 		return res, err
 	}
 	collect := l.Load.Listen()
+	var cutAt time.Time
 	if !planned {
+		lastHeard, err := l.freshReply(ctx, masters, victim.ID)
+		if err != nil {
+			return res, err
+		}
+		r.Log("", "node %d has no ping outstanding and heard from %d %s ago", observer, victim.Port, ms(lastHeard))
 		// Refuse the replica's login and drop its link, so it cannot resync before the
 		// kill. The restarted node reads its users from the file again.
+		cutAt = time.Now()
 		admin := l.Cluster.Admin(victim.Port)
 		if err := admin.Do(ctx, "acl", "setuser", "repl", "off").Err(); err != nil {
 			return res, err
@@ -179,15 +187,10 @@ func (l *Lab) failoverRound(ctx context.Context, r *Run, label string, cfg Clien
 			return res, err
 		}
 	}
-	var lastHeard time.Duration
-	if !planned {
-		var err error
-		if lastHeard, err = l.freshReply(ctx, masters, victim.ID); err != nil {
-			return res, err
-		}
-		r.Log("", "node %d has no ping outstanding and heard from %d %s ago", observer, victim.Port, ms(lastHeard))
-	}
 	t0 := time.Now()
+	if !planned {
+		res.cut = t0.Sub(cutAt)
+	}
 	if planned {
 		if err := l.Cluster.Admin(rep.Port).Do(ctx, "cluster", "failover").Err(); err != nil {
 			return res, err
@@ -415,7 +418,7 @@ func (l *Lab) proofFailover(ctx context.Context, r *Run) error {
 	if a.lastErr > a.elected+time.Second {
 		r.Say("With the default client, errors went on for %s after the cluster had a new primary: that part is the client learning the new layout, and it is yours to tune.", ms(a.lastErr-a.elected))
 	}
-	r.Say("Without WAIT, %d writes that Redis had acknowledged were gone. The lab cut replication for %d ms before the kill, so this count follows from that setting.", a.lost, blip.Milliseconds())
+	r.Say("Without WAIT, %d writes that Redis had acknowledged were gone. The lab cut replication for %s before the kill, so this count follows from that setting.", a.lost, ms(a.cut))
 	r.Say("With WAIT 1, %d confirmed writes were lost and %d writes were reported as not confirmed, so the caller knew. With one replica per shard, a write it confirmed cannot be lost in this drill.", b.lost, b.unsure)
 	if b.stats.P99 > 500 {
 		r.Say("The fallback was not free: it put one shard's traffic on a store sized at %d a second, and the slowest answers in the tuned round took %.0f ms. A fallback needs capacity or a limit (proof 5).", storeSlots*int(time.Second/storeLatency), b.stats.Max)

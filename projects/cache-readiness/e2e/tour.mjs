@@ -29,7 +29,10 @@ async function tour(width) {
   await page.getByRole('button', { name: '3-minute tour' }).click();
   const expect = [
     // A run just before this one can leave a warning about recent evictions, never a failure.
-    async () => assert.notEqual(await verdict.textContent(), 'Not ready'),
+    async () => {
+      const found = await page.locator('#report .finding > summary').allInnerTexts();
+      assert.notEqual(await verdict.textContent(), 'Not ready', found.filter(t => /^fail/i.test(t)).join(' | ').replace(/\s+/g, ' '));
+    },
     async () => page.locator('#lockbar', { hasText: 'risky' }).waitFor(),
     async () => {
       assert.equal(await verdict.textContent(), 'Not ready');
@@ -37,7 +40,10 @@ async function tour(width) {
     },
     async () => page.locator('#prooftables', { hasText: 'allkeys-lru' }).waitFor(),
     async () => page.locator('#labevents', { hasText: 'checked healthy' }).waitFor(),
-    async () => assert.equal(await verdict.textContent(), 'Ready'),
+    async () => {
+      const found = await page.locator('#report .finding > summary').allInnerTexts();
+      assert.equal(await verdict.textContent(), 'Ready', found.filter(t => /^(fail|warn)/i.test(t)).join(' | ').replace(/\s+/g, ' '));
+    },
     async () => {
       await page.locator('#foolresult .fooled', { hasText: 'Not ready' }).waitFor();
       await page.locator('#foolresult', { hasText: 'did not answer' }).waitFor();
