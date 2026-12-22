@@ -1,0 +1,25 @@
+{
+  "name": "headless-content-unstuck-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reproduce, fix and answer developer questions about a headless CMS front end in Next.js.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "next": "15.5.31",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vitest": "2.1.8"
+  }
+}
