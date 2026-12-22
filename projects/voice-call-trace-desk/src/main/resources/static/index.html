@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice call trace desk</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #16202a; }
+  header { background: #10243a; color: #fff; padding: 14px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: #c5d3e3; }
+  main { padding: 16px 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+  section { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+  h2 { margin: 0 0 8px; font-size: 15px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 24px 0; }
+  button { font: inherit; padding: 7px 12px; border: 1px solid #1c5d99; border-radius: 6px; background: #1c5d99; color: #fff; cursor: pointer; }
+  button.plain { background: #fff; color: #1c5d99; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #eceff3; }
+  tr[data-id] { cursor: pointer; }
+  tr.on { background: #e8f1fb; }
+  .bad { color: #b3261e; font-weight: 600; }
+  .finding { padding: 10px 12px; border-radius: 6px; background: #eaf6ec; border-left: 4px solid #2e7d32; margin: 8px 0; }
+  .finding.problem { background: #fdecea; border-color: #b3261e; }
+  .msg { display: grid; grid-template-columns: 62px 1fr; gap: 8px; }
+  .msg summary { cursor: pointer; font-family: ui-monospace, monospace; padding: 2px 8px; border-radius: 4px; background: #eef1f5; }
+  .msg.platform details { margin-left: 48px; }
+  .msg.platform summary { background: #e3eefb; }
+  pre { margin: 4px 0 8px; padding: 8px; background: #0f1b29; color: #d7e3f1; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+  small { color: #5b6875; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voice call trace desk</h1>
+  <p>A caller says "I can't hear the agent." Place the call, read the SIP ladder and the RTP numbers, find the cause. All callers and agents are invented.</p>
+</header>
+<div class="bar">
+  <button data-run="one-way">Call with one-way audio</button>
+  <button data-run="choppy">Call on a bad network</button>
+  <button data-run="clean">Healthy call</button>
+  <button data-run="burst">12 callers, 3 agents</button>
+  <label><input type="checkbox" id="symmetric"> Symmetric RTP fix</label>
+  <button class="plain" id="reset">Clear all calls</button>
+  <span id="status" role="status"></span>
+</div>
+<main>
+  <div>
+    <section><h2>Calls</h2><div class="scroll"><table><thead><tr><th>#</th><th>Skill</th><th>Agent</th><th>State</th><th>Worst MOS</th></tr></thead><tbody id="calls"></tbody></table></div></section>
+    <section><h2>Queue report</h2><div class="scroll"><table><thead><tr><th>Skill</th><th>Offered</th><th>Answered</th><th>Rejected</th><th>Median worst MOS</th><th>Poor audio</th></tr></thead><tbody id="queues"></tbody></table></div>
+      <details><summary>The SQL behind this table</summary><pre id="sql"></pre></details></section>
+  </div>
+  <section id="detail"><h2>Call trace</h2><p>No call selected. Press <b>Call with one-way audio</b> to start.</p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+let selected = null;
+
+async function get(url, options) {
+  const res = await fetch(url, options);
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || 'request failed: ' + res.status);
+  return res.json();
+}
+
+const mos = v => v == null ? '-' : `<span class="${v < 3.6 ? 'bad' : ''}">${Number(v).toFixed(2)}</span>`;
+
+async function refresh() {
+  const [calls, queues] = await Promise.all([get('/api/calls'), get('/api/queues')]);
+  $('calls').innerHTML = calls.map(c => `<tr data-id="${c.id}" tabindex="0" class="${c.id === selected ? 'on' : ''}"><td>${c.id}</td><td>${esc(c.skill)}</td><td>${esc(c.agent || '-')}</td><td>${esc(c.state)}</td><td>${mos(c.worst_mos)}</td></tr>`).join('');
+  $('queues').innerHTML = queues.rows.map(q => `<tr><td>${esc(q.skill)}</td><td>${q.offered}</td><td>${q.answered}</td><td>${q.rejected}</td><td>${mos(q.median_worst_mos)}</td><td>${q.poor_audio}</td></tr>`).join('');
+  $('sql').textContent = queues.sql;
+}
+
+async function show(id) {
+  selected = id;
+  const c = await get('/api/calls/' + id);
+  const problem = c.state === 'rejected' || c.streams.some(s => s.mos < 3.6);
+  const streams = c.streams.length ? `<h2>RTP audio</h2><div class="scroll"><table><thead><tr><th>Direction</th><th>Sent</th><th>Received</th><th>Loss %</th><th>Jitter ms</th><th>MOS (estimate)</th></tr></thead><tbody>${
+    c.streams.map(s => `<tr><td>${esc(s.direction)}</td><td>${s.sent}</td><td class="${s.received ? '' : 'bad'}">${s.received}</td><td>${s.loss_pct}</td><td>${s.jitter_ms}</td><td>${mos(s.mos)}</td></tr>`).join('')}</tbody></table></div>` : '';
+  $('detail').innerHTML = `<h2>Call ${c.id}: ${esc(c.caller)} to ${esc(c.agent || c.skill + ' queue')}</h2>
+    <div class="finding ${problem ? 'problem' : ''}">${esc(c.finding)}</div>
+    <small>Caller asked for audio at ${esc(c.offered_media)}. Symmetric RTP ${c.symmetric_rtp ? 'on' : 'off'}.</small>
+    ${streams}
+    <h2 style="margin-top:12px">SIP ladder</h2><small>Caller on the left, platform indented. Open a line to read the message.</small>
+    ${c.messages.map(m => `<div class="msg ${m.from_side}"><small>${m.at_ms} ms</small><details><summary>${m.from_side === 'caller' ? '&rarr;' : '&larr;'} ${esc(m.raw.split('\r\n')[0].replace(' sip:queue@desk.invalid SIP/2.0', ''))}</summary><pre>${esc(m.raw)}</pre></details></div>`).join('')}`;
+  document.querySelectorAll('#calls tr').forEach(r => r.classList.toggle('on', Number(r.dataset.id) === id));
+}
+
+async function act(work, message) {
+  const buttons = document.querySelectorAll('.bar button');
+  buttons.forEach(b => b.disabled = true);
+  $('status').textContent = message;
+  try {
+    await work();
+    $('status').textContent = '';
+  } catch (e) {
+    $('status').textContent = e.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+document.querySelectorAll('[data-run]').forEach(button => button.onclick = () => act(async () => {
+  const { callIds } = await get(`/api/scenarios/${button.dataset.run}?symmetricRtp=${$('symmetric').checked}`, { method: 'POST' });
+  selected = callIds[callIds.length - 1];
+  await refresh();
+  await show(selected);
+}, 'Call in progress...'));
+
+$('reset').onclick = () => act(async () => {
+  await get('/api/reset', { method: 'POST' });
+  selected = null;
+  $('detail').innerHTML = '<h2>Call trace</h2><p>No call selected.</p>';
+  await refresh();
+}, 'Clearing...');
+
+const pick = e => { const row = e.target.closest('tr[data-id]'); if (row) show(Number(row.dataset.id)); };
+$('calls').onclick = pick;
+$('calls').onkeydown = e => { if (e.key === 'Enter') pick(e); };
+refresh().catch(e => $('status').textContent = e.message);
+</script>
+</body>
+</html>
