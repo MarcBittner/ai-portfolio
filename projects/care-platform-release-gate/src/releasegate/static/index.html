@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ship or slow down: care platform releases</title>
+<style>
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#17202a}
+  main{max-width:1080px;margin:0 auto;padding:20px}
+  h1{margin:0 0 4px;font-size:26px}h2{font-size:18px;margin:26px 0 8px}
+  p{margin:0 0 10px;color:#4a5568}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #dde1e7}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;color:#687385}
+  button{font:inherit;padding:5px 11px;border:1px solid #9aa5b5;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap}
+  select,input{font:inherit;padding:5px}
+  .v{display:inline-block;font-weight:700;padding:2px 9px;border-radius:5px}
+  .ship{background:#d9f2e0;color:#14612f}.canary{background:#fdf0cc;color:#7a5600}.hold{background:#fbdcda;color:#94201a}
+  .bar{width:110px;height:8px;background:#e6e9ee;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:#3d7edb}
+  small{color:#687385}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  pre{background:#111826;color:#e5e9f0;padding:14px;border-radius:8px;overflow:auto;font-size:13px;max-height:420px}
+  .scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h1>Ship or slow down?</h1>
+      <p>Today's waiting changes on a behavioral health platform, decided by each service's 30 day error budget. All data is invented.</p>
+    </div>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>Service</th><th>Waiting change</th><th>Error budget left</th><th>Decision</th><th>Alerts</th></tr></thead>
+    <tbody id="services"></tbody>
+  </table></div>
+
+  <h2>Record an outage</h2>
+  <div class="row">
+    <label>Service <select id="o-service"></select></label>
+    <label>Bad minutes <input id="o-minutes" type="number" min="1" max="600" value="15" style="width:80px"></label>
+    <label>Cause <input id="o-cause" value="Expired API certificate" size="36" maxlength="80"></label>
+    <button id="record">Record outage</button>
+  </div>
+
+  <h2>Failures that keep coming back</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Cause</th><th>Service</th><th>Times</th><th>Bad minutes</th><th></th></tr></thead>
+    <tbody id="repeats"></tbody>
+  </table></div>
+
+  <h2>Manual work to remove</h2>
+  <p id="toil-total"></p>
+  <div class="scroll"><table>
+    <thead><tr><th>Task</th><th>Minutes each</th><th>Times a month</th><th>Hours a month</th><th></th></tr></thead>
+    <tbody id="toil"></tbody>
+  </table></div>
+
+  <h2 id="out-title" hidden></h2>
+  <pre id="out" hidden></pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const labels = {ship: "SHIP", canary: "CANARY FIRST", hold: "HOLD"};
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  if (!res.ok) { alert("Request failed: " + res.status); throw new Error(res.status); }
+  return res.headers.get("content-type").includes("json") ? res.json() : res.text();
+}
+
+function draw(state) {
+  const names = Object.fromEntries(state.services.map(s => [s.id, s.name]));
+  $("services").innerHTML = state.services.map(s => {
+    const left = Math.max(0, Math.round(s.budget_left * 100));
+    return `<tr data-id="${s.id}">
+      <td><b>${esc(s.name)}</b><br><small>${esc(s.runs_on)} · target ${s.target}%</small></td>
+      <td>${esc(s.change)}${s.fix ? "<br><small>reliability fix</small>" : ""}</td>
+      <td><div class="bar"><i style="width:${left}%"></i></div>${s.budget_left < 0 ? "overspent" : left + "%"} <small>of ${s.allowed_minutes} min</small></td>
+      <td><span class="v ${s.verdict}">${labels[s.verdict]}</span><br><small>${esc(s.reason)}</small></td>
+      <td><button data-tf="${s.id}">Show Terraform</button></td></tr>`;
+  }).join("");
+  const chosen = $("o-service").value || "care-team-worklist";
+  $("o-service").innerHTML = state.services.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  $("o-service").value = chosen;
+  $("repeats").innerHTML = state.repeats.map(r => `<tr><td>${esc(r.cause)}</td><td>${esc(names[r.service])}</td><td>${r.count}</td><td>${r.minutes}</td>
+      <td><button data-pm="${r.ids[0]}">Draft postmortem</button></td></tr>`).join("");
+  const t = state.toil;
+  $("toil-total").textContent = `${t.hours_now} hours of manual work a month, from ${t.hours_before}. Reduced by ${Math.round(t.reduction * 100)}%.`;
+  $("toil").innerHTML = t.items.map(i => `<tr><td>${esc(i.task)}${i.script ? `<br><small>script: ${esc(i.script)}</small>` : ""}</td>
+      <td>${i.minutes}</td><td>${i.per_month}</td><td>${i.hours}</td>
+      <td>${i.automated ? "Automated" : `<button data-toil="${i.id}">Mark automated</button>`}</td></tr>`).join("");
+}
+
+function show(title, text) {
+  $("out-title").textContent = title;
+  $("out").textContent = text;
+  $("out-title").hidden = $("out").hidden = false;
+  $("out-title").scrollIntoView({behavior: "smooth"});
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "reset") { draw(await api("/api/reset", {method: "POST"})); $("out-title").hidden = $("out").hidden = true; }
+  else if (b.id === "record") draw(await api(`/api/services/${$("o-service").value}/outages`, {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({minutes: Number($("o-minutes").value), cause: $("o-cause").value})}));
+  else if (b.dataset.tf) show("Terraform: SLO and burn rate alerts", await api(`/api/services/${b.dataset.tf}/terraform`));
+  else if (b.dataset.pm) show("Postmortem draft", await api(`/api/incidents/${b.dataset.pm}/postmortem`));
+  else if (b.dataset.toil) draw(await api(`/api/toil/${b.dataset.toil}/automate`, {method: "POST"}));
+});
+
+api("/api/state").then(draw);
+</script>
+</body>
+</html>
