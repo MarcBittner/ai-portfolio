@@ -1,0 +1,797 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.9.8",
+ "resource_changes": [
+  {
+   "address": "aws_eks_cluster.feed",
+   "type": "aws_eks_cluster",
+   "name": "feed",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bootstrap_self_managed_addons": true,
+     "compute_config": [],
+     "enabled_cluster_log_types": [
+      "api",
+      "audit",
+      "authenticator"
+     ],
+     "encryption_config": [
+      {
+       "provider": [
+        {
+         "key_arn": "arn:aws:kms:us-east-1:111111111111:alias/eks-secrets"
+        }
+       ],
+       "resources": [
+        "secrets"
+       ]
+      }
+     ],
+     "force_update_version": null,
+     "name": "feed-nodes",
+     "outpost_config": [],
+     "remote_network_config": [],
+     "role_arn": "arn:aws:iam::111111111111:role/eks-control-plane",
+     "storage_config": [],
+     "tags": null,
+     "timeouts": null,
+     "vpc_config": [
+      {
+       "endpoint_private_access": true,
+       "endpoint_public_access": true,
+       "public_access_cidrs": [
+        "203.0.113.16/28"
+       ],
+       "security_group_ids": null,
+       "subnet_ids": [
+        "subnet-0aaa",
+        "subnet-0bbb"
+       ]
+      }
+     ],
+     "zonal_shift_config": []
+    },
+    "after_unknown": {
+     "access_config": true,
+     "arn": true,
+     "certificate_authority": true,
+     "cluster_id": true,
+     "compute_config": [],
+     "created_at": true,
+     "enabled_cluster_log_types": [
+      false,
+      false,
+      false
+     ],
+     "encryption_config": [
+      {
+       "provider": [
+        {}
+       ],
+       "resources": [
+        false
+       ]
+      }
+     ],
+     "endpoint": true,
+     "id": true,
+     "identity": true,
+     "kubernetes_network_config": true,
+     "outpost_config": [],
+     "platform_version": true,
+     "remote_network_config": [],
+     "status": true,
+     "storage_config": [],
+     "tags_all": true,
+     "upgrade_policy": true,
+     "version": true,
+     "vpc_config": [
+      {
+       "cluster_security_group_id": true,
+       "public_access_cidrs": [
+        false
+       ],
+       "subnet_ids": [
+        false,
+        false
+       ],
+       "vpc_id": true
+      }
+     ],
+     "zonal_shift_config": []
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.atlantis",
+   "type": "aws_iam_role",
+   "name": "atlantis",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"oidc.eks.us-east-1.amazonaws.com/id/FEEDCLUSTER:sub\":\"system:serviceaccount:platform:atlantis\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111111111111:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/FEEDCLUSTER\"}}],\"Version\":\"2012-10-17\"}",
+     "description": null,
+     "force_detach_policies": false,
+     "max_session_duration": 3600,
+     "name": "atlantis-apply",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": {
+      "workload": "Atlantis apply pod"
+     },
+     "tags_all": {
+      "workload": "Atlantis apply pod"
+     }
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_date": true,
+     "id": true,
+     "inline_policy": true,
+     "managed_policy_arns": true,
+     "name_prefix": true,
+     "tags": {},
+     "tags_all": {},
+     "unique_id": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.ci_release",
+   "type": "aws_iam_role",
+   "name": "ci_release",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\",\"token.actions.githubusercontent.com:sub\":\"repo:acme/feed-node:ref:refs/heads/main\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111111111111:oidc-provider/token.actions.githubusercontent.com\"}}],\"Version\":\"2012-10-17\"}",
+     "description": null,
+     "force_detach_policies": false,
+     "max_session_duration": 3600,
+     "name": "ci-release",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": {
+      "workload": "CI release job (GitHub Actions)"
+     },
+     "tags_all": {
+      "workload": "CI release job (GitHub Actions)"
+     }
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_date": true,
+     "id": true,
+     "inline_policy": true,
+     "managed_policy_arns": true,
+     "name_prefix": true,
+     "tags": {},
+     "tags_all": {},
+     "unique_id": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.public_api",
+   "type": "aws_iam_role",
+   "name": "public_api",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"oidc.eks.us-east-1.amazonaws.com/id/FEEDCLUSTER:sub\":\"system:serviceaccount:api:public-api\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111111111111:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/FEEDCLUSTER\"}}],\"Version\":\"2012-10-17\"}",
+     "description": null,
+     "force_detach_policies": false,
+     "max_session_duration": 3600,
+     "name": "public-api",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": {
+      "workload": "Public API pod (internet facing)"
+     },
+     "tags_all": {
+      "workload": "Public API pod (internet facing)"
+     }
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_date": true,
+     "id": true,
+     "inline_policy": true,
+     "managed_policy_arns": true,
+     "name_prefix": true,
+     "tags": {},
+     "tags_all": {},
+     "unique_id": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.signer",
+   "type": "aws_iam_role",
+   "name": "signer",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"oidc.eks.us-east-1.amazonaws.com/id/FEEDCLUSTER:sub\":\"system:serviceaccount:signer:report-signer\"}},\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"arn:aws:iam::111111111111:oidc-provider/oidc.eks.us-east-1.amazonaws.com/id/FEEDCLUSTER\"}}],\"Version\":\"2012-10-17\"}",
+     "description": null,
+     "force_detach_policies": false,
+     "max_session_duration": 3600,
+     "name": "report-signer",
+     "path": "/",
+     "permissions_boundary": null,
+     "tags": {
+      "workload": "Report signer pod"
+     },
+     "tags_all": {
+      "workload": "Report signer pod"
+     }
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_date": true,
+     "id": true,
+     "inline_policy": true,
+     "managed_policy_arns": true,
+     "name_prefix": true,
+     "tags": {},
+     "tags_all": {},
+     "unique_id": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.atlantis",
+   "type": "aws_iam_role_policy",
+   "name": "atlantis",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "apply",
+     "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:PutObject\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::acme-feed-tfstate/*\"},{\"Action\":[\"iam:GetRole\",\"iam:PutRolePolicy\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:iam::111111111111:role/app/*\"}]}",
+     "role": "atlantis-apply"
+    },
+    "after_unknown": {
+     "id": true,
+     "name_prefix": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.ci_release",
+   "type": "aws_iam_role_policy",
+   "name": "ci_release",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "push-images",
+     "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"ecr:PutImage\",\"ecr:UploadLayerPart\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:ecr:us-east-1:111111111111:repository/feed-node\"},{\"Action\":[\"s3:GetObject\",\"s3:PutObject\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::acme-feed-artifacts/*\"}]}",
+     "role": "ci-release"
+    },
+    "after_unknown": {
+     "id": true,
+     "name_prefix": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.public_api",
+   "type": "aws_iam_role_policy",
+   "name": "public_api",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "read-archive",
+     "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::acme-feed-archive/public/*\"}]}",
+     "role": "public-api"
+    },
+    "after_unknown": {
+     "id": true,
+     "name_prefix": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.signer",
+   "type": "aws_iam_role_policy",
+   "name": "signer",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "sign-reports",
+     "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"kms:Sign\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:kms:us-east-1:111111111111:alias/report-signing\"},{\"Action\":[\"secretsmanager:GetSecretValue\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:secretsmanager:us-east-1:111111111111:secret:feed/signer-*\"}]}",
+     "role": "report-signer"
+    },
+    "after_unknown": {
+     "id": true,
+     "name_prefix": true
+    }
+   }
+  },
+  {
+   "address": "aws_kms_alias.report_signing",
+   "type": "aws_kms_alias",
+   "name": "report_signing",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "name": "alias/report-signing",
+     "target_key_id": "00000000-0000-0000-0000-000000000000"
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "name_prefix": true,
+     "target_key_arn": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket.archive",
+   "type": "aws_s3_bucket",
+   "name": "archive",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bucket": "acme-feed-archive",
+     "force_destroy": false,
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "acceleration_status": true,
+     "acl": true,
+     "arn": true,
+     "bucket_domain_name": true,
+     "bucket_prefix": true,
+     "bucket_regional_domain_name": true,
+     "cors_rule": true,
+     "grant": true,
+     "hosted_zone_id": true,
+     "id": true,
+     "lifecycle_rule": true,
+     "logging": true,
+     "object_lock_configuration": true,
+     "object_lock_enabled": true,
+     "policy": true,
+     "region": true,
+     "replication_configuration": true,
+     "request_payer": true,
+     "server_side_encryption_configuration": true,
+     "tags_all": true,
+     "versioning": true,
+     "website": true,
+     "website_domain": true,
+     "website_endpoint": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket.artifacts",
+   "type": "aws_s3_bucket",
+   "name": "artifacts",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bucket": "acme-feed-artifacts",
+     "force_destroy": false,
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "acceleration_status": true,
+     "acl": true,
+     "arn": true,
+     "bucket_domain_name": true,
+     "bucket_prefix": true,
+     "bucket_regional_domain_name": true,
+     "cors_rule": true,
+     "grant": true,
+     "hosted_zone_id": true,
+     "id": true,
+     "lifecycle_rule": true,
+     "logging": true,
+     "object_lock_configuration": true,
+     "object_lock_enabled": true,
+     "policy": true,
+     "region": true,
+     "replication_configuration": true,
+     "request_payer": true,
+     "server_side_encryption_configuration": true,
+     "tags_all": true,
+     "versioning": true,
+     "website": true,
+     "website_domain": true,
+     "website_endpoint": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket.tfstate",
+   "type": "aws_s3_bucket",
+   "name": "tfstate",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bucket": "acme-feed-tfstate",
+     "force_destroy": false,
+     "tags": {
+      "crown_jewel": "true"
+     },
+     "tags_all": {
+      "crown_jewel": "true"
+     },
+     "timeouts": null
+    },
+    "after_unknown": {
+     "acceleration_status": true,
+     "acl": true,
+     "arn": true,
+     "bucket_domain_name": true,
+     "bucket_prefix": true,
+     "bucket_regional_domain_name": true,
+     "cors_rule": true,
+     "grant": true,
+     "hosted_zone_id": true,
+     "id": true,
+     "lifecycle_rule": true,
+     "logging": true,
+     "object_lock_configuration": true,
+     "object_lock_enabled": true,
+     "policy": true,
+     "region": true,
+     "replication_configuration": true,
+     "request_payer": true,
+     "server_side_encryption_configuration": true,
+     "tags": {},
+     "tags_all": {},
+     "versioning": true,
+     "website": true,
+     "website_domain": true,
+     "website_endpoint": true
+    }
+   }
+  },
+  {
+   "address": "aws_secretsmanager_secret.node_operator",
+   "type": "aws_secretsmanager_secret",
+   "name": "node_operator",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": null,
+     "force_overwrite_replica_secret": false,
+     "kms_key_id": null,
+     "name": "feed/node-operator-credentials",
+     "recovery_window_in_days": 30,
+     "tags": {
+      "crown_jewel": "true"
+     },
+     "tags_all": {
+      "crown_jewel": "true"
+     }
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "name_prefix": true,
+     "policy": true,
+     "replica": true,
+     "tags": {},
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_secretsmanager_secret.signer_key",
+   "type": "aws_secretsmanager_secret",
+   "name": "signer_key",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": null,
+     "force_overwrite_replica_secret": false,
+     "kms_key_id": null,
+     "name": "feed/signer-key",
+     "recovery_window_in_days": 30,
+     "tags": {
+      "crown_jewel": "true"
+     },
+     "tags_all": {
+      "crown_jewel": "true"
+     }
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "name_prefix": true,
+     "policy": true,
+     "replica": true,
+     "tags": {},
+     "tags_all": {}
+    }
+   }
+  },
+  {
+   "address": "aws_secretsmanager_secret.smoke_test",
+   "type": "aws_secretsmanager_secret",
+   "name": "smoke_test",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": null,
+     "force_overwrite_replica_secret": false,
+     "kms_key_id": null,
+     "name": "ci/smoke-test-token",
+     "recovery_window_in_days": 30,
+     "tags": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "name_prefix": true,
+     "policy": true,
+     "replica": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "google_project_iam_member.analytics_bq",
+   "type": "google_project_iam_member",
+   "name": "analytics_bq",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "condition": [],
+     "member": "serviceAccount:analytics@acme-feed.iam.gserviceaccount.com",
+     "project": "acme-feed",
+     "role": "roles/bigquery.dataViewer"
+    },
+    "after_unknown": {
+     "condition": [],
+     "etag": true,
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "google_secret_manager_secret.partner_key",
+   "type": "google_secret_manager_secret",
+   "name": "partner_key",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "annotations": null,
+     "deletion_protection": false,
+     "effective_labels": {
+      "crown_jewel": "true",
+      "goog-terraform-provisioned": "true"
+     },
+     "labels": {
+      "crown_jewel": "true"
+     },
+     "project": "acme-feed",
+     "replication": [
+      {
+       "auto": [
+        {
+         "customer_managed_encryption": []
+        }
+       ],
+       "user_managed": []
+      }
+     ],
+     "rotation": [],
+     "secret_id": "partner-settlement-key",
+     "tags": null,
+     "terraform_labels": {
+      "crown_jewel": "true",
+      "goog-terraform-provisioned": "true"
+     },
+     "timeouts": null,
+     "topics": [],
+     "ttl": null,
+     "version_aliases": null,
+     "version_destroy_ttl": null
+    },
+    "after_unknown": {
+     "create_time": true,
+     "effective_annotations": true,
+     "effective_labels": {},
+     "expire_time": true,
+     "id": true,
+     "labels": {},
+     "name": true,
+     "replication": [
+      {
+       "auto": [
+        {
+         "customer_managed_encryption": []
+        }
+       ],
+       "user_managed": []
+      }
+     ],
+     "rotation": [],
+     "terraform_labels": {},
+     "topics": []
+    }
+   }
+  },
+  {
+   "address": "google_secret_manager_secret_iam_member.partner_sync",
+   "type": "google_secret_manager_secret_iam_member",
+   "name": "partner_sync",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "condition": [],
+     "member": "serviceAccount:partner-sync@acme-feed.iam.gserviceaccount.com",
+     "role": "roles/secretmanager.secretAccessor",
+     "secret_id": "partner-settlement-key"
+    },
+    "after_unknown": {
+     "condition": [],
+     "etag": true,
+     "id": true,
+     "project": true
+    }
+   }
+  },
+  {
+   "address": "google_service_account.analytics",
+   "type": "google_service_account",
+   "name": "analytics",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "account_id": "analytics",
+     "create_ignore_already_exists": null,
+     "description": null,
+     "disabled": false,
+     "display_name": null,
+     "email": "analytics@acme-feed.iam.gserviceaccount.com",
+     "member": "serviceAccount:analytics@acme-feed.iam.gserviceaccount.com",
+     "project": "acme-feed",
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true,
+     "name": true,
+     "unique_id": true
+    }
+   }
+  },
+  {
+   "address": "google_service_account.partner_sync",
+   "type": "google_service_account",
+   "name": "partner_sync",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "account_id": "partner-sync",
+     "create_ignore_already_exists": null,
+     "description": null,
+     "disabled": false,
+     "display_name": null,
+     "email": "partner-sync@acme-feed.iam.gserviceaccount.com",
+     "member": "serviceAccount:partner-sync@acme-feed.iam.gserviceaccount.com",
+     "project": "acme-feed",
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true,
+     "name": true,
+     "unique_id": true
+    }
+   }
+  },
+  {
+   "address": "google_service_account_iam_member.analytics_wi",
+   "type": "google_service_account_iam_member",
+   "name": "analytics_wi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "condition": [],
+     "member": "serviceAccount:acme-feed.svc.id.goog[data/analytics-job]",
+     "role": "roles/iam.workloadIdentityUser",
+     "service_account_id": "projects/acme-feed/serviceAccounts/analytics@acme-feed.iam.gserviceaccount.com"
+    },
+    "after_unknown": {
+     "condition": [],
+     "etag": true,
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "google_service_account_iam_member.partner_sync_wi",
+   "type": "google_service_account_iam_member",
+   "name": "partner_sync_wi",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "condition": [],
+     "member": "serviceAccount:acme-feed.svc.id.goog[partner/settlement-sync]",
+     "role": "roles/iam.workloadIdentityUser",
+     "service_account_id": "projects/acme-feed/serviceAccounts/partner-sync@acme-feed.iam.gserviceaccount.com"
+    },
+    "after_unknown": {
+     "condition": [],
+     "etag": true,
+     "id": true
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blast radius gate for Terraform pull requests</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#17202b;--mute:#5b6777;--line:#d9dee6;--bg:#f4f6f9;--red:#b42318;--green:#067647;--amber:#93580a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 8px}
+.mute{color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+button.go{background:var(--green);border-color:var(--green);color:#fff}
+.verdict{font-size:20px;font-weight:700}
+.block{color:var(--red)} .pass{color:var(--green)} .exc{color:var(--amber)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.new{color:var(--red);font-weight:600}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;border:1px solid currentColor}
+.critical,.high{color:var(--red)} .medium{color:var(--amber)}
+ol{margin:4px 0 12px;padding-left:20px}
+pre{background:#0f1720;color:#e6edf3;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+input,select,textarea{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+textarea{width:100%;height:120px;font-family:ui-monospace,monospace;font-size:12px}
+code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Blast radius gate for Terraform pull requests</h1>
+<p class="mute">If one identity is compromised, what does it reach, and did this pull request make that worse? Checked across AWS and GCP from the Terraform plan, before merge. All accounts and names are invented.</p>
+<div class="row" id="tabs"></div>
+<p id="ask"></p>
+<div class="card">
+  <div class="verdict" id="verdict" aria-live="polite">Checking the plan…</div>
+  <p id="summary"></p>
+  <div class="row">
+    <button class="go" id="fix">Apply the paved-road fix</button>
+    <button id="evidence">Download SOC 2 evidence</button>
+  </div>
+</div>
+<div class="card">
+  <h2>Blast radius by identity</h2>
+  <div class="scroll"><table id="reach"></table></div>
+</div>
+<div class="card" id="pathcard">
+  <h2>New paths to crown jewels</h2>
+  <div id="paths"></div>
+</div>
+<div class="card">
+  <h2>Policy findings (OPA)</h2>
+  <div class="scroll"><table id="findings"></table></div>
+  <div id="waive">
+    <h2 style="margin-top:14px">Request an exception</h2>
+    <div class="row">
+      <select id="target" aria-label="Finding"></select>
+      <input id="owner" placeholder="Owner" aria-label="Owner">
+      <input id="reason" placeholder="Reason (10+ characters)" aria-label="Reason" size="34">
+      <input id="days" type="number" value="7" min="1" max="30" aria-label="Days" style="width:5em">
+      <button id="request">Request exception</button>
+    </div>
+    <p class="mute">Exceptions are named, dated and at most 30 days. Critical findings cannot be waived. Exceptions here last until you switch pull requests.</p>
+  </div>
+</div>
+<div class="card">
+  <h2>Terraform in this pull request</h2>
+  <div id="tf"></div>
+  <details><summary>The Rego policy that decided this</summary><pre id="rego"></pre></details>
+</div>
+<div class="card">
+  <h2>Check your own plan</h2>
+  <p class="mute">Paste the output of <code>terraform show -json plan.bin</code>. It is evaluated in memory and not stored. Do not paste anything secret.</p>
+  <textarea id="own" aria-label="Plan JSON"></textarea>
+  <div class="row"><button id="load">Load a sample plan</button><button id="check">Check this plan</button><span id="ownerr" class="block"></span></div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (cells, tag = "td") => { const tr = el("tr"); cells.forEach(c => { const td = el(tag); td.append(c); tr.append(td); }); return tr; };
+let changes = [], current, shown, request, result;
+
+async function post(body) {
+  const r = await fetch("api/evaluate", {method: "POST", body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+
+async function run(body) {
+  request = body;
+  result = await post(body);
+  render();
+}
+
+function render() {
+  const f = result.findings, open = f.filter(x => !x.waived_by);
+  const v = $("verdict");
+  v.textContent = {block: "BLOCKED: do not merge", pass: "PASS: safe to merge", "pass with exceptions": "PASS WITH EXCEPTIONS"}[result.verdict];
+  v.className = "verdict " + {block: "block", pass: "pass", "pass with exceptions": "exc"}[result.verdict];
+  const gained = result.entries.filter(e => e.added.length);
+  $("summary").textContent = gained.length
+    ? gained.length + " identit" + (gained.length > 1 ? "ies gain" : "y gains") + " a path to a crown jewel. " + open.length + " open finding(s)."
+    : (result.has_baseline ? "No identity reaches anything new. " : "No earlier state in this plan, so paths are not compared. ") + open.length + " open finding(s).";
+  const t = $("reach");
+  t.replaceChildren(row(["If this identity is compromised", "Reaches on main", "Reaches after merge"], "th"));
+  [...result.entries].sort((a, b) => b.added.length - a.added.length).forEach(e => {
+    const after = el("div");
+    (e.after || []).forEach(j => after.append(el("div", (e.added.includes(j) ? "NEW: " : "") + j, e.added.includes(j) ? "new" : "")));
+    if (!e.after) after.append(el("span", "nothing", "mute"));
+    t.append(row([e.name, (e.before || []).join(", ") || "nothing", after]));
+  });
+  $("pathcard").hidden = !result.new_paths.length;
+  $("paths").replaceChildren(...result.new_paths.map(p => {
+    const d = el("div"); d.append(el("strong", p.entry + " → " + p.jewel));
+    const ol = el("ol"); p.steps.forEach(s => ol.append(el("li", s))); d.append(ol); return d;
+  }));
+  const ft = $("findings");
+  ft.replaceChildren(row(["Severity", "Finding", "SOC 2", "Status"], "th"));
+  f.forEach(x => {
+    const what = el("div"); what.append(el("div", x.message), el("code", x.rule + " · " + x.resource, "mute"));
+    const status = x.waived_by ? "waived " + x.waived_days + " days, " + x.waived_by : x.refused ? "refused: " + x.refused : "open";
+    ft.append(row([el("span", x.severity, "tag " + x.severity), what, x.controls.join(", "), status]));
+  });
+  if (!f.length) ft.append(row(["", "No findings.", "", ""]));
+  $("waive").hidden = !open.length;
+  $("target").replaceChildren(...open.map(x => { const o = el("option", x.rule + " · " + x.resource.slice(0, 40)); o.value = JSON.stringify([x.rule, x.resource]); return o; }));
+}
+
+async function showFiles(id) {
+  const files = await (await fetch("api/changes/" + id + "/files")).json();
+  $("tf").replaceChildren(...Object.entries(files).flatMap(([n, s]) => [el("div", "terraform/changes/" + id + "/" + n, "mute"), el("pre", s)]));
+}
+
+async function select(c, id) {
+  current = c; shown = id;
+  [...$("tabs").children].forEach(b => b.classList.toggle("on", b.dataset.id === c.id));
+  const fixed = id !== c.id;
+  $("ask").textContent = fixed ? "Same request, done the paved-road way: the access it needs and no more." : c.ask;
+  $("fix").hidden = !c.fix;
+  $("fix").textContent = fixed ? "Show the original change" : "Apply the paved-road fix";
+  await Promise.all([run({change: id, exceptions: []}), showFiles(id)]);
+}
+
+$("fix").onclick = () => select(current, shown === current.id ? current.fix : current.id);
+$("request").onclick = () => {
+  const [rule, resource] = JSON.parse($("target").value);
+  const e = {rule, resource, owner: $("owner").value, reason: $("reason").value, days: Number($("days").value) || 0};
+  run({...request, exceptions: [...request.exceptions.filter(x => x.rule !== rule || x.resource !== resource), e]});
+};
+$("evidence").onclick = () => {
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({change: request.change || "pasted plan", ...result}, null, 2)], {type: "application/json"}));
+  a.download = "evidence-" + (request.change || "pasted") + ".json";
+  a.click();
+};
+$("load").onclick = async () => { $("own").value = await (await fetch("api/plans/ci-debug")).text(); };
+$("check").onclick = async () => {
+  $("ownerr").textContent = "";
+  try {
+    const body = {plan: JSON.parse($("own").value), exceptions: []};
+    await run(body);
+    [...$("tabs").children].forEach(b => b.classList.remove("on"));
+    $("ask").textContent = "Your pasted plan.";
+    $("fix").hidden = true;
+    $("tf").replaceChildren(el("p", "Not available for a pasted plan.", "mute"));
+    scrollTo(0, 0);
+  } catch (err) { $("ownerr").textContent = err instanceof SyntaxError ? "That is not JSON." : err.message; }
+};
+
+(async () => {
+  changes = await (await fetch("api/changes")).json();
+  $("tabs").replaceChildren(...changes.map(c => { const b = el("button", c.title); b.dataset.id = c.id; b.onclick = () => select(c, c.id); return b; }));
+  $("rego").textContent = await (await fetch("api/policy")).text();
+  await select(changes[0], changes[0].id);
+})();
+</script>
+</body>
+</html>
