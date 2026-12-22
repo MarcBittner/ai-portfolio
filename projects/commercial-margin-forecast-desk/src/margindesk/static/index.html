@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commercial margin and forecast desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#12324a;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:#c4d6e4}
+main{max-width:1100px;margin:0 auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,select,input{font:inherit;max-width:100%}
+button{border:1px solid #9bb0c0;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on{background:#12324a;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:10px 14px;flex:1 1 190px}
+.card b{display:block;font-size:22px}
+section{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e6ebef;padding:6px 8px;text-align:left;white-space:nowrap}
+.bad{color:#a3261b;font-weight:600}.good{color:#1c6b3a;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+pre{white-space:pre-wrap;word-break:break-word;background:#f4f6f8;padding:8px;border-radius:6px}
+svg{width:100%;height:auto;display:block}
+#msg{color:#a3261b;min-height:1.4em}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Commercial margin and forecast desk</h1>
+  <p>Connectors and sensors: discount leakage, demand, initiative value, report migration. Invented data.</p></div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <nav id="tabs"></nav>
+  <div id="msg" role="alert"></div>
+  <div id="view"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const money = v => (v < 0 ? "-$" : "$") + (Math.abs(v) >= 1e6 ? (Math.abs(v) / 1e6).toFixed(2) + "M" : Math.round(Math.abs(v)).toLocaleString("en-US"));
+const pct = v => (v * 100).toFixed(1) + "%";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const card = (label, value) => `<div class="card">${label}<b>${value}</b></div>`;
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const json = await res.json();
+  if (!res.ok) throw new Error(typeof json.detail === "string" ? json.detail : "Request refused");
+  return json;
+}
+const run = fn => async (...a) => { $("#msg").textContent = ""; try { await fn(...a); } catch (e) { $("#msg").textContent = e.message; } };
+
+function pricing(d) {
+  $("#view").innerHTML = `<div class="cards">${card("Revenue quoted", money(d.revenue))}${card("Gross margin", pct(d.margin / d.revenue))}
+    ${card("Quotes flagged", d.flagged + " of " + d.quotes)}${card("Margin leaking", money(d.leak))}</div>
+    <section><h2>Largest discounts above what the deal shape explains</h2>
+    <p>A regression (R² ${d.r2.toFixed(2)}) sets the usual discount from volume, channel, segment and family. A pricing manager decides each flag.</p>
+    ${table(["Quote", "Account", "Family", "Channel", "Units", "Given", "Usual", "Margin at stake", "Decision"], d.lines.map(l => `<tr><td>${l.id}</td><td class="t">${esc(l.account)}</td><td class="t">${l.family}</td>
+      <td class="t">${l.channel}</td><td>${l.units.toLocaleString("en-US")}</td><td class="bad">${pct(l.discount)}</td><td>${pct(l.expected)}</td><td>${money(l.leak)}</td>
+      <td class="t">${l.review ? (l.review.decision === "accept" ? "Re-quote" : "Override: " + esc(l.review.reason))
+        : `<button data-q="${l.id}" data-d="accept">Re-quote</button> <button data-q="${l.id}" data-d="override">Override</button>`}</td></tr>`))}
+    </section>
+    <section><h2>Profitability by channel and segment</h2>${table(["Channel", "Segment", "Revenue", "Margin %", "Leakage"], d.groups.map(g =>
+      `<tr><td>${g.channel}</td><td class="t">${g.segment}</td><td>${money(g.revenue)}</td><td>${pct(g.margin_pct)}</td><td>${money(g.leak)}</td></tr>`))}</section>`;
+  document.querySelectorAll("[data-q]").forEach(b => b.onclick = run(async () => {
+    let reason = "";
+    if (b.dataset.d === "override") { reason = prompt("Reason for keeping this discount"); if (reason === null) return; }
+    pricing(await api(`/api/quotes/${b.dataset.q}/review`, {decision: b.dataset.d, reason}));
+  }));
+}
+
+function chart(d) {
+  const all = d.history.concat(d.forecast).map(p => p[1]);
+  const lo = Math.min(...all) * .92, hi = Math.max(...all) * 1.05;
+  const n = d.history.length + d.forecast.length - 1;
+  const pts = (list, from) => list.map((p, i) => `${((i + from) / n * 700).toFixed(1)},${(200 - (p[1] - lo) / (hi - lo) * 190).toFixed(1)}`).join(" ");
+  const joined = [d.history[d.history.length - 1]].concat(d.forecast);
+  return `<svg viewBox="0 0 700 220" role="img" aria-label="Monthly demand, actual and forecast">
+    <polyline fill="none" stroke="#12324a" stroke-width="2" points="${pts(d.history, 0)}"/>
+    <polyline fill="none" stroke="#d9730d" stroke-width="2" stroke-dasharray="6 4" points="${pts(joined, d.history.length - 1)}"/>
+    <text x="0" y="216" font-size="12">${d.history[0][0]}</text><text x="700" y="216" font-size="12" text-anchor="end">${d.forecast[d.forecast.length - 1][0]}</text></svg>`;
+}
+
+let family = "Sensors", change = 0, elasticity = -1.2;
+async function demandView() {
+  const d = await api(`/api/forecast/${family}?price_change=${change / 100}&elasticity=${elasticity}`);
+  const s = d.scenario;
+  $("#view").innerHTML = `<section><div class="row"><label>Product family <select id="family">${["Terminals", "Connectors", "Sensors", "Relays"].map(f => `<option ${f === family ? "selected" : ""}>${f}</option>`).join("")}</select></label></div>
+    <h2>Monthly demand, thousand units: actual (solid) and 12-month forecast (dashed)</h2>${chart(d)}</section>
+    <div class="cards">${card("Holt-Winters error, last 6 months", pct(d.error_model))}${card("Same-month-last-year error", pct(d.error_last_year))}</div>
+    <section><h2>Price scenario on the next 12 months</h2>
+    <div class="row"><label>Price change % <input id="change" type="number" min="-20" max="20" step="1" value="${change}" style="width:90px"></label>
+    <label>Price elasticity <input id="elasticity" type="number" min="-4" max="0" step="0.1" value="${elasticity}" style="width:90px"></label><button id="apply">Run scenario</button></div>
+    ${table(["Measure", "Today's price", "Scenario"], [`<tr><td>Revenue</td><td>${money(s.base_revenue)}</td><td>${money(s.revenue)}</td></tr>`,
+      `<tr><td>Gross margin</td><td>${money(s.base_margin)}</td><td class="${s.margin >= s.base_margin ? "good" : "bad"}">${money(s.margin)}</td></tr>`])}</section>`;
+  $("#family").onchange = run(async e => { family = e.target.value; await demandView(); });
+  $("#apply").onclick = run(async () => { change = Number($("#change").value); elasticity = Number($("#elasticity").value); await demandView(); });
+}
+
+function portfolio(d) {
+  $("#view").innerHTML = `<div class="cards">${card("Benefit confirmed by Finance", money(d.confirmed))}${card("Claimed, not yet confirmed", money(d.claimed))}</div>
+    <section><h2>Analytics and AI initiatives, ranked by risk-adjusted return</h2><p>Return = (yearly value × confidence − cost) ÷ cost.</p>
+    ${table(["Initiative", "Team", "Stage", "Yearly value", "Cost", "Confidence", "Return", "Realized benefit"], d.rows.map(r => `<tr><td>${r.name}</td><td class="t">${r.team}</td><td class="t">${r.stage}</td>
+      <td>${money(r.value)}</td><td>${money(r.cost)}</td><td>${pct(r.confidence)}</td><td>${r.return.toFixed(1)}×</td>
+      <td>${r.confirmed ? `<span class="good">${money(r.realized)} confirmed</span>` : r.stage === "Live" ? `${money(r.realized)} claimed <button data-i="${r.id}" data-a="${r.realized}">Confirm with Finance</button>` : "not live"}</td></tr>`))}</section>`;
+  document.querySelectorAll("[data-i]").forEach(b => b.onclick = run(async () => portfolio(await api(`/api/portfolio/${b.dataset.i}/confirm`, {amount: Number(b.dataset.a)}))));
+}
+
+function migration(d) {
+  $("#view").innerHTML = `<section><h2>Sales report: legacy extract against the shared data platform</h2>
+    <p class="${d.matches ? "good" : "bad"}">${d.retired ? "Legacy report retired." : d.matches ? "All months match. Safe to retire." : "Totals disagree: the legacy query drops credit notes."}</p>
+    <div class="row"><button id="fix" ${d.matches ? "disabled" : ""}>Include credit notes</button><button id="retire" ${d.matches && !d.retired ? "" : "disabled"}>Retire legacy report</button></div>
+    ${table(["Month", "Channel", "Legacy", "Platform", "Difference"], d.rows.map(r => `<tr><td>${r.month}</td><td class="t">${r.channel}</td><td>${money(r.legacy)}</td><td>${money(r.platform)}</td><td class="${r.difference ? "bad" : "good"}">${money(r.difference)}</td></tr>`))}
+    <h2>Legacy SQL</h2><pre>${esc(d.legacy_sql)}</pre><h2>Platform SQL</h2><pre>${esc(d.platform_sql)}</pre></section>`;
+  $("#fix").onclick = run(async () => migration(await api("/api/migration/include-credits", {})));
+  $("#retire").onclick = run(async () => migration(await api("/api/migration/retire", {})));
+}
+
+const TABS = {
+  "Pricing and margin": async () => pricing(await api("/api/pricing")),
+  "Demand forecast": demandView,
+  "Initiative value": async () => portfolio(await api("/api/portfolio")),
+  "Report migration": async () => migration(await api("/api/migration")),
+};
+let tab = "Pricing and margin";
+function open_(name) {
+  tab = name;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.textContent === name));
+  return run(TABS[name])();
+}
+for (const name of Object.keys(TABS)) {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => open_(name);
+  $("#tabs").append(b);
+}
+$("#reset").onclick = run(async () => { await api("/api/reset", {}); await open_(tab); });
+open_(tab);
+</script>
+</body>
+</html>
