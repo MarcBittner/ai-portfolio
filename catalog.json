@@ -5713,5 +5713,10 @@
     "name": "burst-platform-capacity-desk",
     "tag": "Burst traffic on a payments platform (EKS, CockroachDB, Kafka, Temporal, Redis): which layer breaks first, one service spec rendered to Terraform and Pulumi, and a CI pipeline cut from 31 to under 10 minutes.",
     "url": "https://burst-platform-capacity-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "weekly-menu-retention-ranker",
+    "tag": "A meal subscription keeps a customer when this week's menu shows them food they want. This ranks each subscriber's weekly menu from their order history, checks the ranking on a week the model has not seen, and only calls it a retention win if a randomized test says so.",
+    "url": "https://weekly-menu-retention-ranker-demo.tanglement.dev"
   }
 ]
