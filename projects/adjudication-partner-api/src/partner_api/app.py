@@ -150,7 +150,8 @@ def create_app() -> Flask:
 
     @app.post("/v2/applications/<int:app_id>/adjudicate")
     def decide(app_id):
-        sent = request.headers.get("If-Match")
+        # A compressing proxy may hand the partner a weak copy (W/"…") of the ETag.
+        sent = request.headers.get("If-Match", "").removeprefix("W/")
         if not sent:
             return problem(428, "If-Match header is required")
         with transaction.atomic():

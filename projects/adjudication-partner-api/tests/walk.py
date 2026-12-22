@@ -32,6 +32,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1100, "height": 1400})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/*cloudflareinsights*/**", lambda r: r.abort())
     page.goto(URL, wait_until="domcontentloaded", timeout=60000)
     for step in STEPS:
         out = page.get_attribute("#" + step, "data-out") or "o6"

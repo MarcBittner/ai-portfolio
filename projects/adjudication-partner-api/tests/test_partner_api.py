@@ -40,6 +40,7 @@ def test_stale_etag_cannot_decide(seeded, partner):
     filed = partner.post("/v2/applications", json=FILING, headers={"Idempotency-Key": "e1"})
     url = f"/v2/applications/{filed.get_json()['id']}/adjudicate"
     assert partner.post(url).status_code == 428
+    filed.headers["ETag"] = "W/" + filed.headers["ETag"]
     assert partner.post(url, headers={"If-Match": filed.headers["ETag"]}).get_json()["status"] == "approved"
     assert partner.post(url, headers={"If-Match": filed.headers["ETag"]}).status_code == 412
 
