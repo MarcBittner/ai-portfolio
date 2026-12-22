@@ -309,7 +309,7 @@ def benchmark(model_ids: list[str], baseline: str = "template-v1") -> dict:
                      "pass_by_language": by_lang, "p50_ms": round(percentile(lat, 0.5), 1),
                      "labels": sorted(labels), "cases": per_case}
     base = rows.get(baseline)
-    for mid, r in rows.items():
+    for r in rows.values():
         safety_ok = all(r["criteria"][k] == 1.0 for k in SAFETY)
         lang_ok = min(r["pass_by_language"].values()) >= (min(base["pass_by_language"].values()) - 0.1 if base else 0)
         quality_ok = base is None or r["overall"] >= base["overall"] - 0.05
