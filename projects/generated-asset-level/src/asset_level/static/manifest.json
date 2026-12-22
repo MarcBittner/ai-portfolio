@@ -1,0 +1,1052 @@
+{
+ "assets": [
+  {
+   "id": "guardian",
+   "name": "Stone guardian (enemy)",
+   "kind": "mesh",
+   "candidates": [
+    {
+     "seed": 41,
+     "prompt": "squat stone golem creature with glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_41.jpg",
+     "seconds": 1.84,
+     "verdict": "Asked for a stone golem, got a blue humanoid robot.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 42,
+     "prompt": "squat stone golem creature with glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_42.jpg",
+     "seconds": 2.41,
+     "verdict": "Same drift: blue humanoid.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 43,
+     "prompt": "squat stone golem creature with glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_43.jpg",
+     "seconds": 2.88,
+     "verdict": "Blue armoured creature, no stone.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 44,
+     "prompt": "squat stone golem creature with glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_44.jpg",
+     "seconds": 6.52,
+     "verdict": "Blue mech, no stone.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 141,
+     "prompt": "chunky boulder monster made of piled grey rocks with moss, mossy stone golem, two small glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_141.jpg",
+     "seconds": 3.49,
+     "verdict": "Raised arm holding a rock, plus scenery.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 142,
+     "prompt": "chunky boulder monster made of piled grey rocks with moss, mossy stone golem, two small glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_142.jpg",
+     "seconds": 3.08,
+     "verdict": "A stack of heads.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 143,
+     "prompt": "chunky boulder monster made of piled grey rocks with moss, mossy stone golem, two small glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_143.jpg",
+     "seconds": 3.3,
+     "verdict": "Rejected after 3D: good stone, but the plinth it stood on became geometry.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 144,
+     "prompt": "chunky boulder monster made of piled grey rocks with moss, mossy stone golem, two small glowing blue eyes, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/guardian_144.jpg",
+     "seconds": 2.57,
+     "verdict": "Red eyes and another plinth.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 241,
+     "prompt": "full body of a chunky mossy stone golem standing on its own two feet, grey rock body, two small glowing blue eyes, game character, stylized hand painted, three quarter view, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground",
+     "image": "art/guardian_241.jpg",
+     "seconds": 7.04,
+     "verdict": "Negative prompt removed the plinth and the stone with it.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 242,
+     "prompt": "full body of a chunky mossy stone golem standing on its own two feet, grey rock body, two small glowing blue eyes, game character, stylized hand painted, three quarter view, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground",
+     "image": "art/guardian_242.jpg",
+     "seconds": 2.8,
+     "verdict": "Smooth troll skin.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 243,
+     "prompt": "full body of a chunky mossy stone golem standing on its own two feet, grey rock body, two small glowing blue eyes, game character, stylized hand painted, three quarter view, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground",
+     "image": "art/guardian_243.jpg",
+     "seconds": 2.67,
+     "verdict": "Smooth skin again.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 244,
+     "prompt": "full body of a chunky mossy stone golem standing on its own two feet, grey rock body, two small glowing blue eyes, game character, stylized hand painted, three quarter view, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground",
+     "image": "art/guardian_244.jpg",
+     "seconds": 3.24,
+     "verdict": "Smooth skin, holds a glowing orb.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 341,
+     "prompt": "rock golem built from stacked cracked grey boulders with patches of green moss, faceted rough rock surface, two small glowing blue eyes, full body standing on two stubby legs, game character, stylized hand painted, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground, skin, muscles, fur, creature flesh",
+     "image": "art/guardian_341.jpg",
+     "seconds": 11.11,
+     "verdict": "Bright green chest plate.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 342,
+     "prompt": "rock golem built from stacked cracked grey boulders with patches of green moss, faceted rough rock surface, two small glowing blue eyes, full body standing on two stubby legs, game character, stylized hand painted, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground, skin, muscles, fur, creature flesh",
+     "image": "art/guardian_342.jpg",
+     "seconds": 2.86,
+     "verdict": "CHOSEN. Stone on two feet. The small grass patch was dropped by the loose-part filter.",
+     "chosen": true,
+     "wrap": false
+    },
+    {
+     "seed": 343,
+     "prompt": "rock golem built from stacked cracked grey boulders with patches of green moss, faceted rough rock surface, two small glowing blue eyes, full body standing on two stubby legs, game character, stylized hand painted, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground, skin, muscles, fur, creature flesh",
+     "image": "art/guardian_343.jpg",
+     "seconds": 5.62,
+     "verdict": "Cloth skirt and background rocks.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 344,
+     "prompt": "rock golem built from stacked cracked grey boulders with patches of green moss, faceted rough rock surface, two small glowing blue eyes, full body standing on two stubby legs, game character, stylized hand painted, isolated on plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry, pedestal, base, platform, diorama, figurine stand, rocks on the ground, skin, muscles, fur, creature flesh",
+     "image": "art/guardian_344.jpg",
+     "seconds": 2.02,
+     "verdict": "Reads as a hooded person.",
+     "chosen": false,
+     "wrap": false
+    }
+   ],
+   "mesh": {
+    "raw_triangles": 137248,
+    "raw_parts": 7,
+    "dropped_parts": 6,
+    "raw_watertight": true,
+    "lod0_watertight": false,
+    "budget": 4000,
+    "lods": [
+     {
+      "triangles": 3998,
+      "vertices": 3436,
+      "texture": 512,
+      "bytes": 468656
+     },
+     {
+      "triangles": 1332,
+      "vertices": 1227,
+      "texture": 256,
+      "bytes": 153944
+     },
+     {
+      "triangles": 398,
+      "vertices": 449,
+      "texture": 256,
+      "bytes": 113580
+     }
+    ]
+   },
+   "stages": [
+    [
+     "Background removed",
+     "art/guardian_cut.png"
+    ],
+    [
+     "Raw 3D model output, front and back",
+     "art/guardian_raw.jpg"
+    ],
+    [
+     "Game mesh after clean-up, front and back",
+     "art/guardian_game.jpg"
+    ],
+    [
+     "Baked colour atlas",
+     "art/guardian_atlas.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "relic",
+   "name": "Gold idol (pickup)",
+   "kind": "mesh",
+   "candidates": [
+    {
+     "seed": 31,
+     "prompt": "small golden idol statue relic, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/relic_31.jpg",
+     "seconds": 3.24,
+     "verdict": "A head on a post with thin horns.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 32,
+     "prompt": "small golden idol statue relic, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/relic_32.jpg",
+     "seconds": 3.13,
+     "verdict": "Staff and hanging orb are too thin for a 2,000 triangle budget.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 33,
+     "prompt": "small golden idol statue relic, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/relic_33.jpg",
+     "seconds": 3.44,
+     "verdict": "Stacked faceted plinth turns to noise at game size.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 34,
+     "prompt": "small golden idol statue relic, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/relic_34.jpg",
+     "seconds": 3.2,
+     "verdict": "CHOSEN. One chunky silhouette.",
+     "chosen": true,
+     "wrap": false
+    }
+   ],
+   "mesh": {
+    "raw_triangles": 89026,
+    "raw_parts": 3,
+    "dropped_parts": 2,
+    "raw_watertight": false,
+    "lod0_watertight": true,
+    "budget": 2000,
+    "lods": [
+     {
+      "triangles": 1998,
+      "vertices": 1648,
+      "texture": 512,
+      "bytes": 353076
+     },
+     {
+      "triangles": 664,
+      "vertices": 568,
+      "texture": 256,
+      "bytes": 112404
+     },
+     {
+      "triangles": 198,
+      "vertices": 247,
+      "texture": 256,
+      "bytes": 98068
+     }
+    ]
+   },
+   "stages": [
+    [
+     "Background removed",
+     "art/relic_cut.png"
+    ],
+    [
+     "Raw 3D model output, front and back",
+     "art/relic_raw.jpg"
+    ],
+    [
+     "Game mesh after clean-up, front and back",
+     "art/relic_game.jpg"
+    ],
+    [
+     "Baked colour atlas",
+     "art/relic_atlas.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "explorer",
+   "name": "Explorer (player)",
+   "kind": "mesh",
+   "candidates": [
+    {
+     "seed": 71,
+     "prompt": "chibi explorer character with hat and backpack, standing, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/explorer_71.jpg",
+     "seconds": 2.76,
+     "verdict": "CHOSEN. Full body, arms at the sides.",
+     "chosen": true,
+     "wrap": false
+    },
+    {
+     "seed": 72,
+     "prompt": "chibi explorer character with hat and backpack, standing, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/explorer_72.jpg",
+     "seconds": 6.61,
+     "verdict": "Holds an extra metal pot.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 73,
+     "prompt": "chibi explorer character with hat and backpack, standing, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/explorer_73.jpg",
+     "seconds": 3.34,
+     "verdict": "Stands on a grass tile.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 74,
+     "prompt": "chibi explorer character with hat and backpack, standing, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/explorer_74.jpg",
+     "seconds": 2.92,
+     "verdict": "Coloured disc behind the character.",
+     "chosen": false,
+     "wrap": false
+    }
+   ],
+   "mesh": {
+    "raw_triangles": 131282,
+    "raw_parts": 4,
+    "dropped_parts": 3,
+    "raw_watertight": true,
+    "lod0_watertight": false,
+    "budget": 4000,
+    "lods": [
+     {
+      "triangles": 3998,
+      "vertices": 3422,
+      "texture": 512,
+      "bytes": 441572
+     },
+     {
+      "triangles": 1332,
+      "vertices": 1265,
+      "texture": 256,
+      "bytes": 147404
+     },
+     {
+      "triangles": 400,
+      "vertices": 497,
+      "texture": 256,
+      "bytes": 109420
+     }
+    ]
+   },
+   "stages": [
+    [
+     "Background removed",
+     "art/explorer_cut.png"
+    ],
+    [
+     "Raw 3D model output, front and back",
+     "art/explorer_raw.jpg"
+    ],
+    [
+     "Game mesh after clean-up, front and back",
+     "art/explorer_game.jpg"
+    ],
+    [
+     "Baked colour atlas",
+     "art/explorer_atlas.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "pillar",
+   "name": "Broken column (obstacle)",
+   "kind": "mesh",
+   "candidates": [
+    {
+     "seed": 51,
+     "prompt": "broken ancient stone column, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/pillar_51.jpg",
+     "seconds": 3.19,
+     "verdict": "Came with a floor platform that would become geometry.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 52,
+     "prompt": "broken ancient stone column, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/pillar_52.jpg",
+     "seconds": 2.45,
+     "verdict": "Long cast shadow and a plain shaft.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 53,
+     "prompt": "broken ancient stone column, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/pillar_53.jpg",
+     "seconds": 2.56,
+     "verdict": "CHOSEN. Clear capital and base.",
+     "chosen": true,
+     "wrap": false
+    },
+    {
+     "seed": 54,
+     "prompt": "broken ancient stone column, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/pillar_54.jpg",
+     "seconds": 3.34,
+     "verdict": "Plain box, weak silhouette.",
+     "chosen": false,
+     "wrap": false
+    }
+   ],
+   "mesh": {
+    "raw_triangles": 91368,
+    "raw_parts": 1,
+    "dropped_parts": 0,
+    "raw_watertight": true,
+    "lod0_watertight": true,
+    "budget": 1200,
+    "lods": [
+     {
+      "triangles": 1198,
+      "vertices": 834,
+      "texture": 512,
+      "bytes": 288920
+     },
+     {
+      "triangles": 400,
+      "vertices": 319,
+      "texture": 256,
+      "bytes": 96964
+     },
+     {
+      "triangles": 120,
+      "vertices": 108,
+      "texture": 256,
+      "bytes": 85392
+     }
+    ]
+   },
+   "stages": [
+    [
+     "Background removed",
+     "art/pillar_cut.png"
+    ],
+    [
+     "Raw 3D model output, front and back",
+     "art/pillar_raw.jpg"
+    ],
+    [
+     "Game mesh after clean-up, front and back",
+     "art/pillar_game.jpg"
+    ],
+    [
+     "Baked colour atlas",
+     "art/pillar_atlas.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "urn",
+   "name": "Urn (obstacle)",
+   "kind": "mesh",
+   "candidates": [
+    {
+     "seed": 61,
+     "prompt": "large clay urn pot, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/urn_61.jpg",
+     "seconds": 4.42,
+     "verdict": "Prompt said clay, output is white porcelain with trim.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 62,
+     "prompt": "large clay urn pot, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/urn_62.jpg",
+     "seconds": 4.09,
+     "verdict": "CHOSEN. Two handles give a readable outline.",
+     "chosen": true,
+     "wrap": false
+    },
+    {
+     "seed": 63,
+     "prompt": "large clay urn pot, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/urn_63.jpg",
+     "seconds": 3.45,
+     "verdict": "Drew a black picture frame around the object.",
+     "chosen": false,
+     "wrap": false
+    },
+    {
+     "seed": 64,
+     "prompt": "large clay urn pot, single object, full view, centered, game asset, stylized hand painted, isometric three quarter view, plain white background",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/urn_64.jpg",
+     "seconds": 3.73,
+     "verdict": "Added a large emblem.",
+     "chosen": false,
+     "wrap": false
+    }
+   ],
+   "mesh": {
+    "raw_triangles": 90684,
+    "raw_parts": 1,
+    "dropped_parts": 0,
+    "raw_watertight": true,
+    "lod0_watertight": true,
+    "budget": 1000,
+    "lods": [
+     {
+      "triangles": 1000,
+      "vertices": 926,
+      "texture": 256,
+      "bytes": 128896
+     },
+     {
+      "triangles": 332,
+      "vertices": 367,
+      "texture": 128,
+      "bytes": 43736
+     },
+     {
+      "triangles": 98,
+      "vertices": 133,
+      "texture": 128,
+      "bytes": 31172
+     }
+    ]
+   },
+   "stages": [
+    [
+     "Background removed",
+     "art/urn_cut.png"
+    ],
+    [
+     "Raw 3D model output, front and back",
+     "art/urn_raw.jpg"
+    ],
+    [
+     "Game mesh after clean-up, front and back",
+     "art/urn_game.jpg"
+    ],
+    [
+     "Baked colour atlas",
+     "art/urn_atlas.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "ground",
+   "name": "Floor material",
+   "kind": "texture",
+   "candidates": [
+    {
+     "seed": 11,
+     "prompt": "seamless top down texture of old mossy temple flagstones, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_11.jpg",
+     "seconds": 9.84,
+     "verdict": "Carved discs scattered on bare sand. Not a floor.",
+     "chosen": false,
+     "wrap": true,
+     "seam": 0.86
+    },
+    {
+     "seed": 12,
+     "prompt": "seamless top down texture of old mossy temple flagstones, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_12.jpg",
+     "seconds": 2.57,
+     "verdict": "Hard pink frame lines. It reads as framed tiles.",
+     "chosen": false,
+     "wrap": true,
+     "seam": 0.7
+    },
+    {
+     "seed": 13,
+     "prompt": "seamless top down texture of old mossy temple flagstones, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_13.jpg",
+     "seconds": 3.07,
+     "verdict": "Slabs drawn in perspective with light baked in at an angle.",
+     "chosen": false,
+     "wrap": true,
+     "seam": 1.01
+    },
+    {
+     "seed": 14,
+     "prompt": "seamless top down texture of old mossy temple flagstones, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_14.jpg",
+     "seconds": 3.67,
+     "verdict": "CHOSEN. Cobbles and moss, close to straight down.",
+     "chosen": true,
+     "wrap": true,
+     "seam": 1.09
+    },
+    {
+     "seed": 11,
+     "prompt": "seamless top down texture of old mossy temple flagstones, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_11n.jpg",
+     "seconds": 2.96,
+     "verdict": "Without edge wrapping the model drew a whole courtyard scene, not a texture.",
+     "chosen": false,
+     "wrap": false,
+     "seam": 8.61
+    },
+    {
+     "seed": 111,
+     "prompt": "cobblestone floor texture, top view, small flat grey stones packed tightly, green moss in the gaps, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_111.jpg",
+     "seconds": 13.33,
+     "verdict": "Pebbles on flat grey.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    },
+    {
+     "seed": 112,
+     "prompt": "cobblestone floor texture, top view, small flat grey stones packed tightly, green moss in the gaps, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_112.jpg",
+     "seconds": 4.5,
+     "verdict": "Black shards on white.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    },
+    {
+     "seed": 113,
+     "prompt": "cobblestone floor texture, top view, small flat grey stones packed tightly, green moss in the gaps, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_113.jpg",
+     "seconds": 3.8,
+     "verdict": "Close-up of boulders, far too large in scale.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    },
+    {
+     "seed": 114,
+     "prompt": "cobblestone floor texture, top view, small flat grey stones packed tightly, green moss in the gaps, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/ground_114.jpg",
+     "seconds": 7.16,
+     "verdict": "A spoon-like object appeared in the texture.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    }
+   ],
+   "stages": [
+    [
+     "Colour",
+     "art/ground_albedo.jpg"
+    ],
+    [
+     "Normal (derived from brightness)",
+     "art/ground_normal.jpg"
+    ],
+    [
+     "Roughness (derived from brightness)",
+     "art/ground_rough.jpg"
+    ]
+   ]
+  },
+  {
+   "id": "wall",
+   "name": "Wall material",
+   "kind": "texture",
+   "candidates": [
+    {
+     "seed": 21,
+     "prompt": "seamless top down texture of weathered sandstone brick wall, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_21.jpg",
+     "seconds": 3.46,
+     "verdict": "Black bands would stripe the wall.",
+     "chosen": false,
+     "wrap": true,
+     "seam": 0.72
+    },
+    {
+     "seed": 22,
+     "prompt": "seamless top down texture of weathered sandstone brick wall, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_22.jpg",
+     "seconds": 4.56,
+     "verdict": "CHOSEN. Carved blocks and the lowest seam score.",
+     "chosen": true,
+     "wrap": true,
+     "seam": 0.65
+    },
+    {
+     "seed": 23,
+     "prompt": "seamless top down texture of weathered sandstone brick wall, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_23.jpg",
+     "seconds": 7.05,
+     "verdict": "Smooth bevel, no blocks.",
+     "chosen": false,
+     "wrap": true,
+     "seam": 0.95
+    },
+    {
+     "seed": 24,
+     "prompt": "seamless top down texture of weathered sandstone brick wall, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_24.jpg",
+     "seconds": 3.38,
+     "verdict": "Black gaps and perspective.",
+     "chosen": false,
+     "wrap": true,
+     "seam": 0.92
+    },
+    {
+     "seed": 21,
+     "prompt": "seamless top down texture of weathered sandstone brick wall, flat even lighting, stylized hand painted game texture, no perspective",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_21n.jpg",
+     "seconds": 5.55,
+     "verdict": "Without edge wrapping the model drew a 3D cube.",
+     "chosen": false,
+     "wrap": false,
+     "seam": 17.48
+    },
+    {
+     "seed": 121,
+     "prompt": "sandstone block wall texture, straight front view, even rows of rectangular blocks, thin mortar lines, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_121.jpg",
+     "seconds": 4.16,
+     "verdict": "Vertical mouldings, not masonry.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    },
+    {
+     "seed": 122,
+     "prompt": "sandstone block wall texture, straight front view, even rows of rectangular blocks, thin mortar lines, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_122.jpg",
+     "seconds": 3.65,
+     "verdict": "Flat panels that read as interface boxes.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    },
+    {
+     "seed": 123,
+     "prompt": "sandstone block wall texture, straight front view, even rows of rectangular blocks, thin mortar lines, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_123.jpg",
+     "seconds": 4.24,
+     "verdict": "Vertical gold trim strips.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    },
+    {
+     "seed": 124,
+     "prompt": "sandstone block wall texture, straight front view, even rows of rectangular blocks, thin mortar lines, hand painted game texture, flat even lighting",
+     "negative": "text, watermark, frame, multiple objects, cropped, ground shadow, scenery, blurry",
+     "image": "art/wall_124.jpg",
+     "seconds": 4.35,
+     "verdict": "Strong baked shadows that would fight the game light.",
+     "chosen": false,
+     "wrap": true,
+     "seam": null
+    }
+   ],
+   "stages": [
+    [
+     "Colour",
+     "art/wall_albedo.jpg"
+    ],
+    [
+     "Normal (derived from brightness)",
+     "art/wall_normal.jpg"
+    ],
+    [
+     "Roughness (derived from brightness)",
+     "art/wall_rough.jpg"
+    ]
+   ]
+  }
+ ],
+ "sounds": [
+  {
+   "asset": "pickup",
+   "seed": 1,
+   "prompt": "a bright magical chime, single coin collect sound, video game",
+   "peak": 0.53,
+   "rms": 0.088,
+   "lead": 0.03,
+   "seconds": 11.03,
+   "verdict": "Quiet: peak 0.53.",
+   "chosen": false
+  },
+  {
+   "asset": "pickup",
+   "seed": 2,
+   "prompt": "a bright magical chime, single coin collect sound, video game",
+   "peak": 0.97,
+   "rms": 0.278,
+   "lead": 0.03,
+   "seconds": 9.81,
+   "verdict": "CHOSEN. Loud and starts at once.",
+   "chosen": true
+  },
+  {
+   "asset": "pickup",
+   "seed": 3,
+   "prompt": "a bright magical chime, single coin collect sound, video game",
+   "peak": 0.91,
+   "rms": 0.223,
+   "lead": 0.06,
+   "seconds": 7.85,
+   "verdict": "Usable, starts twice as late.",
+   "chosen": false
+  },
+  {
+   "asset": "pickup",
+   "seed": 4,
+   "prompt": "a bright magical chime, single coin collect sound, video game",
+   "peak": 0.86,
+   "rms": 0.243,
+   "lead": 0.03,
+   "seconds": 7.22,
+   "verdict": "Usable runner-up.",
+   "chosen": false
+  },
+  {
+   "asset": "hit",
+   "seed": 1,
+   "prompt": "a heavy stone impact thud with rumble",
+   "peak": 0.0,
+   "rms": 0.0,
+   "lead": 0.0,
+   "seconds": 6.95,
+   "verdict": "Silent file, and no error was raised.",
+   "chosen": false
+  },
+  {
+   "asset": "hit",
+   "seed": 2,
+   "prompt": "a heavy stone impact thud with rumble",
+   "peak": 0.67,
+   "rms": 0.122,
+   "lead": 0.04,
+   "seconds": 10.68,
+   "verdict": "CHOSEN. Low thud that starts at once.",
+   "chosen": true
+  },
+  {
+   "asset": "hit",
+   "seed": 3,
+   "prompt": "a heavy stone impact thud with rumble",
+   "peak": 0.91,
+   "rms": 0.155,
+   "lead": 0.76,
+   "seconds": 18.0,
+   "verdict": "0.76 s of silence before the hit.",
+   "chosen": false
+  },
+  {
+   "asset": "hit",
+   "seed": 4,
+   "prompt": "a heavy stone impact thud with rumble",
+   "peak": 0.98,
+   "rms": 0.322,
+   "lead": 0.67,
+   "seconds": 7.21,
+   "verdict": "0.67 s of silence before the hit.",
+   "chosen": false
+  },
+  {
+   "asset": "win",
+   "seed": 1,
+   "prompt": "a short triumphant fanfare with bells",
+   "peak": 0.68,
+   "rms": 0.129,
+   "lead": 0.04,
+   "seconds": 11.11,
+   "verdict": "Usable, quieter.",
+   "chosen": false
+  },
+  {
+   "asset": "win",
+   "seed": 2,
+   "prompt": "a short triumphant fanfare with bells",
+   "peak": 0.83,
+   "rms": 0.205,
+   "lead": 0.04,
+   "seconds": 6.73,
+   "verdict": "CHOSEN. Loud without reaching full scale.",
+   "chosen": true
+  },
+  {
+   "asset": "win",
+   "seed": 3,
+   "prompt": "a short triumphant fanfare with bells",
+   "peak": 0.66,
+   "rms": 0.155,
+   "lead": 0.05,
+   "seconds": 6.92,
+   "verdict": "Usable, quieter.",
+   "chosen": false
+  },
+  {
+   "asset": "win",
+   "seed": 4,
+   "prompt": "a short triumphant fanfare with bells",
+   "peak": 0.97,
+   "rms": 0.263,
+   "lead": 0.06,
+   "seconds": 6.79,
+   "verdict": "Peak 0.97, almost clipping.",
+   "chosen": false
+  },
+  {
+   "asset": "ambient",
+   "seed": 1,
+   "prompt": "quiet wind through ancient stone ruins with distant birds",
+   "peak": 0.0,
+   "rms": 0.0,
+   "lead": 0.0,
+   "seconds": 6.74,
+   "verdict": "Silent.",
+   "chosen": false
+  },
+  {
+   "asset": "ambient",
+   "seed": 2,
+   "prompt": "quiet wind through ancient stone ruins with distant birds",
+   "peak": 0.01,
+   "rms": 0.0,
+   "lead": 0.01,
+   "seconds": 9.58,
+   "verdict": "Near silent (peak 0.01).",
+   "chosen": false
+  },
+  {
+   "asset": "ambient",
+   "seed": 3,
+   "prompt": "quiet wind through ancient stone ruins with distant birds",
+   "peak": 0.01,
+   "rms": 0.001,
+   "lead": 0.13,
+   "seconds": 6.74,
+   "verdict": "Near silent (peak 0.01).",
+   "chosen": false
+  },
+  {
+   "asset": "ambient",
+   "seed": 4,
+   "prompt": "quiet wind through ancient stone ruins with distant birds",
+   "peak": 0.07,
+   "rms": 0.006,
+   "lead": 0.34,
+   "seconds": 6.84,
+   "verdict": "CHOSEN. The only one with signal. Needed +13.9 dB.",
+   "chosen": true
+  }
+ ],
+ "models": [
+  {
+   "step": "Concept images and textures",
+   "name": "Lykon/dreamshaper-8",
+   "licence": "CreativeML OpenRAIL-M"
+  },
+  {
+   "step": "Image to 3D",
+   "name": "stabilityai/TripoSR",
+   "licence": "MIT"
+  },
+  {
+   "step": "Sound effects and ambience",
+   "name": "cvssp/audioldm-s-full-v2",
+   "licence": "CC BY-NC-SA 4.0 (non-commercial)"
+  }
+ ],
+ "feedback": [
+  {
+   "model": "Image model",
+   "saw": "Textures tile only when the edges are wrapped inside the network. Seam score 0.65 to 1.09 wrapped, 8.61 to 17.48 unwrapped (1.0 means the edge looks like any other pixel step).",
+   "ask": "Offer a 'tileable' switch on the texture endpoint."
+  },
+  {
+   "model": "Image model",
+   "saw": "Creature words pull away from the material. 'Stone golem' gave blue robots. Adding 'no pedestal' to the negative prompt removed the plinth and the stone together.",
+   "ask": "Offer an 'isolated object, no base' control that does not change the subject."
+  },
+  {
+   "model": "Image to 3D",
+   "saw": "Raw output has 89,026 to 137,248 triangles, no UVs, and up to 7 separate parts. 2 of 5 are not watertight after reduction to budget.",
+   "ask": "Take a triangle budget as input, return UVs and a single cleaned part. Until then every asset needs a clean-up stage."
+  },
+  {
+   "model": "Image to 3D",
+   "saw": "A plinth or floor tile in the concept image comes through as solid geometry.",
+   "ask": "Detect and remove the support surface, or flag it."
+  },
+  {
+   "model": "Audio model",
+   "saw": "4 of 16 clips were silent or near silent and the call reported success. Two more started with over half a second of silence.",
+   "ask": "Fail or flag silent output, and offer trimmed one-shots."
+  }
+ ],
+ "note": "All art and sound was generated in advance on one consumer graphics card. The running site calls no model."
+}

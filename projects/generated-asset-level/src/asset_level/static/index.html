@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-generated game level: prompt to playable Godot build</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>A playable Godot level built from generated art, with every step on show</h1>
+  <p>Can generated images, 3D models and sound survive contact with a real game engine? This level uses them.
+  Below it: each prompt, each rejected candidate and why, the raw model output, the clean-up, and what the model teams should fix.</p>
+  <nav><a href="#play">Play</a><a href="#pipeline">Pipeline, asset by asset</a><a href="#audio">Sound</a><a href="#feedback">Model feedback</a></nav>
+</header>
+<main>
+  <section id="play">
+    <iframe id="game" title="Lantern Courtyard" src="play/index.html" allow="autoplay; fullscreen"></iframe>
+    <p class="hint">Click the game once, then press <b>Space</b>. Move with <b>WASD</b>, the arrows, or by holding the mouse or a finger.
+    <b>1 2 3</b> swap the levels of detail and the triangle counter follows. <b>N</b> turns normal maps off and on. First load is about 14 MB.</p>
+  </section>
+  <section id="pipeline">
+    <h2>Pipeline, asset by asset</h2>
+    <p class="note" id="note"></p>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <div id="asset"></div>
+  </section>
+  <section id="audio">
+    <h2>Sound</h2>
+    <p>Sounds were chosen from measurements (peak, level, leading silence), not by ear.</p>
+    <div class="scroll"><table><thead><tr><th>Sound</th><th>Seed</th><th>Peak</th><th>Silence before (s)</th><th>Verdict</th></tr></thead><tbody id="sounds"></tbody></table></div>
+    <p id="players"></p>
+  </section>
+  <section id="feedback">
+    <h2>Feedback for the model and product teams</h2>
+    <div id="notes"></div>
+    <h3>Models used</h3>
+    <ul id="models"></ul>
+    <p>Not included: rigging, skeletal animation and video-to-motion. Characters are moved by engine code.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

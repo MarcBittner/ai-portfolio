@@ -1,0 +1,5 @@
+.godot/
+*.import
+*.uid
+assets/*_lod*_*.png
+assets/*_lod*_*.jpg
