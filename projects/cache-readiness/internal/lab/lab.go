@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -40,6 +41,7 @@ type NodeState struct {
 	Max    int64    `json:"maxmemory"`
 	Keys   int64    `json:"keys"`
 	Policy string   `json:"policy"`
+	Linked bool     `json:"linked,omitempty"`
 }
 
 type Point struct {
@@ -65,6 +67,9 @@ type Lab struct {
 
 	FullRate, IdleRate atomic.Int64
 	lastWatch          atomic.Int64
+	lastEvict          atomic.Int64
+	// OnFrozen reviews the cluster while the freeze action holds a primary stopped.
+	OnFrozen func(context.Context, *Run) (string, error)
 
 	mu     sync.Mutex
 	points []Point
@@ -207,6 +212,7 @@ func infoFields(s string) map[string]string {
 
 func (l *Lab) topology(ctx context.Context) {
 	prev := map[int]float64{}
+	evicted := map[int]int64{}
 	at := map[int]time.Time{}
 	tick := time.NewTicker(bucketMS * time.Millisecond)
 	defer tick.Stop()
@@ -233,7 +239,7 @@ func (l *Lab) topology(ctx context.Context) {
 			}
 			if n.Alive {
 				cctx, cancel := context.WithTimeout(ctx, 700*time.Millisecond)
-				s, err := l.Cluster.Admin(port).Info(cctx, "memory", "stats", "keyspace").Result()
+				s, err := l.Cluster.Admin(port).Info(cctx, "memory", "stats", "replication", "keyspace").Result()
 				cancel()
 				if err == nil {
 					f := infoFields(s)
@@ -245,6 +251,12 @@ func (l *Lab) topology(ctx context.Context) {
 					n.Used, _ = strconv.ParseInt(f["used_memory"], 10, 64)
 					n.Max, _ = strconv.ParseInt(f["maxmemory"], 10, 64)
 					n.Policy = f["maxmemory_policy"]
+					n.Linked = f["master_link_status"] == "up"
+					e, _ := strconv.ParseInt(f["evicted_keys"], 10, 64)
+					if was, ok := evicted[port]; ok && e > was {
+						l.lastEvict.Store(time.Now().UnixNano())
+					}
+					evicted[port] = e
 					if k, _, ok := strings.Cut(strings.TrimPrefix(f["db0"], "keys="), ","); ok {
 						n.Keys, _ = strconv.ParseInt(k, 10, 64)
 					}
@@ -256,6 +268,21 @@ func (l *Lab) topology(ctx context.Context) {
 		l.nodes = out
 		l.mu.Unlock()
 	}
+}
+
+// CleanWindow covers one scrape, the one-minute eviction rate and the few
+// seconds of it the lab's review reads.
+const (
+	MetricsWindow = 5 * time.Second
+	CleanWindow   = 72 * time.Second
+)
+
+func (l *Lab) cleanIn() int64 {
+	at := l.lastEvict.Load()
+	if at == 0 {
+		return 0
+	}
+	return max(0, (CleanWindow - time.Since(time.Unix(0, at))).Milliseconds())
 }
 
 // State is what the page polls.
@@ -270,6 +297,8 @@ type State struct {
 	Lost   int64       `json:"generator_dropped"`
 	Client string      `json:"client_settings"`
 	Now    int64       `json:"now"`
+	// CleanIn is how long until the last eviction is out of the review's window.
+	CleanIn int64 `json:"clean_in_ms"`
 }
 
 func (l *Lab) State(since int64) State {
@@ -281,7 +310,7 @@ func (l *Lab) State(since int64) State {
 	}
 	return State{Nodes: l.nodes, Points: append([]Point{}, l.points[i:]...), Run: l.run.copy(), Risky: !l.risky.IsZero(),
 		Target: l.Load.Rate.Load(), Full: l.FullRate.Load(), Idle: l.IdleRate.Load(), Lost: l.Load.Dropped.Load(), Client: l.API.Settings().Name,
-		Now: time.Now().UnixMilli()}
+		Now: time.Now().UnixMilli(), CleanIn: l.cleanIn()}
 }
 
 func (l *Lab) pointsSince(t int64) []Point {
@@ -313,6 +342,7 @@ var actions = map[string]action{
 	"risky":     {"Make it risky", 6 * time.Second, (*Lab).makeRisky},
 	"fix":       {"Fix it", 10 * time.Second, (*Lab).fixIt},
 	"reset":     {"Reset", 8 * time.Second, (*Lab).reset},
+	"freeze":    {"Freeze a primary and review it", 20 * time.Second, (*Lab).freeze},
 	"failover":  {"Kill a primary", 45 * time.Second, (*Lab).proofFailover},
 	"hotkey":    {"One customer makes one shard hot", 60 * time.Second, (*Lab).proofHotKey},
 	"eviction":  {"Eviction policies side by side", 30 * time.Second, (*Lab).proofEviction},
@@ -561,6 +591,35 @@ func (l *Lab) fixIt(ctx context.Context, r *Run) error {
 	l.risky = time.Time{}
 	l.mu.Unlock()
 	r.Summary = []string{"Run the review again. The big customer stays; its key design changed."}
+	return nil
+}
+
+// freeze stops one primary with SIGSTOP, so it holds its connections and says
+// nothing, runs the review against that cluster and lets the node go again.
+func (l *Lab) freeze(ctx context.Context, r *Run) error {
+	masters := Masters(l.Cluster.Members(ctx))
+	if len(masters) != 3 {
+		return errors.New("expected 3 primaries")
+	}
+	victim := masters[1]
+	if victim.Port == l.Cluster.Base()[0] {
+		victim = masters[2]
+	}
+	if l.OnFrozen == nil {
+		return errors.New("no reviewer is attached")
+	}
+	if err := l.Cluster.Signal(victim.Port, syscall.SIGSTOP); err != nil {
+		return err
+	}
+	defer l.Cluster.Signal(victim.Port, syscall.SIGCONT)
+	r.Log("act", "SIGSTOP primary %d: the process is alive and answers nothing", victim.Port)
+	verdict, err := l.OnFrozen(ctx, r)
+	if err != nil {
+		return err
+	}
+	r.Log("good", "the review said: %s", verdict)
+	r.Log("", "SIGCONT primary %d", victim.Port)
+	r.Summary = []string{"A frozen primary did not read as Ready: " + verdict}
 	return nil
 }
 

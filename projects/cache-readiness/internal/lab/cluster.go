@@ -173,6 +173,17 @@ func (c *Cluster) run(port int, d string, extra []string) error {
 	return nil
 }
 
+// Signal sends sig to one node's process.
+func (c *Cluster) Signal(port int, sig syscall.Signal) error {
+	c.mu.Lock()
+	p := c.procs[port]
+	c.mu.Unlock()
+	if p == nil {
+		return fmt.Errorf("node %d is not running", port)
+	}
+	return p.cmd.Process.Signal(sig)
+}
+
 // Kill is SIGKILL: no shutdown handshake, as when a host disappears.
 func (c *Cluster) Kill(port int) {
 	c.mu.Lock()

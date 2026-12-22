@@ -46,6 +46,10 @@ type Server struct {
 	reviewMu sync.Mutex
 	queue    chan struct{}
 	uploads  chan struct{}
+
+	mu     sync.Mutex
+	latest *reviewResponse
+	frozen *foolResult
 }
 
 type PlanCase struct {
@@ -152,7 +156,7 @@ func (s *Server) liveMetrics(ctx context.Context) (*metrics.Series, error) {
 	if s.PrometheusURL == "" {
 		return nil, errors.New("no Prometheus")
 	}
-	return metrics.Prometheus(ctx, s.PrometheusURL, 3*time.Minute)
+	return metrics.Prometheus(ctx, s.PrometheusURL, lab.MetricsWindow)
 }
 
 type reviewRequest struct {
@@ -166,6 +170,10 @@ type reviewResponse struct {
 	Snapshot *snapshot.Snapshot `json:"snapshot,omitempty"`
 	Plan     *plan.Declared     `json:"plan,omitempty"`
 	Notes    []string           `json:"notes,omitempty"`
+	At       int64              `json:"at,omitempty"`
+	AgeMS    int64              `json:"age_ms"`
+	By       string             `json:"by,omitempty"`
+	run      int
 }
 
 func clampPeak(p float64) float64 {
@@ -208,6 +216,9 @@ func (s *Server) review(ctx context.Context, q reviewRequest) (*reviewResponse, 
 		in.Plan, out.Plan = d, d
 	}
 	out.Report, out.Snapshot = checks.Review(in), snap
+	if run := s.Lab.State(1 << 62).Run; run != nil && run.State == "running" && run.Kind != "freeze" {
+		out.Notes = append(out.Notes, "read while \""+run.Title+"\" was running on the cluster")
+	}
 	return out, nil
 }
 
@@ -356,6 +367,7 @@ func (s *Server) alerts(w http.ResponseWriter, r *http.Request) {
 func (s *Server) Handler() http.Handler {
 	s.uploads = make(chan struct{}, 3)
 	s.queue = make(chan struct{}, 8)
+	s.Lab.OnFrozen = s.reviewFrozen
 	mux := http.NewServeMux()
 	static, _ := fs.Sub(assets.Files, "web")
 	files := http.FileServerFS(static)
@@ -403,7 +415,18 @@ func (s *Server) Handler() http.Handler {
 			fail(w, http.StatusServiceUnavailable, err)
 			return
 		}
+		out.By = visitor(w, r)
+		if q.Plan == "" && q.Thresholds == nil {
+			s.keep(out)
+		}
 		reply(w, 200, out)
+	})
+	mux.HandleFunc("GET /api/review/latest", s.latestReview)
+	mux.HandleFunc("POST /api/fool/{case}", s.fool)
+	mux.HandleFunc("GET /api/fool/freeze", func(w http.ResponseWriter, _ *http.Request) {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		reply(w, 200, map[string]any{"result": s.frozen})
 	})
 	mux.HandleFunc("POST /api/review/upload", s.upload)
 	mux.HandleFunc("GET /api/report.md", func(w http.ResponseWriter, r *http.Request) {

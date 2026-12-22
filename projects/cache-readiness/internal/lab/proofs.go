@@ -179,6 +179,14 @@ func (l *Lab) failoverRound(ctx context.Context, r *Run, label string, cfg Clien
 			return res, err
 		}
 	}
+	var lastHeard time.Duration
+	if !planned {
+		var err error
+		if lastHeard, err = l.freshReply(ctx, masters, victim.ID); err != nil {
+			return res, err
+		}
+		r.Log("", "node %d has no ping outstanding and heard from %d %s ago", observer, victim.Port, ms(lastHeard))
+	}
 	t0 := time.Now()
 	if planned {
 		if err := l.Cluster.Admin(rep.Port).Do(ctx, "cluster", "failover").Err(); err != nil {
@@ -263,6 +271,59 @@ func (l *Lab) failoverRound(ctx context.Context, r *Run, label string, cfg Clien
 	return res, nil
 }
 
+// freshReply waits until every other primary has nothing outstanding to the
+// victim and has just heard from it, so a stall before the kill cannot be
+// counted as detection after it.
+func (l *Lab) freshReply(ctx context.Context, masters []Member, victim string) (time.Duration, error) {
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		oldest, ready := time.Duration(0), true
+		for _, m := range masters {
+			if m.ID == victim {
+				continue
+			}
+			out, err := l.Cluster.Admin(m.Port).ClusterNodes(ctx).Result()
+			if err != nil {
+				return 0, err
+			}
+			sent, pong, ok := pingState(out, victim)
+			age := time.Since(time.UnixMilli(pong))
+			if !ok || sent != 0 || age > freshWithin {
+				ready = false
+			}
+			oldest = max(oldest, age)
+		}
+		if ready {
+			return max(0, oldest), nil
+		}
+		if time.Now().After(deadline) {
+			return 0, errors.New("the primary about to be killed was not answering its peers, so no round was run")
+		}
+		if err := wait(ctx, 5*time.Millisecond); err != nil {
+			return 0, err
+		}
+	}
+}
+
+const freshWithin = 500 * time.Millisecond
+
+// pingState reads ping-sent and pong-recv of one node from CLUSTER NODES.
+func pingState(out, id string) (sent, pong int64, ok bool) {
+	for _, line := range strings.Split(out, "\n") {
+		f := strings.Fields(line)
+		if len(f) >= 6 && f[0] == id {
+			sent, _ = strconv.ParseInt(f[4], 10, 64)
+			pong, _ = strconv.ParseInt(f[5], 10, 64)
+			return sent, pong, true
+		}
+	}
+	return 0, 0, false
+}
+
+// valid says whether a kill round measured detection: Redis suspects a node only
+// after cluster-node-timeout without an answer.
+func (f failover) valid() bool { return f.suspect < 0 || f.suspect >= NodeTimeout }
+
 // waitPrice times SET alone and SET followed by WAIT 1 on one healthy primary.
 func (l *Lab) waitPrice(ctx context.Context, r *Run) error {
 	masters := Masters(l.Cluster.Members(ctx))
@@ -315,9 +376,19 @@ func (l *Lab) proofFailover(ctx context.Context, r *Run) error {
 	title := "Measured in this run"
 	cols := []string{"round", "PFAIL", "FAIL", "new primary", "caller errors", "last error at", "errors went on after election", "p99 ms after", "worst ms", "steady after", "writes acknowledged", "of them lost", "not confirmed"}
 	for _, x := range rounds {
-		res, err := l.failoverRound(ctx, r, x.label, x.cfg, x.useWait, x.planned)
-		if err != nil {
-			return err
+		var res failover
+		for try := 1; ; try++ {
+			var err error
+			if res, err = l.failoverRound(ctx, r, x.label, x.cfg, x.useWait, x.planned); err != nil {
+				return err
+			}
+			if x.planned || res.valid() {
+				break
+			}
+			r.Log("bad", "round not valid: suspected after %s, before the %s node timeout, so something stalled before the kill. Running it again.", ms(res.suspect), ms(NodeTimeout))
+			if try == 3 {
+				return errors.New("three rounds in a row were not valid on this host; try again in a minute")
+			}
 		}
 		got = append(got, res)
 		last := "none"
@@ -344,7 +415,8 @@ func (l *Lab) proofFailover(ctx context.Context, r *Run) error {
 	if a.lastErr > a.elected+time.Second {
 		r.Say("With the default client, errors went on for %s after the cluster had a new primary: that part is the client learning the new layout, and it is yours to tune.", ms(a.lastErr-a.elected))
 	}
-	r.Say("Without WAIT, %d writes that Redis had acknowledged were gone. With WAIT 1, %d confirmed writes were lost and %d writes were reported as not confirmed, so the caller knew.", a.lost, b.lost, b.unsure)
+	r.Say("Without WAIT, %d writes that Redis had acknowledged were gone. The lab cut replication for %d ms before the kill, so this count follows from that setting.", a.lost, blip.Milliseconds())
+	r.Say("With WAIT 1, %d confirmed writes were lost and %d writes were reported as not confirmed, so the caller knew. With one replica per shard, a write it confirmed cannot be lost in this drill.", b.lost, b.unsure)
 	if b.stats.P99 > 500 {
 		r.Say("The fallback was not free: it put one shard's traffic on a store sized at %d a second, and the slowest answers in the tuned round took %.0f ms. A fallback needs capacity or a limit (proof 5).", storeSlots*int(time.Second/storeLatency), b.stats.Max)
 	}
@@ -552,11 +624,11 @@ func (l *Lab) flush(ctx context.Context) error {
 	return nil
 }
 
-func (l *Lab) coldRound(ctx context.Context, r *Run, name string, protect bool) error {
+func (l *Lab) coldRound(ctx context.Context, r *Run, name string, protect bool) (coldResult, error) {
 	l.API.Coalesce.Store(protect)
 	l.API.Limit.Store(protect)
 	if err := l.flush(ctx); err != nil {
-		return err
+		return coldResult{}, err
 	}
 	r.Log("act", "%s: FLUSHALL on every primary, %d lookups a second keep arriving", name, l.FullRate.Load())
 	collect := l.Load.Listen()
@@ -566,7 +638,7 @@ func (l *Lab) coldRound(ctx context.Context, r *Run, name string, protect bool) 
 	for time.Since(start) < coldRoundTime {
 		if err := wait(ctx, 100*time.Millisecond); err != nil {
 			collect()
-			return err
+			return coldResult{}, err
 		}
 		peak = max(peak, l.Store.Waiting())
 	}
@@ -611,7 +683,12 @@ func (l *Lab) coldRound(ctx context.Context, r *Run, name string, protect bool) 
 	r.Row("Cold cache, 20 seconds each", []string{"round", "requests", "answered", "answered under 250 ms", "timed out or failed", "shed at once (429)", "p99 ms of answered", "longest store queue", "store queries", "p99 under 100 ms from", "refused or failed, last 5 s"},
 		name, itoa(st.Requests), itoa(served), fmt.Sprintf("%.1f%%", 100*float64(fast)/float64(max(1, st.Requests))), itoa(st.Errors), itoa(st.Shed), f1(Percentile(okMS, 0.99)), strconv.FormatInt(peak, 10), strconv.FormatInt(l.Store.Queries.Load()-q0, 10), recovered,
 		fmt.Sprintf("%.1f%%", 100*float64(tail.Errors+tail.Shed)/float64(max(1, tail.Requests))))
-	return nil
+	return coldResult{served: served, shed: st.Shed, failed: st.Errors, fast: 100 * float64(fast) / float64(max(1, st.Requests))}, nil
+}
+
+type coldResult struct {
+	served, shed, failed int
+	fast                 float64
 }
 
 const coldRoundTime = 20 * time.Second
@@ -621,7 +698,8 @@ func (l *Lab) proofColdCache(ctx context.Context, r *Run) error {
 	if err := wait(ctx, 2*time.Second); err != nil {
 		return err
 	}
-	if err := l.coldRound(ctx, r, "no protection", false); err != nil {
+	bare, err := l.coldRound(ctx, r, "no protection", false)
+	if err != nil {
 		return err
 	}
 	l.API.Coalesce.Store(false)
@@ -631,15 +709,16 @@ func (l *Lab) proofColdCache(ctx context.Context, r *Run) error {
 	if err := wait(ctx, 3*time.Second); err != nil {
 		return err
 	}
-	if err := l.coldRound(ctx, r, "coalescing, limit and shedding", true); err != nil {
+	guarded, err := l.coldRound(ctx, r, "coalescing, limit and shedding", true)
+	if err != nil {
 		return err
 	}
 	r.Log("", "reload the cache from the store")
 	if err := l.Seed(ctx); err != nil {
 		return err
 	}
-	r.Say("A cold cache turns every request into a store query. Without protection the queue grows until callers time out, and the work done for them is thrown away.")
-	r.Say("Protection does not add capacity. It refuses the excess at once (429) so that the requests it accepts finish, and joins concurrent lookups for one device into one query.")
+	r.Say("A cold cache turns every request into a store query. Without protection %d requests were answered, %.0f%% of all within 250 ms, and %d timed out or failed.", bare.served, bare.fast, bare.failed)
+	r.Say("With protection %d were answered, %.0f%% of all within 250 ms, and %d were refused at once (429). Protection adds no capacity: it changes who waits, and joins concurrent lookups for one device into one query.", guarded.served, guarded.fast, guarded.shed)
 	return nil
 }
 
@@ -653,6 +732,7 @@ const (
 
 type policyRun struct {
 	name, policy           string
+	split                  bool
 	identity, short        *redis.Client
 	lookups, wrong, failed atomic.Int64
 	wrongLine, memLine     []float64
@@ -673,17 +753,17 @@ func (l *Lab) standalone(ctx context.Context, port, maxmem int, policy string) (
 func (l *Lab) proofEviction(ctx context.Context, r *Run) error {
 	base := l.Cluster.cfg.BasePort + 100
 	specs := []*policyRun{{name: "noeviction", policy: "noeviction"}, {name: "allkeys-lru", policy: "allkeys-lru"},
-		{name: "allkeys-lfu", policy: "allkeys-lfu"}, {name: "volatile-ttl", policy: "volatile-ttl"},
-		{name: "split: identity apart", policy: "noeviction + allkeys-lru"}}
+		{name: "allkeys-lfu", policy: "allkeys-lfu"}, {name: "volatile-lru", policy: "volatile-lru"}, {name: "volatile-ttl", policy: "volatile-ttl"},
+		{name: "split: identity apart", policy: "noeviction + allkeys-lru", split: true}}
 	port := base
 	defer func() {
 		for p := base; p < port; p++ {
 			l.Cluster.Kill(p)
 		}
 	}()
-	for i, s := range specs {
+	for _, s := range specs {
 		size, pol := evictBytes, s.policy
-		if i == 4 {
+		if s.split {
 			size, pol = evictBytes/2, "noeviction"
 		}
 		c, err := l.standalone(ctx, port, size, pol)
@@ -692,7 +772,7 @@ func (l *Lab) proofEviction(ctx context.Context, r *Run) error {
 			return err
 		}
 		s.identity, s.short = c, c
-		if i == 4 {
+		if s.split {
 			c2, err := l.standalone(ctx, port, size, "allkeys-lru")
 			port++
 			if err != nil {
@@ -803,12 +883,71 @@ func (l *Lab) proofEviction(ctx context.Context, r *Run) error {
 				break
 			}
 		}
-		r.Row("Same requests, five set-ups", []string{"set-up", "maxmemory-policy", "lookups of known devices", "wrongly treated as new", "share wrong", "failed writes", "keys evicted"},
+		r.Row("Phase 1: the same requests, six set-ups", []string{"set-up", "maxmemory-policy", "lookups of known devices", "wrongly treated as new", "share wrong", "failed writes", "keys evicted"},
 			s.name, s.policy, strconv.FormatInt(s.lookups.Load(), 10), strconv.FormatInt(s.wrong.Load(), 10),
 			fmt.Sprintf("%.2f%%", 100*float64(s.wrong.Load())/float64(s.lookups.Load())), strconv.FormatInt(s.failed.Load(), 10), strconv.FormatInt(evicted, 10))
 	}
-	r.Say("allkeys policies keep writes working by forgetting devices. noeviction remembers every device and refuses new writes. volatile-ttl keeps both here only because the records without a TTL still fit beside the churn.")
-	r.Say("Giving identity records their own memory with noeviction turns that into one number to watch and size. Counters and sessions get memory that may evict.")
+	if err := l.identityGrowth(ctx, r, specs, pad); err != nil {
+		return err
+	}
+	r.Say("Phase 1, identity records fit: allkeys policies keep writes working by forgetting devices; noeviction forgets none and refuses writes once full; volatile-lru and volatile-ttl evict only the churn, lose no device and do as well as the split.")
+	r.Say("Phase 2, identity records outgrow the memory: volatile policies run out of keys they may evict and refuse session writes too; allkeys policies forget devices; the split refuses only new identity records, and sessions keep working.")
+	r.Say("So the policy that ElastiCache ships, volatile-lru, is right while the records fit. Separate memory turns the limit into one number to watch and size.")
+	return nil
+}
+
+const identityMore = 48000
+
+// identityGrowth adds identity records until they no longer fit, with session
+// writes still arriving, and counts what each set-up refused or forgot.
+func (l *Lab) identityGrowth(ctx context.Context, r *Run, specs []*policyRun, pad string) error {
+	r.Log("", "phase 2: %d more identity records, one session write beside each", identityMore)
+	for _, s := range specs {
+		id := func(i int) string { return "id:new:" + strconv.Itoa(i) }
+		var refused, sessions int
+		for from := 0; from < identityMore; from += 500 {
+			ids, short := s.identity.Pipeline(), s.short.Pipeline()
+			var a, b []redis.Cmder
+			for i := from; i < from+500; i++ {
+				a = append(a, ids.HSet(ctx, id(i), "visitor", pad[:40], "first", i))
+				b = append(b, short.Set(ctx, "sess2:"+strconv.Itoa(i), pad, time.Duration(600+i%600)*time.Second))
+			}
+			ids.Exec(ctx)
+			short.Exec(ctx)
+			for i := range a {
+				if a[i].Err() != nil {
+					refused++
+				}
+				if b[i].Err() != nil {
+					sessions++
+				}
+			}
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
+		held := 0
+		for from := 0; from < evictKnown+identityMore; from += 1000 {
+			p := s.identity.Pipeline()
+			var cmds []*redis.IntCmd
+			for i := from; i < min(from+1000, evictKnown+identityMore); i++ {
+				k := "id:" + DeviceID(i)
+				if i >= evictKnown {
+					k = id(i - evictKnown)
+				}
+				cmds = append(cmds, p.Exists(ctx, k))
+			}
+			if _, err := p.Exec(ctx); err != nil {
+				return fmt.Errorf("%s: count identity records: %w", s.name, err)
+			}
+			for _, c := range cmds {
+				held += int(c.Val())
+			}
+		}
+		lost := max(0, evictKnown+identityMore-refused-held)
+		r.Row("Phase 2: identity records grow past the memory", []string{"set-up", "maxmemory-policy", "new identity records refused", "identity records silently gone", "session writes refused", "identity records held"},
+			s.name, s.policy, itoa(refused), itoa(lost), itoa(sessions), itoa(held))
+	}
 	return nil
 }
 

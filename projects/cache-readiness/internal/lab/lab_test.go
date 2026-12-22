@@ -122,8 +122,8 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 
 	t.Run("a healthy cluster has no failing check", func(t *testing.T) {
 		for id, f := range review(t, l, ctx) {
-			if f.Verdict == checks.Fail || f.Verdict == checks.Warn {
-				t.Errorf("false positive %s: %s %v", id, f.Summary, f.Evidence)
+			if f.Verdict == checks.Fail || f.Verdict == checks.Warn || f.Incomplete {
+				t.Errorf("false positive %s: %s %v %v", id, f.Summary, f.Evidence, f.Unchecked)
 			}
 		}
 	})
@@ -217,6 +217,26 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 		}
 	})
 
+	t.Run("a frozen primary is not Ready", func(t *testing.T) {
+		var got checks.Report
+		l.OnFrozen = func(ctx context.Context, _ *lab.Run) (string, error) {
+			got = checks.Review(checks.Input{Snap: collect(t, l, ctx, "cachecheck", l.Cluster.ReadPass), Now: time.Now()})
+			return got.Overall, nil
+		}
+		act(t, l, ctx, "freeze")
+		if f := verdicts(got)["FO1"]; got.Overall != checks.NotReady || !strings.Contains(f.Summary, "did not answer") {
+			t.Fatalf("%s, FO1 = %s %s %v", got.Overall, f.Verdict, f.Summary, f.Evidence)
+		}
+		for _, id := range []string{"FO3", "MEM1", "MEM3", "MEM4", "CPU1", "SK1", "SK2", "SL1"} {
+			if f := verdicts(got)[id]; f.Verdict == checks.Pass {
+				t.Errorf("%s passed with a shard unread: %s", id, f.Summary)
+			}
+		}
+		if ok, why := l.Cluster.Healthy(ctx); !ok {
+			t.Fatalf("not healthy after the freeze: %v", why)
+		}
+	})
+
 	t.Run("a dead replica fails FO1", func(t *testing.T) {
 		l.Cluster.Kill(7304)
 		if f := review(t, l, ctx)["FO1"]; f.Verdict != checks.Fail {
@@ -247,6 +267,17 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 
 	t.Run("proof: a primary dies", func(t *testing.T) {
 		r := act(t, l, ctx, "failover")
+		for _, round := range []string{"A", "B"} {
+			// "1.0 s" style never appears under 10 s, so the figure is in ms.
+			if after := number(t, cell(t, r, "Measured", round, "PFAIL")); after < 2000 {
+				t.Errorf("round %s was suspected after %v ms, before the node timeout", round, after)
+			}
+		}
+		for _, e := range r.Events {
+			if strings.Contains(e.Text, "suspects") || strings.Contains(e.Text, "heard from") || strings.Contains(e.Text, "not valid") {
+				t.Log(e.Text)
+			}
+		}
 		if lost := number(t, cell(t, r, "Measured", "A", "of them lost")); lost == 0 {
 			t.Error("the broken link must lose acknowledged writes without WAIT")
 		}
@@ -260,10 +291,22 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 
 	t.Run("proof: eviction policies", func(t *testing.T) {
 		r := act(t, l, ctx, "eviction")
-		if number(t, cell(t, r, "Same", "allkeys-lru", "wrongly treated as new")) == 0 {
+		for _, tb := range r.Tables {
+			t.Log(tb.Title, tb.Rows)
+		}
+		if number(t, cell(t, r, "Phase 2", "split", "session writes refused")) != 0 || number(t, cell(t, r, "Phase 2", "split", "identity records silently gone")) != 0 {
+			t.Error("the split set-up should keep sessions and never drop an identity record")
+		}
+		if number(t, cell(t, r, "Phase 2", "volatile-lru", "session writes refused")) == 0 || number(t, cell(t, r, "Phase 2", "allkeys-lru", "identity records silently gone")) == 0 {
+			t.Error("phase 2 should show volatile refusing writes and allkeys forgetting")
+		}
+		if number(t, cell(t, r, "Phase 1", "volatile-lru", "wrongly treated as new")) != 0 {
+			t.Error("volatile-lru should lose no device while the records fit")
+		}
+		if number(t, cell(t, r, "Phase 1", "allkeys-lru", "wrongly treated as new")) == 0 {
 			t.Error("allkeys-lru should forget devices")
 		}
-		if number(t, cell(t, r, "Same", "split", "wrongly treated as new")) != 0 || number(t, cell(t, r, "Same", "split", "failed writes")) != 0 {
+		if number(t, cell(t, r, "Phase 1", "split", "wrongly treated as new")) != 0 || number(t, cell(t, r, "Phase 1", "split", "failed writes")) != 0 {
 			t.Error("the split set-up should keep devices and writes")
 		}
 	})
