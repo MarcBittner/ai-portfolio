@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bathroom sensor pipeline</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#17232b;background:#f4f6f7}
+main{max-width:1150px;margin:0 auto;padding:14px}
+h1{font-size:1.35rem;margin:0 0 4px}h2{font-size:1.02rem;margin:0 0 8px}
+p{margin:4px 0}
+section{background:#fff;border:1px solid #dde3e6;border-radius:8px;padding:12px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:7px 11px;border:1px solid #1d5f74;border-radius:6px;background:#fff;color:#1d5f74;cursor:pointer;max-width:100%}
+button.main{background:#1d5f74;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.chain{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.stage{border:1px solid #dde3e6;border-radius:6px;padding:8px}
+.stage b{display:block;font-size:1.5rem}
+.bad{border-color:#c0392b;background:#fdecea}
+.scroll{overflow-x:auto;max-height:340px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eef1f2;vertical-align:top}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;background:#e8eef0;font-size:.82rem;white-space:nowrap}
+.tag.red{background:#f8d0cb}.tag.green{background:#d4efdc}.tag.amber{background:#fbebc0}
+.incident{border-left:4px solid #c0392b;padding:6px 10px;margin-bottom:8px;background:#fdf6f5}
+.incident.done{border-color:#4a9a62;background:#f3f9f4}
+pre{background:#f4f6f7;padding:8px;overflow:auto;max-width:100%;font-size:.8rem}
+img{image-rendering:pixelated;width:96px;height:96px}
+.muted{color:#5b6b73}
+</style>
+</head>
+<body>
+<main>
+<h1>Smart toilet seat scans, from the bathroom to the care team</h1>
+<p>24 seats in three senior living communities. Each scan has to reach the warehouse once and raise the right care alert,
+even on Wi-Fi you do not control. All data is invented.</p>
+<section>
+<div class="row">
+<button class="main" data-post="/api/run?minutes=60">Run 1 hour</button>
+<button data-post="/api/run?minutes=15">Run 15 minutes</button>
+<button id="wifi"></button>
+<button id="ehr"></button>
+<button data-post="/api/release">Release firmware 2.5.0</button>
+<button data-post="/api/replay">Replay dead letters</button>
+<button data-post="/api/reset">Reset</button>
+</div>
+<p><b id="clock"></b> &middot; <span id="release"></span></p>
+<p class="muted" id="slo"></p>
+</section>
+<section><h2>The chain</h2><div class="chain" id="chain"></div></section>
+<section><h2>On-call</h2><div id="incidents"></div></section>
+<section><h2>Care alerts</h2><div class="scroll"><table><thead><tr><th>Resident</th><th>Signal</th><th>Raised</th>
+<th>Care record</th><th></th></tr></thead><tbody id="alerts"></tbody></table></div></section>
+<section id="tracebox" hidden><h2 id="tracetitle"></h2><div id="trace"></div></section>
+<section><h2>Fleet</h2><div class="scroll"><table><thead><tr><th>Seat</th><th>Community</th><th>Status</th>
+<th>Scans held</th><th>Firmware</th><th>Last heard</th></tr></thead><tbody id="devices"></tbody></table></div></section>
+<section><h2>Event log</h2><div class="scroll"><table><tbody id="log"></tbody></table></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let busy = false;
+
+function render(s) {
+  $('clock').textContent = 'Simulated time: ' + s.clock;
+  $('release').textContent = s.release;
+  const o = s.slo;
+  $('slo').textContent = `Seats reporting ${o.seats_reporting}/${o.seats} · upload success ${o.upload_success_pct}% · slowest scan-to-alert ${o.worst_scan_to_alert_min} min`;
+  $('wifi').textContent = s.wifi_down ? 'Restore Wi-Fi at Harbor House' : 'Cut Wi-Fi at Harbor House';
+  $('wifi').dataset.post = '/api/wifi?down=' + !s.wifi_down;
+  $('ehr').textContent = s.ehr_broken ? 'Fix the care-record API' : 'Break the care-record API';
+  $('ehr').dataset.post = '/api/ehr?broken=' + !s.ehr_broken;
+  const warn = ['Held on seats', 'Uploads rejected', 'Dead letters'];
+  $('chain').innerHTML = s.chain.map(c => `<div class="stage ${warn.includes(c.stage) && c.value ? 'bad' : ''}">${esc(c.stage)}<b>${c.value}</b></div>`).join('');
+  $('incidents').innerHTML = s.incidents.length ? s.incidents.map(i => `<div class="incident ${i.resolved ? 'done' : ''}">
+    <b>${esc(i.severity)} ${esc(i.title)}</b><p class="muted">Opened ${i.opened}${i.resolved ? ' · resolved ' + i.resolved : ''}${i.acked ? ' · acknowledged' : ''}</p>
+    <p>Runbook: ${esc(i.runbook)}</p>${!i.resolved && !i.acked ? `<button data-post="/api/incidents/${i.id}/ack">Acknowledge incident</button>` : ''}</div>`).join('')
+    : '<p class="muted">Nothing is paging.</p>';
+  const tone = {delivered: 'green', pending: 'amber', dead: 'red'};
+  $('alerts').innerHTML = s.alerts.map(a => `<tr><td>${esc(a.community)} ${a.room}</td>
+    <td><b>${esc(a.label)}</b><br><span class="muted">${esc(a.evidence)}</span></td><td>${a.raised}</td>
+    <td><span class="tag ${tone[a.status]}">${a.status === 'dead' ? 'dead letter' : a.status}</span><br><span class="muted">${a.attempts} attempt(s)</span></td>
+    <td><div class="row"><button data-trace="${a.id}">Trace</button>${a.acked ? '<span class="tag">acknowledged</span>' : `<button data-post="/api/alerts/${a.id}/ack">Acknowledge</button>`}</div></td></tr>`).join('')
+    || '<tr><td colspan="5" class="muted">No alerts yet. Press Run 1 hour.</td></tr>';
+  $('devices').innerHTML = s.devices.map(d => `<tr><td>${d.id}</td><td>${esc(d.community)}</td>
+    <td><span class="tag ${d.online ? 'green' : 'red'}">${d.online ? 'online' : 'offline'}</span></td><td>${d.held}</td><td>${d.firmware}</td><td>${d.last_seen}</td></tr>`).join('');
+  $('log').innerHTML = s.log.map(l => `<tr><td>${l.minute}</td><td><span class="tag">${esc(l.stage)}</span></td><td>${esc(l.message)}</td></tr>`).join('');
+}
+
+async function showTrace(id) {
+  const t = await (await fetch(`/api/alerts/${id}/trace`)).json();
+  $('tracebox').hidden = false;
+  $('tracetitle').textContent = 'Trace of alert ' + id + (t.scan_id ? ' from scan ' + t.scan_id : '');
+  $('trace').innerHTML = (t.image ? `<img src="${t.image}" alt="synthetic scan image">` : '')
+    + '<div class="scroll"><table><tbody>' + t.steps.map(s => `<tr><td>${s.minute}</td><td><span class="tag">${esc(s.stage)}</span></td><td>${esc(s.message)}</td></tr>`).join('')
+    + '</tbody></table></div><p>Message sent to the care record (FHIR Observation):</p><pre>' + esc(JSON.stringify(t.message, null, 2)) + '</pre>';
+  $('tracebox').scrollIntoView({behavior: 'smooth'});
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.trace) return showTrace(b.dataset.trace);
+  if (!b.dataset.post || busy) return;
+  busy = true; b.disabled = true;
+  try {
+    if (b.dataset.post === '/api/reset') $('tracebox').hidden = true;
+    render(await (await fetch(b.dataset.post, {method: 'POST'})).json());
+  } finally { busy = false; b.disabled = false; }
+});
+fetch('/api/state').then(r => r.json()).then(render);
+</script>
+</body>
+</html>
