@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI tool lesson studio</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:1.5rem;color:#17202a}
+h1{margin:.2rem 0}h2{margin-top:2rem;font-size:1.15rem}
+.case{border:1px solid #d5d8dc;border-radius:8px;padding:.8rem;margin:.8rem 0}
+textarea,input[type=text],select{width:100%;box-sizing:border-box;font:inherit;padding:.4rem;border:1px solid #bbb;border-radius:6px}
+button{font:inherit;padding:.4rem .9rem;border-radius:6px;border:1px solid #1f618d;background:#1f618d;color:#fff;cursor:pointer;margin:.3rem .3rem .3rem 0}
+button.alt{background:#fff;color:#1f618d}
+pre{white-space:pre-wrap;background:#f4f6f7;padding:.8rem;border-radius:8px}
+.ok{color:#196f3d}.no{color:#a93226}.muted{color:#5f6a6a;font-size:.9rem}
+</style></head><body>
+<h1>AI tool lesson studio</h1>
+<p>Try an AI tool on real-shaped work, then teach only what the test showed: a practical lesson, a newsletter item and a short video script, with the limits and the checking step included.</p>
+<h2>1. Pick a job people do at work</h2>
+<select id="wf" aria-label="Workflow"></select>
+<p class="muted" id="task"></p>
+<label>Tool under test <input type="text" id="tool" value="a small open model" maxlength="80"></label>
+<h2>2. Test it</h2>
+<p><button id="all">Load all sample outputs</button> <span class="muted">Samples are hand-written to show typical mistakes. Or run the live model, or paste what your own tool answered.</span></p>
+<div id="cases"></div>
+<h2>3. Score it and build the lesson</h2>
+<button id="build">Build lesson from these results</button>
+<p id="msg" class="no" role="status"></p>
+<div id="out"></div>
+<div id="draftbox" hidden>
+<h2>4. Edit the newsletter item, then check your claims</h2>
+<textarea id="draft" rows="8" aria-label="Newsletter draft"></textarea>
+<p><button id="hype" class="alt">Add a hype sentence</button> <button id="check">Check claims</button></p>
+<div id="claims"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let flows={},sources={};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);
+const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Request failed ('+r.status+')');return d}
+function show(){const wf=flows[$('wf').value];sources={};$('task').textContent='Instruction given to the tool: '+wf.task;$('cases').replaceChildren();$('out').replaceChildren();$('draftbox').hidden=true;$('msg').textContent='';
+for(const c of wf.cases){const box=el('div',null,'case');box.append(el('strong',c.label),el('p',c.input));
+const t=el('textarea');t.rows=3;t.id='o-'+c.id;t.setAttribute('aria-label','Output for '+c.label);t.placeholder="The tool's answer";
+const note=el('div','','muted');note.id='s-'+c.id;t.oninput=()=>{sources[c.id]='pasted by you';note.textContent='Source: pasted by you'};
+const set=(v,s)=>{t.value=v;sources[c.id]=s;note.textContent='Source: '+s};
+const sample=el('button','Load sample','alt');sample.onclick=()=>set(c.sample,'hand-written sample');sample.className='alt sample';
+const live=el('button','Run live model','alt');live.onclick=async()=>{live.disabled=true;note.textContent='Running...';try{const d=await api('/api/run',{workflow:$('wf').value,case_id:c.id});set(d.output,d.source)}catch(e){note.textContent=e.message}live.disabled=false};
+box.append(t,note,sample,live);$('cases').append(box)}}
+function payload(){const entries={};for(const c of flows[$('wf').value].cases){const v=$('o-'+c.id).value.trim();if(v)entries[c.id]={output:v,source:sources[c.id]||'pasted by you'}}
+return{workflow:$('wf').value,tool:$('tool').value,entries}}
+$('build').onclick=async()=>{$('msg').textContent='';try{const d=await api('/api/package',payload());const out=$('out');out.replaceChildren(el('p',d.scope));
+for(const r of d.results){const box=el('div',null,'case');box.append(el('strong',r.label));for(const c of r.checks)box.append(el('div',(c.ok?'PASS ':'FAIL ')+c.name+' ('+c.why+')',c.ok?'ok':'no'));out.append(box)}
+for(const[h,k]of[['Lesson','lesson'],['Newsletter item','newsletter'],['Video script (about 60 seconds)','video']])out.append(el('h2',h),el('pre',d[k]));
+$('draft').value=d.newsletter;$('claims').replaceChildren();$('draftbox').hidden=false}catch(e){$('msg').textContent=e.message}};
+$('hype').onclick=()=>{$('draft').value+='\nIt never makes mistakes and saves 5 hours a week.'};
+$('check').onclick=async()=>{try{const d=await api('/api/check-draft',{...payload(),draft:$('draft').value});const flagged=d.sentences.filter(s=>s.flags.length);
+$('claims').replaceChildren(el('p',flagged.length?flagged.length+' sentence(s) to fix before publishing:':'Nothing flagged. That is not the same as proven: read it against the test record.',flagged.length?'no':'ok'));
+for(const s of flagged){const box=el('div',null,'case');box.append(el('div',s.sentence));for(const f of s.flags)box.append(el('div',f,'no'));$('claims').append(box)}}catch(e){$('claims').replaceChildren(el('p',e.message,'no'))}};
+$('all').onclick=()=>document.querySelectorAll('button.sample').forEach(b=>b.click());
+api('/api/workflows').then(d=>{flows=d;for(const[k,v]of Object.entries(d)){const o=el('option',v.title);o.value=k;$('wf').append(o)}$('wf').onchange=show;show()});
+</script></body></html>
