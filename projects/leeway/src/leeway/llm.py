@@ -1,10 +1,12 @@
 """The one live model call: turn an expert's answer into a testable criterion. Capped and switchable."""
 import json
 import os
+import socket
 import threading
 import time
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, Field
 
@@ -12,6 +14,7 @@ PROVIDER = os.environ.get("LEEWAY_PROVIDER", "anthropic")
 MODEL = os.environ.get("LEEWAY_MODEL", "global.anthropic.claude-opus-5-6" if PROVIDER == "bedrock" else "claude-opus-5-6")
 PER_DAY = int(os.environ.get("LEEWAY_CALLS_PER_DAY", "60"))
 PER_HOUR = int(os.environ.get("LEEWAY_CALLS_PER_VISITOR_HOUR", "10"))
+CONNECT_LIMIT = 4.0
 
 SYSTEM = """You help turn an expert's explanation into one testable rule condition.
 Given two near-identical cases decided differently and the expert's explanation, propose exactly one yes/no fact about the case.
@@ -35,6 +38,29 @@ class Proposal(BaseModel):
 
 class Unavailable(RuntimeError):
     pass
+
+
+class Unreachable(Unavailable):
+    pass
+
+
+def _reach(url: str) -> None:
+    """One TCP connect before the call. In a thread because a name lookup has no timeout of its own."""
+    parts, done = urlsplit(url), threading.Event()
+    address = (parts.hostname, parts.port or (80 if parts.scheme == "http" else 443))
+
+    def connect():
+        try:
+            socket.create_connection(address, timeout=CONNECT_LIMIT).close()
+            done.set()
+        except OSError:
+            pass
+
+    worker = threading.Thread(target=connect, daemon=True)
+    worker.start()
+    worker.join(CONNECT_LIMIT)
+    if not done.is_set():
+        raise Unreachable("the model call failed (APIConnectionError)")
 
 
 class Budget:
@@ -62,6 +88,13 @@ class Budget:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.path.write_text(json.dumps(today))
 
+    def give_back(self, visitor: str) -> None:
+        with self.lock:
+            today = self._today()
+            today["calls"] = max(0, today["calls"] - 1)
+            self.visitors[visitor] = self.visitors.get(visitor, [])[:-1]
+            self.path.write_text(json.dumps(today))
+
     def state(self) -> dict:
         return {"used_today": self._today()["calls"], "per_day": PER_DAY, "per_visitor_hour": PER_HOUR}
 
@@ -78,7 +111,8 @@ def propose(prompt: str) -> tuple[Proposal, dict]:
         if PROVIDER == "anthropic":
             from langchain_anthropic import ChatAnthropic
 
-            chat = ChatAnthropic(model=MODEL, max_tokens=4000, default_request_timeout=45, max_retries=1, output_config={"effort": "low"})
+            chat = ChatAnthropic(model=MODEL, max_tokens=4000, default_request_timeout=45, max_retries=0, output_config={"effort": "low"})
+            _reach(chat.anthropic_api_url)
             res = chat.with_structured_output(Proposal, method="json_schema", include_raw=True).invoke([("system", SYSTEM), ("human", prompt)])
             usage = res["raw"].usage_metadata or {}
             if res["parsed"] is None:
@@ -95,7 +129,8 @@ def _cloud(prompt: str) -> tuple[Proposal, dict]:
     """Bedrock and Vertex through the Anthropic SDK. Untested: no cloud account was available."""
     import anthropic
 
-    client = anthropic.AnthropicBedrock(timeout=45) if PROVIDER == "bedrock" else anthropic.AnthropicVertex(timeout=45)
+    client = anthropic.AnthropicBedrock(timeout=45, max_retries=0) if PROVIDER == "bedrock" else anthropic.AnthropicVertex(timeout=45, max_retries=0)
+    _reach(str(client.base_url))
     schema = {**Proposal.model_json_schema(), "additionalProperties": False}
     msg = client.messages.create(model=MODEL, max_tokens=4000, system=SYSTEM, messages=[{"role": "user", "content": prompt}],
                                  output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}})

@@ -84,6 +84,8 @@ class Loop:
             proposal, meta = llm.propose(state["prompt"])
             return {"proposal": proposal.model_dump(), "source": {"live": True, **meta}}
         except llm.Unavailable as ex:
+            if isinstance(ex, llm.Unreachable):
+                self.budget.give_back(state["visitor"])
             kept = self.stored.get(f"{state['dataset']}|{state['type']}")
             if not kept:
                 raise
