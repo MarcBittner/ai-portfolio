@@ -24,7 +24,6 @@ Property managers send rent rolls in whatever shape their software exports: a sp
 - Python 3.11, FastAPI, Strawberry GraphQL at `/graphql`, SQLite in memory standing in for a production SQL database.
 - `normalize.py` holds the field rules, `pipeline.py` the load, `scale.py` the index comparison.
 - One table is shared by all visitors and resets on restart.
-- Known fault: after the index has been used once, the plan text under **Query without index** still names the index. The measured time is correct.
 - Tests: pytest covers parsing per feed, unit matching, re-runs, newest wins, reject reasons, GraphQL and the query plan.
 - Not included: file upload, sign-in, lasting storage.
 

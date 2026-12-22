@@ -42,7 +42,9 @@ def query(store: db.Store, indexed: bool, lo: int = 200_000, hi: int = 210_000) 
         else:
             store.conn.execute("DROP INDEX IF EXISTS idx_units_status_rent")
         store.conn.commit()
-        plan = [r["detail"] for r in store.conn.execute("EXPLAIN QUERY PLAN " + SQL, (lo, hi))]
+        # sqlite3 caches statements by text and never re-plans an EXPLAIN after CREATE/DROP INDEX.
+        explain = f"EXPLAIN QUERY PLAN /* indexed={indexed} */ {SQL}"
+        plan = [r["detail"] for r in store.conn.execute(explain, (lo, hi))]
         t = time.perf_counter()
         rows = [dict(r) for r in store.conn.execute(SQL, (lo, hi))]
         ms = (time.perf_counter() - t) * 1000

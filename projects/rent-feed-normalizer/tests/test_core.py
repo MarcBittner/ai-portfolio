@@ -72,3 +72,11 @@ def test_index_changes_the_plan(store):
     assert any("SCAN" in p for p in without["plan"])
     assert any("idx_units_status_rent" in p for p in with_ix["plan"])
     assert without["returned"] == with_ix["returned"]
+
+
+def test_plan_follows_the_index_after_it_has_been_used():
+    store = db.Store()
+    scale.seed(store, 5000)
+    for indexed in (False, True, False, True):
+        plan = " ".join(scale.query(store, indexed)["plan"])
+        assert ("idx_units_status_rent" in plan) is indexed, (indexed, plan)
