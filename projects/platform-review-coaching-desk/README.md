@@ -2,6 +2,8 @@
 
 A desk for the lead of a platform team behind a donation platform. The team changes cloud infrastructure, the deploy pipeline and the database that donations live in. The lead has to hold one standard across those changes, explain each call so the engineer can act on it, and spend the next quarter on what keeps breaking.
 
+Live demo: https://platform-review-coaching-desk-demo.tanglement.dev
+
 All data is made up. Nothing touches a real cloud or repository. The checks are rules in code; no model is called.
 
 ## Try this (about three minutes)

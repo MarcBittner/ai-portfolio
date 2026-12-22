@@ -5728,5 +5728,10 @@
     "name": "design-control-review-desk",
     "tag": "A software quality review desk for in-vitro diagnostic (IVD) and digital health releases. Before a release is approved, someone in quality has to show that every requirement reaches the architecture and a passing test on the release build, that risk controls exist and were verified, that third-party software (SOUP) and internal tools are accounted for, and that vulnerabilities and CAPAs are closed properly.",
     "url": "https://design-control-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-review-coaching-desk",
+    "tag": "A desk for the lead of a platform team behind a donation platform. The team changes cloud infrastructure, the deploy pipeline and the database that donations live in.",
+    "url": "https://platform-review-coaching-desk.demo.tanglement.ai"
   }
 ]
