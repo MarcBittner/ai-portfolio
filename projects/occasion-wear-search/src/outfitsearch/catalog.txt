@@ -1,0 +1,68 @@
+d01|dress|Tidewater Slip Dress|Isola|Marigold Market|189|coral|Bias-cut silk slip that moves in a sea breeze, made for vows on the sand.|beach,wedding,romantic,vacation
+d02|dress|Bougainvillea Tiered Maxi|Verano Studio|Harbor Row|245|pink|Floaty chiffon maxi with soft ruffles and a floral print, pretty at a seaside ceremony.|beach,wedding,romantic,vacation
+d03|dress|Cala Halter Gown|Isola|Isle Supply|320|apricot|Long halter gown in airy georgette with an open back, for a destination celebration by the water.|beach,wedding,romantic,formal
+d04|dress|Rosalind Lace Midi|Maren Vale|Harbor Row|285|blush|Delicate lace with flutter sleeves and a sweetheart neckline, soft and feminine for a garden reception.|wedding,romantic,garden
+d05|dress|Meadow Wrap Dress|Calla & Co|Marigold Market|128|sage|Printed viscose wrap with a tie waist, easy for brunch in the garden or a weekend away.|garden,brunch,romantic,casual
+d06|dress|Linen Shore Sundress|North Harbor|Isle Supply|98|white|Washed linen sundress with thin straps and pockets, for hot days by the ocean.|beach,vacation,casual
+d07|dress|Crochet Cover Maxi|Verano Studio|Isle Supply|140|cream|Open-knit maxi to throw over a swimsuit for the walk from pool to bar.|beach,vacation,casual,boho
+d08|dress|Column Crepe Gown|Quiet Form|Form Store|395|black|Severe floor-length crepe with a high neck and no decoration, built for black tie.|formal,minimalist,evening
+d09|dress|Satin Cowl Gown|Lune Atelier|Harbor Row|420|emerald|Liquid satin with a draped neckline and train, dressed up for a gala.|formal,evening,wedding
+d10|dress|Sequin Mini|Night Shift|Marigold Market|165|silver|All-over sequins and long sleeves, made to catch the light on a dance floor.|party,evening
+d11|dress|Velvet Party Slip|Night Shift|Marigold Market|118|burgundy|Short stretch velvet with lace trim for holiday drinks and late nights.|party,evening,date
+d12|dress|Little Knit Dress|Quiet Form|Form Store|210|black|Fine rib knit that skims the body, quiet enough for work and sharp enough for dinner.|work,minimalist,date
+d13|dress|Shirt Dress in Poplin|North Harbor|Harbor Row|145|navy|Crisp cotton with a belt and collar, polished for a day of meetings.|work,casual,classic
+d14|dress|Ponte Sheath|Calla & Co|Form Store|135|charcoal|Structured knee-length sheath that holds its shape from commute to presentation.|work,classic
+d15|dress|Broderie Picnic Dress|Calla & Co|Isle Supply|112|white|Eyelet cotton with puff sleeves, sweet for a picnic or a bridal shower.|garden,brunch,romantic
+d16|dress|Fringe Suede Mini|Dune Road|Marigold Market|230|tan|Faux suede with swinging fringe for a desert music weekend.|festival,boho
+d17|dress|Paisley Prairie Maxi|Dune Road|Marigold Market|158|rust|Loose tiered cotton in a vintage print with bell sleeves and a free-spirited feel.|boho,festival,casual
+d18|dress|Ruched Dinner Midi|Lune Atelier|Harbor Row|260|red|Fitted jersey with side ruching, for a table for two.|date,evening,party
+b01|blazer|Single-Button Wool Blazer|Quiet Form|Form Store|640|oat|Relaxed double-faced wool with hidden seams and no visible branding, understated luxury.|work,minimalist,classic
+b02|blazer|Oversized Tuxedo Jacket|Quiet Form|Form Store|690|black|Long fluid tailoring with satin lapel, pared back and expensive looking.|evening,minimalist,formal
+b03|blazer|Cashmere Blend Jacket|Maren Vale|Harbor Row|890|camel|Unlined cashmere blend with soft shoulders, the kind of piece that lasts decades.|work,minimalist,classic
+b04|blazer|Boxy Linen Blazer|North Harbor|Isle Supply|225|sand|Unstructured linen for warm offices and summer evenings.|work,vacation,minimalist,casual
+b05|blazer|Gold Button Blazer|Calla & Co|Marigold Market|175|navy|Nautical double breasted jacket with brass buttons and a nipped waist.|classic,work
+b06|blazer|Pink Power Blazer|Night Shift|Marigold Market|159|pink|Loud fuchsia with strong shoulders for when you want to be noticed.|party,work
+b07|blazer|Tweed Cropped Jacket|Lune Atelier|Harbor Row|380|cream|Textured boucle with frayed edges and jewel buttons.|classic,romantic,brunch
+b08|blazer|Pinstripe Waistcoat Blazer|Maren Vale|Form Store|455|grey|Sharp borrowed-from-the-boys stripes with a cinched back.|work,classic
+b09|blazer|Stretch Office Blazer|Calla & Co|Isle Supply|89|black|Machine washable everyday jacket for the desk.|work,casual
+t01|top|Silk Camisole|Quiet Form|Form Store|145|ivory|Plain washed silk with narrow straps, the base layer under tailoring.|minimalist,evening,date,work
+t02|top|Poet Blouse|Maren Vale|Harbor Row|195|white|Billowing sleeves and a tie neck with a dreamy old-world softness.|romantic,brunch
+t03|top|Organic Cotton Tee|North Harbor|Isle Supply|38|white|Heavyweight crew neck that goes with everything.|casual,minimalist
+t04|top|Cashmere Crew|Quiet Form|Form Store|295|grey|Fine gauge sweater with a clean neckline and nothing extra.|minimalist,work,classic,casual
+t05|top|Corset Bustier|Night Shift|Marigold Market|78|black|Boned cropped top for a night out.|party,date,evening
+t06|top|Striped Sailor Knit|Calla & Co|Isle Supply|85|navy|Breton stripes in soft cotton for weekends on the harbor.|casual,vacation,classic
+t07|top|Crochet Halter|Dune Road|Marigold Market|58|rust|Hand-knit look halter for sunny outdoor sets.|festival,boho,beach,vacation
+t08|top|Ruffle Organza Top|Lune Atelier|Harbor Row|170|blush|Sheer layers of frill that read sweet and dressed up.|romantic,party,date
+p01|trousers|Wide Leg Wool Trouser|Quiet Form|Form Store|340|charcoal|High rise with a single deep pleat and a long pooling line.|work,minimalist,classic
+p02|trousers|Linen Drawstring Pant|North Harbor|Isle Supply|92|sand|Loose breathable pant for heat and travel days.|vacation,beach,casual
+p03|trousers|Straight Leg Jean|North Harbor|Harbor Row|118|blue|Rigid mid-wash denim with a vintage cut.|casual,classic
+p04|trousers|Tailored Cigarette Pant|Calla & Co|Form Store|99|black|Slim ankle length with a pressed crease.|work,classic
+p05|trousers|Leather Look Trouser|Night Shift|Marigold Market|105|black|Glossy vegan leather for going out after dark.|party,date,evening
+p06|trousers|Satin Fluid Pant|Lune Atelier|Harbor Row|215|champagne|Drapey wide leg that dresses up like evening wear.|evening,formal,wedding
+s01|skirt|Bias Satin Midi Skirt|Maren Vale|Harbor Row|165|champagne|Slinky bias cut that works with a sweater by day and a camisole by night.|date,evening,minimalist,work
+s02|skirt|Floral Ruffle Skirt|Verano Studio|Marigold Market|95|pink|Swishy printed layers for sunny holidays.|romantic,vacation,garden,brunch
+s03|skirt|Pleated Office Skirt|Calla & Co|Form Store|88|navy|Knife pleats below the knee, tidy and professional.|work,classic
+s04|skirt|Denim Mini|Dune Road|Marigold Market|64|blue|Raw hem cut-off skirt for long days outside.|festival,casual
+h01|shoes|Strappy Flat Sandal|Isola|Isle Supply|110|gold|Metallic leather thongs that will not sink into sand.|beach,wedding,vacation,romantic
+h02|shoes|Block Heel Sandal|Verano Studio|Harbor Row|155|nude|Stable chunky heel that survives lawns and long ceremonies.|wedding,garden,formal
+h03|shoes|Satin Stiletto|Lune Atelier|Harbor Row|345|silver|Pointed high heel with a crystal ankle strap.|formal,evening,party
+h04|shoes|Square Toe Loafer|Quiet Form|Form Store|390|black|Polished calf leather with a low profile and no hardware.|work,minimalist,classic
+h05|shoes|Leather Slingback|Maren Vale|Harbor Row|275|black|Kitten heel with a pointed toe, smart from desk to dinner.|work,date,classic
+h06|shoes|White Court Sneaker|North Harbor|Isle Supply|95|white|Clean leather trainers for walking all day.|casual,minimalist
+h07|shoes|Western Ankle Boot|Dune Road|Marigold Market|198|tan|Stacked heel boot with stitched shaft for dusty fields.|festival,boho,casual
+h08|shoes|Raffia Wedge|Verano Studio|Isle Supply|125|natural|Woven espadrille platform for seaside strolls.|beach,vacation,brunch
+h09|shoes|Platform Heel|Night Shift|Marigold Market|89|red|Sky high patent platform.|party
+g01|bag|Raffia Clutch|Isola|Isle Supply|85|natural|Hand woven palm clutch with a shell clasp.|beach,vacation,wedding
+g02|bag|Pearl Minaudiere|Lune Atelier|Harbor Row|240|ivory|Tiny beaded evening case for lipstick and a phone.|formal,wedding,evening,romantic
+g03|bag|Structured Leather Tote|Quiet Form|Form Store|520|brown|Large smooth leather carryall that fits a laptop, no logo.|work,minimalist
+g04|bag|Chain Shoulder Bag|Maren Vale|Harbor Row|310|black|Small quilted bag on a gold chain.|date,evening,classic,party
+g05|bag|Fringed Crossbody|Dune Road|Marigold Market|78|tan|Hands-free suede style pouch with tassels.|festival,boho
+g06|bag|Canvas Market Tote|North Harbor|Isle Supply|42|natural|Sturdy roomy shopper for errands and towels.|casual,beach
+j01|jewelry|Shell Drop Earrings|Isola|Isle Supply|48|gold|Little cowrie and pearl drops with a holiday feel.|beach,vacation,romantic
+j02|jewelry|Pearl Strand|Maren Vale|Harbor Row|180|ivory|Freshwater pearls on a short classic necklace.|wedding,formal,classic,romantic
+j03|jewelry|Sculpted Hoop|Quiet Form|Form Store|130|silver|One smooth solid curve of recycled metal.|minimalist,work,date
+j04|jewelry|Turquoise Stack Rings|Dune Road|Marigold Market|36|silver|Set of stone rings with a desert mood.|festival,boho
+o01|outerwear|Long Wool Coat|Quiet Form|Form Store|680|camel|Robe coat with a tie belt that goes over everything.|work,minimalist,classic
+o02|outerwear|Trench Coat|North Harbor|Harbor Row|260|beige|Water resistant cotton with storm flaps for rainy commutes.|work,classic,casual
+o03|outerwear|Sheer Evening Wrap|Lune Atelier|Harbor Row|95|champagne|Light organza stole for bare shoulders after sunset.|wedding,formal,evening,romantic
+o04|outerwear|Suede Fringe Jacket|Dune Road|Marigold Market|248|tan|Western jacket with long fringe for cool desert nights.|festival,boho

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop by description: hybrid fashion search</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Describe the look. Get pieces you can buy.</h1>
+  <p>Keyword and meaning search, ranked for the shopper, with a relevance gate on every ranking change. Invented brands, stores and shoppers.</p>
+</header>
+<main>
+  <form id="ask">
+    <input id="query" aria-label="Describe what you want" value="a romantic dress for a beach wedding in Ibiza" maxlength="200">
+    <button type="submit">Search</button>
+  </form>
+  <div class="chips" id="examples">
+    <button type="button">a romantic dress for a beach wedding in Ibiza</button>
+    <button type="button">quiet luxury blazer under $700</button>
+    <button type="button">shoes I can walk on sand in for a wedding</button>
+  </div>
+  <section class="panel controls">
+    <label>Shopper<select id="shopper"></select></label>
+    <label>Meaning vs keyword <output></output><input type="range" id="meaning" min="0" max="1" step="0.05" value="0.6"></label>
+    <label>Shopper taste <output></output><input type="range" id="taste" min="0" max="1" step="0.05" value="0.25"></label>
+    <label>Brand variety <output></output><input type="range" id="diversity" min="0" max="1" step="0.05" value="0.2"></label>
+    <label>Store boost <output></output><input type="range" id="boost" min="0" max="1" step="0.05" value="0"></label>
+    <label>Boosted store<select id="boost_store"></select></label>
+  </section>
+  <div class="actions">
+    <button type="button" id="evaluate">Check relevance</button>
+    <span>Runs 20 labelled queries with your ranking settings.</span>
+  </div>
+  <section class="panel" id="report" hidden></section>
+  <p id="history" class="muted"></p>
+  <div class="chips" id="intent"></div>
+  <section class="grid" id="results" aria-live="polite"></section>
+  <form id="refine" class="panel">
+    <label>Refine, as you would tell a stylist<input id="followup" maxlength="100" placeholder="cheaper, no heels, more flowy, in black"></label>
+    <button type="submit">Refine</button>
+    <button type="button" id="reset">Start over</button>
+  </form>
+  <section class="panel" id="stylist">
+    <h2>Stylist note</h2>
+    <button type="button" id="write">Write a stylist note</button>
+    <p id="note"></p>
+    <p id="source" class="muted"></p>
+  </section>
+  <section id="lookbox">
+    <h2>Complete the look</h2>
+    <div class="grid" id="look"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
