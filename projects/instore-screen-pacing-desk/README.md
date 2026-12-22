@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://instore-screen-pacing-desk-demo.tanglement.dev
+Live: https://instore-screen-pacing-desk.demo.tanglement.ai
 
 ![pacing table, avails grid and vendor loop](docs/screenshot.png)
 
