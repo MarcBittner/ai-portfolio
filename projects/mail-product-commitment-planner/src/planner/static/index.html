@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can we keep what we promised this quarter?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f8;color:#1c2230}
+main{max-width:1160px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 8px}
+p{margin:4px 0;color:#4a5266}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.stat{background:#fff;border:1px solid #dde0e8;border-radius:8px;padding:8px 16px;min-width:140px}
+.stat b{display:block;font-size:24px}.stat.bad b{color:#b3261e}
+.wrap{overflow-x:auto;background:#fff;border:1px solid #dde0e8;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eceef3;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#6a7185}
+select,button{font:inherit;max-width:100%}
+button{cursor:pointer;border:1px solid #b9bfcd;background:#fff;border-radius:6px;padding:3px 10px;white-space:nowrap}
+button:disabled{opacity:.4;cursor:default}
+button.main{background:#2846c8;border-color:#2846c8;color:#fff;padding:7px 14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tag{border-radius:10px;padding:1px 8px;font-size:12px;white-space:nowrap;background:#e3f3e6;color:#1d6b33}
+.tag.Late,.tag.Blocked{background:#fbe4e2;color:#9a1f18}.tag.Next{background:#eceef3;color:#4a5266}
+.why{color:#9a1f18;font-size:13px}.sub{color:#6a7185;font-size:12px}
+label.check{display:block;font-size:13px;white-space:nowrap}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #dde0e8;border-radius:8px;padding:12px;font:13px/1.5 ui-monospace,monospace}
+td.title{min-width:220px}td.problems{min-width:240px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can we keep what we promised this quarter?</h1>
+<p>One plan for an open source mail product: desktop, mobile, hosted services, AI features and internal IT. It checks each commitment against team capacity, dependencies, ownership and AI release checks. All data is invented.</p>
+<div class="actions"><button class="main" id="write">Write leadership update</button><button id="reset">Reset sample data</button></div>
+<div class="stats" id="stats"></div>
+<pre id="update" hidden></pre>
+<h2>Commitments, in priority order for each team</h2>
+<div class="wrap"><table><thead><tr><th>Commitment</th><th>Due / finish (week)</th><th>Status and why</th><th>Owner</th><th>Support owner</th><th>Plan</th></tr></thead><tbody id="items"></tbody></table></div>
+<h2>Team capacity, 13 weeks</h2>
+<div class="wrap"><table><thead><tr><th>Team</th><th>Engineers</th><th>Time for unplanned work</th><th>Person-weeks planned / available</th></tr></thead><tbody id="teams"></tbody></table></div>
+</main>
+<script>
+let plan, people, checks, result;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const find = id => plan.items.find(i => i.id === id);
+
+async function load() {
+  const data = await (await fetch("/api/sample")).json();
+  ({plan, people, checks} = data);
+  $("update").hidden = true;
+  await refresh();
+}
+
+async function refresh() {
+  const res = await fetch("/api/evaluate", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(plan)});
+  result = await res.json();
+  render();
+}
+
+function picker(id, field, value) {
+  const opts = ["", ...people].map(p => `<option value="${p}" ${p === value ? "selected" : ""}>${p || "nobody"}</option>`).join("");
+  const what = field === "owner" ? "Owner" : "Support owner";
+  return `<select data-id="${id}" data-field="${field}" aria-label="${what} of ${esc(find(id).title)}">${opts}</select>`;
+}
+
+function render() {
+  const t = result.totals;
+  $("stats").innerHTML = [["Late", t.late], ["Blocked", t.blocked], ["Missing an owner or support", t.unowned], ["AI not ready to ship", t.ai_not_ready]]
+    .map(([label, n]) => `<div class="stat ${n ? "bad" : ""}"><b>${n}</b>${label}</div>`).join("");
+  const names = Object.fromEntries(result.teams.map(x => [x.id, x.name]));
+  const order = result.teams.flatMap(x => result.items.filter(i => i.team === x.id));
+  $("items").innerHTML = order.map(i => `<tr>
+    <td class="title"><b>${esc(i.title)}</b><div class="sub">${esc(names[i.team])} · ${esc(i.kind)} · ${i.effort} person-weeks</div>
+      ${Object.entries(i.checks || {}).map(([c, ok]) => `<label class="check"><input type="checkbox" data-id="${i.id}" data-check="${c}" ${ok ? "checked" : ""}> ${esc(checks[c])}</label>`).join("")}</td>
+    <td>${i.due} / ${i.finish ?? "-"}</td>
+    <td class="problems"><span class="tag ${i.status.split(" ")[0]}">${i.status}</span>${i.problems.map(p => `<div class="why">${esc(p)}</div>`).join("")}</td>
+    <td>${picker(i.id, "owner", i.owner)}</td>
+    <td>${picker(i.id, "support", i.support)}</td>
+    <td><button data-up="${i.id}" ${order.find(o => o.team === i.team) === i ? "disabled" : ""}>Move up</button> <button data-defer="${i.id}">${i.deferred ? "Bring back" : "Move to next quarter"}</button></td>
+  </tr>`).join("");
+  $("teams").innerHTML = result.teams.map(x => `<tr><td>${esc(x.name)}</td><td>${x.engineers}</td>
+    <td><select data-team="${x.id}" aria-label="Unplanned work share for ${esc(x.name)}">${[...new Set([10, 20, 25, 30, 35, 40, 50, 60, x.unplanned])].sort((a, b) => a - b).map(n => `<option value="${n}" ${n === x.unplanned ? "selected" : ""}>${n}%</option>`).join("")}</select>
+      <div class="sub">last quarter: ${x.last_unplanned}%</div>${x.optimistic ? '<div class="why">Assumes less than last quarter had</div>' : ""}</td>
+    <td>${x.planned} / ${x.available} ${x.over ? '<span class="tag Late">Over capacity</span>' : ""}</td></tr>`).join("");
+  $("update").textContent = result.update;
+}
+
+document.addEventListener("click", e => {
+  const {up, defer} = e.target.dataset;
+  if (e.target.id === "reset") return load();
+  if (e.target.id === "write") { $("update").hidden = false; return; }
+  if (up) {
+    const at = plan.items.findIndex(i => i.id === up);
+    for (let j = at - 1; j >= 0; j--) {
+      if (plan.items[j].team === plan.items[at].team) {
+        [plan.items[j], plan.items[at]] = [plan.items[at], plan.items[j]];
+        return refresh();
+      }
+    }
+  }
+  if (defer) { find(defer).deferred = !find(defer).deferred; refresh(); }
+});
+
+document.addEventListener("change", e => {
+  const d = e.target.dataset;
+  if (d.field) find(d.id)[d.field] = e.target.value;
+  else if (d.check) find(d.id).checks[d.check] = e.target.checked;
+  else if (d.team) plan.teams.find(t => t.id === d.team).unplanned = Number(e.target.value);
+  else return;
+  refresh();
+});
+
+load();
+</script>
+</body>
+</html>
