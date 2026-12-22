@@ -13,7 +13,7 @@ A team building unmanned vehicles has to know whether a firmware change is safe 
 1. Leave **Acting as** on **Firmware engineer**, set **Change** to **Faster throttle response** and press **Run CI**. The run is blocked: motor current peaks above the 46 A limit.
 2. Set **Change** to **main (no change)** and press **Run CI**. Every check passes. Under **Build**, the three targets say **reused**.
 3. Press **Approve release**. It is refused, because a firmware engineer may not approve.
-4. Set **Acting as** to **Overseas contractor** and press **Download motor_ctrl (controlled)**. It is refused as export-controlled.
+4. Set **Acting as** to **Overseas contractor (not a U.S. person)** and press **Download motor_ctrl (controlled)**. It is refused as export-controlled.
 5. Set **Acting as** to **Test engineer** and press **Approve release**. A signed release manifest appears, and the **Audit log** shows each attempt.
 
 ## Why it is built this way
