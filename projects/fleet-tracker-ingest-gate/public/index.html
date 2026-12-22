@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet tracker ingest and design gate</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f4f6;color:#17202a}
+  header{background:#17202a;color:#fff;padding:14px 20px;border-bottom:4px solid #f5a623}
+  h1{margin:0;font-size:19px} header p{margin:4px 0 0;color:#cbd2d9}
+  main{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:14px}
+  section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;min-width:0}
+  h2{margin:0 0 8px;font-size:16px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button,select,textarea{font:inherit;max-width:100%}
+  button{padding:7px 12px;border-radius:6px;border:1px solid #9aa5b1;background:#fff;cursor:pointer}
+  button.primary{background:#f5a623;border-color:#d68d0f;font-weight:600}
+  select{padding:6px}
+  textarea{width:100%;height:220px;font:12px/1.4 ui-monospace,monospace}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+  .tile{flex:1 1 130px;border:1px solid #dde1e6;border-radius:6px;padding:8px}
+  .tile b{display:block;font-size:20px} .tile span{color:#52606d;font-size:12px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff2;white-space:nowrap}
+  td.wrap{white-space:normal;min-width:240px}
+  .verdict{font-size:18px;font-weight:700;padding:10px;border-radius:6px;margin:10px 0}
+  .blocked{background:#fde8e8;color:#9b1c1c} .approved{background:#def7ec;color:#03543f}
+  .bad{color:#9b1c1c;font-weight:600} .muted{color:#52606d}
+</style>
+</head>
+<body>
+<header>
+  <h1>Will this change break trackers already in the field?</h1>
+  <p>Equipment telematics: Node.js, RabbitMQ and PostgreSQL. Design review by replay, then failure drills on the live pipeline. Invented fleet and data.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Design review: proposed tracker event contract</h2>
+    <div class="row">
+      <label for="proposal">Proposal</label>
+      <select id="proposal"></select>
+      <button class="primary" id="run">Run review</button>
+    </div>
+    <details><summary>Edit the proposed contract (JSON)</summary><textarea id="contract" spellcheck="false" aria-label="Proposed contract"></textarea></details>
+    <div id="review"></div>
+  </section>
+  <section>
+    <h2>2. Live ingest and failure drills</h2>
+    <div class="row">
+      <button class="primary" data-post="/api/traffic">Send field traffic</button>
+      <button data-post="/api/outage">Cut database writes for 6 seconds</button>
+      <button data-post="/api/replay">Replay dead letters</button>
+      <button data-post="/api/reset">Reset demo</button>
+    </div>
+    <p id="status" class="muted" role="status"></p>
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section>
+    <h2>Dead-letter queue</h2>
+    <div class="scroll"><table><thead><tr><th>Event</th><th>Machine</th><th>Attempts</th><th>Kind</th><th>Reason</th></tr></thead><tbody id="dead"></tbody></table></div>
+  </section>
+  <section>
+    <h2>Equipment, last known position</h2>
+    <div class="scroll"><table><thead><tr><th>Machine</th><th>Type</th><th>Site</th><th>Position</th><th>Engine hours</th><th>Firmware</th><th>Last reading</th></tr></thead><tbody id="fleet"></tbody></table></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const post = (url, body) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body || {}) });
+let proposals = [];
+
+function pick() {
+  const p = proposals.find((x) => x.id === $("proposal").value);
+  $("contract").value = JSON.stringify(p.contract, null, 2);
+  $("review").innerHTML = "";
+}
+
+async function runReview() {
+  let contract;
+  try { contract = JSON.parse($("contract").value); }
+  catch { $("review").innerHTML = '<p class="bad">The contract is not valid JSON.</p>'; return; }
+  const res = await post("/api/review", { contract });
+  const r = await res.json();
+  if (!res.ok) { $("review").innerHTML = `<p class="bad">${esc(r.error)}</p>`; return; }
+  const head = r.verdict === "blocked"
+    ? (r.trackersAffected ? `Blocked: ${r.trackersAffected} of ${r.trackersTotal} trackers in the field would be rejected` : "Blocked: stored data would no longer be readable")
+    : `Approved: all ${r.trackersTotal} trackers in the field keep working`;
+  $("review").innerHTML = `<div class="verdict ${r.verdict}">${head}</div>
+    <div class="scroll"><table><thead><tr><th>Standard</th><th>Result</th><th>Evidence</th></tr></thead><tbody>${r.standards.map((s) =>
+      `<tr><td class="wrap">${esc(s.rule)}</td><td class="${s.passed ? "" : "bad"}">${s.passed ? "Pass" : "Fail"}</td><td class="wrap">${esc(s.detail)}</td></tr>`).join("")}</tbody></table></div>
+    ${r.byFirmware.length ? `<div class="scroll"><table><thead><tr><th>Firmware</th><th>Trackers</th><th>Messages rejected</th><th>Why</th></tr></thead><tbody>${r.byFirmware.map((f) =>
+      `<tr><td>${esc(f.firmware)}</td><td>${f.trackers}</td><td>${f.rejected}</td><td class="wrap">${esc(f.reason)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    <ul>${r.advice.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>`;
+}
+
+async function refresh() {
+  const s = await (await fetch("/api/state")).json();
+  const c = s.counts;
+  const replay = document.querySelector('[data-post="/api/replay"]');
+  if (s.outageMs) replay.disabled = true;
+  else if (!document.querySelector('[data-post="/api/reset"]').disabled) replay.disabled = false;
+  const tiles = [
+    [c.stored, "readings stored"], [c.duplicate, "resends ignored"], [c.late, "late, kept in history only"], [c.retried, "retries"],
+    [s.inFlight, "waiting in queue"], [s.deadLetters.length, "dead letters"], [s.slo.p95 + " ms", "ingest lag, 95th percentile"],
+    [(s.slo.success * 100).toFixed(1) + "%", `stored within ${s.slo.lagMs / 1000} s (target ${s.slo.target * 100}%)`],
+    [Math.round(s.slo.budgetUsed * 100) + "%", "of error budget used"],
+  ];
+  $("tiles").innerHTML = tiles.map(([v, l]) => `<div class="tile"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  $("status").textContent = s.outageMs ? `Database writes are failing for ${Math.ceil(s.outageMs / 1000)} more seconds. Events retry, then move to the dead-letter queue.` : "Database healthy.";
+  $("dead").innerHTML = s.deadLetters.map((d) => {
+    let m = {}; try { m = JSON.parse(d.body); } catch {}
+    return `<tr><td>${esc(m.event_id)}</td><td>${esc(m.equipment_id)}</td><td>${d.attempts}</td><td>${d.poison ? "Bad data" : "Can replay"}</td><td class="wrap">${esc(d.reason)}</td></tr>`;
+  }).join("") || '<tr><td colspan="5" class="muted">Empty</td></tr>';
+  $("fleet").innerHTML = s.fleet.map((u) =>
+    `<tr><td>${u.equipment}</td><td>${esc(u.name)}</td><td>${esc(u.site)}</td><td>${u.lat?.toFixed(4) ?? ""}, ${u.lon?.toFixed(4) ?? ""}</td><td>${u.engine_hours ?? ""}</td><td>${esc(u.firmware)}</td><td>${u.recorded_at ? new Date(u.recorded_at).toLocaleTimeString() : ""}</td></tr>`).join("");
+}
+
+document.querySelectorAll("[data-post]").forEach((b) => b.addEventListener("click", async () => {
+  const buttons = [...document.querySelectorAll("[data-post]")];
+  buttons.forEach((x) => (x.disabled = true));
+  try { await post(b.dataset.post); await refresh(); }
+  finally { buttons.forEach((x) => (x.disabled = false)); await refresh(); }
+}));
+$("proposal").addEventListener("change", pick);
+$("run").addEventListener("click", runReview);
+fetch("/api/contracts").then((r) => r.json()).then((d) => {
+  proposals = d.proposals;
+  $("proposal").innerHTML = proposals.map((p) => `<option value="${p.id}">${esc(p.label)}</option>`).join("");
+  pick();
+});
+refresh();
+setInterval(() => refresh().catch(() => {}), 1000);
+</script>
+</body>
+</html>
