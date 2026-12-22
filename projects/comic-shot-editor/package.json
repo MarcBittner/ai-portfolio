@@ -1,0 +1,27 @@
+{
+  "name": "comic-shot-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Compose a web comic shot by shot without drawing, save it safely with revisions, and publish it to a phone friendly reader.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "better-sqlite3": "11.10.0",
+    "next": "15.5.31",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "@types/node": "22.19.1",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3",
+    "vitest": "2.1.8"
+  }
+}
