@@ -1,0 +1,8 @@
+{
+  "name": "deposit-replay-gate-infra",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": { "test": "node --test stack.test.ts" },
+  "dependencies": { "aws-cdk-lib": "2.173.4", "constructs": "10.4.2" }
+}

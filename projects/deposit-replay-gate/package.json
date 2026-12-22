@@ -1,0 +1,24 @@
+{
+  "name": "deposit-replay-gate",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build:web": "node build.mjs",
+    "test": "node --test --test-concurrency=1 test/*.test.ts",
+    "eval": "node src/gate.ts release.json"
+  },
+  "dependencies": { "express": "4.21.2", "mongodb": "6.12.0" },
+  "devDependencies": {
+    "@types/express": "4.17.21",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "esbuild": "0.24.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.7.2"
+  }
+}
