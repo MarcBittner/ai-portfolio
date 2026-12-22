@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data and AI platform release gate</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--ink:#17202a;--mute:#5d6b7a;--line:#dbe1e8;--bad:#a8231b;--ok:#17693b;--accent:#1f4f8f}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f8}
+  header,main{max-width:1180px;margin:0 auto;padding:12px 16px}
+  h1{font-size:22px;margin:4px 0} h2{font-size:15px;margin:0 0 8px}
+  p{margin:4px 0;color:var(--mute)}
+  .grid{display:grid;grid-template-columns:330px minmax(0,1fr);gap:12px;align-items:start}
+  section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;overflow:auto}
+  label{display:block;margin:6px 0}
+  label.field{display:flex;justify-content:space-between;gap:8px}
+  input[type=text],input[type=number],select{width:150px;padding:3px 6px}
+  button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:#fff;color:var(--accent);cursor:pointer;margin:2px 4px 2px 0}
+  button.main{background:var(--accent);color:#fff}
+  table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .nowrap,td button{white-space:nowrap}
+  pre{background:#0f1720;color:#dbe6f0;padding:10px;border-radius:6px;font-size:12px;max-height:260px;overflow:auto}
+  .bad{color:var(--bad);font-weight:600} .ok{color:var(--ok);font-weight:600}
+  .env{display:inline-block;padding:4px 14px;border:1px solid var(--line);border-radius:20px;margin-right:6px}
+  .env.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+  @media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Data and AI platform release gate</h1>
+  <p>A test team wants its sensor stream in the lakehouse and an assistant on its procedures. Before it reaches prod: security controls, a stream replay drill and Bedrock assistant tests must pass. All data is invented.</p>
+  <div id="envs"></div>
+</header>
+<main class="grid">
+  <div>
+    <section>
+      <h2>1. Data product request</h2>
+      <button id="load-draft">Load team's draft</button><button id="load-template" class="main">Use platform template</button>
+      <form id="form">
+        <label class="field">Product <input type="text" name="product"></label>
+        <label class="field">Team <input type="text" name="team"></label>
+        <label><input type="checkbox" name="stream_kms"> Kinesis stream encrypted with KMS</label>
+        <label class="field">Consumer IAM <select name="consumer_iam"><option value="wildcard">kinesis:* on *</option><option value="scoped">read one stream</option></select></label>
+        <label><input type="checkbox" name="private_endpoints"> Private VPC endpoint</label>
+        <label><input type="checkbox" name="cluster_policy"> Databricks cluster policy</label>
+        <label><input type="checkbox" name="pii_mask"> Mask operator names (Unity Catalog)</label>
+        <label class="field">Checkpoint every <input type="number" name="checkpoint_every" min="50" max="5000" step="50"></label>
+        <label><input type="checkbox" name="idempotent_writes"> Merge on sequence number</label>
+        <label><input type="checkbox" name="guardrail"> Bedrock guardrail</label>
+        <label><input type="checkbox" name="knowledge_base_scoped"> Knowledge base filtered by group</label>
+      </form>
+      <button id="promote" class="main">Promote to next environment</button>
+      <div id="gate" aria-live="polite"></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>2. Security findings</h2>
+      <div id="findings"></div>
+    </section>
+    <section>
+      <h2>3. Stream replay drill</h2>
+      <p>12,000 sensor readings. The consumer crashes at reading 9,137 and restarts from its last checkpoint.</p>
+      <button id="run-replay" class="main">Run replay drill</button>
+      <div id="replay"></div>
+    </section>
+    <section>
+      <h2>4. Assistant regression tests</h2>
+      <button id="run-assistant" class="main">Run assistant tests</button>
+      <div id="assistant"></div>
+    </section>
+    <section>
+      <h2>5. Generated from the request</h2>
+      <div id="tabs"></div>
+      <pre id="file"></pre>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const form = $('form');
+let presets, env = 'dev', evidence = {}, files = {}, tab = 'main.tf';
+
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+function table(head, rows) {
+  const t = el('table'), h = t.insertRow();
+  head.forEach(x => h.append(el('th', x)));
+  rows.forEach(r => {
+    const tr = t.insertRow();
+    r.forEach(c => tr.append(c instanceof Node ? c : el('td', String(c))));
+  });
+  return t;
+}
+function spec() {
+  const s = {};
+  for (const f of form.elements) {
+    if (!f.name) continue;
+    s[f.name] = f.type === 'checkbox' ? f.checked : f.type === 'number' ? Number(f.value) : f.value;
+  }
+  return s;
+}
+function fill(s) {
+  for (const [k, v] of Object.entries(s)) {
+    const f = form.elements[k];
+    if (f.type === 'checkbox') f.checked = v; else f.value = v;
+  }
+}
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error('Check the request: product and team are lowercase words with dashes, checkpoint is 50 to 5000.');
+  return r.json();
+}
+function guard(fn) {
+  return async () => {
+    try { await fn(); } catch (e) { $('gate').replaceChildren(el('p', e.message, 'bad')); }
+  };
+}
+function drawEnvs() {
+  $('envs').replaceChildren(...['dev', 'staging', 'prod'].map(n => el('span', n, n === env ? 'env on' : 'env')));
+}
+function drawFile() {
+  $('tabs').replaceChildren(...Object.keys(files).map(n => {
+    const b = el('button', n, n === tab ? 'main' : '');
+    b.onclick = () => { tab = n; drawFile(); };
+    return b;
+  }));
+  $('file').textContent = files[tab] || '';
+}
+async function review() {
+  const r = await api('/api/review', spec());
+  files = r.files;
+  drawFile();
+  if (!r.findings.length) {
+    $('findings').replaceChildren(el('p', 'No open findings. All 7 controls pass.', 'ok'));
+    return;
+  }
+  const rows = r.findings.map(f => {
+    const b = el('button', 'Fix ' + f.id);
+    b.onclick = guard(async () => { fill({...spec(), ...f.fix}); await changed(); });
+    const cell = el('td'); cell.append(b);
+    return [f.id, el('td', f.severity, f.severity === 'high' ? 'bad' : ''), f.control, el('td', f.due, 'nowrap'), cell];
+  });
+  $('findings').replaceChildren(
+    el('p', r.findings.length + ' open findings. High blocks staging; any finding blocks prod.', 'bad'),
+    table(['Control', 'Severity', 'Rule', 'Fix by', ''], rows));
+}
+async function changed() {
+  env = 'dev'; evidence = {}; drawEnvs();
+  $('gate').replaceChildren();
+  $('replay').replaceChildren();
+  $('assistant').replaceChildren();
+  await review();
+}
+$('run-replay').onclick = guard(async () => {
+  const r = await api('/api/replay', spec());
+  evidence.replay = r.version;
+  $('replay').replaceChildren(
+    el('p', r.passed ? 'PASS' : 'FAIL', r.passed ? 'ok' : 'bad'),
+    table(['Checkpoint', 'Re-read', 'Missing', 'Duplicates', 'Recovery', 'SLA'],
+      [[r.checkpoint, r.reread, r.missing, r.duplicates, r.recovery_seconds + ' s', r.sla_seconds + ' s']]),
+    el('p', 'What an analyst sees in the table:'),
+    table(['seq', 'sensor', 'value', 'operator_name'], r.analyst_view.map(x => [x.seq, x.sensor, x.value, x.operator_name])));
+});
+$('run-assistant').onclick = guard(async () => {
+  const r = await api('/api/assistant', spec());
+  evidence.assistant = r.version;
+  const passed = r.cases.filter(c => c.passed).length;
+  $('assistant').replaceChildren(
+    el('p', passed + ' of ' + r.cases.length + ' pass', r.passed ? 'ok' : 'bad'),
+    table(['Test', 'Question', 'Expected', 'Got', 'Result'], r.cases.map(c =>
+      [c.name, c.question, c.expected, c.got, el('td', c.passed ? 'pass' : 'fail', c.passed ? 'ok' : 'bad')])));
+});
+$('promote').onclick = guard(async () => {
+  const r = await api('/api/promote', {spec: spec(), current: env, evidence});
+  env = r.environment; drawEnvs();
+  if (r.promoted) {
+    $('gate').replaceChildren(el('p', 'Promoted to ' + env + '.', 'ok'));
+    return;
+  }
+  const ul = el('ul');
+  r.blockers.forEach(b => ul.append(el('li', b)));
+  $('gate').replaceChildren(el('p', 'Blocked:', 'bad'), ul);
+});
+$('load-draft').onclick = guard(async () => { fill(presets.draft); await changed(); });
+$('load-template').onclick = guard(async () => { fill(presets.template); await changed(); });
+form.onchange = guard(changed);
+form.onsubmit = e => e.preventDefault();
+guard(async () => { presets = await api('/api/presets'); fill(presets.draft); await changed(); })();
+</script>
+</body>
+</html>
