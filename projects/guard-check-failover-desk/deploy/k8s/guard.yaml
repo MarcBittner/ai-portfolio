@@ -1,0 +1,79 @@
+# Three replicas with stable names so the gateway can hedge between them itself.
+apiVersion: v1
+kind: Service
+metadata: {name: guard-replica}
+spec:
+  clusterIP: None
+  selector: {app: guard-replica}
+  ports: [{port: 8081}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: guard-replica}
+spec:
+  serviceName: guard-replica
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector: {matchLabels: {app: guard-replica}}
+  template:
+    metadata: {labels: {app: guard-replica}}
+    spec:
+      automountServiceAccountToken: false
+      topologySpreadConstraints:
+        - {maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app: guard-replica}}}
+      containers:
+        - name: replica
+          image: guard-check-failover-desk:v1
+          args: ["replica", "-addr", ":8081", "-version", "v1"]
+          ports: [{containerPort: 8081}]
+          readinessProbe: {httpGet: {path: /health, port: 8081}, periodSeconds: 2}
+          livenessProbe: {httpGet: {path: /health, port: 8081}, periodSeconds: 10}
+          resources: {requests: {cpu: 100m, memory: 32Mi}, limits: {memory: 128Mi}}
+          securityContext: {runAsNonRoot: true, runAsUser: 65532, readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: guard-replica}
+spec:
+  minAvailable: 2
+  selector: {matchLabels: {app: guard-replica}}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: guard-replica}
+spec:
+  podSelector: {matchLabels: {app: guard-replica}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: guard-gateway}}}]
+      ports: [{port: 8081}]
+  egress: []
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: guard-gateway}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: guard-gateway}}
+  template:
+    metadata: {labels: {app: guard-gateway}}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: gateway
+          image: guard-check-failover-desk:v1
+          env:
+            - {name: DETECTOR_VERSION, value: v1}
+            - name: REPLICA_URLS
+              value: http://guard-replica-0.guard-replica:8081,http://guard-replica-1.guard-replica:8081,http://guard-replica-2.guard-replica:8081
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 2}
+          resources: {requests: {cpu: 100m, memory: 32Mi}, limits: {memory: 128Mi}}
+          securityContext: {runAsNonRoot: true, runAsUser: 65532, readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: guard-gateway}
+spec:
+  selector: {app: guard-gateway}
+  ports: [{port: 80, targetPort: 8080}]
