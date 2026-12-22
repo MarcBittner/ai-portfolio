@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML task patch grader</title>
+<style>
+:root{--line:#d8dee6;--ink:#17202a;--dim:#5b6775;--ok:#116b37;--bad:#a8231a;--sel:#1f4fd1}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f5f7f9}
+main{max-width:1180px;margin:0 auto;padding:20px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+p{margin:4px 0 10px}.dim{color:var(--dim)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+button.go{background:var(--sel);color:#fff;border-color:var(--sel)}
+button:disabled{opacity:.55;cursor:wait}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{min-width:0;overflow-x:auto}
+td{overflow-wrap:anywhere}
+@media(max-width:500px){td,th{font-size:12px;padding:5px 3px}}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px}
+.patches{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.patches button{text-align:left}
+pre{background:#101820;color:#e6edf3;border-radius:6px;padding:12px;overflow:auto;font-size:12.5px;margin:0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+#verdict{font-size:20px;font-weight:700;margin:8px 0}
+input[type=number]{font:inherit;width:90px;padding:5px;border:1px solid var(--line);border-radius:6px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main>
+<h1>ML task patch grader</h1>
+<p>Four PyTorch engineering tasks, each with patches that look reasonable. The grader runs the
+patch you pick and accepts it only if it meets the written correctness and performance
+requirements. All data and weights are generated from fixed seeds.</p>
+<nav id="tasks"></nav>
+<div class="grid">
+<section>
+  <h2 id="title">Loading</h2>
+  <p id="symptom"></p>
+  <p><strong>Requirement:</strong> <span id="spec"></span></p>
+  <div class="patches" id="patches"></div>
+  <p class="dim" id="claim"></p>
+  <pre id="source"></pre>
+</section>
+<section>
+  <h2>Grade</h2>
+  <div class="bar">
+    <label id="knobwrap"><span id="knoblabel"></span> <input type="number" id="knob"></label>
+    <button class="go" id="run">Run checks</button>
+    <button id="all">Grade all four versions</button>
+  </div>
+  <div id="verdict" aria-live="polite"></div>
+  <table id="checks"></table>
+  <p class="dim" id="note"></p>
+  <table id="summary"></table>
+</section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let tasks = [], task, patch;
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+function row(cells, tag = 'td') {
+  const tr = el('tr');
+  for (const [text, cls] of cells) tr.append(el(tag, text, cls));
+  return tr;
+}
+function clear() {
+  for (const id of ['verdict', 'checks', 'note', 'summary']) $(id).textContent = '';
+}
+function pickPatch(p) {
+  patch = p;
+  for (const b of $('patches').children) b.setAttribute('aria-pressed', b.dataset.id === p.id);
+  $('claim').textContent = p.claim;
+  $('source').textContent = p.source;
+  clear();
+}
+function pickTask(t) {
+  task = t;
+  for (const b of $('tasks').children) b.setAttribute('aria-pressed', b.dataset.id === t.id);
+  for (const k of ['title', 'symptom', 'spec']) $(k).textContent = t[k];
+  $('knobwrap').hidden = !t.knob;
+  if (t.knob) {
+    $('knoblabel').textContent = t.knob.label;
+    Object.assign($('knob'), {value: t.knob.default, min: t.knob.min, max: t.knob.max});
+  }
+  $('patches').replaceChildren(...t.patches.map(p => {
+    const b = el('button', p.title);
+    b.dataset.id = p.id;
+    b.onclick = () => pickPatch(p);
+    return b;
+  }));
+  pickPatch(t.patches[0]);
+}
+async function grade(patchId) {
+  const res = await fetch('api/grade', {
+    method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({task: task.id, patch: patchId,
+                          value: task.knob ? Number($('knob').value) : null})
+  });
+  if (!res.ok) throw new Error('grader returned ' + res.status);
+  return res.json();
+}
+async function busy(work) {
+  clear();
+  $('run').disabled = $('all').disabled = true;
+  $('verdict').textContent = 'Running';
+  try { await work(); }
+  catch (e) { $('verdict').textContent = 'Could not grade: ' + e.message; }
+  $('run').disabled = $('all').disabled = false;
+}
+$('run').onclick = () => busy(async () => {
+  const r = await grade(patch.id);
+  $('verdict').textContent = r.verdict;
+  $('verdict').className = r.verdict === 'ACCEPT' ? 'pass' : 'fail';
+  $('checks').append(row([['Check'], ['Measured'], ['Required'], ['Result']], 'th'),
+    ...r.checks.map(c => row([[c.name], [c.measured], [c.required],
+      [c.passed ? 'pass' : 'FAIL', c.passed ? 'pass' : 'fail']])));
+  $('note').textContent = r.note;
+});
+$('all').onclick = () => busy(async () => {
+  const rows = [row([['Patch'], ['Verdict'], ['First failed check']], 'th')];
+  for (const p of task.patches) {
+    const r = await grade(p.id);
+    const bad = r.checks.find(c => !c.passed);
+    rows.push(row([[p.title], [r.verdict, r.verdict === 'ACCEPT' ? 'pass' : 'fail'],
+                   [bad ? bad.name : 'none']]));
+  }
+  $('verdict').textContent = '';
+  $('summary').append(...rows);
+});
+fetch('api/tasks').then(r => r.json()).then(list => {
+  tasks = list;
+  $('tasks').replaceChildren(...tasks.map(t => {
+    const b = el('button', t.title);
+    b.dataset.id = t.id;
+    b.onclick = () => pickTask(t);
+    return b;
+  }));
+  pickTask(tasks[0]);
+});
+</script>
+</body>
+</html>
