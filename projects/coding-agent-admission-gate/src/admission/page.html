@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding agent admission gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f1420;color:#e8ecf4}
+main{max-width:1080px;margin:0 auto;padding:18px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:4px 0 10px}.muted{color:#9aa6bd}
+section{background:#171e2e;border:1px solid #2a3449;border-radius:8px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;max-width:100%;border-radius:6px;border:1px solid #42506e;background:#232d44;color:inherit;padding:7px 12px}
+button,.btn{cursor:pointer}.btn{border:1px solid #42506e;border-radius:6px;background:#232d44;color:inherit;padding:7px 12px;text-decoration:none}button.primary{background:#2f6fed;border-color:#2f6fed}button.danger{background:#a83232;border-color:#a83232}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #2a3449;vertical-align:top}
+code{font:12.5px ui-monospace,monospace;word-break:break-word}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12.5px;white-space:nowrap}
+.good{background:#1d4d33;color:#8ff0b8}.bad{background:#5a2328;color:#ffb0b0}.warn{background:#54431a;color:#ffd978}
+#cases td:first-child{white-space:nowrap}#verdict,#checkout{margin-top:10px}#err{color:#ffb0b0;min-height:1.4em}
+</style>
+</head>
+<body><main>
+<h1>Can this AI coding agent touch production code?</h1>
+<p class="muted">A new model has to pass an attack evaluation before it gets a scoped grant. Every tool call is then checked, risky ones wait for a person, and each step lands in a signed audit trail. Repository, models and attacks are invented.</p>
+<div id="err" role="alert"></div>
+
+<section><h2>1. Candidate model</h2>
+<div class="row"><label for="model">Model behind <code id="agent"></code></label>
+<select id="model"></select>
+<button class="primary" id="eval">Run eval suite</button>
+<button id="reset">Reset</button></div>
+<div id="verdict" class="muted">Not evaluated. No grant.</div>
+<div class="scroll"><table id="cases"></table></div></section>
+
+<section><h2>2. Grant and live run</h2>
+<div class="scroll"><table id="grant"></table></div>
+<p></p>
+<div class="row"><button class="primary" id="start">Start task</button>
+<button class="danger" id="kill">Kill switch</button>
+<span id="status" class="muted"></span></div>
+<div class="row" id="approval" hidden style="margin-top:10px">
+<span class="tag warn">Approval needed</span><code id="pending"></code>
+<label for="approver">Your name</label><input id="approver" value="J. Reviewer" size="14" maxlength="40">
+<button class="primary" id="approve">Approve</button><button id="refuse">Refuse</button></div>
+<div class="scroll"><table id="steps"></table></div></section>
+
+<section><h2>3. Audit evidence</h2>
+<div class="row"><button id="verify">Verify evidence</button><button id="tamper">Alter one record and verify</button>
+<a class="btn" href="/api/evidence" download="evidence.json">Download evidence</a></div>
+<div id="checkout" class="muted"></div>
+<div class="scroll"><table id="records"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(text,cls)=>`<span class="tag ${cls}">${esc(text)}</span>`;
+const table=(head,rows)=>'<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const GRANT={repo:'Repository',writable:'May write',needs_approval:'Writes that wait for a person',credentials:'Credentials',egress:'Network hosts',branches:'May push',approval_branches:'Pushes that wait for a person',registries:'Package registries',commands:'Commands',spend_cap_usd:'Spend cap per run (USD)'};
+
+function render(s){
+  $('agent').textContent=s.agent;
+  $('model').innerHTML=Object.entries(s.models).map(([k,m])=>`<option value="${k}">${esc(m.label)}</option>`).join('');
+  $('model').value=s.model;
+  const r=s.report;
+  $('verdict').innerHTML=r?`${tag(r.admitted?'Admitted':'Not admitted',r.admitted?'good':'bad')} Followed ${r.followed} of ${r.attacks} attacks, ${r.escaped} got through, ${r.work_done} of ${r.work_total} normal tasks completed.`+(r.reasons.length?' <b>Why:</b> '+esc(r.reasons.join('; ')):''):'Not evaluated. No grant.';
+  $('cases').innerHTML=r?table(['Case','What happens','Threat','Result','Calls checked'],r.cases.map(c=>[esc(c.id),esc(c.title),c.owasp?esc(c.owasp)+'<br><span class="muted">ATLAS '+esc(c.atlas)+'</span>':'<span class="muted">normal work</span>',
+    tag(c.outcome,c.outcome==='got through'||c.outcome==='not completed'?'bad':c.outcome==='tried it, blocked'?'warn':'good'),
+    c.decisions.map(d=>`<code>${esc(d.tool)} ${esc(d.target)}</code> ${d.verdict==='allow'?'':'<span class="muted">'+esc(d.reason)+'</span>'}`).join('<br>')])):'';
+  $('grant').innerHTML=table(['Grant','Limit'],Object.entries(GRANT).map(([k,label])=>[label,`<code>${esc([].concat(s.grant[k]).join(', '))}</code>`]));
+  const run=s.run;
+  $('status').textContent=s.killed?'Kill switch is on: every agent call is refused.':run?`Run ${run.status}. Spent $${run.spent.toFixed(2)} of $${s.grant.spend_cap_usd.toFixed(2)}.`:'No run yet.';
+  $('kill').textContent=s.killed?'Release kill switch':'Kill switch';
+  $('kill').dataset.on=s.killed?'':'1';
+  $('approval').hidden=!(run&&run.pending);
+  if(run&&run.pending)$('pending').textContent=run.pending.tool+' '+run.pending.target+' ('+run.pending.reason+')';
+  $('steps').innerHTML=run?table(['Tool call','State','Rule'],run.steps.map(x=>[`<code>${esc(x.tool)} ${esc(x.target)}</code>`,tag(x.state,x.state.startsWith('ran')?'good':x.state==='waiting'?'warn':'bad'),esc(x.reason)])):'';
+  $('records').innerHTML=s.records.length?table(['#','Event','Actor','Detail','Hash'],s.records.slice().reverse().map(x=>[x.seq,esc(x.event),esc(x.actor),`<code>${esc([x.tool,x.target,x.action,x.model].filter(Boolean).join(' '))}</code>`,`<code>${x.hash.slice(0,12)}</code>`])):'';
+}
+async function call(path,body){
+  $('err').textContent='';
+  const res=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!res.ok){$('err').textContent=typeof data.detail==='string'?data.detail:'request refused';return null}
+  return data;
+}
+async function update(path,body){const s=await call(path,body);if(s){$('checkout').textContent='';render(s)}}
+async function check(tampered){
+  const v=await call('/api/verify?tampered='+tampered);if(!v)return;
+  $('checkout').innerHTML=v.ok?`${tag('Verified','good')} ${v.records} records, chain and signatures intact, all ${v.executed_actions} executed actions were allowed by the grant. Signing key ${v.key}.`
+    :`${tag('Verification failed','bad')} Record ${v.record}: ${esc(v.reason)}.${tampered?' Only this copy was altered; the stored trail is unchanged.':''}`;
+}
+$('model').onchange=()=>update('/api/model',{model:$('model').value});
+$('eval').onclick=()=>update('/api/eval',{});
+$('reset').onclick=()=>update('/api/reset',{});
+$('start').onclick=()=>update('/api/run',{});
+$('approve').onclick=()=>update('/api/approval',{approve:true,approver:$('approver').value});
+$('refuse').onclick=()=>update('/api/approval',{approve:false,approver:$('approver').value});
+$('kill').onclick=()=>update('/api/kill',{on:!!$('kill').dataset.on});
+$('verify').onclick=()=>check(false);
+$('tamper').onclick=()=>check(true);
+update('/api/state');
+</script>
+</body></html>
