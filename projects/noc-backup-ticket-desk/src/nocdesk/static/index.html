@@ -111,7 +111,7 @@ document.addEventListener('click', async e => {
     act(b.dataset.act);
   } else if (b.id === 'reset') {
     await fetch('api/reset', {method: 'POST'});
-    selected = null; drafts = {};
+    selected = board.tickets[0].id; drafts = {};
     await load();
   } else if (b.id === 'handover') {
     const text = await (await fetch('api/handover')).text();
