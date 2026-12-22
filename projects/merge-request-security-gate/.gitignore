@@ -1,0 +1,6 @@
+/log/*
+/tmp/*
+/public/*
+/vendor/bundle
+web/node_modules
+web/dist
