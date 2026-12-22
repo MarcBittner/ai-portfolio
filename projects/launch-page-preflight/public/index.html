@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Launch page preflight</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div><h1>Launch page preflight</h1><p>Before a launch page goes live: will every lead reach Salesforce, is it tagged, accessible and findable?</p></div>
+  <button id="reset" class="ghost">Reset sample data</button>
+</header>
+<div class="bar">
+  <label>Page <select id="page"></select></label>
+  <span id="status" class="pill"></span>
+  <button id="test">Send test lead</button>
+  <button id="publish">Publish</button>
+  <a id="live" target="_blank" rel="noopener" hidden>Open live page</a>
+</div>
+<p id="message" role="status" aria-live="polite"></p>
+<section id="receipt" class="card" hidden></section>
+<main class="cols">
+  <section class="card"><h2>Pre-launch QA</h2><div class="scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table></div></section>
+  <section class="card">
+    <div class="pvhead"><h2>Preview</h2><div id="widths"><button data-w="390" class="ghost">Phone</button><button data-w="768" class="ghost">Tablet</button><button data-w="100%" class="ghost on">Desktop</button></div></div>
+    <div class="scroll"><iframe id="preview" title="Page preview" sandbox=""></iframe></div>
+  </section>
+</main>
+<section class="card"><h2>Content and components</h2><div id="editor"></div></section>
+<footer>All pages, products and people here are invented. Test leads stay on this server.</footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
