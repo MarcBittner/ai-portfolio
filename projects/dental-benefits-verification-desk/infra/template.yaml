@@ -1,0 +1,43 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: SQS-driven verification worker with a dead-letter queue. Build with `npm run build`, deploy with `sam deploy --guided`.
+Parameters:
+  DatabaseUrlSecretName: { Type: String }
+Resources:
+  DeadLetters:
+    Type: AWS::SQS::Queue
+    Properties: { MessageRetentionPeriod: 1209600, SqsManagedSseEnabled: true }
+  Verifications:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 180
+      SqsManagedSseEnabled: true
+      RedrivePolicy: { deadLetterTargetArn: !GetAtt DeadLetters.Arn, maxReceiveCount: 4 }
+  Worker:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ..
+      Handler: dist/lambda.handler
+      Runtime: nodejs22.x
+      Timeout: 30
+      Environment:
+        Variables:
+          SQS_QUEUE_URL: !Ref Verifications
+          DATABASE_URL: !Sub "{{resolve:secretsmanager:${DatabaseUrlSecretName}}}"
+      Policies:
+        - SQSSendMessagePolicy: { QueueName: !GetAtt Verifications.QueueName }
+      Events:
+        Queue:
+          Type: SQS
+          Properties: { Queue: !GetAtt Verifications.Arn, BatchSize: 5, FunctionResponseTypes: [ReportBatchItemFailures] }
+  DeadLetterAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      Namespace: AWS/SQS
+      MetricName: ApproximateNumberOfMessagesVisible
+      Dimensions: [{ Name: QueueName, Value: !GetAtt DeadLetters.QueueName }]
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
