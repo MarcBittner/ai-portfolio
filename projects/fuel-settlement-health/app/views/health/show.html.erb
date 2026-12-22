@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rails health for fuel payments</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1d232b}
+  header{background:#16324f;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  h1{font-size:19px;margin:0} header p{margin:2px 0 0;color:#c8d6e5;font-size:13px}
+  main{max-width:1080px;margin:0 auto;padding:16px}
+  .checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .check,section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px}
+  .check{border-top:4px solid #2e7d4f}.check.bad{border-top-color:#c0392b}
+  .check b{display:block;font-size:20px;margin:4px 0}.check small{color:#667}
+  section{margin-top:14px} h2{font-size:16px;margin:0 0 6px}
+  button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #16324f;background:#16324f;color:#fff;cursor:pointer;max-width:100%}
+  button.plain{background:#fff;color:#16324f} button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  pre{background:#0f1b29;color:#dbe7f3;padding:10px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px}
+  .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;min-width:520px}
+  th,td{text-align:left;border-bottom:1px solid #e5e8ec;padding:6px 8px;vertical-align:top}
+  .note{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Rails health for fuel payments</h1>
+    <p>Rails, PostgreSQL and Sidekiq behind a trucking fuel card. All carriers, stops and amounts are invented.</p>
+  </div>
+  <button class="plain" id="reset" data-post="/reset">Reset demo data</button>
+</header>
+<main>
+  <div class="checks" id="checks"><div class="check">Loading checks…</div></div>
+
+  <section>
+    <h2>1. Carrier statement is slow</h2>
+    <div>A carrier opens its last 25 fuel purchases. This is the ActiveRecord query and what PostgreSQL did with it, measured now.</div>
+    <pre><%= @sql %></pre>
+    <pre id="plan">Loading plan…</pre>
+    <div class="row"><button id="addIndex" data-post="/index">Add the index</button></div>
+    <pre><%= QueryPlan::ADD_INDEX %></pre>
+  </section>
+
+  <section>
+    <h2>2. A Sidekiq retry charges the carrier twice</h2>
+    <div>Settling 20 fuel purchases. The card network captures some and then fails to reply, so Sidekiq runs those jobs again.</div>
+    <div class="row">
+      <button data-post="/settlements?kind=old" class="settle">Settle 20 with the old job</button>
+      <button data-post="/settlements?kind=fixed" class="settle">Settle 20 with the idempotent job</button>
+    </div>
+    <div class="note" id="run" role="status"></div>
+  </section>
+
+  <section>
+    <h2>3. Failures that keep coming back</h2>
+    <div>Every failed job attempt, grouped by job and error with numbers removed, so one cause shows as one line.</div>
+    <div class="scroll"><table><thead><tr><th>Times</th><th>Job and error</th><th>Cause and fix</th><th>Last seen</th></tr></thead><tbody id="failures"></tbody></table></div>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+let timer;
+
+function draw(s) {
+  $("#checks").replaceChildren(...s.checks.map((c) => {
+    const d = el("div", undefined, "check" + (c.ok ? "" : " bad"));
+    d.append(el("span", (c.ok ? "PASS · " : "FAIL · ") + c.name), el("b", c.value), el("small", "Budget: " + c.budget));
+    return d;
+  }));
+  const q = s.query;
+  $("#plan").textContent = q.steps.join("\n→ ") + "\n\nRows read and thrown away: " + q.discarded.toLocaleString() +
+    "\nPages read: " + q.pages.toLocaleString() + "\nExecution time: " + q.ms + " ms";
+  $("#addIndex").disabled = q.indexed;
+  $("#addIndex").textContent = q.indexed ? "Index added" : "Add the index";
+  const r = s.run, name = r.kind === "old" ? "Old job" : "Idempotent job";
+  $("#run").textContent = r.finished
+    ? name + ": " + r.size + " purchases settled, " + r.double_charged + " charged twice, $" + (r.overcharged_cents / 100).toFixed(2) + " taken in error."
+    : name + " running: " + r.done + " of " + r.size + " settled, retries in progress…";
+  document.querySelectorAll(".settle").forEach((b) => (b.disabled = !r.finished));
+  $("#failures").replaceChildren(...s.failures.map((f) => {
+    const tr = el("tr");
+    const what = el("td"); what.append(el("strong", f.job), el("br"), el("span", f.error + ": " + f.message));
+    tr.append(el("td", f.count), what, el("td", f.cause || ""), el("td", f.last));
+    return tr;
+  }));
+  clearTimeout(timer);
+  if (!r.finished) timer = setTimeout(load, 700);
+}
+
+async function load() { draw(await (await fetch("/state")).json()); }
+
+document.querySelectorAll("[data-post]").forEach((b) => b.addEventListener("click", async () => {
+  b.disabled = true;
+  const res = await fetch(b.dataset.post, { method: "POST" });
+  if (res.ok) draw(await res.json()); else await load();
+  if (b.id === "reset") b.disabled = false;
+}));
+load();
+</script>
+</body>
+</html>
