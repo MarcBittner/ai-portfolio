@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner-site model desk</title>
+<style>
+:root{--line:#d9dee7;--ink:#172033;--soft:#5b6578;--ok:#0f7a4a;--bad:#b3261e;--acc:#2450c8}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6fa}
+header{background:#111a2e;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0}header p{margin:0;color:#b9c4dc;flex:1;min-width:260px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:14px;padding:14px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto}
+h2{font-size:15px;margin:0 0 8px}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--soft);font-size:12px}
+button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}button.on{background:#dce6ff;border-color:var(--acc)}
+tr.sel{background:#eef3ff}.ok{color:var(--ok)}.bad{color:var(--bad)}.soft{color:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+#msg{margin:12px 14px 0;padding:8px 12px;border-radius:6px;background:#fff3cd;display:none}
+@media(max-width:520px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Partner-site model desk</h1>
+  <p>Discovery engines running inside a partner's own environment. Results stay on site. All data is invented.</p>
+  <label>Acting as <select id="role">
+    <option value="scientist">Partner scientist</option><option value="approver">Partner approver</option>
+    <option value="vendor">Vendor support</option></select></label>
+  <button id="reset">Reset sample data</button>
+</header>
+<div id="msg" role="status"></div>
+<main>
+  <section><h2>Jobs on this site</h2>
+    <div class="row"><button class="main" id="run">Run next job</button></div><div id="jobs"></div></section>
+  <section><h2 id="rtitle">Results review</h2><div id="results"></div></section>
+  <section><h2>Post-training on this site's reviews</h2><div id="model"></div></section>
+  <section><h2>What leaves the site</h2>
+    <p class="soft">Job receipts only. No inputs, candidates or scores.</p><div id="receipts"></div></section>
+  <section style="grid-column:1/-1"><h2>Audit log</h2>
+    <div class="row"><button id="verify">Verify audit log</button>
+      <button id="tamper">Tamper with a record</button><span id="verdict"></span></div>
+    <div id="audit"></div></section>
+</main>
+<script>
+let selected = "JOB-101", only = "";
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table = (head, rows) => `<table><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr>${rows.join("")}</table>`;
+const td = (cells) => cells.map((c) => `<td>${c}</td>`).join("");
+
+async function call(path, body, method = "POST") {
+  const res = await fetch(path, {method, headers: {"X-Role": $("role").value, "Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : undefined});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail);
+  return data;
+}
+
+function say(text) { $("msg").textContent = text; $("msg").style.display = text ? "block" : "none"; }
+
+async function act(fn) {
+  say("");
+  try { await fn(); } catch (e) { say(e.message); }
+  await draw();
+}
+
+async function draw() {
+  const o = await call("/api/overview", null, "GET");
+  $("jobs").innerHTML = table(["Job", "Engine", "Status", "Model", "Reviewed", ""], o.jobs.map((j) =>
+    `<tr class="${j.id === selected ? "sel" : ""}">` + td([j.id, j.engine, j.status, j.model || "",
+      j.candidates ? `${j.reviewed}/${j.candidates}` : "",
+      j.status === "complete" ? `<button data-open="${j.id}">Open</button>` : ""]) + "</tr>"));
+  await drawResults(o);
+  const c = o.candidate;
+  $("model").innerHTML = `<p>Live model <b>${o.live.name}</b> <span class="soft">(${esc(o.live.from)})</span>.
+    ${o.reviews} reviewed rows on site.</p>
+    <div class="row"><label>Train on <select id="only"><option value="">all engines</option>${Object.entries(o.engines)
+      .map(([k, v]) => `<option value="${k}" ${k === only ? "selected" : ""}>${v} only</option>`).join("")}</select></label>
+    <button class="main" id="train">Post-train candidate</button><button id="promote">Promote candidate</button></div>` +
+    (c ? `<p class="${c.passed ? "ok" : "bad"}"><b>${c.name}: ${esc(c.reason)}</b></p>` +
+      table(["Agreement with scientists, held-out rows", "Live " + c.base, "Candidate " + c.name, "Check"],
+        c.report.map((r) => "<tr>" + td([r.engine, r.live + "%", r.candidate + "%",
+          r.ok ? '<span class="ok">ok</span>' : '<span class="bad">worse</span>']) + "</tr>"))
+      : '<p class="soft">No candidate yet.</p>');
+  $("only").onchange = (e) => { only = e.target.value; };
+  $("train").onclick = () => act(() => call("/api/model/train", {only: only || null}));
+  $("promote").onclick = () => act(() => call("/api/model/promote"));
+  $("receipts").innerHTML = table(["Job", "Engine", "Model", "Rows", "GPU min", "Results digest"],
+    o.receipts.map((r) => "<tr>" + td([r.job, r.engine, r.model, r.candidates, r.gpu_minutes,
+      `<code>${r.results_sha256}</code>`]) + "</tr>"));
+  $("audit").innerHTML = `<p class="soft">Latest ${o.audit.length} of ${o.audit_entries} entries.</p>` +
+    table(["#", "Who", "Action", "Detail", "Hash"], o.audit.map((a) => "<tr>" +
+      td([a.n, a.who, a.action, esc(a.detail), `<code>${a.hash.slice(0, 10)}</code>`]) + "</tr>"));
+}
+
+async function drawResults(o) {
+  const job = o.jobs.find((j) => j.id === selected);
+  if (!job || job.status !== "complete") { selected = "JOB-101"; }
+  $("rtitle").textContent = `Results review: ${selected}`;
+  let rows;
+  try { rows = await call(`/api/jobs/${selected}/results`, null, "GET"); }
+  catch (e) { $("results").innerHTML = `<p class="bad">${esc(e.message)}</p>`; return; }
+  $("results").innerHTML = `<div class="row"><button id="rest">Fill in sample reviews</button>
+    <span class="soft">ranked by the model that ran the job</span></div>` +
+    table(["Candidate", "Score", "Replica agreement", "Input quality", "Decision"], rows.map((r) => "<tr>" +
+      td([r.id, r.score.toFixed(3), r.features[1].toFixed(2), r.features[2].toFixed(2),
+        `<button class="${r.accepted === true ? "on" : ""}" data-c="${r.id}" data-v="1">Accept</button>
+         <button class="${r.accepted === false ? "on" : ""}" data-c="${r.id}" data-v="0">Reject</button>`]) + "</tr>"));
+  $("rest").onclick = () => act(() => call(`/api/jobs/${selected}/review-rest`));
+}
+
+document.addEventListener("click", (e) => {
+  const d = e.target.dataset;
+  if (d.open) act(async () => { selected = d.open; });
+  if (d.c) act(() => call(`/api/jobs/${selected}/review`, {candidate: d.c, accepted: d.v === "1"}));
+});
+$("run").onclick = () => act(async () => { selected = (await call("/api/jobs/run-next")).job; });
+$("reset").onclick = () => act(async () => { await call("/api/reset"); selected = "JOB-101"; $("verdict").textContent = ""; });
+$("role").onchange = () => act(async () => {});
+$("verify").onclick = () => act(async () => {
+  const v = await call("/api/audit/verify", null, "GET");
+  $("verdict").className = v.intact ? "ok" : "bad";
+  $("verdict").textContent = v.intact ? `Intact: all ${v.entries} entries check out.` : `Broken at entry ${v.broken_at}.`;
+});
+$("tamper").onclick = () => act(async () => { await call("/api/audit/tamper"); $("verdict").textContent = ""; });
+draw();
+</script>
+</body>
+</html>
