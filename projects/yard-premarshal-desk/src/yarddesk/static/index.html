@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yard pre-marshal desk: dig out tomorrow's pickups tonight</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Which buried containers should the night shift move?</h1>
+      <p id="shift"></p>
+    </div>
+    <button id="reset">Reset shift</button>
+  </header>
+  <section class="stats" id="stats"></section>
+  <nav>
+    <button data-tab="moves" class="on">Tonight's moves</button>
+    <button data-tab="data">Terminal data</button>
+    <button data-tab="value">Did it pay off</button>
+  </nav>
+  <p id="message" role="status"></p>
+
+  <main id="moves">
+    <div id="jobs"></div>
+    <aside>
+      <h2>Block B, top view</h2>
+      <p class="note">Number = boxes stacked. Dot = has a pickup tomorrow. Press a job's <b>Show in yard</b>.</p>
+      <div class="scroll"><div id="map"></div></div>
+      <div id="stacks"></div>
+    </aside>
+  </main>
+
+  <main id="data" hidden>
+    <section>
+      <p id="counts"></p>
+      <h2>Add rows from the terminal operating system</h2>
+      <p class="note">One per line: container, pickup time, trucker.</p>
+      <textarea id="rows" rows="3"></textarea>
+      <button id="load" class="primary">Load rows</button>
+      <h2>Held back from the plan</h2>
+      <div class="scroll"><table><thead><tr><th>Source</th><th>Line</th><th>As received</th><th>Why</th></tr></thead>
+        <tbody id="quarantine"></tbody></table></div>
+      <details><summary>The SQL that cleans the extract</summary><pre id="sql"></pre></details>
+    </section>
+  </main>
+
+  <main id="value" hidden>
+    <section>
+      <p id="verdict"></p>
+      <label>Minutes a truck waits per rehandle <input id="minutes" type="number" min="1" max="30" value="4"></label>
+      <h2>Planner decisions</h2>
+      <div class="scroll"><table><thead><tr><th>Container</th><th>Pickup</th><th>Decision</th><th>Moves</th></tr></thead>
+        <tbody id="decisions"></tbody></table></div>
+    </section>
+  </main>
+  <footer>All containers, truckers and times are invented.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
