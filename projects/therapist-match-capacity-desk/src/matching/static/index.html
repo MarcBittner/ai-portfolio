@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Therapist matching under capacity</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f5;color:#17231f}
+main{max-width:1080px;margin:auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 6px}
+p{margin:4px 0 10px;color:#46554f}
+section{background:#fff;border:1px solid #dbe2df;border-radius:8px;padding:14px;margin-top:14px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid #edf0ef}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #1f6f57;background:#fff;color:#1f6f57;cursor:pointer}
+button.primary{background:#1f6f57;color:#fff}
+tbody.pick tr{cursor:pointer}tbody.pick tr:hover,tr.on{background:#e8f3ee}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}.stat{border:1px solid #dbe2df;border-radius:8px;padding:8px 14px}.stat b{display:block;font-size:20px}
+.cards{display:flex;gap:10px;flex-wrap:wrap}.card{border:1px solid #dbe2df;border-radius:8px;padding:10px;flex:1 1 180px}
+.up{color:#1f6f57}.down{color:#a23b2a}.scroll{max-height:330px;overflow:auto}.wide{overflow-x:auto}
+pre{background:#f4f6f5;padding:8px;overflow:auto;font-size:12px}
+</style>
+</head>
+<body><main>
+<h1>Who should each new member see?</h1>
+<p>A model ranks therapists for every person waiting. An integer program then fills the limited open slots for the whole queue at once. All people here are invented.</p>
+<section>
+  <h2>Member queue</h2>
+  <label>Therapist capacity <select id="slots"><option value="1">Normal week</option><option value="0.5">Half the open slots</option><option value="2">Double the open slots</option></select></label>
+  <div class="stats" id="stats"></div>
+  <p>Click a member to see why those therapists rank first.</p>
+  <div class="scroll"><table><thead><tr><th>Member</th><th>Needs</th><th>Waiting</th><th>Eligible</th><th>Assigned therapist</th><th>Chance they keep coming</th><th>First come would give</th></tr></thead><tbody class="pick" id="queue"></tbody></table></div>
+</section>
+<section id="detail" hidden></section>
+<section>
+  <h2>Eight weeks, three ways of matching</h2>
+  <p>The same new members arrive under each policy. A member who waits more than 10 days gives up.</p>
+  <button class="primary" id="sim">Run 8 weeks</button>
+  <div class="wide" id="simout"></div>
+</section>
+<section>
+  <h2>Model releases</h2>
+  <p>A model goes live only if it uses data that exists at match time, is calibrated, and beats the live model on weeks it never trained on.</p>
+  <label>Candidate <select id="cand"></select></label> <button class="primary" id="submit">Train and gate</button> <button id="reset">Reset demo</button>
+  <p id="verdict" role="status"></p>
+  <div class="wide"><table><thead><tr><th>Version</th><th>Model</th><th>AUC</th><th>Calibration error</th><th>Decision</th><th>Reason</th></tr></thead><tbody id="registry"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const api = async (path, method = 'GET') => { const r = await fetch(path, {method}); if (!r.ok) throw new Error(r.status); return r.json(); };
+let selected = null;
+
+async function loadPlan() {
+  const p = await api('/api/plan?slot_factor=' + $('slots').value);
+  const stat = (v, l) => `<div class="stat"><b>${v}</b>${l}</div>`;
+  $('stats').innerHTML = stat(p.members.length, 'members waiting') + stat(p.open_slots, 'open slots') +
+    stat(p.optimized.seen, `matched (first come: ${p.first_come.seen})`) +
+    stat(p.optimized.expected_keep, `expected to keep coming (first come: ${p.first_come.expected_keep})`) + stat(esc(p.model), 'live model');
+  $('queue').innerHTML = p.members.map(m => `<tr data-id="${m.id}" class="${m.id === selected ? 'on' : ''}"><td>#${m.id + 1}, ${m.state}</td>
+    <td>${m.concern}, ${m.time}, ${m.format}${m.language === 'Spanish' ? ', Spanish' : ''}</td><td>${m.waiting_days} d</td><td>${m.eligible}</td>
+    <td>${m.therapist ? esc(m.therapist) : '<span class="down">waits</span>'}</td><td>${m.score === null ? '' : Math.round(m.score * 100) + '%'}</td>
+    <td>${m.first_come ? esc(m.first_come) : 'waits'}</td></tr>`).join('');
+}
+
+async function show(id) {
+  selected = id;
+  const d = await api('/api/members/' + id);
+  document.querySelectorAll('#queue tr').forEach(r => r.classList.toggle('on', +r.dataset.id === id));
+  $('detail').hidden = false;
+  $('detail').innerHTML = `<h2>Member #${id + 1}: top therapists</h2>
+    <p>Step 1, retrieve: ${d.eligible} of ${d.therapists} therapists are licensed in ${d.member.state} and speak ${d.member.language}. Step 2, rank them by the live model. Full slots are skipped at assignment.</p>
+    <div class="cards">${d.top.map(t => `<div class="card"><b>${esc(t.name)}</b> ${Math.round(t.score * 100)}%<br>${t.years} years, ${t.open_slots} open slot(s)<br>${t.concerns.join(', ')}; ${t.times.join(', ')}
+    <div>${t.why.map(([l, v]) => `<div class="${v > 0 ? 'up' : 'down'}">${v > 0 ? '+' : ''}${Math.round(v * 100)} pts: ${l}</div>`).join('')}</div></div>`).join('')}</div>
+    <details><summary>Retrieval SQL</summary><pre>${esc(d.sql)}</pre></details>`;
+}
+
+async function loadModels() {
+  const r = await api('/api/models');
+  if (!$('cand').options.length) $('cand').innerHTML = r.candidates.map(c => `<option value="${c.key}">${c.name}</option>`).join('');
+  $('registry').innerHTML = r.versions.map(v => `<tr><td>v${v.version}${v.version === r.live ? ' (live)' : ''}</td><td>${v.name}</td><td>${v.auc}</td><td>${v.calibration_error}</td>
+    <td class="${v.promoted ? 'up' : 'down'}">${v.promoted ? 'Promoted' : 'Rejected'}</td><td>${v.reason}</td></tr>`).join('');
+}
+
+$('queue').onclick = e => { const tr = e.target.closest('tr'); if (tr) show(+tr.dataset.id); };
+$('slots').onchange = async () => { await loadPlan(); $('simout').innerHTML = ''; };
+$('sim').onclick = async () => {
+  $('sim').disabled = true; $('simout').innerHTML = '<p>Running...</p>';
+  const rows = await api('/api/simulate?slot_factor=' + $('slots').value, 'POST');
+  $('simout').innerHTML = `<table><thead><tr><th>Policy</th><th>Arrived</th><th>Matched</th><th>Kept coming</th><th>Gave up</th><th>Still waiting</th><th>Average wait</th></tr></thead><tbody>${rows.map(r =>
+    `<tr><td>${r.label}</td><td>${r.arrived}</td><td>${r.matched}</td><td><b>${r.kept_coming}</b></td><td>${r.gave_up}</td><td>${r.still_waiting}</td><td>${r.average_wait_days} d</td></tr>`).join('')}</tbody></table>`;
+  $('sim').disabled = false;
+};
+$('submit').onclick = async () => {
+  const v = await api('/api/models/' + $('cand').value, 'POST');
+  $('verdict').textContent = `v${v.version} ${v.promoted ? 'promoted' : 'rejected'}: ${v.reason}`;
+  await loadModels(); await loadPlan(); if (selected !== null) await show(selected);
+};
+$('reset').onclick = async () => { await api('/api/reset', 'POST'); $('verdict').textContent = ''; $('simout').innerHTML = ''; await loadModels(); await loadPlan(); if (selected !== null) await show(selected); };
+loadPlan(); loadModels();
+</script>
+</body></html>
