@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can every study be read?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#0f1419;--card:#182029;--line:#2b3744;--text:#e6edf3;--dim:#93a4b5;--good:#2fbf71;--warn:#e8a33d;--bad:#ef5f5f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:6px 0}.dim{color:var(--dim)}a{color:#7cb7ff}
+section,.banner{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button{font:inherit;color:var(--text);background:#222d39;border:1px solid var(--line);border-radius:6px;padding:7px 10px;max-width:100%}
+button{cursor:pointer}button[aria-pressed=true]{border-color:#7cb7ff}
+.banner{border-left:8px solid var(--good)}.banner.warn{border-left-color:var(--warn)}.banner.bad{border-left-color:var(--bad)}
+.banner strong{font-size:19px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ok{color:var(--good)}.slow{color:var(--warn)}.down{color:var(--bad);font-weight:700}
+.cards{display:flex;flex-wrap:wrap;gap:10px}.card{flex:1 1 260px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.bar{height:8px;background:#2b3744;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--good)}
+.big{font-size:22px;font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0f14;padding:10px;border-radius:6px;margin:8px 0 0}
+@media (max-width:640px){main{padding:10px}section,.banner{padding:10px}th,td{white-space:normal;padding:5px 3px;font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can every hospital's study be read right now?</h1>
+<p class="dim">Teleradiology reliability desk: what is broken, who is affected, and what may ship. All hospitals and numbers are invented.</p>
+<div class="row"><label for="scenario">What is happening</label><select id="scenario"></select></div>
+
+<div class="banner" id="banner" aria-live="polite"><strong id="headline">Loading</strong><p id="broken"></p><p id="action"></p><p id="paging" class="dim"></p></div>
+
+<section><h2>Who is affected</h2><div class="scroll"><table>
+<thead><tr><th>Hospital</th><th>Reaches radiologist</th><th>Images open</th><th>Report gets back</th><th>Delayed</th><th>Urgent delayed</th></tr></thead>
+<tbody id="hospitals"></tbody></table></div></section>
+
+<section><h2>What we promise clinicians, and whether we are keeping it</h2><div class="cards" id="slos"></div></section>
+
+<section><h2>Can we ship this?</h2>
+<div class="row"><select id="change" aria-label="Change"></select>
+<label><input type="checkbox" id="fix"> This is a reliability fix</label>
+<button id="check">Check release</button></div>
+<p id="gate" aria-live="polite" class="dim">The answer comes from the error budget left on the promises this change can break.</p></section>
+
+<section><h2>Tell people</h2>
+<div class="row"><button data-msg="clinical" aria-pressed="true">For radiologists and clinical operations</button><button data-msg="handoff" aria-pressed="false">Handoff to the Australian team</button></div>
+<pre id="message"></pre></section>
+
+<section><h2>Why one late study at night does not page anyone</h2>
+<p class="dim">At a few studies an hour, a textbook burn-rate alert fires on a single slow study. This desk also asks for at least 3 bad studies. A waiting urgent study pages by itself.</p>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Burn rate, 1 h</th><th>Textbook alert</th><th>This desk</th></tr></thead><tbody id="night"></tbody></table></div></section>
+
+<section><h2>Take it to Grafana</h2>
+<p>Built from the same three promises: <a href="/grafana/dashboard.json">Grafana dashboard</a> · <a href="/prometheus/rules.yaml">Prometheus alert rules</a> · <a href="/metrics?scenario=report_link">metrics</a></p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WORD = {ok: 'OK', slow: 'Slow', down: 'Stopped'};
+let state, options, msg = 'clinical';
+const get = async u => (await fetch(u)).json();
+
+function showMessage() {
+  $('message').textContent = state.messages[msg];
+  document.querySelectorAll('[data-msg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.msg === msg));
+}
+
+async function load() {
+  state = await get('/api/state?scenario=' + $('scenario').value);
+  $('banner').className = 'banner ' + state.level;
+  $('headline').textContent = state.headline;
+  $('broken').textContent = state.broken + (state.started_min_ago ? ` Started ${state.started_min_ago} minutes ago.` : '');
+  $('action').textContent = 'Do now: ' + state.first_action;
+  $('paging').textContent = 'Paging: ' + (state.paging.join('; ') || 'nobody');
+  $('hospitals').innerHTML = state.hospitals.map(h => `<tr><td>${esc(h.name)}</td>` +
+    ['worklist', 'viewer', 'report'].map(s => `<td class="${h.steps[s]}">${WORD[h.steps[s]]}</td>`).join('') +
+    `<td>${h.waiting}</td><td class="${h.urgent_waiting ? 'down' : ''}">${h.urgent_waiting}</td></tr>`).join('');
+  $('slos').innerHTML = state.slos.map(s => {
+    const colour = s.budget_left_pct <= 0 ? 'var(--bad)' : s.budget_left_pct <= 25 ? 'var(--warn)' : 'var(--good)';
+    return `<div class="card"><b>${esc(s.name)}</b><p>${esc(s.promise)}</p>
+      <p class="big" style="color:${colour}">${s.budget_left_pct}% budget left</p>
+      <div class="bar"><i style="width:${Math.max(0, s.budget_left_pct)}%;background:${colour}"></i></div>
+      <p>Kept ${s.met_pct}% of the time over 28 days (target ${+(s.target * 100).toFixed(2)}%)</p>
+      <p>Spent ${s.spent_bad} of ${s.allowed_bad} allowed failures. Burn rate now: ${s.burn_1h}x</p>
+      <p class="dim">Agreed with: ${esc(s.agreed_with)}</p></div>`;
+  }).join('');
+  $('night').innerHTML = state.night.map(r => `<tr><td>${esc(r.case)}</td><td>${r.burn}x</td><td>${r.textbook_pages ? 'Pages' : 'Quiet'}</td><td class="${r.pages ? 'down' : 'ok'}">${r.pages ? 'Pages' : 'Quiet'}</td></tr>`).join('');
+  $('gate').className = 'dim';
+  $('gate').textContent = 'The answer comes from the error budget left on the promises this change can break.';
+  showMessage();
+}
+
+async function init() {
+  options = await get('/api/options');
+  $('scenario').innerHTML = Object.entries(options.scenarios).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('change').innerHTML = Object.entries(options.changes).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+  const syncFix = () => { $('fix').checked = options.changes[$('change').value].fix; };
+  $('change').onchange = syncFix;
+  syncFix();
+  $('scenario').onchange = load;
+  document.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => { msg = b.dataset.msg; showMessage(); });
+  $('check').onclick = async () => {
+    const g = await get(`/api/gate?change=${$('change').value}&scenario=${$('scenario').value}&fix=${$('fix').checked}`);
+    $('gate').className = '';
+    $('gate').innerHTML = `<span class="big ${g.decision === 'SHIP' ? 'ok' : g.decision === 'HOLD' ? 'down' : 'slow'}">${g.decision}</span><br>${esc(g.why)}`;
+  };
+  await load();
+}
+init();
+</script>
+</body>
+</html>

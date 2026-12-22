@@ -1,0 +1,36 @@
+rule_files: [rules.yaml]
+evaluation_interval: 1m
+tests:
+  - name: one late study overnight does not page
+    interval: 1m
+    input_series:
+      - series: 'study_checks_total{slo="worklist",hospital="cedar",result="good"}'
+        values: "0+0.1x60 6+0.1x30"
+      - series: 'study_checks_total{slo="worklist",hospital="cedar",result="bad"}'
+        values: "0x60 1x30"
+    alert_rule_test:
+      - {eval_time: 63m, alertname: FastBurn_worklist, exp_alerts: []}
+  - name: many late studies page
+    interval: 1m
+    input_series:
+      - series: 'study_checks_total{slo="worklist",hospital="cedar",result="good"}'
+        values: "0+1x90"
+      - series: 'study_checks_total{slo="worklist",hospital="cedar",result="bad"}'
+        values: "0x60 0+0.5x30"
+    alert_rule_test:
+      - eval_time: 80m
+        alertname: FastBurn_worklist
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: "Promise at risk: A study a hospital sends is on a radiologist's worklist within 2 minutes."}
+  - name: a waiting urgent study pages by itself
+    interval: 1m
+    input_series:
+      - series: 'urgent_study_oldest_wait_seconds{hospital="mesa"}'
+        values: "600x10"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: UrgentStudyWaiting
+        exp_alerts:
+          - exp_labels: {severity: page, hospital: mesa}
+            exp_annotations: {summary: "An urgent study at mesa is waiting. Phone the hospital."}

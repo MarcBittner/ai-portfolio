@@ -1,0 +1,20 @@
+groups:
+  - name: read-promises
+    rules:
+      - alert: FastBurn_worklist
+        expr: "(sum(increase(study_checks_total{slo=\"worklist\",result=\"bad\"}[1h])) / sum(increase(study_checks_total{slo=\"worklist\"}[1h]))) > 0.072 and (sum(increase(study_checks_total{slo=\"worklist\",result=\"bad\"}[5m])) / sum(increase(study_checks_total{slo=\"worklist\"}[5m]))) > 0.072 and sum(increase(study_checks_total{slo=\"worklist\",result=\"bad\"}[1h])) >= 3"
+        labels: {severity: page}
+        annotations: {summary: "Promise at risk: A study a hospital sends is on a radiologist's worklist within 2 minutes."}
+      - alert: FastBurn_viewer
+        expr: "(sum(increase(study_checks_total{slo=\"viewer\",result=\"bad\"}[1h])) / sum(increase(study_checks_total{slo=\"viewer\"}[1h]))) > 0.072 and (sum(increase(study_checks_total{slo=\"viewer\",result=\"bad\"}[5m])) / sum(increase(study_checks_total{slo=\"viewer\"}[5m]))) > 0.072 and sum(increase(study_checks_total{slo=\"viewer\",result=\"bad\"}[1h])) >= 3"
+        labels: {severity: page}
+        annotations: {summary: "Promise at risk: When a radiologist opens a study, the images are on screen within 5 seconds."}
+      - alert: FastBurn_report
+        expr: "(sum(increase(study_checks_total{slo=\"report\",result=\"bad\"}[1h])) / sum(increase(study_checks_total{slo=\"report\"}[1h]))) > 0.0144 and (sum(increase(study_checks_total{slo=\"report\",result=\"bad\"}[5m])) / sum(increase(study_checks_total{slo=\"report\"}[5m]))) > 0.0144 and sum(increase(study_checks_total{slo=\"report\",result=\"bad\"}[1h])) >= 3"
+        labels: {severity: page}
+        annotations: {summary: "Promise at risk: A signed report reaches the hospital within 5 minutes."}
+      - alert: UrgentStudyWaiting
+        expr: "urgent_study_oldest_wait_seconds > 300"
+        for: 1m
+        labels: {severity: page}
+        annotations: {summary: "An urgent study at {{ $labels.hospital }} is waiting. Phone the hospital."}
