@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audience sync desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main>
+<h1>Audience sync desk</h1>
+<p class="lead">After retries, crashes, opt-outs and rule edits, does the ad channel hold exactly the people it should? Run a CRM audience sync with a first-draft worker, then with the reviewed one.</p>
+
+<form id="form" class="card">
+  <div class="row">
+    <label>Audience <select id="audience"></select></label>
+    <label>Channel <select id="destination"></select></label>
+    <label>Sync worker <select id="worker">
+      <option value="draft">First draft by a coding agent</option>
+      <option value="reviewed">After review</option>
+    </select></label>
+  </div>
+  <fieldset>
+    <legend>Things that go wrong during the sync</legend>
+    <label><input type="checkbox" id="timeout" checked> Channel reply times out</label>
+    <label><input type="checkbox" id="crash" checked> Worker crashes</label>
+    <label><input type="checkbox" id="optOut" checked> People opt out mid-sync</label>
+    <label><input type="checkbox" id="ruleChange" checked> Audience rule is edited</label>
+  </fieldset>
+  <div class="row">
+    <button type="submit">Run sync</button>
+    <button type="button" id="repair" class="quiet" disabled>Repair drift</button>
+  </div>
+</form>
+
+<p id="headline" class="headline" role="status"></p>
+<div id="checks" class="checks"></div>
+
+<h2>Who was eligible</h2>
+<div class="scroll"><table><thead><tr><th>Step</th><th>People left</th></tr></thead><tbody id="funnel"></tbody></table></div>
+
+<h2>What happened</h2>
+<ol id="log" class="card"></ol>
+
+<h2>The code under review</h2>
+<p>This is the source the running program was built from.</p>
+<details><summary>First draft: draft.go</summary><pre id="src-draft"></pre></details>
+<details><summary>After review: reviewed.go</summary><pre id="src-reviewed"></pre></details>
+<p class="note">All people and events are invented. The ad channel is simulated.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

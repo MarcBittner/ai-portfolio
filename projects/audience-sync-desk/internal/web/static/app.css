@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f5f6f8; color: #1b2030; }
+main { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { font-size: 17px; margin: 24px 0 8px; }
+.lead { margin: 0 0 16px; max-width: 70ch; }
+.card { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.row > label { display: flex; flex-direction: column; font-weight: 600; flex: 1 1 220px; min-width: 0; }
+select { max-width: 100%; padding: 6px; font: inherit; }
+fieldset { border: 0; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+legend { font-weight: 600; padding: 0; }
+button { font: inherit; font-weight: 600; padding: 8px 18px; border-radius: 6px; border: 1px solid #2747c7; background: #2747c7; color: #fff; cursor: pointer; }
+button.quiet { background: #fff; color: #2747c7; }
+button:disabled { opacity: .4; cursor: default; }
+.headline { font-size: 18px; font-weight: 600; margin: 16px 0 10px; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.check { background: #fff; border: 1px solid #dde1e8; border-top: 5px solid #1d8a4e; border-radius: 8px; padding: 12px; overflow-wrap: anywhere; }
+.check.fail { border-top-color: #c6362c; }
+.check h3 { margin: 0 0 4px; font-size: 14px; }
+.verdict { font-weight: 700; color: #1d8a4e; }
+.fail .verdict { color: #c6362c; }
+.check p { margin: 4px 0; }
+.catch { font-size: 13px; color: #555d70; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6e9ef; }
+td:last-child, th:last-child { text-align: right; }
+#log { padding-left: 36px; margin: 0; }
+pre { overflow-x: auto; background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 12px; font-size: 12.5px; tab-size: 4; }
+summary { cursor: pointer; padding: 4px 0; }
+.note { color: #555d70; font-size: 13px; }
