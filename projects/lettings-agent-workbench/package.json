@@ -1,0 +1,21 @@
+{
+  "name": "lettings-agent-workbench",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "eval": "node src/eval-cli.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.2.17",
+    "pg": "8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.10.2",
+    "@types/pg": "8.11.10",
+    "typescript": "5.7.2"
+  }
+}
