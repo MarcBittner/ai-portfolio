@@ -5788,5 +5788,125 @@
     "name": "resident-benefits-orchestrator",
     "tag": "A resident moving in needs internet, renters insurance, air filters and pest control switched on by four outside providers. Run the same move-ins and faults through a synchronous chain and an outbox design and see which meets the functional and latency requirements.",
     "url": "https://resident-benefits-orchestrator.demo.tanglement.ai"
+  },
+  {
+    "name": "accounting-payments-mcp-server",
+    "tag": "A business that takes payments inside its accounting software wants an AI assistant to chase unpaid invoices.",
+    "url": "https://accounting-payments-mcp-server.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-regression-attribution",
+    "tag": "A team says \"the agent got worse\" and nobody can say why: the model, the prompt, a tool, the harness or a busy system.",
+    "url": "https://agent-regression-attribution.demo.tanglement.ai"
+  },
+  {
+    "name": "care-alert-routing-desk",
+    "tag": "When a patient turns up in an emergency room, is admitted or goes home, the people looking after them need to hear about it quickly and only once.",
+    "url": "https://care-alert-routing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-run-preview-agent",
+    "tag": "A team that handles medical claim disputes wants every pull request to get its own test environment before anyone reviews it.",
+    "url": "https://cloud-run-preview-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "coursework-analysis-ta-desk",
+    "tag": "A teaching assistant on applied AI college courses has to grade fairly, answer quickly and teach students to check what an AI tool wrote for them.",
+    "url": "https://coursework-analysis-ta-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "court-cutover-desk",
+    "tag": "A court is replacing its old case management system. Before it goes live, someone has to show that every case and every dollar came across, that the new workflow sets legal dates correctly, and that the printed notices are right.",
+    "url": "https://court-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "data-ai-platform-release-gate",
+    "tag": "A hardware test team wants its sensor readings in the data lakehouse and an AI assistant that answers from its procedures.",
+    "url": "https://data-ai-platform-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "erp-sync-runner",
+    "tag": "A wholesale apparel brand keeps prices and stock in its business system, and shop buyers order from a separate platform.",
+    "url": "https://erp-sync-runner.demo.tanglement.ai"
+  },
+  {
+    "name": "family-phone-churn-desk",
+    "tag": "A company sells a phone plan with AI check-in calls to families of older people. Finance, growth and product each report a different number of families lost last month.",
+    "url": "https://family-phone-churn-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "finding-replay-desk",
+    "tag": "A security engineer gets the same flaw from a code scanner, a vulnerability scanner and a bug bounty researcher, mixed in with noise.",
+    "url": "https://finding-replay-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "game-asset-forge",
+    "tag": "A game artist gets a 3D model, a texture, a sound or an effect from an AI model, and it looks fine until it goes into the game.",
+    "url": "https://game-asset-forge.demo.tanglement.ai"
+  },
+  {
+    "name": "instore-screen-pacing-desk",
+    "tag": "A retailer sells ad time on screens in its stores, but outside vendors own the screens and run the loop.",
+    "url": "https://instore-screen-pacing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "lab-result-turnaround-desk",
+    "tag": "A clinic orders blood work, the lab sends it back, and the patient waits to hear what it means.",
+    "url": "https://lab-result-turnaround-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "location-campaign-workspace",
+    "tag": "A restaurant marketer wants to know whether a campaign brought people into the stores. When places, audiences, campaigns and measurement live in separate tools, each one counts a \"visit\" its own way and the answers do not match.",
+    "url": "https://location-campaign-workspace.demo.tanglement.ai"
+  },
+  {
+    "name": "login-attack-enforcement-desk",
+    "tag": "A security team at a large online game site is watching thieves try leaked passwords against player accounts, on the website and in the mobile app.",
+    "url": "https://login-attack-enforcement-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ml-talent-sourcing-desk",
+    "tag": "For a technical sourcer filling Data Science, Machine Learning and Research Scientist roles.",
+    "url": "https://ml-talent-sourcing-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "mobile-money-flows",
+    "tag": "A customer presses Send on their phone and the signal drops. Did the money leave?",
+    "url": "https://mobile-money-flows.demo.tanglement.ai"
+  },
+  {
+    "name": "multicloud-database-service-controller",
+    "tag": "A team that sells databases as a service has to create them on three different clouds, keep them running when a machine dies, and notice when someone changes a setting by hand.",
+    "url": "https://multicloud-database-service-controller.demo.tanglement.ai"
+  },
+  {
+    "name": "occasion-wear-search",
+    "tag": "A shopper says \"a romantic dress for a beach wedding in Ibiza\" and expects pieces she can buy, not a list of items that happen to share a word.",
+    "url": "https://occasion-wear-search.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-api-incident-desk",
+    "tag": "A payments API moves money to banks and lenders for its customers. One of those lenders starts timing out.",
+    "url": "https://payment-api-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prior-auth-change-gate",
+    "tag": "A health plan's engineers use AI coding tools on the code that decides prior authorization and reports diagnosis codes.",
+    "url": "https://prior-auth-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "provider-source-survivorship",
+    "tag": "Health plans and directories hear about the same doctor from several places, and the places disagree about the address, the phone number or even whether the license is active.",
+    "url": "https://provider-source-survivorship.demo.tanglement.ai"
+  },
+  {
+    "name": "pump-fault-work-order-agent",
+    "tag": "For the operator who gets a pump alarm on a night shift and has to decide what is wrong and what job to raise.",
+    "url": "https://pump-fault-work-order-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "roadmap-velocity-hiring-planner",
+    "tag": "A software manager is asked whether one team can deliver the roadmap. This demo answers it for a team building supply chain products: handheld scanning, wave picking, ERP sync and label printing.",
+    "url": "https://roadmap-velocity-hiring-planner.demo.tanglement.ai"
   }
 ]
