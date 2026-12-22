@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mammography AI go-live desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Mammography AI go-live desk</h1>
+    <p>Which breast imaging sites can go live, what blocks the rest, and who on the team has room to fix it. DICOM, HL7 and PACS checks, on-premise and cloud. All data is invented.</p>
+  </div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section id="totals" class="totals"></section>
+  <section>
+    <h2>Implementations</h2>
+    <div class="scroll"><table id="sites"></table></div>
+  </section>
+  <section id="detail" hidden></section>
+  <section>
+    <h2>Team this week</h2>
+    <div class="scroll"><table id="team"></table></div>
+  </section>
+  <section>
+    <h2>Recurring problems and playbook steps</h2>
+    <div class="scroll"><table id="recurring"></table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
