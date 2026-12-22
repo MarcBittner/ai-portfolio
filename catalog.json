@@ -5753,5 +5753,10 @@
     "name": "income-document-multimodal-lab",
     "tag": "PyTorch transformers read pay statements from text, layout and pixels. The model with the best clean score fails on a photocopy, and the release gate blocks it.",
     "url": "https://income-doc-lab-demo.tanglement.dev"
+  },
+  {
+    "name": "support-shift-coverage-desk",
+    "tag": "Support team scheduling: assigned shifts and breaks, daily phone time, rotating holiday coverage, and short-notice changes checked against the same rules.",
+    "url": "https://support-shift-coverage-desk-demo.tanglement.dev"
   }
 ]
