@@ -13,6 +13,8 @@ async function open(width) {
   await page.route(/cloudflareinsights|beacon/, r => r.abort());
   await page.goto(base);
   await page.getByRole('button', { name: 'Review the running cluster' }).waitFor();
+  await page.locator('#verdict .verdict strong').waitFor({ timeout: 30_000 });
+  await page.locator('#strip', { hasText: 'replicas linked' }).waitFor();
   return page;
 }
 
@@ -23,7 +25,7 @@ async function noSideScroll(page, what) {
 
 async function tour(width) {
   const page = await open(width);
-  const verdict = page.locator('#report .verdict strong');
+  const verdict = page.locator('#verdict .verdict strong');
   await page.getByRole('button', { name: '3-minute tour' }).click();
   const expect = [
     // A run just before this one can leave a warning about recent evictions, never a failure.
@@ -35,13 +37,20 @@ async function tour(width) {
     },
     async () => page.locator('#prooftables', { hasText: 'allkeys-lru' }).waitFor(),
     async () => page.locator('#labevents', { hasText: 'checked healthy' }).waitFor(),
-    async () => assert.notEqual(await verdict.textContent(), 'Not ready'),
-    async () => assert.equal(await page.locator('#planreport .verdict strong').textContent(), 'Not ready'),
+    async () => assert.equal(await verdict.textContent(), 'Ready'),
+    async () => {
+      await page.locator('#foolresult .fooled', { hasText: 'Not ready' }).waitFor();
+      await page.locator('#foolresult', { hasText: 'did not answer' }).waitFor();
+    },
+    async () => {
+      await page.locator('#planjoin .join', { hasText: 'allkeys-lru' }).waitFor();
+      assert.equal(await page.locator('#planreport .verdict strong').textContent(), 'Not ready');
+    },
     async () => page.locator('#acl', { hasText: '+slowlog|get' }).waitFor(),
   ];
   for (let i = 0; i < expect.length; i++) {
     await page.locator('#tourdo').click();
-    await page.locator('#tourdo[data-done="1"]').waitFor({ timeout: 90_000 });
+    await page.locator('#tourdo[data-done="1"]').waitFor({ timeout: 120_000 });
     await expect[i]();
     await noSideScroll(page, `tour step ${i + 1} at ${width}`);
     console.log(`${width}px tour step ${i + 1} ok`);
@@ -57,6 +66,11 @@ for (const width of [1360, 390]) {
     await page.goto(`${base}/#${v}`);
     await page.locator(`#v-${v.split('/')[0]}`).waitFor();
     if (v === 'review') {
+      for (const [kind, said] of [['stale', 'Not proven ready'], ['names', 'Not proven ready'], ['encryption', 'Ready with risks']]) {
+        await page.locator(`[data-fool="${kind}"]`).click();
+        await page.locator('#foolresult .fooled strong', { hasText: said }).waitFor({ timeout: 30_000 });
+        await noSideScroll(page, `fool ${kind} at ${width}`);
+      }
       await page.locator('#review').click();
       await page.locator('#report .finding').first().waitFor();
       await page.locator('#f-FO1 summary').click();

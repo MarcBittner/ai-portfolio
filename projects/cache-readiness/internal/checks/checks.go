@@ -390,6 +390,13 @@ func basis(in Input) string {
 	return fmt.Sprintf("based on %.0f seconds of traffic: no CPU history was read", float64(in.Snap.WindowMS)/1000)
 }
 
+func window(d time.Duration) string {
+	if d < 2*time.Minute {
+		return "the last minute"
+	}
+	return span(d)
+}
+
 func span(d time.Duration) string {
 	switch {
 	case d >= 48*time.Hour:
@@ -720,7 +727,7 @@ func mem1(in Input, f *Finding) {
 		if m := in.Metrics; m != nil && m.Has(metrics.MemoryPct) {
 			if node, ok := m.Match(p.Addr); ok {
 				if pk := m.Peak(node, metrics.MemoryPct); pk.N > 0 {
-					seen = fmt.Sprintf("; peak seen %s, %.0f%% over %s", pk.At.UTC().Format("15:04"), pk.Value, span(pk.Span))
+					seen = fmt.Sprintf("; peak seen %s, %.0f%% over %s", pk.At.UTC().Format("15:04"), pk.Value, window(pk.Span))
 					used = max(used, pk.Value/100*float64(p.MaxMemory))
 				}
 			}
@@ -941,7 +948,7 @@ func mem4(in Input, f *Finding) {
 			if pk := m.Peak(n, metrics.Evictions); pk.N > 0 {
 				seen = true
 				if pk.Value > 0.5 {
-					f.Evidence = append(f.Evidence, fmt.Sprintf("%s: peak %.0f evictions at %s, highest minute over %s (%s)", n, pk.Value, pk.At.UTC().Format("15:04"), span(pk.Span), m.Source))
+					f.Evidence = append(f.Evidence, fmt.Sprintf("%s: peak %.0f evictions at %s, highest minute over %s (%s)", n, pk.Value, pk.At.UTC().Format("15:04"), window(pk.Span), m.Source))
 					if pk.Value > worst.Value {
 						worst = pk
 					}
@@ -975,11 +982,11 @@ func mem4(in Input, f *Finding) {
 		f.Summary = "Keys are being evicted now. The cache is already over its limit."
 	case worst.Value > 0 && live == 0:
 		worse(f, Fail)
-		f.Measured = fmt.Sprintf("peak %.0f evictions at %s, over %s", worst.Value, worst.At.UTC().Format("15:04"), span(worst.Span))
+		f.Measured = fmt.Sprintf("peak %.0f evictions at %s, over %s", worst.Value, worst.At.UTC().Format("15:04"), window(worst.Span))
 		f.Summary = "The metrics show evictions, and no live sample says they have stopped."
 	case worst.Value > 0:
 		worse(f, Warn)
-		f.Measured = fmt.Sprintf("peak %.0f evictions at %s, over %s; 0 during the sample", worst.Value, worst.At.UTC().Format("15:04"), span(worst.Span))
+		f.Measured = fmt.Sprintf("peak %.0f evictions at %s, over %s; 0 during the sample", worst.Value, worst.At.UTC().Format("15:04"), window(worst.Span))
 		f.Summary = fmt.Sprintf("Keys were evicted at %s. Find out what filled the cache before the next peak does it again.", worst.At.UTC().Format("15:04 UTC"))
 	default:
 		worse(f, Pass)
@@ -1026,16 +1033,18 @@ func cpu1(in Input, f *Finding) {
 		now, from := p.CPUPct, fmt.Sprintf("main thread over a %d ms sample", in.Snap.WindowMS)
 		ok := in.Snap.WindowMS > 0 && now > 0
 		if history {
-			var pk metrics.Peak
-			if node, found := m.Match(p.Addr); found {
-				pk = m.Peak(node, metric)
-			}
-			if pk.N == 0 {
+			node, found := m.Match(p.Addr)
+			pk := m.Peak(node, metric)
+			switch {
+			case !found:
 				absent = append(absent, name(i, s)+": no metric row matches this node")
+				continue
+			case pk.N == 0:
+				absent = append(absent, name(i, s)+": the metrics hold no "+metric+" for this node")
 				continue
 			}
 			if !ok || pk.Value >= now {
-				now, ok, from = pk.Value, true, fmt.Sprintf("peak seen %s over %s, %s", pk.At.UTC().Format("15:04"), span(pk.Span), m.Source)
+				now, ok, from = pk.Value, true, fmt.Sprintf("peak seen %s over %s, %s", pk.At.UTC().Format("15:04"), window(pk.Span), m.Source)
 			}
 		}
 		if !ok {
@@ -1047,7 +1056,7 @@ func cpu1(in Input, f *Finding) {
 	if in.Snap == nil && history {
 		for _, n := range m.Nodes() {
 			if pk := m.Peak(n, metric); pk.N > 0 {
-				take(n, pk.Value, fmt.Sprintf("peak seen %s over %s", pk.At.UTC().Format("15:04"), span(pk.Span)))
+				take(n, pk.Value, fmt.Sprintf("peak seen %s over %s", pk.At.UTC().Format("15:04"), window(pk.Span)))
 			}
 		}
 	}
@@ -1056,7 +1065,7 @@ func cpu1(in Input, f *Finding) {
 		case in.Snap == nil && m == nil:
 			skip(f, "needs a cluster snapshot or CPU metrics")
 		case history:
-			gap(f, "no metric row matches these nodes")
+			gap(f, "the metrics hold no CPU history for these nodes")
 		default:
 			gap(f, "no CPU reading for any primary")
 		}

@@ -4,6 +4,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const AWS = 'https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/';
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${esc(text)}</a>`;
 let meta = null, state = {nodes: [], points: [], run: null}, points = [], since = 0, lastRun = {}, seenRun = '';
+let cleaned = 0;
 let liveReport = null, proofKind = 'failover', planName = '';
 
 async function api(path, opt) {
@@ -37,16 +38,24 @@ function findingHTML(f, prefix) {
   ${row('Does not prove', esc(f.does_not_prove))}
   </dl>${f.proof ? `<a class="button" href="#prove/${f.proof}">Prove it on the lab cluster</a>` : ''}</div></details>`;
 }
-function reportHTML(rep, side, note, prefix = 'f') {
-  const cls = rep.overall === 'Not ready' ? 'fail' : rep.overall === 'Ready with risks' ? 'warn' : rep.overall === 'Ready' ? 'pass' : '';
-  const order = {fail: 0, warn: 1, pass: 2, 'not checked': 3};
-  const fs = [...rep.findings].sort((a, b) => order[a.verdict] - order[b.verdict]);
+const rank = f => f.verdict === 'fail' ? 0 : f.verdict === 'warn' ? 1 : f.incomplete ? 2 : f.verdict === 'pass' ? 3 : 4;
+function verdictHTML(rep, note) {
+  const cls = rep.overall === 'Not ready' ? 'fail' : rep.overall === 'Ready with risks' || rep.overall === 'Not proven ready' ? 'warn' : rep.overall === 'Ready' ? 'pass' : '';
+  const nc = rep.findings.filter(f => f.verdict === 'not checked').length;
+  const facts = [rep.snapshot_age && `snapshot ${rep.snapshot_age} old`, rep.basis && `load figures are ${rep.basis}`].filter(Boolean).join('; ');
   return `<div class="panel verdict ${cls}"><strong>${esc(rep.overall)}</strong>
-   <span>${rep.fails} fail, ${rep.warns} warn, ${rep.passes} pass, ${rep.findings.filter(f => f.verdict === 'not checked').length} not checked, at ${rep.peak_multiplier} x traffic</span>
-   <span class="note">${esc(rep.inputs.join('; '))}</span>${note || ''}</div>
-  ${rep.not_checked.length ? `<div class="panel"><h2>Not checked. This is not a pass.</h2><ul>${rep.not_checked.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}
-  <div class="${side ? 'split' : ''}"><div class="panel findings">${fs.map(f => findingHTML(f, prefix)).join('')}</div>${side || ''}</div>`;
+   <span>${rep.fails} fail, ${rep.warns} warn, ${rep.passes} pass, ${nc} not checked, at ${rep.peak_multiplier} x traffic</span>
+   ${facts ? `<span class="note">${esc(facts)}</span>` : ''}<span class="note">${esc(rep.inputs.join('; '))}</span>${note || ''}</div>`;
 }
+function uncheckedHTML(rep) {
+  if (!rep.not_checked.length) return '';
+  return `<details class="panel unchecked"${rep.incomplete ? ' open' : ''}><summary><b>${rep.not_checked.length} item${rep.not_checked.length > 1 ? 's' : ''} not checked. That is not a pass.</b></summary><ul>${rep.not_checked.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>`;
+}
+function findingsHTML(rep, side, prefix) {
+  const fs = [...rep.findings].sort((a, b) => rank(a) - rank(b));
+  return `<div class="${side ? 'split' : ''}"><div class="panel findings">${fs.map(f => findingHTML(f, prefix)).join('')}</div>${side || ''}</div>`;
+}
+const reportHTML = (rep, side, note, prefix = 'f') => verdictHTML(rep, note) + uncheckedHTML(rep) + findingsHTML(rep, side, prefix);
 function shardMapHTML(snap) {
   const total = snap.shards.reduce((a, s) => a + (s.primary ? s.primary.ops_per_sec : 0), 0) || 1;
   const cmds = Object.entries(snap.commands_issued).sort((a, b) => b[1] - a[1]);
@@ -65,21 +74,82 @@ function shardMapHTML(snap) {
   <div class="scroll"><table>${cmds.map(([c, k]) => `<tr><td><code>${esc(c.toUpperCase().replace('|', ' '))}</code></td><td>${k}</td></tr>`).join('')}</table></div>
   <p><a href="/api/report.md?peak=${$('#peak').value}&plan=${$('#joinplan').value}">Download the review as Markdown</a><br><a href="/api/snapshot.json">Download a snapshot</a></p></div></div>`;
 }
+const ago = ms => ms < 5000 ? 'just now' : ms < 90000 ? `${Math.round(ms / 1000)} s ago` : `${Math.round(ms / 60000)} min ago`;
+function showReview(out, open) {
+  liveReport = out;
+  const who = out.by === state.you ? 'you' : 'another visitor';
+  const note = `<span class="note">${out.age_ms > 5000 ? `latest review, ${ago(out.age_ms)}, run for ${who}` : 'reviewed just now'}</span>${(out.notes || []).map(n => `<span class="note">${esc(n)}</span>`).join('')}`;
+  $('#verdict').innerHTML = verdictHTML(out.report, note) + uncheckedHTML(out.report);
+  $('#report').innerHTML = findingsHTML(out.report, shardMapHTML(out.snapshot), 'f');
+  if (open) { const d = $('#f-' + open); if (d) { d.open = true; d.scrollIntoView({block: 'center'}); } }
+}
 async function review(open) {
   const btn = $('#review');
   btn.disabled = true;
-  if (!liveReport) $('#report').innerHTML = '<p class="spin">Reading the cluster: two INFO samples two seconds apart, a key sample, the slow log...</p>';
-  else $('#report').style.opacity = .45;
+  if (!liveReport) $('#verdict').innerHTML = '<p class="spin">Reading the cluster: two INFO samples two seconds apart, a key sample, the slow log...</p>';
+  else $('#verdict').style.opacity = $('#report').style.opacity = .45;
   try {
     const out = await api('/api/review', {method: 'POST', body: JSON.stringify({peak: +$('#peak').value, plan: $('#joinplan').value})});
-    liveReport = out;
-    const note = `<span class="note">reviewed ${new Date(out.report.reviewed_at).toLocaleTimeString()}${(out.notes || []).map(n => '; ' + esc(n)).join('')}</span>`;
-    $('#report').innerHTML = reportHTML(out.report, shardMapHTML(out.snapshot), note);
-    if (open) openFinding(open);
-    return out;
+    showReview(out, typeof open === 'string' ? open : '');
   } catch (e) {
-    $('#report').innerHTML = `<div class="panel">The review could not run: ${esc(e.message)}</div>`;
-  } finally { btn.disabled = false; $('#report').style.opacity = 1; }
+    toast(e.message);
+    if (!liveReport) $('#verdict').innerHTML = '';
+  }
+  $('#verdict').style.opacity = $('#report').style.opacity = 1;
+  btn.disabled = false;
+}
+async function loadLatest() {
+  $('#verdict').innerHTML = '<p class="spin">Reading the cluster...</p>';
+  try {
+    const out = await api('/api/review/latest');
+    if (!liveReport) showReview(out);
+  } catch (e) { if (!liveReport) $('#verdict').innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+}
+
+// ---- live strip and the clean minute ----
+function renderStrip() {
+  const p = points[points.length - 1], nodes = state.nodes || [];
+  if (!p || !nodes.length) return;
+  const primaries = nodes.filter(n => n.role === 'primary' && n.slots).sort((a, b) => a.ranges[0][0] - b.ranges[0][0]);
+  const replicas = nodes.filter(n => n.role === 'replica');
+  const cell = (k, v, bad) => `<div${bad ? ' class="bad"' : ''}><span>${k}</span><b>${v}</b></div>`;
+  $('#strip').innerHTML = cell('lookups a second', Math.round(p.rps).toLocaleString('en-US')) + cell('p99, ms', p.p99_ms.toFixed(1)) +
+    primaries.map((n, i) => cell(`shard ${i + 1} memory`, `${(n.used_memory / 1048576).toFixed(1)} of ${(n.maxmemory / 1048576).toFixed(0)} MiB`, !n.alive || n.used_memory > .8 * n.maxmemory)).join('') +
+    cell('replicas linked', `${replicas.filter(n => n.alive && n.linked).length} of ${primaries.length}`, replicas.filter(n => n.alive && n.linked).length < primaries.length);
+}
+let waitClean = false, cleanTimer = 0;
+function renderClean() {
+  const box = $('#clean'), running = state.run && state.run.state === 'running';
+  const warned = liveReport && liveReport.report.findings.some(f => f.id === 'MEM4' && f.verdict === 'warn');
+  if ((waitClean || warned) && !running && state.clean_in_ms > 0) {
+    waitClean = true;
+    box.hidden = false;
+    box.textContent = `Waiting for one clean minute, ${Math.ceil(state.clean_in_ms / 1000)} s left. The lab evicted keys a moment ago and the review does not forget that early. It then runs by itself.`;
+    return;
+  }
+  box.hidden = true;
+  if (waitClean && !running && !cleanTimer) cleanTimer = setTimeout(async () => { waitClean = false; cleanTimer = 0; await review(); }, 1200);
+}
+
+// ---- try to fool it ----
+function foolHTML(x) {
+  const r = x.report, cls = r.overall === 'Not ready' ? 'fail' : r.overall === 'Ready' ? 'pass' : 'warn';
+  const why = [...r.findings].sort((a, b) => rank(a) - rank(b)).filter(f => rank(f) < 3).slice(0, 4);
+  return `<p>${esc(x.did)}</p><p class="fooled ${cls}">It said: <strong>${esc(r.overall)}</strong></p>
+    <div class="findings">${why.map(f => findingHTML(f, 'x-' + x.case)).join('')}</div>`;
+}
+async function fool(kind) {
+  const out = $('#foolresult');
+  out.innerHTML = `<p class="spin">${kind === 'freeze' ? 'Stopping a primary and reviewing the cluster around it, about 15 s...' : 'Reviewing...'}</p>`;
+  try {
+    const x = await api('/api/fool/' + kind, {method: 'POST'});
+    if (kind !== 'freeze') { out.innerHTML = foolHTML(x); return; }
+    state.run = x.run;
+    renderRun();
+    await done('freeze', x.run.id);
+    const {result} = await api('/api/fool/freeze');
+    out.innerHTML = result && result.run === x.run.id ? foolHTML(result) : '<p>The run did not finish. Press it again.</p>';
+  } catch (e) { out.innerHTML = ''; toast(e.message); }
 }
 function openFinding(id) {
   const d = $('#f-' + id);
@@ -107,7 +177,7 @@ async function showPlan(name) {
   const g = out.plan.replication_groups;
   const rows = (k, f) => `<tr><th>${k}</th>${g.map(x => `<td class="wrap">${f(x)}</td>`).join('')}</tr>`;
   const about = meta.plans.find(p => p.name === name);
-  const table = `<div class="panel"><p>${esc(about.note)}</p><button data-join="${esc(name)}">Compare this file with the running cluster</button></div><div class="panel"><h2>Declared</h2><div class="scroll"><table>
+  const table = `<div class="panel"><p>${esc(about.note)}</p><button data-join="${esc(name)}">Full review with this file joined</button></div><div class="panel"><h2>Declared</h2><div class="scroll"><table>
    ${rows('resource', x => `<code>${esc(x.address)}</code>`)}
    ${rows('actions', x => esc((x.actions || ['(state)']).join(', ')))}
    ${rows('replacement forced by', x => esc((x.replace_paths || []).join(', ') || '-'))}
@@ -117,21 +187,33 @@ async function showPlan(name) {
    ${rows('parameters', x => Object.entries(x.parameters || {}).map(([k, v]) => `<code>${esc(k)}=${esc(v)}</code>`).join('<br>') || '-')}
    ${rows('changes', x => [...(x.changes || []), ...(x.parameter_changes || [])].map(c => `<code>${esc(c.name)}</code>: ${esc(c.from)} to ${esc(c.to)}`).join('<br>') || '-')}
    </table></div><p><a href="/api/plan/${encodeURIComponent(name)}?raw=1">Download this plan JSON</a></p></div>`;
-  const rep = out.report;
-  rep.not_checked = rep.not_checked.filter(n => !/snapshot|CPU|skew|SK|SL1|FO3|FO4|MEM1|MEM3|MEM4|CPU1/.test(n));
-  rep.findings = rep.findings.filter(f => f.verdict !== 'not checked');
-  $('#planreport').innerHTML = table + reportHTML(rep, '', '<span class="note">Plan only. Join it to the live cluster from the Review page to compare what is declared with what runs.</span>', 'p');
+  $('#planreport').innerHTML = `<h2 class="section">The file alone, with no connection</h2>` + verdictHTML(out.report, '') + table + uncheckedHTML(out.report) + findingsHTML({findings: out.report.findings.filter(f => f.verdict !== 'not checked' || f.incomplete)}, '', 'p');
+  await joinPlan(name);
+}
+async function joinPlan(name) {
+  const box = $('#planjoin');
+  box.innerHTML = '<p class="spin">Reading the running cluster to compare it with this file...</p>';
+  try {
+    const out = await api('/api/review', {method: 'POST', body: JSON.stringify({peak: 1.5, plan: name})});
+    if (planName !== name) return;
+    const by = id => out.report.findings.find(f => f.id === id);
+    const joined = ['MEM3', 'TF2', 'MEM1'].map(by).filter(Boolean);
+    const lead = joined.find(f => f.verdict === 'fail') || joined.find(f => f.verdict === 'warn') || by('TF2');
+    const cls = lead.verdict === 'fail' ? 'fail' : lead.verdict === 'warn' ? 'warn' : '';
+    box.innerHTML = `<div class="panel join verdict ${cls}"><span class="note">This file against the running cluster, ${name}</span><strong>${esc(lead.summary)}</strong></div>
+      <div class="panel findings">${joined.map(f => findingHTML(f, 'j')).join('')}</div>`;
+  } catch (e) { box.innerHTML = `<div class="panel">${esc(e.message)}</div>`; }
 }
 
 // ---- proofs ----
 const PROOFS = {
   failover: {tab: '1. A primary dies', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
     prod: 'Set client timeouts and a per-request budget, and refresh the topology on error. Decide per write whether losing it matters; where it does, use WAIT and treat a short answer as a failure. Plan maintenance as a planned failover.',
-    aws: `You cannot kill a node. Run a real failover with <code>aws elasticache test-failover</code> (${link(AWS + 'AutoFailover.html', 'AWS: testing automatic failover')}). <code>CLUSTER FAILOVER</code> and <code>CONFIG</code> are not available (${link(AWS + 'SupportedCommands.html', 'AWS: restricted commands')}). I found no <code>cluster-node-timeout</code> in the ${link(AWS + 'ParameterGroups.Engine.html', 'parameter list')}, so measure detection time rather than compute it.`},
+    aws: `You cannot kill a node. Run a real failover with <code>aws elasticache test-failover</code> (${link(AWS + 'AutoFailover.html', 'AWS: testing automatic failover')}). <code>CLUSTER FAILOVER</code> and <code>CONFIG</code> are not available (${link(AWS + 'SupportedCommands.html', 'AWS: restricted commands')}). ElastiCache does not list <code>cluster-node-timeout</code> as a ${link(AWS + 'ParameterGroups.Engine.html', 'parameter')}, so measure detection time rather than compute it.`},
   hotkey: {tab: '2. One hot shard', q: 'One customer makes one shard hot. Does adding a shard fix it?',
     prod: 'Do not put a whole customer under one hash tag. Choose the tag for the unit you must read atomically, usually the device or session. For an existing hot tag, split it into numbered buckets and fan out the rare customer-wide read.',
     aws: `Adding shards is ${link(AWS + 'scaling-redis-cluster-mode-enabled.html', 'online resharding')}. It moves slots, so it cannot divide one slot's traffic. Same here as there.`},
-  eviction: {tab: '3. Memory fills', q: 'The same traffic under five set-ups. Which one treats a returning device as new?',
+  eviction: {tab: '3. Memory fills', q: 'The same traffic under six set-ups, then more identity records than fit. Which one forgets a device, and which one stops taking writes?',
     prod: 'Keep records that must not vanish in their own replication group with noeviction, and alarm on its memory. Give counters, sessions and caches a second group that may evict. Put a TTL on everything that can be rebuilt.',
     aws: `<code>maxmemory-policy</code> is set in a parameter group and defaults to volatile-lru (${link(AWS + 'ParameterGroups.Engine.html', 'AWS: parameters')}). <code>reserved-memory-percent</code> defaults to 25% of the node and AWS says not to reduce it (${link(AWS + 'redis-memory-management.html', 'AWS: reserved memory')}).`},
   scaling: {tab: '4. Add a shard', q: 'Add a shard while serving, then remove it. What happens to latency and errors?',
@@ -145,6 +227,7 @@ function eventsHTML(run) {
   return (run.events || []).map(e => `<li class="${e.kind || ''}"><time>${(e.ms / 1000).toFixed(1)} s</time><span>${esc(e.text)}</span></li>`).join('');
 }
 function tableHTML(t) {
+  if (t.cols.length > 8 && t.rows.length <= 3) t = {title: t.title, cols: ['', ...t.rows.map(r => r[0])], rows: t.cols.slice(1).map((c, i) => [c, ...t.rows.map(r => r[i + 1])])};
   return `<div class="panel"><h2>${esc(t.title)}</h2><div class="scroll"><table><thead><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
   <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }
@@ -152,6 +235,7 @@ function proofShell() {
   const p = PROOFS[proofKind];
   $$('#prooftabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === proofKind));
   $('#proof').innerHTML = `<div class="panel"><h2>${esc(p.q)}</h2><div class="row"><button class="primary" id="runproof" data-action="${proofKind}">Run this proof</button><span id="proofstatus" class="note"></span></div></div>
+   <div id="proofsummary"></div>
    <div class="grid2" id="proofcharts"></div>
    <div class="panel" id="timeline" hidden><h2>Timeline, measured</h2><ol class="events" id="proofevents"></ol></div>
    <div id="prooftables"></div>
@@ -162,11 +246,11 @@ function proofShell() {
 function lineSet(pts, key, ports) {
   return ports.map(port => ({name: 'node ' + port, ys: pts.map(p => p[key] && p[key][port] !== undefined ? p[key][port] : NaN)}));
 }
-function liveCharts(el, pts, marks, which) {
-  const t0 = pts.length ? pts[pts.length - 1].t : Date.now();
+function liveCharts(el, pts, marks, which, since) {
+  const t0 = since || (pts.length ? pts[pts.length - 1].t : Date.now());
   const xs = pts.map(p => (p.t - t0) / 1000);
   const ports = [...new Set(pts.flatMap(p => Object.keys(p.ops || {})))].sort();
-  const base = {xs, xLabel: 'seconds before now', marks: marks.map(m => ({x: (m.t - t0) / 1000, text: m.text}))};
+  const base = {xs, gap: 1.5, xLabel: since ? 'seconds since the run started' : 'seconds before now', marks: marks.map(m => ({x: (m.t - t0) / 1000, text: m.text}))};
   const all = {
     req: {title: 'Lookups', unit: 'per second', lines: [{name: 'requests', ys: pts.map(p => p.rps)}, {name: 'errors', color: '#a4232b', ys: pts.map(p => p.errors_per_sec)}, {name: 'shed', color: '#b98200', ys: pts.map(p => p.shed_per_sec)}]},
     lat: {title: 'Latency from intended send', unit: 'ms', lines: [{name: 'p50', ys: pts.map(p => p.p50_ms)}, {name: 'p99', ys: pts.map(p => p.p99_ms)}]},
@@ -176,7 +260,10 @@ function liveCharts(el, pts, marks, which) {
   };
   while (el.children.length < which.length) el.appendChild(Object.assign(document.createElement('div'), {className: 'panel chart'}));
   while (el.children.length > which.length) el.lastChild.remove();
-  which.forEach((k, i) => lineChart(el.children[i], {...base, ...all[k]}));
+  which.forEach((k, i) => {
+    lineChart(el.children[i], {...base, ...all[k]});
+    if (k === 'lat') el.children[i].insertAdjacentHTML('beforeend', '<p class="note">About 2% of lookups are new devices that wait 20 ms on the stand-in store, so p99 mostly shows that wait. p50 and the Traces page show Redis.</p>');
+  });
 }
 const PROOFCHARTS = {failover: ['req', 'lat', 'ops', 'mem'], hotkey: ['ops', 'mem', 'req', 'lat'], scaling: ['lat', 'ops', 'req', 'mem'], coldcache: ['req', 'lat', 'store', 'ops']};
 function marksOf(run) {
@@ -194,11 +281,13 @@ function renderProof() {
     if (PROOFCHARTS[proofKind]) liveCharts($('#proofcharts'), points.slice(-120), [], PROOFCHARTS[proofKind]);
     return;
   }
-  status.textContent = running ? `Running for ${run.by === state.you ? 'you' : run.by}, ${((state.now - Date.parse(run.started)) / 1000).toFixed(0)} s of about ${run.eta_sec} s`
-    : `Last run ${new Date(run.started).toLocaleTimeString()} by ${run.by === state.you ? 'you' : run.by}: ${run.state}`;
+  const who = run.by === state.you ? 'you' : 'another visitor';
+  status.textContent = running ? `Running for ${who}, ${((state.now - Date.parse(run.started)) / 1000).toFixed(0)} s of about ${run.eta_sec} s`
+    : `Last run, ${ago(state.now - Date.parse(run.started))}, for ${who}: ${run.state}`;
   $('#timeline').hidden = false;
   $('#proofevents').innerHTML = eventsHTML(run);
-  $('#prooftables').innerHTML = (run.summary && run.summary.length ? `<div class="panel"><h2>What this run showed</h2><ul>${run.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : '') + (run.tables || []).map(tableHTML).join('');
+  $('#proofsummary').innerHTML = run.summary && run.summary.length ? `<div class="panel showed"><h2>What this run showed</h2><ul>${run.summary.map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>` : '';
+  $('#prooftables').innerHTML = (run.tables || []).map(tableHTML).join('');
   const el = $('#proofcharts');
   if (run.charts && run.charts.length) {
     while (el.children.length < run.charts.length) el.appendChild(Object.assign(document.createElement('div'), {className: 'panel chart'}));
@@ -207,7 +296,7 @@ function renderProof() {
   } else if (PROOFCHARTS[proofKind]) {
     const from = Date.parse(run.started) - 3000;
     const pts = running ? points.filter(p => p.t >= from) : (run.points || []);
-    if (pts.length > 1) liveCharts(el, pts, marksOf(run), PROOFCHARTS[proofKind]);
+    if (pts.length > 1) liveCharts(el, pts, marksOf(run), PROOFCHARTS[proofKind], running ? 0 : Date.parse(run.started));
   } else if (running) el.innerHTML = '';
 }
 async function loadLast(kind) {
@@ -286,6 +375,9 @@ document.addEventListener('click', e => {
   if (a) act(a.dataset.action);
   const j = e.target.closest('[data-join]');
   if (j) { $('#joinplan').value = j.dataset.join; location.hash = '#review'; review(); }
+  const f = e.target.closest('[data-fool]');
+  if (f) fool(f.dataset.fool);
+  if (e.target.id === 'foolbtn') $('#fool').scrollIntoView({behavior: 'smooth', block: 'start'});
   if (e.target.id === 'stoprun') api('/api/stop', {method: 'POST'}).catch(err => toast(err.message));
 });
 function renderRun() {
@@ -297,7 +389,13 @@ function renderRun() {
     bar.innerHTML = `<span><b>${esc(run.title)}</b> is running for ${run.by === state.you ? 'you' : esc(run.by)}: ${secs.toFixed(0)} s of about ${run.eta_sec} s.</span>${run.by === state.you && run.kind !== 'reset' ? '<button id="stoprun">Stop and restore</button>' : ''}`;
   } else if (state.risky) bar.innerHTML = '<span>The lab cluster is in its risky state. It repairs itself after 6 minutes.</span><button data-action="fix">Fix it</button>';
   $$('[data-action]').forEach(b => b.disabled = !!running || (b.dataset.action === 'fix' && !state.risky));
-  if (run && ['risky', 'fix', 'reset'].includes(run.kind)) $('#labevents').innerHTML = eventsHTML(run) + (run.state !== 'running' ? (run.summary || []).map(s => `<li class="good"><time></time><span>${esc(s)}</span></li>`).join('') : '');
+  $$('[data-fool]').forEach(b => b.disabled = !!running && b.dataset.fool === 'freeze');
+  if (run && ['risky', 'fix', 'reset', 'freeze'].includes(run.kind)) {
+    $('#labevents').innerHTML = running || run.by === state.you
+      ? eventsHTML(run) + (running ? '' : (run.summary || []).map(s => `<li class="good"><time></time><span>${esc(s)}</span></li>`).join(''))
+      : `<li><time></time><span>Last change, ${ago(state.now - Date.parse(run.started))}, by another visitor: ${esc(run.title)}.</span></li>`;
+  }
+  if (run && run.by === state.you && !running && (run.kind === 'fix' || PROOFS[run.kind]) && cleaned !== run.id) { cleaned = run.id; waitClean = run.state === 'done'; }
   if (run && !running && PROOFS[run.kind] && seenRun !== run.id + run.state) { seenRun = run.id + run.state; loadLast(run.kind); }
   renderProof();
 }
@@ -307,29 +405,33 @@ async function poll() {
       const s = await api('/api/state?watch=1&since=' + since);
       state = s;
       if (s.points.length) { points = points.concat(s.points).slice(-600); since = points[points.length - 1].t; }
-      renderRun(); renderCluster(); tourTick();
+      renderRun(); renderCluster(); renderStrip(); renderClean(); tourTick();
     } catch { /* the next poll tries again */ }
   }
   setTimeout(poll, 700);
 }
 
 // ---- tour ----
-let tourAt = -1, tourWait = null;
+let tourAt = -1;
 const TOUR = [
-  {t: 'Review the healthy cluster', x: 'The tool connects as a read-only user and checks what it can. Look at the verdict, and at what it says it could not check.', b: 'Review it', hash: '#review', run: async () => { $('#joinplan').value = ''; await review(); $('#report').scrollIntoView(); }},
+  {t: 'Review the healthy cluster', x: 'The tool connects as a read-only user and checks what it can. Look at the verdict, and at what it says it could not check.', b: 'Review it', hash: '#review', run: async () => { $('#joinplan').value = ''; await review(); window.scrollTo(0, 0); }},
   {t: 'Make it risky', x: 'Real commands on the lab: a wrong eviction policy, a large customer under one hash tag, one replica killed.', b: 'Make it risky', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); }},
   {t: 'Review again', x: 'The tool was not told what changed. Expect "Not ready": a shard with no replica (FO1), identity keys that can be evicted (MEM3), one shard far above the rest (SK1).', b: 'Review again', hash: '#review', run: async () => { await review('MEM3'); }},
-  {t: 'Prove the eviction finding', x: 'The same request stream against five set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#prooftables').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
+  {t: 'Prove the eviction finding', x: 'The same request stream against five set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
   {t: 'Make it risky again, then fix it', x: 'The fix sets the policy back, splits the big customer across 32 hash tags while serving, and restarts the replica.', b: 'Risky, then Fix it', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); await act('fix'); await done('fix'); }},
-  {t: 'Review once more', x: 'The same checks, on the repaired cluster. MEM4 may still warn for a minute or two: Prometheus remembers the evictions.', b: 'Review', hash: '#review', run: async () => { await review(); $('#report').scrollIntoView(); }},
-  {t: 'A change that would destroy data', x: 'A real plan file that replaces the replication group. The verdict comes from the file alone, with no connection.', b: 'Show the plan', hash: '#terraform', run: async () => { const b = $$('#plantabs button').find(b => /replace/.test(b.dataset.plan)) || $('#plantabs button'); await showPlan(b.dataset.plan); }},
+  {t: 'Review once more', x: 'The same checks on the repaired cluster. If the lab evicted keys while it was risky, this first waits for one clean minute. The rule is not relaxed.', b: 'Wait and review', hash: '#review', run: async () => { window.scrollTo(0, 0); waitClean = false; await clean(); await new Promise(r => setTimeout(r, 1200)); await review(); }},
+  {t: 'Try to fool it', x: 'A primary is stopped with SIGSTOP: alive, holding connections, answering nothing. Most health checks of a list of nodes would not notice for a while.', b: 'Freeze a primary', hash: '#review', run: async () => { $('#fool').scrollIntoView(); await fool('freeze'); $('#foolresult').scrollIntoView({block: 'nearest'}); }},
+  {t: 'The plan against the live cluster', x: 'A plan that reads like tidying. Joined to the cluster, it would set allkeys-lru while tens of thousands of keys have no TTL. The replace-kms-key tab shows one that destroys the data.', b: 'Compare', hash: '#terraform', run: async () => { await showPlan((meta.plans.find(p => /risky/.test(p.name)) || meta.plans[0]).name); }},
   {t: 'Take it home', x: 'One read-only ACL user, two commands, or files only. That is how your team would run it next week.', b: 'Show me how', hash: '#yours', run: async () => {}}
 ];
-function done(kind) { return new Promise(res => { tourWait = {kind, res, after: state.run ? state.run.id : 0}; }); }
+const waiting = [];
+function done(kind, id) { return new Promise(res => waiting.push({kind, res, after: id || (state.run ? state.run.id : 0)})); }
 function tourTick() {
   const r = state.run;
-  if (tourWait && r && r.kind === tourWait.kind && r.state !== 'running' && r.id >= tourWait.after) { const w = tourWait; tourWait = null; w.res(); }
+  if (!r || r.state === 'running') return;
+  for (const w of waiting.filter(w => r.kind === w.kind && r.id >= w.after)) { waiting.splice(waiting.indexOf(w), 1); w.res(); }
 }
+const clean = () => new Promise(res => { const t = setInterval(() => { if (!state.clean_in_ms) { clearInterval(t); res(); } }, 500); });
 function tourShow(i) {
   tourAt = i;
   const s = TOUR[i];
@@ -339,7 +441,7 @@ function tourShow(i) {
   const d = $('#tourdo'); d.textContent = s.b; d.disabled = false; d.dataset.done = '';
   $('#tournext').textContent = i === TOUR.length - 1 ? 'Finish' : 'Skip';
 }
-function tourEnd() { tourAt = -1; tourWait = null; $('#tour').hidden = true; document.body.classList.remove('touring'); }
+function tourEnd() { tourAt = -1; $('#tour').hidden = true; document.body.classList.remove('touring'); }
 $('#tourbtn').addEventListener('click', () => { location.hash = '#review'; tourShow(0); });
 $('#tourclose').addEventListener('click', tourEnd);
 $('#tournext').addEventListener('click', () => tourAt >= TOUR.length - 1 ? tourEnd() : tourShow(tourAt + 1));
@@ -368,7 +470,7 @@ function route() {
   if (v === 'prove') { proofKind = PROOFS[sub] ? sub : proofKind; proofShell(); loadLast(proofKind); renderRun(); }
   if (v === 'cluster') { renderCluster(); loadAlerts(); }
   if (v === 'sizing') size();
-  if (v === 'terraform' && meta && !planName && meta.plans.length) showPlan((meta.plans.find(p => /replace/.test(p.name)) || meta.plans[0]).name);
+  if (v === 'terraform' && meta && !planName && meta.plans.length) showPlan((meta.plans.find(p => /risky/.test(p.name)) || meta.plans[0]).name);
 }
 async function init() {
   meta = await api('/api/meta');
@@ -387,6 +489,7 @@ async function init() {
   window.addEventListener('hashchange', route);
   route();
   poll();
+  loadLatest();
   setInterval(loadAlerts, 5000);
 }
 init();

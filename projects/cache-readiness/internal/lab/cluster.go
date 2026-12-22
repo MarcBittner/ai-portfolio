@@ -24,7 +24,7 @@ import (
 
 const (
 	NodeTimeout = 2000 * time.Millisecond
-	MaxMemory   = 32 << 20
+	MaxMemory   = 36 << 20
 	Policy      = "volatile-lru"
 )
 

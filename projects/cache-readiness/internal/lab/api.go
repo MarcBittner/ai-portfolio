@@ -75,6 +75,12 @@ func NewStore() *Store {
 	return &Store{known: map[string]string{}, slots: make(chan struct{}, storeSlots)}
 }
 
+func (s *Store) Delete(fp string) {
+	s.mu.Lock()
+	delete(s.known, fp)
+	s.mu.Unlock()
+}
+
 func (s *Store) Put(fp, visitor string) {
 	s.mu.Lock()
 	// The load generator invents devices for as long as it runs.

@@ -14,7 +14,7 @@ function short(v) {
   return v >= 10 ? v.toFixed(0) : v.toFixed(v >= 1 ? 1 : 2);
 }
 // lineChart draws series over a shared x axis. lines: [{name, ys, color}]
-function lineChart(el, {title, unit, xs, lines, xLabel, xFmt, marks = [], h = 190}) {
+function lineChart(el, {title, unit, xs, lines, xLabel, xFmt, marks = [], h = 190, gap = 0}) {
   const w = Math.max(260, Math.min(600, (el.clientWidth || 560) - 34));
   const m = {l: 46, r: 10, t: 8, b: 30}, iw = w - m.l - m.r, ih = h - m.t - m.b;
   const top = nice(Math.max(0, ...lines.flatMap(l => l.ys.filter(Number.isFinite))));
@@ -38,7 +38,10 @@ function lineChart(el, {title, unit, xs, lines, xLabel, xFmt, marks = [], h = 19
       if (run.length) s += `<polyline fill="none" stroke="${l.color || COLORS[i % 8]}" stroke-width="1.6" points="${run.join(' ')}"/>`;
       run = [];
     };
-    l.ys.forEach((v, j) => Number.isFinite(v) ? run.push(`${X(xs[j]).toFixed(1)},${Y(v).toFixed(1)}`) : flush());
+    l.ys.forEach((v, j) => {
+      if (gap && j && xs[j] - xs[j - 1] > gap) flush();
+      Number.isFinite(v) ? run.push(`${X(xs[j]).toFixed(1)},${Y(v).toFixed(1)}`) : flush();
+    });
     flush();
   });
   s += '</svg>';

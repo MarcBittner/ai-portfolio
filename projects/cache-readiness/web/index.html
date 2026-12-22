@@ -35,10 +35,15 @@
     <p>cachecheck reads what Terraform declares, what the cluster really is and what the metrics show, then gives one verdict per risk with the evidence and the fix. It only reads.</p>
     <div class="row">
       <button id="review" class="primary">Review the running cluster</button>
+      <button id="foolbtn">Try to fool it</button>
       <a class="button" href="#files">Use your own files</a>
     </div>
     <p class="note">The cluster under review is real: six redis-server processes in this container, under load. The business and the data are invented.</p>
   </div>
+  <div id="strip" class="strip" aria-label="The cluster now, measured"></div>
+  <div id="clean" class="panel clean" role="status" hidden></div>
+  <div id="verdict"></div>
+  <div class="grid2 play">
   <div class="lab panel">
     <div><h2>Change the cluster, then review it again</h2>
       <p class="note">"Make it risky" switches the eviction policy, onboards a customer whose keys all share one hash tag, and kills a replica. "Fix it" repairs each.</p></div>
@@ -48,6 +53,18 @@
       <button data-action="reset" class="quiet">Reset</button>
     </div>
     <ol id="labevents" class="events short"></ol>
+  </div>
+  <div class="panel" id="fool">
+    <h2>Try to fool it</h2>
+    <p class="note">The rule is that a missing input is never a pass. Break one and see whether it says Ready.</p>
+    <div class="row">
+      <button data-fool="freeze">Freeze a primary</button>
+      <button data-fool="stale">Old snapshot</button>
+      <button data-fool="names">Wrong node names</button>
+      <button data-fool="encryption">Encryption off</button>
+    </div>
+    <div id="foolresult" aria-live="polite"></div>
+  </div>
   </div>
   <div class="controls row">
     <label>Traffic at peak <select id="peak"><option value="1.5">1.5 x now</option><option value="2">2 x now</option><option value="3">3 x now</option><option value="5">5 x now</option></select></label>
@@ -92,9 +109,10 @@
 </section>
 
 <section id="v-terraform" hidden>
-  <h1>What would this change do?</h1>
-  <p>Plan files read with the same two rules the command line uses, TF1 and TF2, plus every rule that needs only a plan. <span id="plansource"></span></p>
+  <h1>What would this plan do to the cluster that is running?</h1>
+  <p>A plan review reads the file. This also reads the cluster, so it can say what the change would do to the keys that are there now. <span id="plansource"></span></p>
   <div id="plantabs" class="tabs" role="tablist"></div>
+  <div id="planjoin"></div>
   <div id="planreport"></div>
 </section>
 
@@ -134,7 +152,7 @@ cachecheck collect --addr clustercfg.example.cache.amazonaws.com:6379 \
   </div>
   <div class="panel"><h2>Limits</h2><ul>
     <li>Cluster mode and primary-replica Redis OSS. ElastiCache Serverless and Memcached are not supported.</li>
-    <li>Tested against Redis 7.4.6. Valkey is not claimed: on Valkey 8.1 one integration test, the scale-in proof, fails.</li>
+    <li>Tested against Redis 7.4.6 and 7.0.15. On 6.2 the review user needs <code>~*</code> in place of <code>%R~*</code>. Valkey is not claimed: on Valkey 8.1 one integration test, the scale-in proof, failed.</li>
     <li>The lab is six processes on one host. It shows how the checks and Redis behave, not AWS timings.</li>
     <li>No AWS account was used. CloudWatch input and the Terraform module are checked offline.</li>
     <li>Key sampling shows size, not request rate per key.</li>

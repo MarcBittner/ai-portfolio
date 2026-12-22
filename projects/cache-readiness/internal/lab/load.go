@@ -14,7 +14,9 @@ import (
 )
 
 const (
-	Devices     = 40000
+	Devices = 40000
+	// newKept bounds the new devices held, so the lab does not fill over days.
+	newKept     = 4000
 	maxInFlight = 4000
 )
 
@@ -31,10 +33,15 @@ type Sample struct {
 // Load is open loop: requests start on a fixed schedule whether or not earlier
 // ones finished, and latency is measured from the intended start.
 type Load struct {
-	url       string
-	Rate      atomic.Int64
-	BigPct    atomic.Int64
-	NewPct    atomic.Int64
+	url    string
+	Rate   atomic.Int64
+	BigPct atomic.Int64
+	NewPct atomic.Int64
+	// Retire forgets new devices that have aged out.
+	Retire    func([]string)
+	fresh     [newKept]string
+	freshAt   int
+	retired   []string
 	inflight  atomic.Int64
 	Dropped   atomic.Int64
 	Sent      atomic.Int64
@@ -76,7 +83,12 @@ func (l *Load) pick() (fp, customer string) {
 		return fmt.Sprintf("acme%012x", l.rng.IntN(BigRecords)), BigCustomer
 	}
 	if l.rng.Int64N(100) < l.NewPct.Load() {
-		return fmt.Sprintf("n%015x", l.rng.Uint64()&0xfffffffffffffff), customer
+		fp := fmt.Sprintf("n%015x", l.rng.Uint64()&0xfffffffffffffff)
+		if old := l.fresh[l.freshAt]; old != "" && l.Retire != nil {
+			l.retired = append(l.retired, old)
+		}
+		l.fresh[l.freshAt], l.freshAt = fp, (l.freshAt+1)%newKept
+		return fp, customer
 	}
 	return DeviceID(int(l.zipf.Uint64())), customer
 }
@@ -90,6 +102,15 @@ func (l *Load) Run(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case now := <-tick.C:
+			l.pickerMu.Lock()
+			var old []string
+			if len(l.retired) >= 100 {
+				old, l.retired = l.retired, nil
+			}
+			l.pickerMu.Unlock()
+			if old != nil {
+				go l.Retire(old)
+			}
 			rate := l.Rate.Load()
 			if rate <= 0 {
 				next = now

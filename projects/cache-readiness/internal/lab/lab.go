@@ -118,6 +118,7 @@ func (l *Lab) Start(ctx context.Context) error {
 	go srv.Serve(ln)
 	go func() { <-ctx.Done(); srv.Close(); l.Cluster.Stop() }()
 	l.Load = NewLoad("http://" + ln.Addr().String())
+	l.Load.Retire = l.retire
 	l.Load.Rate.Store(l.IdleRate.Load())
 	go l.Load.Run(ctx)
 	go l.record(ctx)
@@ -143,6 +144,20 @@ func (l *Lab) Seed(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+func (l *Lab) retire(fps []string) {
+	ctx, cancel := context.WithTimeout(l.ctx, 10*time.Second)
+	defer cancel()
+	p := l.API.Redis().Pipeline()
+	for _, fp := range fps {
+		l.Store.Delete(fp)
+		p.Unlink(ctx, "id:{"+fp+"}")
+		p.Unlink(ctx, "vh:{"+fp+"}")
+		p.Unlink(ctx, "vel:{"+fp+"}")
+	}
+	// A shard that is down keeps its few records until the lab is rebuilt.
+	p.Exec(ctx)
 }
 
 // Watch marks that someone is looking, which turns the load up to the full rate.

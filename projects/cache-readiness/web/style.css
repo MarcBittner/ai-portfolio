@@ -116,3 +116,22 @@ td.wrap{white-space:normal;min-width:220px}
 .panel table code{overflow-wrap:anywhere}
 @media (max-width:600px){td.wrap{min-width:180px}.split>*{min-width:0}}
 .finding pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.strip{display:flex;flex-wrap:wrap;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 14px}
+.strip:empty{display:none}
+.strip div{background:var(--card);padding:7px 12px;flex:1 1 140px;min-width:0}
+.strip span{display:block;font-size:12px;color:var(--soft)}
+.strip b{font-size:17px;font-variant-numeric:tabular-nums}
+.strip .bad b{color:var(--fail)}
+.hero{margin-bottom:12px}
+.play{align-items:start}
+.play .lab{grid-template-columns:minmax(0,1fr)}
+.clean{background:var(--warnbg);border-color:#e6cf96}
+.unchecked summary{cursor:pointer}.unchecked ul{margin:8px 0 0}
+#foolresult:not(:empty){margin-top:10px}
+#foolresult .findings{border-top:1px solid var(--line)}
+.fooled strong{font-size:20px}
+.fooled.fail strong{color:var(--fail)}.fooled.warn strong{color:var(--warn)}.fooled.pass strong{color:var(--pass)}
+.join strong{font-size:19px;flex:1 0 100%;line-height:1.35}
+.showed{border-left:6px solid var(--accent)}
+h2.section{margin:22px 0 10px}
+@media (max-width:600px){.strip div{flex-basis:45%}.hero .note{display:none}}
