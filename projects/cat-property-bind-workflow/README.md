@@ -1,47 +1,33 @@
 # cat-property-bind-workflow
 
-Binding homeowners cover in catastrophe country takes a premium, holds capacity in a county and
-issues a policy. It has to finish exactly once or leave nothing behind, even when a partner retries,
-a system is down, or a storm is named halfway through. This service runs each bind as a Temporal
-workflow behind a Spring Boot API. All data and rating factors are made up.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live demo: <https://cat-property-bind-workflow-demo.tanglement.dev>
+Live: https://cat-property-bind-workflow-demo.tanglement.dev
 
-## Try it (about three minutes)
+![a homeowners policy bound after a payment timeout, with each step listed](docs/screenshot.png)
 
-1. **Quote** a home in Charleston. The page shows each rating factor behind the premium.
-2. **Bind** with *Payment times out after the money is taken*. Temporal retries the step with the
-   same idempotency key, so the home is charged once.
-3. Press **Partner retries the same request**. The first result comes back; no second workflow runs.
-4. Quote again and bind with *A storm is named while payment is in flight*. The moratorium is checked
-   again before issue, the premium is refunded and the capacity is released. Reset afterwards.
-5. Choose Galveston and bind five times. The fifth is declined for capacity before any money moves.
+Selling home insurance where storms hit means taking a payment, holding some of the county's storm capacity and issuing a policy. It has to happen exactly once or not at all, even when a partner sends the request twice, a system is down, or a storm is named halfway through. This demo does that and lets you break it on purpose. All data and rates are invented.
+
+## Try it
+1. Under **Quote**, keep **County** on **Charleston** and press **Get quote**. You see each factor behind the price.
+2. Under **Bind, and break it**, keep **Payment times out after the money is taken** and press **Bind**. The payment step is tried twice, and the home is charged once.
+3. Press **Partner retries the same request**. The first result comes back and no second policy is issued.
+4. Choose **A storm is named while payment is in flight**, press **Get quote**, then **Bind**. The money is refunded and the capacity released. Press **Reset**.
+5. Choose **Galveston**, press **Get quote**, choose **Nothing** as what goes wrong, and press **Bind** five times. The fifth is declined for capacity before any money moves.
 
 ## Why it is built this way
-
-- **One owner for the whole bind.** The workflow holds the state, so "where is this bind" has one answer.
-- **Undo, don't strand.** Each step that changes something registers its reversal first (a saga).
-- **Gate twice.** A moratorium can start between the first check and policy issue.
-- **Keys everywhere.** The workflow id comes from the caller's `Idempotency-Key`, and payment and
-  policy calls carry the same key.
+- One workflow owns the whole bind, so "where is this request" has one answer.
+- Each step that changes something records how to undo it first, so a later failure leaves nothing behind.
+- The storm check runs again just before the policy is issued, because a storm can be named after the first check.
+- The request's own key names the workflow and is passed to payment and policy calls, so a repeat cannot charge twice.
 
 ## Technical details
-
-Java 21, Spring Boot 3.3, Temporal Java SDK 1.27.
-
-| Endpoint | Purpose |
-|---|---|
-| `POST /api/quotes` | rate a home |
-| `POST /api/binds` (header `Idempotency-Key`) | run or return the bind workflow |
-| `GET /api/exposure` | capacity and moratorium per county |
-| `POST /api/moratorium/{county}?on=true` | suspend or reopen binding |
-| `GET /health` | liveness |
-
-The hosted demo uses the Temporal SDK's in-memory server, so workflow history is lost on restart.
-Set `TEMPORAL_ADDRESS=host:7233` to use a real Temporal server. Payment processor, policy system and
-capacity book are in-memory stand-ins.
+- Java 21, Spring Boot 3.3, Temporal Java SDK 1.27, one static page.
+- `POST /api/quotes`, `POST /api/binds` (header `Idempotency-Key`), `GET /api/exposure`, `POST /api/moratorium/{county}?on=true`, `GET /health`.
+- The live page uses the Temporal SDK's in-memory server, so history is lost on restart. `TEMPORAL_ADDRESS=host:7233` selects a real server.
+- Tests (`gradle test`) cover the retried payment, the repeated request, the storm mid-bind, a policy rejection and the capacity limit.
+- Not included: a real payment processor, policy system or database (all are in-memory stand-ins), and sign-in.
 
 ```sh
-gradle test
 docker build -t cat-bind . && docker run -p 8080:8080 cat-bind
 ```

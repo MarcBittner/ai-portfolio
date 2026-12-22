@@ -1,31 +1,36 @@
-# Multi-edition news front end
+# multi-edition-news-web
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg?branch=main)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=000)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![GraphQL](https://img.shields.io/badge/GraphQL-16-e10098?logo=graphql&logoColor=white)](https://graphql.org)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live demo: https://multi-edition-news-demo.tanglement.dev**
+Live: https://multi-edition-news-demo.tanglement.dev
 
-The Meridian Ledger is an invented publication with US, EMEA and Asia editions. A publisher like this depends on readers trusting it while one story travels to several front pages, to search engines, to social cards, to feeds and to partner APIs. This is the reader-facing front end for that job.
+![front page of an invented newspaper with US, EMEA and Asia editions](docs/screenshot.png)
 
-## Try it (about two minutes)
+A publisher with international editions sends each story to several front pages, to search engines, to feeds and to partners. When a story is corrected, all of them have to change. This is the reader-facing site that does that for a paper with US, EMEA and Asia editions. The paper, its stories and its people are invented.
 
-1. Open the US edition, then the Asia edition: each has its own lead story and local datelines, from one set of content.
-2. Open the flood budgets story in the EMEA edition. It is labelled as first published in the US edition, and its canonical link points there.
-3. Publish a correction from the editor's desk. The static page is rebuilt, the correction is shown to readers, and the structured data changes.
-4. On the start page, run the GraphQL query. The bar at the foot of every page shows the Core Web Vitals of your visit against a budget.
+## Try it
+1. Press **US edition**, then **Asia edition**. The lead story differs and the datelines use the desk's time zone.
+2. Go back to the home page (**The Meridian Ledger**) and open **a US story syndicated to EMEA**.
+3. Choose a note under **Correction to publish** and press **Publish correction**. The story shows the correction, and the structured data below gets a new `dateModified` and a `correction` entry.
+4. On the home page, open **Asia RSS feed** and **news sitemap**.
+5. Press **Run query** under **Partner API: GraphQL**. You get the top two EMEA stories with their canonical links. The bar at the foot of the page shows this visit's Core Web Vitals.
 
-The demo host sleeps when idle, so the first request can take up to a minute.
+Corrections are shared by all visitors and are lost on restart.
+
+## Why it is built this way
+- Story pages are built ahead of time and rebuilt when a correction is published, so readers get fast pages and corrections still show at once.
+- Syndicated copies point search engines at the home edition and list the other editions, so the copies do not compete with each other.
+- A correction feeds the page, the structured data and the API from one record.
+- Visitors pick a correction from a fixed list, so a public page takes no free text.
+- The video player is downloaded only when someone asks for it, to keep the first load small.
 
 ## Technical details
+- Next.js 15, React 19 and TypeScript. Static and incremental rendering.
+- Outputs: JSON-LD `NewsArticle`, share card tags, language alternates, an RSS feed per edition, a news sitemap, a REST API (`/api/articles`) and GraphQL (`/api/graphql`).
+- Content is one file (`lib/content.ts`) and corrections are held in memory. There is no content management system or database.
+- Tests (Vitest) cover front page order, datelines, canonical links, corrections, feeds, GraphQL and escaping of structured data.
+- Not included: sign-in, search, real images and video.
 
-- Next.js App Router with React Server Components and TypeScript. Edition and article pages are statically generated and revalidated every five minutes; publishing a correction revalidates the affected paths at once.
-- Search: `NewsArticle` / `OpinionNewsArticle` JSON-LD with correction comments, canonical and `hreflang` links, a news sitemap.
-- Distribution: RSS per edition (`/feeds/asia`), REST (`/api/articles?edition=us`), GraphQL (`POST /api/graphql`).
-- Performance: sized images with priority on the lead, lazy loading elsewhere, and a video-style explainer whose code is split out and fetched on request. Vitals come from `useReportWebVitals`.
-- Accessibility: skip link, labelled controls, visible focus, status messages announced.
-- Limits: content is a fixed in-code set; corrections are picked from a short list and kept in memory, so a restart clears them.
-
-Run locally: `npm ci && npm run typecheck && npm test && npm run build && npm start`. `SITE_URL` sets the public address used in links.
+```sh
+docker build -t news-web . && docker run -p 8080:8080 news-web
+```

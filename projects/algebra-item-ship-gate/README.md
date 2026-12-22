@@ -1,29 +1,33 @@
-# Algebra item ship gate
+# algebra-item-ship-gate
 
-AI can write practice items for Pre-Algebra and College Algebra at scale. The hard part is knowing which version is safe to put in front of a learner. This demo runs each candidate against benchmarks for quality, reliability, latency and cost, and says SHIP or HOLD. Every learner and event here is synthetic.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-## Try this (about three minutes)
+Live: https://algebra-item-ship-gate-demo.tanglement.dev
 
-1. **Benchmark v1-templates.** It holds: the checker substitutes each answer back into the equation and finds wrong keys and repeated choices.
-2. **Benchmark v2-templates.** The same checks pass and it ships.
-3. **Benchmark v2-model-wording.** A language model writes story problems. Wording that drops or invents a number is rejected, and rejected or unanswered requests count against reliability. Latency and cost are measured too, so the verdict depends on what the model does on that run.
-4. **Struggling learner**, then **Confident learner.** Response time, answer changes, scroll-backs and hints change which item comes next.
-5. **New screen slows learners.** The drift check raises an alarm and recommends a rollback.
+![a set of algebra questions held back because many fail the checker](docs/screenshot.png)
 
-## What it shows
+A course team uses AI to write algebra practice questions in bulk. A wrong answer key or a repeated choice in front of a learner costs trust. This demo tests each version of the question writer against limits for quality, reliability, speed and cost, and says SHIP or HOLD. It then picks the next question from how a learner behaved on a phone. All learners and events are invented.
 
-- **Generative:** item generation, plus model-written wording behind a code check.
-- **Discriminative:** a logistic regression predicting a correct answer, compared with and without mobile signals on held-out data.
-- **Release decisions:** explicit limits you can edit, then watch the verdict change.
+## Try it
+1. Press **Benchmark v1-templates**. It says **HOLD**: the checker finds wrong answer keys and repeated choices and lists them.
+2. Press **Benchmark v2-templates**. It says **SHIP**.
+3. Press **Benchmark v2-model-wording**. A language model writes story problems; wording that drops or changes a number is rejected. The verdict depends on what the model does on that run, so read the table to see which limit failed.
+4. Press **Struggling learner** and **Pick next item**, then **Confident learner** and **Pick next item**. The second learner gets a harder question.
+5. Press **New screen slows learners**. The drift check raises an alarm and recommends a rollback.
 
-## Run it locally
-
-```bash
-pip install -e ".[dev]"
-pytest -q && ruff check src tests
-PYTHONPATH=src uvicorn shipgate.api:app --port 8080
-```
+## Why it is built this way
+- The checker puts each answer back into the equation in exact fractions, so it does not trust the key it was given.
+- The limits are fields you can edit. A release decision is then a written rule rather than an opinion.
+- Rejected or unanswered model requests count against reliability, so a model cannot look good by failing quietly.
+- The model that predicts a correct answer is compared with and without phone signals on data it did not train on, to show whether the signals are worth collecting.
 
 ## Technical details
+- Python and FastAPI, one static page.
+- `items.py` holds the question writers and the checker. `learner.py` holds a logistic regression, its accuracy score (AUC) and the drift measure (population stability index). `gate.py` runs the benchmarks. `wording.py` calls an OpenAI-style endpoint set by `LLM_GATEWAY_URL`; without it every model request falls back to the plain equation.
+- Benchmark runs are reused for ten minutes. The token price behind the cost figure is an assumption.
+- Tests (pytest) cover the checker, both verdicts, rejected wording, the learner model, the drift alarm and the API.
+- Not included: real learner data, sign-in, a question bank that is saved.
 
-Python, FastAPI, no other runtime dependencies. `items.py` holds the generators and the verifier (exact fraction arithmetic). `learner.py` holds the classifier, AUC and the population stability index. `gate.py` runs the benchmarks. `wording.py` calls an OpenAI-style endpoint set by `LLM_GATEWAY_URL`; without it every model request falls back to the plain equation. Benchmark runs are reused for ten minutes. The token price behind the cost figure is an assumption.
+```sh
+docker build -t algebra-gate . && docker run -p 8080:8080 algebra-gate
+```
