@@ -8,9 +8,10 @@ h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 8px}
 section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px 16px;margin:0 0 14px}
 button{font:inherit;padding:6px 12px;border:1px solid #2b5fd9;background:#2b5fd9;color:#fff;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}
 button.alt{background:#fff;color:#2b5fd9}
-pre{background:#10151b;color:#d5dde5;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px;margin:6px 0}
+pre{background:#10151b;color:#d5dde5;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px;margin:6px 0;max-width:100%}
+.tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{border-bottom:1px solid #e6e9ed;padding:4px 8px;text-align:left}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;background:#e8eefc;font-size:12px}.bad{background:#fde8e8}
 textarea{width:100%;box-sizing:border-box;font:12.5px monospace;height:110px}
 </style></head><body><main>
@@ -48,9 +49,9 @@ async function init(){
 async function refresh(){
   const r=await j('/graphql',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({query:'{ runs(limit:6){ id feed read inserted updated unchanged stale rejected } }'})});
   const runs=r.data.runs;
-  $('runs').innerHTML=runs.length?'<table><tr><th>run</th><th>feed</th><th>read</th><th>inserted</th><th>updated</th><th>unchanged</th><th>older, skipped</th><th>rejected</th></tr>'+runs.map(x=>`<tr><td>${x.id}</td><td>${x.feed.toUpperCase()}</td><td>${x.read}</td><td>${x.inserted}</td><td>${x.updated}</td><td>${x.unchanged}</td><td>${x.stale}</td><td>${x.rejected}</td></tr>`).join('')+'</table>':'';
+  $('runs').innerHTML=runs.length?'<div class="tw"><table><tr><th>run</th><th>feed</th><th>read</th><th>inserted</th><th>updated</th><th>unchanged</th><th>older, skipped</th><th>rejected</th></tr>'+runs.map(x=>`<tr><td>${x.id}</td><td>${x.feed.toUpperCase()}</td><td>${x.read}</td><td>${x.inserted}</td><td>${x.updated}</td><td>${x.unchanged}</td><td>${x.stale}</td><td>${x.rejected}</td></tr>`).join('')+'</table></div>':'';
   const rej=await j('/api/rejects');
-  $('rej').innerHTML=rej.length?'<table><tr><th>feed</th><th>line</th><th>reason</th><th>detail</th></tr>'+rej.map(x=>`<tr><td>${x.feed.toUpperCase()}</td><td>${x.line}</td><td><span class="tag bad">${x.code}</span></td><td>${esc(x.detail)}</td></tr>`).join('')+'</table>':'<em>No rejects yet.</em>';
+  $('rej').innerHTML=rej.length?'<div class="tw"><table><tr><th>feed</th><th>line</th><th>reason</th><th>detail</th></tr>'+rej.map(x=>`<tr><td>${x.feed.toUpperCase()}</td><td>${x.line}</td><td><span class="tag bad">${x.code}</span></td><td>${esc(x.detail)}</td></tr>`).join('')+'</table></div>':'<em>No rejects yet.</em>';
 }
 for(const f of ['a','b','c'])$('b-'+f).onclick=async()=>{await post('/api/ingest/'+f);refresh()};
 $('b-again').onclick=async()=>{for(const f of ['a','b','c'])await post('/api/ingest/'+f);refresh()};
