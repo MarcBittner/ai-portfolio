@@ -73,7 +73,7 @@ export default function Workbench() {
 
       {err && <div className="banner fail" style={{ margin: "10px 22px" }}>{err}</div>}
 
-      <main className="grid" style={{ gridTemplateColumns: "1fr" }}>
+      <main className="grid" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
         <div className="card">
           <div className="tabs" role="tablist">
             {([["ingest", "Ingest"], ["deid", "De-identify"], ["model", "Data model"], ["room", "Review room"]] as const).map(([k, l]) => (

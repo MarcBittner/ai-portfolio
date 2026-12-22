@@ -19,7 +19,7 @@ a.lnk:hover { text-decoration: underline; }
 select, input[type=text], input[type=number] { font: inherit; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; }
 main.grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; padding: 16px 22px 40px; }
 @media (max-width: 1000px) { main.grid { grid-template-columns: 1fr; } }
-.card { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card { background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
 .tabs { display: flex; gap: 4px; margin-bottom: 12px; flex-wrap: wrap; }
 .tabs button.on { background: var(--accent); color: #06101f; border-color: var(--accent); font-weight: 600; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
