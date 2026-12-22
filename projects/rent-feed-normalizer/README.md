@@ -1,47 +1,33 @@
 # rent-feed-normalizer
 
-Property managers send their rent rolls in whatever shape their software exports. One sends a
-spreadsheet with dollar strings and free-text status, one sends JSON with rent in cents, one sends a
-pipe-separated file with European decimals. Before anyone can ask a question of that data, it has to be
-one table that is correct and fast. This app is that layer: a pipeline reads three fictional feeds,
-writes one SQL schema, refuses bad rows with a recorded reason, and serves the result through a GraphQL
-API. A last panel shows the query plan before and after an index at 200,000 rows.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: <https://rent-feed-normalizer-demo.tanglement.dev>. All data is fictional.
+Live: https://rent-feed-normalizer-demo.tanglement.dev
 
-## Try it (about three minutes)
+![three rent feeds loaded, refused rows and a GraphQL answer](docs/screenshot.png)
 
-1. Press *Run feed A*. Six units go in, two rows are refused: a rent of "n/a" and a date that does not
-   exist. The reasons are listed under *Rows the pipeline refused*.
-2. Press *Run feed B*, then *Run feed C*. The same unit arrives as `101`, `0101` and `A-4` / `A4`; it is
-   matched to one row, and the newer feed wins. Unit HRB 102 changes rent from the older feed to the newer.
-3. Press *Run all three again*. Every row reads "unchanged" and nothing is inserted: a re-run is safe.
-4. In the GraphQL box, run the query as it is, then delete a field and run it again; the API returns only
-   what you ask for. Try `units(status: "occupied")`.
-5. Press *Add 200,000 units*, then *Query without index* (a full table scan) and *Query with index* (an
-   index search). The page prints the plan and the time for both.
+Property managers send rent rolls in whatever shape their software exports: a spreadsheet with dollar strings, JSON with rent in cents, a pipe-separated file with European decimals. Before anyone can ask a question of that data it has to be one correct table. This app builds that table, says why it refused each bad row, and answers queries on it. All properties and rents are invented.
+
+## Try it
+1. Press **Reset**, then **Run feed A**. Six units go in and two rows are refused, each listed with its reason.
+2. Press **Run feed B**, then **Run feed C**. Unit `101` also arrives as `0101`, and is matched to the same row. Newer feeds update older values.
+3. Press **Run all three again**. Nothing is inserted or updated: rows read as unchanged or older and skipped.
+4. Press **Run query**. Then change `"vacant"` to `"occupied"` in the query box and run it again.
+5. Press **Add 200,000 units**, then **Query without index** and **Query with index**, and compare the two times.
 
 ## Why it is built this way
-
-- **Rows are never silently dropped or repaired.** A row that cannot be read goes to the reject table with
-  its line, a code and the raw text, so someone can fix the source.
-- **Re-runs change nothing.** Each row has a content hash and a key of property and unit; a feed that
-  arrives twice, or out of order, leaves the table as it was. An older row never overwrites a newer one.
-- **The schema carries the rules.** Rent must be positive and status one of three values, enforced by the
-  database as well as by the code.
-- **The plan is shown, not claimed.** The scale panel prints `EXPLAIN QUERY PLAN` and the measured time.
-
-## Run it
-
-```bash
-docker build -t rentfeed .
-docker run --rm -p 8080:8080 rentfeed
-```
+- A row that cannot be read is never dropped or guessed at. It is stored with its line, a reason code and the text, so someone can fix the source.
+- Each row is keyed by property and unit, so a feed sent twice or out of order leaves the table correct.
+- The database also enforces that rent is positive and status is one of three values.
 
 ## Technical details
+- Python 3.11, FastAPI, Strawberry GraphQL at `/graphql`, SQLite in memory standing in for a production SQL database.
+- `normalize.py` holds the field rules, `pipeline.py` the load, `scale.py` the index comparison.
+- One table is shared by all visitors and resets on restart.
+- Known fault: after the index has been used once, the plan text under **Query without index** still names the index. The measured time is correct.
+- Tests: pytest covers parsing per feed, unit matching, re-runs, newest wins, reject reasons, GraphQL and the query plan.
+- Not included: file upload, sign-in, lasting storage.
 
-- Python 3.11, FastAPI, Strawberry GraphQL at `/graphql`, SQLite in memory (one container, resets on restart).
-- `normalize.py` holds the per-field rules; `pipeline.py` the idempotent load; `scale.py` the index demo.
-- SQLite stands in for the production SQL database; the schema uses plain SQL types, keys and CHECK constraints.
-- Tests: `pytest` covers parsing per vendor, cross-vendor unit matching, idempotent re-runs, newest-wins,
-  reject reasons, the GraphQL endpoint and the plan change with an index.
+```sh
+docker build -t rent-feed-normalizer . && docker run -p 8080:8080 rent-feed-normalizer
+```

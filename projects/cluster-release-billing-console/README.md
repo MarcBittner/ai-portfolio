@@ -2,47 +2,33 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live:** https://cluster-release-billing-console-demo.tanglement.dev (synthetic customers, no cloud account touched, state kept per browser session)
+Live: https://cluster-release-billing-console-demo.tanglement.dev
 
-The control plane of a managed database service, reduced to the three jobs that decide whether customers can trust it: creating and watching their clusters, moving a release from pre-prod to production without breaking them, and billing them for exactly what they used.
+![console with customer clusters and release stages](docs/screenshot.png)
 
-![The console after a release promotion, a retry storm and a reconciled invoice](docs/screenshot.png)
+For the team that runs a managed database service. Customers need three things to go right: their clusters get created, a new release does not break them, and the bill matches what they used. This console does all three. Customers, clusters and usage are invented, and no cloud account is touched.
 
-## Try it in three minutes
-
-1. **Clusters.** Create `launch-test` on AWS in `eu-west-1`, press *Advance reconcile* twice and watch it go from provisioning to ready. Create one on GCP in an AWS region and the request is refused with the reason. A tenant is capped at four clusters.
-2. **Release.** Promote `fr-101` straight to prod: blocked, it never ran in pre-prod. Promote it to pre-prod: its error rate and latency fail the checks, so prod stays closed. Promote `fr-100` to pre-prod, then prod, and every prod cluster moves to it. *Roll back* returns prod to the previous freight.
-3. **Billing.** *Send retry storm* delivers 50 usage events five times each: 50 are recorded, 200 are ignored as duplicates. *Deliver to provider* and the invoice reconciles with what the provider holds. Mark the provider down, send another storm, deliver (it fails and the events stay queued), bring it back, deliver again: nothing lost, nothing double counted. *Send late event* dates usage in the already-closed November period; it is billed as an adjustment on the open invoice. An event for another tenant's cluster is rejected.
+## Try it
+1. Under **Clusters**, keep the name `launch-test` and cloud `aws`, choose region `eu-west-1`, press **Create cluster**, then **Advance reconcile** twice. The new row goes from provisioning to ready.
+2. Under **Release promotion**, press **to prod** on `fr-101`: refused, it never ran in pre-prod. Press **to pre-prod** on `fr-101`: its checks fail. Press **to pre-prod** and then **to prod** on `fr-100`: prod moves to it. **Roll back prod** returns it.
+3. Under **Usage billing**, press **Send retry storm**: 250 events arrive, 50 are recorded and 200 are counted as duplicates. Press **Deliver to provider**: every row of the reconciliation reads match.
+4. Press **Provider down**, **Send retry storm**, **Deliver to provider**. Delivery fails and the events stay queued. Bring the provider back and deliver again: the totals match, with nothing lost or counted twice.
+5. Press **Send late event**, then **Deliver to provider**. Usage dated in the closed month shows as a late adjustment on the open invoice.
 
 ## Why it is built this way
-
-- **Freight, not versions.** An application version and its configuration revision are promoted together, so a config change cannot reach production on its own.
-- **Production only takes what pre-prod proved.** The check result is recorded against the freight; the gate reads the record instead of trusting the caller.
-- **Rollback is one step and is logged.** Every state change lands in the audit log with who did it.
-- **The ledger key is the event id.** A retry changes nothing. The same id with different numbers is refused, not silently kept, so the ledger stays auditable.
-- **A tenant can only bill its own clusters.** Metering events are checked against cluster ownership before they are recorded.
-- **Money is integers.** Prices are millionths of a dollar, so totals match the price list exactly.
-- **Reconciliation is part of the invoice.** Ledger quantity and provider quantity are compared per metric, and queued events keep the invoice marked as not reconciled.
-
-## Run it
-
-```bash
-cd projects/cluster-release-billing-console
-go run ./cmd/console          # http://127.0.0.1:8080
-go test -race ./...
-```
+- An application version and its configuration are promoted together, so a config change cannot reach production on its own.
+- Production only accepts a release whose pre-prod checks passed. The gate reads the recorded result and does not trust the caller.
+- The usage ledger is keyed on event id. A retry changes nothing, and the same id with different numbers is refused.
+- Money is held in whole millionths of a dollar, so totals match the price list exactly.
 
 ## Technical details
+- Go standard library only, one static binary, one page of plain JavaScript. No language model.
+- `internal/cp/cluster.go` creates and reconciles clusters, `release.go` promotes and rolls back, `meter.go` does the ledger, relay, invoice and reconciliation. `internal/server` is the HTTP API.
+- The billing provider is a stand-in inside the process that ignores repeated event ids.
+- State is kept in memory per browser session.
+- Tests: `go test -race ./...` covers retry storms, another tenant's events, provider outage, late events, the pre-prod gate, rollback and session isolation.
+- Not included: real cloud provisioning, sign-in, a database.
 
-Go standard library only, one static binary, one page of plain JavaScript. No language model is involved: the demo is deterministic.
-
-| Part | Where |
-|---|---|
-| Cluster create, resize and the reconcile loop | `internal/cp/cluster.go` |
-| Freight, stages, checks, promote and rollback | `internal/cp/release.go` |
-| Event ledger, relay, provider stand-in, invoice, reconciliation | `internal/cp/meter.go` |
-| HTTP API, per-session state | `internal/server/server.go` |
-
-- The ledger lookup and insert happen under one lock; a test sends 200 concurrent copies of one event and expects one record.
-- The provider stand-in dedupes on event id like an ingest API with idempotency keys, so a relay retry after an outage is safe.
-- Sessions are in memory and capped at 300; the process holds no secrets and calls no outside service.
+```sh
+docker build -t cluster-release-billing-console . && docker run -p 8080:8080 cluster-release-billing-console
+```

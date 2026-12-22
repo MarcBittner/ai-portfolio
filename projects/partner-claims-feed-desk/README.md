@@ -1,31 +1,34 @@
 # partner-claims-feed-desk
 
-Health partners send roster and claims data as batch files and as events. Files arrive cut off, columns get renamed, adjustments arrive out of order and workers die halfway. This demo moves that data into practice-level numbers without losing or double-counting a claim, and shows each failure as it happens.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live:** https://partner-claims-feed-desk-demo.tanglement.dev · all people, practices and claims are made up.
+Live: https://partner-claims-feed-desk-demo.tanglement.dev
 
-## Try this (about three minutes)
+![practice totals, claim lines and one dead-lettered claim](docs/screenshot.png)
 
-1. Load the roster and the claims file, then run the worker. One claim names a member who is on no roster: it retries with backoff and lands in the dead-letter queue.
-2. Load the roster addendum, run the worker, redrive the dead letters, run the worker again.
-3. Send the truncated file and the renamed-column file: both are held whole. Send the claims file again: skipped.
-4. Send the adjustment, then the older version, the cancellation and a tampered event. Run the worker with one crash: the redelivery changes nothing.
-5. Send the unknown care setting: it is parked with its payload and blocks nothing.
+For a healthcare company that receives patient lists and insurance claims from partners, as files and as live events. Files arrive cut off, columns get renamed, corrections arrive out of order and programs crash halfway. This demo turns that into totals per medical practice without losing or double-counting a claim. All people, practices and claims are invented.
 
-The [technical design](src/pcf/static/DESIGN.md) covers failure modes, trade-offs, scaling and the AWS mapping (S3, SQS with a redrive policy, RDS PostgreSQL).
+## Try it
+1. Press **Load roster**, **Load claims file**, then **Run worker**. One claim names a member on no roster: after three tries it lands in the dead-letter queue, a holding area for failures.
+2. Press **Load roster addendum**, **Run worker**, **Redrive dead letters**, then **Run worker again**. The claim is applied and the queue is empty.
+3. Press **Truncated file**, **Renamed column** and **Send the claims file again**. The first two are held whole and the third is skipped.
+4. Press **Adjustment (v3)**, **Late older v2**, **Cancellation**, **Tampered event**, then **Run worker, crash once**. The older version changes nothing, the forged event is rejected, and the redelivery after the crash changes nothing.
+5. Press **Send it**, then the **Run worker** button below it. The unknown care setting is parked with its contents and blocks nothing.
 
-## Run it locally
+## Why it is built this way
+- A claim line is written only if its version is newer, so repeats and late arrivals are harmless.
+- A bad file is held whole, because half a file gives wrong totals that look right.
+- Failures retry with growing delays and then wait in the dead-letter queue, where they can be replayed after the cause is fixed.
 
-```bash
-cd projects/partner-claims-feed-desk
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn pcf.api:app --port 8080
-pytest -q
-```
+The [technical design](src/pcf/static/DESIGN.md) covers failure modes, trade-offs, scaling and how it maps to AWS.
 
 ## Technical details
+- Python 3.11, FastAPI, one static page, SQLite in memory with one store per browser session.
+- `queue.py` has one interface and two versions: in-process (what the live page runs, on a simulated clock) and Amazon SQS through boto3.
+- `POST /webhooks/claims` checks an HMAC-SHA256 signature over the raw body.
+- Tests: pytest runs one queue contract against both versions, with SQS emulated by moto, and covers replay, ordering, cancellation, held files and signatures.
+- Not included: a real AWS account, sign-in, lasting storage.
 
-- **Stack:** Python 3.11, FastAPI, one static page, `GET /health`, `$PORT`.
-- **Queue:** `src/pcf/queue.py` has one interface and two implementations: an in-process one on a logical clock (what the live page runs) and an Amazon SQS adapter on boto3. One contract test runs both, the SQS one against an emulated service (moto). No AWS account is behind the public page.
-- **Store:** SQLite in memory, one per browser session. A claim line is written only if its version is newer.
-- **Webhook:** `POST /webhooks/claims` verifies an HMAC-SHA256 signature over the raw body.
+```sh
+docker build -t partner-claims-feed-desk . && docker run -p 8080:8080 partner-claims-feed-desk
+```
