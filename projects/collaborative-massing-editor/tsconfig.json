@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "es2022", "module": "nodenext", "strict": true, "outDir": "dist/tsc", "rootDir": ".",
+    "types": ["node"], "skipLibCheck": true
+  },
+  "include": ["src", "test"],
+  "exclude": ["src/main.ts"]
+}

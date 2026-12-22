@@ -1,0 +1,25 @@
+{
+  "name": "collaborative-massing-editor",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p web",
+    "build": "tsc -p . && esbuild web/main.tsx --bundle --minify --jsx=automatic --define:process.env.NODE_ENV='\"production\"' --outfile=dist/public/app.js && esbuild src/main.ts --bundle --platform=node --format=cjs --outfile=dist/server.cjs && cp web/index.html dist/public/",
+    "test": "tsc -p . && node --test dist/tsc/test/*.test.js",
+    "start": "node dist/server.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@types/ws": "^8.5.13",
+    "esbuild": "^0.25.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0",
+    "typescript": "^5.7.2",
+    "ws": "^8.18.0"
+  }
+}

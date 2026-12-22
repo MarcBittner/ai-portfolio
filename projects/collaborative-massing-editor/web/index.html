@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collaborative massing editor</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#1c2230;background:#fff}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 30px}
+h1{font-size:22px;margin:0 0 4px}h2,h3{margin:0;font-size:15px}
+.lead{margin:0 0 10px;color:#4a5263;max-width:900px}
+.sync{margin:0 0 10px;padding:7px 10px;border-radius:6px;font-weight:600;overflow-wrap:anywhere}
+.same{background:#e5f4e9;color:#1d6b35}.differ{background:#fdf0d9;color:#8a5600}
+.panes,.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pane,.card{border:1px solid #d9dde5;border-radius:8px;padding:10px;min-width:0}
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{margin-bottom:8px}header h2{border-left:5px solid;padding-left:7px}
+header button{margin-left:auto}
+.state{font-size:12px;padding:1px 8px;border-radius:10px}.on{background:#e5f4e9}.off{background:#fdf0d9}
+.view{position:relative;height:320px;border-radius:6px;overflow:hidden;background:#f4f5f7;touch-action:none}
+.view canvas{display:block;width:100%;height:100%}
+.fields{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
+.fields label{display:flex;flex-direction:column;font-size:11px;color:#636b7a}
+button,select,input{font:inherit;padding:4px 9px;border:1px solid #b9c0cc;border-radius:5px;background:#fff;color:inherit;max-width:100%}
+input[type=number]{width:72px}
+button{cursor:pointer;background:#f3f5f8}button:disabled{opacity:.5;cursor:default}
+.metrics{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0}
+dt{font-size:11px;color:#636b7a}dd{margin:0;font-weight:600}.bad dd{color:#b8322e}
+.conflicts{border-color:#e0a63a;background:#fffaf0;margin-bottom:12px}
+ul{list-style:none;margin:8px 0 0;padding:0}li{margin-bottom:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#636b7a}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:2px}
+.scroll{overflow-x:auto;margin-top:8px}table{border-collapse:collapse;white-space:nowrap}
+td,th{padding:4px 10px 4px 0;text-align:right;border-bottom:1px solid #e6e9ee}
+.note{padding:12px}.foot{font-size:12px;color:#636b7a;overflow-wrap:anywhere}
+@media(max-width:760px){.panes,.cards{grid-template-columns:minmax(0,1fr)}.view{height:260px}}
+</style>
+</head>
+<body><div id="root"></div><script src="/app.js"></script></body>
+</html>
