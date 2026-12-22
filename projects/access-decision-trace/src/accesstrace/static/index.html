@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why was this sign-in allowed or denied?</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Why was this sign-in allowed or denied?</h1>
+  <p>Zero Trust for a broadband provider's staff: identity (Okta), device trust and endpoint (CrowdStrike) signals in one decision. All people, devices and events are invented.</p>
+  <nav>
+    <button data-tab="trace" class="on">Sign-in trace</button>
+    <button data-tab="control">Application control rollout</button>
+    <button data-tab="detect">Detections</button>
+  </nav>
+</header>
+<main>
+  <section id="trace">
+    <h2>This morning's sign-ins</h2>
+    <div class="scroll"><table><thead><tr><th>Time</th><th>User</th><th>App</th><th>Device</th><th>Decision</th><th></th></tr></thead><tbody id="signins"></tbody></table></div>
+    <div id="detail"></div>
+  </section>
+  <section id="control" hidden>
+    <h2>What would Block mode stop?</h2>
+    <div class="row">
+      <label>Rollout ring <select id="ring"><option value="it">1. IT and engineering</option><option value="field" selected>2. plus Field crews</option><option value="support">3. plus Customer support</option></select></label>
+      <button id="block">Switch ring to Block</button>
+    </div>
+    <p id="control-state" role="status"></p>
+    <div class="scroll"><table><thead><tr><th>Program</th><th>Publisher</th><th>Host</th><th>Runs (30 days)</th><th>What it is</th><th>In Block mode</th><th></th></tr></thead><tbody id="programs"></tbody></table></div>
+    <pre id="policy" hidden></pre>
+  </section>
+  <section id="detect" hidden>
+    <h2>Detections over identity and endpoint events</h2>
+    <p>Events are mapped to Google SecOps UDM fields. Each rule is shown in YARA-L and evaluated here by the same logic in Python; nothing is sent to Google SecOps.</p>
+    <p id="detect-state"></p>
+    <div id="hits"></div>
+    <h3>Rules</h3>
+    <div id="rules"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
