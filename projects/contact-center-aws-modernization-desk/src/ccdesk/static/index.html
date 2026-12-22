@@ -89,7 +89,7 @@ const api = async (path, body) => {
   return r.json();
 };
 const choice = () => ({client: $('client').value, volume: Number($('volume').value)});
-let data, files = {};
+let data, files = {}, latest = 0;
 
 async function load() {
   data = await api('/api/estate');
@@ -102,8 +102,10 @@ async function load() {
 }
 
 async function makePlan() {
+  const mine = ++latest;
   const p = await api('/api/plan', choice());
   const mods = await api('/api/modules');
+  if (mine !== latest) return;
   $('plan').hidden = false;
   const diff = p.today_monthly - p.target_monthly;
   $('cards').innerHTML = [
