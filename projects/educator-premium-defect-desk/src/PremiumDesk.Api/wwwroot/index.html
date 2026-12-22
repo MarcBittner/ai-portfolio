@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Educator auto premium: defect desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1c2430;background:#f4f5f7}
+header{background:#14365c;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:300px minmax(0,1fr)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:10px 0 4px}
+.ticket{display:block;width:100%;text-align:left;margin-bottom:8px;background:#fff;color:inherit;border:1px solid #dde1e7}
+.ticket.on{border:2px solid #14365c;background:#eef4fb}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #14365c;background:#14365c;color:#fff;cursor:pointer}
+pre{background:#101722;color:#d7e3f4;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+pre.code{font-size:12px}
+label{display:inline-block;margin:0 10px 8px 0;font-size:13px}
+input,select{font:inherit;max-width:100%;padding:5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.two{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))}
+.two>div{min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #e5e8ed;padding:5px 8px;text-align:left}
+.pass{color:#0b6b3a;font-weight:600}.fail{color:#b3261e;font-weight:600}
+.badge{font-size:12px;padding:1px 8px;border-radius:10px;background:#eceff3}
+.done{background:#d8f0e0;color:#0b6b3a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Educator auto premium: defect desk</h1>
+  <p>Three open defects in a quote service for school staff. Reproduce one, test a patch, release it. All data is invented.</p>
+</header>
+<main>
+  <aside>
+    <section><h2>Open defects</h2><div id="queue"></div></section>
+  </aside>
+  <div>
+    <section>
+      <h2 id="title"></h2>
+      <p id="report"></p>
+      <h3>Approved design rule</h3><p id="design"></p>
+      <h3>Application log</h3><pre id="log"></pre>
+    </section>
+    <section>
+      <h2>1. Reproduce</h2>
+      <div class="row">
+        <label>Vehicle<br><select id="vehicle"><option>sedan</option><option>suv</option><option>truck</option></select></label>
+        <label>Annual miles<br><input id="miles" type="number" min="0" max="100000"></label>
+        <label>Policy start<br><input id="start" type="date"></label>
+        <label><input id="educator" type="checkbox"> School employee</label>
+      </div>
+      <button id="send">Send quote request</button>
+      <div id="response"></div>
+    </section>
+    <section>
+      <h2>2. Test a patch</h2>
+      <label><input type="radio" name="variant" value="Quick" checked> Quick patch</label>
+      <label><input type="radio" name="variant" value="Design"> Design patch</label>
+      <div class="two">
+        <div><h3>Code in production</h3><pre class="code" id="shipped"></pre></div>
+        <div><h3>Candidate patch</h3><pre class="code" id="candidate"></pre></div>
+      </div>
+      <button id="run">Run unit tests</button>
+      <div id="tests" class="scroll"></div>
+    </section>
+    <section>
+      <h2>3. Release</h2>
+      <button id="release">Release patch</button>
+      <div id="released"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tickets = [], current;
+const patched = new Set();
+const variant = () => document.querySelector('[name=variant]:checked').value;
+
+function queue() {
+  $('queue').innerHTML = tickets.map(t => `<button class="ticket ${t === current ? 'on' : ''}" data-id="${t.id}">
+    <b>${t.number}</b> <span class="badge ${patched.has(t.id) ? 'done' : ''}">${patched.has(t.id) ? 'Released' : t.severity}</span><br>${esc(t.title)}</button>`).join('');
+}
+function showCode() { $('candidate').textContent = variant() === 'Quick' ? current.quick : current.fix; }
+function clearResults() { $('tests').innerHTML = ''; $('released').innerHTML = ''; }
+function select(t) {
+  current = t; queue();
+  $('title').textContent = `${t.number}: ${t.title}`;
+  $('report').textContent = t.report;
+  $('design').textContent = t.design;
+  $('log').textContent = t.log.join('\n');
+  $('vehicle').value = t.repro.vehicle; $('miles').value = t.repro.miles;
+  $('start').value = t.repro.start; $('educator').checked = t.repro.educator;
+  document.querySelector('[value=Quick]').checked = true;
+  $('shipped').textContent = t.shipped; showCode();
+  $('response').innerHTML = ''; clearResults();
+}
+async function send() {
+  const q = new URLSearchParams({vehicle: $('vehicle').value, miles: $('miles').value,
+    educator: $('educator').checked, start: $('start').value, patched: [...patched].join(',')});
+  const url = `/api/quote?${q}`;
+  const res = await fetch(url);
+  const body = await res.json().catch(() => ({}));
+  const quote = body.quote;
+  $('response').innerHTML = `<pre>GET ${esc(url)}\nHTTP ${res.status}  X-Correlation-Id: ${res.headers.get('X-Correlation-Id') || '-'}</pre>` +
+    (quote ? `<div class="scroll"><table><tr><th>Annual premium</th><th>Mileage factor</th><th>Monthly</th><th>Last month</th><th>12 payments total</th><th>Renews</th></tr>
+      <tr><td>$${quote.annual.toFixed(2)}</td><td>${quote.mileageFactor.toFixed(2)}</td><td>$${quote.payments[0].toFixed(2)}</td><td>$${quote.payments[11].toFixed(2)}</td>
+      <td class="${quote.paymentTotal === quote.annual ? 'pass' : 'fail'}">$${quote.paymentTotal.toFixed(2)}</td><td>${quote.renews}</td></tr></table></div>`
+      : `<p class="fail">${esc(body.error || 'Check the inputs and try again.')}</p>`) +
+    `<pre>${esc((body.log || []).join('\n'))}</pre>`;
+}
+const post = path => fetch(`/api/tickets/${current.id}/${path}`, {method: 'POST',
+  headers: {'Content-Type': 'application/json'}, body: JSON.stringify({variant: variant()})});
+async function run() {
+  const r = await (await post('tests')).json();
+  const cell = c => `<td class="${c.passed ? 'pass' : 'fail'}">${c.passed ? 'Pass' : 'Fail'}: ${esc(c.actual)}</td>`;
+  $('tests').innerHTML = `<p><b>${r.candidate.filter(c => c.passed).length} of ${r.candidate.length} pass</b> on the candidate patch.</p>
+    <table><tr><th>Unit test</th><th>Design expects</th><th>Production</th><th>Candidate</th></tr>` +
+    r.candidate.map((c, i) => `<tr><td>${esc(c.name)}</td><td>${esc(c.expected)}</td>${cell(r.shipped[i])}${cell(c)}</tr>`).join('') + '</table>';
+}
+async function release() {
+  const r = await (await post('release')).json();
+  if (r.released) {
+    patched.add(current.id); queue();
+    $('released').innerHTML = `<p class="pass">Released. Send the quote request again to check it.</p><h3>Stand-up note</h3><pre>${esc(r.standup)}</pre>`;
+  } else {
+    $('released').innerHTML = `<p class="fail">Release blocked: ${esc(r.reason)}.</p>`;
+  }
+}
+$('queue').onclick = e => { const b = e.target.closest('[data-id]'); if (b) select(tickets.find(t => t.id === b.dataset.id)); };
+document.querySelectorAll('[name=variant]').forEach(r => r.onchange = () => { showCode(); clearResults(); });
+$('send').onclick = send; $('run').onclick = run; $('release').onclick = release;
+fetch('/api/tickets').then(r => r.json()).then(t => { tickets = t; select(t[0]); });
+</script>
+</body>
+</html>
