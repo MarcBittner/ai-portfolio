@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform request desk</title>
+<style>
+:root{--ink:#17202b;--mute:#5b6776;--line:#dbe1e8;--bg:#f4f6f8;--card:#fff;--blue:#1d4ed8;--red:#b42318;--green:#157347;--amber:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px;background:#13243b;color:#fff;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0} header p{margin:2px 0 0;color:#c6d2e4}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;padding:14px 20px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:10px}}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px} h3{font-size:13px;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:12px}
+tr.pick{cursor:pointer} tr.pick:hover{background:#eef3fb} tr.on{background:#e3ecfc}
+a.id{color:var(--blue);font-weight:600;white-space:nowrap}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:600;background:#e8edf3;white-space:nowrap}
+.P1,.bad{background:#fde7e5;color:var(--red)} .P2,.wait{background:#fff1d0;color:var(--amber)} .good{background:#e0f2e8;color:var(--green)}
+label{display:block;font-size:12px;color:var(--mute)} label.box{display:inline-flex;gap:5px;align-items:center;margin-right:12px;font-size:13px;color:var(--ink)}
+select,input[type=text],textarea{display:block;width:100%;max-width:100%;padding:6px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row select{width:auto}
+pre{background:#0f1b2d;color:#dce6f5;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px;margin:0}
+#msg{min-height:20px;color:var(--red);font-weight:600;margin-top:8px}
+.mute{color:var(--mute)} .hash{word-break:break-all;font-family:ui-monospace,monospace;font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Platform request desk</h1><p>Application teams ask. The platform team triages, reviews a Terraform pull request and keeps the audit evidence.</p></div>
+  <button class="alt" id="reset">Reset sample data</button>
+</header>
+<main>
+<div style="min-width:0">
+  <section>
+    <h2>Intake queue</h2>
+    <p class="mute" id="summary"></p>
+    <div class="scroll"><table><thead><tr><th>Request</th><th>Priority</th><th>What</th><th>Route</th><th>Status</th></tr></thead><tbody id="queue"></tbody></table></div>
+  </section>
+  <section>
+    <h2>New request</h2>
+    <label for="ticket">Paste the ticket text</label>
+    <textarea id="ticket" rows="2">Claims team needs read access to prod card data in AWS</textarea>
+    <div class="row"><button class="alt" id="readTicket">Read ticket</button><span class="mute" id="readBy"></span></div>
+    <div id="newForm" style="margin-top:10px"></div>
+    <div class="row"><button id="create">Add to queue</button></div>
+  </section>
+</div>
+<div style="min-width:0"><section id="detail"><h2>Request</h2><p class="mute">Choose a request in the queue.</p></section></div>
+</main>
+<script>
+let cat, rows = [], sel = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(method, url, body) {
+  const res = await fetch(url, {method, headers: {'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check the name: lower-case letters, digits and dashes, 2 to 20.');
+  return data;
+}
+const opts = (obj, v) => Object.entries(obj).map(([k, o]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(o.label || o)}</option>`).join('');
+function form(f, id) {
+  const sel_ = (n, label, obj) => `<label>${label}<select name="${n}">${opts(obj, f[n])}</select></label>`;
+  const box = (n, label) => `<label class="box"><input type="checkbox" name="${n}"${f[n] ? ' checked' : ''}>${label}</label>`;
+  return `<form id="${id}" onsubmit="return false"><div class="grid">
+    ${sel_('team', 'Team', cat.teams)}${sel_('item', 'Catalog item', cat.items)}${sel_('cloud', 'Cloud', cat.clouds)}
+    ${sel_('env', 'Environment', Object.fromEntries(cat.envs.map(e => [e, e])))}${sel_('data_class', 'Data', cat.data_classes)}
+    ${sel_('level', 'Access level', cat.levels)}<label>Name<input type="text" name="name" value="${esc(f.name)}"></label></div>
+    ${box('owner_tag', 'Set owner tag')}${box('public', 'Public')}${box('urgent', 'Urgent')}</form>`;
+}
+function values(id) {
+  const out = {};
+  for (const el of document.getElementById(id).elements) out[el.name] = el.type === 'checkbox' ? el.checked : el.value;
+  return out;
+}
+const statusClass = s => s === 'Merged' || s === 'Ready to merge' ? 'good' : s === 'Checks failed' ? 'bad' : s === 'New' ? '' : 'wait';
+const what = r => `${cat.teams[r.team].label}: ${cat.items[r.item].label.toLowerCase()}, ${cat.clouds[r.cloud]} ${r.env}`;
+async function load() {
+  const data = await api('GET', '/api/requests');
+  rows = data.requests;
+  const open = rows.filter(r => r.status !== 'Merged');
+  $('#summary').textContent = `${open.length} open, ${open.filter(r => r.triage.priority === 'P1').length} at P1, ${open.filter(r => r.triage.cab).length} need the change board. Evidence chain: ${data.ledger_ok ? 'intact' : 'BROKEN'}.`;
+  $('#queue').innerHTML = rows.map(r => `<tr class="pick${r.id === sel ? ' on' : ''}" data-id="${r.id}">
+    <td><a class="id" href="#detail">${r.id}</a></td><td><span class="tag ${r.triage.priority}">${r.triage.priority}</span></td>
+    <td>${esc(what(r))}</td><td>${esc(r.triage.route)}</td><td><span class="tag ${statusClass(r.status)}">${r.status}</span></td></tr>`).join('');
+  detail();
+}
+function detail() {
+  const r = rows.find(x => x.id === sel);
+  if (!r) { $('#detail').innerHTML = '<h2>Request</h2><p class="mute">Choose a request in the queue.</p>'; return; }
+  const merged = r.status === 'Merged';
+  let h = `<h2>${r.id} <span class="tag ${statusClass(r.status)}">${r.status}</span></h2>
+    <p>${esc(what(r))}<br><span class="mute">Asked by ${esc(r.requester)}, ${r.created}</span></p>
+    <p><span class="tag ${r.triage.priority}">${r.triage.priority}</span> <b>${esc(r.triage.route)}</b><br><span class="mute">Why: ${esc(r.triage.why)}</span></p>`;
+  if (!merged) h += form(r, 'editForm') + `<div class="row"><button id="openPr">Open pull request</button></div>`;
+  if (r.pr) {
+    h += `<h3>Pull request: ${esc(r.pr.branch)}</h3><p class="mute">Adds ${esc(r.pr.path)}</p><pre>${esc(r.pr.content)}</pre>
+      <h3>Guardrail checks</h3><div class="scroll"><table><tbody>${r.checks.map(c => `<tr><td><span class="tag ${c.ok ? 'good' : 'bad'}">${c.ok ? 'pass' : 'fail'}</span></td><td>${esc(c.name)}</td><td>${esc(c.detail)}</td></tr>`).join('')}</tbody></table></div>`;
+    h += `<h3>Approvals</h3><p>Needed: ${r.required.join(' and ') || 'none, standard change'}. Given: ${r.approvals.map(a => esc(a.by)).join(', ') || 'none'}.</p>`;
+  }
+  if (r.status === 'Waiting for approval') {
+    const people = [r.requester, ...cat.approvers];
+    h += `<div class="row"><select id="who" aria-label="Approve as">${people.map(p => `<option>${esc(p)}</option>`).join('')}</select><button id="approve">Approve</button></div>`;
+  }
+  if (r.status === 'Ready to merge') h += `<div class="row"><button id="merge">Merge and record evidence</button></div>`;
+  if (r.evidence) {
+    const e = r.evidence;
+    h += `<h3>Change evidence</h3><div class="scroll"><table><thead><tr><th>Control</th><th>Relates to</th><th>What the record shows</th></tr></thead><tbody>${e.controls.map(c => `<tr><td>${esc(c.control)}</td><td>${esc(c.framework)}</td><td>${esc(c.shows)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="mute">Merged ${e.merged_at}. Record hash <span class="hash">${e.sha256}</span></p>
+      <div class="row"><button class="alt" id="download">Download evidence (JSON)</button></div>`;
+  }
+  $('#detail').innerHTML = h + '<div id="msg" role="alert"></div>';
+}
+async function act(fn) {
+  try { await fn(); await load(); }
+  catch (e) { const m = $('#msg'); if (m) m.textContent = e.message; else alert(e.message); }
+}
+document.addEventListener('click', ev => {
+  const row = ev.target.closest('tr.pick');
+  if (row) { ev.preventDefault(); sel = row.dataset.id; load(); if (innerWidth <= 900) $('#detail').scrollIntoView(); return; }
+  const id = ev.target.id;
+  if (id === 'openPr') act(async () => {
+    const id_ = sel;
+    await api('PUT', `/api/requests/${id_}`, values('editForm'));
+    await api('POST', `/api/requests/${id_}/pull-request`);
+  });
+  if (id === 'approve') act(() => api('POST', `/api/requests/${sel}/approve`, {by: $('#who').value}));
+  if (id === 'merge') act(() => api('POST', `/api/requests/${sel}/merge`));
+  if (id === 'create') act(async () => { sel = (await api('POST', '/api/requests', values('newFields'))).id; });
+  if (id === 'reset') act(async () => { sel = null; await api('POST', '/api/reset'); });
+  if (id === 'readTicket') act(async () => {
+    const out = await api('POST', '/api/ticket', {text: $('#ticket').value});
+    $('#newForm').innerHTML = form({...values('newFields'), ...out.fields}, 'newFields');
+    $('#readBy').textContent = `Filled ${Object.keys(out.fields).length} fields, read by ${out.read_by}. Check before adding.`;
+  });
+  if (id === 'download') {
+    const e = rows.find(x => x.id === sel).evidence;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(e, null, 2)], {type: 'application/json'}));
+    a.download = `${e.change_id}-evidence.json`; a.click();
+  }
+});
+(async () => {
+  cat = await api('GET', '/api/catalog');
+  $('#newForm').innerHTML = form({team: 'claims', item: 'storage', cloud: 'aws', env: 'dev', data_class: 'internal', level: 'read', name: 'new-request', owner_tag: true}, 'newFields');
+  sel = 'REQ-1001';
+  await load();
+})();
+</script>
+</body>
+</html>
