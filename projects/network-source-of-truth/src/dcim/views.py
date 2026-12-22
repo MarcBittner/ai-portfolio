@@ -14,7 +14,14 @@ from rq import Worker
 
 from . import jobs, migration_check, performance, services
 from .models import ChangeLog, Device, DeviceType, Prefix, Rack, Report, WebhookDelivery
-from .serializers import ChangeSerializer, DeliverySerializer, DeviceSerializer, PrefixSerializer, RackSerializer, ReportSerializer
+from .serializers import (
+    ChangeSerializer,
+    DeliverySerializer,
+    DeviceSerializer,
+    PrefixSerializer,
+    RackSerializer,
+    ReportSerializer,
+)
 
 MAX_REPORTS_ACTIVE = 3
 

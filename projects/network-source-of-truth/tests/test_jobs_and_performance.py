@@ -1,4 +1,7 @@
+import io
+
 import pytest
+from django.core.management import call_command
 from rq import SimpleWorker
 
 from dcim import jobs, migration_check, performance, services
@@ -46,9 +49,7 @@ def test_prefix_lookup_uses_the_gist_index():
 
 
 def test_shipped_migrations_are_safe_on_large_tables():
-    from django.core.management import call_command
-
-    sql = call_command("sqlmigrate", "dcim", "0002", stdout=open("/dev/null", "w"))
+    sql = call_command("sqlmigrate", "dcim", "0002", stdout=io.StringIO())
     assert migration_check.check(sql, large_tables=["dcim_ipaddress"]) == []
     assert migration_check.check("CREATE INDEX i ON dcim_ipaddress (dns_name)")[0]["rule"] == "index-not-concurrent"
 
