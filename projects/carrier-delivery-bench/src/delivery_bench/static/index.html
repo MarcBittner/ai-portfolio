@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrier delivery bench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202a}
+header{background:#12324a;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:#c3d6e6}
+h2{font-size:15px;margin:0 0 10px}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e6e9ed;padding:5px 7px;text-align:left;vertical-align:top}
+.heat td.c{text-align:center;font-variant-numeric:tabular-nums;min-width:42px;border:2px solid #fff}
+.lo{background:#e8f3ec}.mid{background:#cfe6d6}.full{background:#f6dfa4}.over{background:#f0a39a;font-weight:700}
+.heat td.new{outline:2px solid #1b5fa8;outline-offset:-3px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.kpis div{border:1px solid #dde1e6;border-radius:6px;padding:6px 12px}.kpis b{display:block;font-size:19px}
+button{font:inherit;border:1px solid #1b5fa8;background:#fff;color:#1b5fa8;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary{background:#1b5fa8;color:#fff}button:disabled{opacity:.45;cursor:default}
+header button{border-color:#c3d6e6;background:transparent;color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.tabs button[aria-pressed=true]{background:#12324a;color:#fff;border-color:#12324a}
+textarea,select{font:inherit;max-width:100%;border:1px solid #c5ccd3;border-radius:6px;padding:6px}
+textarea{width:100%;min-height:74px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.muted{color:#5c6874;font-size:13px}
+q{color:#5c6874}
+.verdict{font-size:16px;font-weight:700;padding:9px 12px;border-radius:6px;margin:8px 0}
+.yes{background:#e3f2e8;color:#14532d}.no{background:#fbe5e2;color:#8c1d13}
+pre{white-space:pre-wrap;background:#f4f5f7;border-radius:6px;padding:10px}
+.asks{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}.asks div{margin:0;font-size:14px}
+.asks span{display:block;font-weight:400;color:#16202a}
+#error{color:#8c1d13;font-weight:700}
+.req td:nth-child(1){min-width:230px}.req td:nth-child(2){min-width:220px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Carrier delivery bench</h1>
+    <p>Can the forward deployed team say yes to this carrier, and by when? All people and carriers are invented.</p>
+  </div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section>
+    <h2>Can we say yes? Waiting carrier requests against today's bench</h2>
+    <div class="asks" id="asks"></div>
+  </section>
+  <section>
+    <h2>Bench: booked hours per engineer, next 12 weeks</h2>
+    <div class="kpis" id="kpis"></div>
+    <div class="scroll"><table class="heat" id="bench"></table></div>
+    <p class="muted">Amber is full, red is over capacity. Blue outline is the plan you are looking at. Hover a cell to see the work in it.</p>
+  </section>
+  <section>
+    <h2>Carrier requests: from a sales note to requirements and a date</h2>
+    <div class="tabs" id="tabs"></div>
+    <label for="note">What the carrier said (edit it, then draft again)</label>
+    <textarea id="note" maxlength="1500"></textarea>
+    <div class="row">
+      <button id="draft">Draft requirements</button>
+      <span class="muted">Fixed rules match the note against a catalog. No language model.</span>
+    </div>
+    <div class="scroll"><table class="req" id="reqs"></table></div>
+    <div class="row">
+      <label><input type="checkbox" id="move"> Move product feature work out of the way</label>
+      <button class="primary" id="plan">Fit to bench</button>
+      <button id="commit" disabled>Commit to bench</button>
+      <button id="uncommit" hidden>Take off the bench</button>
+      <button id="scope">Show scope draft</button>
+    </div>
+    <p id="error" role="alert"></p>
+    <div id="result"></div>
+    <pre id="sow" hidden></pre>
+  </section>
+  <section>
+    <h2>Where delivery time goes: repeated manual steps, last 12 weeks</h2>
+    <div class="scroll"><table id="steps"></table></div>
+    <p class="muted">Mark a step automated to take its saving off every open estimate, then fit to bench again.</p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+let current = 1, preview = [], request, board;
+
+async function api(path, method = "GET", body) {
+  const res = await fetch(path, {method, headers: body ? {"content-type": "application/json"} : {}, body: body && JSON.stringify(body)});
+  const text = await res.text();
+  if (!res.ok) {
+    const detail = (() => { try { return JSON.parse(text).detail; } catch { return text; } })();
+    throw new Error(typeof detail === "string" ? detail : "Check the input (the note needs 1 to 1500 characters).");
+  }
+  return res.headers.get("content-type").includes("json") ? JSON.parse(text) : text;
+}
+
+function drawBoard() {
+  const added = {};
+  for (const [, who, week, hours] of preview) added[`${who}:${week}`] = (added[`${who}:${week}`] || 0) + hours;
+  $("kpis").innerHTML = `<div><b>${board.booked_pct}%</b>of 12-week capacity booked</div>
+    <div><b>${board.over_cells}</b>person-weeks over capacity</div><div><b>${board.waiting_requests}</b>requests waiting for a date</div>`;
+  $("bench").innerHTML = `<tr><th>Engineer</th>${board.weeks.map((w) => `<th>${w}</th>`).join("")}</tr>` +
+    board.people.map((p) => `<tr><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.region)} · ${esc(p.skills.join(", "))}</span></td>` +
+      p.weeks.map((c, i) => {
+        const extra = added[`${p.id}:${i + 1}`] || 0;
+        // With product work moved out, a previewed week never shows more than the person can work.
+        const hours = extra && $("move").checked ? Math.min(c.hours + extra, Math.max(p.weekly_hours, c.hours)) : c.hours + extra;
+        const load = hours / p.weekly_hours;
+        const tone = load > 1 ? "over" : load >= 0.95 ? "full" : load >= 0.6 ? "mid" : "lo";
+        const tip = c.items.map((x) => `${x.label}: ${x.hours} h (${x.kind})`).concat(extra ? [`This plan: ${extra} h`] : []).join("\n");
+        return `<td class="c ${tone}${extra ? " new" : ""}" title="${esc(tip)}">${hours}</td>`;
+      }).join("") + "</tr>").join("");
+}
+
+async function drawRequest() {
+  const [list, req] = await Promise.all([api("/api/requests"), api(`/api/requests/${current}`)]);
+  request = req;
+  $("tabs").innerHTML = list.map((r) => `<button data-id="${r.id}" aria-pressed="${r.id === current}">${esc(r.carrier)}: ${esc(r.title)}${r.committed ? " ✓" : ""}</button>`).join("");
+  $("note").value = req.note;
+  const locked = req.committed ? "disabled" : "";
+  $("reqs").innerHTML = `<tr><th>Requirement</th><th>Done when</th><th>Question for the carrier</th><th>Hours</th></tr>` +
+    req.requirements.map((r) => `<tr><td><b>${esc(r.title)}</b><br><q>${esc(r.source)}</q></td><td>${esc(r.acceptance)}</td>
+      <td>${esc(r.question)}<br><select data-req="${r.id}" aria-label="${esc(r.question)}" ${locked}><option value="">Open (plan for the largest)</option>
+      ${r.choices.map((c) => `<option ${c === r.answer ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></td><td>${r.hours}</td></tr>`).join("") +
+    `<tr><td colspan="3"><b>Total</b>, ${req.open_questions} question(s) open, ${req.kind} work, wanted by the week of ${req.target}</td><td><b>${req.hours}</b></td></tr>`;
+  for (const id of ["draft", "plan", "note", "move"]) $(id).disabled = req.committed;
+  $("commit").disabled = true;
+  $("uncommit").hidden = !req.committed;
+}
+
+async function drawSteps() {
+  const steps = await api("/api/bottlenecks");
+  $("steps").innerHTML = `<tr><th>Manual step</th><th>Hours</th><th>Share</th><th>Median wait, days</th><th>Automation</th><th></th></tr>` +
+    steps.map((s) => `<tr><td><b>${esc(s.name)}</b><br><span class="muted">${s.runs} runs, ${s.carriers} carriers</span></td><td>${s.hours}</td><td>${s.share_pct}%</td>
+      <td>${s.median_wait_days}</td><td>${esc(s.automation)}<br><span class="muted">saves about ${s.saving_pct}%, ${s.hours_saved} h of the past 12 weeks</span></td>
+      <td><button data-step="${s.code}" data-on="${s.automated}">${s.automated ? "Automated ✓" : "Mark automated"}</button></td></tr>`).join("");
+}
+
+function clearPlan() { preview = []; $("result").innerHTML = ""; $("sow").hidden = true; $("error").textContent = ""; }
+
+async function drawAsks() {
+  const list = await api("/api/requests");
+  const cards = await Promise.all(list.map(async (r) => {
+    const head = `<span>${esc(r.carrier)}: ${esc(r.title)}</span>`;
+    if (r.committed) return `<div class="verdict yes">${head}On the bench.</div>`;
+    const p = await api(`/api/requests/${r.id}/plan`, "POST", {move_product: false});
+    return `<div class="verdict ${p.fits ? "yes" : "no"}">${head}${esc(p.verdict)}</div>`;
+  }));
+  $("asks").innerHTML = cards.join("");
+}
+
+async function refresh() {
+  [board] = await Promise.all([api("/api/board"), drawRequest(), drawSteps(), drawAsks()]);
+  drawBoard();
+}
+
+async function run(action) {
+  try { $("error").textContent = ""; await action(); }
+  catch (e) { $("error").textContent = e.message; }
+}
+
+async function fit() {
+  const p = await api(`/api/requests/${current}/plan`, "POST", {move_product: $("move").checked});
+  preview = p.allocations;
+  $("result").innerHTML = `<div class="verdict ${p.fits ? "yes" : "no"}">${esc(p.verdict)}</div>` +
+    (p.product_hours_moved ? `<p>Cost of this answer: ${p.product_hours_moved} hours of product feature work move out.</p>` : "") +
+    `<div class="scroll"><table><tr><th>Requirement</th><th>Hours</th><th>Assigned to</th><th>From</th><th>To</th></tr>` +
+    p.rows.map((r) => `<tr><td>${esc(r.title)}</td><td>${r.hours}</td><td>${esc(r.people.join(", "))}${r.unplaced ? ` (${r.unplaced} h unplaced)` : ""}</td>
+      <td>${r.start ?? ""}</td><td>${r.finish ?? ""}</td></tr>`).join("") + "</table></div>";
+  $("commit").disabled = !p.rows.length || p.rows.some((r) => r.unplaced);
+  drawBoard();
+}
+
+$("tabs").addEventListener("click", (e) => {
+  const id = e.target.dataset.id;
+  if (id) run(async () => { current = Number(id); clearPlan(); $("move").checked = false; await drawRequest(); drawBoard(); });
+});
+$("draft").addEventListener("click", () => run(async () => {
+  await api(`/api/requests/${current}/draft`, "POST", {note: $("note").value});
+  clearPlan(); await refresh();
+}));
+$("reqs").addEventListener("change", (e) => run(async () => {
+  await api(`/api/requirements/${e.target.dataset.req}/answer`, "POST", {answer: e.target.value || null});
+  clearPlan(); await refresh();
+}));
+$("move").addEventListener("change", () => { clearPlan(); $("commit").disabled = true; drawBoard(); });
+$("plan").addEventListener("click", () => run(fit));
+$("commit").addEventListener("click", () => run(async () => {
+  await api(`/api/requests/${current}/commit`, "POST", {move_product: $("move").checked});
+  clearPlan(); await refresh();
+  $("result").innerHTML = `<div class="verdict yes">On the bench. The next request is planned around it.</div>`;
+}));
+$("uncommit").addEventListener("click", () => run(async () => {
+  await api(`/api/requests/${current}/commit`, "DELETE"); clearPlan(); await refresh();
+}));
+$("scope").addEventListener("click", () => run(async () => {
+  $("sow").textContent = await api(`/api/requests/${current}/scope`); $("sow").hidden = false;
+}));
+$("steps").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) run(async () => { await api(`/api/steps/${b.dataset.step}`, "POST", {automated: b.dataset.on !== "true"}); clearPlan(); await refresh(); });
+});
+$("reset").addEventListener("click", () => run(async () => { await api("/api/reset", "POST"); current = 1; $("move").checked = false; clearPlan(); await refresh(); }));
+run(refresh);
+</script>
+</body>
+</html>

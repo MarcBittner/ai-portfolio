@@ -1,0 +1,29 @@
+import os
+from contextlib import contextmanager
+from pathlib import Path
+
+import psycopg
+from psycopg.rows import dict_row
+
+from .seed import seed
+
+SQL = Path(__file__).parent / "sql"
+
+
+def query(name: str) -> str:
+    return (SQL / f"{name}.sql").read_text()
+
+
+@contextmanager
+def transaction(write: bool = False):
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn, conn.cursor() as cur:
+        if write:
+            # Writers queue, so two commits cannot both take the same free hour.
+            cur.execute("SELECT pg_advisory_xact_lock(1)")
+        yield cur
+
+
+def reset():
+    with transaction(write=True) as cur:
+        cur.execute(query("schema"))
+        seed(cur)
