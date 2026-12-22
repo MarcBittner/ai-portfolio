@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Batch {
+  id                Int      @id @default(autoincrement())
+  feed              String
+  asOf              DateTime
+  receivedAt        DateTime @default(now())
+  accepted          Boolean
+  rowCount          Int
+  controlTotalCents Int
+  problems          Json
+}
+
+model Claim {
+  claimNo           String    @id
+  facility          String
+  payer             String
+  serviceDate       DateTime
+  filingDeadline    DateTime
+  billedCents       Int
+  expectedCents     Int
+  owner             String?
+  followUp          String    @default("none")
+  writeoffRequester String?
+  batchId           Int
+  remits            Remit[]
+}
+
+model Remit {
+  remitNo    String   @id
+  claimNo    String
+  paidCents  Int
+  reasonCode String?
+  postedOn   DateTime
+  batchId    Int
+  claim      Claim    @relation(fields: [claimNo], references: [claimNo])
+
+  @@index([claimNo])
+}
+
+model BillingRequest {
+  id          Int      @id @default(autoincrement())
+  claimNo     String
+  note        String
+  requestedBy String
+  createdAt   DateTime @default(now())
+}
+
+model AuditEvent {
+  seq      Int     @id
+  at       String
+  actor    String
+  role     String
+  action   String
+  claimNo  String?
+  detail   String
+  prevHash String
+  hash     String
+}
+
+model Certification {
+  id          Int      @id @default(autoincrement())
+  createdAt   DateTime @default(now())
+  certifiedBy String
+  claimsAsOf  DateTime
+  remitsAsOf  DateTime
+  claimCount  Int
+  billedCents Int
+  paidCents   Int
+  openCents   Int
+  rows        String
+  sha256      String
+}
