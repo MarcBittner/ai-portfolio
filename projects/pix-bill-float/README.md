@@ -1,5 +1,9 @@
 # pix-bill-float
 
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+
+Live: https://pix-bill-float-demo.tanglement.dev
+
 Pay a small business's bill by Pix now, repay within 10 days. A working-capital (*capital de giro*) flow for micro and small businesses in Brazil, where a supplier is due today and the sales that cover it arrive over the next week.
 
 All businesses, codes and money are synthetic. Nothing is sent anywhere. The fee and limit formulas are invented for the demo.
