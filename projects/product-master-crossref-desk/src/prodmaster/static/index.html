@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product master: match, classify, cross-reference</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#12324a;color:#fff;padding:14px 20px}
+h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:#c7d8e6}
+main{max-width:1100px;margin:0 auto;padding:14px}
+h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-bottom:14px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:8px 14px;flex:1 1 140px}
+.kpi b{display:block;font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,button{font:inherit;padding:6px 10px;border:1px solid #b9c1cc;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}button.primary{background:#14618f;border-color:#14618f;color:#fff}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#5b6674}
+.pair{border:1px solid #e3c98a;background:#fffaf0;border-radius:8px;padding:10px;margin-bottom:10px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8ecf1}
+.ok{background:#d9f0e0;color:#14532d}.warn{background:#fdecc8;color:#7a4a00}
+.muted{color:#5b6674;font-size:13px}pre{white-space:pre-wrap;background:#f4f5f7;padding:10px;font-size:12px}
+tr.pick{cursor:pointer}tr.pick:hover{background:#eef5fa}
+#msg{color:#a12121}#found>h2{margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Product master: one item record from four supplier feeds</h1>
+<p>Plumbing, waterworks and HVAC items. Match and merge, classify, cross-reference, then publish. All data is invented.</p>
+</header>
+<main>
+<div class="kpis" id="kpis"></div>
+<p id="msg" role="alert"></p>
+<section>
+<h2>Cross-reference lookup</h2>
+<div class="row"><input id="q" aria-label="Any part number" placeholder="Any SKU, part number or UPC" value="AQ-7781">
+<button class="primary" id="find">Find golden item</button><a href="/api/xref.csv">Download cross-reference CSV</a></div>
+<div id="found"></div>
+</section>
+<section>
+<h2>Match review</h2>
+<p class="muted">Strong matches merge on their own. A doubtful pair waits here for a data steward.</p>
+<div id="queue"></div><p class="muted" id="matcheval"></p>
+</section>
+<section>
+<h2>Classify and enrich</h2>
+<p class="muted">Items the keyword rules cannot place. A model suggests; code drops anything not in the source text; you approve.</p>
+<div id="classify"></div>
+<div class="row" style="margin-top:10px"><button id="eval">Run model evaluation</button><span class="muted">Six cryptic descriptions with known answers</span></div>
+<div id="evalout"></div>
+</section>
+<section>
+<h2>Golden catalog</h2>
+<p class="muted">Select a row to see which feed won each field.</p>
+<div class="scroll"><table><thead><tr><th>Item</th><th>Description</th><th>Category</th><th>Feeds</th><th>Publish</th></tr></thead><tbody id="catalog"></tbody></table></div>
+<div id="detail"></div>
+<details><summary>Survivorship SQL</summary><pre id="sql"></pre></details>
+</section>
+<button id="reset">Reset sample data</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S, selected;
+async function call(path, body){
+  $('msg').textContent='';
+  const r=await fetch(path, body===undefined?undefined:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok){$('msg').textContent=d.detail||'Request failed';throw new Error(d.detail)}
+  return d;
+}
+const value=(i,f)=>i.fields[f]?.value??'';
+const status=i=>i.blockers.length?`<span class="tag warn">Held: ${esc(i.blockers.join(', '))}</span>`:'<span class="tag ok">Ready</span>';
+function detail(i){
+  const rows=Object.entries(i.fields).map(([f,v])=>`<tr><td>${esc(f.replace('_',' '))}</td><td>${esc(v.value)}</td><td>${esc(v.feed)} ${esc(v.sku)}${v.conflict?' <span class="tag warn">feeds disagree</span>':''}</td></tr>`).join('');
+  const src=i.sources.map(s=>`<tr><td>${esc(s.feed)}</td><td>${esc(s.sku)}</td><td>${esc(s.manufacturer)} ${esc(s.mpn)}</td><td>${esc(s.description)}</td></tr>`).join('');
+  const fills=i.missing.map(f=>`<div class="row"><label>Missing ${esc(f)} <input data-fill="${esc(f)}" aria-label="Value for ${esc(f)}"></label><button data-save="${esc(f)}" data-id="${i.golden_id}">Save ${esc(f)}</button></div>`).join('');
+  return `<h2>${i.golden_id} ${status(i)}</h2><div class="scroll"><table><thead><tr><th>Field</th><th>Winning value</th><th>From</th></tr></thead><tbody>${rows}</tbody></table></div>${fills}<p class="muted">Cross-reference</p><div class="scroll"><table><thead><tr><th>Feed</th><th>Source SKU</th><th>Maker and part</th><th>As received</th></tr></thead><tbody>${src}</tbody></table></div>`;
+}
+function render(s){
+  S=s; const k=s.scorecard;
+  $('kpis').innerHTML=[['Supplier rows',k.source_rows],['Golden items',k.golden_items],['Waiting for review',k.open_reviews],['No category',k.uncategorised],['Required fields filled',k.completeness+'%'],['Ready to publish',k.publishable]]
+    .map(([n,v])=>`<div class="kpi">${n}<b>${v}</b></div>`).join('');
+  $('queue').innerHTML=s.queue.map(q=>`<div class="pair"><p><span class="tag warn">score ${q.score}</span> ${esc(q.reason)}</p><div class="scroll"><table><tbody>${[q.left,q.right].map(r=>`<tr><td>${esc(r.feed)}<br><b>${esc(r.sku)}</b></td><td>${esc(r.manufacturer)} ${esc(r.mpn)}<br>${esc(r.upc||'no UPC')}</td><td>${esc(r.description)}</td></tr>`).join('')}</tbody></table></div><div class="row"><button class="primary" data-pair="${esc(q.pair)}" data-same="1">Same item: merge</button><button data-pair="${esc(q.pair)}" data-same="0">Different items: keep apart</button></div></div>`).join('')||'<p>No pairs are waiting.</p>';
+  const m=s.match_eval;
+  $('matcheval').textContent=`Scored against the known answer for this sample: ${m.merged_pairs} merged row pairs, ${m.wrong_merges} wrong (precision ${m.precision}%), ${m.found} of ${m.true_pairs} true pairs found (recall ${m.recall}%).`;
+  const todo=s.items.filter(i=>!i.category);
+  $('classify').innerHTML=todo.map(i=>{const g=i.suggestion;return `<div class="pair"><p><b>${i.golden_id}</b> ${esc(i.sources.map(x=>x.description).join(' / '))}</p>${g?`<p>Suggested: <b>${esc(g.category)}</b> <span class="tag">${esc(g.source)}</span><br>${Object.entries(g.attributes).map(([f,v])=>`${esc(f)}: ${esc(v)}`).join(', ')}</p>${g.dropped.length?`<p class="muted">Dropped by checks: ${esc(g.dropped.join('; '))}</p>`:''}`:''}<div class="row"><button class="primary" data-suggest="${i.golden_id}">Suggest with AI</button><select aria-label="Category for ${i.golden_id}" data-cat="${i.golden_id}">${s.categories.map(c=>`<option ${g&&g.category===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button data-accept="${i.golden_id}">Accept category</button></div></div>`}).join('')||'<p>Every item has a category.</p>';
+  $('catalog').innerHTML=s.items.map(i=>`<tr class="pick" data-item="${i.golden_id}"><td><button data-item="${i.golden_id}">${i.golden_id}</button></td><td>${esc(value(i,'manufacturer'))}: ${esc(value(i,'description'))}</td><td>${esc(i.category||'none')}${i.category_by?`<br><span class="muted">by ${i.category_by.toLowerCase()}</span>`:''}</td><td>${i.sources.length}</td><td>${status(i)}</td></tr>`).join('');
+  const sel=s.items.find(i=>i.golden_id===selected);
+  $('detail').innerHTML=sel?detail(sel):'';
+  $('sql').textContent=s.sql;
+}
+async function find(){
+  const found=await call('/api/lookup?q='+encodeURIComponent($('q').value));
+  $('found').innerHTML=found.map(detail).join('')||'<p>No item carries that number.</p>';
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,tr[data-item]'); if(!t)return;
+  const d=t.dataset;
+  if(t.id==='find')return find();
+  if(t.id==='reset'){selected=null;$('found').innerHTML='';$('evalout').innerHTML='';return render(await call('/api/reset',{}))}
+  if(t.id==='eval'){t.disabled=true;$('evalout').textContent='Running six model calls…';
+    try{const r=await call('/api/eval',{});
+      $('evalout').innerHTML=`<p><b>Model: ${r.correct} of ${r.total} correct.</b> Keyword rules alone: ${r.rules_correct} of ${r.total}.</p><div class="scroll"><table><thead><tr><th>Description</th><th>Expected</th><th>Model said</th><th>Answered by</th></tr></thead><tbody>${r.cases.map(c=>`<tr><td>${esc(c.description)}</td><td>${esc(c.expected)}</td><td><span class="tag ${c.correct?'ok':'warn'}">${c.correct?'right':'wrong'}</span> ${esc(c.got)}</td><td>${esc(c.source)}</td></tr>`).join('')}</tbody></table></div>`}
+    catch{$('evalout').textContent=''} finally{t.disabled=false} return}
+  if(d.pair)return render(await call('/api/match',{pair:d.pair,same:d.same==='1'}));
+  if(d.suggest){t.disabled=true;t.textContent='Asking the model…';return render(await call('/api/suggest',{golden_id:d.suggest}))}
+  if(d.accept)return render(await call('/api/category',{golden_id:d.accept,category:document.querySelector(`[data-cat="${d.accept}"]`).value}));
+  if(d.save){const v=t.parentElement.querySelector('input').value; if(!v.trim())return;
+    render(await call('/api/fill',{golden_id:d.id,field:d.save,value:v})); return}
+  if(d.item){selected=d.item;render(S);$('detail').scrollIntoView({behavior:'smooth',block:'nearest'})}
+});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')find()});
+call('/api/state').then(render);
+</script>
+</body>
+</html>
