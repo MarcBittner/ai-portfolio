@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f2; color: #1d2320; }
+header, main { max-width: 1100px; margin: 0 auto; padding: 14px 16px; }
+h1 { font-size: 1.45rem; margin: 6px 0; }
+h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+p { margin: 6px 0; }
+button { font: inherit; cursor: pointer; border: 1px solid #1f4d3a; background: #1f4d3a; color: #fff; border-radius: 6px; padding: 6px 12px; }
+button.quiet { background: #fff; color: #1f4d3a; }
+.totals { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.totals div { background: #fff; border: 1px solid #d7dcd5; border-radius: 8px; padding: 8px 14px; }
+.totals b { display: block; font-size: 1.35rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.card { background: #fff; border: 1px solid #d7dcd5; border-top: 5px solid #999; border-radius: 8px; padding: 12px; }
+.card.keep { border-top-color: #b3361f; }
+.card.redirect { border-top-color: #b7791f; }
+.card.retire { border-top-color: #2f855a; }
+.card.open { outline: 2px solid #1f4d3a; }
+.verdict { font-weight: 700; text-transform: uppercase; }
+.keep .verdict { color: #b3361f; }
+.redirect .verdict { color: #8a5a12; }
+.retire .verdict { color: #22663f; }
+.estimate { font-size: .9rem; border-top: 1px solid #e3e6e1; padding-top: 6px; }
+.rule { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #d7dcd5; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; }
+.rule > div { flex: 1 1 240px; min-width: 0; }
+.rule small { color: #56605a; overflow-wrap: anywhere; }
+.tag { font-size: .75rem; border-radius: 4px; padding: 1px 6px; background: #fbe9d0; color: #6b4300; white-space: nowrap; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #d7dcd5; border-radius: 8px; max-height: 420px; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eceee9; white-space: nowrap; }
+th { position: sticky; top: 0; background: #eef0ec; }
+.note { background: #fff; border-left: 4px solid #1f4d3a; padding: 10px 12px; }
