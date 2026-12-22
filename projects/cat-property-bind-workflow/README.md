@@ -5,7 +5,7 @@ issues a policy. It has to finish exactly once or leave nothing behind, even whe
 a system is down, or a storm is named halfway through. This service runs each bind as a Temporal
 workflow behind a Spring Boot API. All data and rating factors are made up.
 
-Live demo: <https://cat-property-bind-workflow-demo.tanglement.dev> (the first load can take a minute while it wakes)
+Live demo: <https://cat-property-bind-workflow-demo.tanglement.dev>
 
 ## Try it (about three minutes)
 
