@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://ml-talent-sourcing-desk-demo.tanglement.dev
+Live: https://ml-talent-sourcing-desk.demo.tanglement.ai
 
 ![search results for an LLM evaluation role](docs/screenshot.png)
 
