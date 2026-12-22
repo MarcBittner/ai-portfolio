@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELD feed delivery console</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #1b2430; }
+  header, main { max-width: 1180px; margin: 0 auto; padding: 14px 16px; }
+  h1 { font-size: 20px; margin: 0 0 2px; } h2 { font-size: 15px; margin: 0 0 8px; }
+  header p { margin: 0 0 10px; color: #4a5568; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 14px; }
+  section { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 12px; min-width: 0; }
+  button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #b6bdc8; background: #fff; cursor: pointer; }
+  button.main { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0 14px; }
+  .tile { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 8px 10px; }
+  .tile b { display: block; font-size: 22px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid #edf0f4; white-space: nowrap; }
+  th { font-size: 12px; color: #5a6472; }
+  textarea { width: 100%; max-width: 100%; height: 190px; font: 12px/1.4 ui-monospace, monospace; }
+  .bad { color: #b91c1c; } .good { color: #15803d; }
+  .alert { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 6px; padding: 8px; margin: 8px 0 0; }
+  .note { margin: 8px 0 0; overflow-wrap: anywhere; }
+  .sub { border-top: 1px solid #edf0f4; padding: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ELD feed delivery console</h1>
+  <p>Every ELD provider sends vehicle pings in its own shape. This console normalizes them, delivers them by webhook to the insurers and factors each carrier opted in to, and accounts for every one. All data is invented.</p>
+  <div class="row">
+    <button class="main" id="burst">Send ping burst</button>
+    <button id="crash">Crash a worker mid-batch</button>
+    <button id="reset">Reset demo</button>
+    <span id="msg" class="note" role="status"></span>
+  </div>
+</header>
+<main>
+  <div class="tiles" id="ledger"></div>
+  <div class="grid">
+    <section>
+      <h2>Integrations</h2>
+      <div class="scroll"><table id="providers"></table></div>
+      <div id="held" class="note"></div>
+    </section>
+    <section>
+      <h2>NorthAxle adapter (new ELD provider)</h2>
+      <textarea id="spec" spellcheck="false" aria-label="NorthAxle adapter spec"></textarea>
+      <div class="row"><button id="test">Test adapter</button><button class="main" id="publish">Publish and replay</button></div>
+      <div id="result" class="note"></div>
+    </section>
+    <section>
+      <h2>Customer webhooks and SLOs</h2>
+      <p class="note">Targets: 99.9% delivery success, p95 under 5 s from ping received to delivered. Retries after 1, 2 and 4 s, then dead letter.</p>
+      <div id="subs"></div>
+    </section>
+    <section>
+      <h2>Latest position per vehicle (normalized)</h2>
+      <div class="scroll"><table id="vehicles"></table></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const head = cols => '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+let redelivered = 0;
+
+async function call(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'request refused');
+  return data;
+}
+
+async function refresh() {
+  const s = await (await fetch('/api/status')).json();
+  const l = s.ledger;
+  const sum = l.normalized + l.queued + l.held;
+  $('ledger').innerHTML = [['Stored', l.stored], ['Normalized', l.normalized], ['Queued', l.queued], ['Held', l.held],
+    ['Unaccounted', l.stored - sum], ['Redeliveries ignored', redelivered]]
+    .map(([k, v]) => `<div class="tile">${k}<b data-k="${k}" class="${k === 'Unaccounted' ? (v ? 'bad' : 'good') : ''}">${v}</b></div>`).join('');
+  $('providers').innerHTML = head(['Provider', 'Adapter', 'Stored', 'Held']) + s.providers.map(p =>
+    `<tr><td>${esc(p.provider)}</td><td class="${p.published ? 'good' : 'bad'}">${p.published ? 'live v' + p.version : 'not published'}</td><td>${p.stored}</td><td>${p.held}</td></tr>`).join('');
+  $('held').innerHTML = s.held.length ? '<b>Why events are held</b><br>' + s.held.map(h => `${h.n} × ${esc(h.provider)}: ${esc(h.reason)}`).join('<br>') : '';
+  $('subs').innerHTML = s.subscribers.map(c => `<div class="sub" data-sub="${esc(c.name)}">
+    <div class="row"><b>${esc(c.name)}</b><span>${c.kind}, consent from ${c.consented.length} carrier${c.consented.length > 1 ? 's' : ''}</span></div>
+    <div>${c.delivered} delivered, ${c.pending} pending (${c.retrying} retrying), <span class="${c.dead ? 'bad' : ''}">${c.dead} dead letter</span></div>
+    <div>success ${(c.success * 100).toFixed(1)}%, p95 ${c.p95_seconds === null ? 'n/a' : c.p95_seconds.toFixed(1) + ' s'}, error budget burn ${c.burn_rate.toFixed(0)}×</div>
+    <div class="row"><button data-act="mode" data-mode="${c.mode === 'healthy' ? 'failing' : 'healthy'}">${c.mode === 'healthy' ? 'Break endpoint' : 'Fix endpoint'}</button>
+    <button data-act="replay" ${c.dead ? '' : 'disabled'}>Replay dead letters</button></div>
+    ${c.alert ? `<div class="alert">${esc(c.alert)}</div>` : ''}</div>`).join('');
+  $('vehicles').innerHTML = head(['Vehicle', 'Carrier', 'Via', 'Duty', 'mph', 'Odometer mi', 'Lat, lon', 'Recorded']) +
+    (s.vehicles.map(v => `<tr><td>${esc(v.vehicle)}</td><td>${esc(v.carrier)}</td><td>${esc(v.provider)}</td><td>${v.duty_status.replace('_', ' ')}</td><td>${v.speed_mph}</td><td>${Math.round(v.odometer_miles)}</td><td>${v.lat.toFixed(3)}, ${v.lon.toFixed(3)}</td><td>${new Date(v.recorded_at).toLocaleTimeString()}</td></tr>`).join('')
+     || '<tr><td colspan="8">No pings yet. Press Send ping burst.</td></tr>');
+}
+
+const say = (text, bad) => { $('msg').textContent = text; $('msg').className = 'note ' + (bad ? 'bad' : 'good'); };
+const run = fn => async (...a) => { try { await fn(...a); } catch (e) { say(e.message, true); } await refresh(); };
+
+$('burst').onclick = run(async () => {
+  const r = await call('/api/burst'); redelivered += r.duplicates;
+  say(`${r.received} webhook calls accepted: ${r.stored} new events, ${r.duplicates} redeliveries ignored.`);
+});
+$('crash').onclick = run(async () => {
+  const r = await call('/api/crash-worker');
+  say(`${r.error}. Rolled back: ${r.queued_before} queued before, ${r.queued_after} queued after. The next worker picks them up.`);
+});
+$('reset').onclick = run(async () => { await call('/api/reset'); redelivered = 0; $('result').textContent = ''; await load(); say('Demo reset.'); });
+
+const spec = () => { try { return JSON.parse($('spec').value); } catch (e) { throw new Error('The spec is not valid JSON: ' + e.message); } };
+const show = html => { $('result').innerHTML = html; };
+$('test').onclick = run(async () => {
+  try {
+    const r = await call('/api/adapters/NorthAxle/test', {spec: spec()});
+    show(`<b class="${r.passed === r.total ? 'good' : 'bad'}">${r.passed} of ${r.total} sample payloads pass</b><br>` + r.results.map((x, i) =>
+      x.ok ? `${i + 1}. ${esc(x.reading.vehicle)} ${x.reading.duty_status}, ${x.reading.speed_mph} mph, ${Math.round(x.reading.odometer_miles)} mi`
+           : `${i + 1}. <span class="bad">${esc(x.error)}</span>`).join('<br>'));
+  } catch (e) { show(`<span class="bad">${esc(e.message)}</span>`); }
+});
+$('publish').onclick = run(async () => {
+  try {
+    const r = await call('/api/adapters/NorthAxle/publish', {spec: spec()});
+    show(`<b class="good">Published. ${r.replayed} held events put back on the queue.</b>`);
+  } catch (e) { show(`<span class="bad">Not published: ${esc(e.message)}</span>`); }
+});
+$('subs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const base = '/api/subscribers/' + encodeURIComponent(b.closest('[data-sub]').dataset.sub);
+  run(async () => {
+    if (b.dataset.act === 'mode') await call(base + '/mode', {mode: b.dataset.mode});
+    else say(`${(await call(base + '/replay')).replayed} dead letters put back for delivery.`);
+  })();
+};
+
+async function load() {
+  $('spec').value = JSON.stringify((await (await fetch('/api/adapters/NorthAxle')).json()).spec, null, 1);
+}
+load(); refresh(); setInterval(() => refresh().catch(() => {}), 1500);
+</script>
+</body>
+</html>
