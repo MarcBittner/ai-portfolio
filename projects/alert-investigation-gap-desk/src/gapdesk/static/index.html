@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alert investigation gap desk</title>
+<style>
+:root{--line:#d8dee6;--ink:#17202b;--dim:#5b6775;--bg:#f4f6f9;--card:#fff;--ok:#146c43;--warn:#8a5a00;--bad:#b02a37;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:0 0 8px}.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stat{border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:var(--card)}
+.stat b{display:block;font-size:22px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--dim);font-weight:600}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#e8efff}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--accent)}button:disabled{opacity:.45;cursor:default}
+button.link{background:none;border:0;color:var(--accent);padding:0;text-decoration:underline}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.correct{color:var(--ok)}.handed{color:var(--warn)}.missed,.false{color:var(--bad)}
+.off{color:var(--dim);border-style:dashed}
+.note{border-left:4px solid var(--accent);padding:8px 12px;background:#eef3ff;margin:8px 0;overflow-wrap:anywhere}
+.note.bad{border-color:var(--bad);background:#fdeef0}.note.ok{border-color:var(--ok);background:#eaf6ef}
+ol.ev{padding-left:18px;margin:8px 0}ol.ev li{margin-bottom:6px;overflow-wrap:anywhere}
+label.chg{display:flex;gap:8px;align-items:flex-start}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="justify-content:space-between">
+  <div style="flex:1 1 320px">
+    <h1>Where do our automated alert investigations fall short?</h1>
+    <p class="dim">An investigation engine works each security alert through your SIEM, EDR, cloud audit and ticket tools. Compare it with the analyst's answer, fix a gap, and replay every alert before the fix goes live. All data is invented.</p>
+  </div>
+  <button class="alt" id="reset">Reset demo</button>
+</div>
+<div class="row" id="stats"></div>
+<div class="row" id="tools" style="margin-top:10px"></div>
+
+<section class="card">
+  <h2>1. Close the gaps</h2>
+  <p class="dim">Tick the changes to try, then replay. "Fixes" is measured by replaying that one change on its own.</p>
+  <div class="scroll"><table id="gaps"></table></div>
+  <div class="row" style="margin-top:10px">
+    <button id="replay">Replay all alerts</button>
+    <button id="ship" disabled>Ship to live</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<div class="cols">
+  <section class="card">
+    <h2>2. Alert queue (live settings)</h2>
+    <div class="scroll"><table id="queue"></table></div>
+  </section>
+  <section class="card" id="case"><h2>Investigation</h2><p class="dim">Pick an alert to see each question asked, the tool that answered and what it found.</p></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api = async (url, body) => {
+  const r = await fetch(url, body === undefined ? {} : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || r.status);
+  return data;
+};
+const tag = g => `<span class="tag ${g.split(' ')[0]}">${esc(g)}</span>`;
+const question = q => esc(q.replace(/_/g, ' '));
+let open = null, state = null;
+const ticked = () => [...document.querySelectorAll('input[name=change]:checked')].map(i => i.value);
+
+async function load() {
+  state = await api('/api/overview');
+  const t = state.totals;
+  $('stats').innerHTML = [['correct', t.correct + ' / ' + t.alerts, 'correct'], ['handed to an analyst', t['handed off'], 'handed'],
+    ['missed attacks', t['missed attack'], 'missed'], ['false alarms', t['false alarm'], 'false'],
+    ['tool calls per alert', t.calls, ''], ['seconds per alert (simulated)', t.seconds, '']]
+    .map(([k, v, c]) => `<div class="stat"><b class="${c}">${v}</b>${k}</div>`).join('');
+  $('tools').innerHTML = '<span class="dim">Integrations:</span>' + state.tools.map(x =>
+    `<span class="tag ${x.connected ? 'correct' : 'off'}">${esc(x.name)} (${esc(x.kind)})${x.connected ? '' : ': not connected'}</span>`).join('');
+  $('gaps').innerHTML = '<tr><th>Change to try</th><th>Kind</th><th>Fixes on its own</th><th>Breaks</th></tr>' + (state.weaknesses.map(w =>
+    `<tr><td><label class="chg"><input type="checkbox" name="change" value="${w.key}"> <span>${esc(w.label)}</span></label></td><td>${esc(w.kind)}</td>
+     <td>${w.fixes.length ? w.fixes.length + ': ' + w.fixes.join(', ') : 'nothing'}</td>
+     <td class="${w.breaks.length ? 'missed' : ''}">${w.breaks.length ? w.breaks.join(', ') : 'none'}</td></tr>`).join('')
+    || '<tr><td colspan="4">Every change is live.</td></tr>');
+  $('queue').innerHTML = '<tr><th>Alert</th><th>Engine says</th><th>Analyst says</th><th>Result</th></tr>' + state.rows.map(r =>
+    `<tr class="pick ${r.id === open ? 'sel' : ''}" data-id="${r.id}"><td><button class="link">${r.id}</button> ${esc(r.title)}<br><span class="dim">${esc(r.subject)} · ${esc(r.entity)}</span></td>
+     <td>${r.verdict}</td><td>${r.truth}</td><td>${tag(r.grade)}</td></tr>`).join('');
+  $('ship').disabled = true;
+  if (open) await show(open);
+}
+
+async function show(id) {
+  open = id;
+  const c = await api('/api/alerts/' + id);
+  document.querySelectorAll('tr.pick').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
+  $('case').innerHTML = `<h2>${c.id}: ${esc(c.title)}</h2><p class="dim">${esc(c.subject)} · ${esc(c.entity)}</p>
+    <div class="note ${c.grade === 'correct' ? 'ok' : 'bad'}"><b>Verdict: ${c.verdict}.</b> ${esc(c.why)}<br>Analyst answer: ${c.truth}. ${esc(c.note)}</div>
+    <ol class="ev">${c.steps.map(s => `<li><b>${esc(s.tool)}</b> · ${question(s.question)}<br><span class="${s.checked ? '' : 'handed'}">${esc(s.finding)}</span>
+      <span class="dim">${s.checked ? '(' + (s.weight > 0 ? '+' : '') + s.weight + ')' : ''}</span></li>`).join('')}</ol>
+    ${c.response ? `<div class="row"><span>Proposed response: <b>${esc(c.response)}</b></span>
+      <button id="approve" ${c.approved ? 'disabled' : ''}>${c.approved ? 'Approved' : 'Approve response'}</button></div><p class="dim">Nothing runs without a person. Approval is recorded only.</p>` : ''}`;
+  const b = $('approve');
+  if (b) b.onclick = async () => { await api(`/api/alerts/${id}/approve`, {}); await show(id); };
+}
+
+function fail(e) { $('result').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+
+$('queue').onclick = e => {
+  const tr = e.target.closest('tr.pick');
+  if (!tr) return;
+  show(tr.dataset.id).then(() => { if (innerWidth <= 860) $('case').scrollIntoView(); }).catch(fail);
+};
+$('gaps').onchange = () => { $('ship').disabled = true; $('result').innerHTML = ''; };
+$('replay').onclick = async () => {
+  try {
+    const d = await api('/api/replay', {changes: ticked()});
+    const line = (k, label) => `<tr><td>${label}</td><td>${d.live[k]}</td><td><b>${d.candidate[k]}</b></td></tr>`;
+    const head = d.can_ship ? '<div class="note ok"><b>Safe to ship.</b> No alert that was right becomes wrong or goes back to an analyst.</div>'
+      : d.blocked_because.length ? `<div class="note bad"><b>Blocked.</b> ${d.blocked_because.map(esc).join(' ')}</div>`
+      : '<div class="note">Nothing is ticked, so nothing changes.</div>';
+    $('result').innerHTML = head + `<div class="scroll"><table><tr><th>All alerts</th><th>Live</th><th>With changes</th></tr>
+      ${line('correct', 'Correct')}${line('handed off', 'Handed to an analyst')}${line('missed attack', 'Missed attacks')}${line('calls', 'Tool calls per alert')}${line('seconds', 'Seconds per alert')}</table></div>`
+      + (d.changed.length ? `<div class="scroll"><table><tr><th>Changed verdict</th><th>Was</th><th>Now</th><th>What happened</th></tr>${d.changed.map(x =>
+        `<tr><td>${x.id}</td><td>${x.from}</td><td class="${x.to_grade.split(' ')[0]}">${x.to}</td><td>${esc(x.note)}</td></tr>`).join('')}</table></div>` : '');
+    $('ship').disabled = !d.can_ship;
+  } catch (e) { fail(e); }
+};
+$('ship').onclick = async () => {
+  try {
+    const n = ticked().length;
+    await api('/api/ship', {changes: ticked()});
+    await load();
+    $('result').innerHTML = `<div class="note ok"><b>Shipped ${n} change${n === 1 ? '' : 's'}.</b> The counts and the queue now use them.</div>`;
+  } catch (e) { fail(e); }
+};
+$('reset').onclick = async () => { await api('/api/reset', {}); location.reload(); };
+load().catch(fail);
+</script>
+</body>
+</html>
