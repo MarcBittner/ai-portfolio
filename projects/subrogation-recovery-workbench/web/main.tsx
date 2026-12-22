@@ -117,7 +117,7 @@ function Pipeline() {
         <p className="muted">The same handler functions run here against an in-memory queue and object store, and as AWS Lambda handlers in <code>serverless/template.yaml</code> (SQS, S3, API Gateway, least-privilege IAM). A message that fails 3 receives goes to the dead-letter queue.</p>
         <button onClick={() => fire(GOOD)}>Send a valid claim.paid event</button>
         <button className="alt" onClick={() => fire(POISON)}>Send a malformed event</button>
-        <button className="alt" onClick={() => fire(JSON.stringify({ ...GOOD, id: "C-2003", paid: 120000 }))}>Send a large claim</button>
+        <button className="alt" onClick={() => fire({ ...GOOD, id: "C-2003", paid: 120000 })}>Send a large claim</button>
       </div>
       {snap && (
         <>
