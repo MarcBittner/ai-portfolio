@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://prior-auth-change-gate-demo.tanglement.dev
+Live: https://prior-auth-change-gate.demo.tanglement.ai
 
 ![change gate screen](docs/screenshot.png)
 
