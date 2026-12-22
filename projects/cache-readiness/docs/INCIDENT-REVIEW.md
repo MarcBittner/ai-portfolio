@@ -64,6 +64,8 @@ record, and `WAIT 1`. Round C was a planned `CLUSTER FAILOVER`.
 ## What varies between runs
 
 Over five runs of round A that night: election 2.8 to 4.3 s, caller errors 2336 to 3221, lost writes 192 to 235.
+Those runs shared key names, so a later run could hide a loss, and did not check that the primary was
+answering before the kill. With both fixed, ten valid kills gave 3.2 to 4.7 s and 227 to 235 lost writes without `WAIT`.
 In round B the tuned client's errors ran from 0 to 540, because the fallback store runs at its limit during the
 outage. The planned failover took 19 to 57 ms with no errors. No write confirmed by `WAIT` was lost.
 

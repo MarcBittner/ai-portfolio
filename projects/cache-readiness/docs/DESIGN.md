@@ -50,8 +50,8 @@ for one device.
 
 | Failure | What happens | Measured in the lab |
 |---|---|---|
-| Primary dies | replica elected; that shard errors meanwhile | 2.8 to 4.6 s on one host at `cluster-node-timeout` 2 s |
-| Writes in flight at failure | acknowledged writes lost | 192 to 235 of about 1,300 with a 250 ms link fault; 0 of those confirmed by `WAIT` |
+| Primary dies | replica elected; that shard errors meanwhile | 3.2 to 4.7 s to a new primary (suspected after 2.4 to 2.9 s), ten valid kills on one host at `cluster-node-timeout` 2 s, 2026-12-22 |
+| Writes in flight at failure | acknowledged writes lost | 227 to 235 of 1,344 to 1,531 with a 250 ms link fault (five kills); 0 of those confirmed by `WAIT` |
 | Planned failover | replica takes over | 19 to 57 ms, no caller errors |
 | Cache cold | every lookup hits the store | unprotected: p99 over 1 s; protected: excess refused at once |
 | Reshard | `ASK` and `MOVED` while slots move | 0 to 24 failed lookups in a phase of 9,000 to 18,000 |

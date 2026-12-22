@@ -207,7 +207,7 @@ async function joinPlan(name) {
 
 // ---- proofs ----
 const PROOFS = {
-  failover: {tab: '1. A primary dies', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
+  failover: {tab: '1. A primary dies', seen: 'Measured on this lab, 22 December 2026, five runs (ten kills): suspected after 2.4 to 2.9 s, new primary after 3.2 to 4.7 s. With the default client about 2,400 to 2,500 caller errors; without WAIT 227 to 235 acknowledged writes gone, with WAIT 1 none of the confirmed ones.', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
     prod: 'Set client timeouts and a per-request budget, and refresh the topology on error. Decide per write whether losing it matters; where it does, use WAIT and treat a short answer as a failure. Plan maintenance as a planned failover.',
     aws: `You cannot kill a node. Run a real failover with <code>aws elasticache test-failover</code> (${link(AWS + 'AutoFailover.html', 'AWS: testing automatic failover')}). <code>CLUSTER FAILOVER</code> and <code>CONFIG</code> are not available (${link(AWS + 'SupportedCommands.html', 'AWS: restricted commands')}). ElastiCache does not list <code>cluster-node-timeout</code> as a ${link(AWS + 'ParameterGroups.Engine.html', 'parameter')}, so measure detection time rather than compute it.`},
   hotkey: {tab: '2. One hot shard', q: 'One customer makes one shard hot. Does adding a shard fix it?',
@@ -234,7 +234,7 @@ function tableHTML(t) {
 function proofShell() {
   const p = PROOFS[proofKind];
   $$('#prooftabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === proofKind));
-  $('#proof').innerHTML = `<div class="panel"><h2>${esc(p.q)}</h2><div class="row"><button class="primary" id="runproof" data-action="${proofKind}">Run this proof</button><span id="proofstatus" class="note"></span></div></div>
+  $('#proof').innerHTML = `<div class="panel"><h2>${esc(p.q)}</h2><div class="row"><button class="primary" id="runproof" data-action="${proofKind}">Run this proof</button><span id="proofstatus" class="note"></span></div>${p.seen ? `<p class="note">${p.seen}</p>` : ''}</div>
    <div id="proofsummary"></div>
    <div class="grid2" id="proofcharts"></div>
    <div class="panel" id="timeline" hidden><h2>Timeline, measured</h2><ol class="events" id="proofevents"></ol></div>
