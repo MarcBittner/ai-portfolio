@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outbound agent ops desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1040px;padding:18px;color:#1b2430;background:#f7f8fa}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:17px;margin:26px 0 8px}p{margin:4px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:10px 12px}.card b{font-size:24px;display:block}
+.short b{color:#b3261e}.met b{color:#1b6e3a}
+table{width:100%;border-collapse:collapse;background:#fff}td,th{border:1px solid #dde1e7;padding:6px 8px;text-align:left;vertical-align:top}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #2b5cd9;background:#2b5cd9;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2b5cd9}
+input,select{font:inherit;padding:6px;border:1px solid #c5cbd3;border-radius:6px;max-width:100%}
+pre{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:10px;white-space:pre-wrap}
+.msg{padding:8px 12px;border-radius:6px;background:#eef3ff;margin:8px 0;min-height:1.4em}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;background:#fdecea;color:#8c1d18;margin-right:4px}
+.scroll{max-height:340px;overflow:auto}
+</style></head><body>
+<h1>Outbound agent ops desk</h1>
+<p>Are the outbound AI agents hitting today's activity targets, and is the work good enough to send? Watch the KPIs, hold what fails the standard,
+approve a fix, verify it by replaying the same accounts, and hand qualified calls on. All accounts and people are invented.</p>
+<div class="msg" id="msg">Start at step 1: approve the drafts that pass.</div>
+
+<h2>1. Today's activity against target</h2>
+<div class="cards" id="kpis"></div>
+<p><button id="approve">Approve and send passing drafts</button> <button class="alt" id="reset">Reset the day</button></p>
+
+<h2>2. Why work is held, and the fix</h2>
+<p>Each change replays today's accounts first. It is applied only if nothing gets worse.</p>
+<p><label>Approver <input id="who" value="GTM lead"></label></p>
+<table><thead><tr><th>Problem</th><th>Held</th><th>Fix in</th><th>Change</th></tr></thead><tbody id="issues"></tbody></table>
+<p>Also try: <button class="alt" id="bad">Drop personalisation to raise volume</button>
+<button class="alt" id="perm">Let the agent send without approval</button></p>
+
+<h2>3. Drafts: ICP fit, contact and message</h2>
+<p><select id="filter"><option value="held">Held</option><option value="awaiting_approval">Awaiting approval</option><option value="executed">Sent</option></select></p>
+<div class="scroll"><table><thead><tr><th>Account and contact</th><th>Message</th><th>Checks</th></tr></thead><tbody id="drafts"></tbody></table></div>
+
+<h2>4. Qualification call to account executive handoff</h2>
+<p><select id="acct"></select></p>
+<p><input id="budget" placeholder="Budget" size="40"> <input id="authority" placeholder="Authority: who decides" size="40"></p>
+<p><input id="need" placeholder="Need: the pain in their words" size="40"> <input id="timing" placeholder="Timing" size="40"></p>
+<p><button id="qualify">Write handoff note</button></p><pre id="handoff">No call logged yet.</pre>
+
+<h2>5. Change log and weekly 1:1</h2>
+<p><button class="alt" id="weekly">Build the 1:1 summary</button></p>
+<pre id="report">Nothing built yet.</pre>
+<div class="scroll"><table><tbody id="log"></tbody></table></div>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const row=(...cells)=>{const tr=el('tr');cells.forEach(c=>{const td=el('td');td.append(c);tr.append(td)});return tr};
+let state;
+async function call(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok){$('msg').textContent='Refused: '+(typeof data.detail==='string'?data.detail:'check the input');throw new Error('refused')}
+  return data;
+}
+async function change(setting,value){
+  const r=await call('/api/change',{setting,value,approved_by:$('who').value});
+  $('msg').textContent=`${setting}: ${r.verdict.replace('_',' ')}. ${r.why}.`+(r.applied?' Applied.':' Not applied.');
+  await load();
+}
+function drafts(){
+  $('drafts').replaceChildren(...state.drafts.filter(d=>d.status===$('filter').value).map(d=>{
+    const who=el('div');who.append(el('strong',d.account),el('div',`${d.contact}, ${d.title} (${d.email_status})`),el('small',d.icp.join('; ')));
+    const checks=el('div');
+    (d.failed.length?d.failed:[]).forEach(f=>checks.append(el('span',f,'tag')));
+    if(!d.failed.length)checks.textContent='passes';
+    return row(who,d.text,checks);
+  }));
+}
+async function load(){
+  state=await call('/api/state');
+  $('kpis').replaceChildren(...state.kpis.map(k=>{
+    const c=el('div',undefined,'card '+(k.met?'met':'short'));c.append(el('span',k.kpi.replaceAll('_',' ')),el('b',`${k.actual} / ${k.target}`),el('small',k.met?'on target':'short of target'));return c}));
+  $('issues').replaceChildren(...state.issues.map(i=>{
+    const action=el('button',`${i.setting} → ${i.proposed}`);action.onclick=()=>change(i.setting,i.proposed);
+    return row(i.problem,String(i.held),i.fix_in,action)}));
+  if(!state.issues.length)$('issues').append(row('Nothing is held','0','-','-'));
+  drafts();
+  const keep=$('acct').value;
+  $('acct').replaceChildren(...state.drafts.filter(d=>d.status!=='held').map(d=>{const o=el('option',`${d.account}: ${d.contact}`);o.value=d.id;return o}));
+  if(keep)$('acct').value=keep;
+  $('log').replaceChildren(...[...state.log].reverse().map(l=>row(l.event.replace('_',' '),l.detail)));
+}
+$('approve').onclick=async()=>{const r=await call('/api/approve',{});$('msg').textContent=`${r.sent} drafts sent. Held work stays held.`;await load()};
+$('reset').onclick=async()=>{await call('/api/reset',{});$('msg').textContent='Day reset.';await load()};
+$('bad').onclick=()=>change('composer.personalise',false);
+$('perm').onclick=()=>change('workflow.human_approval',false);
+$('filter').onchange=drafts;
+$('qualify').onclick=async()=>{
+  const r=await call('/api/qualify',{account_id:$('acct').value,budget:$('budget').value,authority:$('authority').value,need:$('need').value,timing:$('timing').value});
+  $('handoff').textContent=r.note+(r.agent_feedback?'\nAgent feedback: '+r.agent_feedback:'');await load()};
+$('weekly').onclick=async()=>{$('report').textContent=await (await fetch('/api/weekly')).text()};
+load();
+</script></body></html>
