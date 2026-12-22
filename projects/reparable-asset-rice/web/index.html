@@ -21,6 +21,7 @@ conversion from the legacy file, a vendor status interface, a status-control ext
 <p class="note" id="engine"></p>
 
 <h2>1. Conversion: load the legacy records</h2>
+<p class="note">The page has already run it once. Running it again changes nothing.</p>
 <button id="convert">Run conversion</button> <span id="recon"></span>
 <div class="wrap"><table id="rejected"></table></div>
 
@@ -28,7 +29,7 @@ conversion from the legacy file, a vendor status interface, a status-control ext
 <div class="wrap"><table id="overdue"></table></div>
 
 <h2>3. Interface and extension: vendor status feed</h2>
-<p class="note">Line format: message id | serial | new status | date. Run the conversion first, then try each button.</p>
+<p class="note">Line format: message id | serial | new status | date. Press the buttons from left to right.</p>
 <div id="samples"></div>
 <input id="line" value="M-100|SN-1001|IN_REPAIR|2026-06-29" aria-label="feed line"> <button id="send">Send line</button> <span id="result"></span>
 <div class="wrap"><table id="feed"></table></div>
@@ -92,7 +93,7 @@ $('convert').onclick = async () => show(await post('/api/convert'))
 $('send').onclick = send
 for (const b of document.querySelectorAll('[data-src]'))
   b.onclick = async () => { $('source').textContent = await (await fetch('/api/source/' + b.dataset.src)).text() }
-post('/api/session').then(s => { session = s.session; show(s) })
+post('/api/session').then(async s => { session = s.session; show(await post('/api/convert')) })
 </script>
 </body>
 </html>

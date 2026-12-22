@@ -1,34 +1,33 @@
 # Repairable asset RICE workbench
 
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Oracle PL/SQL](https://img.shields.io/badge/Oracle-PL%2FSQL-C74634)](db/04_package.sql)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Live demo](https://img.shields.io/badge/Live%20demo-open-2ea44f)](https://reparable-asset-rice-demo.tanglement.dev)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Repairable parts are sent out to repair vendors and have to come back. The questions are where each one is, whether a vendor's status report can be trusted, and which parts are late. This is a small, complete answer built from the four kinds of Oracle RICE object.
+Live: https://reparable-asset-rice-demo.tanglement.dev
 
-**Live demo:** https://reparable-asset-rice-demo.tanglement.dev (all data is made up)
+![workbench with rejected legacy rows and the overdue parts report](docs/screenshot.png)
 
-## The objects
-
-| Kind | Object | What it does |
-|---|---|---|
-| Conversion | `rar_rice.convert_legacy` | Loads legacy rows (old status codes, padded serials, text dates). Every rejected row is kept with its reason, so loaded plus rejected equals rows read. Safe to run again. |
-| Interface | `rar_rice.apply_feed` | Takes one vendor status line. Refuses repeats, stale dates, unknown serials and bad input, and logs the outcome of every line. Locks the asset row while it updates. |
-| Extension | trigger `assets_status_trg` | Allows only listed status moves, for any caller including ad hoc SQL, and writes the audit row. |
-| Report | `rar_rice.overdue` | Lists parts past the vendor's contracted turnaround, latest first. |
+Aircraft parts that can be repaired are sent out to repair vendors and have to come back. Someone needs to know where each one is, whether a vendor's status report can be trusted, and which parts are late. This demo loads an old parts file, checks every vendor update and lists the late parts. All data is invented.
 
 ## Try it
+1. Open the page. Under **1. Conversion** you see `loaded 5, rejected 4`, with a reason for each rejected row. Under **2. Report** two parts are late.
+2. Press **Run conversion** again. The counts do not change.
+3. Press **Good update**. The answer is `APPLIED`. Press **Same message again**: `DUPLICATE`.
+4. Press **Skips a step** (`ILLEGAL_MOVE`), **Older than current** (`OUT_OF_ORDER`), **Unknown serial** (`UNKNOWN_SERIAL`) and **Bad date** (`BAD_DATE`). Then press **Close out a part** (`APPLIED`). The audit trail under **4** lists only the two applied changes.
+5. Press **Trigger: extension** under **5. The PL/SQL** to read the database rule behind step 4.
 
-1. **Run conversion.** Five rows load, four are rejected with reasons.
-2. Read the **overdue report**.
-3. Press the sample lines in order: a good update, the same message again, a move that skips a step, a stale date, an unknown serial, a bad date.
-4. Check the **audit trail**: only the changes that were applied are there.
+## Why it is built this way
+- The status rule is a database trigger, so it also holds when someone edits a row with ad hoc SQL.
+- The conversion keeps every rejected row with its reason, so loaded plus rejected equals rows read.
+- The vendor interface locks the part's row while it updates it, so two updates for one part cannot cross.
+- The PL/SQL runs against a real Oracle database in CI and must give the same results as the copy the live page runs.
 
 ## Technical details
+- Oracle PL/SQL in [`db/`](db): a package (conversion `rar_rice.convert_legacy`, interface `rar_rice.apply_feed`, report `rar_rice.overdue`), a trigger (`assets_status_trg`), tables and indexes.
+- Python 3.11 and FastAPI. The hosted page is too small to run Oracle, so it runs a SQLite twin (`src/rar/local.py`) built from the same schema and seed scripts, and says so on screen.
+- Tests: CI starts Oracle Database Free 23, installs the objects and runs `tests/scenario.py`; the same scenario runs against the twin, along with the web API.
+- Not included: sign-in, saved data (each visitor gets a fresh copy), database tuning and backup work, and a duplicate check across two concurrent sessions that send one message id for different serials.
+- Against your own Oracle, use an empty schema (the test drops its tables): set `RAR_ORACLE_USER`, `RAR_ORACLE_PASSWORD`, `RAR_ORACLE_DSN`, then `pip install -e '.[dev]' && pytest`.
 
-- The PL/SQL is in [`db/`](db). The CI job starts Oracle Database Free 23, installs the schema, trigger and package, runs the scenario in `tests/scenario.py`, and requires the results to be identical to the Python twin.
-- The hosted demo is too small to run Oracle, so it serves the SQLite twin in `src/rar/local.py`, built from the same schema and seed scripts. The page says which engine is running.
-- `FOR UPDATE` serialises two lines for the same serial. The `DUPLICATE` check reads the log, so two concurrent sessions sending one message id for different serials are not covered.
-- Run against your own Oracle: `pip install -e '.[dev]'`, set `RAR_ORACLE_USER`, `RAR_ORACLE_PASSWORD`, `RAR_ORACLE_DSN`, then `pytest`. The Oracle test drops and recreates its tables, so use an empty schema.
-- Run the web app: `uvicorn rar.api:app --port 8080`.
+```sh
+docker build -t rar . && docker run -p 8080:8080 rar
+```
