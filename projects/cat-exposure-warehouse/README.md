@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://cat-exposure-warehouse-demo.tanglement.dev
-
 ![warehouse screen after the June delivery, with five rows held](docs/screenshot.png)
 
 A specialty property insurer has to know how much it has insured in each earthquake, hurricane and flood zone, and how much of one event it would pay itself. That answer is built from files sent by different systems and partners, and one bad file can quietly change it. This demo loads those files, checks them, and changes the published numbers only when every check passes. The data is invented.
