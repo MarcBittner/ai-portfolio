@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-domain release guard</title>
+<style>
+:root{--bg:#f5f6f8;--ink:#1b2330;--mut:#596273;--card:#fff;--line:#d7dce3;--red:#b42318;--grn:#067647;--amb:#93520a;--acc:#1d4ed8}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:20px 14px 60px}h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--acc)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+input,select,textarea{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;max-width:100%}textarea{width:100%;height:80px;font:13px ui-monospace,monospace}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut)}
+.HELD,.bad{color:var(--red);font-weight:600}.RELEASED,.good{color:var(--grn);font-weight:600}.DUPLICATE{color:var(--amb);font-weight:600}
+.mut{color:var(--mut)}.small{font-size:12.5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:6px;font-size:12.5px}
+table{min-width:620px}td{overflow-wrap:break-word}td.tight{white-space:nowrap}
+</style></head><body><main>
+<h1>Cross-domain release guard</h1>
+<p>Files leave a restricted network only after they pass type, structure and content checks. This desk shows what was released, what was held and why, and lets third-line support fix a wrong rule without opening a hole. <span class="mut">All files are invented.</span></p>
+<div class="card" style="border-left:4px solid var(--amb)"><b>Open support ticket:</b> "The depot says <b>fuel-state-77.json</b> never arrived. It is a routine file." Press <b>Trace</b> on that row to find out why.</div>
+
+<div class="card"><h2>1. Transfers</h2>
+<div class="row"><button class="alt" id="reset">Reset sample data</button><span id="chain" class="small"></span></div>
+<div class="scroll"><table><thead><tr><th>File</th><th>Marking</th><th>Status</th><th>Reason</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="trace" hidden><h2 id="traceTitle" style="margin-top:14px"></h2><pre id="traceBody"></pre>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Result</th><th>Audit hash</th></tr></thead><tbody id="traceRows"></tbody></table></div></div></div>
+
+<div class="card"><h2>2. Change the rule, test it, promote it</h2>
+<div class="row"><label>Blocked terms <input id="terms" size="24"></label>
+<label>Match <select id="match"><option value="SUBSTRING">Anywhere in the text</option><option value="WHOLE_WORD">Whole words only</option></select></label></div>
+<div class="row"><button id="test">Run acceptance tests</button><button id="promote">Promote policy</button></div>
+<div id="policyMsg"></div>
+<div class="scroll"><table id="accTable" hidden><thead><tr><th>Given</th><th>Then</th><th>Result</th><th>What happened</th></tr></thead><tbody id="acc"></tbody></table></div></div>
+
+<div class="card"><h2>3. Send your own file</h2>
+<div class="row"><button class="alt" data-s="0">Fill: XML that reads a local file</button><button class="alt" data-s="1">Fill: hidden encoded block</button><button class="alt" data-s="2">Fill: clean report</button></div>
+<div class="row"><label>File name <input id="fn" value="note.txt"></label>
+<label>Declared type <select id="ft"><option>TEXT</option><option>XML</option><option>JSON</option></select></label>
+<label>Marking <select id="fm"><option>OFFICIAL</option><option>SECRET</option><option>TOP SECRET</option></select></label></div>
+<textarea id="fb" aria-label="File content">Stores delivered at 09:00.</textarea>
+<div class="row"><button id="send">Submit transfer</button><span id="sendMsg"></span></div></div>
+
+<div class="card"><h2>4. Performance check</h2>
+<div class="row"><button id="load">Run 5,000 files through the checks</button></div><div id="loadOut" class="small mut">Times the content checks alone, on this small shared server.</div></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let T=[];
+async function api(path,body,method){const r=await fetch(path,{method:method||(body===undefined?'GET':'POST'),headers:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+ const j=await r.json();if(!r.ok)throw new Error(j.error||j.message||'request failed');return j}
+async function refresh(keepPolicy){const s=await api('api/state');T=s.transfers;
+ $('rows').innerHTML=T.map(t=>`<tr><td>${esc(t.filename)}</td><td>${esc(t.marking)}</td><td class="${t.status}">${t.status}</td><td>${esc(t.reason)}</td><td class="tight"><button class="alt" data-trace="${t.id}">Trace</button>${t.status==='HELD'?` <button data-replay="${t.id}">Replay</button>`:''}</td></tr>`).join('');
+ $('chain').innerHTML=s.chainIntact?'<span class="good">Audit chain verified</span>':'<span class="bad">Audit chain broken</span>';
+ if(!keepPolicy){$('terms').value=s.policy.blockedTerms.join(', ');$('match').value=s.policy.termMatch}}
+async function trace(id){const t=T.find(x=>x.id===id),rows=await api(`api/transfers/${id}/trace`);$('trace').hidden=false;
+ $('traceTitle').textContent='Trace of '+t.filename;$('traceBody').textContent=t.body;
+ $('traceRows').innerHTML=rows.map(e=>`<tr><td>${esc(e.stage)}</td><td class="${e.detail.startsWith('FAIL')?'bad':''}">${esc(e.detail)}</td><td class="small mut">${e.hash.slice(0,12)}</td></tr>`).join('')}
+let shown=null;
+$('rows').onclick=async e=>{const d=e.target.dataset;if(d.trace){shown=+d.trace;await trace(shown)}
+ if(d.replay){await api(`api/transfers/${d.replay}/replay`,{});await refresh(true);shown=+d.replay;await trace(shown)}};
+const draft=()=>({termMatch:$('match').value,blockedTerms:$('terms').value.split(',').map(s=>s.trim()).filter(Boolean)});
+function say(text,ok){$('policyMsg').innerHTML=`<p class="${ok?'good':'bad'}">${esc(text)}</p>`}
+async function acceptance(){const r=await api('api/acceptance',draft()),bad=r.filter(x=>!x.passed).length;$('accTable').hidden=false;
+ $('acc').innerHTML=r.map(x=>`<tr><td>${esc(x.given)}</td><td>${x.then}</td><td class="${x.passed?'good':'bad'}">${x.passed?'PASS':'FAIL'}</td><td class="small">${esc(x.got)}</td></tr>`).join('');
+ say(bad?`${bad} of ${r.length} scenarios fail.`:`All ${r.length} scenarios pass.`,!bad)}
+$('test').onclick=()=>acceptance().catch(e=>say(e.message,false));
+$('promote').onclick=async()=>{try{await api('api/promote',draft());await refresh();say('Policy promoted. Now press Replay on the held file.',true)}catch(e){say(e.message,false)}};
+$('reset').onclick=async()=>{await api('api/reset',{});shown=null;$('trace').hidden=$('accTable').hidden=true;$('policyMsg').textContent=$('sendMsg').textContent='';await refresh()};
+const S=[['map-layer.xml','XML','<!DOCTYPE m [<!ENTITY x SYSTEM "file:///etc/passwd">]>\n<map>&x;</map>'],
+ ['photo-notes.txt','TEXT','Notes attached: '+'QUJDREVG'.repeat(24)],['harbour-report.xml','XML','<report><tide>high</tide></report>']];
+document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const s=S[+b.dataset.s];$('fn').value=s[0];$('ft').value=s[1];$('fm').value='OFFICIAL';$('fb').value=s[2]});
+$('send').onclick=async()=>{try{const t=await api('api/transfers',{filename:$('fn').value,declaredType:$('ft').value,marking:$('fm').value,body:$('fb').value});
+ $('sendMsg').innerHTML=`<span class="${t.status}">${t.status}</span>: ${esc(t.reason)}`;await refresh(true)}catch(e){$('sendMsg').innerHTML=`<span class="bad">${esc(e.message)}</span>`}};
+$('load').onclick=async()=>{$('loadOut').textContent='Running...';const r=await api('api/load',{});
+ $('loadOut').textContent=`${r.messages} files checked, ${r.released} passed. ${r.perSecond.toLocaleString()} files per second. Time per file: median ${r.p50Micros.toFixed(0)}, 95th percentile ${r.p95Micros.toFixed(0)}, 99th ${r.p99Micros.toFixed(0)} microseconds.`};
+refresh();
+</script></main></body></html>
