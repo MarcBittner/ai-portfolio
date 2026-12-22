@@ -1,0 +1,15 @@
+[Unit]
+Description=Point the Transfer Portal demo at the copy that is serving
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=phaedrus
+EnvironmentFile=/etc/tpi-sb/watch.env
+ExecStart=/usr/bin/python3 -u /opt/tpi-standby/standby.py watch
+Restart=always
+RestartSec=10
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target
