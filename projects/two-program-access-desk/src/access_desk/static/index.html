@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two companies, two SOC 2 programs, one IT desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Two companies, two SOC 2 programs, one IT desk</h1>
+  <p>Kestrel and Tidewater merged. Review access once, offboard once, and hand each auditor evidence under their own control numbers. All data is invented.</p>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <p id="message" role="status"></p>
+
+  <section>
+    <h2>Offboarding</h2>
+    <p class="hint">People Operations marked these people as leaving. One run covers both companies' apps and the Mac.</p>
+    <div id="leavers"></div>
+    <ol id="steps"></ol>
+  </section>
+
+  <section>
+    <h2>Quarterly access review</h2>
+    <p class="hint">Flagged accounts need a reason to stay. One review counts for both programs.</p>
+    <label class="check"><input type="checkbox" id="flagged" checked> Flagged only</label>
+    <div class="scroll"><table>
+      <thead><tr><th>Person</th><th>App</th><th>Role</th><th>Flags</th><th>Reason</th><th>Decision</th></tr></thead>
+      <tbody id="access"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Controls, both programs</h2>
+    <p class="hint">Each check runs on the live records above. Raise a finding, fix the cause, then verify.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Control</th><th>Kestrel</th><th>Tidewater</th><th>Result today</th><th>Finding</th></tr></thead>
+      <tbody id="controls"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Audit evidence</h2>
+    <p><a class="button" href="/api/pack/Kestrel">Download Kestrel pack</a> <a class="button" href="/api/pack/Tidewater">Download Tidewater pack</a></p>
+    <ul id="log"></ul>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
