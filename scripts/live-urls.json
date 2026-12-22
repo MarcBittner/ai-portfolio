@@ -919,5 +919,6 @@
  "design-control-review-desk": "https://design-control-review-desk.demo.tanglement.ai",
  "platform-review-coaching-desk": "https://platform-review-coaching-desk.demo.tanglement.ai",
  "release-remediation-agent": "https://release-remediation-agent.demo.tanglement.ai",
- "firm-engagement-board": "https://firm-engagement-board.demo.tanglement.ai"
+ "firm-engagement-board": "https://firm-engagement-board.demo.tanglement.ai",
+ "assistant-release-studio": "https://assistant-release-studio-demo.tanglement.dev"
 }
