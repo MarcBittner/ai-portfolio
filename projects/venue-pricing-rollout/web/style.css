@@ -1,0 +1,36 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #1c2430; background: #f4f5f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: start; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin: 0 0 10px; font-size: 17px; }
+header p { margin: 4px 0 0; max-width: 620px; }
+nav { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+section { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid #1f4fd8; background: #1f4fd8; color: #fff; cursor: pointer; }
+button.quiet { background: #fff; color: #1f4fd8; }
+button:disabled { opacity: .4; cursor: default; }
+.card { flex: 1 1 260px; text-align: left; display: flex; flex-direction: column; gap: 3px; background: #fff; color: inherit; border: 2px solid #dde1e6; }
+.card.on { border-color: #1f4fd8; }
+.pill { align-self: start; border-radius: 10px; padding: 0 8px; background: #e8eaee; font-size: 13px; }
+.pill.good { background: #d9f2df; }
+.pill.bad { background: #fde0dd; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #eceef1; white-space: nowrap; }
+.note { color: #5a6574; font-size: 14px; }
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+.choices label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; flex: 1 1 160px; }
+select { font: inherit; padding: 6px; max-width: 100%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.error { color: #b3261e; }
+.log { margin: 10px 0 0; padding-left: 18px; font-size: 13px; }
+.checks { list-style: none; margin: 0; padding: 0; }
+.checks li { padding: 7px 10px; border-left: 4px solid; margin-bottom: 6px; }
+.checks li.good { border-color: #2e8b47; background: #f1faf3; }
+.checks li.bad { border-color: #c0392b; background: #fdf1f0; }
+.checks span { display: block; color: #5a6574; font-size: 13px; }
+.up { color: #1d7a36; font-weight: 600; }
+.down { color: #b3261e; font-weight: 600; }
+footer { color: #5a6574; font-size: 13px; }
