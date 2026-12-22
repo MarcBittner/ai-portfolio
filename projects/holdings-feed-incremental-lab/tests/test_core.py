@@ -35,6 +35,18 @@ def test_replay_is_idempotent():
     assert first["gold_rows"] > 0
 
 
+def test_replay_after_a_newer_batch_keeps_newer_values():
+    p = pipeline.Pipeline()
+    for n in (1, 2, 3):
+        p.run_batch(n)
+    curated = "SELECT * EXCLUDE (loaded_batch) FROM silver ORDER BY portfolio, security_id"
+    before = p.db.execute(curated).fetchall()
+    for n in (2, 1):
+        again = p.run_batch(n)
+        assert again["updated"] == 0 and again["gold_rows"] == 0
+    assert p.db.execute(curated).fetchall() == before
+
+
 def test_batch_three_restores_row_quarantined_in_batch_one():
     p = pipeline.Pipeline()
     for n in (1, 2, 3):

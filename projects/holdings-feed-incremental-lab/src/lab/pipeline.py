@@ -82,27 +82,33 @@ class Pipeline:
             return self._finish_full(n, rows_in, dups, scanned, replay)
         db.execute("""CREATE OR REPLACE TEMP TABLE delta AS
             SELECT c.*, s.market_value AS prior_value,
-              CASE WHEN s.portfolio IS NULL THEN 'insert' WHEN s.row_hash <> c.row_hash THEN 'update'
+              CASE WHEN s.portfolio IS NULL THEN 'insert' WHEN c.as_of < s.as_of THEN 'stale'
+                   WHEN s.row_hash <> c.row_hash THEN 'update'
                    ELSE 'unchanged' END AS change
             FROM clean c LEFT JOIN silver s USING (portfolio, security_id)""")
         counts = dict(db.execute("SELECT change, count(*) FROM delta GROUP BY change").fetchall())
         db.execute("""INSERT INTO silver SELECT portfolio, security_id, as_of, quantity, price, market_value,
-                      row_hash, ? FROM delta WHERE change <> 'unchanged'
+                      row_hash, ? FROM delta WHERE change IN ('insert', 'update')
                       ON CONFLICT (portfolio, security_id) DO UPDATE SET as_of = excluded.as_of,
                       quantity = excluded.quantity, price = excluded.price,
                       market_value = excluded.market_value, row_hash = excluded.row_hash,
                       loaded_batch = excluded.loaded_batch""", [n])
+        db.execute("""UPDATE silver SET as_of = d.as_of FROM delta d WHERE d.change = 'unchanged'
+                      AND silver.portfolio = d.portfolio AND silver.security_id = d.security_id""")
         gold = 0
         if not replay:
             db.execute("""INSERT INTO gold_changes SELECT ?, portfolio, security_id, change, market_value,
-                          prior_value FROM delta WHERE change <> 'unchanged'""", [n])
+                          prior_value FROM delta WHERE change IN ('insert', 'update')""", [n])
             gold = counts.get("insert", 0) + counts.get("update", 0)
         bad = db.execute("SELECT count(*) FROM checked WHERE bad IS NOT NULL").fetchone()[0]
         self.applied.add(n)
         note = "replay: no new bronze rows, no new gold rows" if replay else "applied"
+        stale = counts.get("stale", 0)
+        if stale:
+            note += f"; {stale} rows older than curated, skipped"
         out = {"batch": n, "status": "replay" if replay else "applied", "rows_in": rows_in,
                "rows_quarantined": bad, "duplicates": int(dups), "inserted": counts.get("insert", 0),
-               "updated": counts.get("update", 0), "unchanged": counts.get("unchanged", 0),
+               "updated": counts.get("update", 0), "unchanged": counts.get("unchanged", 0) + stale,
                "scanned": scanned, "gold_rows": gold, "note": note}
         db.execute("INSERT INTO runs VALUES (?,?,?,?,?,?,?,?,?,?,?)", list(out.values()))
         return out
