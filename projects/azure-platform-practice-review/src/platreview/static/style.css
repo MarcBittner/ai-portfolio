@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17212b; background: #f4f6f8; }
+header, main { max-width: 1080px; margin: 0 auto; padding: 12px 16px; }
+h1 { font-size: 22px; margin: 4px 0; }
+h2 { font-size: 17px; margin: 22px 0 6px; }
+h3 { font-size: 15px; margin: 0 0 6px; }
+p { margin: 4px 0 8px; }
+.hint { color: #546272; }
+button, select, input, textarea { font: inherit; max-width: 100%; }
+button { border: 1px solid #b8c2cc; background: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button.on, button.primary { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+nav, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.card, .gap, .phase { background: #fff; border: 1px solid #dde3e9; border-radius: 8px; padding: 10px 14px; }
+.card { flex: 1 1 160px; }
+.card b { display: block; font-size: 24px; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde3e9; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 7px 10px; border-bottom: 1px solid #e6ebef; text-align: left; vertical-align: top; }
+td button { min-width: 46px; }
+.critical { background: #b42318; border-color: #b42318; color: #fff; }
+.high { background: #f97f51; border-color: #f97f51; color: #1d0f08; }
+.medium { background: #f8d66d; border-color: #f8d66d; color: #1d1703; }
+.low { background: #cfe0f3; border-color: #cfe0f3; color: #0c1b2c; }
+.ok { color: #0f6b3a; }
+.tag { display: inline-block; border-radius: 4px; padding: 0 6px; font-size: 12px; margin-right: 6px; }
+.gap { margin: 8px 0; }
+.phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; margin-top: 8px; }
+.phase ul { padding-left: 18px; margin: 6px 0; }
+pre { background: #101820; color: #e8eef4; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+textarea { width: 100%; font: 13px/1.4 ui-monospace, monospace; padding: 8px; }
+.verdict { font-size: 18px; font-weight: 600; margin: 12px 0; }
+.blocked { color: #b42318; }
+label.inline input { width: 80px; }
+.row label { display: flex; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
+select { min-width: 0; }
+li, .gap h3 { overflow-wrap: anywhere; }

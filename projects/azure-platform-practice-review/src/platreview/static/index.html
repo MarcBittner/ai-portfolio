@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure platform practice review</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Azure platform practice review</h1>
+  <p>Where do our teams miss the platform standards, and what do we fix first? Sample data, invented.</p>
+  <nav>
+    <button data-tab="review" class="on">Review</button>
+    <button data-tab="standards">Standards</button>
+    <button data-tab="check">Check a change</button>
+  </nav>
+</header>
+<main>
+  <section id="review">
+    <div id="summary" class="cards"></div>
+    <h2>Scorecard</h2>
+    <p class="hint">Press a number to see the gaps and the fix.</p>
+    <div class="scroll"><table id="scorecard"></table></div>
+    <div id="detail"></div>
+    <h2>90 day improvement plan</h2>
+    <label class="inline">Engineer days per month for this work
+      <input id="days" type="number" min="1" max="200" value="12"></label>
+    <div id="plan"></div>
+  </section>
+  <section id="standards" hidden>
+    <h2>Platform standards</h2>
+    <p class="hint">Required standards count in the score and can block a change. Advisory ones only warn.</p>
+    <div class="scroll"><table id="rules"></table></div>
+  </section>
+  <section id="check" hidden>
+    <h2>Check a change before it ships</h2>
+    <p class="hint">Teams run this on their own pull request. Required critical and high gaps block it.</p>
+    <div class="row">
+      <label>Example <select id="sample"></select></label>
+      <label>Type <select id="kind"><option value="plan">Terraform plan (JSON)</option>
+        <option value="pipeline">Azure pipeline (YAML)</option></select></label>
+      <button id="run" class="primary">Check change</button>
+    </div>
+    <textarea id="text" rows="14" spellcheck="false" aria-label="Plan or pipeline text"></textarea>
+    <div id="verdict"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
