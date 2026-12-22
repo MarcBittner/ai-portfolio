@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f5f4f0; color: #1f2430; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+p { margin: 6px 0; }
+.muted { color: #5f6673; font-size: 13px; }
+nav, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+nav { margin: 12px 0; }
+button { font: inherit; padding: 8px 14px; border: 1px solid #2f5d62; border-radius: 6px; background: #fff; color: #2f5d62; cursor: pointer; }
+button.primary, button[aria-pressed="true"] { background: #2f5d62; color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 800px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+section { background: #fff; border: 1px solid #e0ddd4; border-radius: 10px; padding: 14px; margin-bottom: 14px; min-width: 0; }
+textarea, select { font: inherit; width: 100%; max-width: 100%; padding: 8px; border: 1px solid #c9c5b9; border-radius: 6px; }
+label { display: block; font-size: 13px; color: #5f6673; margin: 8px 0 2px; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 10px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal b { font-size: 12px; text-align: center; color: #5f6673; }
+.day { border-radius: 6px; padding: 4px; min-height: 48px; font-size: 12px; overflow: hidden; }
+.dana { background: #d7ebe6; }
+.sam { background: #fbe3c4; }
+.day.picked { outline: 2px solid #1f2430; outline-offset: -2px; }
+.key { padding: 2px 8px; border-radius: 4px; font-size: 13px; }
+ul.checks { list-style: none; padding: 0; margin: 10px 0; }
+ul.checks li { border-left: 4px solid #3c8c5a; padding: 3px 8px; margin: 4px 0; background: #f4f9f5; }
+ul.checks li.warn { border-color: #c98a14; background: #fdf7ea; }
+ul.checks li.block { border-color: #b3362c; background: #fcefed; }
+.error { color: #b3362c; }
+.card { border-top: 1px solid #e0ddd4; padding: 10px 0 2px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e8e5dc; vertical-align: top; }
+td.msg { min-width: 260px; }
+.pass { color: #256b41; font-weight: 600; }
+.fail { color: #b3362c; font-weight: 600; }
