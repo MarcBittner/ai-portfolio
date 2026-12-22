@@ -5738,5 +5738,10 @@
     "name": "release-remediation-agent",
     "tag": "A release headed for a restricted network comes back from scanning with findings. This agent drafts the remediation for each one, shows where every sentence came from, and waits for the right person to approve it.",
     "url": "https://release-remediation-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "firm-engagement-board",
+    "tag": "Practice management for an accounting firm. It answers three questions a firm owner asks every week: what is stuck waiting on a client, what will miss its date, and what work has not been billed.",
+    "url": "https://firm-engagement-board.demo.tanglement.ai"
   }
 ]
