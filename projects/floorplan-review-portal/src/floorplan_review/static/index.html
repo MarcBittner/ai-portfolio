@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floor-plan review portal</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;color:#1c2430;background:#f6f7f9}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:18px 0 8px}
+.card{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+svg{width:100%;height:auto;background:#fff}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #aab3bf;background:#fff}
+button.go{background:#1f5fbf;border-color:#1f5fbf;color:#fff}button.go:disabled{opacity:.5}
+label{display:inline-block;margin:4px 10px 4px 0}textarea{width:100%;min-height:70px;font:inherit}
+li{margin-bottom:6px}li.hot{background:#fff3bf}table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #e3e7ec;padding:4px 6px;text-align:left;vertical-align:top}
+.ok{color:#17703a}.no{color:#b42318}#err{color:#b42318}
+</style></head><body>
+<h1>Floor-plan review portal</h1>
+<p>Two anonymized solutions to one building design prompt, drawn from their DXF files. Judge them, then triage what the automated checks reported. No CAD licence needed.</p>
+<p><label>Design prompt <select id="task"></select></label></p>
+<div class="card" id="prompt"></div>
+<div class="two" id="plans"></div>
+<h2>1. Judge each solution</h2>
+<div class="two" id="ratings"></div>
+<p class="card">Preferred solution:
+<label><input type="radio" name="pref" value="a"> A</label><label><input type="radio" name="pref" value="b"> B</label><br>
+The most important flaws (at least 20 characters):<textarea id="summary" maxlength="1500"></textarea>
+<button class="go" id="reveal">Show automated check results</button></p>
+<section id="step2" hidden>
+<h2>2. Triage each automated check result</h2>
+<p>Real and major, real but minor, or a false alarm? Click a result to see it on the drawing.</p>
+<div class="two" id="findings"></div>
+<p class="card">Final preference (confirm or revise):
+<label><input type="radio" name="final" value="a"> A</label><label><input type="radio" name="final" value="b"> B</label>
+<button class="go" id="submit">Submit review</button></p>
+</section>
+<p id="err" role="alert"></p>
+<section id="result" hidden></section>
+<h2>Check your own drawing</h2>
+<p class="card">Upload a DXF that uses layers ROOMS (closed polylines), ROOM_NAMES, DOORS and WINDOWS. Download one above to start.
+<input type="file" id="file" accept=".dxf"><span id="upload"></span></p>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let drawings, checks, first;
+async function api(path,opts){const r=await fetch(path,opts);if(!r.ok)throw new Error((await r.text()).slice(0,200));return r}
+function svg(side){const d=drawings[side];const X=Math.max(...d.rooms.map(r=>r[1]+r[3])),Y=Math.max(...d.rooms.map(r=>r[2]+r[4]));
+ const y=v=>Y-v;
+ let out=`<svg viewBox="-600 -600 ${X+1200} ${Y+1200}" role="img" aria-label="Plan of solution ${side.toUpperCase()}">`;
+ for(const [n,x,yy,w,h] of d.rooms)out+=`<rect data-el="${esc(n)}" x="${x}" y="${y(yy+h)}" width="${w}" height="${h}" fill="transparent" stroke="#333" stroke-width="80"/><text x="${x+w/2}" y="${y(yy+h/2)}" font-size="260" text-anchor="middle">${esc(n)}</text><text x="${x+w/2}" y="${y(yy+h/2)+320}" font-size="210" text-anchor="middle" fill="#667">${w} x ${h}</text>`;
+ for(const o of d.doors)out+=`<circle data-el="${esc(o.a)} to ${esc(o.b)}" cx="${o.x}" cy="${y(o.y)}" r="${o.width/2}" fill="#fff" stroke="#b45309" stroke-width="60"/><text x="${o.x}" y="${y(o.y)+70}" font-size="200" text-anchor="middle">${o.width}</text>`;
+ for(const o of d.windows)out+=`<circle cx="${o.x}" cy="${y(o.y)}" r="${Math.min(o.width/2,350)}" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="40"/>`;
+ return out+'</svg>'}
+function select(name,label,opts){return `<label>${label} <select data-k="${name}"><option value="">choose</option>${opts.map(o=>`<option>${o}</option>`).join('')}</select></label>`}
+async function load(){const id=$('#task').value;const t=(await(await api('/api/tasks')).json()).find(t=>t.id===id);
+ $('#prompt').textContent=t.prompt;drawings=await(await api(`/api/tasks/${id}/drawings`)).json();
+ const base=`/api/tasks/${id}/solutions/`;
+ $('#plans').innerHTML=['a','b'].map(s=>`<div class="card" id="plan-${s}"><b>Solution ${s.toUpperCase()}</b> · <a href="${base}${s}.dxf">DXF</a> · <a href="${base}${s}.pdf" target="_blank">PDF design report</a>${svg(s)}</div>`).join('');
+ const n=[1,2,3,4,5];
+ $('#ratings').innerHTML=['a','b'].map(s=>`<div class="card" data-side="${s}"><b>Solution ${s.toUpperCase()}</b><br>${select('fit','Physical fit',n)}${select('code','Code soundness',n)}${select('completeness','Completeness',n)}${select('usability','Usability',['usable as is','usable with edits','not usable'])}</div>`).join('');
+ document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);$('#summary').value='';
+ $('#step2').hidden=$('#result').hidden=true;$('#reveal').disabled=false;$('#err').textContent=$('#upload').textContent=''}
+function ratings(){const out={};for(const c of document.querySelectorAll('#ratings [data-side]')){const r={};for(const s of c.querySelectorAll('select')){if(!s.value)return null;r[s.dataset.k]=s.dataset.k==='usability'?s.value:+s.value}out[c.dataset.side]=r}return out}
+$('#reveal').onclick=async()=>{const p=$('input[name=pref]:checked');
+ if(!ratings()||!p||$('#summary').value.trim().length<20){$('#err').textContent='Rate both solutions, pick one and write the flaw summary first.';return}
+ first=p.value;$('#err').textContent='';checks=await(await api(`/api/tasks/${$('#task').value}/checks`)).json();
+ $('#findings').innerHTML=['a','b'].map(s=>`<div class="card"><b>Solution ${s.toUpperCase()}</b><ul>${checks[s].map(f=>`<li data-side="${s}" data-el="${esc(f.element)}">${esc(f.message)}<br><select data-id="${s}/${esc(f.id)}"><option value="">choose</option><option value="major">real, major</option><option value="minor">real, minor</option><option value="false_alarm">false alarm</option></select></li>`).join('')||'<li>No results.</li>'}</ul></div>`).join('');
+ document.querySelectorAll('#findings li[data-el]').forEach(li=>li.onclick=()=>{document.querySelectorAll('[data-el]').forEach(e=>{e.classList.remove('hot');if(e.tagName==='rect')e.setAttribute('fill','transparent')});li.classList.add('hot');
+  li.dataset.el.split(' / ').forEach(el=>document.querySelectorAll(`#plan-${li.dataset.side} [data-el="${CSS.escape(el)}"]`).forEach(e=>e.setAttribute('fill','#fde68a')))});
+ $('#step2').hidden=false;$('#reveal').disabled=true;document.querySelector(`input[name=final][value=${first}]`).checked=true};
+$('#submit').onclick=async()=>{const triage={};for(const s of document.querySelectorAll('#findings select')){if(!s.value){$('#err').textContent='Mark every check result first.';return}triage[s.dataset.id]=s.value}
+ const body=JSON.stringify({ratings:ratings(),first_preference:first,preferred:$('input[name=final]:checked').value,summary:$('#summary').value.trim(),triage});
+ const post={method:'POST',headers:{'content-type':'application/json'},body},url=`/api/tasks/${$('#task').value}/review`;
+ try{const r=await(await api(url,post)).json();$('#err').textContent='';
+ $('#result').innerHTML=`<h2>3. Against the answer key</h2><div class="card"><p>Check triage: <b>${r.agreed} of ${r.total}</b> match. Preference: <b class="${r.preference_agrees?'ok':'no'}">${r.preference_agrees?'matches':'differs'}</b> (key: ${r.key_preferred.toUpperCase()}). ${esc(r.why)}</p><table><tr><th>Solution</th><th>Result</th><th>You</th><th>Key</th></tr>${r.rows.map(x=>`<tr><td>${x.side.toUpperCase()}</td><td>${esc(x.message)}</td><td class="${x.agree?'ok':'no'}">${x.yours.replace('_',' ')}</td><td>${x.key.replace('_',' ')}</td></tr>`).join('')}</table><p><button id="pdf">Download review record (PDF)</button></p></div>`;
+ $('#result').hidden=false;$('#pdf').onclick=async()=>{const b=await(await api(url+'.pdf',post)).blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='review-record.pdf';a.click()}}catch(e){$('#err').textContent=e.message}};
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await(await api(`/api/tasks/${$('#task').value}/check-dxf`,{method:'POST',body:f})).json();
+ $('#upload').innerHTML=`<br>${r.rooms} rooms read, ${r.findings.length} results:<ul>${r.findings.map(x=>`<li>${esc(x.message)}</li>`).join('')}</ul>`}catch(x){$('#upload').textContent=' '+x.message}};
+(async()=>{$('#task').innerHTML=(await(await api('/api/tasks')).json()).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');$('#task').onchange=load;await load()})();
+</script></body></html>
