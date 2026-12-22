@@ -1,0 +1,301 @@
+{
+ "checked": 50,
+ "agreed": 45,
+ "checked_by": "the build agent (Claude), reading the same text the labeller saw. Not a clinician, and not an independent human.",
+ "seed": 50,
+ "date": "2026-12-22",
+ "disagreements": [
+  {
+   "id": "MN24-43408",
+   "type": "Pharmacy / Weight Control",
+   "question": "Was the patient's BMI 30 kg/m2 or higher before starting weight loss medication?",
+   "labeller": "u",
+   "checker": "y",
+   "why": "'has remained obese' implies a BMI of 30 or more"
+  },
+  {
+   "id": "MN20-33030",
+   "type": "Mental Health / RTC",
+   "question": "Had the patient recently used alcohol or drugs in a way that worsened their condition or behavior?",
+   "labeller": "u",
+   "checker": "y",
+   "why": "the text describes detoxification"
+  },
+  {
+   "id": "MN21-35156",
+   "type": "Mental Health / RTC",
+   "question": "Had the patient recently used alcohol or drugs in a way that worsened their condition or behavior?",
+   "labeller": "u",
+   "checker": "y",
+   "why": "alcohol use is described as an issue in the marriage"
+  },
+  {
+   "id": "MN23-38834",
+   "type": "Mental Health / RTC",
+   "question": "Had the patient's self-care or hygiene frequently fallen below their usual or expected standard?",
+   "labeller": "y",
+   "checker": "u",
+   "why": "the text does not speak of self-care or hygiene"
+  },
+  {
+   "id": "MN25-43532",
+   "type": "Pharmacy / Weight Control",
+   "question": "Has the patient tried diet and exercise changes without achieving adequate weight loss?",
+   "labeller": "u",
+   "checker": "y",
+   "why": "a six-month programme with no adequate loss is described"
+  }
+ ],
+ "checked_pairs": [
+  {
+   "id": "MN24-41246",
+   "key": "prior_response_to_requested_drug",
+   "label": "u"
+  },
+  {
+   "id": "MN22-37073",
+   "key": "motivated_for_treatment",
+   "label": "n"
+  },
+  {
+   "id": "MN23-39344",
+   "key": "active_suicidal_ideation",
+   "label": "u"
+  },
+  {
+   "id": "MN24-43408",
+   "key": "pre_treatment_bmi_30_or_more",
+   "label": "u"
+  },
+  {
+   "id": "MN21-36502",
+   "key": "motivated_for_treatment",
+   "label": "y"
+  },
+  {
+   "id": "MN25-44588",
+   "key": "current_bmi_27_or_more",
+   "label": "y"
+  },
+  {
+   "id": "MN24-40877",
+   "key": "supportive_home_environment",
+   "label": "n"
+  },
+  {
+   "id": "MN23-38776",
+   "key": "prior_treatment_without_remission",
+   "label": "u"
+  },
+  {
+   "id": "MN20-32661",
+   "key": "two_low_morning_testosterone_levels",
+   "label": "u"
+  },
+  {
+   "id": "MN24-41773",
+   "key": "alternative_drug_contraindicated_or_not_tolerated",
+   "label": "u"
+  },
+  {
+   "id": "MN22-38429",
+   "key": "supportive_home_environment",
+   "label": "u"
+  },
+  {
+   "id": "MN21-36029",
+   "key": "current_self_harm",
+   "label": "u"
+  },
+  {
+   "id": "MN25-44278",
+   "key": "prior_surgery_at_site",
+   "label": "u"
+  },
+  {
+   "id": "MN24-42054",
+   "key": "lifestyle_modification_documented",
+   "label": "u"
+  },
+  {
+   "id": "MN20-32665",
+   "key": "prior_response_to_requested_drug",
+   "label": "u"
+  },
+  {
+   "id": "MN20-34268",
+   "key": "impaired_self_care",
+   "label": "u"
+  },
+  {
+   "id": "MN23-39050",
+   "key": "current_bmi_27_or_more",
+   "label": "u"
+  },
+  {
+   "id": "MN20-33030",
+   "key": "recent_harmful_substance_use",
+   "label": "u"
+  },
+  {
+   "id": "MN23-39054",
+   "key": "supportive_home_environment",
+   "label": "u"
+  },
+  {
+   "id": "MN23-38502",
+   "key": "current_self_harm",
+   "label": "u"
+  },
+  {
+   "id": "MN21-35953",
+   "key": "prior_visco_relief_6_months",
+   "label": "y"
+  },
+  {
+   "id": "MN21-35156",
+   "key": "recent_harmful_substance_use",
+   "label": "u"
+  },
+  {
+   "id": "MN19-32056",
+   "key": "prior_visco_relief_6_months",
+   "label": "u"
+  },
+  {
+   "id": "MN23-38757",
+   "key": "standard_therapy_contraindicated",
+   "label": "u"
+  },
+  {
+   "id": "MN24-42768",
+   "key": "current_pain_function_assessment",
+   "label": "u"
+  },
+  {
+   "id": "MN24-42834",
+   "key": "alternative_drug_contraindicated_or_not_tolerated",
+   "label": "u"
+  },
+  {
+   "id": "MN23-40279",
+   "key": "unable_to_work_or_attend_school",
+   "label": "y"
+  },
+  {
+   "id": "MN24-43363",
+   "key": "weight_related_comorbidity",
+   "label": "u"
+  },
+  {
+   "id": "MN20-32737",
+   "key": "motivated_for_treatment",
+   "label": "n"
+  },
+  {
+   "id": "MN19-31807",
+   "key": "predicted_adult_height_below_normal",
+   "label": "u"
+  },
+  {
+   "id": "MN25-44614",
+   "key": "weight_related_comorbidity",
+   "label": "y"
+  },
+  {
+   "id": "MN23-38834",
+   "key": "impaired_self_care",
+   "label": "y"
+  },
+  {
+   "id": "MN25-44548",
+   "key": "pre_treatment_bmi_30_or_more",
+   "label": "u"
+  },
+  {
+   "id": "MN25-43532",
+   "key": "lifestyle_trial_failed",
+   "label": "u"
+  },
+  {
+   "id": "MN23-40294",
+   "key": "recent_harmful_substance_use",
+   "label": "u"
+  },
+  {
+   "id": "EI19-31581",
+   "key": "advanced_or_metastatic_cancer",
+   "label": "y"
+  },
+  {
+   "id": "MN21-36090",
+   "key": "supportive_home_environment",
+   "label": "u"
+  },
+  {
+   "id": "MN23-38896",
+   "key": "prior_visco_relief_6_months",
+   "label": "u"
+  },
+  {
+   "id": "MN23-40345",
+   "key": "active_suicidal_ideation",
+   "label": "u"
+  },
+  {
+   "id": "MN25-44769",
+   "key": "diagnosis_on_fda_label",
+   "label": "u"
+  },
+  {
+   "id": "MN20-33217",
+   "key": "moderate_to_severe_disease",
+   "label": "y"
+  },
+  {
+   "id": "MN21-35416",
+   "key": "supportive_home_environment",
+   "label": "u"
+  },
+  {
+   "id": "MN23-40459",
+   "key": "ongoing_withdrawal_symptoms",
+   "label": "u"
+  },
+  {
+   "id": "MN22-37204",
+   "key": "prior_treatment_without_remission",
+   "label": "u"
+  },
+  {
+   "id": "MN24-42401",
+   "key": "standard_therapy_contraindicated",
+   "label": "u"
+  },
+  {
+   "id": "MN23-40675",
+   "key": "alternative_not_tolerated",
+   "label": "y"
+  },
+  {
+   "id": "MN20-33693",
+   "key": "prior_treatment_without_remission",
+   "label": "y"
+  },
+  {
+   "id": "MN22-37158",
+   "key": "active_suicidal_ideation",
+   "label": "u"
+  },
+  {
+   "id": "MN24-43108",
+   "key": "traumatic_injury",
+   "label": "u"
+  },
+  {
+   "id": "MN21-35598",
+   "key": "active_suicidal_ideation",
+   "label": "n"
+  }
+ ]
+}

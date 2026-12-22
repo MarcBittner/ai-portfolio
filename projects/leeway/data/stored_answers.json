@@ -1,0 +1,42 @@
+{
+ "dmhc|Pharmacy / Weight Control": {
+  "proposal": {
+   "question": "Does the record show a sustained attempt at diet, exercise or lifestyle change before the drug was requested?",
+   "phrases": [
+    "counseled repeatedly",
+    "repeatedly counseled",
+    "lifestyle changes to aid weight loss",
+    "at least six months of diet and exercise",
+    "failed diet and exercise",
+    "despite diet and exercise",
+    "sustained weight loss efforts",
+    "unsuccessful with diet and exercise"
+   ],
+   "effect": "require",
+   "note": "Approve alone only when the record shows a sustained diet, exercise or lifestyle attempt; a short attempt or none goes to a person for review."
+  },
+  "date": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "answer": "We approve when the record shows a real attempt at diet and exercise that did not work. A short attempt, or none, is not enough."
+ },
+ "dmhc|Pain Management / Viscosupp Injection": {
+  "proposal": {
+   "question": "Do the case facts state that the patient tried conservative treatment (such as physical therapy, NSAIDs or a steroid injection) and it failed?",
+   "phrases": [
+    "failed conservative treatment",
+    "failed conservative therapy",
+    "failed physical therapy",
+    "failed nsaids",
+    "failed steroid injection",
+    "no relief with physical therapy",
+    "no relief with nsaids",
+    "no relief from steroid injection"
+   ],
+   "effect": "require",
+   "note": "Approve alone only if failed conservative treatment is documented. Neither example's text mentions it, so the approved case would also go to review."
+  },
+  "date": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "answer": "We look for a failed trial of conservative treatment such as physical therapy, NSAIDs or a steroid injection."
+ }
+}

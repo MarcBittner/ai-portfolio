@@ -1,0 +1,78 @@
+{
+ "read_by": "the build agent (Claude), by hand, not by a clinician",
+ "date": "2026-12-22",
+ "seed": 7,
+ "from": "train cases with facts",
+ "read": 50,
+ "states_the_conclusion": 0,
+ "reviewer_framing": [
+  {
+   "id": "MN23-40085",
+   "why": "argues that relapse is imminent without treatment"
+  },
+  {
+   "id": "MN24-41869",
+   "why": "quotes the statutory wording for reconstructive surgery"
+  },
+  {
+   "id": "MN22-36770",
+   "why": "states what the repair is meant to restore"
+  },
+  {
+   "id": "MN20-34037",
+   "why": "calls the physical impairment mild"
+  }
+ ],
+ "ids": [
+  "MN22-38412",
+  "MN24-40944",
+  "MN22-37232",
+  "MN20-32996",
+  "MN24-42548",
+  "MN24-42146",
+  "MN19-30532",
+  "MN21-34781",
+  "MN24-41817",
+  "EI22-37735",
+  "MN20-34038",
+  "MN24-42394",
+  "EI21-35265",
+  "MN23-40085",
+  "MN24-42727",
+  "MN24-41944",
+  "MN21-36600",
+  "EI22-36857",
+  "MN24-42185",
+  "MN23-39698",
+  "MN24-41869",
+  "EI20-34529",
+  "MN22-36770",
+  "MN24-42373",
+  "MN19-30442",
+  "MN20-34307",
+  "MN24-41356",
+  "MN23-39957",
+  "MN20-33301",
+  "MN20-33351",
+  "MN20-34037",
+  "MN24-42312",
+  "MN20-34124",
+  "MN20-34000",
+  "MN22-37196",
+  "MN24-42527",
+  "MN23-39989",
+  "MN24-42576",
+  "MN20-34446",
+  "MN24-41221",
+  "MN23-38971",
+  "MN22-36837",
+  "MN24-41041",
+  "MN21-34691",
+  "MN24-41442",
+  "MN20-34233",
+  "EI23-38702",
+  "MN20-34386",
+  "MN19-30617",
+  "MN20-32532"
+ ]
+}

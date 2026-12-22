@@ -1,0 +1,45 @@
+name: New York external appeals
+slug: nydfs
+publisher: New York State Department of Financial Services, as collected in the Persius/hicric corpus (CC BY-SA 4.0)
+page: https://huggingface.co/datasets/Persius/hicric
+about: External appeals of health plan denials decided by independent reviewers. Only denied cases appear here. This export has no decision dates, so cases are split at random by a hash of the text and drift cannot be checked. Overturned in part counts as not approved.
+generated: false
+files:
+  - url: https://huggingface.co/datasets/Persius/hicric/resolve/e9304975feff9ccaaf15cf547f698590d00d78c3/case-description/train-00000-of-00004.parquet
+    name: ny0.parquet
+    sha256: 27b7aac2d3b2646399f233863b002b59c06b8c12df1426bdd90f7f6ab6615c67
+  - url: https://huggingface.co/datasets/Persius/hicric/resolve/e9304975feff9ccaaf15cf547f698590d00d78c3/case-description/train-00001-of-00004.parquet
+    name: ny1.parquet
+    sha256: 581d8a99ca839efa8a6de2b03b4900ca4adbfe659527dca9d6a206d64d4fb6f0
+  - url: https://huggingface.co/datasets/Persius/hicric/resolve/e9304975feff9ccaaf15cf547f698590d00d78c3/case-description/train-00002-of-00004.parquet
+    name: ny2.parquet
+    sha256: 5ae569a1b6a6f1cd58c5f84d234ac1e18949acc52a4f8693b3c70ecd5b36c8c7
+  - url: https://huggingface.co/datasets/Persius/hicric/resolve/e9304975feff9ccaaf15cf547f698590d00d78c3/case-description/train-00003-of-00004.parquet
+    name: ny3.parquet
+    sha256: 165e870c0b233fcbb64eaed04bca4fca0ba1ad1e11d12752b5db93179d647599
+where: {column: source_url, contains: dfs.ny.gov}
+columns:
+  case_id: hash
+  decision: decision
+  rationale: text
+  case_type_from_text:
+    pattern: 'Treatment:\s*(.+)'
+    groups:
+      Residential treatment: 'residential'
+      Partial hospital or intensive outpatient: 'partial hospital|intensive outpatient|\bphp\b|\biop\b'
+      Inpatient stay: 'inpatient|admission|hospital stay|acute care'
+      Weight loss drug: 'wegovy|zepbound|saxenda|ozempic|weight loss|obesity'
+      Surgery: 'surgery|surgical|ectomy|plasty|fusion|arthroscop|bariatric|implant'
+      Imaging: '\bmri\b|\bct\b|\bpet\b|imaging|ultrasound|scan'
+      Genetic test: 'genetic|genomic|gene |dna'
+      Physical, occupational or speech therapy: 'physical therapy|occupational therapy|speech|\bpt\b|\bot\b'
+      Behaviour analysis: 'applied behavio|\baba\b'
+      Home care or nursing: 'home care|home health|nursing'
+      Equipment: 'wheelchair|pump|monitor|orthotic|prosthe|device|equipment|stimulator'
+      Drug: 'mg|medication|injection|infusion|therapy with|tablet|capsule'
+approve_when: {equals: Overturned}
+facts: {cut: verdict_sentences, min_chars: 200}
+split: {test_hash_share: 0.25}
+target: 0.90
+strict: 0.95
+model_types: []

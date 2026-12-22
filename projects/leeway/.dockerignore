@@ -1,0 +1,7 @@
+raw
+artifacts
+models
+**/node_modules
+web/dist
+**/__pycache__
+*.egg-info

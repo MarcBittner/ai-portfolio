@@ -1,0 +1,31 @@
+name: California independent medical review
+slug: dmhc
+publisher: California Department of Managed Health Care
+page: https://data.chhs.ca.gov/dataset/independent-medical-review-imr-determinations-trend
+about: Disputed health plan denials decided by independent physician reviewers. Only denied cases appear here. Reviewers wrote their reasons knowing the outcome, so agreement with them is an upper limit.
+generated: false
+files:
+  - url: https://data.chhs.ca.gov/dataset/b79b3447-4c10-4ae6-84e2-1076f83bb24e/resource/3340c5d7-4054-4d03-90e0-5f44290ed095/download/independent-medical-review-imr-determinations-trends.csv
+    name: imr.csv
+    sha256: f68951823f6ffc09566cc190d97b2808e0269a069843efe809a3f5f90d4c893b
+columns:
+  case_id: ReferenceID
+  year: ReportYear
+  decision: Determination
+  rationale: Findings
+  case_type: [TreatmentCategory, TreatmentSubCategory]
+  attributes: [AgeRange, PatientGender, IMRType, DiagnosisCategory]
+approve_when: {starts_with: Overturned}
+facts: {cut: verdict_sentences, min_chars: 200}
+split: {train_years: [2019, 2020, 2021, 2022, 2023, 2024], test_years: [2025, 2026]}
+target: 0.90
+strict: 0.95
+model_types:
+  - Pharmacy / Weight Control
+  - Mental Health / RTC
+  - Pharmacy / Biologics
+  - Pain Management / Viscosupp Injection
+  - Pharmacy / Diabetic Medication
+  - Pharmacy / Hormones
+  - Diag Imag & Screen / MRI
+  - Diag Imag & Screen / Genetic/Genomic Test

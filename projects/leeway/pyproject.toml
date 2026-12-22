@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leeway"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic==2.24.0", "langchain-anthropic==1.9.2", "langchain-core==1.9.6", "langgraph==1.3.5",
+  "llama-index-core==0.14.26", "fastembed==0.10.0", "scikit-learn==1.10.0", "duckdb==2.0.1",
+  "fastapi==0.168.4", "uvicorn==0.58.0", "mcp==2.4.0", "pydantic==2.14.4", "python-multipart==0.0.37", "pyyaml==6.0.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "httpx"]
+
+[project.scripts]
+leeway = "leeway.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 180
+src = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs the public data file (downloads it)"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]

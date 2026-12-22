@@ -1,0 +1,512 @@
+{
+ "Pharmacy / Weight Control": {
+  "criteria": [
+   {
+    "key": "current_bmi_30_or_more",
+    "question": "Is the patient's current BMI 30 kg/m2 or higher?",
+    "quote": "the patient has a diagnosis of obesity with a BMI of 30.45 kg/m2",
+    "case_id": "MN24-43077"
+   },
+   {
+    "key": "current_bmi_27_or_more",
+    "question": "Is the patient's current BMI 27 kg/m2 or higher?",
+    "quote": "this patient\u2019s most recent documented BMI is less than 27 kg/m2",
+    "case_id": "MN24-41257"
+   },
+   {
+    "key": "weight_related_comorbidity",
+    "question": "Does the patient have at least one weight-related comorbidity (e.g., hypertension, dyslipidemia, prediabetes, diabetes, sleep apnea, PCOS, fatty liver)?",
+    "quote": "BMI of 28 kg/m2 with no documented weight-related comorbidity",
+    "case_id": "MN24-42241"
+   },
+   {
+    "key": "lifestyle_trial_failed",
+    "question": "Has the patient tried diet and exercise changes without achieving adequate weight loss?",
+    "quote": "failed to demonstrate evidence that the patient has instituted a period of lifestyle changes",
+    "case_id": "MN24-41347"
+   },
+   {
+    "key": "structured_weight_program",
+    "question": "Has the patient participated in a supervised or structured weight loss program?",
+    "quote": "no report of participation in a supervised weight loss program",
+    "case_id": "MN24-41665"
+   },
+   {
+    "key": "type_2_diabetes",
+    "question": "Does the patient have a diagnosis of type 2 diabetes?",
+    "quote": "do not demonstrate convincing evidence of a diagnosis of type 2 diabetes mellitus",
+    "case_id": "MN23-40243"
+   },
+   {
+    "key": "pre_treatment_bmi_30_or_more",
+    "question": "Was the patient's BMI 30 kg/m2 or higher before starting weight loss medication?",
+    "quote": "This patient had a BMI greater than 30 kg/m2 with adiposity-related complications",
+    "case_id": "MN24-42172"
+   },
+   {
+    "key": "weight_loss_5pct_on_medication",
+    "question": "Has the patient lost at least 5% of baseline body weight on weight loss medication?",
+    "quote": "successfully lost over 5% of her baseline body weight with pharmacotherapy",
+    "case_id": "MN24-41516"
+   },
+   {
+    "key": "alternative_drug_contraindicated_or_not_tolerated",
+    "question": "Does the patient have a contraindication or intolerance to other weight loss drugs such as phentermine?",
+    "quote": "records do not indicate a contraindication to or an inability to tolerate phentermine",
+    "case_id": "MN24-41335"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Mental Health / RTC": {
+  "criteria": [
+   {
+    "key": "suicide_attempt_history",
+    "question": "Has the patient ever made a suicide attempt?",
+    "quote": "due to a serious suicide attempt prior to admission to RTC and a history of significant suicide",
+    "case_id": "MN23-40058"
+   },
+   {
+    "key": "active_suicidal_ideation",
+    "question": "At admission or during the period under review, did the patient have active suicidal ideation with a plan or intent?",
+    "quote": "the patient has no active suicidal ideation with plan or intent",
+    "case_id": "MN24-41033"
+   },
+   {
+    "key": "current_self_harm",
+    "question": "Did the patient engage in self-harm shortly before admission or during the period under review?",
+    "quote": "engaged in superficial self-harm daily during the period under review",
+    "case_id": "MN23-39503"
+   },
+   {
+    "key": "unable_to_work_or_attend_school",
+    "question": "Was the patient unable to work or attend school because of symptoms?",
+    "quote": "the patient has been unable to work or attend school due to her symptoms",
+    "case_id": "MN23-40058"
+   },
+   {
+    "key": "impaired_self_care",
+    "question": "Had the patient's self-care or hygiene frequently fallen below their usual or expected standard?",
+    "quote": "the patient\u2019s self-care/hygiene deteriorates below usual or expected standards",
+    "case_id": "MN22-38423"
+   },
+   {
+    "key": "recent_harmful_substance_use",
+    "question": "Had the patient recently used alcohol or drugs in a way that worsened their condition or behavior?",
+    "quote": "recent substance use of alcohol and cocaine with clearly detrimental effects",
+    "case_id": "MN22-37021"
+   },
+   {
+    "key": "ongoing_withdrawal_symptoms",
+    "question": "Did the patient have acute withdrawal symptoms during the period under review, after any detoxification?",
+    "quote": "the patient did not have any symptoms of withdrawal after he completed detoxification services",
+    "case_id": "MN23-39940"
+   },
+   {
+    "key": "prior_treatment_without_remission",
+    "question": "Had the patient received prior mental health or substance use treatment without achieving remission or lasting improvement?",
+    "quote": "prior treatment has included outpatient treatment and PHP without full remission of symptoms",
+    "case_id": "MN24-41387"
+   },
+   {
+    "key": "supportive_home_environment",
+    "question": "Did the patient have family or others able and willing to support their recovery?",
+    "quote": "reported that the patient\u2019s entire family was supportive of the patient",
+    "case_id": "MN23-39940"
+   },
+   {
+    "key": "motivated_for_treatment",
+    "question": "Did the patient acknowledge their condition and express motivation to change?",
+    "quote": "She has expressed a desire to remain sober and has been able to identify negative consequences",
+    "case_id": "MN20-34328"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Pharmacy / Biologics": {
+  "criteria": [
+   {
+    "key": "failed_first_line_therapy",
+    "question": "Has the patient tried conventional first-line therapy for this condition and had it fail, not tolerated it, or had a contraindication to it?",
+    "quote": "there is no clinical documentation that the patient has tried and failed first-line treatment",
+    "case_id": "MN23-38492"
+   },
+   {
+    "key": "tried_preferred_alternative",
+    "question": "Has the patient tried the comparable preferred alternative (biosimilar or same-mechanism drug) and had it fail, not tolerated it, or had a contraindication?",
+    "quote": "records do not document trial and failure, or a contraindication to treatment with Avsola",
+    "case_id": "MN23-40030"
+   },
+   {
+    "key": "prior_response_to_requested_drug",
+    "question": "Has the patient previously improved or remained stable while taking the requested drug?",
+    "quote": "The records noted a previous good response to treatment with Tepezza.",
+    "case_id": "MN23-39668"
+   },
+   {
+    "key": "diagnosis_on_fda_label",
+    "question": "Is the patient's diagnosis one listed on the requested drug's FDA label?",
+    "quote": "approved for the treatment of vulvar cancer",
+    "case_id": "MN20-33392"
+   },
+   {
+    "key": "moderate_to_severe_disease",
+    "question": "Is the patient's disease moderate to severe (for atopic dermatitis, over 10% body surface area or involvement of highly visible or functionally important areas)?",
+    "quote": "greater than 10% body surface area (BSA) involvement and/or involvement of highly visible areas",
+    "case_id": "MN24-41162"
+   },
+   {
+    "key": "diagnosis_objectively_confirmed",
+    "question": "Is the specific diagnosis or subtype required for the drug confirmed by examination, imaging, laboratory or genetic findings?",
+    "quote": "the patient\u2019s sinus CT scan did not reveal polyps",
+    "case_id": "MN20-32918"
+   },
+   {
+    "key": "active_disease_on_current_regimen",
+    "question": "Does the patient have ongoing symptoms or objective disease activity on the current dose or regimen?",
+    "quote": "the patient\u2019s colonoscopy showed ongoing ileal inflammation with ulceration",
+    "case_id": "MN22-37651"
+   },
+   {
+    "key": "low_drug_trough_level",
+    "question": "Has testing shown a low level of the current biologic (for ustekinumab, below 4.5 ug/mL)?",
+    "quote": "a low Stelara level of 3.3 ug/mL",
+    "case_id": "MN22-37673"
+   },
+   {
+    "key": "ascvd_or_familial_hypercholesterolemia",
+    "question": "For PCSK9 inhibitor requests, does the patient have clinical atherosclerotic cardiovascular disease or familial hypercholesterolemia?",
+    "quote": "the patient does not have clinical cardiovascular disease",
+    "case_id": "EI23-39511"
+   },
+   {
+    "key": "predictive_tumor_biomarker",
+    "question": "For cancer requests, does the tumor carry a molecular marker that predicts response to the requested drug (e.g., HER2 amplification, high PD-L1, MSI-high)?",
+    "quote": "This patient\u2019s tumor does not meet any of these criteria to indicate a likely response.",
+    "case_id": "EI20-33280"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Pain Management / Viscosupp Injection": {
+  "criteria": [
+   {
+    "key": "prior_visco_relief_6_months",
+    "question": "Did a prior viscosupplementation injection give the patient sustained improvement for at least six months?",
+    "quote": "the patient did not achieve six months of sustained improvement with the prior Monovisc injection",
+    "case_id": "MN19-30894"
+   },
+   {
+    "key": "knee_joint_treated",
+    "question": "Is the joint to be injected a knee (rather than a hip, shoulder or other joint)?",
+    "quote": "the literature does not support the injection of viscosupplementation in arthritic hips",
+    "case_id": "EI23-38735"
+   },
+   {
+    "key": "oa_moderate_or_severe",
+    "question": "Is the osteoarthritis in the affected knee documented as at least moderate in severity, rather than minimal or mild?",
+    "quote": "does not support the use of viscosupplementation in the setting of mild knee osteoarthritis",
+    "case_id": "EI19-31415"
+   },
+   {
+    "key": "failed_corticosteroid_injection",
+    "question": "Has the patient had a corticosteroid injection in the affected joint that failed to give adequate or lasting relief?",
+    "quote": "including only four weeks of relief from a cortisone injection",
+    "case_id": "MN21-36138"
+   },
+   {
+    "key": "completed_physical_therapy",
+    "question": "Has the patient completed a recent course of physical therapy for the affected joint?",
+    "quote": "This enrollee has not completed a recent course of physical therapy.",
+    "case_id": "MN19-32076"
+   },
+   {
+    "key": "failed_nsaids_or_analgesics",
+    "question": "Has the patient tried NSAIDs or other analgesics without adequate relief?",
+    "quote": "failed treatment with NSAIDs, bracing, and cortisone injections",
+    "case_id": "MN22-38107"
+   },
+   {
+    "key": "standard_therapy_contraindicated",
+    "question": "Does the patient have a contraindication or intolerance to NSAIDs or corticosteroid injections?",
+    "quote": "the patient is unable to use corticosteroid injections because of stated contraindications",
+    "case_id": "MN21-35422"
+   },
+   {
+    "key": "current_pain_function_assessment",
+    "question": "Does the record contain a current assessment of the patient's pain or function in the affected joint?",
+    "quote": "Additionally, there is no current pain or functional assessment.",
+    "case_id": "MN19-30128"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Pharmacy / Diabetic Medication": {
+  "criteria": [
+   {
+    "key": "type_2_diabetes_confirmed",
+    "question": "Does the patient have a type 2 diabetes diagnosis confirmed by qualifying lab results (A1C \u22656.5%, fasting glucose \u2265126 mg/dL, or 2-hour glucose \u2265200 mg/dL)?",
+    "quote": "the submitted records in this case do not support a diagnosis of type 2 diabetes mellitus",
+    "case_id": "MN24-42081"
+   },
+   {
+    "key": "type_1_diabetes",
+    "question": "Does the patient have type 1 diabetes?",
+    "quote": "As this patient has type 1 diabetes, Victoza therapy is not medically necessary",
+    "case_id": "MN19-30500"
+   },
+   {
+    "key": "bmi_obesity_threshold",
+    "question": "Is the patient's BMI at least 30 kg/m2, or at least 27 kg/m2 with a weight-related complication?",
+    "quote": "This patient has a recent BMI of 54.31 kg/m2.",
+    "case_id": "MN24-41698"
+   },
+   {
+    "key": "cardiovascular_risk_present",
+    "question": "Does the patient have cardiovascular disease or a cardiovascular risk factor such as dyslipidemia or hypertension?",
+    "quote": "he is on statin therapy for dyslipidemia, which is a cardiovascular risk factor",
+    "case_id": "MN20-32565"
+   },
+   {
+    "key": "metformin_failed_or_contraindicated",
+    "question": "Has the patient failed metformin or had a contraindication to it?",
+    "quote": "do not document that the patient has failed treatment with, or has a contraindication to",
+    "case_id": "MN23-40396"
+   },
+   {
+    "key": "preferred_alternative_ineffective",
+    "question": "Has the patient tried a standard or preferred alternative drug without adequate effect?",
+    "quote": "do not demonstrate that treatment with Admelog has been ineffective",
+    "case_id": "MN19-31931"
+   },
+   {
+    "key": "alternative_not_tolerated",
+    "question": "Has the patient had adverse effects on an alternative drug?",
+    "quote": "She was previously treated with Victoza but developed nausea and vomiting.",
+    "case_id": "MN24-42813"
+   },
+   {
+    "key": "glycemic_control_inadequate",
+    "question": "Is the patient's A1C above goal or worsening on the current regimen?",
+    "quote": "There is a lack of medical records or laboratory results showing worsening A1C",
+    "case_id": "MN24-42009"
+   },
+   {
+    "key": "responding_to_requested_drug",
+    "question": "Has the patient already been taking the requested drug with documented improvement?",
+    "quote": "the patient is doing well on Toujeo insulin and that her glycemic control has gradually improved",
+    "case_id": "MN21-35768"
+   },
+   {
+    "key": "lifestyle_modification_documented",
+    "question": "Is the patient documented to be following diet or exercise changes?",
+    "quote": "The records lack documentation that the patient has implemented any lifestyle or dietary changes",
+    "case_id": "MN24-41639"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Pharmacy / Hormones": {
+  "criteria": [
+   {
+    "key": "height_sds_at_or_below_minus_2_25",
+    "question": "Before any growth hormone therapy, was the patient's height at or below -2.25 standard deviations for age and sex?",
+    "quote": "the patient does not have a pre-treatment height less than or equal to -2.25 SDS",
+    "case_id": "MN19-31894"
+   },
+   {
+    "key": "predicted_adult_height_below_normal",
+    "question": "Is the patient's predicted adult height below the normal adult range (under 64 inches for males, or about 58.5 to 59 inches for females)?",
+    "quote": "This PAH is within the normal range for the height of North American men",
+    "case_id": "MN24-41212"
+   },
+   {
+    "key": "predicted_height_far_below_midparental",
+    "question": "Is the patient's predicted adult height more than 2 standard deviations below the mid-parental target height?",
+    "quote": "more than two standard deviations below his mid-parental target height",
+    "case_id": "MN20-32989"
+   },
+   {
+    "key": "slow_growth_velocity",
+    "question": "Before treatment, was the patient's growth velocity below normal for age and sex (for example, under the 10th percentile)?",
+    "quote": "nor is his growth velocity less than the 10th percentile for his age",
+    "case_id": "MN24-42647"
+   },
+   {
+    "key": "failed_two_gh_stimulation_tests",
+    "question": "Has the patient had a peak growth hormone level below 10 ng/mL on two provocative stimulation tests?",
+    "quote": "with a peak of less than 10 ng/mL with two provocative tests",
+    "case_id": "MN20-32989"
+   },
+   {
+    "key": "brain_mri_done",
+    "question": "Has a brain/pituitary MRI been performed and documented?",
+    "quote": "The records do not include documentation of magnetic resonance imaging (MRI) of the brain",
+    "case_id": "MN22-38126"
+   },
+   {
+    "key": "two_low_morning_testosterone_levels",
+    "question": "For testosterone requests, are there two below-normal morning serum testosterone levels drawn at least 24 hours apart?",
+    "quote": "records do not include report of two testosterone levels in the morning at least 24 hours apart",
+    "case_id": "MN22-37576"
+   },
+   {
+    "key": "alternative_therapy_failed_or_not_tolerated",
+    "question": "Has the patient tried a standard alternative therapy that failed or was not tolerated?",
+    "quote": "the patient did not tolerate treatment with first-line therapy",
+    "case_id": "MN23-40549"
+   },
+   {
+    "key": "prior_response_to_requested_drug",
+    "question": "Has the patient previously had a documented positive response to the requested medication?",
+    "quote": "given her previous positive response to treatment with the medication",
+    "case_id": "MN24-42164"
+   },
+   {
+    "key": "needle_phobia",
+    "question": "Does the patient have a documented fear of needles?",
+    "quote": "the records do not indicate that the patient has a fear of needles",
+    "case_id": "MN24-43311"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Diag Imag & Screen / MRI": {
+  "criteria": [
+   {
+    "key": "conservative_care_failed_6_weeks",
+    "question": "Have the patient's symptoms persisted despite at least 6 weeks of recent conservative treatment (e.g., physical therapy, medication, exercise)?",
+    "quote": "failed to improve after six or more weeks of nonoperative treatment",
+    "case_id": "MN24-42303"
+   },
+   {
+    "key": "prior_radiographs_done",
+    "question": "Have plain radiographs (x-rays) of the body area in question already been performed?",
+    "quote": "In this case, the patient has not undergone radiographs, so these MRIs are not indicated.",
+    "case_id": "MN23-40131"
+   },
+   {
+    "key": "prior_imaging_unexplained",
+    "question": "Has prior imaging of the area been inconclusive or failed to explain the patient's symptoms?",
+    "quote": "In this case, the pelvic ultrasound was inconclusive",
+    "case_id": "MN24-43170"
+   },
+   {
+    "key": "neurologic_signs_or_symptoms",
+    "question": "Does the patient have neurologic signs or symptoms, such as radiculopathy, numbness, weakness, reflex loss or gait disturbance?",
+    "quote": "the documents do not reflect evidence of radiculopathy, numbness, loss of reflexes, or weakness",
+    "case_id": "MN21-34797"
+   },
+   {
+    "key": "new_or_progressive_symptoms",
+    "question": "Are the patient's symptoms new or recently worsening?",
+    "quote": "Given that the patient reports a recent increase in symptoms and radiculopathy",
+    "case_id": "MN21-36423"
+   },
+   {
+    "key": "objective_exam_findings",
+    "question": "Does the physical examination document objective abnormal findings in the area to be imaged?",
+    "quote": "the requesting provider has not documented any objective findings regarding the patient\u2019s right knee",
+    "case_id": "MN19-30075"
+   },
+   {
+    "key": "traumatic_injury",
+    "question": "Did the patient's symptoms begin with a traumatic injury (e.g., fall, twisting injury, vehicle accident)?",
+    "quote": "persistent severe left knee pain following a twisting injury",
+    "case_id": "MN19-31781"
+   },
+   {
+    "key": "prior_surgery_at_site",
+    "question": "Has the patient had previous surgery on the body area in question?",
+    "quote": "this patient has a history of prior lumbar surgery",
+    "case_id": "MN24-41575"
+   },
+   {
+    "key": "invasive_treatment_considered",
+    "question": "Is the patient being considered for surgery or another invasive treatment, such as an injection, for this problem?",
+    "quote": "being considered for invasive therapy such as epidural steroids or surgery",
+    "case_id": "MN24-42303"
+   },
+   {
+    "key": "breast_cancer_lifetime_risk_over_20",
+    "question": "For breast imaging, is the patient's calculated lifetime risk of breast cancer above 20%?",
+    "quote": "the patient\u2019s calculated lifetime risk of breast cancer is above 20 percent",
+    "case_id": "EI19-30670"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ },
+ "Diag Imag & Screen / Genetic/Genomic Test": {
+  "criteria": [
+   {
+    "key": "advanced_or_metastatic_cancer",
+    "question": "Does the patient have locally advanced, metastatic or stage IV cancer?",
+    "quote": "this tumor analysis can be especially beneficial for patients with stage IV disease",
+    "case_id": "EI23-40651"
+   },
+   {
+    "key": "progressed_on_standard_therapy",
+    "question": "Has the patient's cancer recurred or progressed after standard therapy?",
+    "quote": "which has progressed on the current standard of care therapies",
+    "case_id": "EI23-38564"
+   },
+   {
+    "key": "tumor_tissue_unavailable",
+    "question": "Is tumor tissue unavailable or inaccessible for molecular testing?",
+    "quote": "the patient\u2019s provider addressed this issue indicating that the primary tumor was inaccessible",
+    "case_id": "EI23-39195"
+   },
+   {
+    "key": "stage_1_cutaneous_melanoma",
+    "question": "Does the patient have a stage I (thin) cutaneous melanoma?",
+    "quote": "poor at correctly identifying recurrence in patients with stage I disease",
+    "case_id": "EI22-37564"
+   },
+   {
+    "key": "suspected_genetic_disorder_features",
+    "question": "Does the patient have unexplained clinical features across multiple body systems suggesting a genetic disorder?",
+    "quote": "medical history involves a number of different body systems",
+    "case_id": "MN20-34344"
+   },
+   {
+    "key": "prior_testing_nondiagnostic",
+    "question": "Has the patient had earlier genetic testing that did not establish a diagnosis?",
+    "quote": "already undergone the standard genetic panel testing, which did not produce an etiology",
+    "case_id": "EI23-39030"
+   },
+   {
+    "key": "first_degree_relative_vte",
+    "question": "Does the patient have a first-degree relative with documented venous thromboembolism?",
+    "quote": "at least one first degree relative with documented VTE before a certain age",
+    "case_id": "EI21-35396"
+   },
+   {
+    "key": "pregnant",
+    "question": "Is the patient currently pregnant?",
+    "quote": "Testing for common recessive genetic disorders during pregnancy is beneficial",
+    "case_id": "EI19-31443"
+   },
+   {
+    "key": "partner_known_carrier",
+    "question": "Is the patient's reproductive partner a known carrier of a recessive genetic condition?",
+    "quote": "This patient\u2019s wife is known to be a carrier for NPHS2-related nephrotic syndrome",
+    "case_id": "EI19-31939"
+   },
+   {
+    "key": "psychiatric_pharmacogenomic_use",
+    "question": "Was the test ordered to guide medication selection for a mental health condition?",
+    "quote": "pharmacogenomic testing to assess the best therapeutic regimen to address her behavioral health",
+    "case_id": "EI20-34095"
+   }
+  ],
+  "dropped_unfound_quote": 0,
+  "read": 60
+ }
+}
