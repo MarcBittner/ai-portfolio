@@ -4,6 +4,7 @@
 body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2330}
 header{background:#14233a;color:#fff;padding:18px 24px}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;opacity:.85;max-width:900px}
 main{max-width:1100px;margin:0 auto;padding:16px 24px 60px}section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px 18px;margin:14px 0}
+.tw{overflow-x:auto;max-width:100%}
 h2{font-size:16px;margin:0 0 8px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff3;font-size:14px}
 .pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600}.ok{background:#dff3e3;color:#17612a}.warn{background:#fff0c9;color:#7a5600}.over,.block{background:#fbdcdc;color:#8e1d1d}.pass{background:#dff3e3;color:#17612a}
 button{font:inherit;padding:5px 12px;border:1px solid #14233a;background:#14233a;color:#fff;border-radius:5px;cursor:pointer;margin:2px 4px 2px 0}button.alt{background:#fff;color:#14233a}button:disabled{opacity:.4;cursor:default}
@@ -20,9 +21,9 @@ textarea,input,select{font:inherit;padding:4px 6px}textarea{width:100%;height:84
 <li>Savings: take R1 through implemented to verified with the monthly saving realized.</li>
 <li>Pull request review: the diff adds 8 GPUs; see the verdict and the review comment, with a smaller first step when part of the change fits the budget. Billing lake: send the sample file with the API key; a partial new day misses the completeness target.</li></ol></section>
 <section><span class="role">Signed in as: <b id="who">nobody</b> <button class="alt" onclick="signin('engineer')">engineer</button><button class="alt" onclick="signin('finance')">finance</button></span>
-<h2>Budgets and alerts <small id="asof"></small></h2><div class="kpis" id="kpis"></div><table id="budgets"></table><div id="budmsg" class="src"></div></section>
+<h2>Budgets and alerts <small id="asof"></small></h2><div class="kpis" id="kpis"></div><div class="tw"><table id="budgets"></table></div><div id="budmsg" class="src"></div></section>
 <section><h2>Anomaly follow-up</h2><div id="anoms"></div></section>
-<section><h2>Optimization tracking and savings capture</h2><table id="recs"></table></section>
+<section><h2>Optimization tracking and savings capture</h2><div class="tw"><table id="recs"></table></div></section>
 <section><h2>Pull request cost review (AI in the dev workflow)</h2>
 <select id="cteam"><option>inference-platform</option><option>web-services</option></select>
 <textarea id="diff" style="height:60px">--- a/infra/inference.tf
@@ -64,7 +65,7 @@ async function rec(id,to,est){if(!need())return;const r=await api('/api/recommen
 async function check(){const r=await api('/api/pr-review','POST',{team:$('cteam').value,diff:$('diff').value});const j=r.j;
  $('cres').innerHTML=r.ok?`<p><span class="pill ${j.verdict}">${j.verdict}</span> adds ${usd(j.monthly_delta)} / month against ${usd(j.headroom)} headroom.</p>${j.suggestion?`<p>Smaller first step: ${j.suggestion.quantity} x <code>${j.suggestion.sku}</code> = ${usd(j.suggestion.monthly)} / month (<span class="pill ${j.suggestion.verdict}">${j.suggestion.verdict}</span>).</p>`:''}<p>${j.comment.text}<br><span class="src">source: ${j.comment.source} ${j.comment.label||''} ${j.comment.note||''}</span></p>`:`<span class="err">${j.detail}</span>`}
 async function loadLake(){const l=(await api('/api/lake')).j;
- $('lake').innerHTML=`<p>${l.partitions} day partitions, ${l.rows} rows, latest ${l.latest}.</p><table><tr><th>Target</th><th>Rule</th><th>Now</th><th></th></tr>`+l.slos.map(x=>`<tr><td>${x.name}</td><td>${x.target}</td><td>${x.value}${x.gaps&&x.gaps.length?' (gaps: '+x.gaps.join(', ')+')':''}</td><td><span class="pill ${x.met?'ok':'over'}">${x.met?'met':'missed'}</span></td></tr>`).join('')+'</table>'}
+ $('lake').innerHTML=`<p>${l.partitions} day partitions, ${l.rows} rows, latest ${l.latest}.</p><div class="tw"><table><tr><th>Target</th><th>Rule</th><th>Now</th><th></th></tr>`+l.slos.map(x=>`<tr><td>${x.name}</td><td>${x.target}</td><td>${x.value}${x.gaps&&x.gaps.length?' (gaps: '+x.gaps.join(', ')+')':''}</td><td><span class="pill ${x.met?'ok':'over'}">${x.met?'met':'missed'}</span></td></tr>`).join('')+'</table></div>'}
 async function ingest(wrong){let rows;try{rows=JSON.parse($('rows').value)}catch(e){$('ires').textContent='not valid JSON';return}
  const r=await api('/api/ingest','POST',{rows},{'x-api-key':wrong?'guess':'demo-ingest-key'});$('ires').innerHTML=r.ok?`Accepted ${r.j.accepted}; rejected ${r.j.rejected.length}: ${r.j.rejected.map(x=>'row '+x.row+' '+x.reason).join('; ')}`:`<span class="err">${r.status}: ${r.j.detail}</span>`;refresh()}
 async function reset(){await api('/api/reset','POST');refresh()}
