@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#16202a;background:#f4f6f8}
+header{background:#12263a;color:#fff;padding:18px 20px 0}
+header p{max-width:70ch;margin:6px 0 14px;color:#c9d6e3}
+h1{margin:0;font-size:22px}h2{font-size:16px;margin:0 0 8px;width:100%}h3{font-size:14px;margin:14px 0 6px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:#1e3a56;color:#fff;border-radius:6px 6px 0 0}
+nav button.on{background:#f4f6f8;color:#12263a}
+main{padding:16px 20px;max-width:1150px}
+button{border:0;border-radius:6px;padding:8px 14px;background:#1763b6;color:#fff;font:inherit;cursor:pointer}
+input,select{font:inherit;padding:6px;border:1px solid #b8c4d0;border-radius:6px;max-width:100%}
+input[type=number]{width:110px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;background:#fff;padding:14px;border-radius:8px;margin:14px 0}
+label{display:flex;flex-direction:column;gap:3px;max-width:100%;font-size:13px}
+label.check{flex-direction:row;align-items:center}
+fieldset{border:1px solid #d5dde5;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px;min-width:0;max-width:100%}
+.bar{margin-bottom:10px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.stat{background:#fff;border-radius:8px;padding:8px 14px;min-width:130px}
+.stat b{display:block;font-size:24px}
+.stat.bad b{color:#b3261e}.stat.good b{color:#1b7a43}
+.scroll{overflow-x:auto;background:#fff;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6ebf0;vertical-align:top}
+.tag{display:block;margin:0 0 3px;font-size:13px}
+.high,.block{color:#b3261e}.medium,.fix{color:#8a5a00}.ok{color:#1b7a43}
+pre{background:#0f1b27;color:#e3edf7;padding:12px;border-radius:8px;overflow:auto;max-height:340px;font-size:12.5px}
+pre.notice{background:#fff;color:#16202a;white-space:pre-wrap;overflow-wrap:anywhere}
+ul.checks{list-style:none;padding:0;background:#fff;border-radius:8px}
+ul.checks li{padding:8px 12px;border-bottom:1px solid #e6ebf0}
+.nowrap,td button{white-space:nowrap}
+#error{color:#b3261e}
+[hidden]{display:none!important}

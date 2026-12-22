@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS estate change desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>AWS estate change desk</h1>
+  <p>Consolidating an AWS estate: which certificate expires next, which firewall rule would block a paying client,
+     and what stops a workload leaving the main account. Every answer comes with Terraform and a change notice.
+     All data is invented.</p>
+  <nav>
+    <button data-tab="certs" class="on">Certificates</button>
+    <button data-tab="edge">Edge rules</button>
+    <button data-tab="moves">Account moves</button>
+  </nav>
+</header>
+<main>
+<section id="certs">
+  <div class="stats" id="certStats"></div>
+  <div class="bar"><label>Alert window (days) <input id="window" type="number" min="1" max="365" value="30"></label></div>
+  <div class="scroll"><table><thead><tr><th>Domain</th><th>Account and service</th><th>Source</th><th>Expires</th><th>Problems</th><th></th></tr></thead><tbody id="certRows"></tbody></table></div>
+  <form id="addCert">
+    <h2>Check another certificate</h2>
+    <label>Domain <input name="host" required placeholder="a.b.example.com"></label>
+    <label>Names on the certificate <input name="sans" required placeholder="*.example.com"></label>
+    <label>Days left <input name="days" type="number" required value="200" min="-365" max="825"></label>
+    <label>Source <select name="source"><option value="acm-dns">ACM, DNS validated</option><option value="acm-email">ACM, email validated</option><option value="imported">Imported into ACM</option><option value="server">Installed on a server</option></select></label>
+    <button>Add to inventory</button>
+  </form>
+  <div id="certFix" hidden></div>
+</section>
+<section id="edge" hidden>
+  <p>Ten minutes of invented traffic to a login page, a data API and a product site. Change the rules and replay it.</p>
+  <form id="rules">
+    <label>Login limit (per IP, 5 min) <input name="login_limit" type="number" min="10" value="1000"></label>
+    <label>API limit (per IP, 5 min) <input name="api_limit" type="number" min="10" value="2000"></label>
+    <label>Client addresses to allow <input name="allow" placeholder="203.0.113.40"></label>
+    <label class="check"><input name="block_scripts" type="checkbox"> Stop scripted user agents</label>
+    <label class="check"><input name="block_sqli" type="checkbox"> Stop SQL injection</label>
+    <label>Rule action <select name="mode"><option value="count">Count only</option><option value="block">Block</option></select></label>
+    <button>Replay traffic</button>
+  </form>
+  <div id="edgeOut"></div>
+</section>
+<section id="moves" hidden>
+  <p>Workloads still on the main account (10.0.0.0/16). Pick one and check the move before you book the window.</p>
+  <form id="move">
+    <label>Workload <select name="workload"></select></label>
+    <label>Target account <select name="target"></select></label>
+    <label>New VPC range <input name="cidr" required></label>
+    <fieldset><legend>Already moved</legend><div id="moved"></div></fieldset>
+    <button>Check the move</button>
+  </form>
+  <div id="moveOut"></div>
+</section>
+<p id="error" role="alert"></p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
