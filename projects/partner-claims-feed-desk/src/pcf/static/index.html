@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner claims feed desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;color:#1b2430}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:18px 0 6px}
+button{font:inherit;padding:6px 12px;margin:3px;border:1px solid #2b5cad;background:#fff;color:#2b5cad;border-radius:6px;cursor:pointer}
+button.go{background:#2b5cad;color:#fff}
+.step{border:1px solid #d8dee8;border-radius:8px;padding:8px 12px;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7ee;text-align:left;padding:4px 6px}
+#result{background:#eef4ff;border-radius:6px;padding:8px 12px;min-height:22px;position:sticky;top:0}
+.wrap{overflow-x:auto}
+</style></head><body>
+<h1>Partner claims feed desk</h1>
+<p>Health partners send roster and claims data as batch files and as events. Files get cut off, columns get renamed, adjustments arrive out of order, and workers die halfway. This desk shows each of those, and what keeps the practice-level numbers right. All data is made up. <a href="design">Read the technical design</a> (failure modes, trade-offs, scaling, AWS mapping).</p>
+<div id="result">Start at step 1.</div>
+<div class="step"><b>1. Batch: load the roster and the claims, then run the worker.</b> One claim names a member with no roster row: it retries with backoff, then lands in the dead-letter queue.<br>
+<button class="go" data-file="roster">Load roster</button><button class="go" data-file="claims">Load claims file</button><button class="go" data-post="api/worker">Run worker</button></div>
+<div class="step"><b>2. Fix the cause and replay.</b> Load the addendum, run the worker, redrive the dead letters, run it again.<br>
+<button data-file="late_roster">Load roster addendum</button><button data-post="api/worker">Run worker</button><button data-post="api/redrive">Redrive dead letters</button><button data-post="api/worker">Run worker again</button></div>
+<div class="step"><b>3. Bad deliveries are held whole.</b><br>
+<button data-file="truncated">Truncated file</button><button data-file="drift">Renamed column</button><button data-file="claims">Send the claims file again</button></div>
+<div class="step"><b>4. Events: out of order, cancelled, forged.</b> Send the adjustment, then the older version, then run the worker with a crash after the first write. The redelivery changes nothing.<br>
+<button data-post="api/events/adjust/send">Adjustment (v3)</button><button data-post="api/events/stale/send">Late older v2</button><button data-post="api/events/cancel/send">Cancellation</button><button data-post="api/events/adjust/send?tamper=true">Tampered event</button><button data-post="api/worker?crash=true">Run worker, crash once</button></div>
+<div class="step"><b>5. Poison message.</b> An unknown care setting exhausts its retries and is parked with its payload, without blocking the rest.<br>
+<button data-post="api/events/poison/send">Send it</button><button data-post="api/worker">Run worker</button></div>
+<h2>By practice</h2><div class="wrap"><table id="panel"></table></div>
+<h2>Claim lines (current version)</h2><div class="wrap"><table id="claims"></table></div>
+<h2>Queue <span id="depth"></span></h2><div class="wrap"><table id="dead"></table></div>
+<h2>Processing log</h2><div class="wrap"><table id="log"></table></div>
+<script>
+let session;
+const $=id=>document.getElementById(id);
+function table(id,head,rows,empty){
+  const t=$(id);t.textContent='';
+  const add=(tag,cells)=>{const tr=t.insertRow();for(const c of cells){const e=document.createElement(tag);e.textContent=c;tr.appendChild(e)}};
+  if(!rows.length){add('td',[empty]);return}
+  add('th',head);rows.forEach(r=>add('td',r));
+}
+const money=c=>'$'+(c/100).toFixed(2);
+function render(s){
+  table('panel',['Practice','Members','Live claim lines','Paid','Emergency lines'],s.panel.map(p=>[p.practice,p.members,p.live_lines,money(p.paid_cents),p.emergency_lines]),'No roster loaded yet');
+  table('claims',['Claim','Version','Member','Setting','Paid','Status','From'],s.claims.map(c=>[c.claim_id,c.version,c.member_id,c.setting,money(c.paid_cents),c.cancelled?'cancelled':'live',c.source]),'Nothing applied yet');
+  $('depth').textContent=`(${s.queue_depth} waiting, ${s.dead_letters.length} dead-lettered)`;
+  table('dead',['Dead letter from','Payload'],s.dead_letters.map(d=>[d.source,JSON.stringify(d.record)]),'Dead-letter queue is empty');
+  table('log',['#','What','Detail'],s.log.map(l=>[l.n,l.kind,l.detail]),'No activity');
+}
+async function call(path,method){
+  const r=await fetch(path,{method,headers:{'x-session':session}});
+  if(!r.ok){$('result').textContent=`Request failed (${r.status}).`;return}
+  const s=await r.json();render(s);
+  const x=s.result;
+  if(x)$('result').textContent=x.status?`File or event ${x.status}: ${x.queued} queued${x.reason?' – '+x.reason:''}`:'processed' in x?`Worker handled ${x.processed} deliveries.`:`${x.redriven} dead letters redriven.`;
+}
+(async()=>{
+  session=(await (await fetch('api/samples')).json()).session;
+  await call('api/state','GET');
+  document.querySelectorAll('button').forEach(b=>b.onclick=()=>call(b.dataset.file?'api/files/'+b.dataset.file:b.dataset.post,'POST'));
+  document.body.dataset.ready='1';
+})();
+</script></body></html>
