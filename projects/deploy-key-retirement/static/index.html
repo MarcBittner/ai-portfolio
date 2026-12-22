@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deploy key retirement</title>
+<style>
+:root{--ink:#17202a;--mute:#5b6673;--line:#dbe0e6;--bad:#a8231a;--good:#17663a;--blue:#1c4f9c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f8}
+main{max-width:1080px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:16px 0 6px}
+p{margin:4px 0}.mute{color:var(--mute)}.bad{color:var(--bad)}.good{color:var(--good)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.pipes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pipe{text-align:left;font:inherit;cursor:pointer}.pipe[aria-pressed=true]{border:2px solid var(--blue)}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;font-weight:600;background:#fbe9e7;color:var(--bad)}
+.tag.ok{background:#e6f4ea;color:var(--good)}
+button.act{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.act.alt{background:#fff;color:var(--blue)}button.act:disabled{opacity:.45;cursor:default}
+select{font:inherit;max-width:100%;padding:5px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+code{font-size:13px;word-break:break-all}
+pre{background:#111a24;color:#e6edf3;padding:12px;border-radius:6px;overflow:auto;max-height:320px;font-size:12.5px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="justify-content:space-between">
+  <h1>Retire the long-lived deploy keys</h1>
+  <button class="act alt" id="reset">Reset sample data</button>
+</div>
+<p>Three release pipelines for a real estate transaction platform still sign in to the cloud with keys that never expire. Move each one to a 15-minute credential that only its own production job can get, and only for what it really does.</p>
+<p class="mute" id="summary"></p>
+<div class="pipes" id="pipes"></div>
+<div id="detail"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
