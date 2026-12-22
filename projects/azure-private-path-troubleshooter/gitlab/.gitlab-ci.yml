@@ -1,0 +1,20 @@
+# Sample merge request pipeline: the gate must pass before anyone can run apply.
+stages: [gate, validate]
+
+guardrail-gate:
+  stage: gate
+  image: python:3.11-slim
+  script:
+    - pip install .
+    - python -m privpath.gate "$TICKET" "$FIX"
+
+terraform-validate:
+  stage: validate
+  image:
+    name: hashicorp/terraform:1.9
+    entrypoint: [""]
+  script:
+    - cd terraform
+    - terraform init -backend=false
+    - terraform fmt -check
+    - terraform validate

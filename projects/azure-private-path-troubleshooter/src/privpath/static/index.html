@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure private path troubleshooter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#1c2733}
+header{background:#0b3d66;color:#fff;padding:14px 22px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;padding:16px;max-width:1240px;margin:auto}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;cursor:pointer;border:1px solid #b8c4d0;background:#fff;border-radius:6px;padding:8px 12px}
+#list button{display:block;width:100%;text-align:left;margin-bottom:8px}#list button.on{border:2px solid #0b6cbd;background:#eaf4fd}
+section{background:#fff;border:1px solid #dbe2e9;border-radius:8px;padding:14px 18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:0 0 8px}.muted{color:#5b6b7b}
+.path{display:flex;flex-wrap:wrap;gap:8px}.hop{flex:1 1 190px;border-radius:6px;padding:9px 11px;border:1px solid #9fd0a8;background:#eefaf0}
+.hop.bad{border:2px solid #c4343c;background:#fdeeee}.hop b{display:block}
+.fixes{display:flex;gap:10px;flex-wrap:wrap}.verdict{font-weight:700;margin:10px 0}.pass{color:#1c7a34}.fail{color:#b3232b}
+table{border-collapse:collapse;width:100%}td{border-bottom:1px solid #e6ebf0;padding:5px 8px}
+pre{background:#17212b;color:#e8eef5;padding:12px;border-radius:6px;overflow:auto;white-space:pre-wrap;font-size:13px}
+</style></head><body>
+<header><h1>Azure private path troubleshooter</h1>
+<p>Find the hop that blocks a private connection, test the Terraform fix, and hand the change board a request. Invented hybrid estate: datacenter, ExpressRoute hub, data, analytics and development spokes.</p></header>
+<main><nav id="list"></nav><div id="detail"></div></main>
+<script>
+const $=(s)=>document.querySelector(s);
+const esc=(s)=>String(s).replace(/[&<>]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const get=async(u)=>{const r=await fetch(u);if(!r.ok)throw new Error("request failed: "+r.status);return r.json()};
+const path=(t)=>'<div class="path">'+t.hops.map(h=>`<div class="hop ${h.ok?"":"bad"}"><b>${h.ok?"✓":"✗"} ${esc(h.hop)}</b>${esc(h.detail)}</div>`).join("")+"</div>";
+let tickets=[],current;
+async function open(id){
+  current=id;const t=tickets.find(x=>x.id===id),tr=await get(`/api/tickets/${id}/trace`);if(current!==id)return;
+  document.querySelectorAll("#list button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  $("#detail").innerHTML=`<section><h2>${id}: ${esc(t.title)}</h2><p>${esc(t.report)}</p><p class="muted">From ${esc(t.from)} to ${esc(t.to)}, port ${tr.port}</p></section>
+  <section><h3>Path trace: <span class="${tr.reachable?"pass":"fail"}">${tr.reachable?"reachable":"blocked"}</span></h3>${path(tr)}</section>
+  <section><h3>Choose a fix to test</h3><div class="fixes">${t.fixes.map(f=>`<button data-fix="${f.id}">${esc(f.label)}</button>`).join("")}</div></section><div id="review"></div>`;
+  document.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>test(id,b.dataset.fix));
+}
+async function test(id,fix){
+  const r=await get(`/api/tickets/${id}/fixes/${fix}`);if(current!==id)return;
+  $("#review").innerHTML=`<section><h3>${esc(r.label)}</h3><pre>${esc(r.terraform)}</pre><h3>Path after the change</h3>${path(r.after)}
+  <p class="verdict ${r.approved?"pass":"fail"}">${r.approved?"Gate passed: ready for the change board":"Gate refused: this change breaks a guardrail"}</p>
+  <table>${r.checks.map(c=>`<tr><td class="${c.ok?"pass":"fail"}">${c.ok?"PASS":"FAIL"}</td><td>${c.control}</td><td>${esc(c.name)}</td></tr>`).join("")}</table>
+  ${r.approved?'<p><button id="cr">Write change request</button></p><div id="doc"></div>':""}</section>`;
+  if(r.approved)$("#cr").onclick=async()=>{const d=await get(`/api/tickets/${id}/fixes/${fix}/change-request`);$("#doc").innerHTML=`<pre>${esc(d.markdown)}</pre>`};
+}
+get("/api/tickets").then(t=>{tickets=t;$("#list").innerHTML=t.map(x=>`<button data-id="${x.id}"><b>${x.id}</b><br>${esc(x.title)}</button>`).join("");
+  document.querySelectorAll("#list button").forEach(b=>b.onclick=()=>open(b.dataset.id));open(t[0].id)});
+</script></body></html>
