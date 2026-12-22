@@ -5768,5 +5768,15 @@
     "name": "dialog-flow-design-studio",
     "tag": "Design, test and refine a support agent that talks to customers by voice, chat and SMS. The example is a made-up home energy supplier, where people ask about bills, send meter readings, move house, report power cuts and ask for more time to pay.",
     "url": "https://dialog-flow-design-studio.demo.tanglement.ai"
+  },
+  {
+    "name": "drive-data-lineage-search",
+    "tag": "Training data for an autonomous-driving model has to be found, curated and traced. This demo mines rare events from drive-log clips, adds them to a versioned training set, and answers the question a safety review asks: which data did this model see, and can its evaluation be trusted?",
+    "url": "https://drive-data-lineage-search.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-pd-challenger-review",
+    "tag": "An unsecured personal lender approves borrowers who often have thin credit files. A new probability-of-default model looks better on paper.",
+    "url": "https://loan-pd-challenger-review.demo.tanglement.ai"
   }
 ]
