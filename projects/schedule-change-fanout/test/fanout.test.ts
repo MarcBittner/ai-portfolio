@@ -91,3 +91,10 @@ test("the HTTP API keeps each session to itself", async () => {
     server.close();
   }
 });
+
+test("a full rainout cancels all eight games and reaches every member once", () => {
+  const d = new Desk();
+  assert.equal(d.rainout("*").length, 8);
+  drain(d);
+  assert.equal(count(d), 240);
+});

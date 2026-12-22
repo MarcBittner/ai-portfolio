@@ -13,7 +13,7 @@ const MAX_EVENTS = 200;
 export const FIELDS = ["Riverside 1", "Riverside 2", "North Park", "Elm Street"];
 export const KICKOFFS = ["Sat 09:00", "Sat 11:00", "Sat 13:00", "Sat 15:00", "Sun 10:00", "Sun 14:00"];
 
-const TEAMS = ["U8 Sparks", "U8 Otters", "U9 Kites", "U9 Lynx", "U10 Falcons", "U10 Comets", "U12 Rapids", "U12 Owls", "U14 Harbor", "U14 Summit", "U16 Forge", "U16 Meridian", "U18 Peak", "U18 Delta"];
+const TEAMS = ["U8 Sparks", "U8 Otters", "U9 Kites", "U9 Lynx", "U11 Hawks", "U11 Terns", "U10 Falcons", "U10 Comets", "U12 Rapids", "U12 Owls", "U14 Harbor", "U14 Summit", "U16 Forge", "U16 Meridian", "U18 Peak", "U18 Delta"];
 const FIRST = ["Ana", "Ben", "Cal", "Dee", "Eli", "Fay", "Gus", "Hana", "Ivan", "Jo", "Kai", "Lena", "Mo", "Nia", "Omar", "Pia"];
 const LAST = ["Reyes", "Okafor", "Lind", "Moreau", "Tanaka", "Ruiz", "Novak", "Haddad"];
 
