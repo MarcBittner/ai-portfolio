@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalog sync, checkout and a credit ledger</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f6f5f2;color:#1d1f21}
+header,main{max-width:1180px;margin:0 auto;padding:12px}
+h1{font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+p{margin:4px 0}
+main{display:grid;grid-template-columns:380px minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #ddd8cf;border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+.phone{border:8px solid #24262b;border-radius:28px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.item{border:1px solid #e4e0d8;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:2px}
+.item img{width:100%;border-radius:6px}
+.muted{color:#6b6f76;font-size:12px}
+button,select{font:inherit;max-width:100%;border-radius:7px;border:1px solid #bcb6aa;background:#fff;padding:6px 10px}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button.main{background:#1f5f4a;border-color:#1f5f4a;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid #eee9e0;padding:5px 8px 5px 0;text-align:left;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border-radius:5px;padding:0 6px;background:#eee;font-size:12px}
+.paid,.applied,.added{background:#dcefe2}.unknown,.pending,.stale{background:#fdeec7}.declined,.rejected,.cancelled{background:#f8dcd6}
+.notice{background:#eef4fb;border-left:4px solid #3f6fb0;padding:8px 10px;border-radius:4px;margin:6px 0}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.checks div{border:1px solid #e4e0d8;border-radius:8px;padding:8px}.checks b{display:block;font-size:18px}
+.bad{background:#fdeec7}
+</style>
+</head>
+<body><div id="root"></div><script src="app.js"></script></body>
+</html>
