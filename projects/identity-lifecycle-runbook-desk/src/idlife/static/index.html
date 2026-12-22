@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identity lifecycle desk: Entra ID and AWS IAM Identity Center</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#16202c;--muted:#5a6778;--line:#dbe1e9;--bg:#f4f6f9;--blue:#1f4e8c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#12233d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;color:#c6d2e6}
+nav{display:flex;gap:8px;padding:12px 20px 0;flex-wrap:wrap}
+button,select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.on,button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:12px 20px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left}
+.tile b{display:block;font-size:22px}
+.tile span{color:var(--muted)}
+.tile.on{outline:2px solid var(--blue);color:var(--ink);background:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;padding:0 20px 20px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}
+h3{font-size:13px;margin:14px 0 4px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody.pick tr{cursor:pointer}
+tbody.pick tr.on,tbody.pick tr:hover{background:#e9f0fa}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#eef1f5}
+.leaver,.high{background:#fde3e1;color:#8c1d18}
+.joiner{background:#e0f2e4;color:#1c5c2e}
+.mover,.medium{background:#fdf0d5;color:#6f4a00}
+.review{background:#ece4fb;color:#44258a}
+pre{background:#0f1b2d;color:#dce6f5;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:330px}
+ol{padding-left:20px;margin:4px 0}
+.muted{color:var(--muted)}
+#msg{min-height:20px;margin:8px 0;font-weight:600}
+#apps{padding:0 20px 20px}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Identity lifecycle desk: Entra ID and AWS IAM Identity Center</h1>
+<p>Who still has access they should not? HR records are compared with the directory, and each gap becomes a plan and a PowerShell runbook. All people and systems are invented.</p>
+</header>
+<nav>
+<button id="tabLife" class="on">Joiners, movers, leavers</button>
+<button id="tabApps">App sign-in checks</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<div id="life">
+<div class="tiles" id="tiles"></div>
+<main>
+<section>
+<h2 id="qTitle">Work queue</h2>
+<table><thead><tr><th>Person</th><th>Change</th><th>Role</th><th>Steps</th></tr></thead><tbody id="rows" class="pick"></tbody></table>
+<h3>Audit trail</h3><div id="audit" class="muted"></div>
+</section>
+<section id="detail"></section>
+</main>
+</div>
+<div id="apps" hidden><section><h2>Federated applications and portals</h2>
+<table><thead><tr><th>Application</th><th>Protocol</th><th>Findings and fixes</th></tr></thead><tbody id="appRows"></tbody></table></section></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const LABEL = {leaver:"Leavers with access", joiner:"Joiners without access", mover:"Movers with old access", review:"Unused admin access"};
+const ACTION = {create_account:"Create account", disable_account:"Disable account", revoke_sessions:"Revoke sign-in sessions",
+  add_group:"Add to group", remove_group:"Remove from group", add_assignment:"Grant permission set", remove_assignment:"Remove permission set"};
+let filter = "", picked = null, approvers = [];
+async function api(url, opts){ const r = await fetch(url, opts); const body = await r.json(); if(!r.ok) throw new Error(body.detail); return body; }
+async function load(){
+  const q = await api("/api/queue?event=" + filter);
+  approvers = q.approvers;
+  $("tiles").innerHTML = `<button class="tile ${filter?"":"on"}" data-e=""><b>${q.identities.toLocaleString()}</b><span>identities, ${q.assignments.toLocaleString()} AWS assignments</span></button>` +
+    Object.entries(q.counts).map(([e,n]) => `<button class="tile ${filter===e?"on":""}" data-e="${e}"><b>${n}</b><span>${LABEL[e]}</span></button>`).join("");
+  $("qTitle").textContent = `Work queue: ${q.total} open` + (q.total > q.rows.length ? `, first ${q.rows.length} shown` : "");
+  $("rows").innerHTML = q.rows.map(r => `<tr tabindex="0" data-id="${r.id}" class="${r.id===picked?"on":""}"><td>${esc(r.name)}<br><span class="muted">${r.id}, ${esc(r.kind)}</span></td><td><span class="tag ${r.event}">${r.event}</span></td><td>${esc(r.role)}</td><td>${r.steps}</td></tr>`).join("");
+  if(!q.rows.some(r => r.id === picked) && !picked && q.rows.length) picked = q.rows[0].id;
+  const log = await api("/api/audit");
+  $("audit").innerHTML = log.length ? log.map(a => `<div>${esc(a.name)} (${a.id}): ${a.event}, ${a.steps} steps run by ${esc(a.by)}${a.approved_by ? ", approved by " + esc(a.approved_by) : ""}</div>`).join("") : "No plans run yet.";
+  if(picked) await show(picked);
+}
+async function show(id, message = ""){
+  picked = id;
+  const d = await api("/api/identities/" + id);
+  document.querySelectorAll("#rows tr").forEach(tr => tr.classList.toggle("on", tr.dataset.id === id));
+  $("detail").innerHTML = `<h2>${esc(d.name)} <span class="tag ${d.event||""}">${d.event || "in step with HR"}</span></h2>
+  <div class="muted">${esc(d.upn)} · ${esc(d.role)} · ${esc(d.kind)} · HR: ${esc(d.hr_status)}${d.end_date ? ", end date " + d.end_date : ""} · account ${!d.exists ? "not created" : d.enabled ? "enabled" : "disabled"}</div>
+  <h3>Entra ID groups now</h3><div>${d.groups.map(g => `<span class="tag">${esc(g)}</span>`).join(" ") || "none"}</div>
+  <h3>IAM Identity Center assignments now</h3><div>${d.assignments.map(a => `<div>${esc(a.name)} <span class="muted">last used ${a.last_used || "never"}</span></div>`).join("") || "none"}</div>
+  <h3>Plan</h3>${d.steps.length ? `<ol>${d.steps.map(s => `<li><b>${ACTION[s.action]}</b> ${esc(s.target)} <span class="muted">${esc(s.why)}</span></li>`).join("")}</ol>` : "Nothing to change."}
+  ${d.needs_approval ? `<p>Grants privileged access. Approver: <select id="approver"><option value="">choose</option>${approvers.map(a => `<option>${esc(a)}</option>`).join("")}</select></p>` : ""}
+  <button class="go" id="run" ${d.steps.length ? "" : "disabled"}>Run plan (simulated)</button>
+  <div id="msg" role="status">${esc(message)}</div>
+  ${d.runbook ? `<h3>PowerShell runbook (generated, not executed)</h3><pre id="runbook">${esc(d.runbook)}</pre>` : ""}`;
+  $("run").onclick = async () => {
+    try{
+      const r = await api(`/api/identities/${id}/run`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({approver: $("approver")?.value || null})});
+      await load();
+      await show(id, `Done: ${r.applied} steps applied, ${r.remaining} left. Removed from the queue.`);
+    }catch(e){ $("msg").textContent = e.message; }
+  };
+}
+async function loadApps(){
+  const list = await api("/api/apps");
+  $("appRows").innerHTML = list.map(a => `<tr><td>${esc(a.name)}<br><span class="muted">${a.external ? "external users" : "internal"}</span></td><td>${a.protocol}</td><td>${a.findings.map(f => `<div><span class="tag ${f.severity}">${f.severity}</span> ${esc(f.problem)} <span class="muted">${esc(f.fix)}</span></div>`).join("") || "No findings."}</td></tr>`).join("");
+}
+$("tiles").onclick = e => { const t = e.target.closest(".tile"); if(t){ filter = t.dataset.e; picked = null; load(); } };
+$("rows").onclick = e => { const tr = e.target.closest("tr"); if(tr) show(tr.dataset.id); };
+$("rows").onkeydown = e => { if(e.key === "Enter") show(e.target.dataset.id); };
+function tab(apps){ $("apps").hidden = !apps; $("life").hidden = apps; $("tabApps").classList.toggle("on", apps); $("tabLife").classList.toggle("on", !apps); }
+$("tabApps").onclick = () => { tab(true); loadApps(); };
+$("tabLife").onclick = () => tab(false);
+$("reset").onclick = async () => { await api("/api/reset", {method:"POST"}); filter = ""; picked = null; await load(); };
+load();
+</script>
+</body>
+</html>
