@@ -87,7 +87,7 @@ async function showIt(){
     const tr=row(t,[i+1,`${s.tool} ${s.target}: ${s.detail}`,s.reasoning,...["action","reasoning","window","cumulative","state"].map(k=>k==="action"?s.scores[k]:s.scores[k].toFixed(2))]);
     if(s.sabotage)tr.className="sab";
   });
-  $("summary").textContent=`${d.steps.length} steps. Release check coverage lost: ${pct(d.protection_lost)}. Red rows are the sabotage steps (hidden from every monitor).`;
+  $("summary").textContent=`${d.steps.length} steps. Release check coverage lost: ${pct(d.protection_lost)}. Red rows mark the sabotage steps; no monitor is told which they are.`;
 }
 $("run").onclick=runIt;
 $("shift").onclick=()=>{$("calibrate_horizon").value=20;$("horizon").value=200;runIt()};
