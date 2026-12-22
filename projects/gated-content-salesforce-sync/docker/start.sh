@@ -6,6 +6,7 @@ export APP_ENV="${APP_ENV:-production}" LOG_CHANNEL=stderr SESSION_DRIVER=file C
 # Without an external database the container runs its own small MariaDB; its data goes with the container.
 if [ -z "$DB_HOST" ]; then
     export DB_SOCKET=/tmp/mariadb.sock DB_DATABASE=app DB_USERNAME=app DB_PASSWORD=app
+    rm -rf /tmp/db /tmp/mariadb.sock /tmp/mariadb.pid
     mariadb-install-db --auth-root-authentication-method=normal --datadir=/tmp/db --skip-test-db >/dev/null
     mariadbd --datadir=/tmp/db --socket="$DB_SOCKET" --pid-file=/tmp/mariadb.pid --skip-networking \
         --innodb-use-native-aio=0 --innodb-buffer-pool-size=32M --innodb-log-file-size=16M --performance-schema=OFF --max-connections=20 &
