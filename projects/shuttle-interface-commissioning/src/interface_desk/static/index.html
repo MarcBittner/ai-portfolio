@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuttle interface commissioning desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Shuttle interface commissioning desk</h1>
+  <p>A pallet shuttle warehouse cannot go live until ERP, WMS, WCS and the shuttle PLC agree on every pallet. Run FAT, SAT and UAT, trace each failure to the broken interface, and fix it by change request. Invented site, simulated systems.</p>
+  <div class="bar">
+    <button id="run" class="primary">Run acceptance tests</button>
+    <button id="reset">Reset commissioning</button>
+    <a href="/api/interface-document" target="_blank">Interface requirements document</a>
+  </div>
+</header>
+<main>
+  <div id="golive" class="golive"></div>
+  <section>
+    <h2>Acceptance tests</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>ID</th><th>Test</th><th>Result</th><th></th></tr></thead>
+      <tbody id="tests"></tbody>
+    </table></div>
+  </section>
+  <section id="tracebox" hidden>
+    <h2 id="tracetitle"></h2>
+    <p id="finding"></p>
+    <div id="fix"></div>
+    <ol id="trace"></ol>
+  </section>
+  <section>
+    <h2>Change requests</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>ID</th><th>Change</th><th>Interface</th><th>Status</th></tr></thead>
+      <tbody id="changes"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
