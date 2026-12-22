@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact center AWS modernization desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#10243a;color:#fff;padding:18px 20px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
+header p{margin:0;color:#c3d3e4;max-width:820px}
+main{max-width:1100px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid #dbe2ea;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:3px;font-size:13px;color:#4a5968;max-width:100%}
+select,button,textarea{font:inherit;max-width:100%}
+select{padding:6px}
+button{background:#1463b8;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.alt{background:#e4ebf3;color:#17212b}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf1;vertical-align:top}
+th{color:#4a5968;font-weight:600}
+.High{color:#b3261e;font-weight:600}.Medium{color:#8a5a00;font-weight:600}
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.card{flex:1 1 170px;border:1px solid #dbe2ea;border-radius:8px;padding:10px}
+.card b{display:block;font-size:22px}
+pre{background:#0f1b29;color:#dbe7f3;padding:12px;border-radius:6px;overflow:auto;max-height:340px;font-size:12.5px}
+textarea{width:100%;min-height:190px;font:12.5px ui-monospace,monospace;padding:8px}
+.pass{color:#146c3c;font-weight:700}.block{color:#b3261e;font-weight:700}
+.muted{color:#5d6b79;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Contact center AWS modernization desk</h1>
+<p>A client's call transcription and agent-assist stack was built by hand in the AWS console. Plan its move to reusable Terraform modules: secure, spread across zones, priced, and reversible wave by wave. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>1. What runs today</h2>
+<div class="row">
+<label>Client environment<select id="client"></select></label>
+<label>Peak call volume next season<select id="volume"><option value="1">Same as today</option><option value="2">2x today</option><option value="3">3x today</option></select></label>
+<button id="go">Plan the migration</button>
+</div>
+<h3 id="todayTitle"></h3>
+<div class="scroll"><table id="findings"></table></div>
+<h3>Servers</h3>
+<div class="scroll"><table id="servers"></table></div>
+</section>
+<section id="plan" hidden>
+<h2>2. Target and migration plan</h2>
+<div class="cards" id="cards"></div>
+<p class="muted">Estimates from us-east-1 on-demand list prices. Data transfer, requests, logs, keys, backup copies and GovCloud price differences are not included.</p>
+<h3>Monthly cost after the move</h3>
+<div class="scroll"><table id="costs"></table></div>
+<h3>Migration waves</h3>
+<div class="scroll"><table id="waves"></table></div>
+<h3>Terraform</h3>
+<label>File<select id="file"></select></label>
+<pre id="code"></pre>
+<h3>Note for the architecture review</h3>
+<button class="alt" id="note">Draft review note</button>
+<p id="noteText"></p>
+<p class="muted" id="noteSource"></p>
+</section>
+<section>
+<h2>3. Standards check for any Terraform change</h2>
+<div class="row">
+<button class="alt" id="risky">Load a risky change</button>
+<button id="check">Check Terraform</button>
+</div>
+<p><textarea id="tf" aria-label="Terraform to check" spellcheck="false" placeholder="Paste Terraform here"></textarea></p>
+<p id="verdict"></p>
+<div class="scroll"><table id="results"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => '$' + n.toLocaleString('en-US');
+const table = (el, head, rows) => el.innerHTML = '<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' +
+  rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+const api = async (path, body) => {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+};
+const choice = () => ({client: $('client').value, volume: Number($('volume').value)});
+let data, files = {};
+
+async function load() {
+  data = await api('/api/estate');
+  $('client').innerHTML = Object.entries(data.clients).map(([k, c]) => `<option value="${k}">${esc(c.name)}</option>`).join('');
+  $('todayTitle').textContent = `${data.findings.length} problems found, ${money(data.today_monthly)} a month`;
+  table($('findings'), ['Area', 'Severity', 'Where', 'Problem', 'Fixed by'],
+    data.findings.map(f => [f.area, `<span class="${f.severity}">${f.severity}</span>`, esc(f.where), esc(f.problem), esc(f.fix)]));
+  table($('servers'), ['Host', 'Job', 'Size', 'vCPU', 'Peak CPU'],
+    data.servers.map(s => [s.host, esc(s.role), s.type, s.vcpu, s.peak_cpu + '%']));
+}
+
+async function makePlan() {
+  const p = await api('/api/plan', choice());
+  const mods = await api('/api/modules');
+  $('plan').hidden = false;
+  const diff = p.today_monthly - p.target_monthly;
+  $('cards').innerHTML = [
+    ['Monthly today', money(p.today_monthly), '5 servers, one zone'],
+    ['Monthly after', money(p.target_monthly), diff >= 0 ? money(diff) + ' less' : money(-diff) + ' more for the extra calls'],
+    ['EKS nodes', p.sizing.nodes, `${p.sizing.node_type}, ${p.sizing.peak_busy_pct}% busy at peak`],
+    ['Region', p.client.region, `${p.profile.az_count} zones, copies in ${p.client.dr_region}`],
+    ['Backups', p.profile.backup_days + ' days', `Logs ${p.profile.log_days} days`],
+    ['Standards check', p.standards.failed ? p.standards.failed + ' failed' : 'Pass', `${p.standards.checked} Terraform blocks checked`],
+  ].map(([t, v, s]) => `<div class="card">${t}<b>${esc(v)}</b><span class="muted">${esc(s)}</span></div>`).join('');
+  table($('costs'), ['Item', 'Per month'], p.costs.map(c => [esc(c.item), money(c.monthly)]));
+  table($('waves'), ['Wave', 'Work', 'Cutover', 'Go on only if', 'Rollback'],
+    p.waves.map(w => [`${w.number}. ${w.name}`, esc(w.work), esc(w.cutover), esc(w.gate), esc(w.rollback)]));
+  files = {'main.tf': p.main_tf};
+  for (const [k, v] of Object.entries(mods)) files[`modules/${k}/main.tf`] = v;
+  $('file').innerHTML = Object.keys(files).map(k => `<option>${k}</option>`).join('');
+  $('code').textContent = files['main.tf'];
+  $('noteText').textContent = $('noteSource').textContent = '';
+}
+
+$('go').onclick = makePlan;
+$('file').onchange = () => $('code').textContent = files[$('file').value];
+$('client').onchange = $('volume').onchange = () => { if (!$('plan').hidden) makePlan(); };
+$('note').onclick = async () => {
+  $('noteText').textContent = 'Drafting...';
+  $('noteSource').textContent = '';
+  const n = await api('/api/note', choice());
+  $('noteText').textContent = n.text;
+  $('noteSource').textContent = `Written by: ${n.source}. ${n.checked}.`;
+};
+$('risky').onclick = () => $('tf').value = data.risky;
+$('check').onclick = async () => {
+  const r = await api('/api/check', {terraform: $('tf').value, profile: data.clients[$('client').value].profile});
+  const text = {pass: `Pass: ${r.checked} blocks checked, merge allowed`, block: `Blocked: ${r.findings.length} problems, merge refused`,
+    unreadable: 'Could not read any complete resource, provider or module block'}[r.verdict];
+  $('verdict').innerHTML = `<span class="${r.verdict === 'pass' ? 'pass' : 'block'}">${text}</span>`;
+  if (r.findings.length) table($('results'), ['Line', 'Block', 'Problem', 'Fix'],
+    r.findings.map(f => [f.line, esc(f.block), esc(f.problem), `<code>${esc(f.fix)}</code>`]));
+  else $('results').innerHTML = '';
+};
+load();
+</script>
+</body>
+</html>
