@@ -4,7 +4,7 @@
 
 A resident moves in, and internet, renters insurance, air filter delivery and pest control all have to be switched on by four outside providers. Any of them can be slow, down, or succeed without the reply arriving. The resident should hear back at once, get each service exactly once, and pay only for what works.
 
-**Live:** https://resident-benefits-orchestrator-demo.tanglement.dev
+**Live:** https://resident-benefits-orchestrator.demo.tanglement.ai
 
 ## Try it (about 3 minutes)
 
