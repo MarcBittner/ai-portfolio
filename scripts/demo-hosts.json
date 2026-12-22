@@ -400,5 +400,6 @@
  "zero-trust-access-explainer": "A",
  "bilingual-agent-eval-desk": "B",
  "poc-scoping-desk": "B",
- "legacy-cfml-strangler-planner": "B"
+ "legacy-cfml-strangler-planner": "B",
+ "design-control-review-desk": "B"
 }

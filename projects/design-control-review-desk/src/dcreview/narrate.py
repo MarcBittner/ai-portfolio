@@ -32,7 +32,8 @@ def rejection(text: str, f: dict) -> str | None:
         return "names a record that is not in the findings"
     if set(re.findall(r"\d+", text)) - set(re.findall(r"\d+", source)):
         return "states a number that is not in the facts"
-    if f["major"] and re.search(r"\b(ready|approved|safe to release)\b", text, re.I) and "not ready" not in text.lower():
+    claims_ready = re.search(r"\b(ready|approved|safe to release)\b", text, re.I)
+    if f["major"] and claims_ready and "not ready" not in text.lower():
         return "contradicts the disposition"
     return None
 

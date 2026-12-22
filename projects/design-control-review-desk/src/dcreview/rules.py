@@ -142,7 +142,8 @@ def packet(result: dict) -> str:
     out = [f"# Software quality review: {r['title']} ({r['build']})", "",
            f"Team: {r['team']}. Change: {r['change']}", "",
            f"Disposition: **{result['disposition']}** ({result['major']} major, {result['minor']} minor)", "",
-           "## Traceability", "", "| Requirement | Class | Risks | Architecture | Verification |", "|---|---|---|---|---|"]
+           "## Traceability", "",
+           "| Requirement | Class | Risks | Architecture | Verification |", "|---|---|---|---|---|"]
     for m in result["matrix"]:
         out.append(f"| {m['requirement']} | {m['class']} | {', '.join(m['risks']) or '-'} | "
                    f"{', '.join(m['architecture']) or 'MISSING'} | {', '.join(m['tests']) or 'MISSING'} |")
