@@ -29,3 +29,5 @@ code{background:#eef2f5;padding:0 .25rem}
 @media(max-width:700px){input{width:100%}th,td{font-size:.8rem}}
 pre{overflow:auto;max-height:28rem;background:#f4f6f8;padding:.6rem;font-size:.8rem;line-height:1.4;margin:.4rem 0 0}
 summary{cursor:pointer}
+select,input{max-width:100%}
+@media(max-width:700px){table{display:block;overflow-x:auto}}
