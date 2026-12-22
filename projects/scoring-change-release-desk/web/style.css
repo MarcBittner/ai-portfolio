@@ -7,11 +7,11 @@ h2 { font-size: 16px; margin: 14px 0 6px; }
 button { font: inherit; padding: 7px 12px; border: 1px solid #9aa9b8; border-radius: 6px; background: #fff; cursor: pointer; margin-right: 8px; }
 button:disabled { opacity: .5; cursor: default; }
 button.primary { background: #0b5cab; border-color: #0b5cab; color: #fff; }
-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 8px 0; }
+nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 10px; margin: 8px 0; }
 nav button { text-align: left; margin: 0; display: grid; gap: 4px; align-content: start; }
 nav button[aria-pressed="true"] { border: 2px solid #0b5cab; background: #eaf3fd; }
 section { background: #fff; border: 1px solid #d5dde5; border-radius: 8px; padding: 4px 16px 14px; margin-top: 12px; }
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 24px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 24px; }
 .cols > div { min-width: 0; }
 .ok { color: #126b37; }
 .bad { color: #a81c1c; }
@@ -30,3 +30,5 @@ fieldset { border: 0; padding: 0; margin: 0 0 10px; }
 legend { font-weight: 600; margin-bottom: 6px; }
 fieldset label { display: block; }
 output { margin-left: 8px; }
+select, input { max-width: 100%; }
+@media (max-width: 640px) { table { display: block; overflow-x: auto; } }
