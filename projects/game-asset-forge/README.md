@@ -5,7 +5,7 @@
 
 An AI-native game asset pipeline that ends in a playable scene. Type a concept, and it produces a mesh with LODs, PBR maps, a looping animation, a VFX flipbook and a sound effect. Every file is checked against engine limits before it goes into the game, and the same checks become written feedback for whoever trains the model.
 
-**Live:** https://game-asset-forge-demo.tanglement.dev (the first load can take a minute while it wakes).
+**Live:** https://game-asset-forge.demo.tanglement.ai
 
 The generators are small local stand-ins for hosted image, 3D, motion and audio models, so the demo costs nothing to run and gives the same result twice. **Candidate A** carries the defects generative output often has (holes, smeared UV seams, ignored triangle budget, textures that do not tile, clipped audio). **Candidate B** meets the limits. No external model is called. The checks work on any `.glb`, `.png` or `.wav` you upload.
 
