@@ -89,7 +89,7 @@ function App() {
           <Button busy={busy} onClick={() => act(() => api("POST", "/api/network/restore"))}>Restore network</Button>
           <Button busy={busy} onClick={() => act(async () => { await api("POST", "/api/reset"); setReceipt(undefined); setKey(newKey()); })}>Reset</Button>
         </div>
-        <table>
+        <div className="tw"><table>
           <thead><tr><th>Payment</th><th>Status</th><th className="num">Total (tip)</th><th className="num">Refunded</th><th>What happened</th><th>Actions</th></tr></thead>
           <tbody>
             {s.payments.length === 0 && <tr><td colSpan={6}><small>No payments yet. Offline limit is {money(s.offlineLimitCents)}.</small></td></tr>}
@@ -110,7 +110,7 @@ function App() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         {last && last.status === "unknown" && <Notice kind="info">Do not charge a new key for this ticket yet. Check the processor first.</Notice>}
         {receipt && <pre aria-label="receipt">{[
           `Receipt ${receipt.payment} for ${receipt.ticket}`,
@@ -142,7 +142,7 @@ function App() {
       <Card title="3. Eval suite" aside={ev && <Badge tone={ev.passed === ev.total ? "ok" : "bad"}>{ev.passed}/{ev.total} pass</Badge>}>
         <p><small>Replays fixed model replies, good and bad, through the same guardrails. A change that lets an invented shade, price or time through fails here.</small></p>
         <Button busy={busy} onClick={() => act(async () => setEv(await api<Evaluation>("GET", "/api/eval")))}>Run eval</Button>
-        {ev && <table><tbody>{ev.rows.map((r) => <tr key={r.name}><td><Badge tone={r.pass ? "ok" : "bad"}>{r.pass ? "pass" : "fail"}</Badge></td><td>{r.name}</td><td><small>expected {r.expect}, got {r.got}</small></td></tr>)}</tbody></table>}
+        {ev && <div className="tw"><table><tbody>{ev.rows.map((r) => <tr key={r.name}><td><Badge tone={r.pass ? "ok" : "bad"}>{r.pass ? "pass" : "fail"}</Badge></td><td>{r.name}</td><td><small>expected {r.expect}, got {r.got}</small></td></tr>)}</tbody></table></div>}
       </Card>
     </main>
   );
