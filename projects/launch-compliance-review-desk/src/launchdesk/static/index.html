@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch compliance review desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Launch compliance review desk</h1>
+  <p>Which new products cannot launch yet, which policy section says so, and who has to fix it. The system proposes; Legal and Compliance decide. All firms, policies and products here are invented.</p>
+  <div class="bar">
+    <label>Reviewer <input id="reviewer" value="A. Reviewer" maxlength="40"></label>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+  <nav>
+    <button data-tab="launches" class="on">Launch requirements</button>
+    <button data-tab="ask">Ask the policy files</button>
+    <button data-tab="bench">Benchmark</button>
+    <button data-tab="audit">Audit trail</button>
+  </nav>
+  <p id="msg" role="status"></p>
+</header>
+<main>
+  <section id="launches">
+    <div id="cards" class="cards"></div>
+    <div id="detail"></div>
+  </section>
+  <section id="ask" hidden>
+    <form id="askform"><input id="q" placeholder="Ask about the policy files" minlength="5" maxlength="300" required><button>Ask</button></form>
+    <div class="samples">
+      <button>Can an advert promise a sure-fire return?</button>
+      <button>Which amount triggers information collection for transfers to a self-hosted wallet?</button>
+      <button>What is the capital requirement for a licensed custodian?</button>
+    </div>
+    <div id="answer"></div>
+  </section>
+  <section id="bench" hidden>
+    <p>28 labelled questions, run against three retrieval setups. A task succeeds when the answer cites the right section and contains the right fact, or when the system declines a question the files do not cover.</p>
+    <button id="run">Run benchmark</button>
+    <div id="scores"></div>
+  </section>
+  <section id="audit" hidden><p id="chain"></p><div id="log" class="scroll"></div></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

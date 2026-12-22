@@ -1,0 +1,30 @@
+[
+ {"id": "rewards", "name": "Stablecoin rewards account", "target": "2027-02-01", "markets": "Northern market, Island market",
+  "summary": "Customers move a stablecoin into a rewards balance and earn a variable reward, with a 7 day lock-up.",
+  "facts": [
+   {"key": "idv", "value": true, "text": "Identity verification is completed before the first deposit."},
+   {"key": "promo_claim", "value": "guaranteed", "text": "Draft landing page headline: 'Guaranteed 6% on your stablecoins'."},
+   {"key": "risk_warning", "value": false, "text": "The draft promotion has a risk warning in the page footer only, in small type."},
+   {"key": "backing", "value": 1.0, "text": "Balances are backed one for one; terms say nothing is lent out."},
+   {"key": "withdraw_days", "value": 7, "text": "Withdrawal takes up to 7 business days at the end of the lock-up."},
+   {"key": "monitoring", "value": false, "text": "Monitoring scenarios are not written yet."},
+   {"key": "licence_all", "value": false, "text": "Licence basis recorded for the Northern market; nothing recorded for the Island market."}
+  ]},
+ {"id": "cardtopup", "name": "Instant crypto-to-card top-up", "target": "2027-03-15", "markets": "Northern market",
+  "summary": "Customers convert crypto and load a payment card at once, including from a self-hosted wallet.",
+  "facts": [
+   {"key": "travel_threshold", "value": 3000, "text": "Originator and beneficiary data is collected for transfers of 3,000 USD or more."},
+   {"key": "wallet_proof", "value": false, "text": "A pasted wallet address is accepted without proof of control."},
+   {"key": "screen_counterparty", "value": true, "text": "Wallet addresses are screened before value is released."},
+   {"key": "dpa_done", "value": false, "text": "Card vendor integration is built; the data processing agreement is not signed."},
+   {"key": "monitoring", "value": true, "text": "Three monitoring scenarios are written and reviewed."}
+  ]},
+ {"id": "referral", "name": "Referral bonus campaign", "target": "2027-01-10", "markets": "Island market",
+  "summary": "Existing customers get a bonus when a friend signs up and trades.",
+  "facts": [
+   {"key": "bonus_on_volume", "value": true, "text": "The bonus is paid after the friend trades 500 USD."},
+   {"key": "bonus_cap", "value": 250, "text": "One customer can earn up to 250 USD in the campaign."},
+   {"key": "campaign_approval", "value": false, "text": "No written Compliance approval is on file."},
+   {"key": "complaints_published", "value": true, "text": "The complaints procedure is published on the help page."}
+  ]}
+]

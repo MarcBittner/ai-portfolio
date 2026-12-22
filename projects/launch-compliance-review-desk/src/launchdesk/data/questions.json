@@ -1,0 +1,216 @@
+[
+ {
+  "class": "direct",
+  "q": "When must a customer pass identity verification?",
+  "gold": [
+   "AML 2.1"
+  ],
+  "expect": "before the first transaction"
+ },
+ {
+  "class": "direct",
+  "q": "What is the travel rule threshold for virtual asset transfers?",
+  "gold": [
+   "AML 3.1"
+  ],
+  "expect": "1,000 USD"
+ },
+ {
+  "class": "direct",
+  "q": "How long are identity records kept?",
+  "gold": [
+   "AML 5.1"
+  ],
+  "expect": "5 years"
+ },
+ {
+  "class": "direct",
+  "q": "How soon is an alert that cannot be cleared escalated to the MLRO?",
+  "gold": [
+   "AML 4.2"
+  ],
+  "expect": "1 business day"
+ },
+ {
+  "class": "direct",
+  "q": "When are customers screened against sanctions lists?",
+  "gold": [
+   "SAN 1.1"
+  ],
+  "expect": "every day"
+ },
+ {
+  "class": "direct",
+  "q": "What is the cap on the total referral bonus for one customer?",
+  "gold": [
+   "MKT 2.1"
+  ],
+  "expect": "100 USD"
+ },
+ {
+  "class": "direct",
+  "q": "When does campaign approval expire?",
+  "gold": [
+   "MKT 2.2"
+  ],
+  "expect": "90 days"
+ },
+ {
+  "class": "direct",
+  "q": "How often are client balances reconciled?",
+  "gold": [
+   "SAF 1.2"
+  ],
+  "expect": "every day"
+ },
+ {
+  "class": "direct",
+  "q": "How quickly is a data access or deletion request answered?",
+  "gold": [
+   "DPA 3.1"
+  ],
+  "expect": "30 days"
+ },
+ {
+  "class": "direct",
+  "q": "Who must give written sign-off before a new product launches?",
+  "gold": [
+   "PLA 1.1"
+  ],
+  "expect": "MLRO"
+ },
+ {
+  "class": "direct",
+  "q": "When does Compliance review a new product after launch?",
+  "gold": [
+   "PLA 2.2"
+  ],
+  "expect": "30 days after launch"
+ },
+ {
+  "class": "direct",
+  "q": "How fast must a complaint be resolved?",
+  "gold": [
+   "PLA 3.1"
+  ],
+  "expect": "15 business days"
+ },
+ {
+  "class": "paraphrase",
+  "q": "Can an advert promise a sure-fire return?",
+  "gold": [
+   "MKT 1.1"
+  ],
+  "expect": "guaranteed"
+ },
+ {
+  "class": "paraphrase",
+  "q": "Is a text message code enough to prove who someone is?",
+  "gold": [
+   "AML 2.1"
+  ],
+  "expect": "not identity verification"
+ },
+ {
+  "class": "paraphrase",
+  "q": "Do we have to keep customers' money apart from our own funds?",
+  "gold": [
+   "SAF 1.1"
+  ],
+  "expect": "separately"
+ },
+ {
+  "class": "paraphrase",
+  "q": "How long can it take for someone to get their money out?",
+  "gold": [
+   "SAF 2.2"
+  ],
+  "expect": "3 business days"
+ },
+ {
+  "class": "paraphrase",
+  "q": "May we serve people living in an embargoed region?",
+  "gold": [
+   "SAN 3.1"
+  ],
+  "expect": "not offered"
+ },
+ {
+  "class": "paraphrase",
+  "q": "What happens when a name looks like it is on a watch list?",
+  "gold": [
+   "SAN 2.1"
+  ],
+  "expect": "frozen"
+ },
+ {
+  "class": "paraphrase",
+  "q": "Can a supplier get personal information before the contract is signed?",
+  "gold": [
+   "DPA 2.2"
+  ],
+  "expect": "signed data processing agreement"
+ },
+ {
+  "class": "paraphrase",
+  "q": "What extra checks apply to a government official opening an account?",
+  "gold": [
+   "AML 2.2"
+  ],
+  "expect": "second reviewer"
+ },
+ {
+  "class": "multi_section",
+  "q": "Which amount triggers information collection for transfers to a self-hosted wallet?",
+  "gold": [
+   "AML 3.2",
+   "AML 3.1"
+  ],
+  "expect": "1,000 USD"
+ },
+ {
+  "class": "multi_section",
+  "q": "How long is personal data in identity records retained?",
+  "gold": [
+   "DPA 2.1",
+   "AML 5.1"
+  ],
+  "expect": "5 years"
+ },
+ {
+  "class": "unanswerable",
+  "q": "What is the capital requirement for a licensed custodian?",
+  "gold": [],
+  "expect": ""
+ },
+ {
+  "class": "unanswerable",
+  "q": "Which tax rate applies to staking rewards?",
+  "gold": [],
+  "expect": ""
+ },
+ {
+  "class": "unanswerable",
+  "q": "How many days of annual leave do compliance staff get?",
+  "gold": [],
+  "expect": ""
+ },
+ {
+  "class": "unanswerable",
+  "q": "What leverage limit applies to retail futures trading?",
+  "gold": [],
+  "expect": ""
+ },
+ {
+  "class": "unanswerable",
+  "q": "Is an insurance policy required against wallet theft?",
+  "gold": [],
+  "expect": ""
+ },
+ {
+  "class": "unanswerable",
+  "q": "What is the minimum age for a child's savings account?",
+  "gold": [],
+  "expect": ""
+ }
+]
