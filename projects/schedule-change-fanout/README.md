@@ -10,7 +10,7 @@ Live: https://schedule-change-fanout-demo.tanglement.dev (all teams and people a
 2. **Take push provider down**, **Cancel game**, **Run workers**. Email and SMS go out; push retries with growing gaps and lands in the dead-letter queue after four tries.
 3. **Restore push provider**, **Replay dead letters**, **Run workers**.
 4. **Deliver every event again**, **Run workers**. The message count does not move.
-5. **Rain out every field**: eight games cancelled in one transaction, then fanned out.
+5. **Rain out every field**: all remaining games cancelled in one transaction, then fanned out.
 
 ## How it works
 
