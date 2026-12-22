@@ -11,8 +11,8 @@ const SCHEMA = [
      name text not null, kind text not null, status text not null, ms int not null, detail jsonb not null)`,
   `create table if not exists outbox (run_id int not null references runs(id) on delete cascade, tool text not null, payload jsonb not null,
      primary key (run_id, tool))`,
-  `create table if not exists feedback (id serial primary key, workflow text not null, property text not null, message text not null,
-     expected text not null, unique (workflow, property, message))`,
+  `create table if not exists visitor_feedback (id serial primary key, visitor text not null, workflow text not null, property text not null,
+     message text not null, expected text not null, unique (visitor, workflow, property, message))`,
 ];
 
 export async function openDb(url = process.env.DATABASE_URL): Promise<Db> {

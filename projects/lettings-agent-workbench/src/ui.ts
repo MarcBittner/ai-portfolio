@@ -20,7 +20,7 @@ code{font-size:12px;word-break:break-word}
 <textarea id="msg" rows="2" aria-label="message"></textarea>
 <p><button class="go" id="run">Run</button> <span id="status"></span></p>
 <div id="trace"></div></section>
-<section><h2>2. Waiting for a person</h2><div id="queue"></div><h2>Tool calls sent</h2><div id="outbox"></div></section>
+<section><h2>2. Waiting for a person</h2><p><small>A correction you record joins the test cases for your browser session only.</small></p><div id="queue"></div><h2>Tool calls sent</h2><div id="outbox"></div></section>
 <section><h2>3. Evaluate before shipping</h2>
 <p><select id="ver" aria-label="version"></select> <button class="go" id="eval">Run evaluation</button></p><div id="report"></div></section>
 <p><small id="db"></small></p>

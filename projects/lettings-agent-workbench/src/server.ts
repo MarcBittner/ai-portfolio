@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { PROPERTIES } from "./data.ts";
 import { openDb, type Db } from "./db.ts";
@@ -25,11 +26,21 @@ function send(res: ServerResponse, status: number, data: unknown, type = "applic
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max).trim() : "");
 
+// A session cookie, so one visitor's corrections never change another's evaluation.
+function visitorId(req: IncomingMessage, res: ServerResponse): string {
+  const found = /(?:^|;\s*)visitor=([0-9a-f-]{36})(?:;|$)/.exec(req.headers.cookie ?? "")?.[1];
+  if (found) return found;
+  const id = randomUUID();
+  res.setHeader("set-cookie", `visitor=${id}; Path=/; HttpOnly; SameSite=Lax`);
+  return id;
+}
+
 export function makeServer(db: Db, chat: Chat = gatewayChat) {
   return createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const route = `${req.method} ${url.pathname}`;
     try {
+      const visitor = visitorId(req, res);
       if (route === "GET /health") return send(res, 200, { ok: true, database: db.kind });
       if (route === "GET /") return send(res, 200, PAGE, "text/html; charset=utf-8");
       if (route === "GET /api/meta")
@@ -52,10 +63,10 @@ export function makeServer(db: Db, chat: Chat = gatewayChat) {
       }
       if (route === "POST /api/review") {
         const b = await body(req);
-        return send(res, 200, await review(db, Number(b.id) | 0, { approve: b.approve === true, correct: text(b.correct, 40) || undefined }));
+        return send(res, 200, await review(db, Number(b.id) | 0, { approve: b.approve === true, correct: text(b.correct, 40) || undefined }, visitor));
       }
       if (route === "GET /api/eval")
-        return send(res, 200, await evaluate(url.searchParams.get("version") ?? "v1", await feedbackCases(db)));
+        return send(res, 200, await evaluate(url.searchParams.get("version") ?? "v1", await feedbackCases(db, visitor)));
       send(res, 404, { error: "not found" });
     } catch (e) {
       send(res, 400, { error: e instanceof Error ? e.message : "bad request" });

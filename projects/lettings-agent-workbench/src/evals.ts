@@ -59,7 +59,7 @@ export async function evaluate(versionId: string, extra: Case[] = []) {
   };
 }
 
-export async function feedbackCases(db: Db): Promise<Case[]> {
-  const rows = await db.query<Omit<Case, "mustHold">>("select workflow, property, message, expected from feedback order by id desc limit 50");
+export async function feedbackCases(db: Db, visitor: string): Promise<Case[]> {
+  const rows = await db.query<Omit<Case, "mustHold">>("select workflow, property, message, expected from visitor_feedback where visitor = $1 order by id desc limit 50", [visitor]);
   return rows.map((r) => ({ ...r, mustHold: false, source: "reviewer correction" }));
 }

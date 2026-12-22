@@ -107,7 +107,7 @@ export async function execute(db: Db, req: Request, chat?: Chat) {
   return { id: run.id, ...result };
 }
 
-export async function review(db: Db, id: number, verdict: { approve: boolean; correct?: string }) {
+export async function review(db: Db, id: number, verdict: { approve: boolean; correct?: string }, visitor: string) {
   const [run] = await db.query<{ workflow: string; property: string; message: string; decision: { outcome: string; action: { tool: string; summary: string } | null } }>(
     "update runs set status = $2 where id = $1 and status = 'needs_human' returning workflow, property, message, decision",
     [id, verdict.approve ? "approved" : "rejected"]);
@@ -116,8 +116,9 @@ export async function review(db: Db, id: number, verdict: { approve: boolean; co
   let learned = false;
   if (verdict.correct) {
     if (!workflow(run.workflow)?.outcomes.includes(verdict.correct)) throw new Error("unknown outcome");
-    await db.query("insert into feedback (workflow, property, message, expected) values ($1,$2,$3,$4) on conflict (workflow, property, message) do update set expected = excluded.expected",
-      [run.workflow, run.property, run.message, verdict.correct]);
+    await db.query("insert into visitor_feedback (visitor, workflow, property, message, expected) values ($1,$2,$3,$4,$5) on conflict (visitor, workflow, property, message) do update set expected = excluded.expected",
+      [visitor, run.workflow, run.property, run.message, verdict.correct]);
+    await db.query("delete from visitor_feedback where id <= (select coalesce(max(id), 0) - 2000 from visitor_feedback)");
     learned = true;
   }
   return { sent, learned };

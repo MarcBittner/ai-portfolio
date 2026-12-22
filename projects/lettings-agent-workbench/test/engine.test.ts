@@ -29,10 +29,10 @@ test("an invalid model answer is retried, then falls back", async () => {
 test("approval sends the tool call exactly once and a correction becomes an eval case", async () => {
   const run = await execute(db, { workflow: "tenant-find-offer", property: "P-103", message: "£900 a month, income £40,000." });
   assert.equal(run.status, "needs_human");
-  assert.deepEqual(await review(db, run.id, { approve: true, correct: "proceed" }), { sent: true, learned: true });
-  await assert.rejects(review(db, run.id, { approve: true }));
+  assert.deepEqual(await review(db, run.id, { approve: true, correct: "proceed" }, "me"), { sent: true, learned: true });
+  await assert.rejects(review(db, run.id, { approve: true }, "me"));
   assert.equal((await db.query("select * from outbox where run_id = $1", [run.id])).length, 1);
-  const extra = await feedbackCases(db);
+  const extra = await feedbackCases(db, "me");
   assert.equal(extra[0].expected, "proceed");
   const report = await evaluate("v1", extra);
   assert.equal(report.results.at(-1)?.correct, false);
@@ -66,4 +66,25 @@ test("http: health, run and bad input", async () => {
   assert.equal((await post(gas)).status, 200);
   assert.equal((await post({ ...gas, workflow: "nope" })).status, 400);
   server.close();
+});
+
+test("http: one visitor's conflicting corrections leave a fresh visitor on the seeded result", async (t) => {
+  const server = makeServer(db).listen(0);
+  t.after(() => { server.close(); });
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  const open = async () => {
+    const cookie = (await fetch(base)).headers.get("set-cookie")?.split(";")[0] ?? "";
+    return async (path: string, b?: unknown): Promise<Record<string, unknown>> => (await fetch(base + path,
+      { headers: { cookie }, ...(b ? { method: "POST", body: JSON.stringify(b) } : {}) })).json() as Promise<Record<string, unknown>>;
+  };
+  const first = await open();
+  for (const message of ["£900 a month, income £40,000.", "£900 a month, income £41,000."]) {
+    const run = await first("/api/run", { workflow: "tenant-find-offer", property: "P-103", message });
+    assert.equal(run.status, "needs_human");
+    assert.equal((await first("/api/review", { id: run.id, approve: true, correct: "proceed" })).learned, true);
+  }
+  const mine = await first("/api/eval?version=v1");
+  assert.deepEqual([mine.total, mine.correct, mine.ship], [16, 14, false]);
+  const fresh = await (await open())("/api/eval?version=v1");
+  assert.deepEqual([fresh.total, fresh.correct, fresh.ship], [14, 14, true]);
 });
