@@ -15,7 +15,7 @@ label{display:inline-block;margin-right:12px}input[type=text]{width:100%;box-siz
 button{background:#2a6df4;color:#fff;border:0;border-radius:6px;padding:8px 16px;font-size:15px;cursor:pointer}
 pre{background:#101521;color:#e6ebf5;padding:10px;border-radius:6px;overflow:auto;white-space:pre-wrap;margin:6px 0}
 .bad{color:#b3261e;font-weight:600}.ok{color:#14733a;font-weight:600}
-table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ee;padding:4px 6px;text-align:left}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e5e8ee;padding:4px 6px;text-align:left}.tw{overflow-x:auto;max-width:100%}
 </style></head><body><main>
 <h1>Give data scientists an AI assistant, and let each workspace decide how much it may see</h1>
 <p class="lead">Some teams want AI in their notebooks. Others are not allowed to use it at all. Every request goes through one gateway that applies the workspace's policy, shows exactly what would leave, and writes an audit line. Datasets here are invented.</p>
@@ -30,7 +30,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px
 <button id="go">Ask</button>
 <div id="out"></div>
 </section>
-<section><b>Audit log</b><table><thead><tr><th>#</th><th>Workspace</th><th>Policy</th><th>Sent</th><th>Bytes</th><th>Leak check</th></tr></thead><tbody id="audit"></tbody></table></section>
+<section><b>Audit log</b><div class="tw"><table><thead><tr><th>#</th><th>Workspace</th><th>Policy</th><th>Sent</th><th>Bytes</th><th>Leak check</th></tr></thead><tbody id="audit"></tbody></table></div></section>
 </main>
 <script>
 let sel=null,wss=[];
