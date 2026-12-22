@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rail obstacle perception</title>
+<style>
+  :root{--bg:#0f1419;--panel:#171e26;--line:#2a3441;--text:#e6edf3;--dim:#8b98a8;--ok:#3fb950;--warn:#d29922;--bad:#f85149;--blue:#58a6ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,sans-serif}
+  header{padding:12px 20px;border-bottom:1px solid var(--line)}
+  h1{font-size:19px;margin:0} h2{font-size:15px;margin:0 0 8px}
+  p{margin:4px 0;color:var(--dim)}
+  main{display:grid;grid-template-columns:minmax(0,660px) minmax(0,1fr);gap:14px;padding:14px 20px;max-width:1360px}
+  @media(max-width:1000px){main{grid-template-columns:1fr}}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+  label{display:flex;flex-direction:column;gap:2px;color:var(--dim);font-size:12px}
+  label.row{flex-direction:row;align-items:center;gap:5px;padding-bottom:6px}
+  select,input,button{background:#0f1419;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+  button{cursor:pointer;border-color:var(--blue)}
+  canvas{width:100%;display:block;border-radius:6px;background:#000}
+  #decision{margin:10px 0;padding:10px 12px;border-radius:6px;border:1px solid var(--line);font-size:15px}
+  #decision b{font-size:17px;margin-right:8px}
+  .PROCEED{border-color:var(--ok)!important} .PROCEED b{color:var(--ok)}
+  .BRAKE{border-color:var(--warn)!important} .BRAKE b{color:var(--warn)}
+  .EMERGENCY{border-color:var(--bad)!important} .EMERGENCY b{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:500}
+  .pass{color:var(--ok)} .fail{color:var(--bad)} .dim{color:var(--dim)}
+  #strip{display:flex;gap:2px;margin:8px 0} #strip i{flex:1;height:18px;background:var(--line);border-radius:2px}
+  #strip i.seen{background:var(--warn)} #strip i.confirmed{background:var(--ok)}
+  .side{display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rail obstacle perception: what does the vehicle see ahead, and can it stop?</h1>
+  <p>Forward camera and lidar on a battery-electric rail vehicle. All frames are simulated. Detector: PyTorch segmentation network, run here as ONNX.</p>
+</header>
+<main>
+  <div class="side">
+    <section>
+      <div class="controls">
+        <label>Condition<select id="condition"><option>clear</option><option selected>fog</option><option>rain</option><option>night</option><option>glare</option></select></label>
+        <label>Obstacle<select id="kind"><option>person</option><option>vehicle</option><option>animal</option><option>debris</option><option>none</option></select></label>
+        <label>Distance <span id="dv"></span><input id="distance" type="range" min="35" max="170" value="70"></label>
+        <label>Speed<select id="speed"><option value="30">30 km/h</option><option value="45" selected>45 km/h</option><option value="60">60 km/h</option></select></label>
+        <label>Model<select id="model"><option value="v1">v1: trained on clear days</option><option value="v2" selected>v2: plus mined frames</option></select></label>
+        <label class="row"><input id="lidar" type="checkbox" checked> Fuse lidar</label>
+      </div>
+      <canvas id="view" width="640" height="384" aria-label="camera frame with detections"></canvas>
+      <div id="decision">Loading</div>
+      <table><thead><tr><th>Detected</th><th>Distance</th><th>Seen by</th><th>Confidence</th><th>In corridor</th></tr></thead><tbody id="dets"></tbody></table>
+      <p id="meta"></p>
+    </section>
+    <section>
+      <h2>Approach run</h2>
+      <p>Drive at the chosen speed towards the obstacle from 170 m. An obstacle counts once it is seen in 2 of the last 3 frames.</p>
+      <button id="approach">Run approach</button>
+      <div id="strip"></div>
+      <p id="runresult"></p>
+    </section>
+  </div>
+  <div class="side">
+    <section>
+      <h2>Release gate: may v2 replace v1?</h2>
+      <p id="traininfo"></p>
+      <table><thead><tr><th>Condition</th><th>v1 recall</th><th>v2 recall</th><th>v2 false brakes / 100</th><th>Gate</th></tr></thead><tbody id="card"></tbody></table>
+      <p id="gate"></p>
+    </section>
+    <section>
+      <h2>Data mining: what should be labelled next?</h2>
+      <p>Unlabeled frames ranked by where v1 and the lidar disagree or v1 is unsure. Click a row to view it.</p>
+      <table><thead><tr><th><span class="dim">Label</span></th><th>Frame</th><th>Condition</th><th>Why picked</th></tr></thead><tbody id="queue"></tbody></table>
+      <p><button id="version">Build dataset version</button> <span id="manifest"></span></p>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const api = async (url, opts) => { const r = await fetch(url, opts); if (!r.ok) throw new Error((await r.json()).detail); return r.json(); };
+const params = () => new URLSearchParams({condition:$('condition').value, kind:$('kind').value, distance:$('distance').value, speed:$('speed').value, model:$('model').value, lidar:$('lidar').checked});
+let latest = 0;
+
+function draw(v) {
+  const c = $('view'), g = c.getContext('2d'), s = c.width / v.width, img = new Image();
+  img.onload = () => {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(img, 0, 0, c.width, c.height);
+    g.strokeStyle = 'rgba(88,166,255,.9)'; g.lineWidth = 1.5; g.setLineDash([6,4]); g.beginPath();
+    v.corridor.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0]*s, p[1]*s));
+    g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#7ee7ff';
+    v.lidar.forEach(([col, d]) => g.fillRect(col*s+1, (30 + 600*1.9/d)*s, 2, 2));
+    g.font = '13px system-ui';
+    v.detections.forEach(d => {
+      const [x0,y0,x1,y1] = d.box.map(n => n*s), col = d.in_corridor ? '#f85149' : '#d29922';
+      g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x0, y0, x1-x0, y1-y0);
+      const t = `${d.kind} ${Math.round(d.distance)} m`;
+      g.fillStyle = col; g.fillRect(x0-1, y0-17, g.measureText(t).width+8, 16);
+      g.fillStyle = '#000'; g.fillText(t, x0+3, y0-5);
+    });
+  };
+  img.src = v.image;
+}
+
+function show(v) {
+  draw(v);
+  $('decision').className = v.decision.action;
+  $('decision').innerHTML = `<b>${v.decision.action}</b>${v.decision.reason}`;
+  $('dets').innerHTML = v.detections.map(d => `<tr><td>${d.kind}</td><td>${d.distance.toFixed(0)} m</td><td>${d.sources.join(' + ')}</td><td>${d.sources.join() === 'lidar' ? 'lidar only' : d.confidence.toFixed(2)}</td><td>${d.in_corridor ? 'yes' : 'no'}</td></tr>`).join('') || '<tr><td colspan="5" class="dim">No detections</td></tr>';
+  const truth = v.truth.map(t => `${t.kind} at ${Math.round(t.distance)} m`).join(', ') || 'nothing';
+  $('meta').textContent = `Actually on the scene: ${truth}. Model ${v.model.name} (${v.model.hash}), inference ${v.inference_ms} ms on one CPU thread.`;
+}
+
+async function refresh() {
+  $('dv').textContent = $('distance').value + ' m';
+  const n = ++latest;
+  try { const v = await api('/api/frame?' + params()); if (n === latest) show(v); }
+  catch (e) { $('decision').textContent = e.message; }
+}
+
+async function scorecard() {
+  const d = await api('/api/scorecard?lidar=' + $('lidar').checked);
+  const pct = n => (n*100).toFixed(1) + '%';
+  $('traininfo').textContent = `${d.test_frames_per_condition} frozen test frames per condition, ${d.sensors === 'fused' ? 'camera and lidar fused' : 'camera only'}. v2 trained on ${d.training.v2.conditions}.`;
+  $('card').innerHTML = d.gate.slices.map(s => `<tr><td>${s.condition}</td><td>${pct(d.v1[s.condition].recall)}</td><td>${pct(d.v2[s.condition].recall)}</td><td>${d.v2[s.condition].false_brakes_per_100}</td><td class="${s.passed ? 'pass' : 'fail'}">${s.passed ? 'pass' : s.why.join('; ')}</td></tr>`).join('');
+  const failed = d.gate.slices.filter(s => !s.passed).map(s => s.condition);
+  $('gate').innerHTML = d.gate.passed ? '<b class="pass">v2 may ship.</b> Every condition passes.' : `<b class="fail">v2 is held.</b> Failing: ${failed.join(', ')}. One failing condition blocks the release.`;
+}
+
+async function loadQueue() {
+  const rows = await api('/api/queue');
+  $('queue').innerHTML = rows.map(r => `<tr data-id="${r.id}" style="cursor:pointer"><td><input type="checkbox" value="${r.id}" aria-label="label frame ${r.id}"></td><td>#${r.id}</td><td>${r.condition}</td><td>${r.why}</td></tr>`).join('');
+  $('queue').addEventListener('click', async e => {
+    const row = e.target.closest('tr');
+    if (!row || e.target.tagName === 'INPUT') return;
+    ++latest;
+    show(await api('/api/queue/' + row.dataset.id));
+    scrollTo({top:0, behavior:'smooth'});
+  });
+}
+
+$('version').onclick = async () => {
+  const ids = [...document.querySelectorAll('#queue input:checked')].map(i => +i.value);
+  if (!ids.length) { $('manifest').textContent = 'Tick at least one frame first.'; return; }
+  const m = await api('/api/dataset', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({ids})});
+  const by = Object.entries(m.by_condition).filter(([,n]) => n).map(([c,n]) => `${n} ${c}`).join(', ');
+  $('manifest').textContent = `${m.version}: ${m.frames} frames (${by}).`;
+};
+
+$('approach').onclick = async () => {
+  if ($('kind').value === 'none') { $('runresult').textContent = 'Pick an obstacle first.'; return; }
+  $('runresult').textContent = 'Running';
+  const r = await api('/api/approach?' + params());
+  $('strip').innerHTML = r.frames.map(f => `<i class="${f.confirmed ? 'confirmed' : f.seen ? 'seen' : ''}" title="${f.true_m} m"></i>`).join('');
+  $('runresult').innerHTML = r.confirmed_at_m === null ? '<b class="fail">Never confirmed.</b>' :
+    `Confirmed at <b>${r.confirmed_at_m} m</b>. Stopping needs ${r.stopping_m} m. <b class="${r.stops_in_time ? 'pass' : 'fail'}">${r.stops_in_time ? 'Stops in time.' : 'Does not stop in time.'}</b>`;
+};
+
+['condition','kind','speed','model','lidar'].forEach(id => $(id).onchange = () => { refresh(); $('strip').innerHTML = ''; $('runresult').textContent = ''; if (id === 'lidar') scorecard(); });
+$('distance').oninput = refresh;
+refresh(); scorecard(); loadQueue();
+</script>
+</body>
+</html>

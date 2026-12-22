@@ -1,0 +1,74 @@
+[
+ {
+  "id": 34,
+  "condition": "glare",
+  "score": 18.61,
+  "why": "1861 uncertain pixels"
+ },
+ {
+  "id": 9,
+  "condition": "glare",
+  "score": 17.901,
+  "why": "lidar returns with no camera detection (1), 1589 uncertain pixels"
+ },
+ {
+  "id": 44,
+  "condition": "glare",
+  "score": 17.393,
+  "why": "1677 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 31,
+  "condition": "fog",
+  "score": 17.127,
+  "why": "1561 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 14,
+  "condition": "glare",
+  "score": 16.705,
+  "why": "lidar returns with no camera detection (1), 1438 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 54,
+  "condition": "glare",
+  "score": 16.656,
+  "why": "1620 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 11,
+  "condition": "fog",
+  "score": 16.223,
+  "why": "1578 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 49,
+  "condition": "glare",
+  "score": 16.194,
+  "why": "lidar returns with no camera detection (1), 1362 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 29,
+  "condition": "glare",
+  "score": 15.61,
+  "why": "1561 uncertain pixels"
+ },
+ {
+  "id": 36,
+  "condition": "fog",
+  "score": 15.584,
+  "why": "1530 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 16,
+  "condition": "fog",
+  "score": 15.335,
+  "why": "lidar returns with no camera detection (1), 1309 uncertain pixels, low-confidence detections"
+ },
+ {
+  "id": 19,
+  "condition": "glare",
+  "score": 15.29,
+  "why": "1529 uncertain pixels"
+ }
+]

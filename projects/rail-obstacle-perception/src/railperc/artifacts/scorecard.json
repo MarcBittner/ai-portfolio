@@ -1,0 +1,176 @@
+{
+ "test_frames_per_condition": 300,
+ "training": {
+  "v1": {
+   "frames": 1600,
+   "conditions": "clear only"
+  },
+  "v2": {
+   "frames": 3400,
+   "conditions": "1200 clear plus 2200 mined from 5000 unlabeled mixed-weather frames"
+  }
+ },
+ "mined_by_condition": {
+  "clear": 0,
+  "fog": 907,
+  "rain": 472,
+  "night": 143,
+  "glare": 678
+ },
+ "models": {
+  "v1": {
+   "hash": "23730f684f13",
+   "camera": {
+    "clear": {
+     "recall": 0.915,
+     "found": 173,
+     "obstacles": 189,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 133
+    },
+    "fog": {
+     "recall": 0.385,
+     "found": 82,
+     "obstacles": 213,
+     "false_brakes_per_100": 58.9,
+     "empty_frames": 112
+    },
+    "rain": {
+     "recall": 0.836,
+     "found": 168,
+     "obstacles": 201,
+     "false_brakes_per_100": 13.7,
+     "empty_frames": 124
+    },
+    "night": {
+     "recall": 0.322,
+     "found": 55,
+     "obstacles": 171,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 144
+    },
+    "glare": {
+     "recall": 0.595,
+     "found": 132,
+     "obstacles": 222,
+     "false_brakes_per_100": 23.7,
+     "empty_frames": 114
+    }
+   },
+   "fused": {
+    "clear": {
+     "recall": 0.989,
+     "found": 187,
+     "obstacles": 189,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 133
+    },
+    "fog": {
+     "recall": 0.516,
+     "found": 110,
+     "obstacles": 213,
+     "false_brakes_per_100": 58.9,
+     "empty_frames": 112
+    },
+    "rain": {
+     "recall": 0.93,
+     "found": 187,
+     "obstacles": 201,
+     "false_brakes_per_100": 14.5,
+     "empty_frames": 124
+    },
+    "night": {
+     "recall": 0.965,
+     "found": 165,
+     "obstacles": 171,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 144
+    },
+    "glare": {
+     "recall": 0.982,
+     "found": 218,
+     "obstacles": 222,
+     "false_brakes_per_100": 23.7,
+     "empty_frames": 114
+    }
+   }
+  },
+  "v2": {
+   "hash": "3328211d94d5",
+   "camera": {
+    "clear": {
+     "recall": 0.952,
+     "found": 180,
+     "obstacles": 189,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 133
+    },
+    "fog": {
+     "recall": 0.854,
+     "found": 182,
+     "obstacles": 213,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 112
+    },
+    "rain": {
+     "recall": 0.915,
+     "found": 184,
+     "obstacles": 201,
+     "false_brakes_per_100": 3.2,
+     "empty_frames": 124
+    },
+    "night": {
+     "recall": 0.702,
+     "found": 120,
+     "obstacles": 171,
+     "false_brakes_per_100": 1.4,
+     "empty_frames": 144
+    },
+    "glare": {
+     "recall": 0.887,
+     "found": 197,
+     "obstacles": 222,
+     "false_brakes_per_100": 0.9,
+     "empty_frames": 114
+    }
+   },
+   "fused": {
+    "clear": {
+     "recall": 0.989,
+     "found": 187,
+     "obstacles": 189,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 133
+    },
+    "fog": {
+     "recall": 0.887,
+     "found": 189,
+     "obstacles": 213,
+     "false_brakes_per_100": 0.0,
+     "empty_frames": 112
+    },
+    "rain": {
+     "recall": 0.96,
+     "found": 193,
+     "obstacles": 201,
+     "false_brakes_per_100": 4.0,
+     "empty_frames": 124
+    },
+    "night": {
+     "recall": 0.965,
+     "found": 165,
+     "obstacles": 171,
+     "false_brakes_per_100": 1.4,
+     "empty_frames": 144
+    },
+    "glare": {
+     "recall": 0.982,
+     "found": 218,
+     "obstacles": 222,
+     "false_brakes_per_100": 0.9,
+     "empty_frames": 114
+    }
+   }
+  }
+ }
+}
