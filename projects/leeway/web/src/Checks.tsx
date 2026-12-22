@@ -76,10 +76,12 @@ export default function Checks() {
           </p>
         )}
       </section>
-      <section className="panel">
-        <h2>Fixed before any result</h2>
+      <section className="panel" data-tour="fixed">
+        <h2>Fixed before any result, and what had been seen</h2>
         <ul>
           <li>Rules are found on 2019 to 2024 and tested on 2025 and 2026. The rule finder is handed a file without the test rows.</li>
+          <li>The sentence filter was written while reading reviews, some from 2025 and 2026. No rule had been scored.</li>
+          <li>Approval shares per kind for 2023 on, which include the test years, were already known (knee lubricant injections 0.96). So that one kind passing on its share is not a blind test.</li>
           <li>Target floor 0.90, with 0.95 shown beside it. A wrong approval here costs money, not care.</li>
           <li>A rule must also beat approving everything.</li>
           <li>One change came later, and made the gate stricter: a bug had let “approve every case” be tested on only the cases with facts.</li>
@@ -90,8 +92,8 @@ export default function Checks() {
           <li>Agreement with past experts is not the same as being correct.</li>
           <li>The data is public and anonymised. No health plan is named.</li>
           <li>
-            Approval is the only automatic action. A denial always belongs to a person. California requires this for health insurers: a decision support tool “shall not deny, delay, or modify health care services based on medical necessity” (
-            <a href="https://www.insurance.ca.gov/0250-insurers/0500-legal-info/0200-regulations/HealthGuidance/upload/SB-1120-1-Guidance-Use-of-Artificial-Intelligence-Algorithms-and-Other-Software-Tools-in-Utilization-Management.pdf">Department of Insurance guidance on SB 1120</a>, 5 May 2025).
+            Approval is the only automatic action. A denial always belongs to a person. For health insurers, under the California Insurance Code, the Department of Insurance says a decision support tool “shall not deny, delay, or modify health care services based on medical necessity” (
+            <a href="https://www.insurance.ca.gov/0250-insurers/0500-legal-info/0200-regulations/HealthGuidance/upload/SB-1120-1-Guidance-Use-of-Artificial-Intelligence-Algorithms-and-Other-Software-Tools-in-Utilization-Management.pdf">Department of Insurance guidance on SB 1120</a>, 5 May 2025). This data comes from health plans, which another department oversees under another code; that section is not cited here.
           </li>
           <li>The dataset page states no reuse terms, so neither the file nor long passages are kept in the code repository.</li>
         </ul>

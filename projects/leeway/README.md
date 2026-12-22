@@ -6,15 +6,16 @@ Live: https://leeway-demo.tanglement.dev
 
 ![autonomy map screen](docs/screenshot.png)
 
-Before anyone builds an agent, someone has to say how much it may do alone, and prove it. Leeway reads past expert decisions and answers per kind of case: may run alone, may suggest, do not automate, or not enough data. It shows the rule, the later cases it was tested on and every error. It only ever approves. It never denies. The demo runs on real public medical review decisions from California.
+Before anyone builds an agent, someone has to say how much it may do alone, and prove it. Leeway reads past expert decisions and answers per kind of case: an AI rule may run alone; approve without review, no AI needed; suggest to a person; do not automate; or not enough data. On the data shown, no kind has earned an AI the right to run alone, and one needs no AI at all. It shows the rule, the later cases it was tested on and every error. It only ever approves. It never denies. The demo runs on real public medical review decisions from California.
 
 ## Try it
 
-1. Read the four numbers on the first screen, then put your own minutes and cost per case in.
-2. Open **Pharmacy / Weight Control**. Read the rule and every case it got wrong.
+1. Read the first line: how many kinds have earned it, and which is nearest. Then put your own minutes and hourly cost in.
+2. Open **Weight-loss drugs**. Read the rule and every case it got wrong.
 3. Press **Test “approve every case”**. It is right 92 % of the time and the gate still blocks it.
 4. Under **Ask the expert**, use the example answer. One condition is proposed, replayed on later cases, and waits for you.
-5. Or press **3-minute tour**, or **Your file** to run your own CSV.
+5. Under **Take away**, try to make `check_case` deny.
+6. Or press **3-minute tour**, or **Your file** to run your own CSV. You say what each decision value means before anything is scored.
 
 ## Why it is built this way
 

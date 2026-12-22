@@ -21,17 +21,20 @@ const go = (view: Route["view"], slug: string, type = "") => {
 };
 
 const TOUR: { view: Route["view"]; type?: string; at: string; title: string; text: string }[] = [
-  { view: "map", at: "answer", title: "The answer first", text: "Per kind of case: may run alone, may only suggest, should not be automated, or not enough data. The test cases were never used to find a rule." },
-  { view: "type", type: "Pharmacy / Weight Control", at: "verdict", title: "A near miss", text: "Weight-loss drugs: the rule is right far more often than not, but it does not prove it adds anything over approving everything. So a person still decides." },
+  { view: "map", at: "answer", title: "The answer first", text: "Per kind of case. Today no kind has earned an AI the right to run alone, and one needs no AI at all. The test cases were never used to find a rule." },
+  { view: "type", type: "Pharmacy / Weight Control", at: "verdict", title: "A near miss", text: "Weight-loss drugs: the rule is right almost every time, but it does not yet prove it beats approving everything. So a person still decides." },
   { view: "type", type: "Pharmacy / Weight Control", at: "rule", title: "The rule and every mistake", text: "Plain conditions, with each later case it got wrong listed underneath." },
   { view: "type", type: "Pharmacy / Weight Control", at: "shortcut", title: "Block the shortcut", text: "Press “approve every case”. It is right about nine times in ten, and the gate still refuses it." },
-  { view: "type", type: "Pharmacy / Weight Control", at: "ask", title: "Ask the expert", text: "Use the example answer, then propose. The model writes one condition, it is replayed, and the run waits for you." },
-  { view: "take", at: "mcp", title: "Hand it to their agent", text: "Press the button: the agent gets approve or route to a person. Never deny." },
+  { view: "type", type: "Pharmacy / Weight Control", at: "ask", title: "Ask the expert", text: "Use the example answer, then propose. The model picks or writes one condition, it is replayed, and the run waits for you." },
+  { view: "own", at: "own", title: "Your file, not ours", text: "Press “Try a generated warranty export”. You say what each decision value means, then it is scored." },
+  { view: "checks", at: "fixed", title: "What was fixed, and what was seen", text: "The target and the split were written down first. What had already been seen is listed too." },
+  { view: "take", at: "mcp", title: "Hand it to their agent", text: "Press the button, then try to make it deny. The agent only ever gets approve or route to a person." },
 ];
 
 export default function App() {
   const [route, setRoute] = useState(parse);
   const [step, setStep] = useState(-1);
+  const [shut, setShut] = useState(false);
   const { data: map, error } = useData<MapData>(`/api/map/${route.slug}`);
 
   useEffect(() => {
@@ -107,7 +110,7 @@ export default function App() {
         All businesses and people in the generated example are invented. The review data is public and real, and is not republished here.
       </footer>
       {step >= 0 && (
-        <aside className="tour" aria-label="Guided tour">
+        <aside className={`tour${shut ? " shut" : ""}`} aria-label="Guided tour">
           <div className="muted">Step {step + 1} of {TOUR.length}</div>
           <strong>{TOUR[step].title}</strong>
           <p>{TOUR[step].text}</p>
@@ -115,6 +118,7 @@ export default function App() {
             <button disabled={step === 0} onClick={() => tourTo(step - 1)}>Back</button>
             {step < TOUR.length - 1 ? <button className="primary" onClick={() => tourTo(step + 1)}>Next</button> : <button className="primary" onClick={() => tourTo(-1)}>Finish</button>}
             <button onClick={() => tourTo(-1)}>Close</button>
+            <button className="collapse" aria-expanded={!shut} onClick={() => setShut(!shut)}>{shut ? "Show text" : "Hide text"}</button>
           </div>
         </aside>
       )}

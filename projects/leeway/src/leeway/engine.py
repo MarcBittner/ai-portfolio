@@ -5,7 +5,7 @@ from statistics import NormalDist
 from . import gate, learn
 from .criteria import keyword_criteria
 
-ORDER = {"run_alone": 0, "suggest": 1, "do_not": 2, "no_data": 3}
+ORDER = {"run_alone": 0, "no_ai": 1, "suggest": 2, "do_not": 3, "no_data": 4}
 
 
 def by_type(cases: list[dict]) -> dict[str, list[dict]]:
@@ -44,7 +44,9 @@ def build_map(train: list[dict], test: list[dict], rules: dict, cfg: dict, model
             k = results["keyword"]
             compare = {"covered": k["covered"], "precision": k["precision"], "floor": k["floor"], "verdict": k["verdict"]}
         spec, r = entry[kind], results[kind]
-        types.append({"type": ctype, "kind": kind, "criteria": spec["criteria"], "rule": spec["rule"], "keyword_comparison": compare,
+        if not tr.get(ctype) and r["verdict"] == "no_data":
+            r["why"] = "New category: no earlier case carries this label, so there is nothing to learn from."
+        types.append({"type": ctype, "label": cfg.get("labels", {}).get(ctype, ctype), "kind": kind, "criteria": spec["criteria"], "rule": spec["rule"], "keyword_comparison": compare,
                       "rule_text": [[learn.describe(c, spec["criteria"]) for c in p["when"]] for p in spec["rule"]["paths"]],
                       "train_cases": len(tr.get(ctype, [])), **r})
     tested = sum(t["verdict"] != "no_data" for t in types)
@@ -54,9 +56,11 @@ def build_map(train: list[dict], test: list[dict], rules: dict, cfg: dict, model
             t["floor_many"] = gate.wilson(t["right"], t["covered"], z)
     types.sort(key=lambda t: (ORDER[t["verdict"]], -t["later_cases"]))
     counts = {v: sum(t["verdict"] == v for t in types) for v in ORDER}
-    return {"target": cfg["target"], "strict": cfg["strict"], "types": types, "counts": counts, "types_tested": tested,
+    attributes = sorted({k for c in [*train, *test] for k in c["attrs"]})
+    return {"attributes": attributes, "target": cfg["target"], "strict": cfg["strict"], "types": types, "counts": counts, "types_tested": tested,
             "later_cases": len(test), "earlier_cases": len(train),
             "later_without_facts": sum(not c["has_facts"] for c in test),
             "alone_cases": sum(t["covered"] for t in types if t["verdict"] == "run_alone"),
             "alone_error_bound": sum(t["covered"] * (1 - t["floor"]) for t in types if t["verdict"] == "run_alone"),
-            "alone_errors_seen": sum(len(t["errors"]) for t in types if t["verdict"] == "run_alone")}
+            "alone_errors_seen": sum(len(t["errors"]) for t in types if t["verdict"] == "run_alone"),
+            "no_ai_cases": sum(t["covered"] for t in types if t["verdict"] == "no_ai")}

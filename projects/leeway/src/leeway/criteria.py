@@ -11,7 +11,8 @@ from pathlib import Path
 
 from . import cut
 
-WORD = re.compile(r"[a-z][a-z-]{2,}")
+WORD = re.compile(r"[a-z][a-z-]*")
+NEGATIONS = {"no", "not", "without", "never"}
 STOP = set("""the and for has have had was were with that this from patient enrollee requested request requests authorization coverage
 reimbursement prospective services service her his their she they been are not but who which per all any also other treatment
 history diagnosed including after prior previously due there into over than more one two being did does can may its of""".split())
@@ -43,7 +44,14 @@ def facts_hash(facts: str) -> str:
 
 
 def tokens(text: str) -> set[str]:
-    words = [w for w in WORD.findall(text.lower()) if w not in STOP]
+    """A negation stays joined to the next word that counts: "no photos" is "no_photos", not "photos"."""
+    words, negation = [], ""
+    for w in WORD.findall(text.lower()):
+        if w in NEGATIONS:
+            negation = f"{w}_"
+        elif len(w) > 2 and w not in STOP:
+            words.append(negation + w)
+            negation = ""
     return set(words) | {f"{a} {b}" for a, b in pairwise(words)}
 
 

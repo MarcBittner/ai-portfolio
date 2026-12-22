@@ -23,7 +23,11 @@ class Dataset:
         t = self.types[ctype]
         rule = gate.APPROVE_ALL if t["approve_every_case"] else t["rule"]
         train_rate = (t["rule"]["train_approved"], t["rule"]["train_n"]) if "test_years" in self.map["split"] else None
-        return self.test.get(ctype, []), self.viewer(t), rule, self.map["target"], self.map["strict"], train_rate
+        return self.test.get(ctype, []), self.viewer(t), rule, self.map["target"], self.map["strict"], train_rate, self.labelled(t)
+
+    def labelled(self, t: dict) -> dict:
+        """The questions every case of this type is already answered on: key -> question."""
+        return {c["key"]: c["question"] for c in t["criteria"]} if t["kind"] == "model" else {}
 
     def public_map(self) -> dict:
         drop = ("covered_ids", "errors", "criteria", "rule")

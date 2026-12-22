@@ -10,7 +10,9 @@ The key is optional. Without it "ask the expert" uses stored answers.
 ## Command line
 `leeway ingest|learn|build|gate|report|serve|mcp -c adapters/dmhc.yaml`
 
-`leeway gate --baseline rules.lock` exits 1 when a green kind falls under the target.
+`leeway gate --baseline rules.lock` exits 1 when a kind approved without a person (by an AI rule, or with no AI needed) changes verdict or falls under the target.
+
+`check_case` sends a case to a person when an answer is missing, unknown or misspelled, or a key it does not know is sent.
 
 ## Settings
 | Variable | Default |

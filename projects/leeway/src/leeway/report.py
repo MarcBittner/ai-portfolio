@@ -5,19 +5,21 @@ from pathlib import Path
 
 import yaml
 
-WORD = {"run_alone": "Run alone (approve only)", "suggest": "Suggest to a person", "do_not": "Do not automate", "no_data": "Not enough data"}
+NO_AI = "Approve without review: no AI needed"
+WORD = {"run_alone": "Run alone (approve only)", "no_ai": NO_AI, "suggest": "Suggest to a person", "do_not": "Do not automate", "no_data": "Not enough data"}
 
 
 def rules_yaml(mapping: dict) -> str:
-    out = [{"case_type": t["type"], "verdict": t["verdict"], "only_automatic_action": "approve",
+    out = [{"case_type": t["type"], "verdict": t["verdict"], "in_words": WORD[t["verdict"]], "only_automatic_action": "approve",
             "approve_when_any_of": [[]] if t["approve_every_case"] else t["rule_text"],
             "later_cases_covered": t["covered"], "errors": len(t["errors"]), "floor": round(t["floor"], 3)}
-           for t in mapping["types"] if t["verdict"] in ("run_alone", "suggest")]
+           for t in mapping["types"] if t["verdict"] in ("run_alone", "no_ai", "suggest")]
     return yaml.safe_dump({"dataset": mapping.get("name"), "target_floor": mapping["target"], "never": "deny", "rules": out}, sort_keys=False, width=110, allow_unicode=True)
 
 
 def lock(mapping: dict) -> dict:
-    return {t["type"]: {"floor": round(t["floor"], 4), "covered": t["covered"]} for t in mapping["types"] if t["verdict"] == "run_alone"}
+    return {t["type"]: {"verdict": t["verdict"], "floor": round(t["floor"], 4), "covered": t["covered"]}
+            for t in mapping["types"] if t["verdict"] in ("run_alone", "no_ai")}
 
 
 def evalset(mapping: dict) -> str:
@@ -31,13 +33,20 @@ def evalset(mapping: dict) -> str:
 
 
 def runbook(mapping: dict) -> str:
-    alone = [t for t in mapping["types"] if t["verdict"] == "run_alone"]
-    scope = "".join(f"- {t['type']}: floor {t['floor']:.3f} on {t['covered']} later cases, {len(t['errors'])} errors.\n" for t in alone) or \
-        "- Nothing. No case type has earned it. Every case goes to a person.\n"
+    def lines(verdict: str, none: str) -> str:
+        rows = [t for t in mapping["types"] if t["verdict"] == verdict]
+        return "".join(f"- {t.get('label', t['type'])}: floor {t['floor']:.3f} on {t['covered']} later cases, {len(t['errors'])} errors.\n" for t in rows) or none
+
+    alone = lines("run_alone", "- Nothing. No case type has earned it.\n")
+    no_ai = lines("no_ai", "- None.\n")
     return f"""# Runbook: {mapping.get('name', 'uploaded export')}
 
-## What may run alone
-{scope}
+## What an AI has earned the right to approve alone
+{alone}
+## Approve without review: no AI needed
+{no_ai}
+Experts approve these so often that a second look adds little. That is a business decision about review, not a model result.
+
 The only automatic action is approve. Everything else goes to a person.
 
 ## Owners (fill in before go-live)
@@ -47,7 +56,7 @@ The only automatic action is approve. Everything else goes to a person.
 
 ## Each week
 - A person reviews a random sample of at least 30 automatic approvals against the reason they would have written.
-- Run `leeway gate --baseline rules.lock`. Exit code 1 means a green type fell below {mapping['target']:.2f}: switch that type to suggest.
+- Run `leeway gate --baseline rules.lock`. Exit code 1 means a type approved without a person changed verdict or fell below {mapping['target']:.2f}: send that type to a person.
 
 ## Stop at once when
 - Two reviewed approvals in one week should have been refused.
@@ -63,13 +72,13 @@ def page(mapping: dict) -> str:
     e = html.escape
     c = mapping["counts"]
     rows = "".join(
-        f"<tr><td>{e(t['type'])}</td><td>{WORD[t['verdict']]}</td><td>{t['covered']}</td><td>{len(t['errors'])}</td><td>{t['floor']:.3f}</td><td>{e(t['why'])}</td></tr>"
+        f"<tr><td>{e(t.get('label', t['type']))}</td><td>{WORD[t['verdict']]}</td><td>{t['covered']}</td><td>{len(t['errors'])}</td><td>{t['floor']:.3f}</td><td>{e(t['why'])}</td></tr>"
         for t in mapping["types"] if t["later_cases"] >= 30)
     return f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Autonomy map: {e(mapping.get('name', 'export'))}</title>
 <style>body{{font:15px/1.5 system-ui;max-width:900px;margin:32px auto;padding:0 16px;color:#1b1d1c}}table{{border-collapse:collapse;width:100%}}
 td,th{{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}}div.t{{overflow-x:auto}}</style>
 <h1>How much may run alone</h1>
-<p><b>{c['run_alone']}</b> case types may run alone (approve only). <b>{c['suggest']}</b> may suggest to a person. <b>{c['do_not']}</b> should not be automated.
+<p><b>{c['run_alone']}</b> case types have earned an AI the right to run alone. <b>{c['no_ai']}</b> can be approved without review: no AI needed. <b>{c['suggest']}</b> may suggest to a person. <b>{c['do_not']}</b> should not be automated.
 <b>{c['no_data']}</b> have too little data. Target floor {mapping['target']:.2f}, tested on {mapping['later_cases']:,} later cases.</p>
 <p>{e(mapping.get('about') or '')}</p>
 <h2>Types with at least 30 later cases</h2>

@@ -28,5 +28,5 @@ Files to read go in `files` with a checksum, or place them in the raw directory 
 6. Check 50 labels with the expert. Publish the agreement.
 7. Ask the expert about look-alike cases decided differently.
 8. Shadow run: the rule marks new cases, people still decide every one.
-9. Compare on the fresh cases. Only then let a green kind run alone, with weekly sampling.
+9. Compare on the fresh cases. Only then let a kind run alone, with weekly sampling. A kind marked "approve without review: no AI needed" is a separate choice for the business owner: it is a change to review policy, not a model going live.
 10. Hand over `rules.lock`, the gate command for their pipeline and the runbook.

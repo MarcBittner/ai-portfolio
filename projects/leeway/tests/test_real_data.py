@@ -25,7 +25,11 @@ def test_verdicts_match_what_is_published(built):
     m = json.loads((out / "map.json").read_text())
     by = {t["type"]: t for t in m["types"]}
     assert m["later_cases"] == 3268 and m["ingest"]["rows_read"] == 42749
-    assert [t["type"] for t in m["types"] if t["verdict"] == "run_alone"] == ["Pain Management / Viscosupp Injection"]
+    assert [t["type"] for t in m["types"] if t["verdict"] == "run_alone"] == []
+    assert [t["type"] for t in m["types"] if t["verdict"] == "no_ai"] == ["Pain Management / Viscosupp Injection"]
+    visc, weight = by["Pain Management / Viscosupp Injection"], by["Pharmacy / Weight Control"]
+    assert (visc["right"], visc["covered"], round(visc["floor"], 3)) == (94, 95, 0.943)
+    assert (weight["right"], weight["covered"], round(weight["floor"], 3), weight["left_out"]) == (168, 172, 0.942, {"n": 94, "approved": 88})
     assert by["Pharmacy / Weight Control"]["verdict"] == "suggest"
     assert by["Pharmacy / Weight Control"]["approve_every"]["floor"] < 0.90
 

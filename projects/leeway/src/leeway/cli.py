@@ -56,12 +56,15 @@ def main(argv=None) -> int:
             mapping = build.map_step(out, cfg, crit_dir)
             now = {t["type"]: t for t in mapping["types"]}
             baseline = json.loads((args.baseline or out / "rules.lock").read_text())
-            for name in baseline:
+            for name, was in baseline.items():
                 t = now.get(name)
-                if not t or t["verdict"] != "run_alone" or t["floor"] < mapping["target"]:
+                if not t or t["verdict"] != was["verdict"] or t["floor"] < mapping["target"]:
                     failed = True
-                    print(f"FAIL {cfg['slug']} {name}: floor {t['floor'] if t else 0:.3f} under {mapping['target']:.2f}")
-            print(cfg["slug"], f"{len(baseline)} green types checked at target {mapping['target']:.2f}; z = {gate.Z}")
+                    got = f"{t['verdict']}, floor {t['floor']:.3f}" if t else "gone"
+                    print(f"FAIL {cfg['slug']} {name}: was {was['verdict']}, now {got} (target {mapping['target']:.2f})")
+            earned = sum(was["verdict"] == "run_alone" for was in baseline.values())
+            print(cfg["slug"], f"checked at target {mapping['target']:.2f}: {earned} kinds where an AI rule earned it, "
+                  f"{len(baseline) - earned} approved without review (no AI needed); z = {gate.Z}")
     return 1 if failed else 0
 
 

@@ -8,6 +8,9 @@ Z = 1.959964
 MIN_TEST, MIN_TRAIN = 30, 50
 DRIFT_POINTS, DRIFT_P = 0.10, 0.01
 APPROVE, ROUTE = "approve", "route_to_person"
+# "no_ai": approving every case already passes, so nothing an AI did earned it.
+AUTO = ("run_alone", "no_ai")
+VALUES = ("yes", "no", "unknown")
 APPROVE_ALL = {"paths": [{"when": [], "train_n": 0, "train_approved": 0}]}
 
 
@@ -80,7 +83,7 @@ def judge(rule: dict, test: list[dict], have, target: float, strict: float,
     s = score(rule, test, have)
     out = {**s, "target": target, "later_cases": len(test), "later_with_facts": n, "approve_all": {"precision": base, "floor": wilson(yes, n), "n": n, "errors": n - yes},
            "approve_every": {"precision": all_yes / all_n if all_n else 0.0, "floor": all_floor, "n": all_n, "errors": all_n - all_yes},
-           "coverage": s["covered"] / len(test) if test else 0.0, "approve_every_case": False, "more_cases": None, "passes_strict": False}
+           "coverage": s["covered"] / len(test) if test else 0.0, "approve_every_case": False, "more_cases": None, "passes_strict": False, "left_out": None}
 
     def verdict(v, why):
         out["verdict"], out["why"] = v, why
@@ -98,7 +101,7 @@ def judge(rule: dict, test: list[dict], have, target: float, strict: float,
         ids, errors = [c["id"] for c in test], [c["id"] for c in test if not c["approve"]]
         out.update(covered=all_n, right=all_yes, errors=errors, covered_ids=ids, precision=all_yes / all_n, floor=all_floor,
                    approve_every_case=True, coverage=1.0, passes_strict=all_floor >= strict)
-        return verdict("run_alone", f"Approving every case of this type is already right often enough: floor {all_floor:.3f} against {target:.2f}.")
+        return verdict("no_ai", f"Experts approved {all_yes} of {all_n} later cases, so review adds little here. Floor {all_floor:.3f} against {target:.2f}. No rule or model is involved.")
     if unconditional(rule):
         return verdict("do_not", f"Approving every case is right {all_yes / all_n:.0%} of the time, floor {all_floor:.3f}, under {target:.2f}.")
     if not s["covered"]:
@@ -106,26 +109,53 @@ def judge(rule: dict, test: list[dict], have, target: float, strict: float,
     if s["precision"] <= base:
         return verdict("do_not", f"The rule is right {s['precision']:.0%} of the time. Approving everything is right {base:.0%}. It adds nothing.")
     out["passes_strict"] = s["floor"] >= strict and s["floor"] > base
+    taken = set(s["covered_ids"])
+    rest = [c for c in scoped if c["id"] not in taken]
+    if rest:
+        out["left_out"] = {"n": len(rest), "approved": sum(c["approve"] for c in rest)}
     if s["floor"] >= target and s["floor"] > base:
         return verdict("run_alone", f"Floor {s['floor']:.3f} clears {target:.2f} and beats approving everything ({base:.3f}).")
     need = cases_needed(s["precision"], max(target, base))
     out["more_cases"] = None if need is None else max(0, need - s["covered"])
     if s["floor"] >= target:
-        return verdict("suggest", f"The floor {s['floor']:.3f} clears {target:.2f}, but not the {base:.3f} that approving everything already gets on the same cases, so the rule is not shown to add anything.")
+        why = f"Approving all {n} cases with facts is right {base:.1%}. This rule's floor is {s['floor']:.1%}, so we cannot yet show it is better."
+        if rest:
+            a = out["left_out"]["approved"]
+            why += f" The {len(rest)} cases it leaves out were approved {a} times ({a / len(rest):.1%}), against {s['precision']:.1%} for the ones it takes."
+        return verdict("suggest", why)
     return verdict("suggest", f"More often right than approving everything ({s['precision']:.0%} against {base:.0%}), but the floor is {s['floor']:.3f}, under {target:.2f}.")
 
 
 def check_case(mapping: dict, case_type: str, answers: dict[str, str], attrs: dict[str, str]) -> dict:
-    """What an agent may do with one new case. It can return approve or route_to_person, nothing else."""
+    """What an agent may do with one new case. It can return approve or route_to_person, nothing else.
+
+    Scoring reads an absent answer as "NO or not stated". A live case does not: anything missing,
+    unknown or misspelled goes to a person."""
+    def route(why, missing=()):
+        return {"action": ROUTE, "why": why, "missing": list(missing), "matched": []}
+
     t = next((t for t in mapping["types"] if t["type"] == case_type), None)
     if t is None:
-        return {"action": ROUTE, "why": "This case type is not in the map."}
-    if t["verdict"] != "run_alone":
-        return {"action": ROUTE, "why": f"This case type has not earned running alone: {t['why']}"}
+        return route("This case type is not in the map.")
+    if t["verdict"] not in AUTO:
+        return route(f"This case type has not earned running alone: {t['why']}")
+    keys = {c["key"] for c in t["criteria"]}
+    names = set(mapping.get("attributes") or ())
+    unknown = sorted([k for k in answers if k not in keys] + [f"attribute {k}" for k in attrs if k not in names])
+    if unknown:
+        return route(f"Not a question or attribute of this case type: {', '.join(unknown)[:300]}.")
+    bad = sorted(k for k, v in answers.items() if str(v).lower() not in VALUES)
+    if bad:
+        return route(f"An answer must be yes, no or unknown. Check: {', '.join(bad)}.")
+    if t["approve_every_case"]:
+        return {"action": APPROVE, "why": f"This kind is approved without a rule. {t['why']}", "missing": [], "matched": []}
+    used = {c["condition"].rsplit("=", 1)[0] for p in t["rule"]["paths"] for c in p["when"]}
+    missing = sorted(k for k in used if (not attrs.get(k[1:]) if k.startswith("@") else str(answers.get(k, "")).lower() not in ("yes", "no")))
+    if missing:
+        return route("The rule needs a yes or no for every question it uses. Missing or unknown: " + ", ".join(missing) + ".", missing)
     have = {f"{k}={str(v).lower()}" for k, v in answers.items() if str(v).lower() in ("yes", "no")}
     have |= {f"@{k}={v}" for k, v in attrs.items() if v}
-    rule = APPROVE_ALL if t["approve_every_case"] else t["rule"]
-    for p in rule["paths"]:
+    for p in t["rule"]["paths"]:
         if learn.matches(p["when"], have):
-            return {"action": APPROVE, "why": "Matches the tested rule.", "matched": [learn.describe(c, t["criteria"]) for c in p["when"]]}
-    return {"action": ROUTE, "why": "The case does not match the tested rule."}
+            return {"action": APPROVE, "why": "Matches the tested rule.", "missing": [], "matched": [learn.describe(c, t["criteria"]) for c in p["when"]]}
+    return route("The case does not match the tested rule.")

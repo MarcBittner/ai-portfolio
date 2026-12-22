@@ -115,5 +115,5 @@ def test_gate_command_fails_when_a_green_kind_drops(artifacts, tmp_path):
     (out / "ingest.json").write_text("{}")
     rules = build.learn_step(out, cfg, tmp_path)
     (out / "rules.json").write_text(json.dumps(rules))
-    (out / "rules.lock").write_text(json.dumps({"clean": {"floor": 0.98}}))
+    (out / "rules.lock").write_text(json.dumps({"clean": {"verdict": "run_alone", "floor": 0.98}}))
     assert cli.main(["gate", "-c", str(build.ROOT / "adapters" / "dmhc.yaml"), "--out", str(tmp_path)]) == 1

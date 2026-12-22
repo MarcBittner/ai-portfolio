@@ -6,7 +6,7 @@ from collections import OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
+from fastapi import FastAPI, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.transport_security import TransportSecuritySettings
@@ -134,10 +134,10 @@ def create_app(artifacts: Path = ARTIFACTS) -> FastAPI:
         known = {f"{c['key']}={v}" for c in t["criteria"] for v in ("yes", "no")}
         if any(c.condition not in known and not c.condition.startswith("@") for p in body.paths for c in p):
             raise HTTPException(422, "unknown condition")
-        test, have, _, target, strict, train_rate = d.context(body.type)
+        test, have, _, target, strict, train_rate, _ = d.context(body.type)
         rule = {"paths": [{"when": [c.model_dump() for c in p]} for p in body.paths]}
         r = gate.judge(rule, test, have, target, strict, train_rate, offer_every=False)
-        return {**{k: r[k] for k in ("covered", "right", "precision", "floor", "verdict", "why", "later_cases", "approve_all", "approve_every", "more_cases")},
+        return {**{k: r[k] for k in ("covered", "right", "precision", "floor", "verdict", "why", "later_cases", "approve_all", "approve_every", "more_cases", "left_out")},
                 "errors": len(r["errors"]), "error_cases": [excerpt(d.cases[i]) for i in r["errors"][:8]],
                 "rule_text": [[learn.describe(c.model_dump(), t["criteria"]) for c in p] for p in body.paths]}
 
@@ -151,7 +151,9 @@ def create_app(artifacts: Path = ARTIFACTS) -> FastAPI:
         s = session(request, response)
         p = found[body.pair]
         prompt = (f"Case type: {body.type}\n\nApproved case:\n{d.cases[p['approved']]['facts'][:1500]}\n\n"
-                  f"Denied case:\n{d.cases[p['denied']]['facts'][:1500]}\n\nThe expert's explanation of the difference:\n<<<{body.answer}>>>")
+                  f"Denied case:\n{d.cases[p['denied']]['facts'][:1500]}\n\n"
+                  "Questions already answered for every case:\n" + ("".join(f"- {k}: {q}\n" for k, q in d.labelled(d.types[body.type]).items()) or "(none)\n") +
+                  f"\nThe expert's explanation of the difference:\n<<<{body.answer}>>>")
         thread = f"{s['id']}:{secrets.token_hex(6)}"
         try:
             out = loop.start(thread, {"dataset": slug, "type": body.type, "answer": body.answer, "prompt": prompt, "visitor": visitor(request)})
@@ -195,20 +197,41 @@ def create_app(artifacts: Path = ARTIFACTS) -> FastAPI:
         kept = stored.get(f"{slug}|{type}")
         return {"answer": kept["answer"], "date": kept["date"]} if kept else {}
 
-    @app.post("/api/upload")
-    async def own_file(file: UploadFile, target: float = 0.90):
+    async def read_upload(file: UploadFile, choices: str) -> tuple[bytes, dict | None]:
+        data = await file.read(upload.MAX_BYTES + 1)
+        if not choices:
+            return data, None
+        try:
+            picked = json.loads(choices[:20000])
+            if not isinstance(picked, dict):
+                raise ValueError
+        except ValueError as ex:
+            raise HTTPException(422, "The choices sent with the file could not be read.") from ex
+        return data, picked
+
+    async def scored(call, *args):
         from starlette.concurrency import run_in_threadpool
 
-        data = await file.read(upload.MAX_BYTES + 1)
         if not upload_slot.acquire(blocking=False):
             raise HTTPException(429, "Two files are being scored. Try again in a few seconds.")
         try:
-            result = await run_in_threadpool(upload.analyse, data, min(max(target, 0.5), 0.999))
+            return await run_in_threadpool(call, *args)
         except upload.BadFile as ex:
             raise HTTPException(422, str(ex)) from ex
         finally:
             upload_slot.release()
+
+    @app.post("/api/upload/preview")
+    async def preview_file(file: UploadFile, choices: str = Form("")):
+        data, picked = await read_upload(file, choices)
+        return await scored(upload.preview, data, picked)
+
+    @app.post("/api/upload")
+    async def own_file(file: UploadFile, target: float = 0.90, choices: str = Form("")):
+        data, picked = await read_upload(file, choices)
+        result = await scored(upload.analyse, data, min(max(target, 0.5), 0.999), picked)
         m = result["map"]
+        m.pop("attributes", None)
         m["types"] = [{**{k: v for k, v in t.items() if k not in ("covered_ids", "errors", "criteria", "rule")}, "errors": len(t["errors"])} for t in m["types"][:60]]
         return result
 

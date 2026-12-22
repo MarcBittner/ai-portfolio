@@ -7,7 +7,7 @@ type Answer = {
   thread: string;
   proposal: Proposal;
   source: { live: boolean; model: string; date?: string; reason?: string; expert_answer?: string; input_tokens?: number; output_tokens?: number };
-  replay: { before: Score; after: Score; flip_count: number; flips: { id: string; from: string; to: string; expert_approved: boolean; facts: string }[] };
+  replay: { before: Score; after: Score; matched_by: "labels" | "phrases"; label_question: string | null; label_answer: string; halves_coverage: boolean; lost_right: number; avoided_wrong: number; flip_count: number; flips: { id: string; from: string; to: string; expert_approved: boolean; facts: string }[] };
 };
 
 const EFFECT = { require: "Approve alone only when the answer is yes", exclude: "Never approve alone when the answer is yes", also_allow: "May also approve alone when the answer is yes" };
@@ -81,9 +81,15 @@ export default function Ask({ slug, t }: { slug: string; t: TypeData }) {
               ? `Live answer from ${out.source.model} (${num(out.source.input_tokens ?? 0)} tokens in, ${num(out.source.output_tokens ?? 0)} out).`
               : `Stored answer from ${out.source.date}, not live: ${out.source.reason}. It was given to this explanation: “${out.source.expert_answer}”`}
           </p>
-          <h3>{out.proposal.question}</h3>
-          <p>{EFFECT[out.proposal.effect]}. {out.proposal.note}</p>
-          <p className="muted">Counted as yes when the facts contain any of: {out.proposal.phrases.map((x) => `“${x}”`).join(", ")}. This replay matches phrases; a real rollout would have each case read and labelled first.</p>
+          <h3>{out.replay.label_question ?? out.proposal.question}</h3>
+          <p>
+            {EFFECT[out.proposal.effect].replace("is yes", `is ${out.replay.matched_by === "labels" ? out.replay.label_answer : "yes"}`)}. {out.proposal.note}
+          </p>
+          <p className="muted">
+            {out.replay.matched_by === "labels"
+              ? "Every later case is already answered on this question, so the replay uses those answers."
+              : `No answered question fits, so this replay matches phrases, which is rough: ${out.proposal.phrases.map((x) => `“${x}”`).join(", ")}. A rollout would have each case read and labelled first.`}
+          </p>
           <div className="scroll">
             <table className="narrow">
               <thead>
@@ -111,6 +117,11 @@ export default function Ask({ slug, t }: { slug: string; t: TypeData }) {
               </tbody>
             </table>
           </div>
+          {out.replay.halves_coverage && (
+            <p className="warn">
+              This condition throws away {num(out.replay.lost_right)} approvals to avoid {num(out.replay.avoided_wrong)} {out.replay.avoided_wrong === 1 ? "error" : "errors"}.
+            </p>
+          )}
           <details>
             <summary>{num(out.replay.flip_count)} cases change side</summary>
             <ul className="cases">
@@ -134,8 +145,8 @@ export default function Ask({ slug, t }: { slug: string; t: TypeData }) {
           ) : (
             <div className="actions">
               <span>The run is paused until you decide.</span>
-              <button className="primary" onClick={() => decide(true)}>Accept the condition</button>
-              <button onClick={() => decide(false)}>Reject</button>
+              <button className={out.replay.halves_coverage ? "" : "primary"} onClick={() => decide(true)}>Accept the condition</button>
+              <button className={out.replay.halves_coverage ? "primary" : ""} onClick={() => decide(false)}>Reject</button>
             </div>
           )}
         </div>

@@ -29,3 +29,28 @@ model_types:
   - Pharmacy / Hormones
   - Diag Imag & Screen / MRI
   - Diag Imag & Screen / Genetic/Genomic Test
+labels:
+  "Pain Management / Viscosupp Injection": Knee lubricant injections (viscosupplement)
+  "Pharmacy / Weight Control": Weight-loss drugs
+  "Pharmacy / Biologics": Biologic drugs
+  "Pharmacy / Diabetic Medication": Diabetes drugs
+  "Pharmacy / Hormones": Hormone drugs
+  "Mental Health / RTC": Residential mental health treatment
+  "Diag Imag & Screen / MRI": MRI scans
+  "Diag Imag & Screen / CT Scan": CT scans
+  "Diag Imag & Screen / Genetic/Genomic Test": Genetic tests
+  "Diag Imag & Screen / Lab Work": Lab tests
+  "Ear-Nose-Thro Proc / Sinus Surgery": Sinus surgery
+  "Pharmacy / Glucagon-Like Peptide-1 (GLP)": GLP-1 drugs
+  "Pain Management / Other": Pain management, other
+  "Cancer Care / Cancer Rx": Cancer drugs
+  "Pharmacy / Digestion/GI Rx": Stomach and gut drugs
+  "DME / Other": Medical equipment, other
+  "Pharmacy / Migraine Rx": Migraine drugs
+  "Pharmacy / Anti-inflammatories": Anti-inflammatory drugs
+  "Pharmacy / IVIG Therapy": Immune globulin therapy (IVIG)
+  "Pain Management / Nerve Block": Nerve block injections
+  "Pharmacy / Other": Other drugs
+  "DME / Glucose Monitor": Glucose monitors
+  "Pharmacy / Botox Injection": Botox injections
+  "Pharmacy / Skin Treatment": Skin treatments

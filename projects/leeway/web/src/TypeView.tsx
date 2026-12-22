@@ -1,17 +1,25 @@
 import { useState } from "react";
 import { post } from "./api";
 import Ask from "./Ask";
-import { type Case, dec, num, pct, type Score, type TypeData, VERDICT } from "./model";
+import { type Case, dec, label, num, pct, type Score, type TypeData, VERDICT } from "./model";
 import { Badge, Cases, Stat, useData, Wait } from "./parts";
 
 type Tried = Score & { errors: number; later_cases: number; error_cases: Case[]; rule_text: string[][] };
 
 function RuleText({ t }: { t: TypeData }) {
-  if (t.approve_every_case) return <p className="rule">Approve every case of this kind. No condition is needed.</p>;
+  if (t.approve_every_case)
+    return (
+      <p className="rule">
+        Approve without review: no AI needed. Experts approved {num(t.right)} of {num(t.covered)} later cases, so there is no condition to check and nothing a model adds.
+      </p>
+    );
   if (!t.rule_text.length) return <p className="rule">No rule. No group of earlier cases was approved at least 90 % of the time.</p>;
   return (
     <div className="rule">
-      <p>Approve alone when any one of these holds. Everything else goes to a person.</p>
+      <p>
+        {t.verdict === "run_alone" ? "Approve alone when any one of these holds." : "Not earned, so every case still goes to a person. The rule would approve a case when any one of these holds."} A live case with a
+        question left unanswered always goes to a person.
+      </p>
       <ol>
         {t.rule_text.map((path, i) => (
           <li key={i}>
@@ -72,9 +80,9 @@ function TryRule({ slug, t }: { slug: string; t: TypeData }) {
       )}
       {error && <p className="error">{error}</p>}
       {out && (
-        <div className={`gate ${out.r.verdict === "run_alone" ? "pass" : "block"}`} role="status">
+        <div className={`gate ${out.r.verdict === "run_alone" ? "pass" : out.r.verdict === "no_ai" ? "neutral" : "block"}`} role="status">
           <h3>
-            {out.label}: {out.r.verdict === "run_alone" ? "passes the gate" : "blocked by the gate"}
+            {out.label}: {out.r.verdict === "run_alone" ? "passes the gate" : out.r.verdict === "no_ai" ? "passes, and needs no AI" : "blocked by the gate"}
           </h3>
           <p>
             It would have approved {num(out.r.covered)} later cases and been wrong on {num(out.r.errors)}. Right {pct(out.r.precision, 1)} of the time, floor {dec(out.r.floor)}. {out.r.why}
@@ -105,13 +113,14 @@ export default function TypeView({ slug, name, back }: { slug: string; name: str
         </button>
       </p>
       <section className="hero" data-tour="verdict">
-        <h1>{t.type}</h1>
+        <h1>{label(t)}</h1>
+        {t.label && t.label !== t.type && <p className="sub">Category in the data: {t.type}</p>}
         <p>
           <Badge v={t.verdict} />
         </p>
         <p className="lead">{t.why}</p>
         <div className="stats">
-          <Stat label="Later cases the rule would approve" value={num(t.covered)} note={`of ${num(t.later_cases)} (${pct(t.coverage)})`} />
+          <Stat label={t.approve_every_case ? "Later cases approved without review" : "Later cases the rule would approve"} value={num(t.covered)} note={`of ${num(t.later_cases)} (${pct(t.coverage)})`} />
           <Stat label="Of those, the expert denied" value={num(t.errors)} note={t.covered ? `${pct(t.precision, 1)} right` : "nothing approved"} />
           <Stat label="Floor" value={t.covered ? dec(t.floor) : "n/a"} note={t.covered ? (t.passes_strict ? "also passes 0.95" : "does not pass 0.95") : undefined} />
           <Stat label="Floor, allowing for many kinds tested" value={t.covered && t.floor_many !== undefined ? dec(t.floor_many) : "n/a"} note="Bonferroni correction" />
@@ -121,8 +130,13 @@ export default function TypeView({ slug, name, back }: { slug: string; name: str
       <section className="panel" data-tour="rule">
         <h2>The rule</h2>
         <RuleText t={t} />
+        {t.verdict === "suggest" && t.more_cases !== null && t.more_cases > 0 && t.more_cases <= 1000 && (
+          <p>
+            <strong>Cost of proof:</strong> at this error rate, about {num(t.more_cases)} more reviewed cases would settle it.
+          </p>
+        )}
         <p className="muted">
-          {t.kind === "model" ? "Questions written by a model from earlier reviews only, then tested on later ones." : "Built from words in the earlier facts and from case attributes. No model."}
+          {t.approve_every_case ? "" : t.kind === "model" ? "Questions written by a model from earlier reviews only, then tested on later ones." : "Built from words in the earlier facts and from case attributes. No model."}
           {t.keyword_comparison && ` A rule from keywords alone, for comparison: approves ${num(t.keyword_comparison.covered)}, floor ${t.keyword_comparison.covered ? dec(t.keyword_comparison.floor) : "n/a"}, ${VERDICT[t.keyword_comparison.verdict].word.toLowerCase()}.`}
         </p>
         <h3>Every case it got wrong</h3>

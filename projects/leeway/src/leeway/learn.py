@@ -71,7 +71,7 @@ def describe(condition: dict, crit: list[dict]) -> str:
     by_key = {c["key"]: c for c in crit}
     c = by_key.get(name, {})
     if "term" in c:
-        return f"the facts {'mention' if (value == 'yes') == condition['holds'] else 'do not mention'} \"{c['term']}\""
+        return f"the facts {'mention' if (value == 'yes') == condition['holds'] else 'do not mention'} \"{c['term'].replace('_', ' ')}\""
     q = c.get("question", name)
     other = {"yes": "NO", "no": "YES"}.get(value, "")
     return f"{q} {value.upper()}" if condition["holds"] else f"{q} {other} or not stated"

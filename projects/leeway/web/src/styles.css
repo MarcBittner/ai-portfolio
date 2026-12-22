@@ -69,8 +69,10 @@ svg text.strong { fill: var(--ink); font-weight: 600; }
 .target { stroke: var(--ink); stroke-width: 1.5; }
 .strict { stroke: var(--ink); stroke-dasharray: 3 3; }
 rect.base { fill: #6b7a75; }
-circle.dot.run_alone, i.dot { fill: var(--go); background: var(--go); }
-circle.dot.suggest { fill: #c48600; }
+circle.dot.run_alone, i.dot.run_alone { fill: var(--go); background: var(--go); }
+circle.dot.no_ai { fill: #fff; stroke: #1f5a86; stroke-width: 3; }
+i.ring { border: 3px solid #1f5a86; box-sizing: border-box; }
+circle.dot.suggest, i.dot.suggest { fill: #c48600; background: #c48600; }
 circle.dot.do_not { fill: var(--stop); }
 circle.dot.no_data { fill: #8a96a0; }
 .hit { fill: transparent; }
@@ -124,4 +126,22 @@ summary { cursor: pointer; color: #0b5a8a; }
   .verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .bar { grid-template-columns: minmax(0, 1fr) 80px 44px; }
+}
+.badge.no_ai { background: #e2eef7; color: #1a4a70; white-space: normal; }
+.count.no_ai { background: #e2eef7; color: #1a4a70; }
+.gate.neutral { background: #e2eef7; }
+.headline { font-size: 21px; font-weight: 650; max-width: 48em; line-height: 1.35; }
+.warn { background: var(--stop-bg); color: var(--stop); font-weight: 600; padding: 8px 12px; border-radius: 6px; }
+.reply { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin: 8px 0; overflow-wrap: anywhere; }
+.reply p { margin: 2px 0; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px 16px; margin: 8px 0; }
+.fields label { display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; min-width: 0; }
+.fields select, .fields input, label.block input { max-width: 100%; min-width: 0; }
+.verdicts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 900px) { .verdicts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sub { font-size: 13px; color: var(--muted); }
+@media (min-width: 721px) { .collapse { display: none; } }
+@media (max-width: 720px) {
+  .tour.shut p, .tour.shut .muted { display: none; }
+  main.touring { padding-bottom: 260px; }
 }

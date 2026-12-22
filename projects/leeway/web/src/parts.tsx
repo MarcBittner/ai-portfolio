@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { api } from "./api";
-import { type Case, dec, pct, type Row, shortName, VERDICT, type Verdict } from "./model";
+import { type Case, dec, label, pct, type Row, VERDICT, type Verdict } from "./model";
 
 export function useData<T>(path: string | null): { data: T | null; error: string } {
   const [state, set] = useState<{ path: string | null; data: T | null; error: string }>({ path: null, data: null, error: "" });
@@ -58,7 +58,7 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
     return () => o.disconnect();
   }, [box]);
   const narrow = width < 560;
-  const left = narrow ? 8 : 210;
+  const left = narrow ? 8 : 250;
   const step = narrow ? 44 : 30;
   const top = 26;
   const inner = width - left - 16;
@@ -87,10 +87,10 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
           const y = top + i * step + (narrow ? 28 : 14);
           const floor = r.covered ? r.floor : null;
           return (
-            <g key={r.type} className="pick" tabIndex={0} role="button" aria-label={`${r.type}: ${VERDICT[r.verdict].word}`} onClick={() => onPick(r.type)} onKeyDown={(e) => e.key === "Enter" && onPick(r.type)}>
+            <g key={r.type} className="pick" tabIndex={0} role="button" aria-label={`${label(r)}: ${VERDICT[r.verdict].word}`} onClick={() => onPick(r.type)} onKeyDown={(e) => e.key === "Enter" && onPick(r.type)}>
               <rect x={0} y={y - (narrow ? 26 : 14)} width={width} height={step - 2} className="hit" />
               <text x={narrow ? 8 : left - 10} y={narrow ? y - 12 : y + 4} textAnchor={narrow ? "start" : "end"} className="name">
-                {shortName(r.type).slice(0, narrow ? 40 : 30)}
+                {label(r).length > (narrow ? 42 : 36) ? `${label(r).slice(0, narrow ? 41 : 35)}…` : label(r)}
               </text>
               <line x1={x(0.2)} x2={x(1)} y1={y} y2={y} className="lane" />
               <rect x={x(r.approve_all.precision) - 1.5} y={y - 8} width={3} height={16} className="base">
@@ -113,7 +113,8 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
         })}
       </svg>
       <p className="legend">
-        <span><i className="key dot run_alone" /> floor of the rule (colour = verdict)</span>
+        <span><i className="key dot suggest" /> floor of the rule (colour = verdict)</span>
+        {rows.some((r) => r.verdict === "no_ai") && <span><i className="key ring" /> no AI needed: the floor of approving every case</span>}
         <span><i className="key base" /> share right if everything is approved</span>
         <span>Axis starts at 20 %. Select a row to open it.</span>
       </p>

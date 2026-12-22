@@ -49,7 +49,7 @@ def test_approve_every_case_counts_cases_without_facts():
     good = [{"id": f"g{i}", "approve": True, "has_facts": True, "facts": "x", "attrs": {}} for i in range(100)]
     bad = [{"id": f"b{i}", "approve": False, "has_facts": False, "facts": "", "attrs": {}} for i in range(40)]
     r = gate.judge({"paths": []}, good + bad, lambda c: set(), 0.9, 0.95, None)
-    assert r["verdict"] != "run_alone" and r["approve_every"]["n"] == 140
+    assert r["verdict"] not in gate.AUTO and r["approve_every"]["n"] == 140
     loose = gate.judge(gate.APPROVE_ALL, good + bad, lambda c: set(), 0.9, 0.95, None)
     assert loose["verdict"] == "do_not" and loose["covered"] == 140 and len(loose["errors"]) == 40
 

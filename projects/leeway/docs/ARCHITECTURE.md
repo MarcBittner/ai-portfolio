@@ -5,7 +5,7 @@ export (CSV, parquet) -> adapter.yaml -> ingest (DuckDB) -> train.jsonl | test.j
 train -> questions + rules (depth-3 tree)        no test rows in reach
 test  -> gate (Wilson floor, baseline, drift)  -> map.json -> page, files, MCP
 pairs: near-identical cases decided differently (LlamaIndex + bge-small on CPU)
-ask:   LangGraph: propose (one Claude call) -> replay -> pause for a person -> accept or reject
+ask:   LangGraph: propose (one Claude call: an answered question, or a new one) -> replay -> pause -> accept or reject
 ```
 
 ## Choices
@@ -15,6 +15,8 @@ ask:   LangGraph: propose (one Claude call) -> replay -> pause for a person -> a
 | Depth-3 tree, leaf approves only at 90 % on train | A person can read it and argue with it | A classifier with a score threshold: higher recall, no rule to sign off |
 | Questions and labels written once, committed | Scoring is free, repeatable and auditable; nothing on the page depends on a model being up | Labelling at request time |
 | Wilson lower bound against a target and against approving everything | An average hides small samples; a rule that adds nothing should not look like an achievement | Accuracy alone |
+| "Approve without review: no AI needed" is its own verdict | Passing on the approval share alone is not something an AI did | Counting it as "run alone" |
+| `check_case` needs every answer the rule uses | Absent is not the same as "no" for a live request | Reading absent as "not stated", as scoring does |
 | Approve is the only automatic action | A wrong approval costs money. A wrong denial costs care, and California reserves it for a licensed person | Two-sided automation |
 | Verdict cut by sentence, blunt on purpose | Losing a fact costs coverage; keeping a judgement leaks the answer | Cutting at the first verdict phrase, which keeps "the patient met criteria" |
 | Keyword rules for a visitor's file | No data leaves the server and no model cost | Model labelling of uploads |
