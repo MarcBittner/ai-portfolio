@@ -6,6 +6,8 @@ A retention desk for a weekly-box subscription. A customer who stops ordering is
 
 **Live:** https://subscriber-churn-survival-desk-demo.tanglement.dev · customers and outcomes are invented.
 
+![The desk: survival curve, lifecycle moves and the ten most at-risk subscribers](docs/screenshot.png)
+
 ## Try it (about three minutes)
 
 1. **Where customers are heading.** The top of the page shows how many of 8,000 launch-cohort subscribers are still active by week, and the week-to-week moves between engaged, drifting, lapsing and churned.
@@ -23,3 +25,9 @@ A retention desk for a weekly-box subscription. A customer who stops ordering is
 ## Technical details
 
 Python 3.11, FastAPI, numpy, scikit-learn; plain HTML/JS front end. `data.py` generates a seeded weekly panel (hidden churn reason, hidden offer effects, a randomized offer in week 8, a carrier-change scenario). `models.py`: discrete-time hazard model (logistic, person-week rows) for survival curves and Kaplan-Meier; a direct 4-week churn classifier; a lifecycle-state Markov chain (engaged / drifting / lapsing / churned) estimated from observed weekly transitions and projected with matrix powers; a reason classifier trained on exit reasons; a two-model (T-learner) uplift estimate with gradient boosting trained on the randomized offer; population stability index drift report. `service.py`: next-best-action policy (segments: persuadable, sure thing, lost cause, sleeping dog; an offer is sent only when uplift times margin beats its cost), the incrementality comparison, the registry and the retrain gate (Brier must improve with AUC not worse by more than 0.01). Models train at startup in about ten seconds. `GET /health`, `$PORT`. Tests: `pytest`.
+
+Run it locally:
+
+```sh
+docker build -t churndesk . && docker run --rm -p 8080:8080 churndesk
+```

@@ -36,7 +36,7 @@ const post=(u,b)=>j(u,{method:'POST',headers:{'content-type':'application/json'}
 function line(vals,w=420,h=150,label=''){const mx=Math.max(...vals,1e-9),n=vals.length-1;const pts=vals.map((v,i)=>`${30+i*(w-40)/n},${h-20-(v/mx)*(h-34)}`).join(' ');return `<svg viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="#1d3b2f" stroke-width="2.5" points="${pts}"/><text x="30" y="12" font-size="11" fill="#555">${label}</text><text x="30" y="${h-4}" font-size="10" fill="#777">week 0</text><text x="${w-40}" y="${h-4}" font-size="10" fill="#777">week ${n}</text></svg>`}
 (async()=>{let tries=0,o;while(tries++<90){const r=await fetch('/api/overview');if(r.ok){o=await r.json();break}await new Promise(r=>setTimeout(r,1000))}
 if(!o){$('mdl').textContent='The models did not finish training; reload.';return}
-$('km').innerHTML=`<b>Still subscribed, by week</b>${line(o.km,420,150,'Kaplan-Meier survival (median '+o.median_weeks+' weeks)')}`;
+$('km').innerHTML=`<b>Still subscribed, by week</b>${line(o.km,420,150,'Kaplan-Meier survival ('+(o.median_weeks===null?'more than half still subscribed at week 26':'half have left by week '+o.median_weeks)+')')}`;
 $('mx').innerHTML='<b>Week-to-week lifecycle moves</b><table><tr><th>from \\ to</th>'+o.states.map(s=>`<th>${s}</th>`).join('')+'</tr>'+o.matrix.map((r,i)=>`<tr><th>${o.states[i]}</th>${r.map(v=>`<td>${(v*100).toFixed(0)}%</td>`).join('')}</tr>`).join('')+'</table>';
 $('mdl').textContent=`Live model ${o.model.version}: AUC ${o.model.auc}, Brier ${o.model.brier}, predicted 4-week churn ${o.model.mean_predicted} vs actual ${o.model.mean_actual} on held-out customers.`})();
 const seg=s=>({'persuadable':'persuadable','sleeping dog':'sleeping','sure thing':'sure','lost cause':'lost'}[s]);
