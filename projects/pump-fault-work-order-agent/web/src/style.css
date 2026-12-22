@@ -1,0 +1,44 @@
+:root { --ink: #16232e; --mute: #5b6b78; --line: #d8e0e6; --accent: #0b6e8a; --hot: #b4321f; --ok: #1d7a46; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: #f3f6f8; }
+header { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 24px; background: #102a3a; color: #fff; }
+h1 { margin: 0; font-size: 22px; } header p { margin: 4px 0 0; color: #bcd2df; }
+h2 { font-size: 18px; margin: 0 0 8px; } h3 { font-size: 15px; margin: 12px 0 6px; } .card h3:first-child { margin-top: 0; }
+.controls { display: flex; gap: 10px; align-items: center; } .controls label { display: flex; gap: 6px; align-items: center; }
+nav { display: flex; gap: 4px; padding: 8px 24px; background: #fff; border-bottom: 1px solid var(--line); align-items: center; flex-wrap: wrap; }
+nav button { background: none; color: var(--ink); } nav button[aria-current="true"] { background: var(--accent); color: #fff; }
+nav span { margin-left: auto; color: var(--mute); font-size: 13px; }
+button, select, input { font: inherit; border-radius: 6px; padding: 6px 12px; }
+button { background: var(--accent); color: #fff; border: 1px solid transparent; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+button.quiet { background: #fff; color: var(--accent); border-color: var(--accent); }
+input, select { border: 1px solid var(--line); background: #fff; }
+main { padding: 16px 24px; } .page { max-width: 960px; }
+.split { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 18px; align-items: start; }
+.alarm, .card, figure { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.alarm { padding: 10px 12px; margin-bottom: 10px; } .alarm.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.alarm button { margin-top: 8px; } .hot, .error { color: var(--hot); }
+.error { padding: 0 24px; }
+.card { padding: 14px 16px; margin-bottom: 14px; }
+.verdict { border-left: 5px solid var(--hot); } .verdict.unsure { border-left-color: #b8860b; } .verdict p { margin: 0 0 6px; font-size: 16px; }
+small, figcaption span { color: var(--mute); }
+.charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+figure { margin: 0; padding: 8px 10px; } figure.moved { border-color: var(--hot); }
+figcaption span { display: block; font-variant-numeric: tabular-nums; }
+svg { width: 100%; height: 64px; } polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.moved polyline { stroke: var(--hot); } .limit { stroke: #999; stroke-dasharray: 4 3; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+summary { cursor: pointer; padding: 3px 0; } meter { width: 60px; }
+ul, ol { padding-left: 20px; margin: 6px 0; } .for { color: var(--ok); } .against { color: var(--hot); }
+.order label { display: block; } .order label input { width: 100%; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; } .row input { flex: 1; min-width: 140px; }
+.pill { font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.tiles span { display: block; color: var(--mute); } .tiles strong { font-size: 24px; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+textarea { width: 100%; height: 320px; font: 12px/1.4 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.empty { padding: 30px; color: var(--mute); }
+@media (max-width: 900px) { .split, .two { grid-template-columns: 1fr; } }
+header > div:first-child { flex: 1; min-width: 260px; } .controls { flex-wrap: wrap; } .controls select { max-width: 70vw; }
+.case, aside, .card { min-width: 0; } code { overflow-wrap: anywhere; } table { display: block; overflow-x: auto; }
+@media (max-width: 900px) { .split, .two { grid-template-columns: minmax(0, 1fr); } }

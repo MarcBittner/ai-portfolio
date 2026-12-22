@@ -1,0 +1,282 @@
+{
+ "id": "refinery-crude",
+ "name": "Example refinery, crude unit",
+ "shift": "Night shift",
+ "downtime_cost_per_hour": 18000,
+ "equipment": [
+  {
+   "tag": "P-101A",
+   "type": "pump",
+   "name": "Crude charge pump A",
+   "downtime_hours_if_failed": 14,
+   "repair_cost": 6500
+  },
+  {
+   "tag": "P-101B",
+   "type": "pump",
+   "name": "Crude charge pump B (standby)"
+  },
+  {
+   "tag": "S-101A",
+   "type": "strainer",
+   "name": "Suction strainer for P-101A"
+  },
+  {
+   "tag": "T-100",
+   "type": "tank",
+   "name": "Crude feed tank"
+  },
+  {
+   "tag": "M-101A",
+   "type": "motor",
+   "name": "Motor for P-101A"
+  },
+  {
+   "tag": "E-101",
+   "type": "exchanger",
+   "name": "Crude preheat exchanger"
+  },
+  {
+   "tag": "P-205B",
+   "type": "pump",
+   "name": "Reflux pump B",
+   "downtime_hours_if_failed": 10,
+   "repair_cost": 9200
+  },
+  {
+   "tag": "P-205A",
+   "type": "pump",
+   "name": "Reflux pump A (standby)"
+  },
+  {
+   "tag": "V-205",
+   "type": "vessel",
+   "name": "Overhead accumulator"
+  }
+ ],
+ "edges": [
+  [
+   "T-100",
+   "feeds",
+   "S-101A"
+  ],
+  [
+   "S-101A",
+   "feeds",
+   "P-101A"
+  ],
+  [
+   "M-101A",
+   "drives",
+   "P-101A"
+  ],
+  [
+   "P-101A",
+   "feeds",
+   "E-101"
+  ],
+  [
+   "P-101B",
+   "standby_for",
+   "P-101A"
+  ],
+  [
+   "V-205",
+   "feeds",
+   "P-205B"
+  ],
+  [
+   "P-205A",
+   "standby_for",
+   "P-205B"
+  ]
+ ],
+ "sensors": [
+  {
+   "tag": "VI-101A",
+   "asset": "P-101A",
+   "kind": "vibration",
+   "name": "Pump vibration",
+   "unit": "mm/s",
+   "base": 2.4,
+   "noise": 0.12,
+   "drift": 4.6,
+   "drift_hours": 60,
+   "high": 4.5
+  },
+  {
+   "tag": "PI-101A",
+   "asset": "P-101A",
+   "kind": "suction_pressure",
+   "name": "Suction pressure",
+   "unit": "bar",
+   "base": 2.1,
+   "noise": 0.04,
+   "drift": -0.85,
+   "drift_hours": 72,
+   "low": 1.4
+  },
+  {
+   "tag": "PDI-101A",
+   "asset": "S-101A",
+   "kind": "strainer_dp",
+   "name": "Strainer pressure drop",
+   "unit": "bar",
+   "base": 0.12,
+   "noise": 0.01,
+   "drift": 0.62,
+   "drift_hours": 84,
+   "high": 0.5
+  },
+  {
+   "tag": "TI-101A",
+   "asset": "P-101A",
+   "kind": "bearing_temp",
+   "name": "Bearing temperature",
+   "unit": "degC",
+   "base": 61,
+   "noise": 0.8,
+   "drift": 0,
+   "drift_hours": 0,
+   "high": 85
+  },
+  {
+   "tag": "II-101A",
+   "asset": "M-101A",
+   "kind": "motor_current",
+   "name": "Motor current",
+   "unit": "A",
+   "base": 142,
+   "noise": 1.5,
+   "drift": 0,
+   "drift_hours": 0,
+   "high": 165
+  },
+  {
+   "tag": "VI-205B",
+   "asset": "P-205B",
+   "kind": "vibration",
+   "name": "Pump vibration",
+   "unit": "mm/s",
+   "base": 2.0,
+   "noise": 0.1,
+   "drift": 3.1,
+   "drift_hours": 96,
+   "high": 4.5
+  },
+  {
+   "tag": "TI-205B",
+   "asset": "P-205B",
+   "kind": "bearing_temp",
+   "name": "Bearing temperature",
+   "unit": "degC",
+   "base": 58,
+   "noise": 0.7,
+   "drift": 27,
+   "drift_hours": 96,
+   "high": 82
+  },
+  {
+   "tag": "PI-205B",
+   "asset": "P-205B",
+   "kind": "suction_pressure",
+   "name": "Suction pressure",
+   "unit": "bar",
+   "base": 3.4,
+   "noise": 0.05,
+   "drift": 0,
+   "drift_hours": 0,
+   "low": 2.6
+  },
+  {
+   "tag": "II-205B",
+   "asset": "P-205B",
+   "kind": "motor_current",
+   "name": "Motor current",
+   "unit": "A",
+   "base": 88,
+   "noise": 1.0,
+   "drift": 0,
+   "drift_hours": 0,
+   "high": 102
+  }
+ ],
+ "alarms": [
+  {
+   "asset": "P-101A",
+   "sensor": "VI-101A",
+   "text": "Vibration high"
+  },
+  {
+   "asset": "P-205B",
+   "sensor": "TI-205B",
+   "text": "Bearing temperature high"
+  }
+ ],
+ "documents": [
+  {
+   "id": "WO-4471",
+   "kind": "work order",
+   "title": "Cleared suction strainer S-101A",
+   "date": "2026-03-02",
+   "assets": [
+    "S-101A",
+    "P-101A"
+   ],
+   "text": "Operator reported crackling noise at P-101A. Strainer basket half full of scale and wax. Cleaned basket, noise stopped. Same pattern seen after tank T-100 was drawn low."
+  },
+  {
+   "id": "OM-101",
+   "kind": "manual",
+   "title": "Centrifugal charge pump: cavitation and suction checks",
+   "date": "2024-01-15",
+   "assets": [
+    "P-101A",
+    "P-101B",
+    "S-101A"
+   ],
+   "text": "Cavitation shows as vibration and noise with falling suction pressure. Check strainer differential pressure first. Switch to the standby pump before opening the strainer. Isolate, depressure and drain before removing the basket."
+  },
+  {
+   "id": "RND-0618",
+   "kind": "operator round",
+   "title": "Night round, crude unit",
+   "date": "2026-12-20",
+   "assets": [
+    "P-101A"
+   ],
+   "text": "P-101A sounds like gravel now and then. Seal dry. T-100 level was low yesterday evening."
+  },
+  {
+   "id": "WO-3902",
+   "kind": "work order",
+   "title": "Replaced bearings on P-205B",
+   "date": "2025-04-11",
+   "assets": [
+    "P-205B"
+   ],
+   "text": "Outboard bearing failed. Vibration and bearing temperature rose together over several days before the trip."
+  },
+  {
+   "id": "OM-205",
+   "kind": "manual",
+   "title": "Reflux pump: bearing housing and lubrication",
+   "date": "2024-01-15",
+   "assets": [
+    "P-205B",
+    "P-205A"
+   ],
+   "text": "Rising bearing temperature with rising vibration points to bearing damage or lubrication loss. Check oil level and colour, take an oil sample, plan a bearing change. Start the standby pump and lock out before opening the housing."
+  },
+  {
+   "id": "LUB-77",
+   "kind": "lubrication log",
+   "title": "Oil change record, P-205B",
+   "date": "2026-07-19",
+   "assets": [
+    "P-205B"
+   ],
+   "text": "Last oil change 2026-07-19. Interval is 90 days, so the October change is missing from the log."
+  }
+ ]
+}

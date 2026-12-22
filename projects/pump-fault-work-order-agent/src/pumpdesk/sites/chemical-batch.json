@@ -1,0 +1,172 @@
+{
+ "id": "chemical-batch",
+ "name": "Example chemical plant, utilities",
+ "shift": "Day shift",
+ "downtime_cost_per_hour": 7500,
+ "equipment": [
+  {
+   "tag": "P-310",
+   "type": "pump",
+   "name": "Solvent transfer pump",
+   "downtime_hours_if_failed": 8,
+   "repair_cost": 4100
+  },
+  {
+   "tag": "SP-310",
+   "type": "seal_pot",
+   "name": "Seal support pot for P-310"
+  },
+  {
+   "tag": "TK-30",
+   "type": "tank",
+   "name": "Solvent day tank"
+  },
+  {
+   "tag": "R-31",
+   "type": "reactor",
+   "name": "Batch reactor"
+  },
+  {
+   "tag": "P-412",
+   "type": "pump",
+   "name": "Cooling water pump",
+   "downtime_hours_if_failed": 6,
+   "repair_cost": 3000
+  },
+  {
+   "tag": "CT-4",
+   "type": "tower",
+   "name": "Cooling tower"
+  }
+ ],
+ "edges": [
+  [
+   "TK-30",
+   "feeds",
+   "P-310"
+  ],
+  [
+   "SP-310",
+   "protects",
+   "P-310"
+  ],
+  [
+   "P-310",
+   "feeds",
+   "R-31"
+  ],
+  [
+   "CT-4",
+   "feeds",
+   "P-412"
+  ]
+ ],
+ "sensors": [
+  {
+   "tag": "LI-310",
+   "asset": "SP-310",
+   "kind": "seal_pot_level",
+   "name": "Seal pot level",
+   "unit": "%",
+   "base": 74,
+   "noise": 0.6,
+   "drift": -38,
+   "drift_hours": 80,
+   "low": 45
+  },
+  {
+   "tag": "VI-310",
+   "asset": "P-310",
+   "kind": "vibration",
+   "name": "Pump vibration",
+   "unit": "mm/s",
+   "base": 1.8,
+   "noise": 0.1,
+   "drift": 0,
+   "drift_hours": 0,
+   "high": 4.5
+  },
+  {
+   "tag": "TI-310",
+   "asset": "P-310",
+   "kind": "bearing_temp",
+   "name": "Bearing temperature",
+   "unit": "degC",
+   "base": 52,
+   "noise": 0.7,
+   "drift": 0,
+   "drift_hours": 0,
+   "high": 80
+  },
+  {
+   "tag": "VI-412",
+   "asset": "P-412",
+   "kind": "vibration",
+   "name": "Pump vibration",
+   "unit": "mm/s",
+   "base": 2.6,
+   "noise": 0.12,
+   "drift": 2.2,
+   "drift_hours": 40,
+   "high": 4.5
+  },
+  {
+   "tag": "TI-412",
+   "asset": "P-412",
+   "kind": "bearing_temp",
+   "name": "Bearing temperature",
+   "unit": "degC",
+   "base": 55,
+   "noise": 0.8,
+   "drift": 0,
+   "drift_hours": 0,
+   "high": 80
+  }
+ ],
+ "alarms": [
+  {
+   "asset": "P-310",
+   "sensor": "LI-310",
+   "text": "Seal pot level low"
+  },
+  {
+   "asset": "P-412",
+   "sensor": "VI-412",
+   "text": "Vibration high"
+  }
+ ],
+ "documents": [
+  {
+   "id": "OM-310",
+   "kind": "manual",
+   "title": "Sealed solvent pump: seal support system",
+   "date": "2025-02-10",
+   "assets": [
+    "P-310",
+    "SP-310"
+   ],
+   "text": "A falling seal pot level means barrier fluid is leaking through the mechanical seal or a fitting. Inspect fittings, then the seal. Stop and isolate the pump before seal work. Solvent service needs a hot work and vapour permit."
+  },
+  {
+   "id": "WO-118",
+   "kind": "work order",
+   "title": "Topped up seal pot on P-310",
+   "date": "2026-11-28",
+   "assets": [
+    "SP-310",
+    "P-310"
+   ],
+   "text": "Level low. Topped up barrier fluid. No leak found at fittings."
+  },
+  {
+   "id": "OM-412",
+   "kind": "manual",
+   "title": "Cooling water pump: vibration",
+   "date": "2023-09-01",
+   "assets": [
+    "P-412"
+   ],
+   "text": "Vibration alone has several causes: imbalance, fouled impeller, loose baseplate or misalignment. Take a vibration spectrum before ordering parts."
+  }
+ ]
+}
