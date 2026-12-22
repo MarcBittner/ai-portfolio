@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unified profile agent bench: identity resolution tested through the service agent</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Is your unified profile safe to hand to a service agent?</h1>
+  <p>Match customer records from four data streams into unified individuals, then run the agent's test calls against them. A rule that merges two people shows up as a privacy failure. All data is invented.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Identity resolution rules</h2>
+    <div id="rules" class="rules"></div>
+    <div id="score" class="score"></div>
+  </section>
+  <section>
+    <h2>2. Agent test calls</h2>
+    <button id="run">Run agent tests</button> <strong id="summary"></strong>
+    <div class="scroll"><table><thead><tr><th>Call</th><th>Result</th><th>Agent said</th></tr></thead><tbody id="tests"></tbody></table></div>
+  </section>
+  <section>
+    <h2>3. Try a call</h2>
+    <div class="row">
+      <label>Caller phone <input id="caller" value="503-555-0141"></label>
+      <label class="grow">Customer says <input id="utterance" value="Where is my order?"></label>
+      <button id="ask">Ask agent</button>
+    </div>
+    <div id="reply" class="reply" hidden></div>
+  </section>
+  <section>
+    <h2>4. Unified individuals</h2>
+    <div class="scroll"><table><thead><tr><th>Individual</th><th>Source records</th><th>Lifetime value</th><th>Open cases</th></tr></thead><tbody id="profiles"></tbody></table></div>
+    <h3>Segment: high value with an open case</h3>
+    <div id="segment"></div>
+    <details><summary>Calculated insight and segment SQL</summary><pre id="sql"></pre></details>
+    <details><summary>Agent topics, instructions and actions</summary><div id="topics"></div></details>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

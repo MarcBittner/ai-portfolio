@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#16202b;background:#f4f6f8}
+header,main{max-width:1000px;margin:0 auto;padding:12px 16px}
+h1{font-size:1.45rem;line-height:1.25;margin:6px 0}
+h2{font-size:1.1rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.rules{display:flex;flex-wrap:wrap;gap:6px 18px}
+.score{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.score div{border:1px solid #dde3ea;border-radius:6px;padding:4px 10px}
+.score b{display:block;font-size:1.2rem}
+.score .bad,.bad td,.tag{color:#a4161a}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #e6eaef}
+.bad{background:#fdecec}
+.pass{color:#17692f;font-weight:600}
+button{background:#0b5cab;color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.grow{flex:1;min-width:200px}
+label input:not([type=checkbox]){display:block;width:100%;max-width:100%;padding:7px;font:inherit}
+.reply{margin-top:10px;border-left:4px solid #0b5cab;padding:6px 12px;background:#f0f5fb;overflow-wrap:anywhere}
+.reply small{display:block;color:#4a5866}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
