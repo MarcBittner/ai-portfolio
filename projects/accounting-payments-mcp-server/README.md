@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://accounting-payments-mcp-server-demo.tanglement.dev
+Live: https://accounting-payments-mcp-server.demo.tanglement.ai
 
 ![invoices, agent tools, a charge waiting for approval and the MCP traffic](docs/screenshot.png)
 
