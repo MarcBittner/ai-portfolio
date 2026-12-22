@@ -20,7 +20,7 @@ export async function spotCheck(notes: string[], visitor: string): Promise<Spot[
       if (res.status === 429) return { unavailable: "The shared model is rate limited right now; try again later." };
       if (!res.ok) return { unavailable: `The model gateway answered ${res.status}.` };
       const d = (await res.json()) as { choices: { message: { content: string } }[]; x_tier?: string; x_label?: string };
-      out.push({ note, answer: d.choices[0].message.content.trim(), tier: d.x_tier ?? "unknown", label: d.x_label ?? "" });
+      out.push({ note, answer: d.choices[0].message.content.trim().split(/\s+/)[0], tier: d.x_tier ?? "unknown", label: d.x_label ?? "" });
     } catch {
       return { unavailable: "The model gateway did not answer in time." };
     }
