@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treatment response desk</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:980px;padding:16px;color:#1c2430;background:#fafbfc}
+h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:32px 0 6px;border-top:1px solid #dde2e8;padding-top:18px}
+table{border-collapse:collapse;width:100%;margin:8px 0;background:#fff}th,td{border:1px solid #dde2e8;padding:4px 8px;text-align:right;font-size:13px}
+th:first-child,td:first-child{text-align:left}button,select,input{font:inherit;padding:4px 10px}button{cursor:pointer}
+.note{color:#596579;font-size:13px}.ok{color:#146c2e;font-weight:600}.no{color:#a02a1c;font-weight:600}
+.wrap{overflow-x:auto}a.row{cursor:pointer;color:#1558b0;text-decoration:underline}svg{background:#fff;border:1px solid #dde2e8;width:100%;height:auto}
+pre{background:#fff;border:1px solid #dde2e8;padding:10px;overflow:auto;font-size:12px;max-height:340px}
+</style>
+<h1>Is treatment working? Measuring response in severe mental illness</h1>
+<p>Schizophrenia, schizoaffective disorder, bipolar I and treatment-resistant depression in outpatient care: define response, anticipate acute events over the next four weeks, and add each new data source only after it proves itself.</p>
+<p class="note">All patients are synthetic. This is decision support for a clinician, not a diagnosis or a treatment recommendation.</p>
+
+<h2>1. Who is responding?</h2>
+<p>Response means a sustained drop from the patient's own baseline at two visits in a row (MADRS 50%, BPRS 30%). Change how missed visits are handled and watch the rate move.</p>
+<p><label>Week <select id="week"><option>12</option><option>16</option><option selected>24</option></select></label>
+<label>Missed visits <select id="rule"><option value="observed">Use only visits that happened</option><option value="carry">Carry the last score forward</option><option value="nonresponse">Count a missed visit as not responding</option></select></label>
+<label>Threshold <select id="strict"><option value="0.8">looser (×0.8)</option><option value="1" selected>standard</option><option value="1.2">stricter (×1.2)</option></select></label></p>
+<div class="wrap" id="response">Loading…</div>
+
+<h2>2. Does the medication augmentation help?</h2>
+<p>Sicker patients are more likely to be given it, so the plain comparison is biased.</p>
+<p><button id="aug">Compare the two ways</button></p><div class="wrap" id="augOut"></div>
+
+<h2>3. Add data sources one at a time</h2>
+<p>A model for an emergency visit or admission in the next four weeks. Each source ships only if it improves held-out patients, with the whole confidence interval above zero.</p>
+<div class="wrap" id="ladder">Loading…</div>
+
+<h2>4. This week's review list</h2>
+<p><label>Week <input id="rw" type="number" min="3" max="21" value="12"></label>
+<label>Diagnosis <select id="dx"><option value="">all</option><option>schizophrenia</option><option>schizoaffective disorder</option><option>bipolar I</option><option>treatment-resistant depression</option></select></label>
+<button id="review">Show patients to review</button></p>
+<div class="wrap" id="reviewOut"></div><div id="patient"></div>
+
+<h2>5. Patient subgroups</h2>
+<p><button id="pheno">Group symptom courses</button></p><div class="wrap" id="phenoOut"></div>
+
+<h2>6. Safe rollout: a wearable firmware update</h2>
+<p>The device starts under-counting sleep and steps. Ranking barely changes, but alert volume does.</p>
+<p><button id="device">Simulate the update</button></p><div class="wrap" id="deviceOut"></div>
+
+<h2>The data pipeline</h2>
+<p>Raw visit, wearable, voice and event tables become patient-week features in SQL. No feature reads a later week.</p>
+<p><button id="sqlBtn">Show the SQL</button></p><pre id="sql" hidden></pre>
+
+<script>
+const $=i=>document.getElementById(i), get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()};
+const pct=v=>v==null?"–":(100*v).toFixed(0)+"%", pts=v=>(v>=0?"+":"")+(100*v).toFixed(1)+" pts", n3=v=>v.toFixed(3);
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+async function response(){
+ const d=await get(`/api/response?week=${$("week").value}&rule=${$("rule").value}&strictness=${$("strict").value}`);
+ $("response").innerHTML=table(["Diagnosis","Scale","Measured","Response rate","Remission","Response","Partial","None","Relapse","Not measurable","Matches true course"],
+  d.rows.map(r=>[r.diagnosis,r.scale,`${r.measured}/${r.patients}`,pct(r.response_rate),r.remission,r.response,r.partial,r["non-response"],r.relapse,r["not measurable"],pct(r.agreement)]))
+  +`<p class="note">"Matches true course" is possible only because the data is simulated; it is shown at week 24.</p>`;
+}
+["week","rule","strict"].forEach(i=>$(i).onchange=response);
+$("aug").onclick=async()=>{const a=await get("/api/augmentation"),row=(n,e)=>[n,pts(e.difference),`${pts(e.low)} to ${pts(e.high)}`];
+ $("augOut").innerHTML=table(["Comparison","Difference in response","95% interval"],[row("Plain: treated vs not",a.naive),row("Adjusted for who got it",a.adjusted),["Built into the simulation",pts(a.built_in),"known"]])
+ +`<p class="note">${a.treated} treated had ${a.failed_trials_treated.toFixed(1)} failed medication trials on average; ${a.untreated} untreated had ${a.failed_trials_untreated.toFixed(1)}. The adjustment (doubly robust) uses failed trials, baseline severity and diagnosis. It cannot correct for what was never recorded. This is one sample, so read the intervals, not only the point estimates.</p>`};
+async function models(){const m=await get("/api/models");
+ $("ladder").innerHTML=table(["Source added","AUC","Gain","95% interval","Decision"],m.ladder.map(s=>[s.source,n3(s.auc),s.gain==null?"baseline":n3(s.gain),s.low==null?"–":`${n3(s.low)} to ${n3(s.high)}`,`<span class="${s.ships?"ok":"no"}">${s.ships?"ships":"held back"}</span>`]))
+ +`<p class="note">Held-out patients, ${m.patient_weeks_test} patient-weeks, event rate ${pct(m.event_rate)}. Reviewing the top ${pct(m.flag_share)} of patient-weeks: ${pct(m.precision)} are followed by an event, and ${pct(m.recall)} of event weeks are caught. Gradient boosting on the same inputs scores ${n3(m.boosted_auc)}, so the readable logistic model is kept.</p>`
+ +table(["By diagnosis","Patient-weeks","Event rate","AUC"],m.subgroups.map(s=>[s.diagnosis,s.patient_weeks,pct(s.event_rate),n3(s.auc)]))
+ +table(["Calibration (predicted risk)","Observed","Patient-weeks"],m.calibration.map(c=>[pct(c.predicted),pct(c.observed),c.n]));
+}
+$("review").onclick=async()=>{const d=await get(`/api/review-list?week=${$("rw").value}&diagnosis=${encodeURIComponent($("dx").value)}`);
+ $("reviewOut").innerHTML=table(["Patient","Diagnosis","Failed trials","4-week risk","Why","Data"],d.patients.map(p=>[`<a class="row" data-id="${p.patient}">#${p.patient}</a>`,p.diagnosis,p.failed_trials,`<span class="${p.flag?"no":""}">${pct(p.risk)}</span>`,p.reasons.join("; ")||"–",p.data_note]))
+ +`<p class="note">Press a patient number to see the record.</p>`;
+ $("reviewOut").querySelectorAll("a.row").forEach(a=>a.onclick=()=>patient(a.dataset.id));};
+async function patient(id){const d=await get(`/api/patient/${id}`),W=900,x=w=>40+w*(W-60)/25;
+ const chart=(key,label,color)=>{const p=d.weeks.filter(r=>r[key]!=null);if(!p.length)return"";const v=p.map(r=>r[key]),lo=Math.min(...v),hi=Math.max(...v),y=a=>80-(a-lo)/(hi-lo||1)*55;
+  return `<svg viewBox="0 0 ${W} 90" role="img" aria-label="${label}"><text x="6" y="14" font-size="12">${label} (${lo} to ${hi})</text><polyline fill="none" stroke="${color}" stroke-width="2" points="${p.map(r=>x(r.week)+","+y(r[key])).join(" ")}"/>${d.events.map(e=>`<line x1="${x(e.week)}" x2="${x(e.week)}" y1="18" y2="86" stroke="#a02a1c" stroke-dasharray="3 3"><title>${e.kind}, week ${e.week}</title></line>`).join("")}</svg>`};
+ $("patient").innerHTML=`<h3>Patient #${d.patient}: ${d.diagnosis}</h3>`+chart("score",d.scale+" score","#1558b0")+chart("sleep_hours","Sleep hours per night","#6b3fa0")+chart("steps","Steps per day","#146c2e")
+ +`<p class="note">Weeks 0 to 25. Red lines: ${d.events.length?d.events.map(e=>`${e.kind} in week ${e.week}`).join(", "):"no acute events"}.</p>`;}
+$("pheno").onclick=async()=>{const d=await get("/api/phenotypes");
+ $("phenoOut").innerHTML=table(["Course","Patients","Score vs baseline: week 8","week 24","Next project"],d.map(c=>[c.name,c.patients,pct(c.curve[4]),pct(c.curve[c.curve.length-1]),c.next_project]))};
+$("device").onclick=async()=>{const d=await get("/api/device-change");
+ $("deviceOut").innerHTML=table(["Device input","Shift (PSI, alarm above 0.2)"],d.drift.map(f=>[f.feature,`<span class="${f.psi>0.2?"no":"ok"}">${f.psi.toFixed(2)}</span>`]))
+ +table(["Model","AUC","Share of patient-weeks flagged"],[["Before the update",n3(d.before.auc),pct(d.before.flag_rate)],["After, unchanged model",n3(d.after.auc),pct(d.after.flag_rate)],["Fallback: clinician data only",n3(d.fallback.auc),pct(d.fallback.flag_rate)]])
+ +`<p>${d.alarm?"<b>Alarm:</b> device inputs moved. Switch to the fallback until the device data is re-validated.":"No alarm."}</p>`};
+$("sqlBtn").onclick=async()=>{const d=await get("/api/sql");$("sql").hidden=false;$("sql").textContent=d.schema+"\n\n"+d.features};
+response();models();
+</script>
+</html>
