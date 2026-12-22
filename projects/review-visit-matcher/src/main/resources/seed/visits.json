@@ -1,0 +1,172 @@
+[
+ {
+  "id": "RO-4101",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Dana Whitfield",
+  "vehicle": "2021 Honda CR-V",
+  "staff": "Luis Ortega",
+  "work": "Front brake pads and rotors",
+  "closedOn": "2026-12-02"
+ },
+ {
+  "id": "RO-4102",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Marcus Bell",
+  "vehicle": "2019 Ford F-150",
+  "staff": "Priya Shah",
+  "work": "Transmission fluid service",
+  "closedOn": "2026-12-02"
+ },
+ {
+  "id": "RO-4103",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Jennifer Kowalski",
+  "vehicle": "2022 Toyota RAV4",
+  "staff": "Luis Ortega",
+  "work": "Oil change and tire rotation",
+  "closedOn": "2026-12-03"
+ },
+ {
+  "id": "RO-4104",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Robert Chen",
+  "vehicle": "2018 Subaru Outback",
+  "staff": "Priya Shah",
+  "work": "Check engine light diagnosis",
+  "closedOn": "2026-12-04"
+ },
+ {
+  "id": "RO-4105",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Sarah Nguyen",
+  "vehicle": "2020 Mazda CX-5",
+  "staff": "Luis Ortega",
+  "work": "Battery replacement",
+  "closedOn": "2026-12-07"
+ },
+ {
+  "id": "RO-4106",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Michael Torres",
+  "vehicle": "2021 Toyota Camry",
+  "staff": "Priya Shah",
+  "work": "Oil change",
+  "closedOn": "2026-12-08"
+ },
+ {
+  "id": "RO-4107",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Michelle Torres",
+  "vehicle": "2017 Honda Civic",
+  "staff": "Luis Ortega",
+  "work": "Oil change",
+  "closedOn": "2026-12-08"
+ },
+ {
+  "id": "RO-4108",
+  "kind": "service",
+  "store": "North store",
+  "customer": "Kevin Adeyemi",
+  "vehicle": "2023 Ford Escape",
+  "staff": "Priya Shah",
+  "work": "Recall repair",
+  "closedOn": "2026-12-09"
+ },
+ {
+  "id": "SL-2201",
+  "kind": "sale",
+  "store": "North store",
+  "customer": "Amanda Reyes",
+  "vehicle": "2026 Honda Accord",
+  "staff": "Tom Becker",
+  "work": "New vehicle sale",
+  "closedOn": "2026-12-05"
+ },
+ {
+  "id": "SL-2202",
+  "kind": "sale",
+  "store": "North store",
+  "customer": "Gregory Lund",
+  "vehicle": "2024 Toyota Tacoma",
+  "staff": "Nina Park",
+  "work": "Used vehicle sale",
+  "closedOn": "2026-12-10"
+ },
+ {
+  "id": "RO-5101",
+  "kind": "service",
+  "store": "South store",
+  "customer": "Patricia Gomez",
+  "vehicle": "2020 Jeep Wrangler",
+  "staff": "Hannah Cole",
+  "work": "Alignment and new tires",
+  "closedOn": "2026-12-03"
+ },
+ {
+  "id": "RO-5102",
+  "kind": "service",
+  "store": "South store",
+  "customer": "Daniel Okafor",
+  "vehicle": "2019 Chevrolet Silverado",
+  "staff": "Ray Dunn",
+  "work": "Air conditioning repair",
+  "closedOn": "2026-12-04"
+ },
+ {
+  "id": "RO-5103",
+  "kind": "service",
+  "store": "South store",
+  "customer": "Laura Petrov",
+  "vehicle": "2022 Hyundai Tucson",
+  "staff": "Hannah Cole",
+  "work": "Windshield sensor calibration",
+  "closedOn": "2026-12-07"
+ },
+ {
+  "id": "RO-5104",
+  "kind": "service",
+  "store": "South store",
+  "customer": "James Sutton",
+  "vehicle": "2016 Nissan Altima",
+  "staff": "Ray Dunn",
+  "work": "Brake fluid flush",
+  "closedOn": "2026-12-09"
+ },
+ {
+  "id": "RO-5105",
+  "kind": "service",
+  "store": "South store",
+  "customer": "Jamie Sutton",
+  "vehicle": "2021 Kia Sorento",
+  "staff": "Ray Dunn",
+  "work": "Brake inspection",
+  "closedOn": "2026-12-10"
+ },
+ {
+  "id": "RO-5106",
+  "kind": "service",
+  "store": "South store",
+  "customer": "Olivia Marsh",
+  "vehicle": "2023 Subaru Forester",
+  "staff": "Hannah Cole",
+  "work": "Scheduled maintenance",
+  "closedOn": "2026-12-11"
+ },
+ {
+  "id": "SL-3201",
+  "kind": "sale",
+  "store": "South store",
+  "customer": "Ethan Brooks",
+  "vehicle": "2026 Kia Telluride",
+  "staff": "Sofia Grant",
+  "work": "New vehicle sale",
+  "closedOn": "2026-12-08"
+ }
+]

@@ -1,0 +1,158 @@
+{
+ "map-listing": [
+  [
+   {
+    "id": "m-1",
+    "author": "Dana W.",
+    "stars": 5,
+    "text": "Luis explained the brake job on my CR-V before doing it. Done the same day.",
+    "posted": "2026-12-03",
+    "store": "North store"
+   },
+   {
+    "id": "m-2",
+    "author": "M. Bell",
+    "stars": 2,
+    "text": "Waited four hours for a transmission service on the F-150 and nobody gave me an update.",
+    "posted": "2026-12-03",
+    "store": "North store"
+   },
+   {
+    "id": "m-3",
+    "author": "Jennifer K",
+    "stars": 4,
+    "text": "Quick oil change and tire rotation on my RAV4. Coffee was cold.",
+    "posted": "2026-12-04",
+    "store": "North store"
+   },
+   {
+    "id": "m-4",
+    "author": "BlueHeron42",
+    "stars": 1,
+    "text": "Paid for a check engine light diagnosis on my Outback and the light came back the next day.",
+    "posted": "2026-12-06",
+    "store": "North store"
+   }
+  ],
+  [
+   {
+    "id": "m-5",
+    "author": "Sarah N.",
+    "stars": 5,
+    "text": "New battery, in and out in thirty minutes.",
+    "posted": "2026-12-07",
+    "store": "North store"
+   },
+   {
+    "id": "m-6",
+    "author": "M. Torres",
+    "stars": 2,
+    "text": "Oil change took much longer than promised.",
+    "posted": "2026-12-09",
+    "store": "North store"
+   },
+   {
+    "id": "m-7",
+    "author": "Amanda Reyes",
+    "stars": 5,
+    "text": "Tom made buying our Accord painless. No pressure at all.",
+    "posted": "2026-12-07",
+    "store": "North store"
+   },
+   {
+    "id": "m-8",
+    "author": "Patricia G.",
+    "stars": 5,
+    "text": "Hannah had my Wrangler aligned with new tires before lunch.",
+    "posted": "2026-12-04",
+    "store": "South store"
+   },
+   {
+    "id": "m-3",
+    "author": "Jennifer K",
+    "stars": 4,
+    "text": "Quick oil change and tire rotation on my RAV4. Coffee was cold.",
+    "posted": "2026-12-04",
+    "store": "North store"
+   },
+   {
+    "id": "m-2",
+    "author": "M. Bell",
+    "stars": 3,
+    "text": "Waited four hours for a transmission service on the F-150 and nobody gave me an update. Edit: the manager called to apologise.",
+    "posted": "2026-12-03",
+    "store": "North store"
+   }
+  ]
+ ],
+ "dealer-board": [
+  [
+   {
+    "id": "b-1",
+    "author": "Daniel O.",
+    "stars": 3,
+    "text": "AC on the Silverado is cold again but the bill was higher than the quote.",
+    "posted": "2026-12-06",
+    "store": "South store"
+   },
+   {
+    "id": "b-2",
+    "author": "Laura P",
+    "stars": 5,
+    "text": "Sensor calibration after a windshield swap, handled well on my Tucson.",
+    "posted": "2026-12-08",
+    "store": "South store"
+   },
+   {
+    "id": "b-3",
+    "author": "J. Sutton",
+    "stars": 1,
+    "text": "Brakes still squeal after the visit. Ray has not called me back.",
+    "posted": "2026-12-11",
+    "store": "South store"
+   },
+   {
+    "id": "b-4",
+    "author": "Ethan B.",
+    "stars": 4,
+    "text": "Sofia was great. Picking up the Telluride took longer than the test drive.",
+    "posted": "2026-12-09",
+    "store": "South store"
+   }
+  ],
+  [
+   {
+    "id": "b-5",
+    "author": "Chris Vale",
+    "stars": 2,
+    "text": "Called about a quote and never heard back.",
+    "posted": "2026-12-10",
+    "store": "South store"
+   },
+   {
+    "id": "b-6",
+    "author": "Kevin A.",
+    "stars": 9,
+    "text": "Recall done fast.",
+    "posted": "2026-12-10",
+    "store": "North store"
+   },
+   {
+    "id": "b-7",
+    "author": "Olivia M.",
+    "stars": 4,
+    "text": "Maintenance on the Forester was fine, shuttle was slow.",
+    "posted": "2026-12-12",
+    "store": "South store"
+   },
+   {
+    "id": "b-8",
+    "author": "Gregory L.",
+    "stars": 5,
+    "text": "Nina found us the Tacoma we wanted.",
+    "posted": "2026-12-12",
+    "store": "North store"
+   }
+  ]
+ ]
+}

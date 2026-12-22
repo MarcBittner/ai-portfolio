@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which visit is this review about?</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #1c2430; }
+  header, main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  h2 { font-size: 17px; margin: 24px 0 8px; }
+  p { margin: 4px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button { font: inherit; padding: 8px 14px; border: 1px solid #1d5bd6; border-radius: 6px; background: #1d5bd6; color: #fff; cursor: pointer; }
+  button.plain { background: #fff; color: #1d5bd6; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .tile { background: #fff; border-radius: 8px; padding: 10px 16px; flex: 1 1 140px; box-shadow: 0 1px 2px #0002; }
+  .tile b { display: block; font-size: 26px; }
+  .card { background: #fff; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 1px 2px #0002; }
+  .stars { color: #b45309; white-space: nowrap; }
+  .muted { color: #5b6676; font-size: 13px; }
+  .option { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid #e5e8ee; padding: 8px 0 0; margin-top: 8px; }
+  .option > div { flex: 1 1 240px; }
+  .scroll { overflow-x: auto; background: #fff; border-radius: 8px; box-shadow: 0 1px 2px #0002; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e8ee; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; color: #5b6676; }
+  td.text { min-width: 260px; }
+  #message { min-height: 22px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Which visit is this review about?</h1>
+  <p>A car dealer's reviews arrive from two outside sites with half a name and no order number. This links each one to the repair order or sale in the dealer system, so a low rating reaches the right advisor.</p>
+  <p class="muted">All customers, staff, visits and reviews are invented. Visitors share this data.</p>
+  <div class="row" style="margin-top:10px">
+    <button id="pull">Pull new reviews</button>
+    <button id="reset" class="plain">Reset sample data</button>
+  </div>
+  <p id="message" role="status"></p>
+</header>
+<main>
+  <div class="row" id="tiles"></div>
+  <h2>Needs a person</h2>
+  <div id="waiting"></div>
+  <h2>Linked reviews</h2>
+  <div class="scroll"><table><thead><tr><th>Stars</th><th>Review</th><th>Visit</th><th>Staff</th><th>Linked by</th></tr></thead><tbody id="linked"></tbody></table></div>
+  <h2>Ratings by advisor and salesperson</h2>
+  <div class="scroll"><table><thead><tr><th>Staff</th><th>Store</th><th>Reviews</th><th>Average stars</th><th>1 or 2 stars</th></tr></thead><tbody id="staff"></tbody></table></div>
+  <h2>No visit found</h2>
+  <div id="unmatched"></div>
+  <h2>Pull log</h2>
+  <div class="scroll"><table><thead><tr><th>Source</th><th>Time (UTC)</th><th>Added</th><th>Changed</th><th>Already had</th><th>Set aside</th><th>Retries</th><th>Error</th></tr></thead><tbody id="runs"></tbody></table></div>
+  <h2>Set aside records</h2>
+  <div class="scroll"><table><thead><tr><th>Source</th><th>Their id</th><th>Why it was not saved</th></tr></thead><tbody id="aside"></tbody></table></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stars = n => `<span class="stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`;
+const who = r => `<b>${esc(r.author)}</b> <span class="muted">${esc(r.source)} · ${esc(r.store)} · ${esc(r.postedOn)}</span><br>${esc(r.body)}`;
+const rows = (id, list, html, cols, empty) => $(id).innerHTML = list.length ? list.map(html).join('') : `<tr><td colspan="${cols}" class="muted">${empty}</td></tr>`;
+
+function render(b) {
+  const by = s => b.reviews.filter(r => r.status === s);
+  const auto = by('matched').filter(r => !r.decidedBy).length;
+  $('tiles').innerHTML = [['Reviews', b.reviews.length], ['Linked automatically', auto], ['Needs a person', by('review').length], ['No visit found', by('unmatched').length]]
+    .map(([k, v]) => `<div class="tile"><b>${v}</b>${k}</div>`).join('');
+  $('waiting').innerHTML = by('review').map(r => `<div class="card">${stars(r.rating)} ${who(r)}
+    ${r.candidates.map(c => `<div class="option"><div><b>${esc(c.visitId)}</b> ${esc(c.customer)} · ${esc(c.vehicle)} · ${esc(c.work)} · ${esc(c.staff)} · ${esc(c.closedOn)}<br><span class="muted">score ${Number(c.score).toFixed(2)}: ${esc(c.reasons)}</span></div><button data-review="${r.id}" data-visit="${esc(c.visitId)}">This visit</button></div>`).join('')}
+    <div class="option"><div></div><button class="plain" data-review="${r.id}">None of these</button></div></div>`).join('')
+    || '<p class="muted">Nothing is waiting.</p>';
+  rows('linked', by('matched'), r => {
+    const c = r.candidates.find(c => c.visitId === r.visitId);
+    return `<tr><td>${stars(r.rating)}</td><td class="text">${who(r)}</td><td><b>${esc(r.visitId)}</b><br>${esc(r.vehicle)}<br><span class="muted">${esc(r.work)}</span></td><td>${esc(r.staff)}</td><td>${r.decidedBy ? 'a person' : 'rules'}<br><span class="muted">${esc(c?.reasons)}</span></td></tr>`;
+  }, 5, b.reviews.length ? 'None yet.' : 'Press Pull new reviews.');
+  rows('staff', b.staff, s => `<tr><td>${esc(s.staff)}</td><td>${esc(s.store)}</td><td>${s.reviews}</td><td>${Number(s.averageStars).toFixed(1)}</td><td>${s.low}</td></tr>`, 5, 'No linked reviews yet.');
+  $('unmatched').innerHTML = by('unmatched').map(r => `<div class="card">${stars(r.rating)} ${who(r)}</div>`).join('') || '<p class="muted">None.</p>';
+  rows('runs', b.runs, r => `<tr><td>${esc(r.source)}</td><td>${esc(r.startedUtc)}</td><td>${r.added}</td><td>${r.updated}</td><td>${r.unchanged}</td><td>${r.setAside}</td><td>${r.retries}</td><td>${esc(r.error)}</td></tr>`, 8, 'No pulls yet.');
+  rows('aside', b.setAside, s => `<tr><td>${esc(s.source)}</td><td>${esc(s.externalId)}</td><td>${esc(s.reason)}</td></tr>`, 3, 'None.');
+  return b;
+}
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? undefined : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `request failed (${res.status})`);
+  return data;
+}
+
+async function settled() {
+  let b = render(await call('/api/board'));
+  for (let i = 0; i < 60 && Number(b.queue.queued) > 0; i++) {
+    await new Promise(r => setTimeout(r, 300));
+    b = render(await call('/api/board'));
+  }
+  return b;
+}
+
+async function act(button, work) {
+  button.disabled = true;
+  try { await work(); } catch (e) { $('message').textContent = e.message; }
+  button.disabled = false;
+}
+
+$('pull').onclick = e => act(e.target, async () => {
+  $('message').textContent = 'Pulling from both review sites...';
+  const results = await call('/api/pull', {});
+  await settled();
+  const sum = k => results.reduce((n, r) => n + r[k], 0);
+  const errors = results.filter(r => r.error).map(r => `${r.source}: ${r.error}`).join(' ');
+  $('message').textContent = `${sum('added')} new, ${sum('updated')} changed, ${sum('unchanged')} already had, ${sum('setAside')} set aside, ${sum('retries')} retries. ${errors}`;
+});
+$('reset').onclick = e => act(e.target, async () => {
+  render(await call('/api/reset', {}));
+  $('message').textContent = 'Sample data reset.';
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-review]');
+  if (b) act(b, async () => {
+    render(await call(`/api/reviews/${b.dataset.review}/decision`, {visitId: b.dataset.visit ?? null}));
+    $('message').textContent = b.dataset.visit ? `Linked to ${b.dataset.visit}.` : 'Marked as no visit found.';
+  });
+});
+settled().catch(e => $('message').textContent = e.message);
+</script>
+</body>
+</html>
