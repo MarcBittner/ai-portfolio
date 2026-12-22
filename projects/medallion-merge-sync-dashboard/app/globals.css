@@ -10,6 +10,7 @@ button { background:var(--acc); color:#fff; border:0; border-radius:6px; padding
 button.ghost { background:#fff; color:var(--acc); border:1px solid var(--acc); }
 button:disabled { opacity:.5; cursor:default; }
 select { font:inherit; padding:5px; }
+.table-wrap { overflow-x:auto; max-width:100%; }
 table { width:100%; border-collapse:collapse; margin:8px 0; font-size:14px; }
 th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
 .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:10px 0; }
