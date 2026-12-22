@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f6f8; color: #17212b; }
+header { background: #10283f; color: #fff; padding: 14px 20px; }
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 0; color: #c5d5e4; }
+main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; padding: 16px 20px; align-items: start; }
+@media (max-width: 1000px) { main { grid-template-columns: minmax(0, 1fr); padding: 10px; } }
+section { background: #fff; border: 1px solid #dbe2e9; border-radius: 8px; padding: 14px; margin-bottom: 12px; min-width: 0; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; color: #52667a; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tile { border: 1px solid #dbe2e9; border-radius: 6px; padding: 6px 12px; flex: 1 1 100px; }
+.tile b { display: block; font-size: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e6ebf0; vertical-align: top; }
+tr.pick { cursor: pointer; }
+tr.pick:hover, tr.on { background: #eaf2fb; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #1d5c96; background: #fff; color: #1d5c96; cursor: pointer; }
+button.primary { background: #1d5c96; color: #fff; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+input, select { font: inherit; padding: 6px 8px; border: 1px solid #c3cdd7; border-radius: 6px; max-width: 100%; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #e6ebf0; white-space: nowrap; }
+.tag.overdue, .tag.no { background: #fde2e0; color: #8f1d14; }
+.tag.soon { background: #fdf0d2; color: #7a5200; }
+.tag.ok, .tag.done { background: #dff3e4; color: #145c2c; }
+blockquote { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid #1d5c96; background: #f4f8fc; }
+.muted { color: #5d7083; font-size: 13px; }
+.stop { color: #8f1d14; }
+ul { margin: 4px 0; padding-left: 18px; }
