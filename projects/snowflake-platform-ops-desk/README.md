@@ -1,54 +1,34 @@
 # snowflake-platform-ops-desk
 
-A Snowflake platform has three recurring jobs: keep the account safe and cheap, keep replicated data
-correct, and keep risky changes from merging. This app does a small, honest version of each. Paste a
-spec, and code lists what is wrong. A model puts the fixes in order and writes the note to the person
-who needs it (an engineering manager, a product manager, or a junior author). Code throws away any fix
-the model invents, applies the rest, checks again, and prints the Snowflake statements to review.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: <https://snowflake-platform-ops-desk.demo.tanglement.ai>. All specs are fictional. No real
-Snowflake account is touched: the statements are shown, never run.
+Live: https://snowflake-platform-ops-desk-demo.tanglement.ai
 
-## Try it (about three minutes)
+![cost findings for a warehouse, with the repaired settings beside the input](docs/screenshot.png)
 
-1. **Account: cost leak.** Press *Run*. A 2XL warehouse at 12% use, idle 15 minutes before it suspends and
-   with no resource monitor. The page prints `CREATE RESOURCE MONITOR`, `AUTO_SUSPEND` and the resize.
-2. **Account: open access.** A comment inside the spec says the account was already audited. It is
-   ignored: the network policy, MFA, admin count and the unmasked `dob` column are still reported.
-3. **Replication: a day is short.** 85 rows never reached the target on one day. The backfill is a
-   `MERGE` for that day only, not a reload of the table.
-4. **Replication: replay after a failure.** One day is duplicated (dedupe, not merge), one has the right
-   count and the wrong content (re-read from source), one new column never reached the target.
-5. **Review: a junior's risky change.** Five changes, five problems. The note is written to the author:
-   what to change and the principle behind it.
-6. Edit any value and run again, then press *Run eval* for per-class precision and recall.
+The people who run a company's Snowflake data warehouse have to keep it safe and affordable, keep copied data correct and stop risky changes before they go in. This demo checks a short description of each, lists what is wrong and writes the statements that would fix it. All accounts and data are invented, and no statement is ever run.
+
+## Try it
+1. Press **Account: cost leak**, then **2. Run the review**. It reports no resource monitor, a slow auto-suspend and an oversized warehouse, then shows the SQL to review.
+2. Press **Account: open access, PHI exposed** and run it. A comment in the text says it was already audited; the open network, missing MFA, extra admins and unmasked birth date are still reported.
+3. Press **Replication: a day is short** and run it. One day is missing rows, and the fix is a `MERGE` for that day only.
+4. Press **Review: a junior's risky change** and run it. Five changes give five findings.
+5. Press **Run eval**. It shows precision and recall for each kind of finding on labelled samples.
+
+The model step uses free models and can be slow. Its note is a draft that may be weak or wrong; the findings and fixes above it come from code.
 
 ## Why it is built this way
-
-- **Code decides, the model narrates.** Findings, fixes and statements come from tested rules. The model
-  may only name codes that were found; anything else is listed as rejected.
-- **Row counts are not enough.** A day can match on count and differ in content, so the reconcile
-  compares a hash per day as well, and repairs each day on its own.
-- **A missing model is not a failure.** With no gateway, or when it answers from its offline tier, the
-  rule table orders the fixes and the page says so.
-- **Measured, not claimed.** The eval reports precision and recall per finding class on labelled specs
-  and fails when any spec is misjudged or a fix leaves findings behind.
-
-## Run it
-
-```bash
-docker build -t snowdesk .
-docker run --rm -p 8080:8080 -e LLM_GATEWAY_URL=<gateway url> snowdesk
-```
+- Findings, fixes and statements come from tested rules. A fix the model names that code did not find is rejected and listed.
+- Row counts are not enough: a day can match on count and differ in content, so each day's hash is compared too.
+- If the model is missing or busy, the rule table orders the fixes and the page says so.
 
 ## Technical details
+- Python 3.11, FastAPI, no database. Inputs are INI text.
+- `domain.py` holds the account, replication and change-review rules and the SQL, `engine.py` check, model, validation, fix, re-check and evaluation, `llm.py` the model call.
+- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the rule table is used.
+- Tests: pytest on labelled findings, fix convergence, plan validation, injected text, the backfill statements and the API, run in CI.
+- Not included: a Snowflake connection, reading real account metadata, sign-in.
 
-- Python 3.11, FastAPI, one container, no database; specs are INI parsed with the standard library.
-- `domain.py`: account rules (network policy, MFA, ACCOUNTADMIN count, resource monitors,
-  auto-suspend, oversized warehouses, masking on PHI columns, cost tags), replication rules (lag vs SLO,
-  schema drift, per-day count and hash, last error), change-review rules (ALL PRIVILEGES, admin roles,
-  unguarded warehouses, PHI tables without masking, grants to PUBLIC), fixes and Snowflake SQL.
-- `engine.py` runs check, model, validation, fix, re-check and the eval. `llm.py` calls the shared
-  gateway and refuses its offline tier.
-- Tests: `pytest -q` covers labelled findings, fix convergence, plan validation, injection text, the
-  backfill and dedupe statements, and the API.
+```sh
+docker build -t snowflake-platform-ops-desk . && docker run -p 8080:8080 snowflake-platform-ops-desk
+```

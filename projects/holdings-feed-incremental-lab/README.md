@@ -1,24 +1,35 @@
-# Holdings feed incremental lab
+# holdings-feed-incremental-lab
 
-A small, real data pipeline for daily investment holdings feeds. Position files from custodians land in a raw layer, pass data-quality gates, merge incrementally into a curated layer, and publish only the changed rows for downstream teams such as actuarial and analytics. The data is synthetic.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-## What to try (about three minutes)
+Live: https://holdings-feed-incremental-lab-demo.tanglement.dev
 
-1. Load batch 1, then batch 2. Rows that fail a gate go to quarantine with the rule that stopped them (missing price, negative quantity, unknown security, price far from reference). A repeated row in the feed collapses to one.
-2. Load batch 3, then replay batch 2. A replay inserts and updates nothing and adds no downstream rows.
-3. Click any row to see its lineage from raw to curated to downstream.
-4. Run the pipeline review. It runs the same three batches twice, once as a full refresh and once incrementally, checks the curated results are identical, and reports how many rows each approach scanned, with the future-state recommendations that follow.
+![run log, quarantined rows and changed rows after three daily feeds](docs/screenshot.png)
+
+An investment data team receives position files every day, and some rows are wrong, repeated or sent twice. This demo loads those files, sets bad rows aside with the reason, updates only what changed and passes only the changes on to the teams that use them. All holdings are invented.
+
+## Try it
+1. Press **Reset**, then **Load batch 1** and **Load batch 2**. The **Quarantine** table names the rule that stopped each bad row, and the run log counts one duplicate.
+2. Press **Replay batch 2** before loading batch 3. The replay line shows 0 inserted, 0 updated and 0 downstream rows. Then press **Load batch 3**.
+3. Click a row under **Quarantine** or **Downstream changes**. **Lineage** shows that holding from raw file to published change.
+4. Press **Pipeline review**. Full refresh and incremental load give the same result, and the incremental load scans fewer rows (51 against 86).
+
+The data is shared by all visitors, so **Reset** first.
 
 ## Why it is built this way
-
-- Incremental by key, not by rebuild: the curated table is merged on portfolio and security, so a late or repeated file cannot double count.
-- Bad rows are quarantined with a named rule, so the feed owner fixes the source and the pipeline never silently drops data.
-- Downstream consumers receive deltas, not the whole book, which keeps their jobs small.
-- The review compares full refresh with incremental load on identical input, so the recommendation rests on a measured result.
+- Rows merge on portfolio and security, so a repeated file cannot count a position twice.
+- Bad rows are kept with a named rule, so the feed owner can fix the source and nothing vanishes silently.
+- Downstream teams get only changed rows, which keeps their jobs small.
+- The recommendation to load incrementally rests on running both ways over the same input.
 
 ## Technical details
+- Python 3.11, FastAPI, in-memory DuckDB. Every transformation is SQL, with an upsert merge and row hashes to detect change.
+- Layers: raw, curated, changes, plus quarantine and a run log. `feeds.py` holds the batches and `pipeline.py` the load, gates, merge, lineage and review.
+- State resets on restart.
+- Known limit: replaying an older batch after a newer one puts the older values back without publishing a change. A real pipeline must compare the as-of date before updating.
+- Tests: pytest on each batch, replay safety, incremental against full refresh and the API, run in CI.
+- Not included: file ingestion from storage, scheduling, a warehouse, sign-in.
 
-- Python 3.11, FastAPI, DuckDB (in-memory, SQL for every transformation, `INSERT ... ON CONFLICT` merge, `md5` row hashes for change detection).
-- Layers: `bronze` (raw, tagged with batch and load time), `silver` (curated, one row per portfolio and security), `gold_changes` (inserted or updated rows per batch), plus `quarantine` and a `runs` log.
-- `src/lab/feeds.py` holds the deterministic batches; `src/lab/pipeline.py` the load, gates, merge, lineage and review.
-- Run locally: `pip install -e .[dev]`, `pytest -q`, `uvicorn lab.api:app`. The state lives in memory and resets on restart.
+```sh
+docker build -t holdings-feed-incremental-lab . && docker run -p 8080:8080 holdings-feed-incremental-lab
+```

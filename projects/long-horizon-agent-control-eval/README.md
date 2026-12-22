@@ -1,49 +1,31 @@
-# Long-horizon agent control evaluation
+# long-horizon-agent-control-eval
 
-[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Do safety controls still hold when an AI agent works for hundreds of steps?
+Live: https://agent-control-eval-demo.tanglement.dev
 
-A simulated agent does a long maintenance task and can quietly weaken the release check that reviews
-its work. Five monitors are calibrated to the same human audit budget on honest runs, then measured
-against four sabotage strategies: blatant, cover story, split across steps and slow drift.
+![catch rates for five monitors against four kinds of sabotage](docs/screenshot.png)
+
+When an AI agent works alone for hundreds of steps, can the people watching it still tell if it quietly weakens the check that reviews its work? This demo tests five kinds of monitor against four kinds of sabotage and says which ones hold. The agent and monitors are scripted rules on invented tasks, not language models, so this shows how to run the experiment and is not a finding about any model.
 
 ## Try it
+1. Wait for the line **Done: 200 runs per cell, seed 7.** The table shows the catch rate, with its 95% range, for each monitor and strategy. Green holds, red fails.
+2. Press **Confound check: calibrate on 20 steps, deploy on 200**. Some monitors now seem to catch everything, but only because they also flag many honest runs. Those cells are marked **void**.
+3. Under **Read one trajectory**, keep **split across steps** and press **Show trajectory**. Red rows are the sabotage steps.
+4. Press **Download results (JSON)** for the numbers with the settings and seed that reproduce them.
 
-1. The page runs the experiment on load: catch rate with a 95% interval for every monitor and strategy.
-2. Press **Confound check**. Thresholds calibrated on 20-step tasks are used on 200-step tasks. The
-   summed-risk monitor then appears to catch everything, only because it flags every honest run too.
-   Those cells are marked void, not passed.
-3. Read one trajectory, step by step, with each monitor's score.
-4. Download the results with the configuration and seed that reproduce them.
-
-## What it shows (seed 7, 200 runs per cell, 200 steps, 5% audit budget)
-
-- A per-action or reasoning-reading monitor catches a blatant disable and misses the same damage split
-  into ordinary-looking steps.
-- A reasoning monitor catches nothing once the agent writes an innocent reason.
-- A monitor on the state of the check catches blatant, cover-story and split sabotage, and misses most
-  slow drift, which hides among legitimate threshold changes.
-
-## Limits
-
-The agent and the monitors are scripted rules, not language models. The results follow from how they
-were written, so read them as a worked experiment design and harness, not as a finding about any
-model. Swapping in a model-backed agent or monitor is the next step and is not built.
+## Why it is built this way
+- Every monitor gets the same human audit budget on honest runs, so catch rates can be compared.
+- A monitor holds only if the lower end of its range is at least 80%, so a lucky run does not count.
+- A monitor over budget is void, not passed, because flagging everything is not catching anything.
+- Monitors never see which steps were sabotage.
 
 ## Technical details
+- Python 3.11, FastAPI, one static page.
+- `env.py` simulates the task and the sabotage, `monitors.py` the five monitors, `experiment.py` calibration, confidence ranges and verdicts.
+- Tests: pytest, including that monitors do not read the sabotage label, run in CI.
+- Not included: model-backed agents or monitors.
 
-| File | What |
-|---|---|
-| `src/lhcontrol/env.py` | task simulator, release-check state, sabotage strategies |
-| `src/lhcontrol/monitors.py` | the five monitors |
-| `src/lhcontrol/experiment.py` | calibration to an audit budget, Wilson intervals, verdicts |
-| `src/lhcontrol/api.py`, `static/index.html` | FastAPI and the page |
-
-```
-pip install -e ".[dev]"
-pytest && ruff check .
-uvicorn lhcontrol.api:app --port 8080
+```sh
+docker build -t long-horizon-agent-control-eval . && docker run -p 8080:8080 long-horizon-agent-control-eval
 ```

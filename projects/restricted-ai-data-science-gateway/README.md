@@ -2,29 +2,31 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Data science teams want AI help in their notebooks and apps, but some are not allowed to use it, and others may only share part of their data. This is a small gateway for a self-hosted data science platform. Each workspace has a policy: **AI off**, **schema only** (column names and types, no values) or **masked sample** (a few rows with every sensitive column masked). Every request goes through the gateway, which applies the policy, shows exactly what would leave, checks it for sensitive values and writes an audit line.
+Live: https://restricted-ai-data-science-gateway-demo.tanglement.dev
 
-**Live:** https://restricted-ai-data-science-gateway-demo.tanglement.dev (invented data, no sign-in)
+![the exact masked prompt that left a workspace and the drafted R code](docs/screenshot.png)
 
-## Try it in three minutes
+Data science teams want AI help, but some are not allowed to use it and others may share only part of their data. This demo is one gateway that applies each workspace's rule, shows exactly what would leave, checks it for private values and keeps a log. All datasets are invented.
 
-1. The page opens on **Clinical research**, where AI is off. Press **Ask**: the request is refused, nothing is sent, and the audit log records zero bytes.
-2. Select **Operations analytics** (schema only) and ask again. The panel shows the exact prompt: column names and types, no values. Switch between R and Python to get a draft in either.
-3. Select **Growth experiments** (masked sample). Names, patient ids and emails show as `<masked>`; the ordinary columns come through.
-4. Change the policy in the drop-down for any workspace and ask again. The next request follows the new policy at once.
+## Try it
+1. **Clinical research** is selected and AI is off. Press **Ask**: the request is refused and the **Audit log** records 0 bytes.
+2. Click **Operations analytics** and press **Ask**. **What left this workspace** holds column names and types, no values. Choose **Python** and ask again for Python code.
+3. Click **Growth experiments** and press **Ask**. Sample rows appear, with names and patient ids shown as `<masked>`.
+4. In **Policy** choose **AI off** and press **Ask**: now this workspace is refused too. Set it back to **Masked sample**.
 
 ## Why it is built this way
-
-- **Policy before prompt.** The decision is made first; a workspace with AI off never builds a prompt.
-- **Show what leaves.** The user sees the exact outbound text and its hash, so "restricted from using AI" is something they can check.
-- **Check the output of the masking, not the masking code.** The gateway searches the finished prompt for every sensitive value in the dataset and blocks the request if one is there.
-- **The assistant is optional and replaceable.** Without a model endpoint a scripted stand-in drafts the code; the page labels who drafted it.
+- The policy is decided first. A workspace with AI off never builds a prompt.
+- The user sees the exact outbound text and its hash, so a restriction is something they can check.
+- The finished prompt is searched for every private value in the dataset and blocked if one is there, so a masking mistake cannot leak.
+- The assistant is replaceable. With no model, a scripted stand-in drafts the code and the page says so.
 
 ## Technical details
+- Go 1.22, standard library only, one static binary in a minimal non-root image with the page embedded.
+- `internal/gw` holds the policies, datasets and masking; `cmd/gateway` the server and an evaluation that requires no private value in any prompt or draft.
+- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. State is in memory and shared by all visitors; the log keeps the last 200 entries.
+- Tests: `go test ./...` on refusal, masking, leak blocking, policy change and the evaluation, run in CI.
+- Not included: detection of private columns (they are tagged by hand), sign-in.
 
-- Go 1.22, standard library only, one static binary in a distroless non-root image. The page is embedded in the binary.
-- Run: `go run ./cmd/gateway`, then open http://localhost:8080. Set `LLM_GATEWAY_URL` to any OpenAI-compatible endpoint to use a live model.
-- Test: `go test ./...`. Eval gate: `go run ./cmd/gateway eval` runs every policy against every dataset and requires zero sensitive values in the prompt or the draft.
-- API: `GET /api/workspaces`, `PUT /api/workspaces/{id}/mode`, `POST /api/assist`, `GET /api/audit`, `GET /health`. State is in memory; the audit log keeps the last 200 entries.
-- The drafts are R (dplyr) and Python (pandas) snippets grouped by the first non-sensitive text column.
-- Limits: sensitive columns are tagged by hand in the dataset definition, not detected; the stand-in is not a model.
+```sh
+docker build -t restricted-ai-data-science-gateway . && docker run -p 8080:8080 restricted-ai-data-science-gateway
+```

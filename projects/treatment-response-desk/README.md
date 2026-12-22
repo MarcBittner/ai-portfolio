@@ -1,44 +1,32 @@
-# Treatment response desk
+# treatment-response-desk
 
-![ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-In severe mental illness (schizophrenia, schizoaffective disorder, bipolar I, treatment-resistant depression) the hard questions are whether a patient is responding, who is heading for an emergency visit or admission, and whether a new data source such as a wearable or voice sample adds anything. This desk works through each one on a synthetic outpatient cohort.
+Live: https://treatment-response-desk-demo.tanglement.dev
 
-**Live:** https://treatment-response-desk-demo.tanglement.dev · every patient is invented; nothing here is medical advice.
+![response rates by diagnosis with a choice of how to treat missed visits](docs/screenshot.png)
 
-## Try it (about three minutes)
+Clinicians treating severe mental illness need to know whether a patient is getting better, who may need emergency care soon and whether a new data source such as a wearable is worth trusting. This desk works through each question. All patients are invented and nothing here is medical advice.
 
-1. **Who is responding?** Response is a sustained fall from the patient's own baseline (MADRS 50%, BPRS 30%). Switch the missed-visit rule and watch the response rate move.
-2. **Does the augmentation help?** Sicker patients get it more often. Compare the plain difference with the adjusted one, and both with the effect built into the simulation.
-3. **Add data sources one at a time.** Wearables improve the four-week event model on held-out patients and ship. Voice does not and is held back.
-4. **Review list.** Show the patients to look at this week with the reasons, then open one record: scores, sleep, activity and events.
-5. **Patient subgroups.** Symptom courses are grouped, each with a suggested next project.
-6. **Firmware update.** A wearable starts under-counting. The drift check raises an alarm and the fallback model holds alert volume.
+## Try it
+1. Under **Who is responding?** set **Missed visits** to **Count a missed visit as not responding**. The response rates change.
+2. Press **Compare the two ways**. The plain difference and the adjusted one disagree; the effect built into the simulation is shown beside them.
+3. Read **Add data sources one at a time**: wearables improve the model on held-out patients and ship, voice is held back.
+4. Press **Show patients to review**, then a patient number, to see scores, sleep, steps and events. **Group symptom courses** shows patient subgroups.
+5. Press **Simulate the update**. A wearable starts under-counting, an alarm is raised and the fallback model keeps the alert volume steady.
 
 ## Why it is built this way
-
-- **The definition is visible.** A response rate means little until the threshold and the missed-visit rule are stated.
-- **A source earns its place.** The gate is a patient-level bootstrap interval, so weeks from one patient are not counted as independent.
-- **No look-ahead.** Features come from SQL windows that end at the week they describe, and a test truncates the data to prove it.
-- **Rollout includes the way back.** The model without the device stays available.
-
-## Run it
-
-```bash
-pip install -e ".[dev]"
-pytest
-uvicorn trdesk.api:app --port 8080
-```
+- A response rate means little until the threshold and the missed-visit rule are stated, so both are on screen.
+- A data source ships only if the whole confidence range of its gain is above zero, resampling by patient so one patient's weeks are not counted as independent.
+- Each week's inputs use only that week and earlier, and a test cuts off the data to prove it.
+- The model without the device stays ready, so a bad device update has a way back.
 
 ## Technical details
+- Python 3.11, FastAPI, SQL on SQLite, NumPy and scikit-learn. The patients are generated and the models trained when the image is built.
+- `data.py` is the simulator, `pipeline.py` the tables and feature query, `measure.py` response and adjustment, `model.py` the source gate, calibration, subgroups, drift and fallback.
+- Tests: pytest, run in CI.
+- Not included: real patients or devices, deep learning, validation of the rating scales, sign-in. Results describe the simulator only.
 
-Python, SQL (SQLite), NumPy and scikit-learn behind FastAPI. The cohort is generated and the models are trained once when the image is built.
-
-| File | What it holds |
-|---|---|
-| `src/trdesk/data.py` | the simulator |
-| `src/trdesk/pipeline.py` | tables and the patient-week feature query |
-| `src/trdesk/measure.py` | response definition, missed-visit rules, doubly robust adjustment |
-| `src/trdesk/model.py` | source-by-source gate, calibration, subgroups, clustering, drift and fallback |
-
-Limits: the results describe the simulator, not patients. There is no deep learning model, no real device integration, no psychometric validation of the scales and no sign-in.
+```sh
+docker build -t treatment-response-desk . && docker run -p 8080:8080 treatment-response-desk
+```

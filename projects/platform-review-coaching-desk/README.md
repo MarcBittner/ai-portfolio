@@ -1,30 +1,32 @@
-# Platform review and coaching desk
+# platform-review-coaching-desk
 
-A desk for the lead of a platform team behind a donation platform. The team changes cloud infrastructure, the deploy pipeline and the database that donations live in. The lead has to hold one standard across those changes, explain each call so the engineer can act on it, and spend the next quarter on what keeps breaking.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live demo: https://platform-review-coaching-desk-demo.tanglement.dev
+Live: https://platform-review-coaching-desk-demo.tanglement.dev
 
-All data is made up. Nothing touches a real cloud or repository. The checks are rules in code; no model is called.
+![a blocked infrastructure change with the two risky lines marked](docs/screenshot.png)
 
-## Try this (about three minutes)
+The lead of a platform team behind a donation service has to hold one standard across risky changes, explain each call so the engineer can act on it, and spend the next quarter on what keeps breaking. This demo reviews changes against a written standard, drafts the feedback and ranks the roadmap. All changes, engineers and numbers are invented.
 
-1. **PR-412** opens a database port to the internet and turns off deletion protection. The verdict is Block, with the offending lines marked. Open the exception under the port finding and press **Grant waiver**: a security rule is never waived. The deletion-protection finding can be, with a reason, an owner and an expiry of 30 days at most.
-2. Read the drafted **coaching note**: the line, what it causes, the change to make, and a stretch opportunity tied to what the engineer wants and keeps tripping on.
-3. Press **Try a vague note**, then **Send note**. It is refused: it judges the person and names no line.
-4. Look at **PR-418** (pipeline), **PR-425** (Laravel migration that breaks a zero-downtime rollout) and **PR-433** (clean).
-5. **Platform health** shows delivery and reliability signals against targets, and a roadmap ranked from incidents and review findings.
+## Try it
+1. **PR-412** opens a database port to the internet and turns off deletion protection. The verdict is **Block**, with both lines marked.
+2. Under the first finding open the line ending **asks for an exception** and press **Grant waiver**. It is refused: a security rule is never waived.
+3. In **2. Coaching note**, press **Try a vague note**, then **Send note**. It is refused because it judges the person and names no line. Nothing is ever sent.
+4. Press **PR-418** (pipeline), **PR-425** (a database migration that breaks a rolling release) and **PR-433** (approved).
+5. Scroll to **3. Platform health and next quarter** for signals against targets and a roadmap ranked from incidents and review findings.
 
 ## Why it is built this way
-
-A standard is only defensible if it is written down and applied the same way to everyone, so the rules are code with tests, and every exception leaves a name and a date. Feedback is checked before it goes out for the same reason.
+- A standard is defensible only if it is written down and applied the same way to everyone, so the rules are code with tests.
+- Every exception needs a reason, an owner and an expiry, so it cannot become permanent unnoticed.
+- Feedback is checked before it goes out: it must name the open lines and must not judge the person.
 
 ## Technical details
+- TypeScript API on Node's HTTP server, React front end built with Vite. No model.
+- `standard.ts` holds the rules, `review.ts` findings, waivers and note checks, `health.ts` signals and roadmap scoring.
+- The server keeps no state. Waivers live in the browser tab and are checked again on every request.
+- Tests: rule coverage, waiver rules, note checks and the API, run in CI.
+- Not included: a real repository or cloud connection, and a plan parser. The checks are line patterns over added lines.
 
-- TypeScript API on Node's HTTP server, React front end built by Vite.
-- `src/standard.ts` rules, `src/review.ts` findings, waivers and note checks, `src/health.ts` signals and roadmap scoring.
-- The server keeps no state: waivers live in the browser tab and are re-validated on every request.
-- The checks are line patterns over added lines, meant to show the review practice. A real deployment would parse Terraform plans and run beside a policy engine.
-
-```
-npm ci && npm run typecheck && npm run build && npm test && npm start
+```sh
+docker build -t platform-review-coaching-desk . && docker run -p 8080:8080 platform-review-coaching-desk
 ```
