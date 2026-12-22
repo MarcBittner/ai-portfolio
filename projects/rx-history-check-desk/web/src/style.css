@@ -1,0 +1,27 @@
+body { margin: 0; font: 16px/1.45 system-ui, sans-serif; background: #f3f5f8; color: #16202b; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.5rem; } h2, h3, h4 { margin: 0 0 8px; }
+header { margin-bottom: 12px; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #1c4e80; background: #1c4e80; color: #fff; cursor: pointer; }
+button.ghost { background: #fff; color: #1c4e80; }
+:focus-visible { outline: 3px solid #b35c00; outline-offset: 2px; }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (max-width: 720px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+button.item { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; background: #fff; color: inherit; border-color: #d5dce4; margin-bottom: 8px; }
+button.item.selected { border: 2px solid #1c4e80; }
+.card { background: #fff; border: 1px solid #d5dce4; border-radius: 8px; padding: 14px; margin-bottom: 12px; min-width: 0; overflow-wrap: anywhere; }
+.badge { align-self: flex-start; font-size: 0.8rem; border-radius: 10px; padding: 1px 8px; background: #d9efe0; }
+.badge.review { background: #ffe9b8; } .badge.high { background: #ffd0ca; }
+ul { list-style: none; padding: 0; margin: 8px 0; }
+.findings li, .sentences li { border-left: 4px solid #c58a00; padding: 4px 10px; margin-bottom: 6px; }
+.findings li.high, .sentences li.refused { border-color: #b3261e; background: #fff1ef; }
+.sentences li.ok { border-color: #2e7d4f; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e3e8ee; white-space: nowrap; }
+tr.flagged { background: #fff5d9; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; margin: 6px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+pre { overflow-x: auto; font-size: 0.8rem; background: #f3f5f8; padding: 8px; }
+[role="alert"] { background: #ffd0ca; padding: 8px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
