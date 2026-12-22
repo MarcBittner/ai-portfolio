@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRC engagement desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#14263d;color:#fff;padding:14px 20px;display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#b9c6da}
+main{max-width:1200px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eceef2;vertical-align:top}
+th{font-size:12px;color:#5b6676;text-transform:uppercase}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#eef4ff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.miss{background:#fde3e1;color:#a11d14}.risk{background:#fdf0d2;color:#805500}.ok{background:#dcf3e4;color:#16693a}
+button,select{font:inherit;padding:5px 11px;border-radius:6px;border:1px solid #b9c1cd;background:#fff;max-width:100%}
+button{cursor:pointer}button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:10px 14px;flex:1 1 150px}
+.card b{display:block;font-size:24px}
+.esc{border-left:4px solid #c0392b;background:#fdf2f1;padding:8px 12px;margin-bottom:10px}
+pre{white-space:pre-wrap;background:#f6f8fa;border:1px solid #dde1e7;border-radius:6px;padding:12px;font:13px/1.5 ui-monospace,monospace}
+#msg{color:#a11d14;font-weight:600}
+small{color:#5b6676}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>GRC engagement desk</h1><p>Which client will miss its audit date, what is blocking it, and who on the pod is carrying it. Invented data.</p></div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+  <section><h2>Client portfolio</h2><small>Select a client to open the engagement. Worst first.</small>
+    <div class="wrap"><table><thead><tr><th>Client</th><th>Engagement</th><th>Audit date</th><th>Forecast ready</th><th>Status</th><th>Open gaps</th><th>Analyst</th></tr></thead><tbody id="clients"></tbody></table></div>
+  </section>
+  <section id="detail" hidden></section>
+  <section><h2>Analyst pod</h2>
+    <div class="wrap"><table><thead><tr><th>Analyst</th><th>Clients</th><th>Open gaps</th><th>Fix work queued</th><th>Capacity</th><th>Clients late</th><th>Work papers passing first review</th></tr></thead><tbody id="pod"></tbody></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day = s => new Date(s + 'T00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const tag = s => `<span class="tag ${s === 'will miss' ? 'miss' : s === 'at risk' ? 'risk' : 'ok'}">${s}</span>`;
+let data, selected = null;
+
+async function call(path, method = 'GET', body) {
+  const r = await fetch(path, {method, headers: {'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.detail);
+  return j;
+}
+
+function render() {
+  const cs = data.clients, n = f => cs.filter(f).length;
+  $('cards').innerHTML = [[n(c => c.status === 'will miss'), 'clients will miss their date'], [n(c => c.status === 'at risk'), 'at risk'],
+    [n(c => c.escalation), 'open escalations'], [cs.reduce((a, c) => a + c.gaps, 0), 'open control gaps']]
+    .map(([v, l]) => `<div class="card"><b>${v}</b>${l}</div>`).join('');
+  const name = id => data.pod.find(a => a.id === id).name;
+  $('clients').innerHTML = cs.map(c => `<tr class="pick ${c.id === selected ? 'sel' : ''}" data-id="${c.id}" tabindex="0">
+    <td><b>${esc(c.name)}</b>${c.escalation ? ' <span class="tag miss">escalation</span>' : ''}${c.signed_off ? ' <span class="tag ok">signed off</span>' : ''}</td>
+    <td>${esc(c.audit)}<br><small>${c.cloud}</small></td><td>${day(c.audit_on)}</td><td>${day(c.ready_on)}</td>
+    <td>${tag(c.status)}<br><small>${c.slack_days < 0 ? -c.slack_days + ' days late' : c.slack_days + ' days spare'}</small></td>
+    <td>${c.gaps}</td><td>${name(c.analyst)}</td></tr>`).join('');
+  $('pod').innerHTML = data.pod.map(a => `<tr><td><b>${a.name}</b></td><td>${a.clients}</td><td>${a.gaps}</td><td>${a.fix_days} days</td>
+    <td>${a.days_per_week} fix days a week</td><td>${a.late}</td><td>${a.first_pass}%</td></tr>`).join('');
+}
+
+async function open(id) {
+  selected = id;
+  const c = await call('/api/clients/' + id);
+  render();
+  const d = $('detail');
+  d.hidden = false;
+  d.innerHTML = `<h2>${esc(c.name)}: ${esc(c.audit)} ${tag(c.status)}</h2>
+    ${c.escalation ? `<div class="esc"><b>Escalation, open ${c.escalation.days_open} days.</b> ${esc(c.escalation.text)} <button id="closeEsc">Close escalation</button></div>` : ''}
+    <div class="row"><label>Assigned analyst <select id="analyst">${data.pod.map(a => `<option value="${a.id}" ${a.id === c.analyst ? 'selected' : ''}>${a.name} (${a.fix_days} days queued)</option>`).join('')}</select></label>
+      <span>${Object.entries(c.readiness).map(([f, r]) => `<b>${f}</b> ${r.percent}% (${r.ok} of ${r.total} controls)`).join(' &nbsp; ')}</span></div>
+    <div class="row"><button class="go" id="draft">Draft client update</button><button id="signoff">Sign off audit readiness</button><span id="msg" role="alert"></span></div>
+    <pre id="update" hidden></pre>
+    <div class="wrap"><table><thead><tr><th>Control</th><th>Clauses it satisfies</th><th>Evidence from ${c.cloud}</th><th>State</th><th></th></tr></thead><tbody>
+    ${c.controls.map(x => `<tr><td><b>${esc(x.name)}</b></td><td>${Object.entries(x.clauses).map(([f, v]) => `${f} ${v}`).join('<br>')}</td>
+      <td>${esc(x.detail)}<br><small>${esc(x.source)}${x.age_days === null ? '' : ', ' + x.age_days + ' days old, good for ' + x.fresh_days}</small></td>
+      <td>${x.gap ? `<span class="tag miss">${x.gap}</span>` : '<span class="tag ok">current</span>'}</td>
+      <td>${x.gap ? `<button data-fix="${x.id}">Record fix and re-collect</button><br><small>${x.fix_days} days of work</small>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+  const act = async (path, body) => { data = await call(`/api/clients/${id}/${path}`, 'POST', body); await open(id); };
+  $('analyst').onchange = e => act('assign', {analyst: e.target.value});
+  if (c.escalation) $('closeEsc').onclick = () => act('escalation/close');
+  $('signoff').onclick = () => act('signoff').catch(e => $('msg').textContent = e.message);
+  $('draft').onclick = async () => { const u = await call(`/api/clients/${id}/update`); $('update').textContent = u.text; $('update').hidden = false; };
+  d.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => act(`controls/${b.dataset.fix}/recollect`));
+}
+
+const pick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) open(tr.dataset.id).then(() => $('detail').scrollIntoView({behavior: 'smooth'})); };
+$('clients').onclick = pick;
+$('clients').onkeydown = e => { if (e.key === 'Enter') pick(e); };
+$('reset').onclick = async () => { data = await call('/api/reset', 'POST'); selected = null; $('detail').hidden = true; render(); };
+call('/api/portfolio').then(j => { data = j; render(); });
+</script>
+</body>
+</html>
