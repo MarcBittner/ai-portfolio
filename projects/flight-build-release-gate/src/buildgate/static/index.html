@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flight build release gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0e1420;color:#e6ebf5}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:18px;margin:0 0 4px}h3{font-size:14px;margin:16px 0 6px;color:#9fb0cc}
+p{margin:4px 0}.sub{color:#9fb0cc}
+.card{background:#17202f;border:1px solid #2a3750;border-radius:8px;padding:14px;margin-top:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #2a3750;vertical-align:top}
+tbody.pick tr{cursor:pointer}tr.on{background:#22304a}
+.tag{padding:2px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.Ready,.ok{background:#12452b;color:#8ef0b5}.Blocked,.bad{background:#551d22;color:#ffb0b6}
+.On{background:#1d3a66;color:#a9ccff}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #4b6295;background:#243556;color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+input{font:inherit;padding:7px;border-radius:6px;border:1px solid #4b6295;background:#0e1420;color:#fff;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+pre{background:#0a0f18;padding:10px;border-radius:6px;overflow-x:auto;margin:6px 0}
+.hit{color:#ffb0b6;font-weight:600}
+#msg{min-height:1.4em;margin-top:8px;color:#ffd479}
+a{color:#a9ccff}
+</style>
+</head>
+<body>
+<main>
+<h1>Flight build release gate</h1>
+<p class="sub">Can this radio build go on the flight unit? Each program's candidate build, what blocks it, and how to clear it. All data is invented.</p>
+<div class="card">
+  <div class="scroll"><table>
+    <thead><tr><th>Program</th><th>Candidate</th><th>On flight unit</th><th>Gate</th><th>Blocked by</th></tr></thead>
+    <tbody class="pick" id="list"></tbody>
+  </table></div>
+  <div class="row"><button id="reset">Reset demo data</button></div>
+</div>
+<div class="card" id="detail"></div>
+</main>
+<script>
+let programs=[],current="leo-payload",message="",approver="",reason="";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tag=v=>`<span class="tag ${v.split(" ")[0]}">${esc(v)}</span>`;
+const mark=ok=>`<span class="tag ${ok?"ok":"bad"}">${ok?"pass":"fail"}</span>`;
+
+function render(){
+  $("list").innerHTML=programs.map(p=>`<tr data-id="${p.id}" class="${p.id===current?"on":""}" tabindex="0">
+    <td>${esc(p.name)}</td><td>${esc(p.build)}</td><td>${esc(p.flight_version)}</td><td>${tag(p.verdict)}</td>
+    <td>${esc(p.blockers.join(", "))}</td></tr>`).join("");
+  const p=programs.find(x=>x.id===current);
+  const stages=p.stages.map(s=>{
+    const lines=s.log.split("\n").map((l,i)=>s.diagnosis&&s.diagnosis.line===i+1?`<span class="hit">${esc(l)}</span>`:esc(l)).join("\n");
+    const why=s.diagnosis?`<p><b>First error, line ${s.diagnosis.line}.</b> ${esc(s.diagnosis.cause)}</p>`:"";
+    return `<details ${s.ok?"":"open"}><summary>${mark(s.ok)} ${esc(s.name)}</summary><pre>${lines}</pre>${why}</details>`}).join("");
+  const history=p.record.length?p.record.map(e=>`<li>${esc(e.at)}: ${esc(e.action)} (${esc(e.who)}), ${esc(e.note)}</li>`).join(""):"<li>No actions yet</li>";
+  $("detail").innerHTML=`<h2>${esc(p.name)} ${esc(p.build)} ${tag(p.verdict)}</h2><p class="sub">${esc(p.target)}</p>
+  <h3>Release gate</h3><div class="scroll"><table><tbody>${p.checks.map(c=>`<tr><td>${mark(c.ok)}</td><td>${esc(c.name)}</td><td>${esc(c.detail)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="row">
+    <button data-act="reapply-config" ${p.drift.length?"":"disabled"}>Reapply declared configuration</button>
+    <button data-act="run-bench" ${p.drift.length?"disabled":""}>Run bench tests</button>
+  </div>
+  <div class="row">
+    <input id="approver" aria-label="Release approver" placeholder="Release approver" value="${esc(approver)}" maxlength="60">
+    <button data-act="promote" ${p.blockers.length||p.released?"disabled":""}>Promote to flight unit</button>
+  </div>
+  <div class="row">
+    <input id="reason" aria-label="Rollback reason" placeholder="Rollback reason" value="${esc(reason)}" maxlength="200">
+    <button data-act="rollback" ${p.previous_version?"":"disabled"}>Roll back flight unit</button>
+  </div>
+  <div id="msg" role="status">${esc(message)}</div>
+  <h3>Pipeline</h3>${stages}
+  <h3>Release record</h3><ul>${history}</ul>
+  <p><a href="/api/programs/${p.id}/record" target="_blank">Open the release record as text</a></p>`;
+}
+async function load(){programs=await (await fetch("/api/programs")).json();render()}
+async function post(path,body){
+  const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body||{})});
+  message=r.ok?"Done.":(await r.json()).detail;
+  await load();
+}
+$("list").addEventListener("click",e=>{const tr=e.target.closest("tr");if(tr){current=tr.dataset.id;message="";render()}});
+$("list").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.click()});
+$("detail").addEventListener("input",e=>{if(e.target.id==="approver")approver=e.target.value;if(e.target.id==="reason")reason=e.target.value});
+$("detail").addEventListener("click",e=>{const a=e.target.dataset.act;if(a)post(`/api/programs/${current}/${a}`,{approver,reason})});
+$("reset").addEventListener("click",()=>{approver=reason="";current="leo-payload";post("/api/reset")});
+load();
+</script>
+</body>
+</html>

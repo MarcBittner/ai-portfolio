@@ -1,0 +1,62 @@
+[
+  {
+    "id": "leo-payload",
+    "name": "LEO comms payload",
+    "target": "Software-defined radio and FPGA for a low Earth orbit satellite",
+    "build": "4.7.0",
+    "flight_version": "4.6.2",
+    "previous_version": "4.6.1",
+    "declared": {"os_image": "rt-linux 6.6.21", "toolchain": "gcc-arm 13.2", "fpga_bitstream": "fpga-4.7.0", "rf_calibration": "cal-2026-11"},
+    "bench": {"os_image": "rt-linux 6.6.21", "toolchain": "gcc-arm 13.2", "fpga_bitstream": "fpga-4.6.9-debug", "rf_calibration": "cal-2026-11"},
+    "flash_used_mb": 51.2,
+    "flash_budget_mb": 64,
+    "timing_slack_ns": 0.31,
+    "bench_tests": {"passed": 42, "total": 42},
+    "stages": [
+      {"name": "Compile", "ok": true, "log": "[compile] 312 objects built\n[compile] image sdr-payload-4.7.0.bin written"},
+      {"name": "Unit tests", "ok": true, "log": "[unit] 1184 passed, 0 failed"},
+      {"name": "Static analysis", "ok": true, "log": "[lint] 0 errors, 3 warnings"},
+      {"name": "Hardware bench", "ok": true, "log": "[bench] waveform loopback ok\n[bench] 42/42 tests passed"}
+    ]
+  },
+  {
+    "id": "uav-datalink",
+    "name": "UAV datalink radio",
+    "target": "Line-of-sight data link for an unmanned aircraft",
+    "build": "2.3.1",
+    "flight_version": "2.3.0",
+    "previous_version": "2.2.4",
+    "declared": {"os_image": "rt-linux 6.6.21", "toolchain": "gcc-arm 13.2", "fpga_bitstream": "fpga-2.3.1", "rf_calibration": "cal-2026-10"},
+    "bench": {"os_image": "rt-linux 6.6.21", "toolchain": "gcc-arm 13.2", "fpga_bitstream": "fpga-2.3.1", "rf_calibration": "cal-2026-10"},
+    "flash_used_mb": 29.8,
+    "flash_budget_mb": 32,
+    "timing_slack_ns": 0.12,
+    "bench_tests": {"passed": 37, "total": 38},
+    "stages": [
+      {"name": "Compile", "ok": true, "log": "[compile] image datalink-2.3.1.bin written"},
+      {"name": "Unit tests", "ok": true, "log": "[unit] 640 passed, 0 failed"},
+      {"name": "Static analysis", "ok": true, "log": "[lint] 0 errors"},
+      {"name": "Hardware bench", "ok": false, "log": "[bench] power on ok\n[bench] test link_reacquire: fade injected for 4.0 s\n[bench] ERROR link acquisition timeout after 2000 ms (limit 2000 ms)\n[bench] 37/38 tests passed"}
+    ]
+  },
+  {
+    "id": "launch-telemetry",
+    "name": "Launch vehicle telemetry",
+    "target": "S-band telemetry transmitter for a launch vehicle",
+    "build": "1.9.4",
+    "flight_version": "1.9.3",
+    "previous_version": "1.9.2",
+    "declared": {"os_image": "rtos 11.1.0", "toolchain": "gcc-arm 13.2", "fpga_bitstream": "fpga-1.9.4", "rf_calibration": "cal-2026-12"},
+    "bench": {"os_image": "rtos 11.1.0", "toolchain": "gcc-arm 13.2", "fpga_bitstream": "fpga-1.9.4", "rf_calibration": "cal-2026-12"},
+    "flash_used_mb": 11.4,
+    "flash_budget_mb": 16,
+    "timing_slack_ns": 0.44,
+    "bench_tests": {"passed": 27, "total": 27},
+    "stages": [
+      {"name": "Compile", "ok": true, "log": "[compile] image telemetry-1.9.4.bin written"},
+      {"name": "Unit tests", "ok": true, "log": "[unit] 402 passed, 0 failed"},
+      {"name": "Static analysis", "ok": true, "log": "[lint] 0 errors"},
+      {"name": "Hardware bench", "ok": true, "log": "[bench] 27/27 tests passed"}
+    ]
+  }
+]
