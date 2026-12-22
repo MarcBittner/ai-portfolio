@@ -40,3 +40,10 @@ def test_team_verdicts():
 def test_note_rejects_ungrounded_numbers():
     assert llm.grounded("Found 3 issues.", "Found 3 issues on 2 slides")
     assert not llm.grounded("Found 9 issues.", "Found 3 issues")
+
+
+def test_every_team_has_real_retrieval_scores():
+    for team in teams.TEAMS.values():
+        assert all(0 < e["mrr"] <= e["hit_at_3"] <= 1 for e in team["evals"])
+    found = [f["text"] for f in teams.review("birch")["findings"] if f["rule"] == "eval-regression"]
+    assert len(found) == 1 and found[0].startswith("judge_pass")

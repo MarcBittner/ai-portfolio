@@ -15,7 +15,7 @@ TEAMS = {
     "birch": {
         "title": "Team Birch: recipe-planning agent", "days_to_demo_day": 6,
         "members": [("F1", 40), ("F2", 2), ("F3", 27), ("F4", 18), ("F5", 21)],
-        "evals": [{"run": "r1", "mrr": 0.0, "hit_at_3": 0.0, "judge_pass": 0.52}, {"run": "r2", "mrr": 0.0, "hit_at_3": 0.0, "judge_pass": 0.66}, {"run": "r3", "mrr": 0.0, "hit_at_3": 0.0, "judge_pass": 0.59}],
+        "evals": [{"run": "r1", "mrr": 0.58, "hit_at_3": 0.69, "judge_pass": 0.52}, {"run": "r2", "mrr": 0.71, "hit_at_3": 0.81, "judge_pass": 0.66}, {"run": "r3", "mrr": 0.72, "hit_at_3": 0.81, "judge_pass": 0.59}],
         "checks": {"health_route": True, "deployed": True, "readme_try_it": False, "tests_in_ci": True, "answers_cite_sources": True},
     },
     "cedar": {
