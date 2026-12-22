@@ -1,0 +1,48 @@
+table fact_project_finance
+
+	measure Revenue = CALCULATE(SUM(fact_project_finance[amount]), fact_project_finance[category] = "revenue")
+
+	measure 'Labor cost' = CALCULATE(SUM(fact_project_finance[amount]), fact_project_finance[category] = "labor")
+
+	measure 'Expense cost' = CALCULATE(SUM(fact_project_finance[amount]), fact_project_finance[category] = "expense")
+
+	measure 'Total cost' = [Labor cost] + [Expense cost]
+
+	measure Margin = [Revenue] - [Total cost]
+
+	measure 'Margin %' = DIVIDE([Margin], [Revenue])
+
+	measure 'Budget used %' = DIVIDE([Total cost], SUM(dim_project[budget_cost]))
+
+	measure 'Estimate at completion' = SUMX(dim_project, DIVIDE([Total cost], dim_project[percent_complete]))
+
+	measure 'Forecast margin' = SUM(dim_project[contract_value]) - [Estimate at completion]
+
+	column month_key
+		dataType: dateTime
+		sourceColumn: month_key
+
+	column project_key
+		dataType: int64
+		sourceColumn: project_key
+
+	column category
+		dataType: string
+		sourceColumn: category
+
+	column amount
+		dataType: decimal
+		sourceColumn: amount
+
+	column hours
+		dataType: decimal
+		sourceColumn: hours
+
+	partition fact_project_finance = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "model", Item = "fact_project_finance"]}[Data]
+				in
+				    Data

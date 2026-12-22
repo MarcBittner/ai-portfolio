@@ -1,0 +1,42 @@
+table dim_project
+
+	column project_key
+		dataType: int64
+		sourceColumn: project_key
+
+	column project_code
+		dataType: string
+		sourceColumn: project_code
+
+	column project_name
+		dataType: string
+		sourceColumn: project_name
+
+	column practice
+		dataType: string
+		sourceColumn: practice
+
+	column project_manager
+		dataType: string
+		sourceColumn: project_manager
+
+	column contract_value
+		dataType: decimal
+		sourceColumn: contract_value
+
+	column budget_cost
+		dataType: decimal
+		sourceColumn: budget_cost
+
+	column percent_complete
+		dataType: decimal
+		sourceColumn: percent_complete
+
+	partition dim_project = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "model", Item = "dim_project"]}[Data]
+				in
+				    Data

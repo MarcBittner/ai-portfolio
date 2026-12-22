@@ -1,0 +1,4 @@
+role 'Geospatial lead'
+	modelPermission: read
+
+	tablePermission dim_project = dim_project[practice] = "Geospatial"

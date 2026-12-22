@@ -1,0 +1,7 @@
+relationship fact_project_finance_project
+	fromColumn: fact_project_finance.project_key
+	toColumn: dim_project.project_key
+
+relationship fact_project_finance_date
+	fromColumn: fact_project_finance.month_key
+	toColumn: dim_date.month_key

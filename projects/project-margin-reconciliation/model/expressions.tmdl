@@ -1,0 +1,3 @@
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Database = "projects" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

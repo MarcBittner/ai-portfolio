@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project margin: month close</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Project margin: month close</h1>
+    <p>Do the project reports tie to the general ledger? Sep to Nov 2026, invented data.</p>
+  </div>
+  <div class="bar">
+    <label>View as
+      <select id="practice">
+        <option value="All">Director of analytics (all practices)</option>
+        <option value="Architecture">Architecture lead</option>
+        <option value="Geospatial">Geospatial lead</option>
+        <option value="Infrastructure">Infrastructure lead</option>
+      </select>
+    </label>
+    <button id="reset">Reset data</button>
+  </div>
+</header>
+<main>
+  <section id="close">
+    <div id="status" role="status"></div>
+    <div id="exceptions"></div>
+    <div class="bar"><button id="refresh" class="primary">Refresh model</button><span id="last"></span></div>
+    <details id="recon"><summary>Ledger check by month and account</summary><div class="scroll"></div></details>
+  </section>
+  <section>
+    <h2>Projects to date</h2>
+    <div id="totals"></div>
+    <div class="scroll" id="projects"></div>
+    <div id="detail"></div>
+  </section>
+  <section>
+    <h2>Measures</h2>
+    <p>The DAX in the Power BI model files. The figures above are computed by the matching SQL view, not by Power BI.</p>
+    <div class="scroll" id="measures"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

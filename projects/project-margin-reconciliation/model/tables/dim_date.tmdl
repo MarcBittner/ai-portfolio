@@ -1,0 +1,26 @@
+table dim_date
+
+	column month_key
+		dataType: dateTime
+		sourceColumn: month_key
+
+	column month_label
+		dataType: string
+		sourceColumn: month_label
+
+	column year
+		dataType: int64
+		sourceColumn: year
+
+	column month_number
+		dataType: int64
+		sourceColumn: month_number
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Data = Source{[Schema = "model", Item = "dim_date"]}[Data]
+				in
+				    Data

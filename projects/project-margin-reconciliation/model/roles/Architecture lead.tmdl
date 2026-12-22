@@ -1,0 +1,4 @@
+role 'Architecture lead'
+	modelPermission: read
+
+	tablePermission dim_project = dim_project[practice] = "Architecture"
