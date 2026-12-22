@@ -411,5 +411,6 @@
  "data-ai-platform-release-gate": "B",
  "payment-api-incident-desk": "B",
  "multicloud-database-service-controller": "B",
- "pump-fault-work-order-agent": "B"
+ "pump-fault-work-order-agent": "B",
+ "login-attack-enforcement-desk": "B"
 }

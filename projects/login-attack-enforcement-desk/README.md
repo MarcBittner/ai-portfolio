@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://login-attack-enforcement-desk-demo.tanglement.dev
+Live: https://login-attack-enforcement-desk.demo.tanglement.ai
 
 ![login attack desk: an attack getting through while every rule is only monitoring](docs/screenshot.png)
 
