@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shared PHI log masking for Medicare product teams</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Keep Medicare IDs out of product teams' logs</h1>
+  <p>One shared Go service that every product team calls before a log line is stored. All teams, people and identifiers here are invented.</p>
+  <label>Product team <select id="team"></select></label>
+  <p id="policy" class="muted"></p>
+</header>
+<main>
+<section>
+  <h2>1. Mask a team's log lines</h2>
+  <label for="input">Raw log lines</label>
+  <textarea id="input" rows="7" spellcheck="false"></textarea>
+  <button id="mask">Mask lines</button>
+  <p id="summary" role="status"></p>
+  <div class="scroll"><pre id="output"></pre></div>
+</section>
+<section>
+  <h2>2. Review a rule change before it ships</h2>
+  <p>A teammate asks to change the team's masking rules. Run it against the team's sample traffic.</p>
+  <label>Proposed change <select id="change">
+    <option value="note">Stop checking the "note" field (cuts noise in support notes)</option>
+    <option value="dob">Stop masking dates of birth (easier debugging)</option>
+    <option value="mbi">Turn off MBI masking in this service</option>
+    <option value="email">Also mask email addresses</option>
+    <option value="label">Use plain labels instead of tokens</option>
+  </select></label>
+  <button id="review">Review change</button>
+  <p id="verdict" role="status"></p>
+  <ul id="comments"></ul>
+  <div class="scroll"><table id="diff" hidden><thead><tr><th>Line</th><th>Today</th><th>After the change</th></tr></thead><tbody></tbody></table></div>
+</section>
+<section>
+  <h2>3. Adopt it</h2>
+  <p>Python services add one filter. If the service is unreachable the line is withheld, never logged raw.</p>
+  <div class="scroll"><pre id="snippet"></pre></div>
+  <p><a href="/design">Read the design doc</a></p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
