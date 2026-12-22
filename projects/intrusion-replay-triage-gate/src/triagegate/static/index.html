@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intrusion replay triage gate</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#14213d;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:18px;margin:0;flex:1 1 260px}
+header p{margin:0;font-size:13px;color:#cdd6ea;flex-basis:100%}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}
+button,select,input{font:inherit;padding:6px 11px;border:1px solid #aab3c2;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}
+button.on,button.go{background:#14213d;color:#fff;border-color:#14213d}
+main{padding:14px 20px}
+.cols{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+.card h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.item{display:block;width:100%;text-align:left;margin-bottom:6px}
+.item.on small{color:#cdd6ea}
+small{color:#5d6878}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid #e4e7ec;text-align:left;padding:5px 8px;vertical-align:top}
+tr.cited{background:#fff5d6}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12.5px;background:#e8ebf1;color:#17202a}
+.threat,.bad,.missed{background:#fbd9d6;color:#8a1c13}
+.benign,.good,.covered{background:#d8f0dc;color:#145c26}
+.inconclusive,.blind{background:#fdeac2;color:#7a5200}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:10px;border-radius:6px;font-size:12.5px}
+#msg{color:#8a1c13;min-height:1.2em;margin:0 20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Intrusion replay triage gate</h1>
+<span id="trust" class="tag"></span>
+<button id="reset">Reset</button>
+<p>Which findings may a triage agent decide and contain on its own? Replay intrusions, compare it with analysts, then allow only what it earned. All data is invented.</p>
+</header>
+<nav>
+<button data-tab="findings">Findings</button>
+<button data-tab="replay">Replay gate</button>
+<button data-tab="roadmap">Coverage and roadmap</button>
+</nav>
+<p id="msg" role="alert"></p>
+<main id="main"></main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag = (v, cls) => `<span class="tag ${cls || v}">${esc(v)}</span>`;
+let tab = 'findings', current = 'F-101', agent = 'triage-v2', approver = '', overview, replayed = null, note = '';
+
+async function api(path, body) {
+  const r = await fetch('/api/' + path, body === undefined ? {} :
+    {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed');
+  return data;
+}
+const picker = () => `<label>Agent version <select id="agent">${overview.agents.map(a =>
+  `<option${a === agent ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>`;
+
+async function findingsView() {
+  const f = await api('findings/' + current);
+  const a = f.answer;
+  const list = overview.findings.map(x => `<button class="item${x.id === current ? ' on' : ''}" data-open="${x.id}">
+    ${esc(x.title)}<br><small>${x.id} · ${esc(x.area)}</small> ${x.verdict ? tag(x.verdict) : ''}</button>`).join('');
+  const events = f.events.map(e => `<tr class="${a && a.cited.includes(e.id) ? 'cited' : ''}"><td>${esc(e.source)}</td>
+    <td>${esc(e.actor)}</td><td>${esc(e.action)} ${e.count > 1 ? '×' + e.count : ''}<br><small>${esc(e.target)}</small>
+    ${e.note ? `<br><small>“${esc(e.note)}”</small>` : ''}</td></tr>`).join('');
+  const verdict = a ? `<div class="card"><h2>${esc(a.agent)} says ${tag(a.verdict)}
+    ${a.unsupported ? tag('not every source checked', 'bad') : ''}</h2><p>${esc(a.why)}</p>
+    <small>Checked: ${esc(a.sources_checked.join(', '))} · needed: ${esc(f.needs.join(', '))} · cited events are highlighted</small></div>` : '';
+  const tiers = {reversible: 'reversible', approval: 'needs approval', sirt_only: 'incident team only'};
+  const actions = f.actions.length ? `<div class="card"><h2>Response</h2>
+    <div class="row"><label>Approver <input id="approver" value="${esc(approver)}" placeholder="your name"></label></div>
+    ${f.actions.map(x => `<div class="row"><button data-act="${x.id}"${f.done.includes(x.id) ? ' disabled' : ''}>${esc(x.label)}</button>
+      ${tag(tiers[x.tier], '')} ${f.done.includes(x.id) ? tag('done', 'good') : ''}</div>`).join('')}
+    <div class="row"><button id="verify" class="go">Verify containment</button></div>
+    ${f.check ? `<p>${f.check.contained ? tag('contained', 'good') : tag('not contained', 'bad')}</p>
+      ${f.check.checks.map(c => `<div>${esc(c.path)}: ${tag(c.evidence, c.open ? 'bad' : 'good')}</div>`).join('')}` : ''}
+    </div>` : '';
+  const log = f.log.length ? `<div class="card"><h2>Record</h2>${f.log.map(x => `<div><b>${esc(x.who)}</b>: ${esc(x.what)}</div>`).join('')}
+    <div class="row"><button id="handoff">Prepare handoff to incident response</button></div>${note ? `<pre>${esc(note)}</pre>` : ''}</div>` : '';
+  return `<div class="cols"><div class="card"><h2>Open findings</h2>${list}</div><div style="min-width:0">
+    <div class="card"><h2>${esc(f.title)}</h2><div class="row">${picker()}<button id="investigate" class="go">Investigate</button></div>
+    <div class="scroll"><table><tr><th>Source</th><th>Actor</th><th>Event</th></tr>${events}</table></div>
+    ${f.missing.length ? `<p>${tag('not collected: ' + f.missing.join(', '), 'blind')}</p>` : ''}</div>
+    ${verdict}${actions}${log}</div></div>`;
+}
+
+function replayView() {
+  let out = `<div class="card"><h2>Replay labelled incidents</h2><div class="row">${picker()}
+    <button id="run" class="go">Run replay</button><button id="promote">Let this version run reversible actions</button>
+    <button id="rollback">Roll back to suggest only</button></div></div>`;
+  if (!replayed) return out;
+  const t = replayed.total, b = replayed.analyst;
+  const line = (label, k) => `<tr><td>${label}</td><td>${t[k]}</td><td>${b[k]}</td></tr>`;
+  out += `<div class="card"><h2>${esc(replayed.agent)} ${replayed.reasons.length ? tag('blocked', 'bad') : tag('passes the gate', 'good')}</h2>
+    ${replayed.reasons.map(r => `<p>${esc(r)}</p>`).join('')}
+    <div class="scroll"><table><tr><th>Measure</th><th>Agent</th><th>Analyst baseline</th></tr>
+    <tr><td>Intrusions caught</td><td>${t.caught} of ${t.threats}</td><td>${b.caught} of ${b.threats}</td></tr>
+    ${line('Intrusions missed', 'missed')}${line('False alarms', 'false_escalations')}${line('Closed without checking', 'unsupported')}</table></div></div>
+    <div class="card scroll"><table><tr><th>Finding</th><th>What happened</th><th>Agent</th><th>Analyst</th></tr>
+    ${replayed.rows.map(r => `<tr><td>${r.id} ${esc(r.title)}</td><td>${tag(r.truth)}</td>
+      <td>${tag(r.agent)} ${r.correct ? '' : tag('wrong', 'bad')}${r.unsupported ? tag('unchecked', 'bad') : ''}</td><td>${tag(r.analyst)}</td></tr>`).join('')}
+    </table></div>`;
+  return out;
+}
+
+async function roadmapView() {
+  const m = await api('roadmap');
+  return `<div class="card"><h2>What to build next</h2><p><small>From a replay with ${esc(m.agent)}. Gaps first, highest likelihood × impact first.</small></p>
+    <div class="scroll"><table><tr><th>Area</th><th>Adversary technique</th><th>State</th><th>Priority</th><th>Next work</th></tr>
+    ${m.rows.map(r => `<tr><td>${esc(r.area)}</td><td>${esc(r.technique)}</td><td>${tag(r.status)}</td>
+      <td>${r.priority} <small>(${r.likelihood}×${r.impact})</small></td><td>${esc(r.next)}</td></tr>`).join('')}</table></div></div>`;
+}
+
+async function render() {
+  overview = await api('state');
+  $('#trust').textContent = overview.trusted ? overview.trusted + ' may run reversible actions' : 'Agents suggest only';
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#main').innerHTML = tab === 'findings' ? await findingsView() : tab === 'replay' ? replayView() : await roadmapView();
+}
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'approver') approver = e.target.value;
+  if (e.target.id === 'agent') agent = e.target.value;
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  $('#msg').textContent = '';
+  try {
+    const base = 'findings/' + current;
+    if (b.dataset.tab) tab = b.dataset.tab;
+    else if (b.dataset.open) { current = b.dataset.open; note = ''; }
+    else if (b.dataset.act) await api(`${base}/actions/${b.dataset.act}`, {approver});
+    else if (b.id === 'investigate') { await api(base + '/investigate', {agent}); note = ''; }
+    else if (b.id === 'verify') await api(base + '/verify', {});
+    else if (b.id === 'handoff') note = (await api(base + '/handoff')).text;
+    else if (b.id === 'run') replayed = await api('replay', {agent});
+    else if (b.id === 'promote') await api('promote', {agent});
+    else if (b.id === 'rollback') await api('rollback', {});
+    else if (b.id === 'reset') { await api('reset', {}); replayed = null; note = ''; agent = 'triage-v2'; }
+    await render();
+  } catch (err) { $('#msg').textContent = err.message; }
+});
+render();
+</script>
+</body>
+</html>
