@@ -15,8 +15,6 @@ A software manager is asked whether one team can deliver the roadmap. This demo 
 4. In row 6, *Demand forecast screen for planners*, press **Defer**. Row 7 changes to *On track*, and the report now lists both items under *Changed since the last report*.
 5. Under **Team capacity and velocity**, use the list next to *Priya* to move her to *Integrations*. Two customer promises now fail, because Mobile loses half its strength. Press **Reset sample data** to start over.
 
-The first start after a quiet spell can take a minute.
-
 ## Why it is built this way
 - Forecasts use story points delivered per engineer over the last six sprints, not estimates of available hours. The slow run uses the second worst of those sprints, so one good month cannot hide a risk.
 - A new hire adds nothing before sprint 4 and then ramps over four sprints. A moved engineer works at half speed for three. Without this, hiring and moving look free.
