@@ -2,7 +2,7 @@
 
 A payments platform runs on Kubernetes (EKS), Redis, CockroachDB, Kafka and Temporal. When traffic jumps several times over in minutes, one layer breaks first and the rest queue behind it. This desk shows which one, what to change, how a product team gets new infrastructure from a short spec without writing it twice, and how to get the delivery pipeline under 10 minutes.
 
-**Live:** see the demo link in the repository catalog. Synthetic platform, fictional numbers; everything is computed by code, no model is involved.
+**Live:** https://burst-platform-capacity-desk-demo.tanglement.dev. Synthetic platform, fictional numbers; everything is computed by code, no model is involved.
 
 ## Try this (about 3 minutes)
 

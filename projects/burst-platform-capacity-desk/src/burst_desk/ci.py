@@ -1,7 +1,6 @@
 """CI critical path and test sharding for a pipeline expressed as stages with dependencies."""
 from __future__ import annotations
 
-
 STAGES = {
     "checkout": {"min": 0.3, "needs": []},
     "deps": {"min": 4.5, "needs": ["checkout"], "cacheable": True},
