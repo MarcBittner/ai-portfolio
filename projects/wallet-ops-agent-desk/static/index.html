@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet operations agent desk</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>Wallet operations agent desk</h1>
+<p>An internal tool for a crypto wallet's support and operations teams. An agent reads each ticket, pulls the runbook, checks the transaction and drafts the answer. <b>A person approves before anything reaches a user.</b> Sample tickets are invented; the gas price is read live from Ethereum.</p>
+<p class="guide">Try: <b>1.</b> open <i>pending all day</i> and Run agent, then Approve. <b>2.</b> open <i>Refund my network fee</i>: a team member cannot approve it, the operations lead can. <b>3.</b> run <i>Swap failed</i> and Reject with a reason, then Run release checks. <b>4.</b> tick <i>Break the explorer</i> and run a ticket.</p>
+<div id="stats"></div></header>
+<main>
+<aside><h2>Ticket queue</h2><ul id="queue"></ul>
+<details><summary>New ticket</summary><form id="new"><input name="subject" placeholder="Subject" required maxlength="200"><textarea name="body" placeholder="What the user wrote" maxlength="700"></textarea><input name="tx_hash" placeholder="Transaction hash (a real Ethereum one works)" maxlength="80"><button>Add</button></form></details>
+<button id="reset" class="quiet">Reset demo</button></aside>
+<section id="work"></section>
+</main>
+<section class="wide"><h2>Release checks</h2><p>Golden cases plus every case a reviewer rejected. A release is blocked if any fails.</p><button id="evals">Run release checks</button><div id="evalout"></div></section>
+<section class="wide"><h2>Audit trail</h2><div id="audit"></div></section>
+<script src="app.js"></script>
+</body></html>
