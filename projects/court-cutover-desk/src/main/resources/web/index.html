@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Court cutover desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1b2330}
+header{background:#1d2b4a;color:#fff;padding:14px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d2ea}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px}
+#gate{font-weight:600;padding:8px 12px;border-radius:6px;margin-bottom:10px}
+.stop{background:#fdecea;color:#8a1c13}.go{background:#e6f4ea;color:#14532d}
+.check{border-top:1px solid #e6e9ef;padding:8px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row b{flex:1}
+.n{min-width:34px;text-align:center;border-radius:4px;padding:1px 6px;font-weight:700}
+button{background:#2451b3;color:#fff;border:0;border-radius:5px;padding:6px 12px;cursor:pointer;font:inherit}
+input{font:inherit;padding:5px;width:80px}input#caseNo{width:110px}
+pre{background:#f7f8fa;border:1px solid #e2e5ec;border-radius:6px;padding:10px;white-space:pre-wrap;font-size:13px;margin:6px 0}
+table{border-collapse:collapse;width:100%;margin-top:8px}td,th{text-align:left;border-top:1px solid #e6e9ef;padding:5px 8px;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+details summary{cursor:pointer;color:#4a5878;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Court cutover desk</h1><p>Moving the invented Cedar Harbor Municipal Court to a new case management system: convert the data, test the workflow rule, print the notice.</p></header>
+<main>
+<section><h2>1. Legacy data conversion</h2><div id="gate">Running checks...</div><div id="totals"></div><div id="checks"></div></section>
+<section><h2>2. Workflow rule: case filed (Groovy)</h2>
+<div class="row"><label>Days to arraignment, in custody <input id="custody" type="number" min="0" max="365" value="2"></label>
+<label>Days to arraignment, released <input id="released" type="number" min="0" max="365" value="30"></label>
+<button id="runTests">Run test plan</button><strong id="score"></strong></div>
+<table id="tests"></table><details><summary>Show the rule</summary><pre id="rule"></pre></details></section>
+<section><h2>3. Hearing notice (Velocity)</h2>
+<div class="row"><label>Case number <input id="caseNo" value="M26-0017"></label><button id="print">Generate notice</button></div>
+<div class="cols"><div><pre id="notice"></pre></div><div><details open><summary>Template</summary><pre id="template"></pre></details></div></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const applied = new Set();
+const get = url => fetch(url).then(r => r.ok ? r.json() : Promise.reject(r.status));
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function conversion() {
+  const r = await get("/api/conversion?fix=" + [...applied]);
+  const t = r.totals;
+  $("gate").textContent = r.ready ? "Ready to load: no blocking discrepancies." : "Load blocked: " + r.blockingOpen + " blocking discrepancies.";
+  $("gate").className = r.ready ? "go" : "stop";
+  $("totals").textContent = `${t.source} legacy rows = ${t.loadable} to load + ${t.merged} merged + ${t.held} held. Balances: ${money(t.sourceBalanceCents)} = ${money(t.loadableBalanceCents)} to load + ${money(t.mergedBalanceCents)} duplicate + ${money(t.heldBalanceCents)} held.`;
+  $("checks").replaceChildren(...r.checks.map(c => {
+    const box = el("div", undefined, "check"), row = el("div", undefined, "row");
+    row.append(el("span", c.count, "n " + (c.count && c.blocking ? "stop" : "go")), el("b", c.title + (c.blocking ? "" : " (warning)")));
+    if (c.count && c.fixLabel) {
+      const b = el("button", c.fixLabel);
+      b.onclick = () => { applied.add(c.id); conversion(); notice(); };
+      row.append(b);
+    }
+    box.append(row);
+    if (c.count) box.append(el("div", "Recommended: " + c.recommendation));
+    const d = el("details");
+    const sample = c.rows.map(x => Object.values(x).join("  |  ")).join("\n");
+    d.append(el("summary", "Query and sample rows"), el("pre", c.sql), el("pre", sample || "No rows."));
+    box.append(d);
+    return box;
+  }));
+}
+
+async function tests() {
+  let r;
+  try { r = await get(`/api/rules?custodyDays=${+$("custody").value}&releasedDays=${+$("released").value}`); }
+  catch { $("score").textContent = "Enter whole days from 0 to 365."; return; }
+  $("score").textContent = `${r.passed} of ${r.total} tests pass`;
+  $("score").className = r.passed === r.total ? "go" : "stop";
+  $("rule").textContent = r.source;
+  const head = el("tr");
+  ["Test case", "Expected", "Actual", "Result"].forEach(h => head.append(el("th", h)));
+  $("tests").replaceChildren(head, ...r.results.map(x => {
+    const tr = el("tr");
+    tr.append(el("td", x.name), el("td", x.expected), el("td", x.actual), el("td", x.pass ? "Pass" : "FAIL", x.pass ? "go" : "stop"));
+    return tr;
+  }));
+}
+
+async function notice() {
+  const r = await get(`/api/notice?case=${encodeURIComponent($("caseNo").value.trim())}&fix=${[...applied]}`);
+  $("notice").textContent = r.text;
+  $("notice").className = r.issued ? "" : "stop";
+  $("template").textContent = r.template;
+}
+
+$("runTests").onclick = tests;
+$("print").onclick = notice;
+conversion(); tests(); notice();
+</script>
+</body>
+</html>

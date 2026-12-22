@@ -1,0 +1,20 @@
+CITY OF CEDAR HARBOR MUNICIPAL COURT
+NOTICE OF HEARING
+
+Case number: $case.case_no
+Defendant:   $case.defendant
+Address:     $case.address
+
+Charge:      $case.description ($case.statute)
+Docket:      $docket
+
+You must appear on $arraignment at 9:00 AM in Courtroom 2.
+#if($docket == "DUI")
+You must appear in person. An attorney may appear with you, not instead of you.
+#else
+You may ask the clerk about appearing online.
+#end
+#if($balance)
+
+Amount now due: $balance
+#end
