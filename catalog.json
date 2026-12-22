@@ -5733,5 +5733,10 @@
     "name": "platform-review-coaching-desk",
     "tag": "A desk for the lead of a platform team behind a donation platform. The team changes cloud infrastructure, the deploy pipeline and the database that donations live in.",
     "url": "https://platform-review-coaching-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "release-remediation-agent",
+    "tag": "A release headed for a restricted network comes back from scanning with findings. This agent drafts the remediation for each one, shows where every sentence came from, and waits for the right person to approve it.",
+    "url": "https://release-remediation-agent.demo.tanglement.ai"
   }
 ]
