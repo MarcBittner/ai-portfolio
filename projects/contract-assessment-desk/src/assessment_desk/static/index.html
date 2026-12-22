@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contract assessment desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#18232f}
+header{background:#14324a;color:#fff;padding:14px 20px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#cfe0ee}
+main{padding:16px 20px;max-width:1180px;margin:auto}
+h2{font-size:16px;margin:18px 0 8px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid #dbe2e9;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e8edf2;vertical-align:top}
+th{font-size:12px;color:#536577;text-transform:uppercase}
+tr.pick{cursor:pointer}tr.sel{background:#e7f1fb}
+button{font:inherit;padding:5px 11px;border:1px solid #2866a0;border-radius:6px;background:#2866a0;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2866a0}
+button.link{background:none;border:0;color:#14324a;padding:0;text-decoration:underline;text-align:left}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8edf2;white-space:nowrap}
+.bad,.critical,.overdue,.fail{background:#fbe0de;color:#8d1f17}
+.high,.soon{background:#fdebd2;color:#84510a}
+.pass,.closed,.ok{background:#dcf1e1;color:#1d6a35}
+.note{color:#536577}
+#msg{min-height:20px;color:#8d1f17}
+pre{background:#fff;border:1px solid #dbe2e9;border-radius:8px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+textarea{width:100%;max-width:100%;height:120px;font:12px monospace}
+</style>
+</head>
+<body>
+<header>
+<h1>Contract assessment desk</h1>
+<p>Managed cloud services: which customer assessments are due, what failed, and what is past its contract fix date. All data is invented.</p>
+</header>
+<main>
+<div class="bar"><h2 style="margin:0">Assessments due under contract</h2><button class="alt" id="reset">Reset sample data</button></div>
+<div class="scroll"><table id="customers"></table></div>
+<div id="msg" role="status"></div>
+<section id="one" hidden>
+<h2 id="name"></h2>
+<div class="note" id="terms"></div>
+<div class="bar">
+<button id="run">Run assessment</button>
+<button class="alt" id="report">Write report</button>
+<span id="result" class="note"></span>
+</div>
+<h2>Findings and remediation</h2>
+<div class="scroll"><table id="findings"></table></div>
+<pre id="ticket" hidden></pre>
+<h2>Control tests and evidence</h2>
+<div class="scroll"><table id="controls"></table></div>
+<div id="reportbox" hidden>
+<h2>Report for the SecOps team</h2>
+<div class="bar"><button class="alt" id="download">Download report</button></div>
+<pre id="reporttext"></pre>
+</div>
+<details>
+<summary>Import your own scanner report (Trivy JSON)</summary>
+<p class="note">Paste the output of <code>trivy image --format json</code>. It replaces this customer's image scan until reset. Visitors share the data, so paste nothing private.</p>
+<textarea id="json" aria-label="Trivy JSON"></textarea>
+<div class="bar"><button class="alt" id="current">Show current report</button><button id="import">Import report</button></div>
+</details>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let cid = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tag = (text, cls) => `<span class="tag ${cls}">${esc(text)}</span>`;
+
+async function api(path, opts) {
+  $('msg').textContent = '';
+  const r = await fetch(path, opts);
+  const body = (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text();
+  if (!r.ok) { const m = typeof body.detail === 'string' ? body.detail : 'Request failed.'; $('msg').textContent = m; throw new Error(m); }
+  return body;
+}
+const post = (path, body) => api(path, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
+
+async function list() {
+  const rows = await api('/api/customers');
+  $('customers').innerHTML = '<tr><th>Customer</th><th>Cloud</th><th>Every</th><th>Last assessed</th><th>Next due</th><th>Open</th><th>Past fix date</th></tr>' +
+    rows.map(c => `<tr class="pick ${c.id === cid ? 'sel' : ''}" data-id="${c.id}"><td><button class="link">${esc(c.name)}</button></td><td>${c.platform}</td>
+      <td>${c.every_days} days</td><td>${c.last}</td>
+      <td>${c.next_due} ${tag(c.status === 'overdue' ? `overdue by ${-c.days_to_due} days` : c.status, c.status === 'overdue' ? 'overdue' : c.status === 'due soon' ? 'soon' : 'ok')}</td>
+      <td>${c.open}</td><td>${c.past_fix_date ? tag(c.past_fix_date, 'bad') : 0}</td></tr>`).join('');
+}
+
+function show(d) {
+  $('one').hidden = false;
+  $('name').textContent = d.name;
+  $('terms').textContent = `${d.platform} · ${d.frameworks.join(', ')} · contract fix times: critical ${d.fix_days.critical} days, high ${d.fix_days.high}, medium ${d.fix_days.medium} · image ${d.image}`;
+  const run = d.run;
+  $('result').textContent = run ? `Run ${run.number}: ${run.new} new, ${run.closed_by_retest} closed by retest, ${run.controls_failed} control tests failed.` : 'Not yet run in this session: findings below are from the last assessment.';
+  $('findings').innerHTML = '<tr><th>Severity</th><th>Finding</th><th>Fix by</th><th>Remediation</th><th>Actions</th></tr>' +
+    (d.findings.map((f, i) => `<tr><td>${tag(f.severity, f.severity)}</td>
+      <td>${esc(f.title)}<br><span class="note">${esc(f.source)}: ${esc(f.asset)}</span></td>
+      <td>${f.due}<br>${f.status === 'closed' ? tag('closed by retest', 'closed') : f.overdue ? tag('past fix date', 'overdue') : tag('open', '')}</td>
+      <td>${esc(f.fix)}</td>
+      <td>${f.status === 'closed' ? '' : `${f.fix_applied ? tag('fix applied, awaiting retest', 'soon') : `<button data-act="apply-fix" data-i="${i}">Apply fix</button>`}
+      <button class="alt" data-act="ticket" data-i="${i}">${f.ticket ? esc(f.ticket) : 'Open ticket'}</button>`}</td></tr>`).join('') || '<tr><td colspan="5">No findings on record. Run an assessment.</td></tr>');
+  $('findings').onclick = async e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const out = await post(`/api/customers/${d.id}/${b.dataset.act}`, {key: d.findings[b.dataset.i].key});
+    if (b.dataset.act === 'ticket') {
+      await open_(d.id);
+      $('ticket').hidden = false;
+      $('ticket').textContent = 'Ticket payload for the service desk (shown here, not sent):\n' + JSON.stringify(out, null, 2);
+    } else { show(out); await list(); }
+  };
+  $('controls').innerHTML = run ? '<tr><th>Test</th><th>Result</th><th>Mapped to</th><th>Settings read</th></tr>' +
+    run.controls.map(r => `<tr><td>${r.id} ${esc(r.title)}</td><td>${tag(r.status, r.status === 'pass' ? 'pass' : r.status === 'fail' ? 'fail' : '')}</td>
+      <td>${Object.entries(r.frameworks).filter(([k]) => d.frameworks.includes(k)).map(([k, v]) => esc(k + ' ' + v)).join('<br>')}</td>
+      <td><details><summary>${r.tested.length} checked${r.failed.length ? ', failed: ' + esc(r.failed.join(', ')) : ''}</summary><code>${r.tested.map(t => esc(JSON.stringify(t))).join('<br>')}</code></details></td></tr>`).join('')
+    : '<tr><td class="note">Press Run assessment to test the controls.</td></tr>';
+}
+
+async function open_(id) {
+  if (id !== cid) { $('ticket').hidden = true; $('reportbox').hidden = true; $('json').value = ''; }
+  cid = id;
+  show(await api('/api/customers/' + id));
+  await list();
+}
+
+$('customers').onclick = e => { const r = e.target.closest('tr[data-id]'); if (r) open_(r.dataset.id); };
+$('run').onclick = async () => { $('reportbox').hidden = true; show(await post(`/api/customers/${cid}/assess`)); await list(); };
+$('report').onclick = async () => { $('reporttext').textContent = await api(`/api/customers/${cid}/report`); $('reportbox').hidden = false; $('reportbox').scrollIntoView(); };
+$('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('reporttext').textContent], {type: 'text/markdown'}));
+  a.download = `assessment-${cid}.md`;
+  a.click();
+};
+$('current').onclick = async () => { $('json').value = JSON.stringify(await api(`/api/customers/${cid}/scanner-report`), null, 2); };
+$('import').onclick = async () => {
+  await api(`/api/customers/${cid}/scanner-report`, {method: 'PUT', headers: {'content-type': 'application/json'}, body: $('json').value});
+  $('result').textContent = 'Report imported. Press Run assessment.';
+};
+$('reset').onclick = async () => { await post('/api/reset'); cid = null; $('one').hidden = true; await list(); };
+list();
+</script>
+</body>
+</html>
