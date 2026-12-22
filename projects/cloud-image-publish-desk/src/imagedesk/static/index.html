@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud image publish desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#1c2230}
+main{max-width:1120px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 0}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cols .card{margin-top:14px}
+.big{font-size:26px;font-weight:700}
+.muted{color:#667085}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:5px 10px;border-bottom:1px solid #eceff3}
+button,select,a.btn{font:inherit;max-width:100%;padding:7px 12px;border-radius:6px;border:1px solid #b9c0cd;background:#fff;color:#1c2230;cursor:pointer;text-decoration:none}
+button.primary{background:#2452b5;border-color:#2452b5;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#eceff3}
+.ok{background:#dcf3e3;color:#17663a}
+.bad{background:#fde2e0;color:#a32018}
+.warn{background:#fdefd0;color:#855400}
+#msg{margin-top:10px;padding:9px 12px;border-radius:6px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f5f6f8;padding:10px;border-radius:6px}
+ul{margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Cloud image publish desk</h1>
+<p>Test a new Linux cloud image in every cloud region, publish only what passes, and watch the package mirrors against their SLOs. Clouds and mirrors are simulated; all data is invented.</p>
+<p class="row" style="margin-top:8px"><span class="tag" id="build"></span><span class="tag" id="clock"></span>
+<button id="reset">Reset</button><a class="btn" href="/alert-rules.yaml">Prometheus alert rules</a><a class="btn" href="/metrics">Metrics</a></p>
+<div id="msg" class="warn" role="alert" hidden></div>
+<div class="cols" id="slos"></div>
+
+<section class="card">
+<h2>Image publication</h2>
+<div class="row">
+<button class="primary" id="test">Run tests</button>
+<button id="promote">Promote</button>
+<button id="hold">Promote passing, hold failed</button>
+<button id="fix">Apply image fix</button>
+</div>
+<p class="muted" id="counts"></p>
+<div class="scroll"><table id="targets"></table></div>
+</section>
+
+<section class="card">
+<h2>Archive mirrors</h2>
+<div class="row">
+<label for="mirror">Mirror</label><select id="mirror"></select>
+<label for="fault">Fault</label>
+<select id="fault"><option value="stale">stops syncing</option><option value="corrupt">half-written index</option></select>
+<button id="break">Break mirror</button>
+</div>
+<div class="scroll"><table id="mirrors"></table></div>
+</section>
+
+<section class="card" id="incident" hidden>
+<h2>Runbook <span class="muted" id="inc-name"></span></h2>
+<div class="row" id="steps"></div>
+<p class="row"><button id="pm">Write post-mortem</button></p>
+<pre id="pm-text" hidden></pre>
+</section>
+
+<section class="card"><h2>Event log</h2><ul id="events"></ul></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (cells, head) => { const tr = el('tr'); cells.forEach(c => { const td = el(head ? 'th' : 'td'); td.append(c); tr.append(td); }); return tr; };
+const STATE = {built: '', passed: 'ok', published: 'ok', failed: 'bad', held: 'warn'};
+
+function render(s) {
+  $('build').textContent = `Build ${s.release} / ${s.serial}`;
+  $('clock').textContent = `Simulated clock ${s.clock}`;
+  $('slos').replaceChildren(...s.slos.map(o => {
+    const card = el('section', null, 'card');
+    const alert = el('span', o.alert ? `ALERT: ${o.alert}` : 'no alert', 'tag ' + (o.alert === 'page' ? 'bad' : o.alert ? 'warn' : 'ok'));
+    card.append(el('h2', o.title), el('div', (o.attainment * 100).toFixed(2) + '%', 'big'),
+      el('div', `30-day SLO ${(o.objective * 100).toFixed(1)}%`, 'muted'),
+      el('div', `Error budget left ${(o.budget_left * 100).toFixed(0)}% · burn rate (1 h) ${o.burn_1h.toFixed(1)}x`), alert);
+    return card;
+  }));
+  const n = k => s.targets.filter(t => t.state === k).length;
+  $('counts').textContent = `${s.targets.length} targets · ${n('published')} published · ${n('passed')} passed · ${n('failed')} failed · ${n('held')} held · ${n('built')} not tested`;
+  const order = {failed: 0, held: 0, built: 1, passed: 2, published: 3};
+  const sorted = [...s.targets].sort((a, b) => order[a.state] - order[b.state]);
+  $('targets').replaceChildren(row(['Cloud / region / arch', 'State', ...s.checks], true), ...sorted.map(t => row([
+    t.name, el('span', t.state, 'tag ' + STATE[t.state]),
+    ...s.checks.map(c => {
+      if (!t.results) return '–';
+      const why = t.results[c];
+      if (!why) return el('span', 'pass', 'tag ok');
+      const box = el('div'); box.append(el('span', 'fail', 'tag bad'), ' ' + why); return box;
+    })])));
+  const chosen = $('mirror').value || 'aws/eu-west-1';
+  $('mirror').replaceChildren(...s.mirrors.map(m => new Option(m.name, m.name)));
+  $('mirror').value = chosen;
+  $('mirrors').replaceChildren(row(['Mirror', 'Release age', 'Index hash', 'Status', 'Clients use'], true), ...s.mirrors.map(m => row([
+    m.name, `${Math.round(m.lag_minutes)} min`, m.hash_ok ? 'matches' : 'MISMATCH',
+    el('span', m.ok ? 'healthy' : 'unhealthy', 'tag ' + (m.ok ? 'ok' : 'bad')), m.redirect || 'own mirror'])));
+  const inc = s.incident;
+  $('incident').hidden = !inc;
+  if (inc) {
+    $('inc-name').textContent = `${inc.mirror} · ${inc.closed ? 'closed' : 'open'}`;
+    const next = inc.steps.findIndex(x => !x.done);
+    $('steps').replaceChildren(...inc.steps.map((x, i) => {
+      const b = el('button', (x.done ? '✓ ' : '') + x.label, i === next ? 'primary' : '');
+      b.disabled = i !== next;
+      b.onclick = () => post('/api/runbook', {step: x.id});
+      return b;
+    }));
+    $('pm').disabled = !inc.closed;
+    if (!inc.closed) $('pm-text').hidden = true;
+  } else $('pm-text').hidden = true;
+  $('events').replaceChildren(...s.events.map(e => el('li', `${e.at}  ${e.text}`)));
+}
+
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body || {})});
+  const data = await r.json();
+  $('msg').hidden = r.ok;
+  if (r.ok) render(data); else $('msg').textContent = data.error || 'Request failed';
+}
+
+$('test').onclick = () => post('/api/test');
+$('promote').onclick = () => post('/api/promote', {hold_failed: false});
+$('hold').onclick = () => post('/api/promote', {hold_failed: true});
+$('fix').onclick = () => post('/api/fix');
+$('reset').onclick = () => post('/api/reset');
+$('break').onclick = () => post('/api/break', {mirror: $('mirror').value, fault: $('fault').value});
+$('pm').onclick = async () => { $('pm-text').textContent = await (await fetch('/api/postmortem')).text(); $('pm-text').hidden = false; };
+fetch('/api/state').then(r => r.json()).then(render);
+</script>
+</body>
+</html>

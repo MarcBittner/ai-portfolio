@@ -1,0 +1,17 @@
+{
+  "release": "24.04",
+  "serial": "20261221",
+  "arches": ["amd64", "arm64"],
+  "mirror_max_lag_minutes": 60,
+  "mirrors": [
+    {"cloud": "aws", "region": "us-east-1"},
+    {"cloud": "aws", "region": "eu-west-1"},
+    {"cloud": "aws", "region": "ap-southeast-1"},
+    {"cloud": "azure", "region": "eastus"},
+    {"cloud": "azure", "region": "westeurope"},
+    {"cloud": "gcp", "region": "us-central1"},
+    {"cloud": "gcp", "region": "europe-west4"},
+    {"cloud": "oracle", "region": "us-ashburn-1"},
+    {"cloud": "oracle", "region": "eu-frankfurt-1"}
+  ]
+}
