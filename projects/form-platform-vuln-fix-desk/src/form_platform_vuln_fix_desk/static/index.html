@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form platform vulnerability fix desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1040px;padding:16px;color:#17202a;background:#f7f8fa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e6e9ee;padding:5px 6px;text-align:left;vertical-align:top}
+button{font:inherit;padding:6px 12px;border:1px solid #2457c5;background:#2457c5;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#2457c5}button.on{background:#17202a;border-color:#17202a;color:#fff}
+pre{background:#111827;color:#e5e7eb;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px}
+pre .add{color:#86efac}pre .del{color:#fca5a5}
+.ok{color:#157347;font-weight:600}.bad{color:#b42318;font-weight:600}
+code{font-size:12.5px;word-break:break-all}input,select{font:inherit;padding:5px;border:1px solid #c5ccd6;border-radius:5px}
+label{margin-right:12px;white-space:nowrap}.wide{width:100%;box-sizing:border-box;margin:6px 0}
+</style></head><body>
+<h1>Critical vulnerabilities on a forms, documents and eSignature platform</h1>
+<div>Take a finding from triage to a reviewed fix: run the attack, send the change for review, and tune the scanner that should have caught it. Synthetic data: two fictional tenants, a clinic and a lender. The attacks run for real against the code shown; the database and network are in memory.</div>
+
+<section><h2>1. Triage queue</h2><table id="queue"></table></section>
+
+<section><h2>2. Fix and review</h2>
+<div id="title"></div>
+<p id="candidates"></p>
+<div id="result">Pick a finding in the queue.</div>
+<div id="review" hidden>
+<h2>Review by the engineering team</h2>
+<input id="reviewer" placeholder="Reviewer name" aria-label="Reviewer name">
+<input id="comment" class="wide" placeholder="Review comment" aria-label="Review comment">
+<button id="approve">Approve</button> <button class="alt" id="changes">Request changes</button>
+<div id="decision"></div>
+</div></section>
+
+<section><h2>3. Security tooling</h2>
+<p>Scanner settings apply to the merge gate above and to the scan of the current code below.</p>
+<div id="rules"></div>
+<p><label>Block merges at <select id="block"><option>critical</option><option selected>high</option><option>medium</option></select></label></p>
+<p><label>Suppress <select id="srule"></select></label> in <label>file <select id="sfile"><option>esign</option><option>webhooks</option><option>search</option><option>submissions</option></select></label>
+<label>until <input type="date" id="sexp"></label>
+<input id="sreason" class="wide" placeholder="Reason (required)" aria-label="Suppression reason">
+<button class="alt" id="addsup">Add suppression</button> <button class="alt" id="clearsup">Clear</button></p>
+<ul id="sups"></ul>
+<button id="scan">Scan and score</button>
+<div id="tooling"></div></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let meta,current=null,candidate='before',sups=[];
+const mark=ok=>ok?'<span class="ok">pass</span>':'<span class="bad">FAIL</span>';
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(r.status+' '+await r.text());return r.json()}
+const config=()=>({enabled:[...document.querySelectorAll('.rule:checked')].map(e=>e.value),block_at:$('block').value,suppressions:sups});
+async function show(){
+ if(!current)return;
+ const r=await post('/api/evaluate',{finding:current.id,candidate,config:config()});
+ $('title').innerHTML=`<b>${esc(current.id)} ${esc(current.title)}</b><br>${esc(current.impact)}<br>Interim: ${esc(current.interim)}<br>Fix: ${esc(current.mitigation)}`;
+ $('candidates').innerHTML=Object.entries(meta.candidates).map(([k,v])=>`<button class="${k===candidate?'on':'alt'}" data-c="${k}">${esc(v)}</button>`).join(' ');
+ const diff=r.diff?'<h2>Change sent for review</h2><pre>'+r.diff.split('\n').map(l=>`<span class="${l[0]==='+'?'add':l[0]==='-'?'del':''}">${esc(l)}</span>`).join('\n')+'</pre>':'';
+ $('result').innerHTML='<table><tr><th>Request</th><th>What came back</th><th>Result</th></tr>'+
+  r.checks.map(c=>`<tr><td>${esc(c.name)} <i>(${c.kind})</i><br><code>${esc(c.request)}</code></td><td><code>${esc(JSON.stringify(c.observed))}</code></td><td>${mark(c.ok)}</td></tr>`).join('')+
+  '</table><h2>Merge gate</h2><table id="gate">'+r.gate.map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(g.detail)}</td><td>${mark(g.ok)}</td></tr>`).join('')+'</table>'+
+  r.scan.map(s=>`<div><code>${esc(s.file)}:${s.line} ${s.rule}</code> ${esc(s.message)}${s.suppressed?' (suppressed)':s.blocks?' (blocks)':''}</div>`).join('')+diff+
+  `<details><summary>Change request text</summary><pre>${esc(r.change_request)}</pre></details>`;
+ $('review').hidden=false;$('decision').innerHTML='';
+}
+async function decide(decision){
+ const r=await post('/api/review',{finding:current.id,candidate,config:config(),decision,reviewer:$('reviewer').value,comment:$('comment').value});
+ $('decision').innerHTML=`<p class="${r.status.startsWith('approved')?'ok':'bad'}">${esc(current.id)}: ${esc(r.status)}</p>`+r.problems.map(p=>`<div>${esc(p)}</div>`).join('');
+}
+async function scan(){
+ const r=await post('/api/tooling',config());
+ $('tooling').innerHTML=r.problems.map(p=>`<p class="bad">${esc(p)}</p>`).join('')+
+  `<p>Score on ${r.cases.length} labelled snippets: <b>${r.score.caught} caught, ${r.score.false_alarms} false alarms, ${r.score.missed} missed</b></p>`+
+  '<table><tr><th>Finding in current code</th><th>Severity</th><th>State</th></tr>'+
+  r.findings.map(f=>`<tr><td><code>${esc(f.file)}:${f.line} ${f.rule}</code> ${esc(f.message)}</td><td>${f.severity}</td><td>${f.suppressed?'suppressed':f.blocks?'blocks':'warns'}</td></tr>`).join('')+'</table>'+
+  '<details><summary>Labelled snippets</summary><table>'+r.cases.map(c=>`<tr><td>${esc(c.name)}</td><td>expected ${esc(c.expected.join(', ')||'clean')}</td><td>got ${esc(c.got.join(', ')||'clean')}</td><td>${mark(c.ok)}</td></tr>`).join('')+'</table></details>';
+}
+const supList=()=>{$('sups').innerHTML=sups.map(s=>`<li>${s.rule} in ${esc(s.file)} until ${esc(s.expires)}: ${esc(s.reason)}</li>`).join('')};
+const refresh=()=>Promise.all([scan(),show()]);
+$('candidates').onclick=e=>{if(e.target.dataset.c){candidate=e.target.dataset.c;show()}};
+$('queue').onclick=e=>{const id=e.target.dataset.f;if(id){current=meta.findings.find(f=>f.id===id);candidate='before';show().then(()=>$('title').scrollIntoView())}};
+$('approve').onclick=()=>decide('approve');$('changes').onclick=()=>decide('request_changes');
+$('scan').onclick=scan;
+$('addsup').onclick=()=>{sups.push({rule:$('srule').value,file:$('sfile').value,reason:$('sreason').value,expires:$('sexp').value});supList();refresh()};
+$('clearsup').onclick=()=>{sups=[];supList();refresh()};
+(async()=>{
+ meta=await(await fetch('/api/queue')).json();
+ $('queue').innerHTML='<tr><th>Priority</th><th>Finding</th><th>Who can exploit it</th><th>At risk</th><th>Owner</th><th>Fix due</th><th></th></tr>'+
+  meta.findings.map(f=>`<tr><td><b>${f.priority}</b></td><td>${esc(f.id)} ${esc(f.title)}</td><td>${esc(f.who)}</td><td>${esc(f.at_risk)}</td><td>${esc(f.owner)}</td><td>${f.sla_hours} h</td><td><button data-f="${f.id}">Work it</button></td></tr>`).join('');
+ $('rules').innerHTML=Object.entries(meta.rules).map(([k,[s,m]])=>`<div><label><input type="checkbox" class="rule" value="${k}" checked> ${k}</label>${esc(m)} (${s})</div>`).join('');
+ $('srule').innerHTML=Object.keys(meta.rules).map(k=>`<option>${k}</option>`).join('');$('srule').value='SEC001';
+ $('sexp').value=meta.suggested_expiry;
+ document.querySelectorAll('.rule,#block').forEach(e=>e.onchange=refresh);
+ scan();
+})();
+</script></body></html>
