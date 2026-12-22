@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Developer autofix platform</title>
+<style>
+  :root { --ink:#17202b; --muted:#5b6776; --line:#d9dee6; --bg:#f4f6f9; --accent:#1d4ed8; --bad:#b42318; --good:#067647; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  header, main { max-width:1180px; margin:0 auto; padding:14px 16px; }
+  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  p { margin:4px 0 8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:12px; }
+  .tile, .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+  .tile b { display:block; font-size:22px; }
+  .cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:start; }
+  @media (max-width:860px) { .cols { grid-template-columns:minmax(0,1fr); } }
+  .scroll { overflow-x:auto; max-width:100%; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { white-space:nowrap; }
+  tr.pick { cursor:pointer; } tr.pick.on { background:#e8eefc; }
+  pre { margin:0 0 8px; padding:10px; background:#111827; color:#e5e7eb; border-radius:6px; overflow-x:auto; font-size:12.5px; }
+  .add { color:#86efac; } .del { color:#fca5a5; }
+  .badge { display:inline-block; padding:1px 7px; border-radius:10px; font-size:12px; font-weight:600; background:#e5e7eb; white-space:nowrap; }
+  .P1 { background:#fee4e2; color:var(--bad); } .P2 { background:#fef0c7; color:#93370d; }
+  .late { color:var(--bad); font-weight:600; }
+  button, input { font:inherit; max-width:100%; border-radius:6px; border:1px solid var(--line); padding:6px 12px; background:#fff; }
+  button { cursor:pointer; } button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .gate { padding:4px 0; border-bottom:1px solid var(--line); }
+  .gate strong.ok { color:var(--good); } .gate strong.no { color:var(--bad); }
+  .warn { background:#fef0c7; padding:8px 10px; border-radius:6px; font-size:13px; }
+  #msg { color:var(--bad); font-weight:600; min-height:1.4em; }
+  section.card { margin-bottom:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Developer autofix platform</h1>
+  <p>Scanner results become one ranked queue. Each drafted fix goes through four gates, and only the code owner can merge it. The drafts here are recorded, not generated live. All repositories, people and findings are invented.</p>
+  <div class="row"><button id="reset">Reset sample data</button><span id="msg" role="status"></span></div>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="cols">
+    <section class="card">
+      <h2>Fix queue, highest risk first</h2>
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Priority</th><th>Finding</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody id="queue"></tbody></table></div>
+    </section>
+    <section class="card" id="detail"></section>
+  </div>
+  <section class="card"><h2>Coverage by business unit</h2><div class="scroll"><table><thead><tr><th>Unit</th><th>Open</th><th>Overdue</th><th>Fixed</th></tr></thead><tbody id="units"></tbody></table></div></section>
+  <section class="card"><h2>Audit trail</h2><div class="scroll"><table><thead><tr><th>#</th><th>Who</th><th>Finding</th><th>What happened</th></tr></thead><tbody id="audit"></tbody></table></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let state, selected = 'F-1';
+
+async function call(path, body) {
+  $('msg').textContent = '';
+  const res = await fetch(path, {method:'POST', headers:{'content-type':'application/json'}, body: body && JSON.stringify(body)});
+  if (!res.ok) $('msg').textContent = (await res.json()).detail;
+  await load();
+}
+async function load() { state = await (await fetch('/api/state')).json(); render(); }
+
+const due = f => f.status === 'fixed' ? 'done' : f.due_in < 0 ? `<span class="late">${-f.due_in} days overdue</span>` : `in ${f.due_in} days`;
+const colour = line => line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : '';
+
+function render() {
+  const m = state.metrics;
+  const tile = (n, label) => `<div class="tile"><b>${n}</b><span class="muted">${label}</span></div>`;
+  $('tiles').innerHTML = tile(`${m.scanner_results} → ${m.findings}`, 'scanner results, merged into findings')
+    + tile(`${m.drafts_passed} of ${m.drafts}`, 'drafted fixes passed all gates')
+    + tile(`${m.accepted} of ${m.reviewed}`, 'pull requests accepted by owners')
+    + tile(m.mean_days_to_fix === null ? 'none yet' : `${m.mean_days_to_fix} days`, 'mean time from found to fixed')
+    + tile(m.isolated, 'services isolated');
+  $('queue').innerHTML = state.findings.map(f => `<tr class="pick ${f.id === selected ? 'on' : ''}" data-id="${f.id}">
+    <td>${f.id}</td><td><span class="badge ${f.priority}">${f.priority} · ${f.score}</span></td>
+    <td><b>${esc(f.title)}</b><div class="muted">${esc(f.repo)}</div></td><td>${esc(f.context.owner)}</td>
+    <td>${due(f)}</td><td>${esc(f.status)}${f.isolated ? ' <span class="badge P1">isolated</span>' : ''}</td></tr>`).join('');
+  $('units').innerHTML = Object.entries(m.units).map(([u, v]) => `<tr><td>${esc(u)}</td><td>${v.open}</td><td>${v.overdue}</td><td>${v.fixed}</td></tr>`).join('');
+  $('audit').innerHTML = state.audit.map(a => `<tr><td>${a.n}</td><td>${esc(a.actor)}</td><td>${a.finding}</td><td>${esc(a.what)}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">Nothing yet. Draft a fix.</td></tr>';
+  detail(state.findings.find(f => f.id === selected));
+}
+
+function detail(f) {
+  const c = f.context, latest = f.drafts.length - 1;
+  const drafts = f.drafts.map((d, i) => `<h2>Draft ${i + 1}: ${d.passed ? 'passed' : 'blocked'}</h2><p>${esc(d.summary)}</p>
+    <pre>${d.diff.split('\n').map(l => `<span class="${colour(l)}">${esc(l)}</span>`).join('\n')}</pre>
+    ${d.gates.map(g => `<div class="gate"><strong class="${g.passed ? 'ok' : 'no'}">${g.passed ? 'Pass' : 'Fail'}</strong> ${esc(g.gate)}. <span class="muted">${esc(g.detail)}</span></div>`).join('')}`).reverse().join('<br>');
+  let actions = '';
+  if (['open', 'draft blocked', 'rejected by owner'].includes(f.status) && f.more_drafts)
+    actions += `<button class="primary" data-act="draft">${f.drafts.length ? 'Draft again' : 'Draft fix'}</button>`;
+  if (f.status === 'ready for pull request') actions += '<button class="primary" data-act="pull-request">Open pull request</button>';
+  if (f.status === 'pull request') actions += `<button class="primary" data-act="approve">Approve and merge as ${esc(c.owner)}</button>
+    <button data-act="agent">Try to merge as fix-agent</button>
+    <input id="reason" maxlength="200" placeholder="Reason for rejecting" aria-label="Reason for rejecting"><button data-act="reject">Reject</button>`;
+  if (f.isolated) actions += '<button data-act="restore">Restore service</button>';
+  else if (f.priority === 'P1' && f.due_in < 0 && f.status !== 'fixed') actions += '<button data-act="isolate">Isolate service</button>';
+  $('detail').innerHTML = `<h2>${f.id} · ${esc(f.title)}</h2>
+    <p class="muted">${esc(f.repo)}/${esc(f.path)} · ${esc(c.unit)} · ${esc(c.team)}, ${esc(c.owner)} · found by ${f.tools.map(esc).join(' and ')}${f.advisory ? ' · ' + f.advisory : ''}</p>
+    <p><b>Why ${f.priority}, ${f.score} points:</b> ${f.why.map(([t, p]) => `${esc(t)} +${p}`).join(', ')}.</p>
+    ${f.note ? `<p class="warn">Untrusted text found in the repository. ${esc(f.note)}</p>` : ''}
+    ${f.isolated ? `<p class="warn">Isolated until fixed: ${esc(f.isolation)}</p>` : ''}
+    <div class="row" id="actions">${actions}</div>
+    <p></p>${drafts || `<pre>${esc(f.code)}</pre><p class="muted">The flagged file as it is now.</p>`}`;
+}
+
+$('queue').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) { selected = tr.dataset.id; $('msg').textContent = ''; render(); } };
+$('detail').onclick = e => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const f = state.findings.find(x => x.id === selected), base = `/api/findings/${selected}/`;
+  if (act === 'approve' || act === 'agent') call(base + 'review', {actor: act === 'agent' ? 'fix-agent' : f.context.owner, approve: true});
+  else if (act === 'reject') call(base + 'review', {actor: f.context.owner, approve: false, reason: $('reason').value});
+  else call(base + act);
+};
+$('reset').onclick = () => { selected = 'F-1'; call('/api/reset'); };
+load();
+</script>
+</body>
+</html>
