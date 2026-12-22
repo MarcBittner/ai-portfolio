@@ -1,0 +1,67 @@
+groups:
+  - name: slo
+    rules:
+      - record: lookup:error_ratio:rate5m
+        expr: sum(rate(lookup_requests_total{code!="200"}[5m])) / sum(rate(lookup_requests_total[5m]))
+      - record: lookup:error_ratio:rate30m
+        expr: sum(rate(lookup_requests_total{code!="200"}[30m])) / sum(rate(lookup_requests_total[30m]))
+      - record: lookup:error_ratio:rate1h
+        expr: sum(rate(lookup_requests_total{code!="200"}[1h])) / sum(rate(lookup_requests_total[1h]))
+      - record: lookup:error_ratio:rate6h
+        expr: sum(rate(lookup_requests_total{code!="200"}[6h])) / sum(rate(lookup_requests_total[6h]))
+      - alert: LookupErrorBudgetFastBurn
+        expr: |-
+          lookup:error_ratio:rate5m > 14.4 * 0.001 and lookup:error_ratio:rate1h > 14.4 * 0.001
+        for: 2m
+        labels: {severity: page}
+        annotations:
+          summary: "Lookups are burning the 99.9% error budget fast"
+          description: "At 14.4 times the budget, a 30 day budget is gone in about 2 days."
+          runbook: "docs/RUNBOOK.md#lookuperrorbudgetfastburn"
+      - alert: LookupErrorBudgetSlowBurn
+        expr: |-
+          lookup:error_ratio:rate30m > 6 * 0.001 and lookup:error_ratio:rate6h > 6 * 0.001
+        for: 15m
+        labels: {severity: ticket}
+        annotations:
+          summary: "Lookups are burning the error budget steadily"
+          description: "At 6 times the budget, a 30 day budget is gone in 5 days."
+          runbook: "docs/RUNBOOK.md#lookuperrorbudgetslowburn"
+  - name: cache
+    rules:
+      - alert: RedisDown
+        expr: |-
+          redis_up == 0
+        for: 30s
+        labels: {severity: page}
+        annotations:
+          summary: "Redis node {{ $labels.instance }} does not answer"
+          description: "The exporter cannot reach the node."
+          runbook: "docs/RUNBOOK.md#redisdown"
+      - alert: RedisReplicaMissing
+        expr: |-
+          redis_connected_slaves == 0 and on (instance) redis_instance_info{role="master"} and on (instance) sum by (instance) (redis_db_keys) > 0
+        for: 30s
+        labels: {severity: page}
+        annotations:
+          summary: "Primary {{ $labels.instance }} has no replica"
+          description: "Losing this node now loses its slots until it is replaced."
+          runbook: "docs/RUNBOOK.md#redisreplicamissing"
+      - alert: RedisEvicting
+        expr: |-
+          rate(redis_evicted_keys_total[2m]) > 0
+        for: 1m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.instance }} is evicting keys"
+          description: "Memory is at its limit. What is lost depends on the eviction policy."
+          runbook: "docs/RUNBOOK.md#redisevicting"
+      - alert: RedisMemoryNoRoomForPeak
+        expr: |-
+          redis_memory_used_bytes / (redis_memory_max_bytes > 0) > 0.8
+        for: 2m
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.instance }} has under 20% of maxmemory free"
+          description: "A traffic peak that adds keys can reach the limit."
+          runbook: "docs/RUNBOOK.md#redismemorynoroomforpeak"

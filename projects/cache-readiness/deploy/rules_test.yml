@@ -1,0 +1,88 @@
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'lookup_requests_total{code="200"}'
+        values: '0+9700x90'
+      - series: 'lookup_requests_total{code="503"}'
+        values: '0+300x90'
+      - series: 'redis_up{instance="a"}'
+        values: '1x10'
+      - series: 'redis_up{instance="b"}'
+        values: '0x10'
+      - series: 'redis_connected_slaves{instance="a"}'
+        values: '0x10'
+      - series: 'redis_connected_slaves{instance="spare"}'
+        values: '0x10'
+      - series: 'redis_instance_info{instance="a",role="master"}'
+        values: '1x10'
+      - series: 'redis_instance_info{instance="spare",role="master"}'
+        values: '1x10'
+      - series: 'redis_db_keys{instance="a",db="db0"}'
+        values: '100x10'
+      - series: 'redis_db_keys{instance="spare",db="db0"}'
+        values: '0x10'
+      - series: 'redis_evicted_keys_total{instance="a"}'
+        values: '0+50x10'
+      - series: 'redis_evicted_keys_total{instance="b"}'
+        values: '7x10'
+      - series: 'redis_memory_used_bytes{instance="a"}'
+        values: '90x10'
+      - series: 'redis_memory_max_bytes{instance="a"}'
+        values: '100x10'
+      - series: 'redis_memory_used_bytes{instance="b"}'
+        values: '50x10'
+      - series: 'redis_memory_max_bytes{instance="b"}'
+        values: '100x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: LookupErrorBudgetFastBurn
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations:
+              summary: "Lookups are burning the 99.9% error budget fast"
+              description: "At 14.4 times the budget, a 30 day budget is gone in about 2 days."
+              runbook: "docs/RUNBOOK.md#lookuperrorbudgetfastburn"
+      - eval_time: 10m
+        alertname: RedisDown
+        exp_alerts:
+          - exp_labels: {severity: page, instance: "b"}
+            exp_annotations:
+              summary: "Redis node b does not answer"
+              description: "The exporter cannot reach the node."
+              runbook: "docs/RUNBOOK.md#redisdown"
+      - eval_time: 10m
+        alertname: RedisReplicaMissing
+        exp_alerts:
+          - exp_labels: {severity: page, instance: "a"}
+            exp_annotations:
+              summary: "Primary a has no replica"
+              description: "Losing this node now loses its slots until it is replaced."
+              runbook: "docs/RUNBOOK.md#redisreplicamissing"
+      - eval_time: 10m
+        alertname: RedisEvicting
+        exp_alerts:
+          - exp_labels: {severity: ticket, instance: "a"}
+            exp_annotations:
+              summary: "a is evicting keys"
+              description: "Memory is at its limit. What is lost depends on the eviction policy."
+              runbook: "docs/RUNBOOK.md#redisevicting"
+      - eval_time: 10m
+        alertname: RedisMemoryNoRoomForPeak
+        exp_alerts:
+          - exp_labels: {severity: ticket, instance: "a"}
+            exp_annotations:
+              summary: "a has under 20% of maxmemory free"
+              description: "A traffic peak that adds keys can reach the limit."
+              runbook: "docs/RUNBOOK.md#redismemorynoroomforpeak"
+  # A healthy service pages nobody.
+  - interval: 1m
+    input_series:
+      - series: 'lookup_requests_total{code="200"}'
+        values: '0+10000x90'
+      - series: 'lookup_requests_total{code="503"}'
+        values: '0+1x90'
+    alert_rule_test:
+      - {eval_time: 80m, alertname: LookupErrorBudgetFastBurn, exp_alerts: []}
+      - {eval_time: 80m, alertname: LookupErrorBudgetSlowBurn, exp_alerts: []}

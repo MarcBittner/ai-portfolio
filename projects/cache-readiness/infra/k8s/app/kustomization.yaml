@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cache-readiness
+resources:
+  - config.yaml
+  - deployment.yaml
+  - cronjob.yaml
+  - networkpolicy.yaml
+images:
+  - name: cachecheck
+    newName: cachecheck
+    newTag: standin

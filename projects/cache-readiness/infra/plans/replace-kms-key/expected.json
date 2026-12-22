@@ -1,0 +1,22 @@
+{
+  "case": "replace-kms-key",
+  "inputs": {
+    "plan": "plan.json"
+  },
+  "assumes_observed": {
+    "shards": 3,
+    "replicas_per_shard": 1,
+    "maxmemory_policy": "volatile-lru",
+    "reserved_memory_percent": 25,
+    "keys_without_ttl": true
+  },
+  "findings": [
+    {
+      "id": "TF1",
+      "verdict": [
+        "fail"
+      ],
+      "because": "actions are delete then create; replace_paths is kms_key_id. The data in the old group is not carried over."
+    }
+  ]
+}

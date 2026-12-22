@@ -1,0 +1,90 @@
+# The Secret "cachecheck-redis" (keys: username, password) is not in this repository.
+# Create it from your secret store; see ../README.md.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cachecheck
+  labels: { app.kubernetes.io/name: cachecheck }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app.kubernetes.io/name: cachecheck, app.kubernetes.io/component: web }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: cachecheck, app.kubernetes.io/component: web }
+    spec:
+      serviceAccountName: cachecheck
+      automountServiceAccountToken: false
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: cachecheck, app.kubernetes.io/component: web }
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: cachecheck
+          image: cachecheck
+          args:
+            - serve
+            - --listen=:8080
+            - --addr=$(CACHECHECK_ADDR)
+            - --tls=$(CACHECHECK_TLS)
+            - --user=$(CACHECHECK_USER)
+            - --password-env=CACHECHECK_PASSWORD
+          envFrom:
+            - configMapRef: { name: cachecheck }
+          env:
+            - name: CACHECHECK_USER
+              valueFrom: { secretKeyRef: { name: cachecheck-redis, key: username } }
+            - name: CACHECHECK_PASSWORD
+              valueFrom: { secretKeyRef: { name: cachecheck-redis, key: password } }
+          ports:
+            - { name: http, containerPort: 8080 }
+          # Liveness does not depend on Redis: a Redis fault must not restart the reviewer.
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: { sizeLimit: 64Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cachecheck
+  labels: { app.kubernetes.io/name: cachecheck }
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8080"
+    prometheus.io/path: /metrics
+spec:
+  selector: { app.kubernetes.io/name: cachecheck, app.kubernetes.io/component: web }
+  ports:
+    - { name: http, port: 8080, targetPort: http }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: cachecheck
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: cachecheck, app.kubernetes.io/component: web }

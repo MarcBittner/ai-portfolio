@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: lab
+    type: file
+    allowUiUpdates: false
+    options:
+      path: $GF_DASHBOARD_DIR

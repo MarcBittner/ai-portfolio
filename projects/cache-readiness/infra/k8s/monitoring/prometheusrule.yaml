@@ -1,0 +1,35 @@
+# The redis_* series come from redis_exporter. cachecheck_findings{id,verdict} is the
+# metric these rules expect the tool to export.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cachecheck
+  namespace: cache-readiness
+spec:
+  groups:
+    - name: cache-readiness
+      rules:
+        - alert: CacheReviewFailing
+          expr: max by (id) (cachecheck_findings{verdict="fail"}) > 0
+          for: 15m
+          labels: { severity: ticket }
+          annotations:
+            summary: "Cache review check {{ $labels.id }} is failing"
+        - alert: CacheReviewNotRunning
+          expr: absent(cachecheck_findings)
+          for: 15m
+          labels: { severity: ticket }
+          annotations:
+            summary: "No cache review results are being scraped"
+        - alert: RedisEvicting
+          expr: sum by (instance) (rate(redis_evicted_keys_total[5m])) > 0
+          for: 10m
+          labels: { severity: ticket }
+          annotations:
+            summary: "{{ $labels.instance }} is evicting keys"
+        - alert: RedisReplicaMissing
+          expr: redis_instance_info{role="master"} and on (instance) redis_connected_slaves < 1
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: "Primary {{ $labels.instance }} has no replica: a failure loses the shard"

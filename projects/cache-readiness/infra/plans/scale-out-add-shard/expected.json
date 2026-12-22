@@ -1,0 +1,22 @@
+{
+  "case": "scale-out-add-shard",
+  "inputs": {
+    "plan": "plan.json"
+  },
+  "assumes_observed": {
+    "shards": 3,
+    "replicas_per_shard": 1,
+    "maxmemory_policy": "volatile-lru",
+    "reserved_memory_percent": 25,
+    "keys_without_ttl": true
+  },
+  "findings": [
+    {
+      "id": "TF1",
+      "verdict": [
+        "warn"
+      ],
+      "because": "num_node_groups goes from 3 to 4: slots move."
+    }
+  ]
+}

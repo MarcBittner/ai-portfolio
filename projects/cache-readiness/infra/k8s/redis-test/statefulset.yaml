@@ -1,0 +1,108 @@
+# A test target only: 3 primaries and 3 replicas, no persistence.
+# The Secrets "redis-test-admin" (password) and "cachecheck-redis" (password) are made at run time.
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-test
+  labels: { app.kubernetes.io/name: redis-test }
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app.kubernetes.io/name: redis-test }
+  ports:
+    - { name: redis, port: 6379 }
+    - { name: bus, port: 16379 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis-test
+spec:
+  serviceName: redis-test
+  replicas: 6
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels: { app.kubernetes.io/name: redis-test }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: redis-test }
+    spec:
+      automountServiceAccountToken: false
+      # Six pods over three zones: an even spread is required, separate hosts are preferred.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels: { app.kubernetes.io/name: redis-test }
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: topology.kubernetes.io/zone
+                labelSelector:
+                  matchLabels: { app.kubernetes.io/name: redis-test }
+            - weight: 50
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels: { app.kubernetes.io/name: redis-test }
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: redis
+          image: redis:7.4-alpine
+          command: [sh, -ec]
+          args:
+            - |
+              exec redis-server --port 6379 --dir /data --save "" --appendonly no \
+                --cluster-enabled yes --cluster-config-file /data/nodes.conf --cluster-node-timeout 5000 \
+                --cluster-require-full-coverage no \
+                --maxmemory 100mb --maxmemory-policy volatile-lru \
+                --requirepass "$ADMIN_PASSWORD" --masterauth "$ADMIN_PASSWORD" \
+                --user review on ">$REVIEW_PASSWORD" '~*' resetchannels -@all +auth +hello +ping +readonly \
+                +command '+client|setname' '+client|setinfo' +info '+cluster|info' '+cluster|shards' \
+                '+cluster|slots' '+cluster|keyslot' '+cluster|countkeysinslot' '+slowlog|get' +scan +ttl +type '+memory|usage'
+          env:
+            - name: ADMIN_PASSWORD
+              valueFrom: { secretKeyRef: { name: redis-test-admin, key: password } }
+            - name: REDISCLI_AUTH
+              valueFrom: { secretKeyRef: { name: redis-test-admin, key: password } }
+            - name: REVIEW_PASSWORD
+              valueFrom: { secretKeyRef: { name: cachecheck-redis, key: password } }
+          ports:
+            - { name: redis, containerPort: 6379 }
+            - { name: bus, containerPort: 16379 }
+          readinessProbe:
+            exec: { command: [redis-cli, ping] }
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: redis }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 25m, memory: 48Mi }
+            limits: { cpu: 500m, memory: 192Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+      volumes:
+        - name: data
+          emptyDir: { sizeLimit: 256Mi }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: redis-test
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: { app.kubernetes.io/name: redis-test }

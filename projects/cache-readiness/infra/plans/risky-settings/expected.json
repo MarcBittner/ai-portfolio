@@ -1,0 +1,46 @@
+{
+  "case": "risky-settings",
+  "inputs": {
+    "plan": "plan.json"
+  },
+  "assumes_observed": {
+    "shards": 3,
+    "replicas_per_shard": 1,
+    "maxmemory_policy": "volatile-lru",
+    "reserved_memory_percent": 25,
+    "keys_without_ttl": true
+  },
+  "findings": [
+    {
+      "id": "FO1",
+      "verdict": [
+        "fail"
+      ],
+      "because": "automatic_failover_enabled and multi_az_enabled become false."
+    },
+    {
+      "id": "MEM2",
+      "verdict": [
+        "fail",
+        "warn"
+      ],
+      "because": "reserved-memory-percent goes from 25 to 5."
+    },
+    {
+      "id": "MEM3",
+      "verdict": [
+        "fail"
+      ],
+      "because": "maxmemory-policy becomes allkeys-lru while keys without TTL exist."
+    },
+    {
+      "id": "TF1",
+      "verdict": [
+        "warn",
+        "fail"
+      ],
+      "because": "Parameter group values change."
+    }
+  ],
+  "note": "AWS requires automatic failover in cluster mode, so an apply of this plan would be refused for that setting. The plan itself succeeds, so a review of the plan is where it is first visible."
+}

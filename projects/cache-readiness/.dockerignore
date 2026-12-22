@@ -1,0 +1,4 @@
+.git
+infra/**/.terraform
+docs/screenshot.png
+e2e/node_modules

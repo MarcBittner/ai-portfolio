@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cachecheck
+automountServiceAccountToken: false
+---
+# Point this at your cluster's configuration endpoint. On ElastiCache also set TLS to "true".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cachecheck
+data:
+  CACHECHECK_ADDR: redis-test.cache-readiness.svc:6379
+  CACHECHECK_TLS: "false"
+  CACHECHECK_PEAK: "1.5"

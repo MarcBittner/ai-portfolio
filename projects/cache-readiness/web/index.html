@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cache Readiness: is this Redis cluster ready for its next peak?</title>
+<meta name="description" content="A read-only review of a Redis or ElastiCache cluster: Terraform plan, real cluster and metrics, one verdict per risk.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23173b57'/><path d='M3 8.5l3 3 7-7' stroke='white' stroke-width='2.2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="bar">
+    <a class="brand" href="#review">cache<b>check</b></a>
+    <nav aria-label="Views">
+      <a href="#review">Review</a>
+      <a href="#prove">Prove it</a>
+      <a href="#cluster">Live cluster</a>
+      <a href="#terraform">Terraform plan</a>
+      <a href="#sizing">Sizing</a>
+      <a href="#traces">Traces</a>
+      <a href="#yours">Run on yours</a>
+      <a href="/grafana/d/cache?kiosk" target="_blank" rel="noopener">Grafana</a>
+    </nav>
+    <button id="tourbtn" class="quiet">3-minute tour</button>
+  </div>
+  <div id="lockbar" role="status" aria-live="polite" hidden></div>
+</header>
+<main id="main" tabindex="-1">
+
+<section id="v-review">
+  <div class="hero">
+    <h1>Is this Redis cluster ready for its next peak, or for this change?</h1>
+    <p>cachecheck reads what Terraform declares, what the cluster really is and what the metrics show, then gives one verdict per risk with the evidence and the fix. It only reads.</p>
+    <div class="row">
+      <button id="review" class="primary">Review the running cluster</button>
+      <a class="button" href="#files">Use your own files</a>
+    </div>
+    <p class="note">The cluster under review is real: six redis-server processes in this container, under load. The business and the data are invented.</p>
+  </div>
+  <div class="lab panel">
+    <div><h2>Change the cluster, then review it again</h2>
+      <p class="note">"Make it risky" switches the eviction policy, onboards a customer whose keys all share one hash tag, and kills a replica. "Fix it" repairs each.</p></div>
+    <div class="row">
+      <button data-action="risky">Make it risky</button>
+      <button data-action="fix">Fix it</button>
+      <button data-action="reset" class="quiet">Reset</button>
+    </div>
+    <ol id="labevents" class="events short"></ol>
+  </div>
+  <div class="controls row">
+    <label>Traffic at peak <select id="peak"><option value="1.5">1.5 x now</option><option value="2">2 x now</option><option value="3">3 x now</option><option value="5">5 x now</option></select></label>
+    <label>Compare with a Terraform plan <select id="joinplan"><option value="">none (this cluster was not made by Terraform)</option></select></label>
+  </div>
+  <div id="report"></div>
+</section>
+
+<section id="v-files" hidden>
+  <h1>Review your own files</h1>
+  <p>Files are read in memory, checked and dropped. Nothing is written to disk or kept. The limit is 4 MiB in total. For private data, run the command line tool inside your own network instead: <a href="#yours">Run on yours</a>.</p>
+  <form id="upload" class="panel">
+    <label>Cluster snapshot, from <code>cachecheck collect</code><input type="file" name="snapshot" accept=".json"></label>
+    <label>Terraform plan or state, from <code>terraform show -json</code><input type="file" name="plan" accept=".json"></label>
+    <label>Metrics CSV: timestamp,node,metric,value<input type="file" name="metrics" accept=".csv"></label>
+    <div class="row">
+      <label>Traffic at peak <input name="peak" type="number" min="1" max="10" step="0.5" value="1.5"></label>
+      <label>cluster-node-timeout ms (self-managed only) <input name="node_timeout_ms" type="number" min="0" step="500"></label>
+      <label>vCPUs per node <input name="node_cores" type="number" min="0" max="128"></label>
+    </div>
+    <div class="row"><button class="primary">Review these files</button></div>
+  </form>
+  <p class="note">No files to hand? Download <a href="/api/snapshot.json">a snapshot of the lab cluster</a> <a id="sampleplan" href="#">a sample plan</a> and <a href="/example-metrics-generated.csv" download>an example CSV</a> (generated numbers, not measured), then upload them.</p>
+  <div id="filereport"></div>
+</section>
+
+<section id="v-prove" hidden>
+  <h1>Prove it on the lab cluster</h1>
+  <p>Each finding rests on behaviour you can watch. One proof runs at a time, everyone sees it, and the cluster is checked healthy before the next one may start.</p>
+  <div id="prooftabs" class="tabs" role="tablist"></div>
+  <div id="proof"></div>
+</section>
+
+<section id="v-cluster" hidden>
+  <h1>Live cluster</h1>
+  <p id="loadline" class="note"></p>
+  <div id="slotmap" class="panel"></div>
+  <div class="grid2" id="livecharts"></div>
+  <div class="panel"><h2>Nodes</h2><div class="scroll" id="nodes"></div></div>
+  <div class="panel"><h2>Alert rules, as Prometheus evaluates them now</h2><div class="scroll" id="alerts"></div>
+  <p class="note">The rules are in <code>deploy/rules.yml</code>, tested with <code>promtool</code>. The same series are on the <a href="/grafana/d/cache?kiosk" target="_blank" rel="noopener">read-only Grafana dashboard</a>.</p></div>
+</section>
+
+<section id="v-terraform" hidden>
+  <h1>What would this change do?</h1>
+  <p>Plan files read with the same two rules the command line uses, TF1 and TF2, plus every rule that needs only a plan. <span id="plansource"></span></p>
+  <div id="plantabs" class="tabs" role="tablist"></div>
+  <div id="planreport"></div>
+</section>
+
+<section id="v-sizing" hidden>
+  <h1>Shards, replicas and memory</h1>
+  <p>Arithmetic, shown. The per-shard throughput is an assumption: measure yours. No prices are given here.</p>
+  <form id="sizing" class="panel fields"></form>
+  <div id="sizingout"></div>
+</section>
+
+<section id="v-traces" hidden>
+  <h1>One request, traced</h1>
+  <p>The API and the Redis client are instrumented with the OpenTelemetry Go SDK. The button sends one lookup and shows the spans it produced, held in memory here where a collector would receive them.</p>
+  <button id="sendtrace" class="primary">Send one lookup</button>
+  <div id="trace"></div>
+</section>
+
+<section id="v-yours" hidden>
+  <h1>Run it on your own cluster</h1>
+  <div class="panel">
+    <h2>1. Make a read-only user</h2>
+    <p>This is all the access the tool has. No writes, no <code>CONFIG</code>, no <code>KEYS</code>, no <code>MONITOR</code>.</p>
+    <pre id="acl"></pre>
+    <p class="note">On ElastiCache put the same access string on an RBAC user. <a href="https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Clusters.RBAC.html" target="_blank" rel="noopener">AWS: role-based access control</a></p>
+    <h2>2. Collect inside your network</h2>
+    <pre>export CACHE_PASSWORD=...
+cachecheck collect --addr clustercfg.example.cache.amazonaws.com:6379 \
+  --user cachecheck --password-env CACHE_PASSWORD --tls -o snap.json</pre>
+    <h2>3. Review, anywhere</h2>
+    <pre>cachecheck review --snapshot snap.json --plan plan.json \
+  --metrics http://prometheus:9090 --peak 2 --format md
+# exit 1 if any check fails, so it can gate a pipeline</pre>
+    <h2>No connection at all</h2>
+    <p>A plan file and a CSV of CloudWatch data are enough for the plan, CPU and memory pressure checks. The rest reads as "not checked".</p>
+    <h2>What it costs the cluster</h2>
+    <p id="overhead">One review on this lab: about 25,600 read commands in 2.5 s, 17 to 20 ms of command time on each sampled replica, under 1 ms on each primary. Service p99 was 24.7 ms without a review and 23.7 ms with reviews back to back. Measured 22 December 2026 with about 27,000 keys a shard; a larger keyspace costs more.</p>
+  </div>
+  <div class="panel"><h2>Limits</h2><ul>
+    <li>Cluster mode and primary-replica Redis OSS. ElastiCache Serverless and Memcached are not supported.</li>
+    <li>Tested against Redis 7.4.6. Valkey is not claimed: on Valkey 8.1 one integration test, the scale-in proof, fails.</li>
+    <li>The lab is six processes on one host. It shows how the checks and Redis behave, not AWS timings.</li>
+    <li>No AWS account was used. CloudWatch input and the Terraform module are checked offline.</li>
+    <li>Key sampling shows size, not request rate per key.</li>
+  </ul></div>
+</section>
+
+</main>
+<div id="tour" hidden role="dialog" aria-modal="false" aria-labelledby="tourtitle">
+  <div class="tourhead"><span id="tourstep"></span><button id="tourclose" class="quiet" aria-label="Close the tour">Close</button></div>
+  <h2 id="tourtitle"></h2>
+  <p id="tourtext"></p>
+  <div class="row"><button id="tourdo" class="primary"></button><button id="tournext">Skip</button></div>
+</div>
+<div id="toast" role="alert" hidden></div>
+<footer><p>Sample workload: a generic device lookup API ("have we seen this device before?"). Every business and person here is invented. Source and design notes are in the repository.</p></footer>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
