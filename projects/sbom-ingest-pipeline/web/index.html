@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SBOM ingest pipeline: which products are exposed?</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>A new flaw is announced. Which of our products ship it?</h1>
+      <p>Software bills of materials (CycloneDX or SPDX) flow through a fault-tolerant pipeline into an inventory of components, dependencies and AI models. All data is invented.</p>
+    </div>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </header>
+  <main>
+    <section id="exposure">
+      <div class="head"><h2>Exposure</h2><button id="advisory">Publish critical advisory for parsekit</button></div>
+      <div id="advisories"></div>
+      <form id="search">
+        <label for="component">Component name</label>
+        <input id="component" value="httpcore-lite" autocomplete="off">
+        <button>Find where it ships</button>
+      </form>
+      <div id="results"></div>
+    </section>
+
+    <section id="pipeline">
+      <div class="head"><h2>Ingest pipeline</h2><button id="load">Send 500 SBOMs</button></div>
+      <div class="tiles" id="tiles"></div>
+      <p id="loadline" class="note">Press Send 500 SBOMs to measure throughput on this instance.</p>
+      <div class="bar">
+        <button data-fault="crash" class="quiet">Crash a worker mid-job</button>
+        <button data-fault="db-errors" class="quiet">Fail database writes</button>
+        <button data-fault="broken" class="quiet">Upload a broken SBOM</button>
+        <button data-fault="duplicate" class="quiet">Upload a duplicate</button>
+        <span id="flash" role="status"></span>
+      </div>
+      <ol id="jobs"></ol>
+    </section>
+
+    <section id="inventory">
+      <h2>Products</h2>
+      <table><thead><tr><th>Product</th><th>Version</th><th>Format</th><th>Components</th><th>Open advisories</th></tr></thead><tbody id="products"></tbody></table>
+      <p id="synthetic" class="note"></p>
+    </section>
+
+    <section id="ai">
+      <h2>AI models inside products</h2>
+      <table><thead><tr><th>Product</th><th>Model</th><th>Supplier</th><th>License</th><th>Weights format</th></tr></thead><tbody id="models"></tbody></table>
+    </section>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
