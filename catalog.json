@@ -5908,5 +5908,750 @@
     "name": "roadmap-velocity-hiring-planner",
     "tag": "A software manager is asked whether one team can deliver the roadmap. This demo answers it for a team building supply chain products: handheld scanning, wave picking, ERP sync and label printing.",
     "url": "https://roadmap-velocity-hiring-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "access-decision-trace",
+    "tag": "A security team at a broadband provider hears \"why can't I get in?\" all day, and has to tighten access without stopping field crews from working.",
+    "url": "https://access-decision-trace.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-infra-cost-board",
+    "tag": "Serving targeted ads runs on a lot of cloud capacity and a few large vendors. This board is for the engineer who owns that bill.",
+    "url": "https://ad-infra-cost-board.demo.tanglement.ai"
+  },
+  {
+    "name": "agency-data-load-gate",
+    "tag": "A public agency receives inspection results every month. If a bad file slips through, analysts and models work from wrong numbers.",
+    "url": "https://agency-data-load-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-brand-marketing-studio",
+    "tag": "agent-brand-marketing-studio",
+    "url": "https://agent-brand-marketing-studio.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-exploit-fix-replay",
+    "tag": "An engineering team wants to ship an assistant that searches company documents and can approve invoices.",
+    "url": "https://agent-exploit-fix-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-agent-security-architecture-review",
+    "tag": "A health plan wants an AI agent that answers members' questions, reads their claims and sends messages.",
+    "url": "https://ai-agent-security-architecture-review.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-system-security-review-desk",
+    "tag": "Teams ship assistants and agents that read mail, search documents and take actions, and someone has to say whether each one is safe to release.",
+    "url": "https://ai-system-security-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-workshop-planner",
+    "tag": "A company has bought AI tools and its staff do not yet know what to use them for, or what must never be typed into them.",
+    "url": "https://ai-workshop-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "aks-incident-cause-finder",
+    "tag": "An on-call engineer is told that something is broken and has to find out why. This demo takes three alerts from a crypto transfer platform on Azure Kubernetes Service (AKS): failing transfers, a jump in the log bill and slow quotes.",
+    "url": "https://aks-incident-cause-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "alert-investigation-gap-desk",
+    "tag": "A security team lets software investigate its alerts first. The team then needs to know where those investigations fall short, and whether a fix is safe.",
+    "url": "https://alert-investigation-gap-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "allergy-lab-results-pipeline",
+    "tag": "An allergy clinic gets blood test results from labs in two different formats. Someone has to get each one into the right patient's chart, once, without guessing.",
+    "url": "https://allergy-lab-results-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "automation-block-library",
+    "tag": "Sales, Marketing and Finance want to automate their routine questions, and one engineer cannot build every workflow by hand.",
+    "url": "https://automation-block-library.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-commit-cutover-desk",
+    "tag": "A company has promised AWS a minimum spend for three years and is still moving services off Oracle.",
+    "url": "https://aws-commit-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-cutover-slo-gate",
+    "tag": "A healthcare platform is moving from its own servers to AWS, and the people using it must not notice.",
+    "url": "https://aws-cutover-slo-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "aws-estate-change-desk",
+    "tag": "A company with data clients is splitting one crowded AWS account into several. The engineer doing it needs to know which certificate expires next, whether a new firewall rule will block a paying client, and what stops a system from being moved.",
+    "url": "https://aws-estate-change-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "bank-agent-release-desk",
+    "tag": "A developer at a bank changes an AI agent that handles card disputes: a cheaper model, and a new tool that can credit money.",
+    "url": "https://bank-agent-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "bas-points-submittal-desk",
+    "tag": "A controls engineer on a data center job has to turn a sequence of operations into a points list, pick a controller that can take those points, check that the vendor's sensors and drives match, and prove every point works before handover.",
+    "url": "https://bas-points-submittal-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "bathroom-sensor-pipeline",
+    "tag": "Smart toilet seats in senior living communities scan what residents leave behind, so care staff can catch bleeding, dehydration or infection early.",
+    "url": "https://bathroom-sensor-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "benefits-line-flow-desk",
+    "tag": "People call a state agency to ask where their unemployment payment is. One wrong branch in the phone menu can hang up on them.",
+    "url": "https://benefits-line-flow-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "bill-deadline-slo-desk",
+    "tag": "A company with many sites relies on a service to read, check and pay its utility bills. When that service breaks, bills go past due, fees pile up and power or gas can be cut off.",
+    "url": "https://bill-deadline-slo-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "biomarker-change-gate",
+    "tag": "A home-testing company turns lab values into results that customers read. Its engineers, and the coding agents they prompt, keep changing that code.",
+    "url": "https://biomarker-change-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "booking-waitlist-release",
+    "tag": "A company that sells class bookings has two problems: a full class turns customers away, and some classes are sold past their size.",
+    "url": "https://booking-waitlist-release.demo.tanglement.ai"
+  },
+  {
+    "name": "brand-onboarding-desk",
+    "tag": "An online brand that has just joined a marketing platform wants to know one thing: which of its ads bring customers worth paying for.",
+    "url": "https://brand-onboarding-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cache-readiness",
+    "tag": "A team that depends on Redis or ElastiCache wants to know one thing before a traffic peak or a change: is this cluster ready?",
+    "url": "https://cache-readiness.demo.tanglement.ai"
+  },
+  {
+    "name": "campaign-answer-judge",
+    "tag": "A campaign research team wants AI answers about which message moves which voters. Another model, the judge, grades those answers.",
+    "url": "https://campaign-answer-judge.demo.tanglement.ai"
+  },
+  {
+    "name": "campus-data-integration-desk",
+    "tag": "A team that connects colleges' student record systems to a student success platform has to know which campuses will go live on time, what is blocking the others, and who has room to help.",
+    "url": "https://campus-data-integration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "carrier-delivery-bench",
+    "tag": "A forward deployed team on a property and casualty insurance platform gets asked for new lines of business, new states and whole conversions from old systems.",
+    "url": "https://carrier-delivery-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "city-feed-quality-desk",
+    "tag": "A city operations team has to decide where to send a water crew, using data from agencies that do not send it the same way.",
+    "url": "https://city-feed-quality-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "claim-intake-reserve-desk",
+    "tag": "A third-party claims administrator receives loss reports by web form, email and phone, and someone retypes each one, checks the policy, sets a reserve and picks an adjuster.",
+    "url": "https://claim-intake-reserve-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "client-cloud-onboarding-desk",
+    "tag": "An investment firm wants to move its email, files and servers to Microsoft 365, Azure and AWS.",
+    "url": "https://client-cloud-onboarding-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "client-security-delivery-desk",
+    "tag": "One security team looks after several colleges. Each has its own contract, its own open problems and its own people to tell.",
+    "url": "https://client-security-delivery-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "clinical-master-data-mcp-desk",
+    "tag": "A company running clinical trials wants AI tools to answer questions from its own systems.",
+    "url": "https://clinical-master-data-mcp-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-image-publish-desk",
+    "tag": "A team that ships Linux images to public clouds has two daily worries. A bad image must not reach any region, and the package mirrors that new machines install from must stay fresh.",
+    "url": "https://cloud-image-publish-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cloud-practice-deal-desk",
+    "tag": "A leader of a cloud services practice has to answer three things before a proposal goes out: does the design meet our standards, who will deliver it, and do we have the hours.",
+    "url": "https://cloud-practice-deal-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "coding-agent-admission-gate",
+    "tag": "A company wants AI agents to write its code, and has to answer two questions for its security team and its auditors: may this model near our code at all, and can you prove the agent did only what it was allowed to do?",
+    "url": "https://coding-agent-admission-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "coding-task-verifier-bench",
+    "tag": "A coding task used to train or test an AI model is only as good as the program that grades it.",
+    "url": "https://coding-task-verifier-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "comic-shot-editor",
+    "tag": "Someone has a story for a web comic but cannot draw. Here they direct it like a game level: pick the camera shot, the scene, the characters, their moods and their lines, and the panel is drawn for them.",
+    "url": "https://comic-shot-editor.demo.tanglement.ai"
+  },
+  {
+    "name": "commercial-margin-forecast-desk",
+    "tag": "A maker of connectors and sensors sells direct and through distributors. Its commercial team needs to know where discounts give away margin, what demand is coming, which analytics projects have really paid off, and whether an old sales report can be switched off.",
+    "url": "https://commercial-margin-forecast-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "commercial-quote-bind-desk",
+    "tag": "An insurance agent needs a general liability policy for a small business. The desk reads the business description, picks what kind of business it is, gets a price from each carrier and binds the one the agent chooses.",
+    "url": "https://commercial-quote-bind-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "connector-agent-merge-gate",
+    "tag": "A marketing data platform pulls ad spend from many platforms into customer dashboards. When AI agents write that connector code, someone has to decide what is safe to ship.",
+    "url": "https://connector-agent-merge-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "contact-center-aws-modernization-desk",
+    "tag": "A company that runs AI tools for contact centers often inherits a client environment built by hand in the AWS console: one availability zone, no database backup, SSH open to the internet.",
+    "url": "https://contact-center-aws-modernization-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "contract-assessment-desk",
+    "tag": "A security engineer on a managed cloud service owes each healthcare customer a vulnerability assessment on the schedule in its contract, and fixes within set times.",
+    "url": "https://contract-assessment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "customer-context-layer",
+    "tag": "A marketing team keeps the same shopper in its CRM, email platform, order system and web tracker, under different addresses and ids.",
+    "url": "https://customer-context-layer.demo.tanglement.ai"
+  },
+  {
+    "name": "cut-line-release-desk",
+    "tag": "An engineering manager for a hosting company's SSL, email, edge and firewall products has to say what ships this month, what does not, and whether today's release is safe.",
+    "url": "https://cut-line-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "deal-score-evidence-desk",
+    "tag": "A sales leader goes into a forecast call with deals marked \"Commit\" and no easy way to check them.",
+    "url": "https://deal-score-evidence-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "department-automation-desk",
+    "tag": "People, Finance, Operations and Recruiting all want something automated, and one person has to choose what to build and prove that it works.",
+    "url": "https://department-automation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "deploy-key-retirement",
+    "tag": "A real estate transaction platform ships its software with automated pipelines. Those pipelines often sign in to the cloud with a key that was made years ago, never expires and can do almost anything.",
+    "url": "https://deploy-key-retirement.demo.tanglement.ai"
+  },
+  {
+    "name": "deployment-to-value-desk",
+    "tag": "The person who delivers a large AI rollout has to say whether it will launch on the promised week, whether people will use it, and what that is worth.",
+    "url": "https://deployment-to-value-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "developer-autofix-platform",
+    "tag": "A security team finds more weaknesses than developers can fix by hand. This demo merges what the scanners report into one queue, ranked by what is really at risk, and tests every drafted fix before a developer is asked to look at it.",
+    "url": "https://developer-autofix-platform.demo.tanglement.ai"
+  },
+  {
+    "name": "devops-manager-desk",
+    "tag": "A DevOps engineering manager has to keep production reliable and keep the team well. This desk shows who is being woken at night, which fixes promised after incidents are late, which services are not safe to run, and what to raise in each one-to-one.",
+    "url": "https://devops-manager-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "document-to-json",
+    "tag": "A bookkeeping app that receives receipts, invoices, purchase orders, checks and W-2 tax forms needs their numbers as data, and a wrong number that looks right is the expensive case.",
+    "url": "https://document-to-json.demo.tanglement.ai"
+  },
+  {
+    "name": "door-rush-passes",
+    "tag": "A bar sells skip-the-line passes, and on a game night hundreds of people buy at once, many on a weak phone signal.",
+    "url": "https://door-rush-passes.demo.tanglement.ai"
+  },
+  {
+    "name": "drawing-revision-impact-check",
+    "tag": "A shop has already made parts when engineering releases a new revision of the drawing. Someone has to work out which parts no longer pass and whether each can be reworked.",
+    "url": "https://drawing-revision-impact-check.demo.tanglement.ai"
+  },
+  {
+    "name": "drawing-to-solid",
+    "tag": "A shop often has only a drawing of a part, sometimes a poor scan, and needs a 3D model it can change.",
+    "url": "https://drawing-to-solid.demo.tanglement.ai"
+  },
+  {
+    "name": "drayage-release-reliability-desk",
+    "tag": "A company that runs software for container trucking cannot afford a bad release: dispatchers book loads, drivers send status and terminals report which boxes are ready.",
+    "url": "https://drayage-release-reliability-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "driver-shift-annealing-planner",
+    "tag": "A delivery depot must cover every driver shift each week without breaking days off, rest or agreed hours.",
+    "url": "https://driver-shift-annealing-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "driverless-readiness-review",
+    "tag": "Before a new software build drives a car with no one in it, someone has to say which road conditions it can handle.",
+    "url": "https://driverless-readiness-review.demo.tanglement.ai"
+  },
+  {
+    "name": "edge-voice-sdk-core",
+    "tag": "A team that ships a voice toolkit to device makers has to keep their apps working after every release, on handhelds and plant computers that never reach the internet.",
+    "url": "https://edge-voice-sdk-core.demo.tanglement.ai"
+  },
+  {
+    "name": "educator-premium-defect-desk",
+    "tag": "A team that keeps an insurance quote system running gets reports such as \"the quote page crashed\" or \"my monthly payments are short\".",
+    "url": "https://educator-premium-defect-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "eld-feed-delivery-console",
+    "tag": "Trucks report position, speed and driver hours through an electronic logging device (ELD).",
+    "url": "https://eld-feed-delivery-console.demo.tanglement.ai"
+  },
+  {
+    "name": "enrollment-handoff-desk",
+    "tag": "A student admitted to an online college has to pass from the admissions CRM to the student system, to course registration and to the learning platform.",
+    "url": "https://enrollment-handoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "event-booking-checkout-incident-desk",
+    "tag": "A site that sells event tickets, hotel stays and tours suddenly stops completing payments.",
+    "url": "https://event-booking-checkout-incident-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "exercise-platform-ops-desk",
+    "tag": "A company that runs live cyber attack training for customers has two things it cannot miss: the next scheduled exercise and its SOC 2 Type II audit.",
+    "url": "https://exercise-platform-ops-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "filing-release-board",
+    "tag": "A manager of a team that builds state filing software has to say what fits in the next release, what does not and why, and whether it is safe to ship.",
+    "url": "https://filing-release-board.demo.tanglement.ai"
+  },
+  {
+    "name": "firewall-config-test-bench",
+    "tag": "Software that manages firewalls has to understand what each vendor's device will really do with traffic.",
+    "url": "https://firewall-config-test-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "flat-engineering-allocation-board",
+    "tag": "Whoever leads engineering at a growing insurer has to decide where each engineer and each coding agent works this quarter.",
+    "url": "https://flat-engineering-allocation-board.demo.tanglement.ai"
+  },
+  {
+    "name": "fleet-tracker-ingest-gate",
+    "tag": "A company that tracks construction equipment has trackers on machines in the field, and many of them run old firmware that cannot be updated quickly.",
+    "url": "https://fleet-tracker-ingest-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "flight-build-release-gate",
+    "tag": "A team that builds radios for satellites, drones and launch vehicles has to decide whether a new software build may go on the flight hardware.",
+    "url": "https://flight-build-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "floorplan-review-portal",
+    "tag": "An AI system can propose a floor plan in seconds. Someone with drafting judgment still has to say which of two proposals is better, what is wrong with each, and which automated warnings are worth acting on.",
+    "url": "https://floorplan-review-portal.demo.tanglement.ai"
+  },
+  {
+    "name": "form-platform-vuln-fix-desk",
+    "tag": "A security engineer on a forms and eSignature service has four serious weaknesses open and has to get each one fixed and reviewed.",
+    "url": "https://form-platform-vuln-fix-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fuel-settlement-health",
+    "tag": "A company that lets truck drivers pay for fuel has to show carriers their purchases quickly and charge each purchase exactly once.",
+    "url": "https://fuel-settlement-health.demo.tanglement.ai"
+  },
+  {
+    "name": "gated-content-salesforce-sync",
+    "tag": "A publisher sells sponsorships: a company pays for each government or education reader who downloads its paper.",
+    "url": "https://gated-content-salesforce-sync.demo.tanglement.ai"
+  },
+  {
+    "name": "generated-asset-level",
+    "tag": "Game studios want to use generated art, but a nice picture is not a game asset. This is a small playable level made from generated textures, 3D models and sound, with a record of what it took: every candidate, why most were rejected, what had to be repaired, and what the model makers should fix.",
+    "url": "https://generated-asset-level.demo.tanglement.ai"
+  },
+  {
+    "name": "gitlab-datadog-golden-path",
+    "tag": "A platform team looks after services that many product teams ship. Before a release goes to production, someone has to know that the pipeline passed, that production still matches its template, and that the service has not already failed too often this month.",
+    "url": "https://gitlab-datadog-golden-path.demo.tanglement.ai"
+  },
+  {
+    "name": "gov-ai-golive-desk",
+    "tag": "A team that builds AI tools with government departments has to answer four questions for every tool: what to build, whether its answers are safe to release, whether the department can run it, and which engineer is covering it from where.",
+    "url": "https://gov-ai-golive-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "gpu-deploy-admission",
+    "tag": "Several teams share one GPU cluster, and one careless deploy can reach another team's GPUs, files or secrets.",
+    "url": "https://gpu-deploy-admission.demo.tanglement.ai"
+  },
+  {
+    "name": "grc-engagement-desk",
+    "tag": "A compliance manager looks after several client companies at once, each working toward an audit, with a small team of analysts doing the work.",
+    "url": "https://grc-engagement-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "guest-messaging-agent-gate",
+    "tag": "A hotel wants an AI agent to answer guests: late checkout, breakfast, cancellations, parking.",
+    "url": "https://guest-messaging-agent-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "hosting-operations-review",
+    "tag": "A company that runs home care software has bought two other platforms. Some servers sit in colocation, some on AWS, and each team worked its own way.",
+    "url": "https://hosting-operations-review.demo.tanglement.ai"
+  },
+  {
+    "name": "hybrid-recovery-standard-desk",
+    "tag": "A lender runs loan and payment services partly in Azure and partly in its own data centre.",
+    "url": "https://hybrid-recovery-standard-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "in-market-offer-desk",
+    "tag": "A brand marketer wants to send an offer to shoppers who are close to buying, without paying a discount to people who would have bought anyway.",
+    "url": "https://in-market-offer-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "incident-evidence-investigator",
+    "tag": "After a near miss, a safety investigator has to read statements, logs, permits and old reports, and work out which protections failed and why.",
+    "url": "https://incident-evidence-investigator.demo.tanglement.ai"
+  },
+  {
+    "name": "insomnia-therapy-program",
+    "tag": "People with long-term insomnia can get cognitive behavioural therapy as a digital program instead of a sleeping pill.",
+    "url": "https://insomnia-therapy-program.demo.tanglement.ai"
+  },
+  {
+    "name": "invoice-exception-go-live",
+    "tag": "An accounts payable team checks every mismatched supplier invoice by hand against the purchase order, the goods receipt and the contract.",
+    "url": "https://invoice-exception-go-live.demo.tanglement.ai"
+  },
+  {
+    "name": "journey-slo-release-gate",
+    "tag": "A bank's application team wants to release often without breaking the path customers care about: sign in, pass the second factor, see the account summary.",
+    "url": "https://journey-slo-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "launch-compliance-review-desk",
+    "tag": "A Legal and Compliance team is asked to clear new products quickly. For each one it has to find the policy that applies, spot what is missing, chase the owners and sign off with a record.",
+    "url": "https://launch-compliance-review-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "leeway",
+    "tag": "Before anyone builds an agent, someone has to say how much it may do alone, and prove it. Leeway reads past expert decisions and answers per kind of case: an AI rule may run alone; approve without review, no AI needed; suggest to a person; do not automate; or not enough data.",
+    "url": "https://leeway.demo.tanglement.ai"
+  },
+  {
+    "name": "llm-call-inventory",
+    "tag": "A health research company often cannot say in one place which of its services call an AI model, which model, and whether patient data goes with it.",
+    "url": "https://llm-call-inventory.demo.tanglement.ai"
+  },
+  {
+    "name": "login-cutover-parity-desk",
+    "tag": "A homecare software company has to move agencies and health plans from an old sign-in system to a new one.",
+    "url": "https://login-cutover-parity-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "mail-product-commitment-planner",
+    "tag": "The head of engineering for a small open source mail product has to promise a quarter across desktop, mobile, hosted services, AI features and internal IT.",
+    "url": "https://mail-product-commitment-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "member-provider-support-desk",
+    "tag": "A support coordinator at a mental health service answers members and providers by phone, chat and email all day.",
+    "url": "https://member-provider-support-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "member-record-sync",
+    "tag": "A credit union takes on a second bank. Both systems hold people, sometimes the same person, and some rows are wrong.",
+    "url": "https://member-record-sync.demo.tanglement.ai"
+  },
+  {
+    "name": "menu-channel-publisher",
+    "tag": "A restaurant sells the same menu on its website, a delivery marketplace, a kiosk and a menu board.",
+    "url": "https://menu-channel-publisher.demo.tanglement.ai"
+  },
+  {
+    "name": "merge-request-security-gate",
+    "tag": "A software team wants to know one thing before a change goes to main: is it safe to merge?",
+    "url": "https://merge-request-security-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "ml-task-patch-grader",
+    "tag": "A fix for a machine learning bug can look right and still be wrong. It can stop a crash but change the numbers, or run faster but produce different output.",
+    "url": "https://ml-task-patch-grader.demo.tanglement.ai"
+  },
+  {
+    "name": "motor-cover-checkout",
+    "tag": "A driver buys car insurance on their phone. The money leaves the card, then something breaks: the payment notice never arrives, or the insurer does not answer.",
+    "url": "https://motor-cover-checkout.demo.tanglement.ai"
+  },
+  {
+    "name": "noc-backup-ticket-desk",
+    "tag": "A managed service provider's operations engineer starts the shift with last night's backup results for several customers.",
+    "url": "https://noc-backup-ticket-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "nonprofit-donation-form-desk",
+    "tag": "A nonprofit loses trust when a donor is charged twice, or when its totals do not add up. This donation form takes one-time and recurring gifts, and a donor whose connection drops can safely press the button again.",
+    "url": "https://nonprofit-donation-form-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "oncology-extraction-qc",
+    "tag": "Software can read a pile of pathology reports and oncology notes and pull out the diagnosis, stage and biomarkers.",
+    "url": "https://oncology-extraction-qc.demo.tanglement.ai"
+  },
+  {
+    "name": "partner-site-model-desk",
+    "tag": "A drug discovery team wants to use a vendor's models without sending its own data out. So the models run at the partner's site, the partner's scientists judge the results there, and the model learns from those judgements there.",
+    "url": "https://partner-site-model-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "paved-access-path",
+    "tag": "Engineers need to reach databases and clusters. When that takes a ticket, people keep shared passwords and keys that never expire.",
+    "url": "https://paved-access-path.demo.tanglement.ai"
+  },
+  {
+    "name": "pay-action-desk",
+    "tag": "A personnel office handles changes that move someone's pay: a promotion, a new housing allowance, a special duty.",
+    "url": "https://pay-action-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payables-agent-appsec",
+    "tag": "A finance team lets an AI agent read invoices and pay them. A line of text hidden in an invoice can then tell the agent where to send the money.",
+    "url": "https://payables-agent-appsec.demo.tanglement.ai"
+  },
+  {
+    "name": "payer-authorization-change-desk",
+    "tag": "A physician group needs to know, before a patient arrives, whether the health plan has approved the visit.",
+    "url": "https://payer-authorization-change-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "payment-ops-agent-builder",
+    "tag": "A payments operations team investigates double charges, matches payouts to the bank, reviews flagged payments and checks new merchants.",
+    "url": "https://payment-ops-agent-builder.demo.tanglement.ai"
+  },
+  {
+    "name": "pentest-agent-release-bench",
+    "tag": "A security testing company runs an AI agent against its customers' web applications, and someone has to decide whether the next version of that agent is safe to ship.",
+    "url": "https://pentest-agent-release-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "petition-integrity-desk",
+    "tag": "A campaign that collects signatures online has to prove that each one is from a real person, who signed once and was allowed to sign.",
+    "url": "https://petition-integrity-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pharmacy-claims-extract-gate",
+    "tag": "A pharmacy benefits team sends each plan sponsor a monthly claims extract and a dashboard.",
+    "url": "https://pharmacy-claims-extract-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "physician-search-cutover-gate",
+    "tag": "Physician recruiters search for doctors and residents through an old ColdFusion page that is being rebuilt on a SQL Server stored procedure and React.",
+    "url": "https://physician-search-cutover-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "platform-request-pr-desk",
+    "tag": "A platform team at a regulated company gets requests all day: access for this team, a storage bucket for that one.",
+    "url": "https://platform-request-pr-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "pod-capacity-planner",
+    "tag": "A data-center operator wants to plug in more servers and needs to know whether the power and cooling can take it.",
+    "url": "https://pod-capacity-planner.demo.tanglement.ai"
+  },
+  {
+    "name": "preconstruction-readiness-desk",
+    "tag": "A preconstruction engineering lead has to know that a fiber or data center design package is complete and buildable before it is priced and handed to the field.",
+    "url": "https://preconstruction-readiness-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prescription-handoff-desk",
+    "tag": "A telehealth brand sends a patient case, a clinician approves it, and a pharmacy has to fill it.",
+    "url": "https://prescription-handoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "product-master-crossref-desk",
+    "tag": "A plumbing and waterworks distributor gets the same valve from a manufacturer, its own product system, an acquired company and a branch, under four different numbers.",
+    "url": "https://product-master-crossref-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "prototype-assumption-gate",
+    "tag": "A scientist writes a prototype. Engineers rewrite it so it can run as a real service.",
+    "url": "https://prototype-assumption-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "quoting-consolidation-desk",
+    "tag": "A manufacturer that runs three old quoting systems wants one platform, but each old system holds pricing rules and shop floor data that nobody wrote down.",
+    "url": "https://quoting-consolidation-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "rail-obstacle-perception",
+    "tag": "A self-driving rail vehicle needs a long way to stop. It has to notice a person, a truck or a fallen rock on the track early enough, in fog and at night as well as on a clear day.",
+    "url": "https://rail-obstacle-perception.demo.tanglement.ai"
+  },
+  {
+    "name": "release-change-options-desk",
+    "tag": "A delivery lead is tailoring a new product for a large client. There are three releases, four specialist teams and one test environment that they all share.",
+    "url": "https://release-change-options-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "release-recovery-drill",
+    "tag": "A team running a workflow platform on Kubernetes usually plans to undo a bad release with helm rollback.",
+    "url": "https://release-recovery-drill.demo.tanglement.ai"
+  },
+  {
+    "name": "release-trust-board",
+    "tag": "A software team serves utilities, tower operators and fiber builders. A bad release can leave crews without work orders or an outage ticket without a crew.",
+    "url": "https://release-trust-board.demo.tanglement.ai"
+  },
+  {
+    "name": "renewal-charge-desk",
+    "tag": "A paid online community charges its members every month. If a reply from the card processor gets lost, or two servers pick up the same job, members can be charged twice.",
+    "url": "https://renewal-charge-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "reparable-asset-rice",
+    "tag": "Aircraft parts that can be repaired are sent out to repair vendors and have to come back. Someone needs to know where each one is, whether a vendor's status report can be trusted, and which parts are late.",
+    "url": "https://reparable-asset-rice.demo.tanglement.ai"
+  },
+  {
+    "name": "repeat-page-desk",
+    "tag": "A small IT team gets paged for the same things again and again: a full disk, a Mac that stopped reporting, a door controller that dropped off the network.",
+    "url": "https://repeat-page-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "retail-report-signoff-desk",
+    "tag": "An agency that reports Amazon, Target and Walmart results to brands is selling its numbers.",
+    "url": "https://retail-report-signoff-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "revenue-cycle-followup-desk",
+    "tag": "A health system's finance office has to chase claims that were denied, paid short or never answered, and later prove which numbers it reported and who did what.",
+    "url": "https://revenue-cycle-followup-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "saas-ai-release-desk",
+    "tag": "A company with several software products wants AI features in all of them. Its AI leader has to decide which features are safe to ship to customers, which model each one uses, and whether the bill fits the budget.",
+    "url": "https://saas-ai-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "scoring-change-release-desk",
+    "tag": "A learning platform lets a coding agent change how homework is scored. The risk is that students' grades move in ways nobody meant.",
+    "url": "https://scoring-change-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "security-roadmap-findings-desk",
+    "tag": "The person who leads security engineering for a school sign-on and rostering service has to decide what to fund this quarter, prove that penetration-test findings are really fixed, and use AI help without handing it student data or the final say.",
+    "url": "https://security-roadmap-findings-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "shared-phi-log-masking-service",
+    "tag": "Teams that build Medicare and Medicaid software write logs, and a beneficiary's ID typed into a support note ends up stored where it should never be.",
+    "url": "https://shared-phi-log-masking-service.demo.tanglement.ai"
+  },
+  {
+    "name": "shopify-erp-middleware-desk",
+    "tag": "An online shop sends each order to the business system that ships it (the ERP). When that hand-off fails, orders go missing or get entered twice, and stock on the shop drifts from stock in the warehouse.",
+    "url": "https://shopify-erp-middleware-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "silent-alert-finder",
+    "tag": "A platform team runs dozens of Kubernetes clusters from shared settings. If one setting stops a metric before it is stored, the alert on that metric never fires and the dashboard stays quiet.",
+    "url": "https://silent-alert-finder.demo.tanglement.ai"
+  },
+  {
+    "name": "sitecore-contentful-migration-desk",
+    "tag": "A team moving a website from Sitecore to Contentful has to move the content and the React components that show it, and must not lose anything on the way.",
+    "url": "https://sitecore-contentful-migration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "slip-charge-replay",
+    "tag": "A marina booking system takes money from boaters, keeps a fee and pays each marina. A change that looks harmless can move a cent on hundreds of bookings.",
+    "url": "https://slip-charge-replay.demo.tanglement.ai"
+  },
+  {
+    "name": "sponsored-menu-ads",
+    "tag": "A cannabis dispensary shows its products on an online menu, and brands pay to have theirs shown first.",
+    "url": "https://sponsored-menu-ads.demo.tanglement.ai"
+  },
+  {
+    "name": "staged-promotion-controller",
+    "tag": "A platform team has to get a new version of a service onto many Kubernetes clusters in several regions without breaking all of them at once, and later show an auditor who approved what.",
+    "url": "https://staged-promotion-controller.demo.tanglement.ai"
+  },
+  {
+    "name": "storefront-sync-checkout-ledger",
+    "tag": "A marketplace sells what many brands keep in their own online stores, so prices and stock change under it, payment replies get lost and shoppers return things.",
+    "url": "https://storefront-sync-checkout-ledger.demo.tanglement.ai"
+  },
+  {
+    "name": "stuck-payment-desk",
+    "tag": "A shop asks a mobile wallet or a bank to take a customer's money, and no answer comes back.",
+    "url": "https://stuck-payment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "study-read-slo-desk",
+    "tag": "When a teleradiology platform is down, a radiologist cannot read a study, and a patient in an emergency department waits.",
+    "url": "https://study-read-slo-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "temporal-memory-graph",
+    "tag": "A personal assistant that remembers your work and family has a problem: facts change. Someone moves, gets a new job title, hands a project to a colleague.",
+    "url": "https://temporal-memory-graph.demo.tanglement.ai"
+  },
+  {
+    "name": "testnet-campaign-dashboard",
+    "tag": "A team running an incentivized testnet for tokenized real-world assets has to get people from \"I have a wallet\" to staking, lending and borrowing, then pay out points it can defend.",
+    "url": "https://testnet-campaign-dashboard.demo.tanglement.ai"
+  },
+  {
+    "name": "therapist-match-capacity-desk",
+    "tag": "An online therapy service has a queue of new members and only so many open therapist slots.",
+    "url": "https://therapist-match-capacity-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "therapy-match-booking",
+    "tag": "Someone looking for online therapy wants to know what it will cost and who can see them. This app checks their insurance, shows only therapists licensed in their state, and books the first session, even when the insurer's system is down.",
+    "url": "https://therapy-match-booking.demo.tanglement.ai"
+  },
+  {
+    "name": "tracking-error-budget-desk",
+    "tag": "A partner marketing platform pays people for the sales they drive, so a click or a sale that is not recorded is money a partner does not get.",
+    "url": "https://tracking-error-budget-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "unified-profile-agent-bench",
+    "tag": "A company holds several records for the same customer: one in the CRM, one in the web store, one from a phone call.",
+    "url": "https://unified-profile-agent-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "upfit-truck-inventory",
+    "tag": "A fleet buyer needs a work truck that can carry a certain load with a certain body on it. The truck is a bare chassis from one company and a body fitted by another, so the dealer often cannot say what fits, what it will carry or when it will be ready.",
+    "url": "https://upfit-truck-inventory.demo.tanglement.ai"
+  },
+  {
+    "name": "verified-it-automation",
+    "tag": "One person looks after IT for a company of 300 spread across time zones. People join, leave, change role and ask for things at all hours, and a system that answers \"OK\" has not always done what it was asked.",
+    "url": "https://verified-it-automation.demo.tanglement.ai"
+  },
+  {
+    "name": "voter-warehouse-cutover-check",
+    "tag": "A field organization is moving the records of every door knock, call and text into a new BigQuery warehouse.",
+    "url": "https://voter-warehouse-cutover-check.demo.tanglement.ai"
+  },
+  {
+    "name": "yard-premarshal-desk",
+    "tag": "At a container terminal, a truck arrives for one box and finds two others stacked on it. Each has to be lifted off while the truck waits.",
+    "url": "https://yard-premarshal-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "youth-coach-connect",
+    "tag": "A young person asks for a mental health coach from their phone, often on a weak signal. That request has to arrive, and arrive only once.",
+    "url": "https://youth-coach-connect.demo.tanglement.ai"
   }
 ]
