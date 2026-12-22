@@ -1,0 +1,23 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+section { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+h2 { margin: 0 0 8px; font-size: 18px; }
+header { margin-bottom: 16px; }
+.headline { font-size: 19px; font-weight: 600; }
+.good { color: #14703c; }
+.bad { color: #b3261e; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 620px; }
+th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #e6e9ee; }
+th small { display: block; font-weight: 400; color: #5c6675; }
+td p { margin: 0 0 6px; }
+.lanes { white-space: nowrap; }
+.lanes b { display: inline-block; width: 26px; text-align: center; }
+.people { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.people label { display: flex; flex-direction: column; font-size: 13px; max-width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.row input { flex: 1 1 220px; max-width: 100%; }
+input, select, button { font: inherit; padding: 5px 9px; max-width: 100%; }
+blockquote { margin: 12px 0 0; border-left: 3px solid #8b95a5; padding-left: 12px; }
