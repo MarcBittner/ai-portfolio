@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud practice deal desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#102a43;color:#fff;padding:14px 20px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+header p{margin:4px 0 0;color:#bcccdc}
+main{max-width:1200px;margin:0 auto;padding:14px;display:grid;gap:14px}
+section{background:#fff;border:1px solid #d9e2ec;border-radius:8px;padding:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.cols>div{min-width:0}
+.stat{background:#f0f4f8;border-radius:6px;padding:8px 12px}.stat b{display:block;font-size:20px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e4e9f0;vertical-align:top}
+button,select{font:inherit;max-width:100%;border-radius:6px;border:1px solid #9fb3c8;background:#fff;padding:5px 11px}
+button{cursor:pointer}button.primary{background:#0b69a3;border-color:#0b69a3;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.link{border:0;background:none;color:#0b69a3;padding:0;text-decoration:underline;text-align:left}
+tr.on{background:#e6f1fb}
+textarea{width:100%;height:340px;font:12px/1.4 ui-monospace,monospace;border:1px solid #9fb3c8;border-radius:6px;padding:8px}
+.blocker{color:#a61b1b;font-weight:600}.warning{color:#8a5a00;font-weight:600}.ok{color:#146c2e;font-weight:600}
+.note{color:#52606d;font-size:13px}
+#message{color:#a61b1b;font-weight:600}
+blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid #0b69a3;background:#f0f4f8}
+</style>
+</head>
+<body>
+<header><h1>Cloud practice deal desk</h1>
+<p>Review each solution design against your reference architecture, staff it with your solution architects, then send the proposal. All clients and people are invented.</p></header>
+<main>
+<section><div class="row" id="stats"></div></section>
+<section><div class="row" style="justify-content:space-between"><h2>Opportunities</h2><button id="reset">Reset sample data</button></div>
+<div class="scroll"><table id="pipeline"></table></div></section>
+<div id="message" role="alert"></div>
+<section id="detail"></section>
+<section><h2>Solution architect capacity</h2><div class="scroll"><table id="team"></table></div><div id="gaps"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => '$' + n.toLocaleString('en-US');
+let current = 'northwind';
+
+async function call(path, method = 'GET', body) {
+  const r = await fetch('api/' + path, {method, headers: body && {'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || 'Request failed');
+  return data;
+}
+
+async function act(path, method, body) {
+  $('message').textContent = '';
+  try { await call(path, method, body); } catch (e) { $('message').textContent = e.message; }
+  await draw();
+}
+
+async function draw() {
+  const [board, d] = await Promise.all([call('board'), call('opportunities/' + current)]);
+  const m = board.metrics;
+  $('stats').innerHTML = [['Open pipeline', money(m.openPipeline)], ['Weighted pipeline', money(m.weightedPipeline)],
+    ['Win rate', m.winRate + '%'], ['Team utilization', m.utilization + '%']]
+    .map(([k, v]) => `<div class="stat">${k}<b>${v}</b></div>`).join('');
+  $('pipeline').innerHTML = '<tr><th>Client</th><th>Offering</th><th>Stage</th><th>Price</th><th>Design blockers</th><th>Roles staffed</th></tr>' +
+    board.opportunities.map(o => `<tr class="${o.id === current ? 'on' : ''}"><td><button class="link" data-open="${o.id}">${esc(o.client)}</button></td>
+      <td>${esc(o.offering)}</td><td>${o.stage}</td><td>${money(o.price)}</td>
+      <td class="${o.blockers ? 'blocker' : 'ok'}">${o.blockers}</td><td>${o.staffed}</td></tr>`).join('');
+  $('team').innerHTML = '<tr><th>Architect</th><th>Skills</th><th>Booked hours a week</th><th>Utilization</th></tr>' +
+    board.team.map(t => `<tr><td>${t.name}</td><td>${t.skills.join(', ')}</td><td>${t.booked} of ${t.capacity}</td>
+      <td class="${t.utilization > 85 ? 'warning' : ''}">${t.utilization}%</td></tr>`).join('');
+  $('gaps').innerHTML = '<h3>Hiring gaps</h3>' + (board.gaps.length
+    ? '<ul>' + board.gaps.map(g => `<li><span class="warning">${g.skill}</span>: nobody has ${g.hours} free hours a week for ${esc(g.client)}</li>`).join('') + '</ul>'
+    : '<p class="ok">Every open role has someone who could take it.</p>');
+  drawDetail(d);
+}
+
+function drawDetail(d) {
+  const off = d.editable ? '' : 'disabled';
+  const findings = d.findings.length
+    ? `<div class="scroll"><table><tr><th>Standard</th><th>Severity</th><th>Where and what to change</th></tr>${d.findings.map(f =>
+      `<tr><td>${f.id} ${f.area}<br>${esc(f.standard)}</td><td class="${f.severity}">${f.severity}</td><td><code>${esc(f.where)}</code><br>${esc(f.fix)}</td></tr>`).join('')}</table></div>`
+    : '<p class="ok">Passes all 11 reference architecture standards.</p>';
+  const roles = d.roles.map(r => `<tr><td>${r.skill}</td><td>${r.hours}</td><td><select data-skill="${r.skill}" aria-label="Architect for ${r.skill}" ${off}>
+    <option value="">Unassigned</option>${r.candidates.map(c => `<option value="${c.name}" ${r.assigned === c.name ? 'selected' : ''} ${c.fits || r.assigned === c.name ? '' : 'disabled'}>${c.name} (${c.free}h free)</option>`).join('')}</select></td></tr>`).join('');
+  const s = d.summary;
+  $('detail').innerHTML = `<h2>${esc(d.client)}: ${esc(d.offeringName)}</h2>
+  <p>${esc(d.need)} <span class="note">${d.weeks} weeks, ${money(d.price)}, ${d.stage}.</span></p>
+  <div class="cols"><div><h3>Proposed design (Terraform, editable)</h3><textarea id="design" spellcheck="false" aria-label="Proposed Terraform design" ${d.editable ? '' : 'readonly'}>${esc(d.design)}</textarea>
+  <div class="row"><button id="review" ${off}>Review design</button><button id="reference" ${off}>Use reference architecture</button></div></div>
+  <div><h3>Design review</h3>${findings}</div></div>
+  <div class="cols"><div><h3>Staffing</h3><div class="scroll"><table><tr><th>Role</th><th>Hours a week</th><th>Architect</th></tr>${roles}</table></div></div>
+  <div><h3>Proposal</h3>${d.notReady.length ? '<p class="blocker">Not ready: ' + esc(d.notReady.join('; ')) + '.</p>' : d.editable ? '<p class="ok">Ready to send.</p>' : ''}
+  <div class="row"><button id="summary" ${d.editable && !d.notReady.length ? '' : 'disabled'}>Draft proposal summary</button>
+  <button id="send" class="primary" ${d.editable && !d.notReady.length ? '' : 'disabled'}>Send proposal</button></div>
+  ${s ? `<blockquote>${esc(s.text)}</blockquote><p class="note">${esc(s.source)}. ${esc(s.checked)}. Nothing is emailed.</p>` : ''}</div></div>`;
+  const path = 'opportunities/' + d.id;
+  $('review').onclick = () => act(path + '/design', 'PUT', {design: $('design').value});
+  $('reference').onclick = () => act(path + '/reference', 'POST');
+  $('summary').onclick = () => act(path + '/summary', 'POST');
+  $('send').onclick = () => act(path + '/send', 'POST');
+  document.querySelectorAll('[data-skill]').forEach(el => el.onchange = () => act(path + '/assign', 'POST', {skill: el.dataset.skill, name: el.value}));
+}
+
+$('pipeline').onclick = e => { const key = e.target.dataset.open; if (key) { current = key; $('message').textContent = ''; draw(); } };
+$('reset').onclick = () => { current = 'northwind'; act('reset', 'POST'); };
+draw();
+</script>
+</body>
+</html>
