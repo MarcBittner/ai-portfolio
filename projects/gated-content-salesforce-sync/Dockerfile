@@ -25,7 +25,8 @@ COPY --from=web /app/public/app ./public/app
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/mpm.conf /etc/apache2/mods-available/mpm_prefork.conf
 RUN echo 'Listen ${PORT}' > /etc/apache2/ports.conf \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R www-data:www-data storage bootstrap/cache /var/run/apache2 /var/lock/apache2
 ENV PORT=8080
 EXPOSE 8080
+USER www-data
 CMD ["sh", "docker/start.sh"]
