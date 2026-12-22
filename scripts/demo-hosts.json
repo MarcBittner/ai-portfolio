@@ -414,5 +414,6 @@
  "pump-fault-work-order-agent": "B",
  "login-attack-enforcement-desk": "B",
  "ml-talent-sourcing-desk": "B",
- "coursework-analysis-ta-desk": "B"
+ "coursework-analysis-ta-desk": "B",
+ "cloud-run-preview-agent": "B"
 }

@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://cloud-run-preview-agent-demo.tanglement.dev
+Live: https://cloud-run-preview-agent.demo.tanglement.ai
 
 ![an agent run stopped by a failed deadline check](docs/screenshot.png)
 
