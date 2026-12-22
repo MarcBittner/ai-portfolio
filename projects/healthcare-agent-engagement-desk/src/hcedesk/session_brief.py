@@ -74,13 +74,13 @@ def build(audience: str, snap: dict) -> dict:
     if investigated:
         cause_text = ", ".join(f"{k} ({v})" for k, v in sorted(causes.items(), key=lambda x: -x[1])) or "none"
         shown = [
-            f"{investigated} of {snap['cases_total']} sample refills worked; {stuck} were stuck on a record mismatch.",
+            f"{investigated} of {snap['cases_total']} sample refills worked; {stuck} {'was' if stuck == 1 else 'were'} stuck.",
             f"Causes found: {cause_text}.",
             f"{approved} write(s) approved by a named person in the right role.",
         ]
         if minutes:
             shown.append(
-                f"Planning estimate: {minutes} staff minutes per week saved on these stuck cases "
+                f"Planning estimate: {minutes} staff minutes per week saved on {'this stuck case' if stuck == 1 else 'these stuck cases'} "
                 "(planning constant per cause, not measured)."
             )
     else:
@@ -92,7 +92,7 @@ def build(audience: str, snap: dict) -> dict:
             "heading": "Architecture in one minute",
             "lines": [
                 "Read-only agent tools over EHR / EMR (FHIR R4), claims and prior authorization "
-                "(X12 278 / 837), specialty pharmacy (NCDP SCRIPT) and the patient CRM (REST).",
+                "(X12 278 / 837), specialty pharmacy (NCPDP SCRIPT) and the patient CRM (REST).",
                 "Patient identifiers, contact details and addresses are masked at the tool boundary "
                 "before any trace, log or prompt sees them.",
                 "Every write names an approver role and runs only after a named person in that role approves it.",

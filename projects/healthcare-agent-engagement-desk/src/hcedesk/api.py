@@ -232,7 +232,7 @@ def readout(session_id: str):
     snap = snapshot(session_id)
     cases = snap["investigated"]
     headline = (
-        f"{snap['stuck']} of {cases} investigated refills were stuck; {snap['approved']} fixes approved by a named person."
+        f"{snap['stuck']} of {cases} investigated refills {'was' if snap['stuck'] == 1 else 'were'} stuck; {snap['approved']} {'fix' if snap['approved'] == 1 else 'fixes'} approved by a named person."
         if cases
         else "Investigate cases in the queue to build the readout."
     )

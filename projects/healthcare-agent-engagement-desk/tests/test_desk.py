@@ -191,3 +191,11 @@ def test_full_session_gate_flow_via_api():
     assert audit["valid"]
     kinds = {r["kind"] for r in audit["rows"]}
     assert {"investigate", "write", "inventory", "decision", "integration", "brief"} <= kinds
+
+
+def test_brief_and_readout_wording_for_one_expired_authorization():
+    inv("P-1001", "w")
+    brief = str(client.post("/api/session_brief", json={"session": "w", "audience": "executive"}).json())
+    assert "1 was stuck." in brief and "record mismatch" not in brief
+    assert "NCPDP SCRIPT" in brief and "NCDP " not in brief
+    assert "refills was stuck" in client.get("/api/readout", params={"session_id": "w"}).json()["headline"]

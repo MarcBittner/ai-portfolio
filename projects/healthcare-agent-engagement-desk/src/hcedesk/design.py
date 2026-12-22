@@ -183,7 +183,7 @@ def architecture() -> dict:
     systems = [
         ("ehr", "EHR / EMR", "FHIR R4 · read"),
         ("claims", "Claims & prior auth", "X12 278/837 · read"),
-        ("pharmacy", "Specialty pharmacy", "NCDP SCRIPT · read"),
+        ("pharmacy", "Specialty pharmacy", "NCPDP SCRIPT · read"),
         ("crm", "Patient CRM", "REST · read"),
     ]
     for i, (key, label, sub) in enumerate(systems):
