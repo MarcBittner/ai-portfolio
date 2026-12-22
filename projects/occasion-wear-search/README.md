@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://occasion-wear-search-demo.tanglement.dev
+Live: https://occasion-wear-search.demo.tanglement.ai
 
 ![search results for a beach wedding dress](docs/screenshot.png)
 
