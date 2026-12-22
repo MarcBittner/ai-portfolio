@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from drivedata.api import app
 from drivedata.corpus import BAD_BATCH
-from drivedata.store import BY_ID, CLIPS, EVAL, TRAIN
+from drivedata.store import AGREEMENT_FLOOR, BY_ID, CLIPS, EVAL, TRAIN, batch_agreement
 
 client = TestClient(app)
 
@@ -56,3 +56,7 @@ def test_rebuild_turns_both_gates_green():
 def test_front_page_and_health():
     assert "lineage" in client.get("/").text
     assert client.get("/health").json() == {"status": "ok", "clips": 1440}
+
+
+def test_only_the_planted_batch_is_below_the_agreement_floor():
+    assert [b for b, a in batch_agreement().items() if a < AGREEMENT_FLOOR] == [BAD_BATCH]

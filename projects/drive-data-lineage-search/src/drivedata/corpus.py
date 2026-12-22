@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 ACTORS = {
     "cyclist": ["cyclist", "bicyclist", "person on a bike", "bike rider"],
-    "pedestrian": ["pedestrian", "person on foot", "walker", "person crossing"],
+    "pedestrian": ["pedestrian", "person on foot", "walker", "jaywalker"],
     "truck": ["semi truck", "tractor trailer", "heavy lorry", "big rig"],
     "motorcycle": ["motorcycle", "motorbike", "scooter rider"],
     "animal": ["deer", "animal", "stray dog", "wildlife"],
