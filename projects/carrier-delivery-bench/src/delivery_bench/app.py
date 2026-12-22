@@ -12,7 +12,7 @@ PAGE = Path(__file__).parent / "static" / "index.html"
 
 @asynccontextmanager
 async def lifespan(_app):
-    db.reset()
+    db.create_schema()
     yield
 
 

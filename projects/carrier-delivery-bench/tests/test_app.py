@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -62,3 +64,14 @@ def test_scope_draft_lists_open_questions_and_bad_input_is_refused(client):
     assert client.get("/api/requests/99").status_code == 404
     rows = client.get("/api/bottlenecks").json()
     assert rows[0]["hours"] >= rows[-1]["hours"] and 99 <= sum(r["share_pct"] for r in rows) <= 101
+
+
+def test_reset_while_the_page_is_still_reading_does_not_deadlock(client):
+    def read(_):
+        return [client.post(f"/api/requests/{i}/plan", json={"move_product": True}).status_code for i in (1, 2, 3)]
+
+    with ThreadPoolExecutor(8) as pool:
+        reads = pool.map(read, range(40))
+        resets = list(pool.map(lambda _: client.post("/api/reset").status_code, range(20)))
+        assert set(resets) == {200}
+        assert {code for codes in reads for code in codes} == {200}
