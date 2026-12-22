@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner integration sprint planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2333}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
+.sub{color:#5b6478;margin:2px 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #2b4acb;background:#2b4acb;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#2b4acb}
+button.small{padding:2px 8px}
+select,input{font:inherit;max-width:100%;padding:2px 4px}
+section{background:#fff;border:1px solid #dde1ea;border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.card{border:1px solid #dde1ea;border-left:5px solid #2e8b57;border-radius:6px;padding:8px 10px}
+.card.late{border-left-color:#c0392b}
+.status{font-weight:600}.late .status{color:#c0392b}
+.muted{color:#5b6478;font-size:12.5px}
+#problems li{color:#8f2317}#problems .ok{color:#1f6b40;list-style:none;margin-left:-18px}
+ul{margin:0;padding-left:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #eceef3;padding:5px 6px;text-align:left;vertical-align:top}
+th{font-size:12px;color:#5b6478;font-weight:600}
+tr.bad td{background:#fdeeec}
+td.title{min-width:230px}
+.over{color:#c0392b;font-weight:600}
+#error{color:#c0392b}
+</style>
+</head>
+<body>
+<main>
+<h1>Partner integration sprint planner</h1>
+<p class="sub">Payment web services, sanction screening and partner integrations: one roadmap, one sprint, three teams. <span id="sprint"></span> All data is invented.</p>
+<div class="bar">
+  <button id="plan">Plan sprint by priority</button>
+  <button id="reset" class="quiet">Reset sample data</button>
+  <span id="error" role="alert"></span>
+</div>
+<section><h2>Roadmap: will each objective make its date?</h2><div class="cards" id="roadmap"></div></section>
+<section><h2 id="ptitle">Problems in this sprint plan</h2><ul id="problems"></ul></section>
+<section>
+  <h2>Work plan, highest priority first</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Priority</th><th>Item</th><th>Team</th><th>Points</th><th>In sprint</th><th>Delegated to</th></tr></thead>
+    <tbody id="items"></tbody>
+  </table></div>
+</section>
+<section>
+  <h2>Team capacity this sprint</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Engineer</th><th>Team</th><th>Days available (of 10)</th><th>Committed / room</th></tr></thead>
+    <tbody id="people"></tbody>
+  </table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
+
+async function call(url, method = 'GET', body) {
+  $('error').textContent = '';
+  const r = await fetch(url, {method, headers: {'Content-Type':'application/json'}, body: body && JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) { $('error').textContent = data.error; return; }
+  render(data);
+}
+
+function render(b) {
+  $('sprint').textContent = `Sprint ${b.sprint.number} ends ${day(b.sprint.ends)}.`;
+  $('roadmap').innerHTML = b.roadmap.map(o => `<div class="card ${o.status === 'On time' ? '' : 'late'}">
+    <div><b>${esc(o.name)}</b></div>
+    <div class="status">${o.status}</div>
+    <div class="muted">Target sprint ${o.targetSprint} (${day(o.targetDate)}). Forecast ${o.forecastSprint ? `sprint ${o.forecastSprint} (${day(o.forecastDate)})` : 'none'}.<br>
+    ${o.openPoints} points open${o.lastItem ? `, last to land: ${o.lastItem}` : ''}.</div></div>`).join('');
+  $('ptitle').textContent = `Problems in this sprint plan: ${b.problems.length}`;
+  $('problems').innerHTML = b.problems.map(p => `<li>${esc(p.text)}</li>`).join('')
+    || '<li class="ok">Every committed item has an owner, room and its dependencies.</li>';
+  const bad = new Set(b.problems.map(p => p.id));
+  const why = Object.fromEntries(b.left.map(l => [l.id, l.reason]));
+  $('items').innerHTML = b.items.map((i, n) => {
+    const team = b.people.filter(p => p.team === i.team);
+    const note = [i.dependsOn && `Needs ${i.dependsOn}`, i.blocker && `Blocked until sprint ${i.blockedUntil}: ${i.blocker}`,
+      !i.inSprint && why[i.id] && `Not in sprint: ${why[i.id]}`].filter(Boolean).join('. ');
+    return `<tr class="${bad.has(i.id) || (i.inSprint && bad.has(i.assignee)) ? 'bad' : ''}" data-id="${i.id}">
+      <td>${n + 1} ${n ? `<button class="quiet small up" aria-label="Raise ${i.id}">Up</button>` : ''}</td>
+      <td class="title"><b>${i.id}</b> ${esc(i.title)}<div class="muted">${esc(note)}</div></td>
+      <td>${i.team}</td><td>${i.points}</td>
+      <td><input type="checkbox" class="in" aria-label="${i.id} in sprint" ${i.inSprint ? 'checked' : ''}></td>
+      <td><select class="who" aria-label="Delegate ${i.id}"><option value="">Nobody</option>${team.map(p =>
+        `<option value="${p.id}" ${p.id === i.assignee ? 'selected' : ''}>${p.name}</option>`).join('')}</select></td></tr>`;
+  }).join('');
+  $('people').innerHTML = b.people.map(p => `<tr data-id="${p.id}"><td>${p.name}</td><td>${p.team}</td>
+    <td><select class="days" aria-label="Days for ${p.name}">${[...Array(11).keys()].map(d =>
+      `<option ${d === p.days ? 'selected' : ''}>${d}</option>`).join('')}</select></td>
+    <td class="${p.load > p.capacity ? 'over' : ''}">${p.load} / ${p.capacity} points</td></tr>`).join('');
+}
+
+$('plan').onclick = () => call('/api/sprint/plan', 'POST');
+$('reset').onclick = () => call('/api/reset', 'POST');
+$('items').onclick = e => {
+  if (e.target.classList.contains('up')) call(`/api/items/${e.target.closest('tr').dataset.id}/up`, 'POST');
+};
+$('items').onchange = e => {
+  const row = e.target.closest('tr');
+  call(`/api/items/${row.dataset.id}`, 'PATCH',
+    {inSprint: row.querySelector('.in').checked, assignee: row.querySelector('.who').value || null});
+};
+$('people').onchange = e => call(`/api/people/${e.target.closest('tr').dataset.id}`, 'PATCH', {days: +e.target.value});
+call('/api/board');
+</script>
+</body>
+</html>
