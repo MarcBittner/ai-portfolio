@@ -21,7 +21,7 @@ A company has thousands of laptops and phones, and each update has to reach near
 - The forecast runs the same daily simulation and the same gates as the live board, so it cannot promise what the gates would not allow.
 - Rollback differs by platform. Windows and Linux can go back to the old build. Macs and phones cannot, so there the ring only stops.
 - The ring policy is a file checked by one set of rules in the tests and on the page. A release without a tested rollback fails.
-- A language model may reword the leadership update. Code rejects a draft that adds a number or drops a platform, and the page shows the built-in text instead.
+- A language model may reword the leadership update. Code rejects a draft that adds a number or a cause, drops a platform or loses an exception, and the page shows the built-in text instead.
 
 ## Technical details
 

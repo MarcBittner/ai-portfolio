@@ -39,6 +39,13 @@ def problems(text: str, source: list[str]) -> list[str]:
         if not _numbers(line.split("forecast")[0]) <= _numbers(text):
             found.append("a release lost its current figure")
             break
+    low, facts_low = text.lower(), joined.lower()
+    if any(w in low and w not in facts_low for w in ("due to", "because", "caused by")):
+        found.append("it gives a cause the facts do not")
+    if "exception" in facts_low and "exception" not in low:
+        found.append("the exception is not called an exception")
+    if any("On track." not in line for line in source) and re.search(r"\b(all|every)\b[^.]*on track|going well", low):
+        found.append("it says more is on track than is")
     return found
 
 

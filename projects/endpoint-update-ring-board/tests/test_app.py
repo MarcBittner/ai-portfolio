@@ -106,6 +106,15 @@ def test_model_draft_with_an_invented_number_is_rejected(monkeypatch):
     assert d["written_by"] == "built-in template" and "rejected" in d["note"]
 
 
+@pytest.mark.parametrize("source,text,why", [
+    (["macOS: 1% now, forecast 2%. On track. 3 devices under an exception owned by Lead."], "macOS 1 2 3 excluded due to Lead", "cause"),
+    (["macOS: 1% now, forecast 2%. On track. 3 devices under an exception owned by Lead."], "macOS 1 2, 3 left out", "exception"),
+    (["macOS: 1% now, forecast 2%. Blocked."], "All platforms are on track. macOS 1 2", "on track"),
+])
+def test_model_draft_that_changes_the_meaning_is_rejected(source, text, why):
+    assert any(why in p for p in update.problems(text, source))
+
+
 def test_page_and_health():
     assert client.get("/health").status_code == 200
     assert "Release calendar" in client.get("/").text
