@@ -1,0 +1,4 @@
+apiVersion: v2
+name: pump-history-upload
+description: Pump history upload service
+version: 0.1.0

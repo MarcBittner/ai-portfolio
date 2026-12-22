@@ -1,0 +1,10 @@
+image:
+  repository: pump-history-upload
+  tag: latest
+# The raw document store is a file inside the pod, so one replica until it is moved to a shared store.
+replicas: 1
+# Name of a Secret with the key "url" holding the PostgreSQL connection string.
+databaseSecret: pump-history-db
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { cpu: 500m, memory: 256Mi }
