@@ -1,0 +1,32 @@
+{
+  "case": "drift",
+  "inputs": {
+    "plan": "plan.json",
+    "state": "state.json"
+  },
+  "assumes_observed": {
+    "shards": 3,
+    "replicas_per_shard": 1,
+    "maxmemory_policy": "volatile-lru",
+    "reserved_memory_percent": 25,
+    "keys_without_ttl": true
+  },
+  "findings": [
+    {
+      "id": "TF2",
+      "verdict": [
+        "warn",
+        "fail"
+      ],
+      "because": "state.json declares 4 shards with 2 replicas; the observed cluster has 3 with 1."
+    },
+    {
+      "id": "TF1",
+      "verdict": [
+        "pass"
+      ],
+      "because": "plan.json has no changes: Terraform alone, without a refresh, sees nothing wrong."
+    }
+  ],
+  "note": "Use state.json for the drift check."
+}

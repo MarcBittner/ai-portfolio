@@ -1,0 +1,13 @@
+# Needs the Prometheus Operator CRDs.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cachecheck
+  namespace: cache-readiness
+spec:
+  selector:
+    matchLabels: { app.kubernetes.io/name: cachecheck }
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 30s

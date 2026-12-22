@@ -1,0 +1,52 @@
+# kind-check.sh, run 2026-12-22T08:59:52Z UTC
+# kind v0.33.0, node v1.37.0
+# image: cachecheck:standin (STAND-IN, not the product)
+
+## pods and zones
+POD                           NODE                                IP           PHASE
+cachecheck-55fdc86d84-97z56   kind-worker3   10.244.1.4   Running
+cachecheck-55fdc86d84-mw5gd   kind-worker2   10.244.5.5   Running
+redis-test-0                  kind-worker2   10.244.5.3   Running
+redis-test-1                  kind-worker    10.244.2.2   Running
+redis-test-2                  kind-worker3   10.244.1.2   Running
+redis-test-3                  kind-worker2   10.244.5.4   Running
+redis-test-4                  kind-worker3   10.244.1.3   Running
+redis-test-5                  kind-worker    10.244.2.3   Running
+redis-test-create-hls44       kind-worker2   10.244.5.2   Succeeded
+kind-control-plane v1.37.0
+kind-worker zone-a
+kind-worker2 zone-b
+kind-worker3 zone-c
+
+## cluster
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_known_nodes:6
+cluster_size:3
+
+## review, all replicas up
+STAND-IN review, not the product
+redis 7.4.12, 3 shards
+write attempt by the review user: NOPERM User review has no permissions to run the 'set' command
+FO1 pass
+ACL pass
+job review-healthy: succeeded
+
+## metrics, read through the Service from the monitoring namespace
+cachecheck_findings{id="FO1",verdict="pass"} 1
+cachecheck_findings{id="ACL",verdict="pass"} 1
+
+## network policy: redis-cli ping, 8 second limit (exit 0 means it got through)
+control, pod labelled cachecheck: exit=0
+pod without the label:            exit=143
+
+## scale the test cluster to 3 pods: the replicas go away
+statefulset.apps/redis-test scaled
+
+## review, replicas gone (the Job should fail)
+STAND-IN review, not the product
+redis 7.4.12, 3 shards
+write attempt by the review user: NOPERM User review has no permissions to run the 'set' command
+FO1 fail
+ACL pass
+job review-degraded: failed
