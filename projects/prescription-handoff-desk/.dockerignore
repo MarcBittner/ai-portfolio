@@ -1,0 +1,11 @@
+vendor
+web/node_modules
+public/app
+.env
+docs
+database/*.sqlite
+
+.phpunit.cache
+storage/logs/*.log
+bootstrap/cache/*.php
+tests
