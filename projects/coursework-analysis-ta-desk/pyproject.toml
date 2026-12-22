@@ -21,7 +21,7 @@ packages = ["src/tadesk"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 210
+line-length = 320
 src = ["src", "tests"]
 
 [tool.ruff.lint]
