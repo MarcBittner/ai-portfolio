@@ -430,5 +430,6 @@
  "zero-trust-access-explainer": "A",
  "prior-auth-change-gate": "B",
  "erp-sync-runner": "B",
- "agent-regression-attribution": "B"
+ "agent-regression-attribution": "B",
+ "finding-replay-desk": "B"
 }
