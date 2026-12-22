@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1c2733; background: #f4f6f8; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+header div { flex: 1 1 280px; max-width: 760px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 18px; }
+h3 { font-size: 15px; margin-bottom: 4px; }
+button { font: inherit; border: 1px solid #14655c; background: #14655c; color: #fff; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+button.quiet { background: #fff; color: #14655c; }
+button:disabled { opacity: .6; cursor: default; }
+input, textarea { font: inherit; max-width: 100%; padding: 7px; border: 1px solid #b8c2cc; border-radius: 6px; background: #fff; color: inherit; }
+textarea { width: 100%; display: block; }
+.columns { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+article, section, .proposal { background: #fff; border: 1px solid #dde3e9; border-radius: 10px; padding: 14px 16px; min-width: 0; }
+section { margin-top: 16px; }
+.card { display: block; width: 100%; text-align: left; margin-bottom: 8px; background: #fff; color: inherit; border-color: #dde3e9; }
+.card.on { border: 2px solid #14655c; }
+.card span { display: block; }
+.tag { font-size: 12px; font-weight: 600; }
+.ok { color: #12702f; }
+.stop, .bad, .error { color: #a4161a; }
+.wait { color: #8a5a00; }
+.warn { color: #8a5a00; }
+.muted { color: #5b6875; font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.steps { padding-left: 20px; }
+.alert { background: #fdecec; border-left: 4px solid #a4161a; padding: 8px 10px; }
+.done { background: #e9f6ec; border-left: 4px solid #12702f; padding: 8px 10px; }
+.rejected { background: #fff6e0; padding: 8px 10px; }
+.checks { list-style: none; padding: 0; font-size: 13px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f6f8; padding: 10px; border-radius: 6px; font-size: 13px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #dde3e9; }
+.proposals { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.budget input { display: block; width: 110px; margin: 4px 0; }
+@media (max-width: 700px) { .columns { grid-template-columns: minmax(0, 1fr); } }
