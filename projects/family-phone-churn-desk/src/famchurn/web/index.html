@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family phone churn desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1c2430}
+main{max-width:1060px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px 16px;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px}
+.card.agreed{border:2px solid #15693f;background:#f0f8f3}
+.big{font-size:30px;font-weight:700}.muted{color:#5d6878;font-size:13px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceef2}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+button{font:inherit;border:1px solid #9aa3b2;background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button[aria-pressed=true]{background:#1c2430;color:#fff}button.link{border:0;padding:0 8px 0 0;color:#1d4ed8;font-size:13px}
+pre{background:#f0f2f5;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px}
+.bad{color:#a3161a;font-weight:600}.ok{color:#15693f}.warn{color:#8a5a00}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Why do we have three churn numbers?</h1>
+<div class="muted">Families who cancelled the senior phone and AI check-in plan in November 2026. Billing, CRM, product and marketing data, all invented.</div>
+<div id="alert" role="status"></div>
+<div class="cards" id="cards"></div>
+<div id="metricSql"></div>
+<section><h2>From Finance's count to the real one</h2><div class="scroll" id="bridge"></div><div id="family"></div></section>
+<section><h2>Why did churn go up since October?</h2><div id="dims"></div><div id="why"></div></section>
+<section><h2>Which channel brings families who stay?</h2><div class="muted">Signed up in September and October.</div><div class="scroll" id="channels"></div></section>
+<section><h2>Retention by signup month</h2><div class="muted">Share of each month's new families still with us, N months later.</div><div class="scroll" id="cohorts"></div></section>
+<section><h2>Data pipeline</h2>
+<button id="runBad">Send a half-finished billing export</button> <button id="runGood">Run nightly load</button> <button id="reset">Reset sample data</button>
+<div id="pipeline"></div></section>
+</main><script src="app.js"></script></body></html>
