@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://coursework-analysis-ta-desk-demo.tanglement.dev
+Live: https://coursework-analysis-ta-desk.demo.tanglement.ai
 
 ![A student's work with the source document, two flags and the rubric](docs/screenshot.png)
 
