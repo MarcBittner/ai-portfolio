@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data platform enablement desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#101c33;color:#fff;padding:16px 20px}
+h1{font-size:21px;margin:0}header p{margin:4px 0 0;color:#c5d0e6}
+main{max-width:1100px;margin:0 auto;padding:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button{font:inherit;padding:6px 11px;border:1px solid #9aa4b5;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+select{font:inherit;padding:5px;max-width:100%}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#5b6577}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;background:#e8ebf1;white-space:nowrap}
+.bad{background:#fde2e1;color:#8a1c14}.warn{background:#fdf0cd;color:#6f4b00}.good{background:#dcf3e2;color:#14532d}
+pre{white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#dbe7ff;padding:10px;border-radius:6px;margin:8px 0 0;font-size:12.5px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:8px 14px;min-width:150px;flex:1}
+.stat b{display:block;font-size:22px}
+#msg{position:sticky;top:0;z-index:2}
+#msg div{padding:9px 12px;border-radius:6px;margin-bottom:10px;background:#dcf3e2}
+#msg div.err{background:#fde2e1}
+td:first-child b{white-space:nowrap}
+.small{color:#5b6577;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Data platform enablement desk</h1>
+<p>Who gets access to Snowflake and the tools on it, what it costs, and what failed overnight. Invented data.</p>
+</header>
+<main>
+<div class="stats" id="stats"></div>
+<nav>
+<button data-tab="access">Access requests</button>
+<button data-tab="costs">Cost and licenses</button>
+<button data-tab="triage">Overnight failures</button>
+<button data-tab="adoption">Adoption report</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<div id="msg"></div>
+<div id="view"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tab='access';
+async function call(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Request failed');
+  return d;
+}
+function say(text,err){$('#msg').innerHTML=text?`<div class="${err?'err':''}">${esc(text)}</div>`:''}
+const table=(heads,rows)=>`<div class="wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const card=(title,body)=>`<div class="card"><h2>${title}</h2>${body}</div>`;
+const tag=(t,c)=>t?`<span class="tag ${c||''}">${esc(t)}</span>`:'';
+async function stats(){
+  const a=await call('/api/adoption'),c=await call('/api/costs'),m=a.metrics;
+  $('#stats').innerHTML=[['Open access requests',m.open_requests],['Credits, November',c.total_nov.toFixed(0)],
+    ['Credits with no owner',c.unattributed_pct+'%'],['Failures still open',m.open_incidents]]
+    .map(([l,v])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('');
+}
+const views={
+ async access(){
+  const d=await call('/api/access');
+  const rule={auto:['allowed','good'],approval:['needs approval','warn'],not_listed:['not in matrix','bad']};
+  const rows=d.requests.map(r=>{
+    let act=tag(r.status,r.status==='granted'?'good':'')+(r.status!=='open'&&r.note?`<div class="small">${esc(r.note)}</div>`:'');
+    if(r.status==='open'){
+      const who=r.rule==='approval'?`<select aria-label="Approved by for ${r.id}" id="by-${r.id}"><option value="">Approved by…</option>${[...new Set(d.matrix.map(m=>m.approver).filter(Boolean))].map(a=>`<option>${esc(a)}</option>`).join('')}</select>`:'';
+      act=`<div class="row">${who}<button data-req="${r.id}" data-do="grant">Grant</button><button data-req="${r.id}" data-do="decline">Decline</button><button data-req="${r.id}" data-do="engineering">Send to Engineering</button></div>`;
+    }
+    return `<tr><td><b>${r.id}</b></td><td>${esc(r.name)}<div class="small">${esc(r.team)}</div></td><td>${esc(r.tool)} <b>${esc(r.role)}</b><div class="small">${esc(r.why)}</div></td><td>${tag(rule[r.rule][0],rule[r.rule][1])}<div class="small">${esc(r.approver||'')}</div></td><td>${act}</td></tr>`;
+  });
+  const drift=d.drift.map(x=>`<tr><td>${esc(x.name)}<div class="small">${esc(x.team)}</div></td><td>${esc(x.tool)} <b>${esc(x.role)}</b></td><td>${esc(x.finding)}<div class="small">last used ${esc(x.last_used)}</div></td><td><button data-revoke='${esc(JSON.stringify({login:x.login,tool:x.tool,role:x.role}))}'>Remove access</button></td></tr>`);
+  const matrix=d.matrix.map(m=>`<tr><td>${esc(m.team)}</td><td>${esc(m.tool)}</td><td>${esc(m.role)}</td><td>${m.rule==='auto'?'on request':'approval: '+esc(m.approver)}</td></tr>`);
+  return card('Request queue',table(['Request','Person','Asks for','Matrix says','Decision'],rows))
+   +card('Access review: grants to remove',drift.length?table(['Person','Grant','Finding',''],drift):'<p>Nothing to remove.</p>')
+   +card('Change log',d.audit.length?`<pre>${d.audit.map(a=>esc(a.action+'  |  '+a.statement)).join('\n')}</pre>`:'<p class="small">Statements appear here. Nothing is sent to a real system.</p>')
+   +`<details class="card"><summary><b>Access matrix</b> (${d.matrix.length} rules)</summary>${table(['Team','Tool','Role','Rule'],matrix)}</details>`;
+ },
+ async costs(){
+  const c=await call('/api/costs');
+  const teams=c.teams.map(t=>`<tr><td>${esc(t.team)}</td><td>${t.oct}</td><td>${t.nov}</td><td>${t.change_pct>0?'+':''}${t.change_pct}%</td><td>$${t.nov_usd.toLocaleString()}</td><td>${tag(t.flag,'bad')}</td></tr>`);
+  const lic=c.licenses.map(l=>`<tr><td>${esc(l.tool)}</td><td>${l.active_30d} of ${l.seats}</td><td>${l.used_pct}%</td><td>$${l.idle_usd_month.toLocaleString()}</td><td>${esc(l.renews)}</td><td>${tag(l.flag,l.flag==='ok'?'good':'warn')}</td></tr>`);
+  return card('Snowflake credits by team',table(['Team','October','November','Change','Nov cost',''],teams)
+     +`<details><summary>Attribution SQL</summary><pre>${esc(c.sql)}</pre></details>`)
+   +card('Licenses, last 30 days',table(['Tool','Active seats','Used','Idle cost a month','Renews',''],lic)+'<p class="small">Snowflake is billed by credits, so idle seats carry no seat cost.</p>')
+   +card('Note for team leads','<button id="note">Write monthly review note</button><div id="noteout"></div>');
+ },
+ async triage(){
+  const list=await call('/api/triage');
+  return list.map(i=>card(`${esc(i.id)} · ${esc(i.system)}: ${esc(i.job)}`,
+    `<div class="row">${tag(i.status,i.status==='open'?'bad':'good')}<span class="small">failed ${esc(i.failed_at)}</span></div><pre>${esc(i.error)}</pre>`
+    +(i.runbook?`<p><b>${esc(i.runbook)}: ${esc(i.title)}</b> ${tag(i.safe_to_restart?'restart is safe':'do not restart',i.safe_to_restart?'good':'warn')}</p><ol>${i.steps.split('\n').map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:`<p>${tag('no runbook','bad')} Nothing in the library matches this error.</p>`)
+    +(i.status==='open'?`<div class="row"><button data-inc="${i.id}" data-do="restart">Restart job</button><button data-inc="${i.id}" data-do="escalate">Escalate to Engineering</button>${i.runbook?'':`<button data-inc="${i.id}" data-do="runbook">Draft runbook</button>`}</div>`:`<pre>${esc(i.note)}</pre>`))).join('');
+ },
+ async adoption(){
+  const a=await call('/api/adoption');
+  const use=Object.entries(a.usage).map(([t,s])=>`<tr><td>${esc(t)}</td>${s.map(n=>`<td>${n}</td>`).join('')}<td>${tag(s[3]<s[0]?'falling':s[3]>s[0]?'rising':'flat',s[3]<s[0]?'bad':'good')}</td></tr>`);
+  const docs=a.docs.map(d=>`<tr><td>${esc(d.topic)}</td><td>${d.searches}</td><td>${d.tickets}</td><td>${d.has_guide?tag('yes','good'):tag('write it','warn')}</td></tr>`);
+  return card('Report for leadership',`<pre>${esc(a.report)}</pre>`)
+   +card('Weekly active users',table(['Tool','Week 1','Week 2','Week 3','Week 4',''],use))
+   +card('What people search for, and still file tickets about',table(['Question','Searches','Tickets','Guide'],docs));
+ }
+};
+async function render(){
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#view').innerHTML=await views[tab]();
+  await stats();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  try{
+    if(b.dataset.tab){tab=b.dataset.tab;say('');await render();return}
+    if(b.id==='reset'){await call('/api/reset',{});say('Sample data reset.');await render();return}
+    if(b.id==='note'){const d=await call('/api/costs/note');$('#noteout').innerHTML=`<pre>${esc(d.note)}</pre>`;return}
+    let r;
+    if(b.dataset.req){const by=document.getElementById('by-'+b.dataset.req);r=await call('/api/requests/'+b.dataset.req,{decision:b.dataset.do,approved_by:by?by.value:''});say(`${b.dataset.req}: ${r.status}. ${r.note}`)}
+    else if(b.dataset.revoke){r=await call('/api/revoke',JSON.parse(b.dataset.revoke));say(r.statement)}
+    else if(b.dataset.inc){r=await call('/api/incidents/'+b.dataset.inc,{action:b.dataset.do});say(`${b.dataset.inc}: ${r.note.split('\n')[0]}`)}
+    else return;
+    await render();
+  }catch(err){say(err.message,true)}
+});
+render().catch(err=>say(err.message,true));
+</script>
+</body>
+</html>
