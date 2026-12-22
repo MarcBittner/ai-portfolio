@@ -1,0 +1,21 @@
+{
+  "name": "creator-program-roadmap-desk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Roadmap desk for a creator-program product: what brands and agencies say on calls against what they do, then ship or not now with a reason.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/bundle.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "tsc -p tsconfig.json && node --test \"dist/tests/*.test.js\""
+  },
+  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1" },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "esbuild": "0.24.0",
+    "typescript": "^5.7.0"
+  }
+}
