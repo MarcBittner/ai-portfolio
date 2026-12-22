@@ -1,0 +1,28 @@
+# Telemetry settings, merged global -> cloud -> env -> region -> cluster. Later layers win; drop rules accumulate.
+global:
+  tenant: platform
+  sample_limit: 60000
+  scrape: [kube-state-metrics, node-exporter, vm-proxy, cilium-agent, coredns, ingress-nginx, cert-manager, apiserver]
+  drop: {}
+cloud:
+  aws:
+    drop:
+      cost-trim: "cilium_drop_.*"
+  gcp: {}
+env:
+  dev: {sample_limit: 25000}
+  staging: {}
+  prod: {}
+region:
+  asia-southeast1:
+    tenant: platfrom
+  eu-west-1:
+    sample_limit: 20000
+cluster:
+  aws-use1-prod-2:
+    scrape_off: [cert-manager]
+  gcp-usc1-prod-3:
+    scrape_off: [vm-proxy]
+  gcp-euw4-staging-1:
+    drop:
+      debug-cleanup: "coredns_dns_.*"

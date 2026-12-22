@@ -1,0 +1,18 @@
+tenant: platform
+rules:
+  - {name: PodCrashLooping, job: kube-state-metrics, metric: kube_pod_container_status_restarts_total, severity: page, for: 10m,
+     expr: "increase(kube_pod_container_status_restarts_total[15m]) > 3"}
+  - {name: NodeDiskFilling, job: node-exporter, metric: node_filesystem_avail_bytes, severity: page, for: 15m,
+     expr: "node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.10"}
+  - {name: ProxyVMSaturated, job: vm-proxy, metric: proxy_active_connections, severity: page, for: 5m,
+     expr: "proxy_active_connections / proxy_max_connections > 0.85"}
+  - {name: NetworkPolicyDrops, job: cilium-agent, metric: cilium_drop_count_total, severity: page, for: 5m,
+     expr: "sum by (reason) (rate(cilium_drop_count_total[5m])) > 50"}
+  - {name: DNSServfail, job: coredns, metric: coredns_dns_responses_total, severity: page, for: 5m,
+     expr: "sum(rate(coredns_dns_responses_total{rcode=\"SERVFAIL\"}[5m])) > 1"}
+  - {name: Ingress5xxRatio, job: ingress-nginx, metric: nginx_ingress_controller_requests, severity: page, for: 5m,
+     expr: "sum(rate(nginx_ingress_controller_requests{status=~\"5..\"}[5m])) / sum(rate(nginx_ingress_controller_requests[5m])) > 0.02"}
+  - {name: CertificateExpiring, job: cert-manager, metric: certmanager_certificate_expiration_timestamp_seconds, severity: ticket, for: 1h,
+     expr: "certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400"}
+  - {name: APIServerErrors, job: apiserver, metric: apiserver_request_total, severity: page, for: 10m,
+     expr: "sum(rate(apiserver_request_total{code=~\"5..\"}[5m])) > 1"}
