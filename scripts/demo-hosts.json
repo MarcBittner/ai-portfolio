@@ -410,5 +410,6 @@
   "drive-data-lineage-search": "B",
  "data-ai-platform-release-gate": "B",
  "payment-api-incident-desk": "B",
- "multicloud-database-service-controller": "B"
+ "multicloud-database-service-controller": "B",
+ "pump-fault-work-order-agent": "B"
 }

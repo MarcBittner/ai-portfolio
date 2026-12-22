@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://pump-fault-work-order-demo.tanglement.dev
+Live: https://pump-fault-work-order-agent.demo.tanglement.ai
 
 ![diagnosis of a crude charge pump with sensor charts and a draft work order](docs/screenshot.png)
 
