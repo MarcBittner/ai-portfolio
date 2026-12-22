@@ -11,6 +11,7 @@ table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border-bottom:1px s
 pre{background:#f4f6f8;padding:10px;border-radius:6px;overflow:auto;min-height:20px;white-space:pre-wrap}
 .ok{color:#17803d;font-weight:600}.note{color:#555;font-size:13px}
 section{border-top:1px solid #e3e6ea;padding-top:4px}
+.tw{overflow-x:auto;max-width:100%}
 </style></head><body>
 <h1>Slow endpoint triage</h1>
 <p class="sub">A partner commission report that is too slow, fixed one measured step at a time, plus the payout call that has to be safe to retry. 120 partners, 30,000 events, all synthetic. Every number below is measured live on this server.</p>
@@ -18,13 +19,13 @@ section{border-top:1px solid #e3e6ea;padding-top:4px}
 <section><h2>1. Find the slow part and fix it</h2>
 <p>The report totals each partner's events. Run the stages in order and compare time and database queries. All three return the same totals.</p>
 <button id="r1">Stage 1: query per partner, no index</button><button id="r2">Stage 2: add the index</button><button id="r3">Stage 3: one grouped query</button>
-<table id="rt"><thead><tr><th>Stage</th><th>Time</th><th>Queries</th><th>Index</th><th>Grand total</th></tr></thead><tbody></tbody></table>
+<div class="tw"><table id="rt"><thead><tr><th>Stage</th><th>Time</th><th>Queries</th><th>Index</th><th>Grand total</th></tr></thead><tbody></tbody></table></div>
 <div class="note" id="rn"></div></section>
 
 <section><h2>2. Pick the data structure for the hot path</h2>
 <p>Each event needs the commission rate window that covers its timestamp. Scanning every window is the first thing most people write; a sorted lookup per partner does the same job.</p>
 <button id="k1">Linear scan</button><button id="k2">Sorted lookup (bisect)</button>
-<table id="kt"><thead><tr><th>Method</th><th>Time</th><th>Comparisons</th><th>Commission total</th></tr></thead><tbody></tbody></table></section>
+<div class="tw"><table id="kt"><thead><tr><th>Method</th><th>Time</th><th>Comparisons</th><th>Commission total</th></tr></thead><tbody></tbody></table></div></section>
 
 <section><h2>3. Make the payout safe to retry</h2>
 <p>The payment gateway times out. The caller retries with the same Idempotency-Key. Money must move once.</p>
