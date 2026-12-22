@@ -1,0 +1,6 @@
+**/bin
+**/obj
+web/node_modules
+src/SyncRunner/wwwroot
+docs
+tests

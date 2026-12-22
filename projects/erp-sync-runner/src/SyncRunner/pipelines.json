@@ -1,0 +1,20 @@
+[
+  {
+    "id": "netsuite-prices",
+    "name": "NetSuite price lists",
+    "kind": "price",
+    "retry": { "maxAttempts": 3, "backoffMs": [200, 800] },
+    "steps": ["extract", "validate", "load"],
+    "approvalBelowPercent": 20,
+    "simulatedFaults": { "extractFailures": 1, "dropAfterRecords": 4 }
+  },
+  {
+    "id": "sap-inventory",
+    "name": "SAP warehouse stock",
+    "kind": "stock",
+    "retry": { "maxAttempts": 3, "backoffMs": [200, 800] },
+    "steps": ["extract", "validate", "load"],
+    "approvalBelowPercent": 0,
+    "simulatedFaults": { "extractFailures": 1, "dropAfterRecords": 3 }
+  }
+]
