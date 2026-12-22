@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Allergy lab results pipeline</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17212b}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+.sub{color:#52616f;margin:0 0 12px}
+section{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:14px;margin-bottom:12px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>section{margin:0}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #edf0f3;vertical-align:top}
+th{font-size:12px;color:#52616f;font-weight:600}
+td:nth-child(-n+3){white-space:nowrap}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid #1d5fa8;background:#1d5fa8;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#1d5fa8}
+input,select{font:inherit;padding:6px;border:1px solid #c4ced8;border-radius:6px}
+input{width:min(420px,100%)}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;white-space:nowrap}
+.stored{background:#dff3e4;color:#14612b}.duplicate{background:#eceff2;color:#44515e}
+.dead-letter{background:#fde3df;color:#9c2214}.queued{background:#fff2cc;color:#6d5200}
+.review{background:#fde3df;color:#9c2214}
+blockquote{margin:8px 0;padding:6px 10px;border-left:3px solid #1d5fa8;background:#f4f8fc}
+.src{display:block;font-size:12px;color:#52616f}
+#error{color:#9c2214}
+</style>
+</head>
+<body>
+<main>
+<h1>Allergy lab results: from lab message to patient chart</h1>
+<p class="sub">HL7 v2 and FHIR specific-IgE results go through API Gateway and Lambda handlers, S3, SQS and DynamoDB. Anything doubtful is held, not filed. Invented patients, emulated AWS.</p>
+<p><button id="batch">Receive today's lab messages</button> <button id="reset" class="quiet">Reset sample data</button> <span id="error" role="alert"></span></p>
+<section>
+  <h2>Incoming messages <span class="sub" id="dlq"></span></h2>
+  <table><thead><tr><th>Message</th><th>Format</th><th>Record</th><th>Outcome</th><th>What happened</th><th>Action</th></tr></thead><tbody id="messages"></tbody></table>
+</section>
+<div class="grid">
+<section>
+  <h2>Patient chart</h2>
+  <label>Patient <select id="patient"></select></label>
+  <table><thead><tr><th>Allergen</th><th>IgE kU/L</th><th>Class</th><th>Previous</th><th></th></tr></thead><tbody id="results"></tbody></table>
+</section>
+<section>
+  <h2>Ask this chart</h2>
+  <form id="ask"><input id="question" value="Any reaction to peanut?" maxlength="300" aria-label="Question"> <button>Ask</button></form>
+  <div id="answer"><p class="sub">Answers are quoted from this patient's lab results and clinic notes, each with its source.</p></div>
+</section>
+</div>
+<section style="margin-top:12px">
+  <h2>Clinic summary (SQL over latest results)</h2>
+  <table><thead><tr><th>Allergen</th><th>Patients tested</th><th>Positive</th><th>Highest kU/L</th></tr></thead><tbody id="summary"></tbody></table>
+</section>
+<p class="sub">Not for clinical use. <a href="/docs">REST API</a></p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const row = (cells) => { const tr = el("tr"); for (const c of cells) { const td = el("td"); td.append(c instanceof Node ? c : document.createTextNode(c ?? "")); tr.append(td); } return tr; };
+async function call(path, body) {
+  $("error").textContent = "";
+  const res = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) { $("error").textContent = "Request failed: " + res.status; throw new Error(res.status); }
+  return res.json();
+}
+function mapControl(code, names) {
+  const button = el("button", "Confirm " + code + " = " + names[code] + " and replay");
+  button.onclick = async () => { button.disabled = true; render(await call("/api/mappings", {code})); };
+  return button;
+}
+async function showPatient() {
+  const data = await call("/api/patients/" + $("patient").value);
+  $("results").replaceChildren(...data.results.map((r) => row([r.allergen, r.value.toFixed(1), String(r.ige_class), r.previous === null ? "first test" : r.previous.toFixed(1), r.review ? el("span", "review", "tag review") : ""])));
+}
+function render(state) {
+  $("dlq").textContent = state.messages.length ? "Dead-letter queue: " + state.dead_letter_depth : "";
+  $("messages").replaceChildren(...state.messages.map((m) => row([m.message_id || "not filed", m.source || "", m.mrn || "", el("span", m.status, "tag " + m.status), m.detail, m.status === "dead-letter" && m.unmapped_code ? mapControl(m.unmapped_code, state.allergens) : ""])));
+  const chosen = $("patient").value;
+  $("patient").replaceChildren(...state.patients.map((p) => new Option(p.name + " (" + p.mrn + ")", p.mrn)));
+  if (chosen) $("patient").value = chosen;
+  $("summary").replaceChildren(...state.summary.map((s) => row([s.allergen, String(s.tested), String(s.positive), s.highest.toFixed(1)])));
+  showPatient();
+}
+$("batch").onclick = async () => { $("batch").disabled = true; try { render(await call("/api/demo/batch", {})); } finally { $("batch").disabled = false; } };
+$("reset").onclick = async () => render(await call("/api/demo/reset", {}));
+$("patient").onchange = () => { $("answer").replaceChildren(); showPatient(); };
+$("ask").onsubmit = async (event) => {
+  event.preventDefault();
+  const data = await call("/api/patients/" + $("patient").value + "/ask", {question: $("question").value});
+  const parts = data.passages.map((p) => { const q = el("blockquote", p.text); q.append(el("span", p.source, "src")); return q; });
+  $("answer").replaceChildren(...(data.found ? parts : [el("p", data.message)]));
+};
+call("/api/state").then(render);
+</script>
+</body>
+</html>

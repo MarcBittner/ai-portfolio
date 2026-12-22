@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Allergy lab results pipeline (ingest and worker). Resource names match src/allergy_pipeline/aws.py.
+
+Globals:
+  Function:
+    Runtime: python3.11
+    CodeUri: src/
+    Timeout: 30
+    MemorySize: 256
+    Tracing: Active
+
+Resources:
+  RawMessages:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: allergy-raw-messages
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
+
+  Chart:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: allergy-chart
+      BillingMode: PAY_PER_REQUEST
+      KeySchema: [{AttributeName: pk, KeyType: HASH}, {AttributeName: sk, KeyType: RANGE}]
+      AttributeDefinitions: [{AttributeName: pk, AttributeType: S}, {AttributeName: sk, AttributeType: S}]
+      SSESpecification: {SSEEnabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+
+  DeadLetters:
+    Type: AWS::SQS::Queue
+    Properties: {QueueName: allergy-lab-results-dlq, SqsManagedSseEnabled: true, MessageRetentionPeriod: 1209600}
+
+  LabResults:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: allergy-lab-results
+      SqsManagedSseEnabled: true
+      VisibilityTimeout: 180
+      RedrivePolicy: {deadLetterTargetArn: !GetAtt DeadLetters.Arn, maxReceiveCount: 3}
+
+  Ingest:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: allergy_pipeline.handlers.ingest
+      Policies:
+        - S3WritePolicy: {BucketName: !Ref RawMessages}
+        - SQSSendMessagePolicy: {QueueName: !GetAtt LabResults.QueueName}
+        - Statement: [{Effect: Allow, Action: sqs:GetQueueUrl, Resource: !GetAtt LabResults.Arn}]
+      Events:
+        Post:
+          Type: Api
+          Properties:
+            Path: /api/lab-results
+            Method: post
+            Auth: {Authorizer: AWS_IAM}
+
+  Worker:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: allergy_pipeline.handlers.worker
+      Policies:
+        - S3ReadPolicy: {BucketName: !Ref RawMessages}
+        - DynamoDBCrudPolicy: {TableName: !Ref Chart}
+      Events:
+        Queue:
+          Type: SQS
+          Properties: {Queue: !GetAtt LabResults.Arn, BatchSize: 10, FunctionResponseTypes: [ReportBatchItemFailures]}
