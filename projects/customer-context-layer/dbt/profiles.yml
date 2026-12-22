@@ -1,0 +1,7 @@
+context_layer:
+  target: build
+  outputs:
+    build:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE', 'warehouse.duckdb') }}"
+      threads: 1

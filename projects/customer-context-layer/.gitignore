@@ -1,0 +1,5 @@
+w.duckdb
+warehouse.duckdb
+dbt/target/
+dbt/logs/
+.user.yml

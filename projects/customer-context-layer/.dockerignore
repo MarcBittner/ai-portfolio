@@ -1,0 +1,6 @@
+w.duckdb
+docs
+tests
+**/__pycache__
+dbt/target
+dbt/logs

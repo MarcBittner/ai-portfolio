@@ -1,0 +1,22 @@
+name: context_layer
+version: "1.0"
+profile: context_layer
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  context_layer:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: view
+seeds:
+  context_layer:
+    +schema: bronze
+    +column_types:
+      phone: varchar
+      postcode: varchar

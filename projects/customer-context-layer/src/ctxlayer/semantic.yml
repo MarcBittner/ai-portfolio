@@ -1,0 +1,60 @@
+# The only words an agent may use. Names go in, SQL comes out of this file.
+metrics:
+  customers:
+    label: Customers
+    sql: count(*)
+    definition: Distinct people after identity resolution.
+    owner: Marketing analytics
+    words: [how many, count, number, who, customers, people, shoppers]
+  lifetime_value:
+    label: Lifetime value
+    sql: coalesce(sum(lifetime_value), 0)
+    money: true
+    definition: Total order value per person, all channels.
+    owner: Commerce
+    words: [value, revenue, worth, spend, spent]
+  largest_value:
+    label: Highest single lifetime value
+    sql: coalesce(max(lifetime_value), 0)
+    money: true
+    definition: The most any one person has spent.
+    owner: Commerce
+    words: [biggest, best, most, highest, top]
+segments:
+  reachable:
+    label: Consented to email
+    sql: email_consent
+    definition: Latest consent record for the person says yes. No record means no.
+    owner: Privacy
+    words: [consent, consented, email them, reachable, opted in, can we email, can email]
+  high_value:
+    label: High value
+    sql: lifetime_value >= 300
+    definition: Lifetime value of 300 or more.
+    owner: Marketing analytics
+    words: [high value, high-value, vip, valuable]
+  open_cart:
+    label: Open cart
+    sql: open_cart_item is not null
+    definition: Added to cart, with no order since.
+    owner: Ecommerce
+    words: [cart, abandoned, basket]
+  lapsed:
+    label: Lapsed
+    sql: orders > 0 and last_order_on < date '2026-04-01'
+    definition: Has ordered before, nothing since 1 April.
+    owner: Lifecycle marketing
+    words: [lapsed, inactive, not ordered, win back, win-back]
+  buyers:
+    label: Buyers
+    sql: orders > 0
+    definition: At least one order.
+    owner: Commerce
+    words: [buyer, bought, purchased, ordered]
+refused:
+  - words: [email address, emails of, phone, phone number, postcode, home address]
+    why: Contact details are personal data. An agent gets segments and counts, never addresses.
+  - words: [churn, predict, forecast, likely to, next quarter, propensity]
+    why: No governed definition exists for this. Add one to the semantic layer before an agent may answer.
+  - words: [delete, drop, update, export everything]
+    why: The agent is read only.

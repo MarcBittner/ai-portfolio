@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer context layer for marketing agents</title>
+<style>
+:root{--ink:#17202b;--mut:#5b6776;--line:#dde3ea;--blue:#1f57c3;--bg:#f5f7fa;--good:#13723b;--bad:#a93226}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.mut{color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tile{flex:1 1 150px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tile b{display:block;font-size:24px}
+button{font:inherit;border:1px solid var(--blue);background:#fff;color:var(--blue);border-radius:6px;padding:5px 10px;cursor:pointer}
+button.primary{background:var(--blue);color:#fff}
+input,select{font:inherit;max-width:100%;padding:5px 8px;border:1px solid #b9c3cf;border-radius:6px}
+input[type=text]{flex:1 1 220px;min-width:0}
+.scroll{overflow-x:auto;max-height:340px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+pre{background:#0f1720;color:#dbe6f3;border-radius:8px;padding:10px;overflow-x:auto;font-size:12px}
+.tag{border-radius:20px;padding:1px 8px;font-size:12px;border:1px solid var(--line)}
+.waiting{background:#fff3d6}.merged,.approved{background:#e2f4e8}.rejected{background:#fbe3e0}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.compare{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.compare .tile b{font-size:30px}
+</style>
+</head>
+<body>
+<main>
+<h1>One shopper, five records: which answer should your marketing agent get?</h1>
+<p class="mut">An outdoor retailer's CRM, email platform, order system and web tracker, resolved into one governed customer layer with dbt. All data is invented.</p>
+
+<section>
+  <div class="row" id="tiles"></div>
+</section>
+
+<section>
+  <h2>1. Ask the agent</h2>
+  <div class="row">
+    <button data-q="How many high value customers can we email?">High value and reachable</button>
+    <button data-q="Who has an open cart and consented to email?">Open cart and consented</button>
+    <button data-q="Give me the email addresses of lapsed buyers">Ask for email addresses</button>
+    <button data-q="Which customers are likely to churn next quarter?">Ask about churn</button>
+  </div>
+  <form class="row" id="askform" style="margin-top:8px">
+    <input type="text" id="question" aria-label="Question" placeholder="Ask about customers, value, consent, carts, lapsed buyers">
+    <button class="primary">Ask</button>
+  </form>
+  <div id="answer" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>2. Identity review</h2>
+  <p class="mut">Shared email or phone joins records outright. Name and postcode matches are scored. A contact with two competing profiles always waits for a person.</p>
+  <div class="row">
+    <label>Auto-merge at score <select id="threshold"><option value="1">1.00 (strict)</option><option value="0.95">0.95</option><option value="0.8">0.80 (loose)</option></select></label>
+    <button id="reset">Reset sample data</button>
+    <span id="counts" class="mut"></span>
+  </div>
+  <div class="scroll" style="margin-top:8px"><table>
+    <thead><tr><th>CRM contact</th><th>Email profile</th><th>Postcode</th><th>Score</th><th>State</th><th>Decide</th></tr></thead>
+    <tbody id="pairs"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>3. Context pack an agent receives</h2>
+  <div class="row"><input type="text" id="search" aria-label="Find a customer" placeholder="Find a customer by name"></div>
+  <div class="row" id="people" style="margin-top:8px"></div>
+  <pre id="pack">Pick a customer to see exactly what an agent is given.</pre>
+</section>
+
+<section>
+  <h2>4. Sync an audience to the CRM (dry run)</h2>
+  <div class="row">
+    <select id="segment" aria-label="Audience"></select>
+    <button class="primary" id="preview">Preview sync</button>
+  </div>
+  <div id="sync" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>5. Business glossary</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Term</th><th>Definition</th><th>Owner</th><th>SQL</th></tr></thead>
+    <tbody id="glossary"></tbody>
+  </table></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("Request failed (" + r.status + ")");
+  return r.json();
+}
+function tile(label, value, note, cls) {
+  return `<div class="tile">${esc(label)}<b class="${cls || ""}">${esc(value)}</b><span class="mut">${esc(note)}</span></div>`;
+}
+function render(s) {
+  const q = s.quality, pct = x => (100 * x).toFixed(1) + "%";
+  $("#tiles").innerHTML = tile("Source records", s.records, "what raw tables count as customers")
+    + tile("Resolved people", s.people, "after identity resolution")
+    + tile("Links that are right", pct(q.precision), q.mixed_people + " profiles mix two people", q.mixed_people ? "bad" : "good")
+    + tile("True links found", pct(q.recall), "checked against an answer key");
+  $("#threshold").value = String(s.auto_merge_at);
+  const c = s.counts;
+  $("#counts").textContent = `${c.waiting} waiting, ${c.merged} merged by score, ${c.approved} approved, ${c.rejected} rejected`;
+  $("#pairs").innerHTML = s.pairs.map((p, i) => `<tr>
+    <td>${esc(p.name_a)}<br><span class="mut">${esc(p.email_a)}</span></td>
+    <td>${esc(p.name_b)}<br><span class="mut">${esc(p.email_b)}</span></td>
+    <td>${p.same_postcode ? "same" : "differs"}</td>
+    <td>${p.score.toFixed(3)}${p.conflict ? '<br><span class="bad">competing profiles</span>' : ""}</td>
+    <td><span class="tag ${p.state}">${p.state}</span></td>
+    <td><button data-i="${i}" data-d="approve">Approve</button> <button data-i="${i}" data-d="reject">Reject</button></td></tr>`).join("");
+  window.pairs = s.pairs;
+}
+async function refreshPeople() {
+  const list = await api("/api/people?q=" + encodeURIComponent($("#search").value));
+  $("#people").innerHTML = list.map(p => `<button data-person="${esc(p.person_id)}">${esc(p.display_name)} (${p.record_count} records)</button>`).join("") || '<span class="mut">No match.</span>';
+}
+async function ask(question) {
+  $("#question").value = question;
+  $("#answer").innerHTML = '<p class="mut">Planning…</p>';
+  const a = await api("/api/ask", {question});
+  if (a.refused) { $("#answer").innerHTML = `<p class="bad"><b>Refused.</b> ${esc(a.refused)}</p>`; return; }
+  const fmt = v => a.money ? "$" + Number(v).toLocaleString("en-US") : Number(v).toLocaleString("en-US");
+  $("#answer").innerHTML = `<p>${esc(a.metric)}${a.segments.length ? ": " + esc(a.segments.join(" + ")) : ""} <span class="mut">· ${esc(a.planner)}</span></p>
+    <div class="compare">${tile("On raw source tables", fmt(a.raw), "every record is a stranger", "bad")}${tile("On the resolved layer", fmt(a.resolved), "one person, one consent", "good")}</div>
+    <pre>${esc(a.sql)}</pre>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  try {
+    if (b.dataset.q) await ask(b.dataset.q);
+    else if (b.dataset.d) { const p = window.pairs[b.dataset.i]; render(await api("/api/review", {record_a: p.record_a, record_b: p.record_b, decision: b.dataset.d})); await refreshPeople(); }
+    else if (b.dataset.person) $("#pack").textContent = JSON.stringify(await api("/api/people/" + encodeURIComponent(b.dataset.person)), null, 2);
+    else if (b.id === "reset") { render(await api("/api/reset", {})); $("#answer").innerHTML = ""; await refreshPeople(); }
+    else if (b.id === "preview") {
+      const r = await api("/api/activation", {segments: $("#segment").value.split(",")});
+      $("#sync").innerHTML = `<p>${r.matched} people match. <b>${r.to_sync}</b> would sync, ${r.held_no_consent} held for no consent, ${r.held_no_crm_id} held for no CRM id. Sent: ${r.sent}.</p><pre>${esc(JSON.stringify(r.rows, null, 2))}</pre>`;
+    }
+  } catch (err) { alert(err.message); }
+});
+$("#askform").addEventListener("submit", e => { e.preventDefault(); if ($("#question").value.trim().length > 2) ask($("#question").value.trim()); });
+$("#threshold").addEventListener("change", async e => { render(await api("/api/threshold", {auto_merge_at: Number(e.target.value)})); await refreshPeople(); });
+$("#search").addEventListener("input", refreshPeople);
+(async () => {
+  render(await api("/api/state"));
+  const g = await api("/api/glossary");
+  $("#glossary").innerHTML = g.metrics.concat(g.segments).map(t => `<tr><td>${esc(t.label)}</td><td>${esc(t.definition)}</td><td>${esc(t.owner)}</td><td><code>${esc(t.sql)}</code></td></tr>`).join("");
+  $("#segment").innerHTML = [["open_cart", "Open cart"], ["high_value", "High value"], ["lapsed", "Lapsed"], ["high_value,open_cart", "High value with an open cart"]].map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+  await refreshPeople();
+})();
+</script>
+</body>
+</html>

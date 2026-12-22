@@ -1,0 +1,26 @@
+version: 2
+models:
+  - name: records
+    description: One row per source record from CRM, email platform, orders and web devices.
+    columns:
+      - name: record_id
+        tests: [unique, not_null]
+      - name: email
+        meta: {pii: true}
+      - name: phone
+        meta: {pii: true}
+  - name: identity_bridge
+    description: Bridge table from source record to resolved person.
+    columns:
+      - name: record_id
+        tests:
+          - unique
+          - not_null
+          - relationships: {to: ref('records'), field: record_id}
+      - name: person_id
+        tests: [not_null]
+  - name: customer_360
+    description: Gold customer view used by the semantic layer and by agents.
+    columns:
+      - name: person_id
+        tests: [unique, not_null]
