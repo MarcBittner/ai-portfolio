@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road condition model: release test</title>
+<style>
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f2;color:#1d2420}
+  main{max-width:980px;margin:auto;padding:16px}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:0 0 8px}
+  section{background:#fff;border:1px solid #d9ded6;border-radius:8px;padding:14px;margin-top:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  label{display:flex;flex-direction:column;font-size:13px;gap:3px;max-width:100%;min-width:0}
+  input,select{font:inherit;padding:6px;max-width:100%;min-width:0;box-sizing:border-box}
+  button{font:inherit;padding:7px 14px;background:#1f5c43;color:#fff;border:0;border-radius:6px;cursor:pointer}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;margin-top:10px;width:100%}
+  th,td{border-bottom:1px solid #e3e6e0;padding:6px 8px;text-align:left;vertical-align:top}
+  .bad{color:#a32015;font-weight:600} .good{color:#1f6b3a;font-weight:600}
+  .verdict{font-size:17px;margin-top:10px}
+  pre{white-space:pre-wrap;background:#f4f5f2;padding:10px;border-radius:6px}
+  svg{width:100%;max-width:460px;height:auto;background:#eef0ea;border-radius:6px;margin-top:10px}
+  .key{display:flex;flex-wrap:wrap;gap:4px 12px} .key span{white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>Can the county trust a model to pick which roads crews inspect?</h1>
+<div>Set the targets agreed with the client, test three approaches on road sections they have not seen, and watch the released model on the next survey. All data is invented.</div>
+
+<section>
+  <h2>1. Survey intake</h2>
+  <button id="intake">Load survey batch</button>
+  <div id="intake-out"></div>
+</section>
+
+<section>
+  <h2>2. Success targets from discovery, then release test</h2>
+  <div class="row">
+    <label>Catch at least (% of failing sections)<input id="min_recall" type="number" min="50" max="97" value="85"></label>
+    <label>Visits that find a fault, at least (%)<input id="min_precision" type="number" min="0" max="100" value="65"></label>
+    <label>Crew capacity (sections)<input id="capacity" type="number" min="1" max="5000" value="440"></label>
+    <label>Every district catches at least (%)<input id="min_district_recall" type="number" min="0" max="100" value="80"></label>
+    <button id="evaluate">Train and test models</button>
+  </div>
+  <div id="eval-out"></div>
+</section>
+
+<section>
+  <h2>3. Next survey cycle: monitoring</h2>
+  <div class="row">
+    <label>What changed in the field
+      <select id="scenario">
+        <option value="same_equipment">Same survey equipment</option>
+        <option value="new_camera">West district switched to a new survey camera</option>
+      </select></label>
+    <button id="monitor">Score next survey</button>
+  </div>
+  <div id="monitor-out"></div>
+</section>
+
+<section>
+  <h2>4. Explain it to the county engineer</h2>
+  <button id="brief">Write county brief</button>
+  <div id="brief-out"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = v => (v * 100).toFixed(1) + "%";
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const goals = () => ({min_recall: $("min_recall").value / 100, min_precision: $("min_precision").value / 100,
+  capacity: Number($("capacity").value), min_district_recall: $("min_district_recall").value / 100});
+
+async function call(out, path, body) {
+  out.textContent = "Working...";
+  const r = await fetch(path, body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {});
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    out.innerHTML = `<p class="bad">${esc(typeof e.detail === "string" ? e.detail : "Check the values entered and try again.")}</p>`;
+    return null;
+  }
+  return path.endsWith("brief") ? r.text() : r.json();
+}
+
+$("intake").onclick = async () => {
+  const out = $("intake-out"), d = await call(out, "/api/intake");
+  if (!d) return;
+  out.innerHTML = `<p class="verdict">${d.accepted} of ${d.received} records accepted, <span class="bad">${d.rejected.length} set aside</span>.
+    Train ${d.split.train}, tune ${d.split.tune}, test ${d.split.test}.</p>
+    <p>Model inputs: ${d.features.map(esc).join(", ")}.</p>` +
+    table(["Section", "Why set aside"], d.rejected.map(r => [esc(r.section_id), esc(r.reason)]));
+};
+
+$("evaluate").onclick = async () => {
+  const out = $("eval-out"), d = await call(out, "/api/evaluate", goals());
+  if (!d) return;
+  const chosen = d.models.find(m => m.key === d.chosen);
+  const head = ["Target"].concat(d.models.map(m => esc(m.name)));
+  const rows = d.models[0].checks.map((c, i) => [
+    `${esc(c.name.replace(/ \(.*\)$/, ""))}<br><small>${esc(c.need)}</small>`,
+    ...d.models.map(m => { const k = m.checks[i]; const w = k.name.match(/\((.*)\)$/);
+      return `<span class="${k.ok ? "good" : "bad"}">${esc(k.got)} ${k.ok ? "met" : "not met"}</span>${w ? `<br><small>${esc(w[1])}</small>` : ""}`; })]);
+  rows.push(["Failing sections missed", ...d.models.map(m => m.metrics.missed)]);
+  out.innerHTML = `<p class="verdict ${chosen ? "good" : "bad"}">${chosen ? "RELEASE: " + esc(chosen.name) : "HOLD: no model meets every target"}</p>` + table(head, rows);
+};
+
+$("monitor").onclick = async () => {
+  const out = $("monitor-out"), d = await call(out, "/api/monitor", {goals: goals(), scenario: $("scenario").value});
+  if (!d) return;
+  const color = {caught: "#1f6b3a", extra: "#d99a1e", missed: "#c0231a", ok: "#b9c0b6"};
+  const lines = d.map.map(s => `<line x1="${s.x + 1}" y1="${s.y + 1}" x2="${s.x + (s.v ? 1 : 9)}" y2="${s.y + (s.v ? 9 : 1)}" stroke="${color[s.state]}" stroke-width="${s.state === "ok" ? 1.2 : 2.4}"><title>${s.id} score ${s.score}</title></line>`).join("");
+  const names = [["North", 2, 8], ["East", 212, 8], ["West", 2, 218], ["South", 212, 218]]
+    .map(([n, x, y]) => `<text x="${x}" y="${y}" font-size="10" font-weight="700" stroke="#eef0ea" stroke-width="3" paint-order="stroke">${n}</text>`).join("");
+  const m = d.metrics;
+  out.innerHTML = `<p class="verdict ${d.hold ? "bad" : "good"}">${d.hold ? "HOLD" : "HEALTHY"}: ${esc(d.action)}</p>
+    <p>${esc(d.model)}: caught ${m.caught} of ${m.failing} failing sections (${pct(m.recall)}).
+    By district: ${Object.entries(m.district_recall).map(([k, v]) => `${k} ${pct(v)}`).join(", ")}.</p>
+    <div class="key"><span style="color:${color.caught}">&#9632; flagged, failing</span><span style="color:${color.extra}">&#9632; flagged, sound</span><span style="color:${color.missed}">&#9632; missed</span><span style="color:#777">&#9632; sound</span></div>
+    <svg viewBox="0 0 410 412" role="img" aria-label="Map of scored road sections by district">${lines}${names}</svg>` +
+    table(["District", "Survey measure", "Shift from training data (PSI)", "Alert above 0.20"],
+      d.drift.map(r => [r.district, esc(r.measure), r.psi.toFixed(2), r.alert ? '<span class="bad">yes</span>' : "no"]));
+};
+
+$("brief").onclick = async () => {
+  const out = $("brief-out"), text = await call(out, "/api/brief", goals());
+  if (text !== null) out.innerHTML = `<pre>${esc(text)}</pre>`;
+};
+</script>
+</body>
+</html>
