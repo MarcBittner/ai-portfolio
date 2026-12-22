@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Offline voice SDK: partner release desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+header{background:#14233b;color:#fff;padding:14px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c4d1e6}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:16px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px 16px}h2{margin:0 0 6px;font-size:16px}
+button,select{font:inherit;padding:5px 10px;margin:2px;border:1px solid #9aa8ba;border-radius:5px;background:#eef2f7;cursor:pointer}
+canvas{width:100%;height:90px;background:#f7f9fb;border-radius:4px;margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6eaef;padding:3px 6px;text-align:left}
+code{font-size:12px;word-break:break-all}.ok{color:#11713b;font-weight:600}.no{color:#b3261e;font-weight:600}
+@media(max-width:520px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Offline voice SDK: partner release desk</h1>
+<p>A compiled C++ core for rugged handhelds and plant PCs with no internet. Stream audio into it, try to break its API, and feed it bad licenses and language packs.</p></header>
+<main>
+<section><h2>1. Stream audio through the C++ core</h2>
+<select id="clip" aria-label="Clip"></select>
+<label>Chunk <select id="chunk"><option>10</option><option selected>20</option><option>250</option></select> ms</label>
+<label>End of speech after <select id="hang"><option>100</option><option selected>300</option><option>800</option></select> ms</label>
+<button id="run">Stream clip</button>
+<canvas id="wave" width="800" height="90"></canvas>
+<div id="stream"></div></section>
+
+<section><h2>2. Can we ship this build to partners?</h2>
+<p>A program compiled against version 1.0 runs against the new library.</p>
+<button data-release="current">Check this build</button><button data-release="broken">Check a build with a moved field</button>
+<div id="release"></div></section>
+
+<section><h2>3. Offline license and language packs</h2>
+<p id="device"></p>
+<div id="licenses"></div><div id="licenseOut"></div><hr>
+<div id="packs"></div><div id="packOut"></div></section>
+
+<section><h2>4. Packages and inference backend</h2>
+<div id="packages"></div>
+<p>Device has <select id="dev"><option>CPU</option><option>GPU,CPU</option><option selected>NPU,CPU</option></select>
+model ships for <select id="model"><option>CPU</option><option selected>GPU,CPU</option><option>NPU,GPU,CPU</option></select>
+<button id="pick">Pick backend</button> <span id="backend"></span></p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const get = (url, opts) => fetch(url, opts).then(r => r.json());
+const mark = ok => ok ? "ok" : "no";
+
+$("run").onclick = async () => {
+  const d = await get("/api/stream", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({clip: $("clip").value, chunk_ms: +$("chunk").value, hangover_ms: +$("hang").value})});
+  const c = $("wave").getContext("2d");
+  c.clearRect(0, 0, 800, 90);
+  let from = null;
+  c.fillStyle = "#cfe8d8";
+  for (const e of d.events) {
+    if (e.type === "speech_start") from = e.time_ms;
+    if (e.type === "speech_end") c.fillRect(from / d.duration_ms * 800, 0, (e.time_ms - from) / d.duration_ms * 800, 90);
+  }
+  c.fillStyle = "#14233b";
+  d.envelope.forEach((v, i) => c.fillRect(i * 800 / d.envelope.length, 45 - v * 90, 3, Math.max(1, v * 180)));
+  $("stream").innerHTML = `<p><b>${d.health.utterances}</b> utterance(s) from ${d.feed_calls} feed calls. Feed before start returned <code>${d.feed_before_start}</code>.</p>
+  <table><tr><th>Event from the SDK</th><th>At</th><th>Level</th></tr>` +
+    d.events.map(e => `<tr><td>${e.type}</td><td>${e.time_ms} ms</td><td>${e.level_db} dBFS</td></tr>`).join("") + "</table>";
+};
+
+document.querySelectorAll("[data-release]").forEach(b => b.onclick = async () => {
+  const d = await get("/api/release-check?variant=" + b.dataset.release);
+  $("release").innerHTML = `<p class="${mark(d.release === "ALLOWED")}">Release ${d.release}</p>
+  <p>1.0 client says: <code>${d.client_output}</code><br>Functions removed since 1.0: ${d.removed.join(", ") || "none"}<br>
+  Added since 1.0: <code>${d.added.join(", ") || "none"}</code></p>`;
+});
+
+(async () => {
+  $("clip").innerHTML = (await get("/api/clips")).map(c => `<option value="${c.id}">${c.title}</option>`).join("");
+  const o = await get("/api/offline");
+  $("device").textContent = `Device ${o.device}, language pack v${o.installed_pack} installed, no network.`;
+  for (const [kind, box] of [["license", "licenses"], ["pack", "packs"]]) {
+    for (const [id, title] of Object.entries(o[kind])) {
+      const b = document.createElement("button");
+      b.textContent = title;
+      b.onclick = async () => {
+        const d = await get(`/api/${kind}/${id}`, {method: "POST"});
+        $(kind + "Out").innerHTML = `<p class="${mark(d.status === "OK")}">${title}: ${d.status === "OK" ? "accepted" : "refused"} (${d.status})` +
+          (kind === "pack" ? `, pack v${d.installed_after} active` : "") + "</p>";
+      };
+      $(box).appendChild(b);
+    }
+  }
+  const p = await get("/api/packages");
+  $("packages").innerHTML = "<table><tr><th>Package</th><th>CPU</th><th>Built twice</th><th>SHA-256</th></tr>" +
+    p.map(m => `<tr><td>${m.package}</td><td>${m.machine}</td><td class="${mark(m.rebuild_identical)}">${m.rebuild_identical ? "identical" : "differs"}</td><td><code>${m.sha256.slice(0, 16)}</code></td></tr>`).join("") + "</table>";
+})();
+
+$("pick").onclick = async () => {
+  const d = await get(`/api/backend?device=${$("dev").value}&model=${$("model").value}`);
+  $("backend").innerHTML = `<b>runs on ${d.backend}</b>`;
+};
+</script>
+</body>
+</html>

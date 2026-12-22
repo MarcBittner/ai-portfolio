@@ -1,0 +1,12 @@
+# For Android builds: cmake -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a
+cmake_minimum_required(VERSION 3.18)
+project(evsdk VERSION 1.2 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+add_library(evsdk SHARED src/core/session.cpp)
+target_include_directories(evsdk PUBLIC include)
+set_target_properties(evsdk PROPERTIES SOVERSION 1)
+target_link_options(evsdk PRIVATE -Wl,--version-script=${CMAKE_SOURCE_DIR}/src/core/exports.map)
+if(ANDROID)
+  add_library(evsdk_jni SHARED jni/evsdk_jni.cpp)
+  target_link_libraries(evsdk_jni PRIVATE evsdk)
+endif()
