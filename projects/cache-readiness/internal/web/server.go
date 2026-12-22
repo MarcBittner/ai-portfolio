@@ -15,6 +15,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"path"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -315,6 +316,9 @@ func sizingInput(q url.Values) sizing.Input {
 	return in
 }
 
+// hidden are the Grafana paths that would show Prometheus or Grafana internals.
+var hidden = regexp.MustCompile(`^/grafana/(metrics($|/)|api/datasources/(proxy/|(uid/)?[^/]+/(resources|health)))`)
+
 // grafana is read-only: GET, plus the one POST dashboards use to run queries.
 func (s *Server) grafana() http.Handler {
 	target, err := url.Parse(s.GrafanaURL)
@@ -335,8 +339,13 @@ func (s *Server) grafana() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		clean := path.Clean(r.URL.Path)
 		allowed := r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodPost && clean == "/grafana/api/ds/query"
-		if !allowed || strings.HasPrefix(clean, "/grafana/login") || strings.HasPrefix(clean, "/grafana/api/admin") || strings.HasPrefix(clean, "/grafana/api/live") {
+		if !allowed || strings.HasPrefix(clean, "/grafana/login") || strings.HasPrefix(clean, "/grafana/api/admin") || strings.HasPrefix(clean, "/grafana/api/live") || hidden.MatchString(clean) {
 			fail(w, http.StatusForbidden, errors.New("the public dashboard is read-only"))
+			return
+		}
+		if q := r.URL.Query(); q.Has("editPanel") {
+			q.Del("editPanel")
+			http.Redirect(w, r, (&url.URL{Path: clean, RawQuery: q.Encode()}).String(), http.StatusFound)
 			return
 		}
 		if r.Method == http.MethodPost {
@@ -416,7 +425,7 @@ func (s *Server) Handler() http.Handler {
 			return
 		}
 		out.By = visitor(w, r)
-		if q.Plan == "" && q.Thresholds == nil {
+		if q.Plan == "" && q.Thresholds == nil && len(out.Notes) == 0 {
 			s.keep(out)
 		}
 		reply(w, 200, out)

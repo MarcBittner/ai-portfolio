@@ -1010,7 +1010,7 @@ func cpu1(in Input, f *Finding) {
 	}
 	f.Threshold = fmt.Sprintf("fail at %.0f%%, warn at %.0f%% (highest %s x peak)", fail, warn, metric)
 	f.Fix = "Add shards for writes, replicas for reads. Find expensive commands first (SL1)."
-	worst, worstAt, checked := 0.0, "", 0
+	worst, worstAt, checked, matched := 0.0, "", 0, false
 	var absent []string
 	m := in.Metrics
 	history := m != nil && m.Has(metric)
@@ -1034,6 +1034,7 @@ func cpu1(in Input, f *Finding) {
 		ok := in.Snap.WindowMS > 0 && now > 0
 		if history {
 			node, found := m.Match(p.Addr)
+			matched = matched || found
 			pk := m.Peak(node, metric)
 			switch {
 			case !found:
@@ -1064,6 +1065,8 @@ func cpu1(in Input, f *Finding) {
 		switch {
 		case in.Snap == nil && m == nil:
 			skip(f, "needs a cluster snapshot or CPU metrics")
+		case history && !matched:
+			gap(f, "no metric row matches these nodes")
 		case history:
 			gap(f, "the metrics hold no CPU history for these nodes")
 		default:

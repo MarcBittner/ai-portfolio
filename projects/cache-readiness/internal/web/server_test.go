@@ -64,7 +64,8 @@ func TestUpload(t *testing.T) {
 func TestGrafanaIsReadOnly(t *testing.T) {
 	h := server(t)
 	for req, want := range map[string]int{
-		"GET /grafana/d/cache": 200, "POST /grafana/api/ds/query": 200, "GET /grafana/login": 403, "POST /grafana/login": 403,
+		"GET /grafana/d/cache": 200, "GET /grafana/d/cache?editPanel=1": 302, "GET /grafana/metrics": 403,
+		"GET /grafana/api/datasources/proxy/uid/prometheus/api/v1/status/config": 403, "GET /grafana/api/datasources/uid/prometheus/resources/api/v1/status/flags": 403, "POST /grafana/api/ds/query": 200, "GET /grafana/login": 403, "POST /grafana/login": 403,
 		"POST /grafana/api/dashboards/db": 403, "GET /grafana/api/admin/settings": 403, "DELETE /grafana/api/dashboards/uid/cache": 405,
 	} {
 		method, path, _ := strings.Cut(req, " ")

@@ -43,7 +43,11 @@ func (s *Server) latestReview(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		out.By = me
-		s.keep(out)
+		if len(out.Notes) == 0 {
+			s.keep(out)
+		} else {
+			out.At = time.Now().UnixMilli()
+		}
 		last = out
 	}
 	shown := *last
