@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://listing-revenue-desk-demo.tanglement.dev
+Live: https://listing-revenue-desk.demo.tanglement.ai
 
 ![revenue by job screen](docs/screenshot.png)
 
