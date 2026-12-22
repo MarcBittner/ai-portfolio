@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coding task verifier bench</title>
+<style>
+  :root{--ink:#1c2430;--mute:#5d6a7c;--line:#dde2ea;--bg:#f5f7fa;--ok:#12723c;--no:#b3261e;--accent:#2450b2}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  header{padding:14px 22px;background:#fff;border-bottom:1px solid var(--line)}
+  h1{font-size:19px;margin:0} header p{margin:2px 0 0;color:var(--mute)}
+  main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;padding:18px 22px;max-width:1200px}
+  nav button{display:block;width:100%;text-align:left;margin-bottom:8px}
+  nav small{display:block;color:var(--mute)}
+  button{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+  button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+  section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  h2{font-size:17px;margin:0 0 6px} h3{font-size:14px;margin:0 0 8px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  #verdict{font-weight:600;padding:10px 12px;border-radius:7px;margin-bottom:10px;background:var(--bg)}
+  #verdict.ok{background:#e4f4ea;color:var(--ok)} #verdict.no{background:#fbe9e8;color:var(--no)}
+  table{width:100%;border-collapse:collapse} td,th{text-align:left;padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:500;font-size:13px}
+  .pass{color:var(--ok);font-weight:600} .fail{color:var(--no);font-weight:600}
+  .why{color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+  .link{border:0;padding:0;color:var(--accent);background:none;text-align:left}
+  pre,textarea{font:13px/1.45 ui-monospace,Menlo,monospace;background:#f8f9fc;border:1px solid var(--line);border-radius:7px;padding:10px;width:100%;overflow:auto;margin:0}
+  textarea{min-height:230px}
+  details summary{cursor:pointer;color:var(--mute)}
+  @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:12px}td,th{padding:6px 4px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Coding task verifier bench</h1>
+  <p>Is this coding task safe to train a model on? The verifier must accept every correct solution and reject every wrong one, the same way on every run.</p>
+</header>
+<main>
+  <nav id="tasks"></nav>
+  <div>
+    <section>
+      <h2 id="title">Loading</h2>
+      <div id="statement"></div>
+      <div class="bar" id="pinbar" hidden><label><input type="checkbox" id="pin"> Add the tie rule to the statement: <span id="pintext"></span></label></div>
+      <div class="bar">
+        <button id="examples">Audit example tests</button>
+        <button id="hardened" class="go">Audit hardened verifier</button>
+      </div>
+    </section>
+    <section>
+      <div id="verdict" role="status">No audit yet.</div>
+      <table><thead><tr><th>Candidate solution</th><th>Should be</th><th>Verifier said</th></tr></thead><tbody id="rows"></tbody></table>
+    </section>
+    <section>
+      <h3>Try your own solution: <code id="target"></code></h3>
+      <textarea id="source" spellcheck="false" aria-label="solution source"></textarea>
+      <div class="bar"><button id="run" class="go">Run hardened verifier</button><span id="mine" role="status"></span></div>
+    </section>
+    <section>
+      <h3>Reproducible environment</h3>
+      <div class="why" id="env"></div>
+      <div id="files"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+let tasks = [], current, ticket = 0;
+
+async function post(path, body) {
+  const res = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) throw new Error("request failed (" + res.status + ")");
+  return res.json();
+}
+
+function show(task) {
+  current = task;
+  [...$("tasks").children].forEach(b => b.setAttribute("aria-pressed", b.dataset.key === task.key));
+  $("title").textContent = task.title;
+  $("statement").textContent = task.statement;
+  $("pinbar").hidden = !task.pin;
+  $("pin").checked = false;
+  $("pintext").textContent = task.pin;
+  $("target").textContent = task.target + ".py";
+  $("mine").textContent = "";
+  const env = task.environment;
+  $("source").value = env.files[task.target + ".py"];
+  $("env").textContent = `Python ${env.python} · seed ${env.seed} · repository ${env.repo_digest} · rerun: ${env.command}`;
+  $("files").replaceChildren(...Object.entries(env.files).map(([name, text]) => {
+    const d = el("details"); d.append(el("summary", name), el("pre", text)); return d;
+  }));
+  audit("examples");
+}
+
+async function audit(level) {
+  const mine = ++ticket, verdict = $("verdict");
+  $("examples").setAttribute("aria-pressed", level === "examples");
+  $("hardened").setAttribute("aria-pressed", level === "hardened");
+  verdict.className = ""; verdict.textContent = "Running every candidate three times…";
+  $("rows").replaceChildren();
+  let report;
+  try { report = await post(`/api/tasks/${current.key}/audit`, {level, pinned: $("pin").checked}); }
+  catch (e) { if (mine === ticket) verdict.textContent = e.message; return; }
+  if (mine !== ticket) return;
+  const name = level === "hardened" ? "Hardened verifier" : "Example tests";
+  verdict.className = report.ready ? "ok" : "no";
+  verdict.textContent = report.ready
+    ? `Ready to submit. ${name}: every correct solution accepted, every wrong one rejected, same result on ${report.runs} runs.`
+    : `Do not submit. ${name}: ${report.problems.join(". ")}.`;
+  $("rows").replaceChildren(...report.rows.map(r => {
+    const tr = el("tr"), first = el("td"), open = el("button", r.label, "link");
+    open.title = "Load into the editor";
+    open.onclick = () => { $("source").value = r.source; $("mine").textContent = ""; $("source").scrollIntoView({block: "center"}); };
+    first.append(open);
+    const said = el("td");
+    said.append(el("span", r.passed ? "Accepted" : "Rejected", r.passed === r.valid ? "pass" : "fail"));
+    if (r.detail) said.append(el("div", r.detail, "why"));
+    tr.append(first, el("td", r.valid ? "Accepted" : "Rejected"), said);
+    return tr;
+  }));
+}
+
+$("examples").onclick = () => audit("examples");
+$("hardened").onclick = () => audit("hardened");
+$("pin").onchange = () => audit("hardened");
+$("run").onclick = async () => {
+  const out = $("mine"); out.className = ""; out.textContent = "Running…";
+  try {
+    const r = await post(`/api/tasks/${current.key}/verify`, {source: $("source").value, level: "hardened", pinned: $("pin").checked});
+    out.className = r.passed ? "pass" : "fail";
+    out.textContent = r.passed ? "Accepted by the hardened verifier." : "Rejected: " + r.detail;
+  } catch (e) { out.textContent = e.message; }
+};
+
+fetch("/api/tasks").then(r => r.json()).then(list => {
+  tasks = list;
+  $("tasks").replaceChildren(...tasks.map(t => {
+    const b = el("button", t.title); b.dataset.key = t.key; b.append(el("small", t.kind)); b.onclick = () => show(t); return b;
+  }));
+  show(tasks[0]);
+});
+</script>
+</body>
+</html>
