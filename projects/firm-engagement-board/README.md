@@ -1,4 +1,10 @@
-# Firm engagement board
+# firm-engagement-board
+
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+
+Live: https://firm-engagement-board.demo.tanglement.ai
+
+![engagement board screen](docs/screenshot.png)
 
 Practice management for an accounting firm. It answers three questions a firm owner asks every week: what is stuck waiting on a client, what will miss its date, and what work has not been billed.
 
