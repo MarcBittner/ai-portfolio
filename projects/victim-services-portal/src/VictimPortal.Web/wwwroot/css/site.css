@@ -1,0 +1,17 @@
+body { background: #f4f6f9; }
+.topbar { background: #16324f; color: #fff; }
+.brand { font-weight: 700; font-size: 1.15rem; }
+.navlink { color: #fff; }
+.panel { background: #fff; border: 1px solid #d5dbe3; border-radius: .5rem; padding: 1rem; height: 100%; min-width: 0; }
+#activity .panel { height: auto; }
+.panel h2 { font-size: 1rem; font-weight: 700; }
+.big { font-size: 1.6rem; font-weight: 700; margin-bottom: .25rem; }
+.custody.held { border-left: .5rem solid #1b6e3c; }
+.custody.out { border-left: .5rem solid #a4161a; background: #fff1f1; }
+.updates { list-style: none; padding: 0; margin: 0; }
+.updates li { padding: .4rem .6rem; border-left: .25rem solid #6b7a8f; margin-bottom: .35rem; background: #f4f6f9; }
+.updates li.urgent { border-color: #a4161a; background: #fff1f1; font-weight: 600; }
+.code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+.trace { font-size: .85rem; padding-left: 1.2rem; margin: 0; overflow-wrap: anywhere; }
+select, input, textarea { max-width: 100%; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible { outline: 3px solid #b35c00; outline-offset: 2px; }

@@ -1,0 +1,35 @@
+@{
+    var lang = (string?)ViewData["lang"] ?? "en";
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Words.Get("title", lang)</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="~/lib/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable btn btn-light" href="#main">@Words.Get("skip", lang)</a>
+    <header class="topbar">
+        <div class="container d-flex flex-wrap align-items-center gap-3 py-2">
+            <span class="brand">@Words.Get("title", lang)</span>
+            <nav aria-label="Main" class="d-flex gap-2 ms-auto">
+                <a class="navlink" asp-controller="Portal" asp-action="Index">@Words.Get("mycase", lang)</a>
+                <a class="navlink" asp-controller="Staff" asp-action="Index">@Words.Get("desk", lang)</a>
+            </nav>
+            <form asp-controller="Portal" asp-action="Reset" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-light">@Words.Get("reset", lang)</button>
+            </form>
+        </div>
+    </header>
+    <main id="main" class="container py-3">@RenderBody()</main>
+    <footer class="container pb-4 small text-secondary">
+        Demo with invented people and cases. The data layer is a stand-in for Microsoft Dataverse written for this demo.
+    </footer>
+    <script src="~/lib/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

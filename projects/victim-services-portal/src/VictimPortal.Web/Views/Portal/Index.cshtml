@@ -1,0 +1,92 @@
+@model CaseModel
+@{
+    ViewData["lang"] = Model.Language;
+    string T(string key) => Words.Get(key, Model.Language);
+}
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-sm-5 col-lg-3">
+        <label class="form-label mb-1" for="person">@T("signedin")</label>
+        <select class="form-select" id="person" name="person">
+            @foreach (var p in Model.People)
+            {
+                <option value="@p.Id" selected="@(p.Id == Model.Person.Id)">@p.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto"><button type="submit" class="btn btn-outline-primary">@T("switch")</button></div>
+    <div class="col-auto ms-sm-auto" role="group" aria-label="@T("language")">
+        <a class="btn btn-sm @(Model.Language == "en" ? "btn-primary" : "btn-outline-primary")" lang="en" hreflang="en" asp-route-person="@Model.Person.Id" asp-route-lang="en">English</a>
+        <a class="btn btn-sm @(Model.Language == "es" ? "btn-primary" : "btn-outline-primary")" lang="es" hreflang="es" asp-route-person="@Model.Person.Id" asp-route-lang="es">Español</a>
+    </div>
+</form>
+
+<h1 class="h4">@T("case") @Model.Case.Text("name")</h1>
+<div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+        <section class="panel custody @(Model.Offender.Text("custodystatus") == "In custody" ? "held" : "out")" aria-labelledby="custody-h">
+            <h2 id="custody-h">@T("custody")</h2>
+            <p class="big">@T(Model.Offender.Text("custodystatus"))</p>
+            <p class="mb-0">@Model.Offender.Text("name") · @Model.Offender.Text("number")</p>
+        </section>
+    </div>
+    <div class="col-12 col-md-4">
+        <section class="panel" aria-labelledby="hearing-h">
+            <h2 id="hearing-h">@T("hearing")</h2>
+            <p class="big">@Model.Case.Text("hearingdate")</p>
+            <p class="mb-0">@T("advocate"): @Model.Case.Text("advocate")</p>
+        </section>
+    </div>
+    <div class="col-12 col-md-4">
+        <section class="panel" aria-labelledby="status-h">
+            <h2 id="status-h">@T("status")</h2>
+            <p class="big">@T(Model.Case.Text("status"))</p>
+            <p class="mb-0">@T("offense"): <span lang="en">@Model.Case.Text("offense")</span></p>
+        </section>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <section class="panel" aria-labelledby="form-h">
+            @{ var type = ContentTypes.Claim; }
+            <h2 id="form-h">@type.Title.In(Model.Language)</h2>
+            <form id="claim-form" asp-action="Claim" method="post" novalidate>
+                <input type="hidden" name="person" value="@Model.Person.Id" />
+                <input type="hidden" name="lang" value="@Model.Language" />
+                @foreach (var field in type.Fields)
+                {
+                    var help = field.Help is null ? null : field.Name + "-help";
+                    <div class="mb-2">
+                        <label class="form-label mb-1" for="@field.Name">@field.Label.In(Model.Language)</label>
+                        @if (field.Type == "choice")
+                        {
+                            <select class="form-select" id="@field.Name" name="@field.Name" required>
+                                <option value="">@T("choose")</option>
+                                @foreach (var o in field.Options)
+                                {
+                                    <option value="@o.Value">@o.Label.In(Model.Language)</option>
+                                }
+                            </select>
+                        }
+                        else if (field.Type == "date")
+                        {
+                            <input class="form-control" type="date" id="@field.Name" name="@field.Name" value="@Model.Today.ToString("yyyy-MM-dd")" max="@Model.Today.ToString("yyyy-MM-dd")" aria-describedby="@help" required />
+                        }
+                        else
+                        {
+                            <input class="form-control" type="text" inputmode="decimal" id="@field.Name" name="@field.Name" aria-describedby="@help" required />
+                        }
+                        @if (field.Help is not null)
+                        {
+                            <div class="form-text" id="@help">@field.Help.In(Model.Language)</div>
+                        }
+                    </div>
+                }
+                <button type="submit" class="btn btn-primary">@T("submit")</button>
+            </form>
+        </section>
+    </div>
+    <div class="col-12 col-lg-8" id="activity" aria-live="polite">
+        <partial name="_Activity" model="Model" />
+    </div>
+</div>

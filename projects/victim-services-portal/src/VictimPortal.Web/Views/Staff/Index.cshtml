@@ -1,0 +1,101 @@
+@model DeskModel
+<h1 class="h4">Advocate desk</h1>
+@if (Model.FeedResult is not null)
+{
+    <div class="alert alert-info" role="status">@Model.FeedResult</div>
+}
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <section class="panel" aria-labelledby="queue-h">
+            <h2 id="queue-h">Compensation claims</h2>
+            <div class="table-responsive" tabindex="0" role="region" aria-labelledby="queue-h">
+                <table class="table table-sm align-middle mb-0">
+                    <thead><tr><th scope="col">Claim</th><th scope="col">Person</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Claims)
+                        {
+                            <tr>
+                                <th scope="row" class="text-nowrap">@c.Text("name")</th>
+                                <td>@Model.Names[c.Ref("contactid")]</td>
+                                <td>$@c.Text("amount")</td>
+                                <td class="text-nowrap">@c.Text("status")</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        @foreach (var next in ClaimWorkflowPlugin.Next.GetValueOrDefault(c.Text("status"), []))
+                                        {
+                                            <form asp-action="Advance" method="post">
+                                                <input type="hidden" name="id" value="@c.Id" />
+                                                <input type="hidden" name="to" value="@next" />
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" aria-label="Move @c.Text("name") to @next">@next</button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        <section class="panel" aria-labelledby="feed-h">
+            <h2 id="feed-h">Custody feed from the jail system</h2>
+            <ul class="small mb-2">
+                @foreach (var o in Model.Offenders)
+                {
+                    <li>@o.Text("number") @o.Text("name"): <strong>@o.Text("custodystatus")</strong></li>
+                }
+            </ul>
+            <form asp-action="Feed" method="post">
+                <label class="form-label" for="xml">XML message</label>
+                <textarea class="form-control code" id="xml" name="xml" rows="5" maxlength="4000" spellcheck="false">@Model.FeedXml</textarea>
+                <button type="submit" class="btn btn-primary mt-2">Send custody update</button>
+            </form>
+        </section>
+    </div>
+    <div class="col-12 col-lg-7">
+        <section class="panel" aria-labelledby="query-h">
+            <h2 id="query-h">Query records with FetchXML</h2>
+            <form asp-action="Query" method="post">
+                <label class="form-label" for="fetch">FetchXML</label>
+                <textarea class="form-control code" id="fetch" name="fetch" rows="11" maxlength="4000" spellcheck="false">@Model.Query</textarea>
+                <button type="submit" class="btn btn-primary mt-2">Run query</button>
+            </form>
+            @if (Model.QueryError is not null)
+            {
+                <div class="alert alert-danger mt-2 mb-0" role="alert">@Model.QueryError</div>
+            }
+            @if (Model.Rows is not null)
+            {
+                <p class="mt-2 mb-1" role="status">@Model.Rows.Count records</p>
+                <div class="table-responsive" tabindex="0" role="region" aria-label="Query results">
+                    <table class="table table-sm mb-0">
+                        <thead><tr>@foreach (var col in Model.Columns) { <th scope="col">@col</th> }</tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>@foreach (var col in Model.Columns) { <td class="text-nowrap">@row.Text(col)</td> }</tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-12 col-lg-5">
+        <section class="panel" aria-labelledby="trace-h">
+            <h2 id="trace-h">Plugin trace, newest first</h2>
+            @if (Model.Trace.Count == 0)
+            {
+                <p class="mb-0">Nothing has run yet. File a claim or send a custody update.</p>
+            }
+            <ol class="trace">
+                @foreach (var line in Model.Trace)
+                {
+                    <li><span>@line.Step</span> <strong>@line.Result</strong></li>
+                }
+            </ol>
+        </section>
+    </div>
+</div>

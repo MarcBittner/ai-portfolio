@@ -1,0 +1,54 @@
+@model CaseModel
+@{
+    string T(string key) => Words.Get(key, Model.Language);
+}
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+@if (Model.Sent is not null)
+{
+    <div class="alert alert-success" role="status">@Model.Sent</div>
+}
+<section class="panel mb-3" aria-labelledby="claims-h">
+    <h2 id="claims-h">@T("claims")</h2>
+    @if (Model.Claims.Count == 0)
+    {
+        <p class="mb-0">@T("noclaims")</p>
+    }
+    else
+    {
+        <div class="table-responsive" tabindex="0" role="region" aria-labelledby="claims-h">
+            <table class="table table-sm mb-0">
+                <thead><tr><th scope="col">@T("claim")</th><th scope="col">@T("expense")</th><th scope="col">@T("amount")</th><th scope="col">@T("status")</th></tr></thead>
+                <tbody>
+                    @foreach (var c in Model.Claims)
+                    {
+                        <tr>
+                            <th scope="row" class="text-nowrap">@c.Text("name")</th>
+                            <td>@(ContentTypes.Claim.Field("expensetype").Options.First(o => o.Value == c.Text("expensetype")).Label.In(Model.Language))</td>
+                            <td>$@c.Text("amount")</td>
+                            <td><span class="badge text-bg-secondary">@T(c.Text("status"))</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="panel" aria-labelledby="updates-h">
+    <h2 id="updates-h">@T("updates")</h2>
+    @if (Model.Updates.Count == 0)
+    {
+        <p class="mb-0">@T("noupdates")</p>
+    }
+    else
+    {
+        <ul class="updates">
+            @foreach (var u in Model.Updates)
+            {
+                <li class="@(u.Text("template").StartsWith("custody-") ? "urgent" : "")">@string.Format(T("n-" + u.Text("template")), u.Text("subject"))</li>
+            }
+        </ul>
+    }
+</section>
