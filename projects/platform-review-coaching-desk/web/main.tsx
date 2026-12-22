@@ -78,30 +78,30 @@ function App() {
 
       <section>
         <h2>3. Platform health and next quarter</h2>
-        <table><thead><tr><th>Signal</th><th>Now</th><th>Target</th></tr></thead><tbody>
+        <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><thead><tr><th>Signal</th><th>Now</th><th>Target</th></tr></thead><tbody>
           {overview.signals.map((s: any) => {
             const met = s.higherIsBetter ? s.now >= s.target : s.now <= s.target;
             return <tr key={s.name}><td>{s.name}</td><td className={met ? "ok" : "bad"}>{s.now}</td><td>{s.target}</td></tr>;
           })}
-        </tbody></table>
+        </tbody></table></div>
         <h2 style={{ marginTop: 16 }}>Roadmap, ranked by (3 × incidents + review findings) ÷ weeks</h2>
-        <table><thead><tr><th>Initiative</th><th>Incidents</th><th>Findings</th><th>Weeks</th><th>Score</th></tr></thead><tbody>
+        <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><thead><tr><th>Initiative</th><th>Incidents</th><th>Findings</th><th>Weeks</th><th>Score</th></tr></thead><tbody>
           {overview.roadmap.map((r: any) => <tr key={r.name}><td>{r.name}</td><td>{r.incidents}</td><td>{r.findings}</td><td>{r.weeks}</td><td>{r.score}</td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
       </section>
 
       <section>
         <h2>4. Team growth</h2>
-        <table><thead><tr><th>Engineer</th><th>Goal</th><th>Recurring themes in their changes</th></tr></thead><tbody>
+        <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><thead><tr><th>Engineer</th><th>Goal</th><th>Recurring themes in their changes</th></tr></thead><tbody>
           {overview.team.map((p: any) => <tr key={p.name}><td>{p.name}<br /><small>{p.level}</small></td><td>{p.goal}</td><td>{p.themes.map(([t, n]: [string, number]) => `${t} (${n})`).join(", ") || "none"}</td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
       </section>
 
       <section>
         <h2>5. The written standard</h2>
-        <table><thead><tr><th>Rule</th><th>Requirement</th><th>Level</th><th>Waiver</th></tr></thead><tbody>
+        <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><thead><tr><th>Rule</th><th>Requirement</th><th>Level</th><th>Waiver</th></tr></thead><tbody>
           {overview.standard.map((r: any) => <tr key={r.id}><td>{r.id}</td><td>{r.title}. {r.fix}</td><td className={r.severity}>{r.severity}</td><td>{r.waivable ? "dated, owned" : "never"}</td></tr>)}
-        </tbody></table>
+        </tbody></table></div>
       </section>
     </main>
   );
