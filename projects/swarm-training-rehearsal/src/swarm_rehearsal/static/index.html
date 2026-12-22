@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm training rehearsal</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6b7a;--line:#d9e0e7;--bad:#b3261e;--good:#146c43;--bg:#f5f7f9}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 8px}
+p{margin:.4em 0}.mute{color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mute);max-width:100%}
+input,select{max-width:100%;width:112px;padding:5px;font:inherit}
+input[type=checkbox]{width:auto}label.check{flex-direction:row;gap:6px;align-items:center}
+button{font:inherit;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:#fff;cursor:pointer}
+button.main,button.on{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.two .card{margin:0}
+.big{font-size:1.7rem;font-weight:650}.bad{color:var(--bad)}.good{color:var(--good)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:4px 10px 4px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+pre{overflow-x:auto;background:#0f1720;color:#dce5ee;padding:10px;border-radius:6px;font-size:.8rem}
+svg{width:100%;height:auto;display:block}ul{padding-left:18px;margin:.4em 0;max-height:220px;overflow:auto}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Will this training run survive the open internet?</h1>
+<p>Rehearse a decentralized training run on cloud and consumer nodes with slow uplinks, packet loss and churn, before you spend GPU hours. Nodes, networks and training data are invented.</p>
+<p><button id="t-run" class="on">Rehearsal</button> <button id="t-fleet">Fleet as code</button> <button id="t-net">Network shaping</button></p>
+
+<section class="card">
+<div class="row" id="inputs">
+<label>AWS nodes<input id="aws" type="number" value="3" min="0" max="10"></label>
+<label>GCP nodes<input id="gcp" type="number" value="3" min="0" max="10"></label>
+<label>Azure nodes<input id="azure" type="number" value="2" min="0" max="10"></label>
+<label>Consumer nodes<input id="consumer" type="number" value="24" min="1" max="80"></label>
+<label>Home uplink Mbps<input id="uplink_mbps" type="number" value="25" min="2" max="500"></label>
+<label>Latency ms<input id="latency_ms" type="number" value="90" min="1" max="500"></label>
+<label>Packet loss %<input id="loss_pct" type="number" value="1" min="0" max="8" step="0.5"></label>
+<label>Leaves per node per hour<input id="churn_per_hour" type="number" value="2" min="0" max="12" step="0.5"></label>
+<label>Checkpoint every N rounds<input id="checkpoint_every" type="number" value="5" min="1" max="20"></label>
+<label>Quorum %<input id="quorum_pct" type="number" value="75" min="50" max="100"></label>
+<label class="check"><input id="crash_coordinator" type="checkbox" checked>Crash the coordinator</label>
+<label class="check"><input id="corrupt_newest" type="checkbox">Corrupt the newest checkpoint</label>
+<button class="main" id="go">Run rehearsal</button>
+</div>
+<p class="mute" id="status"></p>
+</section>
+
+<div id="p-run">
+<div class="two" id="cards"></div>
+<div class="card"><h2>Training loss against simulated hours</h2><svg id="chart" viewBox="0 0 600 220"></svg>
+<p class="mute">Red: wait for every node. Green: quorum with a deadline. A saw tooth is a restore from a checkpoint.</p></div>
+<div class="card"><h2>What happened</h2><p><button id="ev-quorum" class="on">Quorum</button> <button id="ev-wait_for_all">Wait for every node</button></p><ul id="events"></ul></div>
+<div class="card"><h2>Node health (quorum run)</h2><div class="scroll"><table id="nodes"></table></div></div>
+</div>
+
+<div id="p-fleet" hidden>
+<div class="card"><h2>Provision the cloud nodes</h2>
+<p class="mute">Uses the AWS, GCP and Azure counts above. Provisioning is simulated; the Terraform file is real. Visitors share this state.</p>
+<p id="state"></p>
+<p><button id="plan">Plan</button> <button id="apply">Apply</button> <button id="other">A second operator applies the same plan</button> <button id="reset">Reset state</button></p>
+<p id="planout"></p><ul id="notes"></ul></div>
+<div class="card"><h2>main.tf.json</h2><p><button id="tf">Show Terraform</button> <a id="dl" hidden download="main.tf.json">Download</a></p><pre id="tfout" hidden></pre></div>
+</div>
+
+<div id="p-net" hidden><div class="card"><h2>Reproduce these links on real hosts</h2>
+<p class="mute">Linux tc rules for each node class, from the numbers above. They shape outgoing traffic.</p>
+<p><button id="shape">Generate commands</button></p><div id="tc"></div></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const IDS=['aws','gcp','azure','consumer','uplink_mbps','latency_ms','loss_pct','churn_per_hour','checkpoint_every','quorum_pct'];
+function scenario(){const o={};IDS.forEach(i=>o[i]=Number($(i).value));o.crash_coordinator=$('crash_coordinator').checked;o.corrupt_newest=$('corrupt_newest').checked;return o}
+const fleetWanted=()=>({aws:Number($('aws').value),gcp:Number($('gcp').value),azure:Number($('azure').value)});
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:j.detail.map(d=>d.loc.at(-1)+': '+d.msg).join('; '));
+  return j;
+}
+const guard=fn=>async()=>{$('status').textContent='';try{await fn()}catch(e){$('status').textContent=e.message;$('status').className='bad'}};
+let last=null,which='quorum';
+const NAMES={wait_for_all:'Wait for every node',quorum:'Quorum with a deadline'};
+function card(r){
+  const ok=r.finished;
+  return `<div class="card" id="card-${r.policy}"><h2>${NAMES[r.policy]}</h2>
+  <div class="big ${ok?'good':'bad'}">${ok?'Finished in '+r.hours+' h':'Did not finish: round '+r.rounds_done}</div>
+  <table><tr><td>Rounds thrown away</td><td>${r.restarts}</td></tr>
+  <tr><td>Data sent for nothing</td><td>${r.wasted_gb} GB</td></tr>
+  <tr><td>Chunk retries</td><td>${r.retries}</td></tr>
+  <tr><td>Late updates dropped</td><td>${r.late_updates}</td></tr>
+  <tr><td>Rounds redone after crash</td><td>${r.rounds_redone}</td></tr>
+  <tr><td>Accuracy on the toy task</td><td>${r.accuracy}%</td></tr></table></div>`;
+}
+function chart(res){
+  const runs=Object.values(res),tmax=Math.max(1,...runs.flatMap(r=>r.curve.map(c=>c[0]))),lmax=Math.max(1.1,...runs.flatMap(r=>r.curve.map(c=>c[1])));
+  const x=t=>40+t/tmax*550,y=l=>195-l/lmax*185;
+  $('chart').innerHTML=`<path d="M40 10V195H590" fill="none" stroke="#999"/><text x="2" y="16" font-size="11">${lmax.toFixed(1)}</text><text x="20" y="198" font-size="11">0</text><text x="540" y="212" font-size="11">${(tmax/3600).toFixed(1)} h</text>`+
+  runs.map(r=>`<polyline fill="none" stroke-width="2" stroke="${r.policy==='quorum'?'#146c43':'#b3261e'}" points="${r.curve.map(c=>x(c[0]).toFixed(1)+','+y(c[1]).toFixed(1)).join(' ')}"/>`).join('');
+}
+function events(){
+  if(!last)return;
+  ['quorum','wait_for_all'].forEach(p=>$('ev-'+p).className=p===which?'on':'');
+  const ev=last[which].events;
+  $('events').innerHTML=ev.length?ev.map(e=>`<li>${(e.t/3600).toFixed(2)} h: ${esc(e.text)}</li>`).join(''):'<li>Nothing went wrong.</li>';
+}
+function nodes(r){
+  $('nodes').innerHTML='<tr><th>Node</th><th>Uplink Mbps</th><th>After loss</th><th>Latency ms</th><th>Updates used</th><th>Failures</th><th>Times away</th></tr>'+
+  r.nodes.map(n=>`<tr><td>${esc(n.name)}</td><td>${n.up_mbps}</td><td>${n.effective_up_mbps}</td><td>${n.latency_ms}</td><td>${n.contributed}</td><td>${n.failures}</td><td>${n.outages.length}</td></tr>`).join('');
+}
+$('go').onclick=guard(async()=>{
+  $('go').disabled=true;$('status').className='mute';$('status').textContent='Rehearsing both policies on the same churn...';
+  try{
+    last=(await api('/api/rehearse',scenario())).results;
+    $('cards').innerHTML=card(last.wait_for_all)+card(last.quorum);chart(last);events();nodes(last.quorum);$('status').textContent='Done. Same seed, same departures, two policies.';
+  }catch(e){$('status').textContent=e.message;$('status').className='bad'}
+  finally{$('go').disabled=false}
+});
+['quorum','wait_for_all'].forEach(p=>$('ev-'+p).onclick=()=>{which=p;events()});
+['run','fleet','net'].forEach(t=>$('t-'+t).onclick=()=>['run','fleet','net'].forEach(o=>{$('p-'+o).hidden=o!==t;$('t-'+o).className=o===t?'on':''}));
+let plan=null;
+const showState=s=>$('state').textContent=`State serial ${s.serial}: AWS ${s.nodes.aws}, GCP ${s.nodes.gcp}, Azure ${s.nodes.azure} nodes.`;
+const changes=o=>Object.entries(o).map(([c,n])=>n+' '+({aws:'AWS',gcp:'GCP',azure:'Azure'})[c]).join(', ')||'nothing';
+$('plan').onclick=guard(async()=>{plan=await api('/api/fleet/plan',fleetWanted());$('planout').textContent=`Plan against serial ${plan.base_serial}: create ${changes(plan.create)}; destroy ${changes(plan.destroy)}.`;$('planout').className='';$('notes').innerHTML=''});
+async function apply(who){
+  if(!plan){$('planout').textContent='Press Plan first.';return}
+  try{const r=await api('/api/fleet/apply',plan);showState(r.state);$('planout').className='good';$('planout').textContent=`${who} applied the plan in ${Math.round(r.seconds/6)/10} simulated minutes.`;$('notes').innerHTML=r.notes.map(n=>`<li>${esc(n)}</li>`).join('')}
+  catch(e){$('planout').className='bad';$('planout').textContent=e.message;showState(await api('/api/fleet'))}
+}
+$('apply').onclick=guard(()=>apply('You'));
+$('other').onclick=guard(()=>apply('The second operator'));
+$('reset').onclick=guard(async()=>{showState(await api('/api/fleet/reset',{}));plan=null;$('planout').textContent='';$('notes').innerHTML=''});
+$('tf').onclick=guard(async()=>{const text=JSON.stringify(await api('/api/fleet/terraform',fleetWanted()),null,2);$('tfout').textContent=text;$('tfout').hidden=false;$('dl').href='data:application/json,'+encodeURIComponent(text);$('dl').hidden=false});
+$('shape').onclick=guard(async()=>{const r=await api('/api/shaping',scenario());$('tc').innerHTML=Object.entries(r).map(([k,v])=>`<h2>${k}: ${v.effective_up_mbps} Mbps usable uplink</h2><pre>${esc(v.commands)}</pre>`).join('')});
+api('/api/fleet').then(showState);
+$('go').click();
+</script>
+</body>
+</html>
