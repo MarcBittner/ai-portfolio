@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drone-software-release-desk
+spec:
+  # State is held in memory, so more than one replica would disagree.
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: drone-software-release-desk }
+  template:
+    metadata:
+      labels: { app: drone-software-release-desk }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1001 }
+      containers:
+        - name: api
+          image: drone-software-release-desk:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8080 }]
+          startupProbe: { httpGet: { path: /health, port: 8080 }, failureThreshold: 60, periodSeconds: 3 }
+          readinessProbe: { httpGet: { path: /health, port: 8080 } }
+          livenessProbe: { httpGet: { path: /health, port: 8080 }, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 384Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: drone-software-release-desk
+spec:
+  selector: { app: drone-software-release-desk }
+  ports: [{ port: 80, targetPort: 8080 }]
