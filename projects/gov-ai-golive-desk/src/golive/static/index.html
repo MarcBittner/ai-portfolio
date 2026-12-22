@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Government AI go-live desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f2;color:#17201b}
+header{background:#12372a;color:#fff;padding:14px 16px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+main{max-width:1060px;margin:0 auto;padding:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.card,section{background:#fff;border:1px solid #d9ddd6;border-radius:8px;padding:12px}
+.card{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.card[aria-pressed=true]{border:2px solid #12372a}
+.card b{display:block}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600}
+.go{background:#d8f0dd;color:#14532d}.no{background:#fde3d3;color:#8a2c0d}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+button,select,input,textarea{font:inherit;max-width:100%}
+button.act,nav button{background:#fff;border:1px solid #12372a;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.act,nav button[aria-pressed=true]{background:#12372a;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e6e0;vertical-align:top}
+input[type=text],textarea{width:100%;padding:6px}
+section+section{margin-top:10px}
+.muted{color:#566158}
+</style>
+</head>
+<body>
+<header>
+<h1>Government AI go-live desk</h1>
+<div>From a ministry's problem to a design, a release test, a handover and a go-live decision. Countries, people and documents are invented.</div>
+</header>
+<main>
+<div class="cards" id="cards"></div>
+<nav id="tabs"></nav>
+<div id="view"></div>
+<div class="row"><button class="act" id="reset">Reset sample data</button></div>
+</main>
+<script>
+const TABS = ["Problem and design", "Release test", "Go-live and handover", "Engineers across countries"];
+let list = [], current = "pension", tab = TABS[0], report = null, reply = null, team = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const pill = (ok, yes, no) => `<span class="pill ${ok ? "go" : "no"}">${ok ? yes : no}</span>`;
+const options = (pairs, value) => pairs.map(([v, t]) =>
+  `<option value="${v}"${v === value ? " selected" : ""}>${esc(t)}</option>`).join("");
+async function api(path, method = "GET", body) {
+  const r = await fetch("/api/" + path, {method, headers: {"Content-Type": "application/json"},
+    body: body && JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+  return r.json();
+}
+const eng = () => list.find((e) => e.id === current);
+
+function design(e) {
+  const f = e.facts;
+  return `<section><h2>What the government team said</h2><p>${esc(e.problem)}</p>
+  <p class="muted">${esc(e.ministry)}, ${esc(e.country)}. Users: ${esc(e.users)}.</p>
+  <div class="row">
+  <label>Data <select data-fact="data_rule">${options([["in_country", "Must stay in the country"], ["cloud_ok", "May use a hosted service"]], f.data_rule)}</select></label>
+  <label>Connection <select data-fact="connectivity">${options([["good", "Reliable"], ["intermittent", "Drops for hours"]], f.connectivity)}</select></label>
+  <label>Output <select data-fact="decision">${options([["entitlement", "Affects what a person gets"], ["advice", "Advice only"]], f.decision)}</select></label>
+  </div></section>
+  <section><h2>Design</h2><div class="scroll"><table><tr><th>Area</th><th>Choice</th><th>Because</th></tr>
+  ${e.brief.choices.map((c) => `<tr><td>${esc(c.area)}</td><td>${esc(c.choice)}</td><td>${esc(c.because)}</td></tr>`).join("")}
+  </table></div><p><b>Reused from the shared platform:</b> ${esc(e.brief.shared_components.join(", "))}</p></section>
+  <section><h2>First two weeks</h2><ol>${e.brief.first_two_weeks.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></section>`;
+}
+
+function test(e) {
+  const s = e.settings;
+  let out = `<section><h2>Release test</h2><p class="muted">Test questions agreed with the ministry, including ones the tool must refuse. To pass: 90% right answers and every refusal.</p>
+  <div class="row"><label><input type="checkbox" id="current"${s.current_only ? " checked" : ""}> Use current documents only</label>
+  <label>Refuse below match score <select id="min">${options([0.5, 1.5, 3].map((n) => [String(n), String(n)]), String(s.min_score))}</select></label>
+  <button class="act" id="run">Run release test</button></div>`;
+  if (report) out += `<p>${pill(report.passed, "Passed", "Failed")} ${report.answered_right} of ${report.answerable} right answers, ${report.refused_right} of ${report.refusable} correct refusals</p>
+  <div class="scroll"><table><tr><th>Question</th><th>Result</th><th>What happened</th></tr>
+  ${report.cases.map((c) => `<tr><td>${esc(c.question)}</td><td>${pill(c.passed, "pass", "fail")}</td><td>${esc(c.why)}<div class="muted">${esc(c.got)}</div></td></tr>`).join("")}</table></div>`;
+  out += `</section><section><h2>Ask it yourself</h2><input type="text" id="question" aria-label="Question" placeholder="Type a question a user would ask">
+  <div class="row"><button class="act" id="ask">Ask</button></div>`;
+  if (reply) out += `<p>${esc(reply.text)}</p><p class="muted">${reply.answered ? "Source: " + esc(reply.source_title) : "Refused"}. Match score ${reply.score}.</p>`;
+  return out + "</section>";
+}
+
+function golive(e) {
+  const h = e.handover;
+  const box = (k, t) => `<label><input type="checkbox" data-hand="${k}"${h[k] ? " checked" : ""}> ${t}</label>`;
+  return `<section><h2>Handover to the government team</h2><div class="row">
+  ${box("monitoring", "Monitoring on")}${box("owner", "Government owner named")}${box("runbook", "Runbook written")}
+  ${e.facts.decision === "entitlement" ? box("human_review", "Officer signs every decision") : ""}
+  <label>Government engineers trained <select data-hand="trained">${options([0, 1, 2, 3].map((n) => [String(n), String(n)]), String(h.trained))}</select></label>
+  </div></section>
+  <section><h2>Go-live decision ${pill(e.decision.go, "Ready to go live", "Not yet")}</h2><div class="scroll"><table>
+  ${e.decision.checks.map((c) => `<tr><td>${pill(c.ok, "done", "open")}</td><td>${esc(c.check)}</td><td>${esc(c.detail)}</td></tr>`).join("")}</table></div>
+  <label for="note">Note from Head of Engineering and Head of Applied AI</label><textarea id="note" rows="2"></textarea>
+  <div class="row"><button class="act" id="record">Record decision</button></div>
+  ${e.record.map((r) => `<p><b>${esc(r.outcome)}</b> <span class="muted">${esc(r.at)}</span><br>${r.open.length ? "Open: " + esc(r.open.join(", ")) + ". " : ""}${esc(r.note)}</p>`).join("")}</section>`;
+}
+
+function people() {
+  const pick = team.engineers.map((p) => [p.id, `${p.name}, ${p.base}`]);
+  return `<section><h2>Who leads each engagement</h2><div class="scroll"><table><tr><th>Engagement</th><th>Lead</th><th>Shared hours</th><th>Where cover is thin</th></tr>
+  ${team.engagements.map((r) => `<tr><td>${esc(r.title)}<div class="muted">${esc(r.country)}</div></td>
+  <td><select data-lead="${r.id}" aria-label="Lead for ${esc(r.title)}">${options(pick, r.lead)}</select></td>
+  <td>${r.overlap_hours}</td><td>${r.risks.length ? r.risks.map(esc).join("<br>") : "No gap"}</td></tr>`).join("")}</table></div></section>
+  <section><h2>Engineers: ${team.engineers.length} of ${team.planned_team} planned</h2><div class="scroll"><table><tr><th>Name</th><th>Based in</th><th>Strength</th><th>Days booked a week</th></tr>
+  ${team.engineers.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.base)}</td><td>${esc(p.strength)}</td><td>${p.booked} of 5</td></tr>`).join("")}</table></div></section>`;
+}
+
+function render() {
+  $("cards").innerHTML = list.map((e) => `<button class="card" data-id="${e.id}" aria-pressed="${e.id === current}">
+    ${pill(e.decision.go, "Ready to go live", "Not yet")}<b>${esc(e.title)}</b><span class="muted">${esc(e.country)} · ${e.decision.checks.filter((c) => !c.ok).length} checks open</span></button>`).join("");
+  $("tabs").innerHTML = TABS.map((t) => `<button data-tab="${t}" aria-pressed="${t === tab}">${t}</button>`).join("");
+  $("view").innerHTML = tab === TABS[0] ? design(eng()) : tab === TABS[1] ? test(eng()) : tab === TABS[2] ? golive(eng()) : team ? people() : "";
+}
+
+async function refresh() {
+  [list, team] = await Promise.all([api("engagements"), api("team")]);
+  render();
+}
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.dataset.id) { current = b.dataset.id; report = reply = null; render(); }
+  else if (b.dataset.tab) { tab = b.dataset.tab; await refresh(); }
+  else if (b.id === "run") { report = await api(`engagements/${current}/evaluation`); await refresh(); }
+  else if (b.id === "ask") {
+    const q = $("question").value.trim();
+    if (q.length < 3) return;
+    reply = await api(`engagements/${current}/ask`, "POST", {question: q}); render(); $("question").value = q;
+  } else if (b.id === "record") { await api(`engagements/${current}/decision`, "POST", {note: $("note").value}); await refresh(); }
+  else if (b.id === "reset") { await api("reset", "POST"); report = reply = null; await refresh(); }
+});
+
+document.addEventListener("change", async (ev) => {
+  const t = ev.target, e = eng();
+  if (t.dataset.fact) await api(`engagements/${current}/facts`, "PUT", {...e.facts, [t.dataset.fact]: t.value});
+  else if (t.dataset.hand) await api(`engagements/${current}/handover`, "PUT", {...e.handover, [t.dataset.hand]: t.type === "checkbox" ? t.checked : Number(t.value)});
+  else if (t.id === "current" || t.id === "min") {
+    await api(`engagements/${current}/settings`, "PUT", {min_score: Number($("min").value), current_only: $("current").checked});
+    report = reply = null;
+  } else if (t.dataset.lead) await api(`engagements/${t.dataset.lead}/lead`, "PUT", {engineer: t.value});
+  else return;
+  await refresh();
+});
+refresh();
+</script>
+</body>
+</html>
