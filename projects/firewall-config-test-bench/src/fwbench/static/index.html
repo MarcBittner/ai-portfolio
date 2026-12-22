@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firewall config test bench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2128}
+header{background:#14233b;color:#fff;padding:14px 20px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c4cde0}
+main{max-width:1240px;margin:0 auto;padding:14px;display:grid;gap:14px}
+section{background:#fff;border:1px solid #d8dce3;border-radius:8px;padding:14px;min-width:0}
+h2{margin:0 0 8px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e4e7ec;padding:6px 8px;text-align:left;vertical-align:top}
+th{font-size:12px;color:#5a6372}
+button{font:inherit;border:1px solid #b9c0cc;background:#fff;border-radius:6px;padding:5px 12px;cursor:pointer}
+button.primary{background:#1f5fd0;border-color:#1f5fd0;color:#fff}
+.cell{min-width:92px;font-weight:600;font-size:12px}
+.pass{background:#e4f4e8;border-color:#9fd1ac;color:#16642c}
+.fail{background:#fdE5e5;border-color:#e8a2a2;color:#a31515}
+.check{background:#fff2d6;border-color:#e6c374;color:#7a5300}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tabs button[aria-pressed=true]{background:#14233b;color:#fff;border-color:#14233b}
+textarea,input,select{font:13px ui-monospace,monospace;max-width:100%;border:1px solid #b9c0cc;border-radius:6px;padding:6px}
+textarea{width:100%;height:280px;white-space:pre;overflow:auto}
+.two{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.finding{border-left:3px solid #c77700;background:#fff8e8;padding:8px 10px;margin:8px 0;overflow-wrap:anywhere}
+.muted{color:#5a6372}
+tr.hit{background:#fff2d6}
+.grow{flex:1 1 320px;min-width:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Firewall config test bench</h1>
+<p>Read Cisco ASA, Juniper SRX, Palo Alto and Check Point rules into one model, send the same test packets through each, and see which device would not do what the policy says.</p>
+</header>
+<main>
+<section>
+<h2>Test cases: intended policy against each lab device</h2>
+<div id="summary" class="muted">Running…</div>
+<div class="scroll"><table id="matrix"></table></div>
+<p class="muted">PASS: the device does what is intended. FAIL: it does the opposite. CHECK: a rule the reader cannot fully evaluate could change the answer. Press a result to trace that packet.</p>
+</section>
+<section id="trace">
+<h2>Trace a packet</h2>
+<div class="row">
+<input id="capture" class="grow" aria-label="Packet capture line" placeholder="Paste a tcpdump -nn line, or fill in the fields below">
+</div>
+<div class="row">
+<label>Source <input id="src" size="14" value="10.20.4.15"></label>
+<label>Destination <input id="dst" size="14" value="10.50.1.10"></label>
+<label>Protocol <select id="proto"><option>tcp</option><option>udp</option><option>icmp</option></select></label>
+<label>Port <input id="port" type="number" min="0" max="65535" value="443" style="width:90px"></label>
+<button class="primary" id="go">Trace packet</button>
+<button id="sample">Use sample capture</button>
+</div>
+<div id="traced"></div>
+</section>
+<section id="device">
+<h2>Lab device</h2>
+<div class="tabs" id="tabs"></div>
+<div class="two">
+<div>
+<textarea id="config" spellcheck="false" wrap="off" aria-label="Device configuration"></textarea>
+<div class="row">
+<button class="primary" id="run">Run tests</button>
+<button id="reset">Reset lab configs</button>
+<button id="write">Write support note</button>
+</div>
+</div>
+<div>
+<div id="findings"></div>
+<div class="scroll"><table id="rules"></table></div>
+<div id="unread"></div>
+</div>
+</div>
+<textarea id="note" readonly hidden aria-label="Support note" style="margin-top:10px"></textarea>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let lab = [], configs = {}, out = {}, current = 'cisco-asa', hit = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : {});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'request was not accepted');
+  return data;
+}
+async function run() {
+  configs[current] = $('config').value;
+  out = await api('/api/run', {configs});
+  matrix(); device(); $('note').hidden = true;
+}
+function matrix() {
+  const all = lab.flatMap(d => out[d.vendor].results);
+  const n = s => all.filter(r => r.status === s).length;
+  $('summary').textContent = `${n('pass')} pass, ${n('fail')} fail, ${n('check')} to check`;
+  $('matrix').innerHTML = '<tr><th>Test packet</th><th>Intended</th>' + lab.map(d => `<th>${esc(d.name)}</th>`).join('') + '</tr>' +
+    out[lab[0].vendor].results.map((c, i) => `<tr><td>${esc(c.name)}<br><span class="muted">${esc(c.packet)}</span></td><td>${c.expect}</td>` +
+      lab.map(d => { const s = out[d.vendor].results[i].status;
+        return `<td><button class="cell ${s}" data-v="${d.vendor}" data-i="${i}" aria-label="${esc(d.name)}: ${esc(c.name)}: ${s}">${s.toUpperCase()}</button></td>`; }).join('') + '</tr>').join('');
+}
+function device() {
+  const d = out[current];
+  $('tabs').innerHTML = lab.map(x => `<button data-tab="${x.vendor}" aria-pressed="${x.vendor === current}">${esc(x.name)}</button>`).join('');
+  $('findings').innerHTML = d.findings.map(f => `<div class="finding">${esc(f.text)}${f.kind !== 'redundant' && (current === 'cisco-asa' || current === 'check-point') ?
+    `<br><button data-move="${f.line}" data-above="${f.by_line}">Move line ${f.line} above line ${f.by_line}</button>` : ''}</div>`).join('');
+  $('rules').innerHTML = '<tr><th>Line</th><th>Rule</th><th>Action</th><th>Source</th><th>Destination</th><th>Service</th></tr>' +
+    d.rules.map(r => `<tr class="${hit === r.line ? 'hit' : ''}"><td>${r.line}</td><td>${esc(r.name)}${r.enabled ? '' : ' (off)'}` +
+      r.unknown.concat(r.notes).map(x => `<br><span class="muted">${esc(x)}</span>`).join('') +
+      `</td><td>${r.action}</td><td>${esc(r.source)}</td><td>${esc(r.destination)}</td><td>${esc(r.service)}</td></tr>`).join('');
+  $('unread').innerHTML = d.unread.length ? '<p class="muted">Lines not used: ' + d.unread.map(u => `line ${u.line} (${esc(u.why)})`).join(', ') + '</p>' : '';
+}
+function select(vendor) {
+  configs[current] = $('config').value;
+  current = vendor; $('config').value = configs[vendor]; $('note').hidden = true; device();
+}
+async function trace() {
+  configs[current] = $('config').value;
+  try {
+    const r = await api('/api/trace', {configs, capture:$('capture').value, src:$('src').value, dst:$('dst').value,
+      proto:$('proto').value, port:Number($('port').value)});
+    const p = r.packet;
+    $('src').value = p.src; $('dst').value = p.dst; $('proto').value = p.proto; $('port').value = p.port;
+    $('traced').innerHTML = `<p><b>${esc(p.src)} to ${esc(p.dst)} ${p.proto}/${p.port}</b></p><div class="scroll"><table><tr><th>Device</th><th>Result</th><th>Decided by</th></tr>` +
+      lab.map(d => { const x = r.devices[d.vendor];
+        const why = x.doubts.map(q => `<br><span class="muted">Line ${q.line} would ${q.action}: ${esc(q.why.join('; '))}</span>`).concat(x.notes.map(q => `<br><span class="muted">${esc(q)}</span>`)).join('');
+        return `<tr><td>${esc(d.name)}</td><td><span class="cell ${x.action === 'permit' ? 'pass' : 'fail'}">${x.action.toUpperCase()}</span></td><td>${x.line ? 'line ' + x.line + ': ' : ''}${esc(x.rule)}${why}</td></tr>`; }).join('') + '</table></div>';
+    hit = r.devices[current].line; device();
+  } catch (e) { $('traced').innerHTML = `<p class="finding">${esc(e.message)}</p>`; }
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) { hit = null; select(b.dataset.tab); }
+  if (b.dataset.i !== undefined) {
+    const c = out[b.dataset.v].results[b.dataset.i];
+    select(b.dataset.v);
+    $('capture').value = ''; $('src').value = c.src; $('dst').value = c.dst; $('proto').value = 'tcp'; $('port').value = c.port;
+    await trace(); $('trace').scrollIntoView({behavior:'smooth'});
+  }
+  if (b.dataset.move) {
+    const lines = $('config').value.split('\n');
+    const [moved] = lines.splice(b.dataset.move - 1, 1);
+    lines.splice(b.dataset.above - 1, 0, moved);
+    $('config').value = lines.join('\n'); hit = null; $('traced').innerHTML = ''; await run();
+  }
+});
+$('run').onclick = () => { hit = null; run(); };
+$('go').onclick = trace;
+$('sample').onclick = () => { $('capture').value = '14:02:11.381204 IP 10.20.66.6.50514 > 10.50.1.10.443: Flags [S], seq 1843, win 64240, length 0'; trace(); };
+$('reset').onclick = async () => { configs = Object.fromEntries(lab.map(d => [d.vendor, d.config])); $('config').value = configs[current]; hit = null; $('traced').innerHTML = ''; await run(); };
+$('write').onclick = async () => { const r = await api('/api/note', {vendor:current, config:$('config').value}); $('note').value = r.note; $('note').hidden = false; };
+(async () => {
+  lab = (await api('/api/lab')).devices;
+  configs = Object.fromEntries(lab.map(d => [d.vendor, d.config]));
+  $('config').value = configs[current];
+  await run();
+})();
+</script>
+</body>
+</html>
