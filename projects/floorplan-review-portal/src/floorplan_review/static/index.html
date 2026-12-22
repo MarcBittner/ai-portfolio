@@ -45,7 +45,7 @@ async function api(path,opts){const r=await fetch(path,opts);if(!r.ok)throw new 
 function svg(side){const d=drawings[side];const X=Math.max(...d.rooms.map(r=>r[1]+r[3])),Y=Math.max(...d.rooms.map(r=>r[2]+r[4]));
  const y=v=>Y-v;
  let out=`<svg viewBox="-600 -600 ${X+1200} ${Y+1200}" role="img" aria-label="Plan of solution ${side.toUpperCase()}">`;
- for(const [n,x,yy,w,h] of d.rooms)out+=`<rect data-el="${esc(n)}" x="${x}" y="${y(yy+h)}" width="${w}" height="${h}" fill="transparent" stroke="#333" stroke-width="80"/><text x="${x+w/2}" y="${y(yy+h/2)}" font-size="260" text-anchor="middle">${esc(n)}</text><text x="${x+w/2}" y="${y(yy+h/2)+320}" font-size="210" text-anchor="middle" fill="#667">${w} x ${h}</text>`;
+ for(const [n,x,yy,w,h] of d.rooms)out+=`<rect data-el="${esc(n)}" x="${x}" y="${y(yy+h)}" width="${w}" height="${h}" fill="transparent" stroke="#333" stroke-width="80"/><text x="${x+w/2}" y="${y(yy+h)+420}" font-size="230" text-anchor="middle">${esc(n)}</text><text x="${x+w/2}" y="${y(yy+h)+700}" font-size="200" text-anchor="middle" fill="#667">${w} x ${h}</text>`;
  for(const o of d.doors)out+=`<circle data-el="${esc(o.a)} to ${esc(o.b)}" cx="${o.x}" cy="${y(o.y)}" r="190" fill="#fff" stroke="#b45309" stroke-width="50"/><text x="${o.x}" y="${y(o.y)+55}" font-size="150" text-anchor="middle">${o.width}</text>`;
  for(const o of d.windows)out+=`<circle cx="${o.x}" cy="${y(o.y)}" r="190" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="40"/>`;
  return out+'</svg>'}
