@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://care-alert-routing-desk-demo.tanglement.dev
+Live: https://care-alert-routing-desk.demo.tanglement.ai
 
 ![care team inbox, held messages and hospital event sender](docs/screenshot.png)
 
