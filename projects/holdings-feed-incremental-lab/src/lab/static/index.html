@@ -7,6 +7,8 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px}
 .sub{color:#556;margin-bottom:14px}
 button{font:inherit;padding:7px 14px;margin:0 6px 6px 0;border:1px solid #2b5cab;background:#2b5cab;color:#fff;border-radius:6px;cursor:pointer}
 button.alt{background:#fff;color:#2b5cab}button:disabled{opacity:.45;cursor:default}
+.tw{overflow-x:auto;max-width:100%}
+#lin{overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #d5dbe3;padding:4px 8px;text-align:left}th{background:#eef2f7}
 .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e6edf7}
 .bad{background:#fde7e7}.ok{background:#e4f5e8}
@@ -25,9 +27,9 @@ table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid 
 <button id="rp" class="alt">Replay batch 2</button><button id="rv" class="alt">Pipeline review</button><button id="rs" class="alt">Reset</button>
 </div>
 <div id="summary" class="sub"></div>
-<h2>Run log</h2><table id="runs"></table>
-<h2>Quarantine (rows that failed a gate)</h2><table id="quar"></table>
-<h2>Downstream changes (only what changed)</h2><table id="gold"></table>
+<h2>Run log</h2><div class="tw"><table id="runs"></table></div>
+<h2>Quarantine (rows that failed a gate)</h2><div class="tw"><table id="quar"></table></div>
+<h2>Downstream changes (only what changed)</h2><div class="tw"><table id="gold"></table></div>
 <h2>Lineage</h2><div id="lin" class="sub">Click a row above.</div>
 <h2>Pipeline review</h2><div id="rev" class="sub">Run the review to compare full refresh with incremental load.</div>
 <script>
