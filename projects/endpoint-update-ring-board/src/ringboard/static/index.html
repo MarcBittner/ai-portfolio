@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endpoint update rings</title>
+<style>
+:root{--ink:#17212b;--mute:#5b6773;--line:#d8dee4;--bg:#f5f7f9;--card:#fff;--blue:#1256a0;--red:#b3261e;--amber:#8a5a00;--green:#1d6f42}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}
+h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 8px}
+.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
+button.primary,button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mute)}
+tr.pick{cursor:pointer}
+tr.on{background:#e8f0fa}
+.bad{color:var(--red);font-weight:600}
+.warn{color:var(--amber);font-weight:600}
+.good{color:var(--green);font-weight:600}
+input,select,textarea{font:inherit;max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;font:13px ui-monospace,monospace}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
+label.tick{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:15px}
+#msg{min-height:1.4em}
+pre{white-space:pre-wrap;font:inherit;margin:8px 0}
+.alert{border-left:4px solid var(--red)}
+</style>
+</head>
+<body>
+<main>
+<h1>Will every endpoint update land on time?</h1>
+<p class="mute">Ring rollout for macOS, Windows 11, Linux and mobile. Sample fleet, all data invented.</p>
+<p id="headline"></p>
+<div class="row" role="tablist">
+  <button data-tab="releases" aria-selected="true">Release calendar</button>
+  <button data-tab="security">Security controls</button>
+  <button data-tab="update">Leadership update</button>
+  <button data-tab="policy">Ring policy</button>
+  <button id="advance">Advance one day</button>
+  <button id="reset">Reset sample data</button>
+</div>
+<p id="msg" role="status"></p>
+
+<section id="releases">
+  <div class="card scroll"><table>
+    <thead><tr><th>Platform</th><th>Release</th><th>Ring open</th><th>Installed</th><th>Forecast at deadline</th><th>Target</th><th>Deadline</th><th>Status</th></tr></thead>
+    <tbody id="calendar"></tbody>
+  </table></div>
+  <div id="detail"></div>
+</section>
+
+<section id="security" hidden>
+  <div class="card"><h2>Hardening coverage</h2><div class="scroll"><table><thead><tr><th>Platform</th><th>Devices</th><th>Disk encrypted</th><th>Key escrowed</th><th>Detection agent</th><th>Patched</th></tr></thead><tbody id="controls"></tbody></table></div>
+  <p><button id="escrow">Re-escrow missing keys</button></p></div>
+  <div class="card"><h2>Patch remediation SLAs</h2><div class="scroll"><table><thead><tr><th>Platform</th><th>Severity</th><th>Due</th><th>Devices exposed</th><th>State</th></tr></thead><tbody id="slas"></tbody></table></div></div>
+  <div class="card"><h2>Conditional Access preview</h2>
+    <p class="mute">See who a device-trust rule would lock out before you turn it on.</p>
+    <div id="checks"></div>
+    <div class="row"><label>Mode<select id="mode"><option value="report-only">Report only</option><option value="enforce">Enforce</option></select></label>
+    <button class="primary" id="preview">Preview rule</button></div>
+    <p id="verdict"></p><div class="scroll"><table id="regions"></table></div>
+  </div>
+</section>
+
+<section id="update" hidden>
+  <div class="card"><h2>Weekly update for leadership</h2>
+    <p class="mute">A model may reword the figures. Code rejects a draft that adds or drops a number.</p>
+    <button class="primary" id="write">Write update</button>
+    <pre id="draft"></pre><p class="mute" id="drafted"></p>
+  </div>
+</section>
+
+<section id="policy" hidden>
+  <div class="card"><h2>Ring policy as code</h2>
+    <p class="mute">This file drives the gates. Edit a copy and check it, as a reviewer would on a pull request. Your edit is not applied.</p>
+    <textarea id="policytext" rows="18" spellcheck="false" aria-label="Ring policy JSON"></textarea>
+    <p><button class="primary" id="check">Check policy</button></p>
+    <div id="policyresult"></div>
+  </div>
+</section>
+<p class="mute" style="font-size:12px">AI answers in this demo are backed by limited free models. When they are busy, the page shows its built-in text instead. Visitors share this sample; Reset puts it back.</p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tone = s => s === 'On track' || s === 'Inside SLA' ? 'good' : s === 'Will miss target' ? 'warn' : 'bad';
+const cap = s => s[0].toUpperCase() + s.slice(1);
+let board, picked = 'macos';
+
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'The request failed. Try again.');
+  return d;
+}
+function say(text, bad) { const m = $('#msg'); m.textContent = text; m.className = bad ? 'bad' : 'good'; }
+
+function render() {
+  const late = board.releases.filter(r => r.status !== 'On track');
+  $('#headline').innerHTML = `<b>Day ${board.day}</b> · ${board.devices.toLocaleString()} endpoints in ${board.regions.length} regions · ` +
+    (late.length ? `<span class="bad">${late.length} release${late.length > 1 ? 's' : ''} need${late.length > 1 ? '' : 's'} attention: ${late.map(r => esc(r.name)).join(', ')}</span>` : '<span class="good">every release is on track</span>');
+  $('#calendar').innerHTML = board.releases.map(r => `<tr class="pick ${r.platform === picked ? 'on' : ''}" data-p="${r.platform}">
+    <td><button data-p="${r.platform}">${esc(r.name)}</button></td><td>${esc(r.version)}</td><td>${cap(r.current_ring)}</td><td>${r.now.pct}%</td>
+    <td>${r.forecast}%</td><td>${r.target}%</td><td>Day ${r.deadline_day}</td><td class="${tone(r.status)}">${r.status}</td></tr>`).join('');
+  const r = board.releases.find(x => x.platform === picked);
+  const ex = r.exception;
+  $('#detail').innerHTML = `
+  ${r.blocker ? `<div class="card alert"><h2>${esc(r.blocker.title)}</h2><p>${esc(r.blocker.detail)}</p><button class="primary" data-act="fix">${esc(r.blocker.fix)}</button></div>` : ''}
+  <div class="card"><h2>${esc(r.name)} rings</h2><div class="scroll"><table><thead><tr><th>Ring</th><th>State</th><th>Devices</th><th>Installed</th><th>Faults</th><th>Offline</th><th>Held</th></tr></thead><tbody>
+  ${r.rings.map(g => `<tr><td>${cap(g.name)}</td><td class="${g.state === 'stopped' ? 'bad' : ''}">${g.state}</td><td>${g.devices}</td><td>${g.installed}</td><td class="${g.faults ? 'bad' : ''}">${g.faults}</td><td>${g.offline}</td><td>${g.held}</td></tr>`).join('')}
+  </tbody></table></div></div>
+  <div class="card"><h2>Gate to the next ring</h2>
+  ${r.gate.length ? `<div class="scroll"><table><tbody>${r.gate.map(c => `<tr><td class="${c.ok ? 'good' : 'bad'}">${c.ok ? 'Pass' : 'Fail'}</td><td>${esc(c.name)}</td><td>${esc(c.value)}</td></tr>`).join('')}</tbody></table></div>` : '<p>Every ring is open.</p>'}
+  <p class="row"><button class="primary" data-act="promote">Promote to next ring</button>
+  ${r.rings.some(g => g.state === 'stopped') ? '<button data-act="resume">Resume ring</button>' : '<button data-act="stop">Roll back current ring</button>'}</p>
+  <p class="mute">Rollback: ${esc(r.rollback)}</p></div>
+  ${ex ? `<div class="card"><h2>Exception on file</h2><p>${ex.devices} devices until day ${ex.expires_day}. Owner: ${esc(ex.owner)}.</p><p>${esc(ex.reason)}</p><p class="mute">Compensating control: ${esc(ex.control)}</p></div>` : ''}
+  ${r.held && !ex ? `<form class="card" id="exform"><h2>${r.held} devices are held back</h2><p>Signing and build Macs in a release freeze. They cannot restart, so they count against the target until an exception is filed.</p>
+  <div class="row"><label>Reason<input name="reason" value="Release freeze on signing and build hosts"></label><label>Owner<input name="owner" value="Release engineering lead"></label>
+  <label>Days<input name="days" type="number" value="21" style="width:90px"></label><label>Compensating control<input name="control" value="Network isolation and daily detection scan"></label></div>
+  <p><button class="primary">File exception</button></p></form>` : ''}
+  <div class="card"><h2>Change log</h2>${board.log.length ? board.log.map(l => `<p>${esc(l)}</p>`).join('') : '<p class="mute">No changes yet.</p>'}</div>`;
+}
+
+async function security() {
+  const d = await call('/api/security');
+  $('#controls').innerHTML = d.controls.map(c => `<tr><td>${esc(c.platform)}</td><td>${c.devices}</td><td>${c.encrypted_pct}%</td><td>${c.escrowed_pct}%</td><td>${c.edr_pct}%</td><td>${c.patched_pct}%</td></tr>`).join('');
+  $('#slas').innerHTML = d.slas.map(s => `<tr><td>${esc(s.platform)}</td><td>${s.severity}</td><td>Day ${s.due_day}</td><td>${s.exposed}</td><td class="${tone(s.state)}">${s.state}</td></tr>`).join('');
+  if (!$('#checks').children.length) $('#checks').innerHTML = Object.entries(d.checks).map(([k, v]) => `<label class="tick"><input type="checkbox" value="${k}" ${k === 'patched' ? '' : 'checked'}> ${esc(v)}</label>`).join('');
+}
+
+async function run(fn) { try { await fn(); } catch (e) { say(e.message, true); } }
+async function load() { board = await call('/api/board'); render(); }
+
+document.addEventListener('click', e => run(async () => {
+  const b = e.target.closest('button'), row = e.target.closest('tr[data-p]');
+  if (row) { picked = row.dataset.p; say(''); render(); return; }
+  if (!b) return;
+  if (b.dataset.tab) {
+    document.querySelectorAll('[data-tab]').forEach(t => t.setAttribute('aria-selected', t === b));
+    document.querySelectorAll('section').forEach(s => s.hidden = s.id !== b.dataset.tab);
+    say('');
+    if (b.dataset.tab === 'security') await security();
+    if (b.dataset.tab === 'policy' && !$('#policytext').value) $('#policytext').value = (await call('/api/policy')).text;
+  } else if (b.dataset.act) {
+    board = await call(`/api/releases/${picked}/${b.dataset.act}`, {});
+    render(); say(board.log[0]);
+  } else if (b.id === 'advance' || b.id === 'reset') {
+    board = await call('/api/' + b.id, {});
+    render(); say(b.id === 'reset' ? 'Sample data reset.' : `Now day ${board.day}.`);
+    if (b.id === 'reset') { $('#draft').textContent = ''; $('#drafted').textContent = ''; $('#verdict').textContent = ''; $('#regions').innerHTML = ''; }
+    if (!$('#security').hidden) await security();
+  } else if (b.id === 'escrow') {
+    const d = await call('/api/security/escrow', {});
+    await security(); say(`Recovery keys escrowed on ${d.fixed} devices.`);
+  } else if (b.id === 'preview') {
+    const d = await call('/api/security/access', {require: [...document.querySelectorAll('#checks input:checked')].map(i => i.value), mode: $('#mode').value});
+    $('#verdict').textContent = d.verdict; $('#verdict').className = d.allowed ? 'good' : 'bad';
+    $('#regions').innerHTML = '<thead><tr><th>Region</th><th>Devices that would be blocked</th></tr></thead><tbody>' + d.by_region.map(r => `<tr><td>${esc(r.region)}</td><td>${r.blocked}</td></tr>`).join('') + '</tbody>';
+  } else if (b.id === 'write') {
+    $('#draft').textContent = 'Writing…'; $('#drafted').textContent = '';
+    const d = await call('/api/update', {});
+    $('#draft').textContent = d.text; $('#drafted').textContent = `Written by: ${d.written_by}. ${d.note}`;
+  } else if (b.id === 'check') {
+    const d = await call('/api/policy/check', {text: $('#policytext').value});
+    $('#policyresult').innerHTML = d.ok ? '<p class="good">Policy passes every check.</p>' : d.errors.map(x => `<p class="bad">${esc(x)}</p>`).join('');
+  }
+}));
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  run(async () => { board = await call(`/api/releases/${picked}/exception`, {...f, days: parseInt(f.days, 10) || 0}); render(); say(board.log[0]); });
+});
+run(load);
+</script>
+</body>
+</html>

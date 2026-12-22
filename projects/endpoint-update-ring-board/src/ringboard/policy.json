@@ -1,0 +1,13 @@
+{
+  "rings": ["pilot", "early", "broad", "final"],
+  "gates": {"min_installed_pct": 60, "max_fault_pct": 2, "clean_days_after_fix": 1},
+  "soak_days": {"pilot": 1, "early": 2, "broad": 3},
+  "exceptions": {"max_days": 30},
+  "releases": {
+    "macos": {"target_pct": 95, "deadline_day": 14, "rollback_tested": true},
+    "windows": {"target_pct": 95, "deadline_day": 12, "rollback_tested": true},
+    "linux": {"target_pct": 95, "deadline_day": 10, "rollback_tested": true},
+    "mobile": {"target_pct": 90, "deadline_day": 14, "rollback_tested": true}
+  },
+  "vulnerability_sla_days": {"critical": 14, "high": 21, "medium": 30}
+}
