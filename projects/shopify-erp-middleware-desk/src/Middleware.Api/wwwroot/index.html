@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify to ERP middleware desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1c2321;background:#f3f5f4}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 10px}
+section{background:#fff;border:1px solid #d8dedb;border-radius:8px;padding:12px;margin:12px 0;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;border:1px solid #0b6b50;background:#fff;color:#0b6b50;border-radius:6px;padding:6px 10px;cursor:pointer}
+button.primary{background:#0b6b50;color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6eae8;vertical-align:top}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:13px;white-space:nowrap}
+.posted,.match,.updated{background:#dcf2e6;color:#0b5a3f}
+.failed,.rejected{background:#fbe0dc;color:#93240f}
+.drift{background:#fdeec8;color:#6e4d00}
+.muted{color:#5c6764;font-size:13px}
+pre{background:#f3f5f4;padding:8px;border-radius:6px;overflow-x:auto;font-size:12px;margin:4px 0}
+#msg{color:#93240f}
+</style>
+</head>
+<body>
+<main>
+<h1>Shopify to ERP middleware desk</h1>
+<p>Orders come in from Shopify, go to the ERP, and stock goes back through the Shopify GraphQL Admin API. See which order is stuck, why, and replay it without creating a duplicate. ASP.NET Core 8, C#. Shop, ERP and data are invented stand-ins.</p>
+<p id="msg" role="alert"></p>
+
+<section>
+<h2>1. Send a Shopify order webhook</h2>
+<div class="row">
+<button data-post="send/normal">Normal order</button>
+<button data-post="send/unknown-sku">Unknown SKU</button>
+<button data-post="send/erp-down">ERP down</button>
+<button data-post="send/erp-timeout">ERP times out after saving</button>
+<button data-post="send/redeliver">Redeliver last webhook</button>
+<button data-post="send/forged">Forged signature</button>
+<button data-post="reset">Reset sample data</button>
+</div>
+<div id="events" class="muted"></div>
+</section>
+
+<section>
+<h2>2. Orders <span class="muted" id="erpcount"></span></h2>
+<div class="scroll"><table><thead><tr><th>Order</th><th>Lines</th><th>Status</th><th>What happened and what to do</th></tr></thead><tbody id="orders"></tbody></table></div>
+</section>
+
+<section>
+<h2>3. Stock: ERP is the source of truth</h2>
+<div class="row"><button data-post="stock/compare">Compare stock</button><button class="primary" data-post="stock/push">Push ERP stock to Shopify</button></div>
+<div class="scroll"><table><thead><tr><th>SKU</th><th>Item</th><th>ERP</th><th>Shopify</th><th>Result</th></tr></thead><tbody id="stock"></tbody></table></div>
+</section>
+
+<section>
+<h2>4. GraphQL calls</h2>
+<p class="muted">Newest first, with query cost and the points left in the rate limit bucket. The bucket here is small so throttling shows.</p>
+<div class="scroll"><table><thead><tr><th>Operation</th><th>Cost</th><th>Left</th><th>Outcome</th></tr></thead><tbody id="calls"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const tag = s => `<span class="tag ${esc(s)}">${esc(s)}</span>`
+function render(s) {
+  $('events').innerHTML = s.events.map(e => `<div>${esc(e)}</div>`).join('')
+  $('erpcount').textContent = `ERP holds ${s.erpSalesOrders} sales order(s)`
+  $('orders').innerHTML = s.orders.map(o => `<tr><td><b>${esc(o.name)}</b><div class="muted">${esc(o.customer)}</div></td><td>${esc(o.lines)}</td><td>${tag(o.status)}</td><td>${
+    o.status === 'failed'
+      ? `<b>${esc(o.cause)}</b><div>${esc(o.fix)}</div><div class="row">${o.missingSku ? `<button data-post="map/${esc(o.missingSku)}">Map ${esc(o.missingSku)}</button>` : ''}<button class="primary" data-post="orders/${o.id}/replay">Replay ${esc(o.name)}</button></div>`
+      : `Sales order ${esc(o.salesOrder)}`
+  }<div class="muted">${o.history.map(esc).join('<br>')}</div></td></tr>`).join('')
+  $('stock').innerHTML = s.stock.length ? s.stock.map(r => `<tr><td>${esc(r.sku)}</td><td>${esc(r.title)}</td><td>${r.erp}</td><td>${r.shopify}</td><td>${tag(r.status)}<div class="muted">${esc(r.note)}</div></td></tr>`).join('')
+    : '<tr><td colspan="5" class="muted">Not compared yet.</td></tr>'
+  const open = new Set([...document.querySelectorAll('details[open]')].map(d => d.dataset.k))
+  $('calls').innerHTML = s.calls.length ? s.calls.map((c, i) => `<tr><td><details data-k="${s.calls.length - i}"><summary>${esc(c.operation)}</summary><pre>${esc(c.query)}\n${esc(c.variables)}</pre></details></td><td>${c.cost}</td><td>${c.available}</td><td>${esc(c.outcome)}</td></tr>`).join('')
+    : '<tr><td colspan="4" class="muted">No calls yet. Press Compare stock.</td></tr>'
+  document.querySelectorAll('details').forEach(d => d.open = open.has(d.dataset.k))
+}
+async function call(path, method) {
+  $('msg').textContent = ''
+  const r = await fetch('api/' + path, {method})
+  const body = await r.json().catch(() => ({}))
+  if (!r.ok) { $('msg').textContent = body.detail || `Request failed (${r.status})`; return }
+  render(body)
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-post]')
+  if (b) call(b.dataset.post, 'POST')
+})
+call('state', 'GET')
+</script>
+</body>
+</html>
