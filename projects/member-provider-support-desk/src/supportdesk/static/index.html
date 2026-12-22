@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member and provider support desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1d2733;background:#f3f5f8}
+header{background:#133b4a;color:#fff;padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header span{opacity:.8;flex:1}
+main{display:grid;grid-template-columns:330px 1fr 1fr;gap:14px;padding:14px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #dde2e8;border-radius:10px;padding:14px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:14px 0 4px;color:#51606f;text-transform:uppercase}
+button{font:inherit;border:1px solid #0d6b7d;background:#0d6b7d;color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.alt{background:#fff;color:#0d6b7d}
+.q{display:block;width:100%;text-align:left;background:#fff;color:inherit;border-color:#dde2e8;margin-bottom:6px}
+.q.on{border-color:#0d6b7d;box-shadow:0 0 0 2px #0d6b7d55}
+.q.crisis{border-left:5px solid #b3261e}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;background:#e8edf2;margin-right:4px}
+.tag.Done{background:#d8f0dd}.tag.Waiting{background:#fdeec8}.tag.Escalated{background:#fbdcd9}
+label{display:block;margin:8px 0 2px;font-size:13px}
+input,select,textarea{font:inherit;width:100%;padding:6px;border:1px solid #c5ced8;border-radius:6px}
+textarea{min-height:110px}
+.say{background:#eef6f8;border-radius:8px;padding:8px 10px}.msg{font-style:italic}
+.err{color:#b3261e;margin-top:8px;min-height:1em}.muted{color:#66737f;font-size:13px}
+pre{white-space:pre-wrap;font:inherit;background:#f6f7f9;padding:8px;border-radius:6px}
+</style>
+</head>
+<body>
+<header><h1>Member and provider support desk</h1><span>Calls, chats and email in one queue. All people are invented.</span>
+<button class="alt" id="handoff">Shift handoff report</button><button class="alt" id="reset">Reset</button></header>
+<main>
+<section><h2>Queue</h2><div id="queue"></div></section>
+<section id="work"></section>
+<section id="record"></section>
+</main>
+<script>
+const vid = localStorage.vid || (localStorage.vid = Math.random().toString(36).slice(2));
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur = 'C-101', view;
+
+async function api(path, body) {
+  const r = await fetch('api/' + path, {method: body ? 'POST' : 'GET',
+    headers: {'x-visitor-id': vid, 'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Check the fields and try again');
+  return d;
+}
+
+async function queue() {
+  const list = await api('queue');
+  $('queue').innerHTML = list.map(c => `<button class="q ${c.id === cur ? 'on' : ''} ${c.kind}" data-id="${c.id}">
+    <span class="tag">${c.channel}</span><span class="tag ${c.status}">${c.status}</span>
+    <div>${esc(c.subject)}</div><div class="muted">${c.id} · ${c.who === 'new' ? 'new member' : c.who}</div></button>`).join('');
+  document.querySelectorAll('.q').forEach(b => b.onclick = () => open_(b.dataset.id));
+}
+
+async function open_(id) { cur = id; view = await api('contacts/' + id); render(); await queue(); }
+
+async function send(path, body, errId) {
+  try { view = await api(`contacts/${cur}/${path}`, body); render(); await queue(); }
+  catch (e) { $(errId).textContent = e.message; }
+}
+
+function render() {
+  const v = view, provider = v.who === 'provider';
+  const chart = v.chart ? ['appointments', 'medications', 'consents', 'notes'].map(k => `<h3>${k}</h3>` +
+    (v.chart[k].length ? v.chart[k].map(x => `<div>${esc(x.recipient ? `${x.recipient}, until ${x.expires}` : x)}</div>`).join('')
+      : '<div class="muted">None</div>')).join('')
+    : '<p class="muted">Chart closed until identity is verified.</p>';
+  const identity = v.verified ? '<p><span class="tag Done">Identity verified</span></p>' : `
+    <h3>Verify identity</h3>
+    <label for="first">${provider ? 'Provider code' : 'Date of birth'}</label><input id="first">
+    <label for="second">${provider ? 'Member date of birth' : 'ZIP code'}</label><input id="second">
+    <p class="muted">Demo answers: ${esc(v.hint[0])} and ${esc(v.hint[1])}</p><button id="verify">Verify</button>`;
+  const action = !v.verified && v.kind !== 'crisis' && !v.outcome ? '' : v.outcome ? `<h3>Outcome ${v.ref}</h3><p>${esc(v.outcome)}.</p><p class="muted">Next: ${esc(v.next)}</p>`
+    : `<h3>Resolve</h3>` + v.fields.map(f => `<label for="f_${f.name}">${f.label}</label>` + (f.options
+        ? `<select id="f_${f.name}" data-f="${f.name}"><option value="">Choose</option>${f.options.map(o => `<option>${esc(o)}</option>`).join('')}</select>`
+        : `<input id="f_${f.name}" data-f="${f.name}">`)).join('') + '<p><button id="act">Record outcome</button></p>';
+  $('work').innerHTML = `<h2>${v.channel}: ${esc(v.who === 'provider' ? 'provider about ' + v.name : v.name)}</h2>
+    <p class="msg">"${esc(v.message)}"</p><div class="say">${esc(v.guidance)}</div>
+    ${identity}<div class="err" id="err1"></div>${action}<div class="err" id="err2"></div>`;
+
+  const d = v.draft;
+  const rec = v.signed ? `<p><span class="tag Done">Signed to chart</span></p><pre>${esc(v.signed.text)}</pre>
+      <p class="muted">From: ${esc(v.signed.source)}. Edited by you: ${v.signed.edited ? 'yes' : 'no'}.
+      ${v.signed.judgement ? 'You checked: ' + esc(v.signed.judgement) : ''}</p>`
+    : !v.outcome ? '<p class="muted">Record an outcome, then draft the note.</p>'
+    : `<p><button class="draft alt" data-k="note">Draft case note</button>
+       <button class="draft alt" data-k="message">Draft message</button>
+       <button class="draft alt" data-k="escalation">Draft escalation summary</button></p>` + (d ? `
+       <p class="muted">${esc(d.source)}. ${esc(d.checked)}.</p>
+       <label for="text">Review and edit before signing</label><textarea id="text">${esc(d.text)}</textarea>
+       <label for="judgement">What you checked</label><input id="judgement">
+       <p><button id="sign">Sign to chart</button></p>` : '');
+  $('record').innerHTML = `<h2>Chart and record</h2>${chart}<h3>Record</h3>${rec}<div class="err" id="err3"></div>`;
+
+  if ($('verify')) $('verify').onclick = () => send('verify', {first: $('first').value, second: $('second').value}, 'err1');
+  if ($('act')) $('act').onclick = () => send('act', {values: Object.fromEntries(
+    [...document.querySelectorAll('[data-f]')].map(e => [e.dataset.f, e.value]))}, 'err2');
+  document.querySelectorAll('.draft').forEach(b => b.onclick = () => { b.textContent = 'Drafting…'; send('draft', {kind: b.dataset.k}, 'err3'); });
+  if ($('sign')) $('sign').onclick = () => send('sign', {text: $('text').value, judgement: $('judgement').value}, 'err3');
+}
+
+$('reset').onclick = async () => { await api('reset', {}); await open_('C-101'); };
+$('handoff').onclick = async () => {
+  $('record').innerHTML = '<h2>Shift handoff report</h2><p class="muted">Drafting…</p>';
+  const d = await api('handoff', {});
+  $('record').innerHTML = `<h2>Shift handoff report</h2><p class="muted">${esc(d.source)}. ${esc(d.checked)}.</p><pre>${esc(d.text)}</pre>`;
+};
+open_(cur);
+</script>
+</body>
+</html>
