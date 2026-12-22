@@ -37,7 +37,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;p
 <button onclick="admin('reset')">Reset</button>
 <p id="slo"></p><table id="nodes"></table>
 <p><a href="/.well-known/openid-configuration">OIDC discovery</a> · <a href="/oauth/jwks">JWKS</a> · <a href="/metrics">Prometheus metrics</a></p></section>
-<section class="wide"><h2>Audit log: every decision and why</h2><table id="audit"></table></section>
+<section class="wide"><h2>Audit log: every decision and why</h2><div style="overflow-x:auto;max-width:100%"><table id="audit"></table></div></section>
 <section class="wide"><h2>Policy (deny by default)</h2><table id="rules"></table></section>
 </main><script>
 let token=''
