@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1269](https://img.shields.io/badge/projects-1269-blueviolet)](#live-demos)
+[![Projects: 1270](https://img.shields.io/badge/projects-1270-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1152 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1153 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1338,6 +1338,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1142 | **income-document-multimodal-lab** | PyTorch transformers read pay statements from text, layout and pixels. The model with the best clean score fails on a photocopy, and the release gate blocks it. | FastAPI · UI | [open ↗](https://income-doc-lab-demo.tanglement.dev) | [README](projects/income-document-multimodal-lab/README.md) |
 | 1143 | **support-shift-coverage-desk** | Support team scheduling: assigned shifts and breaks, daily phone time, rotating holiday coverage, and short-notice changes checked against the same rules. | Python · FastAPI · UI | [open ↗](https://support-shift-coverage-desk-demo.tanglement.dev) | [README](projects/support-shift-coverage-desk/README.md) |
 | 1144 | **hoa-accounting-assistant** | A community association (HOA) manager spends the day on two things: answering owners and boards, and doing the accounting step that follows. | FastAPI · UI · LLM | [open ↗](https://hoa-accounting-assistant.demo.tanglement.ai) | [README](projects/hoa-accounting-assistant/README.md) |
+| 1145 | **dialog-flow-design-studio** | Design, test and refine a support agent that talks to customers by voice, chat and SMS. The example is a made-up home energy supplier, where people ask about bills, send meter readings, move house, report power cuts and ask for more time to pay. | FastAPI · UI | [open ↗](https://dialog-flow-design-studio.demo.tanglement.ai) | [README](projects/dialog-flow-design-studio/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

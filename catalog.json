@@ -5763,5 +5763,10 @@
     "name": "hoa-accounting-assistant",
     "tag": "A community association (HOA) manager spends the day on two things: answering owners and boards, and doing the accounting step that follows.",
     "url": "https://hoa-accounting-assistant.demo.tanglement.ai"
+  },
+  {
+    "name": "dialog-flow-design-studio",
+    "tag": "Design, test and refine a support agent that talks to customers by voice, chat and SMS. The example is a made-up home energy supplier, where people ask about bills, send meter readings, move house, report power cuts and ask for more time to pay.",
+    "url": "https://dialog-flow-design-studio.demo.tanglement.ai"
   }
 ]
