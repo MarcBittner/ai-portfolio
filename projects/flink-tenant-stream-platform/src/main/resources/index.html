@@ -19,7 +19,7 @@ pre{background:#f5f6f8;padding:10px;overflow:auto;font-size:13px}p.sub{color:#55
 <p class="sub">Three product teams share one stream-processing platform. Each press below runs real Apache Flink jobs on this server: event-time windows, watermarks, checkpoints, a killed task and a restore. Events are synthetic.</p>
 
 <h2>1. Kill a job and check the answer</h2>
-<label>Team <select id="tenant"></select></label>
+<label style="max-width:100%">Team <select id="tenant" style="max-width:100%"></select></label>
 <label>Watermark bound (s) <input id="bound" type="number" value="5" min="0" max="40"></label>
 <label>Checkpoint every (ms) <input id="ck" type="number" value="100" min="50" max="500"></label>
 <label>Fail after event <input id="crash" type="number" value="1500" min="500" max="2500"></label>
@@ -42,10 +42,11 @@ pre{background:#f5f6f8;padding:10px;overflow:auto;font-size:13px}p.sub{color:#55
 const $ = id => document.getElementById(id);
 function el(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
 function table(head, rows) {
+  const w = el('div'); w.style.overflowX = 'auto'; w.style.maxWidth = '100%';
   const t = el('table'), h = el('tr');
   head.forEach(c => h.append(el('th', c))); t.append(h);
   rows.forEach(r => { const tr = el('tr'); r.forEach(c => tr.append(c instanceof Node ? c : el('td', c))); t.append(tr); });
-  return t;
+  w.append(t); return w;
 }
 async function post(url, body) {
   let r;
