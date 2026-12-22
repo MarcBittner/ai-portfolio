@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Petition integrity desk</title>
+<style>
+:root{--ink:#14213d;--muted:#5b6478;--line:#d9dde6;--bg:#f4f5f8;--good:#146c43;--warn:#8a5a00;--bad:#a12622}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cfd6e6;max-width:75ch}
+main{max-width:1120px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.wide{grid-column:1/-1}}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+h2{margin:0 0 8px;font-size:16px}
+label{display:block;margin:6px 0 2px;color:var(--muted);font-size:13px}
+input,select{font:inherit;width:100%;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:5px;background:#fff}
+input[type=checkbox]{width:auto;margin-right:6px}
+button{font:inherit;padding:8px 12px;border-radius:5px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:6px;padding:8px}
+.tile b{display:block;font-size:26px}
+.counted{color:var(--good)}.held{color:var(--warn)}.refused{color:var(--bad)}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td button{padding:3px 8px;margin:0 4px 2px 0}
+code{font-size:12px}
+.note{margin:10px 0 0;padding:8px 10px;border-left:4px solid var(--line);background:var(--bg);overflow-wrap:anywhere}
+.note.counted{border-color:var(--good)}.note.held{border-color:var(--warn)}.note.refused{border-color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+<h1>Petition integrity desk</h1>
+<p>Is every signature from a real, unique, eligible American, and can we prove the count to a skeptic? All people and data here are invented.</p>
+</header>
+<main>
+<section class="wide">
+<h2>Open primaries petition, <span id="stateName"></span></h2>
+<div class="tiles">
+<div class="tile">Verified signatures<b class="counted" id="counted">0</b></div>
+<div class="tile">Held for review<b class="held" id="held">0</b></div>
+<div class="tile">Refused<b class="refused" id="refused">0</b></div>
+<div class="tile">Attempts<b id="attempts">0</b></div>
+</div>
+<div class="row">
+<button id="launch">Run launch night</button>
+<button class="alt" id="vendor">Take identity vendor offline</button>
+<button class="alt" id="reset">Start over</button>
+</div>
+<p class="note" id="statement" aria-live="polite"></p>
+</section>
+<section>
+<h2>Sign the petition</h2>
+<form id="form">
+<label for="name">Full name</label><input id="name" required minlength="3">
+<label for="birth_date">Date of birth</label><input id="birth_date" type="date" required>
+<label for="street">Street address</label><input id="street" required minlength="3">
+<label for="state">Home state</label><select id="state"></select>
+<label for="email">Email</label><input id="email" type="email" required>
+<label><input id="citizen" type="checkbox">I am a US citizen</label>
+<div class="row"><button type="button" class="alt" id="sample">Fill sample signer</button><button>Sign petition</button></div>
+</form>
+<p class="note" id="result" aria-live="polite">Your receipt code appears here.</p>
+<label for="code">Check a receipt code</label><input id="code">
+<div class="row"><button class="alt" id="lookup">Check receipt</button></div>
+<p class="note" id="found" aria-live="polite">Anyone who signed can confirm how their signature was counted.</p>
+</section>
+<section>
+<h2>Why signatures were not counted</h2>
+<div class="scroll"><table><thead><tr><th>Reason</th><th>Count</th></tr></thead><tbody id="reasons"></tbody></table></div>
+<h2 style="margin-top:14px">Review queue</h2>
+<div class="scroll"><table><thead><tr><th>Receipt</th><th>Why held</th><th>Decision</th></tr></thead><tbody id="queue"></tbody></table></div>
+</section>
+<section class="wide">
+<h2>Public record</h2>
+<div>Each decision is chained to the one before it. Changing any past entry breaks the chain.</div>
+<div class="row"><button id="verify">Verify ledger</button><button class="alt" id="tamper">Tamper with a record</button><button class="alt" id="restore">Restore record</button></div>
+<p class="note" id="proof" aria-live="polite">Not verified yet.</p>
+<div class="scroll"><table><thead><tr><th>#</th><th>Receipt</th><th>Decision</th><th>Reason code</th><th>Fingerprint</th></tr></thead><tbody id="ledger"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const device="browser-"+Math.random().toString(36).slice(2,10);
+let opened=Date.now(),vendorUp=true;
+async function call(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const data=await r.json();
+  if(!r.ok)throw new Error(typeof data.detail==="string"?data.detail:"Please check the form fields.");
+  return data;
+}
+function note(id,text,kind){$(id).textContent=text;$(id).className="note "+(kind||"")}
+function cell(tr,text,cls){const td=tr.insertCell();td.textContent=text;if(cls)td.className=cls;return td}
+function show(s){
+  vendorUp=s.vendor_up;
+  $("stateName").textContent=s.state_name;
+  for(const k of ["counted","held","refused","attempts"])$(k).textContent=s[k];
+  $("vendor").textContent=s.vendor_up?"Take identity vendor offline":"Bring identity vendor back";
+  note("statement",s.attempts?`Plain-language statement: of ${s.attempts} attempts, ${s.counted} are verified and counted, ${s.held} are waiting for a person to review them and ${s.refused} were refused. Nothing held or refused is in the count.`:"No signatures yet. Press Run launch night to send genuine signers and attackers at the petition.");
+  $("reasons").replaceChildren();
+  for(const r of s.reasons){const tr=$("reasons").insertRow();cell(tr,r.why);cell(tr,r.count)}
+  if(!s.reasons.length)cell($("reasons").insertRow(),"Nothing refused or held yet.");
+  $("queue").replaceChildren();
+  for(const q of s.queue){
+    const tr=$("queue").insertRow();cell(tr,q.receipt);cell(tr,q.why);const td=tr.insertCell();
+    for(const [label,approve] of [["Approve",true],["Reject",false]]){
+      const b=document.createElement("button");b.textContent=label;if(!approve)b.className="alt";
+      b.onclick=()=>act(async()=>{await call("/api/review/"+q.receipt,{approve});note("result",`${q.receipt} ${approve?"approved and counted":"rejected"} after review.`,approve?"counted":"refused")});
+      td.append(b);
+    }
+  }
+  if(!s.queue.length)cell($("queue").insertRow(),"Nobody is waiting.");
+  $("ledger").replaceChildren();
+  for(const e of s.ledger){const tr=$("ledger").insertRow();cell(tr,e.number);cell(tr,e.receipt);cell(tr,e.outcome,e.outcome);cell(tr,e.reason);cell(tr,e.hash.slice(0,12))}
+}
+const refresh=async()=>show(await call("/api/summary"));
+async function act(fn,where="result"){
+  try{await fn();await refresh()}catch(e){note(where,e.message,"refused")}
+}
+$("launch").onclick=()=>act(async()=>{const s=await call("/api/launch-night",{});note("result",`Launch night sent ${s.sent} sign-ups, including a bot farm, duplicates, account takeovers and a flood from one address.`)});
+$("vendor").onclick=()=>act(()=>call("/api/vendor",{up:!vendorUp}));
+$("reset").onclick=()=>act(async()=>{await call("/api/reset",{});$("form").reset();note("result","Your receipt code appears here.");note("proof","Not verified yet.");note("found","Anyone who signed can confirm how their signature was counted.");$("code").value="";$("state").value="PA"});
+$("sample").onclick=()=>{
+  $("name").value="Jordan Rivera";$("birth_date").value="1991-04-17";$("street").value="42 Chestnut Street";
+  $("state").value="PA";$("email").value="jordan.rivera@example.org";$("citizen").checked=true;opened=Date.now()-30000;
+};
+$("form").onsubmit=ev=>{
+  ev.preventDefault();
+  act(async()=>{
+    const body={device,form_seconds:(Date.now()-opened)/1000,citizen:$("citizen").checked};
+    for(const k of ["name","birth_date","street","state","email"])body[k]=$(k).value;
+    const r=await call("/api/sign",body);
+    const word={counted:"Counted",held:"Held for review",refused:"Not counted"}[r.outcome];
+    note("result",`${word}: ${r.why}.`+(r.receipt?` Receipt ${r.receipt}.`:""),r.outcome);
+    if(r.receipt&&r.outcome!=="refused")$("code").value=r.receipt;
+  });
+};
+$("lookup").onclick=async()=>{
+  try{const r=await call("/api/receipt/"+encodeURIComponent($("code").value.trim()||"none"));note("found",`${r.receipt} is ${r.outcome} at ledger entry ${r.entry}: ${r.why}.`,r.outcome)}
+  catch(e){note("found",e.message,"refused")}
+};
+$("verify").onclick=async()=>{
+  const v=await call("/api/verify");
+  if(v.intact)note("proof",`Ledger intact: all ${v.checked} entries check out.`,"counted");
+  else note("proof",`Ledger broken at entry #${v.broken_at}: it no longer matches its fingerprint.`,"refused");
+};
+$("tamper").onclick=()=>act(async()=>{const r=await call("/api/tamper",{});note("proof",`Entry #${r.altered_entry} was quietly changed to "counted". Press Verify ledger.`,"held")},"proof");
+$("restore").onclick=()=>act(async()=>{await call("/api/restore",{});note("proof","Record restored. Press Verify ledger.")},"proof");
+for(const s of ["AZ","CO","GA","ME","MI","NC","NV","OH","PA","WI"])$("state").add(new Option(s,s));
+$("state").value="PA";
+refresh();
+</script>
+</body>
+</html>
