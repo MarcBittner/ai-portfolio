@@ -1,0 +1,7 @@
+node_modules/
+.next/
+out/
+__pycache__/
+*.egg-info/
+next-env.d.ts
+*.tsbuildinfo
