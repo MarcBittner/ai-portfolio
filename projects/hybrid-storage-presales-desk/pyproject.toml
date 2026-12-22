@@ -21,7 +21,7 @@ packages = ["src/desk"]
 testpaths = ["tests"]
 
 [tool.ruff]
-line-length = 200
+line-length = 240
 src = ["src", "tests"]
 
 [tool.ruff.lint]
