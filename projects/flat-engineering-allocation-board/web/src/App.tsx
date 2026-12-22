@@ -37,7 +37,8 @@ export default function App() {
     api<Note>("/api/note", { plan }).then(setNote).catch(fail).finally(() => setBusy(false));
   };
   const reset = () => api<{ decisions: Decision[] }>("/api/reset", {})
-    .then((r) => { setDecisions(r.decisions); setReason(""); change(board.plan); }).catch(fail);
+    .then((r) => setDecisions(r.decisions)).catch(fail);
+  const startOver = () => { setReason(""); change(board.plan); reset(); };
 
   return (
     <main>
@@ -45,7 +46,7 @@ export default function App() {
         <h1>Engineering allocation board</h1>
         <p>One quarter at a made-up insurer: nine engineers, five initiatives, and the agents each team can actually review.</p>
         <p className={forecast.on_track < forecast.total ? "headline bad" : "headline good"} data-testid="headline">{headline(forecast)}</p>
-        <button onClick={reset}>Reset sample data</button>
+        <button onClick={startOver}>Reset sample data</button>
         {error && <p className="bad" role="alert">{error}</p>}
       </header>
 
