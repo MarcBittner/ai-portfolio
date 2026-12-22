@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cleanroom BAS qualification desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
+main{max-width:980px;margin:auto;padding:16px}
+section{background:#fff;border:1px solid #d9dee4;border-radius:8px;padding:14px;margin:14px 0}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #8b98a5;background:#fff;cursor:pointer;margin:3px}
+button.go{background:#0b5cad;color:#fff;border-color:#0b5cad}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e3e7eb;padding:5px;text-align:left;vertical-align:top}
+.wrap{overflow-x:auto}.PASS{color:#11722f;font-weight:600}.FAIL{color:#b3261e;font-weight:600}.STALE{color:#9a6700;font-weight:600}
+svg{width:100%;height:170px;background:#fbfcfd;border:1px solid #e3e7eb}
+#msg{color:#b3261e;font-weight:600}small{color:#5b6773}
+</style></head><body><main>
+<h1>Cleanroom BAS qualification desk</h1>
+<p>A building automation system for a cleanroom suite in a biotech facility. Troubleshoot an alarm, then take a control change through commissioning tests, traceability and change control before it may run. <small>Everything is simulated; no real site or equipment.</small></p>
+
+<section><h2>1. Maintain: troubleshoot the running system</h2>
+<select id="fault" aria-label="fault"></select><button class="go" id="run">Inject fault and trend 15 minutes</button>
+<p><small>Room pressure (blue: transmitter PT-101, grey: reference gauge, red: alarm limit)</small></p>
+<svg id="chart" viewBox="0 0 900 170" preserveAspectRatio="none"></svg>
+<div id="alarms"></div><div id="diag"></div>
+<div class="wrap"><table id="points"></table></div></section>
+
+<section><h2>2. Commission: execute IQ / OQ protocols</h2>
+<button class="go" id="qualify">Execute all protocols</button> <span>Running configuration <code id="cfg"></code></span>
+<div class="wrap"><table id="results"></table></div></section>
+
+<section><h2>3. Change control</h2>
+<div id="changes"></div>
+<p id="open"></p><button id="release" class="go">Release change</button><button id="reject">Reject change</button>
+<div id="msg" role="status"></div></section>
+
+<section><h2>4. Traceability matrix and audit trail</h2>
+<div class="wrap"><table id="trace"></table></div>
+<div class="wrap"><table id="audit"></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=(crypto.randomUUID?crypto.randomUUID():String(Math.random()));
+const api=async(u,m="POST")=>{const r=await fetch(u,{method:m,headers:{"x-session":sid}});const d=await r.json();if(!r.ok)throw new Error(d.detail);return d};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rows=(head,data)=>"<tr>"+head.map(h=>`<th>${h}</th>`).join("")+"</tr>"+data.map(r=>"<tr>"+r.map(c=>`<td class="${["PASS","FAIL","STALE"].includes(c)?c:""}">${esc(c)}</td>`).join("")+"</tr>").join("");
+let meta;
+function show(s){
+ $("cfg").textContent=s.config;$("open").textContent=s.open_change?"Open change: "+s.open_change:"No open change.";
+ $("results").innerHTML=rows(["Test","Protocol","Observed","Result"],s.results.map(r=>[r.test,r.title,r.observed,r.result]));
+ $("trace").innerHTML=rows(["URS","Requirement","FS","Design","Test","Status"],s.trace.map(r=>[r.urs,r.requirement,r.fs,r.design,r.test,r.status]));
+ $("audit").innerHTML=rows(["#","Action","Detail","Hash"],s.audit.map(a=>[a.n,a.action,a.detail,a.hash]));
+}
+async function trend(fault){
+ const d=await api("/api/trend"+(fault?"?fault="+fault:""));
+ const xs=d.samples,max=Math.max(25,...xs.map(s=>s.room_pressure),...xs.map(s=>s.true_pressure));
+ const y=v=>165-Math.max(0,v)/max*155,line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${xs.map((s,i)=>i/(xs.length-1)*900+","+y(s[k])).join(" ")}"/>`;
+ $("chart").innerHTML=`<line x1="0" x2="900" y1="${y(d.low_limit)}" y2="${y(d.low_limit)}" stroke="#b3261e" stroke-dasharray="6"/>`+line("true_pressure","#9aa5b1")+line("room_pressure","#0b5cad");
+ $("alarms").innerHTML="<h3>Alarms</h3>"+(d.alarms.length?'<div class="wrap"><table>'+rows(["Time (s)","Priority","Point","Alarm"],d.alarms.map(a=>[a.t,a.priority,a.point,a.text]))+"</table></div>":"<p>None.</p>");
+ const top=d.diagnosis[0];
+ $("diag").innerHTML=top&&top.score>0?`<h3>Likely cause: ${esc(meta.faults[top.cause])}</h3><ul>`+top.checks.map(c=>`<li>${c.met?"Met":"Not met"}: ${esc(c.check)} (${esc(c.evidence)})</li>`).join("")+`</ul><p><b>Work order:</b> ${esc(top.work_order)}</p>`:"";
+ const last=xs[xs.length-1];
+ $("points").innerHTML=rows(["Object","Name","Type","Value","Units"],meta.points.map(p=>[p.id,p.name,p.type,String(last[p.key]),p.units]));
+}
+const act=async u=>{$("msg").textContent="";try{show(await api(u))}catch(e){$("msg").textContent=e.message;show(await api("/api/state","GET"))}};
+(async()=>{
+ meta=await api("/api/meta","GET");
+ $("fault").innerHTML=Object.entries(meta.faults).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+ $("changes").innerHTML=Object.entries(meta.changes).map(([k,v])=>`<button data-k="${k}">${esc(v)}</button>`).join("");
+ $("changes").onclick=e=>e.target.dataset.k&&act("/api/change/"+e.target.dataset.k);
+ $("run").onclick=async()=>{await trend($("fault").value);show(await api("/api/state","GET"))};
+ $("qualify").onclick=()=>act("/api/qualify");$("release").onclick=()=>act("/api/release");$("reject").onclick=()=>act("/api/reject");
+ await trend("");show(await api("/api/state","GET"));
+})();
+</script></body></html>
