@@ -1,0 +1,80 @@
+{
+ "steps": [
+  {
+   "op": "replace",
+   "urn": "urn:pulumi:prod::lending::gcp:sql/databaseInstance:DatabaseInstance::lending-db",
+   "newState": {
+    "type": "gcp:sql/databaseInstance:DatabaseInstance",
+    "inputs": {
+     "deletionProtection": false,
+     "databaseVersion": "POSTGRES_16",
+     "settings": {
+      "ipConfiguration": {
+       "ipv4Enabled": true
+      },
+      "databaseFlags": [
+       {
+        "name": "max_connections",
+        "value": "100"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "update",
+   "urn": "urn:pulumi:prod::lending::gcp:cloudrunv2/service:Service::repayments-api",
+   "newState": {
+    "type": "gcp:cloudrunv2/service:Service",
+    "inputs": {
+     "template": {
+      "scaling": {
+       "maxInstanceCount": 20
+      },
+      "containers": [
+       {
+        "envs": [
+         {
+          "name": "DB_POOL_SIZE",
+          "value": "10"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "op": "create",
+   "urn": "urn:pulumi:prod::lending::gcp:compute/firewall:Firewall::allow-db-debug",
+   "newState": {
+    "type": "gcp:compute/firewall:Firewall",
+    "inputs": {
+     "sourceRanges": [
+      "0.0.0.0/0"
+     ],
+     "allows": [
+      {
+       "protocol": "tcp",
+       "ports": [
+        "5432"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "op": "same",
+   "urn": "urn:pulumi:prod::lending::gcp:storage/bucket:Bucket::loan-documents",
+   "newState": {
+    "type": "gcp:storage/bucket:Bucket",
+    "inputs": {
+     "publicAccessPrevention": "enforced"
+    }
+   }
+  }
+ ]
+}

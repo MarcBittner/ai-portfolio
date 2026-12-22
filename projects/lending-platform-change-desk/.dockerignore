@@ -1,0 +1,6 @@
+build/
+.gradle/
+infra/node_modules/
+infra/
+bitbucket-pipelines.yml
+docs/

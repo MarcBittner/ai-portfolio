@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lending platform change desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f5;color:#17211e}
+header{background:#0f3d33;color:#fff;padding:18px 16px}
+h1{margin:0 0 4px;font-size:22px}
+h2{margin:0 0 4px;font-size:18px}
+header p{margin:0;max-width:760px}
+main{max-width:980px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dbe2df;border-radius:8px;padding:16px;margin:12px 0}
+.sub{margin:0 0 12px;color:#4b5a55}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:13px;color:#4b5a55;max-width:100%}
+input,select{font:inherit;padding:7px;border:1px solid #b7c3bf;border-radius:6px;max-width:100%;width:180px}select{width:270px}
+button{font:inherit;padding:8px 14px;border:0;border-radius:6px;background:#0f6b57;color:#fff;cursor:pointer}
+button.alt{background:#e4ece9;color:#0f3d33}
+.verdict{font-weight:700;padding:8px 12px;border-radius:6px;margin:12px 0 8px}
+.bad{background:#fde8e6;color:#8c1d12}.good{background:#e3f4e8;color:#14532d}.warn{background:#fdf3d8;color:#6b4e00}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}#infra table{min-width:520px}
+th,td{text-align:left;border-bottom:1px solid #e3e9e7;padding:6px 8px;vertical-align:top}
+pre{background:#10201c;color:#dcebe6;padding:10px;border-radius:6px;overflow-x:auto;margin:8px 0 0}
+textarea{width:100%;height:150px;font:12px monospace;border:1px solid #b7c3bf;border-radius:6px;padding:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>Lending platform change desk</h1>
+<p>A week running a microfinance lending platform on Google Cloud with a Java and Spring Boot backend: a production incident, an infrastructure change and a security fix. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>1. Incident: repayments fail at month end</h2>
+<p class="sub">Cloud Run adds instances for the spike. Each opens its own Spring Boot connection pool against one Cloud SQL PostgreSQL database.</p>
+<div class="row">
+<label>Cloud Run max instances<input id="maxInstances" type="number" value="20" min="1"></label>
+<label>Pool size per instance<input id="poolSize" type="number" value="10" min="1"></label>
+<label>Cloud SQL max_connections<input id="maxConnections" type="number" value="100" min="1"></label>
+<label>Repayments per second<input id="repaymentsPerSecond" type="number" value="1600" min="1"></label>
+<button id="replay">Replay the spike</button>
+<button id="fix" class="alt">Apply the fix</button>
+</div>
+<div id="incident" aria-live="polite"></div>
+</section>
+<section>
+<h2>2. Infrastructure change: review before apply</h2>
+<p class="sub">Reads the output of <code>pulumi preview --json</code> and stops changes that lose data, open access or exhaust the database.</p>
+<div class="row">
+<button id="risky" class="alt">Load the risky change</button>
+<button id="fixed" class="alt">Load the corrected change</button>
+<button id="review">Review change</button>
+</div>
+<textarea id="preview" aria-label="pulumi preview JSON" spellcheck="false"></textarea>
+<div id="infra" aria-live="polite"></div>
+</section>
+<section>
+<h2>3. Security fix: one lender can read another's loan</h2>
+<p class="sub">Broken access control, first on the OWASP Top 10. The same request goes to the Spring Boot endpoint before and after the fix.</p>
+<div class="row">
+<label>Signed in as<select id="officer"><option value="amara">Amara, Riverside Savings</option><option value="joseph">Joseph, Hilltop Credit Union</option></select></label>
+<label>Loan number<select id="loan"><option>LN-2001</option><option>LN-1001</option></select></label>
+<button id="open">Open loan</button>
+</div>
+<div id="access" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table = (head, rows) => '<div class="scroll"><table><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr>'
+  + rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</table></div>';
+const verdict = (cls, text) => '<div class="verdict ' + cls + '">' + esc(text) + '</div>';
+let safePool;
+
+async function post(url, body) {
+  const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'The input could not be read.');
+  return data;
+}
+
+async function replay() {
+  const body = {};
+  for (const k of ['maxInstances', 'poolSize', 'maxConnections', 'repaymentsPerSecond']) body[k] = Number($(k).value);
+  try {
+    const o = await post('/api/incident/replay', JSON.stringify(body));
+    safePool = o.safePoolSize;
+    $('incident').innerHTML = verdict(o.healthy ? 'good' : 'bad', o.healthy ? 'Repayments go through' : 'Repayments are failing or waiting')
+      + '<p><b>Root cause:</b> ' + esc(o.rootCause) + '</p>'
+      + table(['Measure', 'Value'], [['Instances running', o.instances], ['Connections wanted', o.connectionsWanted],
+        ['Connections free', o.connectionsAvailable], ['Instances with no database', o.instancesWithoutDb],
+        ['Repayments failing per second', o.failedPerSecond], ['Repayments queued per second', o.queuedPerSecond]])
+      + (o.healthy || !safePool ? '' : '<pre># application.properties\nspring.datasource.hikari.maximum-pool-size=' + safePool + '</pre>');
+  } catch (e) { $('incident').innerHTML = verdict('bad', e.message); }
+}
+
+async function load(name) {
+  $('preview').value = await (await fetch('preview-' + name + '.json')).text();
+  $('infra').innerHTML = '';
+}
+
+async function review() {
+  try {
+    const r = await post('/api/infra/review', $('preview').value);
+    $('infra').innerHTML = verdict(r.blocked ? 'bad' : r.findings.length ? 'warn' : 'good', r.verdict)
+      + '<p>' + r.changes + ' resources change.</p>'
+      + (r.findings.length ? table(['Level', 'Resource', 'Problem', 'Fix'], r.findings.map(f => [f.severity, f.resource, f.problem, f.fix])) : '');
+  } catch (e) { $('infra').innerHTML = verdict('bad', e.message); }
+}
+
+async function openLoan() {
+  const rows = [];
+  for (const [label, path] of [['Before the fix', 'before'], ['After the fix', 'after']]) {
+    const res = await fetch('/api/' + path + '/loans/' + $('loan').value, {headers: {'X-Officer': $('officer').value}});
+    const l = res.ok ? await res.json() : null;
+    rows.push([label, res.status, l ? l.borrower + ', ' + l.institution + ', ' + l.currency + ' ' + l.outstanding.toLocaleString('en') : 'Not found']);
+  }
+  const own = {amara: 'LN-1001', joseph: 'LN-2001'}[$('officer').value] === $('loan').value;
+  $('access').innerHTML = verdict(own ? 'good' : 'bad', own ? 'Own loan: both versions allow it' : "Another lender's loan: only the old version hands it over")
+    + table(['Version', 'HTTP status', 'Response'], rows)
+    + '<pre>- book.findById(id)\n+ book.findByIdAndInstitution(id, officer.institution())</pre>';
+}
+
+$('replay').onclick = replay;
+$('fix').onclick = async () => { if (safePool === undefined) await replay(); if (safePool) { $('poolSize').value = safePool; replay(); } };
+$('risky').onclick = () => load('risky');
+$('fixed').onclick = () => load('fixed');
+$('review').onclick = review;
+$('open').onclick = openLoan;
+load('risky');
+</script>
+</body>
+</html>

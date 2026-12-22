@@ -1,0 +1,17 @@
+image: gradle:8.10-jdk21
+
+pipelines:
+  default:
+    - step:
+        name: Test and package
+        script:
+          - gradle --no-daemon test bootJar
+        artifacts:
+          - build/libs/app.jar
+    - step:
+        name: Preview infrastructure and gate it
+        script:
+          - curl -fsSL https://get.pulumi.com | sh && export PATH="$PATH:$HOME/.pulumi/bin"
+          - apt-get update && apt-get install -y nodejs npm
+          - (cd infra && npm ci && pulumi preview --stack prod --json > ../preview.json)
+          - java -jar build/libs/app.jar review preview.json
