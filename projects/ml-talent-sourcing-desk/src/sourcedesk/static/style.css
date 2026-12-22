@@ -1,0 +1,32 @@
+:root { --ink:#1d2430; --muted:#5d6778; --line:#dde2ea; --accent:#1f4fd1; --ok:#17724a; --gap:#a84a00; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:#f5f7fa; }
+header, nav, main { max-width:1100px; margin:0 auto; padding:0 20px; }
+header { padding-top:18px; }
+h1 { margin:0; font-size:24px; } h2 { font-size:17px; margin:14px 0 8px; }
+header p { margin:4px 0 10px; color:var(--muted); }
+#musts { margin-left:12px; color:var(--muted); }
+select, textarea, input, button { font:inherit; }
+select, input { padding:4px 6px; }
+input[type=number] { width:80px; }
+textarea { width:100%; padding:8px; font-family:ui-monospace,monospace; }
+nav { display:flex; gap:4px; margin-top:12px; flex-wrap:wrap; }
+button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; }
+button:disabled { opacity:.45; cursor:default; }
+nav button.on, button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; margin:14px 0; }
+.headline { font-size:16px; font-weight:600; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-bottom:14px; }
+.tile { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 14px; }
+.tile b { display:block; font-size:26px; } .tile span { display:block; }
+small { display:block; color:var(--muted); }
+table { width:100%; border-collapse:collapse; background:#fff; margin-bottom:14px; }
+th, td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--line); }
+em.ok { font-style:normal; font-size:12px; font-weight:600; }
+.ok { color:var(--ok); } .gap { color:var(--gap); }
+li.ok small, li.gap small { color:var(--muted); }
+#error { color:var(--gap); margin-left:10px; }
+.note { color:var(--muted); }
+pre { white-space:pre-wrap; font:inherit; }
+dd { margin:0 0 8px; } code { word-break:break-word; }
+@media (max-width:700px) { table { display:block; overflow-x:auto; } #musts { display:block; margin:6px 0 0; } }

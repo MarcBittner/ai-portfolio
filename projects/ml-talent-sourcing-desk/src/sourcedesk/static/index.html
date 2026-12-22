@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML talent sourcing desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>ML talent sourcing desk</h1>
+  <p>Top of funnel for Data Science, ML and Research Science reqs: find the people whose work proves it, write to them about that work, hand off a briefed candidate. All people and numbers are invented.</p>
+  <label>Open req <select id="req"></select></label>
+  <span id="musts"></span>
+</header>
+<nav>
+  <button data-tab="search" class="on">1. Search</button>
+  <button data-tab="map">2. Market map</button>
+  <button data-tab="outreach">3. Outreach</button>
+  <button data-tab="funnel">4. Handoff and funnel</button>
+</nav>
+<main>
+  <section id="search">
+    <div class="card">
+      <label for="query">Boolean search</label>
+      <textarea id="query" rows="2" spellcheck="false"></textarea>
+      <button id="run" class="primary">Run search</button>
+      <span id="error" role="alert"></span>
+      <details><summary>X-ray strings to paste into a web search</summary><dl id="xray"></dl></details>
+    </div>
+    <p id="headline" class="headline"></p>
+    <div id="sources" class="tiles"></div>
+    <table><thead><tr><th>Candidate</th><th>Headline</th><th>What they have built</th><th>Found in</th><th></th></tr></thead><tbody id="people"></tbody></table>
+  </section>
+  <section id="map" hidden>
+    <p id="advice" class="headline"></p>
+    <h2>Where the qualified people are</h2>
+    <table><thead><tr><th>Segment</th><th>Qualified</th><th>With public work</th><th>Most common work</th></tr></thead><tbody id="segments"></tbody></table>
+    <h2>What would make the role winnable</h2>
+    <table><thead><tr><th>Change to the role</th><th>Qualified people</th></tr></thead><tbody id="changes"></tbody></table>
+  </section>
+  <section id="outreach" hidden>
+    <div class="card">
+      <h2>Message to <span id="to">no one yet</span></h2>
+      <p id="pick">Press <b>Open</b> beside a candidate on the Search tab.</p>
+      <button id="write" class="primary" disabled>Draft message</button>
+      <pre id="draft"></pre>
+      <p id="checked" class="note"></p>
+    </div>
+    <div class="card">
+      <h2>Message test</h2>
+      <table><thead><tr><th>Message</th><th>Sent</th><th>Replies</th><th>Reply rate</th><th>95% range</th></tr></thead><tbody id="arms"></tbody></table>
+      <button id="score" class="primary">Score the test</button>
+      <p id="verdict" class="headline"></p>
+    </div>
+  </section>
+  <section id="funnel" hidden>
+    <div class="card">
+      <h2>Handoff brief</h2>
+      <div id="brief">Press <b>Open</b> beside a candidate on the Search tab.</div>
+    </div>
+    <div class="card">
+      <h2>Funnel for this req</h2>
+      <table><thead><tr><th>Stage</th><th>People</th><th>From the stage before</th><th>Plan</th></tr></thead><tbody id="stages"></tbody></table>
+      <p id="hour" class="headline"></p>
+    </div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
