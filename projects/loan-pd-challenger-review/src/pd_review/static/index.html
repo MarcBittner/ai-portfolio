@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loan PD challenger review</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1060px;padding:20px;color:#1c2430;background:#fff}
+h1{font-size:25px;margin:0 0 6px}h2{font-size:18px;margin:30px 0 8px;border-bottom:1px solid #d8dee6;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid #e6eaf0;padding:5px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.wrap{overflow-x:auto}.muted{color:#5c6777}.pass{color:#14713d;font-weight:600}.fail{color:#b3261e;font-weight:600}
+button{font:inherit;padding:6px 12px;border:1px solid #2a5bd7;background:#fff;color:#2a5bd7;border-radius:6px;cursor:pointer;margin:0 6px 6px 0}button.on{background:#2a5bd7;color:#fff}
+.verdict{font-size:20px;font-weight:700;margin:8px 0}
+form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}label{display:flex;flex-direction:column;font-size:13px}input{font:inherit;padding:4px 6px}
+pre{background:#f5f7fa;padding:10px;overflow-x:auto;font-size:12.5px}
+</style>
+</head>
+<body>
+<h1>Should this new loan default model replace the current one?</h1>
+<p>An unsecured personal lender approves borrowers with thin credit files. A new probability-of-default model looks better on paper. Before it decides anything, it has to rank risk better on months it never saw, stay calibrated, pass fair-lending testing and run in shadow. <span class="muted">All borrowers are synthetic.</span></p>
+
+<h2>1. Pick a challenger and read the gate</h2>
+<div><button data-c="challenger_cashflow">A: cash-flow features</button><button data-c="challenger_zip">B: A plus a ZIP income index</button></div>
+<div class="verdict" id="verdict">Loading</div>
+<div class="wrap" id="checks"></div>
+
+<h2>2. Out-of-time validation at the same target bad rate</h2>
+<p class="muted" id="splits"></p>
+<div class="wrap" id="compare"></div>
+<div class="wrap" id="swap"></div>
+
+<h2>3. Calibration by risk decile</h2>
+<div class="wrap" id="calib"></div>
+
+<h2>4. Shadow mode on new applications</h2>
+<button id="shadowbtn">Run shadow batch</button>
+<div id="shadow"></div>
+
+<h2>5. Score one applicant, with reason codes</h2>
+<div><button data-p="thin">Thin file, steady cash flow</button><button data-p="stretched">Stretched borrower</button></div>
+<form id="f">
+<label>Bureau score (blank = thin file)<input name="bureau_score" type="number"></label>
+<label>Monthly income<input name="monthly_income" type="number"></label>
+<label>Debt-to-income (0 to 2)<input name="dti" type="number" step="0.01"></label>
+<label>Revolving utilisation (0 to 1)<input name="revolving_util" type="number" step="0.01"></label>
+<label>Inquiries, 6 months<input name="inquiries_6m" type="number"></label>
+<label>Average bank balance<input name="avg_balance" type="number"></label>
+<label>Insufficient-funds events, 90 days<input name="nsf_90d" type="number"></label>
+<label>Income volatility (0 to 1)<input name="income_volatility" type="number" step="0.01"></label>
+<label>Loan amount<input name="loan_amount" type="number"></label>
+<label>Term, months<input name="term_months" type="number"></label>
+</form>
+<p><button id="scorebtn">Score applicant</button></p>
+<div class="wrap" id="score"></div>
+
+<h2>6. Portfolio and drift</h2>
+<div class="wrap" id="vintages"></div>
+<details><summary>SQL behind the vintage table</summary><pre id="sql"></pre></details>
+<div class="wrap" id="drift"></div>
+
+<h2>7. Model review memo</h2>
+<button id="memobtn">Write memo for this challenger</button>
+<pre id="memo" hidden></pre>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"n/a").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table=(head,rows)=>`<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c&&c.html!==undefined?c.html:esc(c)}</td>`).join("")}</tr>`).join("")}</table>`;
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+" "+r.status);return u.includes("memo")?r.text():r.json()};
+const mark=ok=>({html:`<span class="${ok?"pass":"fail"}">${ok?"pass":"FAIL"}</span>`});
+let report,current="challenger_cashflow";
+const people={thin:{bureau_score:"",monthly_income:2900,dti:0.28,revolving_util:0.3,inquiries_6m:1,avg_balance:1800,nsf_90d:0,income_volatility:0.1,loan_amount:2500,term_months:24},
+stretched:{bureau_score:598,monthly_income:2600,dti:0.55,revolving_util:0.91,inquiries_6m:4,avg_balance:110,nsf_90d:3,income_volatility:0.38,loan_amount:6000,term_months:36}};
+
+async function show(name){
+  current=name;
+  document.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("on",b.dataset.c===name));
+  const g=await get("/api/gate/"+name),m=report.models[name],c=report.models.champion;
+  $("#verdict").innerHTML=`<span class="${g.failed.length?"fail":"pass"}">${esc(g.decision)}</span>`;
+  $("#checks").innerHTML=table(["Check","Value","Limit","Result"],g.checks.map(r=>[r.check,r.value,r.limit,mark(r.passed)]));
+  const rows=[["Gini","gini"],["KS","ks"],["AUC","auc"],["Brier score","brier"],["Calibration gap, points","calibration_error_pts"],["Approval rate %","approval_rate_pct"],["Realised bad rate of approved %","approved_bad_rate_pct"],["Thin-file approval rate %","thin_file_approval_pct"],["Adverse impact ratio","adverse_impact_ratio"]];
+  $("#compare").innerHTML=table(["Out of time","Champion scorecard","Challenger"],rows.map(([l,k])=>[l,c[k],m[k]]));
+  $("#swap").innerHTML=table(["Swap set","Loans","Realised bad rate %"],[["Declined today, challenger approves",m.swap_in.loans,m.swap_in.bad_rate_pct],["Approved today, challenger declines",m.swap_out.loans,m.swap_out.bad_rate_pct]]);
+  $("#calib").innerHTML=table(["Decile (1 = safest)","Loans","Predicted default %","Actual default %"],m.calibration.map(r=>[r.decile,r.loans,r.predicted_pct,r.actual_pct]));
+  $("#shadow").innerHTML="";$("#memo").hidden=true;
+}
+function fill(p){for(const[k,v]of Object.entries(people[p]))$("#f")[k].value=v}
+async function score(){
+  const body={};for(const i of $("#f").querySelectorAll("input"))if(i.value!=="")body[i.name]=Number(i.value);
+  const r=await fetch("/api/score",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok){$("#score").innerHTML='<p class="fail">A value is out of range.</p>';return}
+  const j=await r.json();
+  $("#score").innerHTML=table(["Model","Default probability %","Cut-off %","Decision","Main reasons raising risk"],Object.entries(j).map(([n,v])=>[report.models[n].label,v.pd_pct,v.cutoff_pd_pct,v.decision,v.reason_codes.join("; ")||"none"]));
+}
+(async()=>{
+  report=await get("/api/report");
+  const s=report.splits;
+  $("#splits").textContent=`${report.loans.toLocaleString()} loans. Trained ${s.train[0]} to ${s.train[1]}, calibrated ${s.calibration[0]} to ${s.calibration[1]}, tested on ${s.out_of_time_loans.toLocaleString()} loans from ${s.out_of_time[0]} to ${s.out_of_time[1]}. Cut-off set for a ${report.target_bad_rate_pct}% predicted bad rate.`;
+  $("#vintages").innerHTML=table(["Vintage","Loans","Originated $M","60+ days delinquent %","Charge-off %","Thin file %"],report.vintages.map(v=>[v.quarter,v.loans,v.originated_musd,v.dq60_pct,v.chargeoff_pct,v.thin_file_pct]));
+  $("#sql").textContent=report.vintage_sql;
+  $("#drift").innerHTML=table(["Feature","Drift since training (PSI)","Status"],report.drift.slice(0,5).map(d=>[d.feature,d.psi,d.psi>0.25?"retrain":d.psi>0.1?"watch":"stable"]));
+  document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>show(b.dataset.c));
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{fill(b.dataset.p);score()});
+  $("#scorebtn").onclick=score;
+  $("#shadowbtn").onclick=async()=>{const r=await get("/api/shadow/"+current);$("#shadow").innerHTML=table(["Shadow batch",""],[["Applications",r.applications],["Champion approves",r.champion_approves],["Challenger approves",r.candidate_approves],["Same decision %",r.agree_pct],["Only challenger approves",r.candidate_only],["Only champion approves",r.champion_only],["Customer impact",r.customer_impact]])};
+  $("#memobtn").onclick=async()=>{$("#memo").textContent=await get("/api/memo/"+current);$("#memo").hidden=false};
+  await show(current);fill("thin");await score();
+})().catch(e=>{$("#verdict").textContent="Could not load: "+e.message});
+</script>
+</body>
+</html>
