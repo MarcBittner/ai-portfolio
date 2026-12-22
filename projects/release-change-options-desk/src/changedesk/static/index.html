@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release change options desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#17202a;background:#f4f5f7}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0}
+section{background:#fff;border:1px solid #dfe3e8;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.changes{display:flex;flex-wrap:wrap;gap:8px}
+.changes label{border:1px solid #cfd6de;border-radius:6px;padding:6px 10px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e6e9ed;padding:6px 8px;text-align:left;vertical-align:top}
+.late{color:#a3261b;font-weight:600}.ok{color:#1d6b35;font-weight:600}
+.track{position:relative;height:18px;min-width:320px;background:#eef0f3;border-radius:4px}
+.track span{position:absolute;top:0;bottom:0}
+.build{background:#7d9fd3}.test{background:#e2a23b}.due{width:3px;background:#17202a}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.card{border:1px solid #cfd6de;border-radius:8px;padding:10px;min-width:0}
+.card.pick{border:2px solid #1d6b35}
+button{font:inherit;padding:7px 12px;border:1px solid #2b4c7e;background:#2b4c7e;color:#fff;border-radius:6px;cursor:pointer}
+button.plain{background:#fff;color:#2b4c7e}
+input,select,textarea{font:inherit;padding:6px;border:1px solid #bcc5cf;border-radius:6px;max-width:100%}
+label{min-width:0;max-width:100%}select{width:100%}
+textarea{width:100%;min-height:190px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.form label{display:flex;flex-direction:column;min-width:0}
+.muted{color:#5d6875;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Release change options desk</h1>
+<p>A client implementation has three releases, four specialist teams and one shared test environment. Tick what just changed to see which dates move, what it does to the estimate at completion and margin, and which option to take to the client. All data is invented.</p>
+
+<section>
+<h2>1. What changed this week?</h2>
+<div class="changes" id="changes"></div>
+</section>
+
+<section>
+<h2>2. Release plan if nothing else is done</h2>
+<div class="scroll"><table><thead><tr><th>Release</th><th>Committed</th><th>Forecast</th><th>Status</th><th>Weeks: build (blue), shared test (amber), committed date (black)</th></tr></thead><tbody id="plan"></tbody></table></div>
+</section>
+
+<section>
+<h2>3. Options for the client</h2>
+<p id="why"></p>
+<div class="cards" id="cards"></div>
+</section>
+
+<section>
+<h2>4. Decision note to the client</h2>
+<div class="row">
+<label>Option <select id="option"></select></label>
+<button id="draft">Draft note</button>
+<a id="csv" href="api/backlog.csv">Download backlog (Jira CSV)</a>
+</div>
+<p class="muted" id="source">No note yet.</p>
+<textarea id="note" aria-label="Decision note"></textarea>
+<div class="row">
+<input id="reviewer" placeholder="Reviewed by" aria-label="Reviewed by">
+<button id="approve">Check and approve</button>
+<span id="approval"></span>
+</div>
+</section>
+
+<section>
+<h2>5. Release readiness</h2>
+<div class="form">
+<label>Release <select id="release"></select></label>
+<label>Acceptance owner <input id="acceptance_owner" value="Client product owner"></label>
+<label>Launch decision owner <input id="launch_owner" placeholder="not agreed yet"></label>
+<label>Post-launch issue owner <input id="support_owner" value="Client service desk"></label>
+<label>Tests passed (%) <input id="tests_passed_pct" type="number" min="0" max="100" value="91"></label>
+<label>Open critical defects <input id="open_critical_defects" type="number" min="0" value="1"></label>
+</div>
+<div class="row">
+<label><input type="checkbox" id="integration_test_passed" checked> Integration test with client systems passed</label>
+<label><input type="checkbox" id="rollback_rehearsed"> Rollback rehearsed</label>
+</div>
+<button id="check">Check readiness</button>
+<div id="verdict" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+const post = async (url, body) => {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("request failed: " + r.status);
+  return r.json();
+};
+const chosen = () => [...document.querySelectorAll("#changes input:checked")].map(i => i.value);
+let seq = 0;
+
+function lateness(r) {
+  return r.weeks_late ? `<span class="late">${r.weeks_late} weeks late</span>` : '<span class="ok">On time</span>';
+}
+
+function csvLink() {
+  const q = new URLSearchParams({option: $("option").value});
+  chosen().forEach(c => q.append("change", c));
+  $("csv").href = "api/backlog.csv?" + q;
+}
+
+function clearNote() {
+  $("note").value = "";
+  $("source").textContent = "No note yet.";
+  $("approval").textContent = "";
+}
+
+async function refresh() {
+  const mine = ++seq;
+  const a = await post("api/plan", {changes: chosen()});
+  if (mine !== seq) return;
+  const span = Math.max(...a.options.map(o => o.end_week), ...a.current.releases.map(r => r.committed_week)) + 1;
+  const bar = (cls, from, to) => `<span class="${cls}" style="left:${100 * from / span}%;width:${100 * (to - from) / span}%"></span>`;
+  $("plan").innerHTML = a.current.releases.map(r => {
+    const track = bar("build", r.build_start, r.build_done) + bar("test", r.test_start, r.release_week)
+      + `<span class="due" style="left:${100 * r.committed_week / span}%"></span>`;
+    return `<tr><td>${esc(r.id)} ${esc(r.name)}</td><td>${r.committed_date}</td><td>${r.date}</td><td>${lateness(r)}</td><td><div class="track">${track}</div></td></tr>`;
+  }).join("");
+  const rec = a.recommended;
+  $("why").innerHTML = `<b>Recommended: ${esc(a.options.find(o => o.key === rec.key).title)}.</b> ${esc(rec.why)}`;
+  const base = a.baseline.money;
+  $("cards").innerHTML = a.options.map(o => {
+    const m = o.money;
+    if (!o.available) return `<div class="card"><h2>${esc(o.title)}</h2><p>${esc(o.users)}</p></div>`;
+    return `<div class="card ${o.key === rec.key ? "pick" : ""}" data-key="${o.key}"><h2>${esc(o.title)}</h2>
+      <p class="${o.weeks_late ? "late" : "ok"}">${o.weeks_late ? o.weeks_late + " release weeks late" : "Every committed date holds"}</p>
+      <p>${o.releases.map(r => esc(r.id) + " " + r.date).join("<br>")}</p>
+      <table><tr><td>Spent</td><td>${usd(m.spent)}</td></tr><tr><td>ETC</td><td>${usd(m.etc)}</td></tr>
+      <tr><td>EAC</td><td>${usd(m.eac)} (was ${usd(base.eac)})</td></tr>
+      <tr><td>Change order</td><td>${usd(m.change_order)}</td></tr>
+      <tr><td>Margin</td><td>${m.margin_pct}% (was ${base.margin_pct}%)</td></tr></table>
+      <p class="muted">${esc(o.users)}</p></div>`;
+  }).join("");
+  const sel = $("option");
+  sel.innerHTML = a.options.filter(o => o.available).map(o => `<option value="${o.key}">${esc(o.title)}</option>`).join("");
+  sel.value = rec.key;
+  clearNote();
+  csvLink();
+}
+
+async function start() {
+  const s = await (await fetch("api/setup")).json();
+  $("changes").innerHTML = Object.entries(s.changes).map(([k, v]) =>
+    `<label><input type="checkbox" value="${k}" ${k === "sandbox" ? "checked" : ""}> ${esc(v)}</label>`).join("");
+  $("release").innerHTML = s.releases.map(r => `<option value="${r.id}">${esc(r.id)} ${esc(r.name)}</option>`).join("");
+  $("changes").addEventListener("change", refresh);
+  $("option").addEventListener("change", () => { clearNote(); csvLink(); });
+  $("draft").addEventListener("click", async () => {
+    $("draft").disabled = true;
+    $("source").textContent = "Writing...";
+    $("approval").textContent = "";
+    try {
+      const d = await post("api/memo", {changes: chosen(), option: $("option").value});
+      $("note").value = d.text;
+      $("source").textContent = d.source + (d.rejected.length ? " Rejected: " + d.rejected.join(" ") : "");
+    } catch (e) { $("source").textContent = e.message; }
+    $("draft").disabled = false;
+  });
+  $("approve").addEventListener("click", async () => {
+    const r = await post("api/approve", {changes: chosen(), option: $("option").value, text: $("note").value, reviewer: $("reviewer").value});
+    $("approval").innerHTML = r.approved ? `<span class="ok">Approved by ${esc(r.reviewer)}. Ready to send.</span>`
+      : `<span class="late">Not approved. ${esc(r.problems.join(" "))}</span>`;
+  });
+  $("check").addEventListener("click", async () => {
+    const body = {release: $("release").value};
+    ["acceptance_owner", "launch_owner", "support_owner"].forEach(k => body[k] = $(k).value);
+    ["tests_passed_pct", "open_critical_defects"].forEach(k => body[k] = Number($(k).value || 0));
+    ["integration_test_passed", "rollback_rehearsed"].forEach(k => body[k] = $(k).checked);
+    try {
+      const r = await post("api/readiness", body);
+      $("verdict").innerHTML = r.ready ? `<p class="ok">${esc(r.release)}: Go.</p>`
+        : `<p class="late">${esc(r.release)}: Not ready.</p><ul>${r.missing.map(m => `<li>${esc(m)}</li>`).join("")}</ul>`;
+    } catch (e) { $("verdict").textContent = e.message; }
+  });
+  await refresh();
+}
+start();
+</script>
+</body>
+</html>
