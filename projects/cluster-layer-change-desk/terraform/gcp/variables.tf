@@ -1,0 +1,9 @@
+variable "cluster_name" { type = string }
+variable "region" { type = string }
+variable "environment" { type = string }
+variable "kubernetes_version" { type = string }
+variable "machine_type" { type = string }
+variable "disk_gb" { type = number }
+variable "min_nodes" { type = number }
+variable "max_nodes" { type = number }
+variable "project_id" { type = string }

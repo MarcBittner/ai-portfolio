@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cluster layer change desk</title>
+<style>
+:root{--ink:#17202a;--mut:#5d6d7e;--line:#dfe4ea;--bg:#f4f6f8;--red:#b03a2e;--amb:#9a6400;--grn:#1e7b46;--blu:#1f5fae}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 2px}h2{font-size:15px;margin:0 0 8px}p{margin:0 0 8px}.mut{color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;max-width:100%}
+select,input,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}button.go{background:var(--blu);color:#fff;border-color:var(--blu)}
+button:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.tag{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;white-space:nowrap;border:1px solid currentColor}
+.blocked,.block{color:var(--red)}.needs,.warn{color:var(--amb)}.auto,.applied{color:var(--grn)}.skipped{color:var(--mut)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:10px}.stats b{font-size:22px;display:block}
+.link{border:0;background:none;color:var(--blu);padding:0;text-decoration:underline;white-space:nowrap}
+pre{background:#10171f;color:#dbe4ee;padding:10px;border-radius:6px;overflow:auto;max-height:420px;font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#msg{color:var(--red);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Cluster layer change desk</h1>
+<p class="mut">24 Kubernetes clusters on GCP and AWS, one Terraform stack each, built from layered config. Change one layer and see which stacks move, which node pools get replaced and which alerts would go blind before anything applies. Invented fleet.</p>
+
+<section>
+<h2>1. Make a change</h2>
+<div class="row" id="presets"></div>
+<div class="row" style="margin-top:10px">
+<label>Layer<select id="layer"></select></label>
+<label>Key<select id="key"></select></label>
+<label>New value<input id="value" size="34"></label>
+<button class="go" id="preview">Preview change</button>
+</div>
+<div id="msg" role="alert"></div>
+</section>
+
+<section id="result" hidden>
+<h2>2. Blast radius: <span id="title"></span></h2>
+<div class="stats" id="stats"></div>
+<div class="row"><button class="go" id="advance"></button><span id="gate" class="mut"></span></div>
+<div class="scroll" style="margin-top:10px"><table>
+<thead><tr><th>Stack</th><th>Plan</th><th>Gate</th><th>What changes and why</th></tr></thead>
+<tbody id="stacks"></tbody></table></div>
+</section>
+
+<section id="detail" hidden>
+<h2>3. Stack <span id="cname"></span></h2>
+<div class="tabs" id="tabs"></div>
+<div id="body"></div>
+</section>
+
+<section>
+<h2>Fleet today</h2>
+<div class="scroll"><table>
+<thead><tr><th>Cluster</th><th>Env</th><th>Region</th><th>Kubernetes</th><th>Cluster overrides</th><th>Blind alerts</th></tr></thead>
+<tbody id="fleet"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const show=v=>Array.isArray(v)?v.join(', '):String(v);
+let meta,run,detail,tab='config';
+
+async function api(path,opts){
+  const r=await fetch(path,opts);const data=await r.json();
+  if(!r.ok) throw new Error(typeof data.detail==='string'?data.detail:'request failed');
+  return data;
+}
+const fail=e=>$('msg').textContent=e.message;
+
+function fillValue(){$('value').value=show(meta.current[$('key').value])}
+
+async function preview(){
+  $('msg').textContent='';
+  try{
+    run=await api('/api/runs',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({layer:$('layer').value,key:$('key').value,value:$('value').value})});
+    $('detail').hidden=true;render();
+  }catch(e){$('result').hidden=true;$('detail').hidden=true;fail(e)}
+}
+
+function render(){
+  $('result').hidden=false;
+  $('title').textContent=`${run.key} = ${show(run.value)} at ${run.layer}`;
+  const s=run.summary;
+  $('stats').replaceChildren(...[[s.touched+' / '+s.stacks,'stacks touched'],[s.replaced,'node pools replaced'],
+    [s.blocked,'stacks blocked'],[s.overridden,'keep an override']].map(([n,t])=>el('div',{},el('b',{textContent:n}),t)));
+  const b=$('advance');
+  const n=run.stacks.filter(x=>x.env===run.next&&x.changes.length).length;
+  b.disabled=!run.next||run.next_blocked.length>0;
+  b.textContent=!run.next?'Nothing left to apply':run.next==='prod'?`Approve and apply prod (${n})`:`Apply ${run.next} (${n})`;
+  $('gate').textContent=run.next_blocked.length?`Stopped at ${run.next}: ${run.next_blocked.length} blocked stack(s).`
+    :run.applied.length?`Applied: ${run.applied.join(', ')}.`:'Waves go dev, staging, prod. Nothing real is applied.';
+  const order={blocked:0,'needs approval':1,'auto apply':2,skipped:3};
+  const rows=[...run.stacks].sort((a,b)=>order[a.gate]-order[b.gate]);
+  $('stacks').replaceChildren(...rows.map(x=>{
+    const why=el('td');
+    x.findings.forEach(f=>why.append(el('div',{className:f.level,textContent:f.text})));
+    x.changes.forEach(c=>why.append(el('div',{className:'mut',textContent:`${c.key}: ${show(c.from)} → ${show(c.to)}`})));
+    if(x.kept) why.append(el('div',{className:'warn',textContent:`Stays ${show(x.kept.value)}: set by ${x.kept.layer}`}));
+    const done=run.applied.includes(x.env)&&x.changes.length;
+    const gate=done?'applied':x.gate;
+    return el('tr',{},el('td',{},el('button',{className:'link',textContent:x.name,onclick:()=>open_(x.name)})),
+      el('td',{textContent:x.action}),el('td',{},el('span',{className:'tag '+gate.split(' ')[0],textContent:gate})),why);
+  }));
+}
+
+async function open_(name){
+  try{
+    detail=await api(`/api/clusters/${name}`+(run?`?run_id=${run.id}`:''));
+    $('detail').hidden=false;renderDetail();$('detail').scrollIntoView({behavior:'smooth'});
+  }catch(e){fail(e)}
+}
+
+function renderDetail(){
+  $('cname').textContent=detail.name;
+  $('tabs').replaceChildren(...['config',...Object.keys(detail.files)].map(t=>{
+    const b=el('button',{textContent:t==='config'?'Effective config':t+(detail.files[t].diff?' •':''),
+      onclick:()=>{tab=t;renderDetail()}});
+    b.setAttribute('aria-pressed',t===tab);return b}));
+  if(tab==='config'){
+    const body=el('tbody',{},...detail.config.map(c=>el('tr',{},el('td',{textContent:c.key}),
+      el('td',{textContent:show(c.value)}),el('td',{textContent:c.layer}))));
+    const head=el('thead',{},el('tr',{},...['Key','Value','Set by layer'].map(h=>el('th',{textContent:h}))));
+    $('body').replaceChildren(el('div',{className:'scroll'},el('table',{},head,body)));
+  }else{
+    const f=detail.files[tab];
+    $('body').replaceChildren(...(f.diff?[el('p',{textContent:'What this change does to the file:'}),el('pre',{textContent:f.diff})]:[]),
+      el('p',{textContent:f.diff?'Full file after the change:':'File (unchanged by this plan):'}),el('pre',{textContent:f.content}));
+  }
+}
+
+async function start(){
+  meta=await api('/api/meta');
+  $('layer').append(...meta.layers.map(l=>el('option',{textContent:l})));
+  $('key').append(...meta.keys.map(k=>el('option',{textContent:k})));
+  $('key').onchange=fillValue;$('preview').onclick=preview;fillValue();
+  $('presets').append(...meta.presets.map(p=>el('button',{textContent:p.label,onclick:()=>{
+    $('layer').value=p.layer;$('key').value=p.key;$('value').value=p.value;preview()}})));
+  $('advance').onclick=async()=>{
+    $('msg').textContent='';
+    try{run=await api(`/api/runs/${run.id}/advance?approve=${run.next==='prod'}`,{method:'POST'});render()}catch(e){fail(e)}
+  };
+  const fleet=await api('/api/fleet');
+  $('fleet').replaceChildren(...fleet.map(c=>el('tr',{},
+    el('td',{},el('button',{className:'link',textContent:c.name,onclick:()=>open_(c.name)})),
+    el('td',{textContent:c.env}),el('td',{textContent:c.region}),el('td',{textContent:c.version}),
+    el('td',{textContent:c.overrides.join(', ')}),el('td',{className:'block',textContent:c.blind.join(', ')}))));
+}
+start().catch(fail);
+</script>
+</body>
+</html>
