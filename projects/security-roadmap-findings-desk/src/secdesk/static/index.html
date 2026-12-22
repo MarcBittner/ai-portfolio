@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security roadmap and findings desk: school sign-on and rostering</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+header{background:#10253f;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c3d2e6}
+main{max-width:1180px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.kpis{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.kpi{flex:1 1 130px;border:1px solid #dde3ea;border-radius:6px;padding:8px 10px}
+.kpi b{display:block;font-size:22px}
+.brief{background:#eef4ff;border-left:4px solid #2458b8;padding:8px 12px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e7ebf0;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#5b6b7d}
+tr.pick{cursor:pointer}tr.sel{background:#eef4ff}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;background:#e7ebf0;white-space:nowrap}
+.critical{background:#8f1d1d;color:#fff}.high{background:#f6c6b8}.medium{background:#f8e6b0}
+.late{color:#a31515;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,select,input{font:inherit;max-width:100%;padding:6px 10px;border:1px solid #b9c4d1;border-radius:6px;background:#fff}
+button{background:#2458b8;border-color:#2458b8;color:#fff;cursor:pointer}button.alt{background:#fff;color:#2458b8}
+input[type=text]{flex:1 1 220px}input[type=range]{padding:0;width:260px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0f1b2b;color:#d7e3f4;padding:10px;border-radius:6px;font-size:12.5px}
+#msg{position:sticky;top:0;z-index:2}
+#msg div{background:#fdecea;border:1px solid #e5a29b;border-radius:6px;padding:8px 12px;margin-bottom:10px}
+.bar{height:8px;background:#e7ebf0;border-radius:4px;min-width:90px}.bar i{display:block;height:8px;background:#2458b8;border-radius:4px}
+.muted{color:#5b6b7d;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Security engineering: what to fix, what to fund, who decides</h1>
+<p>A school single sign-on and rostering platform: application, cloud, identity and AI agent security. Invented data.</p>
+</header>
+<main>
+<div id="msg" role="alert"></div>
+<section class="card">
+  <div class="kpis" id="kpis"></div>
+  <p class="brief" id="brief"></p>
+</section>
+<section class="card">
+  <h2>Roadmap this quarter</h2>
+  <div class="row"><label for="cap">Engineer-weeks available: <b id="capv">24</b></label><input id="cap" type="range" min="0" max="50" value="24"><button class="alt" id="reset">Reset sample data</button></div>
+  <p class="muted">Investments are ranked by open exposure removed per engineer-week. Exposure points: critical 40, high 20, medium 8, low 2, half again when student data is involved.</p>
+  <div class="cols">
+    <div class="scroll"><table><thead><tr><th>Investment</th><th>Capability</th><th>Weeks</th><th>Reduces</th></tr></thead><tbody id="plan"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Capability</th><th>Open</th><th>Exposure</th><th>Covered by plan</th></tr></thead><tbody id="areas"></tbody></table></div>
+  </div>
+</section>
+<section class="card">
+  <h2>Penetration-test findings, to verified closure</h2>
+  <p class="muted" id="rules"></p>
+  <div class="scroll"><table><thead><tr><th>Finding</th><th>Severity</th><th>Owner</th><th>Due</th><th>Status</th></tr></thead><tbody id="findings"></tbody></table></div>
+</section>
+<div class="cols">
+<section class="card" id="work">
+  <h2 id="wtitle">Follow through</h2>
+  <div id="winfo"></div>
+  <div class="row"><select id="owner" aria-label="Owner"></select><button id="assign">Assign owner</button><button id="ship">Fix shipped</button><button class="alt" id="escalate">Escalate overdue</button></div>
+  <div class="row"><select id="tester" aria-label="Retest by"></select><button id="pass">Retest passed</button><button class="alt" id="fail">Retest failed</button></div>
+  <div class="row"><select id="approver" aria-label="Risk decision by"></select><input id="reason" type="text" maxlength="300" placeholder="Reason" aria-label="Reason"><button class="alt" id="acceptrisk">Accept risk for 60 days</button></div>
+</section>
+<section class="card">
+  <h2>AI-assisted triage, a person decides</h2>
+  <p class="muted">Secrets, emails, names and student ids are removed before anything is sent. The proposal changes nothing until a named engineer accepts it.</p>
+  <div class="row"><button id="draft">Draft triage with AI</button></div>
+  <div id="ai"></div>
+  <div class="row"><select id="reviewer" aria-label="Reviewer"></select><input id="why" type="text" maxlength="300" placeholder="Note (required if a check failed)" aria-label="Review note"><button id="accept">Accept proposal</button><button class="alt" id="reject">Reject</button></div>
+</section>
+</div>
+<section class="card">
+  <h2>Decision record</h2>
+  <div class="scroll"><table><thead><tr><th>Time (UTC)</th><th>Who</th><th>Finding</th><th>What</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const word=s=>esc(s.replace(/_/g,' '));
+let S=null,sel='PT-101';
+function options(el,list,first){const v=$(el).value;$(el).innerHTML=`<option value="">${first}</option>`+list.map(x=>`<option>${esc(x)}</option>`).join('');$(el).value=v}
+async function load(){S=await (await fetch('/api/state?capacity='+$('cap').value)).json();render()}
+function render(){
+  const p=S.plan;
+  $('kpis').innerHTML=[['Open findings',S.open],['Past deadline',S.overdue],['Touch student data',S.student],['Verified closed',S.closed],['Exposure covered by plan',(p.total?Math.round(100*p.planned/p.total):100)+'%']].map(k=>`<div class="kpi">${k[0]}<b>${k[1]}</b></div>`).join('');
+  $('brief').textContent=S.brief;
+  $('plan').innerHTML=p.funded.map(i=>`<tr><td>${esc(i.name)}<div class="muted">${esc(i.outcome)}</div></td><td>${i.area}<div class="muted">${i.kind}</div></td><td>${i.weeks}</td><td><span class="tag">funded</span> ${i.open.join(', ')} (${i.points} pts)</td></tr>`).join('')
+    +p.deferred.map(i=>`<tr class="muted"><td>${esc(i.name)}</td><td>${i.area}</td><td>${i.weeks}</td><td><span class="tag medium">deferred</span> ${esc(i.why)}</td></tr>`).join('');
+  $('areas').innerHTML=p.areas.map(a=>`<tr><td>${a.area}</td><td>${a.open}</td><td>${a.points}</td><td><div class="bar"><i style="width:${a.points?100*a.planned/a.points:100}%"></i></div>${a.planned} of ${a.points}</td></tr>`).join('');
+  $('rules').textContent=`As of ${S.today}. Deadlines from discovery: critical ${S.sla.critical} days, high ${S.sla.high}, medium ${S.sla.medium}, low ${S.sla.low}. Click a row to work on it.`;
+  $('findings').innerHTML=S.findings.map(f=>`<tr class="pick ${f.id===sel?'sel':''}" data-id="${f.id}" tabindex="0"><td><b>${f.id}</b> ${esc(f.title)}<div class="muted">${f.area}: ${esc(f.component)}${f.student_data?' · student data':''}</div></td><td><span class="tag ${f.severity}">${f.severity}</span></td><td>${f.owner?esc(f.owner):'<span class="late">no owner</span>'}</td><td>${f.due}${f.overdue_days?`<div class="late">${f.overdue_days} days overdue</div>`:''}</td><td>${word(f.state)}${f.escalated_to?`<div class="muted">escalated to ${esc(f.escalated_to)}</div>`:''}</td></tr>`).join('');
+  const f=S.findings.find(x=>x.id===sel);
+  $('wtitle').textContent=`Follow through: ${f.id}`;
+  $('winfo').innerHTML=`<p>${esc(f.title)}. <b>${word(f.state)}</b>.</p>`+(f.plan?`<p class="muted">Fix plan (accepted by ${esc(f.plan.by)}): ${esc(f.plan.fix)}<br>Retest: ${esc(f.plan.retest)}</p>`:'')+(f.acceptance?`<p class="muted">Accepted by ${esc(f.acceptance.by)} until ${f.acceptance.until}: ${esc(f.acceptance.reason)}</p>`:'');
+  const d=S.drafts[sel];
+  $('ai').innerHTML=d?`<p class="muted">Exactly what was sent (record ${d.digest}). Removed: ${Object.entries(d.removed).map(e=>e[1]+' '+e[0]).join(', ')||'nothing'}.</p><pre>${esc(d.sent)}</pre><p><b>${esc(d.source)}</b></p><p>Severity <span class="tag ${d.proposal.severity}">${d.proposal.severity}</span><br>Fix: ${esc(d.proposal.fix)}<br>Retest: ${esc(d.proposal.retest)}<br>Evidence quoted: ${esc(d.proposal.quote)}</p><ul>${d.checks.map(c=>`<li class="${c.ok?'':'late'}">${c.ok?'Passed':'FAILED'}: ${c.check}</li>`).join('')}</ul><p>Status: <b>${esc(d.status)}</b></p>`:`<p class="muted">No proposal for ${sel} yet.</p>`;
+  $('log').innerHTML=S.log.map(l=>`<tr><td>${l.at}</td><td>${esc(l.who)}</td><td>${l.finding}</td><td>${esc(l.what)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">Nothing yet.</td></tr>';
+  options('owner',S.engineers,'Owner…');options('tester',[...S.engineers,'External tester'],'Retest by…');
+  options('approver',['Security director',...S.risk_owners],'Risk decision by…');options('reviewer',S.engineers,'Reviewer…');
+}
+async function post(url,body){
+  $('msg').innerHTML='';
+  const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});
+  if(!r.ok){const j=await r.json().catch(()=>({}));$('msg').innerHTML=`<div>Refused: ${esc(typeof j.detail==='string'?j.detail:'request not accepted')}</div>`}
+  await load();
+}
+const step=(s,b)=>post(`/api/findings/${sel}/${s}`,b);
+$('findings').addEventListener('click',e=>{const t=e.target.closest('tr.pick');if(t){sel=t.dataset.id;$('msg').innerHTML='';render()}});
+$('findings').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+$('cap').addEventListener('input',()=>{$('capv').textContent=$('cap').value;load()});
+$('reset').onclick=()=>{sel='PT-101';$('cap').value=24;$('capv').textContent=24;['owner','tester','approver','reviewer','reason','why'].forEach(i=>$(i).value='');post('/api/reset')};
+$('assign').onclick=()=>step('assign',{owner:$('owner').value});
+$('ship').onclick=()=>step('ship');
+$('escalate').onclick=()=>step('escalate');
+$('pass').onclick=()=>step('retest',{tester:$('tester').value,passed:true});
+$('fail').onclick=()=>step('retest',{tester:$('tester').value,passed:false});
+$('acceptrisk').onclick=()=>step('accept-risk',{approver:$('approver').value,reason:$('reason').value,days:60});
+$('draft').onclick=async()=>{$('draft').disabled=true;$('draft').textContent='Drafting…';await step('draft');$('draft').disabled=false;$('draft').textContent='Draft triage with AI'};
+$('accept').onclick=()=>step('decide',{reviewer:$('reviewer').value,accept:true,reason:$('why').value});
+$('reject').onclick=()=>step('decide',{reviewer:$('reviewer').value,accept:false,reason:$('why').value});
+load();
+</script>
+</body>
+</html>
