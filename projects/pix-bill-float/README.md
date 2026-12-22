@@ -4,41 +4,30 @@
 
 Live: https://pix-bill-float-demo.tanglement.dev
 
-Pay a small business's bill by Pix now, repay within 10 days. A working-capital (*capital de giro*) flow for micro and small businesses in Brazil, where a supplier is due today and the sales that cover it arrive over the next week.
+![an approved supplier bill with the cash forecast for 14 days](docs/screenshot.png)
 
-All businesses, codes and money are synthetic. Nothing is sent anywhere. The fee and limit formulas are invented for the demo.
+A small business in Brazil has a supplier to pay today and the sales that cover it arrive over the next week. This demo pays the bill by Pix (instant bank transfer) now and collects within 10 days, showing why each request is approved or refused. All businesses, codes and money are invented.
 
-## Try it (about three minutes)
-
-1. Choose **Padaria Aurora**. Its supplier invoice is already in the Pix *copia e cola* box. Press **Check the bill**.
-2. Read the decision: every rule it passed, the fee, and the cash-flow chart. Paying from cash today goes below zero; repaying within 10 days does not.
-3. Press **Pay with one tap**, then **Tap again**. There is still one Pix and one ledger entry.
-4. Press **+7 days**, then **Repay by Pix**. The bank notice arrives twice, the money moves once, and the limit rises.
-5. **Start over**, pay with a 4-day term and press **+7 days** without repaying: the payment goes overdue and new credit pauses.
-6. Try **Studio Lia** to see a decline, with the rule that failed. Change a digit in any code to see it refused.
+## Try it
+1. Press **Padaria Aurora**, then **Check the bill**. You see the decision, each rule it passed, the fee and a 14-day cash chart.
+2. Press **Pay with one tap**, then **Tap again (simulate a double tap)**. There is still one payment.
+3. Press **+7 days**, then **Repay by Pix**. The bank notice arrives twice, the money moves once and the limit goes up.
+4. Press **Start over**, drag **Repay in** to 4 days, press **Check the bill**, **Pay with one tap** and **+7 days**. The payment goes overdue and new credit pauses.
+5. Press **Studio Lia**, then **Check the bill** to see a refusal and the rule that failed. Change one digit in the code and check again: it is rejected as altered.
 
 ## Why it is built this way
-
-- **The rules decide, the model only rewords.** "Explain in plain words" sends the finished decision to a language model. Amounts are swapped for tags before the model sees them; if it drops a tag or adds a number, its answer is thrown away and the rules text is shown. The screen says which one you are reading.
-- **A tap is safe to repeat.** Phones on bad networks retry. Each payment carries a request key, and each bank notice an end-to-end id.
-- **Money is whole centavos in a double-entry ledger**, so rounding cannot create or lose any.
-- **A declined or overdue business is told why**, and collection sends a set reminder before the due day instead of repeated messages.
+- **Rules decide, the model only rewords.** Amounts are hidden from the model behind tags; if it drops one or adds a number, its text is discarded.
+- **A tap is safe to repeat,** because phones on bad networks retry. Each payment and each bank notice carries its own key.
+- **Money is whole centavos in a double-entry ledger,** so rounding cannot create or lose any.
+- **A refused or overdue business is told why,** and reminders follow a set schedule instead of repeating.
 
 ## Technical details
+- TypeScript on Node 22, no runtime dependencies. A static page talks to a small JSON API.
+- `brcode.ts` reads and builds Pix codes, `credit.ts` holds limit, fee and checks, `session.ts` payments, repayment notices and reminders, `ledger.ts` postings, `cashflow.ts` the forecast.
+- **Explain in plain words** uses an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`; without it the rules text is shown.
+- Tests cover codes, decisions, repeated taps and notices, the ledger and the API.
+- Not included: real Pix or bank links, signature checks on bank notices, a database. The fee and limit formulas are made up. State resets on restart.
 
-TypeScript on Node 22, no runtime dependencies. A static page talks to a small JSON API.
-
-| File | What it does |
-| --- | --- |
-| `src/brcode.ts` | Pix BR Code (EMV fields, CRC16) parse and build |
-| `src/credit.ts` | Limit, fee, 10-day terms, explainable checks |
-| `src/session.ts` | Idempotent payment, repayment webhook, reminders, overdue |
-| `src/ledger.ts` | Balanced double-entry postings |
-| `src/cashflow.ts` | 14-day projection with and without credit |
-
+```sh
+docker build -t pix-bill-float . && docker run -p 8080:8080 pix-bill-float
 ```
-npm ci && npm run typecheck && npm run build && npm test
-PORT=8080 npm start
-```
-
-`LLM_GATEWAY_URL` (optional) points at an OpenAI-compatible endpoint; without it the rules text is used. State is in memory, per visitor, and resets on restart. A real service would keep the request keys and ledger in a database and verify the bank's webhook signature.

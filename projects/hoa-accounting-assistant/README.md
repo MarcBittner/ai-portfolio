@@ -1,34 +1,36 @@
 # hoa-accounting-assistant
 
-A community association (HOA) manager spends the day on two things: answering owners and boards, and doing the accounting step that follows. This answers from the unit ledger and the governing documents, shows where each figure came from, and drafts the charge or payment plan. Nothing reaches the ledger until a person approves it.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-The association, its owners, documents and money are made up.
+Live: https://hoa-accounting-assistant.demo.tanglement.ai
 
-## Try this (about three minutes)
+![a drafted late fee waiting for approval, with its source](docs/screenshot.png)
 
-1. Press **How much is the late fee?** The answer cites the section it came from.
-2. Press **What does unit 103 owe?** Open the lineage line and the trace.
-3. Press **Draft a late fee for unit 103**, open **Approvals**, approve it, then look at the balance under **Data quality**. It moves once.
-4. Press **Draft a late fee for unit 104**. It is refused: the bank shows a deposit that is not posted yet, and the bank feed is stale.
-5. Switch off **Draft actions** or **Language model** and ask again.
-6. **Data quality** shows the rows that were rejected and why. **Retrieval eval** scores keyword, vector and hybrid search side by side.
+Someone who manages a homeowners' association answers owners' questions and then does the bookkeeping that follows. This assistant answers from the ledger and the governing documents, shows where each figure came from, and drafts the charge for a person to approve. The association, owners, documents and money are invented.
+
+## Try it
+The data is shared by all visitors. To start clean, open **Approvals** and press **Reset demo**, then press **Ask**.
+
+1. Press **How much is the late fee?** The answer cites the section of the rules it came from.
+2. Press **Draft a late fee for unit 103**. It shows the balance, a draft waiting for approval and the source rows used.
+3. Press **Approvals**, then **Approve**. Open **Data quality** to see unit 103's balance has gone up by the fee, once.
+4. Press **Ask**, then **Draft a late fee for unit 104**. No draft is made: a bank deposit for that unit is not posted yet.
+5. Press **Retrieval eval** to compare keyword, vector and combined search on ten questions.
 
 ## Why it is built this way
-
-- The ledger is the source of truth. A bank deposit that is not posted blocks an action instead of being guessed into the balance.
-- The model may word an answer or pick a tool. It cannot choose an action you did not ask for, and an answer with a figure or citation that is not in the facts is replaced by a rule-written one, labelled as such.
-- With no model available the whole flow still works, and the page says which one answered.
+- **Nothing reaches the ledger until a person approves it,** because a wrong charge is hard to take back.
+- **The ledger is the source of truth.** An unposted bank deposit blocks the action instead of being guessed into the balance.
+- **The model may word an answer or pick a tool, not choose an action you did not ask for.** An answer with a figure or citation that is not in the facts is replaced by a rule-written one.
+- **With no model available the whole flow still works,** and the page says which one answered.
 
 ## Technical details
+- Python and FastAPI, with a React and TypeScript page built with Vite and served by the same container.
+- Raw rows are validated and de-duplicated into one account per unit, each keeping its source row ids.
+- Search is keyword (BM25), vector (small embeddings fitted on the documents, not a neural model) and a fusion of the two.
+- The model is any OpenAI-style endpoint set by `LLM_GATEWAY_URL`.
+- Tests cover the data cleaning, the search, the drafting rules and the page.
+- Not included: sign-in, saved state. There are ten documents and ten test questions.
 
-- **Backend:** Python, FastAPI. **Frontend:** React and TypeScript, built with Vite, served by the same container.
-- **Data:** raw rows (bronze) are validated and de-duplicated (silver) into one account per unit (gold), each keeping its source row ids.
-- **Retrieval:** BM25; vector search over small LSA embeddings (truncated SVD of character n-gram TF-IDF, fitted on the documents, not a neural embedding model); and reciprocal-rank fusion of the two.
-- **Model:** an OpenAI-style gateway set by `LLM_GATEWAY_URL`.
-- **Limits:** state is in memory and shared by all visitors; there is no sign-in; ten documents and ten eval questions.
-
-```bash
-pip install -e '.[dev]' && pytest -q
-cd web && npm ci && npm test && npm run build && cd ..
-LLM_GATEWAY_URL= uvicorn hoa.app:app --port 8080
+```sh
+docker build -t hoa-accounting-assistant . && docker run -p 8080:8080 hoa-accounting-assistant
 ```

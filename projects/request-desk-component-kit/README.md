@@ -1,41 +1,32 @@
 # request-desk-component-kit
 
-A work-request desk with two parts that have to agree: a Node.js REST API that decides who may do what, and a front
-end made only of a small reusable component kit. People ask for work, engineers move it along, and anything flagged
-for security can only be approved by a security reviewer.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://request-desk-component-kit-demo.tanglement.dev (fictional requests and users)
+Live: https://request-desk-component-kit-demo.tanglement.dev
 
-## Try it (about 3 minutes)
+![the request list and one request with its approval history](docs/screenshot.png)
 
-1. Sign in as **Ana**, open a request and try to move it. The API answers 403: requesters cannot change status.
-2. Sign in as **Raj**, open the SSO request, move it to *in review*, then try *approved*. 403 again: it is flagged for security.
-3. Sign in as **Mei** and approve it. The history under the request shows who did what.
-4. Create a request with a one-word title to see field errors (422). Create a valid one, then press the retry
-   button: the same Idempotency-Key comes back, so nothing is duplicated.
-5. Read **What the page called** to see every request the page made and its status code.
+A team needs a place to ask for work, track it and make sure anything with a security impact is approved by the right person. The rules live on the server, so the screen cannot be used to get around them. The requests and users are invented.
+
+## Try it
+1. Press **Ana (requester)**. Under **New request** type a **Title**, tick **Needs security review** and press **Submit**. Open your row in the list and press **Move to in review**: refused with `403`.
+2. Press **Raj (engineer)**, open the same row, press **Move to in review**, then **Move to approved**: refused, only a security reviewer can approve it.
+3. Press **Mei (security reviewer)**, open the row and press **Move to approved**. The history shows who did what.
+4. Submit a request titled `Fix`: the field shows that 5 characters are needed. Submit a longer title, then press **Submit the same request again (a retry)**: nothing is duplicated.
+5. Read **What the page called** to see each request and its status code.
 
 ## Why it is built this way
-
-- **The API owns the rules.** Roles, the security approval rule and the allowed status moves live in the Node code; the
-  page only shows the answers. A rule broken from the page fails the same way as from curl.
-- **A kit, not a page.** `kit-table`, `kit-form`, `kit-badge` and `kit-toast` are standard web components with
-  properties in and events out. Angular, React and Vue can each use them as they are; the page shows the three snippets.
-  Those snippets are not running in the demo, which uses a plain script tag.
-- **Signed tokens stand in for an identity provider.** The sign-in buttons issue short-lived HS256 tokens so the
-  API's bearer-token checks are real. Swapping in an external provider means replacing `src/auth.js` with a verifier for its keys.
-- **Safe retries.** A POST with an Idempotency-Key replays the first answer instead of creating a second request.
-
-## Run it
-
-```
-npm test
-npm start     # http://localhost:8080
-```
+- **The server owns the rules.** Breaking one from the page fails the same way as from a script.
+- **The screen is made of four reusable parts** (table, form, badge, message) built as standard web components, so different frameworks can use them unchanged.
+- **Signed tokens stand in for a sign-in service,** so the permission checks are real without one.
+- **A retried submission returns the first result,** so a flaky network cannot create duplicates.
 
 ## Technical details
+- Node 22 with no runtime dependencies (`node:http`, `node:crypto`, `node:test`). In-memory store, shared by all visitors and reset on restart.
+- `GET /api/contract` lists every route. Tokens are HS256 and last an hour. Bodies are capped at 16 KB and pages at 50 rows.
+- Tests cover sign-in tokens, roles, allowed status moves, field errors and retries.
+- Not included: Angular or React code. The page shows snippets for those, which do not run here. No database, no external sign-in service.
 
-- Node 22, no runtime dependencies: `node:http`, `node:crypto`, `node:test`. In-memory store, reset on restart.
-- `GET /api/contract` lists every route; `GET /health` is the liveness check.
-- Request body limit 16 KB, page size capped at 50, token lifetime one hour.
-- Container: `Dockerfile`, listens on `$PORT`.
+```sh
+docker build -t request-desk-component-kit . && docker run -p 8080:8080 request-desk-component-kit
+```

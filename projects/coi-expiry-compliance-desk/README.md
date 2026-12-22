@@ -1,44 +1,32 @@
 # coi-expiry-compliance-desk
 
-Before a contractor steps on site, the customer needs to know that its certificate of insurance is current and meets the requirements. This is that check as a TypeScript service: a GraphQL API on Node, a React front end and MongoDB-style documents. Three fictional customers each have 250 vendors and about 23,000 certificates, and every flag comes with a reason a person can read.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-1. **Compliance desk.** Pick a customer, click a status count to filter, open a vendor. Each required coverage is shown as compliant, expiring (30 days or less), expired, under the required limit, or missing, with the sentence behind it. "Request renewal" records a request; nothing is sent.
-2. **Performance.** The same GraphQL query (20 vendors, each with status and certificate history) is run three ways: one lookup per vendor, a per-request batch loader, and an index. The page shows measured time, query count and documents scanned, taken on the server when you press the button.
-3. **Tests.** Runs the real test suite on the server and prints its output.
+Live: https://coi-expiry-compliance-desk-demo.tanglement.dev
 
-Everything is fictional and generated in the app. Nothing real is read or sent.
+![vendors with expired insurance and the reasons for one of them](docs/screenshot.png)
 
-**Live:** https://coi-expiry-compliance-desk-demo.tanglement.dev
+Before a contractor works on site, someone has to know that its certificate of insurance is current and large enough. This desk checks every vendor against each customer's requirements and gives a plain reason for every flag. All customers, vendors and certificates are invented.
 
-## Try this (about three minutes)
-
-1. On **Compliance desk**, click **expired**, then **Open** the first vendor and read why.
-2. Click **Request GL renewal** (or the coverage shown).
-3. On **Performance**, press **Run the benchmark** and compare the three strategies.
-4. On **Tests**, press **Run the test suite**.
+## Try it
+1. On **Compliance desk**, press the **expired** button next to the vendor count. The list shows only expired vendors.
+2. Press **Open** on the first row. Each required coverage is listed with the sentence behind its status.
+3. Press **Request GL renewal** (or the coverage shown). A line confirms the request was recorded; nothing is sent.
+4. Press **Performance**, then **Run the benchmark**. The same query runs three ways, with time, query count and documents scanned for each.
+5. Press **Tests**, then **Run the test suite**. The tests run on the server and print their results.
 
 ## Why it is built this way
-
-A compliance flag that blocks a vendor from a job has to be explainable, so the rules are plain code with tests and the API returns the reason with the status. Certificates pile up (one per coverage per year), so "current" is the newest one per vendor and coverage, and the lookups that find them are where the time goes: the page shows how much.
-
-## Run locally
-
-```bash
-cd projects/coi-expiry-compliance-desk
-npm install
-npm run build:web
-npm start            # http://127.0.0.1:8095
-npm test && npm run typecheck
-```
+- **The newest certificate for each coverage decides,** and expired outranks under limit, which outranks expiring, so one vendor gets one clear answer.
+- **Lookups are batched or indexed,** because asking once per vendor scans the whole collection every time. The benchmark shows the difference.
+- **A query counts as evidence only if it is the real one,** so the page measures on the server when you press the button rather than showing stored figures.
 
 ## Technical details
+- TypeScript on Node 22, a GraphQL API (`POST /graphql`, page size capped at 50), React 18 bundled with esbuild.
+- Collections are queried with MongoDB's query and aggregation language through `mingo`, in process. There is no MongoDB server, so timings say nothing about one.
+- Data is generated from a fixed seed relative to today's date.
+- Tests cover the rules, the three loading strategies (same answers, exact query counts), the aggregation pipeline and the HTTP API. The image build runs them.
+- Not included: sign-in, file upload or reading of real certificates, sending of messages, a database that keeps data.
 
-- **Stack:** TypeScript on Node 22 (type stripping, no server build step), `graphql` (graphql-js) over `node:http`, React 18 bundled with esbuild. One container, `$PORT`, `GET /health`, 256 MB. The image build runs the typecheck and the tests.
-- **Documents:** `tenants`, `vendors`, `certificates` are collections queried with MongoDB's query and aggregation language through `mingo`, in process. There is no `mongod` in this container (it would not fit the 256 MB budget), so timings are for an in-memory engine and say nothing about a MongoDB server; the query shapes (`$in`, `$sort`, `$group` with `$first`) are the ones you would send to one.
-- **GraphQL (`schema.ts`):** `POST /graphql`. Queries `tenants`, `summary`, `vendors(tenantId, status, first, after)`, `vendor`; mutation `requestRenewal`. Page size is capped at 50 and the body at 8 KB. The `x-strategy` header (`naive`, `batched`, `indexed`) selects how certificates are loaded; the default is `indexed`.
-- **Loaders:** naive runs one `find({vendorId})` scan per vendor; batched collects vendor ids in a microtask and runs one `find({vendorId: {$in}})`; indexed reads a `Map` keyed by `vendorId`. Tests assert identical results and the exact query counts.
-- **Rules (`rules.ts`):** the newest certificate per required coverage decides; expired beats under-limit beats expiring. Coverages the customer does not require are ignored.
-- **Pipeline (`schema.ts`, `summaryPipeline`):** `$match` tenant, `$sort` by expiry, `$group` newest per (vendor, coverage), `$match` the next eight weeks; weeks are bucketed in code.
-- **Benchmark (`bench.ts`):** best of three runs on the live server; a second request while one runs gets 429.
-- **Test endpoint (`testrun.ts`):** spawns `node --test`, one run at a time, result cached two minutes.
-- **Data:** generated from a fixed seed relative to today's date, so statuses stay meaningful. Limits and requirements are made up.
+```sh
+docker build -t coi-expiry-compliance-desk . && docker run -p 8080:8080 coi-expiry-compliance-desk
+```

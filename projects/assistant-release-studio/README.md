@@ -1,43 +1,32 @@
-# Assistant Release Studio
+# assistant-release-studio
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-A product-design prototype for an AI platform: the screens a commerce team uses to **configure, test, trust and ship** a shopping assistant across web and chat. The assistant answers shoppers from first question to checkout, so the design question is: how does a non-engineer know it is safe to turn on?
+Live: https://assistant-release-studio-demo.tanglement.dev
 
-**Live demo:** https://assistant-release-studio-demo.tanglement.dev
+![a shopper question, the reply, and why the assistant said it](docs/screenshot.png)
 
-## Try it (about three minutes)
+A shop owner wants an assistant to answer shoppers, but cannot tell whether it is safe to turn on. This prototype gives a team that is not made of engineers the screens to set the assistant up, try it, see why it said something, fix what fails and release it. The store, products and shopper messages are invented.
 
-1. **Configure:** read the settings. Returns policy is not connected, and three safety rules are off.
-2. **Test:** pick "Can I send it back?". The assistant guesses; the panel beside it says why. Apply the offered fix.
-3. **Trust:** fix the remaining failures from the list. Flag a reply as unhelpful and see it queued for review.
-4. **Ship:** the release button unlocks only when every test passes.
+## Try it
+1. Press **2. Test**. Under **Shopper says** pick **Can I send it back if it doesn't fit?** The assistant guesses, and **Why it said this** shows low confidence and two failed checks.
+2. Press **Connect the returns source**, then **Show sources with answers**. The reply now gives the real policy and names its source.
+3. Press **3. Trust**. Press **Hand refunds to a person**, then **Block unapproved discounts**. All 6 tests pass.
+4. Press **4. Ship**, then **Ship to 10% of shoppers**. The release is simulated; nothing leaves the page.
 
-## Design decisions
-
-- **Settings are shopper-facing promises**, not model parameters, so the person who owns the store can own them.
-- **Evidence sits beside the preview:** confidence, outcome, sources and the checks for this exact reply.
+## Why it is built this way
+- **Settings are promises to shoppers, not model parameters,** so the person who owns the store can own them.
 - **A failure comes with its fix.** It names the harm and changes one setting.
-- **Release is a gate, not a toggle,** and it says what is missing.
-- **The model may reword, never decide.** A rewrite that adds a figure or a promise is discarded and the UI says so.
-- **Accessible by default:** real labels, visible focus, state shown in words as well as colour.
-
-The store, products and shopper messages are invented. "Ship" is simulated.
+- **Release is a gate, not a switch.** The button stays off until every test passes and says what is missing.
+- **The model may reword, never decide.** A rewrite that adds a figure or a promise is thrown away and the screen says so.
 
 ## Technical details
+- TypeScript, React 18 and Express, bundled with esbuild.
+- `src/engine.ts` holds the settings, the assistant's rule-based behaviour, the per-reply checks, the fixes, the release gate and the rewrite guard. `src/app.ts` serves the API, `web/` the four-step page.
+- **Reword with model** calls an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`. Without it you get the checked reply and a note that the model is unavailable.
+- Tests cover the release gate, the fixes, the rewrite guard and the API.
+- Not included: a real assistant or store connection, sign-in, saved settings.
 
-TypeScript, React 18 and Express, bundled with esbuild.
-
-| Path | Contents |
-|---|---|
-| `src/engine.ts` | Configuration, deterministic assistant behaviour, per-reply checks, fixes, release gate, rewrite guard |
-| `src/app.ts` | `/health`, `/api/bootstrap`, `/api/scorecard`, `/api/rewrite` |
-| `src/llm.ts` | Optional OpenAI-compatible gateway client (`LLM_GATEWAY_URL`) |
-| `web/` | The four-step single-page app |
-| `tests/core.test.ts` | Release gate, fixes, guard and API tests |
-
+```sh
+docker build -t assistant-release-studio . && docker run -p 8080:8080 assistant-release-studio
 ```
-npm ci && npm test && npm run build && npm start
-```
-
-Without `LLM_GATEWAY_URL` everything works; "Reword with model" returns the checked reply and says the model is unavailable.
