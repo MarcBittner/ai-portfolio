@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cloud Run preview agent</title>
+<style>
+:root{--ink:#172033;--mute:#5c6780;--line:#dfe3ec;--bg:#f5f6fa;--ok:#12753f;--bad:#b3261e;--wait:#8a5a00;--fix:#2b4fc7}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 24px;background:#111a30;color:#fff}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;color:#c3cbe0;max-width:900px}
+main{display:grid;grid-template-columns:330px 1fr 420px;gap:16px;padding:16px 24px}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+h2{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--fix);border-color:var(--fix);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.pr{display:block;width:100%;text-align:left;margin-bottom:8px}
+.pr.on{border-color:var(--fix);box-shadow:0 0 0 2px #c7d2f7}
+.pr small{display:block;color:var(--mute)}
+label{display:flex;gap:8px;margin:6px 0}
+ol{list-style:none;margin:0;padding:0}
+li{border-left:4px solid var(--ok);padding:5px 10px;margin-bottom:6px;background:#fafbfe}
+li b{display:block}
+li.blocked{border-color:var(--bad)}li.waiting{border-color:var(--wait)}li.fixed{border-color:var(--fix)}
+pre{background:#111a30;color:#e4e9f7;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.mute{color:var(--mute)}
+.verdict{font-weight:700;font-size:16px;margin:0 0 10px}
+.mono{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cloud Run preview agent</h1>
+  <p>For a medical claim dispute platform: every pull request gets its own environment before anyone reviews it,
+  and no environment can expose a service, copy patient data or outlive its purpose without a person knowing.
+  Terraform plans and code checks are real. No cloud account is connected, so deploy and traffic are simulated.
+  All data is invented.</p>
+</header>
+<main>
+  <section>
+    <h2>Pull requests</h2>
+    <div id="pulls"></div>
+    <h2>What the preview asks for</h2>
+    <label><input type="checkbox" id="public_access"> Public URL, no sign-in</label>
+    <label><input type="checkbox" id="production"> Copy of the production database</label>
+    <label><input type="checkbox" id="forever"> Keep it with no expiry</label>
+    <label><input type="checkbox" id="large"> Scale to 20 instances</label>
+    <p><button class="primary" id="run">Run the agent</button></p>
+  </section>
+  <section>
+    <h2>Agent run</h2>
+    <p class="verdict" id="verdict">Choose a pull request and press Run the agent.</p>
+    <ol id="steps"></ol>
+    <p id="actions"></p>
+    <div id="rollout"></div>
+    <div id="comment"></div>
+  </section>
+  <section>
+    <h2>Evidence</h2>
+    <div id="evidence" class="mute">Plan, findings, code and checks appear here.</div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let pulls = [], chosen = 101, fixed = false;
+
+function choose(n) {
+  chosen = n; fixed = false;
+  const asks = pulls.find(p => p.number === n).asks;
+  $("public_access").checked = asks.public_access;
+  $("production").checked = asks.data_mode === "production_copy";
+  $("forever").checked = asks.ttl_hours === 0;
+  $("large").checked = asks.max_instances === 20;
+  document.querySelectorAll(".pr").forEach(b => b.classList.toggle("on", +b.dataset.n === n));
+  clearRun();
+}
+function clearRun() {
+  $("verdict").textContent = "Press Run the agent.";
+  for (const id of ["steps", "actions", "rollout", "comment"]) $(id).innerHTML = "";
+  $("evidence").textContent = "Plan, findings, code and checks appear here.";
+}
+function body() {
+  return {number: chosen, fixed, public_access: $("public_access").checked,
+    data_mode: $("production").checked ? "production_copy" : "synthetic",
+    ttl_hours: $("forever").checked ? 0 : 72, max_instances: $("large").checked ? 20 : 2};
+}
+async function post(path, data) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(data)});
+  if (!r.ok) throw new Error((await r.json()).detail || r.status);
+  return r.json();
+}
+function button(text, id, primary) {
+  return `<button id="${id}" class="${primary ? "primary" : ""}">${text}</button> `;
+}
+async function run() {
+  const asked = body();
+  const r = await post("/api/run", asked);
+  const titles = {ready: "Ready for your review", checks_failed: "Stopped: a check failed", needs_person: "Stopped: a person must decide"};
+  $("verdict").textContent = `pr-${r.number}: ${titles[r.verdict]}`;
+  $("steps").innerHTML = r.steps.map(s => `<li class="${s.state}"><b>${esc(s.title)}</b>${esc(s.detail)}</li>`).join("");
+  $("rollout").innerHTML = ""; $("comment").innerHTML = "";
+  let actions = "";
+  if (r.verdict === "needs_person") actions += button("Use synthetic data instead", "synthetic", true);
+  if (r.verdict === "checks_failed") actions += button("Push the fix commit", "fix", true);
+  if (r.verdict === "ready") actions += button("Approve and promote", "promote", true);
+  actions += button("Write the PR comment", "write") + button("Tear down preview", "down");
+  $("actions").innerHTML = actions;
+  const last = r.attempts[r.attempts.length - 1];
+  const findings = r.attempts.flatMap((a, i) => a.findings.map(f =>
+    `<tr><td>${i + 1}</td><td><b>${esc(f.rule)}</b><br>${esc(f.message)}<br><span class="mono mute">${esc(f.address)}</span></td>
+     <td>${f.agent_can_fix ? "agent may fix" : "person only"}</td></tr>`));
+  $("evidence").className = "";
+  $("evidence").innerHTML =
+    (r.checks.length ? `<h2>Smoke checks</h2><table>${r.checks.map(c => `<tr><td class="${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</td>
+      <td>${esc(c.name)}<br><span class="mute">expected ${esc(c.expected)}, got ${esc(c.got)}</span></td></tr>`).join("")}</table>
+      <h2 style="margin-top:14px">Code under test</h2><pre>${esc(r.source)}</pre>` : "") +
+    `<h2>Policy findings by attempt</h2>${findings.length ? `<table>${findings.join("")}</table>` : "<p>None.</p>"}
+     <h2 style="margin-top:14px">Terraform plan, latest attempt</h2>
+     <table>${last.resources.map(x => `<tr><td class="pass">${esc(x.action)}</td><td class="mono">${esc(x.address)}</td></tr>`).join("")}</table>`;
+  if ($("synthetic")) $("synthetic").onclick = () => { $("production").checked = false; run(); };
+  if ($("fix")) $("fix").onclick = () => { fixed = true; run(); };
+  if ($("promote")) $("promote").onclick = async () => {
+    $("promote").disabled = true;
+    const shares = await post("/api/promote", asked);
+    $("rollout").innerHTML = "<ol>" + shares.map(s => `<li><b>Traffic ${s.revision_traffic}%</b>${esc(s.detail)}</li>`).join("") + "</ol>";
+  };
+  $("write").onclick = async () => {
+    $("comment").innerHTML = "<p class='mute'>Writing...</p>";
+    const c = await post("/api/comment", asked);
+    $("comment").innerHTML = `<pre style="white-space:pre-wrap">${esc(c.text)}</pre><p class="mute">Written by: ${esc(c.source)}. ${esc(c.note)}.</p>`;
+  };
+  $("down").onclick = () => { clearRun(); $("verdict").textContent = `pr-${r.number}: preview torn down (simulated)`; };
+}
+$("run").onclick = run;
+fetch("/api/pulls").then(r => r.json()).then(list => {
+  pulls = list;
+  $("pulls").innerHTML = list.map(p => `<button class="pr" data-n="${p.number}">#${p.number} ${esc(p.title)}<small>${esc(p.author)}</small></button>`).join("");
+  document.querySelectorAll(".pr").forEach(b => b.onclick = () => choose(+b.dataset.n));
+  choose(101);
+});
+</script>
+</body>
+</html>
