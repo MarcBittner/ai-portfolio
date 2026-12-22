@@ -1,0 +1,12 @@
+name: External meeting transcription service
+kind: external_service
+exposure: partner
+platform: Third-party SaaS
+data: [employee_pii, confidential_business]
+inputs: [meeting_audio]
+retrieval: null
+tools: []
+model: {source: third_party, version_pinned: false}
+vendor: {dpa_signed: false, trains_on_our_data: true, eu_processing: false, retention_days: 365, independent_audit: false}
+controls: [audit_log]
+owner: people-operations

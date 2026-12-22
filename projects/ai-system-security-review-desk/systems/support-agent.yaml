@@ -1,0 +1,14 @@
+name: Customer support agent
+kind: agent
+exposure: internet
+platform: Azure OpenAI
+data: [customer_pii, order_history]
+inputs: [user_chat, inbound_email]
+retrieval: {sources: [help_centre, ticket_notes], per_user_acl: false, source_provenance: false}
+tools:
+  - {name: lookup_order, effect: read}
+  - {name: issue_refund, effect: write}
+  - {name: send_email, effect: external}
+model: {source: vendor_hosted, version_pinned: false}
+controls: []
+owner: support-engineering

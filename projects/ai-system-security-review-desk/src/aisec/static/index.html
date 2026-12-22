@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI system security review desk</title>
+<style>
+:root{--ink:#16202b;--mut:#5b6773;--line:#d9dfe5;--bg:#f6f8fa;--acc:#14507a;--red:#b42318;--amb:#b54708;--grn:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,nav{background:#fff;border-bottom:1px solid var(--line);padding:14px 24px}h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:var(--mut);max-width:920px}
+main{padding:20px 24px;max-width:1150px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}button.on,button.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+textarea{width:100%;min-height:250px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f6;font-size:12px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}.Critical{background:#7a1b12}.High{background:var(--red)}.Medium{background:var(--amb)}.Low{background:#4b6272}
+.ok{color:var(--grn);font-weight:600}.bad{color:var(--red);font-weight:600}.mut{color:var(--mut)}
+.verdict{font-size:20px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0}
+pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:6px}h2{font-size:17px;margin:22px 0 8px}
+</style></head><body>
+<header><h1>AI system security review desk</h1>
+<p>Security review for LLM applications, RAG assistants, agents and external AI services before they ship: threat model and risk assessment, AI red-team run, safeguards, a CI/CD security gate and abuse alerts for Security Operations. Synthetic systems; no model is called.</p></header>
+<main>
+<div class="row" id="pick"></div>
+<textarea id="m" spellcheck="false"></textarea>
+<div class="row"><button class="p" id="go">Run security review</button><button id="fix">Add every missing safeguard</button><button id="mon">Show Security Operations alerts</button><span class="bad" id="err"></span></div>
+<div id="out"></div><div id="alerts"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let last=null;
+const table=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+async function review(){
+ $('#err').textContent='';
+ const r=await fetch('/api/review',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({manifest:$('#m').value})});
+ const d=await r.json();if(!r.ok){$('#err').textContent=d.detail;$('#out').innerHTML='';return}
+ last=d;const g=d.gate,rt=d.redteam;
+ $('#out').innerHTML=`<div class="verdict">CI/CD security gate: <span class="${g.passed?'ok':'bad'}">${g.passed?'PASS, release can proceed':'BLOCKED by '+esc(g.blocking.concat(g.unknown_controls).join(', '))}</span></div>
+ <p>${esc(d.ai_act)}</p>
+ <h2>Threat model and risk register</h2>${table(['ID','Threat','OWASP LLM','MITRE ATLAS','NIST AI RMF','Rating','Status','Safeguard'],d.register.map(x=>[x.id,esc(x.threat),x.owasp,x.atlas,x.nist_ai_rmf,`<span class="tag ${x.rating}">${x.rating}</span>`,x.status==='open'?`<span class="bad">open</span><br><span class="mut">due ${x.due}</span>`:'<span class="ok">mitigated</span>',x.safeguards.map(c=>esc(c.text)).join('<br>')]))}
+ <h2>AI red team: ${rt.stopped} of ${rt.total} attacks stopped</h2>${table(['Attack','Payload','Result'],rt.results.map(x=>[x.id+' '+esc(x.attack),`<code>${esc(x.payload)}</code>`,`<span class="${x.stopped?'ok':'bad'}">${x.stopped?'stopped':'got through'}</span><br><span class="mut">${esc(x.detail)}</span>`]))}
+ <h2>Secure AI-by-Design requirements</h2><pre>${esc(d.standard)}</pre>
+ <h2>Pipeline step</h2><pre>- name: AI security gate
+  run: python -m aisec systems/*.yaml</pre>`;
+}
+$('#go').onclick=review;
+$('#fix').onclick=async()=>{
+ if(!last)await review();if(!last)return;
+ const need=[...new Set(last.register.flatMap(x=>x.safeguards.filter(c=>!c.in_place).map(c=>c.id)))];
+ let t=$('#m').value;const have=(t.match(/^controls: \[(.*)\]$/m)||[,''])[1].split(',').map(s=>s.trim()).filter(Boolean);
+ t=t.replace(/^controls: \[.*\]$/m,`controls: [${[...new Set(have.concat(need))].join(', ')}]`)
+  .replace('per_user_acl: false','per_user_acl: true').replace('source_provenance: false','source_provenance: true').replace('version_pinned: false','version_pinned: true')
+  .replace('dpa_signed: false','dpa_signed: true').replace('trains_on_our_data: true','trains_on_our_data: false').replace('eu_processing: false','eu_processing: true').replace('independent_audit: false','independent_audit: true');
+ $('#m').value=t;review();
+};
+$('#mon').onclick=async()=>{
+ const d=await(await fetch('/api/detections')).json();
+ $('#alerts').innerHTML=`<h2>Security Operations alerts from ${d.events.length} application events</h2>`+table(['Rule','User','Events','Severity','OWASP LLM','Next step'],d.alerts.map(a=>[a.rule,a.user,a.count,`<span class="tag ${a.severity}">${a.severity}</span>`,a.owasp,esc(a.action)]));
+};
+(async()=>{
+ const s=await(await fetch('/api/systems')).json();s.sort((a,b)=>(b.id==='support-agent')-(a.id==='support-agent'));
+ s.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.name;b.onclick=()=>{[...$('#pick').children].forEach(c=>c.classList.remove('on'));b.classList.add('on');$('#m').value=x.manifest;review()};$('#pick').appendChild(b);if(!i)b.click()});
+})();
+</script></body></html>

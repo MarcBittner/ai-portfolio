@@ -1,0 +1,11 @@
+name: Internal product knowledge assistant
+kind: rag
+exposure: internal
+platform: AWS Bedrock
+data: [confidential_business]
+inputs: [user_chat]
+retrieval: {sources: [recipe_wiki, supplier_specs], per_user_acl: true, source_provenance: true}
+tools: []
+model: {source: vendor_hosted, version_pinned: true}
+controls: [input_injection_filter, output_link_filter, pii_redaction, rate_limit, audit_log, system_prompt_no_secrets]
+owner: product-data
