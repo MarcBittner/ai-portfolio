@@ -1,0 +1,21 @@
+version: 2
+models:
+  - name: stg_recommendations
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: member_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: source('bronze', 'members')
+                field: member_id
+      - name: trail_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: source('bronze', 'trails')
+                field: trail_id
+      - name: distance_mi
+        data_tests: [matches_trail_length]

@@ -1,0 +1,7 @@
+trails:
+  target: demo
+  outputs:
+    demo:
+      type: duckdb
+      path: "{{ env_var('TRAILS_DB') }}"
+      threads: 1

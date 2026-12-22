@@ -1,0 +1,8 @@
+version: 2
+sources:
+  - name: bronze
+    tables:
+      - name: recommendations
+      - name: trails
+      - name: members
+      - name: conditions

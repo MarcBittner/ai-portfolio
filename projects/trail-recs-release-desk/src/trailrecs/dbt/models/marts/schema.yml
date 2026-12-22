@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: fct_recommendation
+    columns:
+      - name: event_id
+        data_tests: [not_null, unique]
+      - name: above_snow_kft
+        data_tests: [not_null]

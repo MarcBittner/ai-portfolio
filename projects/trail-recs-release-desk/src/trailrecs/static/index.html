@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trail recommender release desk</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f0;color:#1d2a22}
+header{background:#1f4032;color:#fff;padding:12px 16px}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:12px}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border:1px solid #9aab9f;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+button.go{background:#1f4032;color:#fff;border-color:#1f4032}
+nav button[aria-selected=true]{background:#1f4032;color:#fff}
+section{background:#fff;border:1px solid #dde2da;border-radius:8px;padding:12px;margin-top:12px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.kpis{display:flex;flex-wrap:wrap;gap:12px}.kpi{flex:1 1 200px;border:1px solid #dde2da;border-radius:8px;padding:8px 12px}
+.kpi b{display:block;font-size:26px}
+.bad{color:#a5321f}.ok{color:#1f6b3a}
+.alert{background:#fdf0e3;border-color:#e0b07a}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceee8;white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.grid section{margin-top:12px}
+pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;margin:0}
+small{color:#5d6b61}
+#msg{color:#a5321f;min-height:1.4em;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Trail recommender release desk</h1>
+  <p>Is the model still sending hikers to the right trails this week, and what does fixing it cost the team? Invented data.</p>
+</header>
+<main>
+  <nav>
+    <button id="tab-model" aria-selected="true">Model health</button>
+    <button id="tab-team" aria-selected="false">Team plan</button>
+    <button id="reset">Reset data</button>
+  </nav>
+  <div id="msg" role="status"></div>
+  <div id="model">
+    <section id="head"></section>
+    <div class="grid">
+      <section>
+        <h2>Release a new model</h2>
+        <div class="row"><label for="data">Training data</label><select id="data"></select>
+          <button id="train">Train candidate</button><button id="evaluate">Evaluate</button>
+          <button id="promote" class="go">Promote</button><button id="rollback">Roll back</button></div>
+        <div id="gate"></div>
+      </section>
+      <section><h2>What members are shown</h2>
+        <div class="row"><label for="region">Region</label><select id="region"></select></div>
+        <div class="scroll" id="top"></div></section>
+      <section><h2>Weekly monitoring</h2><div class="scroll" id="history"></div></section>
+      <section><h2>Pipeline and history</h2><div id="run"></div></section>
+    </div>
+  </div>
+  <div id="team" hidden>
+    <section><h2>Next two weeks: requests in priority order</h2><div class="scroll" id="items"></div></section>
+    <div class="grid">
+      <section><h2>People</h2><div class="scroll" id="people"></div></section>
+      <section><h2>Update for stakeholders</h2><pre id="update"></pre></section>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pct = v => Math.round(v * 100) + '%';
+const table = (head, rows) => '<table><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' + rows.join('') + '</table>';
+const names = {distance_gap_mi: 'distance fit', gain_gap_kft: 'climb fit', high_point_kft: 'trail height',
+  above_snow_kft: 'height above snow line', dog_blocked: 'dog rules'};
+let S;
+
+function render() {
+  const m = S.monitor, l = m.latest;
+  $('head').className = S.held || m.needs_release ? 'alert' : '';
+  $('head').innerHTML = `<div class="kpis">
+    <div class="kpi"><small>Week of ${S.week}: top picks that were hiked</small><b class="${m.needs_release ? 'bad' : 'ok'}">${pct(l.hit_rate)}</b><small>autumn baseline ${pct(m.baseline)}</small></div>
+    <div class="kpi"><small>Largest input drift (PSI, limit ${S.drift_limit})</small><b class="${m.drifted ? 'bad' : 'ok'}">${l.drift.toFixed(2)}</b><small>${names[l.feature]}${m.drifted && !m.needs_release ? ' (live model handles it)' : ''}; snow line ${l.snow_line_ft.toLocaleString()} ft</small></div>
+    <div class="kpi"><small>Model in production</small><b>v${S.production}</b><small>${m.needs_release ? 'Release needed: it has not learned snow' : S.held ? 'A week of data is on hold' : 'No action needed'}</small></div></div>
+    <p class="row"><button id="load" class="go" ${S.more && !S.held ? '' : 'disabled'}>Load next week</button>
+    ${S.held ? `<span class="bad">Week of ${S.held.week} held: ${S.held.failed[0].rows.toLocaleString()} rows report a distance that does not match the trail (the app sent kilometres).</span><button id="convert">Convert km to miles and load</button>` : ''}</p>`;
+  $('load').onclick = () => post('load-week');
+  if (S.held) $('convert').onclick = () => post('convert');
+  const picked = $('data').value;
+  $('data').innerHTML = Object.entries(S.training).reverse().map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  if (picked) $('data').value = picked;
+  const e = S.evaluation;
+  $('promote').disabled = !(e && e.pass);
+  $('rollback').disabled = S.previous === null;
+  $('gate').innerHTML = (e ? `<p class="${e.pass ? 'ok' : 'bad'}"><b>Candidate v${e.version} ${e.pass ? 'passes the release gate' : 'is blocked: ' + (e.slices.every(s => s.pass) ? 'no better than the live model' : 'it does worse on a member group')}.</b></p>
+    <div class="scroll">${table(['Held-back members', `Live v${S.production}`, `Candidate v${e.version}`, 'Gate'], e.slices.map(s => `<tr><td>${s.slice}</td><td>${pct(s.production)}</td><td>${pct(s.candidate)}</td><td class="${s.pass ? 'ok' : 'bad'}">${s.pass ? 'Pass' : 'Fail'}</td></tr>`))}</div>
+    <small>Passes only if it beats the live model overall and loses no more than 1 point on any group.</small>` : '<p><small>Train a candidate, then evaluate it on members it never saw.</small></p>')
+    + `<div class="scroll">${table(['Version', 'Trained on', 'Weeks'], S.models.map(v => `<tr><td>v${v.version}${v.version === S.production ? ' (live)' : ''}</td><td>${v.data}</td><td>${v.weeks}</td></tr>`))}</div>`;
+  const region = $('region').value;
+  $('region').innerHTML = Object.keys(S.top).map(r => `<option>${r}</option>`).join('');
+  if (region) $('region').value = region;
+  top5();
+  $('history').innerHTML = table(['Week', 'Hit rate', 'Drift', 'Drifting input', 'Snow line'], m.history.map(h => `<tr><td>${h.week}</td><td>${pct(h.hit_rate)}</td><td class="${h.drift >= S.drift_limit ? 'bad' : ''}">${h.drift.toFixed(2)}</td><td>${h.drift >= S.drift_limit ? names[h.feature] : 'none'}</td><td>${h.snow_line_ft.toLocaleString()} ft</td></tr>`));
+  $('run').innerHTML = `<p>Last dbt build: <b class="${S.run.ok ? 'ok' : 'bad'}">${S.run.tests_passed} of ${S.run.tests_total} data tests passed</b></p><ul>` + S.log.map(x => `<li>${x}</li>`).join('') + '</ul>';
+  $('items').innerHTML = table(['', 'From', 'Request', 'Days', 'Owner', 'Status', ''], S.plan.items.map(i => `<tr>
+    <td>${i.movable ? `<button data-up="${i.id}" aria-label="Move up ${i.title}">&#8593;</button>` : ''}</td><td>${i.from}</td>
+    <td class="wrap">${i.title}<br><small>${i.value}${i.member_location ? '. Uses member location' : ''}</small></td><td>${i.days}</td>
+    <td>${i.owner ? i.owner + (i.stretch ? '<br><small>growth goal</small>' : '') : ''}</td>
+    <td class="${i.status === 'This sprint' ? 'ok' : 'bad'}">${i.status}</td>
+    <td>${i.needs_review ? `<button data-review="${i.id}">Approve privacy review</button>` : ''}</td></tr>`));
+  $('people').innerHTML = table(['Person', 'Booked', 'Growing into', 'Coaching note'], S.plan.people.map(p => `<tr><td>${p.name}${p.on_call ? '<br><small>on call this sprint</small>' : ''}</td><td>${p.capacity - p.free} of ${p.capacity} days</td><td>${p.goal}</td><td class="wrap">${p.growing ? 'Has stretch work: set a check-in' : 'No work toward the goal this sprint'}</td></tr>`));
+  $('update').textContent = S.plan.update;
+  document.querySelectorAll('[data-up]').forEach(b => b.onclick = () => post(`requests/${b.dataset.up}/up`));
+  document.querySelectorAll('[data-review]').forEach(b => b.onclick = () => post(`requests/${b.dataset.review}/privacy-review`));
+}
+
+function top5() {
+  $('top').innerHTML = table(['Trail', 'Miles', 'High point', 'Today'], S.top[$('region').value].map(t => `<tr><td>${t.name}</td><td>${t.miles}</td><td>${t.high_point_ft.toLocaleString()} ft</td><td class="${t.snowed_in ? 'bad' : 'ok'}">${t.snowed_in ? 'Snowed in' : 'Open'}</td></tr>`));
+}
+
+async function call(url, opts) {
+  $('msg').textContent = opts ? 'Working…' : '';
+  document.body.style.cursor = 'progress';
+  try {
+    const r = await fetch(url, opts), body = await r.json();
+    if (r.ok) { S = body; render(); }
+    $('msg').textContent = r.ok ? '' : body.detail;
+  } catch (e) { $('msg').textContent = 'The server did not answer. Try again.'; }
+  document.body.style.cursor = '';
+}
+const post = (path, body) => call('api/' + path, {method: 'POST', headers: {'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+
+$('train').onclick = () => post('train', {data: $('data').value});
+$('evaluate').onclick = () => post('evaluate');
+$('promote').onclick = () => post('promote');
+$('rollback').onclick = () => post('rollback');
+$('reset').onclick = () => post('reset');
+$('region').onchange = top5;
+for (const t of ['model', 'team']) $('tab-' + t).onclick = () => {
+  for (const o of ['model', 'team']) { $(o).hidden = o !== t; $('tab-' + o).setAttribute('aria-selected', o === t); }
+};
+call('api/state');
+</script>
+</body>
+</html>
