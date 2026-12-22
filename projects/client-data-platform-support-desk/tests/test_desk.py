@@ -43,10 +43,11 @@ def test_ticket_flow_enforces_order(monkeypatch):
 
 def test_model_draft_is_checked():
     t = clients.TICKETS[0]
-    assert ai.problems("INC-4101: the store sales dashboard is fixed now and shows 10.00 in total for the meeting today.", t, True, "10.00") == []
-    assert "claims a fix that has not happened" in ai.problems("INC-4101: it is fixed, carry on with your day.", t,
-                                                               False, "1")
-    assert "technical jargon" in ai.problems("INC-4101: the watermark was wrong on the nightly load run.", t, False, "1")
+    good = "INC-4101: the store sales dashboard is fixed, so you can use it at the regional meeting today."
+    assert ai.problems(good, t, True) == []
+    assert "quotes a figure" in ai.problems(good + " Harbor Point now stands at 4,746.00.", t, True)
+    assert "claims a fix that has not happened" in ai.problems("INC-4101: it is fixed, carry on with your day.", t, False)
+    assert "technical jargon" in ai.problems("INC-4101: the watermark was wrong on the nightly load run.", t, False)
 
 
 def test_report_keeps_old_stores_while_new_one_is_missing():

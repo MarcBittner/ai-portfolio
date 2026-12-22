@@ -21,7 +21,7 @@ A team that runs data platforms for several clients gets a ticket when a report 
 - One loader is steered by a control table, so most repairs are a settings change that can be tested before it goes live, with no new code.
 - The cause is worked out by code from the failed run and the rows themselves. A wrong guess cannot pass, because the data checks compare the report with the source system.
 - A ticket cannot close until the checks pass and the client has an update written after the fix.
-- A language model may word the client update. Code rejects it if it uses technical terms, gets the total wrong or claims a fix that has not happened, and a plain template is used instead. The screen says which you are reading.
+- A language model may word the client update. Code writes the sentence with the report total itself. It rejects the model's text if it quotes a figure, uses technical terms or claims a fix that has not happened, and a plain template is used instead. The screen says which you are reading.
 
 ## Technical details
 

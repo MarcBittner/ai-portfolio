@@ -18,7 +18,7 @@ def template(t: dict, fixed: bool, total: str) -> str:
             f"We will update you again within the hour.")
 
 
-def problems(text: str, t: dict, fixed: bool, total: str) -> list[str]:
+def problems(text: str, t: dict, fixed: bool) -> list[str]:
     found = []
     low = text.lower()
     if t["id"].lower() not in low:
@@ -27,8 +27,9 @@ def problems(text: str, t: dict, fixed: bool, total: str) -> list[str]:
         found.append("does not name the report")
     if any(re.search(rf"\b{re.escape(w)}\b", low) for w in JARGON):
         found.append("technical jargon")
-    if fixed and total not in text:
-        found.append("wrong or missing total")
+    # A model can attach a correct figure to the wrong thing, so only code states figures.
+    if re.search(r"\d", low.replace(t["id"].lower(), "")):
+        found.append("quotes a figure")
     if not fixed and DONE.search(text):
         found.append("claims a fix that has not happened")
     if not 80 <= len(text) <= 900:
@@ -41,11 +42,11 @@ def client_update(t: dict, fixed: bool, total: str) -> dict:
     base = os.environ.get("LLM_GATEWAY_URL", "").rstrip("/")
     if not base:
         return {"text": fallback, "label": "Plain template (no model configured)"}
-    state = f"It is now fixed and the report total is {total}; quote that figure exactly." if fixed else "It is NOT fixed yet."
+    state = "It is now fixed." if fixed else "It is NOT fixed yet."
     prompt = (f"Ticket {t['id']}. Report: {t['report']}. The client said: {t['said']} {state} "
               "Write a status update to the client of two or three full sentences. Start with the ticket number, "
               "name the report, and say what this means for their next meeting or decision. "
-              "Speak to the client as you. Business words only, no technical terms, no greeting, no sign-off.")
+              "Speak to the client as you. Business words only, no figures, no technical terms, no greeting, no sign-off.")
     req = urllib.request.Request(
         base + "/v1/chat/completions",
         data=json.dumps({"messages": [{"role": "user", "content": prompt}], "max_tokens": 160}).encode(),
@@ -56,7 +57,9 @@ def client_update(t: dict, fixed: bool, total: str) -> dict:
         text = d["choices"][0]["message"]["content"].strip().replace("**", "")
     except (OSError, KeyError, ValueError, IndexError):
         return {"text": fallback, "label": "Plain template (model unreachable)"}
-    bad = problems(text, t, fixed, total)
+    bad = problems(text, t, fixed)
     if bad:
         return {"text": fallback, "label": f"Plain template (model draft rejected: {', '.join(bad)})"}
+    if fixed:
+        text += f" The report total is now {total} and matches your source system."
     return {"text": text, "label": "Written by a language model, checked by code"}
