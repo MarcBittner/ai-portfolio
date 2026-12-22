@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitOps question lab</title>
+<style>
+:root{--ink:#16202c;--mute:#5b6876;--line:#d9e0e8;--bg:#f4f6f9;--card:#fff;--blue:#1f5fd0;--good:#14723c;--bad:#b3261e;--warn:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:21px}h2{font-size:16px;margin:0 0 8px}
+header p{margin:4px 0 0;color:var(--mute)}
+main{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;padding:16px 20px;max-width:1280px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+button{font:inherit;padding:7px 13px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.q{display:block;width:100%;text-align:left;margin-bottom:8px}
+.q.on{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.q small{display:block;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+textarea,input{width:100%;max-width:100%;font:13px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+textarea{height:300px;white-space:pre;resize:vertical}
+input{font:inherit}
+.chip{padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;border:1px solid currentColor}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+td,th{border-bottom:1px solid var(--line);padding:5px 10px 5px 0;text-align:left;white-space:nowrap}
+ol{margin:8px 0 0;padding-left:20px;overflow-wrap:anywhere}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:340px;font-size:13px}
+blockquote{margin:0 0 6px;padding-left:10px;border-left:3px solid var(--line)}
+@media(max-width:800px){main,.two{grid-template-columns:minmax(0,1fr)}main,header{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<header>
+<h1>GitOps question lab</h1>
+<p>Answer an Argo CD question with an example that runs, then turn it into a tutorial and product feedback. The questions and people are invented; the cluster is simulated.</p>
+</header>
+<main>
+<aside>
+<div class="card"><h2>Developer questions</h2><div id="list"></div></div>
+</aside>
+<div style="min-width:0">
+<section class="card">
+<h2 id="title"></h2>
+<blockquote id="question"></blockquote>
+<div id="who" class="warn"></div>
+</section>
+<section class="card" aria-live="polite">
+<div class="row"><h2 style="margin:0">What the cluster does</h2><span id="sync" class="chip"></span><span id="health" class="chip"></span></div>
+<div id="goal"></div>
+<div class="scroll"><table><thead><tr><th>Resource</th><th>Sync</th><th>Git</th><th>Cluster</th></tr></thead><tbody id="rows"></tbody></table></div>
+<ol id="events"></ol>
+</section>
+<section class="card">
+<div class="two">
+<label>Application (edit me)<textarea id="app" spellcheck="false"></textarea></label>
+<label>Manifests in Git<textarea id="git" spellcheck="false"></textarea></label>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="primary" id="run">Run sync</button>
+<button id="fix">Show a fix</button>
+<button id="reset">Reset</button>
+</div>
+</section>
+<section class="card">
+<h2>Publish the answer</h2>
+<div class="row">
+<button id="answer" disabled>Draft the reply</button>
+<button id="tutorial" disabled>Write the tutorial</button>
+<span id="locked">Unlocks when your fix passes.</span>
+</div>
+<pre id="published" hidden></pre>
+</section>
+<section class="card">
+<h2>Feedback for the product team</h2>
+<label for="note">What confused the developer here?</label>
+<div class="row"><input id="note" maxlength="400" placeholder="One sentence"></div>
+<div class="row" style="margin-top:8px"><button id="add">Add note</button><button id="report">Build feedback report</button><span id="count"></span></div>
+<pre id="digest" hidden></pre>
+</section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+let lessons = [], notes = [], current, turn = 0
+const solved = new Set()
+
+async function post(path, data) {
+  const res = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)})
+  const json = await res.json()
+  if (!res.ok) throw new Error(json.error)
+  return json
+}
+const input = () => ({lesson: current.id, git: $('git').value, app: $('app').value})
+function el(tag, text, cls) {
+  const e = document.createElement(tag)
+  e.textContent = text
+  if (cls) e.className = cls
+  return e
+}
+function list() {
+  $('list').replaceChildren(...lessons.map(l => {
+    const b = el('button', (solved.has(l.id) ? '✓ ' : '') + l.title, 'q' + (l === current ? ' on' : ''))
+    b.append(el('small', l.topic))
+    b.onclick = () => open_(l)
+    return b
+  }))
+}
+function lock(passed) {
+  $('answer').disabled = $('tutorial').disabled = !passed
+  $('locked').textContent = passed ? '' : 'Unlocks when your fix passes.'
+  $('published').hidden = true
+}
+function chip(id, text, ok) {
+  $(id).textContent = text
+  $(id).className = 'chip ' + (ok ? 'good' : 'bad')
+}
+async function run() {
+  const mine = ++turn
+  lock(false)
+  try {
+    const r = await post('/api/run', input())
+    if (mine !== turn) return
+    chip('sync', r.sync, r.sync === 'Synced')
+    chip('health', r.health, r.health === 'Healthy')
+    $('goal').replaceChildren(el('strong', r.passed ? 'Fixed. ' : 'Not fixed yet. ', r.passed ? 'good' : 'bad'), 'Goal: ' + r.goal)
+    $('rows').replaceChildren(...(r.rows || []).map(row => {
+      const tr = document.createElement('tr')
+      for (const k of ['resource', 'sync', 'git', 'cluster']) tr.append(el('td', row[k], k === 'sync' && row[k] !== 'Synced' ? 'bad' : ''))
+      return tr
+    }))
+    $('events').replaceChildren(...(r.events || []).map(e => el('li', e.text, e.level === 'info' ? '' : e.level)))
+    if (r.passed) { solved.add(current.id); list() }
+    lock(r.passed)
+  } catch (e) {
+    if (mine !== turn) return
+    chip('sync', 'Invalid YAML', false)
+    $('health').textContent = ''
+    $('health').className = ''
+    $('goal').replaceChildren(el('span', e.message, 'bad'))
+    $('rows').replaceChildren()
+    $('events').replaceChildren()
+  }
+}
+function open_(l) {
+  current = l
+  $('title').textContent = l.title
+  $('question').textContent = l.question
+  $('who').textContent = 'Asked by ' + l.askedBy
+  $('app').value = l.app
+  $('git').value = l.git
+  $('note').value = ''
+  list()
+  run()
+}
+function show(id, text) {
+  $(id).textContent = text
+  $(id).hidden = false
+}
+$('run').onclick = run
+$('reset').onclick = () => open_(current)
+$('fix').onclick = () => { $('app').value = current.fixApp; $('git').value = current.fixGit; run() }
+$('app').oninput = $('git').oninput = () => { turn++; lock(false) }
+$('answer').onclick = () => {
+  const git = $('git').value !== current.git
+  show('published', current.reply + (git ? '\n\nWorking manifests:\n\n' + $('git').value : '\n\nWorking Application:\n\n' + $('app').value))
+}
+$('tutorial').onclick = async () => {
+  try { show('published', (await post('/api/tutorial', input())).markdown) }
+  catch (e) { show('published', e.message) }
+}
+const count = () => $('count').textContent = notes.length + ' notes collected'
+$('add').onclick = () => {
+  const note = $('note').value.trim()
+  if (!note) return
+  notes.push({lesson: current.id, source: 'you', note})
+  $('note').value = ''
+  $('digest').hidden = true
+  count()
+}
+$('report').onclick = async () => {
+  try { show('digest', (await post('/api/digest', {items: notes.slice(-100)})).markdown) }
+  catch (e) { show('digest', e.message) }
+}
+fetch('/api/lessons').then(r => r.json()).then(d => {
+  lessons = d.lessons
+  notes = d.feedback
+  count()
+  open_(lessons[0])
+})
+</script>
+</body>
+</html>
