@@ -9,6 +9,7 @@ h1 { margin: 18px 0 4px; font-size: 25px; }
 h2 { font-size: 17px; }
 .lede { margin-top: 0; color: #4b5a68; }
 table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #dbe2e8; }
+.scroll { overflow-x: auto; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e6ebf0; vertical-align: top; }
 th { font-size: 12px; text-transform: uppercase; color: #637381; }
 small { color: #637381; }

@@ -66,23 +66,25 @@ async function reset() {
     <h1>{{ title }}</h1>
     <p class="lede">Sponsors pay per government or education reader who downloads their paper. A lead counts only once Salesforce accepts it.</p>
 
-    <table class="campaigns">
-      <thead>
-        <tr><th>Sponsorship</th><th>Delivered to Salesforce</th><th>Stuck</th><th>Days left</th><th>Where it stands</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="s in desk.sponsorships" :key="s.id">
-          <td><strong>{{ s.sponsor }}</strong><br /><small>{{ s.title }}</small></td>
-          <td>
-            <strong>{{ s.delivered }}</strong> of {{ s.lead_goal }} <small>({{ s.expected }} due by today)</small>
-            <div class="bar"><span :style="{ width: Math.min(100, (s.delivered / s.lead_goal) * 100) + '%' }" /></div>
-          </td>
-          <td :class="{ warn: s.stuck }">{{ s.stuck }}</td>
-          <td>{{ s.days_left }}</td>
-          <td><span class="tag" :class="s.state.startsWith('behind') ? 'bad' : 'good'">{{ s.state }}</span><br /><small>{{ advice(s) }}</small></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="scroll">
+      <table class="campaigns">
+        <thead>
+          <tr><th>Sponsorship</th><th>Delivered to Salesforce</th><th>Stuck</th><th>Days left</th><th>Where it stands</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="s in desk.sponsorships" :key="s.id">
+            <td><strong>{{ s.sponsor }}</strong><br /><small>{{ s.title }}</small></td>
+            <td>
+              <strong>{{ s.delivered }}</strong> of {{ s.lead_goal }} <small>({{ s.expected }} due by today)</small>
+              <div class="bar"><span :style="{ width: Math.min(100, (s.delivered / s.lead_goal) * 100) + '%' }" /></div>
+            </td>
+            <td :class="{ warn: s.stuck }">{{ s.stuck }}</td>
+            <td>{{ s.days_left }}</td>
+            <td><span class="tag" :class="s.state.startsWith('behind') ? 'bad' : 'good'">{{ s.state }}</span><br /><small>{{ advice(s) }}</small></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p v-if="message" class="success">{{ message }}</p>
     <div class="columns">
