@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design control review desk</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6d7e;--line:#dde3ea;--bg:#f6f8fa;--bad:#a93226;--warn:#8a5a00;--ok:#1d6f42;--accent:#1f4e8c}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 10px}p{margin:0 0 8px;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#verdict{font-size:20px;font-weight:600}.bad{color:var(--bad)}.warn{color:var(--warn)}.ok{color:var(--ok)}
+.tag{display:inline-block;font-size:12px;font-weight:600;text-transform:uppercase;margin-right:8px}
+.ref{font-size:13px;color:var(--mute)}
+.finding{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Design control review desk</h1>
+<p>Software quality review of an IVD release before approval: requirements, architecture, code review, verification,
+risk controls, SOUP and tool validation, cybersecurity and CAPA, checked against IEC 62304, ISO 14971, ISO 13485 and
+IEC 62366. All records are synthetic.</p>
+<p><b>Try it:</b> read the findings, press <b>Record fix</b> on one and watch the trace matrix and verdict change,
+then build the audit evidence packet.</p>
+<div class="row" id="releases"></div>
+<div class="card"><div id="verdict" aria-live="polite">Loading…</div><p id="change"></p></div>
+<div class="row">
+<button id="draft">Draft note to the team</button>
+<button id="evidence">Build audit evidence packet</button>
+<button id="reset">Reset records</button>
+</div>
+<div class="card" id="note" hidden></div>
+<pre id="packet" hidden></pre>
+<h2>Findings</h2>
+<div id="findings"></div>
+<h2>Traceability matrix</h2>
+<div class="scroll"><table><thead><tr><th>Requirement</th><th>Class</th><th>Text</th><th>Risks</th><th>Architecture</th>
+<th>Verification</th></tr></thead><tbody id="matrix"></tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let current,fixed=[];
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const post=async(path,kind)=>{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},
+  body:JSON.stringify({release:current,fixed})});if(!r.ok)throw new Error(r.status);return r[kind||'json']()};
+async function render(){
+  $('note').hidden=true;$('packet').hidden=true;
+  const d=await post('/api/review');
+  const v=$('verdict');v.textContent=`${d.disposition} · ${d.major} major, ${d.minor} minor`;
+  v.className=d.major?'bad':d.minor?'warn':'ok';
+  $('change').textContent=`${d.record.team} · build ${d.record.build} · ${d.record.change}`;
+  const list=$('findings');list.replaceChildren();
+  for(const f of d.findings){
+    const card=el('div',undefined,'card finding'),left=el('div');
+    left.append(el('span',f.severity,'tag '+(f.severity==='major'?'bad':'warn')),el('span',f.area+' · '+f.reference,'ref'),
+      el('div',f.message),el('div','Action: '+f.action,'ref'));
+    const b=el('button','Record fix');b.onclick=()=>{fixed.push(f.key);render()};
+    card.append(left,b);list.append(card);
+  }
+  if(!d.findings.length)list.append(el('div','No open findings. The evidence is complete for quality approval.','card ok'));
+  const body=$('matrix');body.replaceChildren();
+  for(const m of d.matrix){
+    const tr=el('tr');
+    for(const c of [m.requirement,m.class,m.text,m.risks.join(', ')||'–',m.architecture.join(', ')||'MISSING',m.tests.join(', ')||'MISSING'])
+      tr.append(el('td',c,c==='MISSING'?'bad':''));
+    if(!m.complete)tr.firstChild.className='bad';
+    body.append(tr);
+  }
+}
+$('draft').onclick=async()=>{const n=$('note');n.hidden=false;n.textContent='Drafting…';
+  const r=await post('/api/note');n.replaceChildren(el('div',r.text),el('div','Source: '+r.source,'ref'))};
+$('evidence').onclick=async()=>{const p=$('packet');p.textContent=await post('/api/packet','text');p.hidden=false};
+$('reset').onclick=()=>{fixed=[];render()};
+(async()=>{
+  for(const r of await (await fetch('/api/releases')).json()){
+    const b=el('button',r.title);b.dataset.id=r.id;
+    b.onclick=()=>{current=r.id;fixed=[];document.querySelectorAll('#releases button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+    $('releases').append(b);
+  }
+  $('releases').firstChild.click();
+})();
+</script>
+</body>
+</html>
