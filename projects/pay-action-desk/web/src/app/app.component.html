@@ -1,0 +1,81 @@
+<header>
+  <div>
+    <h1>Pay action desk</h1>
+    <p>Personnel changes that move someone's pay: get the order attached, get a second person to approve, then post it with any back pay.</p>
+  </div>
+  <div class="who">
+    <div class="segmented" role="group" aria-label="Signed in as">
+      @for (r of roles; track r.id) {
+        <button type="button" [attr.aria-pressed]="role() === r.id" (click)="useRole(r.id)">{{ r.label }}</button>
+      }
+    </div>
+    <small>Signed in as {{ user() }} (invented)</small>
+  </div>
+</header>
+
+<section class="stats">
+  <ui-stat-card label="Waiting on approval" [value]="waiting()" />
+  <ui-stat-card label="Missing a document" [value]="missing()" />
+  <ui-stat-card label="Back pay not yet posted" [value]="backPay() | money" />
+  <ui-stat-card label="Approved, ready for pay run" [value]="approved()" />
+</section>
+
+<nav class="toolbar">
+  <label class="inline">Show
+    <select [ngModel]="filter()" (ngModelChange)="filter.set($event)">
+      @for (f of filters; track f.id) { <option [value]="f.id">{{ f.label }}</option> }
+    </select>
+  </label>
+  <span class="spacer"></span>
+  @if (role() === 'clerk') { <button type="button" (click)="startCreate()">New pay action</button> }
+  @if (role() === 'payroll') { <button type="button" class="primary" (click)="runPay()">Run pay</button> }
+  <button type="button" (click)="reset()">Reset sample data</button>
+</nav>
+
+<div class="messages" aria-live="polite">
+  @if (error()) { <p class="alert error">{{ error() }}</p> }
+  @if (notice()) { <p class="alert ok">{{ notice() }}</p> }
+</div>
+
+<main>
+  <section class="card">
+    <h2>Pay actions <small>pay period starting {{ queue()?.period }}</small></h2>
+    <ui-action-table [actions]="visible()" [selected]="selectedId()" (open)="open($event)" />
+  </section>
+
+  <aside class="card">
+    @if (creating()) {
+      <app-new-action [members]="members()" (created)="created($event)" />
+    } @else if (selected(); as a) {
+      <h2>{{ a.id }} <ui-status-badge [status]="a.status" /></h2>
+      <p><strong>{{ a.member.name }}</strong>, {{ a.member.unit }}<br />{{ a.typeLabel }}, effective {{ a.effective }}<br />
+        {{ a.payItem }}: {{ a.oldCents | money }} to {{ a.newCents | money }} a month</p>
+      <p>{{ a.requiredDocument }}: <strong [class.warn]="!a.document">{{ a.document ? 'attached' : 'missing' }}</strong></p>
+      <ui-pay-impact [impact]="a.impact" />
+
+      @if (a.status === 'draft' || a.status === 'returned') {
+        @if (role() === 'clerk' && !a.document) { <button type="button" (click)="act(a, 'document')">Attach document</button> }
+        <button type="button" class="primary" [disabled]="a.blockers.submit" (click)="act(a, 'submit')">Submit for approval</button>
+        @if (a.blockers.submit) { <p class="hint">{{ a.blockers.submit }}</p> }
+      }
+      @if (a.status === 'submitted') {
+        <button type="button" class="primary" [disabled]="a.blockers.approve" (click)="act(a, 'approve')">Approve</button>
+        @if (a.blockers.approve) {
+          <p class="hint">{{ a.blockers.approve }}</p>
+        } @else {
+          <label>Reason for return <input [(ngModel)]="reason" maxlength="200" /></label>
+          <button type="button" (click)="act(a, 'return')">Return to clerk</button>
+        }
+      }
+      @if (a.status === 'approved') { <p class="hint">Payroll posts this with the next pay run.</p> }
+
+      <h3>History</h3>
+      <ol class="history">
+        @for (h of history(); track $index) { <li><strong>{{ h.event }}</strong><small>{{ h.actor }}, {{ h.at | date: 'MMM d, HH:mm' }}</small></li> }
+      </ol>
+    } @else {
+      <h2>Action detail</h2>
+      <p class="hint">Choose an action number to see its pay impact, what is blocking it, and its history.</p>
+    }
+  </aside>
+</main>
