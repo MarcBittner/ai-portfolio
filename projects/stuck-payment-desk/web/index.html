@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stuck payment desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 8px}.muted{color:#5d6875}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:12px;min-width:0;margin-bottom:12px}
+.col{flex:1 1 460px;min-width:0}
+.tile{flex:1 1 150px;margin:0}.tile b{display:block;font-size:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceef1}
+tbody tr.pick{cursor:pointer}tbody tr.pick:hover,tr.sel{background:#eef4ff}
+button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #bcc3cc;background:#fff;max-width:100%}
+button{cursor:pointer}button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#5d6875;flex:1 1 150px;min-width:0}
+.badge{padding:1px 8px;border-radius:10px;font-size:12px;background:#e9ecef}
+.awaiting_provider,.in_review{background:#ffe8b3}.awaiting_customer{background:#dbe7ff}
+.succeeded{background:#d6f2de}.declined,.failed,.blocked{background:#fbdada}
+ol{padding-left:18px;margin:8px 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:8px;border-radius:6px;margin:8px 0 0}
+#msg{min-height:20px;font-weight:600}
+</style>
+<main>
+<h1>Stuck payment desk</h1>
+<p>A wallet or bank times out and the merchant cannot tell whether the customer paid. Find that payment, read what happened, and settle it <b>without charging the customer twice</b>.</p>
+<p class="muted">A payments API in Go with MySQL and Redis: card, mobile wallet and bank transfer, with a fraud check before each charge. Providers, fraud vendor and all data are invented.</p>
+<div class="row" id="tiles"></div>
+<p id="msg" role="status"></p>
+<div class="row">
+<div class="col">
+ <div class="card"><h2>Payments (those waiting on someone are first)</h2>
+  <div class="scroll"><table><thead><tr><th>Order</th><th>Status</th><th>Amount</th><th>Method</th></tr></thead><tbody id="list"></tbody></table></div>
+  <p style="margin-top:8px"><button id="reset">Reset sample data</button></p>
+ </div>
+ <div class="card"><h2>Take a payment</h2>
+  <div class="row">
+   <label>Method<select id="method"></select></label>
+   <label>Amount (PKR)<input id="amount" type="number" min="1" value="12500"></label>
+   <label>What goes wrong<select id="scenario">
+    <option value="approved">Nothing</option>
+    <option value="timeout_after_charge">Provider times out after charging</option>
+    <option value="lost_before_charge">Provider never gets the request</option>
+    <option value="declined">Declined</option>
+    <option value="fraud_vendor_slow">Fraud vendor is slow</option>
+    <option value="fraud_high_risk">Fraud vendor says high risk</option>
+   </select></label>
+  </div>
+  <p style="margin-top:8px"><button class="main" id="pay">Pay</button> <button id="again" disabled>Send same request again</button></p>
+  <pre id="response">The API response appears here.</pre>
+ </div>
+</div>
+<div class="col">
+ <div class="card"><h2 id="title">Pick a payment to see what happened</h2>
+  <div id="actions" class="row"></div>
+  <ol id="events"></ol>
+ </div>
+ <div class="card"><h2>Retries under load</h2>
+  <p class="muted">200 orders through the API, every fourth one sent twice at the same moment.</p>
+  <p><button id="burst">Run 200 orders with retries</button></p>
+  <pre id="load">Not run yet.</pre>
+ </div>
+ <div class="card"><h2>API calls, as your integrator sees them</h2>
+  <div class="scroll"><table><thead><tr><th>Call</th><th>Status</th><th>Error code</th><th>Request id</th></tr></thead><tbody id="log"></tbody></table></div>
+ </div>
+</div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const words = {awaiting_provider:'Waiting on provider', awaiting_customer:'Waiting on customer', in_review:'Held for review', succeeded:'Succeeded', declined:'Declined', failed:'Not charged', blocked:'Blocked'};
+let methods = {}, selected = null, last = null;
+const pkr = p => 'PKR ' + (p / 100).toLocaleString('en-US', {maximumFractionDigits: 2});
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const badge = s => el('span', words[s] || s, 'badge ' + s);
+const tr = cells => { const r = el('tr'); for (const c of cells) { const d = el('td'); d.append(c); r.append(d); } return r; };
+
+async function api(path, body, headers) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', body: JSON.stringify(body), headers});
+  const j = await r.json();
+  return {status: r.status, body: j, replay: r.headers.get('Idempotent-Replay')};
+}
+const say = t => { $('msg').textContent = t; };
+
+async function refresh() {
+  const [s, list, log] = await Promise.all([api('/demo/summary'), api('/v1/payments'), api('/v1/requests')]);
+  const t = s.body;
+  $('tiles').replaceChildren(...[
+    ['Waiting on someone', t.needs_attention],
+    ['Succeeded', t.succeeded + ' · ' + pkr(t.collected_paisa)],
+    ['Ledger', t.ledger_debits === t.ledger_credits ? 'Balanced' : 'OUT OF BALANCE'],
+    ['Orders charged twice', t.orders_charged_twice],
+  ].map(([k, v]) => { const d = el('div', k, 'card tile'); d.append(el('b', String(v))); return d; }));
+  $('list').replaceChildren(...list.body.map(p => {
+    const r = tr([p.order_ref, badge(p.status), pkr(p.amount_paisa), methods[p.method]]);
+    r.className = 'pick' + (p.id === selected ? ' sel' : '');
+    r.onclick = () => { selected = p.id; say(''); refresh(); };
+    return r;
+  }));
+  $('log').replaceChildren(...log.body.map(l => tr([l.call, String(l.status), l.code, l.request_id])));
+  if (selected) await detail();
+}
+
+async function detail() {
+  const r = await api('/v1/payments/' + selected);
+  if (r.status !== 200) { selected = null; $('title').textContent = 'Pick a payment to see what happened'; $('actions').replaceChildren(); $('events').replaceChildren(); return; }
+  const p = r.body.payment;
+  $('title').replaceChildren(p.order_ref + ' · ' + pkr(p.amount_paisa) + ' · ', badge(p.status));
+  const act = (label, path, body) => { const b = el('button', label); b.onclick = async () => {
+    const x = await api('/v1/payments/' + p.id + path, body);
+    say(x.status === 200 ? label + ': done' : x.body.error.message + ' ' + x.body.error.hint); refresh(); }; return b; };
+  const a = [];
+  if (p.status === 'awaiting_provider' || p.status === 'awaiting_customer') a.push(act('Ask provider for status', '/inquiry', {}));
+  if (p.status === 'in_review') a.push(act('Approve after review', '/review', {approve: true}), act('Reject', '/review', {approve: false}));
+  if (p.status === 'awaiting_customer') {
+    const b = el('button', 'Deliver success webhook twice');
+    b.onclick = async () => { const x = await api('/demo/payments/' + p.id + '/notify', {}); say(x.status === 200 ? 'Webhook results: ' + x.body.deliveries.join(', then ') : x.body.error.message); refresh(); };
+    a.push(b);
+  }
+  $('actions').replaceChildren(...a);
+  $('events').replaceChildren(...r.body.events.map(e => { const li = el('li', e.detail + ' '); li.append(el('span', new Date(e.at).toLocaleTimeString() + ' · ' + e.request_id, 'muted')); return li; }));
+}
+
+async function send() {
+  const x = await api('/v1/payments', last.body, {'Idempotency-Key': last.key, 'Content-Type': 'application/json'});
+  $('response').textContent = 'HTTP ' + x.status + (x.replay ? '  Idempotent-Replay: true' : '') + '\nIdempotency-Key: ' + last.key + '\n' + JSON.stringify(x.body, null, 2);
+  if (x.body.id) selected = x.body.id;
+  refresh();
+}
+$('pay').onclick = () => {
+  const n = Math.floor(2000 + Math.random() * 8000);
+  last = {key: 'web-' + Date.now() + '-' + n, body: {order_ref: 'ORD-' + n, method: $('method').value, amount_paisa: Math.round(Number($('amount').value) * 100), test_scenario: $('scenario').value}};
+  $('again').disabled = false; say(''); send();
+};
+$('again').onclick = () => send();
+$('reset').onclick = async () => { const x = await api('/demo/reset', {}); selected = null; last = null; $('again').disabled = true; $('response').textContent = 'The API response appears here.'; $('load').textContent = 'Not run yet.';
+  say(x.status === 200 ? 'Sample data reset' : x.body.error.message); location.hash = ''; await refresh(); detail_clear(); };
+function detail_clear() { $('title').textContent = 'Pick a payment to see what happened'; $('actions').replaceChildren(); $('events').replaceChildren(); }
+$('burst').onclick = async () => {
+  $('burst').disabled = true; $('load').textContent = 'Running...';
+  const x = await api('/demo/burst', {});
+  const b = x.body;
+  $('load').textContent = x.status !== 200 ? b.error.message + ' ' + b.error.hint :
+    b.requests + ' requests for ' + b.orders + ' orders in ' + b.elapsed_ms + ' ms (p95 ' + b.p95_ms + ' ms)\n' +
+    b.created + ' payments created\n' + b.replayed + ' retries answered with the existing payment\n' +
+    b.turned_away_in_progress + ' retries told to wait while the first was running\n' + b.errors + ' errors\n' + b.orders_charged_twice + ' orders charged twice';
+  $('burst').disabled = false; refresh();
+};
+(async () => {
+  for (const m of (await api('/v1/methods')).body) { methods[m.id] = m.label; const o = el('option', m.label); o.value = m.id; $('method').append(o); }
+  $('method').value = 'wallet';
+  await refresh();
+})();
+</script>
