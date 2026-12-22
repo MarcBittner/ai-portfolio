@@ -10,8 +10,6 @@ A team running an incentivized testnet for tokenized real-world assets has to ge
 
 ## Try it
 
-The page sleeps when idle, so the first load can take a minute.
-
 1. Press **Create test wallet and sign in**. You see your address and no points. No wallet extension is needed and no transaction is sent.
 2. Press **Claim $10,000 test funds**, then **Swap $4,000 into tTBILL**, then **Lend 3,000 tTBILL**. Each one is a real transaction on a local test chain. Your points and rank move, and the drop-off chart counts you.
 3. Press **Borrow $1,000**, then **Loop x2**. Press **Borrow $1,000** again: the contract refuses, because it would pass 70% loan-to-value.
