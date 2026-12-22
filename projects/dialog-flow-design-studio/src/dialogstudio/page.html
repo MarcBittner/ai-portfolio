@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dialog flow design studio</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#16202c}
+main{max-width:980px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:14px 16px;margin:14px 0}
+h1{font-size:22px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid #e6e9ee;padding:5px;text-align:left;vertical-align:top}
+button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #b9c0ca;background:#fff}
+button{cursor:pointer}button.go{background:#1f4fd1;color:#fff;border-color:#1f4fd1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.msg{padding:7px 10px;border-radius:8px;margin:5px 0;max-width:80%;white-space:pre-wrap}
+.c{background:#1f4fd1;color:#fff;margin-left:auto}.a{background:#eef0f4}
+.meta{font-size:12px;color:#5c6773}.pass{color:#147a3d}.fail{color:#b3261e}
+pre{background:#f0f2f5;padding:10px;border-radius:6px;white-space:pre-wrap;font-size:12px;overflow:auto}
+</style>
+</head>
+<body><main>
+<h1>Dialog flow design studio</h1>
+<p>Design, test and refine a voice, chat and SMS support agent for a made-up home energy supplier: intents and journeys, persona, prompt, conversation tests and handoff to a contact-centre queue. It runs on a small local intent classifier and written dialog flows, with no language model behind the replies.</p>
+<div class="row"><a href="#j">1 Journeys</a> · <a href="#t">2 Talk to it</a> · <a href="#r">3 Test and refine</a> · <a href="#n">4 Understanding</a></div>
+
+<section id="j"><h2>1. Intents and journeys</h2><table id="journeys"></table><p><a href="/api/design.md">Workshop handout (Markdown)</a></p></section>
+
+<section id="t"><h2>2. Talk to the agent</h2>
+<div class="row">
+<label>Persona <select id="persona"><option value="nova">Nova (warm)</option><option value="rex">Rex (brisk)</option></select></label>
+<label>Channel <select id="channel"><option value="chat">Chat</option><option value="voice">Voice</option><option value="sms">SMS</option></select></label>
+<label>Version <select id="version"><option value="v2">v2 (revised)</option><option value="v1">v1 (first draft)</option></select></label>
+</div>
+<div class="row"><button data-s="0">Try: meter reading</button><button data-s="1">Try: outage with medical equipment</button><button data-s="2">Try: vague opening</button><button id="reset">New conversation</button></div>
+<div id="chat"></div><div class="row" id="quick"></div>
+<form class="row" id="form"><input id="text" placeholder="Say something" aria-label="Customer message" style="flex:1"><button class="go">Send</button></form>
+<div id="handoff"></div>
+</section>
+
+<section id="r"><h2>3. Test and refine</h2>
+<p>The same ten scripted conversations run against each version. Each rule in the revised prompt is also a rule the dialog engine enforces.</p>
+<div class="row"><button class="go" id="run">Run tests on both versions</button></div>
+<div id="results"></div>
+<div class="row"><button id="showprompt">Show the compiled prompts</button></div><div id="prompts"></div>
+</section>
+
+<section id="n"><h2>4. Intent understanding on held-out phrasings</h2><div id="nlu" class="meta"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const get=u=>fetch(u).then(r=>r.json());
+const SCRIPTS=[["i want to give my reading","204815","48213","yes"],["the power is out","yes","LS6 3QS","yes"],["it is about my account","1","204815"]];
+let turns=[];
+async function talk(){
+  const body={turns,persona:$('persona').value,channel:$('channel').value,version:$('version').value};
+  const d=await (await fetch('/api/converse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+  let h=`<div class="msg a">${esc(d.greeting)}</div>`;
+  for(const t of d.transcript){
+    h+=`<div class="msg c">${esc(t.customer)}</div><div class="msg a">${esc(t.agent.text)}</div>`;
+    const extra=t.agent.channel==='voice'?t.agent.options.join(', '):t.agent.segments?t.agent.segments+' SMS segment(s)':'';
+    const seen=t.ranking[0][1]?"understood: "+t.ranking.map(r=>esc(r[0])+" "+r[1]).join(" | "):"";
+    h+=`<div class="meta">${[seen,esc(extra||"")].filter(Boolean).join(" · ")}</div>`;
+  }
+  $('chat').innerHTML=h;
+  const last=d.transcript.at(-1);
+  $('quick').innerHTML=(last&&last.agent.channel==='chat'?last.agent.options:[]).map(o=>`<button data-q="${esc(o)}">${esc(o)}</button>`).join('');
+  $('handoff').innerHTML=d.handoff?`<p><b>Handoff to the contact centre</b></p><pre>${esc(JSON.stringify(d.handoff,null,2))}</pre>`:'';
+}
+const reset=()=>{turns=[];talk()};
+$('form').onsubmit=e=>{e.preventDefault();const v=$('text').value.trim();if(v&&turns.length<30){turns.push(v);$('text').value='';talk()}};
+document.addEventListener('click',e=>{
+  if(e.target.dataset.q){turns.push(e.target.dataset.q);talk()}
+  if(e.target.dataset.s){turns=[...SCRIPTS[e.target.dataset.s]];talk()}
+});
+$('reset').onclick=reset;
+for(const id of ['persona','channel','version']) $(id).onchange=talk;
+$('run').onclick=async()=>{
+  const [a,b]=await Promise.all([get('/api/tests?version=v1'),get('/api/tests?version=v2')]);
+  const cell=r=>r.passed?'<span class="pass">pass</span>':`<span class="fail">fail</span><div class="meta">${r.failed.map(esc).join('<br>')}</div>`;
+  $('results').innerHTML=`<p><b>v1: ${a.passed}/${a.total}</b> · <b>v2: ${b.passed}/${b.total}</b></p><table><tr><th>Conversation</th><th>v1</th><th>v2</th></tr>${a.results.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${cell(r)}</td><td>${cell(b.results[i])}</td></tr>`).join('')}</table>`;
+};
+$('showprompt').onclick=async()=>{
+  const p=$('persona').value;
+  const [a,b]=await Promise.all(['v1','v2'].map(v=>fetch(`/api/prompt?persona=${p}&version=${v}`).then(r=>r.text())));
+  $('prompts').innerHTML=`<p><b>v1</b></p><pre>${esc(a)}</pre><p><b>v2</b></p><pre>${esc(b)}</pre>`;
+};
+get('/api/design').then(d=>{$('journeys').innerHTML='<tr><th>Intent</th><th>Customers say</th><th>Flow</th><th>Queue</th></tr>'+d.intents.map(i=>`<tr><td><b>${esc(i.goal)}</b><div class="meta">${esc(i.name)}</div></td><td>${i.examples.map(esc).join('<br>')}</td><td>${[...i.asks,...(i.changes_account?['Read back and confirm']:[]),i.action].map(esc).join(' → ')}</td><td>${esc(i.queue)}</td></tr>`).join('')});
+get('/api/nlu').then(d=>{$('nlu').innerHTML=`<p>${d.correct} of ${d.total} phrasings not used for training were understood. The set is small and written by hand.</p><table><tr><th>Intent</th><th>Correct</th></tr>${Object.entries(d.per_intent).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.correct}/${v.total}</td></tr>`).join('')}</table>${d.misses.length?'<p>Misses to fix next:</p><ul>'+d.misses.map(m=>`<li>"${esc(m.utterance)}": expected ${esc(m.expected)}, got ${esc(m.got)}</li>`).join('')+'</ul>':''}`});
+talk();
+</script>
+</body></html>
