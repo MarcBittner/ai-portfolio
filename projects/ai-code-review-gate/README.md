@@ -1,47 +1,35 @@
 # ai-code-review-gate
 
-When a coding agent writes the first draft, the engineer's job moves to review: is the change correct, is it safe, did it come with tests, and does the next person understand it. This is a small working review gate for that job, on a Python API and a TypeScript admin.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Eight changes written by a (fictional) coding agent are waiting. The gate reads each diff against the repository's written conventions, ties every finding to a line, decides who has to look (**send back to the agent**, **human review**, **accept with follow-up**, **accept**) and writes the message that goes back to the agent. A model can word the note for the human reviewer; code checks the note before it is shown.
+Live: https://ai-code-review-gate-demo.tanglement.dev
 
-**Live:** see the link in the project listing (synthetic code, no sign-in)
+![review verdict and marked diff](docs/screenshot.png)
 
-## Try this (about 3 minutes)
+A coding agent can write changes faster than a person can read them. This demo reads each change the agent proposes, checks it against the team's written rules, points at the line that breaks one, and says who has to look. The changes and code are invented.
 
-1. **C-01, a search endpoint.** The agent says it added tests. The diff builds a SQL statement from the customer name and has no test file. The flagged line is marked in the diff, the verdict is *send back*, and the page shows the exact message the agent would receive.
-2. **C-02, a payment retry.** Clean, documented, with tests. Accepted, no human time spent.
-3. **C-03, rendering notes.** Raw HTML written into the page from a string: send back.
-4. **C-04, "make the tests faster".** Two tests are deleted and one is skipped. The gate catches both.
-5. **C-06, caching.** A shared mutable default, an exception swallowed with `pass`, and a claimed test that is not in the change. No single line is catastrophic, so it goes to a person.
-6. **C-07, session rotation.** No findings, but it is in `auth/`. Owned paths always get a human, whatever the score.
-7. **C-08, a webhook.** A token committed to source (shown redacted) and certificate checking switched off.
-8. **Paste your own diff.** Any unified diff in Python or TypeScript.
-9. **Conventions.** The checks are the repository's rules as code, each with the reason a reviewer would give and the instruction the agent gets back.
-10. **Check suite.** 24 labelled snippets, including look-alikes that must not be flagged (`ast.literal_eval`, bound SQL parameters, `textContent`).
-11. Tick the shared model on any change and the reviewer note is written by it, labelled with the model that answered. If the note names no flagged file, states a number the gate did not compute, or makes the merge call, it is rejected and the rule-written note is used.
+## Try it
+1. Under **1. Pick a change**, choose **C-01**. The agent says it added tests. The verdict is **SEND BACK**, the line that builds SQL from a string is marked, and there is no test.
+2. Choose **C-02**. It is **ACCEPT**: no findings and it comes with tests.
+3. Choose **C-07**. There are no findings, but it changes sign-in code, so it is **HUMAN REVIEW**.
+4. Under **3. Or paste your own diff**, paste a Python or TypeScript diff and press **Review pasted diff**.
+5. Press **Run the check suite**. It runs 24 labelled snippets and shows whether each gave the expected finding.
+
+**Write the note with the shared model** asks a language model to word the reviewer note. If none answers, the note written by the rules stays and the page says so.
 
 ## Why it is built this way
-
-- **Code decides, the model words.** The verdict is deterministic and tested. A model can only phrase the note, and can never raise a verdict.
-- **Conventions live in the repository as executable checks**, with a reason and a fix instruction each. That is the context an agent needs to get it right the second time, and what a new engineer reads first.
-- **Findings carry a line number and a fix**, so the feedback to the agent is something it can act on without a person translating.
-- **Owned paths and medium findings always reach a human.** Accountability for correctness, quality and security stays with a person; the gate only decides who sees what first.
-- **Honest limits.** The checks are line patterns, not a type checker or a taint analysis; they catch the common shapes and will miss others. The sample changes and the 24 snippets were written next to the rules, so the suite is a regression gate, not evidence of accuracy on unseen code.
-
-## Run locally
-
-```
-pip install -e ".[dev]"
-uvicorn review_gate.api:app --port 8080
-```
-
-Without `LLM_GATEWAY_URL` the note comes from the rules and says so.
+- Code decides the verdict. A model can only word the note, so it can never let a change through.
+- Each rule carries its reason and the fix, so the message back to the agent can be acted on as it stands.
+- Sign-in code and other owned paths always go to a person, even with no findings.
+- The rules are line patterns, not a type checker. They catch common shapes and miss others. The 24 snippets were written next to the rules, so they guard against regressions and do not measure accuracy.
 
 ## Technical details
+- Python 3.11, FastAPI, one static page, no database.
+- `diffparse.py` parses unified diffs, `rules.py` holds 18 rules, `gate.py` sets the verdict and checks the note.
+- A secret found in a diff is redacted in the findings.
+- Tests (pytest): line numbers, each verdict path, redaction, the note check, the snippet suite and the API.
+- Not included: sign-in, a connection to a real code host, a merge step.
 
-- Python 3.11, FastAPI, no database. Image `python:3.11-slim`, non-root, `$PORT`, `GET /health`, small memory.
-- `diffparse.py`: unified-diff parser with new-file line numbers and per-line annotation for the UI.
-- `rules.py`: 18 rules with severity, kind (security, correctness, tests, docs, process), reason and fix; regex checks per language, plus change-level checks (tests removed, source without tests, claim not backed by the diff, public function without a docstring or JSDoc, size over 400 lines). Secret values are redacted before display.
-- `gate.py`: verdict (any high: send back; any medium or an owned path: human review; low only: accept with follow-up), reviewer note, note validator (12 to 120 words, names a flagged file, only computed numbers, no approve/merge wording), agent message.
-- `llm.py`: shared gateway client; tier and label are shown. `evaluate.py`: 24 labelled snippets.
-- Tests: `pytest -q` (line numbers, each verdict path, redaction, validator, evaluation gate, API). projects-ci runs `ruff check src tests` and `pytest -q`.
+```sh
+docker build -t ai-code-review-gate . && docker run -p 8080:8080 ai-code-review-gate
+```

@@ -1,26 +1,31 @@
 # support-shift-coverage-desk
 
-A support team that answers members and providers by phone, chat and email runs on assigned schedules. Everyone has a start and end time, lunch and breaks, phone time every scheduled day (at least 25 hours a week), and a share of holiday coverage. This demo builds that week for an invented team of ten and checks every change against the same rules.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Everything is invented. There is no member, patient or employee data.
+Live: https://support-shift-coverage-desk-demo.tanglement.dev
 
-**Live demo:** https://support-shift-coverage-desk-demo.tanglement.dev
+![day schedule with phone, chat, email and breaks](docs/screenshot.png)
 
-## Try it (about two minutes)
+A support team that answers by phone, chat and email works assigned hours, with a weekly phone minimum and shared holidays. A change that suits one person can leave the phones short. This desk builds the week and checks each change against the same rules. The team and numbers are invented.
 
-1. **Today's schedule.** Each row is one person's shift with phone, chat, email, lunch and break blocks. Raise the weekly phone minimum to 30 and see whether the week still holds.
-2. **Ask for a later start.** Gus asking for 08:00 is preselected; press **Check the request**. It is approvable only if no time of day gets shorter on phones.
-3. **Urgent phone support.** Ask for 2 more people on phones from 14:00 to 16:00. The page moves people off chat and email, says where it cannot, and drafts the notice for a manager to review.
-4. **Holidays.** Mark someone on leave for Thanksgiving. The rotation is rebuilt and shows each person's total and any back-to-back holidays.
+## Try it
+1. Look at **1. Today's assigned schedule**: each row shows one person's phone, chat, email, lunch and break blocks.
+2. Set **Weekly phone minimum** to `20`. Under **2**, pick **Ana** and **10:00** and press **Check the request**. It is refused because phones would be shorter at 12:00.
+3. Set the minimum back to `25`. Under **3**, add `5` people from `12:00` to `14:00` and press **Plan the cover**. It says where there are not enough people and drafts the notice.
+4. Under **4**, choose **Ana** as on leave for **Thanksgiving** and press **Mark leave and re-rotate**. The holiday rota is rebuilt with each person's total.
 
-## Run it locally
-
-```
-pip install -e ".[dev]"
-uvicorn rota.api:app --port 8080
-pytest
-```
+## Why it is built this way
+- A later start is approved only if no time of day gets worse on phones, which is a rule a person can check.
+- Urgent cover is taken from chat and email only, so nobody's breaks or end time move.
+- Holidays go to whoever has worked fewest, and the last holiday's crew goes to the back of the queue.
+- The notice is a draft. A manager reviews it before anything is sent.
 
 ## Technical details
+- Python 3.11, FastAPI, one static page, no database and no language model.
+- `src/rota/engine.py` holds the rules, in 15-minute slots.
+- Tests (pytest) cover the schedule, start changes, short-notice cover, the holiday rota and the API.
+- Not included: sign-in, saving changes, a link to a phone or ticket system.
 
-Python 3.11 and FastAPI, one static page, no database and no model. `src/rota/engine.py` holds all the rules: 15-minute slots, phone blocks placed greedily where the floor is shortest, a start-change check that compares phone shortfall before and after, short-notice cover taken from chat and email, and a holiday rotation ordered by fewest holidays worked with the previous holiday's crew last.
+```sh
+docker build -t support-shift-coverage-desk . && docker run -p 8080:8080 support-shift-coverage-desk
+```

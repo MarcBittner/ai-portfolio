@@ -1,36 +1,33 @@
 # price-book-cutover-desk
 
-Moving a fuel and convenience price book from SQL Server and .NET to a multi-tenant cloud platform, one chain at a time, without changing a price by accident. TypeScript on Node, with PostgreSQL, a DynamoDB-style price table and Parquet files.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live:** https://price-book-cutover-desk-demo.tanglement.dev (made-up data, no sign-up).
+Live: https://price-book-cutover-desk-demo.tanglement.dev
 
-## Try it (about three minutes)
+![prices that differ between old and new systems](docs/screenshot.png)
 
-1. **Sign in** as one of three chains. The token names the chain, and that claim is the only source of the tenant.
-2. **Check the first-draft port.** It misprices items, and each row names the rule it missed: pump prices end in 9/10 of a cent, .NET rounds half to even, SQL Server matches SKUs without case, and a store override of 0 means no override. The corrected port matches every price.
-3. **Move the chain.** Shadow is refused while any price differs. The new platform serves only after shadow, and rollback is always open.
-4. **Change a price and publish it.** A function writes the event to the price table. Deliver the same events again and they are ignored.
-5. **Export to the data lake.** A Parquet file is written and read back, with matching row count and total.
-6. **Isolation.** Row-level security and token signing stop one chain reading or writing another's data.
+A fuel and convenience store chain is moving its price list from an old system to a new platform. One wrong rounding rule changes a price on the shelf or at the pump. This desk lets a chain move only after the new platform prices every item exactly as the old one does. All data is invented and held in memory.
 
-## What is real and what is a stand-in
+## Try it
+1. Press **Get a token**, then **Check the first-draft port**: 19 of 24 prices differ, each with the rule that was missed.
+2. Press **Shadow with the first-draft port**. The move is refused.
+3. Press **Check the corrected port** (0 differ), then **Shadow with the corrected port**, **Serve from the new platform** and **Call the price API**.
+4. Press **Set coffee to $1.79 in store 1**, **Publish**, then **Deliver the same events again**. The repeat changes nothing.
+5. Press **Write Parquet and read it back**, then **Run the checks** to see that one chain cannot read or change another's prices.
 
-| Part | Here |
-|---|---|
-| New price rules | SQL function in real PostgreSQL (PGlite, in process) with row-level security |
-| Legacy system | TypeScript that reproduces the .NET and SQL Server rules; neither product runs here |
-| Price table | In-memory table with DynamoDB-style keys and a conditional write on version |
-| Publisher | Lambda-shaped handler called in process |
-| Data lake | Real Parquet bytes under S3-style keys, held in memory |
-| Identity | HS256 JWT issued by the demo itself |
+## Why it is built this way
+- A chain must run in shadow with no differences before the new platform can serve it, and it can be rolled back.
+- Money is held as whole thousandths of a dollar, so no rounding happens by accident.
+- A price change and its event are saved together, and writes check the version, so a repeated event is harmless.
+- The database itself enforces that a chain sees only its own rows.
 
 ## Technical details
+- TypeScript on Node 22, PostgreSQL through PGlite (in process) with row-level security, Parquet files.
+- `src/db.ts` (schema and new price rules), `src/legacy.ts` (old rules), `src/platform.ts` (comparison and routing).
+- Stand-ins: the old system is TypeScript that copies its rules; the price table, publisher and file store run in memory; sign-in tokens are issued by the demo.
+- Tests (`npm run typecheck && npm test`) run during the image build.
+- Not included: a real legacy database or cloud services.
 
+```sh
+docker build -t price-book-cutover-desk . && docker run -p 8080:8080 price-book-cutover-desk
 ```
-npm ci
-npm run typecheck && npm test
-npm start          # http://localhost:8080
-docker build .     # runs the typecheck and tests
-```
-
-Money is held in integer mills (thousandths of a dollar). `src/db.ts` has the schema and the ported rules, `src/legacy.ts` the legacy rules, `src/platform.ts` the parity check and the per-tenant route.

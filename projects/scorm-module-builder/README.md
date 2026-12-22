@@ -1,40 +1,31 @@
 # scorm-module-builder
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Node 22](https://img.shields.io/badge/node-22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
-[![SCORM](https://img.shields.io/badge/SCORM-1.2%20%7C%202004-1d6b43)](https://adlnet.gov/projects/scorm/)
 
-An eLearning developer is handed a storyboard and has to deliver a module that plays in the LMS, records the score and can be used by everyone. This tool does that round trip in one page: storyboard in, accessibility checks, a test run in a small LMS, SCORM package out. The sample course is a short microlearning module on keeping an organic farm's system plan current; its content is illustrative, not official guidance.
+Live: https://scorm-module-builder-demo.tanglement.dev
 
-**Live:** see the link in the repository's project list.
+![storyboard, accessibility checks and test course](docs/screenshot.png)
 
-## Try this
+A course developer gets a storyboard about keeping an organic farm plan up to date and must turn it into a short course that loads into a learning system and works for people with disabilities. This demo builds the course, checks it, runs it in a test system and packages it. The course content is invented.
 
-1. **Build module.** Click through three animated slides. **Play narration** reads the slide in the browser's voice and shows timed captions.
-2. **Answer the questions.** "What the LMS received" shows the status, score and every SCORM call.
-3. **Break accessibility.** A graphic loses its alt text and the accent colour gets too pale. Two checks fail, name the slide, and the download is blocked.
-4. **Reset**, then **Download SCORM zip**. Change `standard: 1.2` to `2004` to build the other edition.
+## Try it
+1. Press **Build module**. **2. Section 508 checks** shows 6 checks passed and the course opens under **3. Test LMS**.
+2. In the course press **Next** three times, answer the two questions and press **Submit answers**. **What the LMS received** shows the status and score.
+3. Press **Break accessibility**. Two checks fail, one names the slide, and the download is blocked.
+4. Press **Reset storyboard**, **Build module**, then **Download SCORM zip**.
+5. Change `standard: 1.2` to `standard: 2004` and build again to get the other package format.
 
-## What it covers
-
-- **Authoring from a storyboard.** Slides, narration, graphics with alt text, quiz questions and feedback in plain text, rendered through one course template.
-- **Multimedia.** Inline SVG graphics with CSS animation (off when the viewer asks for reduced motion), WebVTT captions and an HTML transcript generated from the narration.
-- **SCORM packaging.** `imsmanifest.xml` for 1.2 or 2004, one self-contained course page, bookmarking, score and pass or fail.
-- **Testing.** A run-time stand-in that rejects out-of-order calls and invalid values.
-- **Section 508.** Automated checks for titles, text alternatives, captions, contrast, answer labels and instructions that rely on colour or position.
-
-## Limits
-
-The narration is the browser's speech voice, not a recorded or edited audio track, and the package ships captions as separate files. The checks are a first pass; screen reader and keyboard testing by a person is still needed. The test LMS is not a certification of behaviour in Blackboard, Moodle or any other LMS.
+## Why it is built this way
+- The storyboard is plain text, so a subject expert can edit it and the course is rebuilt the same way every time.
+- A failed accessibility check blocks the download, so a broken course cannot be shipped by accident.
+- The test system rejects calls made out of order, which catches packaging faults before a real upload.
 
 ## Technical details
+- Node 22 with no runtime dependencies.
+- `src/storyboard.js` (parsing and caption timing), `src/check.js` (rules), `src/package.js` and `src/zip.js` (archive), `public/sco/` (the course inside it), `public/lms.js` (test system).
+- Tests (`npm test`) cover parsing, checks and packaging. Nothing is stored.
+- Not included: recorded audio (narration uses the browser's voice), testing with a screen reader or keyboard, certification against any real learning system, authoring-tool files.
 
-Node 22, no runtime dependencies. `src/storyboard.js` parses and times captions, `src/check.js` holds the rules, `src/package.js` and `src/zip.js` build the archive, `public/sco/` is the course that ships inside it, `public/lms.js` is the test LMS. Nothing is stored; storyboards are limited to 64 KB.
-
-```bash
-cd projects/scorm-module-builder
-npm test
-npm start    # http://localhost:8080
+```sh
 docker build -t scorm-module-builder . && docker run -p 8080:8080 scorm-module-builder
 ```
