@@ -32,7 +32,7 @@ Seeded with 4 sites, 280 devices, 1,120 interfaces and over 60,000 addresses. Ev
 <label>Rack <select id="racksel"></select></label>
 <button id="clash">Place a server on an occupied unit</button><button id="place">Place a server in free space</button>
 <div id="placeout" role="status"></div>
-<div style="max-height:320px;overflow:auto"><table id="rack"></table></div></section>
+<div style="max-height:460px;overflow:auto"><table id="rack"></table></div></section>
 
 <section><h2>2. APIs and integrations</h2>
 <p>Allocate the next free address (a PostgreSQL advisory lock stops two callers getting the same one). The change is logged, then an RQ job signs it and posts it to a receiver that stands in for a downstream system.</p>
@@ -73,7 +73,8 @@ async function drawRack() {
   const id = $("racksel").value;
   devices = (await api(`/api/devices/?rack=${id}`)).data;
   let rows = "";
-  for (let u = 42; u >= 1; u--) {
+  const top = Math.min(42, Math.max(14, ...devices.map(d => d.position + d.u_size - 1)) + 2);
+  for (let u = top; u >= 1; u--) {
     const d = devices.find(d => u >= d.position && u < d.position + d.u_size);
     rows += `<tr><td>U${u}</td><td class="${d ? "used" : ""}">${d ? esc(d.name) + " · " + esc(d.device_type) : ""}</td></tr>`;
   }
