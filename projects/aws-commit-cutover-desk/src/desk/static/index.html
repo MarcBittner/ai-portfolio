@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS commitment and Oracle cutover desk</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:24px 0 8px}
+  p{margin:6px 0}.muted{color:#5d6878}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}
+  select,input,button{font:inherit;max-width:100%;padding:5px 9px;border:1px solid #b8c0cc;border-radius:6px;background:#fff;color:inherit}
+  button{cursor:pointer}button.go{background:#1f4fbf;border-color:#1f4fbf;color:#fff}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  .tile{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px}
+  .big{font-size:24px;font-weight:700}.bad{color:#b42318}.ok{color:#1a7f37}
+  .alert{background:#fdecea;border:1px solid #f3b7b1;border-radius:8px;padding:10px;margin:10px 0}
+  .scroll{overflow-x:auto;background:#fff;border:1px solid #dde1e8;border-radius:8px}
+  table{border-collapse:collapse;width:100%;min-width:640px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid #eceff3;vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;color:#5d6878}
+  td label{display:block;white-space:nowrap}
+  #message{min-height:22px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Will the Oracle to AWS migration land the AWS commitment?</h1>
+  <p class="muted">Single-tenant loyalty platform, month <span id="now"></span> of a three-year AWS commitment. All figures and client names are invented.</p>
+  <div class="bar">
+    <label>Slip open cutovers by
+      <select id="slip"><option value="0">on plan</option><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="6">6 months</option></select>
+    </label>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <div id="renewal"></div>
+  <div class="tiles" id="years"></div>
+  <h2>Cutover board</h2>
+  <p id="message" role="status"></p>
+  <p><label>Exception reason (only for a client out of error budget)<br><input id="exception" size="60" maxlength="200" placeholder="who accepted the risk, and why"></label></p>
+  <div class="scroll"><table><thead><tr><th>Service</th><th>Move</th><th>Per month</th><th>Cutover</th><th>Gates</th><th>Action</th></tr></thead><tbody id="services"></tbody></table></div>
+  <h2>Savings, net of the commitment</h2>
+  <p class="muted">A saving taken while spend is under the commitment is paid back as shortfall. "Real" counts only what leaves the total bill.</p>
+  <div class="scroll"><table><thead><tr><th>Action</th><th>Effort</th><th>Per month</th><th>On paper, rest of term</th><th>Real</th><th></th></tr></thead><tbody id="savings"></tbody></table></div>
+  <h2>Client environments</h2>
+  <div class="scroll"><table><thead><tr><th>Client</th><th>AWS per month</th><th>Per million transactions</th><th>Availability (target)</th><th>p95 ms (target)</th><th>Error budget left</th><th>Status</th></tr></thead><tbody id="clients"></tbody></table></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const usd = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function call(path, body) {
+  const res = await fetch(path + "?slip=" + $("slip").value, body === undefined ? {} :
+    {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json();
+  if (!res.ok) { say(data.detail, "bad"); await load(); return false; }
+  render(data);
+  return true;
+}
+const load = () => call("/api/state");
+function say(text, cls) { $("message").textContent = text; $("message").className = cls || ""; }
+
+function render(d) {
+  $("now").textContent = d.now;
+  $("renewal").innerHTML = d.renewal.length
+    ? `<div class="alert"><b>Oracle renewal triggered: ${usd(d.oracle_renewal)}.</b> Still on Oracle after month ${d.oracle_term_end}: ${d.renewal.map(esc).join(", ")}.</div>`
+    : `<p class="ok">Every service leaves Oracle before the term ends in month ${d.oracle_term_end}.</p>`;
+  $("years").innerHTML = d.years.map((y, i) => `<div class="tile"><b>Contract year ${y.year}</b>
+    <div class="big ${y.shortfall ? "bad" : "ok"}">${y.shortfall ? usd(y.shortfall) + " short" : usd(y.headroom) + " over"}</div>
+    <div>AWS ${usd(y.aws)} against ${usd(y.commit)} committed</div>
+    <div>Oracle ${usd(y.oracle)}</div>
+    <div>Total ${usd(y.total)}, budget ${usd(y.budget)}</div>
+    <div class="${y.variance > 0 ? "bad" : "ok"}">${usd(Math.abs(y.variance))} ${y.variance > 0 ? "over" : "under"} budget</div>
+    ${d.slip && y.total !== d.on_plan[i].total ? `<div class="muted">Slip costs ${usd(y.total - d.on_plan[i].total)}</div>` : ""}</div>`).join("");
+  $("services").innerHTML = d.services.map(s => `<tr data-id="${s.id}">
+    <td><b>${esc(s.name)}</b><br><span class="muted">${s.client_names.map(esc).join(", ")}</span></td>
+    <td>${esc(s.from)}<br>to ${esc(s.to)}</td>
+    <td>Oracle ${usd(s.oracle)}<br>AWS ${usd(s.aws)}</td>
+    <td>${s.on_aws ? "<span class='ok'>On AWS</span>, month " + s.cut : "Planned month " + s.cut}${s.exception ? "<br><span class='muted'>Exception: " + esc(s.exception) + "</span>" : ""}</td>
+    <td>${Object.entries(d.gates).map(([g, label]) => `<label><input type="checkbox" data-gate="${g}" ${s.gates.includes(g) ? "checked" : ""} ${s.on_aws ? "disabled" : ""}> ${esc(label)}</label>`).join("")}</td>
+    <td>${s.on_aws ? (s.can_roll_back ? '<button data-act="rollback">Roll back</button>' : "") : '<button class="go" data-act="cutover">Cut over</button>'}
+      ${s.blockers.filter(b => b.includes("error budget")).map(b => `<div class="bad">${esc(b)}</div>`).join("")}</td></tr>`).join("");
+  $("savings").innerHTML = d.savings.map(a => `<tr data-id="${a.id}"><td>${esc(a.name)}</td><td>${a.effort}</td><td>${usd(a.monthly)}</td><td>${usd(a.on_paper)}</td>
+    <td><b>${usd(a.real)}</b></td><td><button data-on="${!a.applied}">${a.applied ? "Remove" : "Apply"}</button></td></tr>`).join("");
+  $("clients").innerHTML = d.clients.map(c => `<tr><td><b>${esc(c.name)}</b><br><span class="muted">${esc(c.sector)}</span></td><td>${usd(c.aws)}</td><td>${usd(c.per_million)}</td>
+    <td>${c.actual}% (${c.target}%)</td><td>${c.p95} (${c.p95_target})</td><td>${c.budget_left}%</td><td class="${c.status === "Healthy" ? "ok" : "bad"}">${c.status}</td></tr>`).join("");
+}
+
+$("slip").onchange = () => { say(""); load(); };
+$("reset").onclick = () => { $("slip").value = "0"; $("exception").value = ""; say("Sample data reset."); call("/api/reset", {}); };
+$("services").onchange = e => {
+  const id = e.target.closest("tr").dataset.id;
+  say("");
+  call(`/api/services/${id}/gates`, {gate: e.target.dataset.gate, done: e.target.checked});
+};
+$("services").onclick = async e => {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const row = e.target.closest("tr"), name = row.querySelector("b").textContent;
+  const body = act === "cutover" ? {exception: $("exception").value} : {};
+  if (await call(`/api/services/${row.dataset.id}/${act}`, body))
+    say(name + (act === "cutover" ? " cut over to AWS." : " rolled back to Oracle."), "ok");
+};
+$("savings").onclick = e => {
+  if (e.target.dataset.on === undefined) return;
+  call(`/api/savings/${e.target.closest("tr").dataset.id}`, {applied: e.target.dataset.on === "true"});
+};
+load();
+</script>
+</body>
+</html>
