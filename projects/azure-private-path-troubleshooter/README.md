@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://azure-private-path-demo.tanglement.dev
+Live: https://azure-private-path.demo.tanglement.ai
 
 ![a blocked connection traced hop by hop](docs/screenshot.png)
 

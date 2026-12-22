@@ -407,7 +407,7 @@
  "dialog-flow-design-studio": "B",
  "loan-pd-challenger-review": "B",
  "resident-benefits-orchestrator": "B",
-  "drive-data-lineage-search": "B",
+ "drive-data-lineage-search": "B",
  "data-ai-platform-release-gate": "B",
  "payment-api-incident-desk": "B",
  "multicloud-database-service-controller": "B",
@@ -416,5 +416,6 @@
  "ml-talent-sourcing-desk": "B",
  "coursework-analysis-ta-desk": "B",
  "cloud-run-preview-agent": "B",
- "location-campaign-workspace": "B"
+ "location-campaign-workspace": "B",
+ "azure-private-path-troubleshooter": "B"
 }
