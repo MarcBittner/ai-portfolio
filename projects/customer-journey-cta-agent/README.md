@@ -27,7 +27,7 @@ A customer success team keeps its picture of each customer in five places: CRM, 
 
 - Python 3.11 and FastAPI (`/docs` lists the API). SQLite in memory holds accounts, source records, quarantine, CTAs and deliveries. One HTML page with plain JavaScript.
 - `sources.py` returns five extracts with different field names. `pipeline.py` matches them by Salesforce id or web domain. `agent.py` picks which sources to read from what it has found so far.
-- With `LLM_GATEWAY_URL` set to an OpenAI-compatible endpoint, a model rewords the CTA summary. Email addresses are removed first, and text with a new number or an address is replaced by the template. The live demo has no model.
+- With `LLM_GATEWAY_URL` set to an OpenAI-compatible endpoint, a model rewords the CTA summary. Email addresses are removed first, and text with a new number or an address is replaced by the template. The screen says which one wrote each summary.
 - Tests cover quarantine and repeat sync, each CTA type, the stale data hold, retry after a partial failure, dismissal and the model text checks.
 - Not included: real Gainsight, Salesforce or onboarding connectors, sign-in, lasting storage. Visitors share one copy of the data.
 

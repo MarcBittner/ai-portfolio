@@ -81,7 +81,7 @@ def investigate(db: sqlite3.Connection, account_id: str) -> dict:
     reasons = []
     if drop >= 15 or (len(urgent) >= 2 and renews_in <= 90):
         kind, priority = "Risk", "High"
-        reasons.append(f"health fell {drop} points in 30 days to {h['CurrentScore']}")
+        reasons.append(f"health fell {drop} points in 30 days, from {h['Score30dAgo']} to {h['CurrentScore']}")
         if urgent:
             reasons.append(f"{len(urgent)} high priority cases are open")
         reasons.append(f"renewal is in {renews_in} days")
