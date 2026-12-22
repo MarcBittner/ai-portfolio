@@ -35,3 +35,5 @@ code { background: #f0f2f5; border-radius: 4px; padding: 1px 6px; margin-right: 
 .bar.slow i { background: #a3231b; }
 .error { font-weight: 600; }
 @media (max-width: 640px) { .columns { grid-template-columns: 1fr; } table { font-size: 13px; } }
+select, input { max-width: 100%; }
+@media (max-width: 640px) { table { display: block; overflow-x: auto; } .columns > div { min-width: 0; } .row > label { max-width: 100%; } .bar { flex-wrap: wrap; } }
