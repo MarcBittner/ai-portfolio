@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release remediation agent</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}main{max-width:1000px;margin:auto;padding:20px}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eee;padding:5px 8px;text-align:left;vertical-align:top}
+button,select,input{font:inherit;padding:5px 12px;border:1px solid #aab;border-radius:6px;background:#fff}button{cursor:pointer}button.go{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.sev{font-weight:600}.critical,.high{color:#b91c1c}.medium{color:#a16207}.pill{display:inline-block;background:#eef2ff;border-radius:99px;padding:1px 10px;margin:0 4px 4px 0;font-size:13px}
+.warn{background:#fef3c7;border-radius:6px;padding:6px 10px}.err{color:#b91c1c}pre{white-space:pre-wrap;background:#f8fafc;padding:10px;border-radius:6px;font-size:13px}.scroll{overflow-x:auto}
+</style></head><body><main>
+<h1>Release remediation agent</h1>
+<p>A release headed for a restricted network has scan findings. The agent reads each finding through MCP tools, retrieves only the hardening guidance the signed-in user may see, drafts cited steps, checks that every sentence is supported, and waits for a person before anything is recorded as approved.</p>
+<p>Signed in as <select id="user"><option value="dev">Developer</option><option value="lead">Security lead</option></select> <small>Synthetic data. The hosted copy drafts with a rule-based model; no external model is called.</small></p>
+<section><h2>1. Scan findings</h2><div class="scroll"><table id="findings"></table></div></section>
+<section id="runbox" hidden><h2>2. Agent run</h2><div id="run"></div></section>
+<section><h2>3. Retrieval, by strategy</h2>
+<input id="q" size="44" value="Who can approve a risk exception?"> <select id="strategy"><option>hybrid+rerank</option><option>hybrid</option><option>vector</option><option>keyword</option></select> <button id="search">Search</button>
+<p><small>Run it as each user: restricted documents (SEC-*) are removed before scoring.</small></p><div id="hits"></div></section>
+<section><h2>4. Evaluation gate</h2><button id="evals">Run the eval suite</button><div id="evalout"></div></section>
+<section><h2>5. Audit chain</h2><div id="audit" class="scroll">No runs yet.</div></section>
+</main><script>
+const $=id=>document.getElementById(id), user=()=>$('user').value;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const d=await r.json();if(!r.ok)throw new Error(d.detail);return d}
+const table=(heads,rows)=>'<table><tr>'+heads.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';
+function show(run,error){
+  $('runbox').hidden=false;
+  const f=run.finding;
+  $('run').innerHTML=`<p><b>${esc(run.finding_id)}</b> ${esc(f.title)} &middot; status <b id="status">${esc(run.status)}</b></p>`
+   +run.flags.map(x=>`<p class="warn">${esc(x)}</p>`).join('')
+   +run.trace.map(t=>`<span class="pill">${esc(t.node)} ${t.ms} ms: ${esc(t.note)}</span>`).join('')
+   +(run.facts.fixed?`<p>Advisory tool: installed ${esc(run.facts.installed)}, fixed in <b>${esc(run.facts.fixed)}</b>.</p>`:'')
+   +(run.draft?`<pre>${esc(run.draft)}</pre><p>Groundedness ${Math.round(run.checks.groundedness*100)}% over ${run.checks.sentences} sentences.</p>`:'<p>No guidance covers this finding, so the agent drafted nothing and escalated it.</p>')
+   +(run.waiting_on?`<p>Waiting on: <b>${esc(run.waiting_on)}</b> <button class="go" id="ok">Approve</button> <button id="no">Decline</button></p>`:'')
+   +(error?`<p class="err">${esc(error)}</p>`:'');
+  if(run.waiting_on){const send=async a=>{try{show(await api('api/decisions',{run_id:run.run_id,user:user(),approve:a}));audit()}catch(e){show(run,e.message)}};$('ok').onclick=()=>send(true);$('no').onclick=()=>send(false)}
+}
+async function audit(){const rows=await api('api/audit');if(rows.length)$('audit').innerHTML=table(['finding','status','requested by','decided by','hash','previous'],rows.map(r=>[r.finding,r.status,r.requested_by,r.decided_by||'',r.hash,r.prev].map(esc)))}
+api('api/findings').then(list=>{$('findings').innerHTML=table(['id','release','severity','finding',''],list.map(f=>[esc(f.id),esc(f.release),`<span class="sev ${f.severity}">${f.severity}</span>`,esc(f.title),`<button data-id="${esc(f.id)}">Run agent</button>`]));
+ $('findings').onclick=async e=>{const id=e.target.dataset.id;if(!id)return;show(await api('api/runs',{finding_id:id,user:user()}));audit();$('runbox').scrollIntoView({behavior:'smooth'})}});
+$('search').onclick=async()=>{const h=await api('api/search',{query:$('q').value,user:user(),strategy:$('strategy').value});$('hits').innerHTML=h.length?table(['chunk','title','score','text'],h.map(x=>[x.chunk,x.title,x.score,x.text].map(esc))):'No visible document matches.'};
+$('evals').onclick=async()=>{$('evalout').textContent='Running...';const r=await api('api/evals');
+ $('evalout').innerHTML=`<p><b id="gate">${r.passed?'Gate passed':'Gate failed'}</b> (${r.questions} labelled questions, ${r.findings} findings, each as both users)</p>`+table(['metric','value','threshold','result'],r.gate.map(g=>[g.metric,g.value,g.threshold,g.pass?'pass':'FAIL']))+'<h2>Retrieval comparison</h2>'+table(['chunking','strategy','hit@1','hit@3','MRR'],r.retrieval.map(x=>[x.chunking,x.strategy,x.hit_at_1,x.hit_at_3,x.mrr]))};
+audit();
+</script></body></html>
