@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://agent-regression-attribution-demo.tanglement.dev
+Live: https://agent-regression-attribution.demo.tanglement.ai
 
 ![complaint, experiment result, cause table and graded tasks](docs/screenshot.png)
 
