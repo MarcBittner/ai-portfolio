@@ -1,37 +1,35 @@
-# PR review and mentoring desk
+# pr-review-mentoring-desk
 
-A small full-stack app: a React front end on a Node.js API. You paste a pull request diff, the API reviews it, and a senior engineer answers each serious finding with a mentoring comment. Approval is refused until every blocker and major finding has been answered. The decision is then written down as a short design record linked to the review.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live demo: https://pr-review-mentoring-desk-demo.tanglement.dev
+Live: https://pr-review-mentoring-desk-demo.tanglement.dev
 
-## Try it (about 3 minutes)
+![review findings with mentoring comment boxes](docs/screenshot.png)
 
-1. Click **Load: Add session reminder endpoint** (a junior engineer's change with real problems), then **Run review**.
-2. Click **Approve** straight away. The API answers 409 and lists the findings still open.
-3. Write a comment on each blocker and major finding (say why, not only what). Short comments are rejected with a 400 that names the field.
-4. Click **Approve** again. It now succeeds.
-5. Edit the design record that appears (context, decision, alternatives, consequences) and **Save and accept**.
-6. Load the second sample to see a clean change: no findings.
+A junior engineer opens a code change with real problems, and a senior engineer has to catch them, explain why they matter and record what was decided. This tool finds the risky lines, will not let the change be approved until each serious finding has an explanation, and keeps a short design record. The sample code and people are invented.
 
-## What it shows
+## Try it
 
-- A React front end and a Node.js back end that share one contract.
-- API design: validation that names the failing field, 409 for a business-rule refusal, 404 and malformed-JSON handling, an OpenAPI summary at `/api/openapi.json`, and a pull-request webhook endpoint for integrating a source host.
-- Review as teaching: each finding carries the reason and a suggested fix, and the rule that blocks approval makes the reviewer explain.
-- Decisions written down: design records are validated, accepted and linked to the review that prompted them.
+1. Press **Load: Add session reminder endpoint**, then **Run review**. You see 8 findings, 7 of which need an answer.
+2. Press **Approve** straight away. It is refused because findings are still unanswered.
+3. Write a comment on each blocker and major finding and press **Add comment**. A comment under 10 characters is rejected with a message naming the problem.
+4. Press **Approve** again. It succeeds and a design record form appears. Edit it and press **Save and accept**.
+5. Press **Load: Validate and test the reminder window**, then **Run review**, to see a clean change with no findings.
 
-## Run it
+## Why it is built this way
 
-    npm install
-    npm test
-    npm run build && npm start      # http://localhost:8080
-    npm run dev:web                 # Vite dev server, proxies /api to :8080
+- The approval rule makes the reviewer explain, which is the mentoring, not just a list of errors.
+- The checks are fixed pattern rules on added lines only, so results are repeatable and each points to a file and line. They help a human reviewer and do not replace one.
+- Errors name the field that failed, and a business rule refusal is a 409, so a caller can act on it.
 
 ## Technical details
 
-- Server: Express 4, ES modules, in-memory store (resets on restart; no database).
-- Review rules (`server/analyzer.js`): parse the unified diff, check only added lines, report file and line. Rules: SQL built by concatenation, credential in source, sensitive data in logs, unvalidated request body, promise without catch, leftover console output, no test in the change. Deterministic regex checks; they are a teaching aid, not a replacement for a human reviewer.
-- Endpoints: `POST /api/reviews`, `GET /api/reviews[/:id]`, `POST /api/reviews/:id/comments`, `POST /api/reviews/:id/decision`, `POST /api/webhooks/pull-request`, `POST|GET /api/design-docs`, `POST /api/design-docs/:id/accept`, `GET /health`.
-- Tests: `node --test` (8 tests) cover diff parsing, every rule, the approval gate, validation errors, the webhook and the design-record flow.
-- Container: multi-stage Node 20 Alpine, listens on `$PORT`, small memory.
-- The sample data is invented.
+- React front end, Node 20 with Express 4, in-memory store, multi-stage container.
+- `server/analyzer.js` parses the diff and holds the rules: SQL built by joining strings, a secret in source, personal data in logs, unchecked request body, promise without a catch, leftover console output, no test in the change.
+- REST API with an OpenAPI summary at `/api/openapi.json` and a pull request webhook at `/api/webhooks/pull-request`.
+- `npm test` covers diff parsing, the rules, the approval gate, error handling, the webhook and the design record.
+- Not included: a database (a restart empties it), sign-in, a live connection to a code host, any language model.
+
+```sh
+docker build -t pr-review-mentoring-desk . && docker run -p 8080:8080 pr-review-mentoring-desk
+```

@@ -1,37 +1,35 @@
-# Agent sandbox fleet control plane
+# sandbox-fleet-control-plane
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-AI agents that change data pipelines need somewhere safe to run. This is a small control plane for those sandboxes, written in TypeScript on Node.js.
+Live: https://sandbox-fleet-control-plane-demo.tanglement.dev
 
-- **Lifecycle:** create, snapshot, stop, resume, with per-tenant quotas and host capacity limits.
-- **Idle, liveness and recovery:** idle sandboxes are snapshotted and stopped; hung or over-memory ones restart from their last snapshot and are quarantined after three restarts; a lost host's sandboxes move.
-- **Developer tooling:** image evals, and an incremental rollout (5%, 25%, 100%) that evals can block and canary health can roll back.
-- **Infrastructure configuration:** versioned images, delta snapshots checked by digest, and an egress allowlist that always blocks the cloud metadata address.
-- **Agent access:** the same actions as a JSON API and as MCP tools.
+![sandbox list after a hung sandbox was restarted](docs/screenshot.png)
 
-The sandboxes, hosts and clock are simulated: nothing here boots a virtual machine or filters real packets. The rules that decide what happens are real, tested code. State is kept in memory per visitor.
+AI agents that change data pipelines need a safe, separate place to run. This control panel creates those places, restarts the ones that hang, stops the idle ones, blocks dangerous network calls and rolls out a new software image a little at a time. The machines and tenants are invented and simulated; the rules that decide what happens are real code.
 
 ## Try it
 
-1. Write a file in a sandbox, stop it, resume it: the file returns.
-2. Hang a sandbox and advance one minute; advance ten minutes to see idle stop.
-3. Roll out `2026.12.3-open-net`, then `2026.12.4-leaky`, then `2026.12.2`.
+1. On the first sandbox press **Write file**, **Stop**, then **Resume**. The file comes back and the message shows a matching checksum.
+2. Press **Hang**, then **+1 min**: the missed heartbeat restarts it. Press **+10 min**: idle sandboxes are saved and stopped.
+3. Press **Reset**, then **Reach metadata IP**: the call is denied.
+4. Under **Incremental image rollout** pick `2026.12.3-open-net` and press **Run evals and start canary**: blocked. Pick `2026.12.4-leaky`, start it and press **Bake stage and advance**: rolled back.
+5. Pick `2026.12.2`, start it and press **Bake stage and advance** until it reads **promoted**.
+
+## Why it is built this way
+
+- The clock is simulated, so idle and failure rules can be tried in seconds and tested exactly.
+- A new image must pass checks before any sandbox runs it, then is watched at 5%, 25% and 100%, with automatic rollback.
+- The cloud metadata address is always blocked, even when an image leaves outbound traffic open.
+- Buttons, JSON API and agent tools call the same actions, so an agent can do nothing a person cannot.
 
 ## Technical details
 
-```bash
-npm install
-npm test        # unit and HTTP tests
-npm run eval    # every image against its expected eval verdict
-npm run build && npm start   # http://localhost:8080
+- TypeScript on Node.js 20 with a single page front end; state is in memory, one fleet per visitor.
+- `POST /api/actions/<name>`, `GET /api/state` (the `x-session` header selects the fleet), MCP at `POST /mcp`, `GET /health`.
+- `npm test` covers snapshot restore, quotas, idle and hang handling, host loss, blocked addresses, rollout outcomes and the API with MCP. `npm run eval` checks every image against its expected verdict.
+- Not included: real virtual machines or containers, real network filtering, persistence, sign-in, infrastructure code.
+
+```sh
+docker build -t sandbox-fleet-control-plane . && docker run -p 8080:8080 sandbox-fleet-control-plane
 ```
-
-| Route | Purpose |
-|---|---|
-| `GET /api/state` | fleet, rollout and events (`x-session` header selects the fleet) |
-| `POST /api/actions/<name>` | one lifecycle, network or rollout action |
-| `POST /mcp` | `initialize`, `tools/list`, `tools/call` |
-| `GET /health` | liveness |
-
-Canary health is measured on probe sandboxes running the candidate image, so a 5% stage is judged even when the fleet is too small to receive one.

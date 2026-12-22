@@ -1,35 +1,35 @@
 # lab-notebook-record-api
 
-[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-![Node.js 20](https://img.shields.io/badge/node-20-339933?logo=node.js&logoColor=white)
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-The server side of an electronic lab notebook, in Node.js. Scientists write entries, a colleague witnesses them, and the record has to stay correct and provable even when two people edit at once, several labs share one server, or someone changes the database by hand.
+Live: https://lab-notebook-record-api.demo.tanglement.ai
 
-This demo is that backend plus three ways to check it: its unit tests, a set of attacks against it, and a load benchmark, all runnable from the page.
+![notebook API page showing a refused stale edit](docs/screenshot.png)
 
-**Live:** https://lab-notebook-record-api.demo.tanglement.ai
+Scientists write notebook entries, a colleague witnesses them, and the record has to stay correct and provable even when two people edit at once, several labs share one server, or someone changes the database by hand. This demo is the server side of such a notebook, with buttons that use it, test it and attack it. All labs, people and entries are invented.
 
-## Try it (about three minutes)
+## Try it
 
-1. In **Use the API** press steps 1 to 3. Step 3 repeats an edit with an old version number and gets a 409 instead of silently overwriting the first edit.
-2. Press step 4: the author cannot witness their own entry (403). Step 5 witnesses it as a different user. Step 6 shows the witnessed entry is now locked (423).
-3. Press step 7 to verify the audit trail, then step 8 to change one stored row and verify again. Verification names the row where the chain breaks.
-4. **Run test suite** runs the project's own `node --test` suite inside the server and lists each case.
-5. **Run security probes** sends 12 attacks at a fresh copy of the API; each line says whether the API held.
-6. **Run benchmark** times paged list requests at 1,000 and 10,000 entries. The times stay flat because paging uses a cursor, not a scan.
+1. In **Use the API**, press **1. Create an entry**, **2. Edit it (version 1)** and **3. Edit again with the same old version**. The third gets a 409 instead of silently overwriting the second.
+2. Press **4. Witness as alice** (403, authors cannot witness their own entry), **5. Witness as bob**, then **6. Edit the witnessed entry** (423, locked).
+3. Press **7. Verify the audit trail**, then **8. Tamper with one audit row, then verify**. Verification names the row where the chain breaks. The demo log is shared, so if an earlier visitor pressed 8, step 7 already reports the break until the app restarts.
+4. Press **Run test suite** and **Run security probes**: the project's tests run on the server, and 12 attacks are sent at a fresh copy of the API.
+5. Press **Run benchmark** to time paged list requests with 1,000 and 10,000 entries.
 
 ## Why it is built this way
 
-- **Lost updates are refused, not merged.** An edit must say which version it read (`If-Match`). A stale version gets 409, a missing one 428.
-- **Witnessing is a rule in code.** Author and witness must differ; a witnessed entry is locked, so corrections are new entries.
-- **Labs are separate by construction.** Each lab owns its own entries and audit log; there is no query that could cross them. Identity headers are validated before any lookup.
-- **The audit trail proves itself.** Every event stores the hash of the one before it, so an edited or deleted row breaks the chain at a known position.
-- **Small and checkable.** No framework and no dependencies: Node's built-in HTTP server and test runner. Request bodies are size-capped, parsed strictly and stripped of `__proto__` keys, and each user is rate limited.
+- An edit must say which version it read (`If-Match`). A stale version gets 409 and a missing one 428, so no update is lost.
+- Witnessing is a rule in code: author and witness must differ, and a witnessed entry is locked, so corrections are new entries.
+- Each lab owns its own entries and audit log, so no query can cross labs.
+- Each audit event stores the hash of the one before it, so an edited or deleted row is found at a known position.
 
 ## Technical details
 
-- Stack: Node.js 20, ES modules, `node:http`, `node:test`, `node:crypto`. State is in memory per lab, so a restart empties it; a real deployment would put entries and the audit log in PostgreSQL with the chain hash written in the same transaction.
-- `src/store.js` entries, versions, witnessing, cursor paging; `src/audit.js` hash chain; `src/app.js` routing, identity, rate limit, body limits; `src/review.js` the test runner, probes and benchmark endpoints (`POST /review/tests|probes|bench`).
-- API: `GET/POST /api/entries`, `GET/PUT /api/entries/:id`, `POST /api/entries/:id/sign`, `GET /api/audit`, `GET /api/audit/verify`, `POST /api/demo/tamper` (demo only), `GET /health`.
-- Tests: `tests/store.test.js` (rules and chain) and `tests/api.test.js` (every probe against the real handler, round trip, front page). Run with `npm test`.
-- Container: `docker build -t lab-notebook-record-api . && docker run -p 8080:8080 lab-notebook-record-api`; listens on `$PORT`.
+- Node.js 20, ES modules, `node:http`, `node:test`, `node:crypto`, no framework and no dependencies.
+- `src/store.js` entries, versions, witnessing and cursor paging; `src/audit.js` the hash chain; `src/app.js` routing, identity, rate limit and body limits; `src/review.js` the test, probe and benchmark endpoints.
+- `npm test` covers the record rules, the audit chain, every probe against the real handler and the front page.
+- Not included: a database (state is in memory and a restart empties it) and real sign-in (identity comes from request headers).
+
+```sh
+docker build -t lab-notebook-record-api . && docker run -p 8080:8080 lab-notebook-record-api
+```

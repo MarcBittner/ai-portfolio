@@ -4,36 +4,32 @@
 
 Live: https://design-control-review-desk-demo.tanglement.dev
 
-![review desk screen](docs/screenshot.png)
+![release review screen with open findings](docs/screenshot.png)
 
-A software quality review desk for in-vitro diagnostic (IVD) and digital health releases. Before a release is approved, someone in quality has to show that every requirement reaches the architecture and a passing test on the release build, that risk controls exist and were verified, that third-party software (SOUP) and internal tools are accounted for, and that vulnerabilities and CAPAs are closed properly. This desk does that pass over a release's records, says what blocks it and builds the evidence packet.
+Before a medical software release is approved, someone in quality has to show that every requirement is designed and tested on the release build, that risks are controlled, that third-party code and internal tools are accounted for and that security issues are closed. This desk does that pass, lists what blocks the release and builds the evidence packet. All records, products and people are invented, and it is not a regulatory determination.
 
-All records, products and people are synthetic. It supports a quality approver and does not replace one, and it is not a regulatory determination.
+## Try it
 
-## Try it in three minutes
-
-1. **Variant calling pipeline 3.2** is loaded. It is not ready: a class C unit reviewed by its own author, a test that ran on an older build, a hazard with no control, an unvalidated tool and more.
-2. Press **Record fix** on the stale test. The finding closes, the trace matrix row updates and the count drops.
-3. Press **Draft note to the team** for a short plain-language summary, labelled with where it came from.
-4. Press **Build audit evidence packet** for the traceability table, open findings and SOUP list.
-5. Open **Clinician report portal 2.1** (a use-related risk with no usability evaluation) and **Variant classifier patch 1.4.1** (clean).
+1. **Variant calling pipeline 3.2** is loaded and reads **Not ready for release**, with each finding tied to a clause.
+2. Press **Record fix** on the VT-12 finding (a test run on an older build). The finding closes, the count drops and the traceability matrix updates.
+3. Press **Draft note to the team** for a short plain summary, labelled with where it came from.
+4. Press **Build audit evidence packet** for the traceability table, open findings and third-party software list.
+5. Open **Clinician report portal 2.1** (one usability finding) and **Variant classifier patch 1.4.1** (ready for quality approval).
 
 ## Why it is built this way
 
-- Rules decide, the model only words the note. Each finding comes from a plain tested function and names the clause it rests on.
-- A model draft is shown only if it names no record and states no number that the findings do not contain, and does not call a blocked release ready.
-- It works with no model at all; the tests never call one.
-
-## Run it
-
-```
-pip install -e ".[dev]"
-uvicorn dcreview.api:app --port 8080
-pytest && ruff check src tests
-```
+- Rules decide and each finding names the clause it rests on. A model only words the note.
+- A model draft is shown only if it names no record and states no number that the findings lack, and does not call a blocked release ready.
+- It works with no model at all, and the tests never call one.
+- Recording a fix replays it on a copy of the records, so visitors cannot spoil the demo for each other.
 
 ## Technical details
 
-Python 3.11, FastAPI, one static page. `src/dcreview/rules.py` holds the checks, `data.py` the synthetic records, `narrate.py` the optional model call (set `LLM_GATEWAY_URL` to an OpenAI-compatible endpoint). Recording a fix replays the change on a copy of the records, so nothing is stored.
+- Python 3.11, FastAPI and one static page. `src/dcreview/rules.py` holds the checks, `data.py` the invented records, `narrate.py` the optional model call (`LLM_GATEWAY_URL`).
+- Checks cover parts of IEC 62304, ISO 14971, ISO 13485, IEC 62366-1 and the FDA premarket cybersecurity guidance. The code review independence rule is a site procedure, not a clause of a standard.
+- Tests cover that the planted defects are found and nothing else, that fixes close only their own finding, and that an overreaching model draft is rejected.
+- Not included: the full standards, stored records, sign-in or electronic signatures.
 
-Checks cover IEC 62304 (5.3, 5.5, 5.7, 7.1.3, 7.3, 8.1.2), ISO 14971 (7.2), ISO 13485 (4.1.6, 8.5.2), IEC 62366-1 (5.9) and the FDA premarket cybersecurity guidance. The code review independence rule is a site procedure, not a clause of the standard. The set is a slice chosen for the demo, not the full standards.
+```sh
+docker build -t design-control-review-desk . && docker run -p 8080:8080 design-control-review-desk
+```
