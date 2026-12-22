@@ -55,8 +55,9 @@ def test_exception_rules():
     assert high in refused(high, "People-Operations", 30)["blocking"]
     assert high in refused(high, "security-lead", 120)["blocking"]
     assert high in refused(high, "security-lead", -1)["blocking"]
-    crit = next(r["id"] for r in assess(s, today) if r["rating"] == "Critical" and r["status"] == "open")
-    assert crit in refused(crit, "security-lead", 30)["blocking"]
+    e = Exception_(threat="T01", approver="security-lead", reason="pilot", expires=today + timedelta(days=30))
+    r = gate(load("support-agent"), [e], today)
+    assert "T01" in r["blocking"] and r["refused"] == [{"threat": "T01", "why": "a Critical risk cannot be excepted"}]
 
 
 def test_redaction_keeps_invalid_iban_and_allowed_link():
