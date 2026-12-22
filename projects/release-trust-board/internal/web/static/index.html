@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release trust board</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Can this release go out to the people who keep the power and the towers running?</h1>
+<p class="lead">Utilities, tower operators and fiber builders work from this software. Every release is checked three ways: <b>uptime budget</b>, <b>what is in the build</b>, and <b>what the AI agent is allowed to do</b>. All data here is invented.</p>
+<div class="scroll"><table id="board">
+<thead><tr><th>Release</th><th>Uptime budget</th><th>Supply chain</th><th>AI agent</th><th>Decision</th></tr></thead>
+<tbody></tbody>
+</table></div>
+<section id="detail" hidden>
+<h2 id="title"></h2>
+<p id="summary"></p>
+<div class="facts">
+<div><h3>Who is affected</h3><p id="promise"></p><ul id="customers"></ul></div>
+<div><h3>Error budget, last 30 days</h3><p id="budget"></p><div class="bar"><span id="bar"></span></div></div>
+<div><h3>What changed in the build</h3><ul id="changes"></ul></div>
+</div>
+<h3>Findings</h3>
+<div id="findings"></div>
+<p class="row"><button id="tamper" type="button">Change the file after it was built</button><button id="reset" type="button">Reset this release</button></p>
+<p id="error" role="alert"></p>
+<h3>Release record</h3>
+<pre id="record"></pre>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
