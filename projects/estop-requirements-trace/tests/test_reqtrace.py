@@ -13,6 +13,8 @@ def test_baseline_tests_pass_and_gaps_are_reported():
     assert [s for s in states.values()].count("verified") == 7
     assert states["SYS-008"] == states["SYS-009"] == "no test"
     assert "Feature 'remote control' has no unhappy requirement." in m["gaps"]
+    findings = {r["id"]: r["findings"] for r in m["rows"]}
+    assert findings["SYS-008"] == [] and len(findings["SYS-009"]) == 3
 
 
 def test_slow_heartbeat_breaks_the_link_loss_requirement():

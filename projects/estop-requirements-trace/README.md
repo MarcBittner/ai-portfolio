@@ -8,7 +8,7 @@ People work next to autonomous and remotely driven machines, so the emergency st
 
 ## Try this (about three minutes)
 
-1. **Coverage.** Seven requirements are verified by a passing test. The ISO 13850 button and the vague remote-control requirement have none, and remote control is missing its unhappy, safety and security requirements.
+1. **Coverage.** Seven requirements are verified by a passing test. The ISO 13850 button, the vague remote-control requirement and the cloud stop-event record have none, and remote control is missing its unhappy, safety and security requirements.
 2. **Change impact.** Press "Analyse change" with a 250 ms heartbeat: worst-case stop after link loss goes from 430 to 1030 ms and the link-loss test fails.
 3. **Trade study.** Compare heartbeat periods and missed-frame limits: stop latency against nuisance stops and radio airtime.
 4. **Draft check.** "The machine should stop fast when the signal is bad" is rejected for reasons you can act on.

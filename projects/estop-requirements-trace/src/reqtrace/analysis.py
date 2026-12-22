@@ -10,7 +10,7 @@ from .receiver import Config
 PATHS = ("happy", "unhappy", "safety", "security")
 VAGUE = ("quickly", "appropriately", "appropriate", "robust", "user-friendly", "as needed", "fast", "easy", "reliably", "etc")
 MEASURE = re.compile(r"\d+(\.\d+)?\s*(ms|s|%|m|dbm|hz|v)(?![a-z])", re.I)
-TIMED = re.compile(r"\b(send|respond|stop|record|raise|open|report|transmit)", re.I)
+TIMED = re.compile(r"\b(shall|should|must|will) (send|respond|stop|record|raise|open|report|transmit)\b", re.I)
 
 
 def lint(text: str) -> list[str]:
@@ -21,7 +21,7 @@ def lint(text: str) -> list[str]:
     vague = [w for w in VAGUE if re.search(rf"\b{w}\b", low)]
     if vague:
         found.append(f"Not testable: '{', '.join(vague)}' has no pass/fail line.")
-    if TIMED.search(low) and not MEASURE.search(low) and not re.search(r"\b(stopped state|reject|ignore)\b", low):
+    if TIMED.search(low) and not MEASURE.search(low):
         found.append("No measurable limit (time, distance, level) for the behaviour.")
     if low.count(" shall ") > 1 or re.search(r"\band (shall|handle)\b", low):
         found.append("More than one behaviour: split it so each can pass or fail on its own.")
