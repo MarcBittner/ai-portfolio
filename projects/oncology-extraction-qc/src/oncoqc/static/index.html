@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oncology extraction quality control</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#17202a;background:#f4f6f8}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 8px}.muted{color:#5b6773}
+section{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button,input{font:inherit;max-width:100%}
+select,button,a.btn{padding:6px 10px;border:1px solid #b8c2cc;border-radius:6px;background:#fff;color:#17202a;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary{background:#14507d;border-color:#14507d;color:#fff}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf0;white-space:nowrap}
+.gate{font-weight:700;padding:6px 12px;border-radius:6px}
+.HOLD{background:#fde8e6;color:#96251b}.RELEASE{background:#e3f4e6;color:#1c6b2f}
+.bad{color:#96251b;font-weight:600}.ok{color:#1c6b2f}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+.queue{max-height:420px;overflow:auto;max-width:100%}
+tr.pick{cursor:pointer}tr.sel{background:#e8f1f8}
+.page{border:1px solid #dde3e9;border-radius:6px;padding:8px;margin-bottom:8px;white-space:pre-wrap;background:#fbfcfd;overflow-wrap:anywhere}
+mark{background:#ffe58a}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.card{border:1px solid #dde3e9;border-radius:6px;padding:8px;min-width:0}
+.card.alarm{border-color:#c0392b;background:#fff6f5}
+svg{width:100%;height:60px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fbfcfd;border:1px solid #dde3e9;border-radius:6px;padding:10px;max-height:360px;overflow:auto;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can this batch of extracted oncology data go to the client?</h1>
+<p>A software extractor reads pathology reports and oncology notes and pulls out diagnosis, stage, biomarkers, ECOG and first therapy. This desk checks every value against a reference, shows the page it came from, watches for drift and writes the validation report. <span class="muted">All patients and records are invented.</span></p>
+<div class="row">
+  <label>Batch <select id="batch"></select></label>
+  <label>Extractor <select id="version"></select></label>
+  <span id="gate" class="gate"></span>
+  <button id="reset">Reset demo</button>
+</div>
+<p id="gatewhy" class="muted"></p>
+
+<section>
+  <h2>1. Accuracy by field</h2>
+  <p class="muted">Recall: documented values that were found. Precision: returned values that are documented. Value accuracy: found values that are right, with a 95% interval.</p>
+  <div class="scroll"><table id="metrics"></table></div>
+</section>
+
+<section>
+  <h2>2. Discrepancies to resolve before release</h2>
+  <div class="row"><button id="withhold">Withhold all open critical values</button><span id="qcount" class="muted"></span></div>
+  <div class="split">
+    <div class="queue"><table id="queue"></table></div>
+    <div id="source"><p class="muted">Select a row to see the source pages.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Drift by month</h2>
+  <p class="muted">Share of documented values extracted correctly. The dashed line is the July to September baseline.</p>
+  <div id="drift" class="cards"></div>
+</section>
+
+<section>
+  <h2>4. Test a candidate fix</h2>
+  <p class="muted">Runs the current and candidate extraction rules on all six batches and lists what got worse.</p>
+  <button id="compare" class="primary">Compare candidate with current</button>
+  <div id="cmp"></div>
+</section>
+
+<section>
+  <h2>5. Client report and exports</h2>
+  <div class="row">
+    <button id="report" class="primary">Write client report</button>
+    <a class="btn" id="csv">Download CSV</a>
+    <a class="btn" id="fhir" target="_blank">Open FHIR bundle</a>
+  </div>
+  <p id="exportnote" class="muted"></p>
+  <pre id="reporttext" hidden></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = x => Math.round(x * 100) + '%';
+let meta, selected = null;
+const q = () => `version=${$('version').value}&batch=${$('batch').value}`;
+const get = async u => (await fetch(u)).json();
+
+function spark(d) {
+  const lo = Math.min(.5, ...d.points.map(p => p.rate));
+  const y = v => 55 - (v - lo) / (1 - lo) * 50;
+  const pts = d.points.map((p, i) => `${5 + i * 38},${y(p.rate)}`).join(' ');
+  return `<svg viewBox="0 0 200 60" preserveAspectRatio="none" role="img" aria-label="${esc(d.label)} by month">
+<line x1="0" x2="200" y1="${y(d.baseline)}" y2="${y(d.baseline)}" stroke="#8795a3" stroke-dasharray="4 3"/>
+<polyline fill="none" stroke="${d.alarm ? '#c0392b' : '#14507d'}" stroke-width="2.5" points="${pts}"/></svg>`;
+}
+
+async function load() {
+  const o = await get('/api/overview?' + q());
+  const g = o.gate;
+  $('gate').textContent = g.status;
+  $('gate').className = 'gate ' + g.status;
+  $('gatewhy').textContent = g.status === 'HOLD'
+    ? `On hold: ${g.open_critical} discrepancies in diagnosis, stage or biomarkers are not yet reviewed.`
+    : `No critical discrepancy is open. ${g.reviewed} reviewed, ${g.withheld} values withheld.`;
+  $('metrics').innerHTML = '<tr><th>Field</th><th>Documented</th><th>Recall</th><th>Precision</th><th>Value accuracy</th><th>95% interval</th></tr>' +
+    o.metrics.map(m => `<tr><td>${esc(m.label)}${m.critical ? ' *' : ''}</td><td>${m.n}</td><td class="${m.recall < .9 ? 'bad' : ''}">${pct(m.recall)}</td><td class="${m.precision < .9 ? 'bad' : ''}">${pct(m.precision)}</td>
+<td class="${m.accuracy < .9 ? 'bad' : 'ok'}">${pct(m.accuracy)}</td><td>${pct(m.accuracy_ci[0])} to ${pct(m.accuracy_ci[1])}</td></tr>`).join('');
+  $('qcount').textContent = `${g.open} open of ${o.discrepancies.length}. * marks a critical field.`;
+  $('queue').innerHTML = '<tr><th>Patient</th><th>Field</th><th>Extracted</th><th>Reference</th><th>Review</th></tr>' +
+    o.discrepancies.map(r => `<tr class="pick${r.id === selected ? ' sel' : ''}" data-id="${r.id}" tabindex="0"><td>${r.pid}</td>
+<td>${esc(r.label)}${r.critical ? ' *' : ''}</td><td>${esc(r.pred ?? 'missed')}</td><td>${esc(r.truth ?? 'not documented')}</td>
+<td>${r.decision ? esc(meta.decisions[r.decision].split(':')[0]) : 'open'}</td></tr>`).join('');
+  $('drift').innerHTML = o.drift.map(d => `<div class="card${d.alarm ? ' alarm' : ''}"><strong>${esc(d.label)}</strong>
+<div>${pct(d.baseline)} baseline, ${pct(d.points[5].rate)} in December</div>${spark(d)}<div class="${d.alarm ? 'bad' : 'muted'}">${esc(d.advice)}</div></div>`).join('');
+  const held = g.status === 'HOLD';
+  $('csv').href = held ? '#' : '/api/export.csv?' + q();
+  $('fhir').href = held ? '#' : '/api/export.fhir.json?' + q();
+  for (const a of [$('csv'), $('fhir')]) { a.style.opacity = held ? .45 : 1; a.style.pointerEvents = held ? 'none' : 'auto'; }
+  $('exportnote').textContent = held ? 'Exports are locked while the batch is on hold.' : 'Exports hold reviewed values only, each with its source document and page.';
+}
+
+async function show(id) {
+  selected = id;
+  document.querySelectorAll('#queue tr.pick').forEach(t => t.classList.toggle('sel', +t.dataset.id === id));
+  const s = await get('/api/source/' + id), r = s.row;
+  const pages = s.documents.map(d => d.pages.map((text, i) => {
+    const here = d.doc_id === r.doc_id && i + 1 === r.page;
+    const body = here ? esc(text.slice(0, r.start)) + '<mark>' + esc(text.slice(r.start, r.end)) + '</mark>' + esc(text.slice(r.end)) : esc(text);
+    return `<div class="page"><strong>${esc(d.title)}, page ${i + 1}</strong>\n${body}</div>`;
+  }).join('')).join('');
+  $('source').innerHTML = `<p><strong>${r.pid}</strong> · ${esc(s.site)}<br>Extracted: <strong>${esc(r.pred ?? 'nothing')}</strong> · Reference: <strong>${esc(r.truth ?? 'not documented')}</strong></p>
+<div class="row">${Object.entries(meta.decisions).map(([k, v]) => `<button data-decide="${k}">${esc(v)}</button>`).join('')}</div>
+<p class="muted">${r.pred === null ? 'Nothing was extracted, so no text is highlighted.' : 'Highlighted: the text the value came from.'}</p>${pages}`;
+}
+
+async function compare() {
+  const c = await get('/api/compare');
+  $('cmp').innerHTML = `<p class="bad">${esc(c.verdict)}</p><div class="scroll"><table><tr><th>Field</th><th>Right now</th><th>Right with candidate</th><th>Fixed</th><th>Broken</th></tr>` +
+    c.fields.map(f => `<tr><td>${esc(f.label)}</td><td>${f.before_ok}/${f.n}</td><td>${f.after_ok}/${f.n}</td><td class="ok">${f.fixed}</td><td class="${f.broken ? 'bad' : ''}">${f.broken}</td></tr>`).join('') +
+    '</table></div><h2>Broken by the candidate</h2><div class="scroll queue"><table><tr><th>Patient</th><th>Field</th><th>Was</th><th>Now</th><th>Reference</th></tr>' +
+    c.regressions.map(r => `<tr><td>${r.pid}</td><td>${esc(r.label)}</td><td>${esc(r.before ?? 'none')}</td><td>${esc(r.after ?? 'none')}</td><td>${esc(r.truth ?? 'not documented')}</td></tr>`).join('') + '</table></div>';
+}
+
+const clear = () => { selected = null; $('source').innerHTML = '<p class="muted">Select a row to see the source pages.</p>'; $('reporttext').hidden = true; };
+$('queue').onclick = e => { const t = e.target.closest('tr.pick'); if (t) show(+t.dataset.id); };
+$('queue').onkeydown = e => { if (e.key === 'Enter') $('queue').onclick(e); };
+$('source').onclick = async e => {
+  const d = e.target.dataset.decide;
+  if (!d) return;
+  await fetch('/api/decide', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: selected, decision: d})});
+  $('reporttext').hidden = true;
+  await load();
+};
+$('withhold').onclick = async () => { await fetch('/api/withhold-open?' + q(), {method: 'POST'}); $('reporttext').hidden = true; await load(); };
+$('reset').onclick = async () => { await fetch('/api/reset', {method: 'POST'}); clear(); $('cmp').innerHTML = ''; await load(); };
+$('compare').onclick = compare;
+$('report').onclick = async () => { $('reporttext').textContent = await (await fetch('/api/report?' + q())).text(); $('reporttext').hidden = false; };
+$('batch').onchange = $('version').onchange = () => { clear(); load(); };
+
+(async () => {
+  meta = await get('/api/meta');
+  $('batch').innerHTML = meta.batches.map(b => `<option value="${b}">${b} (${meta.per_batch} patients)</option>`).join('');
+  $('batch').value = meta.batches.at(-1);
+  $('version').innerHTML = Object.entries(meta.versions).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+  await load();
+})();
+</script>
+</body>
+</html>
