@@ -6,9 +6,10 @@
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px}
 h1{margin:0 0 4px;font-size:21px}h2{font-size:17px;margin:0 0 4px}p{margin:4px 0}.mut{color:var(--mut)}
-main{max-width:1180px;margin:0 auto;padding:16px 24px 48px;display:grid;gap:18px}
+main{max-width:1180px;margin:0 auto;padding:16px 24px 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 18px}
 .try{background:#eef3ff;border-left:3px solid var(--acc);padding:8px 12px;margin:8px 0 12px;border-radius:4px}
+.tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%;margin:8px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
 th{color:var(--mut);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 button,select,input{font:inherit;padding:5px 10px;border:1px solid #b9c1cc;border-radius:5px;background:#fff}
@@ -39,7 +40,7 @@ code{background:#eef0f3;padding:0 4px;border-radius:3px}.log{font:12.5px/1.5 ui-
 <select id="env"><option>pre-prod</option><option>prod</option></select>
 <button id="create">Create cluster</button><button class="sec" id="tick">Advance reconcile</button>
 </div>
-<table><thead><tr><th>Cluster</th><th>Tenant</th><th>Where</th><th>Size</th><th>Env</th><th>Freight</th><th>State</th><th class="n">Queries/s</th><th class="n">p99 ms</th><th class="n">Storage GB</th><th></th></tr></thead><tbody id="clusters"></tbody></table>
+<div class="tw"><table><thead><tr><th>Cluster</th><th>Tenant</th><th>Where</th><th>Size</th><th>Env</th><th>Freight</th><th>State</th><th class="n">Queries/s</th><th class="n">p99 ms</th><th class="n">Storage GB</th><th></th></tr></thead><tbody id="clusters"></tbody></table></div>
 </section>
 
 <section id="s2">
@@ -47,7 +48,7 @@ code{background:#eef0f3;padding:0 4px;border-radius:3px}.log{font:12.5px/1.5 ui-
 <p class="mut">Freight is one application version plus one configuration revision, promoted together. Production accepts only freight whose pre-prod checks passed.</p>
 <div class="try"><b>Try this:</b> promote <code>fr-101</code> straight to prod (refused: it never ran in pre-prod). Promote it to pre-prod: its checks fail, so prod stays closed. Then promote <code>fr-100</code> to pre-prod, then to prod. Use <b>Roll back</b> on prod to return to <code>fr-099</code>.</div>
 <div class="stages" id="stages"></div>
-<table><thead><tr><th>Freight</th><th>Application</th><th>Configuration</th><th>Pre-prod checks</th><th>Promote</th></tr></thead><tbody id="freights"></tbody></table>
+<div class="tw"><table><thead><tr><th>Freight</th><th>Application</th><th>Configuration</th><th>Pre-prod checks</th><th>Promote</th></tr></thead><tbody id="freights"></tbody></table></div>
 </section>
 
 <section id="s3">
@@ -59,8 +60,8 @@ code{background:#eef0f3;padding:0 4px;border-radius:3px}.log{font:12.5px/1.5 ui-
 <button class="sec" id="flush">Deliver to provider</button><button class="sec" id="down">Provider down</button>
 </div>
 <div id="stats" class="row"></div>
-<table><thead><tr><th>Tenant</th><th>Metric</th><th class="n">Quantity</th><th class="n">Late adjustment</th><th class="n">Rate (USD)</th><th class="n">Amount (USD)</th></tr></thead><tbody id="inv"></tbody></table>
-<table><thead><tr><th>Reconciliation</th><th class="n">Ledger</th><th class="n">Provider</th><th></th></tr></thead><tbody id="recon"></tbody></table>
+<div class="tw"><table><thead><tr><th>Tenant</th><th>Metric</th><th class="n">Quantity</th><th class="n">Late adjustment</th><th class="n">Rate (USD)</th><th class="n">Amount (USD)</th></tr></thead><tbody id="inv"></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Reconciliation</th><th class="n">Ledger</th><th class="n">Provider</th><th></th></tr></thead><tbody id="recon"></tbody></table></div>
 </section>
 
 <section><h2>Audit log</h2><div class="log" id="audit"></div></section>
