@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patient, order and billing migration</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17212b}
+main{max-width:1040px;margin:0 auto;padding:20px}h1{font-size:23px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde3e9;border-radius:10px;padding:16px;margin-top:14px}
+button,select{font:inherit;padding:8px 14px;border-radius:7px;border:1px solid #b9c4cf;background:#fff;cursor:pointer}
+button.p{background:#1d5fd1;border-color:#1d5fd1;color:#fff}button:disabled{opacity:.5}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6ebf0;font-size:14px}td.n,th.n{text-align:right}
+.status{font-weight:600;margin-top:12px;padding:8px 12px;border-radius:7px;background:#eef2f6}
+.good{background:#e3f5e9}.bad{background:#fdeedc}.muted{color:#5b6b7a;font-size:13px}.scroll{overflow-x:auto}
+textarea{width:100%;height:90px;font:13px monospace;margin-top:8px}
+</style></head><body><main>
+<h1>Bring a new DME provider's patient, order and billing history in</h1>
+<div class="muted">Legacy export to PostgreSQL: dry run first, safe to re-run, every refused row explained. All providers, patients and amounts are invented.</div>
+
+<section><h2>Migration run</h2>
+<div class="bar">
+<select id="customer" aria-label="Provider"></select>
+<label><input type="checkbox" id="corrected"> Use corrected export</label>
+<button class="p" id="dry">Dry run</button>
+<button id="interrupt">Load, but fail part way</button>
+<button id="load">Load</button>
+<button id="golive">Mark provider live</button>
+<button id="reset">Reset sample data</button>
+</div>
+<div id="status" class="status" role="status">Nothing run yet. Start with a dry run.</div>
+<div class="scroll" id="files"></div>
+<div id="recon" class="muted"></div>
+</section>
+
+<section id="rejectsBox" hidden><h2>Reject report</h2><div class="bar"><span id="rejectCount"></span><button id="download">Download CSV</button></div><div class="scroll" id="rejects"></div></section>
+
+<section><h2>Time to live, by segment</h2><div class="muted">Days from signed contract to live, measured from the run events above and eight earlier invented providers.</div><div class="scroll" id="onboarding"></div></section>
+
+<section><h2>Import contract</h2><div class="muted">What good input looks like. The validator reads these same rules.</div><div id="contract"></div>
+<h2 style="margin-top:14px">Check your own rows</h2>
+<div class="bar"><select id="checkFile" aria-label="File"></select><button id="check">Check rows</button></div>
+<textarea id="csv" aria-label="CSV rows"></textarea><div id="checkResult" class="muted"></div></section>
+</main><script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+const money = n => n.toLocaleString('en-US', {style:'currency', currency:'USD'});
+let rejects = [], contract = [];
+async function api(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const text = await r.text(); const data = text ? JSON.parse(text) : {};
+  if (!r.ok) throw new Error(data.error || `request failed (${r.status})`);
+  return data;
+}
+const say = (text, cls) => { $('status').textContent = text; $('status').className = 'status ' + (cls || ''); };
+function show(r) {
+  const load = !r.dryRun;
+  const notes = {
+    'dry run, nothing written': 'Dry run finished. Nothing was written. The counts show what a load would do.',
+    'interrupted': `The job failed after ${r.batchesCommitted} committed batches. Press Load to run it again.`,
+    'loaded and reconciled': 'Load finished. The database matches the export.',
+    'loaded, totals differ': 'Load finished, but the database does not match this export.'};
+  say(notes[r.status], r.status === 'loaded and reconciled' ? 'good' : load ? 'bad' : '');
+  $('files').innerHTML = table(['File','Rows in export','Refused', load ? 'Added' : 'Would add', load ? 'Changed' : 'Would change','Already there','Not reached'],
+    r.files.map(f => [f.file, f.inExport, f.rejected, f.new, f.changed, f.unchanged, f.notReached]));
+  const c = r.reconciliation;
+  $('recon').textContent = c ? `Reconciliation: ${c.databaseRows} of ${c.expectedRows} rows in PostgreSQL, ${money(c.databaseBilled)} of ${money(c.expectedBilled)} billed.` : '';
+  rejects = r.rejects; $('rejectsBox').hidden = !rejects.length;
+  $('rejectCount').textContent = `${rejects.length} ${rejects.length === 1 ? 'row' : 'rows'} refused` + (rejects.length > 15 ? ', first 15 shown' : '');
+  $('rejects').innerHTML = table(['File','Line','Legacy id','Column','Value','Why'], rejects.slice(0, 15).map(x => [x.file, x.line, x.legacyId, x.column, x.value, x.reason]));
+}
+async function onboarding() {
+  const o = await api('/api/onboarding');
+  $('onboarding').innerHTML = table(['Segment','Live','In progress','Median days','Longest','Signed to dry run','Dry run to clean load','Clean load to live'],
+    o.segments.map(s => [s.segment, s.live, s.inProgress, s.medianDays, s.longestDays, s.toDryRun, s.dryRunToClean, s.cleanToLive]));
+}
+async function busy(work) {
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  try { await work(); await onboarding(); } catch (e) { say(e.message, 'bad'); }
+  finally { document.querySelectorAll('button').forEach(b => b.disabled = false); }
+}
+const run = (dryRun, interrupt) => busy(async () => { say('Running...'); show(await api('/api/run', {customer:$('customer').value, corrected:$('corrected').checked, dryRun, interrupt})); });
+const clear = () => { $('files').innerHTML = ''; $('recon').textContent = ''; $('rejectsBox').hidden = true; say('Nothing run yet. Start with a dry run.'); };
+$('dry').onclick = () => run(true, false);
+$('interrupt').onclick = () => run(false, true);
+$('load').onclick = () => run(false, false);
+$('golive').onclick = () => busy(async () => { await api('/api/live/' + $('customer').value, {}); say('Marked live. The time to live table now counts this provider.', 'good'); });
+$('reset').onclick = () => busy(async () => { await api('/api/reset', {}); $('corrected').checked = false; clear(); });
+$('customer').onchange = clear;
+$('download').onclick = () => {
+  const q = v => `"${String(v).replace(/"/g, '""')}"`;
+  const csv = ['file,line,legacy_id,column,value,reason', ...rejects.map(x => [x.file, x.line, x.legacyId, x.column, x.value, x.reason].map(q).join(','))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'})); a.download = 'reject-report.csv'; a.click();
+};
+const sample = () => { const f = contract.find(f => f.name === $('checkFile').value);
+  $('csv').value = f.columns.map(c => c.name).join(',') + '\n' + f.columns.map(c => c.example).join(',') + '\n' + f.columns.map((c, i) => i === 0 ? c.example + '9' : /date|_on/.test(c.name) ? '13/45/2025' : c.example).join(',') + '\n'; };
+$('checkFile').onchange = sample;
+$('check').onclick = () => busy(async () => {
+  const r = await api('/api/check', {file:$('checkFile').value, csv:$('csv').value});
+  $('checkResult').textContent = r.error || `${r.accepted} accepted, ${r.rejects.length} refused. ` + r.rejects.map(x => `Line ${x.line}, ${x.column} "${x.value}": ${x.reason}`).join(' ');
+});
+(async () => {
+  const customers = await api('/api/customers');
+  $('customer').innerHTML = customers.map(c => `<option value="${c.id}">${esc(c.name)} (${c.segment})</option>`).join('');
+  contract = await api('/api/contract');
+  $('contract').innerHTML = contract.map(f => `<details><summary><b>${f.name}.csv</b>: ${esc(f.purpose)} (<a href="/api/contract/${f.name}.csv">template</a>)</summary><div class="scroll">${table(['Column','Required','Rule','Example'], f.columns.map(c => [c.name, c.required ? 'yes' : 'no', c.rule, c.example]))}</div></details>`).join('');
+  $('checkFile').innerHTML = contract.map(f => `<option>${f.name}</option>`).join('');
+  sample(); await onboarding();
+})();
+</script></body></html>
