@@ -1,0 +1,9 @@
+variable "name" { type = string }
+variable "region" { type = string }
+variable "machine_type" { type = string }
+variable "node_count" { type = number }
+variable "backup_retention_days" { type = number }
+variable "allowed_cidrs" { type = list(string) }
+variable "cluster_name" { type = string }
+variable "node_role_arn" { type = string }
+variable "subnet_ids" { type = list(string) }
