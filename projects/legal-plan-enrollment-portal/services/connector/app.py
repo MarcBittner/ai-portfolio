@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
@@ -45,28 +46,28 @@ EMPLOYEES = {
 
 ATTORNEYS = {
     "will_estate": [
-        {"attorney_id": "AT-201", "name": "Ruth Calloway", "firm": "Calloway Elder Law", "state": "IL", "slot": "Mon 15 Dec, 10:00 CT"},
-        {"attorney_id": "AT-202", "name": "Hector Marin", "firm": "Marin Estate Counsel", "state": "TX", "slot": "Mon 15 Dec, 13:30 CT"},
-        {"attorney_id": "AT-203", "name": "Ada Okafor", "firm": "Okafor & Reyes LLP", "state": "NY", "slot": "Tue 16 Dec, 09:15 ET"},
-        {"attorney_id": "AT-204", "name": "Peter Lindqvist", "firm": "Lakefront Legal Group", "state": "OH", "slot": "Tue 16 Dec, 11:00 ET"},
+        {"attorney_id": "AT-201", "name": "Ruth Calloway", "firm": "Calloway Elder Law", "state": "IL", "slot": (1, "10:00 CT")},
+        {"attorney_id": "AT-202", "name": "Hector Marin", "firm": "Marin Estate Counsel", "state": "TX", "slot": (1, "13:30 CT")},
+        {"attorney_id": "AT-203", "name": "Ada Okafor", "firm": "Okafor & Reyes LLP", "state": "NY", "slot": (2, "09:15 ET")},
+        {"attorney_id": "AT-204", "name": "Peter Lindqvist", "firm": "Lakefront Legal Group", "state": "OH", "slot": (2, "11:00 ET")},
     ],
     "contract_review": [
-        {"attorney_id": "AT-210", "name": "Simone Duarte", "firm": "Duarte Commercial Law", "state": "IL", "slot": "Mon 15 Dec, 11:45 CT"},
-        {"attorney_id": "AT-211", "name": "Grant Petty", "firm": "Petty & Holt", "state": "TX", "slot": "Tue 16 Dec, 14:00 CT"},
-        {"attorney_id": "AT-212", "name": "Mina Shah", "firm": "Shah Contract Partners", "state": "NY", "slot": "Mon 15 Dec, 16:00 ET"},
-        {"attorney_id": "AT-213", "name": "Elliot Bauer", "firm": "Bauer Legal", "state": "OH", "slot": "Wed 17 Dec, 10:30 ET"},
+        {"attorney_id": "AT-210", "name": "Simone Duarte", "firm": "Duarte Commercial Law", "state": "IL", "slot": (1, "11:45 CT")},
+        {"attorney_id": "AT-211", "name": "Grant Petty", "firm": "Petty & Holt", "state": "TX", "slot": (2, "14:00 CT")},
+        {"attorney_id": "AT-212", "name": "Mina Shah", "firm": "Shah Contract Partners", "state": "NY", "slot": (1, "16:00 ET")},
+        {"attorney_id": "AT-213", "name": "Elliot Bauer", "firm": "Bauer Legal", "state": "OH", "slot": (3, "10:30 ET")},
     ],
     "family_consult": [
-        {"attorney_id": "AT-220", "name": "Nora Whitlock", "firm": "Whitlock Family Law", "state": "IL", "slot": "Tue 16 Dec, 10:00 CT"},
-        {"attorney_id": "AT-221", "name": "Ivan Petrov", "firm": "Petrov & Associates", "state": "TX", "slot": "Mon 15 Dec, 15:00 CT"},
-        {"attorney_id": "AT-222", "name": "Clara Nguyen", "firm": "Nguyen Family Counsel", "state": "NY", "slot": "Wed 17 Dec, 09:00 ET"},
-        {"attorney_id": "AT-223", "name": "Jonas Reiner", "firm": "Reiner Legal Group", "state": "OH", "slot": "Tue 16 Dec, 13:00 ET"},
+        {"attorney_id": "AT-220", "name": "Nora Whitlock", "firm": "Whitlock Family Law", "state": "IL", "slot": (2, "10:00 CT")},
+        {"attorney_id": "AT-221", "name": "Ivan Petrov", "firm": "Petrov & Associates", "state": "TX", "slot": (1, "15:00 CT")},
+        {"attorney_id": "AT-222", "name": "Clara Nguyen", "firm": "Nguyen Family Counsel", "state": "NY", "slot": (3, "09:00 ET")},
+        {"attorney_id": "AT-223", "name": "Jonas Reiner", "firm": "Reiner Legal Group", "state": "OH", "slot": (2, "13:00 ET")},
     ],
     "identity_theft": [
-        {"attorney_id": "AT-230", "name": "Marta Nowak", "firm": "Nowak Identity Defense", "state": "IL", "slot": "Mon 15 Dec, 09:00 CT"},
-        {"attorney_id": "AT-231", "name": "Devon Pike", "firm": "Pike Legal", "state": "TX", "slot": "Tue 16 Dec, 11:30 CT"},
-        {"attorney_id": "AT-232", "name": "Lila Farrow", "firm": "Farrow & Stone", "state": "NY", "slot": "Mon 15 Dec, 14:15 ET"},
-        {"attorney_id": "AT-233", "name": "Caleb Ortiz", "firm": "Ortiz Legal Services", "state": "OH", "slot": "Wed 17 Dec, 12:00 ET"},
+        {"attorney_id": "AT-230", "name": "Marta Nowak", "firm": "Nowak Identity Defense", "state": "IL", "slot": (1, "09:00 CT")},
+        {"attorney_id": "AT-231", "name": "Devon Pike", "firm": "Pike Legal", "state": "TX", "slot": (2, "11:30 CT")},
+        {"attorney_id": "AT-232", "name": "Lila Farrow", "firm": "Farrow & Stone", "state": "NY", "slot": (1, "14:15 ET")},
+        {"attorney_id": "AT-233", "name": "Caleb Ortiz", "firm": "Ortiz Legal Services", "state": "OH", "slot": (3, "12:00 ET")},
     ],
 }
 
@@ -89,6 +90,18 @@ def ref(prefix: str, value: str) -> str:
     return prefix + "-" + hashlib.sha1(value.encode()).hexdigest()[:8].upper()
 
 
+def slot_label(business_days: int, clock: str) -> str:
+    day = date.today()
+    while business_days:
+        day += timedelta(days=1)
+        business_days -= day.weekday() < 5
+    return f"{day:%a} {day.day} {day:%b}, {clock}"
+
+
+def dated(attorney: dict) -> dict:
+    return {**attorney, "slot": slot_label(*attorney["slot"])}
+
+
 def cents(value: Decimal) -> Decimal:
     return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
@@ -108,7 +121,7 @@ def handle(method: str, path: str, query: dict, body: dict, headers: dict) -> tu
     if method == "GET" and path == "/v1/providers/slots":
         matter_type = query.get("matter_type", "")
         state = query.get("state", "")
-        rows = [a for a in ATTORNEYS.get(matter_type, []) if not state or a["state"] == state]
+        rows = [dated(a) for a in ATTORNEYS.get(matter_type, []) if not state or a["state"] == state]
         return 200, {"matter_type": matter_type, "state": state, "slots": rows, "source_system": "provider-network"}
     if method == "POST" and path == "/v1/providers/hold":
         matter_id = str(body.get("matter_id", ""))
@@ -126,7 +139,7 @@ def handle(method: str, path: str, query: dict, body: dict, headers: dict) -> tu
             "booking_ref": ref("BK", matter_id),
             "attorney": chosen["name"],
             "firm": chosen["firm"],
-            "slot": chosen["slot"],
+            "slot": dated(chosen)["slot"],
             "attempt": retry_attempt,
             "source_system": "provider-network",
         }

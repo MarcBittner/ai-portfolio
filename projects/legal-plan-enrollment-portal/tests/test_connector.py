@@ -1,4 +1,6 @@
-from connector.app import handle
+from datetime import date, timedelta
+
+from connector.app import ATTORNEYS, handle
 
 
 def test_billing_splits_gross_by_coverage_percent():
@@ -50,3 +52,17 @@ def test_slots_filter_by_state():
     code, body = handle("GET", "/v1/providers/slots", {"matter_type": "contract_review", "state": "NY"}, {}, {})
     assert code == 200
     assert [row["state"] for row in body["slots"]] == ["NY"]
+
+
+def _upcoming(slot: str) -> bool:
+    today = date.today()
+    later = {f"{d:%a} {d.day} {d:%b}" for d in (today + timedelta(days=n) for n in range(1, 8))}
+    return slot.split(",")[0] in later
+
+
+def test_every_slot_is_after_today():
+    for matter_type in ATTORNEYS:
+        _, body = handle("GET", "/v1/providers/slots", {"matter_type": matter_type}, {}, {})
+        assert all(_upcoming(row["slot"]) for row in body["slots"]), body["slots"]
+        _, held = handle("POST", "/v1/providers/hold", {}, {"matter_id": "MT-9", "matter_type": matter_type}, {})
+        assert _upcoming(held["slot"]), held["slot"]

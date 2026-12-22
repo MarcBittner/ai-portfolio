@@ -30,6 +30,9 @@ PLANS = [("GOLD", "Gold Legal Plan"), ("SILVER", "Silver Legal Plan"), ("BRONZE"
 PREMIUMS = {"GOLD": Decimal("21.50"), "SILVER": Decimal("14.00"), "BRONZE": Decimal("8.25")}
 WINDOWS = {"NWL-100": (-10, 20), "RVH-200": (-25, 5), "HPR-300": (-40, -3)}
 
+SAMPLE_MATTER = "MT-SAMPLE-01"
+SAMPLE_SLOT_CLOCK = "10:00 CT"
+
 COVERAGE = {
     "GOLD": {
         "will_estate": (100, 0, False),
@@ -58,6 +61,13 @@ MEMBERS = [
     ("M-1004", "Lena Brooks", "HPR-300", "BRONZE", "active", "2024-06-01", "OH"),
     ("M-1005", "Theo Alvarez", "HPR-300", "BRONZE", "terminated", "2024-09-01", "OH"),
 ]
+
+
+def upcoming_slot(clock: str) -> str:
+    day = date.today() + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return f"{day:%a} {day.day} {day:%b}, {clock}"
 
 
 @transaction.atomic
@@ -102,7 +112,7 @@ def seed_all() -> None:
         )
 
     sample = Matter.objects.create(
-        code="MT-SAMPLE-01",
+        code=SAMPLE_MATTER,
         member=members["M-1001"],
         matter_type="will_estate",
         description="Draft will and powers of attorney after a move",
@@ -110,7 +120,7 @@ def seed_all() -> None:
         coverage_percent=100,
         attorney="Ruth Calloway",
         law_firm="Calloway Elder Law",
-        slot="Mon 15 Dec, 10:00 CT",
+        slot=upcoming_slot(SAMPLE_SLOT_CLOCK),
         booking_ref="BK-SAMPLE01",
         packet_id="PK-SAMPLE01",
         documents=["Intake questionnaire", "Draft will", "Durable power of attorney", "Healthcare directive"],

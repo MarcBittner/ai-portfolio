@@ -31,6 +31,7 @@ from .rules import (
     evaluate_eligibility,
     window_state,
 )
+from .seed import SAMPLE_MATTER, SAMPLE_SLOT_CLOCK, upcoming_slot
 
 PROVIDER_FAULTS = ("none", "transient", "outage")
 WHATS_NEXT = {
@@ -172,7 +173,8 @@ def matter_payload(matter: Matter) -> dict:
         "error_detail": matter.error_detail,
         "attorney": matter.attorney,
         "law_firm": matter.law_firm,
-        "slot": matter.slot,
+        # The sample booking is seeded once; re-date it so a long-running demo never shows it in the past.
+        "slot": upcoming_slot(SAMPLE_SLOT_CLOCK) if matter.code == SAMPLE_MATTER else matter.slot,
         "booking_ref": matter.booking_ref,
         "packet_id": matter.packet_id,
         "documents": matter.documents,

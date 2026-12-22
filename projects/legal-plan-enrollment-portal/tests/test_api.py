@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import pytest
 
 pytestmark = pytest.mark.django_db
@@ -133,4 +135,7 @@ def test_matter_list_and_detail(client, seeded):
     detail = client.get("/api/v1/matters/MT-SAMPLE-01")
     assert detail.status_code == 200
     assert detail.json()["matter"]["attorney"] == "Ruth Calloway"
+    today = date.today()
+    later = {f"{d:%a} {d.day} {d:%b}" for d in (today + timedelta(days=n) for n in range(1, 8))}
+    assert detail.json()["matter"]["slot"].split(",")[0] in later
     assert client.get("/api/v1/matters/NOPE").status_code == 404
