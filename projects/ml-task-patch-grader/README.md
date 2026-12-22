@@ -20,7 +20,8 @@ A fix for a machine learning bug can look right and still be wrong. It can stop 
 
 - Every verdict comes from running the code. Each task compares against a reference: float64 cross entropy, uncached decoding, or a plain training step.
 - Each task includes patches that fix the symptom and break something else. A grader that accepts them would be useless, so the tests assert that each one is rejected.
-- Memory is read from the PyTorch profiler's allocation events, not estimated from tensor shapes.
+- Memory is read from the C allocator after every PyTorch op and backward node, not estimated from tensor shapes. This needs Linux with glibc.
+- Checkpointing and SGD are a few lines of their own code, because the library versions load about 70 MB of modules that do not fit the memory budget.
 - Visitors choose among patches that ship with the app. It does not execute code that a visitor types.
 
 ## Technical details

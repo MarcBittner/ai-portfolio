@@ -6,36 +6,39 @@ from patchgrader.spec import Check, Patch, Task, digest
 _shared = torch.Generator().manual_seed(0)
 
 
-def original(x, y, model, opt):
+def original(x, y, model):
     for _ in range(3):
         order = torch.randperm(len(x))
-        train_epoch(x, y, model, opt, order)
+        train_epoch(x, y, model, order)
 
 
-def seeded_once(x, y, model, opt):
+def seeded_once(x, y, model):
     for _ in range(3):
         order = torch.randperm(len(x), generator=_shared)
-        train_epoch(x, y, model, opt, order)
+        train_epoch(x, y, model, order)
 
 
-def sorted_data(x, y, model, opt):
+def sorted_data(x, y, model):
     order = torch.argsort(y)
     for _ in range(3):
-        train_epoch(x, y, model, opt, order)
+        train_epoch(x, y, model, order)
 
 
-def seeded_per_run(x, y, model, opt):
+def seeded_per_run(x, y, model):
     gen = torch.Generator().manual_seed(1234)
     for _ in range(3):
         order = torch.randperm(len(x), generator=gen)
-        train_epoch(x, y, model, opt, order)
+        train_epoch(x, y, model, order)
 
 
-def train_epoch(x, y, model, opt, order):
+def train_epoch(x, y, model, order):
     for batch in order.split(32):
-        opt.zero_grad()
+        model.zero_grad()
         nn.functional.cross_entropy(model(x[batch]), y[batch]).backward()
-        opt.step()
+        # Plain SGD: importing torch.optim adds about 70 MB to the process.
+        with torch.no_grad():
+            for p in model.parameters():
+                p -= 0.1 * p.grad
 
 
 def train(fn):
@@ -46,9 +49,8 @@ def train(fn):
     with torch.no_grad():
         for p in model.parameters():
             p.copy_(torch.randn(p.shape, generator=gen) * 0.2)
-    opt = torch.optim.SGD(model.parameters(), lr=0.1)
     train_x, train_y = x[:768], y[:768]
-    fn(train_x, train_y, model, opt)
+    fn(train_x, train_y, model)
     with torch.no_grad():
         accuracy = (model(x[768:]).argmax(1) == y[768:]).float().mean().item()
     return digest(model.state_dict().values()), accuracy

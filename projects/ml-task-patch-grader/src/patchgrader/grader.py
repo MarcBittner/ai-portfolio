@@ -10,7 +10,7 @@ TASKS = {
     t.id: t
     for t in (nan_loss.TASK, kv_cache.TASK, activation_memory.TASK, reproducible_training.TASK)
 }
-# The profiler and the global RNG are process wide, so one grading run at a time.
+# The memory meter and the global RNG are process wide, so one grading run at a time.
 _lock = threading.Lock()
 
 
@@ -24,7 +24,7 @@ def catalog() -> list[dict]:
             "knob": t.knob,
             "patches": [
                 {"id": p.id, "title": p.title, "claim": p.claim,
-                 "source": inspect.getsource(p.code)}
+                 "source": "\n".join(map(inspect.getsource, (p.code, *p.helpers)))}
                 for p in t.patches
             ],
         }

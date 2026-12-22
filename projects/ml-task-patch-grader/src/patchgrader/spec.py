@@ -19,6 +19,7 @@ class Patch:
     title: str
     claim: str
     code: Callable
+    helpers: tuple = ()
 
 
 @dataclass(frozen=True)

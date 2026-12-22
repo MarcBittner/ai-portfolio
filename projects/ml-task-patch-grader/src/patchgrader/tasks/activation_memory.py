@@ -1,6 +1,8 @@
+import ctypes
+
 import torch
 from torch import nn
-from torch.utils.checkpoint import checkpoint
+from torch.overrides import TorchFunctionMode
 
 from patchgrader.spec import Check, Patch, Task, digest, rel_error
 
@@ -31,29 +33,88 @@ def detach_blocks(blocks, x):
     return x
 
 
+class Recompute(torch.autograd.Function):
+    """Keep only a segment's input; rebuild its activations during the backward pass."""
+
+    # torch.utils.checkpoint would import sympy, which does not fit the memory budget.
+    @staticmethod
+    def forward(ctx, segment, restore_rng, x, anchor):
+        ctx.segment, ctx.restore_rng = segment, restore_rng
+        ctx.rng = torch.get_rng_state()
+        ctx.save_for_backward(x)
+        return original(segment, x)
+
+    @staticmethod
+    def backward(ctx, grad):
+        (x,) = ctx.saved_tensors
+        x = x.detach().requires_grad_(True)
+        with torch.random.fork_rng(devices=[]), torch.enable_grad():
+            if ctx.restore_rng:
+                torch.set_rng_state(ctx.rng)
+            out = original(ctx.segment, x)
+            # A scalar backward: passing grad_tensors would import sympy (about 70 MB).
+            (out * grad).sum().backward()
+        return None, None, x.grad, None
+
+
+def checkpoint(segment, x, restore_rng=True):
+    anchor = torch.empty(0, requires_grad=True)  # without it the first segment gets no backward
+    return Recompute.apply(segment, restore_rng, x, anchor)
+
+
 def checkpoint_no_rng(blocks, x):
     for i in range(0, len(blocks), 4):
-        x = checkpoint(original, blocks[i : i + 4], x, use_reentrant=False,
-                       preserve_rng_state=False)
+        x = checkpoint(blocks[i : i + 4], x, restore_rng=False)
     return x
 
 
 def checkpoint_segments(blocks, x):
     for i in range(0, len(blocks), 4):
-        x = checkpoint(original, blocks[i : i + 4], x, use_reentrant=False)
+        x = checkpoint(blocks[i : i + 4], x)
     return x
 
 
+class _MallInfo(ctypes.Structure):
+    _fields_ = [
+        (name, ctypes.c_size_t)
+        for name in (
+            "arena", "ordblks", "smblks", "hblks", "hblkhd",
+            "usmblks", "fsmblks", "uordblks", "fordblks", "keepcost",
+        )
+    ]
+
+
+_mallinfo2 = ctypes.CDLL(None).mallinfo2
+_mallinfo2.restype = _MallInfo
+
+
+def allocated() -> int:
+    info = _mallinfo2()
+    return info.uordblks + info.hblkhd
+
+
+class PeakAllocated(TorchFunctionMode):
+    """Highest allocator use, read after every torch op and every backward node."""
+
+    def __init__(self):
+        super().__init__()
+        self.start = self.peak = allocated()
+
+    def sample(self, *_):
+        self.peak = max(self.peak, allocated())
+
+    def __torch_function__(self, func, types, args=(), kwargs=None):
+        out = func(*args, **(kwargs or {}))
+        self.sample()
+        if isinstance(out, torch.Tensor) and out.grad_fn is not None:
+            out.grad_fn.register_hook(self.sample)
+        return out
+
+
 def peak_allocated(fn) -> int:
-    """Peak bytes the CPU allocator handed out while fn ran, from the PyTorch profiler."""
-    with torch.profiler.profile(profile_memory=True) as prof:
+    with PeakAllocated() as meter:
         fn()
-    live = peak = 0
-    events = [e for e in prof.profiler.kineto_results.events() if e.name() == "[memory]"]
-    for event in sorted(events, key=lambda e: e.start_ns()):
-        live += event.nbytes()
-        peak = max(peak, live)
-    return peak
+    return meter.peak - meter.start
 
 
 def step(fn, layers: int):
@@ -71,6 +132,7 @@ def step(fn, layers: int):
 
 def run(patch: Patch, layers: float):
     layers = int(layers) // 4 * 4
+    step(original, 4)  # first call pays one-time allocations that would skew the reading
     ref_peak, ref_grads = step(original, layers)
     peak, grads = step(patch.code, layers)
     _, again = step(patch.code, layers)
@@ -102,9 +164,10 @@ TASK = Task(
         Patch("detach", "Patch A: detach between segments", "Frees the graph early.",
               detach_blocks),
         Patch("norng", "Patch B: checkpoint, RNG state off", "Faster checkpointing.",
-              checkpoint_no_rng),
+              checkpoint_no_rng, helpers=(Recompute, checkpoint)),
         Patch("checkpoint", "Patch C: checkpoint 4-block segments",
-              "Recomputes activations in the backward pass.", checkpoint_segments),
+              "Recomputes activations in the backward pass.", checkpoint_segments,
+              helpers=(Recompute, checkpoint)),
     ),
     run=run,
     knob={"label": "Residual blocks", "default": 32, "min": 16, "max": 64},
