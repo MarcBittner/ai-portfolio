@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent platform on every cloud</title>
+<style>
+body{margin:0;background:#0d1117;color:#e6edf3;font:14px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}
+section{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:14px;margin-top:14px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #30363d;padding:4px 8px;text-align:left}
+button,select,input{background:#21262d;color:inherit;border:1px solid #30363d;border-radius:6px;padding:6px 10px;font:inherit}
+button{cursor:pointer;background:#1f6feb;border-color:#1f6feb}
+pre{background:#0b0f14;border-radius:6px;padding:10px;overflow:auto;font-size:12px;max-height:360px;white-space:pre-wrap}
+.ok{color:#3fb950}.bad{color:#f85149;font-weight:600}.dim{color:#8b949e}a{color:#58a6ff}
+</style>
+</head>
+<body><main>
+<h1>One AI agent platform, held to the same standard on every cloud</h1>
+<p>Terraform and Kubernetes for Oracle Cloud and Azure, with AWS and GCP alongside. A portability contract reads the real files and says whether each cloud still provides what the agents depend on. Nothing here touches a cloud account.
+<a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/agent-platform-cloud-variants" target="_blank" rel="noopener">Code</a></p>
+
+<section><h2>1. Does every cloud provide the same platform?</h2>
+<div id="matrix" class="dim">checking...</div>
+<p>Show the files: <span id="filebtns"></span></p><pre id="files" hidden></pre></section>
+
+<section><h2>2. Review an infrastructure change</h2>
+<select id="change" aria-label="change"></select> <button id="review">Run the gate</button>
+<div id="verdict"></div><pre id="diff" hidden></pre></section>
+
+<section><h2>3. Onboard a customer environment</h2>
+<input id="cust" value="acme-prod" size="14" aria-label="customer"> <select id="cloud" aria-label="cloud"></select> <select id="region" aria-label="region"></select>
+<select id="size" aria-label="size"><option>small</option><option selected>medium</option><option>large</option></select>
+<input id="cidr" value="10.40.0.0/16" size="14" aria-label="network"> <button id="make">Generate</button>
+<div id="made"></div></section>
+
+<section><h2>4. Kill an agent worker mid-run</h2>
+<p class="dim">The agent's plan is scripted; the leases, checkpoints, idempotency keys and tool allow-list are what you are testing.</p>
+<label><input type="checkbox" id="idem" checked> idempotency keys</label> <button id="go">Kill the worker after it writes the order</button>
+<div id="run"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json();if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:"request failed");return j};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const row=(tag,cells)=>{const tr=el("tr");cells.forEach(c=>{const td=el(tag);td.append(c);tr.append(td)});return tr};
+let regions={};
+function fillRegions(){$("region").replaceChildren(...regions[$("cloud").value].map(r=>el("option",r)))}
+(async()=>{
+  const m=await api("/api/matrix");
+  const t=el("table");t.append(row("th",["Requirement",...m.map(c=>c.label)]));
+  m[0].checks.forEach((c,i)=>t.append(row("td",[c.title,...m.map(x=>el("span",x.checks[i].ok?"pass":"FAIL",x.checks[i].ok?"ok":"bad"))])));
+  $("matrix").className="";$("matrix").replaceChildren(t);
+  m.forEach(c=>{const b=el("button",c.label);b.onclick=async()=>{const r=await fetch("/api/files/"+c.cloud);$("files").textContent=await r.text();$("files").hidden=false};$("filebtns").append(b," ");const o=el("option",c.label);o.value=c.cloud;$("cloud").append(o)});
+  regions=await api("/api/regions");fillRegions();$("cloud").onchange=fillRegions;
+  (await api("/api/changes")).forEach(c=>{const o=el("option",c.cloud+": "+c.title);o.value=c.id;$("change").append(o)});
+})();
+$("review").onclick=async()=>{
+  const r=await api("/api/changes/"+$("change").value,{method:"POST"});
+  $("verdict").replaceChildren(el("p",r.allowed?"Allowed: the contract still holds on "+r.cloud:"Blocked on "+r.cloud+": "+r.failed.map(f=>f.title).join("; "),r.allowed?"ok":"bad"));
+  $("diff").textContent=r.diff;$("diff").hidden=false};
+$("make").onclick=async()=>{
+  try{
+    const r=await api("/api/onboard",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({customer:$("cust").value,cloud:$("cloud").value,region:$("region").value,size:$("size").value,network_cidr:$("cidr").value})});
+    const out=Object.entries(r.files).flatMap(([n,t])=>[el("p",n,"dim"),el("pre",t)]);
+    $("made").replaceChildren(...out,el("p","Pipeline: "+r.pipeline.join("  ->  ")));
+  }catch(e){$("made").replaceChildren(el("p",e.message,"bad"))}};
+$("go").onclick=async()=>{
+  const r=await api("/api/run?idempotency="+$("idem").checked,{method:"POST"});
+  const t=el("table");r.events.forEach(e=>t.append(row("td",[e.worker,el("span",e.text,["killed","blocked"].includes(e.kind)?"bad":"")])));
+  $("run").replaceChildren(t,el("p",r.duplicate_orders?"Result: "+r.orders.join(" and ")+" - the customer was ordered twice.":"Result: exactly one order ("+r.orders[0]+") despite the crash.",r.duplicate_orders?"bad":"ok"))};
+</script>
+</body></html>

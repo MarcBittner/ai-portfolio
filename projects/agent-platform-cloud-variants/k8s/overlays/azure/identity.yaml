@@ -1,0 +1,6 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-worker
+  namespace: agents
+  annotations: {azure.workload.identity/client-id: "${AGENT_IDENTITY}"}
