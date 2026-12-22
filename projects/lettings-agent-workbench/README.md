@@ -4,7 +4,7 @@
 
 A lettings agency's repair messages, tenant offers and renewal replies, handled by one set of agent parts instead of three separate bots. Every run leaves a trace, a person approves what needs judgement, and no change ships until it passes an evaluation. All properties and people are made up.
 
-**Live:** https://lettings-agent-workbench-demo.tanglement.dev (no sign-in; the first load can take a minute after it has been idle).
+**Live:** https://lettings-agent-workbench-demo.tanglement.dev (no sign-in; made-up data).
 
 ## Try it (about 3 minutes)
 
