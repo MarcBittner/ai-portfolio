@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewal charge desk</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#1c1f26;background:#f6f5f2}
+body{max-width:1040px;margin:0 auto;padding:20px}
+h1{margin:0 0 4px;font-size:1.6rem}h2{font-size:1.15rem;margin:0 0 10px}
+p{margin:4px 0 12px;color:#4a505c}
+section{background:#fff;border:1px solid #e3e0d9;border-radius:10px;padding:16px;margin-top:16px}
+label{margin-right:18px;display:inline-block;padding:3px 0}
+button{font:inherit;font-weight:600;background:#1f5eff;color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{border:1px solid #e3e0d9;border-radius:8px;padding:10px}
+.tile b{display:block;font-size:1.6rem}
+.bad{background:#fdeceb;border-color:#e58b85}.bad b{color:#b3261e}
+.good{background:#eaf6ec;border-color:#8fc69a}.good b{color:#1b6b31}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:4px}
+#member p{margin-top:14px}
+td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #eee;vertical-align:top}
+pre{background:#f4f4f6;padding:10px;border-radius:8px;overflow-x:auto;font-size:.8rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.two>div{min-width:0}
+</style>
+</head>
+<body>
+<h1>Monthly renewals for paid communities</h1>
+<p>A batch of 200 members is due now. Charge each one exactly once, even when the card processor drops a reply, two workers pick up the same batch, or a webhook arrives twice. Invented data, simulated processor.</p>
+
+<section>
+  <h2>1. Renewal run</h2>
+  <div>
+    <label><input type="radio" name="mode" value="naive" checked> Naive charging</label>
+    <label><input type="radio" name="mode" value="safe"> Safe charging</label>
+  </div>
+  <div>
+    <label><input type="checkbox" id="timeouts" checked> Processor reply is lost</label>
+    <label><input type="checkbox" id="two_workers" checked> Two workers run the batch</label>
+    <label><input type="checkbox" id="redeliver" checked> Webhooks arrive twice</label>
+  </div>
+  <button id="run">Run renewals</button>
+  <div id="tiles" class="tiles"></div>
+  <div id="member"></div>
+</section>
+
+<section>
+  <h2>2. Why was the renewal run slow?</h2>
+  <p>Finding who is due across 200,000 subscriptions, measured by PostgreSQL itself, with and without one partial index.</p>
+  <button id="compare">Compare query plans</button>
+  <div id="plans"></div>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const money = (c) => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", body: JSON.stringify(body || {})});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function busy(button, target, work) {
+  button.disabled = true;
+  try { await work(); }
+  catch (e) { target.replaceChildren(el("p", e.message)); }
+  finally { button.disabled = false; }
+}
+
+function tile(label, value, state) {
+  const d = el("div", undefined, "tile " + (state || ""));
+  d.append(el("b", value), el("span", label));
+  return d;
+}
+
+$("#run").onclick = () => busy($("#run"), $("#tiles"), async () => {
+  $("#member").replaceChildren();
+  const r = await post("/api/run", {
+    safe: $("input[name=mode]:checked").value === "safe",
+    timeouts: $("#timeouts").checked, two_workers: $("#two_workers").checked, redeliver: $("#redeliver").checked,
+  });
+  const twice = r.charged_twice ? "bad" : "good";
+  $("#tiles").replaceChildren(
+    tile("members due", r.due),
+    tile("charges at the processor", r.charges, r.charges > r.due ? "bad" : "good"),
+    tile("members charged more than once", r.charged_twice, twice),
+    tile("taken in error", money(r.overcharge_cents), twice),
+    tile("ledger entries", r.ledger_entries),
+    tile("ledger matches processor", r.ledger_matches ? "Yes" : "No", r.ledger_matches ? "good" : "bad"),
+  );
+  if (!r.events.length) return;
+  const member = r.events[0].member;
+  const table = el("table");
+  r.events.filter((e) => e.member === member).forEach((e, i) => {
+    const tr = el("tr");
+    tr.append(el("td", i + 1), el("td", e.text));
+    table.append(tr);
+  });
+  $("#member").replaceChildren(el("p", `What happened to member ${member} (run ${r.run}, ${r.millis} ms):`), table);
+});
+
+$("#compare").onclick = () => busy($("#compare"), $("#plans"), async () => {
+  const c = await post("/api/query-plan");
+  const two = el("div", undefined, "two");
+  for (const [title, p, cls] of [["Without the index", c.without, "bad"], ["With the index", c.with, "good"]]) {
+    const col = el("div");
+    col.append(tile(`${title}: ${p.pages.toLocaleString("en-US")} pages read`, p.millis.toFixed(2) + " ms", cls), el("pre", p.lines.join("\n")));
+    two.append(col);
+  }
+  $("#plans").replaceChildren(el("pre", c.query), two);
+});
+</script>
+</body>
+</html>
