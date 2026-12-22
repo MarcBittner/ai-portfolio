@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://mobile-money-flows-demo.tanglement.dev
+Live: https://mobile-money-flows.demo.tanglement.ai
 
 ![a sent transfer, one debit on the bank ledger, and the lookup that found it after a lost reply](docs/screenshot.png)
 

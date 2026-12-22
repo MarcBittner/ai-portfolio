@@ -421,5 +421,6 @@
  "family-phone-churn-desk": "B",
  "accounting-payments-mcp-server": "B",
  "provider-source-survivorship": "B",
- "instore-screen-pacing-desk": "B"
+ "instore-screen-pacing-desk": "B",
+ "mobile-money-flows": "B"
 }
