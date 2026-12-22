@@ -18,7 +18,7 @@ An insurance agent needs a general liability policy for a small business. The de
 
 ## Why it is built this way
 
-- The model only proposes. Code checks that the class exists, that the supporting words are in the description and that the cited guideline says what was quoted. A person settles the rest.
+- The model only proposes. Code checks that the class exists, finds at least two words in the description that point to it, and checks that the cited guideline says what was quoted. A person settles the rest.
 - Price and appetite are plain code and data. A rating has to be explainable line by line, and a new carrier is a few lines of configuration.
 - Binding takes an `Idempotency-Key`. A retried request returns the same policy instead of creating a second one.
 - The web pages and the JSON API call the same services, so both follow the same rules.

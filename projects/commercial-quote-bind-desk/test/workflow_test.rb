@@ -31,7 +31,7 @@ class WorkflowTest < ActiveSupport::TestCase
   end
 
   test "a model answer is read and checked like any other" do
-    answer = { class_code: "bakery", evidence: %w[bakery bread], guidance_id: "HM-4.1", guidance_quote: Catalog.passage("HM-4.1")["text"] }
+    answer = { class_code: "bakery", guidance_id: "HM-4.1", guidance_quote: Catalog.passage("HM-4.1")["text"] }
     body = { choices: [ { message: { content: "```json\n#{answer.to_json}\n```" } } ] }.to_json
     model = ModelClassifier.new(url: "http://model.test", http: ->(_) { body })
     assert QuoteWorkflow.new(classifier: model).submit(Submission.new(bakery)).insight_record.verified?
