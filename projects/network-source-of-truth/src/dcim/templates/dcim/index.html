@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network source of truth: DCIM and IPAM on Django</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--line:#d8dee6;--mut:#5b6675;--accent:#0b63c5}
+body{font:15px/1.5 system-ui,sans-serif;margin:0;color:#17202c;background:#f5f7fa}
+main{max-width:980px;margin:0 auto;padding:20px}
+h1{margin:.2em 0;font-size:1.6em}h2{font-size:1.15em;margin:0 0 .3em}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0}
+p{margin:.3em 0;color:var(--mut)}
+button{background:var(--accent);color:#fff;border:0;border-radius:6px;padding:7px 12px;margin:6px 6px 6px 0;cursor:pointer;font:inherit}
+button.alt{background:#eef2f7;color:#17202c;border:1px solid var(--line)}
+select,textarea{font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px}
+textarea{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:13px}
+pre{background:#0f1722;color:#d7e3f4;padding:10px;border-radius:6px;overflow:auto;font-size:12px;max-height:260px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+#rack{max-width:460px}#rack td{font-family:ui-monospace,monospace;font-size:12px}#rack td.used{background:#dcebff}
+.ok{color:#146c2e;font-weight:600}.bad{color:#a4161a;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+</style>
+</head>
+<body><main>
+<h1>Network source of truth</h1>
+<p>Racks, devices, cables, prefixes and addresses in Django and PostgreSQL, with a REST API, background jobs on RQ, signed webhooks and a custom-objects plugin.
+Seeded with 4 sites, 280 devices, 1,120 interfaces and over 60,000 addresses. Every panel below calls the live API.</p>
+
+<section><h2>1. Data model and business rules</h2>
+<p>A rack elevation from the database. The same rule that guards the API refuses a clash and accepts free space.</p>
+<label>Rack <select id="racksel"></select></label>
+<button id="clash">Place a server on an occupied unit</button><button id="place">Place a server in free space</button>
+<div id="placeout" role="status"></div>
+<div style="max-height:320px;overflow:auto"><table id="rack"></table></div></section>
+
+<section><h2>2. APIs and integrations</h2>
+<p>Allocate the next free address (a PostgreSQL advisory lock stops two callers getting the same one). The change is logged, then an RQ job signs it and posts it to a receiver that stands in for a downstream system.</p>
+<label>Prefix <select id="prefixsel"></select></label>
+<button id="alloc">Allocate next free IP</button><button id="outage" class="alt">Fail the next delivery, then allocate</button>
+<div id="allocout" role="status"></div>
+<table><thead><tr><th>Delivery</th><th>Event</th><th>Status</th><th>Attempts</th><th>HTTP</th><th>HMAC signature</th></tr></thead><tbody id="deliv"></tbody></table>
+<p><a href="/api/devices/">/api/devices/</a> · <a href="/api/racks/">/api/racks/</a> · <a href="/api/changes/">/api/changes/</a> · <a href="/api/prefixes/">/api/prefixes/</a></p></section>
+
+<section><h2>3. Fast as data grows</h2>
+<p>Measured now, on this server. The first compares a naive ORM loop with select_related and annotate; the second runs EXPLAIN ANALYZE with and without the GiST index.</p>
+<button id="orm">Compare ORM queries</button><button id="idx">Compare query plans</button><button id="report">Run utilisation report in the background</button>
+<div id="perfout" role="status"></div></section>
+
+<section><h2>4. Custom objects plugin</h2>
+<p>Define a new object type. The plugin builds a Django model at runtime, creates its table with the schema editor and serves it over the API.</p>
+<button id="mktype">Create a "circuit" type and add a record</button>
+<div id="pluginout" role="status"></div></section>
+
+<section><h2>5. Release safety: migration check</h2>
+<p>Statements that would block writes on a large table are flagged. CI runs the same check on the shipped index migration.</p>
+<textarea id="sql" rows="3">CREATE INDEX ip_dns ON dcim_ipaddress (dns_name);
+ALTER TABLE dcim_ipaddress ALTER COLUMN dns_name SET NOT NULL;</textarea>
+<button id="mig">Check SQL</button><div id="migout" role="status"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  return {status: r.status, data: await r.json()};
+}
+const say = (id, ok, text) => $(id).innerHTML = `<p class="${ok ? "ok" : "bad"}">${esc(text)}</p>`;
+let devices = [], types = [], racks = [];
+
+async function drawRack() {
+  const id = $("racksel").value;
+  devices = (await api(`/api/devices/?rack=${id}`)).data;
+  let rows = "";
+  for (let u = 42; u >= 1; u--) {
+    const d = devices.find(d => u >= d.position && u < d.position + d.u_size);
+    rows += `<tr><td>U${u}</td><td class="${d ? "used" : ""}">${d ? esc(d.name) + " · " + esc(d.device_type) : ""}</td></tr>`;
+  }
+  $("rack").innerHTML = rows;
+}
+function freeUnit(size) {
+  for (let p = 15; p + size - 1 <= 42; p++)
+    if (!devices.some(d => p < d.position + d.u_size && d.position < p + size)) return p;
+  return 42;
+}
+async function place(position) {
+  const server = types.find(t => t.vendor === "Dell");
+  const r = await api("/api/devices/", {name: "demo-" + Math.random().toString(36).slice(2, 8), rack: +$("racksel").value, device_type: server.id, position});
+  say("placeout", r.status === 201, r.status === 201 ? `Created ${r.data.name} at U${r.data.position}` : `Refused (HTTP ${r.status}): ${r.data.error}`);
+  await drawRack();
+  deliveries();
+}
+async function deliveries() {
+  const rows = (await api("/api/webhook-deliveries/?limit=6")).data.results;
+  $("deliv").innerHTML = rows.map(d => `<tr><td>#${d.id}</td><td>${esc(d.event)}</td><td class="${d.status === "delivered" ? "ok" : "bad"}">${esc(d.status)}</td><td>${d.attempts}</td><td>${d.response_code ?? ""}</td><td><code>${esc(d.signature.slice(0, 23))}${d.signature ? "…" : ""}</code></td></tr>`).join("");
+  return rows;
+}
+async function allocate() {
+  const r = await api(`/api/prefixes/${$("prefixsel").value}/allocate/`, {dns_name: "new-host.example"});
+  say("allocout", r.status === 201, r.status === 201 ? `Allocated ${r.data.address}` : r.data.error);
+  for (let i = 0; i < 40; i++) {
+    const rows = await deliveries();
+    if (rows.length && rows[0].status === "delivered") break;
+    await sleep(500);
+  }
+}
+$("racksel").onchange = drawRack;
+$("clash").onclick = () => place(1);
+$("place").onclick = () => place(freeUnit(2));
+$("alloc").onclick = allocate;
+$("outage").onclick = async () => { await api("/api/receiver/fail-next/", {}); await allocate(); };
+$("orm").onclick = async () => {
+  const d = (await api("/api/performance/orm/")).data;
+  $("perfout").innerHTML = `<table><tr><th>${d.page} devices with site, type and interface count</th><th>SQL queries</th><th>Time (ms)</th></tr>
+  <tr><td>Naive ORM loop</td><td class="bad">${d.naive.queries}</td><td>${d.naive.ms}</td></tr><tr><td>select_related + annotate</td><td class="ok">${d.tuned.queries}</td><td>${d.tuned.ms}</td></tr></table>
+  <p>Same rows returned: ${d.same_result ? "yes" : "no"}</p>`;
+};
+$("idx").onclick = async () => {
+  const d = (await api("/api/performance/index/")).data;
+  const col = (title, x) => `<div><b>${title}: ${x.ms} ms</b><pre>${esc(x.plan.join("\n"))}</pre></div>`;
+  $("perfout").innerHTML = `<p>Addresses inside ${esc(d.prefix)}, out of about ${d.table_rows.toLocaleString()} rows.</p><div class="cols">${col("Without index", d.without_index)}${col("With GiST index", d.with_index)}</div>`;
+};
+$("report").onclick = async () => {
+  let r = await api("/api/reports/", {});
+  if (r.status !== 202) return say("perfout", false, r.data.error);
+  const id = r.data.id;
+  for (let i = 0; i < 120; i++) {
+    r = await api(`/api/reports/${id}/`);
+    if (r.data.status === "done" || r.data.status === "failed") break;
+    say("perfout", true, `Report #${id}: ${r.data.status}, ${r.data.progress}%`);
+    await sleep(500);
+  }
+  if (!r.data.result) return say("perfout", false, `Report #${id}: ${r.data.status}`);
+  $("perfout").innerHTML = `<p class="ok">Report #${id} done on the worker: ${r.data.result.prefixes} prefixes</p><table><tr><th>Site</th><th>Prefix</th><th>Used</th><th>Utilisation</th></tr>${
+    r.data.result.top.map(x => `<tr><td>${esc(x.site)}</td><td>${esc(x.prefix)}</td><td>${x.used} / ${x.size}</td><td>${x.percent}%</td></tr>`).join("")}</table>`;
+};
+$("mktype").onclick = async () => {
+  const made = await api("/api/plugins/customobjects/types/", {name: "circuit", fields: {provider: "text", commit_mbps: "integer", peer: "ip"}});
+  if (made.status !== 201 && made.status !== 409) return say("pluginout", false, made.data.error);
+  const url = "/api/plugins/customobjects/objects/circuit/";
+  const row = await api(url, {provider: "Transit A", commit_mbps: 1000, peer: "192.0.2.1"});
+  const all = (await api(url)).data;
+  const table = (await api("/api/plugins/customobjects/types/")).data.find(t => t.name === "circuit").table;
+  $("pluginout").innerHTML = `<p class="${row.status === 201 ? "ok" : "bad"}">${row.status === 201 ? "Record stored in table " + esc(table) : esc(row.data.error)}</p><pre>${esc(JSON.stringify(all.slice(-4), null, 1))}</pre>`;
+};
+$("mig").onclick = async () => {
+  const d = (await api("/api/migration-check/", {sql: $("sql").value})).data;
+  $("migout").innerHTML = d.findings.length ? d.findings.map(f => `<p class="bad">${esc(f.rule)}: ${esc(f.why)}</p>`).join("") : '<p class="ok">No blocking statements found</p>';
+};
+(async () => {
+  types = (await api("/api/device-types/")).data;
+  racks = (await api("/api/racks/?limit=40")).data.results;
+  $("racksel").innerHTML = racks.map(r => `<option value="${r.id}">${esc(r.site)} ${esc(r.name)}</option>`).join("");
+  $("prefixsel").innerHTML = (await api("/api/prefixes/?limit=40")).data.results.map(p => `<option value="${p.id}">${esc(p.cidr)} (${esc(p.site)})</option>`).join("");
+  await drawRack();
+  await deliveries();
+})();
+</script>
+</body></html>
