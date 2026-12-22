@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GTM capability roadmap: CRM, CPQ, CLM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+main{max-width:1100px;margin:auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e8ebf0;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#677085}
+tr.pick{cursor:pointer}tr.sel{background:#eaf1ff}
+button,select,input,textarea{font:inherit;max-width:100%;padding:6px 10px;border:1px solid #bcc3d0;border-radius:6px;background:#fff}
+button{cursor:pointer}button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+textarea{width:100%;min-height:62px}
+.tag{display:inline-block;font-size:12px;border-radius:4px;padding:1px 6px;background:#eef0f4;white-space:nowrap}
+.sox{background:#fdecc8}.custom{background:#fbdcdc}.q{background:#dbe7ff}.ok{background:#d6f0dc}
+.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stage{border:1px solid #dde1e8;border-radius:6px;padding:8px}
+.muted{color:#677085;font-size:13px}
+#err{color:#b42318;font-weight:600}
+pre{white-space:pre-wrap;background:#f4f5f7;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>GTM capability roadmap: one ranked list for CRM, CPQ and CLM</h1>
+<p>Every go-to-market team wants something from the same systems. Rank the requests, decide what waits, agree how each one is accepted, and release only what passed testing. <span class="muted">Invented data, shared by all visitors.</span></p>
+<div class="row">
+  <label>Delivery capacity, points a quarter <input id="cap" type="number" min="13" max="80" style="width:80px"></label>
+  <button id="setcap" class="go">Re-plan</button>
+  <button id="brief">Show list for IT</button>
+  <button id="reset">Reset sample data</button>
+  <span id="err" role="alert"></span>
+</div>
+<section id="briefbox" hidden><h2>Unified list for Business Technology</h2><pre id="brieftext"></pre></section>
+<section><h2>Lead-to-Cash: where the requests land</h2><div class="stages" id="stages"></div></section>
+<section><h2>Ranked requests</h2><p class="muted" id="used"></p><div id="moved"></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Request</th><th>Team</th><th>System</th><th>Value a year</th><th>Points</th><th>Score</th><th>When</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section id="detail" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let board,sel=null;
+async function call(path,body){
+  $("err").textContent="";
+  const res=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const d=await res.json();
+  if(!res.ok){$("err").textContent=typeof d.detail==="string"?d.detail:"Check the values entered";const e=$("derr");if(e)e.textContent=$("err").textContent;return}
+  board=d;render();
+}
+function render(){
+  $("cap").value=board.capacity;
+  $("used").textContent=Object.entries(board.used).map(([q,p])=>`${q}: ${p} of ${board.capacity} points`).join(" · ")+". SOX work is placed first, then by score. Click a request to work on it.";
+  $("moved").innerHTML=board.moved.length?`<p><b>What that decision moved:</b><br>${board.moved.map(esc).join("<br>")}</p>`:"";
+  $("stages").innerHTML=board.stages.map(s=>`<div class="stage"><b>${s.stage}</b><div class="muted">${s.system}</div>${s.open} open, ${s.deferred} deferred ${s.sox?'<span class="tag sox">SOX</span>':''}</div>`).join("");
+  $("rows").innerHTML=board.rows.map(r=>{const sp=board.specs[r.id];return `<tr class="pick ${r.id===sel?'sel':''}" data-id="${r.id}" tabindex="0"><td>${r.rank}</td><td>${esc(r.title)}<br>${r.sox?'<span class="tag sox">SOX</span> ':''}<span class="tag ${r.standard?'':'custom'}">${r.build}</span> ${sp?`<span class="tag ${sp.released?'ok':''}">${sp.released?'Released':sp.approved?'In UAT':'Drafted'}</span>`:''}</td><td>${r.team}</td><td>${r.system}</td><td>$${r.value}K at ${Math.round(r.confidence*100)}%</td><td>${r.points}</td><td>${r.score}</td><td><span class="tag q">${r.quarter}</span>${r.pinned?' pinned':''}</td></tr>`}).join("");
+  document.querySelectorAll("tr.pick").forEach(tr=>{const open=()=>{sel=tr.dataset.id;render();$("detail").scrollIntoView()};tr.onclick=open;tr.onkeydown=e=>{if(e.key==="Enter")open()}});
+  detail();
+}
+function detail(){
+  const r=board.rows.find(x=>x.id===sel),box=$("detail");
+  box.hidden=!r;if(!r)return;
+  const sp=board.specs[r.id];
+  let h=`<h2>${r.id} ${esc(r.title)}</h2><p class="muted">${r.team} · ${r.system} · ${r.stage} · ${r.build}</p><p id="derr" role="alert" style="color:#b42318;font-weight:600"></p>
+  <div class="row"><b>Override the ranking:</b><select id="pq" aria-label="Quarter">${["Q1","Q2","Q3","Deferred"].map(q=>`<option ${q===r.quarter?'selected':''}>${q}</option>`).join("")}</select><input id="why" placeholder="Reason for the override" size="30"><button id="pin">Pin to quarter</button>${r.pinned?'<button id="unpin">Remove pin</button>':''}</div>
+  <h2 style="margin-top:14px">Requirements and acceptance</h2><button id="draft" class="go">Draft requirements with AI</button>`;
+  if(sp){
+    h+=`<p><b>${esc(sp.story)}</b><br><span class="muted">Written by: ${esc(sp.source)}. ${esc(sp.note)}</span></p>`;
+    if(!sp.approved)h+=sp.criteria.map((c,i)=>`<textarea class="crit" aria-label="Criterion ${i+1}">${esc(c)}</textarea>`).join("")+`<button id="approve" class="go">Approve criteria for build</button>`;
+    else{
+      h+=sp.criteria.map((c,i)=>`<p>${esc(c)}<br><select class="res" aria-label="Result ${i+1}">${[["","Not tested"],["pass","Pass"],["fail","Fail"]].map(([v,t])=>`<option value="${v}" ${sp.results[i]===v?'selected':''}>${t}</option>`).join("")}</select></p>`).join("");
+      h+=`<div class="row"><label>UAT tester's team <select id="tester"><option value="">Choose</option>${["Sales","Finance","Marketing","Customer Experience","Legal","RevOps"].map(t=>`<option ${sp.tester===t?'selected':''}>${t}</option>`).join("")}</select></label><label><input type="checkbox" id="trained" ${sp.trained?'checked':''}> Training and release note done</label><button id="save">Save UAT results</button><button id="release" class="go">Release</button></div>`;
+      h+=sp.released?'<p><span class="tag ok">Released</span></p>':sp.blockers.length?`<p><b>Release is blocked:</b><br>${sp.blockers.map(esc).join("<br>")}</p>`:'<p><span class="tag ok">Ready to release</span></p>';
+    }
+  }
+  box.innerHTML=h;
+  const base=`/api/requests/${r.id}/`;
+  $("pin").onclick=()=>call(base+"pin",{quarter:$("pq").value,reason:$("why").value});
+  if($("unpin"))$("unpin").onclick=()=>call(base+"pin",{quarter:""});
+  $("draft").onclick=()=>{$("draft").disabled=true;$("draft").textContent="Drafting...";call(base+"draft",{})};
+  if($("approve"))$("approve").onclick=()=>call(base+"approve",{criteria:[...document.querySelectorAll(".crit")].map(t=>t.value)});
+  if($("save"))$("save").onclick=()=>call(base+"uat",{tester:$("tester").value,trained:$("trained").checked,results:[...document.querySelectorAll(".res")].map(s=>s.value)});
+  if($("release"))$("release").onclick=()=>call(base+"release",{});
+}
+$("setcap").onclick=()=>call("/api/capacity",{points:Number($("cap").value)});
+$("reset").onclick=()=>{sel=null;$("briefbox").hidden=true;call("/api/reset",{})};
+$("brief").onclick=async()=>{$("brieftext").textContent=await(await fetch("/api/brief")).text();$("briefbox").hidden=false};
+call("/api/board");
+</script>
+</body>
+</html>
