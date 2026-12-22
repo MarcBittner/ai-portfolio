@@ -5,13 +5,14 @@
 :root{--ink:#1b2430;--mut:#5d6b7a;--line:#d9e0e7;--bg:#f5f7fa;--ok:#1a7f4b;--bad:#b3261e;--warn:#9a6700;--acc:#1f5fbf}
 *{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:21px}header p{margin:0;color:var(--mut);max-width:900px}
-nav{display:flex;gap:6px;padding:10px 24px 0;background:#fff;border-bottom:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 24px 0;background:#fff;border-bottom:1px solid var(--line)}
 nav button{border:0;background:none;padding:10px 14px;font:inherit;cursor:pointer;border-bottom:3px solid transparent;color:var(--mut)}
 nav button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
 main{padding:20px 24px;max-width:1150px}section{display:none}section.on{display:block}
 .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
 .row{display:flex;gap:14px;flex-wrap:wrap}.row>.card{flex:1;min-width:230px}
 .big{font-size:28px;font-weight:650}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mut)}
 tr.pick{cursor:pointer}tr.pick:hover{background:#eef3fb}tr.sel{background:#e3edfb}
 button.act{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
@@ -32,19 +33,19 @@ pre{white-space:pre-wrap;background:#f0f3f7;padding:8px;border-radius:6px;margin
 <div class="card"><h3 style="margin-top:0">Why members are handed to a person</h3><div id="reasons"></div></div>
 <div class="card"><h3 style="margin-top:0">Which journey should the agent take on next</h3>
 <p class="mut">Ranked by monthly value of the handoffs a fix could remove. Journeys that policy always sends to a person (money movement, case closure, bankruptcy) are listed with no containment target.</p>
-<table id="jt"></table></div>
+<div class="tw"><table id="jt"></table></div></div>
 <div class="card" id="cases" style="display:none"></div>
 </section>
 <section id="gate">
 <div class="try"><b>Try this</b>Run <i>Approve fee reversals up to $25</i> (blocked: money moves without a person), then <i>Never hand off when the member asks for a person</i> (containment rises, satisfaction falls, blocked). Then release <i>New tool: change payment due date</i>, and release <i>Ask for the dispute reason</i> again with the regression switch on to watch it roll back.</div>
 <div class="card"><span class="mut">Live agent version:</span> <b id="live"></b></div>
-<div class="row"><div class="card" style="flex:1"><table id="ct"></table></div><div class="card" style="flex:2" id="gres"><span class="mut">Pick a change to replay it against 600 logged conversations.</span></div></div>
-<div class="card"><h3 style="margin-top:0">Release log</h3><table id="log"></table></div>
+<div class="row"><div class="card" style="flex:1"><div class="tw"><table id="ct"></table></div></div><div class="card" style="flex:2" id="gres"><span class="mut">Pick a change to replay it against 600 logged conversations.</span></div></div>
+<div class="card"><h3 style="margin-top:0">Release log</h3><div class="tw"><table id="log"></table></div></div>
 </section>
 <section id="auto">
 <div class="try"><b>Try this</b>Read the process table (delete, fix, automate or send to engineering, each valued). Then run <i>CD-201</i> and <i>BD-101</i>: the workflow prepares the case and stops at a person. Press Approve and see the audit line.</div>
-<div class="card"><table id="pt"></table></div>
-<div class="row"><div class="card" style="flex:1"><h3 style="margin-top:0">Cases</h3><table id="wc"></table></div><div class="card" style="flex:2" id="wres"><span class="mut">Run a case.</span></div></div>
+<div class="card"><div class="tw"><table id="pt"></table></div></div>
+<div class="row"><div class="card" style="flex:1"><h3 style="margin-top:0">Cases</h3><div class="tw"><table id="wc"></table></div></div><div class="card" style="flex:2" id="wres"><span class="mut">Run a case.</span></div></div>
 <div class="card"><h3 style="margin-top:0">Before and after, and controls</h3><div id="ba"></div></div>
 </section>
 </main>
@@ -79,14 +80,14 @@ async function pickChange(id){
  cur=id;document.querySelectorAll("#ct tr").forEach(t=>t.classList.toggle("sel",t.dataset.c==id));
  const r=await get("/api/changes/"+id),v=r.verdict;
  $("#gres").innerHTML=`<h3 style="margin-top:0">${r.change.title} <span class="tag ${v=="release"?"ok":v=="blocked"?"bad":"warn"}">${v}</span></h3><p>${r.reason}</p>
- <table><tr><th>Check</th><th></th><th>Detail</th></tr>${r.checks.map(c=>`<tr><td>${c.name}</td><td class="${c.ok?"ok":"bad"}">${c.ok?"pass":"fail"}</td><td class="mut">${c.detail}</td></tr>`).join("")}</table>
+ <div class="tw"><table><tr><th>Check</th><th></th><th>Detail</th></tr>${r.checks.map(c=>`<tr><td>${c.name}</td><td class="${c.ok?"ok":"bad"}">${c.ok?"pass":"fail"}</td><td class="mut">${c.detail}</td></tr>`).join("")}</table></div>
  <p class="mut">Person minutes on the replay: ${r.handler_minutes.before} → ${r.handler_minutes.after}. ${r.caveat}</p>
  ${v=="release"?`<label><input type="checkbox" id="reg"> inject a regression at 25% of traffic</label><br><button class="act" id="rel">Release in stages (5% → 25% → 100%)</button>`:"<p><b>This change cannot be released.</b></p>"}<div id="rres"></div>`;
  if(v=="release")$("#rel").onclick=()=>release(id);
 }
 async function release(id){
  const {d}=await post("/api/changes/"+id+"/release",{inject_regression:$("#reg").checked});
- $("#rres").innerHTML=`<table><tr><th>Traffic</th><th>Containment</th><th>Satisfaction</th><th>Rollback rules</th></tr>${d.stages.map(s=>`<tr><td>${s.traffic_pct}% ${s.name}</td><td>${pct(s.containment)}</td><td>${s.csat}</td><td>${s.tripped.length?`<span class="bad">${s.tripped.join("; ")}</span>`:'<span class="ok">holding</span>'}</td></tr>`).join("")}</table>
+ $("#rres").innerHTML=`<div class="tw"><table><tr><th>Traffic</th><th>Containment</th><th>Satisfaction</th><th>Rollback rules</th></tr>${d.stages.map(s=>`<tr><td>${s.traffic_pct}% ${s.name}</td><td>${pct(s.containment)}</td><td>${s.csat}</td><td>${s.tripped.length?`<span class="bad">${s.tripped.join("; ")}</span>`:'<span class="ok">holding</span>'}</td></tr>`).join("")}</table></div>
  <p><b class="${d.rolled_back?"bad":"ok"}">${d.rolled_back?`Rolled back at ${d.rolled_back.at_pct}%: members are back on ${d.rolled_back.restored}.`:`Released as ${d.version}.`}</b></p>`;
  $("#live").textContent=d.live;renderLog(d.log);
 }
@@ -95,7 +96,7 @@ async function auto(){
  $("#pt").innerHTML="<tr><th>Process</th><th>Owner</th><th>Cases / month</th><th>Minutes each</th><th>Error rate</th><th>Decision</th><th>Build with</th><th>Person stays at</th><th>Value / year</th></tr>"+w.processes.map(p=>`<tr><td><b>${p.name}</b><div class="mut">${p.note}</div></td><td>${p.owner}</td><td>${p.volume}</td><td>${p.minutes}</td><td>${pct(p.error)}</td><td><span class="tag ${p.decision=="automate"?"ok":"warn"}">${p.decision}</span></td><td>${p.build}</td><td>${p.people.join(", ")||"-"}</td><td>${usd(p.annual_value)}</td></tr>`).join("");
  $("#wc").innerHTML=w.cases.map(c=>`<tr class="pick" data-c="${c.id}"><td><b>${c.id}</b><div class="mut">${c.text}</div></td></tr>`).join("");
  document.querySelectorAll("#wc tr.pick").forEach(tr=>tr.onclick=()=>runCase(tr.dataset.c));
- $("#ba").innerHTML=`<table><tr><th>Process</th><th>Minutes</th><th>Errors</th><th>Saved / year</th></tr>${w.results.rows.map(r=>`<tr><td>${r.process}</td><td>${r.before.minutes} → ${r.after.minutes}</td><td>${pct(r.before.error)} → ${pct(r.after.error)}</td><td>${usd(r.annual_saved)}</td></tr>`).join("")}</table><p class="mut">${w.results.rows[0].basis}</p><ul>${w.results.controls.map(c=>`<li>${c}</li>`).join("")}</ul>`;
+ $("#ba").innerHTML=`<div class="tw"><table><tr><th>Process</th><th>Minutes</th><th>Errors</th><th>Saved / year</th></tr>${w.results.rows.map(r=>`<tr><td>${r.process}</td><td>${r.before.minutes} → ${r.after.minutes}</td><td>${pct(r.before.error)} → ${pct(r.after.error)}</td><td>${usd(r.annual_saved)}</td></tr>`).join("")}</table></div><p class="mut">${w.results.rows[0].basis}</p><ul>${w.results.controls.map(c=>`<li>${c}</li>`).join("")}</ul>`;
 }
 async function runCase(id){
  document.querySelectorAll("#wc tr").forEach(t=>t.classList.toggle("sel",t.dataset.c==id));
@@ -103,7 +104,7 @@ async function runCase(id){
  $("#wres").innerHTML=`<h3 style="margin-top:0">${d.case}: ${d.category.replace(/_/g," ")}</h3>${d.steps.map(s=>`<div class="step"><div class="w ${s.who=="person"?"who-person":""}">${s.who}</div><div><b>${s.step}</b><div class="mut">${s.result}</div></div></div>`).join("")}
  <p><b>Handoff note</b> <span class="mut">(${d.packet_source})</span></p><pre>${d.packet}</pre>
  <button class="act" id="ap">Approve as a person</button><button class="act alt" id="rw">Return for rework</button><div id="aud"></div>`;
- const f=async ok=>{const r=await post("/api/cases/"+id+"/decide",{approve:ok});$("#aud").innerHTML=`<table><tr><th>Case</th><th>Proposal</th><th>State</th></tr>${r.d.audit.map(a=>`<tr><td>${a.case}</td><td>${a.proposal}</td><td>${a.state}</td></tr>`).join("")}</table><p class="mut">${r.d.audit[0].control}</p>`};
+ const f=async ok=>{const r=await post("/api/cases/"+id+"/decide",{approve:ok});$("#aud").innerHTML=`<div class="tw"><table><tr><th>Case</th><th>Proposal</th><th>State</th></tr>${r.d.audit.map(a=>`<tr><td>${a.case}</td><td>${a.proposal}</td><td>${a.state}</td></tr>`).join("")}</table></div><p class="mut">${r.d.audit[0].control}</p>`};
  $("#ap").onclick=()=>f(true);$("#rw").onclick=()=>f(false);
 }
 agent();gate();auto();
