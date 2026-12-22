@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCORM module builder: storyboard to tested eLearning package</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Storyboard to SCORM module</h1>
+  <p>Write a microlearning storyboard, check it for Section 508 accessibility, take the course in a test LMS, then download the SCORM package.</p>
+  <ol>
+    <li>Press <b>Build module</b>, then click through the course on the right and answer the questions.</li>
+    <li>Watch <b>What the LMS received</b> fill with status and score.</li>
+    <li>Press <b>Break accessibility</b>: the checks name the slide, and the download is blocked.</li>
+  </ol>
+</header>
+<main>
+  <section aria-labelledby="h-board">
+    <h2 id="h-board">1. Storyboard</h2>
+    <label for="board">Slides, narration, graphics and questions</label>
+    <textarea id="board" spellcheck="false" rows="22"></textarea>
+    <p class="row">
+      <button id="build" type="button">Build module</button>
+      <button id="break" type="button">Break accessibility</button>
+      <button id="reset" type="button">Reset storyboard</button>
+    </p>
+    <h2>2. Section 508 checks</h2>
+    <p id="summary" role="status">Not built yet.</p>
+    <ul id="checks"></ul>
+    <p class="note">These automated checks cover part of Section 508 (WCAG 2.0 AA). Screen reader and keyboard testing by a person is still needed.</p>
+  </section>
+  <section aria-labelledby="h-lms">
+    <h2 id="h-lms">3. Test LMS</h2>
+    <iframe id="course" title="Course preview"></iframe>
+    <h3>What the LMS received</h3>
+    <dl id="record"></dl>
+    <details><summary>SCORM calls</summary><ol id="calls" reversed></ol></details>
+    <h2>4. Package</h2>
+    <p><button id="download" type="button" disabled>Download SCORM zip</button></p>
+    <ul id="files"></ul>
+    <details><summary>imsmanifest.xml</summary><pre id="manifest"></pre></details>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

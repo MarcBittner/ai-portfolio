@@ -1,0 +1,37 @@
+# Keeping your organic system plan current
+standard: 1.2
+pass: 80
+text: #14261c
+background: #ffffff
+accent: #1d6b43
+
+## Slide: Why the plan matters
+- Your organic system plan describes how you actually operate.
+- An inspector compares the plan with what happens on the farm.
+narration: Your organic system plan is a description of how you really work. At inspection, the plan is compared with what happens in your fields and records.
+image: field | Rows of crops with a buffer strip separating them from a neighbouring field
+
+## Slide: Records to keep
+- Keep input labels and receipts together.
+- Log each harvest with its field and date.
+- Keep records for at least five years.
+narration: Good records let anyone trace a product back to its field. Keep input receipts, harvest logs and sales records, and hold them for at least five years.
+image: records | A binder with tabs for inputs, harvests and sales
+
+## Slide: When something changes
+- Report a new input or field before you use it.
+- Wait for your certifier to answer.
+narration: Plans change. Before you add a new input or a new field, tell your certifier and wait for the answer.
+image: inspection | A checklist with two items ticked and one waiting for review
+
+## Question: You want to try a new fertilizer. What do you do first?
+- Apply it and note it at the next inspection
+* Send it to your certifier and wait for approval
+- Ask a neighbouring grower
+feedback: A change to the plan is reviewed before you act on it.
+
+## Question: How long are organic records kept, at a minimum?
+- One year
+- Three years
+* Five years
+feedback: Keep records for at least five years.
