@@ -1,0 +1,27 @@
+{
+  "series": "Paper Lantern Courier",
+  "chapter": 12,
+  "title": "The Last Delivery Before Rain",
+  "pages": [
+    { "id": "p1", "panels": [
+      { "scene": "town", "alt": "Rooftops of a hill town under heavy clouds.", "en": "Rain by sundown. One parcel left.", "es": "Lluvia al atardecer. Queda un paquete." },
+      { "scene": "courier", "alt": "Mio, a young courier, ties a lantern to her bag.", "en": "Then we run.", "es": "Entonces, a correr." }
+    ] },
+    { "id": "p2", "panels": [
+      { "scene": "stairs", "alt": "A long stone stairway climbing between houses.", "en": "Four hundred steps. Again.", "es": "Cuatrocientos escalones. Otra vez." },
+      { "scene": "cat", "alt": "A round black cat blocks the stairway.", "en": "The cat wants a toll.", "es": "El gato quiere peaje." }
+    ] },
+    { "id": "p3", "panels": [
+      { "scene": "courier", "alt": "Mio offers the cat half a rice cake.", "en": "Half. That is my final offer.", "es": "La mitad. Es mi última oferta." },
+      { "scene": "cat", "alt": "The cat takes the whole rice cake.", "en": "...It took all of it.", "es": "...Se lo llevó todo." }
+    ] },
+    { "id": "p4", "panels": [
+      { "scene": "door", "alt": "A blue wooden door at the top of the hill.", "en": "Delivery for the lighthouse keeper!", "es": "¡Entrega para el farero!" },
+      { "scene": "town", "alt": "The first raindrops fall across the town.", "en": "He moved out years ago.", "es": "Se mudó hace años." }
+    ] },
+    { "id": "p5", "panels": [
+      { "scene": "lantern", "alt": "The paper lantern flickers and turns blue.", "en": "Then why is the lantern answering?", "es": "Entonces, ¿por qué responde el farol?" },
+      { "scene": "door", "alt": "The blue door swings open onto darkness.", "en": "Come in, courier.", "es": "Pasa, mensajera." }
+    ] }
+  ]
+}
