@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Data Integration Desk</title>
+<style>
+  :root { --ink:#17222e; --muted:#5b6b7c; --line:#dde3ea; --ok:#13703f; --bad:#a32b1d; --blue:#1d4f91; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:#f4f6f8; }
+  header { background:#102a48; color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:20px; } header p { margin:4px 0 0; color:#cbd8e8; max-width:70em; }
+  main { max-width:1100px; margin:0 auto; padding:12px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:12px; min-width:0; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap:12px; }
+  .cols section { margin:0; }
+  .cols { margin-bottom:12px; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer; }
+  button.primary { background:var(--blue); color:#fff; }
+  button:disabled { opacity:.45; cursor:default; }
+  select { font:inherit; max-width:100%; padding:3px; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .muted { color:var(--muted); }
+  tr.picked { background:#eaf1fb; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f4f6f8; padding:10px; border-radius:6px; }
+  #error { color:var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Campus Data Integration Desk</h1>
+  <p>Which campus integrations will make go-live, what is blocking the rest, and who has room to help. Each load maps the campus's student system files, validates every row and reconciles the totals. All data is invented.</p>
+</header>
+<main>
+  <p id="error" role="alert"></p>
+  <div class="cols">
+    <section>
+      <div class="row" style="justify-content:space-between"><h2>Implementations</h2><button id="reset">Reset sample data</button></div>
+      <div class="scroll"><table><thead><tr><th>Campus</th><th>Go-live</th><th>Engineer</th><th>Status</th></tr></thead><tbody id="campuses"></tbody></table></div>
+    </section>
+    <section>
+      <h2>Team capacity, next two weeks</h2>
+      <div class="scroll"><table><thead><tr><th>Engineer</th><th>Hours due</th><th>Hours available</th><th>Campuses</th></tr></thead><tbody id="team"></tbody></table></div>
+    </section>
+  </div>
+  <div id="campus"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const mark = (s) => `<span class="${s === "Blocked" ? "bad" : s === "Not loaded" ? "muted" : "ok"}">${esc(s)}</span>`;
+let current = "northfield";
+
+async function call(path, method = "GET", body) {
+  const res = await fetch(path, { method, headers: body ? { "Content-Type": "application/json" } : {}, body: body && JSON.stringify(body) });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || `Request failed (${res.status})`);
+  return res.headers.get("content-type").includes("json") ? res.json() : res.text();
+}
+
+async function run(work) {
+  $("error").textContent = "";
+  try { await work(); } catch (e) { $("error").textContent = e.message; }
+}
+
+async function portfolio() {
+  const p = await call("/api/portfolio");
+  $("campuses").innerHTML = p.campuses.map((c) => `<tr class="${c.key === current ? "picked" : ""}">
+    <td><button data-open="${c.key}">${esc(c.name)}</button><br><span class="muted">${esc(c.module)} · ${esc(c.sis)}</span></td>
+    <td>${c.days_left} days</td><td>${esc(c.engineer)}</td><td>${mark(c.status)}</td></tr>`).join("");
+  $("team").innerHTML = p.team.map((t) => `<tr><td>${esc(t.name)}</td>
+    <td class="${t.due > t.available ? "bad" : ""}">${t.due}${t.due > t.available ? " (over)" : ""}</td>
+    <td>${t.available}</td><td>${t.campuses}</td></tr>`).join("");
+}
+
+function options(choices, picked, empty) {
+  return `<option value="">${empty}</option>` + choices.map((c) => `<option ${c === picked ? "selected" : ""}>${esc(c)}</option>`).join("");
+}
+
+function show(d) {
+  const r = d.result;
+  const checks = r ? r.checks.map((x) => `<tr><td class="${x.ok ? "ok" : "bad"}">${x.ok ? "Pass" : "Fail"}</td><td>${esc(x.check)}</td><td>${esc(x.detail)}</td></tr>`).join("")
+    : `<tr><td colspan="3" class="muted">No current load. Press Run load.</td></tr>`;
+  $("campus").innerHTML = `
+  <section>
+    <h2>${esc(d.name)} ${mark(d.status)}</h2>
+    <div class="row">
+      <button class="primary" id="load">Run load</button>
+      <button id="golive" ${d.status === "Ready for go-live" ? "" : "disabled"}>Approve go-live</button>
+      <button id="note">Status note</button>
+      <label>Engineer <select id="engineer">${d.engineers.map((n) => `<option ${n === d.engineer ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
+      <span class="muted">${d.hours_left} hours of work left</span>
+      ${d.reject_total ? `<a href="/api/campuses/${d.key}/rejects.csv">Download rejected rows (${d.reject_total})</a>` : ""}
+    </div>
+    <pre id="notetext" hidden></pre>
+    <div class="scroll"><table id="checks"><thead><tr><th>Result</th><th>Go-live check</th><th>Detail</th></tr></thead><tbody>${checks}</tbody></table></div>
+  </section>
+  <div class="cols">
+    <section><h2>Field mapping</h2><div class="scroll"><table><thead><tr><th>Platform field</th><th>Campus column</th></tr></thead><tbody>
+      ${d.fields.map((f) => `<tr><td>${esc(f.field)}</td><td><select aria-label="${esc(f.field)}" data-field="${esc(f.field)}">${options(d.columns, f.source_column, "not mapped")}</select></td></tr>`).join("")}
+    </tbody></table></div></section>
+    <section><h2>Term codes</h2><div class="scroll"><table><thead><tr><th>Campus code</th><th>Rows</th><th>Platform term</th></tr></thead><tbody>
+      ${d.terms.map((t) => `<tr><td>${esc(t.source_code)}</td><td>${t.rows}</td><td><select aria-label="term ${esc(t.source_code)}" data-term="${esc(t.source_code)}">${options(d.term_choices, t.term, "no crosswalk")}</select></td></tr>`).join("")}
+    </tbody></table></div></section>
+  </div>
+  <section><h2>Rejected rows by reason</h2>
+    ${d.reasons.length ? `<div class="scroll"><table><thead><tr><th>Reason</th><th>Rows</th></tr></thead><tbody>${d.reasons.map(([k, n]) => `<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">None.</p>`}
+  </section>`;
+  $("load").onclick = () => run(async () => { $("load").disabled = true; show(await call(`/api/campuses/${d.key}/load`, "POST")); await portfolio(); });
+  $("golive").onclick = () => run(async () => { show(await call(`/api/campuses/${d.key}/go-live`, "POST")); await portfolio(); });
+  $("note").onclick = () => run(async () => { $("notetext").textContent = await call(`/api/campuses/${d.key}/status-note`); $("notetext").hidden = false; });
+  $("engineer").onchange = () => run(async () => {
+    show(await call(`/api/campuses/${d.key}/engineer`, "PUT", { engineer: $("engineer").value })); await portfolio(); });
+  document.querySelectorAll("[data-field]").forEach((s) => s.onchange = () => run(async () => {
+    show(await call(`/api/campuses/${d.key}/field-map`, "PUT", { field: s.dataset.field, source_column: s.value })); await portfolio(); }));
+  document.querySelectorAll("[data-term]").forEach((s) => s.onchange = () => run(async () => {
+    show(await call(`/api/campuses/${d.key}/term-map`, "PUT", { source_code: s.dataset.term, term: s.value })); await portfolio(); }));
+}
+
+async function open_(key) { current = key; show(await call(`/api/campuses/${key}`)); await portfolio(); }
+$("campuses").onclick = (e) => { const key = e.target.dataset.open; if (key) run(() => open_(key)); };
+$("reset").onclick = () => run(async () => { await call("/api/reset", "POST"); await open_("northfield"); });
+run(() => open_(current));
+</script>
+</body>
+</html>
