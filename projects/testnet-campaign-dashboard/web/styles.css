@@ -1,0 +1,35 @@
+:root { color-scheme: light; --ink: #16181d; --mute: #5b6170; --line: #e3e5ea; --brand: #c2371c; --ok: #1c7a4a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: #f5f6f8; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3 { font-size: 13px; color: var(--mute); margin: 14px 0 6px; }
+header p { margin: 0 0 14px; color: var(--mute); }
+.card, .status { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.status { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; border-left: 6px solid var(--ok); }
+.status.bad { border-left-color: var(--brand); background: #fdeeea; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.columns .card { margin-bottom: 14px; min-width: 0; }
+.steps { list-style: none; padding: 0; margin: 0; }
+.steps li { border-top: 1px solid var(--line); padding: 10px 0; }
+.steps .title { display: block; font-weight: 600; margin-bottom: 6px; }
+.steps li.done .title { color: var(--ok); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { font: inherit; background: var(--ink); color: #fff; border: 0; border-radius: 7px; padding: 8px 12px; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+.score b { font-size: 30px; }
+.score { margin: 0 0 6px; }
+.note { color: var(--ok); }
+.note.error { color: var(--brand); }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 4px 6px; text-align: left; font-weight: 400; border-top: 1px solid var(--line); }
+.funnel th { width: 40%; }
+.funnel td:nth-child(2) { width: 50%; }
+.bar { height: 12px; background: var(--brand); border-radius: 3px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.mine { background: #fff4d6; }
+.volume { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 12px 0 0; }
+.volume dt { font-size: 12px; color: var(--mute); }
+.volume dd { margin: 0; font-weight: 600; }
+.alerts { color: var(--mute); font-size: 13px; padding-left: 18px; }
