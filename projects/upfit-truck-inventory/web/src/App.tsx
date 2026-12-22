@@ -62,9 +62,9 @@ function Find({ catalog, guard, reload }: Props) {
   const reserve = (m: Match, buyers: string[]) => guard(async () => {
     const replies = await Promise.all(buyers.map((buyer) =>
       call<{ detail: string }>(`/api/v1/trucks/${m.stock}/reservations`, { buyer, expectedVersion: m.version })));
-    setNotes(replies.map((r, i) => ({ ok: r.status === 201, text: `${buyers[i]}: ${r.status} ${r.data.detail}` })));
     await reload();
     await search();
+    setNotes(replies.map((r, i) => ({ ok: r.status === 201, text: `${buyers[i]}: ${r.status} ${r.data.detail}` })));
   });
 
   const listing = (m: Match) => guard(async () => {
@@ -208,13 +208,12 @@ const PROPOSALS = [
 ];
 
 function Changes({ guard }: { guard: Props["guard"] }) {
-  const [picked, setPicked] = useState("");
-  const [review, setReview] = useState<Review>();
+  const [review, setReview] = useState<Review & { title: string }>();
   const yes = (fits: boolean) => (fits ? "Fits" : "Does not fit");
 
   const run = ({ title, ...rules }: (typeof PROPOSALS)[number]) => guard(async () => {
-    setPicked(title);
-    setReview((await call<Review>("/api/v1/rule-reviews", rules)).data);
+    setReview(undefined);
+    setReview({ ...(await call<Review>("/api/v1/rule-reviews", rules)).data, title });
   });
 
   return (
@@ -225,7 +224,7 @@ function Changes({ guard }: { guard: Props["guard"] }) {
       </div>
       {review && (
         <>
-          <h2>{picked}: <span className={review.verdict === "Passes" ? "pill good" : "pill bad"}>{review.verdict === "Passes" ? "Passes, ready for human review" : "Blocked"}</span></h2>
+          <h2>{review.title}: <span className={review.verdict === "Passes" ? "pill good" : "pill bad"}>{review.verdict === "Passes" ? "Passes, ready for human review" : "Blocked"}</span></h2>
           <div className="scroll">
             <table>
               <thead><tr><th>Signed-off case</th><th>Expected</th><th>With the change</th><th>Check</th></tr></thead>
