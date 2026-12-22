@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill deadline SLO desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+main{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+h1{font-size:21px;margin:0}h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0}
+section,.card{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:12px;margin-top:12px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cards .card{margin:0}
+.big{font-size:24px;font-weight:700}
+.muted{color:#5b6875}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;font-weight:600;background:#e3f4e8;color:#17663a}
+.tag.page,.tag.bad{background:#fde4e2;color:#a1231a}.tag.ticket{background:#fdf0d5;color:#80560a}
+#risk{border-left:5px solid #c4362c}#risk.clear{border-left-color:#2e8b57}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #edf0f3;white-space:nowrap}
+tr.hot td{background:#fff3f2}
+button,select,input{font:inherit;max-width:100%;padding:6px 10px;border:1px solid #b9c3cd;border-radius:6px;background:#fff}
+button{cursor:pointer}button.go{background:#1456a0;border-color:#1456a0;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
+label{display:flex;flex-direction:column;font-size:12px;color:#5b6875;flex:1 1 180px;min-width:0}
+#msg{color:#a1231a;font-weight:600;min-height:20px}
+a{color:#1456a0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Bill deadline SLO desk</h1>
+  <p class="muted">Which reliability problem will make a utility bill late? Invented data. Time now: <span id="now"></span></p></div>
+  <button id="reset">Reset sample data</button>
+</header>
+<section id="risk"></section>
+<div id="msg" role="alert"></div>
+<section><h2>Open incident</h2><div id="incident"></div></section>
+<section><h2>Service levels by pipeline stage (30 days)</h2><div class="cards" id="stages"></div>
+<p class="muted">Burn 1x uses the budget exactly over 30 days. Page above 14.4x (1h) or 6x (6h).
+<a href="/rules.yaml">Alert rules as Prometheus YAML</a> · <a href="/metrics">Metrics</a></p></section>
+<section><h2>Bills waiting, by due date</h2><div class="scroll"><table>
+<thead><tr><th>Bill</th><th>Site</th><th>Utility</th><th>Amount</th><th>Due in</th><th>State</th></tr></thead>
+<tbody id="bills"></tbody></table></div></section>
+<section><h2>On-call load this week</h2><div class="scroll"><table>
+<thead><tr><th>Engineer</th><th>Pages</th><th>Night pages</th><th>Tonight</th></tr></thead>
+<tbody id="team"></tbody></table></div></section>
+<section><h2>Incident record</h2><p id="means"></p><div class="scroll"><table>
+<thead><tr><th>Incident</th><th>What happened</th><th>Follow-up action</th><th>Owner</th><th>Due</th></tr></thead>
+<tbody id="history"></tbody></table></div><div id="log" class="muted"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+const pct = n => (n * 100).toFixed(0) + "%";
+let state;
+
+async function call(path, body) {
+  $("msg").textContent = "";
+  const r = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) { $("msg").textContent = data.detail || "Request failed."; return; }
+  state = data; render();
+}
+
+const options = names => names.map(n => `<option>${esc(n)}</option>`).join("");
+
+function renderIncident() {
+  const inc = state.incidents.find(i => !i.resolved);
+  const names = state.team.map(t => t.name);
+  if (!inc) { $("incident").innerHTML = "<p>No open incident.</p>"; return; }
+  let step;
+  if (!inc.commander) {
+    step = `<div class="row"><label>Incident commander<select id="who">${options(state.team.filter(t => !t.overloaded).map(t => t.name))}</select></label>
+      <button class="go" data-act="command">Take command</button></div>`;
+  } else if (!inc.mitigated) {
+    step = `<div class="row"><button class="go" data-act="runbook">${esc(inc.runbook)}</button></div>`;
+  } else {
+    step = `<p>Bills released. Close with a blameless postmortem.</p><div class="row">
+      <label>Root cause<input id="cause"></label><label>Follow-up action<input id="action"></label>
+      <label>Owner<select id="owner"><option value="">Choose</option>${options(names)}</select></label>
+      <label>Due date<input id="due" type="date" value="2030-03-26"></label>
+      <button class="go" data-act="resolve">Resolve incident</button></div>`;
+  }
+  $("incident").innerHTML = `<p><strong>${esc(inc.id)}</strong> ${esc(inc.title)}
+    <span class="tag ${inc.mitigated ? "" : "bad"}">${inc.mitigated ? "mitigated" : "bills stuck"}</span></p>
+    <p class="muted">Opened ${esc(inc.opened.slice(11))}. Commander: ${esc(inc.commander || "nobody yet")}.</p>${step}`;
+  $("incident").dataset.id = inc.id;
+}
+
+function render() {
+  $("now").textContent = state.now.replace("T", " ");
+  const r = state.risk;
+  $("risk").className = r.bills ? "" : "clear";
+  $("risk").innerHTML = r.bills
+    ? `<div class="big">${r.bills} bills due within 48 hours are stuck</div>
+       <p>${money(r.amount)} unpaid · ${money(r.late_fees)} in late fees · ${r.shutoffs} sites could be shut off</p>`
+    : `<div class="big">No bill due within 48 hours is stuck</div>`;
+  renderIncident();
+  $("stages").innerHTML = state.stages.map(s => `<div class="card">
+    <h2>${esc(s.name)} <span class="tag ${s.alert}">${s.alert === "ok" ? "no alert" : s.alert}</span></h2>
+    <p class="muted">${esc(s.sli)}. Target ${s.target * 100}%.</p>
+    <div class="big">${pct(s.budget_left)}</div><p>error budget left</p>
+    <p class="muted">Actual ${(s.availability * 100).toFixed(2)}% · burn ${s.burn_1h.toFixed(1)}x (1h), ${s.burn_6h.toFixed(1)}x (6h)</p>
+    <p>${s.stuck} bills stuck</p></div>`).join("");
+  $("bills").innerHTML = state.bills.map(b => `<tr class="${b.at_risk ? "hot" : ""}">
+    <td>${esc(b.id)}</td><td>${esc(b.site)}${b.shutoff_risk ? ' <span class="tag bad">shutoff notice</span>' : ""}</td>
+    <td>${esc(b.utility)}</td><td>${money(b.amount)}</td><td>${b.hours_left} h</td>
+    <td>${b.stuck ? "stuck at " + esc(b.stage) : "paid, in audit"}</td></tr>`).join("");
+  $("team").innerHTML = state.team.map(t => `<tr class="${t.overloaded ? "hot" : ""}">
+    <td>${esc(t.name)}${t.overloaded ? ' <span class="tag bad">overloaded</span>' : ""}</td><td>${t.pages}</td><td>${t.night}</td>
+    <td>${t.tonight ? "<strong>on call</strong>" : `<button data-who="${esc(t.name)}">Give tonight to ${esc(t.name)}</button>`}</td></tr>`).join("");
+  $("means").textContent = `Resolved incidents: mean time to acknowledge ${state.mtta_min} min, mean time to recover ${state.mttr_min} min.`;
+  $("history").innerHTML = state.incidents.filter(i => i.resolved).map(i => `<tr><td>${esc(i.id)}</td><td>${esc(i.postmortem.cause)}</td>
+    <td>${esc(i.postmortem.action)}</td><td>${esc(i.postmortem.owner)}</td><td>${esc(i.postmortem.due)}</td></tr>`).join("");
+  $("log").innerHTML = state.log.map(l => `<p>${esc(l)}</p>`).join("");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const id = $("incident").dataset.id, base = `/api/incidents/${id}/`;
+  if (b.id === "reset") call("/api/reset", {});
+  else if (b.dataset.who) call("/api/on-call", {who: b.dataset.who});
+  else if (b.dataset.act === "command") call(base + "command", {who: $("who").value});
+  else if (b.dataset.act === "runbook") call(base + "runbook", {});
+  else if (b.dataset.act === "resolve") call(base + "resolve",
+    {cause: $("cause").value, action: $("action").value, owner: $("owner").value, due: $("due").value});
+});
+call("/api/state");
+</script>
+</body>
+</html>
