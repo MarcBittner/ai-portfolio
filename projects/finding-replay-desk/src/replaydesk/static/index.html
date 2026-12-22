@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finding replay desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header,main{max-width:1100px;margin:0 auto;padding:14px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:17px;margin:0 0 6px}h3{font-size:14px;margin:14px 0 4px}
+p{margin:4px 0}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+.gate{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.blocked{border-left:6px solid #c62828}.passed{border-left:6px solid #2e7d32}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e5e8ee;vertical-align:top}
+tbody tr{cursor:pointer}tr.on{background:#e8f0fe}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;white-space:nowrap;background:#e5e8ee}
+.critical,.confirmed,.broken{background:#fde0e0;color:#8e1b1b}.high{background:#ffe8cc;color:#7a4100}.medium{background:#fff3c4;color:#6b5200}.fixed{background:#dcf2dd;color:#1b5e20}
+button{font:inherit;padding:6px 12px;border:1px solid #2450a6;border-radius:6px;background:#2450a6;color:#fff;cursor:pointer;max-width:100%}
+button.alt{background:#fff;color:#2450a6}
+pre{margin:4px 0;padding:8px;background:#1c2330;color:#e8ecf3;border-radius:6px;overflow-x:auto;font-size:12.5px}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+<h1>Finding replay desk</h1>
+<p>A pull request on an event registration service, with what SonarQube, Tenable, a dependency audit and a bug bounty report say about it. Each code finding is replayed against the code itself to see whether the attack works. All data is invented.</p>
+</header>
+<main>
+<section class="card gate" id="gate" aria-live="polite">Loading…</section>
+<div class="cols">
+<section class="card"><h2>Triage queue</h2><p id="count"></p><div class="scroll"><table><thead><tr><th>Finding</th><th>Severity</th><th>Replay</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card" id="detail"></section>
+</div>
+<section class="card"><h2>Access log search</h2><p>Today's requests. Marked lines match the attack pattern of a finding.</p><div class="scroll"><table><thead><tr><th>Request line</th><th>Matches</th></tr></thead><tbody id="log"></tbody></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tag=v=>`<span class="tag ${esc(v.split(" ")[0])}">${esc(v)}</span>`;
+let fixed=new Set(),selected=null,state=null,draft=null;
+
+async function get(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+async function load(){
+  state=await get("/api/board?"+[...fixed].map(k=>"fixed="+k).join("&"));
+  selected=selected||state.findings[0].key;render();
+}
+function render(){
+  const g=state.gate,pr=state.pull_request;
+  $("gate").className="card gate "+(g.passed?"passed":"blocked");
+  $("gate").innerHTML=`<div><h2>CI security check: ${g.passed?"passed":"merge blocked"}</h2><p>PR #${pr.number}: ${esc(pr.title)}</p><p>${g.passed?"No confirmed finding of medium or higher is left.":g.blocking.length+" confirmed findings must be fixed before merge."}</p></div><div class="row"><button id="all">Apply all fixes</button><button class="alt" id="reset">Reset</button></div>`;
+  $("all").onclick=()=>{state.findings.filter(f=>f.fixable).forEach(f=>fixed.add(f.key));draft=null;load()};
+  $("reset").onclick=()=>{fixed.clear();selected=null;draft=null;load()};
+  $("count").textContent=`${state.reports} scanner and bounty reports merged into ${state.findings.length} findings.`;
+  $("rows").innerHTML=state.findings.map(f=>`<tr tabindex="0" data-k="${f.key}" class="${f.key===selected?"on":""}"><td>${esc(f.title)}<br><small>${esc(f.sources.map(s=>s.tool).join(", "))}</small></td><td>${tag(f.severity)}</td><td>${tag(f.replay.verdict)}</td></tr>`).join("");
+  for(const tr of $("rows").children){tr.onclick=()=>{selected=tr.dataset.k;draft=null;render()};tr.onkeydown=e=>{if(e.key==="Enter")tr.onclick()}}
+  const f=state.findings.find(x=>x.key===selected),r=f.replay,out=typeof r.response==="string"?r.response:JSON.stringify(r.response);
+  const code=f.fixed?f.code_after:f.code_before;
+  $("detail").innerHTML=`<h2>${esc(f.title)}</h2><p>${tag(f.severity)} ${tag(r.verdict)} <small>${esc(f.file)}</small></p><p>${esc(f.why)}</p>
+  <h3>Reported by</h3>${f.sources.map(s=>`<p><b>${esc(s.tool)}</b> ${esc(s.detail)}</p>`).join("")}
+  <h3>Replay</h3><p>${esc(r.request)}</p><pre class="wrap">${esc(out)}</pre><p>${esc(r.note)}</p>
+  ${code?`<h3>${f.fixed?"Fixed code":"Code in the pull request"}</h3><pre>${esc(code)}</pre>`:""}
+  <h3>${f.fixable?"Suggested fix":"Triage decision"}</h3><p>${esc(f.fix)}</p>
+  ${f.fixable&&!f.fixed&&f.code_after?`<h3>Replacement code</h3><pre>${esc(f.code_after)}</pre>`:""}
+  <div class="row">${f.fixable?`<button id="fix">${f.fixed?"Undo fix":"Apply fix and replay"}</button>`:""}<button class="alt" id="ticket">Draft Jira ticket</button></div>
+  <div id="draft">${draft?`<h3>Ticket draft (not sent)</h3><p><b>${esc(draft.summary)}</b></p><p>Project ${esc(draft.project)}, ${esc(draft.issuetype)}, due in ${draft.due_in_days} days</p><pre class="wrap">${esc(draft.description)}</pre>`:""}</div>`;
+  if(f.fixable)$("fix").onclick=()=>{fixed.has(f.key)?fixed.delete(f.key):fixed.add(f.key);draft=null;load()};
+  $("ticket").onclick=async()=>{draft=await get(`/api/findings/${f.key}/ticket?fixed=${f.fixed}`);render()};
+}
+load();
+get("/api/log").then(rows=>{$("log").innerHTML=rows.map(r=>`<tr><td><code>${esc(r.line)}</code></td><td>${r.matches.map(k=>`<span class="tag high">${esc(k)}</span>`).join(" ")}</td></tr>`).join("")});
+</script>
+</body>
+</html>
