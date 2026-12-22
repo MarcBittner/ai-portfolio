@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commercial quote and bind desk</title>
+  <%= csrf_meta_tags %>
+  <%= stylesheet_link_tag "application" %>
+</head>
+<body>
+  <header>
+    <a href="/">Commercial quote and bind desk</a>
+    <nav><a href="/">New quote</a> <a href="/components">AI components</a></nav>
+  </header>
+  <main>
+    <% if flash[:alert] %><p class="alert"><%= flash[:alert] %></p><% end %>
+    <%= yield %>
+  </main>
+  <footer>All businesses, carriers, rates and guidelines are invented.</footer>
+</body>
+</html>

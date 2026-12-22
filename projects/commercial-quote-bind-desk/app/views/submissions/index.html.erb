@@ -1,0 +1,26 @@
+<h1>General liability for a small business: quote it, then bind it</h1>
+<p>An AI reads the business description and picks the class. Code checks that pick against carrier guidelines before any carrier prices it.</p>
+<p class="samples">Load a sample:
+  <%= link_to "Bakery", root_path(sample: "bakery") %>
+  <%= link_to "Roofer", root_path(sample: "roofer") %>
+  <%= link_to "Vague description", root_path(sample: "vague") %>
+</p>
+<% if @submission.errors.any? %><p class="alert"><%= @submission.errors.full_messages.to_sentence %></p><% end %>
+<%= form_with model: @submission, class: "card intake" do |f| %>
+  <label class="wide">Business name <%= f.text_field :business_name %></label>
+  <label class="wide">What the business does <%= f.text_area :description, rows: 3 %></label>
+  <label>State <%= f.select :state, Catalog.states %></label>
+  <label>Annual revenue ($) <%= f.number_field :annual_revenue %></label>
+  <label>Years in business <%= f.number_field :years_in_business %></label>
+  <label>Prior claims <%= f.number_field :prior_claims %></label>
+  <label class="wide check"><%= check_box_tag :simulate_bad_answer %> Simulate a model that invents a guideline</label>
+  <%= f.submit "Get quotes" %>
+<% end %>
+<% if @recent.any? %>
+  <h2>Recent submissions</h2>
+  <ul class="recent">
+    <% @recent.each do |s| %>
+      <li><%= link_to s.business_name, s %> <%= render StatusBadgeComponent.new(s.status) %></li>
+    <% end %>
+  </ul>
+<% end %>

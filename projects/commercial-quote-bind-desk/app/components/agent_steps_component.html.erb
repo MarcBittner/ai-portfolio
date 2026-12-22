@@ -1,0 +1,5 @@
+<ol class="steps">
+  <% @steps.each do |s| %>
+    <li><strong><%= s["name"] %></strong> <%= s["detail"] %></li>
+  <% end %>
+</ol>

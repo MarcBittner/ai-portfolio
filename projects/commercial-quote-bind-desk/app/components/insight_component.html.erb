@@ -1,0 +1,14 @@
+<div class="card insight <%= @insight.status %>">
+  <p class="eyebrow">AI classification from the <%= @insight.source %></p>
+  <h3><%= title %> <%= render StatusBadgeComponent.new(@insight.status) %></h3>
+  <% if @insight.evidence.any? && !@insight.rejected? %>
+    <p>Words used: <% @insight.evidence.each do |w| %><mark><%= w %></mark> <% end %></p>
+  <% end %>
+  <% if @insight.guidance_quote.present? && !@insight.rejected? %>
+    <% unless grounded? %><p class="meta">Claimed by the model, not found in any guideline:</p><% end %>
+    <blockquote><%= @insight.guidance_quote %><cite><%= @insight.guidance_id %></cite></blockquote>
+  <% end %>
+  <% if @insight.problems.any? %>
+    <ul class="problems"><% @insight.problems.each do |p| %><li><%= p %></li><% end %></ul>
+  <% end %>
+</div>

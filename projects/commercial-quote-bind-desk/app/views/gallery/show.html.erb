@@ -1,0 +1,4 @@
+<h1>AI components</h1>
+<p>One component per kind of AI output, with every state it can be in. A new screen uses these and cannot show an unchecked answer as fact.</p>
+<p><% %w[verified needs_review rejected].each do |s| %><%= render StatusBadgeComponent.new(s) %> <% end %></p>
+<% @insights.each do |i| %><%= render InsightComponent.new(i) %><% end %>

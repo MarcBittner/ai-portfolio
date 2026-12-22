@@ -1,0 +1,52 @@
+# Every carrier, class code, rate and guideline here is invented.
+classes:
+  bakery:
+    label: Retail bakery
+    keywords: [bakery, bake, bread, pastry, pastries, cake, cakes, oven]
+  restaurant:
+    label: Restaurant with table service
+    keywords: [restaurant, diner, dining, kitchen, bar, menu, chef, tables]
+  landscaping:
+    label: Landscaping and lawn care
+    keywords: [landscaping, lawn, mowing, garden, trees, planting, irrigation]
+  cleaning:
+    label: Janitorial and cleaning services
+    keywords: [cleaning, cleaners, janitorial, offices, maid, sanitizing]
+  it_consulting:
+    label: IT consulting
+    keywords: [software, consulting, network, computers, cloud, developers, helpdesk]
+  roofing:
+    label: Roofing contractor
+    keywords: [roof, roofs, roofing, shingles, gutters, flashing]
+
+carriers:
+  - name: Harbor Mutual
+    minimum_premium: 500
+    state_factors: { OH: 1.0, TX: 1.12, CA: 1.3, NY: 1.35 }
+    rates_per_thousand: { bakery: 4.1, restaurant: 6.8, cleaning: 5.2, it_consulting: 1.6 }
+  - name: Cedar Specialty
+    minimum_premium: 750
+    state_factors: { OH: 1.05, TX: 1.0, CA: 1.22 }
+    rates_per_thousand: { restaurant: 6.1, landscaping: 7.4, cleaning: 5.6, roofing: 14.8 }
+  - name: Prairie Indemnity
+    minimum_premium: 400
+    state_factors: { OH: 0.95, TX: 1.08, NY: 1.4 }
+    rates_per_thousand: { bakery: 4.5, landscaping: 6.9, it_consulting: 1.45 }
+
+guidance:
+  - { id: HM-4.1, carrier: Harbor Mutual, class: bakery, text: "Retail bakeries with ovens on premises are eligible when the hood and suppression system is serviced yearly." }
+  - { id: HM-4.7, carrier: Harbor Mutual, class: restaurant, text: "Restaurants with table service are eligible when alcohol is under 40 percent of sales." }
+  - { id: HM-6.2, carrier: Harbor Mutual, class: cleaning, text: "Janitorial and office cleaning risks are eligible. Exterior window work above two floors is excluded." }
+  - { id: HM-8.3, carrier: Harbor Mutual, class: it_consulting, text: "IT consulting and network support firms are eligible for general liability. Professional errors are not covered." }
+  - { id: CS-2.4, carrier: Cedar Specialty, class: restaurant, text: "Full service restaurants with a commercial kitchen are written in Ohio, Texas and California." }
+  - { id: CS-3.1, carrier: Cedar Specialty, class: landscaping, text: "Landscaping and lawn care crews are eligible. Tree removal above 30 feet is excluded." }
+  - { id: CS-3.6, carrier: Cedar Specialty, class: cleaning, text: "Cleaning services for offices and homes are eligible when employees are background checked." }
+  - { id: CS-5.0, carrier: Cedar Specialty, class: roofing, text: "Roofing contractors are eligible with three or more years in business. Torch applied roofing is excluded." }
+  - { id: PI-1.2, carrier: Prairie Indemnity, class: bakery, text: "Bakeries and pastry shops are eligible, including wholesale bread up to half of sales." }
+  - { id: PI-1.9, carrier: Prairie Indemnity, class: landscaping, text: "Lawn mowing, garden planting and irrigation work is eligible. Snow plowing is excluded." }
+  - { id: PI-2.5, carrier: Prairie Indemnity, class: it_consulting, text: "Software and cloud consulting firms are eligible with revenue up to five million dollars." }
+
+underwriting:
+  roofing: { minimum_years: 3 }
+  max_prior_claims: 2
+  max_revenue: 5000000

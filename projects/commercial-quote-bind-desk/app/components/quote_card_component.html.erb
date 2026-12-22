@@ -1,0 +1,20 @@
+<div class="card quote <%= "off" unless @quote.offered? %>">
+  <h3><%= @quote.carrier %></h3>
+  <% if @quote.offered? %>
+    <p class="premium"><%= money(@quote.premium_cents) %> <small>a year</small></p>
+    <details>
+      <summary>How this was rated</summary>
+      <table><% @quote.breakdown.each do |label, cents| %><tr><td><%= label %></td><td><%= money(cents) %></td></tr><% end %></table>
+    </details>
+    <p class="meta">Guideline <%= @quote.guidance_id %>. Good until <%= @quote.expires_on %>.</p>
+    <% if @bindable %>
+      <%= form_with url: helpers.bind_submission_path(@quote.submission_id), method: :post do |f| %>
+        <%= f.hidden_field :quote_id, value: @quote.id %>
+        <%= f.hidden_field :idempotency_key, value: idempotency_key %>
+        <%= f.submit "Bind policy" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <p class="decline"><%= @quote.decline_reason %></p>
+  <% end %>
+</div>

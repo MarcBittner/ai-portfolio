@@ -1,0 +1,37 @@
+<h1><%= @submission.business_name %> <%= render StatusBadgeComponent.new(@submission.status) %></h1>
+<p><%= @submission.description %></p>
+<p class="meta"><%= @submission.state %>, <%= number_to_currency(@submission.annual_revenue, precision: 0) %> revenue, <%= pluralize(@submission.years_in_business, "year") %> in business, <%= pluralize(@submission.prior_claims, "prior claim") %></p>
+
+<% if @submission.policy %>
+  <p class="bound">Policy <strong><%= @submission.policy.number %></strong> is bound with <%= @submission.policy.quote.carrier %>.</p>
+<% end %>
+
+<div class="columns">
+  <section>
+    <%= render InsightComponent.new(@submission.insight_record) %>
+    <% unless @submission.status == "bound" %>
+      <%= form_with url: confirm_class_submission_path(@submission), method: :post, class: "card" do |f| %>
+        <label>Agent's class
+          <%= f.select :class_code, Catalog.classes.map { |k, c| [ c["label"], k ] }, selected: @submission.class_code || @submission.insight["class_code"] %>
+        </label>
+        <%= f.submit "Confirm class and price" %>
+      <% end %>
+    <% end %>
+  </section>
+  <section>
+    <h2>What the agent did</h2>
+    <%= render AgentStepsComponent.new(@submission.trace) %>
+    <p class="meta"><%= link_to "Same record as JSON", api_v1_submission_path(@submission) %></p>
+  </section>
+</div>
+
+<% if @submission.quotes.any? %>
+  <h2>Carrier quotes</h2>
+  <div class="quotes">
+    <% @submission.quotes.each do |q| %>
+      <%= render QuoteCardComponent.new(quote: q, bindable: @submission.status == "quoted") %>
+    <% end %>
+  </div>
+<% else %>
+  <p class="alert">Not priced yet. Nothing goes to a carrier until the class is checked or an agent confirms it.</p>
+<% end %>
