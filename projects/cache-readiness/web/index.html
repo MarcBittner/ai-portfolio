@@ -148,7 +148,7 @@ cachecheck collect --addr clustercfg.example.cache.amazonaws.com:6379 \
     <h2>No connection at all</h2>
     <p>A plan file and a CSV of CloudWatch data are enough for the plan, CPU and memory pressure checks. The rest reads as "not checked".</p>
     <h2>What it costs the cluster</h2>
-    <p id="overhead">One review on this lab: about 25,600 read commands in 2.5 s, 17 to 20 ms of command time on each sampled replica, under 1 ms on each primary. Service p99 was 24.0 to 24.7 ms without a review and 23.9 to 24.1 ms with reviews back to back (three paired 20 s windows). Measured 22 December 2026 with about 27,000 keys a shard; a larger keyspace costs more.</p>
+    <p id="overhead">One review on this lab: about 26,000 read commands in 2.5 s, 14 to 19 ms of command time on each sampled replica and under 1 ms on each primary (integration test run). Live service p99 was 23.4 to 24.1 ms without a review and 23.7 to 24.1 ms with reviews back to back (three paired 20 s windows). Measured 22 December 2026; a larger keyspace costs more.</p>
   </div>
   <div class="panel"><h2>Limits</h2><ul>
     <li>Cluster mode and primary-replica Redis OSS. ElastiCache Serverless and Memcached are not supported.</li>

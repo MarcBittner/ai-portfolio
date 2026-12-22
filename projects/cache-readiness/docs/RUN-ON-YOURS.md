@@ -33,12 +33,12 @@ million keys a shard) and the report then says that only the lower slots were se
 
 ## Load it adds, measured
 
-Measured on 2026-12-22 on the lab cluster (Redis 7.4.6, about 27,000 keys a shard, all on one 28 core host):
+Measured on 2026-12-22 on the lab cluster (Redis 7.4.6, 40,000 to 60,000 keys a shard, all on one 28 core host):
 
-- One review: 25,620 commands, 2.5 s of wall time (2 s of it is waiting between the two `INFO` samples).
-- Command time on a sampled replica: 17 to 20 ms in total. On a primary: under 1 ms.
-- Service p99 under load (1200 lookups a second), three pairs of 20 s windows: 24.0 to 24.7 ms without a review,
-  23.9 to 24.1 ms with reviews back to back. No difference seen.
+- One review: 25,900 to 26,600 commands, 2.5 s of wall time (2 s of it is waiting between the two `INFO` samples).
+- Command time on a sampled replica (integration test run): 14 to 19 ms in total. On a primary: under 1 ms.
+- Service p99 under load (1200 lookups a second), three pairs of 20 s windows: 23.4 to 24.1 ms without a review,
+  23.7 to 24.1 ms with reviews back to back. No difference seen.
 - One test run with Go's race detector on, on a busy host, showed 102 ms with reviews and 25 ms without. There the
   tool, the service and the load generator share one slowed process, so measure on your own system.
 
