@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI release desk for a SaaS product portfolio</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>AI release desk</h1>
+    <p>Which AI features across our SaaS products are safe to ship to customers, and what will they cost? All data is invented.</p>
+  </div>
+  <div class="actions">
+    <button id="update">Write executive update</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <section class="tiles" id="tiles"></section>
+  <pre id="memo" hidden></pre>
+  <section class="card">
+    <h2>Roadmap across products</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Feature</th><th>Product</th><th>Quarter</th><th>Stage</th><th>Model</th><th>Cost / month</th><th>Release gate</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+  <section class="card" id="detail" hidden>
+    <h2 id="title"></h2>
+    <p id="goal"></p>
+    <div class="form">
+      <label>Model <select id="model"></select></label>
+      <label>Requests per month <input id="requests" type="number" min="1" max="10000000" step="1000"></label>
+      <button id="run">Run release gate</button>
+      <button id="release" class="primary">Approve release</button>
+    </div>
+    <p id="verdict" role="status"></p>
+    <div class="scroll"><table>
+      <thead><tr><th>Check</th><th>Measured</th><th>Required</th><th>Result</th></tr></thead>
+      <tbody id="checks"></tbody>
+    </table></div>
+    <h3>Test cases</h3>
+    <div class="scroll"><table>
+      <thead><tr><th>Case</th><th>Customer</th><th>Question and model answer</th><th>Finding</th></tr></thead>
+      <tbody id="cases"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
