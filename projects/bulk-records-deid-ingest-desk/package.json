@@ -16,8 +16,6 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@swc/core": "^1.9.0",
-    "@swc/jest": "^0.2.37",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.0.0",

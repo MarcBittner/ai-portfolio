@@ -40,7 +40,7 @@ Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to enable the model spot c
 
 ## Technical details
 
-**Stack.** TypeScript (strict), Next.js 15 App Router (route handlers are the API), React 19, Jest with SWC. One container (standalone output, Node 22) on `$PORT`, health at `GET /health`.
+**Stack.** TypeScript (strict), Next.js 15 App Router (route handlers are the API), React 19, Jest. One container (standalone output, Node 22) on `$PORT`, health at `GET /health`.
 
 **Layout.** `lib/gen.ts` deterministic synthetic raw rows per chunk (seeded, so any chunk can be re-derived). `lib/deid.ts` seven detectors (ssn, email, phone, dob, address, name, cue_name), HMAC tokenization, generalization and the ground-truth leak check. `lib/pipeline.ts` chunk loop, atomic commit, quarantine, idempotent dedupe on `record_id`, resume, PII gate and release. `lib/model.ts` schema and the index-versus-scan timing. `lib/access.ts` roles, grants and the denied raw layer. `lib/audit.ts` hash-chained log. `lib/llm.ts` the optional gateway call.
 
