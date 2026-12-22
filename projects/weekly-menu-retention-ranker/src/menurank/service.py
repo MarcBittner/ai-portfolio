@@ -35,7 +35,7 @@ class Service:
         past = np.array(liked, dtype=int).reshape(1, 1, -1)
         order = [int(i) for i in np.argsort(-self.ranker.score(past, self.menu)[0], kind="stable") if int(self.menu[i]) not in liked]
         top = ranker.diversify(order, self.menu, self.world, per_cuisine)[:8]
-        return {"ranked": [self._row(i, self.ranker.explain(past, self.menu, i)) for i in top]}
+        return {"ranked": [self._row(i, self.ranker.explain(past, self.menu, i).replace("you often order", "you liked").replace("you often pick", "you liked")) for i in top]}
 
     def starter_dishes(self) -> list[dict]:
         ids = [i for i in range(data.N_DISHES) if i not in set(self.menu.tolist())]
