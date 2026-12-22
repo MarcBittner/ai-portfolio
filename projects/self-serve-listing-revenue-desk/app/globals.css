@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f5f1; color: #1d2420; font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 4px; }
+h2 { font-size: 18px; margin: 0 0 8px; }
+h3 { font-size: 14px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: 0.04em; color: #5b665f; }
+p { margin: 0 0 10px; }
+.muted { color: #5b665f; }
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.tile { flex: 1 1 150px; background: #fff; border: 1px solid #e0ddd3; border-radius: 8px; padding: 10px 12px; }
+.tile b { display: block; font-size: 24px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+button { font: inherit; border: 1px solid #1f5c46; border-radius: 6px; background: #fff; color: #1f5c46; padding: 7px 12px; cursor: pointer; }
+button.on, button.primary { background: #1f5c46; color: #fff; }
+button.link { border: 0; padding: 0; background: none; text-align: left; text-decoration: underline; }
+section { background: #fff; border: 1px solid #e0ddd3; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid #eceae2; vertical-align: top; }
+th { font-size: 12px; color: #5b665f; font-weight: 600; }
+tr.sel { background: #eef5f1; }
+.bad { color: #a63a22; font-weight: 600; }
+.good { color: #1f5c46; font-weight: 600; }
+.forces { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.forces div { border: 1px solid #e0ddd3; border-radius: 6px; padding: 8px 10px; }
+blockquote { margin: 10px 0; padding-left: 10px; border-left: 3px solid #1f5c46; }
+label { display: block; margin-bottom: 10px; }
+input, select { font: inherit; display: block; width: 100%; max-width: 100%; padding: 7px; margin-top: 3px; border: 1px solid #b9b6ab; border-radius: 6px; background: #fff; }
+.form { max-width: 460px; }
+.bars { display: flex; gap: 8px; align-items: flex-end; height: 110px; }
+.bars div { flex: 1; text-align: center; font-size: 12px; }
+.bars i { display: block; background: #1f5c46; border-radius: 3px 3px 0 0; }
+.verdict { font-size: 22px; font-weight: 700; }
