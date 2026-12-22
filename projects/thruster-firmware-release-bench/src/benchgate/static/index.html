@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thruster firmware release bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<header>
+  <h1>Thruster firmware release bench</h1>
+  <p>Can this change ship to the vehicle? Build it, run the regression tests, drive a simulated thruster with the compiled controller, then release it under export control. Vehicle, data and people are invented.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Run CI on a change</h2>
+    <div class="row">
+      <label>Acting as <select id="user"></select></label>
+      <label>Change <select id="change"></select></label>
+    </div>
+    <div class="row">
+      <label>KP <input id="KP" type="number" step="0.001"></label>
+      <label>KI <input id="KI" type="number" step="0.01"></label>
+      <label>Duty slew per s <input id="DUTY_SLEW_PER_S" type="number" step="0.5"></label>
+      <label>Integrator clamp <select id="ANTI_WINDUP"><option value="1">on</option><option value="0">off</option></select></label>
+    </div>
+    <div class="row"><button id="run">Run CI</button><button id="reset" class="quiet">Reset bench</button></div>
+    <p id="message" role="status"></p>
+  </section>
+  <section id="result" hidden>
+    <h2 id="verdict"></h2>
+    <ul id="reasons"></ul>
+    <h3>Simulated thruster: shaft speed (rad/s)</h3>
+    <svg id="chart" viewBox="0 0 600 240" role="img" aria-label="Speed response of the thruster"></svg>
+    <p class="legend speed"><span class="a">speed step</span> <span class="b">prop fouled 1 s to 2 s, then freed</span> <span class="c">target</span></p>
+    <h3>Motor current during the speed step (A)</h3>
+    <svg id="amps" viewBox="0 0 600 160" role="img" aria-label="Motor current against its limit"></svg>
+    <h3>Bench limits</h3>
+    <div class="scroll"><table id="bench"></table></div>
+    <h3>Build</h3>
+    <div class="scroll"><table id="builds"></table></div>
+    <h3>Regression tests</h3>
+    <div class="scroll"><table id="tests"></table></div>
+  </section>
+  <section id="releaseBox" hidden>
+    <h2>2. Release and download</h2>
+    <div class="row"><button id="release">Approve release</button></div>
+    <div class="row" id="downloads"></div>
+    <p id="releaseMessage" role="status"></p>
+    <pre id="manifest" hidden></pre>
+  </section>
+  <section>
+    <h2>Audit log <small id="chain"></small></h2>
+    <div class="scroll"><table id="audit"></table></div>
+  </section>
+</main>
+<script src="static/app.js"></script>
+</body>
+</html>
