@@ -1,0 +1,10 @@
+{
+  "required_tags": ["team", "service", "env"],
+  "environments": ["prod", "staging", "dev"],
+  "instance_families": ["c7g", "m7g", "r7g", "c7i"],
+  "volume_type": "gp3",
+  "prod_min_instances": 3,
+  "prod_min_zones": 3,
+  "coverage_min_pct": 70,
+  "coverage_max_pct": 85
+}

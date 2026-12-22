@@ -1,0 +1,4 @@
+**/__pycache__
+**/.terraform
+.pytest_cache
+tests

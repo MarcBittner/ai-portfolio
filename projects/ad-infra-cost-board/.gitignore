@@ -1,0 +1,6 @@
+.terraform/
+*.tfstate*
+p.bin
+__pycache__/
+*.egg-info/
+.terraform.lock.hcl

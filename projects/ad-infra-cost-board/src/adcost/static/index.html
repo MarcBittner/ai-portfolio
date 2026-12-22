@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad platform infrastructure cost board</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#16202e;background:#f4f6fa}
+header{background:#111a2e;color:#fff;padding:14px 16px}header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#b9c4da;font-size:13px}
+main{max-width:1060px;margin:0 auto;padding:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+button,select,input{font:inherit;max-width:100%}
+button{border:1px solid #b8c2d6;background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button.primary,nav button[aria-selected=true]{background:#1f4fd8;border-color:#1f4fd8;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #dde3ee;border-radius:8px;padding:12px}
+.card b{display:block;font-size:24px}.card span{font-size:13px;color:#5a6781}
+section.box{background:#fff;border:1px solid #dde3ee;border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #eceff5;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bar{height:10px;background:#1f4fd8;border-radius:3px;min-width:2px}.bar.u{background:#d9822b}
+.meter{height:14px;background:#e6eaf2;border-radius:7px;overflow:hidden;display:flex}.meter i{display:block;height:100%;background:#178a54}.meter i.f{background:#9ccfb4}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e6eaf2;white-space:nowrap}
+.ok{color:#11703f;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#5a6781;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#5a6781;font-size:13px;padding:8px 0 24px}
+</style>
+</head>
+<body>
+<header><h1>Ad platform infrastructure cost board</h1>
+<p>What addressable ad serving runs on, what it costs per team, service and million ad decisions, and which savings are proven. All data is invented.</p></header>
+<main>
+<nav id="tabs"></nav>
+<div id="view">Loading…</div>
+<footer><button id="reset">Reset sample data</button><span>One shared sample. Changes are kept until the next reset or restart.</span></footer>
+</main>
+<script>
+const TABS=["Cost visibility","Savings tracker","Standards","Vendor reviews","Executive summary"];
+let tab=0;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("en-US");
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error((await r.json()).detail||r.status);
+  return r.json();
+}
+const card=(v,l)=>`<div class="card"><b>${v}</b><span>${l}</span></div>`;
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th${h[0]==="#"?' class="n"':""}>${h.replace("#","")}</th>`).join("")}</tr>${rows.join("")}</table></div>`;
+function bars(obj){const max=Math.max(...Object.values(obj));return table(["Owner","#November","Share"],Object.entries(obj).map(([k,v])=>
+  `<tr><td>${esc(k)}</td><td class="n">${usd(v)}</td><td style="width:45%"><div class="bar ${k==="Unallocated"?"u":""}" style="width:${100*v/max}%"></div></td></tr>`));}
+
+const VIEWS=[
+async()=>{const c=await api("/api/costs");
+  return `<div class="cards">${card(usd(c.total),"November spend, cloud and vendors")}${card(c.tagged_pct+"%","of spend tagged to a team")}${card(usd(c.by_team.Unallocated||0),"with no owner")}</div>
+  <section class="box"><h2>Cost per million ad decisions</h2>${table(["Service","Team","#November cost","#Decisions (M)","#Per million","#June"],c.units.map(u=>
+   `<tr><td>${u.service}</td><td>${u.team}</td><td class="n">${usd(u.cost)}</td><td class="n">${u.decisions_m.toLocaleString("en-US")}</td><td class="n ${u.per_million>u.per_million_june?"bad":"ok"}">$${u.per_million.toFixed(2)}</td><td class="n">$${u.per_million_june.toFixed(2)}</td></tr>`))}</section>
+  <section class="box"><h2>Cost per team</h2>${bars(c.by_team)}</section>
+  <section class="box"><h2>Cost per service</h2>${bars(c.by_service)}</section>
+  <section class="box"><h2>Untagged spend</h2>${c.untagged.length?table(["Resource","Vendor","#November","Owning service",""],c.untagged.map(i=>
+   `<tr><td>${esc(i.resource)}</td><td>${i.vendor}</td><td class="n">${usd(i.monthly.at(-1))}</td><td><select id="s-${i.id}" aria-label="Owning service">${c.services.map(s=>`<option>${s}</option>`).join("")}</select></td><td><button data-tag="${i.id}">Assign tags</button></td></tr>`))
+   :'<p class="ok">Every dollar has an owner.</p>'}</section>`;},
+
+async()=>{const d=await api("/api/findings"),s=d.summary;
+  const next={found:"Agree with team",agreed:"Start work","in progress":"Verify on the meter"};
+  return `<section class="box"><h2>Cost optimization target: ${usd(s.target)} a month</h2>
+  <div class="meter"><i style="width:${Math.min(100,100*s.verified/s.target)}%"></i><i class="f" style="width:${Math.max(0,Math.min(100-100*s.verified/s.target,100*s.in_flight/s.target))}%"></i></div>
+  <p><b>${usd(s.verified)}</b> verified, ${usd(s.in_flight)} in flight, ${usd(s.not_started)} found and not agreed.</p></section>
+  <section class="box">${table(["Finding","#Estimate","Stage","#Measured",""],d.findings.map(f=>
+  `<tr><td style="min-width:220px"><b>${esc(f.title)}</b><div class="muted">${esc(f.evidence)} ${esc(f.fix)}</div>${f.note?`<div class="${f.state==="verified"?"ok":"bad"}">${esc(f.note)}</div>`:""}</td><td class="n">${usd(f.estimate)}</td><td><span class="tag">${f.state}</span></td><td class="n">${f.realised===null?"":usd(f.realised)}</td><td>${next[f.state]?`<button data-adv="${f.id}">${next[f.state]}</button>`:""}</td></tr>`))}</section>`;},
+
+async()=>{const d=await api("/api/standards"),s=d.standards,c=await api("/api/commitment",{hourly_commit:0});
+  return `<section class="box"><h2>Check a Terraform plan</h2><div class="row"><select id="plan" aria-label="Terraform plan">${Object.entries(d.plans).map(([k,v])=>`<option value="${k}" ${k==="hand_written"?"selected":""}>${v}</option>`).join("")}</select><button class="primary" id="check">Check plan</button></div>
+  <p class="muted">Standards agreed with the architects: instance families ${s.instance_families.join(", ")}; ${s.volume_type} encrypted volumes; tags ${s.required_tags.join(", ")}; production at least ${s.prod_min_instances} instances across ${s.prod_min_zones} zones.</p><div id="results"></div></section>
+  <section class="box"><h2>Compute commitment coverage</h2><p class="muted">The standard is ${s.coverage_min_pct} to ${s.coverage_max_pct}% of compute usage covered. Modelled on 720 hours of the ad traffic curve.</p>
+  <div class="row"><label for="commit">Hourly commitment ($)</label><input id="commit" type="number" min="0" step="10" value="${c.recommended.hourly_commit}" style="width:110px"><button class="primary" id="model">Model commitment</button></div><div id="cov"></div></section>`;},
+
+async()=>{const v=await api("/api/vendors");
+  return v.map(x=>`<section class="box"><h2>${x.vendor}</h2><p>${x.used_pct}% of a ${usd(x.commit)} annual commitment used with ${x.elapsed_pct}% of the year gone. Availability ${x.availability}, ${x.incidents} incident(s) this quarter.</p>
+  <div class="meter"><i style="width:${x.used_pct}%"></i></div><p><b>Roadmap asks:</b> ${x.asks.map(esc).join("; ")}.<br><b>Contract input:</b> ${esc(x.contract)}</p></section>`).join("");},
+
+async()=>{const s=await api("/api/summary");
+  return `<section class="box"><h2>For leadership, from today's numbers</h2><ul>${s.facts.map(l=>`<li>${esc(l)}</li>`).join("")}</ul><h2>Recommendations</h2><ol>${s.recommendations.map(l=>`<li>${esc(l)}</li>`).join("")}</ol></section>`;}
+];
+
+async function show(){
+  $("#tabs").innerHTML=TABS.map((t,i)=>`<button data-tab="${i}" aria-selected="${i===tab}">${t}</button>`).join("");
+  try{const want=tab,html=await VIEWS[want]();if(want!==tab)return;$("#view").innerHTML=html;
+    if(want===2){await runCheck();await runModel();}
+  }catch(e){$("#view").innerHTML=`<p class="bad">Could not load: ${esc(e.message)}</p>`;}
+}
+async function runCheck(){
+  const r=await api(`/api/plans/${$("#plan").value}/check`,{});
+  $("#results").innerHTML=`<p class="${r.failed?"bad":"ok"}">${r.failed?r.failed+" checks failed. Do not merge.":"All "+r.results.length+" checks passed."}</p>`+
+    table(["Result","Rule","Detail","Resource"],r.results.map(x=>`<tr><td class="${x.ok?"ok":"bad"}">${x.ok?"pass":"FAIL"}</td><td>${x.rule}</td><td>${esc(x.detail)}</td><td class="muted">${esc(x.resource)}</td></tr>`));
+}
+async function runModel(){
+  const {modelled:m,recommended:b}=await api("/api/commitment",{hourly_commit:Number($("#commit").value)||0});
+  $("#cov").innerHTML=`<div class="cards">${card(m.coverage_pct+"%","coverage")}${card(m.utilisation_pct+"%","of the commitment used")}${card(usd(Math.abs(m.saving)),m.saving<0?"a month MORE than on demand":"a month saved against on demand")}${card(usd(m.unused),"paid for and not used")}</div>
+  <p class="muted">Best inside the standard: ${usd(b.hourly_commit)} an hour, ${b.coverage_pct}% coverage, ${usd(b.saving)} saved.</p>`;
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab!==undefined){tab=Number(b.dataset.tab);return show();}
+  if(b.id==="check")return runCheck();
+  if(b.id==="model")return runModel();
+  if(b.dataset.tag)await api(`/api/resources/${b.dataset.tag}/tags`,{service:$("#s-"+b.dataset.tag).value});
+  else if(b.dataset.adv)await api(`/api/findings/${b.dataset.adv}/advance`,{});
+  else if(b.id==="reset")await api("/api/reset",{});
+  else return;
+  show();
+});
+show();
+</script>
+</body>
+</html>
