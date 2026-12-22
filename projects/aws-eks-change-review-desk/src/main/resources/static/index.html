@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS and EKS change review desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>AWS and EKS change review desk</h1>
+  <p>Terraform changes waiting for architecture review across a multi-account estate. Each one is checked for resilience, zero downtime, disaster recovery, security, observability and cost. All data is invented.</p>
+  <nav>
+    <button data-view="queue" class="on">Review queue</button>
+    <button data-view="paste">Check your own plan</button>
+    <button data-view="standards">Standards</button>
+  </nav>
+</header>
+<main>
+  <section id="queue">
+    <div class="table"><table>
+      <thead><tr><th>Change</th><th>Account</th><th>Verdict</th><th>Findings</th><th>Cost a month</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div id="detail"></div>
+  </section>
+  <section id="paste" hidden>
+    <p>Paste the output of <code>terraform show -json tfplan</code>. Nothing is stored.</p>
+    <div class="row">
+      <label>Account <select id="account"><option>prod-us</option><option>prod-eu</option><option>staging</option><option>shared-services</option></select></label>
+      <label>Service tier <select id="tier"><option>1</option><option>2</option><option>3</option></select></label>
+      <button id="sample">Load sample plan</button>
+      <button id="run" class="primary">Review plan</button>
+    </div>
+    <textarea id="plan" rows="12" spellcheck="false" aria-label="Terraform plan JSON"></textarea>
+    <div id="result"></div>
+  </section>
+  <section id="standards" hidden>
+    <p>Each standard comes from a post-mortem, so a review comment can say why.</p>
+    <div class="table"><table>
+      <thead><tr><th>Standard</th><th>Area</th><th>Rule and the incident behind it</th><th>Open changes breaking it</th></tr></thead>
+      <tbody id="rules"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

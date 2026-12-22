@@ -1,0 +1,90 @@
+{
+ "resource_changes": [
+  {
+   "address": "module.payments.aws_eks_cluster.this",
+   "type": "aws_eks_cluster",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "version": "1.31",
+     "vpc_config": [
+      {
+       "endpoint_public_access": true,
+       "public_access_cidrs": [
+        "0.0.0.0/0"
+       ]
+      }
+     ],
+     "enabled_cluster_log_types": [
+      "api"
+     ]
+    }
+   }
+  },
+  {
+   "address": "module.payments.aws_eks_node_group.apps",
+   "type": "aws_eks_node_group",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "instance_types": [
+      "m6i.xlarge"
+     ],
+     "capacity_type": "ON_DEMAND",
+     "scaling_config": [
+      {
+       "desired_size": 6
+      }
+     ],
+     "subnet_ids": [
+      "subnet-private-a",
+      "subnet-private-b"
+     ]
+    }
+   }
+  },
+  {
+   "address": "module.payments.aws_db_instance.ledger",
+   "type": "aws_db_instance",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "instance_class": "db.r6g.xlarge",
+     "multi_az": false,
+     "deletion_protection": false,
+     "backup_retention_period": 1
+    }
+   }
+  },
+  {
+   "address": "module.payments.aws_security_group.db",
+   "type": "aws_security_group",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "ingress": [
+      {
+       "from_port": 5432,
+       "to_port": 5432,
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
