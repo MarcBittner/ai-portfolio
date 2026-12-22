@@ -1,0 +1,17 @@
+{
+  "name": "sandbox-fleet-control-plane",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Control plane for agent sandboxes: lifecycle, quotas, idle and liveness handling, image snapshots, egress policy, and gated incremental image rollout with evals.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests/",
+    "eval": "npm run build && node dist/src/eval-cli.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5.7.0"
+  }
+}

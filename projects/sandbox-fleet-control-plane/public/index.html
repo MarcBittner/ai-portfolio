@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent sandbox fleet control plane</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1000px;padding:16px;color:#1a1d24}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 6px}
+p{margin:4px 0;color:#4a5060}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e6ec;padding:5px 6px;text-align:left;vertical-align:top}
+button,select{font:inherit;padding:3px 9px;margin:2px;cursor:pointer}
+#msg{min-height:22px;font-weight:600}.bad{color:#b3261e}.ok{color:#1b6e3a}
+ol{margin:6px 0;padding-left:20px}#events{font:13px ui-monospace,monospace;max-height:240px;overflow:auto}
+.wrap{overflow-x:auto}
+</style>
+<h1>Agent sandbox fleet control plane</h1>
+<p>Run the sandboxes that AI agents work in: create, snapshot, stop and resume them, recover failures, hold tenants to quotas, block unwanted network traffic, and ship a new sandbox image in stages. Sandboxes and hosts are simulated; the control-plane rules are real code.</p>
+<ol>
+<li>On a sandbox press <b>Write file</b>, then <b>Stop</b>, then <b>Resume</b>: the file comes back and the digest matches.</li>
+<li>Press <b>Hang</b> and <b>+1 min</b>: the missed heartbeat restarts it. Press <b>+10 min</b>: idle sandboxes are snapshotted and stopped.</li>
+<li>Roll out <b>2026.12.3-open-net</b> (evals block it), then <b>2026.12.4-leaky</b> (the canary catches it), then <b>2026.12.2</b> (promoted).</li>
+</ol>
+<div id="msg" role="status"></div>
+<div>
+<button data-a="create_sandbox" data-tenant="acme-analytics">New sandbox: acme-analytics</button>
+<button data-a="create_sandbox" data-tenant="globex-data">New sandbox: globex-data</button>
+<button data-a="advance_clock" data-minutes="1">+1 min</button>
+<button data-a="advance_clock" data-minutes="10">+10 min</button>
+<button id="reset">Reset</button>
+</div>
+<p id="summary"></p>
+<h2>Sandboxes</h2><div class="wrap"><table id="sandboxes"></table></div>
+<h2>Incremental image rollout</h2>
+<div><select id="image" aria-label="Image to roll out"></select><button id="start">Run evals and start canary</button><button data-a="advance_rollout">Bake stage and advance</button></div>
+<div id="rollout"></div>
+<h2>Hosts and quotas</h2><div class="wrap"><table id="hosts"></table></div>
+<h2>Events</h2><div id="events"></div>
+<p>Agents use the same actions as tools over MCP: <code>POST /mcp</code> with <code>tools/list</code> and <code>tools/call</code>.</p>
+<script>
+const sid = crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2);
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const btn = (label, attrs) => `<button ${Object.entries(attrs).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ")}>${label}</button>`;
+function say(text, ok) { $("msg").textContent = text; $("msg").className = ok ? "ok" : "bad"; }
+function render(s) {
+  $("summary").textContent = `Simulated time ${s.clock / 60} min · stable image ${s.stable}${s.canary ? ` · canary ${s.canary.image} at ${s.canary.percent}%` : ""} · availability ${(s.availability * 100).toFixed(2)}% (target 99.9%)`;
+  $("sandboxes").innerHTML = "<tr><th>Sandbox</th><th>Tenant</th><th>State</th><th>Image / host</th><th>Workspace</th><th>Actions</th></tr>" + s.sandboxes.map((x) => `<tr><td>${x.id}</td><td>${x.tenant}</td><td>${x.state}${x.hung ? " (hung)" : ""}<br>${x.memMb} MB, ${x.restarts} restarts</td><td>${x.image}<br>${x.host || "-"}</td><td>${x.files.map(esc).join("<br>") || "-"}<br>${x.snapshot || ""}</td><td>${
+    x.state === "running" ? btn("Write file", {a: "write_file", id: x.id, path: `/workspace/model-${x.id}.sql`, content: "select 1"}) + btn("Stop", {a: "stop_sandbox", id: x.id}) + btn("Hang", {a: "inject_hang", id: x.id}) + btn("Reach metadata IP", {a: "check_egress", id: x.id, host: "169.254.169.254"}) + btn("Reach warehouse", {a: "check_egress", id: x.id, host: "warehouse.internal"})
+    : x.state === "stopped" ? btn("Resume", {a: "resume_sandbox", id: x.id}) : ""}</td></tr>`).join("");
+  $("hosts").innerHTML = "<tr><th>Host or tenant</th><th>Use</th><th></th></tr>" + s.hosts.map((h) => `<tr><td>${h.name}</td><td>${h.down ? "lost" : `${h.usedMb} / ${h.capacityMb} MB`}</td><td>${h.down ? "" : btn("Fail host", {a: "fail_host", host: h.name})}</td></tr>`).join("") + s.tenants.map((t) => `<tr><td>${t.name}</td><td>${t.running} / ${t.quota} running</td><td></td></tr>`).join("");
+  const pick = $("image").value;
+  $("image").innerHTML = s.images.map((i) => `<option value="${i.version}">${i.version}: ${i.summary}</option>`).join("");
+  $("image").value = pick || s.images[1].version;
+  const r = s.rollout;
+  $("rollout").innerHTML = r ? `<p><b>${esc(r.image)}: ${r.outcome}</b></p><table>${r.evals.map((e) => `<tr><td class="${e.pass ? "ok" : "bad"}">${e.pass ? "pass" : "FAIL"}</td><td>${e.name}</td><td>${esc(e.detail)}</td></tr>`).join("")}${r.stages.map((t) => `<tr><td class="${t.healthy ? "ok" : "bad"}">${t.healthy ? "healthy" : "UNHEALTHY"}</td><td>${t.percent}% stage</td><td>${t.restarts} canary restarts</td></tr>`).join("")}</table>` : "";
+  $("events").innerHTML = s.events.map((e) => `<div>${e.at / 60}m ${esc(e.sandbox)}: ${esc(e.message)}</div>`).join("");
+}
+async function call(path, body) {
+  const res = await fetch(path, {method: body ? "POST" : "GET", headers: {"x-session": sid}, body: body && JSON.stringify(body)});
+  return {ok: res.ok, data: await res.json()};
+}
+async function run(action, args) {
+  const {ok, data} = await call(`/api/actions/${action}`, args);
+  if (!ok) return say(data.error, false);
+  render(data.state);
+  const egress = action === "check_egress";
+  say(egress ? `${args.host}: ${data.result.allowed ? "allowed" : "denied"}` : data.state.events[0]?.message || "done", egress ? data.result.allowed : true);
+}
+document.addEventListener("click", (ev) => {
+  const d = ev.target.dataset;
+  if (d && d.a) { const {a, ...args} = d; run(a, args); }
+});
+$("start").onclick = () => run("start_rollout", {image: $("image").value});
+$("reset").onclick = async () => { const {data} = await call("/api/reset", {}); render(data.state); say("reset", true); };
+call("/api/state").then((r) => render(r.data));
+</script>
+</html>
