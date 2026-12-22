@@ -1,0 +1,8 @@
+service: load-tender-api
+tag: "2.14.0"
+digest: sha256:1f13f053e3daa1e79d531c4493c66604b8ebb4e1895f0e31bc4da2524fc63a96
+env:
+  LOG_FORMAT: json
+  EDI_PARTNER_PASSWORD: invented-password-123
+secretEnv:
+  DATABASE_URL: drayage/prod/load-tender-api/database-url

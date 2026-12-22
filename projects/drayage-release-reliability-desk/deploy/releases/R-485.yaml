@@ -1,0 +1,7 @@
+service: container-status-feed
+tag: "5.1.4"
+digest: sha256:b0eccb95a9330c89228c9e129cd9d971ea091e03763bcb1b61ae793142bf115e
+env:
+  LOG_FORMAT: json
+secretEnv:
+  DATABASE_URL: drayage/prod/container-status-feed/database-url

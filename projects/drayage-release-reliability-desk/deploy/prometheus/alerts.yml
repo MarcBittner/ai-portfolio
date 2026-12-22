@@ -1,0 +1,12 @@
+# Same burn-rate thresholds as src/drayrel/core.py (a test keeps them equal).
+groups:
+  - name: slo-burn
+    rules:
+      - alert: ErrorBudgetBurnPage
+        expr: slo_burn_rate_1h > 14.4 or slo_burn_rate_6h > 6
+        for: 2m
+        labels: {severity: page}
+      - alert: ErrorBudgetBurnTicket
+        expr: slo_burn_rate_6h > 1
+        for: 30m
+        labels: {severity: ticket}

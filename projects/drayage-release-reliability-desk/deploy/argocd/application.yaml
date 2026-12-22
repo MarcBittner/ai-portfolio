@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: load-tender-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MarcBittner/ai-portfolio
+    targetRevision: main
+    path: projects/drayage-release-reliability-desk/deploy/chart
+    helm:
+      valueFiles: [../releases/R-483.yaml]
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: platform
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

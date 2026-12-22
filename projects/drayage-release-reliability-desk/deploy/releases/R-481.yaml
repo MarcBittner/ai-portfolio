@@ -1,0 +1,7 @@
+service: driver-app-gateway
+tag: "3.8.0"
+digest: sha256:5a6dc3312da879e3544b5da350b9c0f1c689933222fbd49c9a681dc28a96d694
+env:
+  LOG_FORMAT: json
+secretEnv:
+  DATABASE_URL: drayage/prod/driver-app-gateway/database-url

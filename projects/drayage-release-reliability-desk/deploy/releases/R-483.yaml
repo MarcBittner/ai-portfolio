@@ -1,0 +1,7 @@
+service: load-tender-api
+tag: "2.14.1"
+digest: sha256:872af8900ca0979aae95bbecf4c37115aff1519c85de6a5ade2e0f28622e9cdd
+env:
+  LOG_FORMAT: json
+secretEnv:
+  DATABASE_URL: drayage/prod/load-tender-api/database-url

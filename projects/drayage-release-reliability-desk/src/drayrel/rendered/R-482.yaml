@@ -1,0 +1,48 @@
+---
+# Source: drayage-service/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-tender-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: load-tender-api}
+  template:
+    metadata:
+      labels: {app: load-tender-api}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: load-tender-api
+          image: "registry.invalid/drayage/load-tender-api:2.14.0@sha256:1f13f053e3daa1e79d531c4493c66604b8ebb4e1895f0e31bc4da2524fc63a96"
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          env:
+            - name: EDI_PARTNER_PASSWORD
+              value: "invented-password-123"
+            - name: LOG_FORMAT
+              value: "json"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: load-tender-api-secrets, key: DATABASE_URL}
+---
+# Source: drayage-service/templates/externalsecret.yaml
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: load-tender-api-secrets
+spec:
+  secretStoreRef: {name: aws-secrets-manager, kind: ClusterSecretStore}
+  target: {name: load-tender-api-secrets}
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef: {key: drayage/prod/load-tender-api/database-url}

@@ -1,0 +1,46 @@
+---
+# Source: drayage-service/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: container-status-feed
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: container-status-feed}
+  template:
+    metadata:
+      labels: {app: container-status-feed}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: container-status-feed
+          image: "registry.invalid/drayage/container-status-feed:5.2.0@sha256:a8770404ae1f7834c6661a190566564dc959bd7938200b0dd0770d9ae6253445"
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          env:
+            - name: LOG_FORMAT
+              value: "json"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: container-status-feed-secrets, key: DATABASE_URL}
+---
+# Source: drayage-service/templates/externalsecret.yaml
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: container-status-feed-secrets
+spec:
+  secretStoreRef: {name: aws-secrets-manager, kind: ClusterSecretStore}
+  target: {name: container-status-feed-secrets}
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef: {key: drayage/prod/container-status-feed/database-url}

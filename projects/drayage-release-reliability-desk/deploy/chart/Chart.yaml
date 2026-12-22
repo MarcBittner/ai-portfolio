@@ -1,0 +1,4 @@
+apiVersion: v2
+name: drayage-service
+description: One chart for every platform service, so the same safety settings apply to all of them
+version: 0.1.0

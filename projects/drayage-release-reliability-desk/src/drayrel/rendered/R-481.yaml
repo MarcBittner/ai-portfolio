@@ -1,0 +1,46 @@
+---
+# Source: drayage-service/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: driver-app-gateway
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: driver-app-gateway}
+  template:
+    metadata:
+      labels: {app: driver-app-gateway}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 10001}
+      containers:
+        - name: driver-app-gateway
+          image: "registry.invalid/drayage/driver-app-gateway:3.8.0@sha256:5a6dc3312da879e3544b5da350b9c0f1c689933222fbd49c9a681dc28a96d694"
+          ports: [{containerPort: 8080}]
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+            requests:
+              cpu: 250m
+              memory: 256Mi
+          env:
+            - name: LOG_FORMAT
+              value: "json"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: driver-app-gateway-secrets, key: DATABASE_URL}
+---
+# Source: drayage-service/templates/externalsecret.yaml
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: driver-app-gateway-secrets
+spec:
+  secretStoreRef: {name: aws-secrets-manager, kind: ClusterSecretStore}
+  target: {name: driver-app-gateway-secrets}
+  data:
+    - secretKey: DATABASE_URL
+      remoteRef: {key: drayage/prod/driver-app-gateway/database-url}

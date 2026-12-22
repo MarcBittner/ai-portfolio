@@ -1,0 +1,34 @@
+{
+  "services": {
+    "load-tender-api": {"label": "Load tender and booking", "sli": "requests answered without error", "slo": 0.999,
+      "30d": [12400000, 4100], "6h": [103000, 41], "1h": [17000, 9]},
+    "driver-app-gateway": {"label": "Driver app status updates", "sli": "status updates accepted", "slo": 0.995,
+      "30d": [38000000, 61000], "6h": [316000, 510], "1h": [52000, 77]},
+    "container-status-feed": {"label": "Container availability and holds", "sli": "containers refreshed in the last 15 minutes", "slo": 0.99,
+      "30d": [2600000, 29400], "6h": [21600, 480], "1h": [3600, 86]}
+  },
+  "releases": [
+    {"id": "R-481", "service": "driver-app-gateway", "version": "3.8.0", "kind": "feature",
+     "change": "Queue proof of delivery photos while a driver is offline",
+     "findings": [{"id": "DEMO-2026-0412", "severity": "critical", "package": "imagelib 1.2.0", "fixed_in": "1.2.4"},
+                  {"id": "DEMO-2026-0098", "severity": "medium", "package": "tzdata 2026a", "fixed_in": "2026b"}],
+     "canary": {"requests": 5200, "stable_error": 0.0014, "canary_error": 0.0015, "stable_p95": 210, "canary_p95": 222}},
+    {"id": "R-482", "service": "load-tender-api", "version": "2.14.0", "kind": "feature",
+     "change": "Accept EDI 204 load tenders from a new shipper",
+     "findings": [],
+     "canary": {"requests": 1700, "stable_error": 0.0005, "canary_error": 0.0006, "stable_p95": 180, "canary_p95": 186}},
+    {"id": "R-483", "service": "load-tender-api", "version": "2.14.1", "kind": "feature",
+     "change": "Faster matching of loads to terminal appointments",
+     "findings": [],
+     "canary": {"requests": 1800, "stable_error": 0.0005, "canary_error": 0.16, "stable_p95": 180, "canary_p95": 940}},
+    {"id": "R-484", "service": "container-status-feed", "version": "5.2.0", "kind": "feature",
+     "change": "Show rail holds on the dispatch board",
+     "findings": [],
+     "canary": {"requests": 400, "stable_error": 0.022, "canary_error": 0.024, "stable_p95": 2300, "canary_p95": 2350}},
+    {"id": "R-485", "service": "container-status-feed", "version": "5.1.4", "kind": "reliability fix",
+     "change": "Back off and retry when a terminal portal times out",
+     "findings": [],
+     "canary": {"requests": 400, "stable_error": 0.022, "canary_error": 0.004, "stable_p95": 2300, "canary_p95": 1500},
+     "after": {"6h": [21600, 90], "1h": [3600, 14]}}
+  ]
+}

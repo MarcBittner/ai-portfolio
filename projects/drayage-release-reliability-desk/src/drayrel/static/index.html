@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drayage release and reliability desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Is it safe to release to dispatch today?</h1>
+    <p>Releases, uptime targets and region recovery for a container trucking platform. All data is invented and the cluster is simulated.</p>
+  </div>
+  <button id="reset" class="quiet">Reset demo</button>
+</header>
+<p id="message" role="status" hidden></p>
+<main>
+  <section>
+    <h2>Uptime targets (SLOs)</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Service</th><th>Target</th><th>Last 30 days</th><th>Error budget left</th><th>Burn 1h / 6h</th><th>Alert</th></tr></thead>
+      <tbody id="services"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Release queue</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Release</th><th>Service</th><th>Change</th><th>State</th></tr></thead>
+      <tbody id="releases"></tbody>
+    </table></div>
+    <div id="detail"></div>
+  </section>
+  <section>
+    <h2>Incidents</h2>
+    <div id="incidents"></div>
+  </section>
+  <section>
+    <h2>Region failover drill</h2>
+    <p class="hint">Targets: back in service within 30 minutes, lose at most 5 minutes of data.</p>
+    <div class="row">
+      <label>Database replica
+        <select id="lag"><option value="40">Healthy, 40 seconds behind</option><option value="660">Lagging, 11 minutes behind</option></select>
+      </label>
+      <label>Standby cluster
+        <select id="warm"><option value="true">Kept warm (costs more)</option><option value="false">Scaled to zero (cheaper)</option></select>
+      </label>
+      <button id="drill">Run failover drill</button>
+    </div>
+    <div id="result"></div>
+  </section>
+  <section>
+    <h2>Audit evidence</h2>
+    <p class="hint">Every check, rollout, incident and drill is recorded with the SOC 2 criterion it supports. <a href="/api/evidence">Download evidence</a></p>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Criterion</th><th>What happened</th></tr></thead>
+      <tbody id="evidence"></tbody>
+    </table></div>
+  </section>
+</main>
+<footer><a href="/docs">API</a> · <a href="/metrics">Prometheus metrics</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

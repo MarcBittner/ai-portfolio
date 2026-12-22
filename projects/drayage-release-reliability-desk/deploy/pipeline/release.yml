@@ -1,0 +1,28 @@
+# Template for a service repository's .github/workflows. Not run from this repository.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+  id-token: write
+jobs:
+  release:
+    runs-on: self-hosted
+    env:
+      IMAGE: ${{ vars.ECR_REGISTRY }}/${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: {role-to-assume: "${{ vars.RELEASE_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}"}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: docker build -t "$IMAGE:$GITHUB_REF_NAME" .
+      - name: Block on fixable critical and high findings
+        run: trivy image --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH "$IMAGE:$GITHUB_REF_NAME"
+      - run: docker push "$IMAGE:$GITHUB_REF_NAME"
+      - name: Record the new digest for Argo CD
+        run: |
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_REF_NAME" | cut -d@ -f2)
+          sed -i "s|^tag:.*|tag: \"$GITHUB_REF_NAME\"|; s|^digest:.*|digest: $digest|" deploy/values-prod.yaml
+          git commit -am "release $GITHUB_REF_NAME" && git push origin HEAD:main
