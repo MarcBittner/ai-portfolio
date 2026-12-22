@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Youth coach connect</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#f4f5fb;color:#1f2340}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+.layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;margin-top:16px}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #5b4bd6;background:#fff;color:#2c2180;cursor:pointer}
+button[aria-pressed=true]{background:#5b4bd6;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+nav,.buttons{display:flex;flex-wrap:wrap;gap:8px}
+ul{list-style:none;padding:0}
+.card{background:#fff;border:1px solid #d8daea;border-radius:12px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere}
+.card p{margin:0 0 6px}
+.urgent{border:2px solid #a1122f}
+.tag{display:inline-block;margin-left:8px;color:#a1122f;font-weight:700}
+.muted{color:#5d6285;font-size:14px}
+.sent{color:#10331f;background:#e2f6e9;border-radius:8px;padding:8px}
+textarea{display:block;width:100%;max-width:100%;font:inherit;margin-bottom:6px;padding:8px}
+.banner{padding:12px;border-radius:10px;background:#e2f6e9;font-weight:600}
+.bad{background:#fde3e7;color:#7a0c22}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;background:#fff;width:100%}
+th,td{border:1px solid #d8daea;padding:8px;text-align:left;font-size:14px}
+.log{font-size:13px;font-family:ui-monospace,monospace;margin-bottom:4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body><div id="root"></div><script src="/app.js"></script></body>
+</html>
