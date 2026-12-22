@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f4f5f7; color: #18212b; }
+main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.6rem; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+section { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 14px; margin: 12px 0; }
+.muted { color: #5b6672; font-size: .9rem; margin: 4px 0 8px; }
+.stats { display: flex; flex-wrap: wrap; gap: 24px; }
+.stats div { display: flex; flex-direction: column; }
+.stats b { font-size: 1.8rem; }
+.split { display: flex; flex-wrap: wrap; gap: 16px; }
+.split > * { flex: 1 1 300px; min-width: 0; margin: 0; }
+svg { width: 100%; max-width: 340px; display: block; margin: 0 auto; }
+figcaption { text-align: center; font-size: .85rem; color: #5b6672; }
+.outline { fill: #e9edf2; stroke: #8b95a1; }
+.hole { fill: #fff; stroke: #44515f; stroke-width: 1; }
+.hole.moved { fill: #ffc46b; }
+.hole.thin { fill: #e5544b; }
+.ghost { fill: none; stroke: #b45309; stroke-dasharray: 2 2; }
+.arrow { stroke: #b45309; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid #e6e9ee; vertical-align: top; }
+td.why { min-width: 240px; }
+.parts td:first-child, .parts td:nth-child(2) { white-space: nowrap; }
+tr.changed td { background: #fff6e0; }
+.tag { padding: 1px 8px; border-radius: 10px; white-space: nowrap; }
+.tag.ok { background: #dcf2e1; }
+.tag.rework { background: #ffe9bd; }
+.tag.review { background: #fbd5d2; }
+.warn { color: #a3261d; font-weight: 600; }
+.error { background: #fbd5d2; padding: 8px 12px; border-radius: 6px; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #9aa4b0; background: #fff; cursor: pointer; margin-top: 8px; }
+button.primary { background: #1c4f8a; border-color: #1c4f8a; color: #fff; }
+textarea { width: 100%; max-width: 100%; font: 12px/1.4 ui-monospace, monospace; }
+label { display: block; margin-bottom: 4px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f5f7; padding: 10px; border-radius: 6px; }
