@@ -52,7 +52,7 @@ def review(store: engine.Store, team: str, diff: str, visitor: str = "") -> dict
         prompt = (f"Pull request adds {top['quantity']:g} x {top['sku']}, ${res['monthly_delta']:,.0f} a month, verdict {res['verdict']}. "
                   f"A smaller first step of {fit} x {top['sku']} costs ${suggestion['monthly']:,.0f} a month. Write a two-sentence review comment recommending it.")
     elif res["verdict"] != "pass":
-        room = (f"is forecast ${-res['headroom']:,.0f} over budget" if res["headroom"] < 0
+        room = (f"is forecast ${-res['headroom']:,.0f} over budget before this change is counted" if res["headroom"] < 0
                 else f"has only ${res['headroom']:,.0f} of forecast headroom")
         fallback += f" {team} {room}, so hold this change until finance raises the budget or other spend is removed."
         prompt = (f"Pull request adds {top['quantity']:g} x {top['sku']}, ${res['monthly_delta']:,.0f} a month, verdict {res['verdict']}. "
