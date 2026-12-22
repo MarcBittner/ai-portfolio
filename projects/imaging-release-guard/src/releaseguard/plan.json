@@ -1,0 +1,741 @@
+{
+ "format_version": "1.2",
+ "resource_changes": [
+  {
+   "address": "module.orders_db.aws_db_instance.this",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "allocated_storage": 100,
+     "allow_major_version_upgrade": null,
+     "apply_immediately": false,
+     "auto_minor_version_upgrade": true,
+     "backup_retention_period": 14,
+     "blue_green_update": [],
+     "copy_tags_to_snapshot": false,
+     "custom_iam_instance_profile": null,
+     "customer_owned_ip_enabled": null,
+     "db_subnet_group_name": "orders",
+     "dedicated_log_volume": false,
+     "delete_automated_backups": true,
+     "deletion_protection": true,
+     "domain": null,
+     "domain_auth_secret_arn": null,
+     "domain_dns_ips": null,
+     "domain_iam_role_name": null,
+     "domain_ou": null,
+     "enabled_cloudwatch_logs_exports": null,
+     "engine": "postgres",
+     "engine_version": "16",
+     "final_snapshot_identifier": "orders-final",
+     "iam_database_authentication_enabled": null,
+     "identifier": "orders",
+     "instance_class": "db.m6g.large",
+     "manage_master_user_password": true,
+     "max_allocated_storage": null,
+     "monitoring_interval": 0,
+     "multi_az": true,
+     "password": null,
+     "password_wo": null,
+     "password_wo_version": null,
+     "performance_insights_enabled": false,
+     "publicly_accessible": false,
+     "replicate_source_db": null,
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "skip_final_snapshot": false,
+     "storage_encrypted": true,
+     "tags": null,
+     "timeouts": null,
+     "upgrade_storage_config": null,
+     "username": "app"
+    }
+   },
+   "type": "aws_db_instance"
+  },
+  {
+   "address": "module.orders_db.aws_db_subnet_group.this",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "description": "Managed by Terraform",
+     "name": "orders",
+     "subnet_ids": [
+      "subnet-0examplea",
+      "subnet-0exampleb"
+     ],
+     "tags": null
+    }
+   },
+   "type": "aws_db_subnet_group"
+  },
+  {
+   "address": "module.reports.aws_s3_bucket.this",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "bucket": "imaging-pathway-reports",
+     "force_destroy": false,
+     "tags": null,
+     "timeouts": null
+    }
+   },
+   "type": "aws_s3_bucket"
+  },
+  {
+   "address": "module.reports.aws_s3_bucket_public_access_block.this",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "block_public_acls": true,
+     "block_public_policy": true,
+     "ignore_public_acls": true,
+     "restrict_public_buckets": true
+    }
+   },
+   "type": "aws_s3_bucket_public_access_block"
+  },
+  {
+   "address": "module.reports.aws_s3_bucket_server_side_encryption_configuration.this",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "expected_bucket_owner": null,
+     "rule": [
+      {
+       "apply_server_side_encryption_by_default": [
+        {
+         "kms_master_key_id": "",
+         "sse_algorithm": "aws:kms"
+        }
+       ],
+       "bucket_key_enabled": null
+      }
+     ]
+    }
+   },
+   "type": "aws_s3_bucket_server_side_encryption_configuration"
+  },
+  {
+   "address": "module.reports.aws_s3_bucket_versioning.this",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "expected_bucket_owner": null,
+     "mfa": null,
+     "versioning_configuration": [
+      {
+       "status": "Enabled"
+      }
+     ]
+    }
+   },
+   "type": "aws_s3_bucket_versioning"
+  },
+  {
+   "address": "module.service[\"imaging-gateway\"].aws_lb_listener_rule.weighted",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "action": [
+      {
+       "authenticate_cognito": [],
+       "authenticate_oidc": [],
+       "fixed_response": [],
+       "forward": [
+        {
+         "stickiness": [],
+         "target_group": [
+          {
+           "weight": 0
+          },
+          {
+           "weight": 100
+          }
+         ]
+        }
+       ],
+       "redirect": [],
+       "target_group_arn": null,
+       "type": "forward"
+      }
+     ],
+     "condition": [
+      {
+       "host_header": [],
+       "http_header": [],
+       "http_request_method": [],
+       "path_pattern": [
+        {
+         "values": [
+          "/imaging-gateway/*"
+         ]
+        }
+       ],
+       "query_string": [],
+       "source_ip": []
+      }
+     ],
+     "listener_arn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/pathway/example/example",
+     "tags": null
+    }
+   },
+   "type": "aws_lb_listener_rule"
+  },
+  {
+   "address": "module.service[\"imaging-gateway\"].aws_lb_target_group.colour[\"blue\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "imaging-gateway-blue",
+     "port": 8003,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"imaging-gateway\"].aws_lb_target_group.colour[\"green\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "imaging-gateway-green",
+     "port": 8003,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"imaging-gateway\"].aws_security_group.tasks",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "description": "Pods of imaging-gateway",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "",
+       "from_port": 8003,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 8003
+      }
+     ],
+     "name": "imaging-gateway-tasks",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_security_group"
+  },
+  {
+   "address": "module.service[\"order-intake\"].aws_lb_listener_rule.weighted",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "action": [
+      {
+       "authenticate_cognito": [],
+       "authenticate_oidc": [],
+       "fixed_response": [],
+       "forward": [
+        {
+         "stickiness": [],
+         "target_group": [
+          {
+           "weight": 0
+          },
+          {
+           "weight": 100
+          }
+         ]
+        }
+       ],
+       "redirect": [],
+       "target_group_arn": null,
+       "type": "forward"
+      }
+     ],
+     "condition": [
+      {
+       "host_header": [],
+       "http_header": [],
+       "http_request_method": [],
+       "path_pattern": [
+        {
+         "values": [
+          "/order-intake/*"
+         ]
+        }
+       ],
+       "query_string": [],
+       "source_ip": []
+      }
+     ],
+     "listener_arn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/pathway/example/example",
+     "tags": null
+    }
+   },
+   "type": "aws_lb_listener_rule"
+  },
+  {
+   "address": "module.service[\"order-intake\"].aws_lb_target_group.colour[\"blue\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "order-intake-blue",
+     "port": 8001,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"order-intake\"].aws_lb_target_group.colour[\"green\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "order-intake-green",
+     "port": 8001,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"order-intake\"].aws_security_group.tasks",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "description": "Pods of order-intake",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "",
+       "from_port": 8001,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 8001
+      }
+     ],
+     "name": "order-intake-tasks",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_security_group"
+  },
+  {
+   "address": "module.service[\"report-delivery\"].aws_lb_listener_rule.weighted",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "action": [
+      {
+       "authenticate_cognito": [],
+       "authenticate_oidc": [],
+       "fixed_response": [],
+       "forward": [
+        {
+         "stickiness": [],
+         "target_group": [
+          {
+           "weight": 0
+          },
+          {
+           "weight": 100
+          }
+         ]
+        }
+       ],
+       "redirect": [],
+       "target_group_arn": null,
+       "type": "forward"
+      }
+     ],
+     "condition": [
+      {
+       "host_header": [],
+       "http_header": [],
+       "http_request_method": [],
+       "path_pattern": [
+        {
+         "values": [
+          "/report-delivery/*"
+         ]
+        }
+       ],
+       "query_string": [],
+       "source_ip": []
+      }
+     ],
+     "listener_arn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/pathway/example/example",
+     "tags": null
+    }
+   },
+   "type": "aws_lb_listener_rule"
+  },
+  {
+   "address": "module.service[\"report-delivery\"].aws_lb_target_group.colour[\"blue\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "report-delivery-blue",
+     "port": 8004,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"report-delivery\"].aws_lb_target_group.colour[\"green\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "report-delivery-green",
+     "port": 8004,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"report-delivery\"].aws_security_group.tasks",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "description": "Pods of report-delivery",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "",
+       "from_port": 8004,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 8004
+      }
+     ],
+     "name": "report-delivery-tasks",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_security_group"
+  },
+  {
+   "address": "module.service[\"scheduling\"].aws_lb_listener_rule.weighted",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "action": [
+      {
+       "authenticate_cognito": [],
+       "authenticate_oidc": [],
+       "fixed_response": [],
+       "forward": [
+        {
+         "stickiness": [],
+         "target_group": [
+          {
+           "weight": 0
+          },
+          {
+           "weight": 100
+          }
+         ]
+        }
+       ],
+       "redirect": [],
+       "target_group_arn": null,
+       "type": "forward"
+      }
+     ],
+     "condition": [
+      {
+       "host_header": [],
+       "http_header": [],
+       "http_request_method": [],
+       "path_pattern": [
+        {
+         "values": [
+          "/scheduling/*"
+         ]
+        }
+       ],
+       "query_string": [],
+       "source_ip": []
+      }
+     ],
+     "listener_arn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/pathway/example/example",
+     "tags": null
+    }
+   },
+   "type": "aws_lb_listener_rule"
+  },
+  {
+   "address": "module.service[\"scheduling\"].aws_lb_target_group.colour[\"blue\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "scheduling-blue",
+     "port": 8002,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"scheduling\"].aws_lb_target_group.colour[\"green\"]",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "deregistration_delay": "300",
+     "health_check": [
+      {
+       "enabled": true,
+       "healthy_threshold": 3,
+       "interval": 30,
+       "path": "/health",
+       "port": "traffic-port",
+       "protocol": "HTTP",
+       "unhealthy_threshold": 3
+      }
+     ],
+     "lambda_multi_value_headers_enabled": false,
+     "name": "scheduling-green",
+     "port": 8002,
+     "protocol": "HTTP",
+     "proxy_protocol_v2": false,
+     "slow_start": 0,
+     "tags": null,
+     "target_type": "ip",
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_lb_target_group"
+  },
+  {
+   "address": "module.service[\"scheduling\"].aws_security_group.tasks",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "after": {
+     "description": "Pods of scheduling",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.20.0.0/16"
+       ],
+       "description": "",
+       "from_port": 8002,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 8002
+      }
+     ],
+     "name": "scheduling-tasks",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-0example"
+    }
+   },
+   "type": "aws_security_group"
+  }
+ ],
+ "terraform_version": "1.9.8"
+}

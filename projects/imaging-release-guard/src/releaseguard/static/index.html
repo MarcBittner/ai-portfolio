@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imaging pathway release guard</title>
+<style>
+:root{--ink:#16202b;--mute:#5b6876;--line:#d9e0e7;--bad:#b3261e;--good:#1d6f42;--warn:#8a5a00;--accent:#1f5f99}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f5f7f9}
+main{max-width:1060px;margin:0 auto;padding:18px}
+h1{font-size:23px;margin:0 0 2px}h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0}.mute{color:var(--mute);font-size:13px}
+.path{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.svc,section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+section{margin-bottom:14px}
+.svc.blocked{border-color:var(--bad);border-width:2px;padding:11px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;margin-top:6px}
+.tag.ok{background:#e3f2e9;color:var(--good)}.tag.no{background:#fbe7e6;color:var(--bad)}
+label{display:inline-block;margin:0 12px 8px 0;font-size:13px;color:var(--mute)}
+select{display:block;font:inherit;padding:5px;margin-top:2px;color:var(--ink)}
+button{font:inherit;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.small{font-size:13px;padding:4px 10px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.fail{color:var(--bad);font-weight:600}
+.result{font-weight:600;margin-top:10px}.result.promoted{color:var(--good)}.result.rolled_back{color:var(--warn)}.result.blocked{color:var(--bad)}
+code{font-size:12px;background:#eef2f6;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.finding{border-left:4px solid var(--bad);padding:6px 10px;margin:10px 0;background:#fdf6f5}
+@media(max-width:700px){.path{grid-template-columns:1fr 1fr}table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1>Imaging pathway release guard</h1>
+<p>Ship a new version without stalling a patient's scan order. A bad version rolls itself back, and a service whose AWS setup no longer matches Terraform cannot be released.</p>
+<p class="mute">All data is invented. Nothing here touches an AWS account.</p>
+<div class="path" id="path"></div>
+
+<section>
+<h2>Release a new version</h2>
+<label>Service<select id="service"></select></label>
+<label>Version behaviour<select id="scenario"></select></label>
+<label>Rollout<select id="strategy"><option value="canary">Canary: 5, 25, 50, 100%</option><option value="bluegreen">Blue-green: all at once</option></select></label>
+<button id="release">Run release</button>
+<div id="out" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Terraform drift</h2>
+<p class="mute">Compares the reviewed Terraform plan with what is running.</p>
+<div id="drift" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const reverted = [];
+let services = [], current;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+function drawPath() {
+  $("path").innerHTML = services.map(s => {
+    const bad = current.blocked.includes(s.id);
+    return `<div class="svc${bad ? " blocked" : ""}"><b>${esc(s.name)}</b><div class="mute">${esc(s.does)}</div>
+      <div>${esc(s.live || s.current)}</div><span class="tag ${bad ? "no" : "ok"}">${bad ? "Release blocked: drift" : "Ready to release"}</span></div>`;
+  }).join("");
+}
+
+function drawDrift() {
+  const d = current;
+  const checks = d.live_checks.map((c, i) => `<tr><td>${esc(c.rule)}</td><td>${d.plan_checks[i].ok ? "pass" : '<span class="fail">fail</span>'}</td>
+    <td>${c.ok ? "pass" : '<span class="fail">fail</span>'}</td></tr>`).join("");
+  const found = d.findings.map(f => `<div class="finding"><b>${esc(f.title)}</b><p>${esc(f.why)}</p>
+    <p><code>${esc(f.address)}</code></p><p>${esc(f.attribute)}: code <code>${esc(JSON.stringify(f.code))}</code> live <code>${esc(JSON.stringify(f.live))}</code></p>
+    <p><code>${esc(f.fix)}</code></p><button class="small" data-fix="${esc(f.id)}">Revert to Terraform</button></div>`).join("");
+  $("drift").innerHTML = `<p><b>${d.findings.length ? d.findings.length + " hand edit(s) found" : "No drift"}</b> across ${d.resources} resources.</p>${found}
+    <table><tr><th>Compliance check</th><th>Reviewed plan</th><th>Running now</th></tr>${checks}</table>`;
+}
+
+function drawRelease(r) {
+  const rows = r.steps.map(s => `<tr><td>${s.share ? s.share + "% of traffic" : "Smoke test, no traffic"}</td><td>${s.orders}</td>
+    ${s.checks.map(c => `<td class="${c.ok ? "" : "fail"}">${esc(c.value)}<div class="mute">limit ${esc(c.limit)}</div></td>`).join("")}
+    <td class="${s.action === "continue" ? "" : "fail"}">${esc(s.action)}</td></tr>`).join("");
+  const w = r.terraform_weights;
+  $("out").innerHTML = `<p class="result ${r.outcome}">${esc(r.summary)}</p>` + (rows ?
+    `<table><tr><th>Step</th><th>Orders on new version</th><th>Errors</th><th>p95 latency</th><th>Orders stuck</th><th>Decision</th></tr>${rows}</table>
+     <p class="mute">Load balancer weights now: old ${w.blue}, new ${w.green} on <code>${esc(w.address)}</code></p>` : "");
+}
+
+$("release").onclick = async () => {
+  const body = {service: $("service").value, scenario: $("scenario").value, strategy: $("strategy").value, reverted};
+  const r = await post("/api/release", body);
+  const s = services.find(x => x.id === body.service);
+  if (r.outcome === "promoted") s.live = s.next;
+  drawRelease(r);
+  drawPath();
+};
+
+$("drift").onclick = async e => {
+  const id = e.target.dataset.fix;
+  if (!id) return;
+  reverted.push(id);
+  current = await post("/api/drift", {reverted});
+  drawDrift();
+  drawPath();
+};
+
+fetch("/api/pathway").then(r => r.json()).then(d => {
+  services = d.services;
+  current = d.drift;
+  $("service").innerHTML = services.map(s => `<option value="${s.id}">${esc(s.name)} ${esc(s.next)}</option>`).join("");
+  $("service").value = "scheduling";
+  $("scenario").innerHTML = Object.entries(d.scenarios).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  $("scenario").value = "stalled";
+  drawPath();
+  drawDrift();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+.terraform/
+*.bin
+*.tfstate*
+__pycache__/
+*.egg-info/
