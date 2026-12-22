@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill pay orchestrator</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Pay a small business's bills. Never twice, always on the books.</h1>
+  <p>One shared payment pipeline: risk check, provider routing and ledger posting. Bills and providers are invented.</p>
+  <button id="reset" class="quiet">Reset</button>
+</header>
+<p id="message" role="status"></p>
+<main>
+  <section class="wide">
+    <h2>Bills due</h2>
+    <div class="row">
+      <label>Product <select id="product"></select></label>
+      <label>Pay by <select id="rail"><option value="bank">bank</option><option value="card">card</option></select></label>
+    </div>
+    <div class="scroll"><table id="bills"></table></div>
+  </section>
+  <section>
+    <h2>What happened to the payment</h2>
+    <div id="detail"><p class="muted">Press Pay on a bill.</p></div>
+  </section>
+  <section>
+    <h2>Providers</h2>
+    <div class="scroll"><table id="providers"></table></div>
+  </section>
+  <section>
+    <h2>Accounting record</h2>
+    <p id="reconciliation"></p>
+    <div class="scroll"><table id="balances"></table></div>
+  </section>
+  <section>
+    <h2>Launch a payment product</h2>
+    <p class="muted">A new product is settings on the same pipeline, not a new build.</p>
+    <form id="launch">
+      <label>Product name <input id="name" value="Contractor payouts" maxlength="30"></label>
+      <fieldset><legend>Markets</legend>
+        <label><input type="checkbox" name="market" value="NZ" checked> NZ</label>
+        <label><input type="checkbox" name="market" value="AU" checked> AU</label>
+        <label><input type="checkbox" name="market" value="US"> US</label>
+        <label><input type="checkbox" name="market" value="GB"> GB</label>
+      </fieldset>
+      <label>Hold for review at score <input id="reviewAt" type="number" value="30" min="1" max="100"></label>
+      <label>Block at score <input id="blockAt" type="number" value="70" min="1" max="100"></label>
+      <button>Launch product</button>
+    </form>
+  </section>
+  <section class="wide">
+    <h2>Under load</h2>
+    <p class="muted">5,000 bills plus 1,000 repeated requests, 16 at a time, while one provider goes down and another stops replying. Runs on a separate copy of the pipeline with simulated providers.</p>
+    <button id="load">Run load test</button>
+    <div class="scroll"><table id="report"></table></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
