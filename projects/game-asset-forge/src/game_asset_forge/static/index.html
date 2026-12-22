@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Asset Forge: generative models, gated for the engine</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1>Game Asset Forge</h1>
+  <p>From a one-line concept to a playable scene: mesh, PBR material, motion, VFX and audio, each checked against engine limits before it gets in. Then the same checks become feedback for the model team.</p>
+  <p class="note">The generators here are small local stand-ins for hosted media models, so the page is free and repeatable. Candidate A has typical generative defects; candidate B meets the limits. The checks also run on your own files.</p>
+</header>
+<main>
+<section>
+  <h2>1. Concept to asset</h2>
+  <form id="brief">
+    <label>Concept <input id="prompt" value="emerald crystal shard" maxlength="120"></label>
+    <label>Triangle budget <select id="budget"><option>320</option><option selected>1280</option><option>5120</option></select></label>
+    <label>Model candidate <select id="version"><option value="b">B</option><option value="a">A</option></select></label>
+    <button>Generate and load into the game</button>
+  </form>
+  <div id="maps"></div>
+  <p><a id="pack" href="/api/pack.zip">Download engine pack (GLB, PBR maps, VFX sheet, WAV)</a></p>
+</section>
+<section>
+  <h2>2. Play it in engine</h2>
+  <p>Collect the crystals, avoid the rocks. Arrow keys, WASD or drag.</p>
+  <canvas id="game" width="800" height="450"></canvas>
+  <p id="hud">Loading assets...</p>
+</section>
+<section>
+  <h2>3. Gates on what was just generated</h2>
+  <table id="gates"></table>
+</section>
+<section>
+  <h2>4. Video to motion reference</h2>
+  <p>Track a moving subject in a short clip and drive the crystal's bob with it. Frames stay in your browser; only the tracked heights are sent. Use a clip with a still background.</p>
+  <button id="sample">Use the sample bounce</button>
+  <label class="file">or a video file <input id="video" type="file" accept="video/*"></label>
+  <p id="motion"></p>
+</section>
+<section>
+  <h2>5. Stress-test the candidates</h2>
+  <button id="stress">Run 6 game briefs on A and B</button>
+  <div id="scores"></div>
+  <pre id="note"></pre>
+</section>
+<section>
+  <h2>6. Check your own model output</h2>
+  <p>Drop in a .glb, .png texture or .wav from any generator (4 MB max). Nothing is stored.</p>
+  <input id="upload" type="file" accept=".glb,.png,.wav">
+  <table id="upgates"></table>
+</section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
