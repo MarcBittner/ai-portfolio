@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign answer judge</title>
+<style>
+:root{--ink:#15202b;--mute:#5b6875;--line:#d8dee4;--bg:#f6f7f9;--ok:#0f6e3d;--bad:#a52a1f;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}
+h2{font-size:17px;margin:20px 0 6px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+button,select{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.verdict{font-size:18px;font-weight:600;border-width:2px}
+.verdict.ok{border-color:var(--ok);color:var(--ok)}
+.verdict.bad{border-color:var(--bad);color:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{white-space:normal;vertical-align:bottom;min-width:82px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+tr.best{background:#e7efff}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can you trust the judge model?</h1>
+<p>A campaign research tool answers strategists' questions from message-test results. A judge model grades each answer: is it <b>accurate</b>, <b>grounded</b> in the source it cites, and <b>useful</b> for that audience? This page checks the judge against rater labels (simulated here) before anyone relies on it, and again when the writing model changes. All data is invented.</p>
+<div class="bar">
+  <label for="writer">Writer model</label>
+  <select id="writer"><option value="a">Model A (in production)</option><option value="b">Model B (candidate)</option></select>
+  <button id="add" class="primary">Add 80 labelled Model B answers and retrain</button>
+  <span id="status" class="mute" role="status"></span>
+</div>
+<div class="bar" role="tablist">
+  <button role="tab" data-tab="agree">Judge agreement</button>
+  <button role="tab" data-tab="answers">Check answers</button>
+  <button role="tab" data-tab="search">Optimize context</button>
+</div>
+<section id="agree">
+  <div id="verdict" class="card verdict"></div>
+  <div class="scroll"><table id="lines"></table></div>
+  <p class="mute" id="note"></p>
+</section>
+<section id="answers" hidden>
+  <p>Held-out answers, the ones where the judge and the raters disagree first. Set your own label on any answer and the judge retrains with it.</p>
+  <div id="list"></div>
+  <button id="more">Show more</button>
+</section>
+<section id="search" hidden>
+  <p>The writer's context has four settings: how many sources it reads, whether outdated waves are dropped, whether sources are filtered to the asked audience, and a "stick to the source" instruction. The judge grades all 24 combinations on tuning questions; the winner is then checked on questions it was not picked on.</p>
+  <button id="run" class="primary">Search 24 context settings</button>
+  <div id="result"></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const LINES = ["accurate", "grounded", "useful"];
+const state = {tab: "agree", bLabels: 0, mine: {}, shown: 6, rows: []};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const pct = v => Math.round(v * 100) + "%";
+async function api(path) {
+  const body = {writer: $("#writer").value, b_labels: state.bLabels, my_labels: Object.values(state.mine)};
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("request failed: " + r.status);
+  return r.json();
+}
+async function agreement() {
+  const d = await api("/api/agreement");
+  const name = $("#writer").selectedOptions[0].text.split(" (")[0];
+  $("#verdict").className = "card verdict " + (d.trusted ? "ok" : "bad");
+  $("#verdict").textContent = d.trusted
+    ? `Judge can be used on ${name}: all three lines agree with raters at ${d.target.toFixed(2)} or better.`
+    : `Do not trust this judge on ${name}: ${d.failing.join(", ")} below ${d.target.toFixed(2)} agreement.`;
+  $("#lines").innerHTML = "<tr><th>Rubric line</th><th>Judge vs raters</th><th>95% range</th><th>Rater vs rater</th><th>Passed, raters failed it</th><th>Failed, raters passed it</th><th>Calibration error</th></tr>" +
+    d.lines.map(l => `<tr><td>${l.line}</td><td class="${l.kappa >= d.target ? "ok" : "bad"}"><b>${l.kappa.toFixed(2)}</b></td><td>${l.low.toFixed(2)} to ${l.high.toFixed(2)}</td><td>${l.human.toFixed(2)}</td><td>${l.missed}</td><td>${l.false_alarm}</td><td>${l.ece_raw.toFixed(3)} &rarr; ${l.ece.toFixed(3)}</td></tr>`).join("");
+  $("#note").textContent = `${d.items} held-out answers. Judge trained on ${d.trained_on} labelled answers. Agreement is Cohen's kappa against the majority of three simulated raters. Calibration error is shown before and after temperature scaling.`;
+}
+function card(r) {
+  const s = r.source, mine = state.mine[r.id];
+  const judge = LINES.map(l => `<span>${l}: <b class="${r.judge[l] >= .5 ? "ok" : "bad"}">judge ${pct(r.judge[l])}</b>, raters ${r.raters[l]}/3</span>`).join("");
+  const picks = LINES.map(l => `<label>${l} <select data-line="${l}"><option value="1"${(mine ? mine[l] : r.label[l]) ? " selected" : ""}>pass</option><option value="0"${(mine ? mine[l] : r.label[l]) ? "" : " selected"}>fail</option></select></label>`).join("");
+  return `<div class="card" data-id="${r.id}"><div class="mute">${r.id} &middot; ${esc(r.question)}${r.disagrees.length ? ' &middot; <b class="bad">disagreement on ' + r.disagrees.join(", ") + "</b>" : ""}</div>
+<p>${esc(r.text)}</p>
+<p class="mute">Source ${s.id} (${s.wave === 2 ? "current wave" : "outdated wave"}): ${esc(s.audience)}, ${esc(s.issue)}, "${esc(s.message)}", +${s.lift} points, n=${s.n}</p>
+<div class="row">${judge}</div>
+<div class="row">${picks}<button class="save">${mine ? "In training. Update my label" : "Save my label and retrain"}</button></div></div>`;
+}
+function draw() {
+  $("#list").innerHTML = state.rows.slice(0, state.shown).map(card).join("");
+  $("#more").hidden = state.shown >= state.rows.length;
+}
+async function answers(keepOrder) {
+  const order = state.rows.map(r => r.id), rows = await api("/api/answers");
+  if (keepOrder) rows.sort((x, y) => order.indexOf(x.id) - order.indexOf(y.id));
+  state.rows = rows;
+  draw();
+}
+async function search() {
+  const d = await api("/api/search");
+  const yn = v => v ? "yes" : "no";
+  const same = r => ["k", "current_only", "audience_filter", "strict"].every(k => r[k] === d.best[k]);
+  $("#result").innerHTML = `<div class="card"><b>Held-out questions where all three lines pass, by the raters:</b> ${pct(d.start.held_raters)} with the starting settings, ${pct(d.best.held_raters)} with the chosen settings.
+<br><span class="mute">The judge said ${pct(d.start.held_judge)} and ${pct(d.best.held_judge)}. ${Math.abs(d.best.held_judge - d.best.held_raters) > 0.15 ? "That gap is wide: the search is being steered by a judge that needs labels." : "Judge and raters are close on the chosen settings."}</span></div>
+<div class="scroll"><table><tr><th>Sources read</th><th>Drop outdated</th><th>Audience filter</th><th>Stick to source</th><th>Judge, tuning</th><th>Judge, held out</th><th>Raters, held out</th></tr>` +
+    d.rows.map(r => `<tr class="${same(r) ? "best" : ""}"><td>${r.k}${same(r) ? " (chosen)" : ""}</td><td>${yn(r.current_only)}</td><td>${yn(r.audience_filter)}</td><td>${yn(r.strict)}</td><td>${pct(r.tune_judge)}</td><td>${pct(r.held_judge)}</td><td>${pct(r.held_raters)}</td></tr>`).join("") + "</table></div>";
+}
+async function refresh(keepOrder) {
+  $("#status").textContent = "Working...";
+  try {
+    $("#result").innerHTML = "";
+    if (state.tab === "agree") await agreement();
+    if (state.tab === "answers") await answers(keepOrder === true);
+    $("#status").textContent = "";
+  } catch (e) { $("#status").textContent = e.message; }
+}
+function show(tab) {
+  state.tab = tab;
+  document.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== tab);
+  refresh();
+}
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => show(b.dataset.tab));
+$("#writer").onchange = () => { state.shown = 6; refresh(); };
+$("#add").onclick = () => {
+  state.bLabels = state.bLabels ? 0 : 80;
+  $("#add").textContent = state.bLabels ? "Remove the 80 Model B labels" : "Add 80 labelled Model B answers and retrain";
+  refresh();
+};
+$("#more").onclick = () => { state.shown += 10; draw(); };
+$("#list").onclick = e => {
+  if (!e.target.classList.contains("save")) return;
+  const el = e.target.closest(".card"), label = {id: el.dataset.id};
+  el.querySelectorAll("select").forEach(s => label[s.dataset.line] = s.value === "1");
+  if (Object.keys(state.mine).length >= 40 && !state.mine[label.id]) return;
+  state.mine[label.id] = label;
+  refresh(true);
+};
+$("#run").onclick = async () => {
+  $("#status").textContent = "Searching...";
+  try { await search(); $("#status").textContent = ""; } catch (e) { $("#status").textContent = e.message; }
+};
+show("agree");
+</script>
+</body>
+</html>
