@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -67,3 +69,13 @@ def test_api_flow():
 @pytest.mark.parametrize("body", [{"n_labels": 2}, {"n_labels": 5000}])
 def test_experiment_validates_size(body):
     assert c.post("/api/experiment", json=body).status_code == 422
+
+
+def test_page_hint_matches_what_32_labels_shows():
+    few, more = experiment.run(32), experiment.run(128)
+    assert not few["recommendation"]["passes_all_gates"]
+    assert more["recommendation"]["passes_all_gates"]
+    assert few["recommendation"]["name"] == more["recommendation"]["name"]
+    page = (Path(experiment.__file__).parent / "static" / "index.html").read_text()
+    assert "the best choice changes" not in page
+    assert "no candidate passes every release gate" in page
