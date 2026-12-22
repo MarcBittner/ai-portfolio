@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pay a business bill by Pix, repay within 10 days</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Pay today's bill by Pix. Repay within 10 days.</h1>
+  <p>Working capital (<i>capital de giro</i>) for micro and small businesses: one tap pays the supplier, sales over the next days cover it, and cash flow (<i>fluxo de caixa</i>) stays above zero. All businesses and money here are made up.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Choose a business</h2>
+    <div id="businesses" class="row"></div>
+    <dl class="stats">
+      <div><dt>Cash today</dt><dd id="balance"></dd></div>
+      <div><dt>Credit limit</dt><dd id="limit"></dd></div>
+      <div><dt>Available</dt><dd id="available"></dd></div>
+      <div><dt>Simulated day</dt><dd id="day"></dd></div>
+    </dl>
+  </section>
+  <section>
+    <h2>2. Paste the bill's Pix code</h2>
+    <p id="what"></p>
+    <textarea id="code" rows="3" aria-label="Pix copia e cola code"></textarea>
+    <label>Repay in <output id="daysOut">10</output> days
+      <input id="days" type="range" min="1" max="10" value="10"></label>
+    <button id="quote">Check the bill</button>
+  </section>
+  <section id="offer" hidden>
+    <h2>3. Instant decision</h2>
+    <p id="summary" class="big"></p>
+    <ul id="checks"></ul>
+    <p><button id="explain" class="ghost">Explain in plain words</button> <span id="explanation"></span></p>
+    <h3>Cash in the next 14 days</h3>
+    <svg id="chart" viewBox="0 0 600 180" role="img" aria-label="Projected cash, with and without credit"></svg>
+    <p id="flowNote"></p>
+    <button id="pay">Pay with one tap</button>
+    <button id="again" class="ghost" hidden>Tap again (simulate a double tap)</button>
+    <p id="receipt"></p>
+  </section>
+  <section>
+    <h2>4. Repay, or miss the date</h2>
+    <p>Move time forward, then confirm the repayment. The bank's notice is sent twice on purpose.</p>
+    <button data-advance="1" class="ghost">+1 day</button>
+    <button data-advance="7" class="ghost">+7 days</button>
+    <button id="reset" class="ghost">Start over</button>
+    <div id="loans"></div>
+    <h3>What happened</h3>
+    <ol id="events"></ol>
+    <details><summary>Ledger (double entry, in centavos)</summary><pre id="ledger"></pre></details>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
