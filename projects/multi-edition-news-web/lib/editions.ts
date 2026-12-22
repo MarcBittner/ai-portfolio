@@ -15,8 +15,11 @@ export function isEdition(value: string): value is Edition {
 export function formatDateline(iso: string, edition: Edition): string {
   const e = EDITIONS[edition];
   return new Intl.DateTimeFormat(e.lang, {
-    dateStyle: "medium",
-    timeStyle: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
     timeZone: e.timeZone,
     timeZoneName: "short",
   }).format(new Date(iso));
