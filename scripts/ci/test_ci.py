@@ -82,6 +82,14 @@ class Plan(unittest.TestCase):
         self.assertLess(len(jobs), 256)
         self.assertEqual({p for j in jobs for p in j["projects"].split()}, set(files))
 
+class Workspace(unittest.TestCase):
+    def test_sparse_checkout_does_not_outlive_its_job(self):
+        flows = HERE.parents[1] / ".github" / "workflows"
+        plan_job = (flows / "projects-ci.yml").read_text().split("\n  test:\n")[0]
+        self.assertIn("run: rm -rf p\n", plan_job)
+        repo_checks = (flows / "ci.yml").read_text()
+        self.assertLess(repo_checks.index("rm -rf p"), repo_checks.index("actions/checkout"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -49,6 +49,8 @@ jobs:
           fi
           git fetch -q --depth=1 --filter=blob:none origin "$BEFORE" || { git fetch -q --deepen=1 origin "$GITHUB_SHA"; BEFORE=$(git rev-parse HEAD^); }
           python3 scripts/ci/plan.py --before "$BEFORE" --after HEAD
+      - if: always()
+        run: rm -rf p
 
   test:
     needs: plan
