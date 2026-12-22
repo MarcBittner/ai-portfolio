@@ -12,15 +12,16 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;
 button{font:inherit;padding:5px 12px;border:1px solid #9aa6b2;background:#fff;border-radius:6px;cursor:pointer}button.p{background:#16202a;color:#fff;border-color:#16202a}button:hover{filter:brightness(.95)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.log div{padding:4px 8px;border-left:4px solid var(--line);margin:3px 0;background:#fafbfc}
 .log .done,.log .would{border-color:var(--ok)}.log .failed,.log .refused{border-color:var(--act)}.log .undone{border-color:var(--watch)}
-pre{background:#0f1720;color:#d7e2ee;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+pre{background:#0f1720;color:#d7e2ee;padding:10px;border-radius:6px;overflow:auto;font-size:12.5px;max-height:240px;max-width:100%}
+.tw{overflow-x:auto;max-width:100%}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
 .manual{color:var(--mut);font-size:13px}.note{font-size:13px;color:var(--mut)}
 </style></head><body>
 <header><h1>Postgres runbook and Terraform desk</h1>
 <p>Operate and scale Postgres on AWS: read the fleet, run each manual runbook as checked automation that undoes itself on failure, and gate the Terraform change for the same databases. The fleet and plans are synthetic; nothing touches a real cloud.</p></header>
 <main>
 <section data-t="fleet"><h2>1 · Postgres fleet on AWS</h2><p class="sub">Five RDS databases for a fictional payments company. Anything red has a runbook beside it.</p>
-<table id="fleet"></table></section>
+<div class="tw"><table id="fleet"></table></div></section>
 <section data-t="runbook"><h2>2 · Runbooks as safe, repeatable automation</h2>
 <p class="sub">Pick a database and a runbook. Every step has a check, an action, a verification and an undo. Dry run first: it changes nothing.</p>
 <div class="row"><label>Database <select id="db"></select></label><label>Runbook <select id="rb"></select></label>
