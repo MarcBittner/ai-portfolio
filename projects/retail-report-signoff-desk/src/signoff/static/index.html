@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client report sign-off desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f4;color:#17211c}
+header{background:#14342b;color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#cfe3da}
+main{max-width:1080px;margin:0 auto;padding:16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{font:inherit;border:1px solid #14342b;background:#fff;color:#14342b;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.on,button.go{background:#14342b;color:#fff}
+section{background:#fff;border:1px solid #dde2df;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9e7;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#e8ebe9;white-space:nowrap}
+.bad{background:#fde3e0;color:#8f1d12}.good{background:#dcf1e3;color:#14552c}
+tr.fail td{background:#fff6f5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+textarea,select,input{font:inherit;max-width:100%;padding:6px;border:1px solid #bbc4bf;border-radius:6px}
+textarea{width:100%;min-height:86px}input[type=number]{width:110px}
+#msg{min-height:22px;margin:0 0 8px;font-weight:600;color:#8f1d12}
+code{font-size:12px;overflow-wrap:anywhere}small{color:#5b6660}.row+.scroll{margin-top:10px}#steps td:nth-child(2){min-width:180px}
+</style>
+</head>
+<body>
+<header><h1>Client report sign-off desk</h1><p>Do this week's Amazon, Target and Walmart numbers tie out before the client sees them? All brands and figures are invented.</p></header>
+<main>
+<nav>
+<button class="on" data-tab="reports">Client reports</button><button data-tab="client">Client view</button>
+<button data-tab="glossary">Data glossary</button><button data-tab="roadmap">Build roadmap</button>
+<button id="reset">Reset data</button>
+</nav>
+<p id="msg" role="status"></p>
+<div id="reports">
+<section><h2>This week's client reports</h2><div class="scroll"><table id="list"></table></div></section>
+<section id="detail"></section>
+<section><h2>Release log</h2><div id="log"><small>Nothing yet.</small></div></section>
+</div>
+<div id="client" hidden></div>
+<div id="glossary" hidden></div>
+<div id="roadmap" hidden>
+<section><h2>What to build, in what order, at what cost, and what it is worth</h2>
+<div class="row">
+<label>Build weeks this quarter <input id="cap" type="number" value="13" min="1" max="60"></label>
+<label>Team hour $ <input id="rate" type="number" value="65" min="0" max="500"></label>
+<label>Cost per build week $ <input id="week" type="number" value="4000" min="0" max="50000"></label>
+<label>Growth goal <select id="goal"><option value="balanced">Balanced</option><option value="retain">Keep clients</option><option value="win">Win work</option><option value="hours">Save team hours</option></select></label>
+<button class="go" id="plan">Build the plan</button>
+</div></section>
+<section><h2>Investment case</h2><p id="case"></p><div class="scroll"><table id="steps"></table></div><small>Value = hours saved plus revenue kept or won times its stated chance, less a year of running cost. Every input is an invented estimate.</small></section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=v=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});
+let brand=null, reviewers=[], source='';
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json(); if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'That input is out of range.'); return d;
+}
+const url=a=>'/api/reports/'+encodeURIComponent(brand)+(a?'/'+a:'');
+const tag=s=>`<span class="tag ${s==='blocked'?'bad':(s==='draft'?'':'good')}">${esc(s)}</span>`;
+async function loadList(){
+  const d=await api('/api/reports'); reviewers=d.reviewers;
+  if(!brand) brand=d.reports[0].brand;
+  $('#list').innerHTML='<tr><th>Client brand</th><th>Status</th><th class="n">Figures off</th><th></th></tr>'+d.reports.map(r=>`<tr><td>${esc(r.brand)}</td><td>${tag(r.status)}</td><td class="n">${r.status==='draft'?'not checked':r.failing}</td><td><button data-open="${esc(r.brand)}">Open</button></td></tr>`).join('');
+  $('#log').innerHTML=d.log.length?d.log.map(l=>'<div><small>'+esc(l)+'</small></div>').join(''):'<small>Nothing yet.</small>';
+}
+const numbers=ns=>ns.length?'Numbers in the summary: '+ns.map(n=>`<span class="tag ${n.ok?'good':'bad'}">${esc(n.text)} ${n.ok?'matches':'not on report'}</span>`).join(' '):'';
+async function loadDetail(){
+  const d=await api(url()), checked=d.status!=='draft';
+  $('#detail').innerHTML=`<h2>${esc(brand)} weekly report ${tag(d.status)}</h2>
+  <div class="row"><button class="go" data-act="check">Run tie-out checks</button><button data-act="certified">Use certified datasets</button><button data-act="reload">Reload late feed</button></div>
+  <div class="scroll"><table><tr><th>Retailer</th><th>Metric</th><th class="n">On dashboard</th><th class="n">Retailer total</th><th class="n">Difference</th><th>Result</th></tr>${d.figures.map(f=>`<tr class="${checked&&!f.ok?'fail':''}"><td>${f.retailer}</td><td>${f.name}<br><small>${f.certified?'certified dataset':'dashboard query'}</small></td><td class="n">${money(f.shown)}</td><td class="n">${money(f.source)}</td><td class="n">${money(f.diff)}</td><td>${!checked?'<span class="tag">not checked</span>':f.ok?'<span class="tag good">ties out</span>':'<span class="tag bad">off</span> '+esc(f.cause)}</td></tr>`).join('')}</table></div>
+  <h2 style="margin-top:14px">Written summary for the client</h2>
+  <textarea id="text" maxlength="1200" aria-label="Written summary">${esc(d.commentary)}</textarea>
+  <div class="row"><button data-act="draft">Draft from certified figures</button><button data-act="commentary">Check numbers</button><small>${esc(source)}</small></div>
+  <p id="nums">${numbers(d.numbers)}</p>
+  <div class="row"><label>Reviewer <select id="reviewer">${reviewers.map(r=>`<option>${esc(r)}</option>`).join('')}</select></label><button data-act="signoff">Sign off</button><button data-act="publish">Publish to client</button>${d.signed_by?'<small>Signed off by '+esc(d.signed_by)+'</small>':''}</div>`;
+}
+async function refresh(){await loadList(); await loadDetail();}
+async function loadClient(){
+  const d=await api('/api/client');
+  $('#client').innerHTML=d.length?d.map(p=>`<section><h2>${esc(p.brand)}, ${esc(p.week)}</h2><p><span class="tag good">Tied out and signed off by ${esc(p.signed_by)}</span></p><p>${esc(p.commentary)}</p><div class="scroll"><table><tr><th>Retailer</th><th>Metric</th><th class="n">Figure</th></tr>${p.figures.map(f=>`<tr><td>${f.retailer}</td><td>${f.name}</td><td class="n">${money(f.shown)}</td></tr>`).join('')}</table></div></section>`).join(''):'<section>No report has been published. Clients see nothing until a second person signs off.</section>';
+}
+async function loadGlossary(){
+  const d=await api('/api/glossary');
+  $('#glossary').innerHTML=d.map(g=>`<section><h2>${g.name}</h2><p>${g.definition}</p><p>Owner: ${g.owner}</p><p>Certified query:<br><code>${g.certified}</code></p></section>`).join('');
+}
+async function loadPlan(){
+  const d=await api('/api/roadmap',{capacity_weeks:+$('#cap').value,hour_rate:+$('#rate').value,week_cost:+$('#week').value,goal:$('#goal').value});
+  $('#case').textContent=d.case;
+  $('#steps').innerHTML='<tr><th>Order</th><th>Build</th><th class="n">Weeks</th><th class="n">Build cost</th><th class="n">Worth a year</th><th class="n">Payback</th><th>When</th></tr>'+d.steps.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name)}<br><small>${s.needs.length?'after: '+esc(s.needs.join(', ')):'no dependency'}</small></td><td class="n">${s.weeks}</td><td class="n">${money(s.build_cost)}</td><td class="n">${money(s.value_year)}</td><td class="n">${s.payback_months===null?'none':s.payback_months+' mo'}</td><td><span class="tag ${s.this_quarter?'good':''}">${s.this_quarter?'this quarter':'later'}</span></td></tr>`).join('');
+}
+const fail=e=>{$('#msg').textContent=e.message};
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  $('#msg').textContent='';
+  try{
+    if(b.dataset.tab){
+      document.querySelectorAll('nav [data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+      for(const id of ['reports','client','glossary','roadmap']) $('#'+id).hidden=id!==b.dataset.tab;
+      await ({reports:refresh,client:loadClient,glossary:loadGlossary,roadmap:loadPlan})[b.dataset.tab]();
+    } else if(b.id==='reset'){await api('/api/reset',{}); brand=null; source=''; await refresh(); await loadClient();}
+    else if(b.id==='plan') await loadPlan();
+    else if(b.dataset.open){brand=b.dataset.open; source=''; await loadDetail(); $('#detail').scrollIntoView({behavior:'smooth'});}
+    else if(b.dataset.act){
+      const act=b.dataset.act, text=$('#text').value;
+      try{
+        if(act==='draft'){const d=await api(url('draft'),{}); source='Drafted by: '+d.source;}
+        else if(act==='commentary') await api(url(act),{text});
+        else if(act==='signoff'){await api(url('commentary'),{text}); await api(url(act),{reviewer:$('#reviewer').value});}
+        else{const d=await api(url(act),{}); if(act==='reload') $('#msg').textContent=d.added?d.added+' missing days loaded.':'No late feed for this client.';}
+      } finally {const keep=$('#reviewer').value; await refresh(); $('#reviewer').value=keep;}
+    }
+  }catch(e){fail(e)}
+});
+refresh().catch(fail);
+</script>
+</body>
+</html>
