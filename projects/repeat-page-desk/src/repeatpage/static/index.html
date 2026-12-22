@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeat page desk: IT on-call</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Which IT pages keep coming back?</h1>
+  <p>30 days of on-call pages from the Mac fleet (Jamf), Ubuntu servers, Fortigate and Meraki networking, door access and Sophos. Turn a fix on and replay the month against it. All data is invented.</p>
+  <nav>
+    <button id="tab-pages" class="on">Repeat pages</button>
+    <button id="tab-settings">Settings changed by hand</button>
+  </nav>
+</header>
+<main>
+  <section id="pages">
+    <div id="totals" class="totals" aria-live="polite"></div>
+    <p class="bar"><button id="all-on" class="primary">Turn on every fix</button> <button id="all-off">Back to today</button></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Page</th><th>Times it fired</th><th>Pages a person gets</th><th>Fixed by itself</th><th>Fix</th></tr></thead>
+        <tbody id="page-rows"></tbody>
+      </table>
+    </div>
+    <div id="detail"></div>
+  </section>
+  <section id="settings" hidden>
+    <p>Okta, Google Workspace, Duo, Jamf and Sophos compared with the settings written down in code. Tick what to put back, then build the change for review.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Put back</th><th>System</th><th>Setting</th><th>Written in code</th><th>Live now</th><th>Who changed it</th></tr></thead>
+        <tbody id="setting-rows"></tbody>
+      </table>
+    </div>
+    <label class="check"><input type="checkbox" id="break-glass"> Keep the break-glass account out of the new Okta rule</label>
+    <p><button id="build" class="primary">Build the change</button></p>
+    <div id="plan" aria-live="polite"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

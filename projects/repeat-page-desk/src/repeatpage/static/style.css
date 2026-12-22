@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17202b; background: #f4f6f8; }
+header { background: #132238; color: #fff; padding: 18px 20px 0; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+header p { margin: 0 0 14px; max-width: 80ch; color: #c9d4e3; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
+nav button { background: transparent; color: #c9d4e3; border: 0; border-radius: 6px 6px 0 0; padding: 9px 14px; }
+nav button.on { background: #f4f6f8; color: #17202b; font-weight: 600; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 40px; }
+button { font: inherit; cursor: pointer; border: 1px solid #b6c0cc; background: #fff; border-radius: 6px; padding: 7px 12px; }
+button.primary { background: #1257c9; border-color: #1257c9; color: #fff; }
+button.link { border: 0; background: none; padding: 0; color: #1257c9; font-weight: 600; text-align: left; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.totals { display: flex; flex-wrap: wrap; gap: 10px; }
+.totals div { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 10px 16px; min-width: 140px; }
+.totals b { display: block; font-size: 28px; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde3ea; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e8ecf1; vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; color: #5b6878; }
+td small { display: block; color: #5b6878; }
+tr.picked { background: #eaf1fd; }
+.tag { display: inline-block; border-radius: 10px; padding: 1px 9px; font-size: 13px; white-space: nowrap; }
+.paged { background: #fde3e1; color: #94201a; }
+.fixed { background: #dcf2e3; color: #14602f; }
+.folded { background: #e8ecf1; color: #44505e; }
+.card { background: #fff; border: 1px solid #dde3ea; border-radius: 8px; padding: 4px 16px 16px; margin-top: 16px; }
+pre { background: #101a2b; color: #e6edf7; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+.stop { border-left: 4px solid #c4342b; background: #fde3e1; padding: 10px 14px; border-radius: 4px; }
+.check { display: block; margin-top: 14px; }
