@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://article-vitals-release-desk-demo.tanglement.dev
-
 ![article pages over budget and the releases measured against them](docs/screenshot.png)
 
 A news site is busy with a breaking story, article pages have turned slow, and four teams shipped something that morning. This demo helps the person who leads those teams find the release that did it, undo it, check the fix before it ships again, and see which team needs help. Every reader sample, release, team and name is invented.
