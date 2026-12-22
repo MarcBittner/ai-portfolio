@@ -66,12 +66,46 @@ def test_real_ab_run_flags_dropped_index():
     assert r["verdict"] == "fail" and r["change_pct"] > 100
 
 
-def test_trace_names_the_dominant_span():
+def count_work_as_time(monkeypatch, stall_at_read=None):
+    """One tick per SQLite VM instruction and per clock read, so timings do not depend on load."""
+    ticks, reads = [0], [0]
+    build = store.build
+
+    def tick():
+        ticks[0] += 1
+
+    def counted_build(variant):
+        s = build(variant)
+        s.conn.set_progress_handler(tick, 1)
+        return s
+
+    def clock():
+        reads[0] += 1
+        ticks[0] += 10**9 if reads[0] == stall_at_read else 1
+        return ticks[0] * 1000
+
+    monkeypatch.setattr(store, "build", counted_build)
+    monkeypatch.setattr(tracing, "clock", clock)
+
+
+def span_ms(trace, name):
+    return next(s["ms"] for s in trace["spans"] if s["name"] == name)
+
+
+def test_trace_names_the_dominant_span(monkeypatch):
+    count_work_as_time(monkeypatch)
     t = tracing.trace_op("dropped-index", "read")
     assert t["dominant"] == "db.query"
+    assert span_ms(t, "db.query") > 20 * span_ms(tracing.trace_op("main", "read"), "db.query")
     assert len({s["trace_id"] for s in t["spans"]}) == 1
     w = tracing.trace_op("rowwise-ingest", "write")
     assert w["dominant"] == "db.write"
+
+
+def test_one_stalled_request_does_not_rename_the_dominant_span(monkeypatch):
+    # The 7th clock read ends the first request's serialize span.
+    count_work_as_time(monkeypatch, stall_at_read=7)
+    assert tracing.trace_op("dropped-index", "read")["dominant"] == "db.query"
 
 
 def test_metrics_exposition_is_cumulative():

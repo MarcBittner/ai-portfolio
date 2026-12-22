@@ -1,35 +1,55 @@
 """One traced request through the service, recorded with the OpenTelemetry SDK into memory."""
 
+import time
+from contextlib import contextmanager
+
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from . import store
 
+clock = time.time_ns
+REQUESTS = 5
+
+
+@contextmanager
+def _span(tracer, name):
+    with tracer.start_as_current_span(name, start_time=clock(), end_on_exit=False) as sp:
+        yield sp
+        sp.end(end_time=clock())
+
 
 def trace_op(variant: str, kind: str = "read", run_id: int = 3, metric: str = "loss") -> dict:
+    """The median of several requests by total time, so one stall cannot name the dominant span."""
     s = store.build(variant)
+    traces = [_trace_once(s, kind, run_id, metric) for _ in range(REQUESTS)]
+    traces.sort(key=lambda t: t["total_ms"])
+    return {"variant": variant, **traces[REQUESTS // 2]}
+
+
+def _trace_once(s: store.Store, kind: str, run_id: int, metric: str) -> dict:
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     tracer = provider.get_tracer("perflab")
     root_name = "GET /runs/{id}/series" if kind == "read" else "POST /runs/{id}/log"
-    with tracer.start_as_current_span(root_name) as root:
+    with _span(tracer, root_name) as root:
         root.set_attribute("run.id", run_id)
-        with tracer.start_as_current_span("auth.check"):
+        with _span(tracer, "auth.check"):
             pass
         if kind == "read":
-            with tracer.start_as_current_span("db.query") as q:
+            with _span(tracer, "db.query") as q:
                 q.set_attribute("db.system", "sqlite")
                 q.set_attribute(
                     "db.statement", "SELECT step, value FROM points WHERE run_id=? AND metric=?"
                 )
                 rows = s.read_series(run_id, metric)
-            with tracer.start_as_current_span("serialize") as ser:
+            with _span(tracer, "serialize") as ser:
                 ser.set_attribute("rows", len(rows))
                 ser.set_attribute("bytes", len(",".join(f"[{a},{b}]" for a, b in rows)))
         else:
-            with tracer.start_as_current_span("db.write") as w:
+            with _span(tracer, "db.write") as w:
                 w.set_attribute("db.system", "sqlite")
                 w.set_attribute("points", 20)
                 s.log_batch(run_id, metric, store.STEPS + 5, [0.5] * 20)
@@ -54,7 +74,6 @@ def trace_op(variant: str, kind: str = "read", run_id: int = 3, metric: str = "l
     child = [o for o in out if o["parent_id"]]
     top = max(child, key=lambda o: o["ms"])
     return {
-        "variant": variant,
         "total_ms": round(total_ms, 3),
         "spans": out,
         "dominant": top["name"],
