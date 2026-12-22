@@ -1,0 +1,22 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #17202a; background: #f4f5f7; }
+body { margin: 0; }
+main { max-width: 1060px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+section { background: #fff; border: 1px solid #dde1e6; border-radius: 10px; padding: 16px; margin-top: 16px; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #eceff2; }
+button { font: inherit; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button.ghost { background: #fff; color: #1d4ed8; }
+input, select, textarea { font: inherit; padding: 5px 8px; border: 1px solid #c5cbd3; border-radius: 6px; max-width: 100%; box-sizing: border-box; }
+textarea { width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.tag { display: inline-block; border-radius: 99px; padding: 1px 9px; font-size: 12px; background: #e8edfb; margin: 0 4px 4px 0; white-space: nowrap; }
+.tag.end_user { background: #dcf3e3; }
+.tag.mission_owner { background: #e5e9fd; }
+.tag.buyer { background: #fdeccd; }
+.tag.authorizing_official { background: #f7dfe6; }
+.risk { color: #b3261e; font-weight: 600; }
+.ok { color: #1b7f45; font-weight: 600; }
+.note { color: #5b6673; }
+pre { white-space: pre-wrap; background: #f4f5f7; padding: 12px; border-radius: 8px; }
