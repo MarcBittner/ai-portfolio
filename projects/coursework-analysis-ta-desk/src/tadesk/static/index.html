@@ -63,6 +63,7 @@ $('release').onclick=async()=>{const r=await api(`/api/review/${$('sub').value}/
 $('an').onclick=async()=>{const r=await api('/api/analyze',{text:$('free').value});profileRows($('freeout'),r.profile);row($('freeout'),['Safe to paste into an AI tool',r.redacted])};
 (async()=>{data=await api('/api/assignments');
  for(const s of data.submissions){const o=el('option',`${s.student}: ${data.assignments[s.assignment].course} (${s.status})`);o.value=s.id;$('sub').append(o)}
+ $('sub').value='s6';
  $('sub').onchange=show; await show();
  const c=await api('/api/class'),t=$('class');row(t,['Student','Course','Status','Suggested score','Flags'],'th');
  for(const s of c.students)row(t,[s.student,s.course,s.status,s.score,s.flags]);

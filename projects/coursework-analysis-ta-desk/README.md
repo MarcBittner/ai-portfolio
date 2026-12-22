@@ -1,33 +1,32 @@
 # coursework-analysis-ta-desk
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
 
-A desk for a teaching assistant on applied AI college courses: AI Integration in Business I and II, and Applied AI for Document and Linguistic Analysis. Students use AI tools on business documents; the TA has to grade fairly, say something useful quickly, and teach them to check what the tool produced.
+Live: https://coursework-analysis-ta-desk-demo.tanglement.dev
 
-**Live:** https://coursework-analysis-ta-desk-demo.tanglement.dev (all students and documents are invented; it may take a moment to wake).
+![A student's work with the source document, two flags and the rubric](docs/screenshot.png)
 
-## Try this (about 3 minutes)
+A teaching assistant on applied AI college courses has to grade fairly, answer quickly and teach students to check what an AI tool wrote for them. This desk reads a student's work next to the source document, flags invented figures and copied personal data, shows which sentence earned each rubric point, checks the feedback before it goes out, and lists who has fallen behind. All students and documents are invented. The page may take a moment to wake.
 
-1. Pick **Student F**. The flags show figures that are not in the source document and customer contact details copied into the report.
-2. Read the rubric: every point is tied to a sentence the student wrote.
-3. Add the word "obviously" or an invented quote to the feedback and press **Check my feedback**.
-4. See the class table, the discussion exercises built from the most-missed skills, and the outreach messages for students who are behind.
-5. Paste any text under **Office hours** for reading ease, tone words, hedges, absolute claims, passive voice and personal data.
+## Try it
+1. The page opens on **Student F**. Under **2. Flags to look at first** you see figures that are not in the source document and customer contact details copied into the report.
+2. In **3. Rubric, with evidence**, each criterion shows the student's own sentence and suggested points.
+3. In **5. Feedback to the student**, add the line `Obviously "the robot does it all".` and press **Check my feedback**. It reports a quote that is not in the work and a word to reword. **Mark ready to release** then says it is not ready. Nothing is sent.
+4. Scroll to **6. Your class this week** for each student's score and flag count, hands-on exercises for the discussion section, and a draft message for each student with nothing handed in.
+5. In **7. Office hours: analyze any text**, press **Analyze**. You see reading ease, hedged sentences, absolute claims, passive voice, personal data and a copy that is safe to paste into an AI tool.
 
-## What it does
-
-- **Linguistic and document analysis** in plain code, so a student can be shown how each number was found.
-- **Rubric evidence**: the criterion, the matched sentence and suggested points. The TA decides the grade.
-- **Checked feedback**: quotes must exist in the work, no personal data, no invented figures, a next step.
-- **Responsible AI**: unsupported figures and personal data are surfaced before anything else.
+## Why it is built this way
+- The analysis is plain code, so a student can be shown how each number was found.
+- The rubric only suggests points and quotes the sentence it matched. The TA decides the grade.
+- Feedback is checked by code: quotes must exist in the work, no personal data, no invented figures.
+- A language model may only reword the feedback. Its text is used only if it passes the same check, and the screen says which text you are reading.
 
 ## Technical details
+- Python 3.11, FastAPI, one static page. No database and nothing stored.
+- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the code-written feedback is used.
+- Tests: pytest covers scoring, the flags, redaction, the feedback check, the class plan and the fallback without a model.
+- Not included: sign-in, uploading your own assignments, sending messages. The rubric matches wording, not meaning.
 
-Python, FastAPI, one static page, no database, nothing stored. The rubric matches wording, not meaning, and the page says so. A live model is optional and only rewords the code-written feedback; its text is used only if it passes the same check.
-
-```
+```sh
 pip install -e '.[dev]' && pytest && PYTHONPATH=src uvicorn tadesk.api:app --port 8080
 ```
