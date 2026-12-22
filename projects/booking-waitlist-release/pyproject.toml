@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "booking-waitlist-release"
+version = "0.2.0"
+description = "One release on a class booking product: a waitlist, a redesigned booking screen, a removed promo field and an overbooking fix, shown before and after"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.11"
+dependencies = ["django>=5.1,<6", "gunicorn>=23", "whitenoise>=6.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/booking"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+DJANGO_SETTINGS_MODULE = "booking.settings"
+
+[tool.ruff]
+line-length = 150
+src = ["src", "tests"]
+extend-exclude = ["src/booking/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

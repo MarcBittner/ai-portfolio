@@ -1,0 +1,6 @@
+__pycache__/
+*.egg-info/
+*.sqlite3
+node_modules/
+dist/
+src/booking/static/
