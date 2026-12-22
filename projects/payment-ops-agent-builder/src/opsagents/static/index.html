@@ -139,7 +139,7 @@ function render() {
     if (!r) return `<tr><td><strong>${c.id}</strong> ${esc(c.title)}</td><td>${money(c.amount)}</td><td class="muted">not run</td><td></td></tr>`;
     const cls = r.status === 'done' ? 'good' : r.status === 'needs approval' ? 'warn' : '';
     const buttons = r.status === 'needs approval' ? `<div class="muted">${esc(r.needs_approval)}</div><div class="row"><button class="primary" data-act="approve" data-case="${c.id}">Approve action</button><button data-act="reject" data-case="${c.id}">Reject</button></div>` : '';
-    const note = r.note ? `<p>${esc(r.note.text)}<br><span class="muted">${r.note.source === 'template' ? 'Plain template (' + esc(r.note.reason) + ')' : 'Findings written by ' + esc(r.note.source) + ' from system records; numbers and denials checked. The proposal is added by code.'}</span></p>` : '';
+    const note = r.note ? `<p>${esc(r.note.text)}<br><span class="muted">${r.note.source === 'template' ? 'Plain template (' + esc(r.note.reason) + ')' : 'Findings written from system records; numbers and denials checked. The proposal is added by code. Model: ' + esc(r.note.source) + '.'}</span></p>` : '';
     return `<tr><td><strong>${c.id}</strong> ${esc(c.title)}<br>${toggle('q' + c.id, r)}</td><td>${money(c.amount)}</td><td>${esc(r.outcome_label)}<br><button data-act="note" data-case="${c.id}">Write case note</button>${note}</td><td><span class="tag ${cls}">${r.status}</span>${buttons}</td></tr>`;
   }).join('')}</table>`;
 
