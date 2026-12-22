@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1c2430;background:#f4f6f9}
+header,main{max-width:1000px;margin:0 auto;padding:0 16px}
+h1{margin:20px 0 4px}h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:14px 0 4px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:16px;margin:14px 0;min-width:0}
+.muted{color:#5b6675;margin:2px 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6eaf0;vertical-align:top}
+th{font-size:13px;color:#5b6675}
+input,select,textarea,button{font:inherit;max-width:100%;padding:6px 8px;border:1px solid #b8c2cf;border-radius:6px;background:#fff}
+textarea{width:100%}
+button{background:#1f4e8c;color:#fff;border-color:#1f4e8c;cursor:pointer}
+td button{background:#fff;color:#1f4e8c;white-space:nowrap}
+td input{width:70px}
+.row,form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:13px;color:#5b6675;min-width:0;max-width:100%}
+label input,label select{color:#1c2430}
+summary{cursor:pointer;margin-top:10px;color:#1f4e8c}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}
+.open{background:#e3f4e6;color:#1b6b2c}.care{background:#fff2d6;color:#8a5a00}.hold{background:#fde3e3;color:#9b1c1c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f9;border-radius:6px;padding:10px}
