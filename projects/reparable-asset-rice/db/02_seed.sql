@@ -1,0 +1,36 @@
+INSERT INTO vendors VALUES ('VND-A', 30)
+/
+INSERT INTO vendors VALUES ('VND-B', 45)
+/
+INSERT INTO vendors VALUES ('VND-C', 60)
+/
+INSERT INTO allowed_moves VALUES ('SHIPPED_IN', 'RECEIVED')
+/
+INSERT INTO allowed_moves VALUES ('RECEIVED', 'IN_REPAIR')
+/
+INSERT INTO allowed_moves VALUES ('IN_REPAIR', 'AWAITING_PARTS')
+/
+INSERT INTO allowed_moves VALUES ('AWAITING_PARTS', 'IN_REPAIR')
+/
+INSERT INTO allowed_moves VALUES ('IN_REPAIR', 'REPAIRED')
+/
+INSERT INTO allowed_moves VALUES ('REPAIRED', 'RETURNED')
+/
+INSERT INTO legacy_stage VALUES (1, ' sn-1001 ', 'PUMP-HYD-22', 'vnd-a', '2', '20260402')
+/
+INSERT INTO legacy_stage VALUES (2, 'SN-1002', 'GYRO-NAV-07', 'VND-B', '3', '20260520')
+/
+INSERT INTO legacy_stage VALUES (3, 'SN-1003', 'ACT-FLT-31', 'VND-C', '1', '20260615')
+/
+INSERT INTO legacy_stage VALUES (4, 'sn-1004', 'RDR-MOD-12', 'VND-A', '4', '20260310')
+/
+INSERT INTO legacy_stage VALUES (5, 'SN-1005', 'VALVE-FUEL-9', 'VND-B', '5', '20260601')
+/
+INSERT INTO legacy_stage VALUES (6, 'SN-1002', 'GYRO-NAV-07', 'VND-B', '3', '20260520')
+/
+INSERT INTO legacy_stage VALUES (7, 'SN-1007', 'ACT-FLT-31', 'VND-Z', '2', '20260505')
+/
+INSERT INTO legacy_stage VALUES (8, 'SN-1008', 'PUMP-HYD-22', 'VND-A', '9', '20260505')
+/
+INSERT INTO legacy_stage VALUES (9, 'SN-1009', 'RDR-MOD-12', 'VND-C', '2', '20261340')
+/
