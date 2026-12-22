@@ -50,3 +50,17 @@ func TestPrometheus(t *testing.T) {
 		t.Fatalf("%v", s.Data)
 	}
 }
+
+func TestMatchCloudWatchNames(t *testing.T) {
+	s := &Series{Data: map[string]map[string][]Point{"prod-0001-001": {}, "127.0.0.1:7001": {}}}
+	for addr, want := range map[string]string{
+		"prod-0001-001.prod.ab12.use1.cache.amazonaws.com:6379": "prod-0001-001",
+		"127.0.0.1:7001": "127.0.0.1:7001",
+		"127.0.0.2:7001": "",
+		"prod-0002-001.prod.ab12.use1.cache.amazonaws.com:6379": "",
+	} {
+		if got, _ := s.Match(addr); got != want {
+			t.Errorf("Match(%s) = %q, want %q", addr, got, want)
+		}
+	}
+}

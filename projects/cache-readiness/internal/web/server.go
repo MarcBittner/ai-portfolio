@@ -190,6 +190,9 @@ func (s *Server) review(ctx context.Context, q reviewRequest) (*reviewResponse, 
 	}
 	in := checks.Input{Snap: snap, Peak: clampPeak(q.Peak), NodeTimeoutMS: nodeTimeout, Now: time.Now()}
 	if q.Thresholds != nil {
+		if err := q.Thresholds.Validate(); err != nil {
+			return nil, err
+		}
 		in.T = *q.Thresholds
 	}
 	if m, err := s.liveMetrics(ctx); err == nil {

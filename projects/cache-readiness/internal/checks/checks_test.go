@@ -11,15 +11,15 @@ import (
 	"github.com/MarcBittner/ai-portfolio/projects/cache-readiness/internal/snapshot"
 )
 
-var now = time.Date(2026, 12, 22, 0, 0, 0, 0, time.UTC)
+var now = time.Now().UTC().Truncate(time.Second)
 
 func healthy() *snapshot.Snapshot {
-	s := &snapshot.Snapshot{Version: 1, TakenAt: now, ClusterMode: true, WindowMS: 2000, Slowlog: []snapshot.SlowEntry{}, Gaps: []snapshot.Gap{}}
+	s := &snapshot.Snapshot{Version: 1, TakenAt: now, ClusterMode: true, ClusterState: "ok", SlotsAssigned: 16384, WindowMS: 2000, Slowlog: []snapshot.SlowEntry{}, Gaps: []snapshot.Gap{}}
 	for i := 0; i < 3; i++ {
 		p := &snapshot.Node{Addr: []string{"a:1", "b:1", "c:1"}[i], Reachable: true, UsedMemory: 40, MaxMemory: 100, DatasetSize: 30, Policy: "volatile-lru",
 			Keys: 100, Expires: 50, OpsPerSec: 1000, CPUPct: 10, ReplOffset: 1000, Links: []snapshot.ReplicaLink{{Addr: "r:1", State: "online", Offset: 990}}}
-		s.Shards = append(s.Shards, snapshot.Shard{Slots: []snapshot.SlotRange{{From: i * 100, To: i*100 + 99}}, Primary: p,
-			Replicas: []snapshot.Node{{Addr: "r:1", Reachable: true, LinkUp: true}},
+		s.Shards = append(s.Shards, snapshot.Shard{Slots: []snapshot.SlotRange{[]snapshot.SlotRange{{From: 0, To: 5460}, {From: 5461, To: 10922}, {From: 10923, To: 16383}}[i]}, Primary: p,
+			Replicas: []snapshot.Node{{Addr: "r:1", Reachable: true, LinkUp: true, ReplOffset: 990}},
 			Sample: &snapshot.Sample{Scanned: 100, Total: 100, Bytes: 10000, NoTTL: 50, NoTTLBytes: 6000,
 				Tags: []snapshot.TagStat{{Tag: "x", Keys: 2, Bytes: 200}}, Top: []snapshot.KeyStat{{Pattern: "id:{*}", Bytes: 150}}}})
 	}

@@ -6,10 +6,24 @@ import (
 	"strings"
 )
 
+func (r Report) notes() []string {
+	var out []string
+	if r.SnapshotAge != "" {
+		out = append(out, "snapshot age: "+r.SnapshotAge)
+	}
+	if r.Basis != "" {
+		out = append(out, "load figures are "+r.Basis)
+	}
+	return out
+}
+
 // WriteText writes the report for a terminal. Not-checked items come first.
 func (r Report) WriteText(w io.Writer) {
 	fmt.Fprintf(w, "%s  (peak x%.1f; %d fail, %d warn, %d pass)\n", strings.ToUpper(r.Overall), r.Peak, r.Fails, r.Warns, r.Passes)
 	fmt.Fprintf(w, "inputs: %s\n", strings.Join(r.Inputs, "; "))
+	for _, n := range r.notes() {
+		fmt.Fprintln(w, n)
+	}
 	if len(r.NotChecked) > 0 {
 		fmt.Fprintln(w, "\nNOT CHECKED (this is not a pass):")
 		for _, n := range r.NotChecked {
@@ -44,6 +58,9 @@ func (r Report) WriteMarkdown(w io.Writer) {
 	fmt.Fprintf(w, "# Cache readiness review: %s\n\n", r.Overall)
 	fmt.Fprintf(w, "Reviewed %s at %.1fx observed traffic. %d fail, %d warn, %d pass.\n\nInputs: %s.\n",
 		r.At.Format("2006-01-02 15:04 UTC"), r.Peak, r.Fails, r.Warns, r.Passes, strings.Join(r.Inputs, "; "))
+	for _, n := range r.notes() {
+		fmt.Fprintf(w, "\n%s.\n", n)
+	}
 	if len(r.NotChecked) > 0 {
 		fmt.Fprint(w, "\n## Not checked\n\n")
 		for _, n := range r.NotChecked {

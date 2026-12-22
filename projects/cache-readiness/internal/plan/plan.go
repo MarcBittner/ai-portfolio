@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -19,6 +21,22 @@ const (
 type Declared struct {
 	Kind   string  `json:"kind"` // "plan" or "state"
 	Groups []Group `json:"replication_groups"`
+	Other  []Other `json:"other_caches,omitempty"`
+}
+
+// Other is a cache resource of a type this tool does not review.
+type Other struct {
+	Address string   `json:"address"`
+	Type    string   `json:"type"`
+	Actions []string `json:"actions,omitempty"`
+}
+
+func otherCache(t string) bool {
+	switch t {
+	case "aws_elasticache_cluster", "aws_elasticache_serverless_cache", "aws_elasticache_global_replication_group", "aws_memorydb_cluster":
+		return true
+	}
+	return false
 }
 
 type Group struct {
@@ -50,6 +68,7 @@ type change struct {
 	Actions      []string       `json:"actions"`
 	Before       map[string]any `json:"before"`
 	After        map[string]any `json:"after"`
+	Unknown      map[string]any `json:"after_unknown"`
 	ReplacePaths [][]any        `json:"replace_paths"`
 }
 
@@ -77,9 +96,52 @@ type file struct {
 	} `json:"values"`
 }
 
+// watched names the attributes reported even when their new value is only known after apply.
 var watched = []string{"num_node_groups", "replicas_per_node_group", "num_cache_clusters", "node_type", "engine", "engine_version",
 	"automatic_failover_enabled", "multi_az_enabled", "parameter_group_name", "transit_encryption_enabled", "at_rest_encryption_enabled",
 	"replication_group_id", "subnet_group_name", "port"}
+
+func value(v any) string {
+	switch x := v.(type) {
+	case []any:
+		if len(x) == 0 {
+			return ""
+		}
+	case map[string]any:
+		if len(x) == 0 {
+			return ""
+		}
+	}
+	return str(v)
+}
+
+// changes lists every attribute the plan alters.
+func changes(c change) []Change {
+	names := map[string]bool{}
+	for k := range c.Before {
+		names[k] = true
+	}
+	for k := range c.After {
+		names[k] = true
+	}
+	var out []Change
+	for _, k := range slices.Sorted(maps.Keys(names)) {
+		from, to := value(c.Before[k]), value(c.After[k])
+		switch {
+		case c.Unknown[k] == true:
+			if !slices.Contains(watched, k) || from == "" {
+				continue
+			}
+			to = "(known after apply)"
+		case from == to:
+			continue
+		case to == "":
+			to = "(unset)"
+		}
+		out = append(out, Change{Name: k, From: from, To: to})
+	}
+	return out
+}
 
 func Read(r io.Reader) (*Declared, error) {
 	var f file
@@ -127,14 +189,14 @@ func Read(r io.Reader) (*Declared, error) {
 				g.ReplacePaths = append(g.ReplacePaths, strings.Join(parts, "."))
 			}
 			if rc.Change.Before != nil && rc.Change.After != nil {
-				for _, k := range watched {
-					a, b := str(rc.Change.Before[k]), str(rc.Change.After[k])
-					if b != "" && a != b {
-						g.Changed = append(g.Changed, Change{Name: k, From: a, To: b})
-					}
-				}
+				g.Changed = changes(rc.Change)
 			}
 			d.Groups = append(d.Groups, g)
+		}
+		for _, rc := range f.ResourceChanges {
+			if rc.Mode != "data" && otherCache(rc.Type) {
+				d.Other = append(d.Other, Other{Address: rc.Address, Type: rc.Type, Actions: rc.Change.Actions})
+			}
 		}
 	} else if f.Values != nil {
 		d.Kind = "state"
@@ -156,6 +218,9 @@ func Read(r io.Reader) (*Declared, error) {
 		for _, r := range all {
 			if r.Type == groupType {
 				d.Groups = append(d.Groups, group(r.Address, r.Values))
+			}
+			if otherCache(r.Type) {
+				d.Other = append(d.Other, Other{Address: r.Address, Type: r.Type})
 			}
 		}
 	}

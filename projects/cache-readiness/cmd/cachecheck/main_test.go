@@ -22,9 +22,9 @@ const plans = "../../infra/plans"
 
 // observed builds the cluster an expected.json says it assumes.
 func observed(shards, replicas int, policy string) *snapshot.Snapshot {
-	s := &snapshot.Snapshot{Version: 1, TakenAt: time.Now(), ClusterMode: true, WindowMS: 2000}
+	s := &snapshot.Snapshot{Version: 1, TakenAt: time.Now(), ClusterMode: true, ClusterState: "ok", SlotsAssigned: 16384, WindowMS: 2000, Slowlog: []snapshot.SlowEntry{}}
 	for i := 0; i < shards; i++ {
-		sh := snapshot.Shard{Slots: []snapshot.SlotRange{{From: i, To: i}}, Primary: &snapshot.Node{Addr: "p", Reachable: true, Policy: policy,
+		sh := snapshot.Shard{Slots: []snapshot.SlotRange{{From: i * 16384 / shards, To: (i+1)*16384/shards - 1}}, Primary: &snapshot.Node{Addr: "p", Reachable: true, Policy: policy,
 			Keys: 100, Expires: 50, UsedMemory: 1, MaxMemory: 100, OpsPerSec: 1000, DatasetSize: 1}}
 		for j := 0; j < replicas; j++ {
 			sh.Replicas = append(sh.Replicas, snapshot.Node{Addr: "r", Reachable: true, LinkUp: true})

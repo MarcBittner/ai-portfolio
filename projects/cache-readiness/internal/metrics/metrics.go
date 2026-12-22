@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
+	"net"
 	"net/http"
 	"net/url"
 	"sort"
@@ -56,6 +58,76 @@ func (s *Series) Has(metric string) bool {
 		}
 	}
 	return false
+}
+
+// Match finds the rows of a node: by its address, its host, or the first label
+// of its endpoint name, which is the CacheClusterId CloudWatch reports.
+func (s *Series) Match(addr string) (string, bool) {
+	host := addr
+	if h, _, err := net.SplitHostPort(addr); err == nil {
+		host = h
+	}
+	keys := []string{addr}
+	if net.ParseIP(host) == nil {
+		label, _, _ := strings.Cut(host, ".")
+		keys = append(keys, host, label)
+	}
+	for _, k := range keys {
+		if _, ok := s.Data[k]; ok {
+			return k, true
+		}
+	}
+	return "", false
+}
+
+// Peak is the highest one-minute mean of a node's metric.
+type Peak struct {
+	Value float64
+	At    time.Time
+	Span  time.Duration
+	N     int
+}
+
+func (s *Series) Peak(node, metric string) Peak {
+	pts := s.Data[node][metric]
+	if len(pts) == 0 {
+		return Peak{}
+	}
+	out := Peak{N: len(pts), At: pts[0].At, Span: pts[len(pts)-1].At.Sub(pts[0].At), Value: math.Inf(-1)}
+	sum, from := 0.0, 0
+	for i, p := range pts {
+		sum += p.Value
+		for p.At.Sub(pts[from].At) >= time.Minute {
+			sum -= pts[from].Value
+			from++
+		}
+		if mean := sum / float64(i-from+1); mean > out.Value {
+			out.Value, out.At = mean, p.At
+		}
+	}
+	return out
+}
+
+// Extreme is the highest, or lowest, single point of a node's metric.
+func (s *Series) Extreme(node, metric string, highest bool) (v float64, ok bool) {
+	for _, p := range s.Data[node][metric] {
+		if !ok || highest == (p.Value > v) {
+			v, ok = p.Value, true
+		}
+	}
+	return
+}
+
+// End is the time of the newest point.
+func (s *Series) End() (t time.Time) {
+	for _, m := range s.Data {
+		for _, pts := range m {
+			if len(pts) > 0 && pts[len(pts)-1].At.After(t) {
+				t = pts[len(pts)-1].At
+			}
+		}
+	}
+	return
 }
 
 // Recent is the mean and the maximum of a node's points in the last d of that series.
@@ -127,8 +199,8 @@ func ReadCSV(r io.Reader) (*Series, error) {
 			return nil, fmt.Errorf("csv line %d: timestamp must be RFC 3339", line)
 		}
 		v, err := strconv.ParseFloat(rec[col["value"]], 64)
-		if err != nil {
-			return nil, fmt.Errorf("csv line %d: value is not a number", line)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
+			return nil, fmt.Errorf("csv line %d: value is not a number of zero or more", line)
 		}
 		s.add(rec[col["node"]], m, Point{At: at, Value: v})
 	}
@@ -158,7 +230,7 @@ func Prometheus(ctx context.Context, base string, window time.Duration) (*Series
 	end := time.Now()
 	for metric, q := range Queries {
 		v := url.Values{"query": {q}, "start": {strconv.FormatInt(end.Add(-window).Unix(), 10)},
-			"end": {strconv.FormatInt(end.Unix(), 10)}, "step": {"5"}}
+			"end": {strconv.FormatInt(end.Unix(), 10)}, "step": {strconv.Itoa(max(5, int(window.Seconds())/10000+1))}}
 		req, err := http.NewRequestWithContext(ctx, "GET", strings.TrimRight(base, "/")+"/api/v1/query_range?"+v.Encode(), nil)
 		if err != nil {
 			return nil, err

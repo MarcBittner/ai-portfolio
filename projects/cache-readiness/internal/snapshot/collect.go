@@ -133,7 +133,7 @@ func Collect(ctx context.Context, o Options) (*Snapshot, error) {
 	if err := sleep(ctx, o.Window); err != nil {
 		return nil, err
 	}
-	each(func(n *Node) {
+	second := func(n *Node) {
 		before, ok := first[n.Addr]
 		if !ok {
 			return
@@ -143,8 +143,31 @@ func Collect(ctx context.Context, o Options) (*Snapshot, error) {
 			c.gap("info "+n.Addr, err)
 			return
 		}
+		if _, ok := after["used_cpu_sys_main_thread"]; !ok {
+			c.gap("cpu "+n.Addr, errors.New("INFO has no main thread CPU field"))
+		}
 		fillNode(n, before, after, time.Since(t0).Seconds())
-	})
+	}
+	// Replicas first, so a primary's offset is never older than its replica's.
+	for _, replicas := range []bool{true, false} {
+		var wg sync.WaitGroup
+		for i := range c.s.Shards {
+			sh := &c.s.Shards[i]
+			var group []*Node
+			if replicas {
+				for j := range sh.Replicas {
+					group = append(group, &sh.Replicas[j])
+				}
+			} else if sh.Primary != nil {
+				group = []*Node{sh.Primary}
+			}
+			for _, n := range group {
+				wg.Add(1)
+				go func(n *Node) { defer wg.Done(); second(n) }(n)
+			}
+		}
+		wg.Wait()
+	}
 	c.s.WindowMS = time.Since(t0).Milliseconds()
 
 	for i := range c.s.Shards {
@@ -293,7 +316,8 @@ func (c *collector) standalone(ctx context.Context, seed *redis.Client) error {
 
 func (c *collector) info(ctx context.Context, cl *redis.Client) (map[string]string, error) {
 	c.issued("info", 1)
-	s, err := cl.Info(ctx, "server", "clients", "memory", "stats", "replication", "cpu", "keyspace").Result()
+	// Plain INFO holds every section used here, and Redis 6.x refuses a list.
+	s, err := cl.Info(ctx).Result()
 	if err != nil {
 		return nil, err
 	}

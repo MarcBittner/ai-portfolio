@@ -143,8 +143,8 @@ func review(ctx context.Context, args []string, out io.Writer) error {
 	planPath := f.String("plan", "", "terraform show -json of a plan")
 	statePath := f.String("state", "", "terraform show -json of the state")
 	met := f.String("metrics", "", "Prometheus URL, or a CSV of CloudWatch data")
-	window := f.Duration("metrics-window", 10*time.Minute, "how far back to query Prometheus")
-	peak := f.Float64("peak", 1.5, "expected traffic as a multiple of now")
+	window := f.Duration("metrics-window", 24*time.Hour, "how far back to query Prometheus: the busiest minute in it is judged")
+	peak := f.Float64("peak", 1.5, "expected traffic as a multiple of now, 1 or more")
 	growth := f.Int64("growth-bytes", 0, "data growth per shard expected before the peak")
 	timeout := f.Int("node-timeout-ms", 0, "cluster-node-timeout, self-managed clusters")
 	cores := f.Int("node-cores", 0, "vCPUs per node; 2 or fewer uses host CPU")
@@ -156,6 +156,9 @@ func review(ctx context.Context, args []string, out io.Writer) error {
 	o, err := conn()
 	if err != nil {
 		return err
+	}
+	if !(*peak >= 1) || *growth < 0 {
+		return errors.New("--peak must be 1 or more and --growth-bytes cannot be negative")
 	}
 	in := checks.Input{Peak: *peak, GrowthBytes: *growth, NodeTimeoutMS: *timeout, NodeCores: *cores, T: checks.Defaults()}
 	switch {
@@ -211,7 +214,7 @@ func review(ctx context.Context, args []string, out io.Writer) error {
 		if err != nil {
 			return err
 		}
-		if err := json.Unmarshal(b, &in.T); err != nil {
+		if err := checks.ReadThresholds(b, &in.T); err != nil {
 			return fmt.Errorf("%s: %w", *thresholds, err)
 		}
 	}

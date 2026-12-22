@@ -3,8 +3,12 @@
 package checks
 
 import (
+	"bytes"
+	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -29,6 +33,7 @@ const (
 	WithRisks = "Ready with risks"
 	Ready     = "Ready"
 	FilesOnly = "No risk found in the files given"
+	NotProven = "Not proven ready"
 )
 
 type Source struct {
@@ -50,6 +55,8 @@ type Finding struct {
 	NotProven string   `json:"does_not_prove"`
 	Unchecked []string `json:"not_checked_parts,omitempty"`
 	Proof     string   `json:"proof,omitempty"`
+	// Incomplete marks an input that should have been there and was not.
+	Incomplete bool `json:"incomplete,omitempty"`
 }
 
 type Report struct {
@@ -62,6 +69,11 @@ type Report struct {
 	Fails      int       `json:"fails"`
 	Warns      int       `json:"warns"`
 	Passes     int       `json:"passes"`
+	Incomplete int       `json:"incomplete"`
+	// Basis says how little the load figures rest on, when they rest on the sample alone.
+	Basis       string     `json:"basis,omitempty"`
+	SnapshotAge string     `json:"snapshot_age,omitempty"`
+	TakenAt     *time.Time `json:"snapshot_taken_at,omitempty"`
 }
 
 // Thresholds marked "ours" in a finding are these, and can be changed.
@@ -85,6 +97,35 @@ func Defaults() Thresholds {
 		SkewMinOps: 1000, TagShareWarn: 0.2, BigKeyBytes: 1 << 20, CPUWarn: 70, CPUFail: 90, ReplBytesWarn: 1 << 20, SlowWindowMin: 15}
 }
 
+// ReadThresholds overlays a JSON file on t. A misspelled name or a limit that
+// cannot work is an error, not a limit silently ignored.
+func ReadThresholds(b []byte, t *Thresholds) error {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.DisallowUnknownFields()
+	if err := d.Decode(t); err != nil {
+		return err
+	}
+	return t.Validate()
+}
+
+func (t Thresholds) Validate() error {
+	for name, v := range map[string]float64{"memory_warn_ratio": t.MemoryWarnRatio, "noeviction_max_used_ratio": t.NoEvictionMaxUsed, "tag_share_warn": t.TagShareWarn} {
+		if !(v > 0 && v <= 1) {
+			return fmt.Errorf("%s must be above 0 and at most 1", name)
+		}
+	}
+	for name, v := range map[string]float64{"skew_warn": t.SkewWarn, "skew_fail": t.SkewFail, "engine_cpu_warn": t.CPUWarn, "engine_cpu_fail": t.CPUFail,
+		"big_key_bytes": float64(t.BigKeyBytes), "unreplicated_bytes_warn": float64(t.ReplBytesWarn), "slowlog_window_minutes": float64(t.SlowWindowMin)} {
+		if !(v > 0) {
+			return fmt.Errorf("%s must be above 0", name)
+		}
+	}
+	if !(t.VolatileMinTTL >= 0 && t.VolatileMinTTL <= 1) || !(t.SkewMinOps >= 0) || t.CPUFail > 100 {
+		return errors.New("volatile_min_ttl_share, skew_min_ops_per_sec or engine_cpu_fail is out of range")
+	}
+	return nil
+}
+
 type Input struct {
 	Snap    *snapshot.Snapshot
 	Plan    *plan.Declared
@@ -99,6 +140,8 @@ type Input struct {
 	NodeCores int
 	T         Thresholds
 	Now       time.Time
+	// Clock is the wall time a file's age is judged against.
+	Clock time.Time
 }
 
 const (
@@ -118,23 +161,24 @@ func ours(text string) Source     { return Source{Text: "Ours, editable: " + tex
 type rule struct {
 	id, title, proof, notProven string
 	run                         func(Input, *Finding)
+	perShard                    bool
 }
 
 var rules = []rule{
-	{"FO1", "Every shard can fail over", "failover", "That the failover finishes fast enough for your callers. Run the failover proof, then test-failover on your own cluster.", fo1},
-	{"FO2", "Replicas sit in another zone", "failover", "That the zones are independent for your network path or your client hosts.", fo2},
-	{"FO3", "Acknowledged writes at risk", "failover", "How many writes a real failure loses. Replication is asynchronous, so the lag at one moment is not the lag at the moment of failure.", fo3},
-	{"FO4", "Detection and election time", "failover", "Client-side recovery: topology refresh, reconnects and timeouts add to this.", fo4},
-	{"MEM1", "Memory room at peak", "eviction", "Fragmentation, fork copy-on-write and output buffers during the peak itself.", mem1},
-	{"MEM2", "Reserved memory", "", "That the reserve is large enough for your write rate during a sync or a resize.", mem2},
-	{"MEM3", "Eviction policy fits the data", "eviction", "Which keys your application can afford to lose. It only sees whether they expire.", mem3},
-	{"MEM4", "Memory pressure now", "eviction", "Pressure outside the window looked at.", mem4},
-	{"CPU1", "Engine CPU at peak", "scaling", "That CPU grows in a straight line with traffic. Slow commands and connection storms do not.", cpu1},
-	{"SK1", "Load and data spread across shards", "hotkey", "Skew at another hour. It is one window and one sample.", sk1},
-	{"SK2", "Big or hot keys", "hotkey", "Keys outside the sample, and request rate per key.", sk2},
-	{"SL1", "Slow commands", "", "That nothing is slow: the log only holds commands over its threshold, and is bounded.", sl1},
-	{"TF1", "Change safety of the plan", "scaling", "How long a change takes or whether clients ride through it. Test on a copy first.", tf1},
-	{"TF2", "Declared and real cluster agree", "", "Settings that neither the file nor the cluster exposes.", tf2},
+	{"FO1", "Every shard can fail over", "failover", "That the failover finishes fast enough for your callers. Run the failover proof, then test-failover on your own cluster.", fo1, false},
+	{"FO2", "Replicas sit in another zone", "failover", "That the zones are independent for your network path or your client hosts.", fo2, false},
+	{"FO3", "Acknowledged writes at risk", "failover", "How many writes a real failure loses. Replication is asynchronous, so the lag at one moment is not the lag at the moment of failure.", fo3, true},
+	{"FO4", "Detection and election time", "failover", "Client-side recovery: topology refresh, reconnects and timeouts add to this.", fo4, false},
+	{"MEM1", "Memory room at peak", "eviction", "Fragmentation, fork copy-on-write and output buffers during the peak itself.", mem1, true},
+	{"MEM2", "Reserved memory", "", "That the reserve is large enough for your write rate during a sync or a resize.", mem2, false},
+	{"MEM3", "Eviction policy fits the data", "eviction", "Which keys your application can afford to lose. It only sees whether they expire.", mem3, true},
+	{"MEM4", "Memory pressure now", "eviction", "Pressure outside the window looked at.", mem4, true},
+	{"CPU1", "Engine CPU at peak", "scaling", "That CPU grows in a straight line with traffic. Slow commands and connection storms do not.", cpu1, true},
+	{"SK1", "Load and data spread across shards", "hotkey", "Skew at another hour. It is one window and one sample.", sk1, true},
+	{"SK2", "Big or hot keys", "hotkey", "Keys outside the sample, and request rate per key.", sk2, true},
+	{"SL1", "Slow commands", "", "That nothing is slow: the log only holds commands over its threshold, and is bounded.", sl1, true},
+	{"TF1", "Change safety of the plan", "scaling", "How long a change takes or whether clients ride through it. Test on a copy first.", tf1, false},
+	{"TF2", "Declared and real cluster agree", "", "Settings that neither the file nor the cluster exposes.", tf2, false},
 }
 
 // IDs lists every rule in report order.
@@ -151,11 +195,15 @@ func Review(in Input) Report {
 	if in.T == (Thresholds{}) {
 		in.T = Defaults()
 	}
-	if in.Peak <= 0 {
+	if !(in.Peak > 0) {
 		in.Peak = 1.5
 	}
+	in.Peak = max(in.Peak, 1)
+	if in.Clock.IsZero() {
+		in.Clock = time.Now()
+	}
 	if in.Now.IsZero() {
-		in.Now = time.Now()
+		in.Now = in.Clock
 		if in.Snap != nil {
 			in.Now = in.Snap.TakenAt
 		}
@@ -163,6 +211,10 @@ func Review(in Input) Report {
 	rep := Report{Peak: in.Peak, At: in.Now.UTC(), NotChecked: []string{}, Inputs: []string{}}
 	if in.Snap != nil {
 		rep.Inputs = append(rep.Inputs, fmt.Sprintf("cluster snapshot of %s (%d shards)", in.Snap.TakenAt.UTC().Format("2006-01-02 15:04:05 UTC"), len(in.Snap.Primaries())))
+		if !in.Snap.TakenAt.IsZero() {
+			t := in.Snap.TakenAt.UTC()
+			rep.TakenAt, rep.SnapshotAge = &t, span(max(0, in.Clock.Sub(t)))
+		}
 	}
 	if in.Plan != nil {
 		rep.Inputs = append(rep.Inputs, "terraform "+in.Plan.Kind+" JSON")
@@ -170,12 +222,8 @@ func Review(in Input) Report {
 	if in.Metrics != nil {
 		rep.Inputs = append(rep.Inputs, "metrics from "+in.Metrics.Source)
 	}
-	for _, r := range rules {
-		f := Finding{ID: r.id, Title: r.title, Proof: r.proof, NotProven: r.notProven, Sources: []Source{}}
-		r.run(in, &f)
-		if f.Verdict == "" {
-			f.Verdict = NotChecked
-		}
+	silent, shardCount := silentShards(in)
+	add := func(f Finding) {
 		switch f.Verdict {
 		case Fail:
 			rep.Fails++
@@ -185,13 +233,31 @@ func Review(in Input) Report {
 			rep.Passes++
 		case NotChecked:
 			f.Fix = ""
-			rep.NotChecked = append(rep.NotChecked, r.id+" "+r.title+": "+f.Summary)
+			rep.NotChecked = append(rep.NotChecked, f.ID+" "+f.Title+": "+f.Summary)
+		}
+		if f.Incomplete {
+			rep.Incomplete++
 		}
 		for _, u := range f.Unchecked {
-			rep.NotChecked = append(rep.NotChecked, r.id+" (part): "+u)
+			rep.NotChecked = append(rep.NotChecked, f.ID+" (part): "+u)
 		}
 		rep.Findings = append(rep.Findings, f)
 	}
+	for _, f := range inputFindings(in) {
+		add(f)
+	}
+	for _, r := range rules {
+		f := Finding{ID: r.id, Title: r.title, Proof: r.proof, NotProven: r.notProven, Sources: []Source{}}
+		r.run(in, &f)
+		if f.Verdict == "" {
+			f.Verdict = NotChecked
+		}
+		if r.perShard && len(silent) > 0 {
+			missing(&f, fmt.Sprintf("%d of %d shards could not be read", len(silent), shardCount), silent...)
+		}
+		add(f)
+	}
+	rep.Basis = basis(in)
 	switch {
 	case rep.Fails > 0:
 		rep.Overall = NotReady
@@ -199,14 +265,141 @@ func Review(in Input) Report {
 		rep.Overall = WithRisks
 	case rep.Passes == 0:
 		rep.Overall = "Nothing could be checked"
+	case rep.Incomplete > 0:
+		rep.Overall = NotProven
+	case in.Snap == nil:
+		// Without the cluster itself, the absence of a failure is not readiness.
+		rep.Overall = FilesOnly
 	default:
 		rep.Overall = Ready
 	}
-	// Without the cluster itself, the absence of a failure is not readiness.
-	if rep.Overall == Ready && in.Snap == nil {
-		rep.Overall = FilesOnly
-	}
 	return rep
+}
+
+// missing records an input a check needed and did not get. What was seen can
+// still fail or warn; it can no longer pass.
+func missing(f *Finding, why string, parts ...string) {
+	f.Incomplete = true
+	for _, p := range parts {
+		if !slices.Contains(f.Unchecked, p) {
+			f.Unchecked = append(f.Unchecked, p)
+		}
+	}
+	if f.Verdict == Pass || f.Verdict == "" || f.Verdict == NotChecked {
+		if f.Verdict == Pass {
+			f.Summary = "Not checked: " + why + ". What was read showed no problem."
+		} else if f.Summary == "" {
+			f.Summary = "Not checked: " + why + "."
+		}
+		f.Verdict = NotChecked
+	}
+}
+
+func gap(f *Finding, why string) {
+	skip(f, why)
+	f.Incomplete = true
+}
+
+func silentShards(in Input) (out []string, total int) {
+	if in.Snap == nil {
+		return nil, 0
+	}
+	for i, s := range in.Snap.Shards {
+		switch {
+		case s.Primary == nil && len(s.Slots) > 0:
+			out = append(out, fmt.Sprintf("slots %d to %d: no healthy primary", s.Slots[0].From, s.Slots[0].To))
+		case s.Primary == nil || in.Snap.ClusterMode && len(s.Slots) == 0:
+			continue
+		case !s.Primary.Reachable:
+			out = append(out, fmt.Sprintf("shard %d (%s): the primary did not answer", i+1, s.Primary.Addr))
+		}
+		total++
+	}
+	return out, total
+}
+
+const staleAfter = 24 * time.Hour
+
+// inputFindings reports files that cannot speak for the cluster as it is now.
+func inputFindings(in Input) []Finding {
+	var out []Finding
+	bad := func(title, summary string) {
+		out = append(out, Finding{ID: fmt.Sprintf("IN%d", len(out)+1), Title: title, Verdict: NotChecked, Summary: summary, Incomplete: true,
+			Threshold: "inputs under 24 hours old that name this cluster's nodes", Sources: []Source{ours("the 24 hour limit")},
+			NotProven: "Anything about the cluster as it is now."})
+	}
+	if s := in.Snap; s != nil {
+		switch age := in.Clock.Sub(s.TakenAt); {
+		case s.TakenAt.IsZero():
+			bad("How old the snapshot is", "The snapshot does not say when it was taken.")
+		case age > staleAfter:
+			bad("The snapshot is current", fmt.Sprintf("The snapshot is %s old. The cluster may have changed since. Collect again.", span(age)))
+		case age < -10*time.Minute:
+			bad("The snapshot is current", "The snapshot is dated in the future.")
+		}
+	}
+	if m := in.Metrics; m != nil {
+		ref := in.Clock
+		if in.Snap != nil && !in.Snap.TakenAt.IsZero() {
+			ref = in.Snap.TakenAt
+		}
+		if end := m.End(); end.IsZero() || ref.Sub(end) > staleAfter {
+			bad("The metrics are current", fmt.Sprintf("The newest metric point is from %s, over a day before the review's other inputs.", end.UTC().Format("2006-01-02 15:04 UTC")))
+		}
+		if nodes := addrs(in.Snap); len(nodes) > 0 && !slices.ContainsFunc(nodes, func(a string) bool { _, ok := m.Match(a); return ok }) {
+			bad("The metrics are about this cluster", fmt.Sprintf("No metric row matches a node of this cluster. Rows name %s; the cluster's nodes are %s.", few(m.Nodes()), few(nodes)))
+		}
+	}
+	return out
+}
+
+func few(v []string) string {
+	if len(v) > 3 {
+		return strings.Join(v[:3], ", ") + " and more"
+	}
+	return strings.Join(v, ", ")
+}
+
+func addrs(s *snapshot.Snapshot) []string {
+	var out []string
+	if s == nil {
+		return nil
+	}
+	for _, sh := range s.Shards {
+		if sh.Primary != nil {
+			out = append(out, sh.Primary.Addr)
+		}
+		for _, r := range sh.Replicas {
+			out = append(out, r.Addr)
+		}
+	}
+	return out
+}
+
+func basis(in Input) string {
+	if in.Snap == nil {
+		return ""
+	}
+	if m := in.Metrics; m != nil && m.Has(metrics.EngineCPU) {
+		for _, a := range addrs(in.Snap) {
+			if _, ok := m.Match(a); ok {
+				return ""
+			}
+		}
+	}
+	return fmt.Sprintf("based on %.0f seconds of traffic: no CPU history was read", float64(in.Snap.WindowMS)/1000)
+}
+
+func span(d time.Duration) string {
+	switch {
+	case d >= 48*time.Hour:
+		return fmt.Sprintf("%.0f days", d.Hours()/24)
+	case d >= 90*time.Minute:
+		return fmt.Sprintf("%.0f h", d.Hours())
+	case d >= 90*time.Second:
+		return fmt.Sprintf("%.0f min", d.Minutes())
+	}
+	return fmt.Sprintf("%.0f s", d.Seconds())
 }
 
 func skip(f *Finding, why string) { f.Verdict, f.Summary = NotChecked, why }
@@ -244,10 +437,10 @@ func name(i int, s snapshot.Shard) string {
 }
 
 func fo1(in Input, f *Finding) {
-	f.Threshold = "every primary has at least 1 replica with its link up; declared: automatic failover and Multi-AZ on"
-	f.Sources = []Source{src("AWS, automatic failover and Multi-AZ", docFailover)}
+	f.Threshold = "cluster state ok with all 16384 slots; every primary answers and has its replicas linked; declared: automatic failover and Multi-AZ on"
+	f.Sources = []Source{src("AWS, automatic failover and Multi-AZ", docFailover), src("Redis Cluster: cluster_state and the 16384 slots", docSpec)}
 	f.Fix = "replicas_per_node_group = 1 (or more)\nautomatic_failover_enabled = true\nmulti_az_enabled = true"
-	declared := false
+	declared, unknown := false, []string{}
 	if in.Plan != nil {
 		for _, g := range in.Plan.Groups {
 			declared = true
@@ -262,7 +455,10 @@ func fo1(in Input, f *Finding) {
 			if g.AutoFailover != nil && !*g.AutoFailover && g.Shards != nil && *g.Shards > 1 {
 				f.Evidence = append(f.Evidence, "AWS requires automatic failover in cluster mode, so it would refuse this at apply")
 			}
-			if g.Replicas != nil && *g.Replicas < 1 {
+			switch {
+			case g.Replicas == nil:
+				unknown = append(unknown, g.Address+": the replica count is not in the file")
+			case *g.Replicas < 1:
 				f.Evidence = append(f.Evidence, g.Address+": declares 0 replicas per shard")
 				worse(f, Fail)
 			}
@@ -270,33 +466,78 @@ func fo1(in Input, f *Finding) {
 	} else {
 		f.Unchecked = append(f.Unchecked, "automatic_failover_enabled and multi_az_enabled: no plan or state file")
 	}
+	var down []string
 	sh := primaries(in)
 	bad := 0
-	if in.Snap != nil {
-		// A shard whose primary is gone has nothing to fail over to until it is replaced.
-		for _, s := range in.Snap.Shards {
-			if s.Primary == nil && len(s.Slots) > 0 {
+	if s := in.Snap; s != nil {
+		var owned [16384]bool
+		slots, clustered := 0, s.ClusterMode || len(s.Shards) > 1
+		for _, x := range s.Shards {
+			for _, r := range x.Slots {
+				clustered = true
+				for n := max(r.From, 0); n <= min(r.To, 16383); n++ {
+					if !owned[n] {
+						owned[n], slots = true, slots+1
+					}
+				}
+			}
+			// A shard whose primary is gone has nothing to fail over to until it is replaced.
+			if x.Primary == nil && len(x.Slots) > 0 {
 				bad++
-				f.Evidence = append(f.Evidence, fmt.Sprintf("slots %d to %d have no healthy primary", s.Slots[0].From, s.Slots[0].To))
+				f.Evidence = append(f.Evidence, fmt.Sprintf("slots %d to %d have no healthy primary", x.Slots[0].From, x.Slots[0].To))
 				worse(f, Fail)
 			}
 		}
+		if clustered {
+			switch s.ClusterState {
+			case "ok":
+			case "":
+				unknown = append(unknown, "cluster_state: not in the snapshot")
+			default:
+				down = append(down, "the cluster reports cluster_state "+s.ClusterState)
+			}
+			switch {
+			case s.SlotsAssigned == 0:
+				unknown = append(unknown, "slots assigned: not in the snapshot")
+			case s.SlotsAssigned != 16384:
+				down = append(down, fmt.Sprintf("only %d of 16384 slots are assigned", s.SlotsAssigned))
+			}
+			if slots != 16384 {
+				down = append(down, fmt.Sprintf("the shards listed own %d of 16384 slots", slots))
+			}
+		}
 	}
+	short := 0
 	for i, s := range sh {
+		if !s.Primary.Reachable {
+			down = append(down, "primary "+s.Primary.Addr+" did not answer")
+		}
 		up := 0
 		for _, r := range s.Replicas {
 			if r.Reachable && r.LinkUp && r.Health != "fail" {
 				up++
 			}
 		}
-		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: %d replica(s) connected", name(i, s), up))
-		if up == 0 {
+		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: %d of %d replica(s) connected", name(i, s), up, len(s.Replicas)))
+		switch {
+		case up == 0:
 			bad++
 			worse(f, Fail)
+		case up < len(s.Replicas):
+			short++
+			worse(f, Warn)
 		}
 	}
-	if len(sh) == 0 && !declared {
-		skip(f, "needs a cluster snapshot or a plan")
+	if len(down) > 0 {
+		f.Evidence = append(down, f.Evidence...)
+		worse(f, Fail)
+	}
+	if len(sh) == 0 && !declared && f.Verdict != Fail {
+		if in.Snap != nil {
+			gap(f, "the snapshot lists no primary")
+		} else {
+			skip(f, "needs a cluster snapshot or a plan")
+		}
 		return
 	}
 	if len(sh) == 0 {
@@ -306,12 +547,26 @@ func fo1(in Input, f *Finding) {
 	}
 	worse(f, Pass)
 	switch {
+	case len(down) > 0:
+		f.Summary = strings.ToUpper(down[0][:1]) + down[0][1:] + "."
+		if len(down) > 1 {
+			f.Summary += fmt.Sprintf(" %d more problem(s) in the evidence.", len(down)-1)
+		}
 	case bad > 0:
 		f.Summary = fmt.Sprintf("%d shard(s) have no replica to fail over to. Losing that primary loses those slots until a node is replaced.", bad)
 	case f.Verdict == Fail:
 		f.Summary = "The declared configuration does not fail over on its own."
+	case short > 0:
+		f.Summary = fmt.Sprintf("%d shard(s) have a replica that is not connected.", short)
+	case in.Snap == nil && in.Plan.Kind == "state":
+		f.Summary = "The state file records a replica and automatic failover for each shard."
+	case in.Snap == nil:
+		f.Summary = "The plan declares a replica and automatic failover for each shard."
 	default:
 		f.Summary = "Each shard has a replica that can take over."
+	}
+	if len(unknown) > 0 {
+		missing(f, unknown[0], unknown...)
 	}
 }
 
@@ -367,29 +622,59 @@ func fo3(in Input, f *Finding) {
 	sh := primaries(in)
 	var worst int64
 	checked := 0
+	var absent []string
 	for i, s := range sh {
 		if !s.Primary.Reachable {
 			continue
 		}
 		for _, l := range s.Primary.Links {
-			checked++
-			lag := max(0, s.Primary.ReplOffset-l.Offset)
-			worst = max(worst, lag)
-			f.Evidence = append(f.Evidence, fmt.Sprintf("%s -> %s: %s behind, state %s", name(i, s), l.Addr, human(lag), l.State))
 			if l.State != "online" {
+				f.Evidence = append(f.Evidence, fmt.Sprintf("%s -> %s: link state %s", name(i, s), l.Addr, l.State))
 				worse(f, Fail)
-			} else if lag > in.T.ReplBytesWarn {
+				checked++
+			}
+		}
+		if len(s.Replicas) == 0 {
+			absent = append(absent, name(i, s)+": no replica to measure")
+		}
+		if len(s.Primary.Links) < len(s.Replicas) {
+			absent = append(absent, fmt.Sprintf("%s: the primary reports %d replication link(s) for %d replica(s)", name(i, s), len(s.Primary.Links), len(s.Replicas)))
+		}
+		for _, r := range s.Replicas {
+			if !r.Reachable || r.ReplOffset <= 0 {
+				absent = append(absent, fmt.Sprintf("%s: replica %s gave no offset", name(i, s), r.Addr))
+				continue
+			}
+			checked++
+			// The primary is read after its replicas, so the gap is an upper bound.
+			lag := max(0, s.Primary.ReplOffset-r.ReplOffset)
+			worst = max(worst, lag)
+			f.Evidence = append(f.Evidence, fmt.Sprintf("%s -> %s: at most %s behind", name(i, s), r.Addr, human(lag)))
+			if lag > in.T.ReplBytesWarn {
 				worse(f, Warn)
 			}
 		}
 	}
-	if checked == 0 {
-		skip(f, "no replica link to measure")
+	switch {
+	case checked == 0 && in.Snap == nil:
+		skip(f, "needs a cluster snapshot")
+		return
+	case checked == 0:
+		gap(f, "no replication offsets to compare")
+		f.Unchecked = absent
 		return
 	}
 	worse(f, Pass)
-	f.Measured = "largest replica lag " + human(worst)
-	f.Summary = fmt.Sprintf("The furthest replica is %s behind its primary. Writes in that gap are lost if the primary dies now.", human(worst))
+	f.Measured = "furthest replica: at most " + human(worst) + " behind"
+	switch f.Verdict {
+	case Fail:
+		f.Summary = "A replica is not receiving writes. A failover now would lose what it has not seen."
+	default:
+		f.Summary = fmt.Sprintf("No replica is more than %s behind its primary. Offsets are read one after the other, so this is an upper bound.", human(worst))
+	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
+	}
 }
 
 func fo4(in Input, f *Finding) {
@@ -411,12 +696,17 @@ func fo4(in Input, f *Finding) {
 
 func mem1(in Input, f *Finding) {
 	f.Threshold = fmt.Sprintf("fail if projected memory reaches maxmemory, warn above %.0f%%", in.T.MemoryWarnRatio*100)
-	f.Sources = []Source{ours("projection = used + used x (peak - 1) x share of bytes that expire + growth. Expiring data is made by traffic, so it grows with traffic"), ours("the warning line")}
+	f.Sources = []Source{ours("projection = highest used + that x (peak - 1) x share of bytes that expire + growth. Expiring data is made by traffic, so it grows with traffic"), ours("the warning line")}
 	f.Fix = "Add shards (num_node_groups) or move to a larger node type before the peak. Check what can expire sooner."
 	worst, worstAt, checked := 0.0, "", 0
+	var absent []string
 	for i, s := range primaries(in) {
 		p := s.Primary
-		if !p.Reachable || p.MaxMemory <= 0 {
+		if !p.Reachable {
+			continue
+		}
+		if p.MaxMemory <= 0 || p.UsedMemory <= 0 {
+			absent = append(absent, name(i, s)+": no maxmemory or memory reading, so there is no limit to compare with")
 			continue
 		}
 		checked++
@@ -426,16 +716,32 @@ func mem1(in Input, f *Finding) {
 		} else if p.Keys > 0 {
 			share = float64(p.Expires) / float64(p.Keys)
 		}
-		proj := float64(p.UsedMemory)*(1+(in.Peak-1)*share) + float64(in.GrowthBytes)
+		used, seen := float64(p.UsedMemory), ""
+		if m := in.Metrics; m != nil && m.Has(metrics.MemoryPct) {
+			if node, ok := m.Match(p.Addr); ok {
+				if pk := m.Peak(node, metrics.MemoryPct); pk.N > 0 {
+					seen = fmt.Sprintf("; peak seen %s, %.0f%% over %s", pk.At.UTC().Format("15:04"), pk.Value, span(pk.Span))
+					used = max(used, pk.Value/100*float64(p.MaxMemory))
+				}
+			}
+			if seen == "" {
+				absent = append(absent, name(i, s)+": no memory history row for this node")
+			}
+		}
+		proj := used*(1+(in.Peak-1)*share) + float64(in.GrowthBytes)
 		r := proj / float64(p.MaxMemory)
-		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: used %s of %s, %.0f%% expires, projected %s (%.0f%%)",
-			name(i, s), human(p.UsedMemory), human(p.MaxMemory), share*100, human(int64(proj)), r*100))
+		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: used %s of %s now%s, %.0f%% expires, projected %s (%.0f%%)",
+			name(i, s), human(p.UsedMemory), human(p.MaxMemory), seen, share*100, human(int64(proj)), r*100))
 		if r > worst {
 			worst, worstAt = r, name(i, s)
 		}
 	}
 	if checked == 0 {
-		skip(f, "no primary reports a maxmemory, so there is no limit to compare with")
+		if in.Snap == nil {
+			skip(f, "needs a cluster snapshot")
+		} else {
+			gap(f, "no primary reports a maxmemory, so there is no limit to compare with")
+		}
 		return
 	}
 	f.Measured = fmt.Sprintf("fullest at peak: %.0f%% of maxmemory", worst*100)
@@ -447,6 +753,9 @@ func mem1(in Input, f *Finding) {
 	default:
 		set(f, Pass, "Every primary stays under %.0f%% at %.1fx traffic.", in.T.MemoryWarnRatio*100, in.Peak)
 	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
+	}
 }
 
 func mem2(in Input, f *Finding) {
@@ -457,9 +766,15 @@ func mem2(in Input, f *Finding) {
 		skip(f, "reserved-memory-percent is an ElastiCache setting: it needs a plan or state file")
 		return
 	}
+	var absent []string
 	for _, g := range in.Plan.Groups {
+		if !g.ParamsFound && strings.HasPrefix(g.ParamGroup, "default.") {
+			f.Evidence = append(f.Evidence, g.Address+": "+g.ParamGroup+", AWS default 25")
+			worse(f, Pass)
+			continue
+		}
 		if !g.ParamsFound {
-			f.Unchecked = append(f.Unchecked, g.Address+": its parameter group is not in the file")
+			absent = append(absent, g.Address+": its parameter group is not in the file")
 			continue
 		}
 		v, ok := g.Params["reserved-memory-percent"]
@@ -472,6 +787,7 @@ func mem2(in Input, f *Finding) {
 		f.Measured = v + " percent"
 		var n int
 		if _, err := fmt.Sscan(v, &n); err != nil {
+			absent = append(absent, g.Address+": reserved-memory-percent is not a number")
 			continue
 		}
 		if n < 25 {
@@ -488,6 +804,9 @@ func mem2(in Input, f *Finding) {
 	default:
 		skip(f, "no parameter group in the file to read")
 	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
+	}
 }
 
 func mem3(in Input, f *Finding) {
@@ -499,10 +818,18 @@ func mem3(in Input, f *Finding) {
 	var noTTL int64
 	var keys, expires int64
 	worstUsed, checked := 0.0, 0
+	var absent []string
 	for i, s := range primaries(in) {
 		p := s.Primary
-		if !p.Reachable || p.Policy == "" {
+		if !p.Reachable {
 			continue
+		}
+		if p.Policy == "" {
+			absent = append(absent, name(i, s)+": no eviction policy reported")
+			continue
+		}
+		if p.Policy == "noeviction" && p.MaxMemory <= 0 {
+			absent = append(absent, name(i, s)+": noeviction with no maxmemory reported")
 		}
 		checked++
 		policies = append(policies, p.Policy)
@@ -536,7 +863,11 @@ func mem3(in Input, f *Finding) {
 			f.Measured = "declared policy " + declared
 			return
 		}
-		skip(f, "no primary reports an eviction policy")
+		if in.Snap == nil {
+			skip(f, "needs a cluster snapshot")
+		} else {
+			gap(f, "no primary reports an eviction policy")
+		}
 		return
 	}
 	if strings.HasPrefix(declared, "allkeys-") && noTTL > 0 {
@@ -558,19 +889,25 @@ func mem3(in Input, f *Finding) {
 		f.Summary = "noeviction with little room left: writes start failing with OOM errors."
 	case f.Verdict == Warn:
 		f.Summary = "volatile-* has little it may evict, so it behaves close to noeviction."
+	case pol == "noeviction":
+		f.Summary = "noeviction: nothing is evicted, writes fail when memory is full. There is room now."
+	case strings.HasPrefix(pol, "allkeys-"):
+		f.Summary = "Every key has a TTL, so whatever is evicted was going to expire."
 	default:
 		f.Summary = "The policy protects keys without a TTL and has keys it may evict."
+	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
 	}
 }
 
 func mem4(in Input, f *Finding) {
-	f.Threshold = "no evictions now; SwapUsage below FreeableMemory; FreeableMemory at least 100 MB"
+	f.Threshold = "no evictions now or anywhere in the metrics window; SwapUsage below FreeableMemory; FreeableMemory at least 100 MB"
 	f.Sources = []Source{src("AWS, which metrics to monitor", docMetrics)}
 	f.Fix = "Find what grew. Set TTLs, add shards, or use a larger node."
-	rate, seen := 0.0, false
-	live, now := 0, 0.0
+	seen, now, live := false, 0.0, 0
 	for i, s := range primaries(in) {
-		if !s.Primary.Reachable {
+		if !s.Primary.Reachable || in.Snap.WindowMS <= 0 {
 			continue
 		}
 		seen = true
@@ -578,24 +915,43 @@ func mem4(in Input, f *Finding) {
 		now += s.Primary.EvictedRate
 		if s.Primary.EvictedRate > 0 {
 			f.Evidence = append(f.Evidence, fmt.Sprintf("%s: evicting %.0f keys/s during the %d ms sample", name(i, s), s.Primary.EvictedRate, in.Snap.WindowMS))
-			rate += s.Primary.EvictedRate
 		}
 	}
+	var worst metrics.Peak
+	var absent []string
 	m := in.Metrics
 	if m != nil {
-		for _, n := range m.Nodes() {
-			if mean, _, c := m.Recent(n, metrics.Evictions, time.Minute); c > 0 {
-				seen = true
-				if mean > 0.5 {
-					f.Evidence = append(f.Evidence, fmt.Sprintf("%s: %.0f evictions (%s), mean of the last minute", n, mean, m.Source))
-					rate += mean
+		nodes := m.Nodes()
+		if in.Snap != nil {
+			nodes = nil
+			for _, a := range addrs(in.Snap) {
+				if n, ok := m.Match(a); ok && !slices.Contains(nodes, n) {
+					nodes = append(nodes, n)
 				}
 			}
-			sw, _, c1 := m.Recent(n, metrics.Swap, 5*time.Minute)
-			fr, _, c2 := m.Recent(n, metrics.Freeable, 5*time.Minute)
-			if c2 > 0 && (fr < 100e6 || c1 > 0 && sw > fr) {
+			if m.Has(metrics.Evictions) {
+				for i, s := range primaries(in) {
+					if n, ok := m.Match(s.Primary.Addr); !ok || len(m.Data[n][metrics.Evictions]) == 0 {
+						absent = append(absent, name(i, s)+": no eviction history for this node")
+					}
+				}
+			}
+		}
+		for _, n := range nodes {
+			if pk := m.Peak(n, metrics.Evictions); pk.N > 0 {
 				seen = true
-				f.Evidence = append(f.Evidence, fmt.Sprintf("%s: FreeableMemory %s, SwapUsage %s", n, human(int64(fr)), human(int64(sw))))
+				if pk.Value > 0.5 {
+					f.Evidence = append(f.Evidence, fmt.Sprintf("%s: peak %.0f evictions at %s, highest minute over %s (%s)", n, pk.Value, pk.At.UTC().Format("15:04"), span(pk.Span), m.Source))
+					if pk.Value > worst.Value {
+						worst = pk
+					}
+				}
+			}
+			sw, hasSwap := m.Extreme(n, metrics.Swap, true)
+			fr, hasFree := m.Extreme(n, metrics.Freeable, false)
+			if hasFree && (fr < 100e6 || hasSwap && sw > fr) {
+				seen = true
+				f.Evidence = append(f.Evidence, fmt.Sprintf("%s: lowest FreeableMemory %s, highest SwapUsage %s", n, human(int64(fr)), human(int64(sw))))
 				worse(f, Fail)
 			}
 		}
@@ -604,28 +960,37 @@ func mem4(in Input, f *Finding) {
 		f.Unchecked = append(f.Unchecked, "SwapUsage and FreeableMemory: host metrics, only in CloudWatch data")
 	}
 	if !seen {
-		skip(f, "needs a live sample or metrics")
+		if in.Snap == nil && m == nil {
+			skip(f, "needs a live sample or metrics")
+		} else {
+			gap(f, "no eviction reading from a sample or from metrics")
+		}
 		return
 	}
-	// Metrics look back a minute or more; the live sample is now.
-	if rate > 0 && live > 0 && now == 0 && f.Verdict != Fail {
-		worse(f, Warn)
-		f.Measured = fmt.Sprintf("%.0f evictions recently, 0 during the sample", rate)
-		f.Summary = "Keys were evicted in the last minute, but none while this review watched. Find out what filled the cache."
-		return
-	}
-	if rate > 0 {
+	short := f.Verdict == Fail
+	switch {
+	case now > 0:
 		worse(f, Fail)
-		f.Measured = fmt.Sprintf("%.0f evictions", rate)
+		f.Measured = fmt.Sprintf("%.0f evictions/s during the sample", now)
 		f.Summary = "Keys are being evicted now. The cache is already over its limit."
-		return
-	}
-	worse(f, Pass)
-	f.Measured = "0 evictions in the window"
-	if f.Verdict == Fail {
-		f.Summary = "The host is short of memory."
-	} else {
+	case worst.Value > 0 && live == 0:
+		worse(f, Fail)
+		f.Measured = fmt.Sprintf("peak %.0f evictions at %s, over %s", worst.Value, worst.At.UTC().Format("15:04"), span(worst.Span))
+		f.Summary = "The metrics show evictions, and no live sample says they have stopped."
+	case worst.Value > 0:
+		worse(f, Warn)
+		f.Measured = fmt.Sprintf("peak %.0f evictions at %s, over %s; 0 during the sample", worst.Value, worst.At.UTC().Format("15:04"), span(worst.Span))
+		f.Summary = fmt.Sprintf("Keys were evicted at %s. Find out what filled the cache before the next peak does it again.", worst.At.UTC().Format("15:04 UTC"))
+	default:
+		worse(f, Pass)
+		f.Measured = "0 evictions in the window"
 		f.Summary = "No evictions in the window looked at."
+	}
+	if short {
+		f.Summary = "The host is short of memory."
+	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
 	}
 }
 
@@ -636,30 +1001,66 @@ func cpu1(in Input, f *Finding) {
 		metric, fail = metrics.HostCPU, 90/float64(in.NodeCores)
 		warn = fail * 0.8
 	}
-	f.Threshold = fmt.Sprintf("fail at %.0f%%, warn at %.0f%% (%s x peak)", fail, warn, metric)
+	f.Threshold = fmt.Sprintf("fail at %.0f%%, warn at %.0f%% (highest %s x peak)", fail, warn, metric)
 	f.Fix = "Add shards for writes, replicas for reads. Find expensive commands first (SL1)."
-	worst, worstAt, checked, from := 0.0, "", 0, ""
+	worst, worstAt, checked := 0.0, "", 0
+	var absent []string
+	m := in.Metrics
+	history := m != nil && m.Has(metric)
+	if m != nil && !history {
+		f.Unchecked = append(f.Unchecked, "history of CPU: the metrics have no "+metric)
+	}
+	take := func(who string, now float64, from string) {
+		checked++
+		at := now * in.Peak
+		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: %.1f%% (%s), %.1f%% at peak", who, now, from, at))
+		if at >= worst {
+			worst, worstAt = at, who
+		}
+	}
 	for i, s := range primaries(in) {
 		p := s.Primary
-		now, ok := p.CPUPct, p.Reachable && in.Snap.WindowMS > 0
-		from = fmt.Sprintf("main thread CPU over %d ms", in.Snap.WindowMS)
-		if in.Metrics != nil {
-			if mean, _, n := in.Metrics.Recent(p.Addr, metric, time.Minute); n > 0 {
-				now, ok, from = mean, true, metric+", last minute, "+in.Metrics.Source
+		if !p.Reachable {
+			continue
+		}
+		now, from := p.CPUPct, fmt.Sprintf("main thread over a %d ms sample", in.Snap.WindowMS)
+		ok := in.Snap.WindowMS > 0 && now > 0
+		if history {
+			var pk metrics.Peak
+			if node, found := m.Match(p.Addr); found {
+				pk = m.Peak(node, metric)
+			}
+			if pk.N == 0 {
+				absent = append(absent, name(i, s)+": no metric row matches this node")
+				continue
+			}
+			if !ok || pk.Value >= now {
+				now, ok, from = pk.Value, true, fmt.Sprintf("peak seen %s over %s, %s", pk.At.UTC().Format("15:04"), span(pk.Span), m.Source)
 			}
 		}
 		if !ok {
+			absent = append(absent, name(i, s)+": no CPU reading")
 			continue
 		}
-		checked++
-		at := now * in.Peak
-		f.Evidence = append(f.Evidence, fmt.Sprintf("%s: %.1f%% now, %.1f%% at peak (%s)", name(i, s), now, at, from))
-		if at >= worst {
-			worst, worstAt = at, name(i, s)
+		take(name(i, s), now, from)
+	}
+	if in.Snap == nil && history {
+		for _, n := range m.Nodes() {
+			if pk := m.Peak(n, metric); pk.N > 0 {
+				take(n, pk.Value, fmt.Sprintf("peak seen %s over %s", pk.At.UTC().Format("15:04"), span(pk.Span)))
+			}
 		}
 	}
 	if checked == 0 {
-		skip(f, "no CPU reading for any primary")
+		switch {
+		case in.Snap == nil && m == nil:
+			skip(f, "needs a cluster snapshot or CPU metrics")
+		case history:
+			gap(f, "no metric row matches these nodes")
+		default:
+			gap(f, "no CPU reading for any primary")
+		}
+		f.Unchecked = append(f.Unchecked, absent...)
 		return
 	}
 	f.Measured = fmt.Sprintf("busiest at peak: %.1f%%", worst)
@@ -671,10 +1072,13 @@ func cpu1(in Input, f *Finding) {
 	default:
 		set(f, Pass, "The busiest primary would use %.1f%% of one core at %.1fx.", worst, in.Peak)
 	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
+	}
 }
 
 func sk1(in Input, f *Finding) {
-	f.Threshold = fmt.Sprintf("max / mean across primaries: warn at %.1f, fail at %.1f", in.T.SkewWarn, in.T.SkewFail)
+	f.Threshold = fmt.Sprintf("max / mean across primaries: warn at %.1f, fail at %.1f (with 2 shards the ratio cannot pass 2.0, so fail is at 1.8 there)", in.T.SkewWarn, in.T.SkewFail)
 	f.Sources = []Source{ours("both ratios, and ops are ignored under " + fmt.Sprintf("%.0f", in.T.SkewMinOps) + " ops/s")}
 	f.Fix = "Find the hot hash tag (SK2). Adding shards does not split one tag: change the key so the big customer spreads over several tags, for example {cust:42:07}."
 	sh := primaries(in)
@@ -682,11 +1086,12 @@ func sk1(in Input, f *Finding) {
 		skip(f, "needs at least 2 shards")
 		return
 	}
+	failAt := min(in.T.SkewFail, 1+0.8*float64(len(sh)-1))
 	var ops, keys, mem []float64
 	for i, s := range sh {
 		p := s.Primary
 		if !p.Reachable {
-			skip(f, "a primary did not answer")
+			gap(f, "a primary did not answer")
 			return
 		}
 		ops, keys, mem = append(ops, p.OpsPerSec), append(keys, float64(p.Keys)), append(mem, float64(p.DatasetSize))
@@ -722,12 +1127,12 @@ func sk1(in Input, f *Finding) {
 	consider("keys", keys, 1)
 	consider("data", mem, 1)
 	if what == "" {
-		skip(f, "no load and no data to compare")
+		gap(f, "no load and no data to compare")
 		return
 	}
 	f.Measured = fmt.Sprintf("worst max/mean %.2f (%s), shard %d", worst, what, at+1)
 	switch {
-	case worst >= in.T.SkewFail:
+	case worst >= failAt:
 		set(f, Fail, "Shard %d carries %.1f times the average %s.", at+1, worst, what)
 	case worst >= in.T.SkewWarn:
 		set(f, Warn, "Shard %d carries %.1f times the average %s.", at+1, worst, what)
@@ -744,13 +1149,17 @@ func sk2(in Input, f *Finding) {
 	var top snapshot.TagStat
 	var big snapshot.KeyStat
 	shardOf := 0
+	var absent []string
 	for i, s := range primaries(in) {
+		if s.Primary.Reachable && s.Primary.Keys > 0 && (s.Sample == nil || s.Sample.Scanned == 0) {
+			absent = append(absent, name(i, s)+": its keys were not sampled")
+		}
 		if s.Sample == nil {
 			continue
 		}
 		sampled, total, byt = sampled+int64(s.Sample.Scanned), total+s.Sample.Total, byt+s.Sample.Bytes
 		if s.Sample.Partial {
-			f.Unchecked = append(f.Unchecked, name(i, s)+": the key walk stopped early, so only the lower slots were sampled")
+			absent = append(absent, name(i, s)+": the key walk stopped early, so only the lower slots were sampled")
 		}
 		for _, t := range s.Sample.Tags {
 			if t.Bytes > top.Bytes {
@@ -770,7 +1179,12 @@ func sk2(in Input, f *Finding) {
 				why += ": " + w
 			}
 		}
-		skip(f, why)
+		if in.Snap == nil {
+			skip(f, "needs a cluster snapshot")
+		} else {
+			gap(f, why)
+		}
+		f.Unchecked = append(f.Unchecked, absent...)
 		return
 	}
 	frac := 1.0
@@ -793,6 +1207,9 @@ func sk2(in Input, f *Finding) {
 	default:
 		set(f, Pass, "No hash tag or key stands out in the sample.")
 	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
+	}
 }
 
 var linear = map[string]bool{"KEYS": true, "SMEMBERS": true, "HGETALL": true, "HVALS": true, "HKEYS": true, "LRANGE": true, "SORT": true,
@@ -807,7 +1224,11 @@ func sl1(in Input, f *Finding) {
 		return
 	}
 	if why, ok := in.Snap.Gap("slowlog"); ok {
-		skip(f, "SLOWLOG GET: "+why)
+		gap(f, "SLOWLOG GET: "+why)
+		return
+	}
+	if in.Snap.Slowlog == nil {
+		gap(f, "the snapshot holds no slow log")
 		return
 	}
 	type g struct {
@@ -852,7 +1273,20 @@ func tf1(in Input, f *Finding) {
 		return
 	}
 	replaced := false
-	var flagged []string
+	var flagged, absent []string
+	destroyed := []string{}
+	for _, o := range in.Plan.Other {
+		line := fmt.Sprintf("%s (%s): actions %s. This tool does not review that resource type.", o.Address, o.Type, strings.Join(o.Actions, ", "))
+		switch {
+		case slices.Contains(o.Actions, "delete"):
+			destroyed = append(destroyed, o.Address)
+			f.Evidence = append(f.Evidence, line)
+		case slices.Equal(o.Actions, []string{"no-op"}):
+			f.Unchecked = append(f.Unchecked, line)
+		default:
+			absent = append(absent, line)
+		}
+	}
 	for _, g := range in.Plan.Groups {
 		del, create := false, false
 		for _, a := range g.Actions {
@@ -873,13 +1307,12 @@ func tf1(in Input, f *Finding) {
 			continue
 		}
 		for _, c := range g.Changed {
+			switch {
 			// Adding replicas moves no slot and takes no node away.
-			if c.Name == "replicas_per_node_group" && more(c.From, c.To) {
+			case c.Name == "replicas_per_node_group" && more(c.From, c.To):
 				f.Evidence = append(f.Evidence, fmt.Sprintf("replicas per shard: %s -> %s, added alongside", c.From, c.To))
-				continue
-			}
-			switch c.Name {
-			case "node_type", "engine_version", "engine", "num_node_groups", "replicas_per_node_group", "parameter_group_name", "automatic_failover_enabled", "multi_az_enabled":
+			case c.Name == "tags" || c.Name == "tags_all" || c.Name == "description":
+			default:
 				flagged = append(flagged, fmt.Sprintf("%s: %s -> %s", c.Name, c.From, c.To))
 			}
 		}
@@ -890,6 +1323,10 @@ func tf1(in Input, f *Finding) {
 	sort.Strings(flagged)
 	f.Evidence = append(f.Evidence, flagged...)
 	switch {
+	case len(destroyed) > 0 && !replaced:
+		set(f, Fail, "Applying this plan destroys %s.", strings.Join(destroyed, ", "))
+		f.Measured = "another cache deleted"
+		f.Fix = "Stop. Confirm nothing reads or writes it, and take a snapshot first."
 	case replaced:
 		set(f, Fail, "Applying this plan destroys the replication group. Everything held only in it is lost.")
 		f.Measured = "replacement"
@@ -899,8 +1336,11 @@ func tf1(in Input, f *Finding) {
 		f.Measured = fmt.Sprintf("%d change(s) to review", len(flagged))
 		f.Fix = "Apply to a staging group first. aws elasticache test-failover before and after."
 	default:
-		set(f, Pass, "Nothing in the plan replaces or reshapes the cluster.")
+		set(f, Pass, "Nothing in the plan replaces or changes the cluster, tags and description aside.")
 		f.Measured = "no risky action"
+	}
+	if len(absent) > 0 {
+		missing(f, absent[0], absent...)
 	}
 }
 
