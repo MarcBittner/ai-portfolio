@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class spot booking</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202c}
+header{background:#14233b;color:#fff;padding:14px 16px}
+header h1{margin:0 0 4px;font-size:20px}header p{margin:0;max-width:80ch;color:#cdd6e5}
+main{padding:14px 16px;max-width:1200px;margin:auto;display:grid;gap:14px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:6px 10px;border:1px solid #b9c1ce;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}button.primary{background:#1f5fd6;border-color:#1f5fd6;color:#fff}
+.class{border-top:1px solid #eceff3;padding:10px 0}.class:first-of-type{border-top:0}
+.muted{color:#5b6777;font-size:13px}
+.tag{font-size:12px;padding:1px 7px;border-radius:10px;background:#e7ebf1}
+.full{background:#fde2c4}.ok{background:#d6f0dd}.bad{background:#fbd5d5}
+.seat{display:inline-flex;gap:6px;align-items:center;border:1px solid #dde1e8;border-radius:16px;padding:2px 4px 2px 10px}
+.seat.wait{border-style:dashed}
+.seat button{padding:1px 8px;font-size:12px}
+#message{padding:10px 12px;border-radius:8px;background:#e8effc;margin-bottom:12px}
+#message.bad{background:#fbd5d5}
+#message ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+.alert{background:#fbd5d5;border-radius:6px;padding:8px;margin-bottom:6px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid #eceff3;font-size:14px}
+ul.events{margin:6px 0 0;padding-left:18px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Class spot booking</h1>
+  <p>Members spend credits to book fitness classes. A full class takes a waitlist, a retried request never charges twice, and the studio's own system is kept in step even when it is down. All data is invented.</p>
+</header>
+<main>
+  <div>
+    <div id="message" role="status">Pick a member, then book, cancel or run a test below.</div>
+    <section>
+      <div class="row">
+        <label>Member <select id="member"></select></label>
+        <label><input type="checkbox" id="auto"> Auto-book from waitlist</label>
+        <button id="reset">Reset sample data</button>
+      </div>
+    </section>
+    <section><h2>Classes</h2><div id="classes">Loading…</div></section>
+    <section>
+      <h2>Stress tests</h2>
+      <div class="row">
+        <button id="race">Rush for the last spot</button>
+        <button id="retry">Retry a booking 3 times</button>
+      </div>
+      <p class="muted">The rush sends one request per member with enough credits, all at once, for Sunrise Yoga. The retry books the chosen member into Boxing Basics with one Idempotency-Key.</p>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Service health</h2>
+      <div id="alerts"></div>
+      <div class="scroll"><table id="health"></table></div>
+    </section>
+    <section>
+      <h2>Studio system sync</h2>
+      <div class="row"><span id="partnerTag" class="tag"></span><button id="partner"></button></div>
+      <p class="muted">Updates the studio has received, newest first:</p>
+      <ul class="events" id="events"></ul>
+    </section>
+    <section><h2>Member credits</h2><div class="scroll"><table id="credits"></table></div></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+let state;
+
+async function call(method, path, body, headers = {}) {
+  const res = await fetch(path, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body && JSON.stringify(body) });
+  const text = await res.text();
+  const data = text ? JSON.parse(text) : {};
+  if (!res.ok) throw new Error(`${data.message || 'Request failed'} (${res.status} ${data.code || ''})`);
+  return data;
+}
+
+function say(text, bad, lines = []) {
+  const box = $('message');
+  box.className = bad ? 'bad' : '';
+  box.replaceChildren(text);
+  if (lines.length) box.append(el('ul', {}, ...lines.map(l => el('li', { textContent: l }))));
+}
+
+async function act(fn) {
+  try { const r = await fn(); if (r && (r.message || r.summary)) say(r.message || r.summary, false, r.lines); }
+  catch (e) { say(e.message, true); }
+  await refresh();
+}
+
+function classCard(c) {
+  const full = c.booked >= c.capacity;
+  const seat = s => el('span', { className: 'seat' + (s.status === 'WAITLISTED' ? ' wait' : '') },
+    s.name + (s.status === 'WAITLISTED' ? ' (waiting)' : ''),
+    el('button', { textContent: 'Cancel', ariaLabel: `Cancel ${s.name} from ${c.title}`, onclick: () => act(() => call('DELETE', `/api/bookings/${s.bookingId}`)) }));
+  const book = el('button', { className: 'primary', textContent: full ? 'Join waitlist' : 'Book', ariaLabel: `${full ? 'Join waitlist for' : 'Book'} ${c.title}`,
+    onclick: () => act(() => call('POST', '/api/bookings', { memberId: +$('member').value, classId: c.id }, { 'Idempotency-Key': `web-${Date.now()}-${Math.random().toString(36).slice(2)}` })) });
+  const when = new Date(c.startsAt).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  return el('div', { className: 'class' },
+    el('div', { className: 'row' }, el('strong', { textContent: c.title }),
+      el('span', { className: 'tag ' + (full ? 'full' : 'ok'), textContent: `${c.booked} of ${c.capacity} spots taken` }),
+      ...(c.lateCancel ? [el('span', { className: 'tag bad', textContent: 'Late cancel: no refund' })] : []), book),
+    el('div', { className: 'muted', textContent: `${c.studio} · ${when} · ${c.creditCost} credits` }),
+    el('div', { className: 'row' }, ...c.seats.map(seat)));
+}
+
+async function refresh() {
+  state = await call('GET', '/api/state');
+  const chosen = $('member').value || '5';
+  if (document.activeElement !== $('member')) {
+    $('member').replaceChildren(...state.members.map(m => el('option', { value: m.id, textContent: `${m.name} (${m.credits} credits)` })));
+    $('member').value = chosen;
+  }
+  $('auto').checked = state.autoBook;
+  $('classes').replaceChildren(...state.classes.map(classCard));
+  $('alerts').replaceChildren(...state.alerts.map(a => el('div', { className: 'alert', textContent: a })));
+  const t = state.traffic, s = state.sync;
+  const rows = [['Booking requests', t.requests], ['Refused (4xx)', t.rejected], ['Server errors (5xx)', t.serverErrors], ['95th percentile time', `${t.p95Ms} ms`], ['Updates waiting for studio', s.pending]];
+  $('health').replaceChildren(...rows.map(([k, v]) => el('tr', {}, el('th', { textContent: k }), el('td', { textContent: v }))));
+  $('partnerTag').textContent = s.partnerUp ? 'Studio system is up' : 'Studio system is down';
+  $('partnerTag').className = 'tag ' + (s.partnerUp ? 'ok' : 'bad');
+  $('partner').textContent = s.partnerUp ? 'Take studio system down' : 'Bring studio system back';
+  $('events').replaceChildren(...(s.received.length ? s.received : ['Nothing yet.']).map(x => el('li', { textContent: x })));
+  $('credits').replaceChildren(...state.members.map(m => el('tr', {}, el('td', { textContent: m.name }), el('td', { textContent: m.credits }))));
+}
+
+$('reset').onclick = () => act(async () => { await call('POST', '/api/reset'); return { message: 'Sample data reset.' }; });
+$('auto').onchange = e => act(() => call('PUT', '/api/auto-book', { on: e.target.checked }));
+$('partner').onclick = () => act(() => call('PUT', '/api/partner', { on: !state.sync.partnerUp }));
+$('race').onclick = () => act(() => call('POST', '/api/drills/last-spot'));
+$('retry').onclick = () => act(() => call('POST', '/api/drills/retry', { memberId: +$('member').value, classId: 4 }));
+refresh();
+setInterval(() => refresh().catch(() => {}), 2000);
+</script>
+</body>
+</html>
