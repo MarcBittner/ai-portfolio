@@ -11,6 +11,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e6e9ee;
 .tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;background:#e8ecf2}
 .held,.stopped{background:#ffe7b3}.ok,.ship{background:#d6f0d9}.block,.skipped{background:#f9d0d0}
 code{font-size:12px;word-break:break-word}
+select{max-width:100%}#trace,#queue,#outbox,#report{overflow-x:auto;max-width:100%}
 </style></head><body>
 <h1>Lettings agent workbench</h1>
 <p>Repair messages, tenant offers and renewal replies run through one set of agent parts: a safety stop, context, a model that only reads, code that decides, a person who approves, a trace of every step, and an evaluation gate before any change goes live. All properties and people are made up.</p>
