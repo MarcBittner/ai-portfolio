@@ -1,0 +1,24 @@
+{
+  "name": "platform-review-coaching-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A platform lead's desk: team review standard for Terraform, Kubernetes, CI and Laravel changes, coaching notes, waivers and operational health. TypeScript API, React front end.",
+  "scripts": {
+    "build:server": "tsc -p tsconfig.json",
+    "build:web": "vite build",
+    "build": "npm run build:server && npm run build:web",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json",
+    "test": "npm run build:server && node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.7.0",
+    "vite": "^6.0.0"
+  }
+}
