@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKS incident cause finder</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f141b;color:#e6edf3}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.muted{color:#9aa7b4;font-size:13px}
+section{background:#171e28;border:1px solid #2a3442;border-radius:8px;padding:12px;margin-top:12px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #2a3442;vertical-align:top}
+th{font-size:12px;color:#9aa7b4;font-weight:600}
+tr.on td{background:#1f2a38}
+button{font:inherit;background:#2f6feb;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.link{background:none;color:#79b8ff;padding:0;text-align:left;text-decoration:underline}
+input{font:inherit;background:#0f141b;color:#e6edf3;border:1px solid #2a3442;border-radius:6px;padding:6px;width:90px;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.grid>div{min-width:0}
+svg{width:100%;height:110px;display:block;background:#0f141b;border-radius:6px}
+pre{overflow-x:auto;background:#0f141b;border-radius:6px;padding:10px;font-size:12px;margin:6px 0;max-width:100%}
+.answer{border-color:#3fb950}.answer ul{margin:6px 0;padding-left:20px;overflow-wrap:anywhere}
+.h{border-top:1px solid #2a3442;padding:10px 0}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;background:#30363d}
+.tag.yes{background:#1a7f37}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+summary{cursor:pointer;color:#79b8ff;font-size:13px}
+.ok{color:#3fb950}.no{color:#f85149}
+</style>
+</head>
+<body>
+<main>
+<h1>Know what broke, and why, before customers do</h1>
+<p class="muted">Three alerts on a crypto transfer platform running on AKS. Pick one: each likely cause is tested against requests, logs, pods and deploys. All data is invented.</p>
+<section><h2>On-call queue</h2><div class="scroll"><table>
+<thead><tr><th>Incident</th><th>Service</th><th>Alert that fired</th><th>Time</th></tr></thead>
+<tbody id="queue"></tbody></table></div></section>
+<section class="answer" id="answer" aria-live="polite">Loading</section>
+<section><h2 id="charttitle">What the service did, 12:00 to 16:00</h2><div class="grid" id="charts"></div>
+<p class="muted">Orange line: a deploy of this service. Red line: first alert.</p>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Change in the cluster</th><th>Diff</th></tr></thead><tbody id="changes"></tbody></table></div></section>
+<section><h2>Causes tested</h2><div id="hyps"></div></section>
+<section><h2>Lasting fix</h2><p id="fixsum"></p>
+<div class="grid"><div><p class="muted">Code or manifest change</p><pre id="change"></pre></div>
+<div><p class="muted">Terraform alert so it is caught next time</p><pre id="tf"></pre></div></div>
+<button id="replay">Replay with the fix</button><div id="replayout" class="scroll"></div></section>
+<section><h2>Postmortem</h2>
+<div class="row"><label>Log price per GB, USD <input id="price" type="number" min="0" max="100" step="0.1" value="2.30"></label>
+<button id="write">Draft postmortem</button></div><pre id="pm" hidden></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clock=m=>String(12+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+let current;
+const CHARTS=[['error_rate_pct','Failed requests, %'],['p95_ms','p95 latency, ms'],['log_mb_per_min','Log data, MB per minute'],['requests_per_min','Requests per minute']];
+function chart(key,label,data,after){
+  const v=data.series[key], max=Math.max(...v,...(after?after[key]:[]))*1.05||1;
+  const path=a=>a.map((y,i)=>(i?'L':'M')+(i*400/(a.length-1)).toFixed(1)+' '+(105-y/max*100).toFixed(1)).join('');
+  const mark=(m,c)=>`<line x1="${m*400/239}" x2="${m*400/239}" y1="0" y2="110" stroke="${c}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  const dep=data.changes.filter(c=>c.service===data.service).map(c=>mark(c.minute,'#d29922')).join('');
+  return `<div><p class="muted">${label}, peak ${Math.max(...v).toLocaleString()}</p><svg viewBox="0 0 400 110" preserveAspectRatio="none" role="img" aria-label="${label}">${dep}${data.alerts.length?mark(data.alerts[0].minute,'#f85149'):''}<path d="${path(v)}" fill="none" stroke="#79b8ff" stroke-width="1.5"/>${after?`<path d="${path(after[key])}" fill="none" stroke="#3fb950" stroke-width="1.5"/>`:''}</svg></div>`;
+}
+function draw(after){$('charts').innerHTML=CHARTS.map(([k,l])=>chart(k,l,current,after)).join('')}
+async function open(id){
+  const d=current=await (await fetch('/api/incidents/'+id)).json();
+  document.querySelectorAll('#queue tr').forEach(r=>r.classList.toggle('on',r.dataset.id===id));
+  const top=d.hypotheses.find(h=>h.id===d.cause), first=d.alerts[0];
+  const gb=d.series.log_mb_per_min, avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const perDay=(avg(gb.slice(-30))-avg(gb.slice(0,120)))*1.44;
+  const bill=d.cause==='logging'?'<p>At this rate: <b>'+perDay.toFixed(0)+' GB of extra logs a day</b>, about USD '+(perDay*2.3).toFixed(0)+' a day at 2.30 per GB.</p>':'';
+  $('answer').innerHTML=top?`<h2>${esc(d.title)}: ${esc(top.name.toLowerCase())}</h2><p>${esc(d.service)} left its normal range at <b>${d.onset_time}</b>. The first alert fired at <b>${first.time}</b>, ${first.minute-d.onset} minutes later.</p><ul>${top.checks.map(c=>`<li>${esc(c.label)}: <b>${esc(c.seen)}</b></li>`).join('')}</ul>`+bill
+    :'<h2>No single cause is supported</h2><p>Read the checks below.</p>';
+  $('charttitle').textContent=d.service+', 12:00 to 16:00';
+  draw();
+  $('changes').innerHTML=d.changes.map(c=>`<tr><td>${c.time}</td><td>${esc(c.service)} ${esc(c.version)}<br><span class="muted">${esc(c.summary)}</span></td><td><pre>${esc(c.diff)}</pre></td></tr>`).join('');
+  $('hyps').innerHTML=d.hypotheses.map(h=>`<div class="h"><p><b>${esc(h.name)}</b> <span class="tag ${h.supported?'yes':''}">${h.supported?'supported':'ruled out'}, ${h.passed} of ${h.checks.length} checks</span></p>${h.checks.map(c=>`<p><span class="${c.passed?'ok':'no'}">${c.passed?'&#10003;':'&#10007;'}</span> ${esc(c.label)}: <span class="muted">${esc(c.seen)}</span></p><details><summary>Azure Monitor query</summary><pre>${esc(c.query)}</pre></details>`).join('')}</div>`).join('');
+  $('fixsum').textContent=d.fix?d.fix.summary:'';
+  $('change').textContent=d.fix?d.fix.change:'';
+  $('tf').textContent=d.fix?d.fix.terraform:'';
+  $('replayout').innerHTML='';$('pm').hidden=true;
+}
+$('replay').onclick=async()=>{
+  const r=await (await fetch(`/api/incidents/${current.id}/replay`,{method:'POST'})).json();
+  const names={failed_requests:'Failed requests above normal',slow_minutes:'Slow minutes',extra_log_gb:'Extra log data, GB'};
+  $('replayout').innerHTML='<table><thead><tr><th>Same traffic</th><th>Without the fix</th><th>With the fix</th></tr></thead><tbody>'+Object.keys(names).map(k=>`<tr><td>${names[k]}</td><td>${r.before[k].toLocaleString()}</td><td class="ok">${r.after[k].toLocaleString()}</td></tr>`).join('')+'</tbody></table><p class="muted">The green line on the charts above is the replay.</p>';
+  draw(r.series);
+};
+$('write').onclick=async()=>{
+  const res=await fetch(`/api/incidents/${current.id}/postmortem?price_per_gb=${encodeURIComponent($('price').value||0)}`);
+  $('pm').textContent=res.ok?await res.text():'Enter a price between 0 and 100.';$('pm').hidden=false;
+};
+(async()=>{
+  const d=await (await fetch('/api/incidents')).json();
+  $('queue').innerHTML=d.incidents.map(i=>`<tr data-id="${i.id}"><td><button class="link">${esc(i.title)}</button></td><td>${i.service}</td><td>${esc(i.alert)}</td><td>${i.fired}</td></tr>`).join('');
+  document.querySelectorAll('#queue button').forEach(b=>b.onclick=()=>open(b.closest('tr').dataset.id));
+  open(d.incidents[0].id);
+})();
+</script>
+</body>
+</html>
