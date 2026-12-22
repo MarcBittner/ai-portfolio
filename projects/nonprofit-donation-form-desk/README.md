@@ -6,19 +6,28 @@
 [![Rails 8.1](https://img.shields.io/badge/Rails-8.1-D30001?logo=rubyonrails&logoColor=white)](https://rubyonrails.org/)
 [![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-A donation form for a nonprofit: one-time and recurring gifts, optional fee cover, and receipts. The problem it
-works on is trust at the moment of giving. A donor whose connection drops must be able to press the button again
-without paying twice, and a nonprofit must see totals that add up. The food bank and its supporters are made up.
+Live: https://nonprofit-donation-form-desk-demo.tanglement.dev
 
-**Live:** https://nonprofit-donation-form-desk-demo.tanglement.dev
+![donation form with a campaign, amounts and donor fields](docs/screenshot.png)
 
-## Try it (two minutes)
+A nonprofit loses trust when a donor is charged twice, or when its totals do not add up. This donation form takes
+one-time and recurring gifts, and a donor whose connection drops can safely press the button again. The food bank and
+its supporters are invented, and no money moves.
 
-1. Press **Give** with the fields empty. Each field says what is wrong and focus moves to the first one.
-2. Choose the test card that **charges, then the connection drops**, and give. Press **Try again**: one receipt, one charge.
-3. Give **monthly** twice with one email. The second time the form offers a one-time gift instead of a duplicate plan.
-4. From the receipt, change or cancel the recurring gift.
-5. In **Nonprofit view**, switch the supporter table between the N+1 version and the joined query and compare the statement counts.
+## Try it
+
+1. Leave the fields empty and press **Give $35.00**. Each field says what is wrong and the cursor moves to the first one.
+2. Fill in **Name** and **Email**, set **Card** to **Test card that charges, then the connection drops**, and give. Press **Try again**: you get one receipt and "Charges for this request: 1".
+3. Set **Card** to **Test card that approves**, choose **Monthly** and give. Give monthly again with the same email: the form says you already give monthly and offers **Give once instead**.
+4. Open **Change or cancel this gift** under the monthly receipt. Enter a new amount and press **Change amount**, then press **Cancel this gift**.
+5. Open **Nonprofit view**. Switch between **Joined query** and **N+1 version** and compare the SQL statement counts.
+
+## Why it is built this way
+
+- Each gift carries a request key with a unique index in the database, so a retry finds the first charge instead of making a second.
+- A partial unique index allows one active plan per donor, campaign and frequency, so a double click cannot create two.
+- The server recalculates the total, including the card fee, and rejects a gift if the browser showed a different figure.
+- The form is plain JavaScript with no framework. Where no script is needed, it is ordinary Rails forms and a Turbo frame.
 
 ## Technical details
 
