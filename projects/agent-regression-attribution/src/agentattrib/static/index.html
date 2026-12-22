@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent regression attribution</title>
+<style>
+:root{--ink:#17202b;--mute:#5b6675;--line:#dde2e9;--bad:#b42318;--good:#067647;--blue:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f6f7f9}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+p{margin:4px 0 10px}.mute{color:var(--mute);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.case{flex:1 1 260px;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:400}
+.case b{display:block;font-size:12px;color:var(--mute)}
+.case[aria-pressed=true]{border:2px solid var(--blue);background:#eef3ff}
+button{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+button.link{background:none;border:0;color:var(--blue);padding:0;font-weight:500;text-decoration:underline}
+button:disabled{opacity:.5}
+label{display:block;font-size:12px;color:var(--mute);flex:1 1 180px}
+select{display:block;width:100%;max-width:100%;font:inherit;padding:6px;margin-top:2px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+label.changed select{border:2px solid #b45309;background:#fff7ed}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bad{color:var(--bad)}.good{color:var(--good)}
+.verdict{font-size:20px;font-weight:700}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101828;color:#e4e7ec;padding:12px;border-radius:8px;font-size:12.5px;margin:0}
+</style>
+</head>
+<body>
+<main>
+<h1>Why did the agent get worse?</h1>
+<p>A team says the agent is behaving badly. Turn the complaint into an experiment, measure it on graded tasks, and find which change did it: model, prompt, tool, harness or environment.</p>
+<p class="mute">Invented vaults and complaints. The two models are seeded stand-ins, not real language models, so every run repeats exactly.</p>
+
+<section><h2>1. Pick a complaint</h2><div class="row" id="cases"></div>
+<div id="question" style="margin-top:12px"></div></section>
+
+<section><h2>2. Release under test</h2>
+<p class="mute">Orange settings differ from the baseline. Change any of them.</p>
+<div class="row" id="factors"></div>
+<div class="row" style="margin-top:12px;align-items:end">
+<label style="flex:0 0 150px">Trials per task<select id="trials"><option>3</option><option selected>5</option><option>10</option></select></label>
+<button id="run">Run experiment</button></div></section>
+
+<section id="result" hidden><h2>3. Result against baseline</h2><div id="summary" aria-live="polite"></div>
+<p style="margin-top:12px"><button id="cause">Find the cause</button></p><div id="causes"></div></section>
+
+<section id="taskbox" hidden><h2>4. Graded tasks</h2><div class="scroll" id="tasks"></div></section>
+<section id="tracebox" hidden><h2 id="tracehead">Trace</h2><pre id="trace"></pre></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = (x) => Math.round(x * 100) + '%';
+const usd = (x) => '$' + x.toFixed(4);
+let setup, last;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error('Request failed: ' + r.status);
+  return r.json();
+}
+const settings = () => Object.fromEntries([...document.querySelectorAll('#factors select')].map((s) => [s.dataset.key, s.value]));
+function mark() {
+  document.querySelectorAll('#factors select').forEach((s) => s.parentElement.classList.toggle('changed', s.value !== setup.baseline[s.dataset.key]));
+}
+function clearResults() { ['result', 'taskbox', 'tracebox'].forEach((i) => $(i).hidden = true); }
+
+function pick(c) {
+  document.querySelectorAll('.case').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === c.id));
+  $('question').innerHTML = `<p><b>Question:</b> ${esc(c.question)}</p><p><b>Measure:</b> ${esc(c.measure)}</p>`;
+  document.querySelectorAll('#factors select').forEach((s) => s.value = c.release[s.dataset.key] || setup.baseline[s.dataset.key]);
+  mark(); clearResults();
+}
+
+async function run() {
+  const button = $('run'); button.disabled = true;
+  try {
+    const body = {candidate: settings(), trials: Number($('trials').value)};
+    const r = await post('/api/compare', body);
+    last = body;
+    const cls = r.verdict === 'Regression' ? 'bad' : r.verdict === 'Improvement' ? 'good' : '';
+    const line = (name, a, b) => `<tr><th>${name}</th><td>${a}</td><td>${b}</td></tr>`;
+    const why = (f) => Object.entries(f).map(([k, v]) => `${esc(k)}: ${v}`).join(', ') || 'none';
+    const s = r.baseline, t = r.candidate;
+    $('summary').innerHTML = `<p class="verdict ${cls}">${r.verdict}</p>
+      <p>${r.broke} runs that passed on the baseline now fail, ${r.fixed} now pass. p = ${r.p_value < 0.001 ? '<0.001' : r.p_value.toFixed(3)}</p>
+      <div class="scroll"><table><tr><th></th><th>Baseline</th><th>Release</th></tr>
+      ${line('Pass rate', pct(s.pass_rate), pct(t.pass_rate))}
+      ${line('Tasks passing every trial', s.reliable_tasks + ' of ' + s.tasks, t.reliable_tasks + ' of ' + t.tasks)}
+      ${line('Cost per task', usd(s.cost_per_task_usd), usd(t.cost_per_task_usd))}
+      ${line('Tool calls per task', s.tool_calls_per_task.toFixed(2), t.tool_calls_per_task.toFixed(2))}
+      </table></div><p class="mute">Release failures by type: ${why(t.failures)}</p>`;
+    $('causes').innerHTML = '';
+    $('cause').disabled = r.changed.length === 0;
+    $('tasks').innerHTML = `<table><tr><th>Task</th><th>Baseline</th><th>Release</th><th>Failure</th><th></th></tr>${r.tasks.map((k) =>
+      `<tr><td title="${esc(k.question)}">${esc(k.id)}</td><td>${k.baseline_passed}/${k.trials}</td>
+      <td class="${k.candidate_passed < k.baseline_passed ? 'bad' : ''}">${k.candidate_passed}/${k.trials}</td>
+      <td>${esc(k.failure)}</td><td><button class="link" data-task="${esc(k.id)}" data-trial="${k.trial}">Show trace</button></td></tr>`).join('')}</table>`;
+    $('result').hidden = $('taskbox').hidden = false;
+    $('tracebox').hidden = true;
+  } catch (e) { $('summary').textContent = e.message; $('result').hidden = false; }
+  button.disabled = false;
+}
+
+async function cause() {
+  const r = await post('/api/attribute', last);
+  if (r.candidate_pass_rate >= r.baseline_pass_rate) {
+    $('causes').innerHTML = '<p>The release does not pass less often than the baseline, so there is no drop to explain.</p>';
+    return;
+  }
+  const top = r.rows[0];
+  const fix = r.rows.find((x) => x.factor !== 'environment');
+  $('causes').innerHTML = `<p><b>Largest single cause: ${esc(top.label)}.</b> Changing it back from "${esc(top.from)}" to "${esc(top.to)}" alone recovers ${pct(top.recovered)} of the drop.</p>
+    <div class="scroll"><table><tr><th>Changed back on its own</th><th>Pass rate</th><th>Drop recovered</th><th>Cost per task</th></tr>${r.rows.map((x) =>
+    `<tr><td>${esc(x.label)}: ${esc(x.to)}</td><td>${pct(x.pass_rate)}</td><td>${pct(x.recovered)}</td><td>${usd(x.cost_per_task_usd)}</td></tr>`).join('')}</table></div>
+    <p class="mute">Shares need not add to 100%: two changes can break the same run.</p>
+    ${fix ? `<p><button id="fix">Try fix: ${esc(fix.label)} back to ${esc(fix.to)}</button></p>` : ''}`;
+  if (fix) $('fix').onclick = () => {
+    document.querySelector(`#factors select[data-key="${fix.factor}"]`).value = fix.to;
+    mark(); run();
+  };
+}
+
+$('tasks').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-task]');
+  if (!b) return;
+  const r = await post('/api/trace', {config: last.candidate, task: b.dataset.task, trial: Number(b.dataset.trial)});
+  $('tracehead').textContent = `Trace: ${r.task}, trial ${r.trial + 1}, ${r.passed ? 'passed' : 'failed'}`;
+  $('trace').textContent = r.trace.join('\n');
+  $('tracebox').hidden = false;
+  $('tracebox').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+});
+$('run').onclick = run;
+$('cause').onclick = cause;
+
+(async () => {
+  setup = await (await fetch('/api/setup')).json();
+  $('factors').innerHTML = Object.entries(setup.factors).map(([k, f]) =>
+    `<label>${esc(f.label)}<select data-key="${k}">${f.options.map((o) => `<option>${esc(o)}</option>`).join('')}</select></label>`).join('');
+  $('factors').onchange = () => { mark(); clearResults(); };
+  $('cases').innerHTML = setup.cases.map((c) => `<button class="case" data-id="${c.id}"><b>${esc(c.team)}</b>"${esc(c.quote)}"</button>`).join('');
+  document.querySelectorAll('.case').forEach((b) => b.onclick = () => pick(setup.cases.find((c) => c.id === b.dataset.id)));
+  pick(setup.cases[0]);
+})();
+</script>
+</body>
+</html>
