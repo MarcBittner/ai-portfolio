@@ -101,7 +101,7 @@ func TestBreakerNodesIdempotency(t *testing.T) {
 	}
 	c.want(200, "POST", "/admin/slow", "", "")
 	for i := 0; i < tripAfter*3; i++ {
-		c.want(504, "GET", "/proxy/tickets", tok, "")
+		c.want(503, "GET", "/proxy/tickets", tok, "")
 	}
 	c.want(503, "GET", "/proxy/tickets", tok, "")
 	if a, budget := s.availability(); a >= sloTarget || budget >= 0 {

@@ -229,7 +229,7 @@ func (s *Server) proxy(w http.ResponseWriter, r *http.Request) {
 	result, took, err := s.upstream.Call(s.vault, r.Method)
 	node.Breaker.Report(err == nil, s.now())
 	if err != nil {
-		finish(504, err.Error(), nil, took)
+		finish(503, err.Error(), nil, took) // not 504: the CDN in front replaces 502/504 bodies
 		return
 	}
 	body := finish(200, d.Rule+": "+d.Reason, map[string]any{"result": result}, took)
