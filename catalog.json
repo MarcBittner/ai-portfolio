@@ -5758,5 +5758,10 @@
     "name": "support-shift-coverage-desk",
     "tag": "Support team scheduling: assigned shifts and breaks, daily phone time, rotating holiday coverage, and short-notice changes checked against the same rules.",
     "url": "https://support-shift-coverage-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "hoa-accounting-assistant",
+    "tag": "A community association (HOA) manager spends the day on two things: answering owners and boards, and doing the accounting step that follows.",
+    "url": "https://hoa-accounting-assistant.demo.tanglement.ai"
   }
 ]
