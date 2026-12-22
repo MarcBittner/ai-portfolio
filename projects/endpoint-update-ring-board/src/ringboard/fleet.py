@@ -72,6 +72,7 @@ class Fleet:
         self.log: list[str] = []
         self.devices: list[Device] = []
         self.releases = {p: Release(p) for p in PLATFORMS}
+        self.index: dict[tuple[str, int], list[Device]] = {}
         for platform in PLATFORMS:
             for ring, size in enumerate(SIZES[platform]):
                 offline = set(rng.sample(range(size), round(size * 0.025)))
@@ -84,6 +85,7 @@ class Fleet:
                     )
                     d.escrowed = d.encrypted and rng.random() > 0.012
                     self.devices.append(d)
+                    self.index.setdefault((platform, ring), []).append(d)
             for ring, (day, share) in START[platform].items():
                 self.releases[platform].opened[ring] = day
                 pool = self._ring(platform, ring, reachable=True)
@@ -100,8 +102,7 @@ class Fleet:
         }
 
     def _ring(self, platform, ring, reachable=None) -> list[Device]:
-        return [d for d in self.devices if d.platform == platform and d.ring == ring
-                and (reachable is None or d.reachable == reachable)]
+        return [d for d in self.index[platform, ring] if reachable is None or d.reachable == reachable]
 
     def _release(self, platform) -> Release:
         if platform not in self.releases:
@@ -213,7 +214,11 @@ class Fleet:
 
     def forecast(self, platform) -> float:
         """Compliance on the deadline if each ring is promoted as soon as its gate passes, and nothing else changes."""
-        sim = copy.deepcopy(self)
+        sim = copy.copy(self)
+        sim.index = {(platform, i): [copy.copy(d) for d in self.index[platform, i]] for i in range(len(RINGS))}
+        sim.devices = [d for ring in sim.index.values() for d in ring]
+        sim.releases = {platform: copy.deepcopy(self.releases[platform])}
+        sim.log = []
         deadline = self.policy["releases"][platform]["deadline_day"]
         while sim.day < deadline:
             sim.advance(quiet=True)
