@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim denial model monitoring</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}
+section{background:#fff;border:1px solid #d8dee4;border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e5e9ed}
+th{font-size:12px;color:#5b6773;text-transform:uppercase}
+tr.pick{cursor:pointer}tr.sel{background:#e8f1fb}
+.bad{color:#b42318;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;background:#eef1f4}
+.tag.healthy,.tag.done{background:#e3f4e6;color:#1b6b30}.tag.watch{background:#fdf1d6;color:#7a5300}
+.tag.feed,.tag.rollback,.tag.retrain{background:#fde5e3;color:#a11d12}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,input{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #b9c2cc;max-width:100%}
+button{background:#fff;cursor:pointer}button.main{background:#1558a6;border-color:#1558a6;color:#fff}
+#message{color:#b42318;font-weight:600;min-height:1.4em}
+pre{background:#f4f6f8;padding:10px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+ul{padding-left:18px;margin:6px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Claim denial model: monthly monitoring</h1>
+<p>A model flags medical claims likely to be denied. When its numbers slip, is it the data, the release or the world? All claims are invented.</p>
+<div class="row"><label for="who">Your name</label><input id="who" value="analyst" maxlength="40"><button id="reset">Reset sample data</button></div>
+<section><h2>Months</h2><div class="scroll"><table id="months"></table></div><p id="base"></p></section>
+<section id="detail"></section>
+<section><h2>Audit log</h2><ul id="log"></ul></section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+let data, picked = '2026-09'
+async function load() {
+  data = await (await fetch('/api/overview')).json()
+  draw()
+}
+async function post(url, body) {
+  $('message') && ($('message').textContent = '')
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body || {})})
+  const out = await r.json()
+  await load()
+  if (!r.ok) $('message').textContent = out.detail
+}
+function draw() {
+  const b = data.baseline, lim = data.limits
+  const low = (now, was, drop) => was - now > drop ? 'bad' : ''
+  $('months').innerHTML = '<tr><th>Month</th><th>Model</th><th>AUC</th><th>Recall</th><th>Max PSI</th><th>Finding</th><th>Status</th></tr>' +
+    data.months.map(m => `<tr class="pick ${m.month === picked ? 'sel' : ''}" data-m="${m.month}"><td><button data-m="${m.month}">${m.month}</button></td><td>${m.version}</td>
+    <td class="${low(m.metrics.auc, b.auc, lim.auc_drop)}">${m.metrics.auc}</td><td class="${low(m.metrics.recall, b.recall, lim.recall_drop)}">${m.metrics.recall}</td>
+    <td class="${m.max_psi > lim.psi ? 'bad' : ''}">${m.max_psi}</td><td><span class="tag ${m.resolved ? 'done' : m.cause}">${esc(m.title)}</span></td>
+    <td>${esc(m.resolved || (m.action ? 'Needs action' : 'No action'))}</td></tr>`).join('')
+  $('base').textContent = `At release: AUC ${b.auc}, recall ${b.recall}. Limits: AUC drop ${lim.auc_drop}, recall drop ${lim.recall_drop}, PSI ${lim.psi}, empty values ${lim.null_rate * 100}%.`
+  document.querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => { picked = tr.dataset.m; draw() })
+  const m = data.months.find(x => x.month === picked)
+  const c = m.challenger
+  $('detail').innerHTML = `<h2>${m.month}: <span class="tag ${m.resolved ? 'done' : m.cause}">${esc(m.title)}</span></h2>
+    <ul>${m.evidence.map(e => `<li>${esc(e)}</li>`).join('')}</ul>
+    <div class="scroll"><table><tr><th>Input field</th><th>PSI</th><th>Empty</th><th>Training mean</th><th>This month</th></tr>
+    ${m.fields.map(f => `<tr><td>${f.field}${f.field === 'billed_amount' ? ' (log)' : ''}</td><td class="${f.psi > lim.psi ? 'bad' : ''}">${f.psi}</td><td class="${f.null_rate > lim.null_rate ? 'bad' : ''}">${Math.round(f.null_rate * 100)}%</td><td>${f.train_mean}</td><td>${f.month_mean}</td></tr>`).join('')}</table></div>
+    ${c ? `<h2 style="margin-top:12px">Challenger ${c.version}, tested on ${c.tested_on}</h2><div class="scroll"><table><tr><th>Model</th><th>AUC</th><th>Recall</th></tr>
+      <tr><td>Serving</td><td>${c.current.auc}</td><td>${c.current.recall}</td></tr><tr><td>Challenger</td><td>${c.candidate.auc}</td><td>${c.candidate.recall}</td></tr></table></div>
+      <p>Trained by ${esc(c.trained_by)}. A second person must approve it.</p>` : ''}
+    <div class="row">${m.action && !c ? `<button class="main" id="go">${esc(m.action_label)}</button>` : ''}
+    ${c && !m.resolved ? '<button class="main" id="approve">Approve and serve 1.2</button>' : ''}
+    ${m.action === 'repair_feed' || m.action === 'rollback' ? '<button id="wrong">Retrain anyway</button>' : ''}
+    <a href="/api/months/${m.month}/evidence">Download evidence pack</a></div>
+    <p id="message"></p>
+    <details><summary>Data check query (SQL)</summary><pre>${esc(data.sql)}</pre></details>`
+  const act = action => post(`/api/months/${picked}/act`, {action, who: $('who').value})
+  if ($('go')) $('go').onclick = () => act(m.action)
+  if ($('wrong')) $('wrong').onclick = () => act('retrain')
+  if ($('approve')) $('approve').onclick = () => post(`/api/months/${picked}/approve`, {who: $('who').value})
+  $('log').innerHTML = data.log.slice().reverse().map(e => `<li>${e.at} · ${e.month} · ${esc(e.who)}: ${esc(e.what)} <code>${e.hash}</code></li>`).join('') || '<li>No actions yet.</li>'
+}
+$('reset').onclick = async () => { await post('/api/reset'); picked = '2026-09'; draw() }
+load()
+</script>
+</body>
+</html>
