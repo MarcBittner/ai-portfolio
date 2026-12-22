@@ -176,7 +176,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1143 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1144 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1328,6 +1328,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1133 | **scorm-module-builder** | An eLearning developer is handed a storyboard and has to deliver a module that plays in the LMS, records the score and can be used by everyone. | JavaScript · UI | [open ↗](https://scorm-module-builder-demo.tanglement.dev) | [README](projects/scorm-module-builder/README.md) |
 | 1134 | **burst-platform-capacity-desk** | Burst traffic on a payments platform (EKS, CockroachDB, Kafka, Temporal, Redis): which layer breaks first, one service spec rendered to Terraform and Pulumi, and a CI pipeline cut from 31 to under 10 minutes. | FastAPI · UI | [open ↗](https://burst-platform-capacity-desk-demo.tanglement.dev) | [README](projects/burst-platform-capacity-desk/README.md) |
 | 1135 | **weekly-menu-retention-ranker** | A meal subscription keeps a customer when this week's menu shows them food they want. This ranks each subscriber's weekly menu from their order history, checks the ranking on a week the model has not seen, and only calls it a retention win if a randomized test says so. | FastAPI · UI | [open ↗](https://weekly-menu-retention-ranker-demo.tanglement.dev) | [README](projects/weekly-menu-retention-ranker/README.md) |
+| 1136 | **hybrid-storage-presales-desk** | A customer says their file shares, backups or training data are outgrowing what they have, and they want the cloud involved. | FastAPI · UI | [open ↗](https://hybrid-storage-presales-desk-demo.tanglement.dev) | [README](projects/hybrid-storage-presales-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

@@ -5718,5 +5718,10 @@
     "name": "weekly-menu-retention-ranker",
     "tag": "A meal subscription keeps a customer when this week's menu shows them food they want. This ranks each subscriber's weekly menu from their order history, checks the ranking on a week the model has not seen, and only calls it a retention win if a randomized test says so.",
     "url": "https://weekly-menu-retention-ranker-demo.tanglement.dev"
+  },
+  {
+    "name": "hybrid-storage-presales-desk",
+    "tag": "A customer says their file shares, backups or training data are outgrowing what they have, and they want the cloud involved.",
+    "url": "https://hybrid-storage-presales-desk-demo.tanglement.dev"
   }
 ]
