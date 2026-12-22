@@ -6,16 +6,14 @@ export class HttpError extends Error {
 }
 
 export type Role = "analyst" | "lab_reviewer";
-export const grants = new Set<string>();
-
-export function readRows(p: Platform, role: string, who: string, category: string | null, limit: number): { rows: CleanRow[]; total: number } {
+export function readRows(p: Platform, role: string, who: string, category: string | null, limit: number, visitor = ""): { rows: CleanRow[]; total: number } {
   if (role !== "analyst" && role !== "lab_reviewer") throw new HttpError(400, "unknown role");
   const run = p.run;
   if (!run?.released) {
     p.audit.add(who, "read.denied", "dataset not released");
     throw new HttpError(409, "No dataset has been released: the PII gate has to pass first.");
   }
-  if (role === "lab_reviewer" && !grants.has(who)) {
+  if (role === "lab_reviewer" && !run.grants.has(`${visitor}/${who}`)) {
     p.audit.add(who, "read.denied", `no grant for run ${run.id}`);
     throw new HttpError(403, `${who} has no access grant for this dataset.`);
   }
@@ -25,13 +23,13 @@ export function readRows(p: Platform, role: string, who: string, category: strin
   return { rows: rows.slice(0, Math.min(Math.max(limit, 1), 50)), total: rows.length };
 }
 
-export function grant(p: Platform, role: string, who: string): void {
+export function grant(p: Platform, role: string, who: string, visitor = ""): void {
   if (role !== "analyst") {
     p.audit.add(who, "grant.denied", "only an analyst can grant access");
     throw new HttpError(403, "Only an analyst can grant dataset access.");
   }
   if (!p.run?.released) throw new HttpError(409, "No dataset has been released.");
-  grants.add("lab-a");
+  p.run.grants.add(`${visitor}/lab-a`);
   p.audit.add(who, "grant.add", `lab-a granted read on run ${p.run.id}`);
 }
 

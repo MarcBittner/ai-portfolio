@@ -13,7 +13,7 @@ A company hands over years of raw records and they cannot be shared until person
 1. Press **1. Ingest 60,000 raw rows**. All 12 chunks commit; the table shows rows stored, quarantined with a reason, and duplicates dropped.
 2. Press **2. Same, but the worker dies at chunk 7**, then **3. Resume**. The attempts table shows two attempts and **Same as an uninterrupted pass** says yes.
 3. Open **De-identify**: the check reports that no planted identifier survives. Then open **Data model** to see the schema and an indexed query timed against a full scan.
-4. Open **Review room**. Press **1. Release the dataset**, **2. Read as lab-a (no grant yet)** (refused, unless an earlier visitor already granted it: a grant lasts until the app restarts), **3. Analyst grants lab-a**, **4. Read as lab-a** (scrubbed rows) and **5. Ask for the raw layer** (refused). **Tamper with an entry (in a copy)** shows the audit chain breaking.
+4. Open **Review room**. Press **1. Release the dataset**, **2. Read as lab-a (no grant yet)** (refused), **3. Analyst grants lab-a**, **4. Read as lab-a** (scrubbed rows) and **5. Ask for the raw layer** (refused). **Tamper with an entry (in a copy)** shows the audit chain breaking.
 5. Press **4. Break it: switch off one detector**. Nicknames reach storage, the check blocks the run and nothing can be released.
 
 ## Why it is built this way

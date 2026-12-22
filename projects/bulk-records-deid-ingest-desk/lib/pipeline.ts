@@ -20,6 +20,7 @@ export type Run = {
   disabled: Detector[];
   attempts: { startedAtChunk: number; endedAtChunk: number; ms: number; peakHeapMb: number; error?: string }[];
   released: boolean;
+  grants: Set<string>;
   key: string;
 };
 
@@ -35,7 +36,7 @@ export class Platform {
     this.run = {
       id: ++this.seq, totalRows: rows, chunks: Math.ceil(rows / CHUNK), status: "idle", committed: [],
       clean: new Map(), quarantine: [], hits: {}, leaks: {}, leakedRows: 0,
-      disabled: disabled.filter((d) => ALL_DETECTORS.includes(d)), attempts: [], released: false,
+      disabled: disabled.filter((d) => ALL_DETECTORS.includes(d)), attempts: [], released: false, grants: new Set(),
       key: randomBytes(16).toString("hex"),
     };
     this.audit.add("pipeline", "run.start", `run ${this.run.id}: ${rows} rows, ${this.run.chunks} chunks, detectors off: ${this.run.disabled.join(",") || "none"}`);

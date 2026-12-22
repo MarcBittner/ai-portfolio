@@ -29,6 +29,7 @@ export default function Workbench() {
   const [audit, setAudit] = useState<Audit | null>(null);
   const [tamper, setTamper] = useState<string>("");
   const [spot, setSpot] = useState<unknown>(null);
+  const [visitor] = useState(() => Math.random().toString(36).slice(2));
 
   const refresh = useCallback(async () => {
     setSnap(await (await fetch("/api/state")).json());
@@ -47,7 +48,7 @@ export default function Workbench() {
 
   const run = snap?.run;
   const read = async (role: string, who: string, layer = "") => {
-    const r = await fetch(`/api/rows?role=${role}&who=${who}&limit=6${layer ? "&layer=raw" : ""}`);
+    const r = await fetch(`/api/rows?role=${role}&who=${who}&visitor=${visitor}&limit=6${layer ? "&layer=raw" : ""}`);
     const j = await r.json();
     if (r.ok) { setRows(j); setRowsMsg(`200: ${j.total} rows visible to ${who}`); } else { setRows(null); setRowsMsg(`${r.status}: ${j.detail}`); }
     setAudit(await (await fetch("/api/audit")).json());
@@ -182,7 +183,7 @@ export default function Workbench() {
               <div className="chips">
                 <button disabled={run.status !== "complete" || run.released || !!busy} onClick={() => act("release", { action: "release" })}>1. Release the dataset</button>
                 <button onClick={() => read("lab_reviewer", "lab-a")}>2. Read as lab-a (no grant yet)</button>
-                <button onClick={async () => { const r = await post("/api/rows", { role: "analyst", who: "analyst-1" }); setRowsMsg(r.ok ? "200: analyst-1 granted lab-a read access" : `${r.status}: ${(await r.json()).detail}`); setAudit(await (await fetch("/api/audit")).json()); }}>3. Analyst grants lab-a</button>
+                <button onClick={async () => { const r = await post("/api/rows", { role: "analyst", who: "analyst-1", visitor }); setRowsMsg(r.ok ? "200: analyst-1 granted lab-a read access" : `${r.status}: ${(await r.json()).detail}`); setAudit(await (await fetch("/api/audit")).json()); }}>3. Analyst grants lab-a</button>
                 <button onClick={() => read("lab_reviewer", "lab-a")}>4. Read as lab-a</button>
                 <button onClick={() => read("lab_reviewer", "lab-a", "raw")}>5. Ask for the raw layer</button>
               </div>

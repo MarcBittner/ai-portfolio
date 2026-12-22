@@ -1,7 +1,7 @@
 import { Platform, expectedStored } from "@/lib/pipeline";
 import { scrubText, ALL_DETECTORS } from "@/lib/deid";
 import { AuditLog, verifyEntries } from "@/lib/audit";
-import { grant, readRows, rawLayer, grants } from "@/lib/access";
+import { grant, readRows, rawLayer } from "@/lib/access";
 import { indexVsScan } from "@/lib/model";
 
 const S = { key: "k", enabled: new Set(ALL_DETECTORS) };
@@ -41,7 +41,6 @@ test("switching off the nickname detector makes the gate block the run and block
 });
 
 test("access: no read before release, grant required, only an analyst grants, raw layer never served", () => {
-  grants.clear();
   const p = new Platform();
   p.start(5000);
   p.process();
@@ -55,6 +54,17 @@ test("access: no read before release, grant required, only an analyst grants, ra
   expect(JSON.stringify(r.rows)).not.toMatch(/@example\.org|\d{3}-\d{2}-\d{4}/);
   expect(() => rawLayer(p, "lab-a")).toThrow(/never served/);
   expect(p.audit.entries.map((e) => e.action)).toEqual(expect.arrayContaining(["read.denied", "grant.denied", "grant.add", "read.rows", "raw.denied"]));
+});
+
+test("a grant belongs to one visitor and one run", () => {
+  const p = new Platform();
+  const open = () => { p.start(5000); p.process(); p.release(); };
+  open();
+  grant(p, "analyst", "analyst-1", "v1");
+  expect(readRows(p, "lab_reviewer", "lab-a", null, 1, "v1").total).toBeGreaterThan(0);
+  expect(() => readRows(p, "lab_reviewer", "lab-a", null, 1, "v2")).toThrow(/no access grant/);
+  open();
+  expect(() => readRows(p, "lab_reviewer", "lab-a", null, 1, "v1")).toThrow(/no access grant/);
 });
 
 test("audit chain detects an edited entry", () => {
