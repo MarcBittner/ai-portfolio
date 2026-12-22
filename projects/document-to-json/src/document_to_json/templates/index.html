@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document to JSON: receipts, invoices, POs, checks, W-2s</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+<h1>Receipts, invoices, POs, checks and W-2s to structured JSON</h1>
+<p>A Flask API reads the document, returns each field with the line it came from, and checks the arithmetic.
+It does not guess: anything doubtful is marked <b>needs review</b>. All documents here are invented.</p>
+</header>
+<main>
+<section>
+<h2>Document</h2>
+<div class="row" id="samples"></div>
+<textarea id="text" rows="14" spellcheck="false" aria-label="Document text"></textarea>
+<div class="row">
+<button id="extract" class="primary">Extract JSON</button>
+<button id="batch">Run batch of 500</button>
+<label class="file">Upload PDF <input type="file" id="pdf" accept="application/pdf"></label>
+</div>
+</section>
+<section aria-live="polite">
+<h2>Result</h2>
+<p id="summary">Pick a document, then press Extract JSON.</p>
+<ul id="reasons"></ul>
+<div class="scroll"><table id="fields"></table></div>
+<div class="scroll"><table id="items"></table></div>
+<div class="scroll"><table id="checks"></table></div>
+<details><summary>Raw JSON response</summary><pre id="raw"></pre></details>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
