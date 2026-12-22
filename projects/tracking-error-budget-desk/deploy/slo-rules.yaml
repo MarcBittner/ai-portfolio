@@ -1,0 +1,103 @@
+groups:
+- name: slo-burn-rate
+  rules:
+  - alert: ErrorBudgetBurn_click_redirect_1h
+    expr: (sum(rate(sli_errors_total{service="click-redirect"}[1h])) / sum(rate(sli_events_total{service="click-redirect"}[1h]))) > 14.4 * 0.0005 and (sum(rate(sli_errors_total{service="click-redirect"}[5m])) / sum(rate(sli_events_total{service="click-redirect"}[5m]))) > 14.4 * 0.0005
+    labels: {severity: page, service: click-redirect, squad: tracking}
+    annotations:
+      summary: "Click redirect is burning its error budget 14.4x too fast over 1h"
+  - alert: ErrorBudgetBurn_click_redirect_6h
+    expr: (sum(rate(sli_errors_total{service="click-redirect"}[6h])) / sum(rate(sli_events_total{service="click-redirect"}[6h]))) > 6 * 0.0005 and (sum(rate(sli_errors_total{service="click-redirect"}[30m])) / sum(rate(sli_events_total{service="click-redirect"}[30m]))) > 6 * 0.0005
+    labels: {severity: page, service: click-redirect, squad: tracking}
+    annotations:
+      summary: "Click redirect is burning its error budget 6x too fast over 6h"
+  - alert: ErrorBudgetBurn_click_redirect_1d
+    expr: (sum(rate(sli_errors_total{service="click-redirect"}[1d])) / sum(rate(sli_events_total{service="click-redirect"}[1d]))) > 3 * 0.0005 and (sum(rate(sli_errors_total{service="click-redirect"}[2h])) / sum(rate(sli_events_total{service="click-redirect"}[2h]))) > 3 * 0.0005
+    labels: {severity: ticket, service: click-redirect, squad: tracking}
+    annotations:
+      summary: "Click redirect is burning its error budget 3x too fast over 1d"
+  - alert: ErrorBudgetBurn_click_redirect_3d
+    expr: (sum(rate(sli_errors_total{service="click-redirect"}[3d])) / sum(rate(sli_events_total{service="click-redirect"}[3d]))) > 1 * 0.0005 and (sum(rate(sli_errors_total{service="click-redirect"}[6h])) / sum(rate(sli_events_total{service="click-redirect"}[6h]))) > 1 * 0.0005
+    labels: {severity: ticket, service: click-redirect, squad: tracking}
+    annotations:
+      summary: "Click redirect is burning its error budget 1x too fast over 3d"
+  - alert: ErrorBudgetBurn_conversion_api_1h
+    expr: (sum(rate(sli_errors_total{service="conversion-api"}[1h])) / sum(rate(sli_events_total{service="conversion-api"}[1h]))) > 14.4 * 0.0010 and (sum(rate(sli_errors_total{service="conversion-api"}[5m])) / sum(rate(sli_events_total{service="conversion-api"}[5m]))) > 14.4 * 0.0010
+    labels: {severity: page, service: conversion-api, squad: tracking}
+    annotations:
+      summary: "Conversion tracking API is burning its error budget 14.4x too fast over 1h"
+  - alert: ErrorBudgetBurn_conversion_api_6h
+    expr: (sum(rate(sli_errors_total{service="conversion-api"}[6h])) / sum(rate(sli_events_total{service="conversion-api"}[6h]))) > 6 * 0.0010 and (sum(rate(sli_errors_total{service="conversion-api"}[30m])) / sum(rate(sli_events_total{service="conversion-api"}[30m]))) > 6 * 0.0010
+    labels: {severity: page, service: conversion-api, squad: tracking}
+    annotations:
+      summary: "Conversion tracking API is burning its error budget 6x too fast over 6h"
+  - alert: ErrorBudgetBurn_conversion_api_1d
+    expr: (sum(rate(sli_errors_total{service="conversion-api"}[1d])) / sum(rate(sli_events_total{service="conversion-api"}[1d]))) > 3 * 0.0010 and (sum(rate(sli_errors_total{service="conversion-api"}[2h])) / sum(rate(sli_events_total{service="conversion-api"}[2h]))) > 3 * 0.0010
+    labels: {severity: ticket, service: conversion-api, squad: tracking}
+    annotations:
+      summary: "Conversion tracking API is burning its error budget 3x too fast over 1d"
+  - alert: ErrorBudgetBurn_conversion_api_3d
+    expr: (sum(rate(sli_errors_total{service="conversion-api"}[3d])) / sum(rate(sli_events_total{service="conversion-api"}[3d]))) > 1 * 0.0010 and (sum(rate(sli_errors_total{service="conversion-api"}[6h])) / sum(rate(sli_events_total{service="conversion-api"}[6h]))) > 1 * 0.0010
+    labels: {severity: ticket, service: conversion-api, squad: tracking}
+    annotations:
+      summary: "Conversion tracking API is burning its error budget 1x too fast over 3d"
+  - alert: ErrorBudgetBurn_attribution_worker_1h
+    expr: (sum(rate(sli_errors_total{service="attribution-worker"}[1h])) / sum(rate(sli_events_total{service="attribution-worker"}[1h]))) > 14.4 * 0.0050 and (sum(rate(sli_errors_total{service="attribution-worker"}[5m])) / sum(rate(sli_events_total{service="attribution-worker"}[5m]))) > 14.4 * 0.0050
+    labels: {severity: page, service: attribution-worker, squad: attribution}
+    annotations:
+      summary: "Attribution worker is burning its error budget 14.4x too fast over 1h"
+  - alert: ErrorBudgetBurn_attribution_worker_6h
+    expr: (sum(rate(sli_errors_total{service="attribution-worker"}[6h])) / sum(rate(sli_events_total{service="attribution-worker"}[6h]))) > 6 * 0.0050 and (sum(rate(sli_errors_total{service="attribution-worker"}[30m])) / sum(rate(sli_events_total{service="attribution-worker"}[30m]))) > 6 * 0.0050
+    labels: {severity: page, service: attribution-worker, squad: attribution}
+    annotations:
+      summary: "Attribution worker is burning its error budget 6x too fast over 6h"
+  - alert: ErrorBudgetBurn_attribution_worker_1d
+    expr: (sum(rate(sli_errors_total{service="attribution-worker"}[1d])) / sum(rate(sli_events_total{service="attribution-worker"}[1d]))) > 3 * 0.0050 and (sum(rate(sli_errors_total{service="attribution-worker"}[2h])) / sum(rate(sli_events_total{service="attribution-worker"}[2h]))) > 3 * 0.0050
+    labels: {severity: ticket, service: attribution-worker, squad: attribution}
+    annotations:
+      summary: "Attribution worker is burning its error budget 3x too fast over 1d"
+  - alert: ErrorBudgetBurn_attribution_worker_3d
+    expr: (sum(rate(sli_errors_total{service="attribution-worker"}[3d])) / sum(rate(sli_events_total{service="attribution-worker"}[3d]))) > 1 * 0.0050 and (sum(rate(sli_errors_total{service="attribution-worker"}[6h])) / sum(rate(sli_events_total{service="attribution-worker"}[6h]))) > 1 * 0.0050
+    labels: {severity: ticket, service: attribution-worker, squad: attribution}
+    annotations:
+      summary: "Attribution worker is burning its error budget 1x too fast over 3d"
+  - alert: ErrorBudgetBurn_reporting_api_1h
+    expr: (sum(rate(sli_errors_total{service="reporting-api"}[1h])) / sum(rate(sli_events_total{service="reporting-api"}[1h]))) > 14.4 * 0.0100 and (sum(rate(sli_errors_total{service="reporting-api"}[5m])) / sum(rate(sli_events_total{service="reporting-api"}[5m]))) > 14.4 * 0.0100
+    labels: {severity: page, service: reporting-api, squad: reporting}
+    annotations:
+      summary: "Partner reporting API is burning its error budget 14.4x too fast over 1h"
+  - alert: ErrorBudgetBurn_reporting_api_6h
+    expr: (sum(rate(sli_errors_total{service="reporting-api"}[6h])) / sum(rate(sli_events_total{service="reporting-api"}[6h]))) > 6 * 0.0100 and (sum(rate(sli_errors_total{service="reporting-api"}[30m])) / sum(rate(sli_events_total{service="reporting-api"}[30m]))) > 6 * 0.0100
+    labels: {severity: page, service: reporting-api, squad: reporting}
+    annotations:
+      summary: "Partner reporting API is burning its error budget 6x too fast over 6h"
+  - alert: ErrorBudgetBurn_reporting_api_1d
+    expr: (sum(rate(sli_errors_total{service="reporting-api"}[1d])) / sum(rate(sli_events_total{service="reporting-api"}[1d]))) > 3 * 0.0100 and (sum(rate(sli_errors_total{service="reporting-api"}[2h])) / sum(rate(sli_events_total{service="reporting-api"}[2h]))) > 3 * 0.0100
+    labels: {severity: ticket, service: reporting-api, squad: reporting}
+    annotations:
+      summary: "Partner reporting API is burning its error budget 3x too fast over 1d"
+  - alert: ErrorBudgetBurn_reporting_api_3d
+    expr: (sum(rate(sli_errors_total{service="reporting-api"}[3d])) / sum(rate(sli_events_total{service="reporting-api"}[3d]))) > 1 * 0.0100 and (sum(rate(sli_errors_total{service="reporting-api"}[6h])) / sum(rate(sli_events_total{service="reporting-api"}[6h]))) > 1 * 0.0100
+    labels: {severity: ticket, service: reporting-api, squad: reporting}
+    annotations:
+      summary: "Partner reporting API is burning its error budget 1x too fast over 3d"
+  - alert: ErrorBudgetBurn_payout_run_1h
+    expr: (sum(rate(sli_errors_total{service="payout-run"}[1h])) / sum(rate(sli_events_total{service="payout-run"}[1h]))) > 14.4 * 0.0010 and (sum(rate(sli_errors_total{service="payout-run"}[5m])) / sum(rate(sli_events_total{service="payout-run"}[5m]))) > 14.4 * 0.0010
+    labels: {severity: page, service: payout-run, squad: payments}
+    annotations:
+      summary: "Partner payout run is burning its error budget 14.4x too fast over 1h"
+  - alert: ErrorBudgetBurn_payout_run_6h
+    expr: (sum(rate(sli_errors_total{service="payout-run"}[6h])) / sum(rate(sli_events_total{service="payout-run"}[6h]))) > 6 * 0.0010 and (sum(rate(sli_errors_total{service="payout-run"}[30m])) / sum(rate(sli_events_total{service="payout-run"}[30m]))) > 6 * 0.0010
+    labels: {severity: page, service: payout-run, squad: payments}
+    annotations:
+      summary: "Partner payout run is burning its error budget 6x too fast over 6h"
+  - alert: ErrorBudgetBurn_payout_run_1d
+    expr: (sum(rate(sli_errors_total{service="payout-run"}[1d])) / sum(rate(sli_events_total{service="payout-run"}[1d]))) > 3 * 0.0010 and (sum(rate(sli_errors_total{service="payout-run"}[2h])) / sum(rate(sli_events_total{service="payout-run"}[2h]))) > 3 * 0.0010
+    labels: {severity: ticket, service: payout-run, squad: payments}
+    annotations:
+      summary: "Partner payout run is burning its error budget 3x too fast over 1d"
+  - alert: ErrorBudgetBurn_payout_run_3d
+    expr: (sum(rate(sli_errors_total{service="payout-run"}[3d])) / sum(rate(sli_events_total{service="payout-run"}[3d]))) > 1 * 0.0010 and (sum(rate(sli_errors_total{service="payout-run"}[6h])) / sum(rate(sli_events_total{service="payout-run"}[6h]))) > 1 * 0.0010
+    labels: {severity: ticket, service: payout-run, squad: payments}
+    annotations:
+      summary: "Partner payout run is burning its error budget 1x too fast over 3d"

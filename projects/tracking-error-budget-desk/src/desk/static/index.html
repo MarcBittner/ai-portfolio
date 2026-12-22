@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Error budget desk: click and conversion tracking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202e}
+main{max-width:1060px;margin:auto;padding:14px}h1{font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;margin:12px 0;min-width:0}
+.page{background:#fde8e6;border-color:#e59b94}.ok{background:#e7f5ec;border-color:#9fd0b0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ee}
+th{font-size:12px;color:#5a667a;text-transform:uppercase}small{color:#5a667a}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700}
+.SHIP{background:#d9f0e1;color:#14602f}.CAUTION{background:#fdf0cc;color:#7a5200}.HOLD{background:#fbdad6;color:#8f1d12}
+button{font:inherit;padding:7px 12px;border:1px solid #2a4a7f;border-radius:6px;background:#2a4a7f;color:#fff;cursor:pointer;max-width:100%}
+button.plain{background:#fff;color:#2a4a7f}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101826;color:#dbe4f3;padding:10px;border-radius:6px;font-size:12.5px;margin:8px 0 0}
+svg{width:100%;height:130px;display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 12px}
+.meter{height:6px;width:110px;background:#e6e9ee;border-radius:3px}.meter i{display:block;height:6px;border-radius:3px}
+@media(max-width:640px){thead{display:none}table,tbody,td{display:block}tr{display:grid;grid-template-columns:1fr 1fr;padding:6px 0;border-bottom:1px solid #e6e9ee}
+td{border:0;padding:3px 0;min-width:0}td:first-child{grid-column:1/-1}td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:#5a667a;text-transform:uppercase}}
+</style></head><body><main>
+<h1>Error budget desk: click and conversion tracking</h1>
+<small>Which service is hurting partners right now, what to do about it, and which squads can ship. All data is invented.</small>
+<section id="banner"></section>
+<section><h2>Service level objectives and release gate</h2><div class="scroll"><table>
+<thead><tr><th>Service / SLI</th><th>SLO</th><th>Errors, last 5 min</th><th>30-day budget left</th><th>Alerts</th><th>Can the squad ship?</th></tr></thead>
+<tbody id="rows"></tbody></table></div><div id="why"></div></section>
+<div class="grid">
+<section><h2>Conversion tracking API: error ratio, last 90 minutes</h2><div id="chart"></div>
+<div id="facts"></div><pre id="log"></pre></section>
+<section><h2>On call: choose what to do</h2><small>A restart or more pods moves the clock 10 minutes. A rollback is watched for 35, until the slower alert clears.</small>
+<div class="row" id="actions"></div>
+<div class="row"><button class="plain" id="record">Write incident record</button><button class="plain" id="reset">Start over</button></div>
+<pre id="incident" hidden></pre></section></div>
+<section><small>For the pipeline: <a href="/api/gate/conversion-api">/api/gate/conversion-api</a> answers 409 on HOLD.
+Alert rules for Prometheus: <a href="/api/rules.yaml">/api/rules.yaml</a>. API: <a href="/docs">/docs</a>.</small></section>
+</main><script>
+let actions=[],picked=null,current;
+const $=id=>document.getElementById(id);
+const pct=(v,d=2)=>(v*100).toFixed(d)+'%';
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const qs=()=>actions.map(a=>'action='+a).join('&');
+const win=m=>m>=1440?m/1440+'d':m>=60?m/60+'h':m+'m';
+async function load(){current=await (await fetch('/api/state?'+qs())).json();draw()}
+function draw(){
+  const s=current, c=s.services.find(x=>x.key==='conversion-api'), paged=c.alerts.filter(a=>a.severity==='page');
+  $('banner').className=paged.length?'page':'ok';
+  $('banner').innerHTML=paged.length
+    ?`<h2>${s.now} ET · PAGE: Conversion tracking API is rejecting partner conversions</h2>Burning its error budget ${paged[0].long_burn}x too fast over ${win(paged[0].long_min)} and ${paged[0].short_burn}x over ${win(paged[0].short_min)} (pages above ${paged[0].factor}x).`
+    :`<h2>${s.now} ET · No page is firing</h2>The fast windows are clean. The budget spent stays spent.`;
+  $('rows').innerHTML=s.services.map(x=>{const left=Math.max(x.budget_left,0);return `<tr><td><b>${x.name}</b><br><small>${x.squad} · ${x.sli}</small></td>
+    <td data-l="SLO">${pct(x.target,x.target>0.999?2:1)}</td><td data-l="Errors, last 5 min">${pct(x.error_ratio_5m)}</td>
+    <td data-l="30-day budget left">${pct(x.budget_left,0)}<div class="meter"><i style="width:${left*100}%;background:${left<.25?'#c0392b':'#2e8b57'}"></i></div></td>
+    <td data-l="Alerts">${x.alerts.length?[...new Set(x.alerts.map(a=>a.severity))].join(', '):'none'}</td>
+    <td data-l="Can the squad ship?"><button class="plain tag ${x.gate}" data-k="${x.key}">${x.gate}</button></td></tr>`}).join('');
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{picked=b.dataset.k;why()});
+  why();
+  const v=s.chart.values, top=Math.max(0.1,...v), pts=v.map((y,i)=>`${i*600/89},${110-y/top*100}`).join(' ');
+  $('chart').innerHTML=`<svg viewBox="0 0 600 112" preserveAspectRatio="none" role="img" aria-label="error ratio"><line x1="0" x2="600" y1="110" y2="110" stroke="#ccd2dc"/><polyline fill="none" stroke="#c0392b" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${pts}"/></svg><small>${s.chart.from} to ${s.chart.to} ET · top of chart ${pct(top,0)}</small>`;
+  const e=s.evidence;
+  $('facts').innerHTML=`<p>Running <b>${e.deploy.version}</b> on <b>${e.deploy.pods} Kubernetes pods</b>. Database connections wanted: <b>${e.database.wanted}</b> of ${e.database.limit} allowed. Attribution queue (Kafka) lag: ${e.queue_lag.toLocaleString()} events.</p>`;
+  $('log').textContent=e.log.join('\n');
+  const keys=Object.keys(s.available);
+  $('actions').innerHTML=keys.length?keys.map(k=>`<button data-a="${k}">${s.available[k]}</button>`).join(''):'<b>No further action to take. Write the incident record.</b>';
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{actions.push(b.dataset.a);$('incident').hidden=true;load()});
+}
+function why(){const x=current.services.find(y=>y.key===picked);
+  $('why').innerHTML=x?`<p><span class="tag ${x.gate}">${x.gate}</span> <b>${x.name}</b>: ${esc(x.reason)}</p>`+x.alerts.map(a=>`<small>${a.severity}: ${a.long_burn}x over ${win(a.long_min)} and ${a.short_burn}x over ${win(a.short_min)}, limit ${a.factor}x</small><br>`).join(''):'<p><small>Press SHIP, CAUTION or HOLD to see why.</small></p>'}
+$('record').onclick=async()=>{const el=$('incident');el.textContent=await (await fetch('/api/incident?'+qs())).text();el.hidden=false};
+$('reset').onclick=()=>{actions=[];picked=null;$('incident').hidden=true;load()};
+load();
+</script></body></html>
