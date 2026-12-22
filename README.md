@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1155 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1156 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1341,6 +1341,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1145 | **dialog-flow-design-studio** | Design, test and refine a support agent that talks to customers by voice, chat and SMS. The example is a made-up home energy supplier, where people ask about bills, send meter readings, move house, report power cuts and ask for more time to pay. | FastAPI · UI | [open ↗](https://dialog-flow-design-studio.demo.tanglement.ai) | [README](projects/dialog-flow-design-studio/README.md) |
 | 1146 | **drive-data-lineage-search** | Training data for an autonomous-driving model has to be found, curated and traced. This demo mines rare events from drive-log clips, adds them to a versioned training set, and answers the question a safety review asks: which data did this model see, and can its evaluation be trusted? | FastAPI · UI | [open ↗](https://drive-data-lineage-search.demo.tanglement.ai) | [README](projects/drive-data-lineage-search/README.md) |
 | 1147 | **loan-pd-challenger-review** | An unsecured personal lender approves borrowers who often have thin credit files. A new probability-of-default model looks better on paper. | FastAPI · UI | [open ↗](https://loan-pd-challenger-review.demo.tanglement.ai) | [README](projects/loan-pd-challenger-review/README.md) |
+| 1148 | **dental-benefits-verification-desk** | A dental practice has to know what insurance covers before treatment. This exchanges X12 270/271 eligibility with a payer, writes the benefit breakdown into the practice system only when every number traces to the response, and queues the rest for a person. | Node.js · TypeScript · React · PostgreSQL | [open ↗](https://dental-benefits-verification-desk-demo.tanglement.dev) | [README](projects/dental-benefits-verification-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

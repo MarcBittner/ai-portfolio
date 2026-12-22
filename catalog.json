@@ -5778,5 +5778,10 @@
     "name": "loan-pd-challenger-review",
     "tag": "An unsecured personal lender approves borrowers who often have thin credit files. A new probability-of-default model looks better on paper.",
     "url": "https://loan-pd-challenger-review.demo.tanglement.ai"
+  },
+  {
+    "name": "dental-benefits-verification-desk",
+    "tag": "A dental practice has to know what insurance covers before treatment. This exchanges X12 270/271 eligibility with a payer, writes the benefit breakdown into the practice system only when every number traces to the response, and queues the rest for a person.",
+    "url": "https://dental-benefits-verification-desk-demo.tanglement.dev"
   }
 ]
