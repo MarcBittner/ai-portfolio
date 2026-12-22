@@ -2,7 +2,7 @@
 
 Training data for an autonomous-driving model has to be found, curated and traced. This demo mines rare events from drive-log clips, adds them to a versioned training set, and answers the question a safety review asks: which data did this model see, and can its evaluation be trusted?
 
-**Live:** https://drive-data-lineage-search-demo.tanglement.dev. Synthetic data: 1,440 clip descriptions from 120 drives, generated from a fixed seed. The free host sleeps when idle, so the first load can take a minute.
+**Live:** https://drive-data-lineage-search.demo.tanglement.ai. Synthetic data: 1,440 clip descriptions from 120 drives, generated from a fixed seed.
 
 ## Try this (about 3 minutes)
 
