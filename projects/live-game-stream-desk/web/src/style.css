@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f3f4f6; color: #16202c; }
+main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { font-size: 18px; margin: 0 0 10px; }
+h3 { font-size: 14px; margin: 14px 0 6px; }
+header p { margin: 4px 0 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; margin-top: 14px; }
+section { background: #fff; border: 1px solid #dde1e7; border-radius: 10px; padding: 14px; min-width: 0; }
+.verdict { padding: 8px 12px; border-radius: 8px; font-weight: 600; }
+.ok { background: #e3f4e6; }
+.warn { background: #fdf0cf; }
+.bad { background: #fbdedb; }
+.screen { position: relative; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; }
+.clip { margin-top: 8px; }
+.bug, .flag { position: absolute; top: 8px; background: rgba(10, 20, 35, 0.85); color: #fff; padding: 3px 9px; border-radius: 5px; font-size: 13px; pointer-events: none; }
+.bug { left: 8px; }
+.bug b { margin-right: 8px; }
+.flag { right: 8px; }
+.numbers { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 0 0; }
+.numbers dt { font-size: 12px; color: #5b6573; }
+.numbers dd { margin: 0; font-size: 20px; font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #9aa5b4; border-radius: 6px; background: #fff; cursor: pointer; }
+button[aria-pressed="true"] { background: #16202c; color: #fff; border-color: #16202c; }
+button:disabled { opacity: 0.5; cursor: default; }
+.strip { display: flex; flex-wrap: wrap; gap: 2px; min-height: 22px; }
+i.r0, i.r1, i.r2, i.lost { display: inline-block; width: 11px; height: 22px; border-radius: 2px; }
+.key i { width: 11px; height: 11px; margin: 0 3px 0 10px; }
+.r0 { background: #1d7a3a; }
+.r1 { background: #7fb83d; }
+.r2 { background: #e8a317; }
+.lost { background: #c0392b; }
+.log { list-style: none; padding: 0; margin: 0; }
+.log li { padding: 3px 0; border-bottom: 1px solid #eef0f3; }
+.scroll { overflow-x: auto; margin: 10px 0 16px; }
+h2 ~ h2 { margin-top: 18px; }
+table { border-collapse: collapse; width: 100%; }
+td, th { border-bottom: 1px solid #e3e6eb; padding: 5px 8px; text-align: left; }
+pre { overflow-x: auto; background: #f3f4f6; padding: 10px; border-radius: 6px; font-size: 13px; }
