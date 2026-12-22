@@ -423,6 +423,8 @@ func (l *Lab) restore(ctx context.Context, r *Run) error {
 	if err := l.Cluster.Heal(ctx, func(s string) { r.Log("", "%s", s) }); err != nil {
 		return err
 	}
+	// A client that still points at the returned spare would get CLUSTERDOWN.
+	l.API.Redis().ReloadState(ctx)
 	// The lab's own FLUSHALL and migrations would otherwise show as slow commands
 	// in the next review.
 	defer func() {

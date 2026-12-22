@@ -50,11 +50,11 @@ for one device.
 
 | Failure | What happens | Measured in the lab |
 |---|---|---|
-| Primary dies | replica elected; that shard errors meanwhile | 3.1 to 4.6 s on one host at `cluster-node-timeout` 2 s |
+| Primary dies | replica elected; that shard errors meanwhile | 2.8 to 4.6 s on one host at `cluster-node-timeout` 2 s |
 | Writes in flight at failure | acknowledged writes lost | 192 to 235 of about 1,300 with a 250 ms link fault; 0 of those confirmed by `WAIT` |
 | Planned failover | replica takes over | 19 to 57 ms, no caller errors |
 | Cache cold | every lookup hits the store | unprotected: p99 over 1 s; protected: excess refused at once |
-| Reshard | `ASK` and `MOVED` while slots move | a handful of errors in about 30,000 requests at most |
+| Reshard | `ASK` and `MOVED` while slots move | 0 to 24 failed lookups in a phase of 9,000 to 18,000 |
 | Zone lost | primaries there fail over together | not run: one host. `cachecheck sizing` shows the arithmetic |
 
 ElastiCache timings differ; measure them with `test-failover`.
