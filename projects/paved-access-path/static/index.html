@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paved access path: short-lived access without a ticket</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header{background:#14213d;color:#fff;padding:16px}
+header h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;color:#cdd6ea;max-width:70em}
+main{padding:12px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr))}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;min-width:0}
+h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}
+label{display:grid;gap:2px;font-size:12px;color:#586178;max-width:100%}
+select,input,button{font:inherit;padding:6px 8px;border:1px solid #b9c0cd;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer;background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button.plain{background:#fff;color:#1d4ed8}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px;border-top:1px solid #e6e9ef;vertical-align:top}
+th{font-size:12px;color:#586178}
+code{font-size:12px;word-break:break-all}
+#message{padding:10px 12px;margin:12px 12px 0;border-radius:6px;background:#e8eefc;border:1px solid #c5d3f7}
+#message.bad{background:#fdeaea;border-color:#f3bcbc}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border-radius:99px;padding:3px 10px;background:#fdeaea;border:1px solid #f3bcbc}
+.chip.done{background:#e3f6e8;border-color:#a9dcb7}
+pre{background:#14213d;color:#e6ecff;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px}
+.no{color:#b42318}
+</style>
+</head>
+<body>
+<header>
+<h1>Paved access path</h1>
+<p>Engineers get database and cluster access in seconds, with a credential that expires by itself. Teams move services off long-lived secrets without causing an outage. All people, services and data are invented.</p>
+</header>
+<div id="message" role="status">Pick an engineer and press Get access.</div>
+<main>
+<section>
+<h2>1. Get access, no ticket</h2>
+<div class="row">
+<label>Engineer<select id="engineer"></select></label>
+<label>Resource<select id="resource"></select></label>
+<label>Minutes<input id="minutes" type="number" value="15" min="1" style="width:6em"></label>
+<label>Reason<input id="reason" value="INC-4821 orders stuck"></label>
+<button id="get">Get access</button>
+</div>
+<div class="row">
+<label>Approver (write access only)<select id="approver"></select></label>
+<button class="plain" id="skip">Skip 61 minutes</button>
+<button class="plain" id="reset">Reset demo</button>
+</div>
+<div class="scroll"><table><thead><tr><th>Lease</th><th>Who and what</th><th>Credential</th><th>State</th><th></th></tr></thead><tbody id="leases"></tbody></table></div>
+</section>
+<section>
+<h2>2. Retire long-lived secrets</h2>
+<p>An exposure class counts as closed only when no service carries it.</p>
+<div class="chips" id="classes"></div>
+<div class="scroll"><table><thead><tr><th>Service</th><th>Holds today</th><th>Callers on the old secret</th><th>Next step</th></tr></thead><tbody id="services"></tbody></table></div>
+<div id="terraform"></div>
+</section>
+<section style="grid-column:1/-1">
+<h2>Audit log <span id="chain"></span></h2>
+<div class="scroll"><table><thead><tr><th>#</th><th>Time (UTC)</th><th>Who</th><th>Event</th><th>Detail</th><th>Hash</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
