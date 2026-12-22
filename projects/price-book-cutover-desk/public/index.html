@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price book cutover desk</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+  main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-size:26px;margin:0 0 4px}h2{font-size:17px;margin:0 0 6px}
+  .card{background:#fff;border:1px solid #dde1e7;border-radius:10px;padding:16px;margin-top:14px}
+  button,select{font:inherit;border:1px solid #c5cbd3;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  button.go{background:#17202a;color:#fff;border-color:#17202a}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  pre{background:#eef0f3;padding:10px;border-radius:8px;overflow-x:auto;font-size:13px;min-height:1.5em;white-space:pre-wrap;word-break:break-word}
+  .pass{color:#12703b;font-weight:600}.fail{color:#b3261e;font-weight:600}
+  .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #eceff2}
+</style>
+</head>
+<body>
+<main>
+<h1>Price book cutover desk</h1>
+<p>Fuel and convenience store chains are moving their price book off a SQL Server and .NET system onto a multi-tenant cloud platform. One wrong rounding rule changes a price on the shelf or the pump. This desk lets a chain move only after the new platform prices every item in every store exactly as the old one does. All data is made up and everything runs in memory.</p>
+
+<div class="card"><h2>1. Sign in as a chain</h2>
+  <div class="row"><select id="tenant"></select><button class="go" id="signin">Get a token</button></div>
+  <pre id="out1">No token yet.</pre></div>
+
+<div class="card"><h2>2. Compare the new platform with the legacy system</h2>
+  <div class="row"><button class="go" id="draft">Check the first-draft port</button><button id="faithful">Check the corrected port</button></div>
+  <div id="sum2"></div><div class="scroll"><table id="diffs"></table></div></div>
+
+<div class="card"><h2>3. Move the chain: legacy, then shadow, then new</h2>
+  <div class="row"><button id="bad">Shadow with the first-draft port</button><button class="go" id="shadow">Shadow with the corrected port</button><button class="go" id="new">Serve from the new platform</button><button id="back">Roll back to legacy</button><button id="api">Call the price API</button></div>
+  <pre id="out3"></pre></div>
+
+<div class="card"><h2>4. Change a price and publish it</h2>
+  <p>The change and its event are saved together. A function writes each event to a key-value price table, and a repeated delivery changes nothing.</p>
+  <div class="row"><button class="go" id="change">Set coffee to $1.79 in store 1</button><button class="go" id="publish">Publish</button><button id="redeliver">Deliver the same events again</button></div>
+  <pre id="out4"></pre></div>
+
+<div class="card"><h2>5. Export to the data lake</h2>
+  <div class="row"><button class="go" id="lake">Write Parquet and read it back</button></div>
+  <pre id="out5"></pre></div>
+
+<div class="card"><h2>6. One chain cannot see another</h2>
+  <div class="row"><button class="go" id="iso">Run the checks</button></div>
+  <table id="iso-table"></table></div>
+</main>
+<script>
+let token = "", stores = [], chains = [];
+const $ = (id) => document.getElementById(id);
+const show = (id, v) => { $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 2); };
+const money = (m) => "$" + (m / 1000).toFixed(m % 10 ? 3 : 2);
+async function call(path, body) {
+  const r = await fetch(path, { method: body ? "POST" : "GET", headers: token ? { authorization: "Bearer " + token } : {}, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, body: await r.json() };
+}
+async function signin() {
+  const r = await call("/api/token", { tenant: $("tenant").value });
+  token = r.body.token;
+  stores = chains.find((c) => c.id === $("tenant").value).stores;
+  show("out1", r.body.claims);
+}
+const need = async () => { if (!token) await signin(); };
+const on = (id, fn) => { $(id).onclick = async () => { await need(); await fn(); }; };
+function rows(table, head, list, cls) {
+  const t = $(table); t.textContent = "";
+  for (const [i, cells] of [head, ...list].entries()) {
+    const tr = t.insertRow();
+    cells.forEach((c, k) => { const td = document.createElement(i ? "td" : "th"); td.textContent = c; if (i && cls) td.className = cls(c, k); tr.appendChild(td); });
+  }
+}
+async function compare(port) {
+  const { body } = await call("/api/parity?port=" + port);
+  const s = $("sum2");
+  s.className = body.diffs.length ? "fail" : "pass";
+  s.textContent = `${body.diffs.length} of ${body.compared} prices differ from the legacy system`;
+  rows("diffs", ["Store", "Item", "Legacy", "New platform", "Rule the draft missed"], body.diffs.map((d) => [d.store, d.sku, money(d.legacyMills), money(d.cloudMills), d.rule]));
+  if (!body.diffs.length) $("diffs").textContent = "";
+}
+const move = async (route, port) => { const r = await call("/api/route", { route, port }); show("out3", r.status === 200 ? r.body : `${r.status}: ${r.body.error}`); };
+$("signin").onclick = signin;
+on("draft", () => compare("draft"));
+on("faithful", () => compare("faithful"));
+on("bad", () => move("shadow", "draft"));
+on("shadow", () => move("shadow", "faithful"));
+on("new", () => move("new", "faithful"));
+on("back", () => move("legacy", "faithful"));
+on("api", async () => show("out3", (await call("/api/prices?store=" + stores[0])).body));
+on("change", async () => show("out4", (await call("/api/price-changes", { store: stores[0], sku: "cff-12", priceMills: 1790 })).body));
+on("publish", async () => show("out4", (await call("/api/publish", {})).body));
+on("redeliver", async () => show("out4", (await call("/api/publish", { redeliver: true })).body));
+on("lake", async () => show("out5", (await call("/api/lake/export", {})).body));
+on("iso", async () => {
+  const { body } = await call("/api/isolation");
+  rows("iso-table", ["Check", "Expected", "Actual", "Result"], body.map((c) => [c.check, c.expected, c.actual, c.pass ? "pass" : "fail"]), (c, k) => (k === 3 ? c : ""));
+});
+$("tenant").onchange = () => { token = ""; signin(); };
+call("/api/tenants").then((r) => { chains = r.body; for (const c of chains) $("tenant").add(new Option(c.name, c.id)); });
+</script>
+</body>
+</html>
