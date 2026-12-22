@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Credential broker for AI agents</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#16181d}
+main{max-width:1100px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+header,.wide{grid-column:1/-1}
+section{background:#fff;border:1px solid #dde0e6;border-radius:8px;padding:14px;min-width:0}
+h1{margin:0 0 6px;font-size:22px}h2{margin:0 0 8px;font-size:16px}
+button{font:inherit;padding:6px 10px;margin:3px 4px 3px 0;border:1px solid #b8bdc7;border-radius:6px;background:#fff;cursor:pointer}
+button:hover{background:#eef1f7}
+pre{background:#10131a;color:#dfe5f0;padding:10px;border-radius:6px;overflow:auto;max-height:260px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eceef2}
+.ok{color:#11763b}.no{color:#b3261e}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><h1>Let an AI agent use your systems without handing it the credential</h1>
+<div>The agent gets a 5-minute, narrowly scoped OAuth token. A broker checks policy on every call and attaches the real secret itself, so the agent never sees it. Three broker nodes, with timeouts, a circuit breaker and an error budget.</div></header>
+<section><h2>1. Get access (OAuth 2.0 and OIDC)</h2>
+<button onclick="grant('tickets:read tickets:write')">Agent asks for ticket access</button>
+<button onclick="grant('deploy:write')">Agent asks to deploy, alone</button>
+<button onclick="grant('deploy:write','dana')">On behalf of dana (support)</button>
+<button onclick="grant('deploy:write','sam')">On behalf of sam (release manager)</button>
+<h2>2. Use it (policy on every call)</h2>
+<button onclick="call('GET','/tickets')">Read tickets</button>
+<button onclick="call('POST','/tickets','reply-1')">Reply (safe to retry)</button>
+<button onclick="call('POST','/deploys')">Deploy</button>
+<button onclick="call('GET','/payroll')">Read payroll</button>
+<pre id="out">Start with "Agent asks for ticket access".</pre></section>
+<section><h2>3. Break it (operate it)</h2>
+<button onclick="admin('slow')">Slow or restore upstream</button>
+<button onclick="burst()">Send 12 reads</button>
+<button onclick="admin('node','name=node-b')">Stop or start node-b</button>
+<button onclick="admin('revoke','token='+encodeURIComponent(token))">Revoke my token</button>
+<button onclick="admin('rotate')">Rotate signing key</button>
+<button onclick="admin('skip')">Skip 6 minutes</button>
+<button onclick="admin('reset')">Reset</button>
+<p id="slo"></p><table id="nodes"></table>
+<p><a href="/.well-known/openid-configuration">OIDC discovery</a> · <a href="/oauth/jwks">JWKS</a> · <a href="/metrics">Prometheus metrics</a></p></section>
+<section class="wide"><h2>Audit log: every decision and why</h2><table id="audit"></table></section>
+<section class="wide"><h2>Policy (deny by default)</h2><table id="rules"></table></section>
+</main><script>
+let token=''
+const $=id=>document.getElementById(id)
+const show=o=>$('out').textContent=JSON.stringify(o,null,2)
+const post=async(url,body,headers={})=>(await fetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',...headers},body})).json()
+async function grant(scope,person){
+  const f=new URLSearchParams({client_id:'support-agent',client_secret:'demo-support-secret',scope,grant_type:'client_credentials'})
+  if(person){
+    const id=await post('/idp/sign-in','person='+person)
+    f.set('grant_type','urn:ietf:params:oauth:grant-type:token-exchange');f.set('subject_token',id.id_token)
+  }
+  const r=await post('/oauth/token',f.toString())
+  if(r.access_token){token=r.access_token;r.access_token=token.slice(0,32)+'…'}
+  show(r)
+}
+async function send(method,path,key){
+  const h={Authorization:'Bearer '+token};if(key)h['Idempotency-Key']=key
+  return (await fetch('/proxy'+path,{method,headers:h})).json()
+}
+async function call(m,p,k){show(await send(m,p,k));refresh()}
+async function burst(){const seen={};for(let i=0;i<12;i++){const r=await send('GET','/tickets');seen[r.status+' '+r.reason]=(seen[r.status+' '+r.reason]||0)+1}show(seen);refresh()}
+async function admin(a,body=''){show(await post('/admin/'+a,body));if(a==='reset')token='';refresh()}
+function table(el,head,rows){
+  el.replaceChildren()
+  for(const [i,row] of [head,...rows].entries()){
+    const tr=el.insertRow()
+    for(const v of row){const c=document.createElement(i?'td':'th');c.textContent=v;tr.append(c)}
+  }
+}
+async function refresh(){
+  const s=await (await fetch('/api/state')).json()
+  const o=s.slo
+  $('slo').className=o.availability>=o.target?'ok':'no'
+  $('slo').textContent=`Availability ${(o.availability*100).toFixed(1)}% (target ${o.target*100}%) · error budget ${o.budget_left<0?"spent":(o.budget_left*100).toFixed(0)+"% left"} · p50 ${o.p50_ms.toFixed(1)} ms · p95 ${o.p95_ms.toFixed(1)} ms · upstream writes ${s.upstream_writes}`
+  table($('nodes'),['node','up','served','breaker','key fetches'],s.nodes.map(n=>[n.name,n.up?'yes':'no',n.served,n.breaker,n.key_fetches]))
+  table($('audit'),['#','time','node','subject','acting agent','call','status','reason'],(s.audit||[]).slice().reverse().slice(0,15).map(a=>[a.seq,a.time,a.node,a.sub,a.actor||'',a.call,a.status,a.reason]))
+  table($('rules'),['rule','call','scope','group','purpose'],s.rules.map(r=>[r.id,r.method+' '+r.prefix,r.scope,r.group||'',r.purpose]))
+}
+refresh()
+</script></body></html>
