@@ -46,8 +46,9 @@ createServer(async (req, res) => {
     if (route === "GET /api/raw") return send(200, { raw: BATCH[Number(url.searchParams.get("i"))]?.raw ?? "" });
     if (route === "GET /api/state") return send(200, { queue: await queue(db), dead: await deadLetters(db), health: await feedHealth(db) });
     if (route === "POST /api/reset") {
-      await db.close();
+      const old = db;
       db = await openDb();
+      setTimeout(() => old.close().catch(console.error), 5000); // calls already running still use the old one
       return send(200, { ok: true });
     }
     if (route === "POST /api/note") {
