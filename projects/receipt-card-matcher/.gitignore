@@ -1,0 +1,4 @@
+vendor/
+.phpunit.cache/
+web/node_modules/
+web/dist/
