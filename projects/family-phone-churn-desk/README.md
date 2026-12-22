@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://family-phone-churn-desk-demo.tanglement.dev
+Live: https://family-phone-churn-desk.demo.tanglement.ai
 
 ![three churn numbers, the steps between them, and why churn rose](docs/screenshot.png)
 
