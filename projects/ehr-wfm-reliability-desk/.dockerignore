@@ -1,0 +1,8 @@
+bin
+obj
+web/node_modules
+src/Desk/wwwroot
+.terraform
+docs
+infra
+tests
