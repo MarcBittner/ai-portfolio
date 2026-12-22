@@ -28,6 +28,7 @@ const (
 	NotReady  = "Not ready"
 	WithRisks = "Ready with risks"
 	Ready     = "Ready"
+	FilesOnly = "No risk found in the files given"
 )
 
 type Source struct {
@@ -200,6 +201,10 @@ func Review(in Input) Report {
 		rep.Overall = "Nothing could be checked"
 	default:
 		rep.Overall = Ready
+	}
+	// Without the cluster itself, the absence of a failure is not readiness.
+	if rep.Overall == Ready && in.Snap == nil {
+		rep.Overall = FilesOnly
 	}
 	return rep
 }

@@ -84,7 +84,7 @@ func New(cfg Config) *Lab {
 		sdktrace.WithSampler(sdktrace.ParentBased(sdktrace.TraceIDRatioBased(0.002))))
 	l.FullRate.Store(1200)
 	l.IdleRate.Store(40)
-	l.API = &API{cluster: l.Cluster, Store: l.Store, tracer: l.tp.Tracer("device-api"), metrics: newMetrics(l.Reg, l.Store)}
+	l.API = &API{cluster: l.Cluster, Store: l.Store, tracer: l.tp.Tracer("device-api"), provider: l.tp, metrics: newMetrics(l.Reg, l.Store)}
 	l.API.Layout.Store(TagBucketed)
 	return l
 }
@@ -418,6 +418,14 @@ func (l *Lab) restore(ctx context.Context, r *Run) error {
 	if err := l.Cluster.Heal(ctx, func(s string) { r.Log("", "%s", s) }); err != nil {
 		return err
 	}
+	// The lab's own FLUSHALL and migrations would otherwise show as slow commands
+	// in the next review.
+	defer func() {
+		for _, p := range l.Cluster.All() {
+			l.Cluster.Admin(p).Do(ctx, "slowlog", "reset")
+		}
+		r.Log("", "cleared the slow log of the lab's own commands")
+	}()
 	if r.Kind == "fix" {
 		return nil
 	}

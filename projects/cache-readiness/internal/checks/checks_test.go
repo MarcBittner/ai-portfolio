@@ -209,6 +209,9 @@ func TestOverallAndNotChecked(t *testing.T) {
 	if got := Review(Input{}); got.Overall != "Nothing could be checked" {
 		t.Errorf("no input must not read as ready: %s", got.Overall)
 	}
+	if got := Review(Input{NodeTimeoutMS: 2000}); got.Overall != FilesOnly {
+		t.Errorf("no cluster snapshot must not read as ready: %s", got.Overall)
+	}
 	s := healthy()
 	s.Shards[0].Primary.Policy = "allkeys-lru"
 	r = Review(Input{Snap: s})

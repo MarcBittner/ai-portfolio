@@ -139,6 +139,7 @@ type API struct {
 	Limit    atomic.Bool
 	flight   singleflight.Group
 	tracer   trace.Tracer
+	provider trace.TracerProvider
 	metrics  *apiMetrics
 }
 
@@ -151,7 +152,7 @@ func (a *API) Use(cfg ClientSettings) error {
 		ReadTimeout: cfg.Read, WriteTimeout: cfg.Read, MaxRedirects: cfg.Retries, DisableIdentity: true,
 		ContextTimeoutEnabled: cfg.Budget > 0, PoolSize: 64}
 	rdb := redis.NewClusterClient(o)
-	if err := redisotel.InstrumentTracing(rdb, redisotel.WithDBStatement(false)); err != nil {
+	if err := redisotel.InstrumentTracing(rdb, redisotel.WithDBStatement(false), redisotel.WithTracerProvider(a.provider)); err != nil {
 		return err
 	}
 	ctx, cancel := context.WithCancel(context.Background())

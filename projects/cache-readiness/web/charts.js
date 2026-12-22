@@ -14,7 +14,8 @@ function short(v) {
   return v >= 10 ? v.toFixed(0) : v.toFixed(v >= 1 ? 1 : 2);
 }
 // lineChart draws series over a shared x axis. lines: [{name, ys, color}]
-function lineChart(el, {title, unit, xs, lines, xLabel, xFmt, marks = [], w = 560, h = 190}) {
+function lineChart(el, {title, unit, xs, lines, xLabel, xFmt, marks = [], h = 190}) {
+  const w = Math.max(260, Math.min(600, (el.clientWidth || 560) - 34));
   const m = {l: 46, r: 10, t: 8, b: 30}, iw = w - m.l - m.r, ih = h - m.t - m.b;
   const top = nice(Math.max(0, ...lines.flatMap(l => l.ys.filter(Number.isFinite))));
   const x0 = xs.length ? xs[0] : 0, x1 = xs.length > 1 ? xs[xs.length - 1] : x0 + 1;

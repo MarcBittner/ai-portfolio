@@ -290,6 +290,16 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 		}
 	})
 
+	t.Run("a traced lookup includes its Redis calls", func(t *testing.T) {
+		tr, err := l.TraceOne(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(tr.Spans) < 3 {
+			t.Fatalf("only %d span(s): %+v", len(tr.Spans), tr.Spans)
+		}
+	})
+
 	t.Run("overhead of a review on the service", func(t *testing.T) {
 		l.Watch()
 		time.Sleep(2 * time.Second)
