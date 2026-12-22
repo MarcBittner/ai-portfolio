@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule change fan-out</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#152238;background:#f5f7fa}
+body{max-width:1100px;margin:0 auto;padding:20px}
+h1{margin:0 0 6px}h2{font-size:1.05rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #dbe1ea;border-radius:10px;padding:14px;margin:14px 0;overflow-x:auto}
+button,select{font:inherit;padding:6px 10px;margin:3px;border-radius:7px;border:1px solid #9aa8bd;background:#fff;cursor:pointer}
+button.main{background:#1d5bd8;color:#fff;border-color:#1d5bd8}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+td,th{text-align:left;padding:4px 8px;border-bottom:1px solid #edf0f5;white-space:nowrap}
+.pending{color:#9a5b00}.dead{color:#b00020;font-weight:600}.done{color:#146c2e}
+#msg{min-height:1.4em;font-weight:600}
+.stat{display:inline-block;margin-right:20px}.stat b{font-size:1.5rem;display:block}
+</style>
+</head>
+<body>
+<h1>A coach moves a game. Every family hears once.</h1>
+<p>Youth-sports schedule changes as events: one write, then five independent services update the calendar feed, check the fields for double bookings and notify both rosters by push, email and SMS. A broken provider delays only its own messages. All teams and people are made up.</p>
+<section>
+<h2>1. Change the schedule</h2>
+<select id="game" aria-label="Game"></select>
+<select id="field" aria-label="New field"></select>
+<select id="kickoff" aria-label="New kickoff"></select>
+<button class="main" id="move">Move game</button>
+<button id="cancel">Cancel game</button>
+<button id="rainout">Rain out every field</button>
+<h2 style="margin-top:12px">2. Run the services, break one, replay</h2>
+<button class="main" id="work">Run workers</button>
+<button id="push"></button>
+<button id="redeliver">Deliver every event again</button>
+<button id="replay">Replay dead letters</button>
+<button id="reset">Reset</button>
+<div id="msg" role="status"></div>
+<div id="totals"></div>
+</section>
+<section><h2>Deliveries (one row per event and service)</h2><table id="deliveries"></table></section>
+<section><h2>Games and the calendar feed families subscribe to</h2><table id="games"></table><div id="conflicts"></div></section>
+<section><h2>Latest messages</h2><table id="messages"></table></section>
+<script>
+const $ = (id) => document.getElementById(id);
+let session = sessionStorage.getItem("s");
+if (!session) sessionStorage.setItem("s", (session = Math.random().toString(36).slice(2) + Date.now().toString(36)));
+let state;
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function table(node, heads, rows, empty) {
+  node.replaceChildren();
+  if (!rows.length) return node.append(el("caption", empty));
+  const head = document.createElement("tr");
+  head.append(...heads.map((h) => el("th", h)));
+  node.append(head);
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    tr.append(...r.map((c) => (Array.isArray(c) ? el("td", c[0], c[1]) : el("td", c))));
+    node.append(tr);
+  }
+}
+function options(node, values) {
+  const keep = node.value;
+  node.replaceChildren(...values.map(([v, label]) => new Option(label, v)));
+  if (values.some(([v]) => String(v) === keep)) node.value = keep;
+}
+function render(s) {
+  state = s;
+  options($("game"), s.games.filter((g) => g.status !== "cancelled").map((g) => [g.id, `${g.match} (${g.kickoff}, ${g.field})`]));
+  options($("field"), s.fields.map((f) => [f, f]));
+  options($("kickoff"), s.kickoffs.map((k) => [k, k]));
+  $("push").textContent = s.down.includes("push") ? "Restore push provider" : "Take push provider down";
+  const t = s.totals;
+  $("totals").replaceChildren(...[["events", t.events], ["messages sent", t.messages], ["pending", t.pending], ["dead letters", t.dead], ["duplicates blocked", t.duplicatesSuppressed]].map(([k, v]) => {
+    const d = el("span", k, "stat");
+    d.prepend(el("b", v));
+    return d;
+  }));
+  table($("deliveries"), ["Event", "Game", "Service", "Status", "Attempts", "Result"],
+    s.deliveries.map((d) => [`#${d.event_seq} ${d.type}`, d.match, d.consumer, [d.status, d.status], d.attempts, d.note]),
+    t.unpublished ? `${t.unpublished} event(s) waiting in the outbox. Run workers.` : "No events yet. Move or cancel a game.");
+  table($("games"), ["Game", "Schedule of record", "Calendar feed"],
+    s.games.map((g) => {
+      const now = `${g.kickoff}, ${g.field}, ${g.status}`, feed = `${g.feed_kickoff}, ${g.feed_field}, ${g.feed_status}`;
+      return [g.match, now, [feed + (now === feed ? "" : " (behind)"), now === feed ? "" : "pending"]];
+    }), "");
+  $("conflicts").replaceChildren(...s.conflicts.map((c) => el("p", `Double booking: ${c.field} at ${c.kickoff}: ${c.matches}`, "dead")));
+  table($("messages"), ["Event", "To", "Channel", "Message"],
+    s.messages.map((m) => [`#${m.event_seq}`, `${m.name} (${m.role})`, m.channel, m.body]), "Nothing sent yet.");
+}
+async function call(name, payload, note) {
+  const res = await fetch(`/api/${name}`, { method: "POST", headers: { "x-session": session }, body: JSON.stringify(payload ?? {}) });
+  const data = await res.json();
+  if (!res.ok) return void ($("msg").textContent = data.error);
+  render(data.state);
+  $("msg").textContent = note(data.result);
+}
+$("move").onclick = () => call("move", { gameId: $("game").value, field: $("field").value, kickoff: $("kickoff").value }, () => "Saved. The event is in the outbox; nothing has been sent yet.");
+$("cancel").onclick = () => call("cancel", { gameId: $("game").value }, () => "Cancelled. The event is in the outbox.");
+$("rainout").onclick = () => call("rainout", { field: "*" }, (ids) => `${ids.length} games cancelled in one transaction.`);
+$("work").onclick = () => call("work", {}, (r) => (r.processed ? `${r.processed} deliveries processed in ${r.ms} ms.` : "Nothing is waiting."));
+$("push").onclick = () => {
+  const up = state.down.includes("push");
+  call("provider", { channel: "push", up }, () => (up ? "Push provider restored." : "Push provider is down. Change a game, then run workers."));
+};
+$("redeliver").onclick = () => call("redeliver", {}, (n) => `${n} finished deliveries queued again. Run workers: nobody should get a second message.`);
+$("replay").onclick = () => call("replay", {}, (n) => `${n} dead letter(s) queued again. Run workers.`);
+$("reset").onclick = () => call("reset", {}, () => "Fresh season loaded.");
+fetch("/api/state", { headers: { "x-session": session } }).then((r) => r.json()).then(render);
+</script>
+</body>
+</html>
