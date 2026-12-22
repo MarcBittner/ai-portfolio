@@ -5,7 +5,7 @@ public record Outcome(decimal Reduction, decimal Net, decimal Recoup, decimal Pa
 public record Params(decimal RatePerWeek, int MaxWeeks, decimal RecoupCap);
 public record Requirement(string Id, string Statement, string LegacySource, string Acceptance, string Category, string Fix);
 
-public record CodePath(string Rule, string Legacy, string Ported, string Parameter);
+public record CodePath(string Rule, string Legacy, string Ported, string Parameter, string Sql);
 
 public static class Legacy
 {
@@ -57,9 +57,9 @@ public static class Spec
 
     public static readonly CodePath[] CodeMap =
     {
-        new("R1", "BenefitCalc.btnCalc_Click", "Ported.Calc, reduction rounding", "rule_params.rate_per_week"),
-        new("R2", "BenefitCalc.ApplyWaiver", "Ported.Calc, waiver check", "rule_params.max_weeks"),
-        new("R3", "BenefitCalc.Recoup", "Ported.Calc, recovery basis", "rule_params.recoup_cap"),
+        new("R1", "BenefitCalc.btnCalc_Click", "Ported.Calc, reduction rounding", "rule_params.rate_per_week", "fn_ClaimOutcome: Reduction (ROUND)"),
+        new("R2", "BenefitCalc.ApplyWaiver", "Ported.Calc, waiver check", "rule_params.max_weeks", "fn_ClaimOutcome: Reduction (waiver first)"),
+        new("R3", "BenefitCalc.Recoup", "Ported.Calc, recovery basis", "rule_params.recoup_cap", "fn_ClaimOutcome: Recovery (on Net)"),
     };
 
     public static readonly Claim[] Claims =

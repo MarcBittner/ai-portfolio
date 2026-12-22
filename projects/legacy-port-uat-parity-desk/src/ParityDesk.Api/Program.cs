@@ -65,6 +65,7 @@ app.MapPost("/api/reset", (HttpContext ctx, Store s) =>
 });
 
 app.MapGet("/api/log", (HttpContext ctx, Store s) => s.Log(Client(ctx)));
+app.MapGet("/api/sql", () => SqlScripts.All);
 app.MapGet("/api/params", (Store s) => s.Params());
 
 app.Run();
