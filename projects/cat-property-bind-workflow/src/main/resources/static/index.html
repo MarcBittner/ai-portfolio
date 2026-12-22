@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catastrophe-exposed homeowners: quote to bind</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:920px;margin:0 auto;padding:20px;color:#1c2630;background:#f7f8fa}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:14px;margin:14px 0}
+label{display:inline-block;margin:0 10px 8px 0;font-size:13px}input,select{display:block;padding:5px;font:inherit}
+button{font:inherit;padding:7px 14px;margin:4px 6px 4px 0;border:1px solid #1d5fa8;background:#1d5fa8;color:#fff;border-radius:6px;cursor:pointer}
+button.alt{background:#fff;color:#1d5fa8}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e9ee;padding:5px;text-align:left}
+.BOUND{color:#146c2e}.DECLINED{color:#a3231f}.failed{color:#a3231f}.compensated{color:#8a5a00}
+code,pre{font-size:12px}pre{background:#f1f3f6;padding:10px;overflow:auto}
+</style></head><body>
+<h1>Homeowners quote to bind, in catastrophe country</h1>
+<p>A bind takes a premium, holds catastrophe capacity in a county and issues a policy. It must finish exactly once or leave nothing behind, even when a partner retries, a system is down or a storm is named halfway through. Each bind here is a Temporal workflow behind a Spring Boot API. All data is made up.</p>
+<section><h2>1. Quote</h2>
+<label>County<select id="county"><option>Charleston</option><option>Galveston</option><option>Wake</option></select></label>
+<label>Dwelling limit $<input id="limit" type="number" value="500000" step="50000"></label>
+<label>Year built<input id="year" type="number" value="1998"></label>
+<label>Miles to coast<input id="miles" type="number" value="3"></label>
+<label>Roof<select id="roof"><option>gable</option><option>hip</option></select></label>
+<div><button id="q">Get quote</button></div><div id="quote"></div></section>
+<section><h2>2. Bind, and break it</h2>
+<label>What goes wrong<select id="fault">
+<option value="PAYMENT_TIMEOUT_AFTER_CHARGE">Payment times out after the money is taken</option>
+<option value="STORM_NAMED_MID_BIND">A storm is named while payment is in flight</option>
+<option value="POLICY_SYSTEM_OUTAGE">Policy system returns 503 twice</option>
+<option value="POLICY_SYSTEM_REJECTS">Policy system rejects the risk</option>
+<option value="NONE">Nothing</option></select></label>
+<div><button id="b" disabled>Bind</button><button id="again" class="alt" disabled>Partner retries the same request</button></div>
+<div id="bind"></div></section>
+<section><h2>3. Catastrophe exposure</h2><div id="exp"></div>
+<button class="alt" id="mor">Toggle storm moratorium on the chosen county</button><button class="alt" id="reset">Reset</button>
+<p>Galveston has room for four $500,000 homes. Bind five and the fifth is declined before any money moves.</p></section>
+<script>
+const $=id=>document.getElementById(id);let quote,key,exposure;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'$'+Number(n).toLocaleString('en-US');
+async function call(url,opt={}){const r=await fetch(url,opt);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+function showExp(e){exposure=e;$('exp').innerHTML='<table><tr><th>County</th><th>Capacity (insured value)</th><th>Held</th><th>Binding</th></tr>'+Object.entries(e).map(([c,v])=>`<tr><td>${c}</td><td>${money(v.limit)}</td><td>${money(v.reserved)}</td><td>${v.moratorium?'<b class="failed">suspended</b>':'open'}</td></tr>`).join('')+'</table>'}
+$('q').onclick=async()=>{try{quote=await call('/api/quotes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({county:$('county').value,dwellingLimit:+$('limit').value,yearBuilt:+$('year').value,milesToCoast:+$('miles').value,roof:$('roof').value})});
+$('quote').innerHTML=`<p><b>${money(quote.premium)} a year</b>, hurricane deductible ${money(quote.hurricaneDeductible)}</p><ul>${quote.rating.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul>`;$('b').disabled=false;$('again').disabled=true;$('bind').innerHTML=''}catch(e){$('quote').textContent=e.message}};
+async function bind(){$('b').disabled=$('again').disabled=true;$('bind').textContent='Workflow running…';
+try{const j=await call('/api/binds',{method:'POST',headers:{'content-type':'application/json','Idempotency-Key':key},body:JSON.stringify({quoteId:quote.id,fault:$('fault').value})});
+const r=j.result,s=r.status;$('bind').innerHTML=`<p><b class="${s.state}">${s.state}</b> ${esc(s.policyNumber||s.reason||'')}${r.duplicate?' — <b>duplicate key: first result returned, no new workflow</b>':''}</p>
+<p>Charged ${money(j.money.charged)} · refunded ${money(j.money.refunded)} · policies issued ${j.money.policies}</p>
+<table><tr><th>Step</th><th>Outcome</th><th>Detail</th></tr>${s.steps.map(x=>`<tr><td>${esc(x.name)}</td><td class="${x.outcome}">${x.outcome}</td><td>${esc(x.detail)}</td></tr>`).join('')}</table>
+<p>Temporal event history for <code>${esc(r.workflowId)}</code> (retries show as a later attempt):</p><pre>${r.history.map(esc).join('\n')}</pre>`;showExp(j.exposure)}catch(e){$('bind').textContent=e.message}
+$('b').disabled=$('again').disabled=false}
+$('b').onclick=()=>{key=crypto.randomUUID().slice(0,8);bind()};$('again').onclick=bind;
+$('mor').onclick=async()=>{const c=$('county').value;showExp(await call(`/api/moratorium/${c}?on=${!exposure[c].moratorium}`,{method:'POST'}))};
+$('reset').onclick=async()=>showExp(await call('/api/reset',{method:'POST'}));
+call('/api/exposure').then(showExp);
+</script></body></html>
