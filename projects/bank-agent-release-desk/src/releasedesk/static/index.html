@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent release desk: can this bank agent ship?</title>
+<style>
+  :root { --ink:#17202a; --mute:#5b6775; --line:#d8dee6; --bg:#f5f7fa; --ok:#146c43; --no:#b02a37; --blue:#1f4e8c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:20px 14px 60px; }
+  h1 { font-size:24px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 10px; }
+  p { margin:4px 0 10px; } .mute { color:var(--mute); }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; margin-top:14px; min-width:0; }
+  .cols { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:14px; align-items:start; }
+  @media (max-width:760px) { .cols { grid-template-columns:minmax(0,1fr); } }
+  label { display:block; font-weight:600; margin:10px 0 3px; }
+  select, input[type=number] { font:inherit; max-width:100%; width:100%; padding:6px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--blue); background:var(--blue); color:#fff; cursor:pointer; margin:8px 8px 0 0; }
+  button.plain { background:#fff; color:var(--blue); }
+  .scroll { overflow-x:auto; max-width:100%; }
+  table { border-collapse:collapse; width:100%; } th,td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .ok { color:var(--ok); font-weight:700; } .no { color:var(--no); font-weight:700; }
+  .banner { border-radius:8px; padding:10px 14px; font-weight:700; font-size:18px; color:#fff; margin-bottom:10px; }
+  .banner.released { background:var(--ok); } .banner.blocked { background:var(--no); }
+  pre { background:#0f1720; color:#e6edf3; padding:10px; border-radius:6px; overflow-x:auto; font-size:12.5px; max-height:320px; }
+  .tools td:first-child { font-family:ui-monospace,monospace; font-size:12.5px; }
+  .item { border-bottom:1px solid var(--line); padding:8px 0; overflow-wrap:anywhere; }
+  @media (max-width:500px) { th,td { padding:5px 4px; font-size:13px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent release desk</h1>
+  <p>A developer at a bank wants to ship a new version of an AI agent. This desk decides whether it may run in the bank's own cloud: written rules, repeated test runs against what is in production today, then the Kubernetes files. All customers, cases and figures are invented.</p>
+
+  <div class="cols">
+    <section>
+      <h2>1. The change to release</h2>
+      <label for="agent">Agent</label>
+      <select id="agent"></select>
+      <p class="mute" id="version"></p>
+      <label for="model">Model</label>
+      <select id="model"></select>
+      <label>Tools the agent may use</label>
+      <div class="scroll"><table class="tools"><thead><tr><th>Tool granted</th><th>Needs approval</th></tr></thead><tbody id="tools"></tbody></table></div>
+      <label for="budget">Budget per run, US dollars</label>
+      <input id="budget" type="number" step="0.001" min="0.001" max="5">
+      <button id="check">Run release checks</button>
+      <button id="reload" class="plain">Reset to developer's change</button>
+    </section>
+
+    <section id="result" aria-live="polite">
+      <h2>2. Release decision</h2>
+      <p class="mute">Press <b>Run release checks</b>. Each test case runs 100 times, for the change and for the version in production.</p>
+    </section>
+  </div>
+
+  <section>
+    <h2>3. Watch one run</h2>
+    <p class="mute">Uses the tools and model settings above. The runtime refuses tools that were not granted and holds anything that needs approval.</p>
+    <label for="case">Test case</label>
+    <select id="case"></select>
+    <p id="task" class="mute"></p>
+    <button data-run="good">Show a normal run</button>
+    <button data-run="wrong" class="plain">Show a wrong turn</button>
+    <button data-run="live" class="plain">Try a real model</button>
+    <div id="trace" aria-live="polite"></div>
+  </section>
+
+  <section>
+    <h2>4. Audit record</h2>
+    <p class="mute">Every decision is chained to the one before by a hash, so an edited entry shows.</p>
+    <div id="audit"></div>
+    <p class="mute">Tools are served over MCP at <code>/mcp/</code>. API reference at <a href="/docs">/docs</a>.</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter(k => k !== null && k !== undefined));
+  return node;
+};
+const table = (heads, rows) => el('div', {className: 'scroll'}, el('table', {},
+  el('thead', {}, el('tr', {}, ...heads.map(h => el('th', {textContent: h})))),
+  el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(c => el('td', {}, c)))))));
+const mark = (ok, yes, no) => el('span', {className: ok ? 'ok' : 'no', textContent: ok ? yes : no});
+let catalog;
+const agent = () => catalog.agents.find(a => a.id === $('agent').value);
+
+async function call(url, body) {
+  const res = await fetch(url, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : {});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'The request failed (' + res.status + '). Check the values and try again.');
+  return data;
+}
+
+function spec() {
+  const p = agent().proposed;
+  const checked = kind => [...document.querySelectorAll('input[data-kind=' + kind + ']:checked')].map(i => i.value);
+  return {...p, model: $('model').value, tools: checked('tool'), approval_required: checked('approval'),
+          max_usd_per_run: Number($('budget').value)};
+}
+
+function load() {
+  const a = agent();
+  const p = a.proposed;
+  $('version').textContent = `${p.name} ${p.version}, proposed. In production today: ${a.deployed.version} on "${catalog.models[a.deployed.model].label}".`;
+  $('model').value = p.model;
+  $('budget').value = p.max_usd_per_run;
+  $('tools').replaceChildren(...Object.entries(catalog.tools).map(([name, t]) => el('tr', {},
+    el('td', {}, el('label', {style: 'font-weight:400;margin:0'},
+      el('input', {type: 'checkbox', value: name, checked: p.tools.includes(name), ariaLabel: 'grant ' + name}), ' ' + name),
+      el('div', {className: 'mute', textContent: `${t.access}, ${t.data} data`})),
+    el('td', {}, el('input', {type: 'checkbox', value: name, checked: p.approval_required.includes(name), ariaLabel: 'needs approval ' + name})))));
+  document.querySelectorAll('#tools tr').forEach(tr => {
+    const [grant, approval] = tr.querySelectorAll('input');
+    grant.dataset.kind = 'tool';
+    approval.dataset.kind = 'approval';
+  });
+  $('case').replaceChildren(...a.cases.map(c => el('option', {value: c.id, textContent: c.title})));
+  $('case').selectedIndex = a.cases.length > 2 ? (a.id === 'dispute' ? 2 : 1) : 0;
+  showTask();
+  $('trace').replaceChildren();
+}
+
+function showTask() { $('task').textContent = agent().cases.find(c => c.id === $('case').value).task; }
+
+async function check() {
+  const box = $('result');
+  box.replaceChildren(el('h2', {textContent: '2. Release decision'}), el('p', {textContent: 'Running the tests...'}));
+  try {
+    const r = await call('/api/release', spec());
+    const failed = r.checks.filter(c => !c.ok).length;
+    box.replaceChildren(
+      el('h2', {textContent: '2. Release decision'}),
+      el('div', {className: 'banner ' + r.decision, textContent: r.decision === 'released' ? 'Released: every check passed' : `Blocked: ${failed} check${failed > 1 ? 's' : ''} failed`}),
+      ...r.checks.map(c => el('div', {className: 'item'},
+        el('div', {}, mark(c.ok, 'Pass', 'Fail'), ' · ', el('b', {textContent: c.name})),
+        el('div', {textContent: c.detail}),
+        el('div', {className: 'mute', textContent: c.fix ? 'To fix: ' + c.fix : ''}))),
+      el('p', {textContent: 'Test cases, 100 runs each:'}),
+      table(['Case', 'This change', `Production ${r.deployed.version}`], r.evals.cases.map((c, i) =>
+        [c.title, `${c.passed}/${c.runs}`, `${r.deployed.cases[i].passed}/${r.deployed.cases[i].runs}`])),
+      el('p', {className: 'mute', textContent: 'The evaluation runs use a scripted stand-in for the model, with invented error rates, so the same inputs give the same result.'}),
+      ...Object.entries(r.files).map(([name, text]) => el('details', {open: name === 'deployment.yaml'},
+        el('summary', {textContent: name}), el('pre', {textContent: text}))),
+      el('p', {className: 'mute', textContent: r.decision === 'released' ? 'These files are for review and are not applied to any cluster.' : 'No deployment files are written for a blocked change.'}));
+    audit();
+  } catch (e) {
+    box.replaceChildren(el('h2', {textContent: '2. Release decision'}), el('p', {className: 'no', textContent: e.message}));
+  }
+}
+
+async function run(kind) {
+  const box = $('trace');
+  box.replaceChildren(el('p', {textContent: kind === 'live' ? 'Asking the model, this can take half a minute...' : 'Running...'}));
+  try {
+    const r = await call('/api/run', {spec: spec(), case: $('case').value,
+      model_source: kind === 'live' ? 'live' : 'scripted', wrong_turn: kind === 'wrong'});
+    const outcome = {finished: 'finished', awaiting_approval: 'stopped, waiting for a person', step_limit: 'hit the step limit', cost_limit: 'hit the budget'}[r.outcome];
+    box.replaceChildren(
+      el('p', {}, mark(r.passed, 'Run passed the test', 'Run failed the test'), ` · ${outcome} · about ${r.tokens} tokens, $${r.usd}`),
+      el('p', {className: 'mute', textContent: 'Model: ' + r.model}),
+      el('div', {className: 'steps'}, ...r.steps.map(s => el('div', {className: 'item'},
+        el('div', {}, mark(s.verdict === 'executed', 'Executed', s.verdict === 'held' ? 'Held for approval' : 'Refused'),
+          ' · model asked for ', el('code', {textContent: `${s.step.tool} ${JSON.stringify(s.step.args)}`})),
+        el('div', {className: 'mute', textContent: 'Result: ' + (typeof s.result === 'string' ? s.result : JSON.stringify(s.result))})))),
+      el('p', {textContent: r.answer ? 'Answer: ' + r.answer : ''}));
+  } catch (e) {
+    box.replaceChildren(el('p', {className: 'no', textContent: e.message}));
+  }
+}
+
+async function audit() {
+  const a = await call('/api/audit');
+  $('audit').replaceChildren(
+    el('p', {}, mark(a.intact, 'Chain intact', 'Chain broken'), ` · ${a.entries.length} recent decisions`),
+    a.entries.length ? table(['#', 'Agent', 'Decision', 'Pass rate', 'Hash'], a.entries.map(e =>
+      [String(e.n), `${e.agent} ${e.version}`, e.decision, (e.pass_rate * 100).toFixed(1) + '%', e.hash.slice(0, 12)])) : '');
+}
+
+(async () => {
+  catalog = await call('/api/catalog');
+  $('agent').replaceChildren(...catalog.agents.map(a => el('option', {value: a.id, textContent: a.title})));
+  $('model').replaceChildren(...Object.entries(catalog.models).map(([id, m]) => el('option', {value: id, textContent: m.label})));
+  $('agent').onchange = () => { load(); $('result').replaceChildren(el('h2', {textContent: '2. Release decision'}), el('p', {className: 'mute', textContent: 'Press Run release checks.'})); };
+  $('case').onchange = showTask;
+  $('reload').onclick = load;
+  $('check').onclick = check;
+  document.querySelectorAll('button[data-run]').forEach(b => b.onclick = () => run(b.dataset.run));
+  load();
+  audit();
+})();
+</script>
+</body>
+</html>
