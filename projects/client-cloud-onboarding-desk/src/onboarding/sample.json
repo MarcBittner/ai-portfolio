@@ -1,0 +1,160 @@
+{
+ "client": "Alder Point Capital",
+ "users": [
+  {
+   "name": "Priya Raman",
+   "sam": "praman",
+   "upn": "praman@alderpoint.local",
+   "mail": [
+    "praman@alderpoint.example"
+   ],
+   "mfa": true,
+   "last_signin_days": 1,
+   "admin": false,
+   "mailbox_gb": 131
+  },
+  {
+   "name": "Daniel Okafor",
+   "sam": "dokafor",
+   "upn": "dokafor@alderpoint.local",
+   "mail": [
+    "dokafor@alderpoint.example"
+   ],
+   "mfa": false,
+   "last_signin_days": 1,
+   "admin": false,
+   "mailbox_gb": 22
+  },
+  {
+   "name": "Mei Tanaka",
+   "sam": "mtanaka",
+   "upn": "mtanaka@alderpoint.example",
+   "mail": [
+    "mtanaka@alderpoint.example"
+   ],
+   "mfa": true,
+   "last_signin_days": 1,
+   "admin": false,
+   "mailbox_gb": 64
+  },
+  {
+   "name": "Jonah Weiss",
+   "sam": "jweiss",
+   "upn": "jweiss@alderpoint.example",
+   "mail": [
+    "jweiss@alderpoint.example",
+    "trading@alderpoint.example"
+   ],
+   "mfa": true,
+   "last_signin_days": 1,
+   "admin": false,
+   "mailbox_gb": 22
+  },
+  {
+   "name": "Trading Desk",
+   "sam": "trading",
+   "upn": "trading@alderpoint.example",
+   "mail": [
+    "trading@alderpoint.example"
+   ],
+   "mfa": true,
+   "last_signin_days": 1,
+   "admin": false,
+   "mailbox_gb": 88
+  },
+  {
+   "name": "Old Intern",
+   "sam": "ointern",
+   "upn": "ointern@alderpoint.example",
+   "mail": [
+    "ointern@alderpoint.example"
+   ],
+   "mfa": false,
+   "last_signin_days": 412,
+   "admin": false,
+   "mailbox_gb": 3
+  },
+  {
+   "name": "Sam Ortiz (IT)",
+   "sam": "sortiz",
+   "upn": "sortiz@alderpoint.example",
+   "mail": [
+    "sortiz@alderpoint.example"
+   ],
+   "mfa": true,
+   "last_signin_days": 1,
+   "admin": true,
+   "mailbox_gb": 18
+  },
+  {
+   "name": "Lena Fischer",
+   "sam": "lfischer",
+   "upn": "lfischer@alderpoint.example",
+   "mail": [
+    "lfischer@alderpoint.example"
+   ],
+   "mfa": true,
+   "last_signin_days": 1,
+   "admin": false,
+   "mailbox_gb": 22
+  }
+ ],
+ "mail": {
+  "domain": "alderpoint.example",
+  "spf": "v=spf1 ip4:203.0.113.10 -all",
+  "retention_policy": false
+ },
+ "network": {
+  "office": "10.0.0.0/16",
+  "azure_vnet": "10.0.0.0/16",
+  "aws_vpc": "10.40.0.0/16",
+  "vpn_ike": 1
+ },
+ "servers": [
+  {
+   "name": "DC01",
+   "role": "domain controller",
+   "os": "Windows Server 2012 R2"
+  },
+  {
+   "name": "EXCH01",
+   "role": "mail server",
+   "os": "Windows Server 2016"
+  },
+  {
+   "name": "FILE01",
+   "role": "file server",
+   "os": "Windows Server 2019"
+  },
+  {
+   "name": "OMS01",
+   "role": "order management database",
+   "os": "Windows Server 2022"
+  },
+  {
+   "name": "RISK01",
+   "role": "risk batch",
+   "os": "Ubuntu 22.04"
+  }
+ ],
+ "shares": [
+  {
+   "name": "Research",
+   "gb": 1800,
+   "everyone": false,
+   "longest_path": 212
+  },
+  {
+   "name": "InvestorReporting",
+   "gb": 640,
+   "everyone": true,
+   "longest_path": 180
+  },
+  {
+   "name": "DealRoom",
+   "gb": 920,
+   "everyone": false,
+   "longest_path": 463
+  }
+ ]
+}

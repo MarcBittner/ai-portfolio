@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client cloud onboarding: Microsoft 365, Azure and AWS readiness</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#10273f;color:#fff;padding:14px 20px}
+header h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#c5d3e3}
+main{max-width:1060px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dbe2ea;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+button{font:inherit;white-space:nowrap;padding:7px 12px;border-radius:6px;border:1px solid #2459a6;background:#2459a6;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2459a6}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf1;vertical-align:top}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.Blocked,.blk{background:#fde2e1;color:#9b1c16}.Ready{background:#dcf3e2;color:#146c2e}.Waiting,.nt{background:#fdf0cf;color:#7a5200}
+#verdict{font-size:19px;font-weight:700}
+#waves{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+#waves div{border:1px solid #dbe2ea;border-radius:6px;padding:8px;font-size:13px}
+pre{background:#0f1b29;color:#dbe7f5;padding:10px;border-radius:6px;overflow:auto;max-height:320px;font-size:12px;max-width:100%}
+textarea{width:100%;max-width:100%;height:240px;font:12px monospace}
+#error{color:#9b1c16;font-weight:600}
+small{color:#5b6b7b}
+</style>
+</head>
+<body>
+<header><h1>Client cloud onboarding desk</h1>
+<p>Can this investment firm move to Microsoft 365, Azure and AWS yet? Sample client, invented data.</p></header>
+<main>
+<section>
+  <div class="row"><button id="run">Assess environment</button><button class="alt" id="reset">Reset sample client</button>
+  <span id="who"></span></div>
+  <p id="verdict">Loading…</p><p id="error" role="alert"></p>
+  <div id="waves"></div>
+</section>
+<section><h2>Findings</h2><div class="wrap"><table id="findings"></table></div></section>
+<section><h2>Server recommendations</h2><div class="wrap"><table id="servers"></table></div></section>
+<section><h2>Take away</h2>
+  <div class="row"><button data-out="powershell">Show PowerShell fixes</button>
+  <button data-out="terraform">Show Terraform network</button>
+  <button data-out="record">Show environment record</button>
+  <button class="alt" id="note">Draft client status note</button></div>
+  <p id="notemeta"></p><pre id="out">Pick a file above.</pre>
+</section>
+<section><details><summary>Discovery export (edit it and press Assess environment)</summary>
+  <textarea id="json" aria-label="Discovery export"></textarea></details></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const current = () => JSON.parse($('json').value);
+async function post(url, body) {
+  const r = await fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r.headers.get('content-type').includes('json') ? r.json() : r.text();
+}
+const guard = fn => async (...a) => { $('error').textContent = ''; try { await fn(...a); } catch (e) { $('error').textContent = e.message; } };
+function table(t, head, rows) {
+  t.replaceChildren();
+  const h = t.insertRow(); head.forEach(x => h.appendChild(el('th', x)));
+  rows.forEach(cells => { const tr = t.insertRow(); cells.forEach(c => { const td = tr.insertCell(); td.append(c); }); });
+}
+function show(r) {
+  $('json').value = JSON.stringify(r.discovery, null, 1);
+  $('who').textContent = `${r.discovery.client} · ${r.discovery.users.length} accounts · ${r.discovery.servers.length} servers`;
+  $('verdict').textContent = r.blockers ? `NO-GO: ${r.blockers} blockers before cutover` : 'GO: no blockers left';
+  $('waves').replaceChildren(...r.waves.map(w => {
+    const d = el('div'); d.append(el('b', `Wave ${w.wave}: ${w.name} `), el('span', w.status, 'tag ' + w.status), el('br'), w.step); return d; }));
+  table($('findings'), ['', 'Problem', 'What to do', ''], r.findings.map(f => {
+    const b = el('button', 'Mark fixed', 'alt');
+    b.onclick = guard(async () => show(await post('/api/fix', {discovery: current(), id: f.id})));
+    const p = el('div'); p.append(el('b', f.title), el('br'), el('small', f.why));
+    return [el('span', f.blocker ? 'Blocker' : 'Note', 'tag ' + (f.blocker ? 'blk' : 'nt')), p, f.action, b];
+  }));
+  if (!r.findings.length) $('findings').insertRow().insertCell().textContent = 'Nothing open.';
+  table($('servers'), ['Server', 'Role', 'Operating system', 'Recommendation', 'Why'],
+    r.servers.map(s => [s.server, s.role, s.os, s.target, s.reason]));
+  $('out').textContent = 'Pick a file above.'; $('notemeta').textContent = '';
+}
+const load = guard(async () => show(await post('/api/assess', await (await fetch('/api/sample')).json())));
+$('reset').onclick = load;
+$('run').onclick = guard(async () => show(await post('/api/assess', current())));
+document.querySelectorAll('[data-out]').forEach(b => b.onclick = guard(async () => {
+  $('notemeta').textContent = ''; $('out').textContent = await post('/api/' + b.dataset.out, current()); }));
+$('note').onclick = guard(async () => {
+  $('out').textContent = 'Writing…';
+  const n = await post('/api/note', current());
+  $('out').textContent = n.text; $('out').style.whiteSpace = 'pre-wrap';
+  $('notemeta').textContent = `Written by: ${n.source}. Check: ${n.checked}.`;
+});
+document.querySelectorAll('[data-out]').forEach(b => b.addEventListener('click', () => $('out').style.whiteSpace = 'pre'));
+load();
+</script>
+</body>
+</html>
