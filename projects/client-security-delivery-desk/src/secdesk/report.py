@@ -41,7 +41,7 @@ def problem(text: str, x: dict) -> str:
     missing = [m for m in x["must"] if m not in text]
     if missing:
         return f"Model draft left out {', '.join(missing)}"
-    claim = re.search(STATUS_CLAIM, text, re.I)
+    claim = re.search(STATUS_CLAIM, text, re.IGNORECASE)
     if claim:
         return f"Model draft made its own status claim ('{claim.group(0)}')"
     known = set(re.findall(r"\d+", prompt(x)))
