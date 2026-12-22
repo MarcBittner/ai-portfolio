@@ -28,7 +28,7 @@ All patients, payers and responses are invented. The clearinghouse and the pract
 ## Technical details
 
 - Node.js and TypeScript API (Express), React front end (Vite).
-- PostgreSQL when `DATABASE_URL` is set, otherwise the embedded PGlite engine (what the live demo uses; data resets on restart).
+- PostgreSQL. The container starts its own small server unless `DATABASE_URL` points elsewhere (data resets on restart). Run outside the container without it, the app uses the embedded PGlite engine.
 - X12 270/271 subset built and parsed in `src/x12.ts`; checks in `src/breakdown.ts`; agent loop in `src/agent.ts`.
 - Queue: the verification table by default, Amazon SQS when `SQS_QUEUE_URL` is set, with `src/lambda.ts` as the worker.
 - `infra/template.yaml` is an AWS SAM template (SQS, dead-letter queue, Lambda, alarm). It is provided as code and has not been deployed.
