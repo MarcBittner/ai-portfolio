@@ -6051,7 +6051,7 @@
        },
        "type": "aws_elasticache_user",
        "values": {
-        "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +client|setinfo +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
+        "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
         "arn": "arn:aws:example:us-east-1:EXAMPLE:device-lookup-review",
         "authentication_mode": [
          {

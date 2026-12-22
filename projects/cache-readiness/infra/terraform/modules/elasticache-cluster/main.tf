@@ -50,7 +50,7 @@ locals {
   # No @read category: it would let the review user read values with GET.
   review_access_string = join(" ", [
     "on", "~*", "resetchannels", "-@all",
-    "+auth", "+hello", "+ping", "+readonly", "+command", "+client|setname", "+client|setinfo",
+    "+auth", "+hello", "+ping", "+readonly", "+command", "+client|setname",
     "+info", "+cluster|info", "+cluster|shards", "+cluster|slots", "+cluster|keyslot",
     "+cluster|countkeysinslot", "+slowlog|get", "+scan", "+ttl", "+type", "+memory|usage",
   ])

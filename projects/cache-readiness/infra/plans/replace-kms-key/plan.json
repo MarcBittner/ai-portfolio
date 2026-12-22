@@ -4011,7 +4011,7 @@
        },
        "type": "aws_elasticache_user",
        "values": {
-        "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +client|setinfo +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
+        "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
         "arn": "arn:aws:example:us-east-1:EXAMPLE:device-lookup-review",
         "authentication_mode": [
          {
@@ -7766,7 +7766,7 @@
         },
         "type": "aws_elasticache_user",
         "values": {
-         "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +client|setinfo +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
+         "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
          "arn": "arn:aws:example:us-east-1:EXAMPLE:device-lookup-review",
          "authentication_mode": [
           {
@@ -7926,15 +7926,15 @@
  "relevant_attributes": [
   {
    "attribute": [
-    "name"
+    "configuration_endpoint_address"
    ],
-   "resource": "module.cache.aws_elasticache_subnet_group.this"
+   "resource": "module.cache.aws_elasticache_replication_group.this"
   },
   {
    "attribute": [
-    "user_group_id"
+    "name"
    ],
-   "resource": "module.cache.aws_elasticache_user_group.this"
+   "resource": "module.cache.aws_elasticache_subnet_group.this"
   },
   {
    "attribute": [
@@ -7944,15 +7944,15 @@
   },
   {
    "attribute": [
-    "id"
+    "user_group_id"
    ],
-   "resource": "module.cache.aws_security_group.this"
+   "resource": "module.cache.aws_elasticache_user_group.this"
   },
   {
    "attribute": [
-    "configuration_endpoint_address"
+    "id"
    ],
-   "resource": "module.cache.aws_elasticache_replication_group.this"
+   "resource": "module.cache.aws_security_group.this"
   },
   {
    "attribute": [
@@ -14126,7 +14126,7 @@
      "no-op"
     ],
     "after": {
-     "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +client|setinfo +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
+     "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
      "arn": "arn:aws:example:us-east-1:EXAMPLE:device-lookup-review",
      "authentication_mode": [
       {
@@ -14169,7 +14169,7 @@
     },
     "after_unknown": {},
     "before": {
-     "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +client|setinfo +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
+     "access_string": "on ~* resetchannels -@all +auth +hello +ping +readonly +command +client|setname +info +cluster|info +cluster|shards +cluster|slots +cluster|keyslot +cluster|countkeysinslot +slowlog|get +scan +ttl +type +memory|usage",
      "arn": "arn:aws:example:us-east-1:EXAMPLE:device-lookup-review",
      "authentication_mode": [
       {
@@ -14438,7 +14438,7 @@
   }
  ],
  "terraform_version": "1.17.3",
- "timestamp": "2026-12-22T08:20:30Z",
+ "timestamp": "2026-12-22T12:49:38Z",
  "variables": {
   "automatic_failover_enabled": {
    "value": true

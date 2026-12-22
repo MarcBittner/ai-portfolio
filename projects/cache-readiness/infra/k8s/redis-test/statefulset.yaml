@@ -66,7 +66,7 @@ spec:
                 --maxmemory 100mb --maxmemory-policy volatile-lru \
                 --requirepass "$ADMIN_PASSWORD" --masterauth "$ADMIN_PASSWORD" \
                 --user review on ">$REVIEW_PASSWORD" '~*' resetchannels -@all +auth +hello +ping +readonly \
-                +command '+client|setname' '+client|setinfo' +info '+cluster|info' '+cluster|shards' \
+                +command '+client|setname' +info '+cluster|info' '+cluster|shards' \
                 '+cluster|slots' '+cluster|keyslot' '+cluster|countkeysinslot' '+slowlog|get' +scan +ttl +type '+memory|usage'
           env:
             - name: ADMIN_PASSWORD
