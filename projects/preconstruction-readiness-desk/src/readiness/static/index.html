@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preconstruction readiness desk</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f3f4f6;color:#16202c}
+header{background:#12263f;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d4e3}
+main{padding:16px 20px;max-width:1180px;margin:auto}
+h2{font-size:16px;margin:20px 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kpi{background:#fff;border:1px solid #d5dae1;border-radius:6px;padding:8px 14px}
+.kpi b{display:block;font-size:20px}
+.wrap{overflow-x:auto;background:#fff;border:1px solid #d5dae1;border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+tr.sel{background:#e8f0fb}
+button,select,a.btn{font:inherit;padding:5px 11px;border:1px solid #9aa7b6;border-radius:5px;background:#fff;color:#16202c;cursor:pointer;max-width:100%;text-decoration:none}
+button.primary{background:#1c5fb8;border-color:#1c5fb8;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.Blocked{background:#fde2e1;color:#8c1d18}.Ready{background:#fdf0cd;color:#6b4e00}.Released{background:#d9f2df;color:#14592a}
+.hs{background:#e6e0f8;color:#3d2a86}
+.card{background:#fff;border:1px solid #d5dae1;border-left:4px solid #c0392b;border-radius:6px;padding:10px 14px;margin:8px 0}
+.card p{margin:4px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f4f6;padding:10px;border-radius:5px;font:inherit}
+.muted{color:#5b6878;font-size:13px}
+.over{color:#8c1d18;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Preconstruction readiness desk</h1>
+<p>Which fiber and data center packages can go to estimating and the field, what blocks the rest, and who has the hours to clear it. Sample data is invented.</p>
+</header>
+<main>
+<div class="bar" id="kpis"></div>
+<h2>Engineering packages, soonest bid first</h2>
+<div class="wrap"><table><thead><tr><th>Package</th><th>Bid due</th><th>Status</th><th>Engineer</th><th></th></tr></thead><tbody id="packages"></tbody></table></div>
+<section id="review" aria-live="polite"></section>
+<h2>Engineer workload this week</h2>
+<div class="wrap"><table><thead><tr><th>Engineer</th><th>Assigned / capacity</th><th>Load</th><th>Specialties</th></tr></thead><tbody id="workload"></tbody></table></div>
+<h2>Lessons log</h2>
+<p class="muted" id="groups"></p>
+<div class="wrap"><table><thead><tr><th>Package</th><th>Standard that failed</th><th>How it was closed</th></tr></thead><tbody id="log"></tbody></table></div>
+<p class="bar"><a class="btn" href="/api/review.xlsx">Export review to Excel</a> <button id="reset">Reset sample data</button> <span class="muted" id="msg" role="status"></span></p>
+<p class="muted">Loss uses TIA-568 maximums (0.5 dB/km, 0.3 dB per splice, 0.75 dB per connector pair). Conduit fill limit 40%, cable slack 10%. All visitors share this data.</p>
+</main>
+<script>
+let board, selected = "PKG-101", draft = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const status = p => p.released ? "Released" : p.findings.length ? "Blocked" : "Ready";
+
+async function call(path, body) {
+  $("msg").textContent = "";
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $("msg").textContent = typeof d.detail === "string" ? d.detail : "Request failed"; return null; }
+  return d;
+}
+async function act(path, body = {}) {
+  const d = await call(path, body);
+  if (d) { board = d; draft = null; render(); }
+  else { board = await call("/api/board"); render(); }
+}
+function render() {
+  const k = board.kpis;
+  $("kpis").innerHTML = [["Released", `${k.released} of ${k.total}`], ["Open findings", k.open_findings], ["Released with no rework", k.first_pass]]
+    .map(([n, v]) => `<div class="kpi">${n}<b>${v}</b></div>`).join("");
+  $("packages").innerHTML = board.packages.map(p => `<tr class="${p.id === selected ? "sel" : ""}">
+    <td><b>${p.id}</b> ${esc(p.name)}<br><span class="muted">${p.discipline}</span> ${p.hyperscale ? '<span class="tag hs">Hyperscale</span>' : ""}</td>
+    <td>${p.due_days} days</td>
+    <td><span class="tag ${status(p)}">${status(p)}${p.findings.length ? " · " + p.findings.length : ""}</span></td>
+    <td><select aria-label="Engineer for ${p.id}" data-assign="${p.id}" ${p.released ? "disabled" : ""}>${board.workload.map(e => `<option value="${e.id}" ${e.id === p.engineer ? "selected" : ""}>${e.name}</option>`).join("")}</select></td>
+    <td><button data-open="${p.id}">Review ${p.id}</button></td></tr>`).join("");
+  $("workload").innerHTML = board.workload.map(e => `<tr><td>${e.name}</td><td>${e.assigned} h / ${e.hours} h</td>
+    <td class="${e.load > 100 ? "over" : ""}">${e.load}%${e.load > 100 ? " over capacity" : ""}</td>
+    <td>${e.skills.join(", ")}${e.specialty_gaps.length ? `<br><span class="over">Outside specialty: ${e.specialty_gaps.join(", ")}</span>` : ""}</td></tr>`).join("");
+  $("groups").textContent = "Findings raised at first review: " + k.found_by_group.map(([g, n]) => `${g} ${n}`).join(", ");
+  $("log").innerHTML = board.log.map(l => `<tr><td>${l.package}</td><td>${esc(l.standard)}</td><td>${esc(l.action)}</td></tr>`).join("")
+    || '<tr><td colspan="3" class="muted">Nothing closed yet.</td></tr>';
+  renderReview();
+}
+function renderReview() {
+  const p = board.packages.find(x => x.id === selected);
+  $("review").innerHTML = `<h2>Readiness review: ${p.id} ${esc(p.name)}</h2>
+    <p class="muted">Drawings rev ${p.drawing_rev}, BOM rev ${p.bom_rev}. Route ${p.route_ft.toLocaleString()} ft, BOM cable ${p.bom_ft.toLocaleString()} ft. Conduit fill ${p.fill}%. Link loss ${p.loss_db} of ${p.budget_db} dB.</p>
+    ${p.findings.map(f => `<div class="card"><p><b>${f.standard}</b> <span class="muted">${f.group}</span></p><p>${esc(f.evidence)}</p>
+      <p class="bar"><button data-fix="${f.code}">${f.fix}</button> <button data-rfi="${f.code}">Draft RFI</button></p>
+      ${draft && draft.code === f.code ? `<pre>${esc(draft.text)}</pre><p class="muted">Written by: ${esc(draft.source)}. Check: ${esc(draft.checked)}. Nothing is sent.</p>` : ""}</div>`).join("")
+      || `<p>${p.released ? "Released to estimating and field." : "All standards pass."}</p>`}
+    <button class="primary" data-release="${p.id}" ${p.findings.length || p.released ? "disabled" : ""}>Release to estimating and field</button>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.open) { selected = d.open; draft = null; render(); $("review").scrollIntoView({behavior: "smooth"}); }
+  else if (d.fix) act(`/api/packages/${selected}/fix/${d.fix}`);
+  else if (d.release) act(`/api/packages/${d.release}/release`);
+  else if (d.rfi) {
+    b.disabled = true; b.textContent = "Drafting…";
+    const r = await call(`/api/packages/${selected}/rfi/${d.rfi}`, {});
+    draft = r && {code: d.rfi, ...r}; renderReview();
+  }
+  else if (b.id === "reset") { selected = "PKG-101"; act("/api/reset"); }
+});
+document.addEventListener("change", e => {
+  const id = e.target.dataset.assign;
+  if (id) act(`/api/packages/${id}/assign`, {engineer: e.target.value});
+});
+call("/api/board").then(d => { board = d; render(); });
+</script>
+</body>
+</html>
