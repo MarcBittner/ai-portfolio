@@ -20,6 +20,18 @@ def parse(text: str) -> dict:
     return {k: v.strip() for k, v in out.items()}
 
 
+DONE_CLAIM = re.compile(
+    r"\b(has|have|had)\s+(\w+\s+)?been\b|\b(was|were)\s+(backfilled|fixed|repaired|corrected|restored)\b"
+    r"|\bnow\s+(is\s+)?(correct|right|fixed|clean|available)\b|\b(we|i)(\s+have|'ve)\b", re.IGNORECASE)
+
+
+def code_note(kind: str, findings: list[dict]) -> str:
+    lead = {"account": "Not changed yet. To fix",
+            "replication": "Not repaired yet. Still to repair",
+            "pr": "To the author: please change these before merging"}[kind]
+    return f"{lead}: " + "; ".join(dict.fromkeys(f["why"] for f in findings)) + "."
+
+
 def validate_plan(plan: str, found: set[str]) -> tuple[list[str], list[str]]:
     """Split the model's proposed finding codes into accepted (real findings) and rejected."""
     accepted, rejected = [], []
@@ -49,7 +61,11 @@ def run(kind: str, artifact: str, visitor: str = "") -> dict:
         parsed = parse(reply["text"])
         accepted, rejected = validate_plan(parsed["plan"], found)
         result["ai"] = {"available": True, "tier": reply["tier"], "model": reply["model"],
-                        "label": reply["label"], "plan": parsed["plan"], "note": parsed["note"]}
+                        "label": reply["label"], "plan": parsed["plan"], "note": parsed["note"],
+                        "note_source": "model"}
+        # The small fallback model claims work was done and parrots its instructions.
+        if reply["tier"] == "fallback" or not parsed["note"] or DONE_CLAIM.search(parsed["note"]):
+            result["ai"].update(note=code_note(kind, before), note_source="code")
         result["rejected"] = rejected
     except llm.GatewayUnavailable as exc:
         accepted = []

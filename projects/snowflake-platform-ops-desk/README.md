@@ -15,7 +15,7 @@ The people who run a company's Snowflake data warehouse have to keep it safe and
 4. Press **Review: a junior's risky change** and run it. Five changes give five findings.
 5. Press **Run eval**. It shows precision and recall for each kind of finding on labelled samples.
 
-The model step uses free models and can be slow. Its note is a draft that may be weak or wrong; the findings and fixes above it come from code.
+The model step uses free models and can be slow. Its note is a draft that may be weak or wrong; the findings and fixes above it come from code. When the small fallback model answers, or a note says the work is already done, code writes the note instead and the page says so.
 
 ## Why it is built this way
 - Findings, fixes and statements come from tested rules. A fix the model names that code did not find is rejected and listed.

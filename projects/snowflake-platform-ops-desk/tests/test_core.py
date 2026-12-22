@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from snowdesk import api, domain, engine
+from snowdesk import api, domain, engine, llm
 
 client = TestClient(api.app)
 BY_ID = {s["id"]: s for s in domain.SCENARIOS}
@@ -78,3 +78,18 @@ def test_api_paths():
     assert r.status_code == 200 and r.json()["after"] == []
     assert client.post("/api/run", json={"kind": "nope", "artifact": "x"}).status_code == 404
     assert client.post("/api/run", json={"kind": "pr", "artifact": " "}).status_code == 422
+
+
+@pytest.mark.parametrize("tier,note", [
+    ("fallback", "Please sort and prioritize the fixes based on the severity or complexity."),
+    ("free", "The data was delayed. The missing rows have been backfilled."),
+])
+def test_note_never_claims_work_or_echoes_the_prompt(monkeypatch, tier, note):
+    monkeypatch.setattr(llm, "chat", lambda *a, **k: {
+        "text": f"PLAN: \nNOTE: {note}", "tier": tier, "model": "m", "label": "l"})
+    for scn in domain.SCENARIOS:
+        if not scn["expect"]:
+            continue
+        ai = engine.run(scn["kind"], scn["artifact"])["ai"]
+        assert ai["note_source"] == "code" and note not in ai["note"]
+        assert not engine.DONE_CLAIM.search(ai["note"]), ai["note"]

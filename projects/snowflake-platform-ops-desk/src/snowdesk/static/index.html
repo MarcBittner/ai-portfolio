@@ -33,7 +33,7 @@ let h="<b>Findings from the checker (code decides)</b>";
 if(!d.findings.length)h+='<div class="f ok">No findings.</div>';
 d.findings.forEach(f=>h+=`<div class="f"><span class="code">${esc(f.code)}</span> ${esc(f.detail)}<div class="why">${esc(f.why||"")}</div></div>`);
 const a=d.ai;h+="<p><b>Model step</b> ";
-if(a.available){h+=`<span class="badge" id="tier">${esc(a.label||a.tier)} (${esc(a.model)})</span></p><div>Plan: <span class="code">${esc(a.plan||"(none)")}</span></div><div class="why">${esc(a.note)}</div>`;
+if(a.available){h+=`<span class="badge" id="tier">${esc(a.label||a.tier)} (${esc(a.model)})</span></p><div>Plan: <span class="code">${esc(a.plan||"(none)")}</span></div><div class="why">${a.note_source==="code"?"<b>Note written by code, not the model:</b> ":""}${esc(a.note)}</div>`;
 if(d.rejected.length)h+=`<div class="f">Rejected by code (not a real finding): ${esc(d.rejected.join(", "))}</div>`}
 else if(d.findings.length)h+=`<span class="badge" id="tier">no model: rule table used</span></p><div class="why">${esc(a.reason||"")}</div>`;else h+="</p>";
 if(d.findings.length){if(d.fallback)h+='<div class="why">The rule table repaired what the model plan left open.</div>';
