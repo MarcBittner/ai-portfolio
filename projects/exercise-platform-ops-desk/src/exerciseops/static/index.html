@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber range operations desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Cyber range operations desk</h1>
+  <p>Will the next live-fire exercise run, and will the platform pass its SOC 2 Type II audit? Invented data, dated 21 December 2026.</p>
+  <div class="bar">
+    <button data-act="reset">Reset sample data</button>
+    <button data-act="report">Leadership report</button>
+    <a class="button" href="/api/evidence.csv">Download auditor evidence (CSV)</a>
+  </div>
+</header>
+<main>
+  <div id="summary" class="cards"></div>
+  <p id="message" role="status"></p>
+  <pre id="report" hidden></pre>
+  <nav id="tabs"></nav>
+  <section id="view"></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
