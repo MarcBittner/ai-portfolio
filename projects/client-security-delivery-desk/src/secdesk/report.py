@@ -7,9 +7,11 @@ from datetime import date
 
 from .rules import RANK, overdue_days
 
-SYSTEM = ("You write the opening of a monthly security status report for a college's leadership. Use only the facts "
-          "given. Name every finding id under 'Must name'. Invent no numbers, dates or causes. Plain words, "
-          "under 110 words.")
+SYSTEM = ("You explain the open security findings to a college's leadership. Use only the facts given. Name every "
+          "finding id under 'Must name' and say what each problem is. The counts are already written above your text, "
+          "so do not mention totals, lateness or what has been closed. Invent no numbers, dates or causes. "
+          "Plain words, under 80 words.")
+STATUS_CLAIM = r"\b(no|none|nothing|zero|all|closed|resolved|fixed|remediated|past due|overdue|late|on track)\b"
 
 
 def facts(state: dict, institution: str, today: date) -> dict:
@@ -30,8 +32,7 @@ def facts(state: dict, institution: str, today: date) -> dict:
 
 
 def prompt(x: dict) -> str:
-    return (f"Institution: {x['name']}\nOpen findings: {x['open']}\nPast due: {x['late']}\n"
-            f"Closed after retest: {x['closed']}\nApproved exceptions: {x['exceptions']}\n"
+    return (f"Institution: {x['name']}\n"
             f"Must name: {', '.join(x['must']) or 'none'}\nFindings:\n" + "\n".join(x["lines"]) +
             "\nIncidents:\n" + ("\n".join(x["incidents"]) or "none"))
 
@@ -40,6 +41,9 @@ def problem(text: str, x: dict) -> str:
     missing = [m for m in x["must"] if m not in text]
     if missing:
         return f"Model draft left out {', '.join(missing)}"
+    claim = re.search(STATUS_CLAIM, text, re.I)
+    if claim:
+        return f"Model draft made its own status claim ('{claim.group(0)}')"
     known = set(re.findall(r"\d+", prompt(x)))
     invented = [n for n in re.findall(r"\d+", text) if n not in known]
     if invented:
@@ -69,14 +73,16 @@ def gateway(system: str, text: str, visitor: str) -> tuple[str, str]:
 
 def draft(state: dict, institution: str, today: date, visitor: str = "", chat=gateway) -> dict:
     x = facts(state, institution, today)
-    reason, summary, source = "Model unavailable", template(x), "Standard wording (no model)"
+    counts = template(x)
+    reason, summary, source = "Model unavailable", counts, "Standard wording (no model)"
     if chat is not gateway or os.environ.get("LLM_GATEWAY_URL"):
         try:
             text, label = chat(SYSTEM, prompt(x), visitor)
             reason = problem(text, x)
             if not reason:
-                summary, source = text, label
-                reason = "Names every critical and high finding and uses only numbers from the record"
+                summary, source = f"{counts}\n\n{text}", label
+                reason = ("Counts written from the record. The model text names every critical and high finding, "
+                          "adds no number and makes no status claim")
         except (OSError, RuntimeError, KeyError, ValueError):
             reason = "Model unavailable"
     body = [f"{x['name']}: security status, {today.isoformat()}", f"Prepared by {x['ciso']}", "", summary, "",

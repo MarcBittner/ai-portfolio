@@ -49,7 +49,8 @@ def test_model_summary_is_checked():
     state = seed(TODAY)
     good = "RB-101 and RB-102 need attention this month."
     assert report.draft(state, "riverbend", TODAY, chat=lambda *a: (good, "m"))["source"] == "m"
-    for bad in ("RB-101 is open.", "RB-101 and RB-102 put 900 records at risk."):
+    for bad in ("RB-101 is open.", "RB-101 and RB-102 put 900 records at risk.",
+                "RB-101 and RB-102 need work. Nothing is past due."):
         out = report.draft(state, "riverbend", TODAY, chat=lambda *a, bad=bad: (bad, "m"))
         assert out["source"] == "Standard wording (no model)"
 

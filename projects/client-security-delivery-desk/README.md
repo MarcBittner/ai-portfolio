@@ -21,7 +21,7 @@ One security team looks after several colleges. Each has its own contract, its o
 - A finding needs written retest evidence from someone other than the fixer, because "fixed" from the person who fixed it is not proof.
 - A new request is checked against contract scope, contracted hours and staff time separately, because each gap needs a different conversation.
 - An exception needs a named approver and an end date within a year, so accepted risk cannot quietly become permanent.
-- A language model may write the report summary, and code checks it: every critical and high finding named, no number that is not in the record. If it fails or no model is available, standard wording is used and the screen says so.
+- Code writes the counts in the report. A language model may add a short explanation, and code checks it: every critical and high finding named, no number that is not in the record, and no claim of its own about what is late or closed. If it fails or no model is available, standard wording is used and the screen says so.
 
 ## Technical details
 
