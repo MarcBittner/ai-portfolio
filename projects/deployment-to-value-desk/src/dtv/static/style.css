@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17202b; background: #f4f6f8; }
+header { background: #13293d; color: #fff; padding: 18px 20px; }
+header h1 { margin: 0 0 4px; font-size: 22px; }
+header p { margin: 0 0 8px; opacity: .85; }
+main { max-width: 1180px; margin: 0 auto; padding: 14px; }
+h2 { font-size: 18px; margin: 22px 0 8px; }
+h3 { font-size: 15px; margin: 4px 0; }
+button { font: inherit; border: 1px solid #8494a7; background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; max-width: 100%; }
+button.primary { background: #1457a8; border-color: #1457a8; color: #fff; margin: 8px 0; }
+button.option { display: block; width: 100%; text-align: left; margin-top: 8px; }
+button.picked { background: #1457a8; border-color: #1457a8; color: #fff; }
+.cards { display: flex; flex-wrap: wrap; gap: 10px; }
+.card { flex: 1 1 250px; min-width: 0; background: #fff; border: 1px solid #d9dfe6; border-left: 5px solid #8494a7; border-radius: 8px; padding: 10px 12px; }
+.card.good { border-left-color: #2e8b57; }
+.card.bad { border-left-color: #c0392b; }
+.card small, .card > strong, .card > span { display: block; }
+.card strong { font-size: 24px; }
+.note { font-size: 13px; color: #5b6878; display: block; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #d9dfe6; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid #e6eaef; }
+.barcell { min-width: 220px; white-space: nowrap; }
+.track { position: relative; height: 12px; background: #eef1f5; margin-top: 4px; border-radius: 3px; }
+.track i { position: absolute; top: 0; bottom: 0; background: #7ea6d8; border-radius: 3px; }
+.track i.done { background: #9bb8a5; }
+.track i.critical { outline: 2px solid #c0392b; outline-offset: -2px; }
+.track em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #17202b; }
+.tag { border-radius: 10px; padding: 1px 8px; white-space: nowrap; background: #e6eaef; }
+.tag.done { background: #d8f0e1; }
+.tag.blocked { background: #f8d7d3; }
+.tag.in-progress { background: #dbe8fb; }
+pre { white-space: pre-wrap; font: inherit; margin: 0 0 8px; }
+footer { font-size: 13px; color: #5b6878; margin: 24px 0; }

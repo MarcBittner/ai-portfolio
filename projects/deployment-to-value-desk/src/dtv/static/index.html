@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deployment to value desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Will this AI deployment launch on time, get used, and pay off?</h1>
+  <p id="program">Loading</p>
+  <button id="reset">Start over</button>
+</header>
+<main>
+  <section id="health" class="cards" aria-label="Delivery health"></section>
+  <section>
+    <h2>Blockers that need a decision</h2>
+    <div id="blockers" class="cards"></div>
+  </section>
+  <section>
+    <h2>Integrated delivery plan</h2>
+    <p class="note">One plan across customer, vendor and partner teams. Red outline: the path that sets the launch week. Week 7 is now.</p>
+    <div class="scroll"><table id="plan"></table></div>
+  </section>
+  <section>
+    <h2>Launch readiness</h2>
+    <div class="scroll"><table id="gates"></table></div>
+    <button id="go" class="primary">Request go decision</button>
+    <div id="verdict" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>Adoption and value against the baseline</h2>
+    <div class="scroll"><table id="pilot"></table></div>
+    <button id="nextweek">Add pilot week 4</button>
+    <p id="spend"></p>
+  </section>
+  <section>
+    <h2>Executive delivery review</h2>
+    <button id="draft" class="primary">Draft delivery review</button>
+    <div id="review" aria-live="polite"></div>
+  </section>
+  <footer>All names and figures are invented. Each visitor's decisions stay in their own browser tab.</footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
