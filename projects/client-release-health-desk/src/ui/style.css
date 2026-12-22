@@ -1,0 +1,34 @@
+:root { font-family: system-ui, sans-serif; color: #17202a; background: #f4f5f7; }
+body { margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+header { display: flex; justify-content: space-between; align-items: start; gap: 16px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { font-size: 1.05rem; margin-top: 0; }
+h3 { font-size: 0.95rem; }
+button { font: inherit; padding: 8px 14px; border: 1px solid #b7bec8; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
+button.primary { background: #1a5fd0; border-color: #1a5fd0; color: #fff; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { display: flex; flex-direction: column; gap: 6px; text-align: left; border-top: 6px solid; }
+.card[aria-pressed="true"] { outline: 3px solid #1a5fd0; }
+.card .name { font-weight: 600; }
+.card .verdict { font-size: 1.4rem; font-weight: 700; }
+.card.promote, .card.done { border-top-color: #1c8c4e; }
+.card.hold { border-top-color: #c98a00; }
+.card.halt { border-top-color: #c2332b; }
+.card.halt .verdict { color: #c2332b; }
+.card.hold .verdict { color: #8a5f00; }
+.card.promote .verdict, .card.done .verdict { color: #12703d; }
+.bar { display: block; height: 6px; background: #e3e6ea; border-radius: 3px; }
+.bar i { display: block; height: 100%; background: #56657a; border-radius: 3px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.panel { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 16px; margin-bottom: 12px; overflow-x: auto; }
+.findings { list-style: none; padding: 0; }
+.findings li { border-left: 4px solid #b7bec8; padding: 4px 10px; margin-bottom: 8px; }
+.findings li.halt { border-color: #c2332b; }
+.findings li.hold { border-color: #c98a00; }
+.findings small { display: block; color: #5b6673; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #e3e6ea; }
+.bad { color: #c2332b; font-weight: 600; }
