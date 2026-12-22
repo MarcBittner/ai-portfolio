@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connector agent merge gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 12px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-top:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{flex:1 1 150px;background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:10px}
+.tile b{display:block;font-size:24px}
+.bad{color:#b3261e}.good{color:#14702f}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e7eaef;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover,tr.sel{background:#eef3ff}
+.chip{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;white-space:nowrap}
+.chip.good{background:#e3f4e8}.chip.bad{background:#fbe5e3}.chip.off{background:#eceef2;color:#666}
+label{display:inline-flex;gap:6px;align-items:center;margin-right:16px;white-space:nowrap}
+.wrap{display:flex;flex-wrap:wrap}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #2851c5;background:#2851c5;color:#fff;cursor:pointer;margin:4px 8px 4px 0;white-space:nowrap}
+button.plain{background:#fff;color:#2851c5}
+pre{background:#10151f;color:#e6e9ef;padding:12px;border-radius:6px;overflow-x:auto;font-size:13px;max-width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>Which agent-written connector changes are safe to ship?</h1>
+<p>AI agents opened nine changes to a marketing data platform's ad and CRM connectors. Their own tests mostly pass. Four merge gates run each change and decide what reaches customer spend dashboards. Data is invented.</p>
+<div class="tiles" id="tiles"></div>
+<section>
+  <h2>Merge gates</h2>
+  <div class="wrap" id="gates"></div>
+  <p id="escape"></p>
+  <button id="only">Trust agent tests only</button><button class="plain" id="reset">Reset</button>
+</section>
+<section>
+  <h2>Change queue</h2>
+  <p>Click a change to see its code and gate evidence.</p>
+  <div class="scroll"><table><thead><tr><th>Change</th><th>Connector</th><th>What the agent did</th><th>Gates</th><th>Verdict</th></tr></thead><tbody id="queue"></tbody></table></div>
+</section>
+<section id="detail" hidden></section>
+<section>
+  <h2>Where to focus this week</h2>
+  <div class="scroll"><table><thead><tr><th>Failure</th><th>Changes caught</th><th>Spend misreported</th><th>Decision</th></tr></thead><tbody id="focus"></tbody></table></div>
+</section>
+</main>
+<script>
+const NAMES={tests:"Unit tests",contract:"Data contract",security:"Security scan",cost:"API call budget"};
+const state={gates:new Set(Object.keys(NAMES)),fixed:new Set(),open:null};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd=n=>"$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const chip=(cls,text)=>`<span class="chip ${cls}">${esc(text)}</span>`;
+const gateChips=r=>Object.keys(NAMES).map(g=>chip(!state.gates.has(g)?"off":r.results[g].ok?"good":"bad",NAMES[g]+(!state.gates.has(g)?" off":r.results[g].ok?" ✓":" ✗"))).join(" ");
+const get=u=>fetch(u).then(r=>r.json());
+let last=0;
+async function render(){
+  const turn=++last, g=[...state.gates].join(",");
+  const b=await get(`api/board?gates=${g}&fixed=${[...state.fixed].join(",")}`);
+  const d=state.open?await get(`api/changes/${state.open}?rev=${state.fixed.has(state.open)?2:1}&gates=${g}`):null;
+  if(turn!==last)return;
+  const t=b.totals;
+  $("tiles").innerHTML=[["Cleared to merge",`${t.merge} of ${t.queued}`,""],["Blocked",t.blocked,t.blocked?"bad":"good"],["Wrong spend that would ship",usd(t.escaped_usd),t.escaped_usd?"bad":"good"],["Agent cost per mergeable change",t.agent_usd_per_merge===null?"n/a":usd(t.agent_usd_per_merge),""]].map(([k,v,c])=>`<div class="tile">${k}<b class="${c}">${v}</b></div>`).join("");
+  $("gates").innerHTML=Object.entries(NAMES).map(([k,v])=>`<label><input type="checkbox" data-gate="${k}" ${state.gates.has(k)?"checked":""}>${v}</label>`).join("");
+  $("escape").innerHTML=t.escaped.length?`<span class="bad">${t.escaped.length} defective changes would merge: ${t.escaped.join(", ")}.</span>`:`<span class="good">No defective change can merge with these gates.</span>`;
+  $("queue").innerHTML=b.changes.map(r=>`<tr class="row ${r.id===state.open?"sel":""}" data-id="${r.id}"><td><button class="plain">${r.id}</button>${r.rev>1?"<br>revision 2":""}</td><td>${esc(r.connector)}</td><td>${esc(r.summary)}</td><td>${gateChips(r)}</td><td>${r.verdict==="merge"?chip("good","Merge"):chip("bad","Blocked")}</td></tr>`).join("");
+  $("focus").innerHTML=b.focus.length?b.focus.map(f=>`<tr><td>${f.label}${f.on?"":" (gate off)"}</td><td>${f.changes.map(esc).join("<br>")}</td><td>${f.usd?usd(f.usd):"none"}</td><td>${esc(f.advice)}</td></tr>`).join(""):`<tr><td colspan="4">Every queued change passes every gate.</td></tr>`;
+  $("detail").hidden=!d;
+  if(d){
+    const fix=d.rev===2?`<button class="plain" data-undo="${d.id}">Back to revision 1</button>`:d.has_fix?`<button data-fix="${d.id}">Send back to agent</button>`:"";
+    $("detail").innerHTML=`<h2>${d.id} · ${esc(d.connector)}: ${esc(d.summary)} (revision ${d.rev})</h2><p>${d.verdict==="merge"?chip("good","Merge"):chip("bad","Blocked")}</p>
+<div class="scroll"><table><thead><tr><th>Gate</th><th>Result</th><th>Evidence</th></tr></thead><tbody>${Object.keys(NAMES).map(k=>`<tr><td>${NAMES[k]}</td><td>${d.results[k].ok?chip("good","Pass"):chip("bad","Fail")}${state.gates.has(k)?"":" (off)"}</td><td>${esc(d.results[k].detail)}</td></tr>`).join("")}</tbody></table></div>
+<p>${fix}${d.rev===2?"Revision 2 is a stored sample of the agent's second attempt. The gates run it now.":""}</p>
+<h2>${d.diff?"What changed":"Code the gates ran"}</h2><pre>${esc(d.diff||d.source)}</pre>`;
+  }
+}
+document.addEventListener("click",async e=>{
+  const row=e.target.closest("tr.row"), el=e.target;
+  if(row){state.open=row.dataset.id;await render();$("detail").scrollIntoView({behavior:"smooth"});return;}
+  if(el.dataset.fix)state.fixed.add(el.dataset.fix);
+  else if(el.dataset.undo)state.fixed.delete(el.dataset.undo);
+  else if(el.id==="only")state.gates=new Set(["tests"]);
+  else if(el.id==="reset"){state.gates=new Set(Object.keys(NAMES));state.fixed.clear();state.open=null;}
+  else return;
+  render();
+});
+document.addEventListener("change",e=>{const g=e.target.dataset.gate;if(!g)return;e.target.checked?state.gates.add(g):state.gates.delete(g);render();});
+render();
+</script>
+</body>
+</html>
