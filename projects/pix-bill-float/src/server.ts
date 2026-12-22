@@ -46,7 +46,8 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
   const path = (req.url ?? "/").split("?")[0] ?? "/";
   if (path === "/health") return send(res, 200, { ok: true });
   const file = STATIC[path];
-  if (req.method === "GET" && file) {
+  const read = req.method === "GET" || req.method === "HEAD";
+  if (read && file) {
     res.writeHead(200, { "content-type": file[1], "cache-control": "no-cache" });
     res.end(await readFile(fileURLToPath(new URL(file[0], PUBLIC))));
     return;

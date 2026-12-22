@@ -96,6 +96,7 @@ test("the HTTP path: health, page, quote, pay", async () => {
   const post = (p: string, b: object) => fetch(base + p, { method: "POST", headers: { "x-visitor": "visitor-1234" }, body: JSON.stringify(b) });
   try {
     assert.equal((await fetch(base + "/health")).status, 200);
+    assert.equal((await fetch(base + "/", { method: "HEAD" })).status, 200);
     assert.match(await (await fetch(base + "/")).text(), /capital de giro/i);
     assert.equal(((await (await fetch(base + "/api/businesses")).json()) as unknown[]).length, BUSINESSES.length);
     assert.equal((await post("/api/pay", { business: "padaria", code, days: 10, key: "key-00000009" })).status, 200);
