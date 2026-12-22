@@ -1,0 +1,123 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "LK-4471",
+    "name": [
+     {
+      "text": "Dana Reyes"
+     }
+    ],
+    "birthDate": "1984-03-12"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "LK-8812",
+    "name": [
+     {
+      "text": "Sam Okafor"
+     }
+    ],
+    "birthDate": "1971-11-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Appointment",
+    "id": "a-101",
+    "meta": {
+     "versionId": "2"
+    },
+    "status": "booked",
+    "description": "Primary care follow-up, Lakeside Clinic",
+    "start": "2027-01-14T09:30:00Z",
+    "participant": [
+     {
+      "actor": {
+       "reference": "Patient/LK-4471"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DiagnosticReport",
+    "id": "r-201",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "final",
+    "code": {
+     "text": "Lipid panel result"
+    },
+    "effectiveDateTime": "2026-12-10T16:00:00Z",
+    "subject": {
+     "reference": "Patient/LK-4471"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Communication",
+    "id": "m-301",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "completed",
+    "sent": "2026-12-15T11:20:00Z",
+    "payload": [
+     {
+      "contentString": "Your refill request was sent to the pharmacy"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/LK-4471"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Appointment",
+    "id": "a-101",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "booked",
+    "description": "Primary care follow-up (old time)",
+    "start": "2027-01-12T08:00:00Z",
+    "participant": [
+     {
+      "actor": {
+       "reference": "Patient/LK-4471"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Appointment",
+    "id": "a-150",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "booked",
+    "description": "Physical therapy, Lakeside Clinic",
+    "start": "2027-01-08T13:00:00Z",
+    "participant": [
+     {
+      "actor": {
+       "reference": "Patient/LK-8812"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+openapi: 3.0.3
+info: {title: Patient channel API, version: "1.0", description: "FHIR R4 style feeds in, one patient timeline out. All data is invented."}
+components:
+  securitySchemes:
+    oidc: {type: http, scheme: bearer, bearerFormat: JWT}
+security: [{oidc: []}]
+paths:
+  /api/feeds/{source}/bundle:
+    post:
+      summary: "Deliver a FHIR Bundle from one health system (scope feed.write, source claim must match). Safe to redeliver."
+      parameters: [{name: source, in: path, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/fhir+json: {schema: {type: object}}, application/json: {schema: {type: object}}}}
+      responses: {"200": {description: "One outcome per resource: added, updated, duplicate, stale, held, noted or rejected"}, "400": {description: Not a Bundle or too large}, "403": {description: Wrong scope or health system}}
+  /api/patients/{id}/timeline:
+    get:
+      summary: "Unified timeline (scope patient.read, patient claim must match)"
+      parameters: [{name: id, in: path, required: true, schema: {type: string}}]
+      responses: {"200": {description: Patient and items, newest first}, "403": {description: Another patient}}
+  /api/patients/{id}/appointments/{source}/{appointment}/confirm:
+    post:
+      summary: "Confirm a visit and queue the write-back to the EMR (scope patient.write). Repeating it queues nothing new."
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+        - {name: source, in: path, required: true, schema: {type: string}}
+        - {name: appointment, in: path, required: true, schema: {type: string}}
+      responses: {"200": {description: The write-back and its state}}
+  /api/identity/held:
+    get:
+      summary: "Source patients with records waiting for a verified link (scope identity.link)"
+      responses: {"200": {description: Held list}}
+  /api/identity/links:
+    post:
+      summary: "Link a source patient to a person; birth dates must match (scope identity.link)"
+      requestBody: {required: true, content: {application/json: {schema: {type: object, properties: {source: {type: string}, localPatient: {type: string}, personId: {type: string}}}}}}
+      responses: {"200": {description: Linked}, "409": {description: Birth date mismatch}}
+  /api/audit:
+    get:
+      summary: "Recent allowed, refused and denied calls (scope audit.read)"
+      responses: {"200": {description: Audit entries, newest first}}

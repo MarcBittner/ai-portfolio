@@ -1,0 +1,115 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "HC-9920",
+    "name": [
+     {
+      "text": "Dana Reyes"
+     }
+    ],
+    "birthDate": "1984-03-12"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "HC-9921",
+    "name": [
+     {
+      "text": "Dana M. Reyes"
+     }
+    ],
+    "birthDate": "1984-03-12"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "HC-5550",
+    "name": [
+     {
+      "text": "Dana Reyes"
+     }
+    ],
+    "birthDate": "1959-07-30"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Appointment",
+    "id": "a-700",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "booked",
+    "description": "Mammogram, Hillcrest Imaging",
+    "start": "2027-01-21T14:00:00Z",
+    "participant": [
+     {
+      "actor": {
+       "reference": "Patient/HC-9920"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Invoice",
+    "id": "i-800",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "issued",
+    "date": "2026-12-05T00:00:00Z",
+    "totalGross": {
+     "value": 142.5,
+     "currency": "USD"
+    },
+    "subject": {
+     "reference": "Patient/HC-9920"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "DiagnosticReport",
+    "id": "r-900",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "final",
+    "code": {
+     "text": "Chest X-ray report"
+    },
+    "effectiveDateTime": "2026-11-28T10:15:00Z",
+    "subject": {
+     "reference": "Patient/HC-9921"
+    }
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Communication",
+    "id": "m-950",
+    "meta": {
+     "versionId": "1"
+    },
+    "status": "completed",
+    "sent": "2026-12-12T09:00:00Z",
+    "payload": [
+     {
+      "contentString": "Please complete your cardiology intake form"
+     }
+    ],
+    "subject": {
+     "reference": "Patient/HC-5550"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One patient channel from two health system EMRs</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>One patient channel from two health system EMRs</h1>
+  <p>A patient's visits, results, bills and messages sit in separate health system records. This Java service takes their FHIR feeds, joins them into one timeline without doubling or mixing up anything, and writes the patient's actions back. All people and data are invented.</p>
+  <nav><a href="openapi.yaml">OpenAPI spec</a> <button id="reset" class="quiet">Reset demo</button></nav>
+</header>
+<p id="notice" role="status">Start with step 1.</p>
+<main>
+  <section>
+    <h2>1. Health system feeds</h2>
+    <div class="row">
+      <button id="lakeside">Deliver Lakeside feed</button>
+      <button id="hillcrest">Deliver Hillcrest feed</button>
+    </div>
+    <p class="hint">Each button sends a FHIR R4 Bundle with that system's own access token. Send one twice.</p>
+    <div class="scroll"><table><thead><tr><th>Resource</th><th>Outcome</th><th>Why</th></tr></thead><tbody id="outcomes"><tr><td colspan="3">Nothing delivered yet.</td></tr></tbody></table></div>
+  </section>
+  <section>
+    <h2>2. Dana Reyes: her one timeline</h2>
+    <p class="hint">What the patient app reads. Born 1984-03-12.</p>
+    <div class="scroll"><table><thead><tr><th>Date</th><th>From</th><th>Item</th><th>Action</th></tr></thead><tbody id="timeline"></tbody></table></div>
+  </section>
+  <section>
+    <h2>3. Records held until identity is checked</h2>
+    <p class="hint">An unknown patient ID is never shown to anyone until it is linked. A matching name is not enough.</p>
+    <div class="scroll"><table><thead><tr><th>System ID</th><th>Name and birth date</th><th>Waiting</th><th>Action</th></tr></thead><tbody id="held"></tbody></table></div>
+  </section>
+  <section>
+    <h2>4. Write-back to the EMR</h2>
+    <div class="row">
+      <button id="offline">Take Hillcrest EMR offline</button>
+      <button id="online">Bring Hillcrest EMR back</button>
+    </div>
+    <p class="hint">Take it offline, then press Confirm visit on the mammogram above. <span id="emr"></span></p>
+    <div class="scroll"><table><thead><tr><th>Write-back</th><th>State</th><th>Attempts</th><th>Times the EMR received it</th></tr></thead><tbody id="outbox"></tbody></table></div>
+  </section>
+  <section class="wide">
+    <h2>5. Access control and audit</h2>
+    <div class="row">
+      <button id="snoop">Read another patient's timeline</button>
+      <button id="cross">Lakeside writes to Hillcrest's feed</button>
+    </div>
+    <p class="hint">Short-lived signed tokens with narrow scopes. Refusals are logged.</p>
+    <div class="scroll"><table><thead><tr><th>Time</th><th>Caller</th><th>Action</th><th>Result</th></tr></thead><tbody id="audit"></tbody></table></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
