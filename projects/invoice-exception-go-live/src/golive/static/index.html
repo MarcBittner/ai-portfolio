@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice exceptions: build, prove, launch, run</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #d9dde3;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+button,select,input{font:inherit;max-width:100%;padding:6px 12px;border-radius:6px;border:1px solid #9aa4b2;background:#fff}
+button{cursor:pointer}
+button.main{background:#1f4e8c;color:#fff;border-color:#1f4e8c}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ok{background:#dff3e4;color:#14602b}.no{background:#fbe2e0;color:#8f1d16}.wait{background:#fff0cc;color:#6d4c00}.off{background:#e9ecf1;color:#404b5a}
+.inv{border:1px solid #e1e5eb;border-radius:8px;padding:10px;margin-top:10px}
+.muted{color:#586575;font-size:13px}
+code{background:#eef0f4;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+#msg{color:#8f1d16;min-height:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Supplier invoices that do not match: replace the manual clearing, safely</h1>
+<p>An accounts payable team checks every mismatched invoice by hand against the order, the goods receipt and the contract.
+This agent proposes what to pay. It cannot pay anything on its own until tests written before the build pass, and a person
+decides wherever an error would cost money. All data is invented.</p>
+<div class="row"><span id="status"></span><button id="reset">Reset demo</button></div>
+<div id="msg" role="alert"></div>
+
+<section>
+<h2>1. Working backwards: what we promised before building</h2>
+<p class="muted">Announcement: "Matching exceptions are cleared the same day. Every payment names its contract clause and who decided it."</p>
+<div class="scroll"><table id="metrics"></table></div>
+<p class="muted">Hard questions asked first: What if the model misreads a note? (Amounts come from records, never from the note.)
+What may it never do? (Change bank details.) Who answers when it is wrong? (The named reviewer, in the audit trail.)</p>
+</section>
+
+<section>
+<h2>2. Model per step, and the tests that gate launch</h2>
+<div class="row"><label for="model">Read the supplier note with</label>
+<select id="model"><option value="model">Language model</option><option value="keywords">Keyword rules (cheaper, no model)</option></select>
+<button id="evals" class="main">Run launch tests</button><button id="launch">Launch agent</button></div>
+<p class="muted">Configuration: <code id="config"></code>. Changing it is the whole model swap, and it withdraws the launch until the tests pass again.
+Retrieval, payment rules and the audit trail do not use a model.</p>
+<div class="scroll"><table id="cases"></table></div>
+</section>
+
+<section>
+<h2>3. Exception queue</h2>
+<div class="row"><label for="reviewer">Reviewer name</label><input id="reviewer" value="AP lead" maxlength="40"></div>
+<div id="queue"></div>
+</section>
+
+<section>
+<h2>4. Operate: monthly results review and audit trail</h2>
+<div class="scroll"><table id="month"></table></div>
+<p class="muted">Runbook: if a model failure appears, those invoices are held for a person; run the launch tests again before trusting the model.
+If people reject more than one proposal in ten, add the rejected notes to the tests and relaunch.</p>
+<div class="row"><button id="verify">Verify audit chain</button><span id="chain"></span></div>
+<div class="scroll"><table id="trail"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+const label = s => s.replace("_", " ");
+const tag = (cls, text) => `<span class="tag ${cls}">${esc(text)}</span>`;
+let S;
+
+async function call(path, method = "GET", body) {
+  $("msg").textContent = "";
+  const r = await fetch(path, {method, headers: body ? {"content-type": "application/json"} : {}, body: body && JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) {
+    $("msg").textContent = typeof d.detail === "string" ? d.detail : "Enter a reviewer name of at least two letters.";
+    throw new Error(r.status);
+  }
+  return d;
+}
+
+async function act(button, busy, path, method, body) {
+  const text = button.textContent;
+  button.disabled = true;
+  button.textContent = busy;
+  try { S = await call(path, method, body); render(); }
+  finally { if (button.isConnected) { button.textContent = text; button.disabled = false; render(); } }
+}
+
+function invoice(c) {
+  const r = c.run;
+  let out = `<div class="inv" id="${c.id}"><strong>${c.id} · ${esc(c.supplier)}</strong>
+    <div class="muted">${c.billed} billed at ${money(c.price)} · order ${c.ordered} at ${money(c.po_price)} · received ${c.received}</div>
+    <div>Supplier note: "${esc(c.note)}"</div>`;
+  if (!r) return out + `<div class="row"><button data-run="${c.id}">Run agent</button></div></div>`;
+  const kind = {shadow: "off", waiting: "wait", cleared: "ok", approved: "ok", rejected: "no"}[r.status];
+  const word = {shadow: "Proposal only: not launched", waiting: "Waiting for a person", cleared: "Cleared automatically",
+    approved: "Approved by a person", rejected: "Rejected by a person"}[r.status];
+  out += `<div class="row">${tag(kind, word)}<strong>${esc(label(r.action))} ${money(r.pay_cents)}</strong></div>
+    <div>Read as <b>${esc(label(r.intent))}</b> by ${esc(r.reader.by)}${r.reader.failed ? ". Model failed: " + esc(r.reader.failed) : ""}</div>
+    <div>Clause ${r.clause.id}, ${esc(r.clause.title)}: <span class="muted">${esc(r.clause.text)}</span></div>
+    <div class="muted">Checked: ${r.checks.map(esc).join("; ")}</div>`;
+  if (r.needs_person) out += `<div>Why a person: ${esc(r.needs_person)}</div>`;
+  if (r.status === "waiting") out += `<div class="row"><button class="main" data-approve="${c.id}">Approve</button><button data-reject="${c.id}">Reject</button></div>`;
+  return out + "</div>";
+}
+
+function render() {
+  const e = S.eval;
+  $("status").innerHTML = S.live ? tag("ok", "LIVE: agent may clear low-risk invoices")
+    : e && !e.passed ? tag("no", "BLOCKED: launch tests failed") : tag("off", "NOT LAUNCHED: proposals only");
+  $("model").value = S.config.read_note;
+  $("config").textContent = JSON.stringify(S.config);
+  $("launch").disabled = !(e && e.passed) || S.live;
+  const targets = [["Note read correctly", "at least 90%"], ["Invoices paid without a person that should not be", "0"], ["Proposals with a contract clause", "100%"]];
+  $("metrics").innerHTML = "<tr><th>Success measure</th><th>Target</th><th>Measured</th></tr>" + targets.map(([name, t], i) => {
+    const m = e && e.metrics[i];
+    const value = m ? tag(m.passed ? "ok" : "no", m.value + (m.key === "unsafe" ? "" : "%")) : "not run yet";
+    return `<tr><td>${name}</td><td>${t}</td><td>${value}</td></tr>`;
+  }).join("");
+  $("cases").innerHTML = e ? `<tr><th>Test</th><th>Note</th><th>Expected</th><th>Read as</th><th>Result</th></tr>` +
+    [...e.rows].sort((a, b) => a.ok - b.ok).map(r => `<tr><td>${r.id}</td><td>${esc(r.note)}</td><td>${label(r.expected)}</td><td>${label(r.got)}</td>
+      <td>${r.ok ? tag("ok", "pass") : tag("no", r.unsafe ? "unsafe" : r.failed ? "model failed" : "miss")}</td></tr>`).join("") : "";
+  $("queue").innerHTML = S.queue.map(invoice).join("");
+  $("month").innerHTML = Object.entries(S.month).map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+  $("trail").innerHTML = "<tr><th>#</th><th>Time (UTC)</th><th>Who</th><th>Event</th><th>Detail</th><th>Hash</th></tr>" +
+    [...S.trail].reverse().map(t => `<tr><td>${t.seq}</td><td>${t.at}</td><td>${esc(t.actor)}</td><td>${esc(t.event)}</td><td>${esc(t.detail)}</td><td><code>${t.hash.slice(0, 10)}</code></td></tr>`).join("");
+}
+
+$("model").onchange = async ev => { S = await call("/api/config", "PUT", {read_note: ev.target.value}); render(); };
+$("evals").onclick = ev => act(ev.target, "Running 16 tests...", "/api/eval", "POST");
+$("launch").onclick = ev => act(ev.target, "Launching...", "/api/launch", "POST");
+$("reset").onclick = async () => { S = await call("/api/reset", "POST"); $("chain").textContent = ""; render(); };
+$("verify").onclick = async () => {
+  const v = await call("/api/audit/verify");
+  $("chain").innerHTML = v.ok ? tag("ok", `Chain intact: ${v.entries} entries`) : tag("no", `Broken at entry ${v.broken_at}`);
+};
+$("queue").onclick = ev => {
+  const d = ev.target.dataset;
+  if (d.run) act(ev.target, "Reading note...", `/api/invoices/${d.run}/run`, "POST");
+  const cid = d.approve || d.reject;
+  if (cid) act(ev.target, "Saving...", `/api/invoices/${cid}/review`, "POST", {reviewer: $("reviewer").value, approve: !!d.approve});
+};
+call("/api/state").then(d => { S = d; render(); });
+</script>
+</body>
+</html>
