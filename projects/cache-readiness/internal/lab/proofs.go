@@ -53,10 +53,16 @@ func keyOn(m Member, prefix string) string {
 	}
 }
 
+func ackKey(tag string, run int64, i int) string {
+	return fmt.Sprintf("ack:{%s}:%d:%d", tag, run, i)
+}
+
 // writer sends numbered keys straight to one primary, about 1000 a second, and
 // remembers which ones were acknowledged.
 func (l *Lab) writer(ctx context.Context, m Member, tag string, useWait bool) *ackWriter {
 	w := &ackWriter{stop: make(chan struct{})}
+	// A name per round: keys left by an earlier one would hide the loss of these.
+	run := time.Now().UnixNano()
 	w.done.Add(1)
 	go func() {
 		defer w.done.Done()
@@ -75,7 +81,7 @@ func (l *Lab) writer(ctx context.Context, m Member, tag string, useWait bool) *a
 				return
 			case <-tick.C:
 			}
-			key := fmt.Sprintf("ack:{%s}:%d", tag, i)
+			key := ackKey(tag, run, i)
 			if err := conn.Set(ctx, key, 1, velocityTTL).Err(); err != nil {
 				return
 			}
