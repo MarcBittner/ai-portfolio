@@ -2,8 +2,6 @@
 
 [![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live:** https://unified-profile-agent-bench-demo.tanglement.dev
-
 ![Identity resolution rules, match scores and the agent test results](docs/screenshot.png)
 
 A company holds several records for the same customer: one in the CRM, one in the web store, one from a phone call. A support agent needs them joined into one profile. Join too little and the agent misses orders. Join too much and it reads one person's order to someone else. This demo lets you change the matching rules and see at once which of the agent's test calls break. All data is invented.
