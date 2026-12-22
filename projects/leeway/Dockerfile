@@ -11,7 +11,7 @@ ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 LEEWAY_ROOT=/app
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates >/dev/null && python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
 COPY pyproject.toml ./
-RUN pip install -q $(python -c 'import tomllib;print(" ".join(tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"]))')
+RUN python -c 'import tomllib;print("\n".join(tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"]))' > requirements.txt && pip install -q -r requirements.txt
 # The public data files are downloaded here and checked against the checksums in the adapters. They are never committed.
 COPY adapters/ adapters/
 COPY src/leeway/__init__.py src/leeway/adapter.py src/leeway/cut.py src/leeway/
