@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Training data mining and lineage for autonomous driving</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:20px;color:#17202a}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin-top:1.8em;border-top:1px solid #ddd;padding-top:1em}
+input,select,button{font:inherit;padding:6px 9px;margin:2px}button{cursor:pointer;background:#1f4e79;color:#fff;border:0;border-radius:4px}
+button.alt{background:#666}table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+td,th{border-bottom:1px solid #eee;padding:4px 6px;text-align:left}.pass{color:#1a7f37;font-weight:600}.fail{color:#b42318;font-weight:600}
+.scroll{overflow-x:auto}
+</style></head><body>
+<h1>Can this model release be trusted? Mine driving events, curate training data, trace its lineage</h1>
+<p>1,440 synthetic clips from 120 drive logs, stored in LanceDB. A perception model was trained and safety-evaluated on them. Follow the four steps to find out why its evaluation cannot be trusted, and fix it.</p>
+<h2>1. Mine events</h2>
+<form id="f"><input id="q" size="44" value="person on a bike cuts in after dark">
+<select id="weather"><option value="">any weather</option><option>rain</option><option>fog</option><option>snow</option><option>clear</option></select>
+<button id="go">Search</button></form><div id="hits" class="scroll"></div>
+<h2>2. Curate them into the training set</h2>
+<button id="add">Add these clips to perception_train</button><div id="added"></div>
+<h2>3. Check the release and trace the cause</h2>
+<button id="check">Run release gates</button> <button id="trace">Trace the bad label batch</button>
+<div id="gates"></div><div id="impact" class="scroll"></div>
+<h2>4. Rebuild and compare</h2>
+<button id="fix">Split by drive, quarantine, rebuild</button> <button id="reset" class="alt">Reset demo</button>
+<div id="fixed"></div><div id="versions" class="scroll"></div>
+<script>
+const $=id=>document.getElementById(id);let hits=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(path,body){const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw new Error(path+' '+r.status);return r.json()}
+const table=(head,rows)=>'<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>';
+const gates=g=>g.map(x=>'<div><span class="'+(x.pass?'pass">PASS':'fail">FAIL')+'</span> '+esc(x.gate)+': '+esc(x.detail)+'</div>').join('');
+async function versions(){const s=await call('/state');
+ $('versions').innerHTML=table(['dataset','version','Lance version','rows','what changed'],Object.entries(s.datasets).flatMap(([n,d])=>d.versions.map(v=>[n,v.version,v.lance_version,v.rows,v.note])))
+ +table(['model','trained on version','evaluated on version'],s.models.map(m=>[m.model,m.perception_train,m.safety_eval]));return s}
+$('f').onsubmit=async e=>{e.preventDefault();hits=(await call('/search',{query:$('q').value,weather:$('weather').value||null})).hits;
+ $('hits').innerHTML=table(['score','clip','drive','label batch','human label','description'],hits.map(h=>[h.score,h.clip_id,h.drive,h.batch,h.label,h.text]))};
+$('add').onclick=async()=>{if(!hits.length){$('added').textContent='Search first (step 1).';return}
+ const r=await call('/curate',{clip_ids:hits.map(h=>h.clip_id),note:'mined: '+$('q').value.slice(0,150)});
+ $('added').innerHTML='New version '+r.version.version+' with '+r.version.rows+' rows: '+r.diff.added+' clips added, '+r.diff.kept+' unchanged.';await versions()};
+$('check').onclick=async()=>{$('gates').innerHTML=gates((await versions()).gates)};
+$('trace').onclick=async()=>{const i=await call('/lineage');
+ $('impact').innerHTML='<p><b>'+esc(i.batch)+'</b>: labels agree with the auto-labeller on '+Math.round(i.agreement*100)+'% of its '+i.clips+' clips, from '+i.drives.length+' drives. Models affected: <b>'+esc(i.models.join(', '))+'</b></p>'+table(['dataset','version','clips from this batch'],i.datasets.map(d=>[d.dataset,d.version,d.clips]))};
+$('fix').onclick=async()=>{const r=await call('/rebuild',{});$('fixed').innerHTML='<p>Registered <b>'+esc(r.model.model)+'</b> on the rebuilt sets. The old versions stay readable.</p>'+gates(r.gates);await versions()};
+$('reset').onclick=async()=>{await call('/reset',{});location.reload()};
+versions();
+</script></body></html>
