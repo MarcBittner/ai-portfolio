@@ -118,6 +118,16 @@ public class ApiTests : IClassFixture<WebApplicationFactory<Program>>
     }
 
     [Fact]
+    public async Task System_map_ties_each_rule_to_code_and_database()
+    {
+        var m = await Cl("m1").GetFromJsonAsync<JsonElement>("/api/map");
+        Assert.Equal(new[] { "R1", "R2", "R3" }, m.GetProperty("rules").EnumerateArray().Select(r => r.GetProperty("rule").GetString()!).ToArray());
+        var tables = m.GetProperty("tables").EnumerateArray().ToDictionary(x => x.GetProperty("name").GetString()!, x => x.GetProperty("rows").GetInt64());
+        Assert.Equal(3, tables["rule_params"]);
+        Assert.Contains("triage_log", tables.Keys);
+    }
+
+    [Fact]
     public async Task Unknown_defect_is_404()
     {
         Assert.Equal(System.Net.HttpStatusCode.NotFound, (await Cl("x1").PostAsync("/api/defects/UAT-9/resolve", null)).StatusCode);

@@ -16,6 +16,14 @@ static string Client(HttpContext ctx)
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", claims = Spec.Claims.Length, requirements = Spec.Requirements.Length }));
 
+app.MapGet("/api/map", (Store s) => new
+{
+    purpose = "Pay each claimant the correct monthly benefit after any late-filing reduction and recovery of earlier overpayments.",
+    goals = new[] { "Same money from the web screen as from the Winforms form", "Every rule written down and agreed with the claims office", "Every defect found in acceptance testing traced to one rule" },
+    rules = Spec.CodeMap,
+    tables = s.Tables()
+});
+
 app.MapGet("/api/requirements", (HttpContext ctx, Store s) =>
 {
     var notes = s.Notes(Client(ctx));

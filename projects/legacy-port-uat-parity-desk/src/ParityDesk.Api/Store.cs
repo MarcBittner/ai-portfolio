@@ -4,6 +4,8 @@ namespace ParityDesk.Api;
 
 public record LogEntry(long Id, string At, string Action, string Rule, string Text);
 
+public record Table(string Name, string[] Columns, long Rows);
+
 public sealed class Store
 {
     readonly SqliteConnection _db;
@@ -26,6 +28,27 @@ public sealed class Store
         cmd.CommandText = sql;
         foreach (var (k, v) in args) cmd.Parameters.AddWithValue(k, v);
         cmd.ExecuteNonQuery();
+    }
+
+    public Table[] Tables()
+    {
+        lock (_gate)
+        {
+            var names = Column("select name from sqlite_master where type = 'table' and name not like 'sqlite_%' order by name");
+            return names.Select(n => new Table(n,
+                Column($"select name || ' ' || type from pragma_table_info('{n}')").ToArray(),
+                long.Parse(Column($"select count(*) from {n}")[0]))).ToArray();
+        }
+    }
+
+    List<string> Column(string sql)
+    {
+        using var cmd = _db.CreateCommand();
+        cmd.CommandText = sql;
+        using var r = cmd.ExecuteReader();
+        var list = new List<string>();
+        while (r.Read()) list.Add(r.GetValue(0).ToString()!);
+        return list;
     }
 
     public Params Params()

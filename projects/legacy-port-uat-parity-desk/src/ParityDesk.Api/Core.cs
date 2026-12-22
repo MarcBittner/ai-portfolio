@@ -5,6 +5,8 @@ public record Outcome(decimal Reduction, decimal Net, decimal Recoup, decimal Pa
 public record Params(decimal RatePerWeek, int MaxWeeks, decimal RecoupCap);
 public record Requirement(string Id, string Statement, string LegacySource, string Acceptance, string Category, string Fix);
 
+public record CodePath(string Rule, string Legacy, string Ported, string Parameter);
+
 public static class Legacy
 {
     public static Outcome Calc(Claim c, Params p)
@@ -51,6 +53,13 @@ public static class Spec
         new("R3", "A prior overpayment is recovered from the benefit after the late reduction, up to 25% of what is left, and never more than is owed.",
             "BenefitCalc.Recoup, basis is the net benefit",
             "Benefit 2,000.00, 5 weeks late, 900.00 owed: recovery 450.00.", "Basis", "Take the 25% cap on the net benefit, not the gross."),
+    };
+
+    public static readonly CodePath[] CodeMap =
+    {
+        new("R1", "BenefitCalc.btnCalc_Click", "Ported.Calc, reduction rounding", "rule_params.rate_per_week"),
+        new("R2", "BenefitCalc.ApplyWaiver", "Ported.Calc, waiver check", "rule_params.max_weeks"),
+        new("R3", "BenefitCalc.Recoup", "Ported.Calc, recovery basis", "rule_params.recoup_cap"),
     };
 
     public static readonly Claim[] Claims =

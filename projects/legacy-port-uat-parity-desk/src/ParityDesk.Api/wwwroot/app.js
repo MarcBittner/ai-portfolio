@@ -75,8 +75,25 @@
       p.log.length === 0 ? h('small', null, 'Nothing yet.') : h('ul', null, p.log.map(function (e) { return h('li', { key: e.id }, e.action + (e.rule !== '-' ? ' ' + e.rule : '') + (e.text ? ': ' + e.text : '')); })));
   }
 
+  function SystemMap() {
+    var s = React.useState(null), map = s[0], setMap = s[1];
+    React.useEffect(function () { api('/api/map').then(function (r) { setMap(r.data); }); }, []);
+    if (!map) return h('p', null, 'Loading...');
+    function row(cells, tag) { return h('tr', { key: cells[0] }, cells.map(function (c, i) { return h(tag || 'td', { key: i, className: 'l' }, c); })); }
+    return h('section', null,
+      h('div', { className: 'card' }, h('b', null, 'What the system is for'), h('p', null, map.purpose),
+        h('ul', null, map.goals.map(function (g) { return h('li', { key: g }, g); }))),
+      h('h3', null, 'Where each rule lives'),
+      h('table', null, h('thead', null, row(['Rule', 'Winforms code', 'Ported C# code', 'Database value'], 'th')),
+        h('tbody', null, map.rules.map(function (r) { return row([r.rule, r.legacy, r.ported, r.parameter]); }))),
+      h('h3', null, 'The database, read from the running schema'),
+      h('table', null, h('thead', null, row(['Table', 'Columns', 'Rows'], 'th')),
+        h('tbody', null, map.tables.map(function (t) { return row([t.name, t.columns.join(', '), t.rows]); }))),
+      h('p', { className: 'mut' }, 'Questions for the business owner go on the rule itself in step 1, so the answer stays with the rule.'));
+  }
+
   function App() {
-    var s = React.useState('req'), tab = s[0], setTab = s[1];
+    var s = React.useState('map'), tab = s[0], setTab = s[1];
     var a = React.useState([]), reqs = a[0], setReqs = a[1];
     var b = React.useState(null), parity = b[0], setParity = b[1];
     var c = React.useState([]), defects = c[0], setDefects = c[1];
@@ -89,20 +106,21 @@
     React.useEffect(function () { reload(); }, []);
     function resolve(id) { api('/api/defects/' + id + '/resolve', 'POST').then(reload); }
     function reset() { api('/api/reset', 'POST').then(reload); }
-    var tabs = [['req', '1 Requirements'], ['par', '2 Legacy vs port'], ['uat', '3 UAT triage']];
+    var tabs = [['map', 'Start here: system map'], ['req', '1 Requirements'], ['par', '2 Legacy vs port'], ['uat', '3 UAT triage']];
     var p = { reqs: reqs, parity: parity, defects: defects, log: log, reload: reload, resolve: resolve, reset: reset };
     return h('main', null,
       h('h1', null, 'Legacy port parity and UAT desk'),
       h('p', { className: 'lede' }, 'A Winforms benefit calculator is being ported to a C# Web API behind a React screen. Business rules must come across unchanged. This desk shows the three steps that keep them from drifting: write the rules down, prove the port matches the old form, and triage what acceptance testing finds.'),
       h('div', { className: 'try' }, h('b', null, 'Try this (about three minutes)'),
         h('ol', null,
+          h('li', null, 'New to the system? Start with the system map: what it is for, where each rule lives in the code, and the database behind it.'),
           h('li', null, 'Read rule R2 in step 1 and add a clarification note.'),
           h('li', null, 'In step 2 find the five claims where the port pays a different amount.'),
           h('li', null, 'In step 3 apply the fix for each defect, high severity first, and watch step 2 reach parity.'))),
       h('div', { className: 'tabs', role: 'tablist' }, tabs.map(function (t) {
         return h('button', { key: t[0], className: tab === t[0] ? 'on' : '', onClick: function () { setTab(t[0]); } }, t[1]);
       })),
-      tab === 'req' ? h(Requirements, p) : tab === 'par' ? h(Parity, p) : h(Uat, p),
+      tab === 'map' ? h(SystemMap) : tab === 'req' ? h(Requirements, p) : tab === 'par' ? h(Parity, p) : h(Uat, p),
       h('footer', null, 'The ported rules are the real C# code. The rule table and audit trail are kept in a SQL table; this demo uses SQLite in memory where the production system would use SQL Server. The claims are invented.'));
   }
 
