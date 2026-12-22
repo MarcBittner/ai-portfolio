@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agency data load gate</title>
+<style>
+:root{--ink:#14202e;--mute:#5a6b7d;--line:#d8e0e8;--bg:#f4f6f9;--blue:#14508c;--ok:#1d6b43;--okbg:#e4f3ea;--bad:#9c2f22;--badbg:#fbe9e6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:0 auto;padding:20px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}p{margin:0 0 8px}.mute{color:var(--mute)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px}
+select{max-width:100%}select,input,button{font:inherit;max-width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff}
+button{background:var(--blue);border-color:var(--blue);color:#fff;cursor:pointer}a{color:var(--blue)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stage{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px}.stage b{display:block;font-size:14px}
+.done{background:var(--okbg)}.held{background:var(--badbg)}
+.verdict{font-size:18px;font-weight:600;padding:12px;border-radius:6px;margin-top:12px}
+.verdict.published{background:var(--okbg);color:var(--ok)}.verdict.held{background:var(--badbg);color:var(--bad)}
+.scroll{overflow:auto;max-height:320px}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{position:sticky;top:0;background:#fff}
+td button{padding:2px 8px;font-size:12px}pre{font-size:12px;white-space:pre-wrap;margin:0}
+@media(max-width:700px){.stages{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Can analysts use this month's inspection data?</h1>
+<p class="mute">A Python and Pandas load for a public agency's monthly delivery: inspection rows plus inspector notes. It enforces the schema, quarantines bad rows with a reason, holds a bad batch, and publishes one model-ready row per facility. All data is invented.</p>
+<section>
+<div class="row">
+<label for="delivery">Delivery</label>
+<select id="delivery"></select>
+<button id="run">Run load</button>
+</div>
+<div id="verdict" role="status"></div>
+<div class="stages" id="stages"></div>
+<div id="action"></div>
+</section>
+<section id="qs" hidden><h2>Quarantined rows</h2><div class="scroll" id="quarantine"></div></section>
+<section id="fs" hidden><h2>Published feature table</h2><p class="mute">One row per facility, ready for analysis or a model. <a id="csv">Download CSV</a></p><div class="scroll" id="features"></div><div id="lineage"></div></section>
+<section id="ns" hidden><h2>Inspector notes, structured and redacted</h2><div class="scroll" id="notes"></div></section>
+<section id="as" hidden><h2>Audit trail for this run</h2><pre id="audit"></pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let req = {};
+const table = (cols, rows) => `<table><tr>${cols.map(c => `<th>${esc(c[0])}</th>`).join("")}</tr>${rows.map(r => `<tr>${cols.map(c => `<td>${typeof c[1] === "function" ? c[1](r) : esc(r[c[1]])}</td>`).join("")}</tr>`).join("")}</table>`;
+
+async function load(body) {
+  req = body;
+  const r = await fetch("/api/runs", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  if (!r.ok) { $("verdict").textContent = "The load failed: " + r.status; return; }
+  show(await r.json());
+}
+
+function show(d) {
+  $("verdict").className = "verdict " + d.status;
+  $("verdict").textContent = (d.status === "published" ? "Published. " : "Held. ") + d.message;
+  $("stages").innerHTML = d.stages.map(s => `<div class="stage ${s.status.replace(" ","-")}"><b>${esc(s.name)}</b>${esc(s.status)}<div class="mute">${esc(s.detail)}</div></div>`).join("");
+  let action = "";
+  if (d.drift) action = `<p style="margin-top:12px">Proposed column mapping: ${Object.entries(d.drift.proposed_mapping).map(([a,b]) => `<code>${esc(a)}</code> to <code>${esc(b)}</code>`).join(", ")}</p><button id="map">Apply approved mapping</button>`;
+  else if (d.status === "held") action = `<p style="margin-top:12px">To publish the passing rows anyway, a data steward signs for it. Failed rows stay in quarantine.</p><div class="row"><input id="who" placeholder="Your name" aria-label="Your name" maxlength="60"><input id="why" placeholder="Reason for release" aria-label="Reason for release" maxlength="200" size="40"><button id="release">Release with sign-off</button></div>`;
+  $("action").innerHTML = action;
+  if ($("map")) $("map").onclick = () => load({...req, apply_mapping:true});
+  if ($("release")) $("release").onclick = () => {
+    const released_by = $("who").value.trim(), reason = $("why").value.trim();
+    if (!released_by || !reason) { $("verdict").textContent = "Held. A release needs both a name and a reason."; return; }
+    load({...req, released_by, reason});
+  };
+  $("qs").hidden = !d.quarantine.length;
+  $("quarantine").innerHTML = table([["File line","line"],["Why","reason"],["inspection_id","inspection_id"],["facility_id","facility_id"],["inspected_on","inspected_on"],["score","score"],["violations","violations"]], d.quarantine);
+  const published = d.status === "published";
+  $("fs").hidden = $("ns").hidden = !published;
+  $("lineage").innerHTML = "";
+  if (published) {
+    $("csv").href = "/api/features.csv?" + new URLSearchParams(req);
+    $("features").innerHTML = table([["Facility","name"],["Inspections","inspections"],["Mean score","mean_score"],["Lowest","min_score"],["Violations","violations"],["Per 100 capacity","violations_per_100_capacity"],["Score z","score_z"],["Last inspected","last_inspected"],["Source", r => `<button data-f="${esc(r.facility_id)}">Show source rows</button>`]], d.features);
+    $("features").querySelectorAll("button").forEach(b => b.onclick = () => trace(b.dataset.f));
+    $("notes").innerHTML = table([["inspection_id","inspection_id"],["Follow up (days)","follow_up_days"],["Fixed on site", r => r.corrected_on_site ? "yes" : "no"],["Note","text"]], d.notes);
+  }
+  $("as").hidden = false;
+  $("audit").textContent = d.audit.join("\n");
+}
+
+async function trace(facility_id) {
+  const q = new URLSearchParams({delivery:req.delivery, facility_id, apply_mapping:!!req.apply_mapping});
+  const rows = await (await fetch("/api/lineage?" + q)).json();
+  $("lineage").innerHTML = `<h2 style="margin-top:14px">Source rows for ${esc(facility_id)}</h2>` + table([["File line","line"],["inspection_id","inspection_id"],["inspected_on","inspected_on"],["score","score"],["violations","violations"]], rows);
+}
+
+fetch("/api/deliveries").then(r => r.json()).then(list => {
+  $("delivery").innerHTML = list.map(d => `<option value="${d.key}">${esc(d.label)}</option>`).join("");
+  $("run").onclick = () => load({delivery:$("delivery").value});
+  $("delivery").value = "may";
+  load({delivery:"may"});
+});
+</script>
+</body>
+</html>
