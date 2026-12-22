@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAS points and submittal desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>BAS points and submittal desk</h1>
+    <p>Data Hall A controls package: sequence of operations, points schedule, DDC controller, vendor submittal, point-to-point checkout. Sample project, invented data.</p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/api/points.csv">Download points schedule (CSV)</a>
+    <button id="reset">Reset sample project</button>
+  </div>
+</header>
+<nav id="equipment"></nav>
+<nav id="steps"></nav>
+<main id="main"></main>
+<p id="error" role="alert"></p>
+<script src="/static/app.js"></script>
+</body>
+</html>
