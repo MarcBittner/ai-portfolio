@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>Weekly menu retention ranker</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f5f2;color:#1d1d1b}
+header{background:#3b2415;color:#fff;padding:18px 28px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.88;max-width:900px}
+main{max-width:1060px;margin:0 auto;padding:18px 24px 60px}
+section{background:#fff;border:1px solid #ddd9d0;border-radius:8px;padding:16px 20px;margin:16px 0}
+h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:12px 0 4px}.sub{color:#555;margin:0 0 10px}
+button{background:#3b2415;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer;margin:2px 6px 2px 0}
+input,select{font-size:14px;padding:6px;margin-right:6px}input[type=number]{width:90px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eee;vertical-align:top}th{color:#555}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.hit{background:#dff0e0}.why{color:#666;font-size:12px}.verdict{font-weight:600;font-size:15px}
+label.dish{display:inline-block;border:1px solid #ddd9d0;border-radius:6px;padding:4px 10px;margin:3px;cursor:pointer;font-size:13px}
+</style></head><body>
+<header><h1>Weekly menu retention ranker</h1>
+<p>A meal subscription keeps a customer when this week's menu shows them food they want. This ranks each subscriber's menu from their order history, checks the ranking on a later week, and only calls it a retention win if a randomized test says so. All dishes and subscribers are invented.</p></header>
+<main>
+<section><h2>1 · This week's menu for one subscriber</h2><p class="sub">Personalized top 8 beside the most-popular top 8. Green rows are dishes the subscriber went on to order that week, which the model never saw.</p>
+Subscriber <input type="number" id="sid" value="1" min="0" max="4999">Max dishes per cuisine <select id="cap"><option>2</option><option selected>3</option><option>8</option></select><button id="rank">Rank the menu</button><div id="menuout"></div></section>
+<section><h2>2 · Is the ranking better on a week it has not seen?</h2><p class="sub">Trained on earlier weeks, scored on a later one: how many of the dishes actually ordered sit in the top 8.</p>
+<button id="eval">Run the offline evaluation</button><div id="evalout"></div></section>
+<section><h2>3 · Does it keep subscribers?</h2><p class="sub">Offline ranking scores are not retention. Split subscribers at random: half see most-popular order, half the personalized order, then compare who is still ordering four weeks later. Try 200 per arm, then 2500.</p>
+Subscribers per arm <input type="number" id="n" value="200" min="50" max="2500"><button id="ab">Run the retention test</button><div id="about"></div></section>
+<section><h2>4 · A new subscriber with no history</h2><p class="sub">Pick dishes that sound good at signup and the same model ranks the first menu, so week one is not a generic list.</p>
+<div id="starters"></div><button id="cold">Rank my first menu</button><div id="coldout"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const get=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw new Error(r.status);return r.json()};
+const pct=x=>(100*x).toFixed(1)+'%';
+const rows=(list,why)=>'<table><tr><th>#</th><th>Dish</th>'+(why?'<th>Why</th>':'')+'</tr>'+list.map((d,i)=>`<tr class="${d.ordered?'hit':''}"><td>${i+1}</td><td>${d.name}<div class="why">${d.tags.join(', ')}</div></td>${why?`<td class="why">${d.why}</td>`:''}</tr>`).join('')+'</table>';
+const run=(btn,out,fn)=>$(btn).onclick=async()=>{$(out).textContent='Working…';try{$(out).innerHTML=await fn()}catch(e){$(out).textContent='Request failed ('+e.message+'). Check the input and try again.'}};
+run('rank','menuout',async()=>{const d=await get(`/api/subscribers/${+$('sid').value}?per_cuisine=${$('cap').value}`);const h=l=>l.filter(x=>x.ordered).length;
+return `<p>Subscribed ${d.weeks_subscribed} weeks. Last week: ${d.last_week.join('; ')}.</p><div class="grid"><div><h3>Personalized (${h(d.personal)} ordered)</h3>${rows(d.personal,true)}</div><div><h3>Most popular (${h(d.popular)} ordered)</h3>${rows(d.popular)}</div></div>`});
+run('eval','evalout',async()=>{const d=await get('/api/evaluation');
+return `<p>${d.subscribers.toLocaleString()} subscribers, ${d.menu_size} dishes per week. Trained on weeks ${d.trained_on_weeks}, tested on week ${d.tested_on_week}.</p><table><tr><th>Ranker</th><th>NDCG@8</th><th>Orders found in top 8</th></tr>${d.rows.map(r=>`<tr><td>${r.ranker}</td><td>${r.ndcg.toFixed(3)}</td><td>${pct(r.recall)}</td></tr>`).join('')}</table>
+<div class="grid"><div><h3>What the model weighs</h3><table>${d.weights.map(w=>`<tr><td>${w.feature}</td><td>${w.weight.toFixed(2)}</td></tr>`).join('')}</table></div><div><h3>What goes with staying (odds ratio per 1 sd)</h3><table>${d.drivers.map(w=>`<tr><td>${w.driver}</td><td>${w.odds_ratio_per_sd.toFixed(2)}</td></tr>`).join('')}</table><p class="why">Above 1 goes with staying. This is an association; step 3 is the causal test.</p></div></div>`});
+let seed=0;
+run('ab','about',async()=>{const d=await get(`/api/experiment?per_arm=${+$('n').value}&seed=${++seed}`);
+return `<table><tr><th></th><th>Most popular</th><th>Personalized</th></tr><tr><td>Still ordering after 4 weeks</td><td>${pct(d.control_retention)}</td><td>${pct(d.treatment_retention)}</td></tr><tr><td>Picks the subscriber loves</td><td>${pct(d.loved_picks_control)}</td><td>${pct(d.loved_picks_treatment)}</td></tr></table>
+<p>Lift ${pct(d.lift)} (95% interval ${pct(d.ci95[0])} to ${pct(d.ci95[1])}), p = ${d.p_value<0.001?'<0.001':d.p_value.toFixed(3)}, ${d.per_arm.toLocaleString()} per arm.</p><p class="verdict">${d.verdict}</p>`});
+run('cold','coldout',async()=>{const liked=[...document.querySelectorAll('#starters input:checked')].map(x=>+x.value);if(!liked.length)return 'Pick at least one dish.';
+const d=await get('/api/cold-start',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({liked:liked.slice(0,6),per_cuisine:+$('cap').value})});return rows(d.ranked,true)});
+get('/api/starter-dishes').then(l=>$('starters').innerHTML=l.map(d=>`<label class="dish"><input type="checkbox" value="${d.id}"> ${d.name}</label>`).join(''));
+</script></body></html>
