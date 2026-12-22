@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support shift coverage desk</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0 auto;max-width:1100px;padding:16px;color:#1b2430}
+h1{margin:0 0 4px}h2{margin:28px 0 8px;font-size:18px}p{margin:4px 0}
+select,button,input{font:inherit;padding:4px 8px;margin:2px}button{cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e2e6ea;padding:4px 6px;text-align:left}
+.bar{position:relative;height:22px;background:#f2f4f6;min-width:560px}.bar i{position:absolute;top:0;bottom:0}
+.phone{background:#2463c9}.chat{background:#4aa96c}.email{background:#b58a2b}.lunch{background:#c7ced6}.break{background:#8a94a0}
+.key i{display:inline-block;width:12px;height:12px;margin:0 4px 0 12px}
+.ok{color:#17753b;font-weight:600}.no{color:#b3261e;font-weight:600}
+pre{background:#f2f4f6;padding:8px;white-space:pre-wrap}.scroll{overflow-x:auto}
+</style></head><body>
+<h1>Support shift coverage desk</h1>
+<p>Assigned start and end times, breaks, daily phone time and rotating holiday coverage for a support team that answers members and providers by phone, chat and email. The team and numbers are invented.</p>
+
+<h2>1. Today's assigned schedule</h2>
+<p>Day <select id="day"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select>
+Weekly phone minimum <select id="min"><option>20</option><option selected>25</option><option>28</option><option>30</option></select> hours</p>
+<p class="key"><i class="phone"></i>Phone<i class="chat"></i>Chat<i class="email"></i>Email and tickets<i class="lunch"></i>Lunch<i class="break"></i>Break (07:00 to 20:00)</p>
+<p id="status"></p><div class="scroll"><table id="sched"></table></div>
+
+<h2>2. A coordinator asks for a different start time</h2>
+<p><select id="who"></select> wants to start at <select id="start"><option value="7">07:00</option><option value="8" selected>08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option></select>
+<button id="ask">Check the request</button></p><p id="askOut"></p>
+
+<h2>3. Short-notice change: urgent phone support</h2>
+<p>Add <select id="extra"><option>1</option><option selected>2</option><option>3</option><option>5</option></select> more people on phones from
+<select id="from"></select> to <select id="to"></select> <button id="surge">Plan the cover</button></p><div id="surgeOut"></div>
+
+<h2>4. Rotating holiday coverage, 2027</h2>
+<p>Three people per holiday. <select id="hname"></select> is on approved leave for <select id="hdate"></select> <button id="leave">Mark leave and re-rotate</button> <button id="reset">Reset</button></p>
+<p id="hsum"></p><div class="scroll"><table id="hol"></table></div>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=(u,b)=>fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>r.json());
+const NAMES=["Ana","Ben","Chidi","Dana","Eli","Farah","Gus","Hana","Ivan","June"];
+for(const s of [$("who"),$("hname")]) s.innerHTML=NAMES.map(n=>`<option>${n}</option>`).join("");
+for(let h=7;h<=20;h++){const t=String(h).padStart(2,"0")+":00"; if(h<20)$("from").add(new Option(t,h)); if(h>7)$("to").add(new Option(t,h));}
+$("who").value="Gus";$("from").value=14; $("to").value=16;
+const bar=bs=>`<div class="bar">`+bs.map(b=>`<i class="${b.kind}" title="${b.kind} ${b.from}-${b.to}" style="left:${(b.start-28)/52*100}%;width:${(b.end-b.start)/52*100}%"></i>`).join("")+`</div>`;
+const times=p=>`${p.blocks[0].from}-${p.blocks.at(-1).to}<br><small>lunch ${p.blocks.filter(b=>b.kind==="lunch").map(b=>b.from)}, breaks ${p.blocks.filter(b=>b.kind==="break").map(b=>b.from).join(" and ")}</small>`;
+async function load(){
+  const d=await (await fetch(`/api/schedule?day=${$("day").value}&min_phone=${$("min").value}`)).json();
+  $("sched").innerHTML=`<tr><th>Name</th><th>Shift</th><th>Day</th><th>Phone today / week</th></tr>`+d.people.map(p=>`<tr><td>${p.name}</td><td>${times(p)}</td><td style="width:60%">${bar(p.blocks)}</td><td>${p.phone_hours} h / ${d.week_phone_hours[p.name]} h</td></tr>`).join("");
+  const g=d.gaps.map(x=>`${x.from}-${x.to} short ${x.short}`).join("; ");
+  $("status").innerHTML=(d.under_minimum.length?`<span class="no">Under the weekly phone minimum: ${d.under_minimum.join(", ")}.</span> `:`<span class="ok">Everyone meets the ${$("min").value}-hour phone minimum.</span> `)+(g?`<span class="no">Phone gaps: ${g}.</span>`:`<span class="ok">Phone demand is covered all day.</span>`);
+  $("askOut").innerHTML=""; $("surgeOut").innerHTML="";
+}
+$("day").onchange=$("min").onchange=load;
+$("ask").onclick=async()=>{const r=await post("/api/start-change",{day:$("day").value,name:$("who").value,new_start:+$("start").value,min_phone:+$("min").value});
+  $("askOut").innerHTML=r.approved?`<span class="ok">Can be approved: no time of day gets worse on phones.</span> The manager confirms it.`:`<span class="no">Not as asked: phones would be shorter at ${r.worse.join(", ")}.</span> Keep the assigned time, or talk to the manager about a swap.`;};
+$("surge").onclick=async()=>{if(+$("to").value<=+$("from").value){$("surgeOut").innerHTML=`<p class="no">End time must be after start time.</p>`;return;}
+  const r=await post("/api/surge",{day:$("day").value,from_hour:+$("from").value,to_hour:+$("to").value,extra:+$("extra").value,min_phone:+$("min").value});
+  $("surgeOut").innerHTML=(r.short_slots.length?`<p class="no">Not enough people on chat or email for the full request at ${r.short_slots.join(", ")}. Escalate to the manager.</p>`:`<p class="ok">Covered with ${r.moved.length} people.</p>`)+`<p>Draft notice (review before sending):</p><pre>${esc(r.note||"No one is free to move.")}</pre>`;};
+let away={};
+async function holidays(){
+  const r=await post("/api/holidays",{away});
+  if(!$("hdate").length) for(const x of r.rows) $("hdate").add(new Option(`${x.holiday} (${x.date})`,x.date));
+  $("hol").innerHTML=`<tr><th>Date</th><th>Holiday</th><th>Working</th><th>On leave</th><th>Notes</th></tr>`+r.rows.map(x=>`<tr><td>${x.date}</td><td>${x.holiday}</td><td>${x.on.join(", ")}</td><td>${x.away.join(", ")}</td><td class="no">${x.back_to_back.length?"Back to back: "+x.back_to_back.join(", "):""}${x.short?" Short "+x.short:""}</td></tr>`).join("");
+  $("hsum").textContent="Holidays worked: "+Object.entries(r.count).map(([n,c])=>`${n} ${c}`).join(", ");
+}
+$("leave").onclick=()=>{const d=$("hdate").value;away[d]=[...new Set([...(away[d]||[]),$("hname").value])];holidays();};
+$("reset").onclick=()=>{away={};holidays();};
+load();holidays();
+</script></body></html>
