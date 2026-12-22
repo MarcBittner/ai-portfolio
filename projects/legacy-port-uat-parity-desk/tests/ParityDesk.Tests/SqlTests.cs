@@ -24,7 +24,13 @@ public sealed class SqlServerDb : IAsyncLifetime
         _master = Environment.GetEnvironmentVariable("PARITY_SQL") ?? "";
         if (_master == "") return;
         _name = "ParityDesk_" + Guid.NewGuid().ToString("N")[..8];
-        await Run(_master, $"CREATE DATABASE {_name}");
+        // SQL Server refuses CREATE DATABASE while the Agent service is still starting.
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(120));
+        while (true)
+        {
+            try { await Run(_master, $"CREATE DATABASE {_name}"); break; }
+            catch (SqlException) when (!deadline.IsCancellationRequested) { await Task.Delay(500); }
+        }
         Connection = new SqlConnectionStringBuilder(_master) { InitialCatalog = _name }.ConnectionString;
         foreach (var script in SqlScripts.All)
             foreach (var batch in Regex.Split(script.Text, @"^GO\s*$", RegexOptions.Multiline))
