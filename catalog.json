@@ -5748,5 +5748,10 @@
     "name": "assistant-release-studio",
     "tag": "A product-design prototype for an AI platform: the screens a commerce team uses to configure, test, trust and ship a shopping assistant across web and chat.",
     "url": "https://assistant-release-studio-demo.tanglement.dev"
+  },
+  {
+    "name": "income-document-multimodal-lab",
+    "tag": "PyTorch transformers read pay statements from text, layout and pixels. The model with the best clean score fails on a photocopy, and the release gate blocks it.",
+    "url": "https://income-doc-lab-demo.tanglement.dev"
   }
 ]

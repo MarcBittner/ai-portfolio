@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Income document model lab</title><link rel="icon" href="data:,">
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1040px;padding:16px;color:#1b2430;background:#f6f7f9}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.1rem;margin:0 0 8px}
+section{background:#fff;border:1px solid #dfe3e8;border-radius:8px;padding:16px;margin:14px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+select,button{font:inherit;padding:6px 10px;max-width:100%}button{background:#14508c;color:#fff;border:0;border-radius:6px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #e6e9ed;padding:5px 8px;text-align:left}
+.scroll{overflow-x:auto}.page{position:relative;width:480px;max-width:100%;border:1px solid #c9ced6}.page img{width:100%;display:block}
+.hit{position:absolute;border:2px solid #14508c}.hit.bad{border-color:#c0262d}
+.good{color:#146c2e}.bad{color:#c0262d;font-weight:600}.note{color:#5a6472;font-size:13px}
+.fields{flex:1;min-width:300px}
+</style></head><body>
+<h1>Which document model is safe to ship for income verification?</h1>
+<p>A lender reads pay statements to verify a borrower's income. These are small PyTorch transformers that see each word's text, its position on the page and the pixels around it. The one with the best score on clean pages is not the one to ship. All pages are made up.</p>
+<section>
+<h2>1. Read a pay statement</h2>
+<p><select id="sample" aria-label="Statement"></select> <select id="model" aria-label="Model"></select></p>
+<p><label><input type="checkbox" id="lost"> Shading lost, as on a photocopy</label> &nbsp; <label><input type="checkbox" id="noise"> Grainy scan</label> &nbsp; <button id="read">Read statement</button></p>
+<p class="note">Try it: read Statement 1, then tick "Shading lost" and read it again.</p>
+<div class="row"><div class="page" id="page"></div><div class="fields scroll" id="fields"></div></div>
+</section>
+<section>
+<h2>2. Compare the approaches</h2>
+<p class="note">Share of fields read wrong (lower is better), with the share read right in brackets. 200 test pages per column, never used in training.</p>
+<div class="scroll" id="table"></div>
+</section>
+<section>
+<h2>3. Try to ship one</h2>
+<p>Candidate <select id="cand"></select> to replace <select id="prod"></select> <button id="ship">Run the release gate</button></p>
+<div id="gate"></div>
+</section>
+<section>
+<h2>4. Check it on fresh pages</h2>
+<p><button id="rerun">Score the selected model on 40 new pages</button> <span class="note">Runs now, on this server, with the model chosen in step 1.</span></p>
+<div id="fresh"></div>
+</section>
+<p class="note" id="prov"></p>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct=v=>(v*100).toFixed(1)+"%";
+const SL={seen_layouts:"Layouts seen in training",unseen_layout:"New layout",shading_lost:"Shading lost",noisy_scan:"Grainy scan"};
+const PART={text:"text",layout:"position",image:"image"};
+let card, seed=0;
+async function api(path,body){const r=await fetch(path,body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:undefined);if(!r.ok)throw new Error(r.status);return r.json()}
+async function busy(button,target,work){button.disabled=true;try{await work()}catch(e){$(target).textContent="That request failed ("+e.message+"). Try again."}finally{button.disabled=false}}
+function options(el,obj,pick){el.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===pick?" selected":""}>${esc(v)}</option>`).join("")}
+async function read(){await busy($("read"),"fields",async()=>{
+  const d=await api("/api/read",{sample:$("sample").value,model:$("model").value,shading:!$("lost").checked,noise:$("noise").checked});
+  const [w,h]=d.size;
+  $("page").innerHTML=`<img alt="Synthetic pay statement" src="${d.image}">`+d.fields.filter(f=>f.box).map(f=>`<div class="hit${f.correct?"":" bad"}" title="${esc(f.name)}" style="left:${(f.box[0]-3)/w*100}%;top:${(f.box[1]-2)/h*100}%;width:${(f.box[2]+4)/w*100}%;height:${(f.box[3]+2)/h*100}%"></div>`).join("");
+  const wrong=d.fields.filter(f=>!f.correct).length, held=d.fields.filter(f=>f.to_person).length;
+  $("fields").innerHTML=`<p id="summary" class="${wrong?"bad":"good"}">${7-wrong} of 7 read correctly. ${held} sent to a person.</p><table><tr><th>Field</th><th>Read as</th><th>Changes without</th><th>Outcome</th></tr>`+d.fields.map(f=>`<tr><td>${esc(f.name)}</td><td class="${f.correct?"":"bad"}">${esc(f.value??"blank")}${f.correct?"":" (wrong)"}</td><td>${f.relies_on.map(p=>PART[p]).join(", ")||"&ndash;"}</td><td>${f.to_person?"To a person: "+esc(f.to_person):"Accepted"}</td></tr>`).join("")+"</table><p class='note'>\"Changes without\" lists the inputs that, if removed, change which word the model picks.</p>";
+})}
+(async()=>{
+  const m=await api("/api/meta");card=m.card;
+  const titles=Object.fromEntries(Object.entries(card.results).map(([k,v])=>[k,v.title]));
+  options($("sample"),m.samples,"a");options($("model"),titles,"multimodal");options($("cand"),titles,"multimodal");options($("prod"),titles,"text_layout");
+  $("table").innerHTML="<table><tr><th>Approach</th>"+m.slices.map(s=>`<th>${SL[s]}</th>`).join("")+"<th>Parameters</th></tr>"+Object.values(card.results).map(r=>`<tr><td>${esc(r.title)}</td>`+m.slices.map(s=>{const x=r.slices[s];return `<td class="${x.read_wrong>.02?"bad":""}">${pct(x.read_wrong)} <span class="note">(${pct(x.read_right)})</span></td>`}).join("")+`<td>${r.parameters.toLocaleString()}</td></tr>`).join("")+"</table>";
+  $("prov").textContent=`Trained with PyTorch ${card.torch}, seed ${card.seed}, ${card.labelled_pages} labelled pages (pretraining adds ${card.unlabelled_pages} unlabelled). Data hash ${card.data_sha256}.`;
+  await read();
+})();
+$("read").onclick=read;
+$("ship").onclick=()=>busy($("ship"),"gate",async()=>{const g=await api("/api/gate",{candidate:$("cand").value,production:$("prod").value});$("gate").innerHTML=g.ship?'<p class="good">Ships: no slice gets worse.</p>':'<p class="bad">Blocked.</p><ul>'+g.reasons.map(r=>`<li>${esc(r)}</li>`).join("")+"</ul>"});
+$("rerun").onclick=()=>busy($("rerun"),"fresh",async()=>{$("fresh").textContent="Scoring…";const r=await api("/api/rerun",{model:$("model").value,seed:++seed});$("fresh").innerHTML=`<p>${esc(card.results[$("model").value].title)}, batch ${seed}: clean pages ${pct(r.clean.read_wrong)} wrong; shading lost ${pct(r.shading_lost.read_wrong)} wrong.</p>`});
+</script></body></html>

@@ -1,0 +1,443 @@
+{
+ "seed": 7,
+ "labelled_pages": 96,
+ "unlabelled_pages": 1500,
+ "steps": 700,
+ "pretrain_steps": 700,
+ "data_sha256": "7e03961b35f40dfd",
+ "torch": "2.16.0",
+ "results": {
+  "rules": {
+   "title": "Hand-written rules (no model)",
+   "threshold": 0.5,
+   "parameters": 0,
+   "train_seconds": 0,
+   "slices": {
+    "seen_layouts": {
+     "fields": 1400,
+     "read_right": 0.7143,
+     "read_wrong": 0.2857,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.5,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.5,
+      "deductions": 0.5,
+      "net_pay": 0.5,
+      "ytd_gross": 0.5
+     }
+    },
+    "unseen_layout": {
+     "fields": 1400,
+     "read_right": 0.74,
+     "read_wrong": 0.26,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.545,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.545,
+      "deductions": 0.545,
+      "net_pay": 0.545,
+      "ytd_gross": 0.545
+     }
+    },
+    "shading_lost": {
+     "fields": 1400,
+     "read_right": 0.7143,
+     "read_wrong": 0.2857,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.5,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.5,
+      "deductions": 0.5,
+      "net_pay": 0.5,
+      "ytd_gross": 0.5
+     }
+    },
+    "noisy_scan": {
+     "fields": 1400,
+     "read_right": 0.7143,
+     "read_wrong": 0.2857,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.5,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.5,
+      "deductions": 0.5,
+      "net_pay": 0.5,
+      "ytd_gross": 0.5
+     }
+    }
+   }
+  },
+  "text": {
+   "title": "Text only",
+   "threshold": 0.3,
+   "parameters": 126696,
+   "train_seconds": 36,
+   "slices": {
+    "seen_layouts": {
+     "fields": 1400,
+     "read_right": 0.9807,
+     "read_wrong": 0.0093,
+     "left_for_person": 0.01,
+     "documents_untouched": 0.9,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.985,
+      "deductions": 0.94,
+      "net_pay": 0.96,
+      "ytd_gross": 0.98
+     }
+    },
+    "unseen_layout": {
+     "fields": 1400,
+     "read_right": 0.9836,
+     "read_wrong": 0.005,
+     "left_for_person": 0.0114,
+     "documents_untouched": 0.905,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.99,
+      "deductions": 0.955,
+      "net_pay": 0.97,
+      "ytd_gross": 0.97
+     }
+    },
+    "shading_lost": {
+     "fields": 1400,
+     "read_right": 0.9807,
+     "read_wrong": 0.0093,
+     "left_for_person": 0.01,
+     "documents_untouched": 0.9,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.985,
+      "deductions": 0.94,
+      "net_pay": 0.96,
+      "ytd_gross": 0.98
+     }
+    },
+    "noisy_scan": {
+     "fields": 1400,
+     "read_right": 0.9807,
+     "read_wrong": 0.0093,
+     "left_for_person": 0.01,
+     "documents_untouched": 0.9,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.985,
+      "deductions": 0.94,
+      "net_pay": 0.96,
+      "ytd_gross": 0.98
+     }
+    }
+   }
+  },
+  "text_layout": {
+   "title": "Text + layout",
+   "threshold": 0.0,
+   "parameters": 126696,
+   "train_seconds": 37,
+   "slices": {
+    "seen_layouts": {
+     "fields": 1400,
+     "read_right": 0.9921,
+     "read_wrong": 0.0079,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.97,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.985,
+      "deductions": 0.99,
+      "net_pay": 0.99,
+      "ytd_gross": 0.98
+     }
+    },
+    "unseen_layout": {
+     "fields": 1400,
+     "read_right": 0.9879,
+     "read_wrong": 0.0121,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.935,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.99,
+      "deductions": 0.97,
+      "net_pay": 0.975,
+      "ytd_gross": 0.98
+     }
+    },
+    "shading_lost": {
+     "fields": 1400,
+     "read_right": 0.9921,
+     "read_wrong": 0.0079,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.97,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.985,
+      "deductions": 0.99,
+      "net_pay": 0.99,
+      "ytd_gross": 0.98
+     }
+    },
+    "noisy_scan": {
+     "fields": 1400,
+     "read_right": 0.9921,
+     "read_wrong": 0.0079,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.97,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.985,
+      "deductions": 0.99,
+      "net_pay": 0.99,
+      "ytd_gross": 0.98
+     }
+    }
+   }
+  },
+  "multimodal": {
+   "title": "Text + layout + image",
+   "threshold": 0.0,
+   "parameters": 126696,
+   "train_seconds": 46,
+   "slices": {
+    "seen_layouts": {
+     "fields": 1400,
+     "read_right": 1.0,
+     "read_wrong": 0.0,
+     "left_for_person": 0.0,
+     "documents_untouched": 1.0,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 1.0,
+      "deductions": 1.0,
+      "net_pay": 1.0,
+      "ytd_gross": 1.0
+     }
+    },
+    "unseen_layout": {
+     "fields": 1400,
+     "read_right": 0.9986,
+     "read_wrong": 0.0014,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.995,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 1.0,
+      "deductions": 0.995,
+      "net_pay": 0.995,
+      "ytd_gross": 1.0
+     }
+    },
+    "shading_lost": {
+     "fields": 1400,
+     "read_right": 0.6821,
+     "read_wrong": 0.3179,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.015,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.515,
+      "deductions": 0.33,
+      "net_pay": 0.275,
+      "ytd_gross": 0.655
+     }
+    },
+    "noisy_scan": {
+     "fields": 1400,
+     "read_right": 0.96,
+     "read_wrong": 0.04,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.745,
+     "per_field": {
+      "borrower": 0.97,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.99,
+      "deductions": 0.955,
+      "net_pay": 1.0,
+      "ytd_gross": 0.805
+     }
+    }
+   }
+  },
+  "multimodal_adapted": {
+   "title": "Text + layout + image, pretrained then fine-tuned",
+   "threshold": 0.0,
+   "parameters": 126696,
+   "train_seconds": 104,
+   "slices": {
+    "seen_layouts": {
+     "fields": 1400,
+     "read_right": 0.9986,
+     "read_wrong": 0.0014,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.995,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 1.0,
+      "deductions": 0.995,
+      "net_pay": 0.995,
+      "ytd_gross": 1.0
+     }
+    },
+    "unseen_layout": {
+     "fields": 1400,
+     "read_right": 0.995,
+     "read_wrong": 0.005,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.98,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.99,
+      "deductions": 0.985,
+      "net_pay": 0.99,
+      "ytd_gross": 1.0
+     }
+    },
+    "shading_lost": {
+     "fields": 1400,
+     "read_right": 0.8214,
+     "read_wrong": 0.1786,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.165,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.805,
+      "deductions": 0.795,
+      "net_pay": 0.3,
+      "ytd_gross": 0.85
+     }
+    },
+    "noisy_scan": {
+     "fields": 1400,
+     "read_right": 0.9864,
+     "read_wrong": 0.0136,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.91,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.99,
+      "deductions": 0.945,
+      "net_pay": 0.98,
+      "ytd_gross": 0.99
+     }
+    }
+   }
+  },
+  "multimodal_robust": {
+   "title": "Text + layout + image, trained on damaged scans too",
+   "threshold": 0.0,
+   "parameters": 126696,
+   "train_seconds": 65,
+   "slices": {
+    "seen_layouts": {
+     "fields": 1400,
+     "read_right": 0.9986,
+     "read_wrong": 0.0014,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.99,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.995,
+      "deductions": 0.995,
+      "net_pay": 1.0,
+      "ytd_gross": 1.0
+     }
+    },
+    "unseen_layout": {
+     "fields": 1400,
+     "read_right": 0.9979,
+     "read_wrong": 0.0021,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.985,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 1.0,
+      "deductions": 0.99,
+      "net_pay": 0.995,
+      "ytd_gross": 1.0
+     }
+    },
+    "shading_lost": {
+     "fields": 1400,
+     "read_right": 0.9943,
+     "read_wrong": 0.0057,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.98,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 0.99,
+      "deductions": 0.985,
+      "net_pay": 0.995,
+      "ytd_gross": 0.99
+     }
+    },
+    "noisy_scan": {
+     "fields": 1400,
+     "read_right": 0.9993,
+     "read_wrong": 0.0007,
+     "left_for_person": 0.0,
+     "documents_untouched": 0.995,
+     "per_field": {
+      "borrower": 1.0,
+      "employer": 1.0,
+      "pay_date": 1.0,
+      "gross_pay": 1.0,
+      "deductions": 0.995,
+      "net_pay": 1.0,
+      "ytd_gross": 1.0
+     }
+    }
+   }
+  }
+ }
+}
