@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS cutover gate: SLOs and error budgets</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f9;color:#17202b}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:8px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.muted{color:#5b6777;font-size:13px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px;margin:12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 7px;border-bottom:1px solid #e6ebf1;white-space:nowrap}
+tr.pick{cursor:pointer}tr.pick:hover{background:#f0f5ff}tr.on{background:#e3edff}
+button{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8}button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.banner{border-radius:8px;padding:12px;font-weight:600}
+.PROCEED{background:#e3f6e8;color:#11602b}.HOLD{background:#fff3d6;color:#7a5200}.ROLL_BACK{background:#fde5e3;color:#96190f}
+pre{overflow-x:auto;background:#0f1724;color:#e6edf6;padding:12px;border-radius:6px;font-size:12px;max-height:360px}
+pre.doc{white-space:pre-wrap;background:#f7f9fc;color:#17202b;border:1px solid #dde3ea}
+.span{display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr) 70px;gap:8px;font-size:12px;align-items:center;margin:2px 0}
+.span b{font-weight:400;overflow-wrap:anywhere}.track{position:relative;height:10px;background:#eef1f5}
+.track i{position:absolute;top:0;height:10px;background:#3b82f6;min-width:2px}
+.onprem i{background:#d97706}.err i{background:#dc2626}
+svg{width:100%;height:90px;background:#f7f9fc;border-radius:6px}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1>Moving a healthcare platform to AWS: shift traffic only while the error budget holds</h1>
+<p>Each service moves from on-premises to AWS in steps of 5, 25, 50 and 100 percent. After every step this gate
+compares the two sides against the service level objectives and says <b>proceed</b>, <b>hold</b> or <b>roll back</b>.</p>
+<p class="muted">All services and traffic are invented.</p>
+
+<section>
+<div class="row" style="justify-content:space-between"><h2>Migration board</h2><button class="alt" id="reset">Reset board</button></div>
+<div class="scroll"><table><thead><tr><th>Service</th><th>Availability SLO</th><th>Latency SLO</th><th>Uptime budget left</th><th>Traffic on AWS</th><th>Last gate</th></tr></thead><tbody id="board"></tbody></table></div>
+</section>
+
+<section>
+<h2 id="name"></h2>
+<p class="muted" id="used"></p>
+<div class="row">
+<button id="shift"></button>
+<button id="back" class="alt" hidden>Roll back to on-premises</button>
+<button id="fix" class="alt" hidden></button>
+</div>
+<p class="muted" id="note"></p>
+</section>
+
+<div id="result" hidden>
+<section>
+<div class="banner" id="banner" role="status"></div>
+<h2 style="margin-top:12px">Last hour, side by side</h2>
+<div class="scroll"><table><thead><tr><th>Side</th><th>Requests</th><th>Availability</th><th>Fast enough</th><th>p95 latency</th></tr></thead><tbody id="sides"></tbody></table></div>
+<h2 style="margin-top:12px">Error budget burn rate, AWS side</h2>
+<div class="scroll"><table><thead><tr><th>Indicator</th><th>1 hour</th><th>5 minutes</th><th>Page alert</th></tr></thead><tbody id="burns"></tbody></table></div>
+<p class="muted">1.0 spends the budget exactly in 30 days. A page fires when both windows reach 14.4.</p>
+<p class="muted">Bad requests per minute on AWS (red: errors, amber: too slow)</p>
+<svg id="chart" viewBox="0 0 600 90" preserveAspectRatio="none" role="img" aria-label="Bad requests per minute"></svg>
+</section>
+<section>
+<h2>Distributed trace of one AWS request</h2>
+<p class="muted">Blue spans run in AWS. Amber spans cross the link to on-premises. Red failed.</p>
+<div id="trace"></div>
+</section>
+<section>
+<div class="row"><button class="alt" data-tab="rules">Prometheus alert rules</button><button class="alt" data-tab="tf">Terraform change</button><button class="alt" data-tab="pm" id="pmbtn">Post-incident review draft</button></div>
+<pre id="out" hidden></pre>
+</section>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id), STEPS=[5,25,50,100];
+let services=[], state={}, current;
+const pct=(v,d=2)=>v==null?"-":(v*100).toFixed(d)+"%";
+const LABEL={PROCEED:"Proceed",HOLD:"Hold",ROLL_BACK:"Roll back"};
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function row(cells){const tr=el("tr");cells.forEach(c=>tr.append(el("td",c)));return tr}
+const next=s=>s.done?STEPS[STEPS.indexOf(s.weight)+1]:(s.tried||STEPS[0]);
+const fresh=()=>({weight:0,done:false,tried:null,fixed:false,result:null});
+
+function board(){
+  $("board").replaceChildren(...services.map(s=>{
+    const st=state[s.key];
+    const tr=row([s.name,pct(s.availability_slo,1),`${pct(s.latency_slo,0)} under ${s.latency_ms} ms`,
+      pct(st.result?st.result.budget_left:s.budget_left,0),st.weight+"%",st.result?LABEL[st.result.decision]:"Not started"]);
+    tr.className="pick"+(s.key===current?" on":"");
+    tr.tabIndex=0;
+    tr.onclick=()=>pick(s.key);
+    tr.onkeydown=e=>{if(e.key==="Enter")pick(s.key)};
+    return tr}));
+}
+
+function pick(key){current=key;render()}
+
+function render(){
+  board();
+  const s=services.find(x=>x.key===current), st=state[current], r=st.result, n=next(st);
+  $("name").textContent=s.name;
+  $("used").textContent="Used by: "+s.used_by+".";
+  $("shift").textContent=n?`Shift ${n}% to AWS and check 1 hour`:"Fully on AWS";
+  $("shift").disabled=!n;
+  $("back").hidden=!(r&&r.decision==="ROLL_BACK"&&st.tried);
+  $("fix").hidden=!(r&&r.decision==="ROLL_BACK"&&!st.fixed&&s.fix_label);
+  $("fix").textContent="Apply fix: "+s.fix_label;
+  $("note").textContent=st.note||"";
+  $("result").hidden=!r;
+  if(!r)return;
+  $("banner").className="banner "+r.decision;
+  $("banner").textContent=`${LABEL[r.decision].toUpperCase()} at ${r.weight}%. ${r.reason}`;
+  $("sides").replaceChildren(...Object.entries(r.sides).map(([k,v])=>row([k==="aws"?"AWS":"On-premises",
+    v.requests.toLocaleString(),pct(v.availability),pct(v.fast_share),v.requests?v.p95_ms+" ms":"-"])));
+  $("burns").replaceChildren(...r.checks.map(c=>row([c.sli==="availability"?"Availability":"Latency",
+    c.burn_1h.toFixed(1)+"x",c.burn_5m.toFixed(1)+"x",c.paged_at_minute?`Fired at minute ${c.paged_at_minute}`:"Quiet"])));
+  chart(r);
+  const end=r.trace[0].ms;
+  $("trace").replaceChildren(...r.trace.map(sp=>{
+    const d=el("div",null,"span"+(sp.where!=="AWS"?" onprem":"")+(sp.error?" err":""));
+    const track=el("div",null,"track"), bar=el("i");
+    bar.style.left=(100*sp.start_ms/end)+"%";bar.style.width=(100*sp.ms/end)+"%";track.append(bar);
+    d.append(el("b",sp.where==="AWS"?sp.name:`${sp.name} (on-premises)`),track,el("span",sp.ms+" ms"));
+    return d}));
+  $("pmbtn").hidden=r.decision!=="ROLL_BACK";
+  $("out").hidden=true;
+}
+
+function chart(r){
+  const max=Math.max(1,...r.errors_per_minute.map((e,i)=>e+r.slow_per_minute[i]));
+  const ns="http://www.w3.org/2000/svg";
+  $("chart").replaceChildren(...r.errors_per_minute.flatMap((e,i)=>{
+    let y=90;
+    return [[e,"#dc2626"],[r.slow_per_minute[i],"#d97706"]].map(([v,c])=>{
+      const b=document.createElementNS(ns,"rect"),h=86*v/max;y-=h;
+      b.setAttribute("x",i*10+1);b.setAttribute("y",y);b.setAttribute("width",8);b.setAttribute("height",h);b.setAttribute("fill",c);return b})}));
+}
+
+async function post(url,body){
+  const res=await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  if(!res.ok)throw new Error("Request failed: "+res.status);
+  return url.endsWith("canary")?res.json():res.text();
+}
+const fail=e=>{$("note").textContent=e.message};
+
+$("shift").onclick=async()=>{
+  const key=current, st=state[key], weight=next(st);
+  try{
+    const r=await post("/api/canary",{service:key,weight,fixed:st.fixed});
+    Object.assign(st,{result:r,weight,tried:null,done:r.decision!=="ROLL_BACK",note:""});
+    if(r.decision==="HOLD")st.note="Held: not enough evidence. The next step widens the share to collect more requests.";
+    if(r.decision==="ROLL_BACK")st.tried=weight;
+    render();
+  }catch(e){fail(e)}
+};
+$("back").onclick=()=>{const st=state[current];Object.assign(st,{weight:0,done:false,tried:null,note:"Rolled back: aws_weight is 0 and on-premises serves all traffic."});render()};
+$("fix").onclick=()=>{const st=state[current];Object.assign(st,{weight:0,done:false,tried:null,fixed:true,note:"Fix applied. Run the steps again from 5% to prove it."});render()};
+$("reset").onclick=()=>{services.forEach(s=>state[s.key]=fresh());render()};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=async()=>{
+  const st=state[current], r=st.result, tab=b.dataset.tab;
+  try{
+    const text=tab==="rules"?r.rules:tab==="tf"?r.terraform:await post("/api/postmortem",{service:current,weight:r.weight,fixed:r.fixed});
+    $("out").textContent=text;$("out").className=tab==="pm"?"doc":"";$("out").hidden=false;
+  }catch(e){fail(e)}
+});
+fetch("/api/services").then(r=>r.json()).then(list=>{services=list;list.forEach(s=>state[s.key]=fresh());current=list[0].key;render()}).catch(fail);
+</script>
+</html>

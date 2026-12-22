@@ -1,0 +1,169 @@
+groups:
+  - name: evidence-search-slo
+    rules:
+      - alert: EvidenceSearchAvailabilityBurnPage
+        expr: |
+          (sum(rate(http_requests_total{service="evidence-search",side="aws",code=~"5.."}[1h])) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[1h])) > 14.4 * 0.001)
+          and
+          (sum(rate(http_requests_total{service="evidence-search",side="aws",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[5m])) > 14.4 * 0.001)
+        labels:
+          severity: page
+          service: evidence-search
+        annotations:
+          summary: "Clinical evidence search: availability error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: EvidenceSearchAvailabilityBurnTicket
+        expr: |
+          (sum(rate(http_requests_total{service="evidence-search",side="aws",code=~"5.."}[6h])) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[6h])) > 6.0 * 0.001)
+          and
+          (sum(rate(http_requests_total{service="evidence-search",side="aws",code=~"5.."}[30m])) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[30m])) > 6.0 * 0.001)
+        labels:
+          severity: ticket
+          service: evidence-search
+        annotations:
+          summary: "Clinical evidence search: availability error budget burning 6.0x in AWS. Set aws_weight back to 0."
+      - alert: EvidenceSearchLatencyBurnPage
+        expr: |
+          ((sum(rate(http_requests_total{service="evidence-search",side="aws"}[1h])) - sum(rate(http_request_duration_seconds_bucket{service="evidence-search",side="aws",le="0.5"}[1h]))) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[1h])) > 14.4 * 0.010)
+          and
+          ((sum(rate(http_requests_total{service="evidence-search",side="aws"}[5m])) - sum(rate(http_request_duration_seconds_bucket{service="evidence-search",side="aws",le="0.5"}[5m]))) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[5m])) > 14.4 * 0.010)
+        labels:
+          severity: page
+          service: evidence-search
+        annotations:
+          summary: "Clinical evidence search: latency error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: EvidenceSearchLatencyBurnTicket
+        expr: |
+          ((sum(rate(http_requests_total{service="evidence-search",side="aws"}[6h])) - sum(rate(http_request_duration_seconds_bucket{service="evidence-search",side="aws",le="0.5"}[6h]))) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[6h])) > 6.0 * 0.010)
+          and
+          ((sum(rate(http_requests_total{service="evidence-search",side="aws"}[30m])) - sum(rate(http_request_duration_seconds_bucket{service="evidence-search",side="aws",le="0.5"}[30m]))) / sum(rate(http_requests_total{service="evidence-search",side="aws"}[30m])) > 6.0 * 0.010)
+        labels:
+          severity: ticket
+          service: evidence-search
+        annotations:
+          summary: "Clinical evidence search: latency error budget burning 6.0x in AWS. Set aws_weight back to 0."
+  - name: safety-alert-feed-slo
+    rules:
+      - alert: SafetyAlertFeedAvailabilityBurnPage
+        expr: |
+          (sum(rate(http_requests_total{service="safety-alert-feed",side="aws",code=~"5.."}[1h])) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[1h])) > 14.4 * 0.001)
+          and
+          (sum(rate(http_requests_total{service="safety-alert-feed",side="aws",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[5m])) > 14.4 * 0.001)
+        labels:
+          severity: page
+          service: safety-alert-feed
+        annotations:
+          summary: "Device safety alert feed: availability error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: SafetyAlertFeedAvailabilityBurnTicket
+        expr: |
+          (sum(rate(http_requests_total{service="safety-alert-feed",side="aws",code=~"5.."}[6h])) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[6h])) > 6.0 * 0.001)
+          and
+          (sum(rate(http_requests_total{service="safety-alert-feed",side="aws",code=~"5.."}[30m])) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[30m])) > 6.0 * 0.001)
+        labels:
+          severity: ticket
+          service: safety-alert-feed
+        annotations:
+          summary: "Device safety alert feed: availability error budget burning 6.0x in AWS. Set aws_weight back to 0."
+      - alert: SafetyAlertFeedLatencyBurnPage
+        expr: |
+          ((sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[1h])) - sum(rate(http_request_duration_seconds_bucket{service="safety-alert-feed",side="aws",le="0.8"}[1h]))) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[1h])) > 14.4 * 0.010)
+          and
+          ((sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[5m])) - sum(rate(http_request_duration_seconds_bucket{service="safety-alert-feed",side="aws",le="0.8"}[5m]))) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[5m])) > 14.4 * 0.010)
+        labels:
+          severity: page
+          service: safety-alert-feed
+        annotations:
+          summary: "Device safety alert feed: latency error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: SafetyAlertFeedLatencyBurnTicket
+        expr: |
+          ((sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[6h])) - sum(rate(http_request_duration_seconds_bucket{service="safety-alert-feed",side="aws",le="0.8"}[6h]))) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[6h])) > 6.0 * 0.010)
+          and
+          ((sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[30m])) - sum(rate(http_request_duration_seconds_bucket{service="safety-alert-feed",side="aws",le="0.8"}[30m]))) / sum(rate(http_requests_total{service="safety-alert-feed",side="aws"}[30m])) > 6.0 * 0.010)
+        labels:
+          severity: ticket
+          service: safety-alert-feed
+        annotations:
+          summary: "Device safety alert feed: latency error budget burning 6.0x in AWS. Set aws_weight back to 0."
+  - name: price-benchmark-api-slo
+    rules:
+      - alert: PriceBenchmarkApiAvailabilityBurnPage
+        expr: |
+          (sum(rate(http_requests_total{service="price-benchmark-api",side="aws",code=~"5.."}[1h])) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[1h])) > 14.4 * 0.001)
+          and
+          (sum(rate(http_requests_total{service="price-benchmark-api",side="aws",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[5m])) > 14.4 * 0.001)
+        labels:
+          severity: page
+          service: price-benchmark-api
+        annotations:
+          summary: "Supply price benchmark API: availability error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: PriceBenchmarkApiAvailabilityBurnTicket
+        expr: |
+          (sum(rate(http_requests_total{service="price-benchmark-api",side="aws",code=~"5.."}[6h])) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[6h])) > 6.0 * 0.001)
+          and
+          (sum(rate(http_requests_total{service="price-benchmark-api",side="aws",code=~"5.."}[30m])) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[30m])) > 6.0 * 0.001)
+        labels:
+          severity: ticket
+          service: price-benchmark-api
+        annotations:
+          summary: "Supply price benchmark API: availability error budget burning 6.0x in AWS. Set aws_weight back to 0."
+      - alert: PriceBenchmarkApiLatencyBurnPage
+        expr: |
+          ((sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[1h])) - sum(rate(http_request_duration_seconds_bucket{service="price-benchmark-api",side="aws",le="0.6"}[1h]))) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[1h])) > 14.4 * 0.010)
+          and
+          ((sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[5m])) - sum(rate(http_request_duration_seconds_bucket{service="price-benchmark-api",side="aws",le="0.6"}[5m]))) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[5m])) > 14.4 * 0.010)
+        labels:
+          severity: page
+          service: price-benchmark-api
+        annotations:
+          summary: "Supply price benchmark API: latency error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: PriceBenchmarkApiLatencyBurnTicket
+        expr: |
+          ((sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[6h])) - sum(rate(http_request_duration_seconds_bucket{service="price-benchmark-api",side="aws",le="0.6"}[6h]))) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[6h])) > 6.0 * 0.010)
+          and
+          ((sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[30m])) - sum(rate(http_request_duration_seconds_bucket{service="price-benchmark-api",side="aws",le="0.6"}[30m]))) / sum(rate(http_requests_total{service="price-benchmark-api",side="aws"}[30m])) > 6.0 * 0.010)
+        labels:
+          severity: ticket
+          service: price-benchmark-api
+        annotations:
+          summary: "Supply price benchmark API: latency error budget burning 6.0x in AWS. Set aws_weight back to 0."
+  - name: report-export-slo
+    rules:
+      - alert: ReportExportAvailabilityBurnPage
+        expr: |
+          (sum(rate(http_requests_total{service="report-export",side="aws",code=~"5.."}[1h])) / sum(rate(http_requests_total{service="report-export",side="aws"}[1h])) > 14.4 * 0.005)
+          and
+          (sum(rate(http_requests_total{service="report-export",side="aws",code=~"5.."}[5m])) / sum(rate(http_requests_total{service="report-export",side="aws"}[5m])) > 14.4 * 0.005)
+        labels:
+          severity: page
+          service: report-export
+        annotations:
+          summary: "Member report export: availability error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: ReportExportAvailabilityBurnTicket
+        expr: |
+          (sum(rate(http_requests_total{service="report-export",side="aws",code=~"5.."}[6h])) / sum(rate(http_requests_total{service="report-export",side="aws"}[6h])) > 6.0 * 0.005)
+          and
+          (sum(rate(http_requests_total{service="report-export",side="aws",code=~"5.."}[30m])) / sum(rate(http_requests_total{service="report-export",side="aws"}[30m])) > 6.0 * 0.005)
+        labels:
+          severity: ticket
+          service: report-export
+        annotations:
+          summary: "Member report export: availability error budget burning 6.0x in AWS. Set aws_weight back to 0."
+      - alert: ReportExportLatencyBurnPage
+        expr: |
+          ((sum(rate(http_requests_total{service="report-export",side="aws"}[1h])) - sum(rate(http_request_duration_seconds_bucket{service="report-export",side="aws",le="3"}[1h]))) / sum(rate(http_requests_total{service="report-export",side="aws"}[1h])) > 14.4 * 0.050)
+          and
+          ((sum(rate(http_requests_total{service="report-export",side="aws"}[5m])) - sum(rate(http_request_duration_seconds_bucket{service="report-export",side="aws",le="3"}[5m]))) / sum(rate(http_requests_total{service="report-export",side="aws"}[5m])) > 14.4 * 0.050)
+        labels:
+          severity: page
+          service: report-export
+        annotations:
+          summary: "Member report export: latency error budget burning 14.4x in AWS. Set aws_weight back to 0."
+      - alert: ReportExportLatencyBurnTicket
+        expr: |
+          ((sum(rate(http_requests_total{service="report-export",side="aws"}[6h])) - sum(rate(http_request_duration_seconds_bucket{service="report-export",side="aws",le="3"}[6h]))) / sum(rate(http_requests_total{service="report-export",side="aws"}[6h])) > 6.0 * 0.050)
+          and
+          ((sum(rate(http_requests_total{service="report-export",side="aws"}[30m])) - sum(rate(http_request_duration_seconds_bucket{service="report-export",side="aws",le="3"}[30m]))) / sum(rate(http_requests_total{service="report-export",side="aws"}[30m])) > 6.0 * 0.050)
+        labels:
+          severity: ticket
+          service: report-export
+        annotations:
+          summary: "Member report export: latency error budget burning 6.0x in AWS. Set aws_weight back to 0."
