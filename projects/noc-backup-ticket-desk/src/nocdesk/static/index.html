@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOC backup ticket desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#14233b;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:#c3cde0}
+main{padding:12px 16px;max-width:1280px;margin:auto}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:6px 14px}.stat b{display:block;font-size:20px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}h3{font-size:13px;margin:14px 0 4px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #e8ebf0;vertical-align:top}
+tr.sel{background:#eaf1ff}
+.pill{border-radius:10px;padding:1px 8px;font-weight:600;font-size:12px;white-space:nowrap}
+.P1{background:#fde2e1;color:#9b1c17}.P2{background:#fdefd3;color:#7a4d00}.P3{background:#e4ecf7;color:#2c4a75}
+button{font:inherit;border:1px solid #9aa6bb;background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button.link{border:0;background:none;color:#1d4ed8;padding:0;text-align:left}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+textarea,input[type=text]{width:100%;max-width:100%;font:inherit;padding:6px;border:1px solid #b8c1d1;border-radius:6px}
+label{display:block;margin:4px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;border-radius:6px;padding:8px;margin:4px 0;font:13px/1.45 ui-monospace,monospace}
+ul{margin:4px 0;padding-left:18px}
+#msg{min-height:20px;color:#9b1c17;font-weight:600;margin:8px 0 0}
+.muted{color:#5c6678}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>NOC backup ticket desk</h1>
+  <p>Last night's backup jobs for four customers: what is past its RPO, what to check, who to tell. Invented data.</p></div>
+  <div class="row" style="margin:0"><button id="handover">Shift handover</button><button id="reset">Reset sample data</button></div>
+</header>
+<main>
+  <div class="stats" id="stats"></div>
+  <div class="cols">
+    <section><h2>Ticket queue, worst first</h2><div class="scroll"><table>
+      <thead><tr><th>Priority</th><th>Customer and system</th><th>Good copy / RPO</th><th>State</th></tr></thead>
+      <tbody id="queue"></tbody></table></div></section>
+    <section id="detail"></section>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+let board, selected, drafts = {};
+
+async function load() {
+  board = await (await fetch('api/board')).json();
+  selected = selected || board.tickets[0].id;
+  render();
+}
+
+function render() {
+  $('#stats').innerHTML = [['Jobs checked', board.jobs_checked], ['Healthy', board.healthy], ['Open tickets', board.open],
+    ['Open P1', board.p1], ['Past RPO', board.past_rpo]].map(([k, v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join('');
+  $('#queue').innerHTML = board.tickets.map(t => `<tr class="${t.id === selected ? 'sel' : ''}">
+    <td><span class="pill ${t.priority}">${t.priority}</span></td>
+    <td><button class="link" data-id="${t.id}">${esc(t.customer_name)}: ${esc(t.system)}</button><div class="muted">${esc(t.result)}: ${esc(t.message)}</div></td>
+    <td>${t.last_good_hours} h / ${t.rpo_hours} h</td><td>${esc(t.state)}</td></tr>`).join('');
+  detail();
+}
+
+function detail() {
+  const t = board.tickets.find(x => x.id === selected);
+  const d = drafts[t.id] || {note: '', next: ''};
+  const plan = t.change_plan;
+  $('#detail').innerHTML = `<h2>${t.number} <span class="pill ${t.priority}">${t.priority}</span> ${esc(t.customer_name)}: ${esc(t.system)}</h2>
+  ${t.reasons.length ? list(t.reasons) : '<p>Inside its RPO. Warning only.</p>'}
+  <h3>First checks</h3>${t.checks.map((c, i) => `<label><input type="checkbox" class="check" value="${i}" ${t.checked.includes(i) ? 'checked' : ''}> ${esc(c)}</label>`).join('')}
+  <h3>Escalation</h3>${t.escalation.length ? list(t.escalation.map(e => e.to + ': ' + e.why)) : '<p>The shift engineer can finish this one.</p>'}
+  <h3>Ticket note</h3><textarea id="note" rows="2" placeholder="What you did and found" aria-label="What you did and found">${esc(d.note)}</textarea>
+  <input type="text" id="next" placeholder="Next step" aria-label="Next step" value="${esc(d.next)}">
+  <div class="row"><button data-act="note">Add note</button><button data-act="escalate">Escalate</button><button class="go" data-act="resolve">Close ticket</button></div>
+  <p id="msg" role="status"></p>
+  <h3>Customer update (next one due ${t.next_update})</h3><pre>${esc(t.customer_update)}</pre>
+  <button data-act="send_update">${t.update_sent ? 'Update recorded' : 'Record update as sent'}</button>
+  ${plan ? `<h3>Change plan: ${esc(plan.title)}</h3>` + ['implement', 'validate', 'communicate', 'rollback'].map(k => `<div><b>${k[0].toUpperCase() + k.slice(1)}</b>${list(plan[k])}</div>`).join('') : ''}
+  <h3>History</h3>${t.notes.length ? list(t.notes) : '<p class="muted">No notes yet.</p>'}`;
+}
+
+async function act(action) {
+  const t = selected, note = $('#note').value, next = $('#next').value;
+  const checks = [...document.querySelectorAll('.check:checked')].map(c => +c.value);
+  drafts[t] = {note, next};
+  const res = await fetch('api/tickets/' + t, {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({action, note, next_step: next, checks})});
+  const body = await res.json();
+  if (!res.ok) { $('#msg').textContent = body.detail; return; }
+  if (action !== 'send_update') delete drafts[t];
+  await load();
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.id) {
+    selected = b.dataset.id;
+    render();
+    if (innerWidth <= 900) $('#detail').scrollIntoView();
+  } else if (b.dataset.act) {
+    act(b.dataset.act);
+  } else if (b.id === 'reset') {
+    await fetch('api/reset', {method: 'POST'});
+    selected = null; drafts = {};
+    await load();
+  } else if (b.id === 'handover') {
+    const text = await (await fetch('api/handover')).text();
+    $('#detail').innerHTML = `<h2>Shift handover</h2><pre>${esc(text)}</pre>`;
+  }
+});
+load();
+</script>
+</body>
+</html>
