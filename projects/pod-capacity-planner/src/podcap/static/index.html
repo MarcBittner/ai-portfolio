@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data-center pod capacity planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f141a;color:#e6edf3}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:16px;margin:0 0 10px}
+p.sub{margin:0 0 12px;color:#9fb0c0}
+.card{background:#18212b;border:1px solid #2a3745;border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+form,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:#9fb0c0;gap:3px;max-width:100%}
+label.check{flex-direction:row;align-items:center;font-size:14px;color:#e6edf3;gap:6px;padding:7px 0}
+input,select,button{font:inherit;max-width:100%;border-radius:6px;border:1px solid #3a4a5c;background:#0f141a;color:inherit;padding:6px 9px}
+input[type=number]{width:110px}
+button{background:#2f81f7;border-color:#2f81f7;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:10px}
+.stats b{display:block;font-size:19px}.stats span{font-size:12px;color:#9fb0c0}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:5px}
+.rack{border-radius:6px;padding:5px 3px;text-align:center;color:#08121c;font-size:12px;min-width:0}
+.rack b{display:block;font-size:14px}
+.rack.blind{border:2px dashed #08121c}
+.rack em{display:block;font-style:normal;font-weight:700}
+.verdict{font-size:19px;font-weight:700;margin-bottom:6px}
+.yes{color:#56d364}.no{color:#ff7b72}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid #2a3745;padding:5px 8px;text-align:left}
+ul{margin:6px 0;padding-left:18px}
+.log{list-style:none;padding:0;font-size:13px}
+.log li{padding:3px 0;border-bottom:1px solid #222e3a;overflow-wrap:anywhere}
+.log code{color:#9fb0c0;margin-right:8px}
+.log li.bad{color:#ff7b72}
+svg{width:100%;height:auto;display:block}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}
+.muted{color:#9fb0c0;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can this data-center pod take more load?</h1>
+<p class="sub">A power-and-cooling model fitted to sparse, noisy rack telemetry, an agent that acts only inside equipment and safety limits, and a reinforcement learning loop over a day of operations. All data is invented.</p>
+
+<section class="card">
+<form id="ask">
+<label>Add load (kW)<input id="kw" type="number" min="1" max="120" value="24"></label>
+<label>Where<select id="rows"><option value="AB">Either row</option><option value="A">Row A only</option><option value="B">Row B only</option></select></label>
+<label class="check"><input id="n1" type="checkbox" checked>Must survive one CRAH failure</label>
+<button>Ask</button>
+</form>
+</section>
+
+<div class="cols">
+<div>
+<section class="card">
+<h2>Answer</h2>
+<div id="answer">Working...</div>
+</section>
+<section class="card">
+<h2>Run the plan with the agent</h2>
+<div class="bar">
+<label>What happens during the change<select id="fault">
+<option value="none">Nothing unusual</option>
+<option value="crah">CRAH 2 fan degrades</option>
+<option value="blanking">Blanking panel left out at rack B3</option>
+</select></label>
+<button id="run">Run plan</button>
+</div>
+<ul id="log" class="log"></ul>
+</section>
+</div>
+<section class="card">
+<h2>Pod today</h2>
+<div id="stats" class="stats"></div>
+<div id="racks"></div>
+<p class="muted">Rack inlet temperature, estimate ± 2 standard errors. A dashed border means no sensor: the value is inferred from similar racks, so its band is wider.</p>
+</section>
+</div>
+
+<section class="card">
+<h2>Reinforcement learning: run the next 24 hours</h2>
+<p class="muted">The policy moves supply air temperature and fan speed every 15 minutes through a daytime swing, an evening batch job and an evening price peak. It learns on the fitted model, then is scored on the simulated facility.</p>
+<div class="bar">
+<label>Weight on energy cost<input id="we" type="number" min="0" max="5" step="0.5" value="1"></label>
+<label>Weight on thermal margin<input id="wt" type="number" min="0.5" max="5" step="0.5" value="1"></label>
+<label>Weight on equipment wear<input id="ww" type="number" min="0" max="5" step="0.5" value="1"></label>
+<button id="train">Train and compare</button>
+</div>
+<div id="rl"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error(r.status === 422 ? 'Check the numbers in the form.' : 'Request failed (' + r.status + ')');
+  return r.json();
+}
+const question = () => ({add_kw:+$('kw').value, rows:$('rows').value, need_n1:$('n1').checked});
+
+async function pod() {
+  const p = await api('/api/pod');
+  $('stats').innerHTML = [['IT load', p.it_kw.toFixed(0) + ' kW'], ['Cooling power', p.cooling_kw.toFixed(0) + ' kW'],
+    ['Supply air', p.supply + ' °C'], ['CRAH fans', Math.round(p.fan * 100) + '%'], ['Model error', p.rmse.toFixed(2) + ' °C']]
+    .map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  $('racks').innerHTML = [['A', 0], ['B', 6]].map(([name, at]) =>
+    `<div class="muted">Row ${name}: ${p.row_kw[name].toFixed(0)} of ${p.limits.busway} kW busway</div><div class="row">` +
+    p.racks.slice(at, at + 6).map(r => {
+      const hue = Math.max(0, Math.min(130, (p.limits.inlet - r.inlet - r.band) * 30));
+      return `<div class="rack${r.sensor ? '' : ' blind'}" style="background:hsl(${hue},70%,62%)" title="${r.sensor ? r.samples + ' readings' : 'no sensor'}"><b>${r.name}</b>${r.kw.toFixed(0)} kW<em>${r.inlet.toFixed(1)}°</em>±${r.band.toFixed(1)}</div>`;
+    }).join('') + '</div>').join('');
+}
+
+async function ask() {
+  $('log').innerHTML = '';
+  try {
+    const a = await api('/api/ask', question());
+    const where = a.rows === 'AB' ? 'either row' : 'row ' + a.rows;
+    let h = `<div class="verdict ${a.feasible ? 'yes' : 'no'}">${a.feasible ? 'Yes' : 'No'}: ${a.add_kw} kW in ${where}</div>
+      <div>Usable headroom here: <b>${a.usable_kw.toFixed(0)} kW</b>${a.need_n1 ? ' with one CRAH allowed to fail' : ''}.</div>`;
+    if (!a.feasible) h += '<h2>What stops it</h2><ul>' + a.blockers.map(b => `<li>${esc(b)}</li>`).join('') + '</ul>';
+    else {
+      h += `<h2>What needs to change</h2><div>Place ${Object.entries(a.placement).map(([r, k]) => `${k} kW on ${r}`).join(', ')}.
+        Cooling power goes from ${a.cooling_kw_before.toFixed(0)} to ${a.cooling_kw_after.toFixed(0)} kW.</div>
+        <div class="scroll"><table><tr><th>Step</th><th>Action</th><th>Hottest inlet, upper bound</th></tr>` +
+        a.plan.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.action)}</td><td>${s.max_upper.toFixed(1)} °C</td></tr>`).join('') +
+        '</table></div><h2>What could go wrong</h2><ul>' + a.risks.map(r => `<li>${esc(r)}</li>`).join('') + '</ul>';
+    }
+    $('answer').innerHTML = h;
+  } catch (e) { $('answer').textContent = e.message; }
+}
+
+async function run() {
+  $('log').innerHTML = '<li>Running...</li>';
+  try {
+    const r = await api('/api/run', {...question(), fault:$('fault').value});
+    const end = {completed:'Completed: the new load is running inside limits.', rolled_back:'Rolled back.', stopped:'Stopped.', refused:'Refused.'}[r.status];
+    $('log').innerHTML = r.log.map(l => `<li class="${l.tool === 'rollback' ? 'bad' : ''}"><code>${l.tool}</code>${esc(l.text)}</li>`).join('') +
+      `<li><b>${end}</b></li>`;
+  } catch (e) { $('log').innerHTML = `<li class="bad">${esc(e.message)}</li>`; }
+}
+
+const COLORS = {fixed:'#ff7b72', greedy:'#e3b341', rl:'#56d364'};
+const NAMES = {fixed:'Leave setpoints alone', greedy:'Best next move only', rl:'Learned policy'};
+function chart(title, lines, limit) {
+  const all = lines.flatMap(l => l.values).concat(limit ?? []);
+  const lo = Math.min(...all), hi = Math.max(...all), W = 540, H = 170;
+  const y = v => H - 8 - (v - lo) / (hi - lo || 1) * (H - 30);
+  const path = l => `<polyline fill="none" stroke="${l.color}" stroke-width="2" points="${l.values.map((v, i) => `${i / (l.values.length - 1) * W},${y(v)}`).join(' ')}"/>`;
+  return `<div><div class="muted">${title} (${lo.toFixed(1)} to ${hi.toFixed(1)})</div><svg viewBox="0 0 ${W} ${H}">` +
+    (limit ? `<line x1="0" x2="${W}" y1="${y(limit)}" y2="${y(limit)}" stroke="#9fb0c0" stroke-dasharray="5 4"/>` : '') +
+    lines.map(path).join('') + '</svg></div>';
+}
+
+async function train() {
+  $('train').disabled = true;
+  $('rl').innerHTML = '<p>Training on the model...</p>';
+  try {
+    const c = await api('/api/train', {energy:+$('we').value, thermal:+$('wt').value, wear:+$('ww').value});
+    const names = Object.keys(NAMES), of = k => names.map(n => ({color:COLORS[n], values:c.results[n].series.map(s => s[k])}));
+    $('rl').innerHTML = `<div class="scroll"><table><tr><th>Over 24 hours</th><th>Cooling cost</th><th>Cooling energy</th><th>Hottest inlet</th><th>Minutes over limit</th><th>Setpoint moves</th></tr>` +
+      names.map(n => { const r = c.results[n]; return `<tr><td style="color:${COLORS[n]}">${NAMES[n]}</td><td>$${r.cost.toFixed(2)}</td><td>${r.kwh.toFixed(0)} kWh</td><td>${r.peak_inlet.toFixed(1)} °C</td><td>${r.minutes_over}</td><td>${r.moves}</td></tr>`; }).join('') +
+      '</table></div><div class="cols">' + chart('Hottest rack inlet, °C; dashed line is the limit', of('inlet'), 27) +
+      chart('Cooling power, kW', of('cooling_kw')) + chart('Supply air, °C', of('supply')) +
+      chart(`Return of the learned policy during training, ${c.episodes.toLocaleString()} episodes`, [{color:COLORS.rl, values:c.curve}]) + '</div>';
+  } catch (e) { $('rl').textContent = e.message; }
+  $('train').disabled = false;
+}
+
+$('ask').addEventListener('submit', e => { e.preventDefault(); ask(); });
+$('run').addEventListener('click', run);
+$('train').addEventListener('click', train);
+pod(); ask();
+</script>
+</body>
+</html>
