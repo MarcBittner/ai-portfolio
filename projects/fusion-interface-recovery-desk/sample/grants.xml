@@ -1,0 +1,59 @@
+<GrantDisbursementFile fileId="GRN-20261214-01">
+  <Control><Count>8</Count><Amount>872738.15</Amount></Control>
+  <Disbursement id="GD-7701">
+    <Award>AW-26-310</Award>
+    <Component>FMA</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>143579.47</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7702">
+    <Award>AW-26-313</Award>
+    <Component>OCG</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>102443.15</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7703">
+    <Award>AW-26-316</Award>
+    <Component>FMA</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>234586.16</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7704">
+    <Award>AW-26-319</Award>
+    <Component>RSA</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>22620.85</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7705">
+    <Award>AW-26-322</Award>
+    <Component>FMA</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>207730.81</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7706">
+    <Award>AW-26-325</Award>
+    <Component>OCG</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>78030.92</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7707">
+    <Award>AW-26-328</Award>
+    <Component>FMA</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>44890.16</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+  <Disbursement id="GD-7708">
+    <Award>AW-26-331</Award>
+    <Component>RSA</Component>
+    <Ussgl>610000</Ussgl>
+    <Amount>38856.63</Amount>
+    <Date>2026-12-10</Date>
+  </Disbursement>
+</GrantDisbursementFile>

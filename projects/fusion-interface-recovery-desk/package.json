@@ -1,0 +1,14 @@
+{
+  "name": "fusion-interface-recovery-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json && tsc -p web/tsconfig.json && sh scripts/assets.sh",
+    "test": "node --test dist/test/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "dependencies": { "saxon-js": "2.7.0" },
+  "devDependencies": { "typescript": "5.6.3", "@types/node": "22.9.0", "xslt3": "2.7.0" }
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fusion interface recovery desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Fusion interface recovery desk</h1>
+  <p>Integrations that bring agency system files into Oracle Fusion Payables and General Ledger: XSLT mapping, fault handling and reconciliation. Every record is posted or held with a reason. Sample data is invented; the Fusion side is simulated.</p>
+  <button id="reset">Reset sample data</button>
+</header>
+<p id="error" role="alert"></p>
+<main>
+  <section><h2>Interfaces</h2><div id="interfaces"></div></section>
+  <section><h2>Reconciliation</h2><div id="recon"></div></section>
+  <section><h2>Fault queue</h2><div id="faults"></div></section>
+  <section><h2>Posted to Fusion</h2><div id="posted"></div></section>
+  <section><h2>Interface spec</h2><div id="spec"></div></section>
+  <section><h2>Activity</h2><ul id="log"></ul></section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
