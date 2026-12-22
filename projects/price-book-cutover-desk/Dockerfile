@@ -14,4 +14,5 @@ COPY --from=test /app/src ./src
 COPY --from=test /app/public ./public
 USER node
 EXPOSE 8080
-CMD ["node", "src/server.ts"]
+# Baseline-only wasm compile keeps PostgreSQL inside a 256 MB container.
+CMD ["node", "--liftoff-only", "--max-semi-space-size=1", "src/server.ts"]

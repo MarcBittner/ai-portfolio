@@ -65,6 +65,7 @@ test("published price changes apply once and redelivery is ignored", async () =>
   const again = (await call(k, "/api/publish", { redeliver: true })).body;
   assert.deepEqual(again.results.map((r: any) => r.result), ["stale", "stale"]);
   assert.equal(again.table[0].priceMills, 1890);
+  assert.deepEqual((await call(k, "/api/parity?port=faithful")).body.diffs, []);
 });
 
 test("the Parquet object reads back with the same rows and total", async () => {

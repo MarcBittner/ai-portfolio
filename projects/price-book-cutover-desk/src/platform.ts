@@ -35,6 +35,7 @@ export class Platform {
   private table = new PriceTable();
   private lake = new Lake();
   private delivered: PriceEvent[] = [];
+  private legacyStore = new Map(TENANTS.map((t) => [t.id, t.overrides.map((o) => ({ ...o }))]));
 
   private constructor(db: PGlite, secret: string) {
     this.db = db;
@@ -72,7 +73,7 @@ export class Platform {
   }
 
   private legacyPrices(t: Tenant, store: string) {
-    return new Map(t.items.map((i) => [i.sku, legacyPrice(i, t.overrides.find((o) => o.store === store && o.sku === i.sku), t.promos)]));
+    return new Map(t.items.map((i) => [i.sku, legacyPrice(i, this.legacyStore.get(t.id)!.find((o) => o.store === store && o.sku === i.sku), t.promos)]));
   }
 
   async parity(tenant: string, port: Port) {
@@ -123,13 +124,13 @@ export class Platform {
     return { tenant, store, servedBy: route === "new" ? "cloud platform" : "legacy", route, prices: Object.fromEntries(map) };
   }
 
-  // Price change and its event commit in one transaction (outbox).
+  // Dual write until cutover: the legacy system gets every change too. The new platform commits it with its event (outbox).
   async changePrice(tenant: string, store: string, sku: string, mills: number) {
     const t = this.tenant(tenant);
     if (!t.stores.includes(store)) throw new HttpError(404, "no such store");
     if (!t.items.some((i) => i.sku === sku && i.kind === "shop")) throw new HttpError(400, "sku must be a shop item");
     if (!Number.isInteger(mills) || mills <= 0 || mills > 1_000_000 || mills % 10) throw new HttpError(400, "priceMills must be whole cents, in mills");
-    return asTenant(this.db, tenant, async (tx) => {
+    const event = await asTenant(this.db, tenant, async (tx) => {
       await tx.query(
         "insert into store_prices values($1,$2,$3,$4) on conflict (tenant,store,sku) do update set override_mills = excluded.override_mills",
         [tenant, store, sku, mills],
@@ -141,6 +142,11 @@ export class Platform {
       );
       return r.rows[0];
     });
+    const legacy = this.legacyStore.get(tenant)!;
+    const old = legacy.find((o) => o.store === store && o.sku === sku);
+    if (old) old.overrideMills = mills;
+    else legacy.push({ store, sku, overrideMills: mills });
+    return event;
   }
 
   async publish(tenant: string, redeliver: boolean) {
