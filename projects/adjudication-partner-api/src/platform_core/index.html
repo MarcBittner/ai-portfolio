@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Application adjudication: legacy migration and partner API</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:56rem;margin:0 auto;padding:1rem;color:#1b1b1b}
+section{border-top:1px solid #ccc;padding:.5rem 0 1rem}
+button{font:inherit;padding:.4rem .8rem;margin:.2rem .2rem .2rem 0;border:2px solid #005ea2;background:#005ea2;color:#fff;border-radius:4px;cursor:pointer}
+button:focus-visible{outline:4px solid #2491ff;outline-offset:2px}
+pre{background:#f0f0f0;padding:.6rem;overflow:auto;max-height:20rem;font-size:13px;white-space:pre-wrap}
+a{color:#005ea2}
+</style>
+</head>
+<body>
+<main>
+<h1>Replacing a distributed adjudication system without losing a case</h1>
+<p>Three regional nodes of an old system are still taking writes while applications move into one Postgres platform.
+A <strong>Django</strong> service owns the data, the migration and the decisions. A <strong>Flask</strong> service gives partner teams
+versioned REST contracts over the same data. All data is generated; no real person, agency or case is behind it.</p>
+<p>Work down the page. Every button calls the real API. <button data-call="POST /api/ops/reset" data-out="o0" id="reset">Reset</button></p>
+<pre id="o0" aria-live="polite">Ready.</pre>
+
+<section><h2>1. The old system, as it wrote its data</h2>
+<p>Each node formats names and dates its own way.</p>
+<button id="b1" data-call="GET /api/legacy" data-out="o1">Show the legacy nodes</button><pre id="o1" aria-live="polite"></pre></section>
+
+<section><h2>2. Backfill in resumable batches</h2>
+<p>15 cases per node per click. The watermark commits with the rows. One unreadable row is quarantined, never guessed.</p>
+<button id="b2" data-call="POST /api/ops/backfill" data-out="o2">Run one batch</button><pre id="o2" aria-live="polite"></pre></section>
+
+<section><h2>3. The old system keeps writing</h2>
+<p>Catch-up reads each node's change log past its watermark. Replaying the whole log applies nothing twice.</p>
+<button id="b3a" data-call="POST /api/ops/old-system-activity" data-out="o3">Old system edits 6 cases</button>
+<button id="b3b" data-call="POST /api/ops/catch-up" data-out="o3">Catch up</button>
+<button id="b3c" data-call="POST /api/ops/replay" data-out="o3">Replay the log</button><pre id="o3" aria-live="polite"></pre></section>
+
+<section><h2>4. Decide on the new platform, keep the old one in step</h2>
+<p>A decision and its write-back message commit together. If the old system changed the same case first, the write-back is held as a conflict.</p>
+<button id="b4a" data-call="POST /api/ops/adjudicate" data-out="o4">Adjudicate 10 cases</button>
+<button id="b4b" data-call="POST /api/ops/race" data-out="o4">Cause a two-sided edit</button>
+<button id="b4c" data-call="POST /api/ops/write-back" data-out="o4">Write back</button>
+<button id="b4d" data-call="POST /api/ops/resolve-platform" data-out="o4">Resolve: platform wins</button>
+<button id="b4e" data-call="POST /api/ops/resolve-legacy" data-out="o4">Resolve: old system wins</button><pre id="o4" aria-live="polite"></pre></section>
+
+<section><h2>5. Can the old system be switched off?</h2>
+<p>Counts and field checksums per node, change-log lag, quarantine, conflicts and undelivered decisions.</p>
+<button id="b5a" data-call="GET /api/verify" data-out="o5">Check cutover</button>
+<button id="b5b" data-call="POST /api/ops/repair" data-out="o5">Correct quarantined rows at source</button>
+<button id="b5c" data-call="POST /api/ops/catch-up" data-out="o5">Catch up</button><pre id="o5" aria-live="polite"></pre></section>
+
+<section><h2>6. Versioned contracts for partner teams (Flask)</h2>
+<p>v1 is flat and deprecated, with sunset headers. v2 is structured, with idempotent filing and ETag checks.
+Contracts: <a href="/partner/v1/openapi.json">v1 OpenAPI</a>, <a href="/partner/v2/openapi.json">v2 OpenAPI</a>.</p>
+<button id="b6a" data-call="GET /partner/v1/applications?limit=2" data-out="o6">v1 list</button>
+<button id="b6b" data-call="GET /partner/v2/applications?limit=2" data-out="o6">v2 list</button>
+<button id="b6c">File an application twice with one key</button>
+<button id="b6d">Decide with a stale ETag</button>
+<button id="b6e" data-call="GET /partner/contract-check" data-out="o6">Check contracts and proposed changes</button>
+<pre id="o6" aria-live="polite"></pre></section>
+
+<section><h2>7. The officer work queue query</h2>
+<p>EXPLAIN ANALYZE over 60,000 rows, with and without its partial index.</p>
+<button id="b7" data-call="GET /api/query-plan" data-out="o7">Show both plans</button><pre id="o7" aria-live="polite"></pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const show = (id, v) => { $(id).textContent = typeof v === "string" ? v : JSON.stringify(v, null, 1); };
+async function call(method, url, headers, body) {
+  const r = await fetch(url, {method, headers, body});
+  const out = {request: method + " " + url, status: r.status};
+  for (const h of ["deprecation", "sunset", "link", "etag"]) if (r.headers.get(h)) out[h] = r.headers.get(h);
+  out.body = await r.json().catch(() => null);
+  return out;
+}
+document.querySelectorAll("button[data-call]").forEach(b => b.addEventListener("click", async () => {
+  const [method, url] = b.dataset.call.split(" ");
+  show(b.dataset.out, await call(method, url));
+}));
+const filing = {given_name: "Nia", family_name: "Osei", birth_date: "1991-04-02", category: "B2", stay_days: 40};
+const post = (key, body) => call("POST", "/partner/v2/applications",
+  {"Content-Type": "application/json", "Idempotency-Key": key}, JSON.stringify(body));
+$("b6c").addEventListener("click", async () => {
+  const key = "demo-" + Date.now();
+  const first = await post(key, filing), retry = await post(key, filing), changed = await post(key, {...filing, stay_days: 41});
+  show("o6", {first: [first.status, first.body.reference], retry_same_body: [retry.status, retry.body.reference],
+    same_key_new_body: [changed.status, changed.body.title]});
+});
+$("b6d").addEventListener("click", async () => {
+  const filed = await post("etag-" + Date.now(), filing);
+  const url = "/partner/v2/applications/" + filed.body.id + "/adjudicate";
+  const ok = await call("POST", url, {"If-Match": filed.etag});
+  const stale = await call("POST", url, {"If-Match": filed.etag});
+  show("o6", {read_etag: filed.etag, first_decision: [ok.status, ok.body.status, ok.etag],
+    second_with_old_etag: [stale.status, stale.body.title]});
+});
+</script>
+</body>
+</html>
