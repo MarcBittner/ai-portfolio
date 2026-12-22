@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: build-runner
+  namespace: build
+spec:
+  template:
+    spec:
+      serviceAccountName: runner
+      containers:
+        - name: build-runner
+          image: registry.example.net/build/runner:9.1@sha256:50ab227e799c7394b9b2c15377fa81852379ca596444434be1e32e1d82b866d4
+          securityContext:
+            runAsNonRoot: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: runner
+  namespace: build
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::111122223333:role/runner
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: build
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

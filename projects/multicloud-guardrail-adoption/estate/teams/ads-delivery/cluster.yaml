@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bidder
+  namespace: ads
+spec:
+  template:
+    spec:
+      serviceAccountName: bidder
+      containers:
+        - name: bidder
+          image: registry.example.net/ads/bidder:4.2@sha256:0d268bc17d94fe0334e557d9ac129f271b79797ab3188045343f6ecbfaa1a4e6
+          securityContext:
+            runAsNonRoot: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bidder
+  namespace: ads
+  annotations:
+    iam.gke.io/gcp-service-account: bidder@ads-prod.iam.gserviceaccount.com

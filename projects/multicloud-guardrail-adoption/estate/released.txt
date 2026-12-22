@@ -1,0 +1,4 @@
+registry.example.net/ads/bidder:4.2@sha256:0d268bc17d94fe0334e557d9ac129f271b79797ab3188045343f6ecbfaa1a4e6
+registry.example.net/build/runner:9.1@sha256:50ab227e799c7394b9b2c15377fa81852379ca596444434be1e32e1d82b866d4
+registry.example.net/players/matchmaker:2.7@sha256:10ae20fe1466e8b4dbefb795fd4a97b2919f0f16316e70d72741a8f1f97c2442
+registry.example.net/agents/triage:1.4@sha256:77564cba25ee25b81d0088309ae9557b040093a1139692d5204f484ceaede6c0

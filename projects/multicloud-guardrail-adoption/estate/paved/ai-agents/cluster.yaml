@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: triage-agent
+  namespace: agents
+spec:
+  template:
+    spec:
+      serviceAccountName: triage-agent
+      containers:
+        - name: triage-agent
+          image: registry.example.net/agents/triage:1.4@sha256:77564cba25ee25b81d0088309ae9557b040093a1139692d5204f484ceaede6c0
+          securityContext:
+            runAsNonRoot: true
+          env:
+            - name: MODEL_API_KEY
+              valueFrom:
+                secretKeyRef: {name: model-api, key: value}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: triage-agent
+  namespace: agents
+  annotations:
+    iam.gke.io/gcp-service-account: triage-agent@agents-prod.iam.gserviceaccount.com
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: agents
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]

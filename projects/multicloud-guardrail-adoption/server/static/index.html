@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Infrastructure security standard and adoption</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#161b22}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e6e9ee;padding:5px 8px;text-align:left;vertical-align:middle}
+button,select,input,textarea{font:inherit;max-width:100%}
+button{border:1px solid #9aa4b2;background:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button.go{background:#1f4fbf;border-color:#1f4fbf;color:#fff}
+.cell{width:100%;min-width:84px;font-weight:600}
+.pass{background:#e3f4e6;border-color:#a9d8b2}.fail{background:#fde4e2;border-color:#eba9a3}
+.exception{background:#fff1d1;border-color:#e4c470}.na{color:#8a939f;border-style:dashed}
+.sel{outline:3px solid #1f4fbf}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:12px;color:#4b5563;min-width:0}
+textarea{width:100%;height:210px;font:12.5px/1.4 ui-monospace,monospace}
+pre{background:#f6f8fa;border:1px solid #e1e5ea;border-radius:6px;padding:8px;overflow:auto;max-height:260px;font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}
+.two>div{min-width:0}
+.muted{color:#5b6472;font-size:13px}
+.bar{height:10px;background:#fde4e2;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#2e8b47}
+.msg{padding:8px 10px;border-radius:6px;margin:8px 0;overflow-wrap:anywhere}
+.ok{background:#e3f4e6}.no{background:#fde4e2}
+li,td{overflow-wrap:anywhere}
+#matrix td:first-child,#matrix th:first-child{position:sticky;left:0;background:#fff;min-width:150px;z-index:1}
+#matrix button{overflow-wrap:normal}.cell{white-space:nowrap}
+</style>
+<main>
+<h1>One security standard for AWS, GCP, Azure and Kubernetes</h1>
+<div class="muted">Which platform teams follow it, what blocks the rest, and the short-lived credentials that replace their static keys. Teams and data are invented.</div>
+
+<section>
+<h2>Adoption by team</h2>
+<p id="score"></p>
+<div class="bar"><i id="bar"></i></div>
+<div class="scroll"><table id="matrix"></table></div>
+<p class="muted">Every cell is evaluated from the team's Terraform and Kubernetes files. Press one to see why. Press a control to read the standard.</p>
+<div id="detail"></div>
+</section>
+
+<section>
+<h2>Check a change before it merges</h2>
+<div class="row" id="samples"></div>
+<textarea id="change" aria-label="Terraform or Kubernetes change" spellcheck="false"></textarea>
+<div class="row">
+<label>Kind<select id="kind"><option value="terraform">Terraform</option><option value="kubernetes">Kubernetes</option></select></label>
+<button class="go" id="check">Check change</button>
+<button id="admit">Send to admission webhook</button>
+</div>
+<div id="verdict"></div>
+</section>
+
+<section>
+<h2>Workload identity and just-in-time access</h2>
+<div class="row">
+<label>Identity<select id="identity"></select></label>
+<label>Scope<select id="scope"><option>read</option><option>deploy</option><option selected>admin</option></select></label>
+<label>Minutes<input id="minutes" type="number" value="15" min="1" style="width:90px"></label>
+<label>Approver<select id="approver"></select></label>
+<button class="go" id="request">Request certificate</button>
+</div>
+<div id="cred"></div>
+</section>
+
+<section>
+<h2>Audit evidence</h2>
+<div class="row">
+<a href="/api/evidence"><button>Download audit evidence</button></a>
+<a href="/api/policy" target="_blank"><button>Read the policy (Rego)</button></a>
+<button id="reset">Reset sample data</button>
+</div>
+<div class="scroll"><table id="log"></table></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+let S,sel=null;
+
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok) throw new Error(j.error);
+  return j;
+}
+const note=(ok,text)=>el('div',{className:'msg '+(ok?'ok':'no'),textContent:text});
+const teamName=id=>S.teams.find(t=>t.id===id).name;
+const control=id=>S.controls.find(c=>c.id===id);
+const LABEL={pass:'Pass',fail:'Fail',exception:'Excepted','n/a':'n/a'};
+
+function render(){
+  const pct=Math.round(100*S.passing/S.applicable);
+  $('score').textContent=`${S.passing} of ${S.applicable} checks pass (${pct}%), ${S.excepted} excepted. Policy version ${S.policy_sha}.`;
+  $('bar').style.width=pct+'%';
+  const head=el('tr',{},el('th',{textContent:'Control'}),...S.teams.map(t=>el('th',{},t.name,el('div',{className:'muted',textContent:t.cloud+(S.paved[t.id]?' · paved road':'')}))));
+  const rows=S.controls.map(c=>el('tr',{},
+    el('td',{},el('button',{textContent:c.name,onclick:()=>{sel={control:c.id};render()}}),el('div',{className:'muted',textContent:c.domain})),
+    ...S.teams.map(t=>{const x=S.cells.find(y=>y.team===t.id&&y.control===c.id);
+      const b=el('button',{className:'cell '+x.status.replace('/',''),textContent:LABEL[x.status],onclick:()=>{sel={control:c.id,team:t.id};render()}});
+      b.setAttribute('aria-label',`${c.name}, ${t.name}: ${LABEL[x.status]}`);
+      if(sel&&sel.control===c.id&&sel.team===t.id) b.classList.add('sel');
+      return el('td',{},b)})));
+  $('matrix').replaceChildren(head,...rows);
+  $('log').replaceChildren(el('tr',{},...['Time (UTC)','What happened','Chain hash'].map(h=>el('th',{textContent:h}))),
+    ...[...(S.log||[])].reverse().slice(0,8).map(e=>el('tr',{},el('td',{textContent:e.at.slice(11,19)}),el('td',{textContent:e.what}),el('td',{textContent:e.hash}))));
+  detail();
+}
+
+async function detail(){
+  const box=$('detail');
+  if(!sel){box.replaceChildren();return}
+  const c=control(sel.control);
+  const standard=el('div',{},el('h2',{textContent:c.name}),el('p',{textContent:c.intent}),
+    el('p',{className:'muted',textContent:`AWS: ${c.aws}. GCP: ${c.gcp}. Azure: ${c.azure}.`}));
+  if(!sel.team){box.replaceChildren(standard);return}
+  const want=sel;
+  const files=await api('/api/files?team='+sel.team);
+  if(want!==sel)return;
+  const cell=S.cells.find(y=>y.team===sel.team&&y.control===sel.control);
+  const parts=[standard,el('p',{},el('b',{textContent:`${teamName(sel.team)}: ${LABEL[cell.status]}`}))];
+  if(cell.findings.length) parts.push(el('ul',{},...cell.findings.map(f=>el('li',{textContent:`${f.resource} ${f.message}`}))));
+  if(cell.exception) parts.push(note(true,`Excepted until ${cell.exception.expires.slice(0,10)}, approved by ${cell.exception.approver}: ${cell.exception.reason}`));
+  const out=el('div');
+  if(!S.paved[sel.team]){
+    parts.push(el('div',{className:'row'},el('button',{className:'go',textContent:`Move ${teamName(want.team)} to the paved road`,onclick:async()=>{S=await api('/api/adopt',{team:want.team});render()}})));
+  }
+  if(cell.status==='fail'){
+    const who=el('select',{},...S.approvers.map(a=>el('option',{textContent:a})));
+    const days=el('input',{type:'number',value:30,min:1,max:90});days.style.width='80px';
+    const why=el('input',{placeholder:'why, and what will fix it'});why.style.width='280px';
+    parts.push(el('div',{className:'row'},el('label',{},'Approved by',who),el('label',{},'Days',days),el('label',{},'Reason',why),
+      el('button',{textContent:'Grant exception',onclick:async()=>{
+        try{S=await api('/api/exception',{team:want.team,control:want.control,approver:who.value,days:+days.value,reason:why.value});render()}
+        catch(e){out.replaceChildren(note(false,e.message))}}})),out);
+  }
+  const show=(t,v)=>el('div',{},el('b',{textContent:t}),el('pre',{textContent:v}));
+  const kind=['no-static-keys','no-standing-admin','customer-managed-keys','no-public-admin-ports'].includes(sel.control)?'terraform':'kubernetes';
+  if(sel.control==='no-standing-admin'&&sel.team==='ai-agents') parts.push(show('Also in Kubernetes today',files.kubernetes));
+  parts.push(el('div',{className:'two'},show(S.paved[sel.team]?'Files today (paved road)':'Files today',files[kind]),
+    ...(S.paved[sel.team]?[]:[show('Paved road version',files['paved_'+kind])])));
+  box.replaceChildren(...parts);
+}
+
+const SAMPLES={
+ 'Risky Terraform':['terraform',`resource "aws_security_group" "jump" {
+  name = "jump-host"
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "jump" {
+  role       = "jump-host"
+  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+}`],
+ 'Risky deployment':['kubernetes',`apiVersion: apps/v1
+kind: Deployment
+metadata: {name: agent-runner, namespace: agents}
+spec:
+  template:
+    spec:
+      containers:
+        - name: agent
+          image: registry.example.net/agents/runner:latest
+          securityContext: {privileged: true}
+          env:
+            - {name: MODEL_API_KEY, value: "sk-not-a-real-key"}`],
+ 'Safe deployment':['kubernetes','']
+};
+async function init(){
+  S=await api('/api/state');
+  const good=(await api('/api/files?team=engine-build')).paved_kubernetes.split('---')[0].trim();
+  SAMPLES['Safe deployment'][1]=good;
+  for(const [name,[kind,text]] of Object.entries(SAMPLES)){
+    $('samples').append(el('button',{textContent:name,onclick:()=>{$('kind').value=kind;$('change').value=text;$('verdict').replaceChildren()}}));
+  }
+  [$('kind').value,$('change').value]=SAMPLES['Risky Terraform'];
+  $('identity').append(...S.identities.map(i=>el('option',{value:i.id,textContent:`${i.id} (${i.kind}, owner ${i.owner})`})));
+  $('approver').append(...S.approvers.map(a=>el('option',{textContent:a})));
+  $('approver').value='priya';
+  render();
+}
+$('check').onclick=async()=>{
+  try{
+    const r=await api('/api/check',{kind:$('kind').value,text:$('change').value});
+    $('verdict').replaceChildren(note(r.merge,r.merge?`Can merge. ${r.resources} resource(s) checked, no findings.`:`Blocked. ${r.findings.length} finding(s).`),
+      el('ul',{},...r.findings.map(f=>el('li',{textContent:`${control(f.control).name}: ${f.resource} ${f.message}`}))));
+  }catch(e){$('verdict').replaceChildren(note(false,e.message))}
+};
+$('admit').onclick=async()=>{
+  const text=$('change').value;
+  if($('kind').value!=='kubernetes'){$('verdict').replaceChildren(note(false,'Admission takes a Kubernetes object. Press "Risky deployment" first.'));return}
+  try{
+    const r=await api('/admit',{apiVersion:'admission.k8s.io/v1',kind:'AdmissionReview',request:{uid:crypto.randomUUID(),object:text}});
+    const x=r.response;
+    $('verdict').replaceChildren(note(x.allowed,x.allowed?'Cluster admits it.':'Cluster rejects it (403): '+x.status.message));
+  }catch(e){$('verdict').replaceChildren(note(false,e.message))}
+};
+$('request').onclick=async()=>{
+  try{
+    const c=await api('/api/credential',{identity:$('identity').value,scope:$('scope').value,minutes:+$('minutes').value,approver:$('approver').value});
+    const out=el('div');
+    const use=later=>async()=>{const v=await api('/api/verify',{pem:c.pem,minutes_later:later});
+      out.replaceChildren(note(v.accepted,v.accepted?`Accepted: the service sees ${v.spiffe_id}`:`Rejected: ${v.reason}`))};
+    $('cred').replaceChildren(note(true,`Issued. ${c.spiffe_id}, scope ${c.scope}, expires ${c.not_after.slice(11,19)} UTC${c.approver?', approved by '+c.approver:''}.`),
+      el('div',{className:'row'},el('button',{textContent:'Use it now',onclick:use(0)}),el('button',{textContent:'Use it in 2 hours',onclick:use(120)})),out,el('pre',{textContent:c.pem}));
+  }catch(e){$('cred').replaceChildren(note(false,'Refused: '+e.message))}
+  S=await api('/api/state');render();
+};
+$('reset').onclick=async()=>{S=await api('/api/reset',{});sel=null;$('cred').replaceChildren();$('verdict').replaceChildren();render()};
+init();
+</script>
+</html>
