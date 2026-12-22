@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://payment-api-incident-desk-demo.tanglement.dev
+Live: https://payment-api-incident-desk.demo.tanglement.ai
 
 ![incident screen with 197 payments debited twice and all banks slowed](docs/screenshot.png)
 
