@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verified IT automation</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Onboarding, offboarding and IT requests, run to verified completion</h1>
+    <p>One IT owner, 300 people in many time zones. Each request is planned from the HR record, checked against policy, executed, then <b>read back from the system</b> before it counts as done. Invented company; Rippling, Google Workspace, Slack, AWS and device manager are simulated.</p>
+  </div>
+  <button id="reset" class="ghost">Reset demo</button>
+</header>
+<div id="metrics" class="metrics"></div>
+<div id="error" class="error" hidden></div>
+<main>
+  <div class="col">
+    <section>
+      <h2>Incoming requests</h2>
+      <div id="inbox"></div>
+      <form id="ask">
+        <label>Ask as an employee
+          <select id="person"></select>
+        </label>
+        <input id="text" maxlength="300" placeholder="I need Linear for sprint planning">
+        <button>Send request</button>
+      </form>
+    </section>
+    <section>
+      <h2>Break something</h2>
+      <div id="faults"></div>
+    </section>
+  </div>
+  <div class="col">
+    <section id="run"></section>
+    <section>
+      <h2>Access check: HR record against every system</h2>
+      <div id="drift" class="scroll"></div>
+    </section>
+    <section>
+      <h2>Audit trail <span id="chain" class="tag"></span></h2>
+      <div id="audit" class="scroll log"></div>
+    </section>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
