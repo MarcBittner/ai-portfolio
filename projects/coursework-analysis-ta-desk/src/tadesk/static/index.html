@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coursework analysis TA desk</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:1.5rem;color:#17202a}
+h1{margin:.2rem 0}h2{margin-top:2rem;font-size:1.15rem;border-bottom:1px solid #d5d8dc}
+textarea,select{width:100%;box-sizing:border-box;font:inherit;padding:.4rem;border:1px solid #bbb;border-radius:6px}
+button{font:inherit;padding:.4rem .9rem;border-radius:6px;border:1px solid #1f618d;background:#1f618d;color:#fff;cursor:pointer;margin:.3rem .3rem .3rem 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #d5d8dc;padding:.35rem;text-align:left;vertical-align:top}
+blockquote{margin:.3rem 0;padding:.3rem .8rem;background:#f4f6f7;border-left:3px solid #85929e;white-space:pre-wrap}
+.met{color:#196f3d}.partly{color:#9a6700}.missing,.flag{color:#a93226}.muted{color:#5f6a6a;font-size:.9rem}
+</style></head><body>
+<h1>Coursework analysis TA desk</h1>
+<p>For a teaching assistant on applied AI business courses: analyze the language of a student's work, grade it against a rubric with their own sentences as evidence, catch figures and personal data an AI tool slipped in, send feedback that teaches, and plan the discussion section. All students and documents are invented.</p>
+<h2>1. Pick a submission</h2>
+<select id="sub" aria-label="Submission"></select>
+<p id="task" class="muted"></p>
+<b>Source document</b><blockquote id="source"></blockquote>
+<b>Student's work</b><blockquote id="work"></blockquote>
+<h2>2. Flags to look at first</h2><ul id="flags"></ul>
+<h2>3. Rubric, with evidence</h2><table id="rubric"></table><p id="score"></p>
+<h2>4. Linguistic and document analysis</h2><table id="profile"></table>
+<h2>5. Feedback to the student</h2>
+<textarea id="fb" rows="9" aria-label="Feedback"></textarea>
+<button id="check">Check my feedback</button><button id="reword">Reword with a live model</button><button id="release">Mark ready to release</button>
+<p id="fbout" role="status"></p>
+<h2>6. Your class this week</h2>
+<table id="class"></table>
+<h3>Discussion section: hands-on practice on the most-missed skills</h3><ul id="disc"></ul>
+<h3>Students to reach out to</h3><div id="out"></div>
+<h2>7. Office hours: analyze any text</h2>
+<p class="muted">Paste something a student brings in. Nothing is stored.</p>
+<textarea id="free" rows="4" aria-label="Text to analyze">Our chatbot always answers correctly. Email sam@example.com for the report. Sales might have been improved by 30%.</textarea>
+<button id="an">Analyze</button><table id="freeout"></table>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const row=(t,cells,tag='td')=>{const r=el('tr');for(const c of cells){const d=el(tag);c instanceof Node?d.append(c):d.textContent=c;r.append(d)}t.append(r);return r};
+const api=async(u,body)=>{const r=await fetch(u,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);if(!r.ok)throw new Error(r.status);return r.json()};
+let data;
+function profileRows(t,p){t.replaceChildren();
+ row(t,['Sentences / words',`${p.sentences} / ${p.words} (${p.words_per_sentence} per sentence)`]);
+ row(t,['Flesch reading ease (0 to 100, higher is easier)',p.reading_ease]);
+ row(t,['Tone words',`${p.sentiment.label} (${p.sentiment.positive_words} positive, ${p.sentiment.negative_words} negative)`]);
+ row(t,['Hedged sentences',p.hedged.join(' | ')||'none']);
+ row(t,['Absolute claims',p.absolute.join(' | ')||'none']);
+ row(t,['Passive voice',p.passive.join(' | ')||'none']);
+ row(t,['Figures',p.money_and_figures.join(', ')||'none']);
+ row(t,['Personal data',p.personal_data.map(x=>x.kind+': '+x.value).join(', ')||'none found']);}
+async function show(){
+ const d=await api('/api/review/'+$('sub').value), a=data.assignments[d.submission.assignment];
+ $('task').textContent=a.course+': '+a.task; $('source').textContent=a.source; $('work').textContent=d.submission.text;
+ $('flags').replaceChildren(...(d.flags.length?d.flags:['Nothing flagged.']).map(f=>el('li',f,d.flags.length?'flag':'')));
+ const t=$('rubric');t.replaceChildren();row(t,['Criterion','Result','Points','Evidence from the work'],'th');
+ for(const r of d.rubric)row(t,[r.label,el('span',r.level,r.level),`${r.points} / ${r.max}`,r.evidence.join(' | ')||'no sentence found']);
+ $('score').textContent=`Suggested score ${d.suggested_score} of 100. The rubric matches wording, so read the work and decide.`;
+ profileRows($('profile'),d.profile); $('fb').value=d.feedback; $('fbout').textContent='';}
+$('check').onclick=async()=>{const r=await api(`/api/review/${$('sub').value}/check`,{draft:$('fb').value});
+ $('fbout').textContent=r.problems.length?r.problems.join(' · '):'Passed: quotes match the work, no personal data, no invented figures.';$('fbout').className=r.problems.length?'flag':'met'};
+$('reword').onclick=async()=>{$('fbout').textContent='Asking the model...';$('fbout').className='';const r=await api(`/api/review/${$('sub').value}/reword`,{});$('fb').value=r.feedback;$('fbout').textContent=r.source};
+$('release').onclick=async()=>{const r=await api(`/api/review/${$('sub').value}/check`,{draft:$('fb').value});
+ $('fbout').textContent=r.problems.length?'Not ready: '+r.problems.join(' · '):'Ready to release. (This demo sends nothing.)';$('fbout').className=r.problems.length?'flag':'met'};
+$('an').onclick=async()=>{const r=await api('/api/analyze',{text:$('free').value});profileRows($('freeout'),r.profile);row($('freeout'),['Safe to paste into an AI tool',r.redacted])};
+(async()=>{data=await api('/api/assignments');
+ for(const s of data.submissions){const o=el('option',`${s.student}: ${data.assignments[s.assignment].course} (${s.status})`);o.value=s.id;$('sub').append(o)}
+ $('sub').onchange=show; await show();
+ const c=await api('/api/class'),t=$('class');row(t,['Student','Course','Status','Suggested score','Flags'],'th');
+ for(const s of c.students)row(t,[s.student,s.course,s.status,s.score,s.flags]);
+ $('disc').replaceChildren(...c.discussion.map(d=>el('li',`${d.course}: ${d.skill} (${d.students_missing_it} missed it). ${d.exercise}`)));
+ $('out').replaceChildren(...c.outreach.map(o=>{const w=el('div');w.append(el('b',`${o.student}: ${o.why}`),el('blockquote',o.message));return w}));
+})();
+</script></body></html>
