@@ -5708,5 +5708,10 @@
     "name": "scorm-module-builder",
     "tag": "An eLearning developer is handed a storyboard and has to deliver a module that plays in the LMS, records the score and can be used by everyone.",
     "url": "https://scorm-module-builder-demo.tanglement.dev"
+  },
+  {
+    "name": "burst-platform-capacity-desk",
+    "tag": "Burst traffic on a payments platform (EKS, CockroachDB, Kafka, Temporal, Redis): which layer breaks first, one service spec rendered to Terraform and Pulumi, and a CI pipeline cut from 31 to under 10 minutes.",
+    "url": "https://burst-platform-capacity-desk-demo.tanglement.dev"
   }
 ]

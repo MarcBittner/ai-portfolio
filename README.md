@@ -176,7 +176,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1141 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1142 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1326,6 +1326,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1131 | **[medication-donation-platform](https://medication-donation-platform-demo.tanglement.dev)** | A donation management platform that lets health systems donate medications through one portal instead of email, with 50-state compliance rules, multi-state transfers, expiration tracking across 2,000 SKUs, pharmacist recertification and PHI-safe partner integrations. | Django · PostgreSQL · React · UI | [open ↗](https://medication-donation-platform-demo.tanglement.dev) | [README](projects/medication-donation-platform/README.md) |
 | 1132 | **devops-roadmap-reliability-desk** | An engineering manager's operating desk for DevOps, Database Engineering and Cloud Security Engineering: a quarter roadmap balanced between strategy and operations, a CI/GitOps/IaC delivery path, and a reliability desk for on-call, incidents and disaster recovery. | FastAPI · UI · LLM | [open ↗](https://devops-roadmap-reliability-desk-demo.tanglement.dev) | [README](projects/devops-roadmap-reliability-desk/README.md) |
 | 1133 | **scorm-module-builder** | An eLearning developer is handed a storyboard and has to deliver a module that plays in the LMS, records the score and can be used by everyone. | JavaScript · UI | [open ↗](https://scorm-module-builder-demo.tanglement.dev) | [README](projects/scorm-module-builder/README.md) |
+| 1134 | **burst-platform-capacity-desk** | Burst traffic on a payments platform (EKS, CockroachDB, Kafka, Temporal, Redis): which layer breaks first, one service spec rendered to Terraform and Pulumi, and a CI pipeline cut from 31 to under 10 minutes. | FastAPI · UI | [open ↗](https://burst-platform-capacity-desk-demo.tanglement.dev) | [README](projects/burst-platform-capacity-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
