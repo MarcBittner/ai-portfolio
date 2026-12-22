@@ -1,0 +1,8 @@
+{"resource_changes": [
+ {"address": "azurerm_storage_account.documents", "type": "azurerm_storage_account",
+  "change": {"after": {"account_replication_type": "LRS", "tags": {"tier": "1", "owner": "lending"}}}},
+ {"address": "azurerm_key_vault.shared", "type": "azurerm_key_vault",
+  "change": {"after": {"purge_protection_enabled": false, "tags": {"owner": "platform"}}}},
+ {"address": "azurerm_mssql_database.loans", "type": "azurerm_mssql_database",
+  "change": {"after": {"zone_redundant": true, "tags": {"tier": "1", "owner": "lending"}}}}
+]}
