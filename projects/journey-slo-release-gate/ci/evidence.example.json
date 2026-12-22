@@ -1,0 +1,6 @@
+{
+  "candidate": {"error_percent": 0.02, "p95_ms": 1130, "synthetic_passed": true,
+                "synthetic_detail": "4 of 4 steps passed", "rollback_rehearsed": true},
+  "baseline": {"error_percent": 0.02, "p95_ms": 840},
+  "budget_remaining_percent": 66
+}

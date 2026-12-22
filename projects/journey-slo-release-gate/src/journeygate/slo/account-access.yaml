@@ -1,0 +1,38 @@
+journey: account-access
+title: Sign-in through account summary
+owner: Digital Banking application team
+window_days: 28
+runbook: https://runbooks.example.internal/account-access
+steps:
+  - id: sign_in
+    name: Sign in
+    depends_on: identity-provider
+  - id: second_factor
+    name: Second factor
+    depends_on: sms-gateway
+  - id: account_summary
+    name: Account summary
+    depends_on: accounts-api
+  - id: recent_activity
+    name: Recent activity
+    depends_on: ledger-db
+objectives:
+  - id: journey-availability
+    name: Journey completes without an error
+    sli: availability
+    target: 99.9
+  - id: journey-latency
+    name: Each step answers within 2 seconds
+    sli: latency
+    threshold_ms: 2000
+    target: 99.0
+burn_alerts:
+  - {name: fast, long_minutes: 60, short_minutes: 5, factor: 14.4, action: page}
+  - {name: medium, long_minutes: 360, short_minutes: 30, factor: 6, action: page}
+  - {name: slow, long_minutes: 4320, short_minutes: 360, factor: 1, action: ticket}
+release_gate:
+  synthetic_must_pass: true
+  max_error_ratio_increase: 0.05
+  max_p95_increase_percent: 10
+  rollback_must_be_rehearsed: true
+  min_error_budget_remaining_percent: 10

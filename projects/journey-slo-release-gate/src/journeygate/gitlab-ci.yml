@@ -1,0 +1,27 @@
+# Include in an application repository. The traffic switch needs the gate to pass.
+stages: [verify, gate, switch]
+
+synthetic:
+  stage: verify
+  script: ./run-synthetic.sh account-access > synthetic.json
+  artifacts: {paths: [synthetic.json]}
+
+rollback-rehearsal:
+  stage: verify
+  script: ./switch-traffic.sh green && ./switch-traffic.sh blue
+  environment: pre-production
+
+reliability-gate:
+  stage: gate
+  image: registry.example.internal/journey-gate:1
+  script:
+    - ./collect-evidence.sh > evidence.json
+    - python -m journeygate gate evidence.json
+  artifacts: {when: always, paths: [evidence.json]}
+
+switch-to-green:
+  stage: switch
+  needs: [reliability-gate]
+  script: ./switch-traffic.sh green
+  environment: production
+  when: manual

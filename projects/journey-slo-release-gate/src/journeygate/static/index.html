@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Account access: release gate and error budget</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#152238;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header h1{font-size:19px;margin:0;flex:1 1 280px}
+header p{margin:0;color:#b9c4d6;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;min-width:0}
+.wide{grid-column:1/-1}
+h2{font-size:15px;margin:0 0 10px}
+h3{font-size:14px;margin:10px 0 4px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #3556a8;background:#3556a8;color:#fff;cursor:pointer;max-width:100%}
+button.plain{background:#fff;color:#3556a8}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.step{border:2px solid #3c8c5a;border-radius:6px;padding:8px}
+.step.bad{border-color:#c0392b;background:#fdecea}
+.muted{color:#5d6777;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+.ok{color:#1f7a45;font-weight:600}.no{color:#b3261e;font-weight:600}
+.build{border:1px solid #dde1e8;border-radius:6px;padding:10px;margin-bottom:8px}
+.banner{padding:10px 12px;border-radius:6px;margin-bottom:8px;background:#e9f5ee}
+.banner.bad{background:#fdecea;color:#8c1d17}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpi b{display:block;font-size:22px}
+svg{width:100%;height:70px;display:block}
+pre{background:#101828;color:#dbe4f3;padding:10px;border-radius:6px;overflow:auto;max-height:280px;font-size:12px;margin:8px 0 0}
+#error{color:#b3261e}
+dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 8px;margin:0}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:10px}.steps,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Account access: can this release go, and can we take it back?</h1>
+  <p>Invented bank and data. Nothing is sent to any outside system.</p>
+  <button class="plain" id="reset">Reset the day</button>
+</header>
+<main>
+  <section class="wide">
+    <h2 id="journey"></h2>
+    <div class="steps" id="steps"></div>
+    <p class="muted" id="live"></p>
+  </section>
+  <section>
+    <h2>Release gate (blue-green)</h2>
+    <p id="error" role="alert"></p>
+    <div id="builds"></div>
+  </section>
+  <section>
+    <h2>Error budget, 28 days</h2>
+    <div id="alert"></div>
+    <div class="scroll"><table id="slos"></table></div>
+    <h3>Burn rate, last 2 hours of availability</h3>
+    <svg id="trend" viewBox="0 0 240 70" preserveAspectRatio="none" role="img" aria-label="burn rate trend"></svg>
+    <p class="muted">Dashed line: 14.4x, the fast-burn page.</p>
+  </section>
+  <section>
+    <h2>On-call: the event ServiceNow would receive</h2>
+    <div id="incident"></div>
+  </section>
+  <section>
+    <h2>Update for app owners and leadership</h2>
+    <dl id="update"></dl>
+    <h3>Today</h3>
+    <div class="scroll"><table id="timeline"></table></div>
+  </section>
+  <section class="wide">
+    <h2>Wave report: DORA, last 28 days</h2>
+    <div class="kpis" id="dora"></div>
+  </section>
+  <section class="wide">
+    <h2>What the application team keeps (templates as code)</h2>
+    <div class="row">
+      <button class="plain" data-file="slo.yaml">SLO file</button>
+      <button class="plain" data-file="dynatrace.json">Dynatrace SLO objects</button>
+      <button class="plain" data-file="gitlab-ci.yml">GitLab pipeline</button>
+    </div>
+    <pre id="file" hidden></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hhmm = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+
+function render(d){
+  $('journey').textContent = 'User journey: ' + d.journey.title + ' (' + d.journey.owner + ')';
+  $('steps').innerHTML = d.steps.map((s,i) => `<div class="step ${s.errors_30m>100?'bad':''}">
+    <b>${i+1}. ${esc(s.name)}</b><div class="muted">${esc(s.depends_on)}</div>
+    <div class="${s.errors_30m>100?'no':'ok'}">${s.errors_30m.toLocaleString()} errors, 30 min</div></div>`).join('');
+  const green = d.live.traffic === 'green';
+  $('live').textContent = 'Serving customers now: ' + (green ? d.live.green + ' on green' : d.live.blue + ' on blue');
+  $('builds').innerHTML = d.candidates.map(c => `<div class="build" data-v="${c.version}">
+    <b>${c.version}</b> <span class="muted">${esc(c.note)}</span>
+    <div class="row" style="margin-top:6px">
+      <button data-act="gate">Run release gate</button>
+      <button class="plain" data-act="rehearse" ${c.rollback_rehearsed?'disabled':''}>Rehearse rollback</button>
+      <button data-act="promote" ${c.gate&&c.gate.passed&&!green?'':'disabled'}>Send traffic to green</button>
+    </div>
+    ${c.gate ? `<div class="scroll"><table>${c.gate.checks.map(k=>`<tr><td class="${k.ok?'ok':'no'}">${k.ok?'PASS':'FAIL'}</td><td>${esc(k.name)}<div class="muted">${esc(k.detail)}</div></td></tr>`).join('')}</table></div>
+      <div class="${c.gate.passed?'ok':'no'}">${c.gate.passed?'Gate passed':'Release blocked'}</div>` : ''}
+  </div>`).join('');
+  const page = d.alerts.find(a => a.action === 'page');
+  $('alert').innerHTML = page
+    ? `<div class="banner bad"><b>Paging on-call.</b> Budget burning ${page.long_burn}x over the long window, ${page.short_burn}x over the short one.
+       <div class="row" style="margin-top:6px"><button id="rollback" ${green?'':'disabled'}>Roll back to blue</button></div></div>`
+    : `<div class="banner">${d.incident&&d.incident.restored!==null?'No page. The five-minute burn is back to normal.':'No page. Spikes do not page; budget burn does.'}${green?' <div class="row" style="margin-top:6px"><button class="plain" id="rollback">Roll back to blue</button></div>':''}</div>`;
+  $('slos').innerHTML = '<tr><th>Objective</th><th>Target</th><th>Now</th><th>Budget left</th><th>1h burn</th></tr>' +
+    d.objectives.map(o=>`<tr><td>${esc(o.name)}</td><td>${o.target}%</td><td>${o.compliance}%</td>
+      <td class="${o.budget_remaining_percent<25?'no':'ok'}">${o.budget_remaining_percent}%</td><td>${o.burn_1h}x</td></tr>`).join('');
+  const max = Math.max(20, ...d.burn_trend), y = v => 68 - v/max*64;
+  $('trend').innerHTML = d.burn_trend.map((v,i)=>`<rect x="${i*10+1}" width="8" y="${y(v)}" height="${Math.max(1,68-y(v))}" fill="${v>=14.4?'#c0392b':'#3556a8'}"/>`).join('') +
+    `<line x1="0" x2="240" y1="${y(14.4)}" y2="${y(14.4)}" stroke="#c0392b" stroke-dasharray="4 3"/>`;
+  const inc = d.incident;
+  if(!inc){ $('incident').innerHTML = '<p class="muted">No incident. When a page fires, the event and its runbook link appear here.</p>'; }
+  else {
+    const r = d.review;
+    $('incident').innerHTML = `<p>${inc.restored===null?'<span class="no">Open</span>':'<span class="ok">Restored at '+hhmm(inc.restored)+'</span>'}, paged ${hhmm(inc.paged)}, build ${esc(inc.version)}.</p>
+      <pre>${esc(JSON.stringify(d.servicenow,null,2))}</pre>
+      <div class="row" style="margin-top:8px"><button id="review" ${inc.restored===null||r?'disabled':''}>Write blameless review</button></div>` +
+      (r ? `<h3>${esc(r.title)}</h3><p>${esc(r.impact)}</p><p><b>Why the gate passed it:</b> ${esc(r.why_the_gate_passed)}</p>
+        <b>Backlog items</b><ul>${r.backlog.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>` : '');
+  }
+  $('update').innerHTML = d.update.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('timeline').innerHTML = d.timeline.slice().reverse().map(([t,x])=>`<tr><td>${t}</td><td>${esc(x)}</td></tr>`).join('');
+  const k = d.dora;
+  $('dora').innerHTML = [[k.deploys_per_week,'deploys a week'],[k.lead_time_hours_median+' h','median lead time for a change'],
+    [k.change_failure_rate_percent+'%','change failure rate'],[k.time_to_restore_minutes_median+' min','median time to restore']]
+    .map(([v,l])=>`<div class="kpi"><b>${v}</b><span class="muted">${l}</span></div>`).join('');
+}
+
+async function call(path, method='POST'){
+  const res = await fetch(path, {method});
+  const body = await res.json();
+  $('error').textContent = res.ok ? '' : body.detail;
+  if(res.ok) render(body);
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if(!b) return;
+  if(b.dataset.act) call(`/api/builds/${b.closest('.build').dataset.v}/${b.dataset.act}`);
+  else if(b.id === 'reset') call('/api/reset');
+  else if(b.id === 'rollback') call('/api/rollback');
+  else if(b.id === 'review') call('/api/review');
+  else if(b.dataset.file){
+    $('file').textContent = await (await fetch('/api/'+b.dataset.file)).text();
+    $('file').hidden = false;
+  }
+});
+call('/api/day','GET');
+</script>
+</body>
+</html>
