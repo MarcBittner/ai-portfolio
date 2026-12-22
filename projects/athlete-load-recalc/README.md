@@ -10,8 +10,6 @@ A coach opens the squad board and waits, because an old system reads every train
 
 ## Try it
 
-The free server sleeps when idle, so the first visit can take a minute or two.
-
 1. Press **Open board, old path**, then **Open board, new path**. The table shows server time, database queries, rows read and XML forms parsed for each, and a line says both give the same ratios.
 2. Press **Move next 5,000 records**. The bar advances and unreadable forms are listed with the reason.
 3. Press **Correct a session on the old screen**, then **Check both paths agree**. The edited record goes back to being read from XML, and the comparison reports 0 athletes that differ.
