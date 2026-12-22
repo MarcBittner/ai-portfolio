@@ -70,7 +70,7 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
         {[0.2, 0.4, 0.6, 0.8, 1].map((t) => (
           <g key={t}>
             <line x1={x(t)} x2={x(t)} y1={top - 6} y2={height - 30} className="grid" />
-            <text x={x(t)} y={height - 16} textAnchor={t === 1 ? "end" : "middle"} className="axis">
+            <text x={x(t)} y={height - 16} textAnchor={t === 1 ? "end" : t === 0.2 ? "start" : "middle"} className="axis">
               {Math.round(t * 100)} %
             </text>
           </g>
@@ -104,7 +104,7 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
                 </circle>
               )}
               {floor === null && (
-                <text x={x(0.2) + 4} y={narrow ? y + 4 : y - 4} className="axis">
+                <text x={x(0.2) + 4} y={narrow ? y + 4 : y - 4} className="axis note">
                   no rule approves anything
                 </text>
               )}
