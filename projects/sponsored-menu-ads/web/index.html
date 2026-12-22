@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sponsored products on a dispensary menu</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <h1>Sponsored products on a dispensary menu</h1>
+  <p>Brands pay to appear on the menu. Pick the ad in microseconds, spread each daily budget across the day, bill a click once, and show which ads sold product. Sample data.</p>
+  <button id="reset">Reset sample data</button>
+</header>
+<p id="note" role="status"></p>
+<main>
+<section>
+  <h2>Online menu: Harbor Street Dispensary</h2>
+  <label>Category <select id="category"><option>Edibles</option><option>Drinks</option><option>Vapes</option></select></label>
+  <div id="slots" class="cards"></div>
+  <h3>All products</h3>
+  <ul id="menu"></ul>
+</section>
+<section>
+  <h2>Brand campaigns <small id="clock"></small></h2>
+  <div class="scroll"><table><thead><tr><th>Brand</th><th>Max per click</th><th>Spent / daily budget</th><th>Views</th><th>Clicks</th><th>Orders</th><th>Sales</th></tr></thead><tbody id="campaigns"></tbody></table></div>
+</section>
+<section class="wide">
+  <h2>Budget pacing over a full day</h2>
+  <p>Replays 4,480 shoppers twice against the same campaigns, without and with pacing.</p>
+  <button id="simulate">Run a full day</button>
+  <div class="scroll" id="day"></div>
+</section>
+<section class="wide">
+  <h2>Ad decision speed</h2>
+  <button id="bench">Time 5,000 decisions</button>
+  <p id="speed"></p>
+  <p>API: <code>POST /v1/decisions</code>, <code>POST /v1/events</code>, <code>POST /v1/purchases</code>, <code>GET /v1/campaigns</code>. Menu SDK: <a href="sdk.js">sdk.js</a>.</p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
