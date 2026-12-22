@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-store screens: who plays, where, when and how much</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>In-store screens: who plays, where, when and how much</h1>
+    <p>Sell seconds by store, zone and daypart. Send each screen vendor its delivery intent. Count proof of play and make good what did not run. Invented data.</p>
+  </div>
+  <div class="clock">
+    <span id="clock"></span>
+    <button id="next">Play next daypart</button>
+    <button id="reset" class="quiet">Reset demo day</button>
+  </div>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section>
+    <h2>Pacing and proof of play</h2>
+    <table><thead><tr><th>Campaign</th><th>Booked</th><th>Scheduled</th><th>Confirmed</th><th>Released</th><th>Make-good</th><th>Owed</th></tr></thead><tbody id="pacing"></tbody></table>
+    <div class="row">
+      <label>Screen <select id="screen"></select></label>
+      <button id="offline">Take screen offline</button>
+    </div>
+    <ul id="notes"></ul>
+    <h2>Vendor loop for this screen</h2>
+    <div class="row"><label>Daypart <select id="loop-daypart"></select></label><span id="loop-title"></span></div>
+    <div id="loop" class="loop"></div>
+    <ul id="loop-legend"></ul>
+  </section>
+  <section>
+    <h2>Avails and booking</h2>
+    <form id="form">
+      <label>Advertiser <input name="advertiser" value="Ridge Roasters" maxlength="40" required></label>
+      <label>Category <select name="category"><option>coffee</option><option>drinks</option><option>dairy</option><option>snacks</option></select></label>
+      <label>Zone <select name="zone"><option>aisle</option><option>entrance</option><option>checkout</option></select></label>
+      <label>Stores <select name="region"><option value="all">all stores</option><option>north</option><option>south</option></select></label>
+      <label>Goal <select name="goalType"><option value="share_of_loop">share of loop %</option><option value="plays">plays per daypart</option></select></label>
+      <label>Amount <input name="amount" type="number" value="25" min="1" max="2000" required></label>
+      <label>Spot <select name="spotSeconds"><option value="10">10 s</option><option value="15">15 s</option><option value="30">30 s</option></select></label>
+      <label class="check"><input type="checkbox" name="exclusive"> Category exclusive</label>
+      <div class="row"><button type="submit">Check avails</button><button type="button" id="book" disabled>Book what fits</button></div>
+    </form>
+    <p id="summary"></p>
+    <table id="avails"></table>
+    <h2>Vendor contract</h2>
+    <p>Both vendors use one contract: delivery intent out, proof of play back, keyed so a resend is counted once. <a href="/api/contract">Schema</a></p>
+    <div class="row">
+      <label>Vendor <select id="vendor"><option value="northlight">Northlight Signage</option><option value="brightaisle">BrightAisle Screens</option></select></label>
+      <button id="intent">Show delivery intent</button>
+    </div>
+    <pre id="intent-json" hidden></pre>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

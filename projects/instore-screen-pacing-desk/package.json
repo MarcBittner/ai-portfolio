@@ -1,0 +1,16 @@
+{
+  "name": "instore-screen-pacing-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Avails, loop allocation, pacing, proof of play and make-goods for in-store screen campaigns. Synthetic data.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "build": "rm -rf dist && tsc -p tsconfig.json && tsc -p web/tsconfig.json && cp web/index.html web/style.css dist/web/",
+    "start": "node dist/src/server.js",
+    "test": "node --test dist/tests/engine.test.js dist/tests/api.test.js"
+  },
+  "dependencies": { "fastify": "^5.2.0" },
+  "devDependencies": { "@types/node": "^22.10.0", "typescript": "^5.7.2" },
+  "engines": { "node": ">=22" }
+}
