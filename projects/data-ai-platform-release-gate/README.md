@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://data-ai-platform-release-gate-demo.tanglement.dev
+Live: https://data-ai-platform-release-gate.demo.tanglement.ai
 
 ![release gate screen with seven open security findings](docs/screenshot.png)
 
