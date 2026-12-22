@@ -101,14 +101,14 @@ export function Workbench() {
           <div className="result" data-testid="last-run">
             <b>Run {last.run.id}: {last.run.batch}{last.run.replay ? " (replay)" : ""}</b>{" "}
             {last.run.changed === 0 ? <span className="ok">0 rows changed in any table: idempotent</span> : <span>{last.run.changed} rows changed</span>}
-            <table>
+            <div className="table-wrap"><table>
               <thead><tr><th>Table</th><th>Inserted</th><th>Updated</th><th>Skipped</th><th>Quarantined</th></tr></thead>
               <tbody>
                 {last.run.steps.map((s) => (
                   <tr key={s.table}><td>{s.table}</td><td>{s.result.inserted}</td><td>{s.result.updated}</td><td>{s.result.skipped}</td><td>{s.result.quarantined ?? "-"}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
             <p className="small">
               Sync to read model: deals +{last.sync.deals.inserted}/~{last.sync.deals.updated}, gold +{last.sync.gold.inserted}/~{last.sync.gold.updated};
               read model holds {last.sync.rowsInReadModel} rows.
@@ -146,19 +146,19 @@ export function Workbench() {
                 <div><span>Spend per won $</span><b>{summary.totals.spend_per_won_dollar ?? "-"}</b></div>
               </div>
             )}
-            <table>
+            <div className="table-wrap"><table>
               <thead><tr><th>Client</th><th>Month</th><th>Won</th><th>Open</th><th>Spend</th><th>Hours</th></tr></thead>
               <tbody>
                 {summary?.rows.slice(0, 12).map((r) => (
                   <tr key={r.client_month}><td>{r.client}</td><td>{r.month}</td><td>{usd(r.won_usd)}</td><td>{usd(r.open_usd)}</td><td>{usd(r.spend_usd)}</td><td>{r.hours}</td></tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
             <h3>Largest deals</h3>
-            <table>
+            <div className="table-wrap"><table>
               <thead><tr><th>Deal</th><th>Client</th><th>Stage</th><th>Amount</th></tr></thead>
               <tbody>{deals.map((d) => <tr key={d.deal_id}><td>{d.deal_id}</td><td>{d.client}</td><td>{d.stage}</td><td>{usd(d.amount_usd)}</td></tr>)}</tbody>
-            </table>
+            </table></div>
           </>
         )}
       </section>
@@ -166,14 +166,14 @@ export function Workbench() {
       <section className="card">
         <h2>Tables, owners and decisions</h2>
         {status && (
-          <table>
+          <div className="table-wrap"><table>
             <thead><tr><th>Table</th><th>Layer</th><th>Owning source</th><th>Rows</th></tr></thead>
             <tbody>
               {status.warehouse.map((t) => (
                 <tr key={t.table}><td>{t.table}</td><td>{t.layer}</td><td>{t.owner}{own?.tables.find((x) => x.table === t.table)?.adr ? ` (${own.tables.find((x) => x.table === t.table)?.adr})` : ""}</td><td>{t.rows}</td></tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
         {status && <p className="small" data-testid="readmodel">Read model (Postgres stand-in, read-only for the app): {status.readModel.deals} deals, {status.readModel.gold} gold rows, {status.readModel.syncs} syncs.</p>}
         <ul>{own?.adrs.map((a) => <li key={a.id}><b>{a.id} {a.title}.</b> {a.decision}</li>)}</ul>
