@@ -1,0 +1,2 @@
+class GateRun < ApplicationRecord
+end
