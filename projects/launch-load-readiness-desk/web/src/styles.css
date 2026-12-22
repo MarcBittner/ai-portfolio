@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #16202b; background: #f4f6f8; line-height: 1.45; }
+main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+h1 { margin: 8px 0 4px; font-size: 1.6rem; }
+h2 { margin: 0 0 8px; font-size: 1.2rem; }
+section { background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 16px; margin: 14px 0; }
+.programs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; background: none; border: 0; padding: 0; }
+button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #1f5fbf; background: #1f5fbf; color: #fff; cursor: pointer; }
+button:disabled { opacity: .6; cursor: default; }
+button.quiet { background: #fff; color: #1f5fbf; }
+button.card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; background: #fff; color: inherit; border-color: #dde3ea; }
+button.card.on { border: 2px solid #1f5fbf; }
+.pill { display: inline-block; white-space: nowrap; padding: 1px 10px; border-radius: 99px; font-size: .85rem; }
+.pill.none { background: #e8ecf1; }
+.pill.ok { background: #d8f2df; color: #115c2a; }
+.pill.bad { background: #fbdcda; color: #8f1d16; }
+.ok-text { color: #115c2a; }
+.bad-text { color: #8f1d16; }
+.design, .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 10px; }
+label { display: flex; flex-direction: column; font-size: .85rem; gap: 3px; max-width: 100%; }
+label.check { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 8px; }
+input[type=number] { font: inherit; padding: 6px; width: 11rem; max-width: 100%; border: 1px solid #b8c2cf; border-radius: 6px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid #e6eaf0; }
+dl { display: flex; flex-wrap: wrap; gap: 20px; }
+dt { font-size: .8rem; color: #576575; }
+dd { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.note { color: #576575; font-size: .85rem; }
+.summary { background: #f4f6f8; border-radius: 8px; padding: 10px; }
+.error { color: #8f1d16; }
