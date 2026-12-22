@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homecare login cutover desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17222e}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}
+section{background:#fff;border:1px solid #d9e0e7;border-radius:8px;padding:14px;margin:12px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e5eaf0;vertical-align:top}
+th{font-size:13px;color:#56687a}
+button{font:inherit;border:1px solid #9fb0c0;background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;margin:2px 2px 2px 0}
+button.go{background:#12558c;border-color:#12558c;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+select{font:inherit;max-width:100%;padding:4px}
+label{display:inline-block;max-width:100%;margin:0 10px 8px 0}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;background:#e8edf2;white-space:nowrap}
+.ready,.moved,.allow{background:#d9f0df;color:#14602a}.blocked,.deny{background:#fbe0de;color:#99231b}
+pre{background:#f4f6f8;padding:10px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font-size:13px}
+.muted{color:#56687a;font-size:13px}
+#msg{min-height:1.4em;color:#99231b}
+</style>
+</head>
+<body>
+<main>
+<h1>Homecare login cutover desk</h1>
+<p>Move home care agencies and payers from an old login platform to a new one, one at a time. No one moves until every request is decided the same way on both. All data is invented.</p>
+
+<section>
+  <h2>Who has moved</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Organization</th><th>Signs in through</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody id="agencies"></tbody>
+  </table></div>
+  <button id="reset">Reset sample data</button>
+  <div id="msg" role="status"></div>
+</section>
+
+<section id="detail" hidden>
+  <h2 id="detail-title"></h2>
+  <p id="detail-summary"></p>
+  <div class="scroll"><table id="diff-table">
+    <thead><tr><th>Person</th><th>Old role</th><th>Request</th><th>Client</th><th>After the move</th><th>Why</th></tr></thead>
+    <tbody id="diffs"></tbody>
+  </table></div>
+  <div id="fix">
+    <p><button id="propose" class="go">Draft mapping fix with AI</button></p>
+    <div id="proposal" hidden>
+      <p id="proposal-note"></p>
+      <pre id="proposal-map"></pre>
+      <p><button id="apply" class="go">Apply this mapping</button></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Check one request</h2>
+  <p class="muted">A signed token is issued, validated by the records API, and judged on role, agency, assignment and multi-factor sign-in.</p>
+  <label>Person <select id="user"></select></label>
+  <label>Request <select id="action"></select></label>
+  <label>Client <select id="client"></select></label>
+  <label><input type="checkbox" id="old"> Use a token from the old platform</label>
+  <p><button id="check" class="go">Check access</button></p>
+  <p id="verdict"></p>
+  <pre id="claims" hidden></pre>
+</section>
+
+<section>
+  <h2>Stolen session test</h2>
+  <p class="muted">Refresh tokens work once. Using one twice means it was copied.</p>
+  <button id="signin">Sign in as Ana</button>
+  <button id="refresh" disabled>Refresh session</button>
+  <button id="replay" disabled>Replay the first token</button>
+  <p id="session"></p>
+</section>
+
+<section>
+  <h2>Change log</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Time</th><th>Organization</th><th>What happened</th></tr></thead>
+    <tbody id="log"></tbody>
+  </table></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
