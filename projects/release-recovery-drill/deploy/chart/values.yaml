@@ -1,0 +1,5 @@
+image:
+  repository: registry.example.com/platform
+  tag: "2.1"
+replicas: 3
+databaseSecret: platform-db

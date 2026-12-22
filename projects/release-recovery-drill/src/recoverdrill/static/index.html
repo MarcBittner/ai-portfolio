@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Release recovery drill</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:23px;margin:4px 0}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:6px 0}
+.card{background:#fff;border:1px solid #d9dee4;border-radius:8px;padding:12px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:7px 12px;border:1px solid #9aa5b1;border-radius:6px;background:#fff;cursor:pointer}
+button.on,button.go{background:#1b4b91;border-color:#1b4b91;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.banner{font-weight:600;padding:9px 12px;border-radius:6px}
+.good{background:#e3f4e8;color:#12582a}
+.bad{background:#fdeaea;color:#8c1c1c}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e6eaee;vertical-align:top}
+code,pre{font:12.5px ui-monospace,monospace}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#17202a;color:#e8edf2;padding:9px;border-radius:6px;margin:8px 0 0}
+code{overflow-wrap:anywhere}
+.muted{color:#5b6773;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>If this release goes bad, can you get back?</h1>
+<p>A workflow platform on Kubernetes: an API, an agent worker, a database, a job queue and a search index. Deploy a release, then recover it and watch what is still broken. All data is invented.</p>
+
+<div class="card">
+  <h2>1. Pick a release</h2>
+  <div class="row" id="releases"></div>
+  <p id="summary" class="muted"></p>
+  <div class="scroll"><table><tbody id="changes"></tbody></table></div>
+  <p><strong id="verdict"></strong> <span id="advice"></span></p>
+  <pre id="commands"></pre>
+</div>
+
+<div class="card">
+  <h2>2. Deploy, then recover</h2>
+  <div class="row">
+    <button class="go" data-a="upgrade">Deploy release</button>
+    <button data-a="rollback">Roll back app</button>
+    <button data-a="restore">Restore database snapshot</button>
+    <button data-a="replay">Replay accepted writes</button>
+    <button data-a="requeue">Rebuild job queue</button>
+    <button data-a="reindex">Rebuild search index</button>
+    <button id="reset">Start over</button>
+  </div>
+  <p id="error" class="bad"></p>
+  <ol id="events" class="muted"></ol>
+</div>
+
+<div class="card">
+  <h2>3. Is the platform recovered?</h2>
+  <p id="banner" class="banner" aria-live="polite"></p>
+  <div class="scroll"><table><thead><tr><th>Check</th><th>Result</th><th>What it found</th></tr></thead><tbody id="checks"></tbody></table></div>
+</div>
+
+<div class="card">
+  <h2>Workflow runs the serving version can read</h2>
+  <div class="scroll"><table><thead id="runhead"></thead><tbody id="runs"></tbody></table></div>
+</div>
+</main>
+<script>
+let releases = [], release = null, actions = [];
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const row = (cells, tag = "td") => { const tr = el("tr"); cells.forEach(c => tr.append(el(tag, c ?? ""))); return tr; };
+
+async function show(next) {
+  $("error").textContent = "";
+  const res = await fetch("/api/drill", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({release, actions: next})});
+  const d = await res.json();
+  if (!res.ok) { $("error").textContent = d.detail; return; }
+  actions = next;
+  $("summary").textContent = releases.find(r => r.id === release).summary;
+  $("changes").replaceChildren(...d.plan.changes.map(c => { const tr = row([c.kind.replaceAll("-", " "), c.why]); const td = el("td"); td.append(el("code", c.sql)); tr.prepend(td); return tr; }));
+  $("verdict").textContent = d.plan.verdict + ".";
+  $("advice").textContent = d.plan.advice;
+  $("commands").textContent = d.plan.commands.join("\n");
+  $("events").replaceChildren(...d.events.map(e => el("li", e)));
+  const failing = d.checks.filter(c => !c.ok).length;
+  $("banner").className = "banner " + (d.healthy ? "good" : "bad");
+  $("banner").textContent = `Serving: ${d.serving}. ` + (!d.deployed ? "Healthy, nothing deployed yet." : d.healthy ? "All 5 checks pass." : `${failing} of 5 checks fail.`);
+  $("checks").replaceChildren(...d.checks.map(c => row([c.name, c.ok ? "pass" : "FAIL", c.detail])));
+  const cols = d.runs.length ? Object.keys(d.runs[0]) : [];
+  $("runhead").replaceChildren(row(cols.map(c => c.replace("_", " ")), "th"));
+  $("runs").replaceChildren(...(d.runs.length ? d.runs.map(r => row(cols.map(c => r[c]))) : [row(["The serving version cannot read this database."])]));
+  document.querySelectorAll("[data-a]").forEach(b => b.disabled = (b.dataset.a === "upgrade") === d.deployed);
+  document.querySelectorAll("#releases button").forEach(b => b.classList.toggle("on", b.dataset.id === release));
+}
+
+document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => show([...actions, b.dataset.a]));
+$("reset").onclick = () => show([]);
+fetch("/api/releases").then(r => r.json()).then(list => {
+  releases = list;
+  $("releases").replaceChildren(...list.map(r => { const b = el("button", r.title); b.dataset.id = r.id; b.onclick = () => { release = r.id; show([]); }; return b; }));
+  release = list[1].id;
+  show([]);
+});
+</script>
+</body>
+</html>
