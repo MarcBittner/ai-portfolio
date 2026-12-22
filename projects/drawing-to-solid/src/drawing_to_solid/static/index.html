@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawing to editable 3D model</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Drawing to editable 3D model</h1>
+  <p>A neural network reads the holes off a 2D part drawing. You check the result against the drawing, edit any
+  feature, and export a model you can keep changing. A new network version serves only after it passes a release
+  check on drawings it never trained on.</p>
+</header>
+<main>
+  <section class="card bar">
+    <label>Drawing <select id="sample"></select></label>
+    <button id="build" class="primary">Build 3D model</button>
+    <span id="active" class="badge"></span>
+    <button id="reset">Reset demo</button>
+    <details>
+      <summary>Use your own PNG (top view, solid rectangular edge)</summary>
+      <div class="upload">
+        <label>Plate width, mm <input id="uw" type="number" value="120"></label>
+        <label>Thickness, mm <input id="ut" type="number" value="6"></label>
+        <input id="file" type="file" accept="image/png,image/jpeg">
+      </div>
+    </details>
+  </section>
+  <p id="message" role="status"></p>
+  <div class="grid">
+    <section class="card">
+      <h2>Drawing and what was found</h2>
+      <canvas id="drawing" width="360" height="260"></canvas>
+      <p class="hint">Orange circles are the holes in the model. Compare them with the ink.</p>
+    </section>
+    <section class="card">
+      <h2>3D model</h2>
+      <canvas id="view" width="360" height="260" aria-label="3D model, drag to rotate"></canvas>
+      <p class="hint" id="stats">Drag to rotate.</p>
+      <ul id="warnings"></ul>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Features (editable)</h2>
+    <div class="scroll"><table id="features">
+      <thead><tr><th>Feature</th><th>X mm</th><th>Y mm</th><th>Diameter mm</th><th>Ink under circle</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="row">
+      <button id="add">Add hole</button>
+      <button id="apply" class="primary">Apply changes</button>
+      <button id="scad">Download OpenSCAD</button>
+      <button id="stl">Download STL</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Model release</h2>
+    <p class="hint">Gate: at least 97% of holes found, at least 97% of reported holes real, average diameter error at
+    most 1 pixel. Both the clean and the scanned set must pass.</p>
+    <div id="versions"></div>
+    <div class="scroll"><table id="report"></table></div>
+    <button id="rollback">Roll back</button>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

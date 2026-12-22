@@ -1,0 +1,24 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#eef1f4;color:#18212b}
+header,main{max-width:860px;margin:0 auto;padding:12px}
+h1{margin:4px 0;font-size:1.5rem}h2{margin:0 0 8px;font-size:1.05rem}
+header p{margin:4px 0;color:#47525e}
+.card{background:#fff;border:1px solid #d5dbe1;border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
+.bar,.row,.upload{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details{flex-basis:100%}
+select,input,button{font:inherit;padding:6px 9px;border:1px solid #b6c0ca;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}button.primary{background:#1557a0;color:#fff;border-color:#1557a0}
+button:disabled{opacity:.5;cursor:default}
+canvas{width:100%;height:auto;border:1px solid #e1e5ea;border-radius:6px;background:#fff;display:block}
+#view{touch-action:none;cursor:grab}
+.hint{color:#5c6873;font-size:.87rem;margin:6px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-bottom:8px}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid #e1e5ea;white-space:nowrap}
+td input{width:6.5em}
+.badge{background:#e3ecf7;border-radius:99px;padding:3px 10px;font-size:.87rem}
+.pass{color:#17703a;font-weight:600}.fail{color:#a52a1f;font-weight:600}
+#message{margin:0 0 10px;min-height:1.4em;font-weight:600}
+#warnings{margin:4px 0;padding-left:18px;color:#8a5300;font-size:.87rem}
+.version{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
