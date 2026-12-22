@@ -9,6 +9,11 @@ import java.util.UUID;
 import org.apache.flink.api.common.functions.AggregateFunction;
 import org.apache.flink.api.common.restartstrategy.RestartStrategies;
 import org.apache.flink.configuration.Configuration;
+import org.apache.flink.configuration.MemorySize;
+import org.apache.flink.configuration.RestOptions;
+import org.apache.flink.configuration.TaskManagerOptions;
+import org.apache.flink.runtime.minicluster.MiniCluster;
+import org.apache.flink.runtime.minicluster.MiniClusterConfiguration;
 import org.apache.flink.streaming.api.environment.StreamExecutionEnvironment;
 import org.apache.flink.streaming.api.functions.sink.RichSinkFunction;
 import org.apache.flink.streaming.api.functions.windowing.ProcessWindowFunction;
@@ -22,13 +27,31 @@ import org.apache.flink.util.OutputTag;
 public final class TenantJob {
     public static final int WINDOW_SEC = 10;
 
+    private static MiniCluster shared;
+
+    /** One long-lived cluster: starting one per job grows memory until a small container is killed. */
+    private static synchronized MiniCluster cluster() throws Exception {
+        if (shared == null) {
+            Configuration conf = new Configuration();
+            conf.set(TaskManagerOptions.NETWORK_MEMORY_MIN, MemorySize.ofMebiBytes(8));
+            conf.set(TaskManagerOptions.NETWORK_MEMORY_MAX, MemorySize.ofMebiBytes(8));
+            conf.set(TaskManagerOptions.MANAGED_MEMORY_SIZE, MemorySize.ofMebiBytes(16));
+            conf.set(RestOptions.BIND_PORT, "0");
+            MiniCluster c = new MiniCluster(new MiniClusterConfiguration.Builder()
+                    .setConfiguration(conf).setNumTaskManagers(1).setNumSlotsPerTaskManager(2).build());
+            c.start();
+            shared = c;
+        }
+        return shared;
+    }
+
     static Run execute(Tenant tenant, int events, int boundSec, int checkpointMs, int crashAt) throws Exception {
         String runId = UUID.randomUUID().toString();
         Run run = new Run();
         Run.ACTIVE.put(runId, run);
         try {
-            Configuration conf = new Configuration();
-            StreamExecutionEnvironment env = StreamExecutionEnvironment.createLocalEnvironment(2, conf);
+            StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
+            env.setParallelism(2);
             env.enableCheckpointing(checkpointMs);
             env.setRestartStrategy(RestartStrategies.fixedDelayRestart(1, 100));
 
@@ -43,7 +66,7 @@ public final class TenantJob {
                     .name("10s window").uid("window");
             windows.addSink(new UpsertSink(runId)).setParallelism(1).name("upsert sink");
             windows.getSideOutput(late).addSink(new LateSink(runId)).setParallelism(1).name("late sink");
-            env.execute(tenant.id());
+            cluster().executeJobBlocking(env.getStreamGraph().getJobGraph());
             return run;
         } finally {
             Run.ACTIVE.remove(runId);
