@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinical master data and MCP access desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#10324a;color:#fff;padding:14px 20px}
+header h1{font-size:20px;margin:0 0 2px}
+header p{margin:0;color:#c5d8e6}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:16px;margin-bottom:16px;min-width:0}
+h2{font-size:17px;margin:0 0 4px}
+.sub{color:#566573;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6ebf0;vertical-align:top}
+button{font:inherit;padding:6px 12px;border:1px solid #1b5e88;background:#1b5e88;color:#fff;border-radius:6px;cursor:pointer}
+button.quiet{background:#fff;color:#1b5e88}
+button:disabled{opacity:.5;cursor:default}
+select{font:inherit;padding:5px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+pre{background:#0f1c28;color:#d7e6f2;padding:10px;border-radius:6px;overflow:auto;max-height:260px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e6ebf0}
+.ok{background:#d8f0dd;color:#14532d}.bad{background:#fbdcdc;color:#8a1c1c}.warn{background:#fdecc8;color:#7a4b00}
+.msg{padding:8px 10px;border-radius:6px;margin:8px 0}
+.change{border-top:1px solid #d9e0e6;padding-top:12px;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Clinical master data and MCP access desk</h1>
+<p>One supplier list the warehouse can trust, AI tools scoped by Okta group, and no access change without test evidence. All data is invented.</p>
+</header>
+<main>
+<div class="row"><button class="quiet" id="reset">Reset sample data</button></div>
+<section>
+<h2>1. Master data: suppliers from three systems</h2>
+<p class="sub">Finance ERP, procurement and trial management each spell suppliers their own way. Only approved golden records reach AI tools.</p>
+<div class="row"><button id="approveAll">Approve all safe matches</button><span id="mdmCount"></span></div>
+<div class="scroll"><table id="mdm"></table></div>
+</section>
+<section>
+<h2>2. AI access: call a tool over MCP</h2>
+<p class="sub">The page is an MCP client. The server lists and runs only the tools the signed-in person's group is assigned.</p>
+<div class="row"><label>Signed in as <select id="person"></select></label><label>Tool <select id="tool"></select></label><button id="call">Call tool</button></div>
+<p id="listed" class="sub"></p>
+<div id="answer"></div>
+<div class="scroll"><table id="rows"></table></div>
+<details><summary>MCP request and response</summary><pre id="rpc"></pre></details>
+</section>
+<section>
+<h2>3. Access changes: test, approve, release (CSV/CSA)</h2>
+<p class="sub">Each change is Terraform. Its tests run against the policy it would create. Changes touching GxP data need quality assurance.</p>
+<div id="changes"></div>
+</section>
+<section>
+<h2>Audit trail</h2>
+<p class="sub">Every approval, tool call and refusal. Each row carries the hash of the one before.</p>
+<div class="scroll"><table id="audit"></table></div>
+</section>
+</main>
+<script>
+const sid = sessionStorage.sid || (sessionStorage.sid = Math.random().toString(36).slice(2));
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = n => '$' + n.toLocaleString('en-US');
+let S, errors = {}, approvers = {};
+
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'X-Demo-Session': sid, 'Content-Type': 'application/json'}, body: body && JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail);
+  return data;
+}
+
+async function load() {
+  S = await api('/api/state');
+  $('mdm').innerHTML = '<tr><th>Golden supplier</th><th>Source records</th><th>Why grouped</th><th>Spend</th><th>Status</th></tr>' + S.groups.map(g =>
+    `<tr><td>${esc(g.name)}<br><small>Tax ID ${esc(g.tax_id)}</small></td>
+     <td>${g.members.map(m => `<small>${esc(m.system)} ${esc(m.id)}</small><br>${esc(m.name)}`).join('<br>')}</td>
+     <td>${g.warning ? '<span class="tag warn">Look before approving</span><br>' : ''}${esc(g.rule)}</td>
+     <td>${usd(g.spend_usd)}</td>
+     <td>${g.golden ? '<span class="tag ok">Golden</span>' : `<button class="quiet" data-merge="${g.key}">Approve</button>`}</td></tr>`).join('');
+  const n = S.groups.filter(g => g.golden).length;
+  $('mdmCount').textContent = `${S.groups.reduce((a, g) => a + g.members.length, 0)} source records, ${S.groups.length} suppliers, ${n} approved`;
+  if (!$('person').options.length) {
+    $('person').innerHTML = Object.entries(S.people).map(([k, p]) => `<option value="${k}">${esc(p.name)}</option>`).join('');
+    $('tool').innerHTML = Object.keys(S.tools).map(t => `<option>${t}</option>`).join('');
+  }
+  const allowed = S.access[S.people[$('person').value].group];
+  $('listed').textContent = 'Tools the server lists for this person: ' + (allowed.join(', ') || 'none');
+  $('changes').innerHTML = Object.entries(S.changes).map(([id, c]) => `<div class="change">
+    <strong>${esc(c.title)}</strong> ${c.gxp ? '<span class="tag warn">GxP data</span>' : ''} ${c.released ? '<span class="tag ok">Released</span>' : ''}
+    <p class="sub">${esc(c.why)}</p><pre>${esc(c.terraform)}</pre>
+    <div class="row"><button class="quiet" data-test="${id}" ${c.released ? 'disabled' : ''}>Run tests</button>
+    <label>Approver <select data-approver="${id}">${S.approvers.map(a => `<option ${a === (approvers[id] || S.approvers[1]) ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+    <button data-release="${id}" ${c.released ? 'disabled' : ''}>Release</button>
+    ${c.released ? `<a href="/api/evidence/${id}?session=${sid}">Download evidence pack</a>` : ''}</div>
+    ${errors[id] ? `<div class="msg bad">Release refused: ${esc(errors[id])}</div>` : ''}
+    ${c.run ? `<div class="scroll"><table><tr><th>Test</th><th>Requirement</th><th>Observed</th><th>Result</th></tr>${c.run.results.map(r => `<tr><td>${r.id}</td><td>${esc(r.requirement)}</td><td>${esc(r.observed)}</td><td><span class="tag ${r.passed ? 'ok' : 'bad'}">${r.passed ? 'Pass' : 'Fail'}</span></td></tr>`).join('')}</table></div>` : ''}
+    </div>`).join('');
+  $('audit').innerHTML = '<tr><th>#</th><th>Who</th><th>Action</th><th>Detail</th><th>Hash</th></tr>' + S.audit.slice().reverse().map(a => `<tr><td>${a.n}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td><td><code>${a.hash}</code></td></tr>`).join('');
+}
+
+async function callTool() {
+  const req = {jsonrpc: '2.0', id: 1, method: 'tools/call', params: {name: $('tool').value, arguments: {}}};
+  const r = await fetch('/mcp', {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Demo-Session': sid, 'Authorization': 'Bearer demo-' + $('person').value}, body: JSON.stringify(req)});
+  const res = await r.json();
+  $('rpc').textContent = 'POST /mcp\n' + JSON.stringify(req) + '\n\n' + JSON.stringify(res, null, 1);
+  const out = res.result;
+  if (!out || out.isError) {
+    $('rows').innerHTML = '';
+    $('answer').innerHTML = `<div class="msg bad">${esc(out ? out.content[0].text : res.error.message)}</div>`;
+  } else {
+    const d = out.structuredContent, held = d.not_yet_mastered;
+    $('answer').innerHTML = `<div class="msg ${held && held.suppliers ? 'warn' : 'ok'}">${d.rows.length} rows returned.${held && held.suppliers ? ` Left out until approved: ${held.suppliers} suppliers, ${usd(held.spend_usd)} of spend.` : ''}</div>`;
+    const keys = d.rows.length ? Object.keys(d.rows[0]) : [];
+    $('rows').innerHTML = keys.length ? `<tr>${keys.map(k => `<th>${k.replace(/_/g, ' ')}</th>`).join('')}</tr>` + d.rows.map(x => `<tr>${keys.map(k => `<td>${esc(k === 'spend_usd' ? usd(x[k]) : x[k])}</td>`).join('')}</tr>`).join('') : '';
+  }
+  await load();
+}
+
+const clearAnswer = () => { $('answer').innerHTML = ''; $('rows').innerHTML = ''; $('rpc').textContent = ''; };
+$('person').onchange = $('tool').onchange = () => { clearAnswer(); load(); };
+$('call').onclick = callTool;
+$('reset').onclick = async () => { await api('/api/reset', {}); errors = {}; approvers = {}; clearAnswer(); await load(); };
+$('approveAll').onclick = async () => { for (const g of S.groups.filter(g => !g.golden && !g.warning)) await api('/api/merge', {key: g.key}); await load(); };
+document.addEventListener('change', e => { if (e.target.dataset.approver) approvers[e.target.dataset.approver] = e.target.value; });
+document.addEventListener('click', async e => {
+  const d = e.target.dataset;
+  if (d.merge) await api('/api/merge', {key: d.merge});
+  else if (d.test) { delete errors[d.test]; await api('/api/test-change', {change: d.test}); }
+  else if (d.release) {
+    delete errors[d.release];
+    try { await api('/api/release', {change: d.release, approver: document.querySelector(`[data-approver="${d.release}"]`).value}); }
+    catch (x) { errors[d.release] = x.message; }
+  } else return;
+  await load();
+});
+load();
+</script>
+</body>
+</html>
