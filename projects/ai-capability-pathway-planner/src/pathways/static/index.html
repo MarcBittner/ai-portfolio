@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI capability pathway planner</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;margin:0;color:#1a2330;background:#f5f6f8}
+header{background:#14324a;color:#fff;padding:18px}header h1{margin:0 0 4px;font-size:22px}header p{margin:0;max-width:760px}
+main{max-width:1100px;margin:0 auto;padding:14px}nav{display:flex;flex-wrap:wrap;gap:6px}
+button,select,input{font:inherit;max-width:100%}button{padding:7px 14px;border:1px solid #14324a;border-radius:6px;background:#fff;cursor:pointer}
+button.main,nav button[aria-selected=true]{background:#14324a;color:#fff}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-top:12px}
+h2{font-size:17px;margin:0 0 8px}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e5e8ed;vertical-align:top}th{font-size:13px;color:#566}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.Covered,.Keep{background:#dff3e4}.Adapt,.Improve{background:#fdf0d0}.Develop,.Retire{background:#fbe0dd}
+.muted{color:#667;font-size:13px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+ol{padding-left:22px}li{margin:3px 0}textarea.measure{width:230px;font:inherit;resize:vertical}
+</style>
+</head>
+<body>
+<header>
+<h1>AI capability pathway planner</h1>
+<p>An employer wants its people ready to work with AI. Turn what they told you into capability needs by workforce group and level, decide what to build or adapt, then use evidence to set the portfolio roadmap. All data is invented.</p>
+</header>
+<main>
+<nav role="tablist">
+<button role="tab" data-tab="discover" aria-selected="true">1. Employer discovery</button>
+<button role="tab" data-tab="blueprint" aria-selected="false">2. Pathway blueprint</button>
+<button role="tab" data-tab="roadmap" aria-selected="false">3. Evidence and roadmap</button>
+</nav>
+
+<section id="discover">
+<div class="card">
+<h2>What the employer told us</h2>
+<div class="row"><label>Employer <select id="employer"></select></label><span class="muted" id="about"></span></div>
+<ol id="notes"></ol>
+<div class="row" style="margin-bottom:10px"><input id="more" maxlength="400" size="60" aria-label="Another note" placeholder="Type another thing the employer said"><button id="add">Add note</button></div>
+<button class="main" id="extract">Find capability needs</button>
+<span class="muted" id="source" role="status"></span>
+</div>
+</section>
+
+<section id="blueprint" hidden>
+<div class="card">
+<h2>Needs against the current portfolio</h2>
+<p class="muted">Every need quotes the note it came from. Change the group or level if the reading is wrong.</p>
+<div class="wrap"><table><thead><tr><th>Need</th><th>Group</th><th>Level</th><th>Coverage</th><th>Decision</th><th>Success measure</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row" style="margin-top:10px">
+<button id="suggest">Fill suggested decisions and measures</button>
+<button class="main" id="approve">Approve blueprint</button>
+</div>
+<div id="problems" role="alert"></div>
+</div>
+<div class="card" id="pathway" hidden></div>
+</section>
+
+<section id="roadmap" hidden>
+<div class="card">
+<h2>Is each learning experience working?</h2>
+<p class="muted">Retire: used on the job by under 20% and skill gain under 8 points. Improve: used by under 35%. Otherwise keep.</p>
+<div class="wrap"><table><thead><tr><th>Experience</th><th>Enrolled</th><th>Completed</th><th>Skill gain</th><th>Used on the job at 60 days</th><th>Client rating</th><th>Call</th></tr></thead><tbody id="evidence"></tbody></table></div>
+</div>
+<div class="card">
+<h2>Portfolio roadmap, highest priority first</h2>
+<div class="row" id="weights"></div>
+<div class="wrap"><table><thead><tr><th>#</th><th>Work item</th><th>Score</th><th>Employers asking</th><th>Rivals offering it (of 5)</th><th>Commercial value (of 5)</th></tr></thead><tbody id="items"></tbody></table></div>
+</div>
+</section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
