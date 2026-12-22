@@ -1,0 +1,86 @@
+<header>
+  <h1>Order events: where did it stop?</h1>
+  <p>One <b>order-placed</b> SNS topic, three SQS queues with dead-letter queues, a Step Functions workflow and a support chat that cites its sources.
+    All orders are invented. The AWS services are simulated inside this Spring Boot service.</p>
+</header>
+@if (error()) { <p class="error">{{ error() }}</p> }
+@if (data(); as d) {
+  <section class="bar">
+    <label>Test order
+      <select [(ngModel)]="scenario">
+        @for (s of d.scenarios; track s.id) { <option [value]="s.id">{{ s.label }}</option> }
+      </select>
+    </label>
+    <button (click)="publish()">Publish order</button>
+    <button class="quiet" (click)="reset()">Reset sample data</button>
+    <span class="dlq-count" [class.bad]="dead().length">Dead-letter messages: {{ dead().length }}</span>
+  </section>
+
+  <section>
+    <h2>Orders and their queues</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Order</th><th>What happens</th>@for (q of d.queues; track q) { <th>{{ q }} queue</th> }<th>Workflow result</th></tr></thead>
+        <tbody>
+          @for (o of orders(); track o.id) {
+            <tr [class.selected]="o.id === selectedId()" (click)="select(o.id)">
+              <td><button class="link">{{ o.id }}</button></td>
+              <td>{{ label(o) }}</td>
+              @for (q of d.queues; track q) {
+                <td>@if (delivery(o, q); as dl) { <span class="chip {{ dl.status }}">{{ dl.status }}</span> }</td>
+              }
+              <td>{{ o.outcome }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  @if (selected(); as o) {
+    <div class="columns">
+      <section>
+        <h2>{{ o.id }}: {{ o.quantity }} x {{ o.item }}</h2>
+        @for (dl of o.deliveries; track dl.queue) {
+          @if (dl.status === 'dead-letter') {
+            <div class="stuck">
+              <span><b>{{ dl.queue }}-dlq</b>: {{ dl.error }} after {{ dl.receives }} receives.</span>
+              <button (click)="redrive(o)">{{ fixLabel(o) }}</button>
+            </div>
+          }
+        }
+        <h3>Fulfillment state machine</h3>
+        <ol class="states">
+          @for (s of d.states; track s) {
+            <li class="{{ stateStatus(o, s) }}">{{ s }}
+              <small>{{ stateStatus(o, s) === 'not-run' ? 'not run' : stateStatus(o, s) }}@if (retries(o, s)) {, {{ retries(o, s) }} retries}</small></li>
+          }
+        </ol>
+        <details><summary>Show the state machine definition (Amazon States Language)</summary><pre>{{ d.definition | json }}</pre></details>
+      </section>
+
+      <section>
+        <h2>Ask about {{ o.id }}</h2>
+        <form (ngSubmit)="ask(o)">
+          <input name="question" [(ngModel)]="question" maxlength="300" aria-label="Question">
+          <button type="submit" [disabled]="busy()">{{ busy() ? 'Looking…' : 'Ask' }}</button>
+        </form>
+        @if (answer(); as a) {
+          <p class="answer">{{ a.text }}</p>
+          <p class="meta">Answered by: {{ a.answeredBy }}. Check: {{ a.check }}.</p>
+          @for (s of a.sources; track s.n) {
+            <details><summary>[{{ s.n }}] {{ s.title }}</summary><pre>{{ s.text }}</pre></details>
+          }
+        }
+        <h3>Event log</h3>
+        <div class="scroll log">
+          <table>
+            <tbody>
+              @for (l of o.log; track $index) { <tr><td>+{{ l.at }}s</td><td>{{ l.component }}</td><td>{{ l.message }}</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "Comment": "Fulfil one order. Anything without a Catch fails the execution, so the queue redelivers the message.",
+  "StartAt": "ValidateOrder",
+  "States": {
+    "ValidateOrder": {"Type": "Task", "Resource": "validate-order", "Next": "ReserveStock"},
+    "ReserveStock": {
+      "Type": "Task", "Resource": "reserve-stock", "Next": "ChargePayment",
+      "Catch": [{"ErrorEquals": ["Inventory.OutOfStock"], "Next": "NotifyBackorder"}]
+    },
+    "ChargePayment": {
+      "Type": "Task", "Resource": "charge-payment", "Next": "CreateShipment",
+      "Retry": [{"ErrorEquals": ["Payments.Timeout"], "IntervalSeconds": 2, "MaxAttempts": 3, "BackoffRate": 2.0}],
+      "Catch": [{"ErrorEquals": ["States.ALL"], "Next": "ReleaseStock"}]
+    },
+    "CreateShipment": {
+      "Type": "Task", "Resource": "create-shipment", "Next": "Fulfilled",
+      "Catch": [{"ErrorEquals": ["Shipping.Rejected"], "Next": "RefundPayment"}]
+    },
+    "Fulfilled": {"Type": "Succeed"},
+    "NotifyBackorder": {"Type": "Task", "Resource": "notify-backorder", "Next": "Backordered"},
+    "Backordered": {"Type": "Succeed"},
+    "RefundPayment": {"Type": "Task", "Resource": "refund-payment", "Next": "ReleaseStock"},
+    "ReleaseStock": {"Type": "Task", "Resource": "release-stock", "Next": "Cancelled"},
+    "Cancelled": {"Type": "Succeed"}
+  }
+}
