@@ -1,0 +1,13 @@
+name: city
+version: "1.0"
+profile: city
+flags:
+  send_anonymous_usage_stats: false
+models:
+  city:
+    staging:
+      +materialized: table
+    quarantine:
+      +materialized: table
+    marts:
+      +materialized: table

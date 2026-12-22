@@ -1,0 +1,9 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: zones
+      - name: pressure_readings
+      - name: service_requests
+      - name: work_orders

@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: stg_pressure
+    columns:
+      - name: sensor_id
+        data_tests: [not_null]
+      - name: pressure_psi
+        data_tests: [not_null]
+  - name: stg_service_requests
+    columns:
+      - name: ticket_id
+        data_tests: [not_null, unique]
+  - name: stg_work_orders
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [OPEN, CLOSED]
+  - name: zone_status
+    columns:
+      - name: zone
+        data_tests: [not_null, unique]
+      - name: avg_pressure_psi
+        data_tests: [not_null]

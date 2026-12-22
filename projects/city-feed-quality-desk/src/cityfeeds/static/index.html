@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City feed quality desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f8;color:#16202c}
+header{background:#14263d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c4d2e6}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.bar strong{font-size:17px;margin-right:auto}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #2456a6;background:#fff;color:#2456a6;max-width:100%}
+button.go{background:#2456a6;color:#fff}
+button:disabled{opacity:.45}
+section{background:#fff;border:1px solid #dbe2ea;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e7ecf2;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;font-size:13px}
+.red{background:#fde2e1;color:#9b1c1c}.amber{background:#fdefd2;color:#8a5300}
+.green{background:#def3e4;color:#17663a}.blue{background:#e1ecfb;color:#1d4a91}
+.note{color:#5a6878;font-size:13px;margin:6px 0 0}
+#alert{border-left:5px solid #9b1c1c;display:none}
+#message{color:#9b1c1c}
+.tree ul{list-style:none;padding-left:18px;border-left:2px solid #dbe2ea;margin:2px 0}
+.tree>ul{padding-left:0;border:0}
+details summary{cursor:pointer}
+pre{background:#f3f5f8;padding:8px;overflow-x:auto;font-size:12px;max-width:100%}
+</style>
+</head>
+<body>
+<header>
+<h1>City feed quality desk</h1>
+<p>Which neighbourhoods need a water crew now, and can the numbers be trusted? Sensor, 311 and public works feeds, checked before they reach the board. All data is invented.</p>
+</header>
+<main>
+<div class="bar">
+<strong id="clock">Loading</strong>
+<button id="next" class="go">Receive next hour</button>
+<button id="reset">Reset data</button>
+<span id="message" role="status"></span>
+</div>
+<section id="alert"></section>
+<section>
+<h2>Zone board</h2>
+<div class="scroll"><table id="zones"></table></div>
+<p class="note" id="run"></p>
+</section>
+<section>
+<h2>Agency feeds</h2>
+<div class="scroll"><table id="feeds"></table></div>
+<p class="note" id="sla"></p>
+</section>
+<section>
+<h2>Quarantined rows</h2>
+<div class="scroll"><table id="quarantine"></table></div>
+</section>
+<section id="records">
+<h2>Caller records</h2>
+<div class="bar">
+<label>Role <select id="role"></select></label>
+<label>Zone <select id="zone"></select></label>
+<button id="show" class="go">Show calls</button>
+</div>
+<div class="scroll"><table id="calls"></table></div>
+<h2>Access log</h2>
+<div class="scroll"><table id="audit"></table></div>
+</section>
+<section>
+<h2>Where the numbers come from</h2>
+<button id="trace">Show lineage</button>
+<div class="tree scroll" id="lineage"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tag = (cls, text) => `<span class="tag ${cls}">${esc(text)}</span>`;
+function table(id, heads, rows, empty) {
+  $(id).innerHTML = rows.length
+    ? `<tr>${heads.map(h => `<th>${h}</th>`).join("")}</tr>` + rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")
+    : `<tr><td>${empty}</td></tr>`;
+}
+const colour = {"Send a crew":"red","Watch":"amber","Crew assigned":"blue","Normal":"green"};
+function render(s) {
+  $("clock").textContent = `Monday 21 December, ${s.clock}`;
+  $("next").disabled = !s.more;
+  const held = s.feeds.find(f => f.held);
+  $("alert").style.display = held ? "block" : "none";
+  if (held) $("alert").innerHTML = `<h2>${esc(held.agency)}: batch held</h2>
+    <p>The ${esc(held.held.hour)} batch of ${held.held.rows} rows does not match the agreed columns. Missing: <code>${esc(held.held.missing.join(", "))}</code>. New: <code>${esc(held.held.new.join(", "))}</code>. Nothing from it is on the board; pressure shown is from ${esc(held.last_accepted)}.</p>
+    <button class="go" id="approve">Approve column mapping (kPa to psi)</button>`;
+  if (held) $("approve").onclick = () => post("approve-mapping");
+  table("zones", ["Zone","Action","Avg pressure","Low sensors","Leak calls","Open work orders","Households","Pressure as of"],
+    s.zones.map(z => [esc(z.zone), tag(colour[z.action], z.action), `${z.avg_pressure_psi} psi`, z.low_sensors, z.leak_calls,
+      z.open_orders, z.households.toLocaleString("en-US"), z.stale ? tag("red", `${z.pressure_as_of} (old)`) : z.pressure_as_of]), "No data published");
+  const r = s.run;
+  $("run").textContent = r.ok
+    ? `Published ${s.published_at}: dbt built ${r.models} models and ${r.tests_passed} of ${r.tests_total} tests passed.`
+    : `Not published. Board still shows ${s.published_at}. Failed: ${r.failed.join(", ")}`;
+  table("feeds", ["Agency","Source","Last accepted","Freshness","Rows loaded","Quarantined","Columns"],
+    s.feeds.map(f => [esc(f.agency), esc(f.kind), f.last_accepted,
+      f.sla_met ? tag("green","On time") : tag("red",`Late, ${f.age_minutes} min`), f.received, f.quarantined,
+      f.held ? tag("red","Changed, held") : f.mapped ? tag("blue","Mapped from kPa") : tag("green","As agreed")]), "");
+  $("sla").textContent = `Freshness target: data no older than ${s.sla_minutes} minutes.`;
+  table("quarantine", ["Hour","Feed","Record","Zone as sent","Why it was rejected"],
+    s.quarantine.map(q => [q.hour, esc(q.feed), esc(q.record_id), esc(q.zone), esc(q.reject_reason)]), "No rows rejected so far.");
+  if (!$("zone").options.length) $("zone").innerHTML = s.zones.map(z => z.zone).sort().map(z => `<option>${esc(z)}</option>`).join("");
+}
+async function call(path, options) {
+  const res = await fetch("/api/" + path, options);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.detail || res.statusText);
+  return body;
+}
+async function post(path) {
+  $("message").textContent = "Running the checks…";
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  try {
+    const s = await call(path, {method: "POST"});
+    $("message").textContent = "";
+    if (path === "reset") for (const id of ["calls","audit","lineage"]) $(id).innerHTML = "";
+    document.querySelectorAll("button").forEach(b => b.disabled = false);
+    render(s);
+  } catch (e) {
+    $("message").textContent = e.message;
+    document.querySelectorAll("button").forEach(b => b.disabled = false);
+  }
+}
+$("next").onclick = () => post("next-hour");
+$("reset").onclick = () => post("reset");
+$("show").onclick = async () => {
+  const rows = await call(`calls?zone=${encodeURIComponent($("zone").value)}&role=${encodeURIComponent($("role").value)}`);
+  table("calls", ["Ticket","Category","Opened","Caller","Phone"],
+    rows.map(c => [esc(c.ticket_id), esc(c.category), c.opened, esc(c.caller_name), esc(c.caller_phone)]), "No calls in this zone.");
+  const log = await call("audit");
+  table("audit", ["Time","Role","Zone","Records","Identities"],
+    log.map(a => [a.clock, esc(a.role), esc(a.zone), a.records, a.identities]), "");
+};
+$("trace").onclick = async () => {
+  const node = n => `<li>${n.sql ? `<details><summary><code>${esc(n.name)}</code></summary><pre>${esc(n.sql)}</pre></details>` : `<code>${esc(n.name)}</code>`}
+    ${n.from.length ? `<ul>${n.from.map(node).join("")}</ul>` : ""}</li>`;
+  $("lineage").innerHTML = `<ul>${(await call("lineage")).map(node).join("")}</ul>`;
+};
+call("roles").then(r => $("role").innerHTML = r.map(x => `<option>${esc(x)}</option>`).join(""));
+call("state").then(render);
+</script>
+</body>
+</html>
