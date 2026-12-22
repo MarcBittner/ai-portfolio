@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prior auth change gate</title>
+<style>
+:root{--ink:#14202e;--mut:#566578;--line:#d8dee6;--bg:#f4f6f9;--bad:#b3261e;--ok:#146c43;--warn:#8a5a00;--acc:#1b4f9c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1150px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 8px}h3{font-size:15px;margin:14px 0 6px}
+p{margin:4px 0;color:var(--mut)}
+.cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.pick{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px;margin-bottom:6px;font:inherit;cursor:pointer}
+.pick[aria-current=true]{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:1px 8px}
+.verify{background:#fde7e5;color:var(--bad)}.review{background:#fff1d6;color:var(--warn)}.trust{background:#e2f3e9;color:var(--ok)}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 14px;font:inherit;cursor:pointer}
+pre{background:#0f1823;color:#dbe5f1;border-radius:6px;padding:10px;overflow-x:auto;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+pre span.add{color:#7ee2a8}pre span.del{color:#ff9d96}
+.verdict{border-radius:6px;padding:10px 12px;font-weight:600;margin:10px 0}
+.blocked{background:#fde7e5;color:var(--bad)}.passed{background:#e2f3e9;color:var(--ok)}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13.5px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:left}
+tr.wrong td{background:#fdeceb}tr.mine td{font-weight:600}
+.knobs{display:flex;flex-wrap:wrap;gap:14px;margin:10px 0}
+input,select{max-width:100%;font:inherit}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}main{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Which AI-written changes can we trust near prior auth?</h1>
+<p>Six changes written with an AI coding tool are waiting to merge into a health plan's prior auth and risk coding service. Each is sorted by what it can harm, then checked. All members and code are invented.</p>
+
+<h2>Waiting to merge</h2>
+<div class="cols">
+  <div id="list" class="card"></div>
+  <div id="detail" class="card"><p>Pick a change on the left.</p></div>
+</div>
+
+<h2>Is the review policy worth its hours?</h2>
+<div class="card">
+  <p>Replays your policy over <span id="count">120</span> invented past changes with known defects.</p>
+  <div class="knobs">
+    <label><input type="checkbox" id="golden" checked> Golden cases on decision and code changes</label>
+    <label><input type="checkbox" id="scan" checked> Identifier scan on member data changes</label>
+    <label><input type="checkbox" id="untested" checked> Person reviews changes with no tests</label>
+    <label>Person reviews changes over
+      <select id="over_lines"><option>0</option><option>50</option><option selected>150</option><option>300</option><option value="1000">1000</option></select> lines</label>
+  </div>
+  <div class="scroll"><table><thead><tr><th>Policy</th><th>Review hours</th><th>Read by a person</th><th>Defects caught</th><th>Defects escaped</th></tr></thead><tbody id="replay"></tbody></table></div>
+  <p>Assumed: a golden case or scan finds every defect in its area. A person finds 70% of defects in changes up to 150 lines and 35% in longer ones. Minutes per check: golden 5, scan 2, person 45.</p>
+  <h3>Decision note to share with the team</h3>
+  <pre id="note"></pre>
+</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = async (url, opts) => { const r = await fetch(url, opts); if (!r.ok) throw new Error(r.status); return r.json(); };
+const tag = (c) => `<span class="tag ${c.tier}">${esc(c.tier_name)}</span>`;
+
+async function open_(id) {
+  document.querySelectorAll(".pick").forEach((b) => b.setAttribute("aria-current", b.dataset.id === id));
+  const c = await api(`/api/changes/${id}`);
+  const diff = c.diff.map((l) => {
+    const cls = /^\+(?!\+\+)/.test(l) ? "add" : /^-(?!--)/.test(l) ? "del" : "";
+    return `<span class="${cls}">${esc(l)}</span>`;
+  }).join("\n");
+  $("detail").innerHTML = `<h3>${esc(c.id)}: ${esc(c.title)}</h3>${tag(c)} <p>${esc(c.why)}</p><pre>${diff}</pre>
+    <button class="go" id="run">Run required checks</button><div id="result"></div>`;
+  $("run").onclick = () => run(id);
+}
+
+async function run(id) {
+  const r = await api(`/api/changes/${id}/verify`, {method: "POST"});
+  let html = `<div class="verdict ${r.blocked ? "blocked" : "passed"}">${r.blocked ? "Blocked. " + r.findings.map(esc).join(" ") : "Passed. Cleared to merge."}</div>
+    <p>Check run: ${esc(r.check)}.</p>`;
+  if (r.forecast) {
+    const f = r.forecast;
+    html += `<p>Release-day forecast on ${f.requests} sample requests: ${f.changed} answers change. Denial rate ${f.denied_before}% now, ${f.denied_after}% after.</p>`;
+  }
+  if (r.rows.length) {
+    html += `<div class="scroll"><table><thead><tr><th>Member</th><th>Case</th><th>Correct</th><th>Now</th><th>With change</th></tr></thead><tbody>` +
+      r.rows.map((x) => `<tr class="${x.after !== x.expected ? "wrong" : ""}"><td>${esc(x.member)}</td><td>${esc(x.case)}</td><td>${esc(x.expected)}</td><td>${esc(x.before)}</td><td>${esc(x.after)}</td></tr>`).join("") +
+      `</tbody></table></div>`;
+  }
+  if (r.log_lines.length) html += `<pre>${r.log_lines.map(esc).join("\n")}</pre>`;
+  $("result").innerHTML = html;
+}
+
+async function replay() {
+  const q = new URLSearchParams({golden: $("golden").checked, scan: $("scan").checked, untested: $("untested").checked, over_lines: $("over_lines").value});
+  const r = await api(`/api/replay?${q}`);
+  $("count").textContent = r.changes;
+  $("replay").innerHTML = r.rows.map((x, i) => `<tr class="${i ? "" : "mine"}"><td>${esc(x.name)}</td><td>${x.hours}</td><td>${x.reviewed}</td><td>${x.caught}</td><td>${x.escaped}</td></tr>`).join("");
+  $("note").textContent = r.note;
+}
+
+["golden", "scan", "untested", "over_lines"].forEach((id) => ($(id).onchange = replay));
+api("/api/changes").then((list) => {
+  $("list").innerHTML = list.map((c) => `<button class="pick" data-id="${c.id}"><b>${esc(c.id)}</b> ${esc(c.title)}<br>${tag(c)}</button>`).join("");
+  document.querySelectorAll(".pick").forEach((b) => (b.onclick = () => open_(b.dataset.id)));
+  open_(list[0].id);
+});
+replay();
+</script>
+</body>
+</html>
