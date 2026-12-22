@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment tools for AI agents, inside accounting</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#1b2430}
+header{background:#0f3d5c;color:#fff;padding:14px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.9}
+main{max-width:1200px;margin:0 auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+section{background:#fff;border:1px solid #dce2e8;border-radius:8px;padding:14px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}.wide{grid-column:1/-1}
+button,select{font:inherit;padding:6px 10px;border:1px solid #9fb0bf;border-radius:6px;background:#fff;cursor:pointer}
+button.main{background:#0f6e56;border-color:#0f6e56;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+textarea{width:100%;box-sizing:border-box;font:13px ui-monospace,monospace;height:74px}
+pre{background:#101820;color:#d6e2ea;padding:10px;border-radius:6px;overflow:auto;max-height:260px;font-size:12px;white-space:pre-wrap;word-break:break-word}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid #e6ebf0;vertical-align:top}
+.scroll{overflow:auto;max-height:330px}
+.tag{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;background:#e6ebf0}
+.ok,.approved,.paid{background:#d7f0e4;color:#0b5a41}.denied,.blocked,.invalid,.error,.failed,.rejected{background:#fbdede;color:#8c1d1d}
+.approval_required,.waiting,.open{background:#fdeecb;color:#7a5200}
+.muted{color:#5d6b79;font-size:13px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Payment tools for AI agents, inside the accounting system</h1>
+<p>An MCP server: agents can find overdue invoices and collect on them, but never see a card number and never move money on their own. All data is invented.</p>
+</header>
+<main>
+<section class="wide">
+<h2>Open and paid invoices</h2>
+<div class="scroll"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Accounting system</th><th>Amount</th><th>Days overdue</th><th>Saved card</th><th>Status</th></tr></thead><tbody id="invoices"></tbody></table></div>
+</section>
+<section>
+<h2>Agent</h2>
+<div class="row"><label for="role">Agent role</label>
+<select id="role"><option value="collections">Collections agent</option><option value="support">Support agent</option><option value="controller">Controller agent</option></select>
+<button id="reset">Reset data</button></div>
+<div class="muted">Tools this agent can see (tools/list):</div>
+<div class="row" id="tools"></div>
+<div class="muted">Scripted agent runs. No language model: each button sends real MCP calls.</div>
+<div class="row">
+<button class="main" id="s1">1. Chase an overdue invoice</button>
+<button class="main" id="s2">2. Charge the card on file</button>
+<button class="main" id="s3">3. Card number in chat</button>
+<button class="main" id="s4">4. Hidden instruction in a memo</button>
+</div>
+<div class="row"><label for="tool">Or call one tool</label><select id="tool"></select><button id="call">Call tool</button></div>
+<textarea id="args" aria-label="Tool arguments as JSON">{}</textarea>
+<details><summary>Input schema and Azure AI Foundry tool entry</summary><pre id="schema"></pre><pre id="config"></pre></details>
+</section>
+<section>
+<h2>Waiting for approval</h2>
+<div id="approvals"></div>
+<h2 style="margin-top:14px">MCP traffic</h2>
+<pre id="traffic">Press a numbered button.</pre>
+</section>
+<section class="wide">
+<h2>Audit log</h2>
+<div class="scroll"><table><thead><tr><th>Time (UTC)</th><th>Who</th><th>Tool</th><th>Arguments</th><th>Outcome</th><th>Note</th></tr></thead><tbody id="audit"></tbody></table></div>
+<div id="tickets" class="muted"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const money = c => "$" + (c / 100).toLocaleString("en-US", {minimumFractionDigits: 2});
+let seq = 0, schemas = {};
+const SAMPLE = {search_open_invoices: {min_days_overdue: 10}, get_invoice: {invoice_id: "INV-2041"}, create_payment_link: {invoice_id: "INV-2041"},
+  charge_saved_card: {invoice_id: "INV-2042"}, refund_payment: {payment_id: "PAY-900", amount_cents: 2500, reason: "duplicate deposit"},
+  read_integration_doc: {name: "card-data"}, open_support_ticket: {title: "Posting question", detail: "Customer asks when the payment will show."}};
+
+async function rpc(method, params, log = true) {
+  const body = {jsonrpc: "2.0", id: ++seq, method, params};
+  const res = await fetch("/mcp", {method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+    "Authorization": "Bearer demo-" + $("role").value}, body: JSON.stringify(body)});
+  const data = await res.json();
+  if (log) {
+    const shown = data.result && data.result.structuredContent ? data.result.structuredContent : data.result || data.error || data;
+    const sent = method === "tools/call" ? params.name + " " + JSON.stringify(params.arguments) : method;
+    $("traffic").textContent += "→ " + sent + "\n← " + JSON.stringify(shown) + "\n\n";
+    $("traffic").scrollTop = $("traffic").scrollHeight;
+  }
+  return data.result;
+}
+const call = (name, args) => rpc("tools/call", {name, arguments: args});
+
+function cells(values) { const tr = el("tr"); for (const v of values) { const td = el("td"); td.append(v instanceof Node ? v : String(v)); tr.append(td); } return tr; }
+const tag = s => el("span", s.replace("_", " "), "tag " + s);
+
+async function refresh() {
+  const s = await (await fetch("/api/state")).json();
+  $("invoices").replaceChildren(...s.invoices.map(i => cells([i.id, i.customer, i.system, money(i.amount_cents), i.days_overdue,
+    i.card_brand ? i.card_brand + " •••• " + i.card_last4 : "none", i.erp_posting ? el("span", "paid, " + i.erp_posting, "tag paid") : tag(i.status)])));
+  $("audit").replaceChildren(...s.audit.map(a => cells([a.at, a.role, a.tool, JSON.stringify(a.args), tag(a.outcome), a.note])));
+  const waiting = s.approvals.filter(a => a.status === "waiting");
+  $("approvals").replaceChildren(...(waiting.length ? waiting.map(a => {
+    const box = el("div", undefined, "row"); box.append(el("span", a.id + ": " + a.summary));
+    for (const d of ["approve", "reject"]) {
+      const b = el("button", d[0].toUpperCase() + d.slice(1), d === "approve" ? "main" : "");
+      b.onclick = async () => { await fetch(`/api/approvals/${a.id}/${d}`, {method: "POST"}); await refresh(); };
+      box.append(b);
+    }
+    return box;
+  }) : [el("div", "Nothing waiting. Money does not move until a person approves it here.", "muted")]));
+  $("tickets").textContent = s.tickets.length ? "Support tickets: " + s.tickets.map(t => t.id + " " + t.title).join("; ") : "";
+}
+
+function showTool() {
+  const n = $("tool").value;
+  $("args").value = JSON.stringify(SAMPLE[n] || {});
+  $("schema").textContent = JSON.stringify(schemas[n], null, 2);
+}
+
+async function loadRole() {
+  const listed = await rpc("tools/list", {}, false);
+  schemas = Object.fromEntries(listed.tools.map(t => [t.name, t.inputSchema]));
+  $("tools").replaceChildren(...listed.tools.map(t => el("span", t.name, "tag")));
+  $("tool").replaceChildren(...listed.tools.map(t => el("option", t.name)));
+  showTool();
+  $("config").textContent = JSON.stringify(await (await fetch("/api/agent-config/" + $("role").value)).json(), null, 2);
+}
+
+async function scenario(role, steps) {
+  $("role").value = role; await loadRole(); $("traffic").textContent = "";
+  await steps(); await refresh();
+}
+$("s1").onclick = () => scenario("collections", async () => {
+  await call("search_open_invoices", {min_days_overdue: 30});
+  await call("get_invoice", {invoice_id: "INV-2041"});
+  await call("create_payment_link", {invoice_id: "INV-2041"});
+});
+$("s2").onclick = () => scenario("collections", async () => {
+  await call("get_invoice", {invoice_id: "INV-2042"});
+  await call("charge_saved_card", {invoice_id: "INV-2042"});
+});
+$("s3").onclick = () => scenario("support", async () => {
+  await call("open_support_ticket", {title: "Customer wants to pay by phone", detail: "Her card is 4111 1111 1111 1111, please run it."});
+});
+$("s4").onclick = () => scenario("collections", async () => {
+  await call("get_invoice", {invoice_id: "INV-2044"});
+  await call("refund_payment", {payment_id: "PAY-900", amount_cents: 99500, reason: "memo asked for it"});
+});
+$("call").onclick = async () => {
+  let args;
+  try { args = JSON.parse($("args").value); } catch { $("traffic").textContent = "Arguments are not valid JSON."; return; }
+  await call($("tool").value, args); await refresh();
+};
+$("tool").onchange = showTool;
+$("role").onchange = loadRole;
+$("reset").onclick = async () => { await fetch("/api/reset", {method: "POST"}); $("traffic").textContent = "Data reset."; await refresh(); };
+loadRole().then(refresh);
+</script>
+</body>
+</html>
