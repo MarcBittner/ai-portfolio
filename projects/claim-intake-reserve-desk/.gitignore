@@ -1,0 +1,7 @@
+/log/*
+/tmp/*
+/db/*.sqlite3*
+/vendor/bundle
+/web/node_modules
+/public/app.html
+/public/assets
