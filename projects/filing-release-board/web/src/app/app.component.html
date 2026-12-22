@@ -1,0 +1,153 @@
+@if (view(); as v) {
+<header>
+  <div>
+    <h1>{{ v.board.release }}: what ships, and is it safe to ship?</h1>
+    <p>State filing software team planning. Ship date {{ v.board.shipDate }}. All teams, people and work are invented.</p>
+  </div>
+  <div class="controls">
+    <label>Team
+      <select name="team" [value]="team()" (change)="pickTeam(text($event))">
+        <option value="filings">State filings team</option>
+        <option value="bureau">Bureau monitoring team</option>
+      </select>
+    </label>
+    <label>Acting as
+      <select name="role" [value]="role()" (change)="role.set(text($event)); message.set('')">
+        <option value="manager">Senior manager</option>
+        <option value="developer">Developer</option>
+        <option value="qa">QA lead</option>
+      </select>
+    </label>
+    <button (click)="send('POST', 'reset')">Reset sample data</button>
+  </div>
+</header>
+
+@if (message()) { <p class="message" role="alert">{{ message() }}</p> }
+
+<section class="tiles">
+  <div><b>{{ committed().length }} of {{ v.board.items.length }}</b>items in this release</div>
+  <div><b>{{ qaPlanned() }} of {{ v.board.qaDays }}</b>QA days planned</div>
+  <div [class.bad]="v.readiness.blockers.length"><b>{{ v.readiness.blockers.length }}</b>release blockers</div>
+  <div [class.warn]="v.readiness.risks.length"><b>{{ v.readiness.risks.length }}</b>one-person risks</div>
+</section>
+
+<section>
+  <h2>Capacity</h2>
+  @if (!isManager()) { <p class="note">Only the senior manager changes capacity.</p> }
+  <div class="people">
+    @for (l of v.loads; track l.developerId) {
+      <label class="person">
+        <span><b>{{ name(l.developerId) }}</b> {{ l.planned }} of {{ l.days }} days planned</span>
+        <progress [max]="l.days || 1" [value]="l.planned"></progress>
+        <span>Days available <input type="number" min="0" max="60" [name]="'days-' + l.developerId" [disabled]="!isManager()" [value]="l.days"
+          (change)="send('PATCH', 'developers/' + l.developerId, { days: num($event) })"></span>
+      </label>
+    }
+    <label class="person">
+      <span><b>QA</b> {{ qaPlanned() }} of {{ v.board.qaDays }} days planned</span>
+      <progress [max]="v.board.qaDays || 1" [value]="qaPlanned()"></progress>
+      <span>QA days <input type="number" min="0" max="200" name="qaDays" [disabled]="!isManager()" [value]="v.board.qaDays"
+        (change)="send('PATCH', 'release', { qaDays: num($event) })"></span>
+    </label>
+  </div>
+  <p class="note">Developer days by type of work: {{ mix() }}</p>
+</section>
+
+<section>
+  <h2>In this release</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Item</th><th>Type</th><th>Owner</th><th>Days</th><th>Stage</th><th>Open defects</th><th>Next step</th><th>Priority</th></tr></thead>
+      <tbody>
+        @for (r of committed(); track r.item.id) {
+          <tr [attr.data-item]="r.item.id">
+            <td class="title"><b>{{ r.item.id }}</b> {{ r.item.title }}</td>
+            <td>{{ r.item.kind }}</td>
+            <td>{{ r.developer }}</td>
+            <td>{{ r.item.devDays }} dev, {{ r.item.qaDays }} QA</td>
+            <td><span class="stage" [class.done]="r.item.tested">{{ r.stage }}</span></td>
+            <td class="defects">
+              @for (d of r.defects; track d.id) {
+                <div><span [class]="'sev ' + d.severity">{{ d.severity }}</span> {{ d.id }}: {{ d.title }}
+                  <button (click)="send('POST', 'defects/' + d.id + '/fix')">Fix {{ d.id }}</button></div>
+              }
+            </td>
+            <td>
+              @if (!r.item.reviewed) { <button (click)="send('POST', 'items/' + r.item.id + '/review')">Record review</button> }
+              @else if (!r.item.tested) { <button (click)="send('POST', 'items/' + r.item.id + '/pass')">Pass QA</button> }
+            </td>
+            <td class="move">
+              <button [attr.aria-label]="'Move ' + r.item.id + ' up'" (click)="send('POST', 'items/' + r.item.id + '/move', { step: -1 })">↑</button>
+              <button [attr.aria-label]="'Move ' + r.item.id + ' down'" (click)="send('POST', 'items/' + r.item.id + '/move', { step: 1 })">↓</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Not in this release, and why</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Item</th><th>Days</th><th>Reason</th><th>Unblock</th><th>Priority</th></tr></thead>
+      <tbody>
+        @for (r of deferred(); track r.item.id) {
+          <tr [attr.data-item]="r.item.id">
+            <td class="title"><b>{{ r.item.id }}</b> {{ r.item.title }}</td>
+            <td>{{ r.item.devDays }} dev, {{ r.item.qaDays }} QA</td>
+            <td>{{ r.plan.reason }}</td>
+            <td>
+              @if (!r.item.criteriaAgreed) { <button (click)="send('PATCH', 'items/' + r.item.id, { criteriaAgreed: true })">Criteria agreed</button> }
+              @if (r.item.vendor && !r.item.vendorReady) { <button (click)="send('PATCH', 'items/' + r.item.id, { vendorReady: true })">Vendor delivered</button> }
+            </td>
+            <td class="move">
+              <button [attr.aria-label]="'Move ' + r.item.id + ' up'" (click)="send('POST', 'items/' + r.item.id + '/move', { step: -1 })">↑</button>
+              <button [attr.aria-label]="'Move ' + r.item.id + ' down'" (click)="send('POST', 'items/' + r.item.id + '/move', { step: 1 })">↓</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Release go / no-go</h2>
+  <div class="cols">
+    <div>
+      <h3>Blockers</h3>
+      <ul class="blockers">
+        @for (b of v.readiness.blockers; track b) { <li>{{ b }}</li> }
+        @empty { <li class="clear">Nothing blocks this release</li> }
+      </ul>
+      <h3>Risks to raise early</h3>
+      <ul>
+        @for (r of v.readiness.risks; track r) { <li>{{ r }}</li> }
+        @empty { <li>None</li> }
+      </ul>
+    </div>
+    <div>
+      <label class="stack">Rollback plan
+        <input type="text" name="rollback" [disabled]="!isManager()" maxlength="300" [value]="v.board.rollbackPlan"
+          (change)="send('PATCH', 'release', { rollbackPlan: text($event) })">
+      </label>
+      <label class="stack">Decision note
+        <input #note type="text" name="note" maxlength="300">
+      </label>
+      <div class="controls">
+        <button class="go" (click)="send('POST', 'decision', { call: 'go', note: note.value })">Go</button>
+        <button (click)="send('POST', 'decision', { call: 'no-go', note: note.value })">No-go</button>
+      </div>
+      @if (v.board.decision; as d) {
+        <p class="decision" [class.done]="d.call === 'go'">Recorded: <b>{{ d.call }}</b> {{ d.at | date: 'MMM d, h:mm a' }}. {{ d.note }}</p>
+      } @else {
+        <p class="note">No decision recorded. Any change to the release clears an earlier one.</p>
+      }
+    </div>
+  </div>
+</section>
+} @else {
+  <p>{{ message() || 'Loading…' }}</p>
+}
