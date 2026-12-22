@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype to production: keep the science intact</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f7f9;color:#18202b}
+main{max-width:1060px;margin:0 auto;padding:20px 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 6px}p{margin:4px 0}
+.muted{color:#5b6675}
+.card{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:14px;margin-top:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e8ebef;vertical-align:top}
+th{font-size:12px;color:#5b6675;font-weight:600}
+.ok{color:#146c2e;font-weight:600}.bad{color:#b3261e;font-weight:600}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #aab3bf;background:#fff;cursor:pointer}
+button.primary{background:#1b4fd8;border-color:#1b4fd8;color:#fff}
+button.tab[aria-pressed=true]{background:#18202b;color:#fff;border-color:#18202b}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#msg{margin-top:8px}
+code{font-size:13px}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Prototype to production: keep the science intact</h1>
+<p class="muted">Each rewrite has to pass the engineer's usual test <b>and</b> the physicist's written assumptions before it ships. All checks run real code. Invented squads.</p>
+<section class="card wrap">
+<h2>Squad board</h2>
+<table><thead><tr><th>Capability</th><th>Squad and milestone</th><th>Rewrites: usual test</th><th>Rewrites: assumptions</th><th>Shipped</th></tr></thead><tbody id="board"></tbody></table>
+</section>
+<section class="card" id="detail"></section>
+<section class="card wrap">
+<h2>Release records</h2>
+<p class="muted">What shipped, with fingerprints of the code, the checks and the results.</p>
+<table><thead><tr><th>Capability</th><th>Version</th><th>Code</th><th>Checks</th><th>Results</th></tr></thead><tbody id="records"></tbody></table>
+<div class="row"><button id="reset">Reset records</button></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mark=(ok,t,f)=>`<span class="${ok?"ok":"bad"}">${ok?t:f}</span>`;
+let data=[],cap="orbit",ver="rk4",msg="";
+async function load(){
+  data=await (await fetch("/api/board")).json();
+  const rec=await (await fetch("/api/records")).json();
+  $("board").innerHTML=data.map(c=>{
+    const rw=c.versions.slice(1);
+    return `<tr><td><button data-cap="${c.id}">${esc(c.title)}</button></td>
+<td>${esc(c.squad)}<br><span class="muted">${esc(c.milestone)}</span></td>
+<td>${rw.map((v,i)=>`Rewrite ${i+1}: ${mark(v.unit_passed,"pass","fail")}`).join("<br>")}</td>
+<td>${rw.map((v,i)=>`Rewrite ${i+1}: ${mark(!v.failed.length,"all hold",v.failed.length+" broken")}`).join("<br>")}</td>
+<td>${c.promoted?esc(c.versions.find(v=>v.id===c.promoted).label):'<span class="muted">not yet</span>'}</td></tr>`}).join("");
+  $("records").innerHTML=rec.map(r=>`<tr><td>${esc(r.capability)}</td><td>${esc(r.version)}</td><td><code>${r.code}</code></td><td><code>${r.checks}</code></td><td><code>${r.results}</code></td></tr>`).join("")||'<tr><td colspan="5" class="muted">Nothing shipped yet.</td></tr>';
+  draw();
+}
+function draw(){
+  const c=data.find(x=>x.id===cap),v=c.versions.find(x=>x.id===ver);
+  $("detail").innerHTML=`<h2>${esc(c.title)}: ${esc(c.question)}</h2>
+<div class="row">${c.versions.map(x=>`<button class="tab" data-ver="${x.id}" aria-pressed="${x.id===ver}">${esc(x.label)}</button>`).join("")}</div>
+<p>${esc(v.change)}</p>
+<div class="wrap"><table><thead><tr><th>Check</th><th>Written by</th><th>Measured</th><th>Limit</th><th>Result</th></tr></thead><tbody>
+${v.checks.map(k=>`<tr><td>${esc(k.claim)}<br><span class="muted">${esc(k.why)}</span></td><td>${k.kind==="unit"?"Engineer":"Physicist"}</td><td>${esc(k.measured)}</td><td>${esc(k.limit)}</td><td>${mark(k.passed,"holds","broken")}</td></tr>`).join("")}
+</tbody></table></div>
+<div class="row"><button class="primary" id="promote">Promote to production</button></div>
+<p><b>Lead's call:</b> ${esc(c.decision)}</p><div id="msg" role="status">${msg}</div>`;
+}
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  if(t.dataset.cap){cap=t.dataset.cap;ver=data.find(c=>c.id===cap).versions[1].id;msg="";draw();$("detail").scrollIntoView({block:"nearest"});}
+  else if(t.dataset.ver){ver=t.dataset.ver;msg="";draw();}
+  else if(t.id==="promote"){
+    const r=await fetch("/api/promote",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({capability:cap,version:ver})});
+    const b=await r.json();
+    msg=r.ok?`<span class="ok">Shipped.</span> Record written with code fingerprint <code>${b.code}</code>.`
+      :`<span class="bad">Blocked.</span> ${esc(b.detail.reason)}${b.detail.failed.length?" Broken: "+b.detail.failed.map(esc).join("; ")+".":""}`;
+    load();
+  }
+  else if(t.id==="reset"){await fetch("/api/reset",{method:"POST"});msg="";load();}
+});
+load();
+</script>
+</body>
+</html>
