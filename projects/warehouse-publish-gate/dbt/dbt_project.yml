@@ -1,0 +1,12 @@
+name: creator_warehouse
+version: "1.0"
+profile: creator_warehouse
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  creator_warehouse:
+    +materialized: table
+    staging:
+      +schema: staging
+    marts:
+      +schema: marts

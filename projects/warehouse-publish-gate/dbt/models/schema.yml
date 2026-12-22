@@ -1,0 +1,43 @@
+version: 2
+models:
+  - name: stg_creators
+    columns:
+      - name: creator_id
+        data_tests: [unique, not_null]
+      - name: tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [nano, micro, macro]
+  - name: stg_campaigns
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+  - name: stg_posts
+    columns:
+      - name: post_id
+        data_tests: [unique, not_null]
+      - name: campaign_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_campaigns')
+                field: campaign_id
+      - name: creator_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_creators')
+                field: creator_id
+  - name: stg_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: post_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_posts')
+                field: post_id
+      - name: amount_usd
+        data_tests: [not_null, non_negative]
