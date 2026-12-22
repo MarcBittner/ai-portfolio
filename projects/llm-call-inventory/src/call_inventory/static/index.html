@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM call inventory</title>
+<style>
+ body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b2430}
+ main{max-width:1080px;margin:auto;padding:16px}
+ h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+ section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:12px 0}
+ .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+ th,td{border-bottom:1px solid #e4e7ec;text-align:left;padding:6px 8px;vertical-align:top}
+ tbody tr.pick{cursor:pointer}tbody tr.pick:hover{background:#eef4ff}
+ .bad{color:#a4161a;font-weight:600}.good{color:#14703a;font-weight:600}
+ button{font:inherit;padding:6px 12px;border:1px solid #1f4fb2;border-radius:6px;background:#1f4fb2;color:#fff;cursor:pointer}
+ button.plain{background:#fff;color:#1f4fb2}
+ input,select,textarea{font:inherit;padding:5px;border:1px solid #bcc3ce;border-radius:6px;max-width:100%;box-sizing:border-box}
+ textarea{width:100%}label{display:inline-block;margin:0 10px 8px 0;max-width:100%}
+ pre{background:#111826;color:#e6edf7;padding:10px;border-radius:6px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+ .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.big{font-size:19px;font-weight:600}
+ td,p,li{overflow-wrap:break-word}
+</style>
+</head>
+<body><main>
+<h1>Where does production call a model, and is each call allowed?</h1>
+<p>A clinical research platform (invented) has five services that use LLMs. This reads their Python source, lists every model call, and checks each against the approved list: pinned version, data retention, BAA, features. Contract terms here are sample values.</p>
+
+<section>
+ <div class="row"><button id="scan">Scan services</button><button id="reset" class="plain">Reset</button><span id="total" class="big"></span></div>
+ <div class="scroll"><table id="calls"></table></div>
+ <div id="detail"></div>
+</section>
+
+<section>
+ <h2>Gateway: the one checked path to a model</h2>
+ <p>Pick a call above to fill this in. The gateway applies the same rules, removes identifiers from PHI, and logs the decision. It does not contact a provider.</p>
+ <label>Service <input id="g-service" value="visit_summary"></label>
+ <label>Provider <input id="g-provider" value="anthropic"></label>
+ <label>Model <input id="g-model" size="34" value="claude-sonnet-4-5-20250929"></label>
+ <label>Data class <select id="g-data"><option>PHI</option><option>customer confidential</option><option>unclassified</option></select></label>
+ <label style="display:block">Text <textarea id="g-text" rows="2">Participant MRN 00482913, DOB 3/14/1981, reports poor sleep since dose 2. Call 206-555-0142.</textarea></label>
+ <button id="send">Send through gateway</button>
+ <div id="answer"></div>
+ <div class="scroll"><table id="log"></table></div>
+ <p id="chain"></p>
+</section>
+
+<section>
+ <h2>Approved list</h2>
+ <div class="scroll"><table id="approved"></table></div>
+ <p><a href="/api/approved.md">Open as Markdown with decision records</a></p>
+ <h2>Add a model</h2>
+ <label>Provider <input id="a-provider" value="openai"></label>
+ <label>Model <input id="a-model" size="34" value="gpt-4o"></label>
+ <label>Retention days <input id="a-days" type="number" value="0" style="width:6em"></label>
+ <label><input id="a-baa" type="checkbox" checked> BAA signed</label>
+ <label><input id="a-structured" type="checkbox" checked> Structured output</label>
+ <label><input id="a-tools" type="checkbox"> Tool use</label>
+ <label style="display:block">Decision record <textarea id="a-decision" rows="2">Security approved zero-retention terms for visit summaries.</textarea></label>
+ <button id="add">Add to approved list</button>
+ <span id="added"></span>
+</section>
+
+<section>
+ <h2>Try your own code</h2>
+ <p>Paste Python. It is parsed, never run.</p>
+ <textarea id="code" rows="7">from openai import OpenAI
+client = OpenAI()
+
+def triage(patient_message: str, model: str):
+    return client.responses.create(model=model, input=patient_message)</textarea>
+ <button id="paste">Scan pasted code</button>
+ <div class="scroll"><table id="pasted"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table = (el, head, rows) => el.innerHTML = "<thead><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody>";
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body || {})});
+const state = {calls: []};
+
+function callTable(el, calls) {
+  table(el, ["Status", "Service and line", "Provider", "Model", "Data", "Features"], calls.map((c, i) =>
+    `<tr class="pick" tabindex="0" data-i="${i}"><td class="${c.problems.length ? "bad" : "good"}">${c.status}</td><td>${esc(c.file)}:${c.line}<br>${esc(c.function)}()</td><td>${esc(c.provider)}</td><td>${esc(c.model)}</td><td>${esc(c.data_class)}</td><td>${esc(c.features.join(", ") || "none")}</td></tr>`));
+}
+function detail(c) {
+  $("detail").innerHTML = `<h2>${esc(c.file)}:${c.line}</h2>` +
+    (c.problems.length ? "<ul>" + c.problems.map(p => `<li class="bad">${esc(p)}</li>`).join("") + "</ul>" : '<p class="good">Approved: every rule passes.</p>') +
+    `<p>Model from: ${esc(c.model_source)}. Data class from the names: ${esc(c.data_evidence.join(", ") || "none found")}.</p><pre>${esc(c.snippet)}</pre>`;
+  $("g-service").value = c.file.replace(".py", ""); $("g-provider").value = c.provider; $("g-model").value = c.model; $("g-data").value = c.data_class;
+}
+async function scan() {
+  const r = await (await fetch("/api/inventory")).json();
+  state.calls = r.calls;
+  $("total").textContent = `${r.total} model calls found, ${r.needs_work} need work`;
+  callTable($("calls"), r.calls);
+  $("detail").innerHTML = "";
+}
+async function approved() {
+  const list = await (await fetch("/api/approved")).json();
+  table($("approved"), ["Provider", "Model", "Retention", "BAA", "Features"], list.map(e =>
+    `<tr><td>${esc(e.provider)}</td><td>${esc(e.model)}</td><td>${e.retention_days} days</td><td>${e.baa ? "yes" : "no"}</td><td>${esc(e.features.join(", "))}</td></tr>`));
+}
+async function log() {
+  const r = await (await fetch("/api/log")).json();
+  table($("log"), ["Time (UTC)", "Service", "Model", "Decision", "Record hash"], r.records.slice().reverse().map(x =>
+    `<tr><td>${esc(x.at.slice(11, 19))}</td><td>${esc(x.service)}</td><td>${esc(x.model)}</td><td class="${x.decision === "allowed" ? "good" : "bad"}">${x.decision}</td><td>${x.hash.slice(0, 12)}</td></tr>`));
+  $("chain").textContent = r.records.length ? `Log chain ${r.chain_intact ? "intact" : "BROKEN"}: ${r.records.length} records.` : "";
+}
+$("scan").onclick = scan;
+$("calls").onclick = e => { const tr = e.target.closest("tr.pick"); if (tr) detail(state.calls[tr.dataset.i]); };
+$("calls").onkeydown = e => { if (e.key === "Enter") $("calls").onclick(e); };
+$("send").onclick = async () => {
+  const res = await post("/api/gateway", {service: $("g-service").value, provider: $("g-provider").value, model: $("g-model").value, data_class: $("g-data").value, features: [], text: $("g-text").value});
+  const r = await res.json();
+  $("answer").innerHTML = !res.ok ? `<p class="bad">${esc(JSON.stringify(r.detail))}</p>` : r.decision === "allowed"
+    ? `<p class="good">Allowed. ${r.identifiers_removed} identifiers removed. This is what would be sent:</p><pre>${esc(r.would_send)}</pre>`
+    : `<p class="bad">Refused. Nothing is sent.</p><ul>${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  log();
+};
+$("add").onclick = async () => {
+  const features = [["a-structured", "structured output"], ["a-tools", "tool use"]].filter(([id]) => $(id).checked).map(([, f]) => f);
+  const res = await post("/api/approved", {provider: $("a-provider").value, model: $("a-model").value, retention_days: Number($("a-days").value), baa: $("a-baa").checked, features, decision: $("a-decision").value});
+  const r = await res.json();
+  $("added").className = res.ok ? "good" : "bad";
+  $("added").textContent = res.ok ? "Added. The gateway now allows it." : "Not added: " + (typeof r.detail === "string" ? r.detail : "check the fields.");
+  approved();
+};
+$("paste").onclick = async () => {
+  const res = await post("/api/scan", {code: $("code").value});
+  const r = await res.json();
+  if (!res.ok) { $("pasted").innerHTML = `<tbody><tr><td class="bad">${esc(r.detail)}</td></tr></tbody>`; return; }
+  table($("pasted"), ["Line", "Provider", "Model", "Data", "Findings"], r.calls.map(c =>
+    `<tr><td>${c.line}</td><td>${esc(c.provider)}</td><td>${esc(c.model)}</td><td>${esc(c.data_class)}</td><td class="${c.problems.length ? "bad" : "good"}">${esc(c.problems.join(" ") || "approved")}</td></tr>`).concat(r.total ? [] : ["<tr><td colspan=5>No model calls found.</td></tr>"]));
+};
+$("reset").onclick = async () => { await post("/api/reset"); $("total").textContent = ""; $("calls").innerHTML = $("detail").innerHTML = $("answer").innerHTML = $("added").textContent = ""; approved(); log(); };
+approved(); log();
+</script>
+</body></html>
