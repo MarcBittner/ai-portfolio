@@ -1,3 +1,5 @@
+import { globSync } from "node:fs";
+import { TEST_TARGET } from "../src/testrun.ts";
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { AddressInfo } from "node:net";
@@ -10,6 +12,10 @@ import { buildWorld } from "../src/world.ts";
 
 const world = buildWorld("2026-12-20", 30, 4);
 const PAGE = `{ vendors(tenantId: "t-county", first: 12) { total items { id status findings { coverage status } certificates { id } } } }`;
+
+test("the Tests tab points node at real test files", () => {
+  assert.ok(globSync(TEST_TARGET, { cwd: new URL("../", import.meta.url).pathname }).length >= 2);
+});
 
 test("generated data is deterministic", () => {
   assert.deepEqual(generate("2026-12-20", 5, 2).certificates, generate("2026-12-20", 5, 2).certificates);
