@@ -1,0 +1,32 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #16222e; background: #f4f6f8; }
+body { margin: 0; }
+main { max-width: 1120px; margin: 0 auto; padding: 20px; }
+header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 16px; margin: 14px 0 6px; }
+button { font: inherit; padding: 7px 12px; border: 1px solid #9aa9b8; border-radius: 6px; background: #fff; cursor: pointer; margin-right: 8px; }
+button:disabled { opacity: .5; cursor: default; }
+button.primary { background: #0b5cab; border-color: #0b5cab; color: #fff; }
+nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 8px 0; }
+nav button { text-align: left; margin: 0; display: grid; gap: 4px; align-content: start; }
+nav button[aria-pressed="true"] { border: 2px solid #0b5cab; background: #eaf3fd; }
+section { background: #fff; border: 1px solid #d5dde5; border-radius: 8px; padding: 4px 16px 14px; margin-top: 12px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 24px; }
+.cols > div { min-width: 0; }
+.ok { color: #126b37; }
+.bad { color: #a81c1c; }
+.muted { color: #52616f; }
+.checks { list-style: none; padding: 0; margin: 0; }
+.checks li { padding: 4px 8px; border-left: 4px solid #2b8a50; margin-bottom: 4px; }
+.checks li.fail { border-color: #c22; background: #fdeeee; }
+.checks small { display: block; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #e3e8ee; }
+textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; margin: 4px 0 8px; }
+.stages li.done { font-weight: 700; color: #126b37; }
+.log { font-size: 13px; color: #52616f; padding-left: 18px; }
+pre { font-size: 12px; background: #f4f6f8; padding: 10px; overflow: auto; border-radius: 6px; max-height: 320px; }
+fieldset { border: 0; padding: 0; margin: 0 0 10px; }
+legend { font-weight: 600; margin-bottom: 6px; }
+fieldset label { display: block; }
+output { margin-left: 8px; }
