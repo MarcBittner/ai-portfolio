@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coaching check-in API: who needs their coach today</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Who needs their coach today</h1>
+    <p>Member check-ins and health readings come in through a Go API on PostgreSQL. Coaches get a ranked list of members who are slipping. All people and data are invented.</p>
+  </div>
+  <button id="reset">Reset sample data</button>
+</header>
+<nav>
+  <button data-tab="coach" class="on">Coach queue</button>
+  <button data-tab="member">Member check-in</button>
+  <button data-tab="import">Device data import</button>
+  <button data-tab="speed">Query speed</button>
+</nav>
+<main>
+  <section id="coach">
+    <div class="split">
+      <div class="card">
+        <div class="row"><h2 id="queueTitle">Queue</h2><label>Coach <select id="coachPick"><option value="0">All coaches</option></select></label></div>
+        <div class="scroll"><table><thead><tr><th>Member</th><th>Why they are here</th></tr></thead><tbody id="queue"></tbody></table></div>
+      </div>
+      <div class="card" id="detail"><p class="muted">Pick a member to see their week and reply.</p></div>
+    </div>
+  </section>
+  <section id="member" hidden>
+    <div class="card narrow">
+      <h2>Today's check-in</h2>
+      <label>Member number (1 to 200) <input id="mid" type="number" min="1" max="200" value="3"></label>
+      <label>Hours slept <input id="sleep" type="number" step="0.1" value="7.5"></label>
+      <label>Steps <input id="steps" type="number" value="8200"></label>
+      <label>Mood, 1 to 5 <input id="mood" type="number" min="1" max="5" value="4"></label>
+      <label>Note <input id="note" maxlength="500" value="Walked after lunch"></label>
+      <div class="row"><button class="main" id="send">Send check-in</button><button id="again">Send the same request again</button></div>
+      <pre id="sent">The request and the API's answer show here.</pre>
+    </div>
+  </section>
+  <section id="import" hidden>
+    <div class="card">
+      <h2>Import a device export</h2>
+      <p>Good rows are loaded, bad rows come back with a reason, and rows already stored are skipped.</p>
+      <textarea id="csv" rows="8" spellcheck="false"></textarea>
+      <div class="row"><button class="main" id="load">Import readings</button></div>
+      <div id="loaded"></div>
+    </div>
+  </section>
+  <section id="speed" hidden>
+    <div class="card">
+      <h2>The same coach queue, two ways</h2>
+      <p>A first version asks the database about one member at a time. The version this app uses asks once. Both run now, on the same data, and the results are compared row by row.</p>
+      <div class="row"><button class="main" id="compare">Compare both</button></div>
+      <div id="perf"></div>
+    </div>
+  </section>
+</main>
+<footer>API: <code>GET /api/coach/queue</code> · <code>POST /api/members/{id}/checkins</code> · <code>POST /api/import</code> · <code>GET /api/perf</code> · <code>GET /health</code></footer>
+<script src="app.js"></script>
+</body>
+</html>
