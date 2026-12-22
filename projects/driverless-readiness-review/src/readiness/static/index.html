@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driverless readiness review</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Driverless readiness review</h1>
+  <p>Decide whether build <b id="build">RC-41</b> can drive each condition in its operating design domain (ODD):
+     check that the planned tests ran, settle results where simulation, closed course and road disagree,
+     and rank the risks. All data is invented.</p>
+  <button id="reset" class="quiet">Reset demo data</button>
+</header>
+<nav>
+  <button data-tab="results" class="on">1. Test results</button>
+  <button data-tab="risks">2. Risks</button>
+  <button data-tab="odd">3. ODD and readout</button>
+</nav>
+<main>
+  <section id="results">
+    <div class="scroll"><table>
+      <thead><tr><th>Scenario and condition</th><th>Simulation</th><th>Closed course</th><th>On road</th>
+        <th>Flags</th><th>Reported</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div id="detail"></div>
+  </section>
+  <section id="risks" hidden>
+    <p>Score is severity (1 to 5) times exposure (1 to 5), doubled if the build got worse. P1 is 15 or more.</p>
+    <p id="message" class="refused"></p>
+    <div id="risklist"></div>
+  </section>
+  <section id="odd" hidden>
+    <h2>Operating design domain</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Condition</th><th>Light</th><th>Weather</th><th>Scope</th><th>Status</th></tr></thead>
+      <tbody id="oddrows"></tbody>
+    </table></div>
+    <h2>Roadmap asks</h2>
+    <ul id="roadmap"></ul>
+    <h2>Leadership readout</h2>
+    <button id="write">Write leadership readout</button>
+    <div id="readout"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
