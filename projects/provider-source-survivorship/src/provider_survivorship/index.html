@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Provider record: which source wins</title>
+<style>
+:root{--ink:#17212b;--mut:#5d6b78;--line:#d9e0e7;--accent:#0b5cad;--bad:#b3261e;--warn:#8a5a00}
+body{font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:#f5f7f9;margin:0;padding:16px 24px}
+h1{font-size:22px;margin:0 0 2px} h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0;color:var(--mut)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px;overflow-x:auto}
+button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)} button:disabled{opacity:.5;cursor:default}
+table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.cell{cursor:pointer} td.cell:hover{background:#eef5fd} td.sel{outline:2px solid var(--accent)}
+.src{display:block;font-size:11px;color:var(--mut)} .dis{color:var(--warn);font-weight:700}
+.bad{color:var(--bad);font-weight:600} .won{background:#eaf6ec}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+textarea{width:100%;height:220px;font:12px/1.4 ui-monospace,monospace;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h1>Provider record: which source wins?</h1>
+<p>Four sources disagree about the same providers. Each field has its own survivorship rule, every change keeps history, and every value traces to a file and row. All data is invented.</p>
+
+<section>
+  <div class="row">
+    <button id="next" class="primary">Load next delivery</button>
+    <button id="reset">Start over</button>
+    <strong id="asof"></strong>
+    <label><input type="checkbox" id="gate" checked> Quality gate on</label>
+    <span id="summary"></span>
+  </div>
+  <table><thead><tr><th>Delivery file</th><th>Source</th><th>Rows</th><th>Result</th></tr></thead><tbody id="quality"></tbody></table>
+</section>
+
+<section>
+  <h2>Golden record</h2>
+  <p>Click a value to see why it won. <span class="dis">≠</span> marks fields where sources disagree.</p>
+  <table><thead id="ghead"></thead><tbody id="golden"></tbody></table>
+</section>
+
+<div class="cols">
+<section>
+  <h2>Lineage and history</h2>
+  <div id="lineage"><p>No value selected.</p></div>
+</section>
+<section>
+  <h2>Survivorship rules</h2>
+  <p>Choose which source ranks first for a field and see what would change before publishing.</p>
+  <table><tbody id="rules"></tbody></table>
+  <div id="impact"></div>
+</section>
+</div>
+
+<section>
+  <h2>Schema change review</h2>
+  <p>The modeling standards run as code, here and in a pipeline step. Edit the DDL and check it again.</p>
+  <textarea id="ddl" aria-label="DDL to check"></textarea>
+  <div class="row"><button id="check" class="primary">Check schema</button><strong id="ddlcount"></strong></div>
+  <table><tbody id="findings"></tbody></table>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label = f => f.replace(/_/g, ' ');
+let meta, step = 0, overrides = {}, picked = null, seq = 0;
+
+const body = extra => ({as_of: meta.loads[step].day, overrides, gate: $('gate').checked, ...extra});
+async function post(url, data) {
+  const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(data)});
+  if (!r.ok) throw new Error(url + ' ' + r.status);
+  return r.json();
+}
+const list = changes => changes.map(c => `<li>${esc(c.name)}, ${label(c.field)}: <s>${esc(c.from)}</s> &rarr; <b>${esc(c.to)}</b></li>`).join('');
+
+async function refresh() {
+  const mine = ++seq;
+  const r = await post('/api/run', body());
+  if (mine !== seq) return;
+  $('asof').textContent = `Delivery ${step + 1} of ${meta.loads.length}, ${r.as_of_date}`;
+  $('next').disabled = step === meta.loads.length - 1;
+  const held = r.quality.filter(q => q.status === 'quarantined').length;
+  $('summary').innerHTML = `${r.history_rows} history rows. ${r.changed_since_last_load.length} values changed since the last delivery.` +
+    (held ? ` <span class="bad">${held} file held back.</span>` : '');
+  $('quality').innerHTML = [...r.quality].reverse().slice(0, 4).map(q => `<tr><td>${esc(q.file)}</td><td>${esc(q.source)}</td><td>${q.rows}</td>
+    <td>${q.status === 'loaded' ? 'loaded' : `<span class="bad">${q.status}</span>: ${q.failures.map(esc).join('; ')}`}</td></tr>`).join('');
+  $('golden').innerHTML = meta.providers.map(p => `<tr><th>${esc(p.name)}<span class="src">NPI ${p.npi}</span></th>` + meta.fields.map(f => {
+    const v = r.golden[p.npi]?.[f];
+    if (!v) return '<td></td>';
+    const sel = picked && picked.npi === p.npi && picked.field === f ? ' sel' : '';
+    return `<td class="cell${sel}" data-npi="${p.npi}" data-field="${f}">${esc(v.value)}${v.disagreement ? ' <span class="dis">≠</span>' : ''}<span class="src">${meta.sources[v.source]}</span></td>`;
+  }).join('') + '</tr>').join('');
+  $('impact').innerHTML = Object.keys(overrides).length
+    ? `<p><b>${r.changed_by_rules.length} published values would change</b> under these rules.</p><ul>${list(r.changed_by_rules)}</ul>` : '';
+  if (picked) await showLineage();
+}
+
+async function showLineage() {
+  const r = await post('/api/lineage', body(picked));
+  const name = meta.providers.find(p => p.npi === r.npi).name;
+  $('lineage').innerHTML = `<p><b>${esc(name)}, ${label(r.field)}</b></p>
+    <table><tr><th>Source</th><th>Value</th><th>Observed</th><th>File and row</th><th>Rule</th></tr>` +
+    r.candidates.map(c => `<tr class="${c.won ? 'won' : ''}"><td>${c.source}</td><td>${esc(c.value)}</td><td>${c.observed}</td><td>${esc(c.file)} row ${c.row}</td><td>${esc(c.reason)}</td></tr>`).join('') +
+    `</table><p><b>History (SCD Type 2)</b></p><table><tr><th>Value</th><th>Source</th><th>valid_from</th><th>valid_to</th><th>is_current</th></tr>` +
+    r.history.map(h => `<tr><td>${esc(h.value)}</td><td>${h.source}</td><td>${h.valid_from}</td><td>${h.valid_to || ''}</td><td>${h.is_current ? 'yes' : 'no'}</td></tr>`).join('') + '</table>';
+}
+
+async function checkDdl() {
+  const r = await post('/api/standards', {ddl: $('ddl').value});
+  $('ddlcount').textContent = r.findings.length ? `${r.findings.length} findings: this change would fail the build` : 'No findings';
+  $('findings').innerHTML = r.findings.map(f => `<tr><td>line ${f.line}</td><td>${esc(f.table)}</td><td class="bad">${esc(f.detail)}</td><td>${esc(f.standard)}</td></tr>`).join('');
+}
+
+(async () => {
+  meta = await (await fetch('/api/meta')).json();
+  $('ghead').innerHTML = '<tr><th>Provider</th>' + meta.fields.map(f => `<th>${label(f)}</th>`).join('') + '</tr>';
+  $('rules').innerHTML = meta.fields.map(f => `<tr><th>${label(f)}</th><td><select data-field="${f}" aria-label="First source for ${label(f)}">` +
+    meta.rules[f].map(x => `<option value="${x.source}">${meta.sources[x.source]}</option>`).join('') +
+    `</select><span class="src">then ${meta.rules[f].slice(1).map(x => meta.sources[x.source]).join(', ')}</span></td></tr>`).join('');
+  $('ddl').value = meta.sample_ddl;
+  $('next').onclick = () => { step++; refresh(); };
+  $('reset').onclick = () => { step = 0; overrides = {}; picked = null; $('gate').checked = true;
+    document.querySelectorAll('select').forEach(s => s.selectedIndex = 0); $('lineage').innerHTML = '<p>No value selected.</p>'; refresh(); };
+  $('gate').onchange = refresh;
+  $('rules').onchange = e => { const f = e.target.dataset.field;
+    if (e.target.selectedIndex === 0) delete overrides[f]; else overrides[f] = e.target.value; refresh(); };
+  $('golden').onclick = e => { const td = e.target.closest('td.cell'); if (!td) return;
+    picked = {npi: td.dataset.npi, field: td.dataset.field};
+    document.querySelectorAll('td.sel').forEach(x => x.classList.remove('sel')); td.classList.add('sel'); showLineage(); };
+  $('check').onclick = checkDdl;
+  await refresh();
+})();
+</script>
+</body>
+</html>

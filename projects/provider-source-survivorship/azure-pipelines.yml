@@ -1,0 +1,12 @@
+# Fails a pull request whose DDL breaks the modeling standards.
+trigger: none
+pr:
+  paths:
+    include: [ddl]
+pool:
+  vmImage: ubuntu-22.04
+steps:
+  - task: UsePythonVersion@0
+    inputs: { versionSpec: "3.11" }
+  - script: pip install -e . && python -m provider_survivorship.standards ddl
+    displayName: Check modeling standards
