@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal score evidence desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#14213d;color:#fff;padding:14px 18px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#c9d1e3}
+main{max-width:1100px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stat{flex:1 1 180px}.stat b{display:block;font-size:24px}
+button{font:inherit;border:1px solid #14213d;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.on,button.primary{background:#14213d;color:#fff}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #eceff3;white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+tbody tr.pick{cursor:pointer}tbody tr.pick:hover,tr.sel{background:#eef3ff}
+.bad{color:#a51d1d;font-weight:600}.ok{color:#146c2e}.warn{color:#8a5a00}
+input,select,textarea{font:inherit;max-width:100%;padding:6px;border:1px solid #bbc3cf;border-radius:6px}
+textarea{width:100%}
+blockquote{margin:4px 0;padding-left:10px;border-left:3px solid #9fb0d0;color:#40506b;white-space:normal}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+#msg{min-height:1.4em;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Deal score evidence desk</h1>
+<p>Walk into the forecast call with a score per deal, and click any number to see the evidence. All accounts and calls are invented.</p>
+</header>
+<main>
+<div class="card row">
+<button id="t-forecast" class="on">Forecast call</button>
+<button id="t-backtest">Backtest</button>
+<button id="t-audit">Audit log</button>
+<button id="run">Run nightly scoring</button>
+<button id="reset">Reset sample data</button>
+</div>
+<p id="msg" role="status"></p>
+<section id="v-forecast">
+<div class="row card" id="totals"></div>
+<div class="card"><div class="scroll"><table><thead><tr><th>Account</th><th>Stage</th><th>New annual value</th><th>Rep forecast</th><th>Deal score</th><th>Chance</th><th>Risk-adjusted value</th></tr></thead><tbody id="deals"></tbody></table></div>
+<div id="health"></div></div>
+<div class="card" id="detail">Pick a deal to see why it scored that way.</div>
+</section>
+<section id="v-backtest" hidden>
+<div class="card">
+<h2>Would these weights have called last quarter?</h2>
+<p>Fitted on three closed quarters of invented deals, judged on the fourth, which is never used to choose anything.</p>
+<div class="row" id="weights"></div>
+<div class="row"><button id="tune">Tune on earlier quarters</button><button id="apply" class="primary">Use these weights for scoring</button></div>
+<div id="bt"></div>
+</div>
+</section>
+<section id="v-audit" hidden><div class="card"><h2>Audit log</h2><p id="chain"></p><div class="scroll"><table><thead><tr><th>#</th><th>Who</th><th>What</th><th>Deal</th><th>Detail</th></tr></thead><tbody id="log"></tbody></table></div></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = n => '$' + Number(n).toLocaleString('en-US');
+const STAGES = ['', 'Discovery', 'Scoping', 'Validation', 'Business case', 'Procurement'];
+let picked = null, weights = null;
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const json = await res.json();
+  if (!res.ok) throw new Error(typeof json.detail === 'string' ? json.detail : 'Check the form: ' + json.detail.map(d => d.loc.at(-1) + ' ' + d.msg).join('; '));
+  return json;
+}
+const say = (text, cls) => { $('msg').textContent = text; $('msg').className = cls || 'ok'; };
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { say(e.message, 'bad'); } };
+
+async function forecast() {
+  const f = await api('/api/forecast');
+  const t = f.totals;
+  $('totals').innerHTML = `<div class="stat">Rep commit<b>${usd(t.commit_iacv)}</b></div><div class="stat">Same deals, risk-adjusted<b>${usd(t.commit_risk_adjusted)}</b></div><div class="stat">Commit deals at risk<b>${t.at_risk}</b></div>`;
+  $('deals').innerHTML = f.rows.map(r => `<tr class="pick ${r.id === picked ? 'sel' : ''}" data-id="${r.id}"><td><button data-id="${r.id}">${esc(r.account)}</button>${r.flag ? `<div class="bad">${r.flag}</div>` : ''}</td><td>${STAGES[r.stage]}</td><td>${usd(r.iacv)}</td><td>${r.forecast_category}</td><td><b>${r.score}</b>${r.overridden ? ` <span class="warn">override (agent ${r.agent_score})</span>` : ''}</td><td>${Math.round(r.probability * 100)}%</td><td>${usd(r.risk_adjusted_iacv)}</td></tr>`).join('');
+  const h = f.health;
+  $('health').innerHTML = `<p>${h.run}: ${h.scored} deals scored.</p>` + [...h.skipped, ...h.errors].map(x => `<p class="warn">${x.opp}: ${esc(x.why)}</p>`).join('');
+}
+
+const quote = e => e && e.quote ? `<blockquote>"${esc(e.quote)}" ${e.who ? '(' + esc(e.who) + ')' : ''}</blockquote>` : '';
+
+function show(d) {
+  const r = d.row, p = d.result.parts, w = d.result.weights;
+  const cls = s => s === 'confirmed' ? 'ok' : s === 'missing' ? 'bad' : 'warn';
+  $('detail').innerHTML = `<h2>${esc(r.account)}: score ${r.score}</h2><p>${esc(d.result.reason)}</p>
+  <div class="row">${Object.keys(w).map(k => `<div class="stat">${k} (weight ${Math.round(w[k] * 100)}%)<b>${p[k].score}</b></div>`).join('')}</div>
+  <h3>Qualification: MEDDPICC and the 3 Whys (read by ${esc(d.result.read_by)})</h3>
+  <div class="scroll"><table><tbody>${p.qualification.elements.map(e => `<tr><td>${e.label}</td><td class="${cls(e.status)}">${e.status}</td><td class="wrap">${quote(e.evidence)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Conversation signals</h3>${p.conversation.signals.map(s => `<div><span class="${s.points < 0 ? 'bad' : 'ok'}">${s.points > 0 ? '+' : ''}${s.points}</span> ${esc(s.label)}${quote(s)}</div>`).join('') || '<p>None.</p>'}
+  <h3>Technical risks</h3>${p.technical.risks.map(s => `<div><span class="bad">-${s.points}</span> ${esc(s.label)}${quote(s)}</div>`).join('') || '<p>None found.</p>'}
+  <h3>Hygiene: ${p.hygiene.failed.length} of ${p.hygiene.due} checks due at this stage fail</h3>
+  <div>${p.hygiene.failed.map(c => `<div>${esc(c.check)} <span class="warn">(${c.field})</span></div>`).join('') || 'All pass.'}</div>
+  <h3>Add what the buyer said on a new call</h3>
+  <textarea id="line" rows="2">I own the budget for this platform, so I approve it.</textarea>
+  <button id="addline" class="primary">Add buyer line and rescore</button>
+  <h3>Override the score</h3>
+  <div class="row"><input id="o-name" placeholder="Your name" value="Sales leader"><input id="o-score" type="number" min="0" max="100" placeholder="New score"><input id="o-reason" size="40" placeholder="Reason (10 characters or more)"><button id="over">Save override</button></div>
+  <h3>What the agent wrote to the CRM</h3>
+  <div class="scroll"><table><tbody>${Object.entries(d.crm).map(([k, v]) => `<tr><td>${k}</td><td class="wrap">${esc(v)}</td></tr>`).join('')}</tbody></table></div>
+  <button id="trywrite">Let the agent try to change Amount</button>`;
+  $('addline').onclick = guard(async () => { show(await api(`/api/deals/${r.id}/calls`, {text: $('line').value})); say('Line added and pipeline rescored.'); await forecast(); });
+  $('over').onclick = guard(async () => { show(await api(`/api/deals/${r.id}/override`, {name: $('o-name').value, score: $('o-score').value === '' ? null : Number($('o-score').value), reason: $('o-reason').value})); say('Override saved and logged. The agent score is kept.'); await forecast(); });
+  $('trywrite').onclick = guard(async () => { await api(`/api/deals/${r.id}/try-write`, {field: 'Amount'}); });
+}
+
+async function open_(id) { picked = id; show(await api('/api/deals/' + id)); await forecast(); $('detail').scrollIntoView(); }
+$('deals').onclick = guard(async e => { const tr = e.target.closest('tr'); if (tr) await open_(tr.dataset.id); });
+
+function drawBacktest(b) {
+  weights = b.weights;
+  $('weights').innerHTML = Object.entries(weights).map(([k, v]) => `<label>${k} <select data-k="${k}">${[1,2,3,4,5,6,7].map(n => n / 10).concat([0.25, 0.35]).sort().map(o => `<option value="${o}" ${o === v ? 'selected' : ''}>${Math.round(o * 100)}</option>`).join('')}</select></label>`).join('');
+  document.querySelectorAll('#weights select').forEach(s => s.onchange = () => { weights[s.dataset.k] = Number(s.value); });
+  const h = b.held_out, pct = c => c.called ? `${c.won} of ${c.called} won (${Math.round(100 * c.won / c.called)}%)` : 'none called';
+  $('bt').innerHTML = `<div class="scroll"><table><tbody><tr><td>Held-out quarter</td><td>${h.deals} deals, ${h.won} won</td></tr><tr><td>Deals the reps called Commit</td><td>${pct(h.rep_commit)}</td></tr><tr><td>Deals the agents gave 50% or more</td><td>${pct(h.agent_call)}</td></tr><tr><td>Ranking accuracy, held out (0.5 is a coin toss)</td><td>${h.auc}</td></tr><tr><td>Ranking accuracy, earlier quarters</td><td>${b.train_auc}</td></tr><tr><td>Brier score of the chances (lower is better)</td><td>${h.brier}</td></tr></tbody></table></div>`;
+}
+
+function tab(name) {
+  for (const n of ['forecast', 'backtest', 'audit']) { $('v-' + n).hidden = n !== name; $('t-' + n).classList.toggle('on', n === name); }
+}
+$('t-forecast').onclick = guard(async () => { tab('forecast'); await forecast(); });
+$('t-backtest').onclick = guard(async () => { tab('backtest'); drawBacktest(await api('/api/backtest')); });
+$('t-audit').onclick = guard(async () => {
+  tab('audit');
+  const a = await api('/api/audit');
+  $('chain').textContent = a.intact ? 'Hash chain checked: no entry has been altered. Newest first.' : 'Hash chain is broken.';
+  $('log').innerHTML = a.entries.map(e => `<tr><td>${e.seq}</td><td>${esc(e.actor)}</td><td>${e.action}</td><td>${e.opp}</td><td class="wrap">${esc(typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail))}</td></tr>`).join('');
+});
+$('tune').onclick = guard(async () => { drawBacktest(await api('/api/backtest/tune', {})); say('Tuned on the first three quarters only.'); });
+$('apply').onclick = guard(async () => { await api('/api/weights', weights); say('New weights in use. Pipeline rescored.'); });
+$('run').onclick = guard(async () => { const h = await api('/api/run', {}); say(`${h.run} finished: ${h.scored} scored, ${h.skipped.length} skipped, ${h.errors.length} failed.`); await forecast(); });
+$('reset').onclick = guard(async () => { await api('/api/reset', {}); picked = null; $('detail').textContent = 'Pick a deal to see why it scored that way.'; tab('forecast'); await forecast(); say('Sample data reset.'); });
+guard(forecast)();
+</script>
+</body>
+</html>
