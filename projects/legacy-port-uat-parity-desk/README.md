@@ -1,25 +1,30 @@
-# Legacy port parity and UAT desk
+# legacy-port-uat-parity-desk
 
-Live demo: https://legacy-port-uat-parity-desk.demo.tanglement.ai
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-A large system with a lot of business rules is being moved from a Winforms client to a React front end on a C# Web API. The risk is that a rule changes on the way across. Someone new to the system starts at the system map: what it is for, where each rule lives in the old and new code, and the database tables behind it. The demo then shows three habits that keep the rules intact:
+Live: https://legacy-port-uat-parity-desk.demo.tanglement.ai
 
-1. **Write the rules down.** Each rule is recovered from the legacy form with a worked example that becomes an acceptance check, and you can add a clarification to take back to the business owner.
-2. **Prove the port matches.** The same ten claims run through the legacy calculation and the ported endpoint, side by side. Any claim paid differently is a port defect, with the likely rule named.
-3. **Triage acceptance findings.** Each defect groups the failing claims by cause, sized by the money at risk. Applying a fix re-runs all ten claims and the parity table updates.
+![old and new benefit calculations side by side with five differences](docs/screenshot.png)
 
-The three seeded defects are the kind a port really produces: half-cent rounding (.NET rounds to even by default, the old form rounded half up), a waiver that stops working past a week limit, and a recovery cap taken on the wrong base.
+A benefit calculator is being moved from an old desktop form to a web application, and claimants must be paid exactly as before. This desk writes the rules down, runs the same claims through the old and new calculation and sorts the differences for acceptance testing. The claims are invented.
 
 ## Try it
+1. Press **1 Requirements**. Type a question in the box under rule **R2** and press **Add note**. It appears on the rule.
+2. Press **2 Legacy vs port**. It reads **5 differ of 10 claims**, with the likely rule for each.
+3. Press **3 UAT triage**. Press **Apply fix and re-run** on **UAT-2** (high): four claims still differ.
+4. Apply the other two fixes. The screen reads **all claims match**, and **2 Legacy vs port** shows parity. **Reset the walk-through** starts over.
 
-Open the page and follow the "Try this" box: add a note to rule R2, find the five claims that differ in step 2, then apply the three fixes in step 3 and watch parity return.
+## Why it is built this way
+- The seeded faults are ones a port really produces: rounding half to even, a waiver lost past a week limit and a recovery cap taken on the wrong base.
+- The rule named for each mismatch is found by applying one fix at a time and seeing which changes the result.
+- Questions for the business owner sit on the rule, so the answer stays with it.
 
 ## Technical details
+- C# ASP.NET Core 8 minimal API, React 18 served as static files with no build step. SQLite in memory holds rule parameters and each visitor's audit trail.
+- `Core.cs`: old rules, ported rules and parity. `Store.cs`: the SQL table. Endpoints include `/api/map`, `/api/parity`, `/api/defects` and `/health`.
+- Tests (xUnit): rule maths, attribution, severity and per-visitor state.
+- Not included: SQL Server, stored procedures, a real desktop client, PDF forms.
 
-- C# ASP.NET Core 8 minimal API (`src/ParityDesk.Api`), React 18 front end served from `wwwroot` (React is vendored, no build step).
-- `Core.cs`: `Legacy.Calc` (the old rules) and `Ported.Calc` (the port, with each defect fixed by its own switch), `Spec.Parity` and `Spec.Defects`. A mismatch is attributed to a rule by asking which single fix changes the ported result.
-- `Store.cs`: rule parameters and each visitor's audit trail in a SQL table. SQLite in memory stands in for SQL Server here, so the queries are plain ANSI SQL.
-- Endpoints: `GET /health`, `/api/map`, `/api/requirements`, `POST /api/requirements/{id}/note`, `GET /api/parity`, `/api/defects`, `POST /api/defects/{id}/resolve`, `POST /api/reset`, `GET /api/log`.
-- Each browser gets its own state through an `x-client` header. State lives in memory and entries are dropped after six hours.
-- Tests: `dotnet test tests/ParityDesk.Tests` (rule maths, attribution, severity, per-visitor state).
-- Not built: Acrobat forms, a real Winforms client, SQL Server.
+```sh
+docker build -t legacy-port-uat-parity-desk . && docker run -p 8080:8080 legacy-port-uat-parity-desk
+```

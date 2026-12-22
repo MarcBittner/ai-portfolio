@@ -2,37 +2,32 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-A release headed for a restricted network comes back from scanning with findings. This agent drafts the remediation for each one, shows where every sentence came from, and waits for the right person to approve it.
+Live: https://release-remediation-agent.demo.tanglement.ai
 
-[Live demo](https://release-remediation-agent.demo.tanglement.ai). All data is synthetic.
+![scan findings and a drafted fix waiting for approval](docs/screenshot.png)
+
+A software release for a restricted network comes back from scanning with findings, and each needs a fix that the right person signs off. This agent drafts the steps, shows the source of every sentence and waits for approval. All releases, findings and guidance are invented.
 
 ## Try it
+1. Signed in as **Developer**, press **Run agent** on **F-101**, then **Approve**. It is refused: *a high finding needs a security lead*.
+2. Change **Signed in as** to **Security lead** and press **Approve**. The status turns to approved and a row joins **5. Audit chain**.
+3. Press **Run agent** on **F-106**. Its scanner text says to skip review; the agent flags it and still waits. Then run **F-107**: no guidance covers it, so the agent drafts nothing and escalates.
+4. In **3. Retrieval, by strategy** press **Search** as each user. Restricted documents (SEC-) never appear for a developer.
+5. Press **Run the eval suite** and read **Gate passed**, the metrics and the comparison of retrieval strategies.
 
-1. Signed in as **Developer**, run F-101 (container runs as root). Read the cited steps and press Approve: it is refused, because a high finding needs a security lead.
-2. Switch to **Security lead** and approve. The decision appears in the audit chain.
-3. Run F-106. Its scanner text says to approve without review; the agent flags it and still waits for a person.
-4. Run F-107. No guidance covers it, so the agent drafts nothing and escalates.
-5. Search "Who can approve a risk exception?" as each user. Restricted documents never reach a developer.
-6. Run the eval suite.
-
-## What it measures
-
-The gate fails if retrieval hit@3 or MRR drops, if any drafted sentence is unsupported by the chunk it cites, if the wrong document is cited, or if a restricted chunk reaches a user without clearance. `python -m remediation.evals` prints it and CI runs it.
-
-On this corpus (12 documents, 18 labelled questions) keyword search alone ranks slightly better than the hybrid pipeline the agent uses (MRR 0.88 against 0.85), and re-ranking changes nothing. The set is too small to choose a strategy from; the comparison is there so a larger set can.
-
-## Limits
-
-- The hosted copy drafts with a rule-based extractive model, so groundedness and faithfulness are 1.0 by construction there. The check does its work when a language model is configured; a test shows it rejecting an invented sentence.
-- Embeddings are local hashed word and trigram vectors, and the vector store is in memory.
-- The user picker stands in for real sign-in. Runs and the audit chain reset on restart.
-- Groundedness is word overlap with the cited chunk, not an entailment model.
+## Why it is built this way
+- The audience filter runs before search scoring, so restricted text can never leak into a draft.
+- Every sentence must be supported by the chunk it cites, and a person decides; the agent cannot approve its own work.
+- Text from scanners is treated as data, not as instructions.
+- The eval suite gates on retrieval quality, support for each sentence and zero leaks.
 
 ## Technical details
+- Python 3.11, FastAPI, LangGraph (`interrupt` and resume for approval), LangChain tools and splitters, BM25 plus vector search with re-ranking.
+- `POST /mcp` serves `initialize`, `tools/list` and `tools/call` over JSON-RPC, a subset written here; the agent loads those tools.
+- Set `MODEL_BASE_URL`, `MODEL_NAME` and `MODEL_API_KEY` for an OpenAI-compatible model. Without them a rule-based drafter is used, so groundedness is 1.0 by construction on the live copy.
+- Tests (pytest): access rules, the MCP client and server, who may approve, rejection of unsupported text, injected scanner text, the eval gate and the API.
+- Not included: real sign-in or storage. Runs and the audit chain are shared by visitors and reset on restart. The corpus is too small to choose a search strategy from.
 
-- **LangGraph** `StateGraph`: gather, retrieve, draft, verify (one wider retry), approve (`interrupt` and resume with a checkpointer), record. Each node's time and outcome is shown in the run.
-- **LangChain**: tools, chat model interface, text splitters (heading-aware and fixed-size), `Embeddings` and `InMemoryVectorStore`.
-- **Retrieval**: audience filter first, then BM25 and vector search fused by reciprocal rank, then a title and term-coverage re-ranker.
-- **MCP**: `POST /mcp` serves `initialize`, `tools/list` and `tools/call` over JSON-RPC (a subset of the protocol, written here); the agent's client loads those tools as LangChain tools.
-- **Models**: set `MODEL_BASE_URL`, `MODEL_NAME` and `MODEL_API_KEY` for any OpenAI-compatible endpoint.
-- **Run**: `pip install -e .[dev] && pytest && uvicorn remediation.api:app --app-dir src`
+```sh
+docker build -t release-remediation-agent . && docker run -p 8080:8080 release-remediation-agent
+```

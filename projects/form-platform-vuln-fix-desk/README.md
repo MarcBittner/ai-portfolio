@@ -1,36 +1,31 @@
-# Fix desk for critical vulnerabilities in a multi-tenant form platform
+# form-platform-vuln-fix-desk
 
-A security engineer on a forms, documents and eSignature platform has four findings open. Each one is taken from triage to a fix that the engineering team reviews: the attack is run against the current code, the change is shown as a diff, and a merge gate decides whether it can go in. The scanner that should have caught it is tuned on the same page.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live demo:** https://form-platform-vuln-fix-desk-demo.tanglement.dev (two fictional tenants, no sign-in)
+Live: https://form-platform-vuln-fix-desk-demo.tanglement.dev
 
-## What it shows
+![triage queue and a failing attack against the current code](docs/screenshot.png)
 
-- **Triage.** Priority comes from severity, who can exploit it and what is at risk. Each finding has an owner, a due time, an interim mitigation and a fix.
-- **The findings.** A submission read that ignores the tenant, SQL injection in search, an outbound webhook that reaches the cloud metadata address, and an eSignature callback anyone can forge.
-- **Hands-on fix.** For each, a quick patch and a proposed fix. The quick patch looks reasonable and is still exploitable.
-- **Review.** A change can be approved only if every attack is blocked, legitimate requests still work and the scanner has no blocking finding. The request text carries the impact, mitigation, evidence and diff.
-- **Security tooling.** Turn rules on or off, move the blocking severity, and suppress a finding with a reason and an expiry of 90 days or less. A score on 12 hand-labelled snippets shows what each setting catches, misses and raises falsely.
+A security engineer on a forms and eSignature service has four serious weaknesses open and has to get each one fixed and reviewed. This desk runs the attack against the current code, shows the change as a diff and only lets it merge when the attack is blocked and normal use still works. The two tenants are invented.
 
-## Guided path
+## Try it
+1. In **1. Triage queue** press **Work it** on **VULN-104**. Two forged callbacks mark a document as signed and show **FAIL**.
+2. Press **Quick patch**, type a **Reviewer name** and press **Approve**. The change is refused because a made-up signature still works.
+3. Press **Proposed fix**, then **Approve**. Both attacks are blocked and the result reads **approved, ready to merge**.
+4. In **3. Security tooling** choose **SEC001** and **esign**, type a **Reason**, press **Add suppression**. The finding is marked suppressed.
+5. Untick **NET001** and press **Scan and score**. The score on the labelled snippets drops and one weakness is now missed.
 
-1. Press **Work it** on VULN-104 and read the forged callbacks that succeed.
-2. Press **Quick patch**, then **Approve**: the review is refused.
-3. Press **Proposed fix**, enter a reviewer, **Approve**.
-4. In **Security tooling**, add the SEC001 suppression for `esign` with a reason, then untick NET001 and watch the score.
-
-## Run locally
-
-```bash
-cd projects/form-platform-vuln-fix-desk
-./run.sh setup && ./run.sh test
-./run.sh serve        # http://127.0.0.1:8080
-```
+## Why it is built this way
+- The quick patch is included on purpose: it looks reasonable and is still exploitable.
+- The merge gate runs attacks and legitimate requests, so a fix that breaks normal use also fails.
+- Turning a scanner rule off cannot open the gate, and a suppression needs a reason and expires within 90 days.
 
 ## Technical details
+- Python 3.11, FastAPI, SQLite in memory, one static page. Nothing is stored between requests.
+- `before/`, `quick/` and `after/` hold three versions of each module; the diffs come from these files. `probes.py` runs the requests with fake DNS and HTTP, so nothing leaves the process. `scanner.py` is a small AST scanner.
+- Tests (pytest and ruff): each finding is exploitable and then closed, the gate, suppressions, the score and the review.
+- Not included: sign-in, a commercial scanner, cloud controls. The scanner has one known false alarm on its labelled set.
 
-- Python 3.11, FastAPI, SQLite in memory, one static page. No model calls and nothing stored between requests.
-- `before/`, `quick/`, `after/`: three versions of each platform module. The diffs are generated from these files.
-- `probes.py` runs attacks and legitimate requests; DNS and HTTP are fakes, so nothing leaves the process.
-- `scanner.py` is a small AST scanner written for this demo, not a replacement for a commercial SAST tool. It has one known false alarm on the labelled set.
-- API: `GET /api/queue`, `POST /api/evaluate`, `POST /api/review`, `POST /api/tooling`, `GET /health`.
+```sh
+docker build -t form-platform-vuln-fix-desk . && docker run -p 8080:8080 form-platform-vuln-fix-desk
+```

@@ -1,33 +1,31 @@
 # outbound-agent-ops-desk
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](LICENSE)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 
-Outbound AI agents research accounts, pick contacts and draft messages. Someone has to check, every day, that they hit their activity targets and that the work is good enough to send. This is that person's desk.
+Live: https://outbound-agent-ops-desk-demo.tanglement.dev
 
-**Live:** https://outbound-agent-ops-desk-demo.tanglement.dev (all accounts and people are invented)
+![daily targets and the reasons drafts are held](docs/screenshot.png)
 
-## Try this (about 3 minutes)
+Someone has to run a company's outbound sales agents day to day: are they hitting their targets, is the work good enough to send and what should change. This desk holds bad drafts, tests each proposed change on the same accounts before applying it and writes the weekly review. All accounts and people are invented.
 
-1. **Read the KPIs.** Accounts researched, contacts validated, outreach executed, follow-ups completed, each against its target.
-2. **Approve the drafts that pass.** Only approved work counts as executed. Held work cannot be approved at all.
-3. **Fix a root cause.** Each held reason names where the fix lives (prompt, composer tool, data input, workflow configuration). A change needs a named approver and is replayed on the same accounts first. It is applied only if nothing gets worse.
-4. **Try the two changes that should not go through.** Dropping personalisation is rejected by the replay. Letting the agent send without approval is escalated as a permissions decision.
-5. **Log a qualification call.** Budget, authority, need and timing become a handoff note for the account executive, with feedback for the agent.
-6. **Build the 1:1 summary.** Results, open root causes, corrective actions, decisions needed and coaching.
+## Try it
+1. Press **Reset the day** (the day is shared by all visitors), then **Approve and send passing drafts**. Outreach and follow-ups move up but stay short of target.
+2. Press **Drop personalisation to raise volume**. The change log under step 5 shows it **rejected** because more work fails.
+3. Press the buttons in the **Change** column, top to bottom. Each is logged as **verified**. Then press **Approve and send passing drafts** again: all four targets are met.
+4. In **4. Qualification call to account executive handoff** fill **Budget**, **Authority**, **Need** and **Timing** and press **Write handoff note**.
+5. Press **Build the 1:1 summary** for results, open causes, actions and decisions needed.
 
-Try the follow-up change (bottom of the list) first: it is rejected while the message and contact problems are open, because more volume would mean more bad work. After the quality fixes it is verified.
-
-## What is and is not real
-
-The agents are deterministic stand-ins written in Python, not a language model, so each replay compares the same inputs and gives the same answer. Accounts, contacts and signals are seeded and invented. Nothing is sent anywhere.
+## Why it is built this way
+- Each change is replayed on today's accounts and applied only if nothing gets worse.
+- Drafts are checked against the enriched account record, not against what the agent believed.
+- Letting the agent send without approval is treated as a permissions decision and escalated.
 
 ## Technical details
+- Python 3.11, FastAPI, Pydantic, one static page. State is in memory.
+- `engine.py`: the quality standard (fit, buyer persona, verified email, no unsupported claim, an account-specific detail). `desk.py`: replay, approval and reports.
+- Tests (pytest): nothing is sent without approval, each fix is verified by replay, worse changes are rejected, permission changes escalate.
+- Not included: a language model or any sending. The agents are fixed Python stand-ins, so replays compare like with like.
 
-Python 3.11, FastAPI, Pydantic, one static page. The quality standard (`src/agentops/engine.py`) checks every draft against the enriched account record, not against what the agent believed: fit to the ideal customer profile, buyer persona, verified email, no unsupported claim, an account-specific detail. State is in memory and shared by everyone using the page; **Reset the day** restores it.
-
-```bash
-./run.sh            # http://127.0.0.1:8080
-pytest -q
+```sh
+docker build -t outbound-agent-ops-desk . && docker run -p 8080:8080 outbound-agent-ops-desk
 ```
