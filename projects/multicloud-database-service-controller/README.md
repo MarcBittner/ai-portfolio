@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://multicloud-database-service-controller-demo.tanglement.dev
+Live: https://multicloud-database-service-controller.demo.tanglement.ai
 
 ![a production database on Google Cloud after a failover, with three nodes ready and no acknowledged writes lost](docs/screenshot.png)
 
