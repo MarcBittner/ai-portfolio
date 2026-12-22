@@ -4,7 +4,7 @@
 
 Design, test and refine a support agent that talks to customers by voice, chat and SMS. The example is a made-up home energy supplier, where people ask about bills, send meter readings, move house, report power cuts and ask for more time to pay.
 
-**Live demo:** https://dialog-flow-design-studio-demo.tanglement.dev
+**Live demo:** https://dialog-flow-design-studio.demo.tanglement.ai
 
 ## Try it (about three minutes)
 
