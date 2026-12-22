@@ -1,0 +1,34 @@
+# Reference manifests. The image name is a placeholder for your registry.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: claims-extract-gate}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: claims-extract-gate}}
+  template:
+    metadata:
+      labels: {app: claims-extract-gate}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080", prometheus.io/path: /metrics}
+    spec:
+      securityContext: {runAsNonRoot: true, runAsUser: 1001}
+      containers:
+        - name: app
+          image: registry.example.com/claims-extract-gate:0.1.0
+          ports: [{containerPort: 8080}]
+          env:
+            - name: DATABASE_URL
+              valueFrom: {secretKeyRef: {name: claims-db, key: url}}
+            - name: MEMBER_TOKEN_KEY
+              valueFrom: {secretKeyRef: {name: claims-db, key: member-token-key}}
+          readinessProbe: {httpGet: {path: /health, port: 8080}}
+          livenessProbe: {httpGet: {path: /health, port: 8080}, initialDelaySeconds: 10}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: claims-extract-gate}
+spec:
+  selector: {app: claims-extract-gate}
+  ports: [{port: 80, targetPort: 8080}]

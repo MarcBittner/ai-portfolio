@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharmacy claims extract gate</title>
+<style>
+  :root { --ink:#17212b; --mute:#5b6773; --line:#d9dfe5; --bg:#f5f7f9; --bad:#a3261b; --ok:#176b3a; --act:#1d4f91; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  header { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; }
+  h1 { font-size:21px; margin:0; } h2 { font-size:16px; margin:22px 0 8px; } p { margin:6px 0; color:var(--mute); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+  .card.sel { border-color:var(--act); border-width:2px; }
+  .figure { font-size:26px; font-weight:650; background:none; border:0; padding:0; color:var(--act); cursor:pointer;
+            text-decoration:underline; }
+  .tag { display:inline-block; font-size:12px; font-weight:650; border-radius:4px; padding:1px 6px; }
+  .bad { color:var(--bad); background:#fbeceb; } .ok { color:var(--ok); background:#e7f4ec; }
+  ul { padding-left:18px; margin:6px 0; overflow-wrap:anywhere; }
+  .scroll { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.n, th.n { text-align:right; white-space:nowrap; }
+  button.b { font:inherit; border:1px solid var(--act); background:var(--act); color:#fff; border-radius:6px;
+             padding:6px 12px; cursor:pointer; max-width:100%; }
+  button.b.alt { background:#fff; color:var(--act); }
+  button.b:disabled { opacity:.45; cursor:not-allowed; }
+  input { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:340px; max-width:100%; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+  #msg { color:var(--bad); min-height:1.4em; }
+  code { overflow-wrap:anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Pharmacy claims extract gate</h1>
+    <button class="b alt" data-act="reset">Reset sample data</button>
+  </header>
+  <p>November claim files land, are checked and transformed, and feed each plan sponsor's dashboard and extract.
+     An extract cannot be published until every file has arrived and reconciles. All data is invented.</p>
+  <div id="msg" role="status"></div>
+
+  <h2>Files</h2>
+  <div class="scroll"><table id="files"></table></div>
+  <div class="row" id="fileActions"></div>
+
+  <h2>Plan sponsor dashboard</h2>
+  <div class="cards" id="clients"></div>
+
+  <section id="detail"></section>
+
+  <h2>Published extracts</h2>
+  <div class="scroll"><table id="extracts"></table></div>
+
+  <h2>Pipeline runs</h2>
+  <div class="scroll"><table id="runs"></table></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = (v) => Number(v).toLocaleString("en-US", {style:"currency", currency:"USD"});
+const table = (head, rows) =>
+  `<tr>${head.map(([h, n]) => `<th class="${n ? "n" : ""}">${h}</th>`).join("")}</tr>` +
+  (rows.length ? rows.map((r) => `<tr>${r.map((c, i) => `<td class="${head[i][1] ? "n" : ""}">${c}</td>`).join("")}</tr>`).join("")
+               : `<tr><td colspan="${head.length}">Nothing yet.</td></tr>`);
+let data, selected = null;
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const out = await res.json();
+  if (!res.ok) throw new Error(typeof out.detail === "string" ? out.detail : "Type a reason of at least 5 characters.");
+  return out;
+}
+
+async function render() {
+  $("files").innerHTML = table(
+    [["Source"], ["File"], ["State"], ["Rows", 1], ["Plan paid on trailer", 1], ["Held rows", 1], ["Notes masked", 1]],
+    data.files.map((f) => [esc(f.title), esc(f.name),
+      f.matches ? '<span class="tag ok">Reconciled</span>'
+                : `<span class="tag bad">${f.status === "missing" ? "Not arrived" : "Rejected"}</span>` +
+                  (f.problem ? `<div>${esc(f.problem)}</div>` : ""),
+      f.declared_rows ?? "", f.declared_paid == null ? "" : money(f.declared_paid),
+      f.status === "loaded" ? f.held_rows : "", f.status === "loaded" ? f.phi_masked : ""]));
+  const mail = data.files.find((f) => f.feed === "mail");
+  $("fileActions").innerHTML =
+    mail.status === "missing" ? '<button class="b" data-act="land">Land mail-order file</button>' :
+    mail.status === "rejected" ? '<button class="b" data-act="map">Map amt_plan_paid to plan_paid and replay</button>' : "";
+
+  $("clients").innerHTML = data.clients.map((c) => `
+    <div class="card ${c.client === selected ? "sel" : ""}" data-client="${c.client}">
+      <strong>${esc(c.name)}</strong>
+      <span class="tag ${c.blocked_by.length ? "bad" : "ok"}">${c.blocked_by.length ? "Held" : "Ready"}</span>
+      <div><button class="figure" data-act="open" title="Show where this number comes from">${money(c.plan_paid)}</button></div>
+      <p>plan paid, ${c.claims} claims, ${c.generic_rate}% generic</p>
+      <ul>${c.blocked_by.map((b) => `<li>${esc(b.reason)} <em>Owner: ${esc(b.owner)}.</em></li>`).join("")}</ul>
+      <button class="b" data-act="publish" ${c.blocked_by.length ? "disabled" : ""}>Publish extract</button>
+    </div>`).join("");
+
+  $("extracts").innerHTML = table([["Plan sponsor"], ["Rows", 1], ["Plan paid", 1], ["SHA-256"], ["File"]],
+    data.extracts.map((e) => [esc(data.clients.find((c) => c.client === e.client).name), e.rows, money(e.plan_paid),
+      `<code>${e.sha256.slice(0, 16)}</code>`, `<a href="/api/extracts/${e.id}.csv">Download CSV</a>`]));
+  $("runs").innerHTML = table([["File"], ["Stage"], ["Rows in", 1], ["Rows out", 1], ["Milliseconds", 1]],
+    data.runs.map((r) => [esc(r.file_name), esc(r.stage), r.rows_in, r.rows_out, r.ms]));
+  await renderDetail();
+}
+
+async function renderDetail() {
+  if (!selected) { $("detail").innerHTML = ""; return; }
+  const l = await api(`/api/clients/${selected}/lineage`);
+  const c = data.clients.find((x) => x.client === selected);
+  $("detail").innerHTML = `
+    <h2>Where ${money(c.plan_paid)} comes from: ${esc(c.name)}</h2>
+    <p>Only rows marked counted make up the figure. A reversed claim and its reversal both drop out.</p>
+    <div class="scroll"><table>${table([["File"], ["Status"], ["Rows", 1], ["Plan paid", 1]],
+      l.parts.map((p) => [esc(p.file), p.status, p.rows, money(p.plan_paid)]))}</table></div>
+    <h2>Held rows</h2>
+    <div class="scroll"><table>${table([["File"], ["Line", 1], ["Claim"], ["Why it is held"], ["Plan paid", 1]],
+      l.held.map((h) => [esc(h.file), h.line, h.claim_id, esc(h.reason), money(h.plan_paid)]))}</table></div>
+    ${l.held.length ? (l.signoff && l.signoff.rows >= l.held.length
+      ? `<p>Signed off to leave out ${l.signoff.rows} rows: ${esc(l.signoff.reason)}</p>`
+      : `<div class="row"><input id="reason" aria-label="Reason" placeholder="Reason for leaving these rows out">
+         <button class="b" data-act="sign">Sign off held rows</button></div>`) : ""}
+    <h2>Protected health information masked in notes</h2>
+    <ul>${l.masked_notes.map((m) => `<li>${m.claim_id}: ${esc(m.note)}</li>`).join("") || "<li>None.</li>"}</ul>`;
+}
+
+document.addEventListener("click", async (ev) => {
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+  const client = el.closest("[data-client]")?.dataset.client;
+  const act = el.dataset.act;
+  $("msg").textContent = "";
+  try {
+    if (act === "reset") { selected = null; data = await api("/api/reset", {}); }
+    if (act === "land") data = await api("/api/feeds/mail/land", {});
+    if (act === "map") data = await api("/api/feeds/mail/mapping", {source:"amt_plan_paid", target:"plan_paid"});
+    if (act === "open") selected = client;
+    if (act === "sign") data = await api(`/api/clients/${selected}/signoff`, {reason:$("reason").value});
+    if (act === "publish") data = await api(`/api/clients/${client}/publish`, {});
+    await render();
+  } catch (e) {
+    $("msg").textContent = e.message;
+  }
+});
+
+api("/api/state").then((d) => { data = d; return render(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: claims-extract-gate, namespace: argocd}
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/MarcBittner/ai-portfolio
+    targetRevision: main
+    path: projects/pharmacy-claims-extract-gate/deploy
+    directory: {include: k8s.yaml}
+  destination: {server: "https://kubernetes.default.svc", namespace: claims}
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
