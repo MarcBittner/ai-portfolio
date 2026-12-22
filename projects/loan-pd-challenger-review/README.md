@@ -2,7 +2,7 @@
 
 An unsecured personal lender approves borrowers who often have thin credit files. A new probability-of-default model looks better on paper. This app shows what it has to prove before it can replace the current one: better ranking on months it never saw, calibrated probabilities, fair-lending testing, and a run in shadow where it decides nothing.
 
-Live: https://loan-pd-challenger-review-demo.tanglement.dev (every borrower is synthetic)
+Live: https://loan-pd-challenger-review.demo.tanglement.ai (every borrower is synthetic)
 
 ![screenshot](docs/screenshot.png)
 
