@@ -176,7 +176,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1140 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1141 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1325,6 +1325,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1130 | **[retail-mart-dataops-desk](https://retail-mart-dataops-desk-demo.tanglement.dev)** | A retail shelf-intelligence platform's analytics desk: ingest Postgres, cloud-storage catalog, planogram feeds, Jira and web analytics into a warehouse, build dbt-style marts, trace inbound feeds and client extracts, run data-quality tests, enforce role-based access with PII masking, hold query cost under budget and serve governed metrics to AI and BI tools. | Python · FastAPI · SQLite | [open ↗](https://retail-mart-dataops-desk-demo.tanglement.dev) | [README](projects/retail-mart-dataops-desk/README.md) |
 | 1131 | **[medication-donation-platform](https://medication-donation-platform-demo.tanglement.dev)** | A donation management platform that lets health systems donate medications through one portal instead of email, with 50-state compliance rules, multi-state transfers, expiration tracking across 2,000 SKUs, pharmacist recertification and PHI-safe partner integrations. | Django · PostgreSQL · React · UI | [open ↗](https://medication-donation-platform-demo.tanglement.dev) | [README](projects/medication-donation-platform/README.md) |
 | 1132 | **devops-roadmap-reliability-desk** | An engineering manager's operating desk for DevOps, Database Engineering and Cloud Security Engineering: a quarter roadmap balanced between strategy and operations, a CI/GitOps/IaC delivery path, and a reliability desk for on-call, incidents and disaster recovery. | FastAPI · UI · LLM | [open ↗](https://devops-roadmap-reliability-desk-demo.tanglement.dev) | [README](projects/devops-roadmap-reliability-desk/README.md) |
+| 1133 | **scorm-module-builder** | An eLearning developer is handed a storyboard and has to deliver a module that plays in the LMS, records the score and can be used by everyone. | Python · UI | [open ↗](https://scorm-module-builder-demo.tanglement.dev) | [README](projects/scorm-module-builder/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).

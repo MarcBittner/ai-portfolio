@@ -5703,5 +5703,10 @@
     "name": "devops-roadmap-reliability-desk",
     "tag": "An engineering manager's operating desk for DevOps, Database Engineering and Cloud Security Engineering: a quarter roadmap balanced between strategy and operations, a CI/GitOps/IaC delivery path, and a reliability desk for on-call, incidents and disaster recovery.",
     "url": "https://devops-roadmap-reliability-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "scorm-module-builder",
+    "tag": "An eLearning developer is handed a storyboard and has to deliver a module that plays in the LMS, records the score and can be used by everyone.",
+    "url": "https://scorm-module-builder-demo.tanglement.dev"
   }
 ]
