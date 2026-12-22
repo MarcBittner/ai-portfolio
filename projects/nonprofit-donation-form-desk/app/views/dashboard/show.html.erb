@@ -1,0 +1,12 @@
+<section class="card">
+  <h1>Campaigns</h1>
+  <table>
+    <thead><tr><th>Campaign</th><th>Raised</th><th>Goal</th><th>Supporters</th></tr></thead>
+    <tbody>
+      <% @totals.each do |name, goal, raised, supporters| %>
+        <tr><td><%= name %></td><td><%= number_to_currency(raised / 100.0, precision: 0) %></td><td><%= number_to_currency(goal / 100.0, precision: 0) %></td><td><%= supporters %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</section>
+<%= render "dashboard/queries" %>

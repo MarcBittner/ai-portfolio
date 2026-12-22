@@ -1,0 +1,6 @@
+winter:
+  name: Winter meals
+  slug: winter-meals
+  appeal: Keep the meal line open.
+  goal_cents: 100000
+  suggested_cents: [1500, 3500, 7500]

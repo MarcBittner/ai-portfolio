@@ -1,0 +1,18 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("PGHOST", "/tmp") %>
+  username: <%= ENV.fetch("PGUSER", "app") %>
+  max_connections: 8
+
+development:
+  <<: *default
+  database: donations_development
+
+test:
+  <<: *default
+  database: donations_test
+
+production:
+  <<: *default
+  database: donations

@@ -1,0 +1,7 @@
+ada_monthly:
+  supporter: ada
+  campaign: winter
+  cadence: monthly
+  amount_cents: 1500
+  next_charge_on: 2030-01-01
+  token: ada-manage-token-000000000

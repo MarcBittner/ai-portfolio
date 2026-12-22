@@ -1,0 +1,47 @@
+<section class="intro">
+  <h1>A donation form a nonprofit can trust</h1>
+  <p>One-time and recurring gifts, written in plain JavaScript on Rails and PostgreSQL. A dropped connection or a double click never charges a donor twice.</p>
+</section>
+<div class="layout">
+  <section class="card">
+    <nav class="tabs" aria-label="Campaigns">
+      <% @campaigns.each do |c| %>
+        <%= link_to c.name, campaign_path(c), class: ("on" if c == @campaign), data: { turbo: false } %>
+      <% end %>
+    </nav>
+    <p><%= @campaign.appeal %></p>
+    <%= render ProgressComponent.new(raised_cents: @campaign.raised_cents, goal_cents: @campaign.goal_cents) %>
+
+    <form id="donation-form" action="<%= campaign_donations_path(@campaign) %>" method="post" novalidate>
+      <fieldset class="segmented">
+        <legend>How often</legend>
+        <% [["once", "One time"], ["monthly", "Monthly"], ["yearly", "Yearly"]].each do |value, label| %>
+          <label class="chip"><input type="radio" name="frequency" value="<%= value %>" <%= "checked" if value == "once" %>><span><%= label %></span></label>
+        <% end %>
+      </fieldset>
+      <%= render AmountPickerComponent.new(amounts_cents: @campaign.suggested_cents) %>
+      <%= render FieldComponent.new(name: "name", label: "Name", autocomplete: "name") %>
+      <%= render FieldComponent.new(name: "email", label: "Email", type: "email", autocomplete: "email") %>
+      <label class="check"><input type="checkbox" name="cover_fee"> Cover the card fee so the food bank gets the full gift <span data-fee></span></label>
+      <label class="field">Card
+        <select name="card">
+          <% DonationRequest::CARDS.each do |value, label| %><option value="<%= value %>"><%= label %></option><% end %>
+        </select>
+      </label>
+      <button type="submit" class="primary" data-submit>Give</button>
+      <div class="status" data-status role="status" aria-live="polite"></div>
+    </form>
+    <noscript><p class="notice bad">This form needs JavaScript.</p></noscript>
+  </section>
+
+  <aside class="card">
+    <h2>Try this (two minutes)</h2>
+    <ol>
+      <li>Press <b>Give</b> with the fields empty. Each field says what is wrong and focus moves to the first one.</li>
+      <li>Fill in a name and email, pick <b>the card that charges, then the connection drops</b>, and give. The form keeps the same request key and offers <b>Try again</b>.</li>
+      <li>Try again. You get the receipt, with one charge for that key.</li>
+      <li>Give <b>monthly</b>, then give monthly again with the same email. The form asks whether you can already do this and offers a one-time gift.</li>
+      <li>Open <%= link_to "Nonprofit view", dashboard_path %> and switch the supporter table between the N+1 version and the joined query.</li>
+    </ol>
+  </aside>
+</div>

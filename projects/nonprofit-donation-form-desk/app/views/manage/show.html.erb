@@ -1,0 +1,14 @@
+<section class="card narrow">
+  <h1>Your <%= @plan.cadence %> gift to <%= @plan.campaign.name %></h1>
+  <% if @plan.active? %>
+    <p><%= number_to_currency(@plan.amount_cents / 100.0) %>, next on <%= @plan.next_charge_on.to_fs(:long) %>.</p>
+    <%= form_with url: manage_plan_path(@plan.token), method: :patch do %>
+      <label class="field">New amount in dollars <input type="number" name="amount" min="1" max="25000" step="0.01" value="<%= format("%.2f", @plan.amount_cents / 100.0) %>"></label>
+      <button class="primary">Change amount</button>
+    <% end %>
+    <%= button_to "Cancel this gift", manage_plan_path(@plan.token), method: :delete, class: "link" %>
+  <% else %>
+    <p>This gift is cancelled.</p>
+  <% end %>
+  <p><%= link_to "Back to the form", campaign_path(@plan.campaign) %></p>
+</section>

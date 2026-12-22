@@ -1,0 +1,14 @@
+<fieldset class="amounts">
+  <legend>Amount</legend>
+  <% @amounts_cents.each do |cents| %>
+    <label class="chip">
+      <input type="radio" name="preset" value="<%= cents %>" <%= "checked" if cents == @selected_cents %>>
+      <span><%= number_to_currency(cents / 100.0, precision: 0) %></span>
+    </label>
+  <% end %>
+  <label class="chip other">
+    <span>Other $</span>
+    <input type="text" name="other" inputmode="decimal" autocomplete="off" aria-label="Other amount in dollars">
+  </label>
+  <p class="error" data-error="amount_cents" role="alert"></p>
+</fieldset>

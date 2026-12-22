@@ -1,0 +1,17 @@
+<turbo-frame id="queries" class="card">
+  <h2>First <%= QueryReport::LIMIT %> supporters</h2>
+  <nav class="tabs">
+    <%= link_to "Joined query", dashboard_queries_path(mode: "joined"), class: ("on" if @mode == "joined") %>
+    <%= link_to "N+1 version", dashboard_queries_path(mode: "naive"), class: ("on" if @mode == "naive") %>
+  </nav>
+  <p class="metric" data-queries><b><%= @run.queries %></b> SQL <%= "statement".pluralize(@run.queries) %>, <%= @run.ms %> ms</p>
+  <details><summary>Last statement</summary><pre><%= @run.sample_sql %></pre></details>
+  <table>
+    <thead><tr><th>Supporter</th><th>Gifts</th><th>Lifetime</th><th>Monthly</th></tr></thead>
+    <tbody>
+      <% @run.rows.each do |row| %>
+        <tr><td><%= row.name %></td><td><%= row.gifts %></td><td><%= number_to_currency(row.lifetime_cents / 100.0) %></td><td><%= row.monthly ? "yes" : "" %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</turbo-frame>

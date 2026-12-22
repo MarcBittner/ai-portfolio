@@ -1,0 +1,4 @@
+<div class="progress">
+  <p><strong data-raised><%= number_to_currency(@raised_cents / 100.0, precision: 0) %></strong> raised of <%= number_to_currency(@goal_cents / 100.0, precision: 0) %></p>
+  <progress value="<%= percent %>" max="100" aria-label="Campaign progress"><%= percent %>%</progress>
+</div>

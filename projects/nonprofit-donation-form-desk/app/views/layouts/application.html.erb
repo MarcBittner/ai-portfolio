@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Donation form desk</title>
+  <%= csrf_meta_tags %>
+  <%= stylesheet_link_tag "app", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <header>
+    <span class="brand">Harbor Street Food Bank <small>fictional</small></span>
+    <nav>
+      <%= link_to "Donation form", root_path %>
+      <%= link_to "Nonprofit view", dashboard_path %>
+    </nav>
+  </header>
+  <main>
+    <% if notice %><p class="notice" role="status"><%= notice %></p><% end %>
+    <% if alert %><p class="notice bad" role="alert"><%= alert %></p><% end %>
+    <%= yield %>
+  </main>
+  <footer>
+    <p>Independent portfolio demo with made-up data. No real card is asked for and no money moves.</p>
+    <%= button_to "Reset demo data", reset_path, class: "link" %>
+  </footer>
+</body>
+</html>

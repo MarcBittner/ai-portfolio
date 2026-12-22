@@ -1,0 +1,5 @@
+<div class="field">
+  <label for="donor_<%= @name %>"><%= @label %></label>
+  <input id="donor_<%= @name %>" name="<%= @name %>" type="<%= @type %>" autocomplete="<%= @autocomplete %>" aria-describedby="error_<%= @name %>">
+  <p class="error" id="error_<%= @name %>" data-error="<%= @name %>" role="alert"></p>
+</div>
