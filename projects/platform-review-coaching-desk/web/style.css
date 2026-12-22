@@ -11,3 +11,4 @@ textarea, input { font: inherit; width: 100%; box-sizing: border-box; padding: 6
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .Block, .blocker, .bad { color: #b91c1c; font-weight: 600; } .Approve, .ok { color: #15803d; font-weight: 600; } .major, .Changes { color: #b45309; font-weight: 600; }
 .finding { border-left: 3px solid #d1d5db; padding: 4px 10px; margin: 10px 0; }
+code { overflow-wrap: anywhere; }
