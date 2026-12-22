@@ -1,23 +1,33 @@
-# Coverage lineage pipeline
+# coverage-lineage-pipeline
 
-Insurance carriers send coverage data in different shapes. This demo takes three of them (a CSV-style feed, a JSON feed and an ACORD-style feed), turns them into one canonical coverage record, and publishes that record as a versioned data contract. Nothing is published unless it passes the quality gate, and every published field can be traced to the exact source line and transform behind it.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-## Try it (about 3 minutes)
+Live: https://coverage-lineage-pipeline-demo.tanglement.dev
 
-1. Open the page. The quality card shows records in, published and rejected, and which rule rejected them.
-2. Click any published row. You get the raw source record (with its hash), then each canonical field next to the raw field, raw value and transform that produced it.
-3. Click "2026-06-01" under step 1. One coverage code changes meaning on 2026-05-01, so the same raw code now maps to a different coverage type. Rows show which reference-data version applied.
-4. Scroll to the rejected table and click a row to see why it was held back (negative limit, expiry before start, unmapped code).
-5. Try the three contract changes at the bottom. Adding an optional field is compatible; renaming a field or adding a required one is breaking, and the response says so.
+![published coverage rows with one row traced back to its source line](docs/screenshot.png)
 
-## What it shows
+Insurance carriers send policy coverage in different shapes, and the teams that use it need one answer they can check. This demo turns three feeds into one coverage record, holds back bad rows, and traces every published value to its source line. All policies are invented.
 
-- Pipeline: ingest, normalise, quality-check, publish, rebuilt on every request from the raw feeds.
-- Data store: SQLite with raw, reference, coverage, quality and lineage tables.
-- Effective-dated, versioned reference data: coverage code mappings with valid-from and valid-to.
-- Data contract: a typed v1 schema served by the API, with a compatibility check before it changes.
-- Lineage and data quality: per-field lineage rows and per-rule rejection counts.
+## Try it
+1. Open the page. The top card shows 10 records in, 7 published and 3 rejected, with the rule that rejected each.
+2. Under **2. Published coverage**, click the first row. You see the raw record and its hash, then each field with the raw value and the step that changed it.
+3. Under **Reference data as of**, press **2026-06-01**. The same raw code now maps to a different coverage type on policy C-5500, and the row shows reference version v2.
+4. Under **3. Rejected at the quality gate**, click policy A-1002. Its limit is negative.
+5. Under **4. Change the contract safely**, press **Add optional field "naic_code"** (compatible), then **Rename limit_usd to limit** (breaking, with the reasons).
+
+## Why it is built this way
+- Code mappings are dated, because the meaning of a carrier's code can change and old policies must still read correctly.
+- A row that fails a quality rule is not published. It stays visible with the reason.
+- The published shape is a versioned contract, so a change that would break a consumer is found before release.
+- Lineage is stored per field, so "where did this limit come from" has a direct answer.
 
 ## Technical details
+- Python 3.11, FastAPI, pydantic, SQLite from the standard library, one static page.
+- The pipeline (ingest, normalise, check, publish) reruns on every request from the raw CSV-style, JSON and ACORD-style feeds.
+- API: `GET /api/coverage`, `/api/trace/{id}`, `/api/quality`, `/api/contract`, `/api/reference`, `POST /api/contract/check`.
+- Tests (pytest) cover rejections and reasons, dated mappings, tracing of every published value, format parsing and the contract comparison.
+- Not included: real carrier feeds, a scheduler, a production database, sign-in.
 
-Python 3.11, FastAPI, pydantic v2, SQLite (standard library). All data is synthetic. `GET /api/coverage`, `/api/trace/{id}`, `/api/quality`, `/api/contract`, `/api/reference`, `POST /api/contract/check`, `GET /health`. Run: `pip install -e .[dev] && pytest -q && uvicorn coverage_lineage.api:app`.
+```sh
+cd projects/coverage-lineage-pipeline && docker build -t coverage-lineage-pipeline . && docker run -p 8080:8080 coverage-lineage-pipeline
+```

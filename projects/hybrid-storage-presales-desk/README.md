@@ -2,35 +2,30 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-![an opportunity from discovery to sign-off](docs/screenshot.png)
+Live: https://hybrid-storage-presales-desk-demo.tanglement.dev
 
-A customer says their file shares, backups or training data are outgrowing what they have, and they want the cloud involved. This takes that opportunity through the whole technical presales cycle on one page: what still has to be asked, which hyperscaler field team to bring in, three designs with their three-year cost, a proof of concept with written pass criteria, and an architecture sign-off that will not go through while anything is unproven and unaccepted.
+![three storage designs compared with their three-year cost](docs/screenshot.png)
 
-**Live:** https://hybrid-storage-presales-desk-demo.tanglement.dev. All customers are invented. Prices are round planning figures, not vendor quotes.
+A customer's file shares, backups or training data are outgrowing what they have, and a presales engineer must take that from first questions to an approved design. This desk holds the whole cycle on one page: open questions, three designs with three-year cost, a proof of concept and sign-off. All customers are invented and prices are round planning figures.
 
-## Try it in three minutes
+## Try it
+1. The studio case loads first. Under **3. Design and 3-year cost**, the hybrid design is recommended, and the cloud-only option is marked as having no shared namespace at the three sites.
+2. Press **Lakeside Health: backup archive**. A restore over the network would take 190 hours against a 48 hour target, so a local restore path is required.
+3. Press **Request sign-off**. It answers **Not signed off** and lists what is unproven. Tick both **Customer accepts** boxes and press it again.
+4. Press **Cobalt Retail: analytics**. Discovery is 29% complete, so the page lists the questions to ask next and offers no design.
 
-1. The studio opportunity loads first: three sites editing the same files over SMB and NFS. Cloud-native services are marked as not fitting (no namespace at the sites) and the hybrid design is recommended.
-2. Open **Lakeside Health**, a backup and archive case with 300 TB to restore first over a 5 Gbps link. The restore check comes back as a condition: the recovery time holds only with local snapshot restore.
-3. Press **Request sign-off**. It refuses until you tick what the customer accepts, then writes a brief with one part for executives and one for architects and storage administrators.
-4. Open **Cobalt Retail**, where discovery is thin. There is no design yet, only the questions to ask next.
-
-## What is real and what is not
-
-The POC checks for reading one file by path and by object key, immutable snapshot restore after a simulated ransomware run, and age-based tiering run on a small in-memory namespace, not on a storage product. Replication and restore times are arithmetic from the discovery answers at 70% link efficiency. Sustained throughput is never claimed: it stays open until measured on the customer's network.
+## Why it is built this way
+- No design is offered until the facts that size it are known.
+- Every proof of concept check has a written pass criterion. A failed check cannot be accepted away.
+- Sustained throughput is never claimed. It stays open until measured on the customer's network.
 
 ## Technical details
+- Python 3.11, FastAPI, one static page, no model calls and no database.
+- `src/desk/`: `qualify.py` (open questions, co-sell steps), `design.py` (growth, options, cost, disaster recovery, risks), `poc.py` (checks), `signoff.py` (gate and solution brief).
+- The file and object, snapshot restore and tiering checks run on a small in-memory namespace, not a storage product. Replication and restore times are arithmetic at 70% link efficiency.
+- Tests (pytest) cover the sign-off gate, incomplete discovery, snapshot immutability, growth and transfer times and bad input.
+- Not included: vendor quotes, egress and request charges, real storage.
 
-Python 3.11 and FastAPI, one static page, no model calls and no database.
-
-| Path | What it does |
-|---|---|
-| `src/desk/qualify.py` | open discovery questions, stage, co-sell motion |
-| `src/desk/design.py` | capacity growth, three options, 3-year cost, lifecycle, DR, risks |
-| `src/desk/poc.py` | pass criteria and checks |
-| `src/desk/signoff.py` | sign-off gate and solution brief |
-
-```bash
-pip install -e '.[dev]' && pytest -q
-uvicorn desk.api:app --port 8080
+```sh
+cd projects/hybrid-storage-presales-desk && docker build -t hybrid-storage-presales-desk . && docker run -p 8080:8080 hybrid-storage-presales-desk
 ```
