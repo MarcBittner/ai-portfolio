@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident evidence investigator</title>
+<style>
+:root{--ink:#17222e;--mute:#5d6b79;--line:#d8dee5;--bg:#f4f6f8;--card:#fff;--accent:#1f5fa8;--ok:#17714a;--warn:#8a5a00;--bad:#a3231f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14263a;color:#fff;padding:14px 18px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c4d3e3;max-width:80ch}
+main{max-width:1150px;margin:0 auto;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:15px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px;max-width:100%}
+select,button{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button:disabled{opacity:.5;cursor:default}
+.check{flex-direction:row;align-items:center;font-size:14px;color:var(--ink);padding-bottom:7px}
+#report-text{margin:10px 0 0;color:var(--mute)}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.step{border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--mute)}
+.step.done{border-color:var(--ok);color:var(--ok)}
+.thread{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px;margin-bottom:8px}
+.thread p{margin:6px 0}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:4px;font-size:12px;padding:0 6px;margin-left:6px;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+.cite{font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:0 5px;margin-right:4px;cursor:pointer;display:inline-block}
+.decide button.on{background:var(--ink);color:#fff}
+.scroll{overflow-x:auto}table{min-width:620px;border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:5px 8px}
+tr.hl{background:#fff3c4}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:10px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Incident evidence investigator</h1>
+<p>A technician racked a breaker onto a bus everyone believed was dead. Agents gather the evidence, build the timeline, trace each causal thread and propose corrective actions. Every statement cites its records, and an investigator decides. All data is invented.</p>
+</header>
+<main>
+<section>
+<div class="row">
+<label>Incident<select id="incident"></select></label>
+<label>Retrieval<select id="mode"></select></label>
+<label class="check"><input type="checkbox" id="model">&nbsp;Draft statements with AI</label>
+<button class="primary" id="run">Run investigation</button>
+</div>
+<p id="report-text"></p>
+<div class="steps" id="steps"></div>
+</section>
+<section>
+<h2>Causal threads and corrective actions</h2>
+<p class="mute" id="note"></p>
+<div id="threads"></div>
+<div class="row"><button class="primary" id="submit" disabled>Submit review</button><span class="mute" id="left"></span></div>
+<pre id="report" hidden></pre>
+</section>
+<section><h2>Timeline</h2><div class="scroll"><table id="timeline"></table></div></section>
+<section><h2>Evidence used in this run</h2><div class="scroll"><table id="evidence"></table></div>
+<details><summary>Graph queries (Cypher)</summary><pre id="cypher"></pre></details></section>
+<section><h2>Trace: steps, tool calls, time</h2><div class="scroll"><table id="trace"></table></div></section>
+<section><h2>Evaluation</h2>
+<p class="mute">Runs every incident in every retrieval mode against hand-labelled records and causes, then feeds the quality gate statements it must reject.</p>
+<button id="evaluate">Run regression set</button>
+<div class="scroll"><table id="evals"></table></div><div class="scroll"><table id="traps"></table></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rows = (head, body) => "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" + body.map(r => `<tr${r.id ? ` id="${r.id}"` : ""}>` + r.cells.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+const api = async (url, body) => {
+  const r = await fetch(url, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return r.json();
+};
+let incidents = [], current = null, decisions = {}, ticket = 0;
+const STEPS = ["Retrieve evidence", "Timeline agent", "Controls agent", "History agent", "Causal analysis", "Draft statements", "Quality gate", "Investigator review", "Report"];
+const statusClass = {corroborated: "ok", "single source": "warn", conflicting: "bad"};
+
+function describe() {
+  const i = incidents.find(x => x.id === $("incident").value);
+  $("report-text").textContent = `${i.id}, ${i.site}, ${i.date}. Initial report: ${i.report}`;
+}
+
+function render(run) {
+  const done = new Set((run.trace || []).map(s => s.step));
+  if (run.state === "reviewed") done.add("Investigator review");
+  $("steps").innerHTML = STEPS.map(s => `<span class="step${done.has(s) ? " done" : ""}">${s}</span>`).join("");
+  $("note").textContent = run.state === "running" ? "Agents are working..." : run.state === "failed" ? "The run failed: " + run.error : run.model_note || "";
+  $("threads").innerHTML = (run.threads || []).map(t => `<div class="thread">
+    <h3>${esc(t.control)}<span class="tag ${statusClass[t.status]}">${t.status}</span>${t.repeat_of.length ? '<span class="tag bad">happened before</span>' : ""}</h3>
+    <p>${esc(t.statement)} <span class="mute">(written by ${t.written_by})</span></p>
+    <p>${t.cites.map(c => `<span class="cite" data-id="${c}">${c}</span>`).join("")}
+    <span class="tag ${t.gate && t.gate.length ? "bad" : "ok"}">${!t.gate ? "not checked yet" : t.gate.length ? esc(t.gate.join("; ")) : "gate passed"}</span></p>
+    ${t.rejected_draft ? `<p class="bad">AI draft rejected (${esc(t.rejected_draft.why)}): "${esc(t.rejected_draft.text)}"</p>` : ""}
+    <p><b>Corrective action</b> (${t.action.level} control): ${esc(t.action.text)}.${t.action.note ? ` <span class="warn">${esc(t.action.note)}.</span>` : ""}</p>
+    <div class="row decide" data-thread="${t.id}"><button data-v="accept"${decisions[t.id] === "accept" ? ' class="on"' : ""}>Accept</button><button data-v="reject"${decisions[t.id] === "reject" ? ' class="on"' : ""}>Reject</button></div>
+  </div>`).join("");
+  $("threads").querySelectorAll(".decide button").forEach(b => b.disabled = run.state !== "awaiting review");
+  const left = (run.threads || []).filter(t => !decisions[t.id]).length;
+  $("submit").disabled = run.state !== "awaiting review" || left > 0;
+  $("left").textContent = run.state === "awaiting review" ? (left ? `${left} thread${left > 1 ? "s" : ""} still to decide` : "Ready to submit") : "";
+  $("report").hidden = !run.report;
+  $("report").textContent = run.report || "";
+  $("timeline").innerHTML = rows(["Time", "Record", "What it says"], (run.timeline || []).map(e => ({cells: [e.time, `<span class="cite" data-id="${e.id}">${e.id}</span>`, `<b>${esc(e.title)}.</b> ${esc(e.text)}`]})));
+  $("evidence").innerHTML = rows(["Record", "Type", "Found by", "Content"], run.evidence.map(e => ({id: "ev-" + e.id, cells: [e.id, e.kind, e.via, `<b>${esc(e.title)}.</b> ${esc(e.text)}`]})));
+  $("trace").innerHTML = rows(["Step", "ms", "Tool calls", "Result"], (run.trace || []).map(s => ({cells: [s.step, s.ms, s.tools.map(t => esc(`${t.tool}(${t.args}) -> ${t.results}${t.tokens ? `, ${t.tokens} tokens` : ""}`)).join("<br>"), esc(s.note)]})));
+}
+
+async function investigate(useModel) {
+  const mine = ++ticket;
+  decisions = {};
+  $("run").disabled = true;
+  try {
+    const {run} = await api("/api/runs", {incident: $("incident").value, mode: $("mode").value, use_model: useModel});
+    do {
+      current = await api("/api/runs/" + run);
+      if (mine !== ticket) return;
+      render(current);
+      if (current.state === "running") await new Promise(r => setTimeout(r, 500));
+    } while (current.state === "running");
+  } catch (e) { $("note").textContent = "Could not run: " + e.message; }
+  if (mine === ticket) $("run").disabled = false;
+}
+
+$("run").onclick = () => investigate($("model").checked);
+$("incident").onchange = () => { describe(); investigate(false); };
+$("submit").onclick = async () => {
+  $("submit").disabled = true;
+  try { current = await api(`/api/runs/${current.run}/review`, {decisions}); render(current); }
+  catch (e) { $("left").textContent = "Could not submit: " + e.message + ". Run the investigation again."; }
+};
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (t.matches(".decide button")) { decisions[t.parentElement.dataset.thread] = t.dataset.v; render(current); }
+  if (t.matches(".cite")) {
+    const row = $("ev-" + t.dataset.id);
+    if (!row) return;
+    document.querySelectorAll("tr.hl").forEach(r => r.classList.remove("hl"));
+    row.classList.add("hl");
+    row.scrollIntoView({block: "center", behavior: "smooth"});
+  }
+});
+$("evaluate").onclick = async () => {
+  $("evaluate").disabled = true;
+  const r = await api("/api/evaluation");
+  $("evals").innerHTML = rows(["Incident", "Retrieval", "Labelled records found", "Causes found", "Records pulled", "Missed"], r.retrieval.map(x => ({cells: [x.incident, x.mode, `${x.evidence_found} of ${x.evidence_expected}`, `${x.causes_found} of ${x.causes_expected}`, x.retrieved, x.missed.join(", ") || "none"]})));
+  $("traps").innerHTML = rows(["Gate case", "Statement", "Expected", "Got", "Reason"], r.gate.map(x => ({cells: [x.case, esc(x.statement), x.expected, `<span class="${x.got === x.expected ? "ok" : "bad"}">${x.got}</span>`, esc(x.why)]})));
+  $("evaluate").disabled = false;
+};
+(async () => {
+  const d = await api("/api/incidents");
+  incidents = d.incidents;
+  $("incident").innerHTML = incidents.map(i => `<option value="${i.id}">${i.id}: ${esc(i.title)}</option>`).join("");
+  $("mode").innerHTML = d.modes.map(m => `<option${m === "hybrid+graph" ? " selected" : ""}>${m}</option>`).join("");
+  $("model").checked = false;
+  $("model").disabled = !d.model;
+  $("cypher").textContent = d.cypher.join("\n\n");
+  describe();
+  investigate(false);
+})();
+</script>
+</body>
+</html>
