@@ -33,11 +33,18 @@ def test_parse_diff_rejects_free_text_and_empty():
         devflow.parse_diff("--- a\n+++ b\n unchanged")
 
 
-def test_pr_review_blocks_and_suggests_smaller_step(client):
+def test_pr_review_over_budget_team_gets_no_zero_step(client):
     j = client.post("/api/pr-review", json={"team": "inference-platform", "diff": DIFF}).json()
-    assert j["verdict"] == "block" and j["comment"]["source"] == "rule-based"
+    assert j["verdict"] == "block" and j["headroom"] < 0 and j["suggestion"] is None
+    assert j["comment"]["source"] == "rule-based" and "over budget" in j["comment"]["text"]
+    assert "0 x " not in j["comment"]["text"] and "$0 " not in j["comment"]["text"]
+
+
+def test_pr_review_suggests_smaller_step_when_part_fits(client):
+    big = "+ sku=cpu-general-hour quantity=200"
+    j = client.post("/api/pr-review", json={"team": "web-services", "diff": big}).json()
     s = j["suggestion"]
-    assert s["quantity"] < 8 and s["verdict"] != "block"
+    assert j["verdict"] == "block" and 0 < s["quantity"] < 200 and s["verdict"] != "block"
 
 
 def test_pr_review_passes_small_change_without_suggestion(client):

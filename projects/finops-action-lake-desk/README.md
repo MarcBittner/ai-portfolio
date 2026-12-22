@@ -13,7 +13,7 @@ A cloud cost team gets billing rows every day and has to turn them into action. 
 1. Press **Reset demo data**, then **engineer**, then **Raise budget 10%** on any team. It is refused (403). Press **finance** and try again: it works.
 2. Under **Anomaly follow-up**, on the first spike press **Assign to ana.kovacs**, **Explain**, then **Agent: propose action**, and **Approve**. The `accepted` total goes up.
 3. In the savings table, on row R1 press **Mark implemented**, then **Mark verified**. The `captured (verified)` total moves.
-4. Under **Pull request cost review**, press **Review the diff**: eight added GPUs are blocked. Choose **web-services**, replace the text with `+ sku=cpu-general-hour quantity=1` and review again: it passes.
+4. Under **Pull request cost review**, press **Review the diff**: eight added GPUs are blocked, and the comment says to hold them because the team is already over budget. Choose **web-services**, replace the text with `+ sku=cpu-general-hour quantity=1` and review again: it passes.
 5. Press **Send with X-API-Key**: one row is accepted, two are rejected, and the completeness target shows **missed** for the new day. **Send with a wrong key** gets 401.
 
 ## Why it is built this way

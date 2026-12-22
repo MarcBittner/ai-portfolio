@@ -42,19 +42,26 @@ def review(store: engine.Store, team: str, diff: str, visitor: str = "") -> dict
     top = max(res["lines"], key=lambda x: x["monthly"])
     fit = affordable_quantity(res)
     suggestion = None
-    if res["verdict"] != "pass" and fit < top["quantity"]:
-        retest = engine.change_check(store, team, [{"sku": top["sku"], "quantity": fit}]) if fit else None
-        suggestion = {"sku": top["sku"], "quantity": fit, "monthly": retest["monthly_delta"] if retest else 0.0,
-                      "verdict": retest["verdict"] if retest else "pass"}
-    fallback = (f"Adds ${res['monthly_delta']:,.0f} a month, verdict {res['verdict']}."
-                + (f" Start with {fit} x {top['sku']} (${suggestion['monthly']:,.0f} a month) and add more after the next forecast." if suggestion else ""))
-    comment = {"text": fallback, "source": "rule-based", "note": "model not used"}
+    if res["verdict"] != "pass" and 0 < fit < top["quantity"]:
+        retest = engine.change_check(store, team, [{"sku": top["sku"], "quantity": fit}])
+        suggestion = {"sku": top["sku"], "quantity": fit, "monthly": retest["monthly_delta"], "verdict": retest["verdict"]}
+    fallback = f"Adds ${res['monthly_delta']:,.0f} a month, verdict {res['verdict']}."
+    prompt = None
     if suggestion:
+        fallback += f" Start with {fit} x {top['sku']} (${suggestion['monthly']:,.0f} a month) and add more after the next forecast."
         prompt = (f"Pull request adds {top['quantity']:g} x {top['sku']}, ${res['monthly_delta']:,.0f} a month, verdict {res['verdict']}. "
                   f"A smaller first step of {fit} x {top['sku']} costs ${suggestion['monthly']:,.0f} a month. Write a two-sentence review comment recommending it.")
+    elif res["verdict"] != "pass":
+        room = (f"is forecast ${-res['headroom']:,.0f} over budget" if res["headroom"] < 0
+                else f"has only ${res['headroom']:,.0f} of forecast headroom")
+        fallback += f" {team} {room}, so hold this change until finance raises the budget or other spend is removed."
+        prompt = (f"Pull request adds {top['quantity']:g} x {top['sku']}, ${res['monthly_delta']:,.0f} a month, verdict {res['verdict']}. "
+                  f"The {team} team {room}. Write a two-sentence review comment asking to hold the change until finance raises the budget or other spend is removed.")
+    comment = {"text": fallback, "source": "rule-based", "note": "model not used"}
+    if prompt:
         try:
             r = llm.chat("You are a FinOps reviewer in a code review. Use only the figures given.", prompt, visitor, 90)
-            known = [res["monthly_delta"], suggestion["monthly"]]
+            known = [res["monthly_delta"], suggestion["monthly"] if suggestion else abs(res["headroom"])]
             nums = [float(n.replace(",", "")) for n in re.findall(r"\$\s?([\d,]+(?:\.\d+)?)", r["text"])]
             if all(any(abs(v - k) <= max(0.5, 0.01 * k) for k in known) for v in nums):
                 comment = {"text": r["text"].strip(), "source": "model", "tier": r["tier"], "label": r["label"], "note": "figures checked against the price table"}
