@@ -1,5 +1,7 @@
 # Agent sandbox fleet control plane
 
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+
 AI agents that change data pipelines need somewhere safe to run. This is a small control plane for those sandboxes, written in TypeScript on Node.js.
 
 - **Lifecycle:** create, snapshot, stop, resume, with per-tenant quotas and host capacity limits.
