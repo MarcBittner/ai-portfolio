@@ -61,6 +61,8 @@ ci_go() {
 ci_rust() { cargo test --release; }
 
 ci_php() {
+  # A self-hosted runner can keep an expired GitHub login in ~/.composer/auth.json.
+  export COMPOSER_CACHE_DIR="${COMPOSER_CACHE_DIR:-$HOME/.composer/cache}" COMPOSER_HOME="$scratch/composer"
   composer install --no-interaction --prefer-dist
   vendor/bin/phpunit
 }
