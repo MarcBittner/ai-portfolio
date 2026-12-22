@@ -1,0 +1,17 @@
+{
+  "name": "demo/cut-line-release-desk",
+  "description": "Monthly cut line, release go/no-go and delivery numbers for a hosting edge and security engineering team (PHP, Vue, PostgreSQL)",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.3",
+    "ext-pdo": "*",
+    "ext-pdo_pgsql": "*",
+    "symfony/http-foundation": "^7.1",
+    "symfony/routing": "^7.1"
+  },
+  "require-dev": { "phpunit/phpunit": "^11.0" },
+  "autoload": { "psr-4": { "Desk\\": "src/" } },
+  "autoload-dev": { "psr-4": { "Desk\\Tests\\": "tests/" } },
+  "config": { "optimize-autoloader": true, "sort-packages": true }
+}

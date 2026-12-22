@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1180px; padding: 20px; font: 15px/1.45 system-ui, sans-serif; color: #17202a; background: #f4f6f8; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin-top: 0; font-size: 18px; }
+h3 { font-size: 15px; }
+section { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.numbers div { display: flex; flex-direction: column; }
+.numbers strong { font-size: 28px; }
+em { font-style: normal; font-size: 13px; }
+.elite, .high, .ok { color: #136c3b; }
+.medium { color: #8a5a00; }
+.low, .bad, .error { color: #a3231b; }
+table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e6eaef; vertical-align: top; }
+tr.cut td { color: #6b7682; background: #f7f7f7; }
+tr.cutline td { background: #a3231b; color: #fff; font-weight: 600; padding: 3px 8px; }
+button { font: inherit; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button.quiet, .move button { background: #fff; color: #1d4ed8; }
+button.warn { background: #fff4d6; color: #6d4700; border-color: #d9a520; }
+.move { white-space: nowrap; }
+.move button { padding: 2px 9px; margin-right: 4px; }
+input { font: inherit; padding: 4px 8px; border: 1px solid #b9c1cb; border-radius: 6px; }
+input[type=number] { width: 80px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+.stack { display: flex; flex-direction: column; margin: 8px 0; }
+pre { background: #f0f2f5; border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 13px; white-space: pre-wrap; }
+code { background: #f0f2f5; border-radius: 4px; padding: 1px 6px; margin-right: 6px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; }
+.checks { padding-left: 18px; }
+.bar { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.bar span { width: 210px; }
+.bar i { height: 12px; background: #8aa4d6; border-radius: 3px; }
+.bar.slow i { background: #a3231b; }
+.error { font-weight: 600; }
+@media (max-width: 640px) { .columns { grid-template-columns: 1fr; } table { font-size: 13px; } }
