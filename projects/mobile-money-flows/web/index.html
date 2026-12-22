@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send money once, even on a bad connection</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f4f7;color:#14161c}
+header{padding:20px 16px 4px;max-width:980px;margin:auto}h1{margin:0 0 4px;font-size:22px}header p{margin:0;color:#525866;max-width:70ch}
+main{display:flex;flex-wrap:wrap;gap:20px;max-width:980px;margin:auto;padding:16px;align-items:flex-start}
+#phone{width:340px;max-width:100%;min-height:600px;background:#fff;border:10px solid #14161c;border-radius:42px;padding:22px 18px;display:flex;flex-direction:column;gap:10px}
+aside{flex:1;min-width:280px;display:flex;flex-direction:column;gap:14px}
+section{background:#fff;border-radius:14px;padding:14px 16px}h2{font-size:14px;margin:0 0 8px}#phone h2{font-size:22px}
+label{display:block;font-size:13px;color:#525866}input,select{width:100%;font:inherit;padding:10px;border:1px solid #c9ced9;border-radius:10px;margin-top:3px;background:#fff}
+button{font:inherit;font-weight:600;padding:12px;border-radius:12px;border:0;background:#1d4ed8;color:#fff;cursor:pointer;width:100%}
+button.alt{background:#e8ebf3;color:#14161c}button:disabled{opacity:.5}
+.big{font-size:34px;font-weight:700}.muted{color:#525866}.msg{background:#fff4d6;border-radius:10px;padding:10px}
+.card{background:linear-gradient(135deg,#1e293b,#1d4ed8);color:#fff;border-radius:16px;padding:18px;height:160px;display:flex;flex-direction:column;justify-content:space-between}.card.frozen{filter:grayscale(1);opacity:.7}
+.spin{width:44px;height:44px;border:5px solid #dbe1ee;border-top-color:#1d4ed8;border-radius:50%;animation:s 1s linear infinite;margin:60px auto 10px}@keyframes s{to{transform:rotate(360deg)}}
+.net label{display:flex;gap:8px;align-items:center;color:inherit;font-size:14px;padding:3px 0}.net input{width:auto;margin:0}
+pre{margin:0;font-size:12px;white-space:pre-wrap;word-break:break-word;color:#374151}#count{font-size:28px;font-weight:700}
+</style></head><body>
+<header><h1>Send money once, even on a bad connection</h1>
+<p>A banking app's sign-up, card and transfer screens. Break the network on the right, then watch what the customer is told and how many times the bank takes the money. All people and money here are invented.</p></header>
+<main>
+<div id="phone" aria-live="polite"><p class="muted">Loading the app. A sleeping server can take a minute.</p></div>
+<aside>
+<section class="net"><h2>Network between phone and bank</h2>
+<label><input type="radio" name="net" value="good">Good</label>
+<label><input type="radio" name="net" value="slow">Slow (3 seconds)</label>
+<label><input type="radio" name="net" value="replyLost">Bank gets it, reply is lost (once)</label>
+<label><input type="radio" name="net" value="offline">Offline</label>
+<label><input type="radio" name="net" value="sessionExpired">Signed out by the server (once)</label>
+<button class="alt" id="relaunch" type="button">Close and reopen the app</button></section>
+<section><h2>Debits on the bank ledger</h2><div id="count">0</div><pre id="debits"></pre></section>
+<section><h2>Requests the bank saw</h2><pre id="log">none yet</pre></section>
+</aside></main>
+<script>
+"use strict";
+let session=null,view=null,shown="",timer=null,queue=Promise.resolve();
+const $=s=>document.querySelector(s);
+function el(tag,props={},...kids){const n=document.createElement(tag);Object.assign(n,props);n.append(...kids);return n}
+const button=(text,action,alt,disabled)=>el("button",{type:"button",textContent:text,className:alt?"alt":"",disabled:!!disabled,onclick:action});
+const field=(text,id,props={})=>el("label",{},text,el("input",{id,autocomplete:"off",...props}));
+const val=id=>$("#"+id).value;
+function send(action,extra={}){queue=queue.then(async()=>{
+  const r=await fetch("/api/app",{method:"POST",body:JSON.stringify({session,action,...extra})});
+  if(!r.ok)throw new Error(r.status);
+  view=await r.json();session=view.session;render();
+}).catch(()=>{$("#phone").replaceChildren(el("p",{className:"msg",textContent:"The demo server did not answer."}),button("Try again",()=>{shown="";send("poll")}))});return queue}
+function screen(a){
+  const h=t=>el("h2",{textContent:t}),p=t=>el("p",{className:"muted",textContent:t});
+  const d=a.draft,line=()=>[el("div",{className:"big",textContent:"$"+d.amount}),p("to "+d.payee+(d.note?" for "+d.note:""))];
+  const wait=(t,s)=>[el("div",{className:"spin"}),h(t),p(s)];
+  switch(a.screen){
+  case"welcome":return[h("Open your account"),field("Full name","name",{value:"Sam Rivera"}),field("Mobile number","tel",{value:"555 010 4477",inputMode:"tel"}),button("Continue",()=>send("register",{name:val("name"),phone:val("tel")}))];
+  case"verify":return[h("Enter your code"),p("We texted a code to your phone. In this demo it is 246810."),field("6-digit code","code",{inputMode:"numeric"}),button("Verify",()=>send("verify",{code:val("code")}))];
+  case"home":return[p("Hello "+a.name),el("div",{className:"big",textContent:a.balance}),p(a.points+" reward points"),button("Send money",()=>send("startTransfer")),button("My card",()=>send("openCard"),true),
+    field("Or just say it","ask",{placeholder:"send 40 to Aina for dinner"}),button("Fill in for me",()=>send("ask",{text:val("ask")}),true)];
+  case"compose":{const s=el("select",{id:"payee"},el("option",{value:"",textContent:"Choose a person"}),...a.payees.map(n=>el("option",{value:n,textContent:n})));s.value=d.payee;
+    return[h("Send money"),el("label",{},"Pay",s),field("Amount","amount",{value:d.amount,inputMode:"decimal"}),field("Note (optional)","note",{value:d.note}),
+    button("Review",()=>send("review",{payee:val("payee"),amount:val("amount"),note:val("note")})),button("Cancel",()=>send("home"),true)]}
+  case"review":return[h("Check before you send"),...line(),button("Confirm and send",()=>send("confirm")),button("Edit",()=>send("edit"),true)];
+  case"sending":return wait("Sending","Keep the app open, or don't: we will check.");
+  case"checking":return wait("Checking with the bank","No reply yet. We are asking before we do anything else.");
+  case"unknown":return[h("Not confirmed yet"),...line(),button("Check again",()=>send("checkAgain"))];
+  case"sent":return[h("Sent"),...line(),p("Reference "+a.reference),button("Done",()=>send("home")),button("Send another",()=>send("startTransfer"),true)];
+  case"failed":return[h("Not sent"),...line(),button("Try again",()=>send("retry")),button("Edit",()=>send("edit"),true),button("Cancel",()=>send("home"),true)];
+  case"signIn":return[h("Sign in again"),...line(),button("Use Face ID",()=>send("signIn"))];
+  case"card":return[h("My card"),el("div",{className:"card"+(a.cardFrozen?" frozen":"")},el("span",{textContent:a.cardFrozen?"FROZEN":"ACTIVE"}),el("span",{textContent:"•••• 4821"})),
+    button(a.cardFrozen?"Unfreeze card":"Freeze card",()=>send("setCardFrozen",{frozen:!a.cardFrozen}),false,a.cardBusy),p(a.cardBusy?"Saving…":""),button("Back",()=>send("home"),true)];
+  }return[]}
+function render(){
+  const a=view.app,key=JSON.stringify(a);
+  // Redraw only on a change, so polling never wipes what is being typed.
+  if(key!==shown){shown=key;const nodes=screen(a);if(a.message)nodes.splice(1,0,el("div",{className:"msg",textContent:a.message}));$("#phone").replaceChildren(...nodes)}
+  const radio=$(`input[value="${view.network}"]`);if(radio)radio.checked=true;
+  $("#count").textContent=view.debits.length;
+  $("#debits").textContent=view.debits.map(r=>`${r.reference}  $${(r.request.cents/100).toFixed(2)}  ${r.request.payee}`).join("\n");
+  $("#log").textContent=view.requests.join("\n")||"none yet";
+  clearTimeout(timer);
+  if(a.screen==="sending"||a.screen==="checking"||a.cardBusy)timer=setTimeout(()=>send("poll"),300);
+}
+for(const r of document.querySelectorAll("input[name=net]"))r.onchange=()=>send("poll",{network:r.value});
+$("#relaunch").onclick=()=>{shown="";send("relaunch")};
+send("poll");
+</script></body></html>
