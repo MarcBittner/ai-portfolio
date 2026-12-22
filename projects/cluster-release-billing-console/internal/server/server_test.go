@@ -40,3 +40,11 @@ func TestSessionsAreIsolated(t *testing.T) {
 		t.Fatal(w.Body.String())
 	}
 }
+
+func TestRegionOnTheWrongCloudIsRefused(t *testing.T) {
+	h := New([]byte("x"))
+	w := post(h, "/api/clusters", `{"session":"s","tenant":"acme-research","name":"launch-test","cloud":"gcp","region":"us-east-1","size":"small","env":"prod"}`)
+	if w.Code != 409 || !strings.Contains(w.Body.String(), "does not exist on gcp") {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}

@@ -91,7 +91,7 @@ function draw(){
   $('recon').innerHTML=S.invoice.recon.map(r=>`<tr><td>${r.metric}</td><td class="n">${r.ledger}</td><td class="n">${r.provider}</td><td>${pill(r.match?'match':'differs',r.match?'ok':'bad')}</td></tr>`).join('')+`<tr><td colspan="4">${S.invoice.reconciled?pill('Invoice reconciled with provider','ok'):pill('Not reconciled: '+(m.pending?m.pending+' events still queued':'totals differ'),'warn')}</td></tr>`;
   $('audit').innerHTML=S.audit.slice().reverse().map(a=>`#${a.seq} <b>${esc(a.actor)}</b> ${esc(a.action)} ${esc(a.detail)}`).join('<br>');
 }
-const fill=()=>{const c=$('cloud').value;$('region').innerHTML=(S?S.regions[c]:[]).map(r=>`<option>${r}</option>`).join('')};
+const fill=()=>{const own=S?S.regions[$('cloud').value]:[],all=S?Object.values(S.regions).flat():[];$('region').innerHTML=own.map(r=>`<option value="${r}">${r}</option>`).join('')+all.filter(r=>!own.includes(r)).map(r=>`<option value="${r}">${r} (other cloud)</option>`).join('')};
 $('create').onclick=async()=>{const r=await api('clusters',{tenant:$('tenant').value,name:$('name').value,cloud:$('cloud').value,region:$('region').value,size:$('size').value,env:$('env').value});if(r){say('Provisioning '+r.name+'. Advance the reconcile loop.','good');load()}};
 $('tick').onclick=async()=>{if(await api('tick',{})){say('Reconcile step done.','good');load()}};
 $('storm').onclick=async()=>{const r=await api('storm',{count:50,copies:5,stage:'s'+(storms++)});if(r){say(`Sent ${r.sent} events: ${r.recorded} recorded, ${r.duplicates} duplicates ignored.`,'good');load()}};
