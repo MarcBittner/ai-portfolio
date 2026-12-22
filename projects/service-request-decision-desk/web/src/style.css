@@ -1,0 +1,31 @@
+:root { font-family: system-ui, sans-serif; color: #1c2b33; background: #f3f6f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1150px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+h1 { font-size: 1.4rem; margin: 0; } h2 { font-size: 1.1rem; margin-top: 0; } h3 { font-size: .95rem; margin-bottom: 6px; }
+button { font: inherit; background: #0f6b73; color: #fff; border: 1px solid #0f6b73; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.quiet, nav button { background: #fff; color: #0f6b73; }
+nav { display: flex; gap: 8px; margin: 8px 0 12px; }
+nav button[aria-pressed="true"] { background: #0f6b73; color: #fff; }
+button.link { background: none; border: 0; color: #0f6b73; padding: 0; text-align: left; text-decoration: underline; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.stats div { background: #fff; border-radius: 8px; padding: 10px 18px; display: flex; gap: 8px; align-items: baseline; }
+.stats b { font-size: 1.5rem; } .stats .bad b { color: #b3261e; } .stats .warn b { color: #9a5b00; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 800px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+.card { background: #fff; border-radius: 10px; padding: 16px; min-width: 0; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 6px; border-bottom: 1px solid #e3eaec; font-size: .9rem; }
+tr.picked { background: #e6f2f3; }
+.tag { border-radius: 99px; padding: 2px 9px; font-size: .8rem; white-space: nowrap; }
+.tag.bad { background: #fbe3e1; color: #8c1d17; } .tag.warn { background: #fdefd3; color: #7a4800; } .tag.ok { background: #e0f1e4; color: #1c5c30; }
+.reviews { list-style: none; padding: 0; } .reviews li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+label { display: block; font-size: .85rem; margin-top: 10px; }
+input { display: block; width: 100%; max-width: 100%; font: inherit; padding: 6px; border: 1px solid #b8c6ca; border-radius: 6px; margin-top: 4px; }
+pre { white-space: pre-wrap; background: #f3f6f7; padding: 12px; border-radius: 6px; font: inherit; }
+.muted, .hint { color: #5a6d75; font-size: .85rem; }
+.error { background: #fbe3e1; color: #8c1d17; padding: 8px 12px; border-radius: 6px; }
