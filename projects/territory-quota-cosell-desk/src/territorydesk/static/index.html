@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiwan mid-market territory: quota and partner desk</title>
+<style>
+body{margin:0;font:14px/1.45 system-ui,"Noto Sans TC",sans-serif;background:#f4f6f8;color:#18222d}
+header{background:#14324a;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+h1{font-size:18px;margin:0}header p{margin:2px 0 0;opacity:.8}
+main{padding:14px 20px;display:grid;grid-template-columns:minmax(0,3fr) minmax(300px,2fr);gap:14px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.card{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:10px 12px}
+.kpis b{display:block;font-size:20px}.gap b{color:#b42318}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #edf0f3;vertical-align:top}
+tr.row{cursor:pointer}tr.sel{background:#e8f1fb}
+.tag{font-size:12px;border-radius:10px;padding:1px 8px;background:#eef1f4;white-space:nowrap}
+.in{background:#dcf5e4;color:#11663a}.no{background:#fde8e6;color:#9b2318}
+button,select{font:inherit;padding:5px 10px;border-radius:6px;border:1px solid #b9c4cf;background:#fff;cursor:pointer}
+button.on{background:#14324a;color:#fff}
+#msg{color:#b42318;min-height:1.4em}h2{font-size:15px;margin:4px 0 8px}small{color:#5b6875}
+.side{grid-row:span 2}
+@media(max-width:900px){main{display:block}.kpis{grid-template-columns:1fr 1fr}.card{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Taiwan mid-market territory 台灣中型企業</h1><p id="sub"></p></div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="card"><h2>Accounts: what to work this quarter</h2><table id="accounts"></table></section>
+  <aside class="card side" id="detail"></aside>
+  <section class="card"><h2>Partners and systems integrators</h2><table id="partners"></table></section>
+</main>
+<script>
+let state, selected, lang = "en", message = "";
+const $ = (id) => document.getElementById(id);
+const nt = (n) => "NT$" + (n / 1e6).toFixed(2) + "M";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const json = await r.json();
+  if (r.ok) { state = json; message = ""; } else message = json.detail;
+  render();
+}
+
+function render() {
+  const s = state;
+  selected = selected || s.accounts[0].id;
+  $("sub").textContent = `${s.quarter}: ${s.weeks_left} weeks left. Invented sample data.`;
+  $("kpis").innerHTML = [["Quarterly target", nt(s.target)], ["Already signed", nt(s.closed)],
+    ["Forecast (signed + plan × odds)", nt(s.forecast)], ["Still uncovered", nt(s.gap), "gap"],
+    ["Meetings planned", `${s.meetings_used} of ${s.meeting_slots}`]]
+    .map(([k, v, c]) => `<div class="card ${c || ""}"><small>${k}</small><b data-k="${k}">${v}</b></div>`).join("");
+  $("accounts").innerHTML = "<tr><th>Account</th><th>Stage</th><th>Deal</th><th>Plan</th></tr>" + s.accounts.map((a) =>
+    `<tr class="row ${a.id === selected ? "sel" : ""}" data-id="${a.id}">
+     <td><b>${esc(a.name)}</b> ${a.name_zh}<br><small>${a.kind} · ${a.industry} · ${a.contact}</small></td>
+     <td>${a.stage}<br><small>${Math.round(a.probability * 100)}% odds</small></td><td>${nt(a.value)}</td>
+     <td>${a.in_plan ? '<span class="tag in">Work now</span>' : a.blocked ? `<span class="tag no">Blocked</span><br><small>${a.blocked}</small>` : '<span class="tag">Later</span>'}</td></tr>`).join("");
+  $("partners").innerHTML = "<tr><th>Partner</th><th>Planned deals</th><th>Pipeline</th></tr>" + s.partners.map((p) =>
+    `<tr><td><b>${p.name}</b><br><small>${p.kind} · ${p.industries.join(", ")}</small></td>
+     <td>${p.planned.length} of ${p.capacity} teams<br><small>${p.planned.join(", ")}</small>${p.late.length ? `<br><span class="tag no">Late go-live: ${p.late.join(", ")}</span>` : ""}</td>
+     <td>${nt(p.pipeline)}</td></tr>`).join("");
+  detail();
+}
+
+function detail() {
+  const a = state.accounts.find((x) => x.id === selected), d = a.delivery;
+  $("detail").innerHTML = `<h2>${esc(a.name)} ${a.name_zh}: brief for the ${a.contact}</h2>
+    <p><button id="en" class="${lang === "en" ? "on" : ""}">English</button> <button id="zh" class="${lang === "zh" ? "on" : ""}">繁體中文</button></p>
+    <div id="brief" lang="${lang === "zh" ? "zh-Hant" : "en"}">${a.brief[lang].map((l) => `<p>${esc(l)}</p>`).join("")}</div>
+    <p><small>Competitor</small><br>${esc(a.brief["competitor_" + lang])}</p>
+    <p><label>Delivery partner <select id="partner">${state.partners.map((p) => `<option value="${p.id}" ${p.id === a.partner ? "selected" : ""}>${p.name}</option>`).join("")}</select></label></p>
+    <div id="msg" role="alert">${esc(message)}</div>
+    ${d ? `<p><small>Delivery</small><br>${d.note}${d.recovered ? ". Recovery plan logged." : ""}</p>` : ""}
+    ${d && d.slipping && !d.recovered ? '<p><button id="recover">Log recovery plan</button></p>' : ""}
+    <p><button id="slip">${a.slipped ? "Bring back into this quarter" : "Deal slips to next quarter"}</button></p>`;
+  $("en").onclick = () => { lang = "en"; detail(); };
+  $("zh").onclick = () => { lang = "zh"; detail(); };
+  $("partner").onchange = (e) => call(`/api/accounts/${a.id}/partner`, {partner: e.target.value});
+  if ($("recover")) $("recover").onclick = () => call(`/api/accounts/${a.id}/recover`, {});
+  $("slip").onclick = () => call(`/api/accounts/${a.id}/slip`, {});
+}
+
+$("accounts").onclick = (e) => { const row = e.target.closest("tr[data-id]"); if (row) { selected = row.dataset.id; message = ""; render(); } };
+$("reset").onclick = () => { selected = null; lang = "en"; call("/api/reset", {}); };
+call("/api/territory");
+</script>
+</body>
+</html>
