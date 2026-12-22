@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly close: ERP, 3PL and retail data</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f2;color:#1d2320}
+main{max-width:1060px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 4px} h2{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px;max-width:760px}
+section{background:#fff;border:1px solid #dde0da;border-radius:8px;padding:12px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #9aa39b;background:#fff;max-width:100%}
+button{cursor:pointer} button.go{background:#1f5c46;border-color:#1f5c46;color:#fff}
+#banner{font-size:17px;font-weight:600;padding:10px 12px;border-radius:8px;margin-top:12px}
+.held{background:#fdebd3;color:#7a4300}.ready{background:#dcefe2;color:#145233}.empty{background:#e9ebe6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.card{border:1px solid #dde0da;border-radius:8px;padding:10px}
+.card b{display:block;font-size:22px}
+ul{list-style:none;padding:0;margin:0} li{padding:3px 0}
+.ok::before{content:"PASS ";color:#145233;font-weight:700}.no::before{content:"HOLD ";color:#9a4d00;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #eceee9}
+td.bad{color:#9a4d00;font-weight:600}
+pre{overflow-x:auto;background:#f4f5f2;padding:10px;border-radius:6px;font-size:12px}
+summary{cursor:pointer;font-weight:600}
+</style>
+<main>
+<h1>Can Finance, Supply Chain and Sales trust this week's numbers?</h1>
+<p>A drinks brand gets orders from its ERP, shipments from its 3PL warehouse and can sales from retailers.
+They rarely agree. This loads the files into bronze, silver and gold Delta Lake tables and holds the week
+until they do. All data is invented.</p>
+<div class="row">
+  <button class="go" data-post="/api/load/monday">1. Load Monday files</button>
+  <button data-post="/api/load/tuesday">2. Load Tuesday corrections</button>
+  <button id="replay">3. Replay last load</button>
+  <button data-post="/api/reset">Reset</button>
+</div>
+<div id="banner" class="empty">Loading…</div>
+<p id="error" role="alert"></p>
+<section><div class="cards" id="cards"></div></section>
+<section><h2>Checks before the week is published</h2><ul id="checks"></ul>
+  <div id="fix" class="row" hidden></div></section>
+<section><h2>Order lines: invoiced against shipped</h2><div class="scroll" id="recon"></div></section>
+<section id="qsec" hidden><h2>Quarantined rows</h2><div class="scroll" id="quar"></div></section>
+<section><h2>What the last load changed</h2><div class="scroll" id="run"></div></section>
+<section><h2>Delta tables</h2><div class="scroll" id="tables"></div></section>
+<section><h2>Retail sell-through by store and product</h2><div class="scroll" id="sell"></div></section>
+<section><h2>Store master history (type 2)</h2><div class="scroll" id="stores"></div></section>
+<section><details><summary>Gold SQL for the order lines</summary><pre id="sql"></pre></details></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+let last = null;
+function table(cols, rows, empty) {
+  if (!rows.length) return `<p>${empty}</p>`;
+  return "<table><tr>" + cols.map(c => `<th>${c[0]}</th>`).join("") + "</tr>" + rows.map(r =>
+    "<tr>" + cols.map(c => `<td class="${c[2] ? c[2](r) : ""}">${esc(c[1](r))}</td>`).join("") + "</tr>"
+  ).join("") + "</table>";
+}
+function render(s) {
+  last = s.runs.length ? s.runs[s.runs.length - 1] : null;
+  const name = k => s.skus[k] || k.replace("unmapped:", "warehouse code ");
+  $("banner").className = s.status;
+  $("banner").textContent = s.status === "ready" ? "Week ready to publish: all four checks pass."
+    : s.status === "held" ? `Week held: ${s.checks.filter(c => !c.ok).length} check(s) failing, ${money(s.gap)} in dispute.`
+    : "No files loaded yet. Press Load Monday files.";
+  $("cards").innerHTML = [
+    ["Finance: invoiced", s.status === "empty" ? "-" : money(s.finance)],
+    ["Supply Chain: cases shipped", s.status === "empty" ? "-" : s.supply],
+    ["Sales: retail sell-through", s.commercial === null ? "-" : s.commercial + "%"],
+  ].map(c => `<div class="card">${c[0]}<b>${c[1]}</b></div>`).join("");
+  $("checks").innerHTML = s.checks.map(c =>
+    `<li class="${c.ok ? "ok" : "no"}">${esc(c.name)}: ${esc(c.detail)}</li>`).join("");
+  $("fix").hidden = !s.unmapped.length;
+  if (s.unmapped.length) {
+    $("fix").innerHTML = `<label>Warehouse code <b>${esc(s.unmapped[0])}</b> is</label>
+      <select id="sku" aria-label="Product"><option value="">Choose a product</option>${Object.entries(s.skus).map(
+        ([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("")}</select>
+      <button class="go" id="save">Save mapping</button>`;
+    $("save").onclick = () => $("sku").value && post("/api/map", {code: s.unmapped[0], sku: $("sku").value});
+  }
+  $("recon").innerHTML = table([
+    ["Order", r => r.order_no], ["Product", r => name(r.sku)], ["Store", r => r.store_code || "-"],
+    ["Invoiced", r => r.invoiced_cases], ["Shipped", r => r.shipped_cases],
+    ["Status", r => r.status, r => r.status === "matched" ? "" : "bad"],
+    ["In dispute", r => r.gap_dollars ? money(r.gap_dollars) : ""]], s.recon, "Nothing yet.");
+  $("qsec").hidden = !s.quarantine.length;
+  $("quar").innerHTML = table([["Feed", r => r.feed], ["Key", r => r.row_key], ["Why", r => r.reason]],
+    s.quarantine, "");
+  const changed = last ? last.feeds.reduce((a, f) => a + f.inserted + f.updated, 0) : 0;
+  $("run").innerHTML = last ? `<p>${last.replay ? "Replay of" : "Load of"} the ${esc(last.batch)} files changed
+    <b>${changed}</b> silver row(s).</p>` + table([["Feed", r => r.feed], ["Read", r => r.read],
+    ["Inserted", r => r.inserted], ["Updated", r => r.updated], ["Rejected", r => r.rejected]], last.feeds, "")
+    : "<p>Nothing yet.</p>";
+  $("tables").innerHTML = table([["Table", r => r.table], ["Version", r => r.version], ["Rows", r => r.rows],
+    ["Last operation", r => r.operation]], s.tables, "");
+  $("sell").innerHTML = table([["Store", r => r.store_code], ["Product", r => name(r.sku)],
+    ["Cans shipped", r => r.cans_shipped], ["Cans sold", r => r.cans_sold],
+    ["Sell-through", r => Math.round(100 * r.cans_sold / r.cans_shipped) + "%"]], s.sell_through, "Nothing yet.");
+  $("stores").innerHTML = table([["Store", r => r.store_code], ["Name", r => r.name], ["Region", r => r.region],
+    ["From", r => r.valid_from], ["To", r => r.valid_to === "9999-12-31" ? "current" : r.valid_to]],
+    s.stores, "Nothing yet.");
+  $("sql").textContent = s.sql;
+}
+async function call(url, opts) {
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  $("error").textContent = "";
+  try {
+    const res = await fetch(url, opts);
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail);
+    render(body);
+  } catch (e) { $("error").textContent = "Request failed: " + e.message; }
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+}
+const post = (url, data) => call(url, {method: "POST", headers: {"content-type": "application/json"},
+  body: data ? JSON.stringify(data) : undefined});
+document.querySelectorAll("[data-post]").forEach(b => b.onclick = () => post(b.dataset.post));
+$("replay").onclick = () => last ? post("/api/load/" + last.batch) : ($("error").textContent = "Load a file first.");
+call("/api/state");
+</script>
