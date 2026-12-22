@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad supplier feed desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#1b2330}
+header,main{max-width:1100px;margin:0 auto;padding:14px 16px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+p{margin:4px 0}.muted{color:#5d6777}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+button{font:inherit;padding:6px 12px;border:1px solid #b9c1cf;border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:#1f4fd1;border-color:#1f4fd1;color:#fff}
+button[aria-selected=true]{background:#1b2330;color:#fff}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:14px;margin-bottom:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e6e9ee;vertical-align:top;white-space:nowrap}
+td.wrap{white-space:normal;min-width:200px}
+th{font-size:13px;color:#5d6777}
+tr.feed{cursor:pointer}tr.on{background:#eef3ff}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:600}
+.loaded,.pass{background:#dcf3e3;color:#12672f}.held,.fail{background:#fde3e1;color:#9d1c12}
+.late{background:#fff0cc;color:#7a5200}
+pre{background:#f3f4f7;border-radius:6px;padding:10px;overflow-x:auto;font-size:13px;white-space:pre}
+pre.note{white-space:pre-wrap}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+details summary{cursor:pointer;color:#1f4fd1}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div><h1>Morning supplier deliveries</h1>
+      <p class="muted">Media agency warehouse load for <b id="run-date"></b>. Invented suppliers and clients.</p></div>
+    <button id="reset">Reset the morning</button>
+  </div>
+  <p id="summary" role="status"></p>
+  <div class="actions">
+    <button id="tab-desk" aria-selected="true">Deliveries</button>
+    <button id="tab-runbook" aria-selected="false">Runbook</button>
+  </div>
+</header>
+<main>
+  <section id="desk">
+    <div class="card"><h2>Feeds</h2><p class="muted">Select a feed to see its checks.</p>
+      <div class="scroll"><table id="feeds"></table></div></div>
+    <div class="card" id="detail"></div>
+    <div class="card"><h2>Client totals in the warehouse</h2>
+      <p class="muted">Only deliveries that passed every check are counted.</p>
+      <div class="scroll"><table id="clients"></table></div></div>
+    <div class="card"><h2>Job log</h2><div class="scroll"><table id="log"></table></div></div>
+  </section>
+  <section id="runbook" hidden></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
