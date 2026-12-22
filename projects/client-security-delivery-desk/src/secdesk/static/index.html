@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client security delivery desk</title>
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+ header{background:#14324a;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+ header h1{font-size:19px;margin:0} header p{margin:2px 0 0;opacity:.85;font-size:13px}
+ main{max-width:1150px;margin:0 auto;padding:16px;display:grid;gap:16px}
+ section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;min-width:0}
+ h2{font-size:16px;margin:0 0 8px}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+ .card{border:1px solid #dde1e6;border-radius:8px;padding:10px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:inherit}
+ .card.on{border-color:#1f6feb;box-shadow:0 0 0 2px #1f6feb55}
+ .card b{display:block}
+ .bad{color:#b42318;font-weight:600}
+ .scroll{overflow-x:auto}
+ table{border-collapse:collapse;width:100%;min-width:680px}
+ th,td{border-bottom:1px solid #e6e9ed;padding:7px;text-align:left;vertical-align:top}
+ input,select,textarea{font:inherit;padding:6px;border:1px solid #c3c9d1;border-radius:5px;max-width:100%}
+ button{font:inherit;padding:6px 11px;border-radius:5px;border:1px solid #1f6feb;background:#1f6feb;color:#fff;cursor:pointer}
+ header button{background:#fff;color:#14324a;border-color:#fff}
+ .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ #msg{position:sticky;top:0;z-index:2;background:#fff4ce;border:1px solid #e3c35a;border-radius:6px;padding:8px 12px}
+ #msg:empty{display:none}
+ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8fa;padding:10px;border-radius:6px}
+ small{color:#596675}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Client security delivery desk</h1><p>One security team, several colleges: what to escalate, what is still open, and what you can safely promise. All data is invented.</p></div>
+ <button id="reset">Reset sample data</button>
+</header>
+<main>
+ <div id="msg" role="status"></div>
+ <section><h2>Escalate this week</h2><ul id="esc"></ul></section>
+ <section><h2>Client institutions</h2><div class="cards" id="cards"></div></section>
+ <section><h2 id="ft">Findings</h2><p><small>A finding closes only after someone other than the fixer retests it.</small></p>
+  <div class="scroll"><table><thead><tr><th>Finding</th><th>Severity</th><th>Status</th><th>Due</th><th>Next action</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div id="incs"></div>
+ </section>
+ <section><h2>New request from a client</h2>
+  <div class="row">
+   <label>Institution <select id="inst"></select></label>
+   <label>Service <select id="svc"></select></label>
+   <label>Hours <input id="hrs" type="number" min="1" max="400" value="40" style="width:90px"></label>
+   <button id="check">Check against contract and capacity</button>
+  </div>
+  <div id="verdict"></div>
+ </section>
+ <section><h2>Team capacity this month</h2><div class="scroll"><table><thead><tr><th>Person</th><th>Role</th><th>Booked hours</th><th>Available hours</th></tr></thead><tbody id="team"></tbody></table></div></section>
+ <section><h2 id="rt">Client status report</h2><button id="draft">Draft status report</button><div id="report"></div></section>
+</main>
+<script>
+let desk, sel = 'riverbend';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function call(url, body) {
+  $('msg').textContent = '';
+  const r = await fetch(url, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) { $('msg').textContent = typeof d.detail === 'string' ? d.detail : 'Check the values you entered.'; return null; }
+  return d;
+}
+const options = (list, value) => list.map(([v, t]) => `<option value="${esc(v)}"${v === value ? ' selected' : ''}>${esc(t)}</option>`).join('');
+function action(f) {
+  const people = desk.team.map(p => [p.name, p.name]);
+  if (f.status === 'Open') return `<div class="row"><select data-f="owner" aria-label="Owner">${options([['', 'Choose owner'], ...people])}</select><button data-v="assign">Assign</button></div>`;
+  if (f.status === 'Assigned') return `<div class="row">${esc(f.owner)} <button data-v="fixed">Report fixed</button></div>
+    <details><summary>Approve an exception</summary><div class="row"><input data-f="approver" placeholder="Approver at the college" aria-label="Approver at the college"><input data-f="until" type="date" aria-label="Exception ends"><input data-f="reason" placeholder="Reason" aria-label="Reason"><button data-v="exception">Record exception</button></div></details>`;
+  if (f.status === 'Ready to validate') return `<div class="row"><small>Fixed by ${esc(f.fixed_by)}</small><select data-f="who" aria-label="Checked by">${options([['', 'Checked by'], ...people])}</select><input data-f="evidence" placeholder="Retest evidence" aria-label="Retest evidence"><button data-v="validate">Close as validated</button></div>`;
+  if (f.status === 'Exception') return `<small>Accepted by ${esc(f.exception.approver)} until ${esc(f.exception.until)}: ${esc(f.exception.reason)}</small>`;
+  return `<small>${esc(f.evidence)}</small>`;
+}
+function render() {
+  const inst = desk.institutions.find(i => i.id === sel);
+  $('esc').innerHTML = desk.escalations.map(e => `<li>${esc(e.text)}</li>`).join('') || '<li>Nothing to escalate.</li>';
+  $('cards').innerHTML = desk.institutions.map(i => `<button class="card${i.id === sel ? ' on' : ''}" data-i="${i.id}"><b>${esc(i.name)}</b>CISO ${esc(i.ciso)}<br>${i.open} open, <span class="${i.late ? 'bad' : ''}">${i.late} past due</span><br>${i.planned} of ${i.hours} contracted hours planned</button>`).join('');
+  $('ft').textContent = 'Findings: ' + inst.name;
+  $('rows').innerHTML = desk.findings.filter(f => f.institution === sel).map(f => `<tr data-id="${f.id}"><td><b>${f.id}</b> ${esc(f.title)}<br><small>${esc(f.source)}</small></td><td>${f.severity}</td><td>${f.status}</td><td>${f.due}${f.overdue ? `<br><span class="bad">${f.overdue} days late</span>` : ''}</td><td>${action(f)}</td></tr>`).join('');
+  $('incs').innerHTML = desk.incidents.filter(i => i.institution === sel).map(i => `<h2 style="margin-top:14px">Incident ${i.id}: ${esc(i.title)}</h2><p>Lead ${esc(i.lead)}. Escalation: ${esc(i.escalation)}. Next update due ${i.update_due}.</p><ul>${i.updates.map(u => `<li>${esc(u)}</li>`).join('')}</ul><div class="row"><input id="upd" placeholder="Update for stakeholders" aria-label="Update for stakeholders" style="flex:1;min-width:0"><button data-inc="${i.id}">Log update</button></div>`).join('');
+  $('team').innerHTML = desk.team.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.role)}</td><td>${p.booked}</td><td>${p.hours}</td></tr>`).join('');
+  $('rt').textContent = 'Client status report: ' + inst.name;
+  $('inst').innerHTML = options(desk.institutions.map(i => [i.id, i.name]), sel);
+  const svc = $('svc').value || 'Penetration testing oversight';
+  $('svc').innerHTML = options(desk.services.map(s => [s, s]), svc);
+}
+const clear = () => { $('verdict').innerHTML = ''; $('report').innerHTML = ''; };
+function pick(id) { sel = id; clear(); render(); }
+function take(d) { if (d) { desk = d; $('report').innerHTML = ''; render(); } }
+async function check(commit) {
+  const d = await call('/api/requests', {institution: $('inst').value, service: $('svc').value, hours: Number($('hrs').value), commit});
+  if (!d) return;
+  desk = d.desk; render();
+  $('verdict').innerHTML = commit ? '<p><b>Committed to the plan.</b></p>' :
+    `<ul>${d.gaps.map(g => `<li class="bad">${esc(g)}</li>`).join('')}</ul><p><b>${esc(d.next)}</b></p>${d.ok ? '<button id="commit">Commit to plan</button>' : ''}`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'reset') { sel = 'riverbend'; clear(); take(await call('/api/reset', {})); }
+  else if (t.dataset.i) pick(t.dataset.i);
+  else if (t.id === 'check') check(false);
+  else if (t.id === 'commit') check(true);
+  else if (t.dataset.inc) take(await call(`/api/incidents/${t.dataset.inc}/update`, {text: $('upd').value}));
+  else if (t.id === 'draft') {
+    $('report').textContent = 'Drafting...';
+    const d = await call('/api/report/' + sel, {});
+    $('report').innerHTML = d ? `<pre>${esc(d.text)}</pre><small>Summary by: ${esc(d.source)}. Check: ${esc(d.checked)}.</small>` : '';
+  } else if (t.dataset.v) {
+    const tr = t.closest('tr'), body = {};
+    tr.querySelectorAll('[data-f]').forEach(x => body[x.dataset.f] = x.value);
+    take(await call(`/api/findings/${tr.dataset.id}/${t.dataset.v}`, body));
+  }
+});
+$('inst').addEventListener('change', e => { const h = $('hrs').value; pick(e.target.value); $('hrs').value = h; });
+call('/api/desk').then(take);
+</script>
+</body>
+</html>
