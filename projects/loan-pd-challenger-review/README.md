@@ -1,42 +1,37 @@
-# Loan PD challenger review
+# loan-pd-challenger-review
 
-An unsecured personal lender approves borrowers who often have thin credit files. A new probability-of-default model looks better on paper. This app shows what it has to prove before it can replace the current one: better ranking on months it never saw, calibrated probabilities, fair-lending testing, and a run in shadow where it decides nothing.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://loan-pd-challenger-review.demo.tanglement.ai (every borrower is synthetic)
+Live: https://loan-pd-challenger-review.demo.tanglement.ai
 
-![screenshot](docs/screenshot.png)
+![a new default model passing all four checks](docs/screenshot.png)
 
-## Try it (about 3 minutes)
+A lender of unsecured personal loans has a new model for predicting who will not repay. It looks better on paper. This demo shows what it has to prove before it may replace the current one: it ranks risk better on months it never saw, its probabilities are accurate, it treats groups fairly, and it runs alongside without deciding anything. Every borrower is invented.
 
-1. Challenger A adds bank cash-flow features. At the same target bad rate it approves more applicants, including more with thin files, and passes the gate.
-2. Press **B**. It adds a ZIP income index, ranks risk slightly better and is held: the index stands in for a protected class and the adverse impact ratio falls below 0.80.
-3. Read the swap set: who each model approves that the other declines, and how those loans performed.
-4. Run the shadow batch.
-5. Score an applicant. Each decline carries its main reasons.
-6. Check the vintage report (with its SQL), the drift table and the review memo.
+## Try it
 
-## What it covers
+1. Read the gate for **A: cash-flow features**. It says PROMOTE TO SHADOW: all four checks pass, and it approves more applicants, including more with little credit history, at about the same bad rate.
+2. Press **B: A plus a ZIP income index**. It says HOLD. It ranks risk slightly better, but the postcode feature stands in for a protected class and the adverse impact ratio falls to 0.601, below 0.80.
+3. Press **A: cash-flow features** again, then **Run shadow batch**. 3000 new applications are scored by both models while the current one still makes every decision.
+4. Press **Stretched borrower**, then **Score applicant**. All three models decline, each with its main reasons.
+5. Open **SQL behind the vintage table**, then press **Write memo for this challenger** for the review note.
 
-- Probability of default: logistic scorecard champion, LightGBM challengers with monotone constraints, Platt calibration.
-- Validation: out-of-time Gini, KS, AUC, Brier, calibration by decile, population stability index.
-- Fair lending: the protected attribute is never an input and is used only to test outcomes.
-- Portfolio reporting: quarterly delinquency and charge-off by vintage, in SQL.
-- Governance: a written gate in code and a memo that states what is not modelled.
+## Why it is built this way
 
-## Limits
-
-The data is generated, so the numbers show how the review works and say nothing about real borrowers. Reject inference is not modelled. The thresholds are illustrative, not legal advice.
-
-## Run it
-
-```
-pip install -e ".[dev]"
-uvicorn pd_review.api:app --port 8080
-pytest -q
-```
+- Models are tested on later months than they were trained on, because that is how they will be used.
+- The protected attribute is never an input. It is used only to test outcomes.
+- The promotion rule is written in code with fixed limits, so the answer does not depend on who is reading the charts.
+- The new features are constrained to move risk in one direction, so the reasons given to an applicant make sense.
 
 ## Technical details
 
-- Python, FastAPI, NumPy, scikit-learn, LightGBM, SQLite. No language model is used.
-- `python -m pd_review.build` trains the models and writes `artifacts/`; the Docker image does this at build time.
-- Splits are by origination month: 15 months train, 4 calibrate, 5 test.
+- Python, FastAPI, NumPy, scikit-learn, LightGBM and SQLite. No language model is used.
+- A logistic scorecard is the current model. LightGBM challengers use monotone constraints and Platt calibration.
+- `python -m pd_review.build` trains the models and writes `artifacts/`. The Docker image does this at build time.
+- Training months, calibration months and test months do not overlap: 15, 4 and 5.
+- Tests cover the protected attribute, both gate outcomes, reason codes, thin-file scoring, the drift measure and the vintage SQL.
+- Not included: performance of declined applicants (reject inference), real data and sign-in. The limits are illustrative, not legal advice.
+
+```sh
+docker build -t loan-pd-challenger-review . && docker run -p 8080:8080 loan-pd-challenger-review
+```

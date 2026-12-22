@@ -4,38 +4,38 @@
 
 Live: https://dental-benefits-verification-desk-demo.tanglement.dev
 
-![verification desk](docs/screenshot.png)
+![a crown appointment held for a person because of clauses in the payer notes](docs/screenshot.png)
 
-A dental practice has to know what insurance will cover before the patient is treated. A wrong benefit breakdown becomes a denied claim weeks later. This desk verifies eligibility for an upcoming appointment, writes the breakdown into the practice management system only when every number traces to the payer's response, and hands everything else to a person with enough context to finish it.
-
-All patients, payers and responses are invented. The clearinghouse and the practice management system are simulated; no real payer is called.
+A dental practice has to know what insurance will cover before the patient is treated. A wrong answer becomes a denied claim weeks later. This desk checks an upcoming appointment with the insurer, writes the result into the practice's records only when every number matches the insurer's reply, and hands everything else to a person. All patients, insurers and replies are invented, and no real insurer is called.
 
 ## Try it
 
-1. Verify the clean appointment. The agent sends the inquiry, reads the response, checks the numbers and writes to the practice record.
-2. Tick **Make the next draft wrong** and verify again. The guardrail sees values that do not match the response and stops the write.
-3. Pick the payer outage. Retries run out, the item lands in the exception queue, and one click sends it again.
-4. In the queue, confirm an item with a note on how it was checked, or replay the stored response to see whether a bad result came from our mapping or from the payer.
+Press **Reset demo data** first: the demo is shared.
 
-## How it keeps a wrong answer out of the practice
+1. Press **Cleaning, plan answers cleanly**. The run shows each step and ends **Verified**, and the values appear under **3. Practice management system**.
+2. Tick **Make the next draft wrong**, then press **Cleaning, plan answers cleanly** again. The check finds values that differ from the insurer's reply and nothing is written.
+3. Press **Crown with a clause in free text**. It stops at **Needs a person** because of two clauses in the insurer's notes.
+4. On that item, type a note in **How was this confirmed?** and press **Confirm and write to practice system**. Then press **Replay the 271: our bug or theirs?** to see which side a bad value came from.
+5. Press **Payer is down**. After three attempts the work goes to a person, with a **Send the 270 again** button.
 
-- The agent has a small set of tools. A model may choose to stop for a person; it can never write past a failed check.
-- Free-text coverage clauses are read by rules and by a model. A model reading counts only when its quote is word for word in a payer message, and it can add a restriction but not remove one.
+## Why it is built this way
+
+- The agent has a small set of tools. A model may choose to stop for a person, but nothing can write past a failed check.
+- Notes in free text are read by rules and by a model. A model reading counts only when its quote appears word for word in the insurer's message, and it can add a restriction but not remove one.
 - No patient identifiers are sent to the model.
-- Writes to the practice record are version-checked, so a newer edit is never overwritten.
+- Writes to the practice record are version checked, so a newer edit is never overwritten.
 - When the model is slow or unavailable the rules decide, and the trace says which one did.
 
 ## Technical details
 
 - Node.js and TypeScript API (Express), React front end (Vite).
-- PostgreSQL. The container starts its own small server unless `DATABASE_URL` points elsewhere (data resets on restart). Run outside the container without it, the app uses the embedded PGlite engine.
-- X12 270/271 subset built and parsed in `src/x12.ts`; checks in `src/breakdown.ts`; agent loop in `src/agent.ts`.
-- Queue: the verification table by default, Amazon SQS when `SQS_QUEUE_URL` is set, with `src/lambda.ts` as the worker.
-- `infra/template.yaml` is an AWS SAM template (SQS, dead-letter queue, Lambda, alarm). It is provided as code and has not been deployed.
+- PostgreSQL. The container starts its own server unless `DATABASE_URL` is set, and data resets on restart.
+- A subset of the X12 270/271 insurance messages is built and parsed in `src/x12.ts`. Checks are in `src/breakdown.ts` and the agent loop in `src/agent.ts`.
+- The work queue is a database table, or Amazon SQS when `SQS_QUEUE_URL` is set, with `src/lambda.ts` as the worker. `infra/template.yaml` describes that setup and has not been deployed.
 - `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint.
+- Tests cover the checks, retries and hand-off, single processing of a queue message, stale writes, the message format and the API.
+- Not included: a real clearinghouse or practice system, and sign-in.
 
-```
-npm ci
-npm run typecheck && npm run build && npm test
-npm start
+```sh
+docker build -t dental-benefits-verification-desk . && docker run -p 8080:8080 dental-benefits-verification-desk
 ```
