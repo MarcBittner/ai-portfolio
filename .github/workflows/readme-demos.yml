@@ -2,11 +2,8 @@ name: readme-demos
 # Adds every live project under projects/ to the README "Live demos" table,
 # catalog.json and scripts/live-urls.json (scripts/readme-demos.py).
 on:
-  push:
-    branches: [main]
-    paths: ["projects/**", "scripts/not-live-demos.txt", "scripts/readme-demos.py"]
   schedule:
-    - cron: "30 13 * * *"
+    - cron: "30 * * * *"
   workflow_dispatch:
 
 concurrency:
