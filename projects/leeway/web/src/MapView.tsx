@@ -115,7 +115,7 @@ export default function MapView({ map, open, tour }: { map: MapData; open: (t: s
                 <button className="link" onClick={() => open(r.type)}>
                   {label(r)}
                 </button>
-                : {num(r.more_cases!)} more cases with facts before it can be tested at all.
+                : {num(r.more_cases!)} more {r.why.includes("earlier cases") ? "earlier" : "later"} cases with facts before it can be tested at all.
               </li>
             ))}
           </ul>

@@ -83,7 +83,7 @@ export default function Ask({ slug, t }: { slug: string; t: TypeData }) {
           </p>
           <h3>{out.replay.label_question ?? out.proposal.question}</h3>
           <p>
-            {EFFECT[out.proposal.effect].replace("is yes", `is ${out.replay.matched_by === "labels" ? out.replay.label_answer : "yes"}`)}. {out.proposal.note}
+            {EFFECT[out.proposal.effect].replace("is yes", `is ${out.replay.matched_by === "labels" ? out.replay.label_answer : "yes"}`)}.
           </p>
           <p className="muted">
             {out.replay.matched_by === "labels"
@@ -117,6 +117,9 @@ export default function Ask({ slug, t }: { slug: string; t: TypeData }) {
               </tbody>
             </table>
           </div>
+          {out.replay.matched_by === "phrases" && out.replay.after.covered === 0 && out.replay.before.covered > 0 && (
+            <p>No case the rule approved uses these words, so this says nothing about the condition itself. The question has to be labelled on each case first.</p>
+          )}
           {out.replay.halves_coverage && (
             <p className="warn">
               This condition throws away {num(out.replay.lost_right)} approvals to avoid {num(out.replay.avoided_wrong)} {out.replay.avoided_wrong === 1 ? "error" : "errors"}.

@@ -145,3 +145,5 @@ summary { cursor: pointer; color: #0b5a8a; }
   .tour.shut p, .tour.shut .muted { display: none; }
   main.touring { padding-bottom: 260px; }
 }
+.money + p { margin-top: 12px; }
+label.block input[type="text"] { display: block; width: min(100%, 420px); }

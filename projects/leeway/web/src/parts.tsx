@@ -58,7 +58,7 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
     return () => o.disconnect();
   }, [box]);
   const narrow = width < 560;
-  const left = narrow ? 8 : 250;
+  const left = narrow ? 8 : 290;
   const step = narrow ? 44 : 30;
   const top = 26;
   const inner = width - left - 16;
@@ -90,7 +90,7 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
             <g key={r.type} className="pick" tabIndex={0} role="button" aria-label={`${label(r)}: ${VERDICT[r.verdict].word}`} onClick={() => onPick(r.type)} onKeyDown={(e) => e.key === "Enter" && onPick(r.type)}>
               <rect x={0} y={y - (narrow ? 26 : 14)} width={width} height={step - 2} className="hit" />
               <text x={narrow ? 8 : left - 10} y={narrow ? y - 12 : y + 4} textAnchor={narrow ? "start" : "end"} className="name">
-                {label(r).length > (narrow ? 42 : 36) ? `${label(r).slice(0, narrow ? 41 : 35)}…` : label(r)}
+                {label(r).length > 44 ? `${label(r).slice(0, 43)}…` : label(r)}
               </text>
               <line x1={x(0.2)} x2={x(1)} y1={y} y2={y} className="lane" />
               <rect x={x(r.approve_all.precision) - 1.5} y={y - 8} width={3} height={16} className="base">
@@ -104,7 +104,7 @@ export function FloorChart({ rows, target, strict, onPick }: { rows: Row[]; targ
                 </circle>
               )}
               {floor === null && (
-                <text x={x(0.2) + 4} y={y - 4} className="axis">
+                <text x={x(0.2) + 4} y={narrow ? y + 4 : y - 4} className="axis">
                   no rule approves anything
                 </text>
               )}

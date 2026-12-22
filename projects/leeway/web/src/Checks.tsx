@@ -84,7 +84,10 @@ export default function Checks() {
           <li>Approval shares per kind for 2023 on, which include the test years, were already known (knee lubricant injections 0.96). So that one kind passing on its share is not a blind test.</li>
           <li>Target floor 0.90, with 0.95 shown beside it. A wrong approval here costs money, not care.</li>
           <li>A rule must also beat approving everything.</li>
-          <li>One change came later, and made the gate stricter: a bug had let “approve every case” be tested on only the cases with facts.</li>
+          <li>
+            Changes came later, none to the gate’s threshold or the split. A bug had let “approve every case” be tested on only the cases with facts. Passing that way now has its own verdict, “no AI needed”. Keyword rules now keep the word “no”. A live
+            case with an unanswered question now goes to a person.
+          </li>
         </ul>
         <h3>Limits</h3>
         <ul>

@@ -1,19 +1,12 @@
 {
  "dmhc|Pharmacy / Weight Control": {
   "proposal": {
-   "question": "Does the record show a sustained attempt at diet, exercise or lifestyle change before the drug was requested?",
-   "phrases": [
-    "counseled repeatedly",
-    "repeatedly counseled",
-    "lifestyle changes to aid weight loss",
-    "at least six months of diet and exercise",
-    "failed diet and exercise",
-    "despite diet and exercise",
-    "sustained weight loss efforts",
-    "unsuccessful with diet and exercise"
-   ],
+   "question": "Has the patient tried diet and exercise changes without achieving adequate weight loss?",
+   "key": "lifestyle_trial_failed",
+   "answer": "yes",
+   "phrases": [],
    "effect": "require",
-   "note": "Approve alone only when the record shows a sustained diet, exercise or lifestyle attempt; a short attempt or none goes to a person for review."
+   "note": "Approve alone only when the record shows a real diet and exercise attempt that did not work; a short attempt or none is not enough."
   },
   "date": "2026-12-22",
   "model": "claude-opus-5-6",
@@ -21,22 +14,50 @@
  },
  "dmhc|Pain Management / Viscosupp Injection": {
   "proposal": {
-   "question": "Do the case facts state that the patient tried conservative treatment (such as physical therapy, NSAIDs or a steroid injection) and it failed?",
+   "question": "Has the patient tried at least one conservative treatment, such as physical therapy, NSAIDs or a steroid injection, without adequate relief?",
+   "key": "",
+   "answer": "yes",
    "phrases": [
     "failed conservative treatment",
     "failed conservative therapy",
+    "failed conservative management",
     "failed physical therapy",
     "failed nsaids",
+    "failed corticosteroid injection",
     "failed steroid injection",
-    "no relief with physical therapy",
-    "no relief with nsaids",
-    "no relief from steroid injection"
+    "refractory to conservative"
    ],
    "effect": "require",
-   "note": "Approve alone only if failed conservative treatment is documented. Neither example's text mentions it, so the approved case would also go to review."
+   "note": "Approve alone only when the record shows that at least one conservative treatment, such as therapy, NSAIDs or a steroid injection, has failed."
   },
   "date": "2026-12-22",
   "model": "claude-opus-5-6",
   "answer": "We look for a failed trial of conservative treatment such as physical therapy, NSAIDs or a steroid injection."
+ },
+ "dmhc|Pharmacy / Biologics": {
+  "proposal": {
+   "question": "Has the patient tried conventional first-line therapy for this condition and had it fail, not tolerated it, or had a contraindication to it?",
+   "key": "failed_first_line_therapy",
+   "answer": "yes",
+   "phrases": [],
+   "effect": "require",
+   "note": "A biologic is approved alone only when standard first-line drugs were tried and failed, were not tolerated, or were contraindicated."
+  },
+  "date": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "answer": "We approve a biologic when the standard drugs for the condition were tried first and failed or could not be tolerated."
+ },
+ "dmhc|Pharmacy / Diabetic Medication": {
+  "proposal": {
+   "question": "Has the patient failed metformin or had a contraindication to it?",
+   "key": "metformin_failed_or_contraindicated",
+   "answer": "yes",
+   "phrases": [],
+   "effect": "require",
+   "note": "Approve alone only when the patient has failed metformin or cannot take it."
+  },
+  "date": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "answer": "We approve when the blood sugar is still not controlled after trying metformin, or metformin cannot be taken."
  }
 }

@@ -137,7 +137,7 @@ export default function TypeView({ slug, name, back }: { slug: string; name: str
         )}
         <p className="muted">
           {t.approve_every_case ? "" : t.kind === "model" ? "Questions written by a model from earlier reviews only, then tested on later ones." : "Built from words in the earlier facts and from case attributes. No model."}
-          {t.keyword_comparison && ` A rule from keywords alone, for comparison: approves ${num(t.keyword_comparison.covered)}, floor ${t.keyword_comparison.covered ? dec(t.keyword_comparison.floor) : "n/a"}, ${VERDICT[t.keyword_comparison.verdict].word.toLowerCase()}.`}
+          {t.keyword_comparison && !t.approve_every_case && ` A rule from keywords alone, for comparison: approves ${num(t.keyword_comparison.covered)}, floor ${t.keyword_comparison.covered ? dec(t.keyword_comparison.floor) : "n/a"}, ${VERDICT[t.keyword_comparison.verdict].word.toLowerCase()}.`}
         </p>
         <h3>Every case it got wrong</h3>
         <Cases cases={t.error_cases} empty={t.covered ? "None in the later cases." : "It approves nothing, so there is nothing to get wrong."} />
