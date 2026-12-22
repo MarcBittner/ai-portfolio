@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catastrophe exposure warehouse</title>
+<style>
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#1b2330}
+  header{background:#12263f;color:#fff;padding:16px}
+  header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c7d3e6}
+  main{max-width:1060px;margin:0 auto;padding:12px}
+  section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;margin:12px 0}
+  h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+  button{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #12263f;background:#fff;color:#12263f;cursor:pointer;max-width:100%}
+  button.primary{background:#12263f;color:#fff}button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+  th,td{padding:5px 8px;border-bottom:1px solid #e8ebf0;text-align:left}
+  .badge{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600}
+  .ok{background:#dff3e4;color:#14622b}.bad{background:#fde2e1;color:#8f1d18}.warn{background:#fdf0d2;color:#7a5200}
+  .tiles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+  .tile{flex:1 1 140px;border:1px solid #dde1e8;border-radius:6px;padding:8px}
+  .tile b{display:block;font-size:19px}
+  pre{overflow-x:auto;background:#f0f2f5;padding:8px;border-radius:6px;font-size:12px}
+  #published{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Catastrophe exposure warehouse</h1>
+  <p>Policy, partner bordereau and claims feeds, loaded with dbt. Exposure and loss ratio change only when every data check passes. All data is invented.</p>
+</header>
+<main>
+  <section>
+    <p id="published">Loading...</p>
+    <div class="row">
+      <button class="primary" data-delivery="june">Load June delivery</button>
+      <button data-delivery="june_short">Load June resend (partner file cut off)</button>
+      <button id="hold" hidden>Hold bad rows and re-run</button>
+      <button id="reset">Reset to May</button>
+      <span id="busy" role="status"></span>
+    </div>
+  </section>
+  <section id="run" hidden></section>
+  <section>
+    <h2>Accumulation by catastrophe zone, one event per zone</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="scroll"><table id="zones"></table></div>
+  </section>
+  <section>
+    <h2>Premium and losses by peril, as of 30 June 2026</h2>
+    <div class="scroll"><table id="peril"></table></div>
+  </section>
+  <section>
+    <h2>Load history</h2>
+    <div class="scroll"><table id="history"></table></div>
+  </section>
+  <section>
+    <details id="lineage"><summary>Data model and lineage</summary><div></div></details>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+const table = (head, rows) => "<tr>" + head.map(h => `<th>${esc(h)}</th>`).join("") + "</tr>" +
+  rows.map(r => "<tr>" + r.map(c => `<td>${c}</td>`).join("") + "</tr>").join("");
+let last = null;
+
+function showRun(run) {
+  const box = $("#run");
+  box.hidden = !run;
+  if (!run) return;
+  const verdict = run.published ? '<span class="badge ok">Published</span>'
+    : '<span class="badge bad">Blocked: published numbers unchanged</span>';
+  let html = `<h2>Run ${run.number}: ${esc(run.label)} ${verdict}</h2>
+    <p>Checks: ${run.tests_passed} passed, ${run.tests_failed} failed, ${run.tests_total - run.tests_passed - run.tests_failed} not run.
+    Models: ${run.models_built} built,
+    ${run.models_skipped} skipped, ${run.seconds}s.</p>`;
+  for (const f of run.failures) {
+    html += `<h3><span class="badge bad">Failed</span> ${esc(f.check)} (${f.rows} row${f.rows === 1 ? "" : "s"})</h3>`;
+    if (f.sample.length) {
+      const cols = Object.keys(f.sample[0]);
+      html += `<div class="scroll"><table>${table(cols, f.sample.map(r => cols.map(c => esc(r[c]))))}</table></div>`;
+    }
+  }
+  if (run.held.length) {
+    const title = run.hold ? (run.published ? "Held out of the published numbers" : "Held") : "Rows that break a rule";
+    html += `<h3>${title} (${run.held.length})</h3><div class="scroll"><table>${table(["Record", "Type", "Sender", "Reason"],
+      run.held.map(h => [esc(h.record_id), esc(h.record_type), esc(h.source_system), esc(h.reason)]))}</table></div>`;
+  }
+  box.innerHTML = html;
+}
+
+function render(s) {
+  last = s;
+  const run = s.runs[s.runs.length - 1];
+  const held = s.published.held ? `, ${s.published.held} rows held for correction` : "";
+  $("#published").textContent = `Published numbers: ${s.published.label} (run ${s.published.run}${held})`;
+  $("#hold").hidden = !(run && !run.published && !run.hold && run.held.length);
+  showRun(run && run.number > 1 ? run : null);
+  const z = s.report.zones;
+  const sum = k => z.reduce((a, r) => a + r[k], 0);
+  const over = z.filter(r => r.above_treaty_limit);
+  $("#tiles").innerHTML = [["Insured value in force", money(sum("insured_value"))],
+    ["Largest zone event, gross", money(z[0].gross_loss)],
+    ["Zones above treaty limit", over.length]]
+    .map(([k, v]) => `<div class="tile">${k}<b>${v}</b></div>`).join("");
+  $("#zones").innerHTML = table(["Zone", "Peril", "Policies", "Insured value", "Scenario gross loss", "Ceded", "Net retained", "Treaty"],
+    z.map(r => [esc(r.cat_zone), esc(r.peril), r.policies, money(r.insured_value), money(r.gross_loss),
+      money(r.ceded_to_reinsurers), money(r.net_retained),
+      r.above_treaty_limit ? '<span class="badge warn">Above limit</span>' : '<span class="badge ok">Within</span>']));
+  $("#peril").innerHTML = table(["Peril", "Policies in force", "Written premium", "Earned premium", "Incurred loss", "Loss ratio"],
+    s.report.peril.map(r => [esc(r.peril), r.policies_in_force, money(r.written_premium), money(r.earned_premium),
+      money(r.incurred), r.loss_ratio_pct + "%"]));
+  $("#history").innerHTML = table(["Run", "Delivery", "Bad rows", "Checks passed", "Result"],
+    [...s.runs].reverse().map(r => [r.number, esc(r.label), r.hold ? "held" : "not held",
+      `${r.tests_passed}/${r.tests_total}`,
+      r.published ? '<span class="badge ok">Published</span>' : '<span class="badge bad">Blocked</span>']));
+}
+
+async function call(path, body) {
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true);
+  $("#busy").textContent = "Running dbt...";
+  try {
+    const res = await fetch(path, body === undefined ? {} :
+      {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.status);
+    render(data);
+    $("#busy").textContent = "";
+  } catch (e) {
+    $("#busy").textContent = "Could not run: " + e.message;
+  } finally {
+    buttons.forEach(b => b.disabled = false);
+  }
+}
+
+document.querySelectorAll("[data-delivery]").forEach(b =>
+  b.onclick = () => call("/api/load", {delivery: b.dataset.delivery, hold: false}));
+$("#hold").onclick = () => call("/api/load", {delivery: last.runs[last.runs.length - 1].delivery, hold: true});
+$("#reset").onclick = () => call("/api/reset", {});
+$("#lineage").addEventListener("toggle", async () => {
+  const nodes = await (await fetch("/api/lineage")).json();
+  $("#lineage div").innerHTML = nodes.map(n => `<h3>${esc(n.name)}</h3><p>${esc(n.description)}${
+    n.reads.length ? "<br>Reads: " + esc(n.reads.join(", ")) : ""}</p>${
+    n.sql ? `<details><summary>SQL</summary><pre>${esc(n.sql)}</pre></details>` : ""}`).join("");
+});
+call("/api/state");
+</script>
+</body>
+</html>

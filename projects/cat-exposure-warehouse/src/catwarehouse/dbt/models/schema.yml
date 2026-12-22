@@ -1,0 +1,48 @@
+version: 2
+seeds:
+  - name: cat_treaty
+    description: Scenario damage ratio and excess-of-loss reinsurance terms per peril.
+    config:
+      column_types: {peril: varchar, damage_ratio: "decimal(5,3)", retention: "decimal(16,2)", treaty_limit: "decimal(16,2)"}
+models:
+  - name: stg_policy_admin
+    description: Policy administration export. US dates and dollar amounts.
+  - name: stg_partner_bordereau
+    description: Program partner bordereau. Its own column names, peril codes, full state names and cents.
+  - name: stg_claims
+    description: Claims system extract, one JSON record per claim.
+  - name: int_rejected_rows
+    description: Rows that break a rule, each with the reason. These can be held back from the marts.
+  - name: int_policies
+    description: Both policy feeds in one shape.
+    columns:
+      - name: policy_id
+        tests: [unique, not_null]
+      - name: state
+        tests: [not_null]
+      - name: insured_value
+        tests: [not_null]
+      - name: peril
+        tests:
+          - accepted_values:
+              arguments:
+                values: [EARTHQUAKE, HURRICANE, FLOOD]
+  - name: int_claims
+    description: Claims that will be reported.
+    columns:
+      - name: claim_id
+        tests: [unique, not_null]
+      - name: policy_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('int_policies')
+                field: policy_id
+  - name: dim_policy
+    description: One row per policy with in-force flag and premium earned to the reporting date.
+  - name: fct_claim
+    description: One row per claim with incurred loss (paid plus case reserve).
+  - name: rpt_peril_performance
+    description: Written premium, earned premium, incurred loss and loss ratio by peril.
+  - name: rpt_zone_accumulation
+    description: Insured value by catastrophe zone, scenario loss, and the split between retained and reinsured.

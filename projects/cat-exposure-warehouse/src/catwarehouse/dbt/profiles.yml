@@ -1,0 +1,10 @@
+cat_warehouse:
+  target: warehouse
+  outputs:
+    warehouse:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', 'warehouse.duckdb') }}"
+      threads: 1
+      config_options:
+        memory_limit: 64MB
+        preserve_insertion_order: false
