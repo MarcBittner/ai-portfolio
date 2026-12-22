@@ -15,6 +15,6 @@ COPY --from=web /web/dist /app/web/dist
 COPY start.sh /app/start.sh
 ENV PYTHONPATH=/app/src PORT=8080 WEB_DIST=/app/web/dist
 USER app
-RUN /usr/lib/postgresql/15/bin/initdb -D /home/app/pg -U app --auth=trust --no-sync >/dev/null
+RUN /usr/lib/postgresql/15/bin/initdb -D /home/app/pg -U app --auth=trust --no-sync --wal-segsize=1 >/dev/null
 EXPOSE 8080
 CMD ["sh", "/app/start.sh"]
