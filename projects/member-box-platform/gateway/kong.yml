@@ -1,0 +1,58 @@
+_format_version: "3.0"
+_transform: true
+
+plugins:
+  - name: correlation-id
+    config: { header_name: x-request-id, echo_downstream: true }
+  - name: route-stats
+
+services:
+  - name: web
+    url: http://127.0.0.1:3000
+    routes:
+      - name: web
+        paths: ["/"]
+      - name: health
+        paths: ["~/health$"]
+        strip_path: true
+        plugins:
+          - name: request-transformer
+            config: { replace: { uri: /api/health } }
+  - name: store
+    url: http://127.0.0.1:3000
+    routes:
+      - name: addon
+        paths: [/api/store/addon]
+        strip_path: false
+        plugins:
+          - name: member-experiment
+            config: { experiment: addon-picks, percent_b: 50 }
+      - name: skip
+        paths: [/api/store/skip]
+        strip_path: false
+        plugins:
+          - name: rate-limiting
+            config: { minute: 5, limit_by: header, header_name: x-member-id, policy: local }
+      - name: assist
+        paths: [/api/store/assist]
+        strip_path: false
+        plugins:
+          - name: prompt-guard
+            config: { max_chars: 600 }
+  - name: gateway-admin
+    url: http://127.0.0.1:3000
+    routes:
+      - name: stats
+        paths: [/gateway/stats]
+        methods: [GET]
+        plugins:
+          - name: route-stats
+            config: { action: read }
+      - name: reset
+        paths: [/gateway/reset]
+        methods: [POST]
+        plugins:
+          - name: route-stats
+            config: { action: reset }
+          - name: ip-restriction
+            config: { allow: [127.0.0.1] }
