@@ -1,22 +1,32 @@
-# Squad change board
+# squad-change-board
 
-A board for a small squad working inside a client's product. Every change is a card: a new feature, a redesign, a removal or a bug fix. The backend enforces the rules a careful senior engineer would: a removal cannot start while other live features still need the feature, a bug cannot go to review without a named regression test, and cards move one column at a time. A velocity chart turns shipped points into a days-to-clear forecast.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-## Try it (about 3 minutes)
+Live: https://squad-change-board-demo.tanglement.dev
 
-1. Open the board. In Backlog, move **Retire SMS reminders (email only)** to Doing. The board refuses and names what still needs it: the reminder digest email.
-2. Move **Retire the legacy CSV export** through Doing, Review and Shipped. Nothing depends on it, so it ships and the feature list shows it as not live.
-3. In Doing, name a test on **Double booking when two people click the last slot**, then move it to Review and Shipped. The calendar loses its open bug and today's velocity bar grows.
-4. Add your own change with the form, press **End the day** and read the new forecast.
+![board with features, velocity and cards in review](docs/screenshot.png)
+
+A small product team adds features, redesigns them, removes them and fixes bugs, often all in the same week. This board stops a change that would break something else: a feature cannot be removed while another depends on it, and a bug fix needs a named test. The product and its work are invented.
+
+## Try it
+
+1. Press **Reset demo**. On the card **Retire SMS reminders (email only)**, press **Move to Doing**. It is refused because the reminder digest email still needs SMS reminders.
+2. On the card **Double booking when two people click the last slot**, type a name in **test name**, press **Name test**, then **Move to Review**.
+3. On the same card, press **Move to Shipped**. Today's velocity bar grows and the open bug leaves the feature list.
+4. Press **End the day**. A new day starts and the forecast is recalculated from finished days.
 
 ## Why it is built this way
 
-The risky part of changing a live product is the thing you did not know depended on what you touched. The dependency check, the test-before-review rule and the forecast live in one small Python module (`board.py`) that the React front end only displays, so the rules are tested without a browser.
+- The server enforces the rules, so they hold however a change is made.
+- The forecast uses finished days only, so a half finished day does not skew it.
+- Removals and bug fixes are ordinary cards with their own rules, so they are planned like new work.
 
 ## Technical details
 
-- Backend: Python 3.11, FastAPI, in-memory state (resets on restart or with **Reset demo**). `GET /health`, `GET /api/state`, `POST /api/items`, `/api/items/{id}/move`, `/api/items/{id}/tests`, `/api/next-day`, `/api/reset`. Rule violations return HTTP 409 with the blocking feature names.
-- Frontend: React 18 built with Vite, served as static files by the same container.
-- Forecast: remaining points divided by the mean of finished days (the current day is excluded).
-- Tests: `pytest` covers removal blocking, test-before-review, column order, velocity maths and the API; `ruff check src tests`.
-- Container: one image, non-root, listens on `$PORT`, 128 MB.
+- Python 3.11 and FastAPI for the API, React and Vite for the page, one Docker image.
+- Tests (pytest) cover blocked and allowed removals, the test rule for bugs, column order, velocity, the forecast and the API.
+- Not included: sign-in, several teams, durable storage. The board is shared by all visitors and resets on restart.
+
+```sh
+docker build -t squad-change-board . && docker run -p 8080:8080 squad-change-board
+```

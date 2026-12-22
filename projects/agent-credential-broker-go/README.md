@@ -1,31 +1,35 @@
 # agent-credential-broker-go
 
-Let an AI agent work in other systems without handing it the password or API key. The agent asks for a few scopes and gets a token that lasts five minutes. A broker checks every call against policy, then attaches the real credential itself. The agent never sees it.
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-**Live:** https://agent-credential-broker-demo.tanglement.dev
+Live: https://agent-credential-broker-demo.tanglement.dev
 
-## Try this (about three minutes)
+![credential broker screen with the audit log filled in](docs/screenshot.png)
 
-1. **Agent asks for ticket access.** It gets `tickets:read tickets:write`. Read the tickets and reply to one. Reply again: the retry is answered from the first result and nothing is written twice.
-2. **Try to go further.** Payroll is refused because no rule allows it. Deploy is refused for missing scope.
-3. **Deploy needs a person.** The agent alone is refused. On behalf of `dana` it is refused too. On behalf of `sam`, a release manager, the token names sam as subject and the agent as actor, and the deploy goes through.
-4. **Break it.** Slow the upstream and send 12 reads: calls time out, each node's circuit breaker opens, and the error budget goes negative. Stop `node-b` and traffic moves to the other two.
-5. **Take access away.** Revoke the token, or skip six minutes. Rotate the signing key: live tokens keep working.
+A team wants an AI agent to work in its systems, but does not want the agent to hold a password or API key. Here the agent gets a token that lasts five minutes and allows only a few things. A broker checks every call against a written policy, then adds the real secret itself, so the agent never sees it. The people, tickets and deploys are invented.
 
-## Design choices
+## Try it
 
-- Deny by default. A call needs a matching rule, the scope, and for deploys a person in the right group.
-- Each node verifies tokens itself with a cached copy of the public keys. Only revocation needs shared state, and the short lifetime bounds its size.
-- Policy denials are correct answers, so only 5xx responses count against the availability target.
-- The breaker stops a slow upstream from tying up every node.
+1. Press **Reset**, **Agent asks for ticket access**, **Read tickets**, then **Reply (safe to retry)** twice. The second reply is answered from the first result and `upstream writes` stays at 1.
+2. Press **Read payroll**, then **Deploy**. Both are refused with status 403, and the answer says which rule or scope was missing.
+3. Press **On behalf of sam (release manager)**, then **Deploy**. It succeeds, and the audit log shows sam as the subject and the agent as the actor. Do the same with **On behalf of dana (support)** and it is refused.
+4. Press **Reset**, **Agent asks for ticket access**, **Slow or restore upstream**, then **Send 12 reads**. Calls time out, all three circuit breakers open and the error budget is spent. Press **Slow or restore upstream** again when you are done.
+5. Press **Reset**, **Agent asks for ticket access**, **Skip 6 minutes**, then **Read tickets**. The token has expired. **Revoke my token** does the same at once, while **Rotate signing key** leaves live tokens working.
+
+## Why it is built this way
+
+- Calls are denied by default. A call needs a matching rule and the scope, and a deploy also needs a person in the right group, so a new endpoint is closed until someone writes a rule for it.
+- Each node checks tokens itself with a cached copy of the public keys. Only revocation needs shared state, and the short lifetime keeps that list small.
+- A refusal by policy is a correct answer, so only server errors count against the availability target.
+- A circuit breaker stops calling a slow system, so it cannot tie up every node.
 
 ## Technical details
 
 - Go 1.22, standard library only. RS256 JWTs, OAuth 2.0 client credentials, RFC 8693 token exchange with the `act` claim, OIDC discovery and JWKS, Prometheus text metrics.
-- `token.go` keys and verification, `policy.go` rules, `cluster.go` upstream, breaker and nodes, `server.go` endpoints.
-- Limits of the demo: the three nodes, the identity provider and the upstream are simulated in one process; state is in memory; the client secret shown in the page is a demo value; the admin buttons are open so you can try the failures.
+- `token.go` holds keys and verification, `policy.go` the rules, `cluster.go` the upstream, breaker and nodes, `server.go` the endpoints.
+- Tests (`go test ./...`) cover scope and policy decisions, expiry, revocation and key rotation, and the breaker, node and idempotency behaviour.
+- Not included: the three nodes, the identity provider and the upstream are simulated in one process; state is in memory and shared by all visitors; the client secret shown on the page is a demo value; the failure buttons are open to anyone.
 
-```
-go test ./...
-go run .        # http://localhost:8080
+```sh
+docker build -t agent-credential-broker-go . && docker run -p 8080:8080 agent-credential-broker-go
 ```
