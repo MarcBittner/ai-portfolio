@@ -5723,5 +5723,10 @@
     "name": "hybrid-storage-presales-desk",
     "tag": "A customer says their file shares, backups or training data are outgrowing what they have, and they want the cloud involved.",
     "url": "https://hybrid-storage-presales-desk-demo.tanglement.dev"
+  },
+  {
+    "name": "design-control-review-desk",
+    "tag": "A software quality review desk for in-vitro diagnostic (IVD) and digital health releases. Before a release is approved, someone in quality has to show that every requirement reaches the architecture and a passing test on the release build, that risk controls exist and were verified, that third-party software (SOUP) and internal tools are accounted for, and that vulnerabilities and CAPAs are closed properly.",
+    "url": "https://design-control-review-desk.demo.tanglement.ai"
   }
 ]

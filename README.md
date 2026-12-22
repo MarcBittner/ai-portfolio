@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1246](https://img.shields.io/badge/projects-1246-blueviolet)](#live-demos)
+[![Projects: 1247](https://img.shields.io/badge/projects-1247-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -176,7 +176,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1144 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1145 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1329,6 +1329,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1134 | **burst-platform-capacity-desk** | Burst traffic on a payments platform (EKS, CockroachDB, Kafka, Temporal, Redis): which layer breaks first, one service spec rendered to Terraform and Pulumi, and a CI pipeline cut from 31 to under 10 minutes. | FastAPI · UI | [open ↗](https://burst-platform-capacity-desk-demo.tanglement.dev) | [README](projects/burst-platform-capacity-desk/README.md) |
 | 1135 | **weekly-menu-retention-ranker** | A meal subscription keeps a customer when this week's menu shows them food they want. This ranks each subscriber's weekly menu from their order history, checks the ranking on a week the model has not seen, and only calls it a retention win if a randomized test says so. | FastAPI · UI | [open ↗](https://weekly-menu-retention-ranker-demo.tanglement.dev) | [README](projects/weekly-menu-retention-ranker/README.md) |
 | 1136 | **hybrid-storage-presales-desk** | A customer says their file shares, backups or training data are outgrowing what they have, and they want the cloud involved. | FastAPI · UI | [open ↗](https://hybrid-storage-presales-desk-demo.tanglement.dev) | [README](projects/hybrid-storage-presales-desk/README.md) |
+| 1137 | **design-control-review-desk** | A software quality review desk for in-vitro diagnostic (IVD) and digital health releases. Before a release is approved, someone in quality has to show that every requirement reaches the architecture and a passing test on the release build, that risk controls exist and were verified, that third-party software (SOUP) and internal tools are accounted for, and that vulnerabilities and CAPAs are closed properly. | FastAPI · UI · LLM | [open ↗](https://design-control-review-desk.demo.tanglement.ai) | [README](projects/design-control-review-desk/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
