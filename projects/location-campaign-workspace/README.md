@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://location-campaign-workspace-demo.tanglement.dev
+Live: https://location-campaign-workspace.demo.tanglement.ai
 
 ![store foot traffic counted four ways, with one shared visit rule selected](docs/screenshot.png)
 
