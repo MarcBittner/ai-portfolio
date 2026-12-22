@@ -1,5 +1,7 @@
 # Network source of truth
 
+[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+
 A record of what is in a network and where: sites, racks, devices, cables, prefixes and addresses. It is built on Django and PostgreSQL, with a REST API, background jobs and a plugin that adds new object types while the app is running.
 
 **Live demo:** https://network-source-of-truth-demo.tanglement.dev
