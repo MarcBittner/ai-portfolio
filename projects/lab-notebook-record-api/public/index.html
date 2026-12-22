@@ -16,7 +16,7 @@ code{background:#eef1f5;padding:1px 4px;border-radius:3px}
 <p class="lead">A Node.js backend for an electronic lab notebook. Scientists write entries, a colleague witnesses them, and every change must stay correct and provable years later even when two people edit at once, labs share one server, or someone edits the database by hand. Below you use the API, then run its tests, a set of attacks against it, and a load benchmark, all against this running server.</p>
 
 <h2>1. Use the API (about a minute)</h2>
-<p>You are user <code>alice</code> in lab <code>demo-lab</code>. Press the steps in order; each shows the real request and response.</p>
+<p>You are user <code>alice</code> in a demo lab of your own (reload the page for a fresh one). Press the steps in order; each shows the real request and response.</p>
 <div>
 <button id="b1">1. Create an entry</button>
 <button id="b2" class="alt">2. Edit it (version 1)</button>
@@ -46,7 +46,8 @@ code{background:#eef1f5;padding:1px 4px;border-radius:3px}
 
 <script>
 const $=id=>document.getElementById(id);
-const H=(u,extra={})=>({"x-lab":"demo-lab","x-user":u,"content-type":"application/json",...extra});
+const LAB="demo-"+Math.random().toString(36).slice(2,10);
+const H=(u,extra={})=>({"x-lab":LAB,"x-user":u,"content-type":"application/json",...extra});
 let eid=null,ver=1,log="";
 async function call(label,method,path,user,body,extra){
   const r=await fetch(path,{method,headers:H(user,extra),body:body&&JSON.stringify(body)});

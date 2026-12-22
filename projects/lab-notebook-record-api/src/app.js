@@ -2,13 +2,17 @@ import { HttpError, Lab, summary } from "./store.js";
 
 const NAME = /^[a-z0-9][a-z0-9-]{1,31}$/;
 const MAX_JSON = 32 * 1024;
+const MAX_LABS = 500;
 
 export function createApp({ rate = { limit: 120, windowMs: 10000 } } = {}) {
   const labs = new Map();
   const buckets = new Map();
 
   const labFor = (name) => {
-    if (!labs.has(name)) labs.set(name, new Lab());
+    if (!labs.has(name)) {
+      if (labs.size >= MAX_LABS) labs.delete(labs.keys().next().value);
+      labs.set(name, new Lab());
+    }
     return labs.get(name);
   };
 

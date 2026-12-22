@@ -12,7 +12,7 @@ Scientists write notebook entries, a colleague witnesses them, and the record ha
 
 1. In **Use the API**, press **1. Create an entry**, **2. Edit it (version 1)** and **3. Edit again with the same old version**. The third gets a 409 instead of silently overwriting the second.
 2. Press **4. Witness as alice** (403, authors cannot witness their own entry), **5. Witness as bob**, then **6. Edit the witnessed entry** (423, locked).
-3. Press **7. Verify the audit trail**, then **8. Tamper with one audit row, then verify**. Verification names the row where the chain breaks. The demo log is shared, so if an earlier visitor pressed 8, step 7 already reports the break until the app restarts.
+3. Press **7. Verify the audit trail**, then **8. Tamper with one audit row, then verify**. Verification names the row where the chain breaks. Each page load gets its own lab and audit log, so tampering affects only you; reload to start clean.
 4. Press **Run test suite** and **Run security probes**: the project's tests run on the server, and 12 attacks are sent at a fresh copy of the API.
 5. Press **Run benchmark** to time paged list requests with 1,000 and 10,000 entries.
 
