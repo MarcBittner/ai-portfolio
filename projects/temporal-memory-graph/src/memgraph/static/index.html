@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporal memory graph</title>
+<style>
+  :root { --ink:#1d2433; --mute:#5c667a; --line:#dde2ea; --accent:#3346c4; --good:#e7f6ec; --bad:#fdecea; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:#f5f6f9; }
+  main { max-width:1080px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  p.lead { margin:0 0 12px; color:var(--mute); }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--mute); gap:2px; max-width:100%; }
+  input,textarea,select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:6px; max-width:100%; }
+  textarea { width:100%; }
+  button { font:inherit; padding:7px 12px; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; }
+  button.quiet { background:#fff; color:var(--accent); }
+  .grow { flex:1 1 280px; }
+  .grow input { width:100%; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px; min-width:0; overflow-wrap:anywhere; }
+  .good { background:var(--good); } .bad { background:var(--bad); }
+  .big { font-size:17px; font-weight:600; }
+  .hop { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-top:8px; }
+  .chip { border:1px solid var(--line); border-radius:99px; padding:2px 10px; background:#fff; }
+  .rel { color:var(--accent); font-size:13px; }
+  .small { font-size:13px; color:var(--mute); }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr.off td { color:var(--mute); }
+  tr.fail td { background:var(--bad); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Temporal memory graph</h1>
+  <p class="lead">An assistant's memory of one person's work and family. Facts change, so each one has dates and a source note. All data is invented.</p>
+
+  <section>
+    <h2>Ask the memory</h2>
+    <div class="row" id="examples"></div>
+    <div class="row" style="margin-top:10px">
+      <label class="grow">Question <input id="question" maxlength="200"></label>
+      <label>True on <input id="as_of" type="date"></label>
+      <label>Using notes up to <input id="known_by" type="date"></label>
+      <button id="ask">Ask</button>
+    </div>
+  </section>
+
+  <div id="result" hidden>
+    <div class="two" style="margin-bottom:12px">
+      <section style="margin:0"><h2>Memory graph answer</h2><div id="answer" class="card"></div><div id="path"></div></section>
+      <section style="margin:0"><h2>What plain vector search returns first</h2><div id="plain" class="card"></div><p class="small">Similarity only, no dates or links. The vectors here are hashed letter triples, not a neural embedding.</p></section>
+    </div>
+    <section><h2>Why: every step the agent took</h2><div class="scroll"><table id="trace"></table></div></section>
+    <section><h2>Notes retrieved (BM25 + vector, re-ranked)</h2><div class="scroll"><table id="retrieved"></table></div></section>
+  </div>
+
+  <section>
+    <h2>Tell it something new</h2>
+    <label>Note <textarea id="body" rows="2" maxlength="400">Anna moved to Seattle.</textarea></label>
+    <div class="row" style="margin-top:8px">
+      <label>Said on <input id="said_on" type="date"></label>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input id="use_model" type="checkbox"> Also ask a small language model</label>
+      <button id="add">Add note</button>
+      <button id="reset" class="quiet">Reset sample data</button>
+    </div>
+    <div id="added"></div>
+  </section>
+
+  <section>
+    <h2>What the memory holds</h2>
+    <div class="row"><label>About <select id="who"></select></label></div>
+    <div class="scroll"><table id="facts"></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let state = null;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function table(node, head, rows) {
+  node.replaceChildren();
+  const h = node.insertRow();
+  head.forEach(t => h.appendChild(el('th', t)));
+  rows.forEach(r => {
+    const tr = node.insertRow();
+    if (r.cls) tr.className = r.cls;
+    r.cells.forEach(c => tr.insertCell().textContent = c);
+  });
+}
+async function call(url, body) {
+  const res = await fetch(url, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check the fields and try again.');
+  return data;
+}
+
+async function load(keepDates) {
+  state = await call('/api/state');
+  if (!keepDates) ['as_of', 'known_by', 'said_on'].forEach(id => $(id).value = state.today);
+  $('examples').replaceChildren(...state.questions.map(q => {
+    const b = el('button', q, 'quiet');
+    b.onclick = () => { $('question').value = q; ask(); };
+    return b;
+  }));
+  const who = $('who').value;
+  const names = [...new Set(state.facts.map(f => f.subject))].sort();
+  $('who').replaceChildren(el('option', 'Everyone and everything'), ...names.map(n => el('option', n)));
+  if (names.includes(who)) $('who').value = who;
+  showFacts();
+}
+function showFacts() {
+  const who = $('who').value;
+  table($('facts'), ['Subject', 'Relationship', 'Object', 'Held', 'Source note'],
+    state.facts.filter(f => who === 'Everyone and everything' || f.subject === who).map(f => ({
+      cls: f.current ? '' : 'off',
+      cells: [f.subject, f.relation, f.object, f.valid, `note ${f.note_id}` + (f.by === 'model' ? ' (model, checked)' : '')]
+    })));
+}
+
+async function ask() {
+  try {
+    const r = await call('/api/ask', {question:$('question').value, as_of:$('as_of').value, known_by:$('known_by').value});
+    $('result').hidden = false;
+    const a = $('answer');
+    a.className = 'card ' + (r.answer ? 'good' : 'bad');
+    a.replaceChildren(el('div', r.answer || 'I do not know.', 'big'));
+    if (r.why_not) a.appendChild(el('div', r.why_not));
+    $('path').replaceChildren(...r.path.map(p => {
+      const box = el('div');
+      const hop = el('div', undefined, 'hop');
+      hop.append(el('span', p.subject, 'chip'), el('span', p.relation + ' →', 'rel'), el('span', p.object, 'chip'), el('span', p.valid, 'small'));
+      box.append(hop, el('div', `note ${p.note_id}: ${p.note}`, 'small'));
+      return box;
+    }));
+    const v = r.vector_only, plain = $('plain');
+    plain.className = 'card' + (v && v.stale.length ? ' bad' : '');
+    plain.replaceChildren();
+    if (v) {
+      plain.append(el('div', `note ${v.id}, ${v.said_on}: ${v.body}`, 'big'));
+      v.stale.forEach(s => plain.append(el('div', 'Out of date. ' + s)));
+      if (!v.stale.length) plain.append(el('div', 'Nothing in this note has been replaced by that date.', 'small'));
+    } else plain.append(el('div', 'No note matched.'));
+    table($('trace'), ['Tool', 'Input', 'Output', 'ms'],
+      r.trace.map(s => ({cls: s.ok ? '' : 'fail', cells: [s.tool, s.input, s.output, s.ms]})));
+    table($('retrieved'), ['Note', 'Said', 'Text', 'BM25 rank', 'Vector rank', 'Used in answer'],
+      r.retrieved.map(n => ({cells: [n.id, n.said_on, n.body, n.bm25 ?? '-', n.vector ?? '-', n.evidence ? 'yes' : '']})));
+  } catch (e) {
+    $('result').hidden = false;
+    $('answer').className = 'card bad';
+    $('answer').textContent = e.message;
+  }
+}
+
+async function add() {
+  const out = $('added');
+  out.replaceChildren(el('p', 'Reading the note…', 'small'));
+  try {
+    const r = await call('/api/notes', {body:$('body').value, said_on:$('said_on').value, use_model:$('use_model').checked});
+    const lines = [];
+    const fact = f => `${f.subject} ${f.relation} ${f.object} (${f.valid})`;
+    if (r.duplicate) lines.push(el('p', 'Already stored. Nothing changed.'));
+    else {
+      r.added.forEach(f => lines.push(el('p', `New fact: ${fact(f)}` + (f.by === 'model' ? ', proposed by the model and checked by code' : ''))));
+      r.closed.forEach(f => lines.push(el('p', `Closed, not deleted: ${fact(f)}`)));
+      if (!r.added.length) lines.push(el('p', 'The note is stored and searchable, but no fact was extracted from it.'));
+    }
+    if (r.model) lines.push(el('p', 'Model: ' + r.model, 'small'));
+    r.rejected.forEach(x => lines.push(el('p', `Model proposal rejected (${x.reason}): ${x.proposal}`, 'small')));
+    out.replaceChildren(...lines);
+    if ($('said_on').value > $('known_by').value) $('known_by').value = $('as_of').value = $('said_on').value;
+    await load(true);
+  } catch (e) {
+    out.replaceChildren(el('p', e.message));
+  }
+}
+
+$('ask').onclick = ask;
+$('add').onclick = add;
+$('who').onchange = showFacts;
+$('question').onkeydown = e => { if (e.key === 'Enter') ask(); };
+$('reset').onclick = async () => { await call('/api/reset', {}); $('added').replaceChildren(); $('result').hidden = true; await load(false); };
+load(false);
+</script>
+</body>
+</html>
