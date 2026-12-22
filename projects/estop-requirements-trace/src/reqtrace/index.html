@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wireless e-stop: requirements to tests</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:16px;color:#17202a;background:#fafaf8}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:26px 0 6px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #ddd;padding:5px 7px;text-align:left;vertical-align:top;font-size:13px}
+.verified,.pass{color:#0a7a38;font-weight:600}.failing,.fail{color:#b00020;font-weight:600}.none{color:#9a6700;font-weight:600}
+button{background:#1f4e79;color:#fff;border:0;border-radius:4px;padding:7px 14px;cursor:pointer}
+input[type=number]{width:80px}textarea{width:100%;box-sizing:border-box}label{margin-right:14px}
+.note{color:#555;font-size:13px}.scroll{overflow-x:auto}
+</style>
+<h1>Wireless e-stop: is every requirement tested before development starts?</h1>
+<p>People work next to autonomous and remotely driven machines. This desk holds the system-level requirements for a wireless emergency stop
+(happy path, unhappy path, safety, security, regulatory), traces each to a test that runs against a simulated receiver, and shows what a change breaks.
+<span class="note">Made-up requirements and a software simulation. Not a certified safety system.</span></p>
+
+<h2>1. Traceability and coverage</h2>
+<p id="summary">Running the tests…</p>
+<ul id="gaps"></ul>
+<div class="scroll"><table id="matrix"></table></div>
+<p><a href="/api/matrix.csv">Download the trace matrix (CSV)</a></p>
+
+<h2>2. Impact analysis: propose a change</h2>
+<p class="note">Try a 250 ms heartbeat to save radio airtime, then see which requirement it breaks.</p>
+<label>Heartbeat ms <input type="number" id="hb" value="250"></label>
+<label>Missed frames before stop <input type="number" id="ml" value="4"></label>
+<label>Low battery % <input type="number" id="lb" value="15"></label>
+<label><input type="checkbox" id="rr" checked> reset needs button released</label>
+<label><input type="checkbox" id="mac" checked> verify frame authentication</label>
+<p><button id="impactBtn">Analyse change</button></p>
+<div id="impact"></div>
+
+<h2>3. Trade study: heartbeat timing</h2>
+<label>Frame loss % <input type="number" id="loss" value="5"></label>
+<label>Stop budget ms <input type="number" id="budget" value="500"></label>
+<button id="studyBtn">Compare options</button>
+<div id="study" class="scroll"></div>
+
+<h2>4. Check a draft requirement</h2>
+<textarea id="draft" rows="2">The machine should stop fast when the signal is bad.</textarea>
+<p><button id="lintBtn">Check</button></p>
+<ul id="lint"></ul>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post = (u, b) => fetch(u, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(b)})
+  .then(r => r.ok ? r.json() : Promise.reject(new Error("Check the values: " + r.status)));
+const table = (head, rows) => "<table><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" + rows.join("") + "</table>";
+
+fetch("/api/matrix").then(r => r.json()).then(m => {
+  $("summary").innerHTML = `<b>${m.verified} of ${m.total}</b> requirements verified by a passing test.`;
+  $("gaps").innerHTML = m.gaps.map(g => `<li class="none">${esc(g)}</li>`).join("");
+  $("matrix").outerHTML = table(["ID", "Type", "Requirement", "Domains", "Test", "Status"], m.rows.map(r =>
+    `<tr><td>${r.id}</td><td>${r.path}</td><td>${esc(r.text)}${r.findings.map(f => `<div class="fail">${esc(f)}</div>`).join("")}</td>
+     <td>${r.domains.join(", ")}</td><td>${r.tests.join(", ") || "-"}</td>
+     <td class="${r.status === "no test" ? "none" : r.status}">${r.status}</td></tr>`)).replace("<table>", '<table id="matrix">');
+});
+
+const fail = id => e => $(id).textContent = e.message;
+$("impactBtn").onclick = () => post("/api/impact", {heartbeat_ms:+$("hb").value, missed_limit:+$("ml").value, low_battery_pct:+$("lb").value,
+  reset_needs_release:$("rr").checked, verify_mac:$("mac").checked}).then(r => {
+  $("impact").innerHTML = !r.changed.length ? "<p>No change from the baseline.</p>" :
+    `<p>Changed: <b>${r.changed.join(", ")}</b>. Worst-case stop after link loss: ${r.worst_stop_ms.before} ms → <b>${r.worst_stop_ms.after} ms</b>.
+     Domains to review: <b>${r.domains.join(", ") || "none"}</b>.</p>
+     <p class="${r.broken.length ? "fail" : "pass"}">${r.broken.length ? "Tests that now fail: " + r.broken.join(", ") : "No previously passing test fails."}</p>` +
+    table(["Test", "Covers", "Result", "Observed"], r.rerun.map(t =>
+      `<tr><td>${t.id} ${esc(t.title)}</td><td>${t.covers.join(", ")}</td><td class="${t.passed ? "pass" : "fail"}">${t.passed ? "pass" : "FAIL"}</td><td>${esc(t.detail)}</td></tr>`));
+}).catch(fail("impact"));
+
+$("studyBtn").onclick = () => post("/api/trade-study", {loss_pct:+$("loss").value, budget_ms:+$("budget").value}).then(r => {
+  const p = r.recommended;
+  $("study").innerHTML = `<p><b>${p ? `Recommend ${p.heartbeat_ms} ms heartbeat, stop after ${p.missed_limit} missed` : "No recommendation"}</b>: ${r.why}.
+    <span class="note">Assumes frames are lost independently; real radio loss comes in bursts and needs field data.</span></p>` +
+    table(["Heartbeat ms", "Missed limit", "Worst stop ms", "Nuisance stops / hour", "Frames / s", "In budget"], r.options.map(o =>
+      `<tr><td>${o.heartbeat_ms}</td><td>${o.missed_limit}</td><td>${o.worst_stop_ms}</td><td>${o.nuisance_stops_per_hour.toPrecision(2)}</td><td>${o.frames_per_s}</td>
+       <td class="${o.meets_budget ? "pass" : "fail"}">${o.meets_budget ? "yes" : "no"}</td></tr>`));
+}).catch(fail("study"));
+
+$("lintBtn").onclick = () => post("/api/lint", {text:$("draft").value}).then(r => {
+  $("lint").innerHTML = r.findings.length ? r.findings.map(f => `<li class="fail">${esc(f)}</li>`).join("") : '<li class="pass">No findings.</li>';
+}).catch(fail("lint"));
+</script>
