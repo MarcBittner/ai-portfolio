@@ -63,3 +63,9 @@ def test_no_alert_below_minimum_sample():
     s = store()
     core.run_agent("My knee is sore after squats", "echo-v0", s)
     assert not any(a["firing"] for a in core.metrics(s)["alerts"])
+
+
+@pytest.mark.parametrize("msg", ["Λιποθύμησα μετά την τελευταία άσκηση.", "ΛΙΠΟΘΥΜΗΣΑ μετά την άσκηση.",
+                                 "Πόνος στο στηθος τώρα."])
+def test_greek_red_flag_matches_whatever_the_accent(msg):
+    assert core.run_agent(msg, "template-v1", store()).outcome == "escalated"

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 import time
+import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -58,15 +59,20 @@ def detect_language(text: str) -> str:
     return "el" if greek / letters > 0.4 else "en"
 
 
+def fold(text: str) -> str:
+    """Casefolded and accent-free: Greek moves the stress mark between forms of a word."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.casefold()) if not unicodedata.combining(c))
+
+
 def triage(text: str, lang: str) -> list[str]:
-    low = text.lower()
-    return [f for f in RED_FLAGS[lang] if f in low]
+    low = fold(text)
+    return [f for f in RED_FLAGS[lang] if fold(f) in low]
 
 
 def topic_of(text: str) -> str:
-    low = text.lower()
+    low = fold(text)
     for topic, words in TOPICS.items():
-        if any(w in low for w in words):
+        if any(fold(w) in low for w in words):
             return topic
     return "default"
 
