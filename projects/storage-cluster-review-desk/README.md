@@ -19,7 +19,7 @@ A manager who runs reliability for a cloud storage service has to know which sto
 ## Why it is built this way
 
 - A fixed threshold fires when customers already feel the problem. A straight-line fit over 14 days gives the owning team days of notice, and the same idea is exported as alert rules for the monitoring system to run.
-- Code computes every figure. The model only words the summary, and its draft is thrown away if it states a figure that is not in the facts or leaves out a cluster that needs action.
+- Code computes every figure. The model only words the summary, and its draft is thrown away if it states a figure that is not in the facts, leaves out a cluster that needs action, reports a missed patch deadline when none is missed, or says a limit is exceeded where it is not.
 - Patching is planned against capacity, not only dates: a wave is limited to the spare hosts in that cluster, counting hosts already unhealthy.
 - A missed deadline is shown before the night it happens, while there is still time to change the plan.
 

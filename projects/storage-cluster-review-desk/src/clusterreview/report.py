@@ -48,6 +48,27 @@ def _numbers(text: str) -> set[str]:
     return {n.rstrip("0").rstrip(".") if "." in n else n for n in re.findall(r"\d+(?:\.\d+)?", text)}
 
 
+LATE = r"\b(?:miss(?:es|ed|ing)?|late|overdue)\b"
+NOT_LATE = rf"\b(?:no|zero|0|none|not|without)\b[^,;]{{0,40}}?{LATE}|{LATE}\s+(?:0|no|zero)\b"
+OVER = r"\b(?:exceed\w*|breach\w*)\b"
+
+
+def _contradictions(draft: str, source: str) -> list[str]:
+    problems = []
+    paging = {f["cluster"] for f in review.signals() if f["status"] == "paging"}
+    for sentence in re.split(r"(?<=[.!?])\s+", draft.lower()):
+        if (
+            "misses 0 contractual deadlines" in source
+            and re.search(r"patch|deadline", sentence)
+            and re.search(LATE, re.sub(NOT_LATE, "", sentence))
+        ):
+            problems.append("says a patch deadline is missed when none is")
+        named = set(re.findall(r"\b[a-z]{2}-[a-z]+-\d{3}\b", sentence))
+        if re.search(OVER, sentence) and named - paging:
+            problems.append("says a limit is exceeded on a cluster that is still under it")
+    return sorted(set(problems))
+
+
 def check(draft: str, known: list[str]) -> list[str]:
     source = " ".join(known)
     problems = []
@@ -62,7 +83,7 @@ def check(draft: str, known: list[str]) -> list[str]:
     missing = [n for n in (act[1].split(", ") if act else []) if n in names and n not in draft]
     if missing:
         problems.append("leaves out clusters that need action: " + ", ".join(missing))
-    return problems
+    return problems + _contradictions(draft, source)
 
 
 def build(per_night: int, use_model: bool, visitor: str = "") -> dict[str, Any]:

@@ -60,3 +60,11 @@ def test_exports_parse():
     assert 'cluster_disk_used{cluster="us-west-002"} 79.4' in export.metrics()
     assert "predict_linear(cluster_put_p99_ms[14d]" in export.alert_rules()
     assert len(export.dashboard()["panels"]) == len(data.METRICS)
+
+
+def test_report_check_rejects_claims_the_facts_contradict():
+    known = report.facts(64)
+    bad = "us-west-004 needs action. Patches at us-east-005 are missing deadlines. Disk use on us-west-002 is exceeding limits."
+    assert len(report.check(bad, known)) == 2
+    good = "us-west-004 needs action and has exceeded its latency limit. No patch deadlines are missed."
+    assert report.check(good, known) == []
