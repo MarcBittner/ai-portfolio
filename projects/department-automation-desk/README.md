@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://department-automation-desk-demo.tanglement.dev
-
 ![ranked requests and an invoice pilot](docs/screenshot.png)
 
 People, Finance, Operations and Recruiting all want something automated, and one person has to choose what to build and prove that it works. This desk ranks each team's request by what it saves against what it costs, then runs the built tools on a week's inbox while a person checks every result before rollout. The company and all of its data are invented.
