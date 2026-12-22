@@ -428,5 +428,6 @@
  "workforce-access-lifecycle-desk": "A",
  "zero-ticket-tenant-onboarding": "A",
  "zero-trust-access-explainer": "A",
- "prior-auth-change-gate": "B"
+ "prior-auth-change-gate": "B",
+ "erp-sync-runner": "B"
 }

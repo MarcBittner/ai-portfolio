@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://erp-sync-runner-demo.tanglement.dev
+Live: https://erp-sync-runner.demo.tanglement.ai
 
 ![buyer check and the records that need a person](docs/screenshot.png)
 
