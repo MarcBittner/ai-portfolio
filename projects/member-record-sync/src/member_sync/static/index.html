@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Member record sync</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17212b}
+main{max-width:1180px;margin:0 auto;padding:18px}
+h1{font-size:23px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:0 0 10px}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:14px;margin-top:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #edf0f2;vertical-align:top}
+th{font-size:12px;color:#5b6b79;text-transform:uppercase}
+button{font:inherit;padding:7px 13px;border:1px solid #14557b;border-radius:6px;background:#14557b;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#14557b}
+input,select{font:inherit;padding:6px;border:1px solid #b9c4cd;border-radius:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:10px}.stats b{display:block;font-size:22px}
+.Succeeded{color:#19703a;font-weight:600}.Failed{color:#b3261e;font-weight:600}.Skipped{color:#8a6d00}.Reused{color:#14557b}
+#message{color:#b3261e;min-height:1.4em}
+code{font-size:13px}
+</style>
+</head>
+<body><main>
+<h1>One trusted member record after taking on a second bank</h1>
+<p>The credit union's system and the acquired bank's system both hold people, sometimes the same person. An Azure Data Factory
+pipeline brings over only what changed, holds back bad rows and alerts their owner, then merges the rest. All data is invented.</p>
+<div class="bar">
+  <button id="run">Run pipeline</button>
+  <label>Bank feed <select id="bank"><option value="healthy">healthy</option><option value="flaky">times out twice</option><option value="down">down</option></select></label>
+  <button id="next" class="quiet">Load next day's changes</button>
+  <button id="reset" class="quiet">Reset sample data</button>
+</div>
+<div id="message" role="alert"></div>
+<div class="stats">
+  <div><b id="pending"></b>changes waiting</div>
+  <div><b id="sources"></b>source records loaded</div>
+  <div><b id="members"></b>trusted member records</div>
+  <div><b id="matched"></b>held by both systems</div>
+  <div><b id="held"></b>rows in quarantine</div>
+</div>
+<section><h2>Pipeline run <code>pl_member_sync</code> <span id="runstatus"></span></h2>
+<table><thead><tr><th>Activity</th><th>Status</th><th>Attempts</th><th>Rows</th><th>What happened</th></tr></thead><tbody id="activities"></tbody></table>
+<p><a href="/api/pipeline">Pipeline definition (JSON)</a></p></section>
+<section><h2>Data quality alerts</h2>
+<table><thead><tr><th>Record</th><th>Problem</th><th>Alerted</th><th>Corrected value</th><th></th></tr></thead><tbody id="quarantine"></tbody></table></section>
+<section><h2>Trusted member records</h2>
+<table><thead><tr><th>Name</th><th>Born</th><th>Email</th><th>Phone</th><th>Balance</th><th>Built from</th></tr></thead><tbody id="golden"></tbody></table>
+<p><button id="all" class="quiet">Show all members</button></p></section>
+<section><h2>Column profile of loaded records</h2>
+<table><thead><tr><th>Column</th><th>Filled</th><th>Distinct values</th></tr></thead><tbody id="profile"></tbody></table></section>
+<section><h2>Query tuning</h2>
+<p>A member's latest transactions, timed without and then with an index.</p>
+<button id="tune">Tune the lookup</button>
+<div id="tuning"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tr = cells => "<tr>" + cells.map(c => "<td>" + c + "</td>").join("") + "</tr>";
+const money = n => "$" + Number(n).toLocaleString("en-US", {maximumFractionDigits: 0});
+let current, showAll = false;
+
+function draw(s) {
+  current = s;
+  $("pending").textContent = s.pending;
+  $("sources").textContent = s.source_records;
+  $("members").textContent = s.golden.length;
+  $("matched").textContent = s.golden.filter(g => g.records > 1).length;
+  $("held").textContent = s.quarantine.length;
+  $("runstatus").innerHTML = s.run ? `<span class="${s.run.status}">${s.run.status}</span>` : "not run yet";
+  $("activities").innerHTML = s.run ? s.run.activities.map(a =>
+    tr([esc(a.name), `<span class="${a.status}">${a.status}</span>`, a.attempts, a.rows, esc(a.note)])).join("") : "";
+  $("quarantine").innerHTML = s.quarantine.map(q => tr([esc(q.source_id), esc(q.rule), esc(q.owner),
+    `<input aria-label="Corrected value for ${esc(q.source_id)}" id="v${q.id}" value="${esc(q.value)}">`,
+    `<button class="quiet" data-id="${q.id}">Release</button>`])).join("") || tr(["No rows held."]);
+  const golden = showAll ? s.golden : s.golden.slice(0, 8);
+  $("golden").innerHTML = golden.map(g => tr([esc(g.full_name), g.birth_date, esc(g.email), esc(g.phone), money(g.balance), esc(g.sources)])).join("")
+    || tr(["Press Run pipeline to load records."]);
+  $("profile").innerHTML = s.profile.map(p => tr([p.column, p.filled_pct + "%", p.distinct])).join("");
+}
+
+async function call(path, body) {
+  $("message").textContent = "";
+  const res = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const json = await res.json();
+  if (!res.ok) { $("message").textContent = typeof json.detail === "string" ? json.detail : "Request failed."; return; }
+  return json;
+}
+const act = async (path, body) => { const s = await call(path, body); if (s) draw(s); };
+$("run").onclick = () => act("/api/run", {bank: $("bank").value});
+$("next").onclick = () => act("/api/next-day", {});
+$("reset").onclick = () => { $("tuning").innerHTML = ""; $("bank").value = "healthy"; act("/api/reset", {}); };
+$("all").onclick = () => { showAll = !showAll; $("all").textContent = showAll ? "Show fewer" : "Show all members"; draw(current); };
+$("quarantine").onclick = e => { const id = e.target.dataset.id; if (id) act(`/api/quarantine/${id}/release`, {value: $("v" + id).value}); };
+$("tune").onclick = async () => {
+  const t = await call("/api/tuning", {});
+  if (t) $("tuning").innerHTML = `<p><code>${esc(t.before.sql)}</code> over ${t.rows.toLocaleString()} rows</p><table>`
+    + "<thead><tr><th></th><th>Query plan</th><th>Average time</th></tr></thead><tbody>"
+    + tr(["Without index", esc(t.before.plan), t.before.ms + " ms"]) + tr(["With index", esc(t.after.plan), t.after.ms + " ms"]) + "</tbody></table>";
+};
+act("/api/state");
+</script>
+</body>
+</html>

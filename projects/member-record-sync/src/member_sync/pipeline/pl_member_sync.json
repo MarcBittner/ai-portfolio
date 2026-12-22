@@ -1,0 +1,117 @@
+{
+  "name": "pl_member_sync",
+  "properties": {
+    "activities": [
+      {
+        "name": "CopyCoreChanges",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "retry": 2,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SqlServerSource",
+            "system": "core"
+          },
+          "sink": {
+            "table": "stg_change"
+          }
+        }
+      },
+      {
+        "name": "CopyBankChanges",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "retry": 2,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {
+          "source": {
+            "type": "SqlServerSource",
+            "system": "bank"
+          },
+          "sink": {
+            "table": "stg_change"
+          }
+        }
+      },
+      {
+        "name": "ValidateAndQuarantine",
+        "type": "Script",
+        "dependsOn": [
+          {
+            "activity": "CopyCoreChanges",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "CopyBankChanges",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {}
+      },
+      {
+        "name": "ApplyChanges",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "ValidateAndQuarantine",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 1,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {}
+      },
+      {
+        "name": "BuildGoldenRecords",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "ApplyChanges",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 1,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {}
+      },
+      {
+        "name": "AdvanceWatermark",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "BuildGoldenRecords",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "retry": 0,
+          "retryIntervalInSeconds": 30
+        },
+        "typeProperties": {}
+      }
+    ]
+  }
+}
