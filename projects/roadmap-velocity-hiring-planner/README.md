@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://roadmap-velocity-hiring-planner-demo.tanglement.dev
+Live: https://roadmap-velocity-hiring-planner.demo.tanglement.ai
 
 ![roadmap forecast screen](docs/screenshot.png)
 

@@ -12,8 +12,8 @@ COPY --from=web /app/src/Planner/wwwroot src/Planner/wwwroot
 RUN dotnet publish src/Planner -c Release -o /out
 
 FROM mcr.microsoft.com/dotnet/aspnet:8.0
-RUN apt-get update && apt-get install -y --no-install-recommends mariadb-server && rm -rf /var/lib/apt/lists/* \
-  && mkdir -p /tmp/db && chown app /tmp/db
+RUN apt-get update && apt-get install -y --no-install-recommends mariadb-server && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 COPY --from=api /out ./
 COPY start.sh ./
