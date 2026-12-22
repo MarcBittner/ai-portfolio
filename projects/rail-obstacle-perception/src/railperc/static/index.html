@@ -12,12 +12,13 @@
   h1{font-size:19px;margin:0} h2{font-size:15px;margin:0 0 8px}
   p{margin:4px 0;color:var(--dim)}
   main{display:grid;grid-template-columns:minmax(0,660px) minmax(0,1fr);gap:14px;padding:14px 20px;max-width:1360px}
-  @media(max-width:1000px){main{grid-template-columns:1fr}}
+  @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
   section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
   .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
   label{display:flex;flex-direction:column;gap:2px;color:var(--dim);font-size:12px}
   label.row{flex-direction:row;align-items:center;gap:5px;padding-bottom:6px}
   select,input,button{background:#0f1419;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit}
+  select,input{max-width:100%}
   button{cursor:pointer;border-color:var(--blue)}
   canvas{width:100%;display:block;border-radius:6px;background:#000}
   #decision{margin:10px 0;padding:10px 12px;border-radius:6px;border:1px solid var(--line);font-size:15px}
@@ -25,6 +26,7 @@
   .PROCEED{border-color:var(--ok)!important} .PROCEED b{color:var(--ok)}
   .BRAKE{border-color:var(--warn)!important} .BRAKE b{color:var(--warn)}
   .EMERGENCY{border-color:var(--bad)!important} .EMERGENCY b{color:var(--bad)}
+  .scroll{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:13px}
   td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
   th{color:var(--dim);font-weight:500}
@@ -52,7 +54,7 @@
       </div>
       <canvas id="view" width="640" height="384" aria-label="camera frame with detections"></canvas>
       <div id="decision">Loading</div>
-      <table><thead><tr><th>Detected</th><th>Distance</th><th>Seen by</th><th>Confidence</th><th>In corridor</th></tr></thead><tbody id="dets"></tbody></table>
+      <div class="scroll"><table><thead><tr><th>Detected</th><th>Distance</th><th>Seen by</th><th>Confidence</th><th>In corridor</th></tr></thead><tbody id="dets"></tbody></table></div>
       <p id="meta"></p>
     </section>
     <section>
@@ -67,13 +69,13 @@
     <section>
       <h2>Release gate: may v2 replace v1?</h2>
       <p id="traininfo"></p>
-      <table><thead><tr><th>Condition</th><th>v1 recall</th><th>v2 recall</th><th>v2 false brakes / 100</th><th>Gate</th></tr></thead><tbody id="card"></tbody></table>
+      <div class="scroll"><table><thead><tr><th>Condition</th><th>v1 recall</th><th>v2 recall</th><th>v2 false brakes / 100</th><th>Gate</th></tr></thead><tbody id="card"></tbody></table></div>
       <p id="gate"></p>
     </section>
     <section>
       <h2>Data mining: what should be labelled next?</h2>
       <p>Unlabeled frames ranked by where v1 and the lidar disagree or v1 is unsure. Click a row to view it.</p>
-      <table><thead><tr><th><span class="dim">Label</span></th><th>Frame</th><th>Condition</th><th>Why picked</th></tr></thead><tbody id="queue"></tbody></table>
+      <div class="scroll"><table><thead><tr><th><span class="dim">Label</span></th><th>Frame</th><th>Condition</th><th>Why picked</th></tr></thead><tbody id="queue"></tbody></table></div>
       <p><button id="version">Build dataset version</button> <span id="manifest"></span></p>
     </section>
   </div>
