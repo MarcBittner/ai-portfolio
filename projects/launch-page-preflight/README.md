@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://launch-page-preflight-demo.tanglement.dev
-
 ![launch page preflight screen](docs/screenshot.png)
 
 A web team has to publish a product launch page today. It looks fine, but one sign-up field never reaches Salesforce, the form is not tracked, and the button is hard to read. This demo finds those faults before the page goes live, proposes each fix for a person to approve, and blocks publishing until a test sign-up arrives complete. The pages, product and people are invented.
