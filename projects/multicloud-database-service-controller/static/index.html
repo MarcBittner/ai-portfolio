@@ -24,7 +24,7 @@ pre{margin:0;background:#0f1b27;color:#d7e3ee;padding:10px;border-radius:6px;ove
 #err{color:var(--bad);margin-top:8px}#err li{margin-left:-20px}
 .tabs button.on{background:#0f2438;color:#fff}
 .stack{display:flex;flex-direction:column;gap:14px;min-width:0}
-@media(max-width:820px){main{grid-template-columns:1fr}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -52,7 +52,7 @@ pre{margin:0;background:#0f1b27;color:#d7e3ee;padding:10px;border-radius:6px;ove
 <div class="stack">
 <section>
 <h2>Database services</h2>
-<table><thead><tr><th>Name</th><th>Cloud and region</th><th>Size</th><th>Nodes</th><th>State</th></tr></thead><tbody id="list"></tbody></table>
+<div style="overflow-x:auto;max-width:100%"><table><thead><tr><th>Name</th><th>Cloud and region</th><th>Size</th><th>Nodes</th><th>State</th></tr></thead><tbody id="list"></tbody></table></div>
 </section>
 <section>
 <h2 id="title">Service</h2>
