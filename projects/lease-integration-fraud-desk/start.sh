@@ -1,6 +1,7 @@
 #!/bin/sh
 set -e
 export PGDATA=/tmp/pgdata
+rm -rf "$PGDATA"
 mkdir -p "$PGDATA"
 initdb -D "$PGDATA" -A trust --no-sync >/dev/null
 pg_ctl -D "$PGDATA" -w -l /tmp/pg.log \
