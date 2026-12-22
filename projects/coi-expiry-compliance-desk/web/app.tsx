@@ -65,9 +65,9 @@ function Desk() {
     </section>
     <section>
       <h3 style={{ marginTop: 0 }}>Vendors{status ? ` that are ${status}` : ""} ({page?.total ?? "…"})</h3>
-      <table><thead><tr><th>Vendor</th><th>Trade</th><th>Status</th><th></th></tr></thead><tbody>
+      <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><thead><tr><th>Vendor</th><th>Trade</th><th>Status</th><th></th></tr></thead><tbody>
         {page?.items.map((v) => <tr key={v.id}><td>{v.name}</td><td>{v.trade}</td><td><Pill s={v.status} /></td><td><button className="act" onClick={() => { setOpen(v); setNote(""); }}>Open {v.name.split(" ")[0]}</button></td></tr>)}
-      </tbody></table>
+      </tbody></table></div>
       <div className="row">
         <button className="act" disabled={after === 0} onClick={() => setAfter(Math.max(0, after - 10))}>Previous</button>
         <button className="act" disabled={!page || after + 10 >= page.total} onClick={() => setAfter(after + 10)}>Next</button>
@@ -76,10 +76,10 @@ function Desk() {
     </section>
     {open && <section>
       <h3 style={{ marginTop: 0 }}>{open.name}: why it is {open.status}</h3>
-      <table><tbody>{open.findings.map((f) => <tr key={f.coverage}><td>{f.coverage}</td><td><Pill s={f.status} /></td><td>{f.detail}</td>
-        <td>{f.status !== "compliant" && <button className="act" onClick={() => req(open, f.coverage)}>Request {f.coverage} renewal</button>}</td></tr>)}</tbody></table>
+      <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><tbody>{open.findings.map((f) => <tr key={f.coverage}><td>{f.coverage}</td><td><Pill s={f.status} /></td><td>{f.detail}</td>
+        <td>{f.status !== "compliant" && <button className="act" onClick={() => req(open, f.coverage)}>Request {f.coverage} renewal</button>}</td></tr>)}</tbody></table></div>
       <p className="muted">Certificate history on file ({open.certificates.length}, newest first, first 6 shown)</p>
-      <table><tbody>{open.certificates.slice(0, 6).map((c) => <tr key={c.id}><td>{c.coverage}</td><td>{money(c.limit)}</td><td>{c.insurer}</td><td>expires {c.expiresOn} ({c.daysToExpiry} d)</td></tr>)}</tbody></table>
+      <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><tbody>{open.certificates.slice(0, 6).map((c) => <tr key={c.id}><td>{c.coverage}</td><td>{money(c.limit)}</td><td>{c.insurer}</td><td>expires {c.expiresOn} ({c.daysToExpiry} d)</td></tr>)}</tbody></table></div>
       {note && <p role="status"><b>{note}</b></p>}
     </section>}
     {err && <p style={{ color: "#8a1c1c" }}>{err}</p>}
@@ -99,9 +99,9 @@ function Speed() {
     <h3 style={{ marginTop: 0 }}>Performance: the same GraphQL query, three ways to load certificates</h3>
     <p>The query asks for 20 vendors, each with its status and its certificate history. Resolving each vendor on its own scans the whole collection once per vendor (the N+1 problem). A per-request batch loader asks MongoDB-style <code>$in</code> once. An index on <code>vendorId</code> reads only the vendor's own documents. The numbers below are measured on this server when you press the button (best of three).</p>
     <div className="row"><button className="act" disabled={busy} onClick={run}>{busy ? "Measuring…" : "Run the benchmark"}</button>{n > 0 && <span className="muted">{n.toLocaleString("en-US")} certificates in the collection</span>}</div>
-    {rows && <table><thead><tr><th>Case</th><th>Strategy</th><th>Time</th><th>Queries</th><th>Documents scanned</th><th>vs naive</th></tr></thead><tbody>
+    {rows && <div style={{ overflowX: "auto", maxWidth: "100%" }}><table><thead><tr><th>Case</th><th>Strategy</th><th>Time</th><th>Queries</th><th>Documents scanned</th><th>vs naive</th></tr></thead><tbody>
       {rows.map((r) => <tr key={r.strategy}><td>{r.label}</td><td>{r.strategy}</td><td>{r.ms} ms</td><td>{r.queries}</td><td>{r.docsScanned.toLocaleString("en-US")}</td><td>{base && r.strategy !== "aggregation" ? `${(base / Math.max(r.ms, 0.01)).toFixed(1)}×` : ""}</td></tr>)}
-    </tbody></table>}
+    </tbody></table></div>}
   </section>);
 }
 
