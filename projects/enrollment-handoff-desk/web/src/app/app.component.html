@@ -1,0 +1,103 @@
+<main>
+  <header>
+    <h1>Enrollment handoff desk</h1>
+    <button class="quiet" (click)="reset()" [disabled]="busy()">Reset sample data</button>
+  </header>
+
+  @if (board(); as b) {
+    <section class="alarm" [class.clear]="b.blocked === 0">
+      <strong>{{ b.blocked }}</strong>
+      <span>{{ b.blocked === 0 ? 'Every admitted student has class access.' : 'admitted students cannot enter class yet.' }}
+        {{ b.term }} starts in {{ b.daysToStart }} days. {{ b.ready }} of {{ b.admitted }} are ready.</span>
+    </section>
+
+    <p class="message" role="status">{{ message() }}</p>
+
+    <h2>1. Why they are stuck</h2>
+    <div class="causes">
+      @for (c of b.causes; track c.code) {
+        <article [class.clear]="c.blocked === 0">
+          <h3>{{ c.title }}</h3>
+          <p class="count">{{ c.blocked === 0 ? 'Recovered' : c.blocked + ' blocked at ' + c.step }}</p>
+          <p>{{ c.why }}</p>
+          <code>{{ c.error }}</code>
+          <div class="actions">
+            @if (c.fix) {
+              <button class="quiet" (click)="fix(c)" [disabled]="busy() || c.fixApplied || c.blocked === 0">
+                {{ c.fixApplied ? 'Fix applied' : c.fix }}</button>
+            }
+            <button (click)="replayCause(c)" [disabled]="busy() || c.blocked === 0">Replay {{ c.blocked }} {{ c.blocked === 1 ? 'student' : 'students' }}</button>
+          </div>
+        </article>
+      }
+    </div>
+
+    <h2>2. Trace one student</h2>
+    <label class="check"><input type="checkbox" [checked]="showAll()" (change)="showAll.set(!showAll())"> Show all admitted students</label>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Student</th><th>Program</th><th>Steps done</th><th>Blocker</th><th>Tries</th></tr></thead>
+        <tbody>
+          @for (s of students(); track s.id) {
+            <tr [class.on]="selected()?.id === s.id">
+              <td><button class="link" (click)="open(s)">{{ s.name }}</button></td>
+              <td>{{ s.program }}</td>
+              <td>{{ s.done }} of {{ b.steps.length }}</td>
+              <td>{{ s.cause ? causeTitle(s.cause) : 'None' }}</td>
+              <td>{{ s.attempts || '' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">No student is blocked.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selected(); as s) {
+      <section class="trace">
+        <h3>{{ s.name }} ({{ s.id }})</h3>
+        <ol class="steps">
+          @for (step of b.steps; track step; let i = $index) {
+            <li [class.done]="i < s.done" [class.failed]="i === s.done && s.cause">{{ step }}</li>
+          }
+        </ol>
+        <pre>{{ log().join('\n') }}</pre>
+        <button (click)="replayStudent(s)" [disabled]="busy()">Replay this student</button>
+      </section>
+    }
+
+    <h2>3. Tell advisors, then stop it happening again</h2>
+    <button (click)="writeDraft()" [disabled]="busy()">Draft advisor update with AI</button>
+    @if (draft(); as d) {
+      <blockquote>{{ d.text }}</blockquote>
+      <p class="hint">{{ d.source === 'model' ? 'Written by a language model.' : 'Plain template.' }} {{ d.note }} Nothing is sent.</p>
+    }
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Pick</th><th>Option</th><th>Effort</th><th>Prevents</th><th>Risk</th></tr></thead>
+        <tbody>
+          @for (o of b.options; track o.code) {
+            <tr>
+              <td><input type="radio" name="option" [id]="o.code" [value]="o.code" [(ngModel)]="option"></td>
+              <td><label [for]="o.code">{{ o.title }}</label></td>
+              <td>{{ o.effort }}</td>
+              <td>{{ o.prevents }}</td>
+              <td>{{ o.risk }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <label for="reason">Reason for the choice</label>
+    <textarea id="reason" rows="2" maxlength="400" [(ngModel)]="reason" placeholder="For example: fixes the cause before the next term without a risky change now."></textarea>
+    <div class="actions">
+      <button (click)="record()" [disabled]="busy() || !reason.trim()">Record decision</button>
+      <button class="quiet" (click)="writeReview()">Show post-incident review</button>
+    </div>
+    @if (review()) { <pre class="review">{{ review() }}</pre> }
+    <p class="hint">All students, records and errors are invented.</p>
+  } @else {
+    <p>{{ message() || 'Loading…' }}</p>
+  }
+</main>
