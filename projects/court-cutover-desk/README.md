@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://court-cutover-desk-demo.tanglement.dev
+Live: https://court-cutover-desk.demo.tanglement.ai
 
 ![data conversion screen with the load blocked](docs/screenshot.png)
 
