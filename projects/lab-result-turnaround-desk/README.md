@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://lab-result-turnaround-desk-demo.tanglement.dev
+Live: https://lab-result-turnaround-desk.demo.tanglement.ai
 
 ![the open results queue with waiting times and where the time goes](docs/screenshot.png)
 
