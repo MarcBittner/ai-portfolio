@@ -71,6 +71,7 @@ if ! $D ps -a --format '{{.Names}}' | grep -qx tpi-sb-rest; then
 fi
 $D start tpi-sb-rest >/dev/null
 
+sudo install -m 644 "$(dirname "$(readlink -f "$0")")/nginx.conf" /etc/tpi-sb/nginx.conf
 $D rm -f tpi-sb-proxy >/dev/null 2>&1 || true
 $D run -d --name tpi-sb-proxy $COMMON --memory 32m --memory-swap 32m --cpus 0.5 -v /etc/tpi-sb/nginx.conf:/etc/nginx/conf.d/default.conf:ro nginx:alpine >/dev/null
 echo up
