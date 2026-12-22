@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-tenant Flink platform: recovery, watermarks, SLOs</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;color:#1a1d21}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px;border-top:1px solid #ddd;padding-top:16px}
+label{display:inline-block;margin:0 14px 8px 0}input,select{font:inherit;padding:2px 4px}input[type=number]{width:80px}
+button{font:inherit;padding:6px 16px;background:#1f5fd6;color:#fff;border:0;border-radius:5px;cursor:pointer}button:disabled{opacity:.5}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}td,th{border-bottom:1px solid #e3e3e3;padding:4px 8px;text-align:left;vertical-align:top}
+.PAGE,.bad{color:#b00020;font-weight:600}.ok{color:#0a6b2d;font-weight:600}
+pre{background:#f5f6f8;padding:10px;overflow:auto;font-size:13px}p.sub{color:#555;margin:0 0 8px}
+</style>
+</head>
+<body>
+<h1>Multi-tenant Flink platform for live-commerce events</h1>
+<p class="sub">Three product teams share one stream-processing platform. Each press below runs real Apache Flink jobs on this server: event-time windows, watermarks, checkpoints, a killed task and a restore. Events are synthetic.</p>
+
+<h2>1. Kill a job and check the answer</h2>
+<label>Team <select id="tenant"></select></label>
+<label>Watermark bound (s) <input id="bound" type="number" value="5" min="0" max="40"></label>
+<label>Checkpoint every (ms) <input id="ck" type="number" value="100" min="50" max="500"></label>
+<label>Fail after event <input id="crash" type="number" value="1500" min="500" max="2500"></label>
+<button id="run">Run failure drill</button>
+<div id="out"></div>
+
+<h2>2. Onboard a team</h2>
+<p class="sub">The platform checks the request before it renders Terraform for a managed Flink application on AWS with its alarms. Nothing is applied.</p>
+<label>Name <input id="name" value="search-features"></label>
+<label>Parallelism <input id="par" type="number" value="32"></label>
+<label>Checkpoint (s) <input id="cks" type="number" value="600"></label>
+<label>Recovery target (s) <input id="rto" type="number" value="120"></label>
+<label>Freshness target (s) <input id="fresh" type="number" value="30"></label>
+<label><input id="keyed" type="checkbox" checked> keeps state across events</label>
+<label>State TTL (h) <input id="ttl" type="number" value="0"></label>
+<button id="plan">Review request</button>
+<div id="planout"></div>
+<p class="sub"><a href="/metrics">Prometheus metrics</a></p>
+<script>
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; }
+function table(head, rows) {
+  const t = el('table'), h = el('tr');
+  head.forEach(c => h.append(el('th', c))); t.append(h);
+  rows.forEach(r => { const tr = el('tr'); r.forEach(c => tr.append(c instanceof Node ? c : el('td', c))); t.append(tr); });
+  return t;
+}
+async function post(url, body) {
+  let r;
+  do {
+    r = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (r.status === 202) await new Promise(done => setTimeout(done, 3000));
+  } while (r.status === 202);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error);
+  return j;
+}
+async function busy(button, out, work) {
+  button.disabled = true; out.replaceChildren(el('p', 'Running two Flink jobs. On this small free server a new combination can take a minute or two.'));
+  try { out.replaceChildren(...await work()); } catch (e) { out.replaceChildren(el('p', e.message, 'bad')); }
+  button.disabled = false;
+}
+fetch('/api/tenants').then(r => r.json()).then(ts => ts.forEach(t => {
+  const o = el('option', t.team + ': ' + t.use); o.value = t.id; $('tenant').append(o);
+}));
+$('run').onclick = () => busy($('run'), $('out'), async () => {
+  const r = await post('/api/drill', {tenant: $('tenant').value, boundSec: +$('bound').value, checkpointMs: +$('ck').value, crashAt: +$('crash').value});
+  return [
+    el('p', r.matchesCleanRun ? 'Same result as a run with no failure.' : 'Result DIFFERS from the run with no failure.', r.matchesCleanRun ? 'ok' : 'bad'),
+    table(['What happened', 'Value'], [
+      ['Checkpoints completed', r.checkpointsCompleted], ['Task failed at event', r.crashedAtOffset], ['Restored from checkpoint at event', r.restoredOffset],
+      ['Events replayed', r.replayedEvents], ['Back to the failed offset in', r.recoveryMs + ' ms'],
+      ['Windows in the serving table', r.windows], ['Sink writes (upserts absorb the repeats)', r.sinkWrites],
+      ['Events later than the watermark, sent to the side output', r.lateEvents]]),
+    table(['SLO', 'Measured', 'Target', 'Status', 'If it pages'], r.slo.map(s => [s.slo, s.measured, s.target, el('td', s.status, s.status), s.note])),
+    el('p', 'Latest rows served to product and ML (10 s windows):'),
+    table(['Live show', 'Window end (s)', 'Events', 'Total bid value', 'Top bid'], r.serving.map(w => [w.show, w.end / 1000, w.events, w.total, w.max]))];
+});
+$('plan').onclick = () => busy($('plan'), $('planout'), async () => {
+  const r = await post('/api/onboard', {name: $('name').value, parallelism: +$('par').value, checkpointSec: +$('cks').value, recoverySec: +$('rto').value,
+    freshnessSec: +$('fresh').value, keyedState: $('keyed').checked, stateTtlHours: +$('ttl').value});
+  const out = [el('p', 'Verdict: ' + r.verdict, r.verdict === 'approved' ? 'ok' : 'bad')];
+  r.findings.forEach(f => out.push(el('p', f)));
+  if (r.terraform) out.push(el('pre', r.terraform));
+  return out;
+});
+</script>
+</body>
+</html>
