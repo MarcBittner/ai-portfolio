@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://db2-mainframe-form-retirement-demo.tanglement.dev
-
 ![cutover readiness screen](docs/screenshot.png)
 
 An agency is moving its payment voucher system off a DB2 mainframe onto SQL Server and ASP.NET. Before anyone switches the old system off, someone has to show that the data arrived intact, the queries still work and the new screen writes what the old one wrote. This demo puts those three checks on one page. All the data is invented.
