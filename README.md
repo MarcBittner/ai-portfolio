@@ -6,7 +6,7 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Projects: 1260](https://img.shields.io/badge/projects-1260-blueviolet)](#live-demos)
+[![Projects: 1262](https://img.shields.io/badge/projects-1262-blueviolet)](#live-demos)
 
 Production-grade AI engineering projects. Each project is self-contained and
 source-available (proprietary). 906 demos run as **[live demos](#live-demos)**;
@@ -177,7 +177,7 @@ Every live demo is in the [table below](#live-demos).
 
 ## Live demos
 
-All 1149 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
+All 1150 demos run as live demos. Two run on Render (#2 tanglement-showcase, a
 Next.js marketing teaser, and cycleledger); a free Render instance sleeps when idle, so
 its first load can be slow. The rest are served at `https://<name>.demo.tanglement.ai`.
 Model-backed demos send their calls through one shared gateway: a cached answer first,
@@ -1335,6 +1335,7 @@ account is needed, except #20 (trueline), a Next.js + Convex + Clerk app you sig
 | 1139 | **release-remediation-agent** | A release headed for a restricted network comes back from scanning with findings. This agent drafts the remediation for each one, shows where every sentence came from, and waits for the right person to approve it. | FastAPI · UI · LLM | [open ↗](https://release-remediation-agent.demo.tanglement.ai) | [README](projects/release-remediation-agent/README.md) |
 | 1140 | **firm-engagement-board** | Practice management for an accounting firm. It answers three questions a firm owner asks every week: what is stuck waiting on a client, what will miss its date, and what work has not been billed. | FastAPI · UI · LLM | [open ↗](https://firm-engagement-board.demo.tanglement.ai) | [README](projects/firm-engagement-board/README.md) |
 | 1141 | **assistant-release-studio** | A product-design prototype for an AI platform: the screens a commerce team uses to configure, test, trust and ship a shopping assistant across web and chat. | Python · UI · LLM | [open ↗](https://assistant-release-studio-demo.tanglement.dev) | [README](projects/assistant-release-studio/README.md) |
+| 1142 | **income-document-multimodal-lab** | PyTorch transformers read pay statements from text, layout and pixels. The model with the best clean score fails on a photocopy, and the release gate blocks it. | FastAPI · UI | [open ↗](https://income-doc-lab-demo.tanglement.dev) | [README](projects/income-document-multimodal-lab/README.md) |
 
 > Verify a deployment's contract any time with the smoke suite:
 > `cd projects/<name> && ./run.sh smoke --url <live-url>` (see [CONV-5](docs/spec/spec.md)).
