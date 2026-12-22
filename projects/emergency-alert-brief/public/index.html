@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>911 alert brief</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #0f141b; color: #e8edf3; }
+  header, section, main { max-width: 1100px; margin: 0 auto; padding: 12px 16px; }
+  h1 { margin: 0; font-size: 22px; } h2 { font-size: 19px; margin: 0 0 4px; } h3 { font-size: 13px; text-transform: uppercase; color: #9fb0c3; margin: 14px 0 4px; }
+  main { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 14px; }
+  .panel, #card { background: #18202b; border: 1px solid #2a3646; border-radius: 8px; padding: 12px; min-width: 0; overflow-wrap: anywhere; }
+  .item { display: block; width: 100%; text-align: left; margin-bottom: 6px; background: #18202b; }
+  .item.on { border-color: #6fb2ff; background: #213049; }
+  button, input, select { font: inherit; color: inherit; background: #223044; border: 1px solid #3a4a60; border-radius: 6px; padding: 7px 10px; max-width: 100%; }
+  button { cursor: pointer; }
+  small { display: block; color: #9fb0c3; }
+  .p { font-weight: 700; border-radius: 4px; padding: 0 6px; color: #0f141b; } .p1 { background: #ff7b72; } .p2 { background: #ffc862; } .p3 { background: #9fb0c3; }
+  .warn { color: #ffc862; } .note { color: #ffc862; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } td, th { overflow-wrap: normal; border-top: 1px solid #2a3646; padding: 5px 8px 5px 0; text-align: left; vertical-align: top; }
+  form { display: flex; flex-wrap: wrap; gap: 8px; } #note { flex: 1 1 260px; }
+  @media (max-width: 720px) { main { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>911 alert brief: the right facts to the call-taker</h1>
+  <div>Crash reports, watches, panic buttons, building sensors and texts, joined into one sourced card per emergency. All data is invented.</div>
+  <b id="count"></b>
+</header>
+<section>
+  <form id="add">
+    <input id="note" maxlength="300" placeholder="Type a text to 911, e.g. 3 people hurt, smoke from the engine" aria-label="Text message">
+    <select id="near" aria-label="Sent from near"></select>
+    <button type="submit">Send text</button>
+  </form>
+</section>
+<main>
+  <nav id="queue" aria-label="Incident queue"></nav>
+  <article id="card">Loading…</article>
+</main>
+<section>
+  <div class="panel">
+    <h2>Does each step earn its place?</h2>
+    <p>The same 11 labelled alerts, replayed with one change at a time. These are text rules and merge rules only, no model. The set is small and invented, so it shows what each step changes, not how it would do on real calls.</p>
+    <div class="scroll" id="eval"></div>
+  </div>
+</section>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
