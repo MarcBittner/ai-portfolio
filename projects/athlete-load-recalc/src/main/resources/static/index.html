@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athlete load recalculation</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#161b22}
+main{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}
+h2{font-size:1.1rem;margin:0 0 .3em}
+section{background:#fff;border:1px solid #d8dde3;border-radius:8px;padding:14px;margin-top:14px}
+p{margin:.3em 0 .8em;color:#48525e}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,select{font:inherit;padding:6px 11px;border-radius:6px;border:1px solid #9aa4af;background:#fff;max-width:100%}
+button{cursor:pointer}
+button.p{background:#14532d;border-color:#14532d;color:#fff}
+button:disabled{opacity:.5;cursor:wait}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #e5e8ec;white-space:nowrap}
+.spike{color:#b42318;font-weight:600}.under{color:#8a5a00}.ok{color:#14532d}
+.bar{height:10px;background:#e5e8ec;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#14532d}
+#say{min-height:1.5em;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Athlete load recalculation</h1>
+<p>A long-running athlete management system stores every training session as an XML form and works out readiness while the coach waits. This page measures that, then moves it to typed data and a background queue without switching the old screens off. All athletes and records are invented.</p>
+<div class="row"><label>Squad <select id="squad"><option>First team</option><option>Academy</option><option>Sprint group</option><option>Selection course</option></select></label><button id="reset">Reset sample data</button></div>
+<div id="say" role="status"></div>
+
+<section>
+<h2>1. Squad readiness board</h2>
+<p>Ratio of the last 7 days of training load to the last 28. Both buttons read the same records.</p>
+<div class="row"><button id="old">Open board, old path</button><button id="new" class="p">Open board, new path</button></div>
+<div class="scroll"><table id="cost"><thead><tr><th>Path</th><th>Server time</th><th>Database queries</th><th>Rows read</th><th>XML forms parsed</th></tr></thead><tbody><tr id="c-old"><td>Old</td><td colspan="4">not run yet</td></tr><tr id="c-new"><td>New</td><td colspan="4">not run yet</td></tr></tbody></table></div>
+<div class="scroll"><table id="board"></table></div>
+</section>
+
+<section>
+<h2>2. Move session values out of XML</h2>
+<p>Batches copy duration times effort into a typed column. Rows not yet moved are still read from XML.</p>
+<div class="row"><button id="batch" class="p">Move next 5,000 records</button><button id="oldedit">Correct a session on the old screen</button><button id="parity">Check both paths agree</button></div>
+<div class="bar"><i id="bar" style="width:0"></i></div>
+<div id="mig"></div>
+<div class="scroll"><table id="bad"></table></div>
+</section>
+
+<section>
+<h2>3. Match day: recalculate without making users wait</h2>
+<p>Adds a 95 minute match for every athlete in the squad, then recalculates each one.</p>
+<div class="row"><button id="inline">Import, calculate in the request</button><button id="queued" class="p">Import, queue the calculation</button></div>
+<div class="row"><label>Inject a failure <select id="fault"><option value="NONE">none</option><option value="FIRST_ATTEMPT">every job fails once</option><option value="ONE_ATHLETE">one athlete always fails</option></select></label><button id="requeue">Retry failed jobs</button></div>
+<div id="resp"></div>
+<div class="scroll"><table><thead><tr><th>Queued</th><th>Running</th><th>Done</th><th>Retried</th><th>Failed</th></tr></thead><tbody><tr id="q"></tr></tbody></table></div>
+<div id="err"></div>
+</section>
+
+<section>
+<h2>4. Baselines</h2>
+<p>Last 100 runs of each operation on this server, to compare before and after a change.</p>
+<div class="scroll"><table id="base"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ms = v => v < 10 ? v.toFixed(1) + ' ms' : Math.round(v).toLocaleString('en-US') + ' ms';
+const n = v => v.toLocaleString('en-US');
+const squad = () => encodeURIComponent($('squad').value);
+const say = t => $('say').textContent = t;
+function cells(tr, values) {
+  tr.replaceChildren(...values.map(v => { const td = document.createElement('td'); td.textContent = v; return td; }));
+}
+function table(el, head, rows) {
+  const tr = (tag, values) => { const r = document.createElement('tr'); for (const v of values) { const c = document.createElement(tag); c.textContent = v; r.append(c); } return r; };
+  el.replaceChildren(tr('th', head), ...rows.map(row => tr('td', row)));
+}
+async function api(url, post) {
+  const res = await fetch(url, {method: post ? 'POST' : 'GET'});
+  if (!res.ok) throw new Error('request failed with ' + res.status);
+  return res.json();
+}
+let shown = null, last = {};
+async function board(path) {
+  const b = await api(`/api/board?squad=${squad()}&path=${path}`);
+  shown = path;
+  cells($('c-' + path), [path === 'old' ? 'Old' : 'New', ms(b.cost.millis), n(b.cost.queries), n(b.cost.rowsRead), n(b.cost.xmlParsed)]);
+  draw(b);
+  last[path] = b;
+  if (last.old && last.new) {
+    const same = last.old.athletes.every((a, i) => Math.abs(a.ratio - last.new.athletes[i].ratio) < 1e-9);
+    say(same ? 'Both paths give the same ratio for every athlete.' : 'The two boards were read before and after a data change.');
+  }
+}
+function draw(b) {
+  table($('board'), ['Athlete', 'Last 7 days', 'Last 28 days', 'Ratio', 'Flag', 'Stored result'],
+    b.athletes.map(a => [a.name, Math.round(a.acute), Math.round(a.chronic), a.ratio.toFixed(2), a.flag,
+      a.storedRatio === null ? a.calculation : `${a.storedRatio.toFixed(2)} (${a.calculation})`]));
+  b.athletes.forEach((a, i) => $('board').rows[i + 1].cells[4].className = a.flag === 'load spike' ? 'spike' : a.flag === 'in range' ? 'ok' : 'under');
+}
+async function migration(s) {
+  s = s || await api('/api/migration');
+  $('bar').style.width = (100 * s.migrated / s.total) + '%';
+  $('mig').textContent = `${n(s.migrated)} of ${n(s.total)} records moved, ${n(s.remaining)} still read from XML, ${n(s.unreadable)} unreadable and set aside.`;
+  if (s.examples.length) table($('bad'), ['Record', 'Athlete', 'Date', 'Why it was set aside'], s.examples.map(e => [e.id, e.athlete_id, e.recorded_on, e.reason]));
+  else $('bad').replaceChildren();
+}
+let wasBusy = false;
+async function poll() {
+  const q = await api('/api/queue');
+  cells($('q'), [q.queued, q.running, q.done, q.retried, q.failed]);
+  $('err').textContent = q.lastError ? 'Last error: ' + q.lastError : '';
+  const busy = q.queued + q.running > 0;
+  if (wasBusy && !busy) {
+    say('Queue is empty: every queued calculation has finished.');
+    if (shown) await board(shown);
+    await baselines();
+  }
+  wasBusy = busy;
+}
+async function baselines() {
+  const b = await api('/api/baselines');
+  table($('base'), ['Operation', 'Runs', 'p50', 'p95'], b.map(x => [x.operation, x.runs, ms(x.p50), ms(x.p95)]));
+}
+async function matchDay(mode) {
+  const r = await api(`/api/match-day?squad=${squad()}&mode=${mode}`, true);
+  $('resp').textContent = `The import request for ${r.athletes} athletes answered in ${ms(r.millis)} (${r.mode === 'inline' ? 'calculated before answering' : 'calculation left to the workers'}).`;
+  wasBusy = r.mode !== 'inline';
+  last = {};
+  if (shown) await board(shown);
+}
+function on(id, work, event = 'click') {
+  $(id).addEventListener(event, async () => {
+    const buttons = [...document.querySelectorAll('button')];
+    buttons.forEach(b => b.disabled = true);
+    say('Working...');
+    try { say(''); await work(); await baselines(); }
+    catch (e) { say(e.message); }
+    finally { buttons.forEach(b => b.disabled = false); }
+  });
+}
+on('old', () => board('old'));
+on('new', () => board('new'));
+on('batch', async () => { await migration(await api('/api/migration/batch', true)); last = {}; });
+on('oldedit', async () => {
+  const r = await api('/api/migration/old-edit', true);
+  await migration();
+  last = {};
+  say(`Record ${r.record} was edited in XML only. It dropped back to "still read from XML", so the new path cannot serve the old value.`);
+  if (shown) await board(shown);
+});
+on('parity', async () => { const p = await api('/api/migration/parity', true); say(`Compared ${p.athletes} athletes on both paths: ${p.mismatches} differ.`); });
+on('inline', () => matchDay('inline'));
+on('queued', () => matchDay('queued'));
+on('fault', () => api(`/api/queue/fault?kind=${$('fault').value}&squad=${squad()}`, true), 'change');
+on('squad', async () => {
+  last = {};
+  for (const p of ['old', 'new']) cells($('c-' + p), [p === 'old' ? 'Old' : 'New', 'not run yet', '', '', '']);
+  $('board').replaceChildren(); shown = null;
+  await api(`/api/queue/fault?kind=${$('fault').value}&squad=${squad()}`, true);
+}, 'change');
+on('requeue', async () => { const r = await api('/api/queue/requeue', true); wasBusy = r.requeued > 0; say(`${r.requeued} failed job(s) queued again.`); });
+on('reset', async () => { await api('/api/reset', true); location.reload(); });
+migration(); baselines(); poll();
+setInterval(() => poll().catch(() => {}), 1000);
+</script>
+</body>
+</html>
