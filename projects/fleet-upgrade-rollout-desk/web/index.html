@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fleet upgrade rollout desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202c}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p.sub{margin:0 0 12px;color:#4a5768}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px;margin-bottom:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border:1px solid #b9c1cc;border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.tile{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:8px 12px}.tile b{display:block;font-size:22px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceff3;white-space:nowrap}
+tbody tr.pick{cursor:pointer}tbody tr.pick:hover,tr.on{background:#eef4ff}
+.s{padding:1px 8px;border-radius:10px;background:#e7eaef;font-size:12px}
+.s.live{background:#d8f3df}.s.rolled,.s.needs{background:#fde2e1}.s.waiting{background:#fff0c2}.s.approved{background:#dbe8ff}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow:auto;font-size:12px;margin:0 0 10px}
+pre .a{color:#86efac}pre .d{color:#fca5a5}
+ul{margin:0 0 10px;padding-left:18px;overflow-wrap:anywhere}
+#msg{min-height:20px;margin:8px 0 0;font-weight:600;overflow-wrap:anywhere}
+.note{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Fleet upgrade: httpkit 2 to 3 across <span id="total">…</span> services</h1>
+<p class="sub">Agents make the change in every service. Checks prove it compiles, the owning team approves it, and it goes out in steps that roll back on their own. All services and teams are invented.</p>
+<div class="card">
+  <div class="row">
+    <button class="primary" id="run">Run agents</button>
+    <select id="team"></select>
+    <button id="approve">Approve</button>
+    <button class="primary" id="rollout">Roll out approved</button>
+    <button id="repair">Repair rolled back</button>
+    <button id="reset">Reset fleet</button>
+  </div>
+  <div id="msg" role="status"></div>
+</div>
+<div class="tiles" id="tiles"></div>
+<div class="cols">
+  <div class="card">
+    <div class="row" style="margin-bottom:8px"><h2 style="margin:0">Services</h2><select id="filter"></select></div>
+    <div class="scroll"><table><thead><tr><th>Service</th><th>Tier</th><th>Status</th><th>Why</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <div class="card" id="detail"><h2>Change</h2><p>Press Run agents, then pick a service to see its diff, checks, token and rollout.</p></div>
+</div>
+<div class="card">
+  <h2>Try to misuse the agent's token</h2>
+  <p class="sub">The agent acts for a named person, on one repository, for five minutes.</p>
+  <div class="row">
+    <button data-misuse="other-repo">Push to another repository</button>
+    <button data-misuse="self-approve">Approve its own change</button>
+    <button data-misuse="early-deploy">Deploy before approval</button>
+    <button data-misuse="expired">Use an expired token</button>
+    <button data-misuse="forged">Edit the token</button>
+  </div>
+  <div id="refusal" role="status" style="margin-top:8px;font-weight:600;overflow-wrap:anywhere"></div>
+</div>
+<div class="card"><h2>Activity log</h2><div class="scroll"><table><thead><tr><th>Who</th><th>What</th></tr></thead><tbody id="log"></tbody></table></div></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let state, picked;
+const statuses = ["rolled back","needs a person","waiting for owner","approved","live","sent back","already on v3","not started"];
+
+async function call(path, method = "GET") {
+  const r = await fetch(path, { method });
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error);
+  return body;
+}
+function render() {
+  const c = state.counts;
+  $("#total").textContent = state.services.length;
+  $("#tiles").replaceChildren(...[["Live on v3","live"],["Waiting for owner","waiting for owner"],["Approved","approved"],["Rolled back","rolled back"],["Needs a person","needs a person"],["Not started","not started"]].map(([label, key]) => {
+    const t = el("div", undefined, "tile"); t.append(el("b", c[key] || 0), label); return t; }));
+  const team = $("#team").value || "all";
+  $("#team").replaceChildren(...["all", ...state.teams].map((t) => {
+    const n = t === "all" ? c["waiting for owner"] || 0 : state.waiting[t];
+    const o = el("option", (t === "all" ? "every team" : "team " + t) + " (" + n + " waiting)"); o.value = t; return o; }));
+  $("#team").value = team;
+  $("#approve").disabled = !c["waiting for owner"];
+  $("#rollout").disabled = !c["approved"];
+  $("#repair").disabled = !c["rolled back"];
+  $("#run").disabled = !c["not started"];
+  const f = $("#filter").value || "all";
+  $("#filter").replaceChildren(...["all", ...statuses].map((s) => { const o = el("option", s === "all" ? "all statuses" : s + " (" + (c[s] || 0) + ")"); o.value = s; return o; }));
+  $("#filter").value = f;
+  const list = state.services.filter((s) => f === "all" || s.status === f)
+    .sort((a, b) => statuses.indexOf(a.status) - statuses.indexOf(b.status));
+  $("#rows").replaceChildren(...list.map((s, i) => {
+    const tr = el("tr", undefined, "pick" + (s.name === picked ? " on" : ""));
+    const badge = el("td"); badge.append(el("span", s.status, "s " + s.status.split(" ")[0]));
+    tr.append(el("td", s.name), el("td", s.tier), badge, el("td", s.note));
+    tr.onclick = () => open(s.name);
+    return tr; }));
+  $("#log").replaceChildren(...state.log.map((e) => { const tr = el("tr"); tr.append(el("td", e.who), el("td", e.what)); return tr; }));
+}
+function button(label, action, cls) {
+  const b = el("button", label, cls);
+  b.onclick = async () => {
+    b.disabled = true; b.textContent = "Working…";
+    try { show(await call(`/api/services/${picked}/${action}`, "POST")); } catch (e) { $("#msg").textContent = e.message; }
+    state = await call("/api/state"); render();
+  };
+  return b;
+}
+function show(d) {
+  const s = d.service, box = $("#detail");
+  box.replaceChildren(el("h2", s.name + " · team " + s.team));
+  box.append(el("p", s.status + (s.note ? ": " + s.note : ""), "note"));
+  const acts = el("div", undefined, "row"); acts.style.marginBottom = "10px";
+  if (s.status === "waiting for owner") acts.append(button("Approve this change", "approve", "primary"), button("Send back", "send-back"));
+  if (s.status === "rolled back") acts.append(button("Let the agent repair it", "repair", "primary"));
+  if (s.status === "needs a person") acts.append(button("Ask a model for a fix", "model", "primary"));
+  box.append(acts);
+  const pre = el("pre");
+  for (const line of d.diff) pre.append(el("div", line, line.startsWith("+") ? "a" : line.startsWith("-") ? "d" : ""));
+  box.append(pre);
+  const list = (title, items) => { if (!items.length) return; const ul = el("ul"); items.forEach((t) => ul.append(el("li", t))); box.append(el("h2", title), ul); };
+  list("Checks", (d.checks || []).map((c) => (c.ok ? "pass · " : "fail · ") + c.name + (c.ok ? "" : ": " + c.detail)));
+  list("For the reviewer", d.flags || []);
+  if (d.rollout) list("Rollout (error limit " + d.slo * 100 + "%)", d.rollout.map((r) => `${r.percent}% of traffic: ${r.errors} of ${r.requests} failed (${(r.rate * 100).toFixed(2)}%), ${r.passed ? "passed" : "rolled back"}`));
+  if (d.token) { const t = el("pre", JSON.stringify(d.token, null, 1)); box.append(el("h2", "Last token the agent used here"), t); }
+}
+async function open(name) { picked = name; show(await call("/api/services/" + name)); render(); }
+async function campaign(path) {
+  $("#msg").textContent = "Working…";
+  try { state = await call(path, "POST"); $("#msg").textContent = state.message; }
+  catch (e) { $("#msg").textContent = e.message; return; }
+  render();
+  if (picked) show(await call("/api/services/" + picked));
+}
+$("#run").onclick = () => campaign("/api/run");
+$("#rollout").onclick = () => campaign("/api/rollout");
+$("#repair").onclick = () => campaign("/api/repair-all");
+$("#approve").onclick = () => campaign("/api/approve/" + $("#team").value);
+$("#reset").onclick = async () => { picked = undefined; $("#detail").replaceChildren(el("h2", "Change"), el("p", "Press Run agents, then pick a service.")); $("#refusal").textContent = ""; await campaign("/api/reset"); };
+$("#filter").onchange = render;
+document.querySelectorAll("[data-misuse]").forEach((b) => b.onclick = async () => {
+  state = await call("/api/misuse/" + b.dataset.misuse, "POST"); $("#refusal").textContent = state.message; render(); });
+call("/api/state").then((s) => { state = s; render(); });
+</script>
+</body>
+</html>
