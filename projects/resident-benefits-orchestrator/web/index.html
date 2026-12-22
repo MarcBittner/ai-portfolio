@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resident benefits move-in orchestrator</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#18212f}
+main{max-width:980px;margin:0 auto;padding:20px}
+section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:16px;margin:14px 0}
+h1{margin:0 0 6px;font-size:24px}h2{margin:0 0 10px;font-size:17px}
+label{display:inline-block;margin:0 14px 8px 0}select,input[type=number]{font:inherit;padding:3px}
+input[type=number]{width:80px}
+button{font:inherit;padding:7px 14px;border:0;border-radius:6px;background:#1f5fbf;color:#fff;cursor:pointer;margin-right:8px}
+button.alt{background:#4a5568}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e5e9f0;padding:5px 8px;text-align:left}
+.pass{color:#17733a;font-weight:600}.fail{color:#b42318;font-weight:600}
+.muted{color:#5b6678;font-size:13px}
+pre{white-space:pre-wrap;font-size:13px}
+.wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Resident benefits move-in orchestrator</h1>
+<p>A resident moves in. Internet, renters insurance, air filter delivery and pest control all have to be switched on by four outside providers, and the resident is billed only for what works. Pick a design, break a provider, and see whether it holds.</p>
+<p class="muted">Providers and time are simulated (virtual clock, seeded faults: 2% errors, 2% lost replies, one event in twenty redelivered). The TypeScript domain and orchestration code is real and runs on every click.</p>
+
+<section>
+<h2>1. Choose a design and a failure</h2>
+<label>Design <select id="design"><option value="sync-chain">Sync chain: call providers inside the request</option><option value="outbox">Outbox: accept, then workers activate</option></select></label>
+<label>Provider outage (45 s) <select id="outage"><option value="internet">internet</option><option value="renters-insurance">renters insurance</option><option value="air-filters">air filters</option><option value="pest-control">pest control</option><option value="none">none</option></select></label><br>
+<label>Move-ins <input id="moveIns" type="number" value="1000" min="1" max="5000"></label>
+<label>Workers <input id="workers" type="number" value="64" min="1" max="512"></label><br>
+<button id="run">Run move-ins</button><button id="curve" class="alt">Measure scaling</button>
+</section>
+
+<section id="results" hidden>
+<h2>2. Requirements checked on this run</h2>
+<p id="summary"></p>
+<div class="wrap"><table><thead><tr><th>Requirement</th><th>Type</th><th>Observed</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table></div>
+</section>
+
+<section id="scaleBox" hidden>
+<h2>3. Scaling: same load, more workers</h2>
+<div class="wrap"><table><thead><tr><th>Workers</th><th>Reply p95</th><th>Ready p95</th><th>Move-ins ready per second</th></tr></thead><tbody id="scale"></tbody></table></div>
+</section>
+
+<section id="traceBox" hidden>
+<h2>4. Trace of the hardest move-in</h2>
+<p id="traceHead"></p>
+<div class="wrap"><table><thead><tr><th>Time</th><th>Service</th><th>Attempt</th><th>Provider reply</th></tr></thead><tbody id="trace"></tbody></table></div>
+</section>
+
+<section>
+<h2>Why it is built this way</h2>
+<p><a href="/decisions">Architecture decisions and diagram</a></p>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const scenario = () => ({ design: $("design").value, outage: $("outage").value, moveIns: $("moveIns").value, workers: $("workers").value });
+const secs = (ms) => (ms / 1000).toFixed(1) + " s";
+function rows(body, data) {
+  body.replaceChildren(...data.map((cells) => {
+    const tr = document.createElement("tr");
+    for (const cell of cells) {
+      const td = document.createElement("td");
+      const [text, cls] = Array.isArray(cell) ? cell : [cell, ""];
+      td.textContent = text;
+      td.className = cls;
+      tr.append(td);
+    }
+    return tr;
+  }));
+}
+async function post(path, button) {
+  button.disabled = true;
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(scenario()) });
+    if (!r.ok) throw new Error(r.status);
+    return await r.json();
+  } finally {
+    button.disabled = false;
+  }
+}
+$("run").onclick = async () => {
+  const d = await post("/api/run", $("run"));
+  const t = d.totals;
+  const failing = d.checks.filter((c) => !c.pass).length;
+  $("results").hidden = $("traceBox").hidden = false;
+  $("summary").textContent = d.scenario.design + ": " + (failing ? failing + " requirement(s) failed. " : "all requirements met. ") +
+    t.ready + " of " + t.moveIns + " move-ins ready, " + t.needsPerson + " with a person, " + t.stranded + " half-done, " +
+    t.providerCalls + " provider calls, $" + (t.monthlyBilledCents / 100).toLocaleString() + " billed per month. Engine time " + t.engineMs + " ms.";
+  rows($("checks"), d.checks.map((c) => [c.name, c.kind, c.observed, c.pass ? ["pass", "pass"] : ["FAIL", "fail"]]));
+  $("traceHead").textContent = d.trace.moveIn + " (" + d.trace.unit + "), ended " + d.trace.status + ": " +
+    Object.entries(d.trace.services).map(([k, v]) => k + " " + v).join(", ");
+  rows($("trace"), d.trace.spans.map((s) => [secs(s.atMs), s.service, s.attempt, [s.outcome, s.outcome === "ok" ? "pass" : "fail"]]));
+};
+$("curve").onclick = async () => {
+  const d = await post("/api/scaling", $("curve"));
+  $("scaleBox").hidden = false;
+  rows($("scale"), d.map((r) => [r.workers, r.acceptP95Ms + " ms", secs(r.readyP95Ms), r.perSecond]));
+};
+</script>
+</body>
+</html>
