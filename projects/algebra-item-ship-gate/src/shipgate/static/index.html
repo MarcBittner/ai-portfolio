@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Algebra item ship gate</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:900px;margin:0 auto;padding:20px;color:#1c2330;background:#fafafa}
+h1{margin:0 0 4px}h2{font-size:18px;margin:0 0 8px}section{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:16px;margin:16px 0}
+button{font:inherit;padding:7px 14px;border:0;border-radius:6px;background:#2f5bea;color:#fff;cursor:pointer;margin:0 6px 6px 0}button:disabled{opacity:.5}
+input{font:inherit;width:80px;padding:4px}label{display:inline-block;margin:0 14px 8px 0;font-size:13px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border-bottom:1px solid #eee;padding:5px 8px;text-align:left}
+.SHIP,.ok{color:#137a36;font-weight:700}.HOLD,.bad,.alarm{color:#b3261e;font-weight:700}.watch{color:#9a6700;font-weight:700}
+.verdict{font-size:28px}.muted{color:#667085;font-size:13px}
+</style></head>
+<body>
+<h1>Algebra item ship gate</h1>
+<p>AI writes practice items for Pre-Algebra and College Algebra. Nothing reaches a learner until it passes benchmarks for <b>quality, reliability, latency and cost</b>. Then mobile signals pick the next item, and drift is watched after release.</p>
+
+<section><h2>1. Benchmark a candidate and decide what ships</h2>
+<div>
+<label>Quality, at least <input id="quality_min" type="number" step="0.01"></label>
+<label>Reliability, at least <input id="reliability_min" type="number" step="0.01"></label>
+<label>Latency p95 ms, at most <input id="latency_p95_ms_max" type="number" step="100"></label>
+<label>Cost per 1k items USD, at most <input id="cost_per_1k_usd_max" type="number" step="0.01"></label>
+</div>
+<div id="candidates"></div>
+<div id="result" class="muted">Pick a candidate. Start with v1, then v2.</div></section>
+
+<section><h2>2. Personalize the next item from mobile signals</h2>
+<div>
+<label>Skill estimate (-3 to 3) <input id="ability" type="number" step="0.5" value="0"></label>
+<label>Seconds to answer <input id="response_seconds" type="number" value="14"></label>
+<label>Answer changes <input id="answer_changes" type="number" value="1"></label>
+<label>Scroll-backs <input id="scroll_backs" type="number" value="0"></label>
+<label>Hint opened (0/1) <input id="hint_opened" type="number" value="0"></label>
+</div>
+<button id="confident">Confident learner</button><button id="stuck">Struggling learner</button><button id="next">Pick next item</button>
+<div id="item" class="muted">A classifier predicts the chance of a correct answer and picks the skill closest to 70%.</div></section>
+
+<section><h2>3. Monitor after release</h2>
+<p class="muted">Compare live response times with the training set (population stability index).</p>
+<button data-shift="0">Normal week</button><button data-shift="2">Slight slowdown</button><button data-shift="9">New screen slows learners</button>
+<div id="drift" class="muted"></div></section>
+<p class="muted">All learners and events are synthetic. The cost figure uses an assumed price of $0.0006 per 1,000 tokens.</p>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const limits = ["quality_min","reliability_min","latency_p95_ms_max","cost_per_1k_usd_max"];
+const signals = ["ability","response_seconds","answer_changes","scroll_backs","hint_opened"];
+const post = async (url, body) => { const r = await fetch(url,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); if(!r.ok) throw new Error("request failed: "+r.status); return r.json(); };
+const names = {quality:"Quality (items passing the checker)",reliability:"Reliability (requests served as asked)",latency_p95_ms:"Latency p95 (ms per item)",cost_per_1k_usd:"Cost per 1k items (USD)"};
+
+async function bench(name){
+  document.querySelectorAll("#candidates button").forEach(b=>b.disabled=true);
+  $("result").textContent = name.includes("model")?"Running the benchmark. The model run can take over a minute...":"Running the benchmark...";
+  try{
+    const body = {candidate:name}; limits.forEach(k=>body[k]=Number($(k).value));
+    const d = await post("/api/benchmark", body);
+    let h = `<p class="verdict ${d.verdict}">${d.verdict}: ${esc(name)}</p><div class="muted">${esc(d.about)}. ${d.items_checked} items checked, ${d.model_calls} model calls.</div><table><tr><th>Benchmark</th><th>Measured</th><th>Limit</th><th></th></tr>`;
+    d.checks.forEach(c=>h+=`<tr><td>${names[c.metric]}</td><td>${c.value}</td><td>${c.rule} ${c.limit}</td><td class="${c.ok?'ok':'bad'}">${c.ok?'pass':'fail'}</td></tr>`);
+    h+="</table>";
+    if(d.failures.length){ h+="<b>Items the checker rejected</b><table><tr><th>Equation</th><th>Key given</th><th>Choices</th><th>Problem</th></tr>"; d.failures.forEach(f=>h+=`<tr><td>${esc(f.equation)}</td><td>${esc(f.key)}</td><td>${esc(f.choices.join(", "))}</td><td>${esc(f.problems.join("; "))}</td></tr>`); h+="</table>"; }
+    if(d.samples.length){ h+="<b>Story problems</b><table><tr><th>Equation</th><th>Text shown to the learner</th><th>Source</th></tr>"; d.samples.forEach(s=>h+=`<tr><td>${esc(s.equation)}</td><td>${esc(s.text)}</td><td>${esc(s.source==='model'?(s.tier==='fallback'?'small backup model':'model ('+s.tier+')'):s.note)}</td></tr>`); h+="</table>"; }
+    $("result").className=""; $("result").innerHTML=h;
+  }catch(e){ $("result").textContent=e.message; }
+  document.querySelectorAll("#candidates button").forEach(b=>b.disabled=false);
+}
+async function next(){
+  const body={}; signals.forEach(k=>body[k]=Number($(k).value));
+  try{
+    const d = await post("/api/next-item", body);
+    let h=`<p><b>Next item (${esc(d.next_skill)}):</b> Solve ${esc(d.item.equation)}<br>Choices: ${d.item.choices.map(esc).join(" &nbsp; ")}<br>Checker: ${esc(d.verifier.join("; "))}</p><table><tr><th>Skill</th><th>Predicted chance correct</th></tr>`;
+    d.options.forEach(o=>h+=`<tr><td>${esc(o.skill)}${o.skill===d.next_skill?' (picked)':''}</td><td>${Math.round(o.p_correct*100)}%</td></tr>`);
+    h+=`</table><div class="muted">Held-out AUC on 1,000 synthetic events: ${d.models.skill_only} with skill only, ${d.models.with_mobile_signals} with mobile signals.</div>`;
+    $("item").className=""; $("item").innerHTML=h;
+  }catch(e){ $("item").textContent="Check the values: "+e.message; }
+}
+function preset(v){ signals.forEach((k,i)=>$(k).value=v[i]); next(); }
+$("next").onclick=next;
+$("confident").onclick=()=>preset([1,8,0,0,0]);
+$("stuck").onclick=()=>preset([-0.5,28,3,2,1]);
+document.querySelectorAll("[data-shift]").forEach(b=>b.onclick=async()=>{ const d=await (await fetch("/api/drift?latency_shift="+b.dataset.shift)).json(); $("drift").innerHTML=`PSI ${d.psi}: <span class="${d.status}">${d.status}</span>. ${esc(d.action)}.`; });
+fetch("/api/candidates").then(r=>r.json()).then(d=>{ limits.forEach(k=>$(k).value=d.thresholds[k]); Object.keys(d.candidates).forEach(n=>{const b=document.createElement("button"); b.textContent="Benchmark "+n; b.onclick=()=>bench(n); $("candidates").appendChild(b);}); });
+</script>
+</body></html>
