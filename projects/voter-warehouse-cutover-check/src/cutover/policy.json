@@ -1,0 +1,9 @@
+{
+  "pii_columns": ["phone", "email"],
+  "roles": {
+    "data_engineer": {"group": "data-engineering@example.org", "reads_pii": true},
+    "partner_analyst": {"group": "partner-analysts@example.org", "reads_pii": false}
+  },
+  "contact_attempts": {"partition_column": "attempted_on", "cluster_column": "state"},
+  "dashboard_budget_mb": 250
+}

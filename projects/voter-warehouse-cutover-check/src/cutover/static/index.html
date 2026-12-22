@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voter warehouse cutover check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1b1f27}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 4px}
+p{margin:6px 0}.muted{color:#5c6472;font-size:13px}
+.verdict{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:8px;margin:12px 0;font-weight:600;font-size:17px}
+.no{background:#fde8e6;border:1px solid #e3928a}.yes{background:#e3f4e6;border:1px solid #82bf8d}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #dcdfe5;border-radius:8px;padding:14px;min-width:0}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:700}
+.fail{background:#b3261e;color:#fff}.pass{background:#1e7a34;color:#fff}
+.big{font-size:20px;font-weight:700;margin:8px 0}
+.scroll{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:4px 4px;border-bottom:1px solid #e6e8ec;white-space:nowrap}
+button{font:inherit;font-weight:600;padding:7px 14px;border-radius:6px;border:1px solid #1f4fbf;background:#1f4fbf;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#1f4fbf}button:disabled{opacity:.45;cursor:not-allowed}
+input{font:inherit;padding:6px 8px;border:1px solid #b9bfca;border-radius:6px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px;margin:8px 0}dt{color:#5c6472}dd{margin:0;overflow-wrap:anywhere}
+.card.wide{margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can the voter contact warehouse move to BigQuery tonight?</h1>
+<p class="muted">A field organization is rebuilding the data system that tracks every door knock, call and text. Three checks must pass before partners and dashboards switch to the new warehouse. All data is invented.</p>
+<div id="verdict" class="verdict no">Running checks…</div>
+<div id="record" class="card" hidden></div>
+<div class="cards">
+  <section class="card" id="loader"></section>
+  <section class="card" id="mask"></section>
+  <section class="card" id="partition"></section>
+</div>
+<section class="card wide">
+  <h2>Where did this row come from?</h2>
+  <p class="muted">Follow one contact attempt from the landed file to the new table.</p>
+  <form class="row" id="traceform">
+    <label for="attempt">Attempt ID</label>
+    <input id="attempt" size="14" autocomplete="off">
+    <button type="submit">Trace row</button>
+  </form>
+  <div id="traced"></div>
+</section>
+<p><button class="quiet" id="reset">Start over</button></p>
+</main>
+<script>
+const fixes = new Set();
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "hidden").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = n => n.toLocaleString("en-US");
+const query = () => [...fixes].map(f => "fix=" + f).join("&");
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+
+function card(key, title, check, body, button) {
+  $(key).innerHTML = `<span class="tag ${check.passed ? "pass" : "fail"}">${check.passed ? "PASS" : "BLOCKED"}</span>
+    <h2>${title}</h2>${body}${check.passed ? "" : `<button data-fix="${key}">${button}</button>`}`;
+}
+
+async function load() {
+  const r = await (await fetch("/api/report?" + query())).json();
+  const {loader: l, mask: m, partition: p} = r.checks;
+  card("loader", "Every row arrived", l,
+    `<div class="big">${num(l.missing_rows)} rows missing</div>
+     <p>Old warehouse ${num(l.old_rows)}, new ${num(l.new_rows)}. ${l.passed ? "Every row matches field by field, and the resent file added no duplicates." : `${l.days_off} days do not match. The loader drops a second try on the same voter, channel and day.`}</p>
+     ${l.days.length ? table(["Day", "Old", "New"], l.days.map(d => [d.day, num(d.old), num(d.new)])) : ""}
+     <p class="muted">Loader: ${l.loader}</p>`, "Dedupe on attempt ID");
+  card("mask", "Partners cannot read contact details", m,
+    `<div class="big">${num(m.readable.phone)} phone numbers readable</div>
+     <p>What the ${m.role} role sees through ${m.view}:</p>
+     ${table(["ID", "State", "Name", "Phone", "Email"], m.sample.map(s => [s.voter_id, s.state, s.first_name, s.phone, s.email]))}`, "Mask phone and email");
+  card("partition", "Dashboard query fits the budget", p,
+    `<div class="big">${num(p.megabytes)} MB per run (limit ${p.budget_mb} MB)</div>
+     <p>${p.query}: reads ${num(p.rows_read)} rows (the sample scaled up 1,000 times). ${p.partitioned ? "Only the last 7 day partitions are read." : "The table is not partitioned, so every day is read."}</p>
+     ${table(["State", "Attempts", "Talked %"], p.result.map(s => [s.state, num(s.attempts), s.talked_pct]))}`, "Partition by day");
+  const n = r.blockers.length;
+  $("verdict").className = "verdict " + (n ? "no" : "yes");
+  $("verdict").innerHTML = `<span>${n ? `Not ready: ${n} of 3 checks block the cutover` : "Ready: all 3 checks pass"}</span>
+    <button id="cut" ${n ? "disabled" : ""}>Cut over</button>`;
+  if (!$("attempt").value) $("attempt").value = r.example_attempt;
+}
+
+async function trace() {
+  const res = await fetch(`/api/trace/${encodeURIComponent($("attempt").value || "-")}?` + query());
+  const t = await res.json();
+  if (!res.ok) { $("traced").innerHTML = `<p>${esc(t.detail)}</p>`; return; }
+  const rows = [["Attempt", `${t.attempt_id}: ${t.channel}, ${t.result}, voter ${t.voter_id}`], ["When (UTC)", t.attempted_at],
+    ["Landed in", t.landed_in.join(", ")], ["New table", t.loaded_from ? "Present, loaded from " + t.loaded_from : "MISSING: dropped by the loader"], ["Loader", t.loader]];
+  $("traced").innerHTML = `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+}
+
+document.addEventListener("click", async e => {
+  const fix = e.target.dataset.fix;
+  if (fix) { fixes.add(fix); await load(); if ($("traced").innerHTML) await trace(); }
+  if (e.target.id === "cut") {
+    const r = await (await fetch("/api/cutover?" + query(), {method: "POST"})).json();
+    $("record").hidden = false;
+    $("record").innerHTML = `<h2>Cutover record</h2><dl><dt>Data as of</dt><dd>${r.data_as_of}</dd><dt>Rows</dt><dd>${num(r.rows)}</dd><dt>Loader</dt><dd>${r.loader}</dd><dt>Evidence SHA-256</dt><dd>${r.evidence_sha256}</dd></dl>`;
+  }
+  if (e.target.id === "reset") { fixes.clear(); $("record").hidden = true; $("traced").innerHTML = ""; $("attempt").value = ""; await load(); }
+});
+$("traceform").addEventListener("submit", e => { e.preventDefault(); trace(); });
+load();
+</script>
+</body>
+</html>

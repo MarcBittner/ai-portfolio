@@ -1,0 +1,24 @@
+config {
+  type: "incremental",
+  uniqueKey: ["attempt_id"],
+  bigquery: {
+    partitionBy: "attempted_on",
+    clusterBy: ["state"],
+    updatePartitionFilter: "attempted_on >= DATE_SUB(CURRENT_DATE(), INTERVAL 7 DAY)",
+    requirePartitionFilter: true
+  },
+  assertions: { uniqueKey: ["attempt_id"], nonNull: ["attempt_id", "voter_id", "attempted_on"] }
+}
+
+SELECT
+  attempt_id,
+  voter_id,
+  state,
+  attempted_at,
+  DATE(attempted_at) AS attempted_on,
+  channel,
+  result,
+  source_file,
+  "load_contacts.sql@v2" AS loader
+FROM ${ref("landed_contact_attempts")}
+QUALIFY ROW_NUMBER() OVER (PARTITION BY attempt_id ORDER BY attempted_at, source_file) = 1

@@ -1,0 +1,5 @@
+config {
+  type: "declaration",
+  schema: "outreach_landing",
+  name: "landed_contact_attempts"
+}
