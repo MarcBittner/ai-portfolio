@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automation block library</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header{background:#14233b;color:#fff;padding:14px 20px}
+h1{font-size:19px;margin:0}header p{margin:4px 0 0;color:#c9d4e8}
+main{max-width:1100px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;min-width:0}
+.wide{grid-column:1/-1}
+h2{font-size:15px;margin:0 0 8px}
+button{font:inherit;padding:6px 12px;border:1px solid #9aa5b8;border-radius:6px;background:#fff;cursor:pointer}
+button.primary{background:#1d5bd1;border-color:#1d5bd1;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tabs button.on{background:#14233b;color:#fff}
+textarea{width:100%;max-width:100%;font:inherit;padding:8px;border:1px solid #9aa5b8;border-radius:6px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.mini{padding:1px 8px;margin-left:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:460px}
+td,th{border-bottom:1px solid #e6e9ef;text-align:left;padding:5px 6px;vertical-align:top}
+.ok{color:#146c2e}.bad{color:#b3261e}.note{color:#5b6577;font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:22px}.stats b{display:block;font-size:22px}
+#alert{background:#fdecea;border:1px solid #f2b8b5;color:#8c1d18;border-radius:6px;padding:8px 10px}
+#reply{background:#eef4ff;border-radius:6px;padding:8px 10px;margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:8px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Automation block library</h1>
+<p>Sales, Marketing and Finance build their own request workflows from shared blocks. Nothing goes live until its tests pass.</p>
+</header>
+<main>
+<section class="wide">
+<div class="row tabs" id="tabs"></div>
+<div class="row"><span id="status"></span><button id="reset">Reset sample data</button></div>
+</section>
+<section>
+<h2>1. Build the workflow</h2>
+<ol id="flow"></ol>
+<div class="row" id="add"></div>
+<div class="row"><button id="test">Run tests</button><button class="primary" id="publish">Publish</button></div>
+<div id="message" role="status"></div>
+<div class="scroll"><table id="tests" hidden></table></div>
+</section>
+<section>
+<h2>2. Send a request</h2>
+<textarea id="ask" rows="3" aria-label="Request"></textarea>
+<div class="row"><button class="primary" id="send">Send request</button></div>
+<div id="error" class="bad"></div>
+<ol id="steps"></ol>
+<div id="reply" hidden></div>
+</section>
+<section class="wide">
+<h2>3. Is it healthy?</h2>
+<div class="row"><label><input type="checkbox" id="down"> Simulate a policy search outage</label></div>
+<div id="alert" hidden></div>
+<div class="stats" id="stats"></div>
+<div class="scroll"><table id="runs" hidden></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+let lib, state, dept = 'Sales';
+
+async function call(method, url, body) {
+  const r = await fetch(url, {method, headers: {'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Request not accepted.');
+  return d;
+}
+
+function table(node, head, rows) {
+  node.replaceChildren();
+  node.hidden = !rows.length;
+  if (!rows.length) return;
+  const h = el('tr'); head.forEach(t => h.append(el('th', t))); node.append(h);
+  rows.forEach(cells => { const tr = el('tr'); cells.forEach(c => tr.append(el('td', c[0], c[1]))); node.append(tr); });
+}
+
+async function save(blocks) {
+  state = await call('PUT', '/api/flows/' + dept, {blocks});
+  $('message').textContent = '';
+  render();
+}
+
+function render() {
+  const flow = state.flows[dept];
+  [...$('tabs').children].forEach(b => b.classList.toggle('on', b.textContent === dept));
+  const same = JSON.stringify(flow.live) === JSON.stringify(flow.draft);
+  $('status').textContent = flow.live ? `Live: version ${flow.version}${same ? '' : ', you have unpublished changes'}` : 'Not published yet';
+  $('flow').replaceChildren(...flow.draft.map((id, i) => {
+    const li = el('li');
+    li.append(el('strong', lib.blocks[id].name), el('div', lib.blocks[id].does, 'note'));
+    const name = lib.blocks[id].name;
+    [['↑', 'up', () => { const d = [...flow.draft]; [d[i - 1], d[i]] = [d[i], d[i - 1]]; save(d); }, i === 0],
+     ['Remove', 'remove', () => save(flow.draft.filter(x => x !== id)), false]].forEach(([t, verb, fn, off]) => {
+      const b = el('button', t, 'mini'); b.onclick = fn; b.disabled = off; b.setAttribute('aria-label', `${verb} ${name}`); li.append(b);
+    });
+    return li;
+  }));
+  $('add').replaceChildren(...Object.keys(lib.blocks).filter(id => !flow.draft.includes(id)).map(id => {
+    const b = el('button', '+ ' + lib.blocks[id].name); b.onclick = () => save([...flow.draft, id]); return b;
+  }));
+  const t = flow.tests;
+  table($('tests'), ['Test case', 'Result'], t ? t.cases.map(c => [[c.ask], [c.pass ? 'pass' : 'FAIL: ' + c.why, c.pass ? 'ok' : 'bad']]) : []);
+  const o = state.ops;
+  $('down').checked = state.search_down;
+  $('stats').replaceChildren(...[[o.runs, 'requests run'], [o.answered, 'answered'], [o.held, 'held for approval'], [o.failed, 'failed'],
+    [o.availability === null ? '-' : o.availability + '%', `availability, target ${o.target}%`], [o.model_drafts, 'model drafts (cost driver)']]
+    .map(([n, label]) => { const d = el('div'); d.append(el('b', String(n)), el('span', label, 'note')); return d; }));
+  $('alert').hidden = !o.alert;
+  $('alert').textContent = `Alert: availability ${o.availability}% is below the ${o.target}% target. Failed requests went to the manual queue.`;
+  table($('runs'), ['Team', 'Request', 'Outcome', 'Version', 'Time'], state.runs.map(r =>
+    [[r.department], [r.ask], [r.outcome, r.outcome === 'failed' ? 'bad' : ''], ['v' + r.version], [r.ms + ' ms']]));
+}
+
+function pick(d) {
+  dept = d;
+  $('ask').value = lib.examples[d];
+  $('message').textContent = $('error').textContent = '';
+  $('steps').replaceChildren(); $('reply').hidden = true;
+  render();
+}
+
+async function refresh() { state = await call('GET', '/api/state'); render(); }
+
+$('test').onclick = async () => {
+  const t = await call('POST', `/api/flows/${dept}/test`);
+  $('message').className = t.ok ? 'ok' : 'bad';
+  $('message').textContent = `${t.passed} of ${t.total} checks pass.`;
+  refresh();
+};
+$('publish').onclick = async () => {
+  try {
+    state = await call('POST', `/api/flows/${dept}/publish`);
+    $('message').className = 'ok';
+    $('message').textContent = `Published version ${state.flows[dept].version}.`;
+  } catch (e) { $('message').className = 'bad'; $('message').textContent = e.message; }
+  refresh();
+};
+$('send').onclick = async () => {
+  $('error').textContent = ''; $('steps').replaceChildren(); $('reply').hidden = true; $('send').disabled = true;
+  try {
+    const r = await call('POST', `/api/flows/${dept}/run`, {ask: $('ask').value});
+    $('steps').replaceChildren(...r.steps.map(s => { const li = el('li'); li.append(el('strong', s.block + ': '), el('span', s.note)); return li; }));
+    $('reply').hidden = false;
+    $('reply').textContent = r.reply ? r.reply : `Outcome: ${r.outcome}. No reply was written.`;
+  } catch (e) { $('error').textContent = e.message; }
+  $('send').disabled = false;
+  refresh();
+};
+$('down').onchange = async e => { state = await call('PUT', '/api/outage', {down: e.target.checked}); render(); };
+$('reset').onclick = async () => { state = await call('POST', '/api/reset'); pick('Sales'); };
+
+(async () => {
+  lib = await call('GET', '/api/library');
+  state = await call('GET', '/api/state');
+  $('tabs').replaceChildren(...lib.departments.map(d => { const b = el('button', d); b.onclick = () => pick(d); return b; }));
+  pick('Sales');
+})();
+</script>
+</body>
+</html>
