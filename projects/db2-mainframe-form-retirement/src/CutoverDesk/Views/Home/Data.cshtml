@@ -1,0 +1,32 @@
+@model Reconciliation
+@inject Desk Desk
+@{ ViewData["Title"] = "Data check"; }
+<h1>DB2 unload against the SQL copy</h1>
+<p class="verdict @(Model.Differences.Count == 0 ? "ok" : "bad")">@(Model.Differences.Count == 0 ? "No differences. Counts, totals and every field match." : $"{Model.Differences.Count} differences. Do not cut over.")</p>
+<p>Totals: DB2 $@((Model.Db2Cents / 100m).ToString("N2")) · SQL $@((Model.SqlCents / 100m).ToString("N2"))</p>
+@if (!Desk.MappingFixed)
+{
+    <form method="post" action="/data/reload" asp-antiforgery="true"><button>Reload with corrected mapping</button></form>
+}
+@if (Model.Differences.Count > 0)
+{
+    <div class="scroll"><table>
+      <thead><tr><th>Voucher</th><th>Field</th><th>DB2</th><th>SQL</th><th>Likely cause</th></tr></thead>
+      <tbody>
+      @foreach (var d in Model.Differences)
+      {
+          <tr><td>@d.Number</td><td>@d.Field</td><td>@d.Db2</td><td class="diff">@d.Sql</td><td>@d.Cause</td></tr>
+      }
+      </tbody>
+    </table></div>
+}
+<h2>Vouchers in the SQL copy</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Voucher</th><th>Vendor</th><th>Tax ID</th><th>Amount</th><th>Service</th><th>Paid</th><th>Fund</th></tr></thead>
+  <tbody>
+  @foreach (var v in Desk.Migrated())
+  {
+      <tr><td>@v.Number</td><td>@v.Vendor</td><td>@v.MaskedTin</td><td class="num">@v.Amount</td><td>@v.ServiceDate.ToString("yyyy-MM-dd")</td><td>@(v.PaidDate?.ToString("yyyy-MM-dd") ?? "not paid")</td><td>@v.Fund</td></tr>
+  }
+  </tbody>
+</table></div>

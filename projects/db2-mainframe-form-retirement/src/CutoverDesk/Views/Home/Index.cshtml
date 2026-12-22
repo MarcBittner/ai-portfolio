@@ -1,0 +1,39 @@
+@model Board
+@{
+    ViewData["Title"] = "Readiness";
+    var dataOk = Model.Data.Differences.Count == 0;
+    var formOk = Model.Replays.All(r => r.Matches);
+    var waiting = Model.Queries.Sum(q => q.Result.NeedsPerson.Count);
+}
+<h1>Can we switch off DB2 and the green screen?</h1>
+<p class="verdict @(dataOk && formOk && waiting == 0 ? "ok" : "bad")">Not yet. @(dataOk ? "Data matches." : $"{Model.Data.Differences.Count} data differences.") @waiting query items need a developer.</p>
+<div class="cards">
+  <a class="card" href="/data">
+    <span class="tag @(dataOk ? "ok" : "bad")">@(dataOk ? "Ready" : "Blocked")</span>
+    <h2>1. Migrated data</h2>
+    <p>DB2 @Model.Data.Db2Count rows, $@((Model.Data.Db2Cents / 100m).ToString("N2"))<br>SQL Server copy @Model.Data.SqlCount rows, $@((Model.Data.SqlCents / 100m).ToString("N2"))</p>
+  </a>
+  <a class="card" href="/sql">
+    <span class="tag @(waiting == 0 ? "ok" : "bad")">@(waiting == 0 ? "Ready" : "Review")</span>
+    <h2>2. Queries and connection strings</h2>
+    <p>@Model.Queries.Count program queries converted to T-SQL.<br>@waiting items need a developer.</p>
+  </a>
+  <a class="card" href="/form">
+    <span class="tag @(formOk ? "ok" : "bad")">@(formOk ? "Ready" : "Blocked")</span>
+    <h2>3. Mainframe entry form</h2>
+    <p>ASP.NET MVC form replaces the green screen.<br>@Model.Replays.Count(r => r.Matches) of @Model.Replays.Count captured entries write the same record.</p>
+  </a>
+</div>
+<h2>Items a developer still has to settle</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Query</th><th>What needs a decision</th></tr></thead>
+  <tbody>
+  @foreach (var (query, result) in Model.Queries)
+  {
+      foreach (var item in result.NeedsPerson)
+      {
+          <tr><td>@query.Name</td><td>@item</td></tr>
+      }
+  }
+  </tbody>
+</table></div>

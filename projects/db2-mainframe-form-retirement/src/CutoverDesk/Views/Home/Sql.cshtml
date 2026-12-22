@@ -1,0 +1,29 @@
+@model SqlPage
+@{ ViewData["Title"] = "DB2 queries"; }
+<h1>Move a DB2 query to SQL Server</h1>
+<form method="post" action="/sql" asp-antiforgery="true">
+  <label for="db2">DB2 SQL</label>
+  <textarea id="db2" name="db2" rows="8" maxlength="4000" spellcheck="false">@Model.Input</textarea>
+  <button>Convert to T-SQL</button>
+</form>
+@if (Model.Result is { } r)
+{
+    <h2>T-SQL</h2>
+    <pre id="tsql">@r.Sql</pre>
+    <h3>Changed</h3>
+    <ul>@foreach (var c in r.Changes) { <li>@c</li> }</ul>
+    <h3>Needs a developer</h3>
+    <ul>@foreach (var c in r.NeedsPerson) { <li class="diff">@c</li> }@if (r.NeedsPerson.Count == 0) { <li>Nothing flagged. Still test it against real data.</li> }</ul>
+}
+<h2>Program queries</h2>
+<p>Paste any of these into the box above.</p>
+@foreach (var q in Desk.Queries)
+{
+    <details><summary>@q.Name</summary><pre>@q.Db2</pre></details>
+}
+<h2>Connection string</h2>
+<h3>Today (DB2)</h3>
+<pre>@Desk.Db2Connection.Replace("not-a-real-password", "********")</pre>
+<h3>After (SQL Server)</h3>
+<pre>@Model.Connection.Sql</pre>
+<ul>@foreach (var c in Model.Connection.Changes) { <li>@c</li> }</ul>

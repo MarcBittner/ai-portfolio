@@ -1,0 +1,15 @@
+@model List<AuditEntry>
+@{ ViewData["Title"] = "Audit trail"; }
+<h1>Audit trail</h1>
+<p>Who did what, newest first. Tax IDs are masked. Supports the audit events control (NIST 800-53 AU-2) and separation of duties (AC-5).</p>
+@if (Model.Count == 0)
+{
+    <p>Nothing recorded yet. Save a voucher or reload the data.</p>
+}
+else
+{
+    <div class="scroll"><table>
+      <thead><tr><th>When</th><th>Who</th><th>Action</th></tr></thead>
+      <tbody>@foreach (var a in Model) { <tr><td>@a.When</td><td>@a.User</td><td>@a.Action</td></tr> }</tbody>
+    </table></div>
+}

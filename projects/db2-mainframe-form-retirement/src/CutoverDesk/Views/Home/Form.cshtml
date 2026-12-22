@@ -1,0 +1,67 @@
+@model FormPage
+@inject Desk Desk
+@{ ViewData["Title"] = "Voucher form"; var replays = Desk.ParallelRun(); }
+<h1>Retire the voucher entry screen</h1>
+@if (TempData["message"] is string message)
+{
+    <p class="verdict note">@message</p>
+}
+<div class="two">
+  <section>
+    <h2>Old: green screen</h2>
+    <pre class="green">APV01          VOUCHER ENTRY
+ VENDOR ==> ______________________________
+ TAX ID ==> _________
+ AMOUNT ==> ___________  (SIGN LAST)
+ SERVICE==> ____-__-__
+ FUND   ==> ____
+ PF3=EXIT  PF5=SAVE</pre>
+  </section>
+  <section>
+    <h2>New: ASP.NET MVC form</h2>
+    @if (Model.Errors.Count > 0)
+    {
+        <ul class="errors">@foreach (var e in Model.Errors) { <li>@e</li> }</ul>
+    }
+    <form method="post" action="/form" asp-antiforgery="true">
+      <label>Signed in as <select name="user">@foreach (var u in Desk.Users) { <option selected="@(u == Model.User)">@u</option> }</select></label>
+      <label>Vendor <input name="Vendor" value="@Model.Input.Vendor" maxlength="30"></label>
+      <label>Tax ID <input name="Tin" value="@Model.Input.Tin" maxlength="11" inputmode="numeric"></label>
+      <label>Amount <input name="Amount" value="@Model.Input.Amount" maxlength="15"></label>
+      <label>Service date <input type="date" name="ServiceDate" value="@Model.Input.ServiceDate"></label>
+      <label>Fund <select name="Fund">@foreach (var f in Desk.Funds) { <option selected="@(f == Model.Input.Fund)">@f</option> }</select></label>
+      <button>Save voucher</button>
+    </form>
+  </section>
+</div>
+<h2>Entered on the new form</h2>
+@if (Model.Entered.Count == 0)
+{
+    <p>None yet. Press Save voucher.</p>
+}
+@foreach (var (v, by) in Model.Entered)
+{
+    <article>
+      <p><b>@v.Number</b> @v.Vendor · @v.MaskedTin · $@v.Amount · fund @v.Fund · entered by @by · <b>@(v.Status == "A" ? "Approved" : "Waiting for approval")</b></p>
+      @if (v.Status == "E")
+      {
+          <form method="post" action="/approve" asp-antiforgery="true" class="inline">
+            <input type="hidden" name="number" value="@v.Number">
+            <label>Approve as <select name="user">@foreach (var u in Desk.Users) { <option>@u</option> }</select></label>
+            <button>Approve</button>
+          </form>
+      }
+      <p class="hint">Record handed to the batch job (tax ID masked here):</p>
+      <pre>@FixedRecord.Write(v).Replace(v.Tin, v.MaskedTin)</pre>
+    </article>
+}
+<h2>Parallel run: same keystrokes, same record</h2>
+<div class="scroll"><table>
+  <thead><tr><th>Keyed</th><th>Mainframe wrote / web form writes</th><th>Result</th></tr></thead>
+  <tbody>
+  @foreach (var r in replays)
+  {
+      <tr><td>@r.Keyed.Vendor<br>$@r.Keyed.Amount</td><td><code>@r.Mainframe.Replace(r.Keyed.Tin, r.Keyed.MaskedTin)<br>@(r.Web?.Replace(r.Keyed.Tin, r.Keyed.MaskedTin) ?? "rejected")</code></td><td><span class="tag @(r.Matches ? "ok" : "bad")">@(r.Matches ? "Same" : "Differs")</span></td></tr>
+  }
+  </tbody>
+</table></div>

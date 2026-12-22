@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] · DB2 and mainframe form retirement</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header>
+    <b>Payment vouchers: DB2 to SQL Server cutover</b>
+    <nav><a href="/">Readiness</a><a href="/data">Data check</a><a href="/sql">DB2 queries</a><a href="/form">Voucher form</a><a href="/audit">Audit trail</a></nav>
+    <form method="post" action="/reset" asp-antiforgery="true"><button class="plain">Reset sample data</button></form>
+  </header>
+  <main>@RenderBody()</main>
+  <footer>All vendors, people, tax IDs and amounts are invented.</footer>
+</body>
+</html>
