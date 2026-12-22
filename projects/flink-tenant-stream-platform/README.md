@@ -8,7 +8,7 @@
 
 A small multi-tenant stream-processing platform on **Apache Flink**, for the events of a live-commerce product: bids and orders in live shows. Three teams (bidding, machine learning, trust and safety) each run their own job with their own checkpoints and service level objectives (SLOs).
 
-**Live:** https://flink-tenant-platform-demo.tanglement.dev (synthetic data only; the first visit after a quiet period takes a minute or two)
+**Live:** https://flink-tenant-platform-demo.tanglement.dev (synthetic data only)
 
 ## Try this (about 3 minutes)
 
