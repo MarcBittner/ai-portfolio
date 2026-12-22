@@ -60,7 +60,7 @@ func helpers(ctx context.Context, l *lab.Lab, deploy, data string) (prom, graf s
 		prom = "http://127.0.0.1:9090"
 		keep(ctx, "prometheus", func() *exec.Cmd {
 			return exec.Command(bin, "--config.file="+filepath.Join(deploy, "prometheus.yml"), "--storage.tsdb.path="+filepath.Join(data, "prom"),
-				"--storage.tsdb.retention.time=6h", "--storage.tsdb.retention.size=200MB", "--web.listen-address=127.0.0.1:9090", "--log.level=warn")
+				"--storage.tsdb.retention.time=6h", "--storage.tsdb.retention.size=200MB", "--web.listen-address=127.0.0.1:9090", "--log.level=warn", "--query.timeout=10s", "--query.max-samples=5000000", "--query.max-concurrency=4")
 		})
 	}
 	if bin, ok := have("grafana"); ok {

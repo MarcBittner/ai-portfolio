@@ -393,20 +393,20 @@ func fo3(in Input, f *Finding) {
 }
 
 func fo4(in Input, f *Finding) {
-	f.Threshold = "information: PFAIL after cluster-node-timeout, then 500 ms + up to 500 ms random + rank x 1000 ms before the vote"
+	f.Threshold = "information: idle nodes are pinged every timeout/2 and marked PFAIL after cluster-node-timeout without an answer; the replica then waits 500 ms + up to 500 ms + rank x 1000 ms before asking for votes"
 	f.Sources = []Source{src("Redis Cluster spec, replica election delay", docSpec), src("ElastiCache: writes resume within seconds, measure with test-failover", docFailover)}
 	if in.NodeTimeoutMS <= 0 {
 		skip(f, "needs cluster-node-timeout (--node-timeout-ms, self-managed only). On ElastiCache measure it with test-failover")
 		return
 	}
-	lo, hi := in.NodeTimeoutMS+500, in.NodeTimeoutMS+1000
-	f.Measured = fmt.Sprintf("computed %d to %d ms for the first-ranked replica", lo, hi)
+	lo, hi := in.NodeTimeoutMS+500, in.NodeTimeoutMS*3/2+1000
+	f.Measured = fmt.Sprintf("computed %d to %d ms plus gossip, first-ranked replica", lo, hi)
 	if in.NodeTimeoutMS > 15000 {
 		set(f, Warn, "A dead primary is not replaced for at least %.1f s.", float64(lo)/1000)
 		f.Fix = "Lower cluster-node-timeout. Too low causes false failovers on a busy or lossy network."
 		return
 	}
-	set(f, Pass, "Expect %.1f to %.1f s without a primary, plus gossip time for the FAIL state.", float64(lo)/1000, float64(hi)/1000)
+	set(f, Pass, "Expect about %.1f to %.1f s without a primary, plus the time for a majority to agree. Proof 1 measures it.", float64(lo)/1000, float64(hi)/1000)
 }
 
 func mem1(in Input, f *Finding) {

@@ -358,6 +358,11 @@ func (l *Lab) Stop(by string, anyone bool) bool {
 func (l *Lab) execute(ctx context.Context, cancel context.CancelFunc, a action, r *Run) {
 	defer cancel()
 	l.Watch()
+	// Start from a fresh slot map, so the last run's topology is not measured in this one.
+	if a.eta > 20*time.Second {
+		l.API.Redis().ReloadState(ctx)
+		wait(ctx, 2*time.Second)
+	}
 	err := a.f(l, ctx, r)
 	// Whatever happened, the next person gets a healthy cluster.
 	if r.Kind != "risky" {

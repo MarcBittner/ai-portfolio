@@ -76,6 +76,22 @@ func TestGrafanaIsReadOnly(t *testing.T) {
 	}
 }
 
+func TestReviewQueueIsBounded(t *testing.T) {
+	s := &Server{queue: make(chan struct{}, 1)}
+	done, err := s.turn()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.turn(); err != errBusyReviews {
+		t.Fatalf("a full queue must refuse: %v", err)
+	}
+	done()
+	if done, err = s.turn(); err != nil {
+		t.Fatal(err)
+	}
+	done()
+}
+
 func TestSamplePlansLoad(t *testing.T) {
 	cases := planCases()
 	if len(cases) != 5 {

@@ -44,6 +44,7 @@ type Server struct {
 	GrafanaURL    string
 
 	reviewMu sync.Mutex
+	queue    chan struct{}
 	uploads  chan struct{}
 }
 
@@ -115,6 +116,19 @@ func visitor(w http.ResponseWriter, r *http.Request) string {
 	return "visitor " + v
 }
 
+var errBusyReviews = errors.New("many reviews are waiting, try again in a moment")
+
+// turn lets one visitor's review run at a time and bounds how many wait.
+func (s *Server) turn() (func(), error) {
+	select {
+	case s.queue <- struct{}{}:
+	default:
+		return nil, errBusyReviews
+	}
+	s.reviewMu.Lock()
+	return func() { s.reviewMu.Unlock(); <-s.queue }, nil
+}
+
 // Collect reads the lab cluster exactly as the CLI reads any cluster.
 func (s *Server) Collect(ctx context.Context) (*snapshot.Snapshot, error) {
 	var err error
@@ -162,8 +176,11 @@ func clampPeak(p float64) float64 {
 }
 
 func (s *Server) review(ctx context.Context, q reviewRequest) (*reviewResponse, error) {
-	s.reviewMu.Lock()
-	defer s.reviewMu.Unlock()
+	done, err := s.turn()
+	if err != nil {
+		return nil, err
+	}
+	defer done()
 	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	out := &reviewResponse{}
@@ -335,6 +352,7 @@ func (s *Server) alerts(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) Handler() http.Handler {
 	s.uploads = make(chan struct{}, 3)
+	s.queue = make(chan struct{}, 8)
 	mux := http.NewServeMux()
 	static, _ := fs.Sub(assets.Files, "web")
 	files := http.FileServerFS(static)
@@ -397,8 +415,12 @@ func (s *Server) Handler() http.Handler {
 		out.Report.WriteMarkdown(w)
 	})
 	mux.HandleFunc("GET /api/snapshot.json", func(w http.ResponseWriter, r *http.Request) {
-		s.reviewMu.Lock()
-		defer s.reviewMu.Unlock()
+		done, err := s.turn()
+		if err != nil {
+			fail(w, http.StatusTooManyRequests, err)
+			return
+		}
+		defer done()
 		snap, err := s.Collect(r.Context())
 		if err != nil {
 			fail(w, http.StatusServiceUnavailable, err)
