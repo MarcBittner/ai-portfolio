@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity abuse decision desk</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#1b2430;background:#f4f6f8}
+body{margin:0 auto;max-width:1060px;padding:14px}
+h1{font-size:1.35rem;margin:.2rem 0}h2{font-size:1.08rem;margin:0 0 .5rem}
+p{margin:.35rem 0}.muted{color:#5b6776;font-size:.88rem}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:12px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:grid;gap:3px;font-size:.85rem;min-width:0}
+select,input,button{font:inherit;padding:6px 8px;max-width:100%;box-sizing:border-box}
+button{background:#1d4ed8;color:#fff;border:0;border-radius:6px;cursor:pointer}
+button.alt{background:#e6ebf2;color:#1b2430}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid #e7ecf1;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tr.pick{background:#e7f6ec;font-weight:600}
+tr.sel{background:#e8eefc}
+.verdict{border-left:4px solid #15803d;padding:6px 10px;background:#f0faf3;margin:8px 0}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;background:#e6ebf2;font-size:.8rem}
+.block{background:#fde2e2}.allow{background:#dcf3e3}.step{background:#fdf0cd}
+code{background:#eef1f5;padding:1px 4px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>Can this sign-up, login or message be trusted?</h1>
+<p>Account takeover, SMS pumping and sign-up abuse, now with AI agents sending requests. For each one: which tool should decide,
+where should the block line sit, and what does it cost in fraud and in good customers turned away. All data is invented.</p>
+
+<section>
+<h2>1. Rules, model, graph or anomaly detection?</h2>
+<div class="row">
+<label>Abuse type<select id="kind"><option value="sms">SMS pumping</option><option value="login">Account takeover</option><option value="signup">Sign-up abuse</option></select></label>
+<label>Cost of blocking a good customer ($)<input id="cost" type="number" min="0" max="1000" step="0.5" value="0.5"></label>
+<button id="run">Compare methods</button>
+</div>
+<p class="muted" id="loss"></p>
+<div class="verdict" id="verdict">Loading</div>
+<div class="scroll"><table id="methods"></table></div>
+<p class="muted">Block lines are chosen on days 31-40 and every number here is measured on days 41-60, which no method saw.</p>
+<div class="row"><label>Move the block line of the chosen method<input id="line" type="range" min="0" max="48" value="24"></label></div>
+<p id="atline"></p>
+</section>
+
+<section>
+<h2>2. Can the offline numbers be believed?</h2>
+<p class="muted">Fraud is confirmed days or weeks later, offline features can see the future, and attackers change. From day 49 the pumping ring spreads thinner.</p>
+<h3 class="muted">Late labels (supervised model)</h3><div class="scroll"><table id="delay"></table></div>
+<h3 class="muted">Offline against live</h3><div class="scroll"><table id="parity"></table></div>
+<h3 class="muted">Share of fraud caught, by five-day window</h3><div class="scroll"><table id="weekly"></table></div>
+</section>
+
+<section>
+<h2>3. One request: is this agent acting for a real person?</h2>
+<div class="scroll"><table id="queue"></table></div>
+<div id="case" class="muted">Pick a request.</div>
+</section>
+
+<section>
+<h2>4. Decision record</h2>
+<div class="row"><button class="alt" id="verify">Verify log</button><span id="intact"></span></div>
+<div class="scroll"><table id="audit"></table></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = v => (v * 100).toFixed(1) + '%';
+const money = v => '$' + Math.round(v).toLocaleString('en-US');
+const api = async (url, body) => {
+  const r = await fetch(url, body ? {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)} : undefined);
+  if (!r.ok) throw new Error('request failed: ' + r.status);
+  return r.json();
+};
+const table = (id, head, rows) => $(id).innerHTML =
+  '<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' + rows.join('');
+const tag = a => `<span class="tag ${a.split(' ')[0]}">${a}</span>`;
+const cols = ['Precision', 'Recall', 'Good blocked', 'Fraud loss', 'Total cost'];
+const cells = m => [pct(m.precision), pct(m.recall), m.good_blocked, money(m.fraud_loss), money(m.cost)].map(v => `<td>${v}</td>`).join('');
+const DEFAULT_COST = {sms:0.5, login:8, signup:12};
+let curve = [];
+
+async function compare() {
+  const kind = $('kind').value, q = `kind=${kind}&fp_cost=${Number($('cost').value) || 0}`;
+  const d = await api('/api/compare?' + q);
+  $('loss').textContent = `Each missed fraud costs $${d.loss_per_miss} here.`;
+  $('verdict').innerHTML = `<b>Use: ${d.pick_name}.</b> ${d.why}`;
+  table('methods', ['Method', 'Block line', ...cols], d.rows.map(r =>
+    `<tr class="${r.method === d.pick ? 'pick' : ''}"><td>${r.name}</td><td>${r.method === 'rules' || r.method === 'bot' ? 'on / off' : r.threshold.toFixed(2)}</td>${cells(r)}</tr>`));
+  curve = await api(`/api/curve?${q}&method=${d.pick}`);
+  const at = d.rows.find(r => r.method === d.pick).threshold;
+  $('line').value = curve.findIndex(c => c.threshold === at);
+  slide();
+  const h = await api('/api/honesty?' + q);
+  for (const id of ['delay', 'parity'])
+    table(id, ['View', ...cols], h[id].map(r => `<tr><td>${r.view}</td>${cells(r)}</tr>`));
+  table('weekly', ['Days', 'Rules', 'Supervised model'], h.weekly.map(w => `<tr><td>${w.days}</td><td>${pct(w.rules)}</td><td>${pct(w.model)}</td></tr>`));
+}
+function slide() {
+  const c = curve[$('line').value];
+  if (c) $('atline').innerHTML = `At block line <b>${c.threshold.toFixed(2)}</b>: catches ${pct(c.recall)} of fraud, blocks ${c.good_blocked} good requests (${pct(c.false_positive_rate)}), total cost <b>${money(c.cost)}</b>.`;
+}
+
+let queue = [];
+async function loadQueue() {
+  queue = await api('/api/queue');
+  const names = {sms:'SMS send', login:'Login', signup:'Sign-up'};
+  table('queue', ['Request', 'Sent by', 'Human-or-bot check', 'This desk', 'Score', ''], queue.map(e =>
+    `<tr data-id="${e.id}"><td>${esc(e.story || names[e.kind] + ' near the block line')}</td><td>${e.actor === 'agent' ? 'AI agent, permission ' + e.delegation : 'person'}</td>` +
+    `<td>${tag(e.bot_check)}</td><td>${tag(e.action)}</td><td>${e.score.toFixed(2)}</td><td><button class="alt" data-open="${e.id}">Open</button></td></tr>`));
+}
+function openCase(id) {
+  const e = queue.find(x => x.id === id);
+  document.querySelectorAll('#queue tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.id == id));
+  $('case').className = '';
+  $('case').innerHTML = `<p><b>${esc(e.story || 'Borderline request')}</b> (${e.region}) ${tag(e.action)} score ${e.score.toFixed(2)}, block line ${e.block_line.toFixed(2)}</p>` +
+    '<div class="scroll"><table><tr><th>What moved the score</th><th>Value</th><th>Push (+ toward fraud)</th></tr>' +
+    e.reasons.map(r => `<tr><td>${r.feature.replaceAll('_', ' ')}</td><td>${r.value}</td><td>${r.push > 0 ? '+' : ''}${r.push}</td></tr>`).join('') +
+    '</table></div><p><button id="investigate">Investigate with agent</button></p><div id="steps"></div>' +
+    `<div class="row"><label>Your decision<select id="action">${['allow','step up','block'].map(a => `<option ${a === e.action ? 'selected' : ''}>${a}</option>`).join('')}</select></label>` +
+    '<label>Reason<input id="reason" maxlength="200" placeholder="why you decided this"></label><button id="record">Record decision</button></div><p id="msg" class="muted"></p>';
+  $('investigate').onclick = async () => {
+    $('steps').textContent = 'Investigating';
+    const r = await api('/api/investigate', {event_id:id});
+    $('steps').innerHTML = '<div class="scroll"><table><tr><th>Read-only tool</th><th>Result</th></tr>' +
+      r.steps.map(s => `<tr><td>${s.tool.replaceAll('_', ' ')}</td><td>${Object.entries(s.result).map(([k, v]) => `${k.replaceAll('_', ' ')}: ${esc(v)}`).join(', ')}</td></tr>`).join('') +
+      '</table></div>' + (r.untrusted_note ? `<p>Text inside the request, treated as data and never given to the model: <code>${esc(r.untrusted_note)}</code></p>` : '') +
+      `<div class="verdict">${tag(r.action)} ${esc(r.summary)}<p class="muted">${esc(r.source)}</p></div>`;
+  };
+  $('record').onclick = async () => {
+    const reason = $('reason').value.trim();
+    if (reason.length < 3) { $('msg').textContent = 'Write a reason first.'; return; }
+    const entry = await api('/api/decisions', {event_id:id, action:$('action').value, reason});
+    $('msg').textContent = `Recorded as entry ${entry.seq}.`;
+    loadAudit();
+  };
+}
+async function loadAudit() {
+  const d = await api('/api/audit');
+  $('intact').textContent = d.entries.length ? (d.intact ? 'Chain intact.' : 'Chain broken: an entry was changed.') : 'No decisions recorded yet.';
+  table('audit', ['Entry', 'Request', 'Policy said', 'Decision', 'Reason', 'Hash'], d.entries.slice().reverse().map(e =>
+    `<tr><td>${e.seq}</td><td>${e.event_id}</td><td>${e.policy}</td><td>${e.action}</td><td>${esc(e.reason)}</td><td>${e.hash.slice(0, 12)}</td></tr>`));
+}
+$('run').onclick = compare;
+$('kind').onchange = () => { $('cost').value = DEFAULT_COST[$('kind').value]; compare(); };
+$('line').oninput = slide;
+$('queue').onclick = ev => { const id = ev.target.dataset.open; if (id) openCase(Number(id)); };
+$('verify').onclick = loadAudit;
+compare(); loadQueue(); loadAudit();
+</script>
+</body>
+</html>
