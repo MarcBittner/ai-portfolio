@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data platform support desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#16212c}
+header{background:#14324a;color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+h1{font-size:18px;margin:0}header p{margin:2px 0 0;font-size:13px;color:#c5d6e4}
+main{display:flex;flex-wrap:wrap;gap:14px;padding:14px;align-items:flex-start}
+#queue{flex:1 1 260px;max-width:340px}#detail{flex:3 1 520px;min-width:0}
+.card{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.tk{display:block;width:100%;text-align:left;background:#fff;color:inherit;border:1px solid #d9e0e6;border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer}
+.tk.on{border:2px solid #1668a8}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.tag{font-size:12px;font-weight:600;border-radius:4px;padding:1px 7px;background:#e8eef3}
+.P1{background:#fde2de;color:#9b1c0f}.P2{background:#fdefd0;color:#7a5200}
+.muted{color:#5b6b78;font-size:13px}.ok{color:#0f6b3a}.bad{color:#a8200d}
+h2{font-size:17px;margin:4px 0}h3{font-size:14px;margin:0 0 8px}
+button.act{background:#1668a8;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:14px}
+button.act:disabled{background:#b8c4ce;cursor:default}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e4e9ee;padding:5px 8px;text-align:left;vertical-align:top}
+code{font-size:12px;overflow-wrap:anywhere}blockquote{margin:6px 0;padding-left:10px;border-left:3px solid #b8c4ce}
+#msg{color:#a8200d;font-weight:600;min-height:20px;margin-bottom:6px}
+pre{white-space:pre-wrap;margin:6px 0;font:inherit}
+</style></head><body>
+<header><div><h1>Data platform support desk</h1><p>Client incidents on Azure, Databricks and Fabric, worst deadline first. All data is invented.</p></div>
+<button class="act" id="reset">Reset demo</button></header>
+<main><nav id="queue"></nav><section id="detail"></section></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let current=null,trial=null,msg='';
+const left=m=>m<0?`SLA breached by ${-m} min`:`${Math.floor(m/60)}h ${m%60}m left`;
+async function call(path,method='GET'){
+  const r=await fetch(path,{method});const d=await r.json();
+  if(!r.ok)throw new Error(d.detail||r.status);return d;
+}
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const checks=c=>table(['Data check','Result','Detail'],c.map(x=>[esc(x.name),x.ok?'<b class="ok">Pass</b>':'<b class="bad">Fail</b>',esc(x.detail)]));
+const stores=s=>table(['Store','Order lines','Total'],s.map(x=>[esc(x.store),x.lines,x.total.toFixed(2)]));
+async function refresh(){
+  const q=await call('/api/tickets');
+  if(!current)current=q[0].id;
+  $('#queue').innerHTML=q.map(t=>`<button class="tk ${t.id===current?'on':''}" data-id="${t.id}">
+    <div class="row"><span class="tag ${t.priority}">${t.priority}</span><span class="muted">${t.status==='Closed'?'Closed':left(t.minutes_left)}</span></div>
+    <b>${esc(t.client)}</b><div>${esc(t.title)}</div><div class="muted">${t.id} · ${t.status}</div></button>`).join('');
+  draw(await call('/api/tickets/'+current));
+}
+function draw(t){
+  const f=t.finding;
+  $('#detail').innerHTML=`
+  <div class="card"><div class="row"><span class="tag ${t.priority}">${t.priority} · ${t.id}</span><b>${t.closed?'Closed':left(t.minutes_left)}</b></div>
+    <h2>${esc(t.title)}</h2><div class="muted">${esc(t.client)} · ${esc(t.platform)} · ${esc(t.report)}</div><blockquote>${esc(t.said)}</blockquote></div>
+  <div id="msg">${esc(msg)}</div>
+  <div class="card"><h3>Last night's load</h3>${checks(t.checks)}<p class="muted">What the report shows now</p>${stores(t.by_store)}</div>
+  <div class="card"><h3>1. Find the cause</h3><button class="act" data-do="diagnose" ${t.applied?'disabled':''}>Diagnose</button>
+    ${f?`<p><b>${esc(f.cause)}</b></p><ul>${f.evidence.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:''}</div>
+  <div class="card"><h3>2. Change the control table, test, apply</h3>
+    ${table(['Setting','Value now','Proposed'],Object.entries(t.control).map(([k,v])=>[k,esc([].concat(v).join(', ')),f&&f.field===k&&!t.applied?`<b>${esc([].concat(f.value).join(', '))}</b>`:'']))}
+    ${f?`<p class="muted">${esc(f.why)}</p>`:''}
+    <div class="row" style="justify-content:flex-start"><button class="act" data-do="test-fix" ${f&&!t.applied?'':'disabled'}>Test on a copy</button>
+    <button class="act" data-do="apply" ${t.tested&&!t.applied?'':'disabled'}>Apply and re-run</button></div>
+    ${trial&&!t.applied?`<p><b class="${trial.passed?'ok':'bad'}">Test run: ${trial.passed?'all checks pass':'checks fail'}</b></p>${checks(trial.checks)}${stores(trial.by_store)}`:''}</div>
+  <div class="card"><h3>3. Tell the client, then close</h3>
+    <div class="row" style="justify-content:flex-start"><button class="act" data-do="update" ${t.closed?'disabled':''}>Draft client update</button>
+    <button class="act" data-do="close" ${t.closed?'disabled':''}>Close ticket</button></div>
+    ${t.update?`<pre>${esc(t.update.text)}</pre><div class="muted">${esc(t.update.label)}. Nothing is sent.</div>`:''}</div>
+  <div class="card"><h3>Client runbook</h3>${t.runbook.length?table(['Ticket','Symptom','Cause','Change','Prevention'],t.runbook.map(r=>[r.ticket,esc(r.symptom),esc(r.cause),esc(r.change),esc(r.prevent)])):'<div class="muted">Closing a ticket adds an entry here.</div>'}</div>
+  <div class="card"><h3>Activity</h3>${t.activity.map(a=>`<div>${esc(a)}</div>`).join('')||'<div class="muted">Nothing yet.</div>'}
+    <details><summary>SQL the loader ran</summary>${table(['Step','Rows','SQL'],t.log.map(l=>[esc(l.step),l.rows,`<code>${esc(l.sql)}</code>`]))}</details></div>`;
+}
+document.addEventListener('click',async e=>{
+  const tk=e.target.closest('.tk'),b=e.target.closest('[data-do]');
+  if(!tk&&!b&&e.target.id!=='reset')return;
+  msg='';
+  try{
+    if(tk){current=tk.dataset.id;trial=null}
+    else if(b){b.disabled=true;const d=await call(`/api/tickets/${current}/${b.dataset.do}`,'POST');if(b.dataset.do==='test-fix')trial=d}
+    else{await call('/api/reset','POST');current=null;trial=null}
+  }catch(err){msg=err.message}
+  await refresh();
+});
+refresh().catch(err=>{$('#detail').textContent=err.message});
+</script></body></html>
