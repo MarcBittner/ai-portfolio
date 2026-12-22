@@ -4,7 +4,7 @@
 
 A release headed for a restricted network comes back from scanning with findings. This agent drafts the remediation for each one, shows where every sentence came from, and waits for the right person to approve it.
 
-[Live demo](https://release-remediation-agent-demo.tanglement.dev). All data is synthetic.
+[Live demo](https://release-remediation-agent.demo.tanglement.ai). All data is synthetic.
 
 ## Try it
 
