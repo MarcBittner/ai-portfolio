@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting operations review</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header{background:#14233b;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:#c3cde0;font-size:13px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h2{font-size:16px;margin:0 0 4px}.sub{color:#5b6578;margin:0 0 10px;font-size:13px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:10px 14px}
+.tile b{display:block;font-size:24px}.tile > span{color:#5b6578;font-size:13px}.tile b span{font-size:inherit}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid #edf0f4;vertical-align:top}
+th{font-size:12px;color:#5b6578;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;white-space:nowrap}
+.healthy,.low,.approved,.done{background:#e2f4e8;color:#176337}.watch,.medium,.waiting{background:#fdf0d5;color:#7a5200}
+.frozen,.high{background:#fbe2e1;color:#9c1f1b}
+button{font:inherit;font-size:13px;border:1px solid #2f5fd0;background:#2f5fd0;color:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}
+button.quiet{background:#fff;color:#2f5fd0}button:disabled{background:#c9ced9;border-color:#c9ced9;cursor:not-allowed}
+input{font:inherit;font-size:13px;max-width:100%;width:240px;padding:4px 6px;border:1px solid #b9c0ce;border-radius:6px}
+pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:6px;overflow-x:auto;font-size:12px}
+.note{background:#eef3ff;border-radius:6px;padding:10px;margin-top:8px;white-space:pre-wrap}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.over{color:#9c1f1b;font-weight:600}.muted{color:#5b6578;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Hosting operations review</h1>
+  <p>Homecare SaaS on colocation and AWS: three platforms joined by acquisition, run as one SRE team. Invented data.</p></div>
+  <button class="quiet" id="reset">Reset sample data</button>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <section><h2>Service levels, last 30 days</h2>
+    <p class="sub">One standard for every platform, colocated or cloud. A spent error budget freezes changes.</p>
+    <div class="scroll"><table><thead><tr><th>Service</th><th>Where it runs</th><th>Availability / target</th><th>Error budget left</th><th>Practices in place</th><th></th></tr></thead><tbody id="services"></tbody></table></div>
+    <div id="alarms"></div>
+  </section>
+  <section><h2>Change approvals</h2>
+    <p class="sub">A change ships only with a written rollback step and error budget to spend.</p>
+    <div class="scroll"><table><thead><tr><th>Change</th><th>Risk</th><th>Rollback step</th><th>Decision</th></tr></thead><tbody id="changes"></tbody></table></div>
+    <p class="over" id="error" role="alert"></p>
+  </section>
+  <section><h2>Open incident</h2><div id="incidents"></div></section>
+  <section><h2>Cloud and hosting budget, per month</h2>
+    <p class="sub" id="total"></p>
+    <div class="scroll"><table><thead><tr><th>Platform</th><th>Budget</th><th>Forecast</th><th>Over or under</th></tr></thead><tbody id="spend"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Saving found</th><th>Per month</th><th></th></tr></thead><tbody id="savings"></tbody></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const usd = n => '$' + Math.abs(n).toLocaleString('en-US');
+const gap = n => n > 0 ? `<span class="over">${usd(n)} over</span>` : `${usd(n)} under`;
+
+async function call(path, method = 'GET', body) {
+  const r = await fetch(path, {method, headers: body ? {'content-type': 'application/json'} : {}, body: body && JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail);
+  return d;
+}
+
+function render(d) {
+  const spent = d.services.filter(s => s.state === 'frozen').length;
+  const full = d.services.filter(s => s.adopted === s.of).length;
+  $('tiles').innerHTML = [
+    [spent, 'services with no error budget left'],
+    [`${full} of ${d.services.length}`, 'services on the full SRE standard'],
+    [d.changes.filter(c => c.status === 'waiting').length, 'changes waiting for a decision'],
+    [gap(d.spend.gap), 'monthly forecast against budget'],
+  ].map(([b, s]) => `<div class="tile"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('services').innerHTML = d.services.map(s => `<tr>
+    <td><b>${esc(s.name)}</b><br><span class="muted">${esc(s.platform)}</span></td>
+    <td>${esc(s.hosting)}</td><td>${s.availability}% / ${s.slo}%</td>
+    <td><span class="tag ${s.state}">${s.budget_left > 0 ? `${s.budget_left}% ${s.state}` : `spent, ${s.state}`}</span></td>
+    <td>${s.adopted} of ${s.of}${s.missing.length ? `<br><span class="muted">Missing: ${esc(s.missing.join(', '))}</span>` : ''}</td>
+    <td><button class="quiet" data-alarms="${s.id}">Show alarms</button></td></tr>`).join('');
+  $('changes').innerHTML = d.changes.map(c => `<tr>
+    <td><b>${c.id}</b> ${esc(c.title)}<br><span class="muted">${esc(c.service_name)}</span></td>
+    <td><span class="tag ${c.risk}">${c.risk}</span><br><span class="muted">${esc(c.reasons.join('; '))}</span></td>
+    <td>${c.status === 'waiting' ? `<div class="row"><input aria-label="Rollback step for ${c.id}" id="rb-${c.id}" value="${esc(c.rollback)}" placeholder="How do we undo it?" maxlength="200"><button class="quiet" data-save="${c.id}">Save rollback</button></div>` : esc(c.rollback)}</td>
+    <td>${c.status === 'waiting' ? `<button data-approve="${c.id}" ${c.blockers.length ? 'disabled' : ''}>Approve</button><br><span class="muted">${esc(c.blockers.join('. '))}</span>` : `<span class="tag ${c.status}">${c.status}</span>`}</td></tr>`).join('');
+  if (!$('draft')) $('incidents').innerHTML = d.incidents.map(i => `
+    <p><span class="tag high">${i.severity}</span> <b>${i.id} ${esc(i.service_name)}</b>: ${esc(i.impact)}. Open since ${esc(i.started.toLowerCase())}.</p>
+    <p>Started after change <b>${i.change}</b>. Next step: ${esc(i.next_step)}.</p>
+    <button data-draft="${i.id}">Draft status update with AI</button><div id="draft"></div>`).join('');
+  $('total').innerHTML = `Forecast ${usd(d.spend.forecast)} against a budget of ${usd(d.spend.budget)}: ${gap(d.spend.gap)}.`;
+  $('spend').innerHTML = d.spend.platforms.map(p => `<tr><td>${esc(p.platform)}</td><td>${usd(p.budget)}</td><td>${usd(p.forecast)}</td><td>${gap(p.gap)}</td></tr>`).join('');
+  $('savings').innerHTML = d.spend.savings.map(s => `<tr><td>${esc(s.item)}<br><span class="muted">${esc(s.platform)}</span></td><td>${usd(s.monthly)}</td>
+    <td><button class="${s.taken ? '' : 'quiet'}" data-saving="${s.id}">${s.taken ? 'In the plan (undo)' : 'Add to plan'}</button></td></tr>`).join('');
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const {alarms, save, approve, draft, saving} = b.dataset;
+  $('error').textContent = '';
+  try {
+    if (b.id === 'reset') { $('incidents').innerHTML = ''; $('alarms').innerHTML = ''; render(await call('/api/reset', 'POST')); }
+    else if (alarms) {
+      const a = await call(`/api/services/${alarms}/alarms`);
+      $('alarms').innerHTML = `<h2>CloudWatch alarms for ${esc(a.service)}</h2><p class="sub">Terraform generated from the service target.</p><pre>${esc(a.terraform)}</pre>`;
+    }
+    else if (save) render(await call(`/api/changes/${save}/rollback`, 'PUT', {rollback: $('rb-' + save).value}));
+    else if (approve) render(await call(`/api/changes/${approve}/approve`, 'POST'));
+    else if (saving) render(await call(`/api/savings/${saving}`, 'POST'));
+    else if (draft) {
+      b.disabled = true;
+      $('draft').innerHTML = '<p class="muted">Drafting...</p>';
+      const u = await call(`/api/incidents/${draft}/update`, 'POST');
+      $('draft').innerHTML = `<div class="note">${esc(u.text)}</div><p class="muted">Written by: ${esc(u.source)}. Check: ${esc(u.checked)}. Nothing is sent.</p>`;
+      b.disabled = false;
+    }
+  } catch (err) { $('error').textContent = err.message; }
+});
+
+call('/api/overview').then(render);
+</script>
+</body>
+</html>
