@@ -80,7 +80,8 @@ def build(audience: str, snap: dict) -> dict:
         ]
         if minutes:
             shown.append(
-                f"Planning estimate: {minutes} staff minutes per week saved on {'this stuck case' if stuck == 1 else 'these stuck cases'} "
+                f"Planning estimate: {minutes} staff minutes per week saved on "
+                f"{'this stuck case' if stuck == 1 else 'these stuck cases'} "
                 "(planning constant per cause, not measured)."
             )
     else:
