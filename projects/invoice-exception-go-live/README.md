@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://invoice-exception-go-live-demo.tanglement.dev
-
 ![The launch measures, all met, above the test cases that decide them](docs/screenshot.png)
 
 An accounts payable team checks every mismatched supplier invoice by hand against the purchase order, the goods receipt and the contract. This demo puts an agent into that job the careful way: the success measures are written first, the agent cannot pay anything on its own until its tests pass, and a person decides wherever a mistake would cost money. All suppliers, invoices and clauses are invented.
@@ -28,7 +26,7 @@ The demo is shared, so another visitor's clicks can change what you see. **Reset
 ## Technical details
 
 - Python 3.11 and FastAPI, one static page, one container. State is in memory and resets on restart.
-- The note reader calls an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`. The page names the model that answered. The hosted demo uses a small model on a CPU.
+- The note reader calls an OpenAI-compatible endpoint set by `LLM_GATEWAY_URL`. The page names the model that answered. The Dockerfile points it at a small model on a CPU.
 - Clause retrieval is a lookup from the note's label to the clause. There is no vector search.
 - The audit trail is append-only in memory, each entry holding the hash of the one before.
 - Tests cover the payment rules, the launch gate, an unsafe model being caught, review steps, a model outage and tamper detection. They use a stand-in for the model.
