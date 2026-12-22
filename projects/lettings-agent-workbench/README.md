@@ -24,7 +24,7 @@ A lettings agency's repair messages, tenant offers and renewal replies, handled 
 ## Technical details
 
 - TypeScript on Node.js 22, no web framework, no build step.
-- PostgreSQL holds runs, step traces, the tool outbox and reviewer corrections. With `DATABASE_URL` unset it runs an embedded PostgreSQL (PGlite) in memory, which is what the live demo does, so its data resets on restart.
+- PostgreSQL holds runs, step traces, the tool outbox and reviewer corrections. The container runs its own small PostgreSQL server unless `DATABASE_URL` points elsewhere, so the live demo's data resets when it is redeployed. Outside the container, with no `DATABASE_URL`, an embedded PostgreSQL (PGlite) is used.
 - The outbox is keyed on (run, tool), so a repeated approval cannot send twice. The tools record the call; they contact nobody.
 - Live reads go through an OpenAI-style gateway (`LLM_GATEWAY_URL`). The model that answered is named on each run. Evaluations use the offline reader, so they repeat exactly; they test the orchestration and rules, not the live model.
 
