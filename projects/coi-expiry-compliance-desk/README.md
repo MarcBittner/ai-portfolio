@@ -8,7 +8,7 @@ Before a contractor steps on site, the customer needs to know that its certifica
 
 Everything is fictional and generated in the app. Nothing real is read or sent.
 
-**Live:** https://coi-expiry-compliance-desk-demo.tanglement.ai
+**Live:** https://coi-expiry-compliance-desk-demo.tanglement.dev
 
 ## Try this (about three minutes)
 
