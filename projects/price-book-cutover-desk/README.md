@@ -2,7 +2,7 @@
 
 Moving a fuel and convenience price book from SQL Server and .NET to a multi-tenant cloud platform, one chain at a time, without changing a price by accident. TypeScript on Node, with PostgreSQL, a DynamoDB-style price table and Parquet files.
 
-**Live:** https://price-book-cutover-desk-demo.tanglement.dev (made-up data; the free instance may take a minute to wake).
+**Live:** https://price-book-cutover-desk-demo.tanglement.dev (made-up data, no sign-up).
 
 ## Try it (about three minutes)
 
