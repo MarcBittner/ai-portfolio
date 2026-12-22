@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px}
 h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 10px;font-size:17px}h3{margin:12px 0 6px;font-size:15px}p{margin:0 0 8px}.mut{color:var(--mut)}
-main{max-width:1120px;margin:0 auto;padding:18px;display:grid;gap:16px}
+main{max-width:1120px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .card{border:1px solid var(--line);border-radius:6px;padding:10px;background:#fafbfc}
@@ -14,6 +14,7 @@ button{font:inherit;border:1px solid var(--acc);background:var(--acc);color:#fff
 button.sec{background:#fff;color:var(--acc)}button.opt{background:#fff;color:var(--ink);border-color:var(--line);text-align:left;display:block;width:100%;margin:4px 0}
 button.opt.chosen{background:#eaf1fb;border-color:var(--acc)}button.opt.bad{border-color:var(--bad);background:#fdf1f0}
 button:disabled{opacity:.5;cursor:default}
+.tw{overflow-x:auto;max-width:100%}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 tr.sel td{background:#eaf1fb}code{background:#eef2f6;padding:1px 5px;border-radius:4px;font-size:13px}
 .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;border:1px solid var(--line)}
@@ -54,12 +55,12 @@ svg.arch{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;b
 <p class="mut">Staff today open four systems per refill. The agent is allowed these read tools and nothing else; any write names an approver role. Pick a refill, press <b>Investigate</b>, read the tool trace, then approve the proposed fix as the named role. Identifiers, phone numbers and addresses are masked before anything is shown or logged.</p>
 <div class="grid" id="systems"></div>
 <h3>Refill queue</h3>
-<table id="queue"></table>
+<div class="tw"><table id="queue"></table></div>
 <div id="case" style="margin-top:12px"></div></section>
 
 <section><h2>3. Requirements: integration inventory</h2>
 <p class="mut">The four systems, their interfaces, owners and the fields the workflow needs. Confirm the inventory to mark the requirements gate.</p>
-<table id="inventory"></table>
+<div class="tw"><table id="inventory"></table></div>
 <p style="margin-top:10px"><button id="confirminv">Confirm inventory</button> <span id="invmsg" class="mut"></span></p></section>
 
 <section><h2>4. Solution design: architecture and decisions</h2>
@@ -71,7 +72,7 @@ svg.arch{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;b
 <section><h2>5. Integration: system contract checks</h2>
 <p class="mut">Each read tool is called on a sample record: the fields the workflow needs must come back and the result shown must contain no raw identifier.</p>
 <p><button id="runint">Run contract checks</button> <span id="intmsg" class="mut"></span></p>
-<table id="inttable"></table></section>
+<div class="tw"><table id="inttable"></table></div></section>
 
 <section><h2>6. Implementation and go-live readiness</h2>
 <p class="mut">Tick what the client's security, compliance and operations leads have confirmed. The first four are blocking.</p>
@@ -191,7 +192,7 @@ function renderInt(res){
 }
 function renderReadout(d){
  $('readout').innerHTML=`<p><b>${esc(d.headline)}</b></p>`+(d.investigated?`<p>Planning estimate of staff minutes saved on the stuck cases: <b>${d.minutes_saved_estimate}</b> <span class="mut">(planning figure per cause, not measured)</span></p>
- <table><tr><th>Repeated cause</th><th>Cases</th><th>Reusable component to build next</th></tr>${d.backlog.map(b=>`<tr><td>${esc(b.cause)}</td><td>${b.count}</td><td>${esc(b.component)}</td></tr>`).join('')}</table>`:'');
+ <div class="tw"><table><tr><th>Repeated cause</th><th>Cases</th><th>Reusable component to build next</th></tr>${d.backlog.map(b=>`<tr><td>${esc(b.cause)}</td><td>${b.count}</td><td>${esc(b.component)}</td></tr>`).join('')}</table></div>`:'');
 }
 function renderAudit(d){
  $('auditok').textContent=d.rows.length?(d.valid?'Chain verifies.':'Chain broken.'):'';
@@ -201,7 +202,7 @@ function renderBrief(b){
  briefAud=b.audience;
  $('brief').innerHTML=`<div class="brief"><h3 style="margin:0 0 4px">${esc(b.title)} — ${esc(b.client)}</h3>
  <p class="mut">Audience: ${esc(b.label)} · ${b.duration_min} min · Objective: ${esc(b.objective)} · Prepared ${esc(b.today)}</p>
- <h3>Agenda</h3><table>${b.agenda.map(a=>`<tr><td style="width:70px;white-space:nowrap">${a.min} min</td><td>${esc(a.item)}</td></tr>`).join('')}</table>
+ <h3>Agenda</h3><div class="tw"><table>${b.agenda.map(a=>`<tr><td style="width:70px;white-space:nowrap">${a.min} min</td><td>${esc(a.item)}</td></tr>`).join('')}</table></div>
  ${b.sections.map(s=>`<h3>${esc(s.heading)}</h3><ul>${s.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`).join('')}</div>`;
 }
 async function refresh(){
