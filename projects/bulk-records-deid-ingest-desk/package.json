@@ -7,8 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
-    "eval": "jest test/eval.test.ts"
+    "test": "jest"
   },
   "dependencies": {
     "next": "^15.1.0",

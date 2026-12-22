@@ -7,6 +7,8 @@
 
 A company hands over years of raw records. This desk takes them in chunk by chunk, strips personal information **before anything is stored**, keeps the result in a typed data model that stays fast, and lets a reviewer read only what has passed a gate. If the worker dies halfway, the run resumes where it stopped and ends with exactly the result an uninterrupted run would have. All records are invented.
 
+**Live:** https://bulk-records-deid-ingest-desk-demo.tanglement.dev
+
 ## Try it (about three minutes)
 
 1. **Ingest.** Press *1. Ingest 60,000 raw rows*. Twelve chunks of 5,000 are validated, scrubbed and committed. Rows with no id or an impossible birth date are quarantined with a reason; repeated ids are dropped.
