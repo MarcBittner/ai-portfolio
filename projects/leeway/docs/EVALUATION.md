@@ -43,6 +43,7 @@ The paragraph above is as written at the time. It leaves out three things.
    | New York, home care or nursing | 11, 10, 0.623 | 14, 14, 0.785 |
 
 4. **A live case is read more strictly than a scored one.** In scoring, a question with no answer counts as "NO or not stated". `check_case` no longer does that: a missing, unknown or misspelled answer goes to a person. Scoring is unchanged.
+5. **Rules are written shorter.** Paths that say the same thing are merged. The merged rule is true of exactly the same cases, so no number moved.
 
 ## What keeps a score from fooling itself
 

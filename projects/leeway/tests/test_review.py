@@ -1,11 +1,12 @@
 """One test per fault found in review: each names what went wrong on the live page."""
 import json
+import random
 
 import pytest
 from conftest import CFG, csv_bytes
 from fastapi.testclient import TestClient
 
-from leeway import adapter, ask, build, cli, criteria, engine, gate, report, server, upload
+from leeway import adapter, ask, build, cli, criteria, engine, gate, learn, report, server, upload
 
 
 def rows(n_yes, n_no=0, ctype="easy", year=2025):
@@ -196,3 +197,20 @@ def test_the_release_gate_works_with_no_kind_earned(tmp_path):
     assert cli.main(args) == 0
     adapter.write(out / "test.jsonl", rows(70, 26))
     assert cli.main(args) == 1
+
+
+def test_a_shortened_rule_is_true_of_exactly_the_same_cases():
+    def p(*conditions):
+        return {"when": [{"condition": c, "holds": h} for c, h in conditions], "train_n": 10, "train_approved": 9}
+
+    rng = random.Random(5)
+    names = ["a=yes", "b=yes", "c=yes", "d=yes"]
+    for _ in range(400):
+        paths = [p(*[(n, rng.random() < 0.5) for n in rng.sample(names, rng.randint(1, 3))]) for _ in range(rng.randint(1, 4))]
+        short = learn.simplify(paths)
+        for bits in range(16):
+            have = {n for i, n in enumerate(names) if bits >> i & 1}
+            assert learn.approves({"paths": short}, have) == learn.approves({"paths": paths}, have), (paths, short)
+    weight = [p(("tried=yes", False), ("bmi=yes", True)), p(("tried=yes", True), ("bmi=yes", False), ("ill=yes", False)),
+              p(("tried=yes", True), ("bmi=yes", False), ("ill=yes", True)), p(("tried=yes", True), ("bmi=yes", True))]
+    assert [x["when"] for x in learn.simplify(weight)] == [[{"condition": "bmi=yes", "holds": True}], [{"condition": "tried=yes", "holds": True}]]

@@ -52,7 +52,41 @@ def fit(train: list[dict], crit: list[dict], model_answers: dict | None, target:
         walk(tree.children_right[node], [*path, {"condition": name, "holds": True}])
 
     walk(0, [])
+    rule["paths"] = simplify(rule["paths"])
     return rule
+
+
+def simplify(paths: list[dict]) -> list[dict]:
+    """The same rule in fewer words: it is true of exactly the same cases.
+
+    Two paths that differ only in one condition's answer become one without it. A path that contains another
+    path's conditions, apart from one it states the opposite way, drops that one."""
+    def key(p):
+        return {(c["condition"], c["holds"]) for c in p["when"]}
+
+    paths = [dict(p, when=list(p["when"])) for p in paths]
+    changed = True
+    while changed:
+        changed = False
+        for a in paths:
+            for b in paths:
+                if a is b or changed:
+                    continue
+                only_a, only_b = key(a) - key(b), key(b) - key(a)
+                if len(only_a) != 1 or next(iter(only_a))[0] not in {n for n, _ in only_b}:
+                    continue
+                name, holds = next(iter(only_a))
+                if (name, not holds) not in only_b:
+                    continue
+                if len(only_b) == 1:
+                    a["when"] = [c for c in a["when"] if c["condition"] != name]
+                    a["train_n"] += b["train_n"]
+                    a["train_approved"] += b["train_approved"]
+                    paths = [p for p in paths if p is not b]
+                else:
+                    b["when"] = [c for c in b["when"] if c["condition"] != name]
+                changed = True
+    return paths
 
 
 def matches(path: list[dict], have: set[str]) -> bool:
