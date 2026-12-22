@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escalation desk for managed client environments</title>
+<style>
+:root{--ink:#17222e;--mute:#5b6b7b;--line:#d8dfe6;--bg:#f4f6f8;--card:#fff;--blue:#14508c;--bad:#a92a20;--good:#1d6b3a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:19px}
+header p{margin:2px 0 0;color:#c3cfdb;font-size:13px}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;padding:16px;max-width:1280px;margin:0 auto}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:10px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px;min-width:0}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:14px;margin:0 0 8px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;padding:7px 13px}
+button.plain{background:transparent;color:inherit;border-color:#8796a6}
+button:disabled{opacity:.55;cursor:wait}
+.row{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border-color:var(--line);margin-bottom:8px}
+.row[aria-current=true]{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.meta{color:var(--mute);font-size:13px}
+.tag{display:inline-block;border-radius:4px;padding:0 6px;font-size:12px;font-weight:600;background:#e7ecf1;color:var(--ink)}
+.P1,.FAIL{background:#fbe3e1;color:var(--bad)}.PASS{background:#dcf1e3;color:var(--good)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+td,th{border-top:1px solid var(--line);text-align:left;vertical-align:top;padding:7px 6px;font-size:14px}
+pre{background:#10202f;color:#e4edf5;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px;max-width:100%}
+pre.doc{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;color:var(--ink);border:1px solid var(--line)}
+textarea{font:inherit;width:100%;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:6px}
+.error{color:var(--bad);font-weight:600}
+ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Escalation desk</h1><p>Tickets passed up from engineers, across client environments. All firms and data are invented.</p></div>
+  <button class="plain" id="reset">Reset sample data</button>
+</header>
+<main>
+  <nav aria-label="Escalation queue"><h2>Escalation queue</h2><div id="queue">Loading…</div></nav>
+  <section id="detail"><div class="card">Loading…</div></section>
+</main>
+<script>
+const sid = localStorage.sid || (localStorage.sid = Math.random().toString(36).slice(2) + Date.now().toString(36));
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let selected = null;
+
+async function api(path, body) {
+  const res = await fetch(path, {method: body === undefined ? "GET" : "POST",
+    headers: {"X-Session": sid, "Content-Type": "application/json"}, body: body === undefined ? null : JSON.stringify(body)});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || "Request failed (" + res.status + ")");
+  return data;
+}
+
+async function queue() {
+  const list = await api("/api/tickets");
+  selected = selected || list[0].id;
+  $("#queue").innerHTML = list.map((t) => `<button class="row" data-id="${t.id}" aria-current="${t.id === selected}">
+    <span class="tag ${t.priority}">${t.priority}</span> <b>${t.number}</b> <span class="meta">${t.sla_minutes} min to SLA · ${esc(t.status)}</span><br>
+    ${esc(t.title)}<br><span class="meta">${esc(t.client)}</span></button>`).join("");
+  document.querySelectorAll(".row").forEach((b) => b.onclick = () => open(b.dataset.id));
+}
+
+const table = (title, findings) => `<div class="card"><h3>${title}</h3><div class="scroll"><table><tr><th>Result</th><th>Check</th><th>Evidence</th></tr>${
+  findings.map((f) => `<tr><td><span class="tag ${f.ok ? "PASS" : "FAIL"}">${f.ok ? "PASS" : "FAIL"}</span></td><td>${esc(f.check)}${
+  f.means ? `<div class="meta">${esc(f.means)}</div>` : ""}</td><td>${esc(f.ok && !f.evidence ? "nothing found" : f.evidence)}</td></tr>`).join("")}</table></div></div>`;
+
+function render(t) {
+  const cause = (t.before || []).filter((f) => !f.ok).map((f) => f.means).join(" ");
+  let html = `<div class="card"><span class="tag ${t.priority}">${t.priority}</span> <b>${t.number}</b> <span class="meta">${esc(t.client)} · from ${esc(t.raised_by)} · ${esc(t.status)}</span>
+    <h2>${esc(t.title)}</h2><h3>Already tried</h3><ul>${t.tried.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    <details><summary>PowerShell that the checks run</summary><pre>${esc(t.check_script)}</pre></details>
+    ${t.before ? "" : `<button id="check">Run read-only checks</button>`}<p class="error" id="error" role="alert"></p></div>`;
+  if (t.before) html += table("Checks before any change", t.before);
+  if (t.before && !t.after) html += `<div class="card"><h3>Proposed change</h3><ul>${t.change.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+    <pre>${esc(t.fix_script)}</pre><p><label><input type="checkbox" id="approved"> Client has approved this change</label></p>
+    <button id="apply">Apply in sandbox and re-check</button></div>`;
+  if (t.after) html += table("Checks after the change", t.after);
+  if (t.status === "verified") html += `<div class="card"><h3>Close and write up</h3><label for="cause">Root cause (edit before closing)</label>
+    <textarea id="cause" rows="4">${esc(cause)}</textarea><p><button id="close">Close ticket and draft wiki article</button></p></div>`;
+  if (t.article) html += `<div class="card"><h3>Wiki article and coaching note</h3><pre class="doc">${esc(t.article)}</pre></div>`;
+  $("#detail").innerHTML = html;
+  const bind = (id, path, body) => { const b = $("#" + id); if (b) b.onclick = () => act(b, path, body); };
+  bind("check", "check", () => ({}));
+  bind("apply", "apply", () => ({client_approved: $("#approved").checked}));
+  bind("close", "close", () => ({root_cause: $("#cause").value}));
+}
+
+async function act(button, action, body) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Running PowerShell…";
+  $("#error").textContent = "";
+  try {
+    render(await api(`/api/tickets/${selected}/${action}`, body()));
+    await queue();
+  } catch (e) {
+    button.disabled = false;
+    button.textContent = label;
+    $("#error").textContent = e.message;
+    $("#error").scrollIntoView({block: "center"});
+  }
+}
+
+async function open(id) {
+  selected = id;
+  try { render(await api("/api/tickets/" + id)); await queue(); }
+  catch (e) { $("#detail").innerHTML = `<div class="card error">${esc(e.message)}</div>`; }
+}
+
+$("#reset").onclick = async () => { await api("/api/reset", {}); selected = null; await queue(); await open(selected); };
+queue().then(() => open(selected)).catch((e) => $("#queue").textContent = e.message);
+</script>
+</body>
+</html>

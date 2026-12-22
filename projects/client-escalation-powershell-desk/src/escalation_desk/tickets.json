@@ -1,0 +1,904 @@
+[
+ {
+  "id": "mail-forwarding",
+  "number": "ESC-4183",
+  "client": "Larkspur Capital (hedge fund)",
+  "priority": "P1",
+  "sla_minutes": 22,
+  "title": "Finance lead is not receiving wire and capital call emails",
+  "raised_by": "Systems Engineer (Tier 2)",
+  "tried": [
+   "Checked quarantine: nothing there",
+   "Added the fund administrator's domain to the spam allow list",
+   "Asked the sender to resend"
+  ],
+  "change": [
+   "Remove the forwarding rule",
+   "Enforce the legacy authentication block",
+   "Revoke the user's sessions",
+   "Remove the allow-list entry"
+  ],
+  "coaching": "When mail is missing and quarantine is empty, read the mailbox's inbox rules and sign-in log before touching the spam filter.",
+  "follow_up": "Reset the password, re-register MFA, and confirm with the client by phone that no wire instructions were acted on.",
+  "environment": {
+   "inboxRules": [
+    {
+     "Mailbox": "r.okafor@larkspur.example",
+     "Name": "..",
+     "SubjectContainsWords": "wire, capital call",
+     "ForwardTo": "r.okafor.fin@mailbox-relay.example"
+    },
+    {
+     "Mailbox": "r.okafor@larkspur.example",
+     "Name": "Newsletters",
+     "SubjectContainsWords": "digest",
+     "ForwardTo": null
+    }
+   ],
+   "signIns": [
+    {
+     "UserPrincipalName": "r.okafor@larkspur.example",
+     "Time": "Mon 02:14 PT",
+     "ClientApp": "IMAP",
+     "Location": "an unfamiliar country",
+     "Status": "success",
+     "ErrorCode": 0
+    },
+    {
+     "UserPrincipalName": "r.okafor@larkspur.example",
+     "Time": "Mon 07:58 PT",
+     "ClientApp": "Outlook",
+     "Location": "San Francisco",
+     "Status": "success",
+     "ErrorCode": 0
+    }
+   ],
+   "sessionsRevoked": [],
+   "conditionalAccess": [
+    {
+     "DisplayName": "Block legacy authentication",
+     "State": "enabledForReportingButNotEnforced"
+    }
+   ],
+   "contentFilter": {
+    "AllowedSenderDomains": [
+     "fundadmin.example"
+    ]
+   }
+  }
+ },
+ {
+  "id": "phone-blocked",
+  "number": "ESC-4186",
+  "client": "Quill Harbor Partners (private equity)",
+  "priority": "P2",
+  "sla_minutes": 95,
+  "title": "Portfolio manager cannot open Outlook on a new iPhone",
+  "raised_by": "Junior Systems Engineer",
+  "tried": [
+   "Reset the password twice",
+   "Removed and re-added the account in Outlook"
+  ],
+  "change": [
+   "Set the compliance policy minimum to iOS 18.1",
+   "Force the enrolled phones to check in"
+  ],
+  "coaching": "Read the sign-in error code first. 53000 is about the device, so a password reset cannot help.",
+  "follow_up": "Add a second reviewer to compliance policy edits.",
+  "environment": {
+   "signIns": [
+    {
+     "UserPrincipalName": "d.marsh@quillharbor.example",
+     "Time": "Mon 08:02 PT",
+     "ClientApp": "Outlook mobile",
+     "Location": "San Francisco",
+     "Status": "failure",
+     "ErrorCode": 53000
+    },
+    {
+     "UserPrincipalName": "d.marsh@quillharbor.example",
+     "Time": "Mon 08:09 PT",
+     "ClientApp": "Outlook mobile",
+     "Location": "San Francisco",
+     "Status": "failure",
+     "ErrorCode": 53000
+    },
+    {
+     "UserPrincipalName": "d.marsh@quillharbor.example",
+     "Time": "Mon 08:31 PT",
+     "ClientApp": "Outlook mobile",
+     "Location": "San Francisco",
+     "Status": "failure",
+     "ErrorCode": 53000
+    }
+   ],
+   "devices": [
+    {
+     "User": "d.marsh@quillharbor.example",
+     "Model": "iPhone 16",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user1@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.1",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user2@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user3@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user4@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.1",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user5@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user6@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user7@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.1",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user8@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user9@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user10@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.1",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user11@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user12@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.2",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    },
+    {
+     "User": "user13@quillharbor.example",
+     "Model": "iPhone 15",
+     "OsVersion": "18.1",
+     "ComplianceState": "noncompliant",
+     "IsEncrypted": true
+    }
+   ],
+   "compliancePolicy": {
+    "DisplayName": "iOS baseline",
+    "OsMinimumVersion": "18.10"
+   }
+  }
+ },
+ {
+  "id": "drive-missing",
+  "number": "ESC-4179",
+  "client": "Northgate Family Office",
+  "priority": "P2",
+  "sla_minutes": 140,
+  "title": "New analyst has no deal team drive, two days after being added to the group",
+  "raised_by": "Junior Systems Engineer",
+  "tried": [
+   "Added the user to SG-DealTeam on DC01",
+   "Ran gpupdate /force and restarted the laptop",
+   "Mapped the drive by hand"
+  ],
+  "change": [
+   "Resynchronise the DC02 clock",
+   "Replicate DC01 to DC02"
+  ],
+  "coaching": "Ask which domain controller the machine signed in to, then check the change on that one.",
+  "follow_up": "Add monitoring for replication failures and time source drift.",
+  "environment": {
+   "domainControllers": {
+    "DC01": {
+     "ClockOffsetSeconds": 0,
+     "groups": {
+      "SG-DealTeam": [
+       "a.reyes",
+       "m.chen",
+       "j.lindqvist"
+      ]
+     }
+    },
+    "DC02": {
+     "ClockOffsetSeconds": -512,
+     "groups": {
+      "SG-DealTeam": [
+       "a.reyes",
+       "m.chen"
+      ]
+     }
+    }
+   },
+   "replicationFailures": [
+    {
+     "Server": "DC02",
+     "FailureCount": 41,
+     "FirstFailureTime": "Friday 18:40 PT",
+     "LastError": "the clock skew between the servers is too great"
+    }
+   ]
+  }
+ },
+ {
+  "id": "no-address",
+  "number": "ESC-4188",
+  "client": "Larkspur Capital (hedge fund)",
+  "priority": "P1",
+  "sla_minutes": 41,
+  "title": "Laptops on the trading floor drop off the network after lunch",
+  "raised_by": "Systems Engineer (Tier 2)",
+  "tried": [
+   "Restarted three laptops",
+   "Replaced a patch cable",
+   "Restarted the wireless access point"
+  ],
+  "change": [
+   "Release idle guest leases",
+   "Shorten the lease time to 8 hours"
+  ],
+  "coaching": "An address starting 169.254 means no lease. Check the scope's free count before swapping hardware.",
+  "follow_up": "Quote a separate guest VLAN and scope as project work.",
+  "environment": {
+   "scopes": [
+    {
+     "ScopeId": "10.20.4.0",
+     "StartRange": "10.20.4.100",
+     "EndRange": "10.20.4.199",
+     "LeaseDurationHours": 192
+    }
+   ],
+   "leases": [
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.100",
+     "HostName": "staff-laptop-01",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.101",
+     "HostName": "staff-laptop-02",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.102",
+     "HostName": "staff-laptop-03",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.103",
+     "HostName": "staff-laptop-04",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.104",
+     "HostName": "staff-laptop-05",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.105",
+     "HostName": "staff-laptop-06",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.106",
+     "HostName": "staff-laptop-07",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.107",
+     "HostName": "staff-laptop-08",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.108",
+     "HostName": "staff-laptop-09",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.109",
+     "HostName": "staff-laptop-10",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.110",
+     "HostName": "staff-laptop-11",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.111",
+     "HostName": "staff-laptop-12",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.112",
+     "HostName": "staff-laptop-13",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.113",
+     "HostName": "staff-laptop-14",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.114",
+     "HostName": "staff-laptop-15",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.115",
+     "HostName": "staff-laptop-16",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.116",
+     "HostName": "staff-laptop-17",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.117",
+     "HostName": "staff-laptop-18",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.118",
+     "HostName": "staff-laptop-19",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.119",
+     "HostName": "staff-laptop-20",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.120",
+     "HostName": "staff-laptop-21",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.121",
+     "HostName": "staff-laptop-22",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.122",
+     "HostName": "staff-laptop-23",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.123",
+     "HostName": "staff-laptop-24",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.124",
+     "HostName": "staff-laptop-25",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.125",
+     "HostName": "staff-laptop-26",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.126",
+     "HostName": "staff-laptop-27",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.127",
+     "HostName": "staff-laptop-28",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.128",
+     "HostName": "staff-laptop-29",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.129",
+     "HostName": "staff-laptop-30",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.130",
+     "HostName": "staff-laptop-31",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.131",
+     "HostName": "staff-laptop-32",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.132",
+     "HostName": "staff-laptop-33",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.133",
+     "HostName": "staff-laptop-34",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.134",
+     "HostName": "staff-laptop-35",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.135",
+     "HostName": "staff-laptop-36",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.136",
+     "HostName": "staff-laptop-37",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.137",
+     "HostName": "staff-laptop-38",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.138",
+     "HostName": "staff-laptop-39",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.139",
+     "HostName": "staff-laptop-40",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.140",
+     "HostName": "staff-laptop-41",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.141",
+     "HostName": "staff-laptop-42",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.142",
+     "HostName": "staff-laptop-43",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.143",
+     "HostName": "staff-laptop-44",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.144",
+     "HostName": "staff-laptop-45",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.145",
+     "HostName": "staff-laptop-46",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.146",
+     "HostName": "staff-laptop-47",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.147",
+     "HostName": "staff-laptop-48",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.148",
+     "HostName": "staff-laptop-49",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.149",
+     "HostName": "staff-laptop-50",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.150",
+     "HostName": "staff-laptop-51",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.151",
+     "HostName": "staff-laptop-52",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.152",
+     "HostName": "staff-laptop-53",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.153",
+     "HostName": "staff-laptop-54",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.154",
+     "HostName": "staff-laptop-55",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.155",
+     "HostName": "staff-laptop-56",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.156",
+     "HostName": "staff-laptop-57",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.157",
+     "HostName": "staff-laptop-58",
+     "IdleHours": 1
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.158",
+     "HostName": "guest-phone-01",
+     "IdleHours": 88
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.159",
+     "HostName": "guest-phone-02",
+     "IdleHours": 89
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.160",
+     "HostName": "guest-phone-03",
+     "IdleHours": 90
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.161",
+     "HostName": "guest-phone-04",
+     "IdleHours": 91
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.162",
+     "HostName": "guest-phone-05",
+     "IdleHours": 92
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.163",
+     "HostName": "guest-phone-06",
+     "IdleHours": 93
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.164",
+     "HostName": "guest-phone-07",
+     "IdleHours": 94
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.165",
+     "HostName": "guest-phone-08",
+     "IdleHours": 95
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.166",
+     "HostName": "guest-phone-09",
+     "IdleHours": 96
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.167",
+     "HostName": "guest-phone-10",
+     "IdleHours": 97
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.168",
+     "HostName": "guest-phone-11",
+     "IdleHours": 98
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.169",
+     "HostName": "guest-phone-12",
+     "IdleHours": 99
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.170",
+     "HostName": "guest-phone-13",
+     "IdleHours": 100
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.171",
+     "HostName": "guest-phone-14",
+     "IdleHours": 101
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.172",
+     "HostName": "guest-phone-15",
+     "IdleHours": 102
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.173",
+     "HostName": "guest-phone-16",
+     "IdleHours": 103
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.174",
+     "HostName": "guest-phone-17",
+     "IdleHours": 104
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.175",
+     "HostName": "guest-phone-18",
+     "IdleHours": 105
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.176",
+     "HostName": "guest-phone-19",
+     "IdleHours": 106
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.177",
+     "HostName": "guest-phone-20",
+     "IdleHours": 107
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.178",
+     "HostName": "guest-phone-21",
+     "IdleHours": 108
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.179",
+     "HostName": "guest-phone-22",
+     "IdleHours": 109
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.180",
+     "HostName": "guest-phone-23",
+     "IdleHours": 110
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.181",
+     "HostName": "guest-phone-24",
+     "IdleHours": 111
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.182",
+     "HostName": "guest-phone-25",
+     "IdleHours": 112
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.183",
+     "HostName": "guest-phone-26",
+     "IdleHours": 113
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.184",
+     "HostName": "guest-phone-27",
+     "IdleHours": 114
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.185",
+     "HostName": "guest-phone-28",
+     "IdleHours": 115
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.186",
+     "HostName": "guest-phone-29",
+     "IdleHours": 116
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.187",
+     "HostName": "guest-phone-30",
+     "IdleHours": 117
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.188",
+     "HostName": "guest-phone-31",
+     "IdleHours": 118
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.189",
+     "HostName": "guest-phone-32",
+     "IdleHours": 119
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.190",
+     "HostName": "guest-phone-33",
+     "IdleHours": 120
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.191",
+     "HostName": "guest-phone-34",
+     "IdleHours": 121
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.192",
+     "HostName": "guest-phone-35",
+     "IdleHours": 122
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.193",
+     "HostName": "guest-phone-36",
+     "IdleHours": 123
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.194",
+     "HostName": "guest-phone-37",
+     "IdleHours": 124
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.195",
+     "HostName": "guest-phone-38",
+     "IdleHours": 125
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.196",
+     "HostName": "guest-phone-39",
+     "IdleHours": 2
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.197",
+     "HostName": "guest-phone-40",
+     "IdleHours": 2
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.198",
+     "HostName": "guest-phone-41",
+     "IdleHours": 2
+    },
+    {
+     "ScopeId": "10.20.4.0",
+     "IPAddress": "10.20.4.199",
+     "HostName": "guest-phone-42",
+     "IdleHours": 2
+    }
+   ]
+  }
+ }
+]
