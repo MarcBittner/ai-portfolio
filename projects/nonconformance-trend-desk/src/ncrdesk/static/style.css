@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17212b}
+header{background:#14263a;color:#fff;padding:18px 24px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;max-width:70ch}
+main{max-width:1000px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:15px;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #e5e8ec;vertical-align:top}
+tr.sel{background:#eaf2fb}
+.tag{border-radius:4px;padding:1px 7px;background:#e8ebef}
+.tag.Rising{background:#b3261e;color:#fff}
+button{font:inherit;padding:6px 14px;border:1px solid #14263a;border-radius:6px;background:#14263a;color:#fff;cursor:pointer}
+textarea{display:block;width:100%;max-width:100%;font:inherit;padding:8px;margin:4px 0 8px}
+.note{color:#56636f;font-size:13px;margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#eef1f4;border-radius:6px;padding:6px 10px}
+.hit{border-left:3px solid #2f6fb0;padding:4px 10px;margin:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:12px;border-radius:6px}
+svg{width:100%;height:auto;display:block}
+th,td{white-space:nowrap}
+td:last-child:not(:has(button)),#issues td:first-child{white-space:normal;min-width:200px}

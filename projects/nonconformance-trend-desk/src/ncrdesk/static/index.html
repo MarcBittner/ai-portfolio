@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nonconformance trend desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Nonconformance trend desk</h1>
+  <p>Which findings keep coming back, where do they concentrate, and what closed them last time?
+     52 weeks of invented aerospace shop records, joined to PLM part revisions.</p>
+</header>
+<main>
+  <section>
+    <h2>Findings per 100 units built, by week</h2>
+    <div id="chart"></div>
+    <p class="note">u chart. The dashed line is the upper control limit set from the first 16 weeks. Red points are above it.</p>
+  </section>
+  <section>
+    <h2>Recurring issues</h2>
+    <p class="note">Grouped from the free-text descriptions and part numbers. Rising issues first.</p>
+    <div class="scroll"><table id="issues">
+      <thead><tr><th>Issue (top words)</th><th>Trend</th><th>Last 12 wk</th><th>Prior 12 wk</th><th>Open</th><th>Part</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+  <section id="detail" hidden></section>
+  <section>
+    <h2>New finding: has this happened before?</h2>
+    <label for="finding">Describe the finding</label>
+    <textarea id="finding" rows="2">Hole on the bracket flange is oversize</textarea>
+    <button id="search">Find similar records</button>
+    <div id="matches" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>Data and model checks</h2>
+    <div id="checks"></div>
+    <p><a href="/api/export.csv">Export clean records (CSV for Power BI)</a></p>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
