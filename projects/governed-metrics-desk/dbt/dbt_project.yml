@@ -1,0 +1,8 @@
+name: metrics_desk
+version: "1.0"
+profile: metrics_desk
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  metrics_desk:
+    +materialized: table

@@ -1,0 +1,7 @@
+metrics_desk:
+  target: demo
+  outputs:
+    demo:
+      type: duckdb
+      path: "{{ env_var('METRICS_DB', '/tmp/metricsdesk/warehouse.duckdb') }}"
+      threads: 1

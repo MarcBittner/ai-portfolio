@@ -1,0 +1,23 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: orders
+      - name: returns
+      - name: shipments
+      - name: clock
+
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Online store", "Wholesale", "Marketplace"]
+  - name: fct_orders
+    columns:
+      - name: order_date
+        data_tests: [not_null]

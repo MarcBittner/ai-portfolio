@@ -1,0 +1,46 @@
+# One definition per number. Every report, pick list and question reads from here.
+metrics:
+  net_revenue:
+    label: Net revenue
+    means: Sales after discounts, refunds and cancelled orders.
+    sql: sum(net)
+    format: money
+    words: [net revenue, revenue, net sales, sales, money, sold]
+  gross_sales:
+    label: Gross sales
+    means: List value of every order placed, before anything is taken off.
+    sql: sum(gross)
+    format: money
+    words: [gross sales, gross, bookings]
+  orders:
+    label: Orders
+    means: Orders placed and not cancelled.
+    sql: sum(orders)
+    format: count
+    words: [orders, order count, how many orders]
+  average_order_value:
+    label: Average order value
+    means: Net revenue divided by orders.
+    sql: sum(net) / nullif(sum(orders), 0)
+    format: money
+    words: [average order value, aov, basket]
+  return_rate:
+    label: Return rate
+    means: Share of orders that were sent back.
+    sql: sum(returned_orders) / nullif(sum(orders), 0)
+    format: percent
+    words: [return rate, returns, returned, refunds]
+  on_time_ship_rate:
+    label: Shipped on time
+    means: Share of shipped orders that left the factory within two days.
+    sql: sum(on_time_orders) / nullif(sum(shipped_orders), 0)
+    format: percent
+    order: 2 asc
+    words: [on time, on-time, late, shipping, shipped]
+splits:
+  week: {label: Week, words: [week, weekly, trend, over time]}
+  region: {label: Region, words: [region, country, market, where]}
+  channel: {label: Sales channel, words: [channel, wholesale, marketplace, online]}
+  plant: {label: Factory, words: [factory, plant, site]}
+  product_line: {label: Product line, words: [product, line, category]}
+not_defined: [margin, profit, cost, inventory, stock, churn, lifetime value, ltv, conversion, traffic, forecast]

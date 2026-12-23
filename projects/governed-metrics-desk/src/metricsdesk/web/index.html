@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Governed metrics desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f4;color:#1d2521}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:22px}h2{margin:0 0 8px;font-size:16px}
+p{margin:4px 0 10px}
+.card{background:#fff;border:1px solid #dde1dc;border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.row>div{min-width:0;max-width:100%}
+label{font-size:12px;color:#5c6660;display:block}
+select,input,button{font:inherit;padding:6px 10px;border:1px solid #bfc6c0;border-radius:6px;background:#fff;max-width:100%}
+input{width:420px}
+button{cursor:pointer;background:#1f5c46;color:#fff;border-color:#1f5c46}
+button.plain{background:#fff;color:#1f5c46}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceeeb}
+td.num,th.num{text-align:right;white-space:nowrap}
+.banner{padding:10px 12px;border-radius:6px;font-weight:600;margin:8px 0}
+.ok{background:#e2f1e8;color:#14523a}.held{background:#fde8e4;color:#8c2413}
+.big{font-size:28px;font-weight:700}
+.muted{color:#5c6660;font-size:13px}
+pre{background:#f0f2ef;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px}
+.bar{height:8px;background:#7fae99;border-radius:4px;min-width:1px}
+</style>
+</head>
+<body>
+<main>
+<h1>Governed metrics desk</h1>
+<p>Online home goods store with its own factories: every team asks for the same numbers. Here each number has one
+definition, and new data is shown only after it passes its checks. All data is invented.</p>
+
+<section class="card">
+  <h2>1. Is this morning's data safe to use?</h2>
+  <div class="row">
+    <div><label for="feed">Morning load</label><select id="feed"></select></div>
+    <button id="run">Run load and checks</button>
+    <button id="reset" class="plain">Reset</button>
+  </div>
+  <div id="banner" class="banner"></div>
+  <div class="scroll"><table id="checks"></table></div>
+</section>
+
+<section class="card">
+  <h2>2. Ask a question</h2>
+  <div class="row">
+    <input id="q" aria-label="Your question" value="Which factory is shipping late?">
+    <button id="ask">Ask</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="plain ex">Net revenue by sales channel last quarter</button>
+    <button class="plain ex">Return rate by product line</button>
+    <button class="plain ex">What is our profit margin?</button>
+  </div>
+  <p class="muted">Or pick from the list.</p>
+  <div class="row">
+    <div><label for="metric">Number</label><select id="metric"></select></div>
+    <div><label for="split">Split by</label><select id="split"></select></div>
+    <div><label for="weeks">Period</label><select id="weeks"><option value="4">Last 4 weeks</option><option value="13">Last 13 weeks</option></select></div>
+    <button id="show">Show</button>
+  </div>
+  <div id="answer" aria-live="polite"></div>
+</section>
+
+<div class="cols">
+  <section class="card">
+    <h2>3. Why two reports disagree</h2>
+    <p class="muted">Last 4 weeks. A gross sales spreadsheet and the net revenue report are both right about different things.</p>
+    <div class="scroll"><table id="bridge"></table></div>
+  </section>
+  <section class="card">
+    <h2>Requests for new numbers</h2>
+    <p class="muted">A question with no definition is refused and listed here for the data team.</p>
+    <ul id="requests"></ul>
+  </section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', {maximumFractionDigits: 0});
+const show = (v, f) => v == null ? 'none' : f === 'money' ? money(v) : f === 'percent' ? (v * 100).toFixed(1) + '%' : v.toLocaleString('en-US');
+async function api(path, body) {
+  const r = await fetch(path, body ? {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)} : {});
+  if (!r.ok) throw new Error('Request failed: ' + r.status);
+  return r.json();
+}
+function options(el, items) {
+  if (!el.options.length) el.innerHTML = Object.entries(items).map(([k, v]) => `<option value="${k}">${esc(v.label || v)}</option>`).join('');
+}
+function draw(o) {
+  options($('feed'), o.feeds); options($('metric'), o.metrics); options($('split'), o.splits);
+  $('feed').value = o.status.feed;
+  const s = o.status;
+  $('banner').className = 'banner ' + (s.published ? 'ok' : 'held');
+  $('banner').textContent = s.published
+    ? `Published. All ${s.checks.length} checks passed; reports show data loaded ${s.published_at}.`
+    : `Held. ${s.checks.filter(c => !c.passed).length} check(s) failed; reports still show the last good load (${s.published_at}).`;
+  $('checks').innerHTML = '<tr><th>Check</th><th>What it asks</th><th>Result</th></tr>' + s.checks.map(c =>
+    `<tr><td>${esc(c.kind)}</td><td>${esc(c.label)}</td><td>${c.passed ? 'Pass' : `<b style="color:#8c2413">Fail (${c.failing} row${c.failing > 1 ? 's' : ''})</b>`}</td></tr>`).join('');
+  $('bridge').innerHTML = o.bridge.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${money(v)}</td></tr>`).join('');
+  $('requests').innerHTML = o.requests.length ? o.requests.map(q => `<li>${esc(q)}</li>`).join('') : '<li class="muted">None yet</li>';
+}
+function answer(a) {
+  if (a.answered === false) {
+    $('answer').innerHTML = `<div class="banner held">${esc(a.message)} It was added to the requests list.</div><p>Defined today: ${a.defined.map(esc).join(', ')}.</p>`;
+    return;
+  }
+  const top = Math.max(...a.rows.map(r => r[1] || 0));
+  $('answer').innerHTML = `<p><b>${esc(a.label)}</b>: ${esc(a.means)}</p>
+    <div class="big">${show(a.total, a.format)}</div>
+    <p class="muted">${a.from} to ${a.to} · data loaded ${a.published_at}${a.read_by ? ' · question read by ' + esc(a.read_by) : ''}</p>
+    <div class="scroll"><table><tr><th>${esc(a.split_label)}</th><th class="num">${esc(a.label)}</th><th style="width:35%"></th></tr>` +
+    a.rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${show(v, a.format)}</td><td><div class="bar" style="width:${top ? 100 * (v || 0) / top : 0}%"></div></td></tr>`).join('') +
+    `</table></div><p class="muted">Cost: read from a daily summary of ${a.summary_rows.toLocaleString('en-US')} rows, not the ${a.order_rows.toLocaleString('en-US')} order rows. ${a.ms} ms.</p>
+    <details><summary>SQL that ran</summary><pre>${esc(a.sql)}</pre></details>`;
+}
+let last = null;
+const pick = async () => { last = () => pick(); answer(await api(`/api/metric?metric=${$('metric').value}&split=${$('split').value}&weeks=${$('weeks').value}`)); };
+async function ask() {
+  const question = $('q').value.trim();
+  if (!question) return;
+  const a = await api('/api/ask', {question});
+  answer(a);
+  if (a.answered) { $('metric').value = a.metric; $('split').value = a.split; $('weeks').value = a.weeks; last = () => pick(); }
+  else { last = null; draw(await api('/api/overview')); }
+}
+$('run').onclick = async () => { draw(await api('/api/load', {feed: $('feed').value})); if (last) await last(); };
+$('reset').onclick = async () => { draw(await api('/api/reset', {})); $('answer').innerHTML = ''; last = null; };
+$('ask').onclick = ask;
+$('q').onkeydown = e => { if (e.key === 'Enter') ask(); };
+document.querySelectorAll('.ex').forEach(b => b.onclick = () => { $('q').value = b.textContent; ask(); });
+$('show').onclick = pick;
+api('/api/overview').then(o => { draw(o); ask(); });
+</script>
+</body>
+</html>
