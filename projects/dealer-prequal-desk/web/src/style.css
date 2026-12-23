@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f3f5f7; color: #17202a; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+h1 { margin: 0; font-size: 24px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 8px 0 4px; }
+section { background: #fff; border: 1px solid #dde2e7; border-radius: 8px; padding: 14px; margin-top: 14px; min-width: 0; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 0 14px; align-items: start; }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+label { display: grid; gap: 2px; font-size: 13px; color: #55616d; align-content: end; }
+input, select { font: inherit; padding: 6px; border: 1px solid #c3cbd3; border-radius: 6px; width: 100%; max-width: 100%; }
+button { font: inherit; padding: 7px 12px; border: 1px solid #c3cbd3; border-radius: 6px; background: #fff; cursor: pointer; margin-right: 6px; }
+form button { margin: 4px 0 0; }
+button:disabled { opacity: .5; cursor: default; }
+button.primary, button[aria-pressed="true"] { background: #14507a; border-color: #14507a; color: #fff; }
+button.link { border: 0; background: none; padding: 0; color: #14507a; text-decoration: underline; }
+.badge { display: inline-block; font-size: 12px; font-weight: normal; padding: 1px 8px; border-radius: 10px; background: #e3e9ef; margin-left: 8px; }
+.badge.funded { background: #d8f0dd; }
+.badge.documents { background: #fdeecb; }
+.badge.declined { background: #f8dcda; }
+.offer { border: 1px solid #dde2e7; border-radius: 8px; padding: 0 10px 8px; margin: 8px 0; }
+.offer.chosen { border: 2px solid #14507a; }
+.offer p { margin: 4px 0 6px; }
+.declined-text { color: #8d2f28; }
+.muted, footer { color: #66727e; font-size: 13px; }
+.error, .note { padding: 8px 12px; border-radius: 6px; }
+.error { background: #f8dcda; }
+.note { background: #d8f0dd; }
+ul { list-style: none; padding: 0; }
+ul li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 4px 0; border-bottom: 1px solid #eef1f4; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button { margin: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid #eef1f4; }
+@media (max-width: 760px) { .columns { grid-template-columns: minmax(0, 1fr); } }

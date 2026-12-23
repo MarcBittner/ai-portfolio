@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dealer-prequal-desk"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["Django>=5.0,<6", "psycopg[binary]>=3.2", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "desk.settings"
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["src/desk/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
