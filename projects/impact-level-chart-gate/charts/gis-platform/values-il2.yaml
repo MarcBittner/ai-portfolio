@@ -1,0 +1,6 @@
+environment: il2
+secretStore: {name: aws-secrets-manager, provider: AWS Secrets Manager}
+image:
+  registry: registry.il2.example
+workloads:
+  mapServer: {replicas: 2}

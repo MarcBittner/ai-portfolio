@@ -1,0 +1,4 @@
+environment: il4
+secretStore: {name: aws-secrets-manager, provider: AWS Secrets Manager}
+image:
+  registry: registry.il4.example

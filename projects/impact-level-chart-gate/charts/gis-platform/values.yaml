@@ -1,0 +1,46 @@
+environment: ""
+tags:
+  program: data-exchange
+  taskOrder: platform-app
+  owner: platform-team
+  costCenter: cc-4410
+secretStore: {name: "", provider: ""}
+defaultDeny: true
+serviceAccount:
+  automountToken: false
+pipeline:
+  rules:
+    - apiGroups: ["apps"]
+      resources: ["deployments", "statefulsets"]
+      verbs: ["get", "list", "watch", "patch", "update"]
+image:
+  registry: ""
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  privileged: false
+  readOnlyRootFilesystem: true
+  capabilities: {drop: ["ALL"]}
+workloads:
+  portal:
+    kind: Deployment
+    replicas: 2
+    image: {name: gis/portal, tag: "11.3.0", digest: "sha256:5f0c1d9e2a7b4c38a1d6e90b7f3c2a481c9de05b6a7f8e1d2c3b4a5968778695"}
+    resources: {requests: {cpu: "1", memory: 4Gi}, limits: {cpu: "2", memory: 6Gi}}
+    env: {PORTAL_MODE: federated}
+    secrets: {PORTAL_ADMIN_PASSWORD: portal-admin}
+  mapServer:
+    kind: Deployment
+    replicas: 3
+    image: {name: gis/map-server, tag: "11.3.0", digest: "sha256:9a1b3c5d7e9f0a2b4c6d8e0f1a3b5c7d9e1f3a5b7c9d0e2f4a6b8c0d2e4f6a8b"}
+    resources: {requests: {cpu: "4", memory: 16Gi}, limits: {cpu: "6", memory: 24Gi}}
+    env: {SERVER_LOG_LEVEL: info}
+    secrets: {SITE_ADMIN_PASSWORD: server-site-admin}
+  dataStore:
+    kind: StatefulSet
+    replicas: 2
+    image: {name: gis/data-store, tag: "11.3.0", digest: "sha256:c4e2a0968574635241302f1e0d9c8b7a6958473625140312e1f0d9c8b7a69584"}
+    resources: {requests: {cpu: "2", memory: 8Gi}, limits: {cpu: "4", memory: 12Gi}}
+    storageGi: 500
+    env: {STORE_MODE: relational}
+    secrets: {DB_PASSWORD: datastore-db}

@@ -1,0 +1,24 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: gis-app
+  namespace: gis-{{ .Values.environment }}
+automountServiceAccountToken: {{ .Values.serviceAccount.automountToken }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: release-pipeline
+  namespace: gis-{{ .Values.environment }}
+rules:
+  {{- toYaml .Values.pipeline.rules | nindent 2 }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: release-pipeline
+  namespace: gis-{{ .Values.environment }}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: release-pipeline}
+subjects:
+  - {kind: ServiceAccount, name: ci-deployer, namespace: cicd}

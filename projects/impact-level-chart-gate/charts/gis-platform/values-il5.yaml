@@ -1,0 +1,4 @@
+environment: il5
+secretStore: {name: azure-key-vault, provider: Azure Key Vault}
+image:
+  registry: registry.il5.example

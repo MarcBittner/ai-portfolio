@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gis-platform
+description: GIS portal, map server and data store, one values file per DoD impact level (invented sample)
+version: 1.0.0
+appVersion: "11.3"

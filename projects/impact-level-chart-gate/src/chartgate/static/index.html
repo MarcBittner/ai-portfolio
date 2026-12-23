@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impact level chart gate: Helm releases for IL2, IL4, IL5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f3f5f8;color:#16202c}
+header{background:#14263d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;color:#c3d0e0}
+main{max-width:1180px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid #d8dee8;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 8px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.level{border:1px solid #d8dee8;border-radius:8px;padding:10px;border-top:5px solid #9aa7b8;min-width:0}
+.level.pass{border-top-color:#1c7c43}.level.block{border-top-color:#b3261e}
+.level b{font-size:17px}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;background:#e6eaf1}
+.pass .badge{background:#d8f0e1;color:#135c31}.block .badge{background:#fbe0de;color:#8c1d16}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #2456a6;background:#2456a6;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#2456a6}
+button:disabled{opacity:.5;cursor:default}
+select,input,textarea{font:inherit;max-width:100%;border:1px solid #b8c2d1;border-radius:6px;padding:6px}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace;min-height:120px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3e8f0;vertical-align:top}
+th{font-size:12px;color:#56657a;white-space:nowrap}
+.tag-block{color:#8c1d16;font-weight:700}.tag-warn{color:#8a5a00;font-weight:700}
+#msg{padding:9px 12px;border-radius:6px;background:#e8eef8;margin:0 0 12px}
+#msg.bad{background:#fbe0de}#msg.good{background:#d8f0e1}
+pre{background:#0f1a2a;color:#dbe6f5;padding:10px;border-radius:6px;overflow:auto;max-height:340px;font-size:12px}
+@media(max-width:700px){.levels{grid-template-columns:minmax(0,1fr)}main{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Impact level chart gate</h1>
+<p>One Helm chart for a GIS portal, map server and data store, released to IL2, then IL4, then IL5. Nothing moves up unless hardening, secrets, RBAC and tags pass for that level. Invented data.</p>
+</header>
+<main>
+<div id="msg" role="status">Pick a change, then press Render and check.</div>
+<section>
+<h2>1. Change request</h2>
+<div class="row"><label for="change">Proposed change</label><select id="change"></select></div>
+<label for="values">Helm values override (editable)</label>
+<textarea id="values" spellcheck="false"></textarea>
+<div class="row"><button id="check">Render and check</button><button class="alt" id="reset">Reset sample data</button></div>
+</section>
+<section>
+<h2>2. Release path</h2>
+<div class="levels" id="levels"></div>
+</section>
+<section>
+<h2>3. Gate findings</h2>
+<div id="findings">Not checked yet.</div>
+</section>
+<section>
+<h2>4. Cloud usage profile and tagging</h2>
+<div class="row"><label for="ulevel">Impact level</label>
+<select id="ulevel"><option value="il2">IL2</option><option value="il4">IL4</option><option value="il5">IL5</option></select>
+<a id="csv" href="api/usage/il2/spec.csv">Download workload spec (CSV)</a></div>
+<div id="usage"></div>
+</section>
+<section>
+<h2>Pipeline log</h2>
+<div id="log" class="scroll"></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const LV = ["il2", "il4", "il5"];
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = v => "$" + v.toLocaleString("en-US");
+let state = null, result = null;
+
+function say(text, kind) { const m = $("#msg"); m.textContent = text; m.className = kind || ""; }
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? "POST" : "GET"),
+    headers: body ? {"Content-Type": "application/json"} : {}, body: body ? JSON.stringify(body) : undefined});
+  const text = await r.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  if (!r.ok) throw new Error(typeof data === "string" ? data : (data.detail && typeof data.detail === "string" ? data.detail : "The request was refused."));
+  return data;
+}
+function changeName() {
+  const c = state.changes.find(c => c.id === $("#change").value);
+  return c && c.values === $("#values").value ? c.name : "Custom change";
+}
+function drawLevels() {
+  $("#levels").innerHTML = LV.map((lv, i) => {
+    const cur = state.levels[lv], res = result && result[lv];
+    const cls = res ? (res.blocked ? "block" : "pass") : "";
+    const gate = !res ? "not checked" : res.blocked ? "blocked" : res.findings.length ? "passes with warnings" : "passes";
+    const act = i ? "Promote to " : "Deploy to ";
+    return `<div class="level ${cls}" id="card-${lv}"><b>${lv.toUpperCase()}</b> <span class="badge">${gate}</span>
+      <div>Running <strong>r${cur.revision}</strong>: ${esc(cur.name)}</div><div>${esc(cur.action)}</div>
+      <div class="row"><button data-deploy="${lv}">${act}${lv.toUpperCase()}</button>
+      <button class="alt" data-rollback="${lv}">Roll back ${lv.toUpperCase()}</button></div></div>`;
+  }).join("");
+  $("#log").innerHTML = state.log.length ? `<table><tr><th>Time</th><th>Level</th><th>Revision</th><th>Release</th><th>Action</th></tr>` +
+    state.log.map(e => `<tr><td>${esc(e.at)}</td><td>${e.level.toUpperCase()}</td><td>r${e.revision}</td><td>${esc(e.name)}</td><td>${esc(e.action)}</td></tr>`).join("") + "</table>"
+    : "No releases since the last reset.";
+}
+function drawFindings() {
+  if (!result) { $("#findings").textContent = "Not checked yet."; return; }
+  const rows = LV.flatMap(lv => result[lv].findings.map(f => ({lv, ...f})));
+  const table = rows.length ? `<div class="scroll"><table><tr><th>Level</th><th>Result</th><th>Rule</th><th>Object</th><th>What was found</th><th>Fix</th></tr>` +
+    rows.map(f => `<tr><td>${f.lv.toUpperCase()}</td><td class="${f.blocking ? "tag-block" : "tag-warn"}">${f.blocking ? "Blocks" : "Warns"}</td>
+      <td>${f.rule}<br>${esc(f.title)}</td><td>${esc(f.object)}</td><td>${esc(f.detail)}</td><td>${esc(f.fix)}</td></tr>`).join("") + "</table></div>"
+    : "<p>No findings on any level.</p>";
+  $("#findings").innerHTML = table + LV.map(lv => `<details><summary>Rendered manifests for ${lv.toUpperCase()}</summary><pre>${esc(result[lv].manifest)}</pre></details>`).join("");
+}
+async function drawUsage() {
+  const lv = $("#ulevel").value;
+  $("#csv").href = `api/usage/${lv}/spec.csv`;
+  try {
+    const u = await api(`api/usage/${lv}`);
+    $("#usage").innerHTML = `<p>Estimate for the release running on ${lv.toUpperCase()}: <strong>${money(u.monthly_estimate)}</strong> a month.
+      Sized to measured use: <strong>${money(u.monthly_rightsized)}</strong>. Always-on capacity worth reserving: <strong>${u.reserve_vcpu} vCPU</strong>.</p>
+      <div class="scroll"><table><tr><th>Workload</th><th>Replicas</th><th>Requested per replica</th><th>p95 used (30 days)</th><th>CPU use</th><th>Suggested request</th><th>Monthly</th><th>Tags</th></tr>` +
+      u.rows.map(r => `<tr><td>${esc(r.workload)}</td><td>${r.replicas}</td><td>${r.cpu} vCPU, ${r.memory_gib} GiB${r.storage_gib ? `, ${r.storage_gib} GiB disk` : ""}</td>
+        <td>${r.used_cpu} vCPU, ${r.used_memory_gib} GiB</td><td>${r.cpu_use_pct}%</td><td>${r.recommended_cpu} vCPU, ${r.recommended_memory_gib} GiB</td>
+        <td>${money(r.monthly_estimate)}</td><td>${esc(["program","task-order","owner","cost-center"].map(t => r.tags[t] || t + " MISSING").join(" / "))}</td></tr>`).join("") +
+      `</table></div><div class="row"><button id="rightsize">Apply suggested sizing to ${lv.toUpperCase()}</button></div>
+      <details><summary>Sizing values that would be applied</summary><pre>${esc(u.rightsizing_values)}</pre></details>`;
+  } catch (e) { $("#usage").textContent = e.message; }
+}
+async function refresh() { state = await api("api/state"); drawLevels(); await drawUsage(); }
+async function check() {
+  try {
+    result = await api("api/check", {values: $("#values").value});
+    drawLevels(); drawFindings();
+    const blocked = LV.filter(l => result[l].blocked).map(l => l.toUpperCase());
+    say(blocked.length ? `Gate blocks ${blocked.join(", ")}. See the findings below.` : "Gate passes on IL2, IL4 and IL5.", blocked.length ? "bad" : "good");
+  } catch (e) { result = null; drawLevels(); drawFindings(); say(e.message, "bad"); }
+}
+function pick() {
+  const c = state.changes.find(c => c.id === $("#change").value);
+  $("#values").value = c.values; result = null; drawLevels(); drawFindings();
+}
+document.addEventListener("click", async ev => {
+  const t = ev.target.closest("button"); if (!t) return;
+  t.disabled = true;
+  try {
+    if (t.id === "check") await check();
+    else if (t.id === "reset") { await api("api/reset", null, "POST"); result = null; await refresh(); drawFindings(); say("Sample data reset.", "good"); }
+    else if (t.id === "rightsize") {
+      const lv = $("#ulevel").value, e = await api(`api/resize/${lv}`, null, "POST");
+      result = null; await refresh(); drawFindings(); say(`${lv.toUpperCase()} ${e.action} as r${e.revision}. Only this level changed.`, "good");
+    }
+    else if (t.dataset.deploy) {
+      const e = await api("api/deploy", {level: t.dataset.deploy, name: changeName(), values: $("#values").value});
+      await refresh(); say(`${t.dataset.deploy.toUpperCase()} now runs r${e.revision}: ${e.name}.`, "good");
+    } else if (t.dataset.rollback) {
+      const e = await api(`api/rollback/${t.dataset.rollback}`, null, "POST");
+      await refresh(); say(`${t.dataset.rollback.toUpperCase()} ${e.action}. It now runs: ${e.name}.`, "good");
+    }
+  } catch (e) { say(e.message, "bad"); }
+  t.disabled = false;
+});
+(async () => {
+  state = await api("api/state");
+  $("#change").innerHTML = state.changes.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  $("#change").onchange = pick;
+  $("#ulevel").onchange = drawUsage;
+  pick(); await drawUsage();
+})();
+</script>
+</body>
+</html>

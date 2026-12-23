@@ -1,0 +1,46 @@
+{{- range $name, $w := .Values.workloads }}
+---
+apiVersion: apps/v1
+kind: {{ $w.kind }}
+metadata:
+  name: {{ $name | kebabcase }}
+  namespace: gis-{{ $.Values.environment }}
+  labels:
+    {{- include "gis.labels" $ | nindent 4 }}
+spec:
+  replicas: {{ $w.replicas }}
+  selector:
+    matchLabels: {app: {{ $name | kebabcase }}}
+  template:
+    metadata:
+      labels:
+        app: {{ $name | kebabcase }}
+        {{- include "gis.labels" $ | nindent 8 }}
+    spec:
+      serviceAccountName: gis-app
+      automountServiceAccountToken: {{ $.Values.serviceAccount.automountToken }}
+      containers:
+        - name: {{ $name | kebabcase }}
+          image: "{{ $.Values.image.registry }}/{{ $w.image.name }}:{{ $w.image.tag }}{{ with $w.image.digest }}@{{ . }}{{ end }}"
+          securityContext:
+            {{- toYaml (mergeOverwrite (deepCopy $.Values.securityContext) (default dict $w.securityContext)) | nindent 12 }}
+          resources:
+            {{- toYaml $w.resources | nindent 12 }}
+          env:
+            {{- range $k, $v := $w.env }}
+            - name: {{ $k }}
+              value: {{ $v | quote }}
+            {{- end }}
+            {{- range $k, $ref := $w.secrets }}
+            - name: {{ $k }}
+              valueFrom:
+                secretKeyRef: {name: {{ $ref }}, key: value}
+            {{- end }}
+  {{- if $w.storageGi }}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources: {requests: {storage: {{ $w.storageGi }}Gi}}
+  {{- end }}
+{{- end }}
