@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usage billing path: speech and LLM APIs</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--ink:#16202e;--mute:#5a6779;--line:#d9dee7;--blue:#2250d6;--red:#b3261e;--green:#146c43}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6f9;color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+  main{max-width:1120px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+  h1{font-size:21px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+  p{margin:0 0 8px;color:var(--mute)}
+  section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:8px}
+  label{display:grid;gap:2px;font-size:12px;color:var(--mute);max-width:100%}
+  input,select,button{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;max-width:100%;background:#fff;color:var(--ink)}
+  input[type=number]{width:110px}
+  button{background:var(--blue);border-color:var(--blue);color:#fff;cursor:pointer}
+  button.alt{background:#fff;color:var(--blue)}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.n,th.n{text-align:right}
+  .ok{color:var(--green)}.no{color:var(--red)}
+  .msg{min-height:20px;margin:4px 0;font-weight:600}
+  .reset{float:right}
+  @media(max-width:800px){.reset{float:none;margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <button class="alt reset" id="reset">Reset sample data</button>
+  <h1>Every speech or LLM API call: allowed, metered, billed</h1>
+  <p>Before a call runs: who is this, what may they use, can they pay. Afterwards: meter it, price it, invoice it, and catch a mismatch before finance does. All customers and prices are invented.</p>
+</header>
+
+<section>
+  <h2>1. The check in front of every request</h2>
+  <div class="row">
+    <label>Customer<select id="account"></select></label>
+    <label>Team<select id="team"></select></label>
+    <label>Product<select id="product"></select></label>
+    <label><span id="unit">Quantity</span><input id="quantity" type="number" min="1" value="600"></label>
+    <button id="send">Send request</button>
+    <button class="alt" id="again">Send same request again</button>
+    <button class="alt" id="burst">Send 20 at once</button>
+  </div>
+  <div class="msg" id="sendMsg"></div>
+  <div class="scroll"><table id="teams"></table></div>
+  <div class="scroll" style="max-height:230px;margin-top:10px"><table id="decisions"></table></div>
+</section>
+
+<section>
+  <h2>2. Invoice from raw usage</h2>
+  <div class="row">
+    <label>Invoice for<select id="invAccount"></select></label>
+    <button class="alt" id="topup">Top up $20</button>
+    <button class="alt" id="topupLost">Top up $20, lose the notice</button>
+  </div>
+  <p id="plan"></p>
+  <div class="scroll"><table id="invoice"></table></div>
+</section>
+
+<section>
+  <h2>3. Launch a product without billing code</h2>
+  <p>A product is one row: unit, price, billing step and minimum. The check, the meter and the invoice all read it.</p>
+  <div class="row">
+    <label>Product name<input id="pName" value="Coding agent credits"></label>
+    <label>Unit<input id="pUnit" value="credit" size="10"></label>
+    <label>Price in dollars<input id="pPrice" type="number" step="0.001" value="0.01"></label>
+    <label>Per how many units<input id="pSize" type="number" value="1"></label>
+    <label>Billing step<input id="pStep" type="number" value="1"></label>
+    <label>Minimum<input id="pMin" type="number" value="10"></label>
+  </div>
+  <div class="row" id="pAccounts"></div>
+  <button id="launch">Launch product</button>
+  <div class="msg" id="launchMsg"></div>
+</section>
+
+<section>
+  <h2>4. Reconciliation: catch it before finance does</h2>
+  <div class="row">
+    <button class="alt" id="lose">Lose a usage event</button>
+    <button class="alt" id="dup">Deliver usage twice</button>
+    <button id="check">Run reconciliation</button>
+    <button class="alt" id="repair">Repair</button>
+  </div>
+  <div class="msg" id="recMsg"></div>
+  <div class="scroll"><table id="findings"></table></div>
+  <div class="scroll" style="margin-top:8px"><table id="totals"></table></div>
+  <h2 style="margin-top:12px">Audit trail</h2>
+  <div class="scroll"><table id="audit"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = (m, d = 4) => (m < 0 ? '-$' : '$') + Math.abs(m / 1e6).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: d});
+const num = n => n.toLocaleString('en-US');
+let S, last;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok && !data.code) throw new Error(typeof data.detail === 'string' ? data.detail : 'Check the values in the form');
+  return data;
+}
+function options(el, items) {
+  const keep = el.value;
+  el.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if (items.some(i => i[0] === keep)) el.value = keep;
+}
+function table(el, heads, rows, empty) {
+  el.innerHTML = '<tr>' + heads.map(h => `<th${h[1] ? ' class="n"' : ''}>${h[0]}</th>`).join('') + '</tr>' +
+    (rows.length ? rows.map(r => '<tr>' + r.map((c, i) => `<td${heads[i][1] ? ' class="n"' : ''}>${c}</td>`).join('') + '</tr>').join('')
+      : `<tr><td colspan="${heads.length}">${empty}</td></tr>`);
+}
+function teamOptions() {
+  options($('team'), S.teams.filter(t => t.account_id === $('account').value).map(t => [t.team, t.team]));
+}
+function unitLabel() {
+  const p = S.products.find(p => p.id === $('product').value);
+  $('unit').textContent = 'Quantity (' + p.unit + 's)';
+}
+async function refresh() {
+  S = await api('/api/state');
+  const accounts = S.accounts.map(a => [a.id, a.name]);
+  const first = !$('account').value;
+  options($('account'), accounts);
+  options($('invAccount'), accounts);
+  options($('product'), S.products.map(p => [p.id, p.name]));
+  if (first) { $('account').value = 'northline'; $('invAccount').value = 'northline'; $('product').value = 'stt-batch'; }
+  teamOptions(); unitLabel();
+  if (!$('pAccounts').children.length)
+    $('pAccounts').innerHTML = accounts.map(([v, t]) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" value="${v}" ${v === 'northline' ? 'checked' : ''}>${esc(t)}</label>`).join('');
+  const name = id => S.accounts.find(a => a.id === id).name;
+  table($('teams'), [['Customer'], ['Team'], ['Spent this month', 1], ['Team spend limit', 1]],
+    S.teams.map(t => [esc(name(t.account_id)), esc(t.team), money(t.spent_micros), money(t.cap_micros)]));
+  table($('decisions'), [['Result'], ['Why'], ['Customer'], ['Product'], ['Billed units', 1], ['Charge', 1], ['Check took', 1], ['Request ID']],
+    S.decisions.map(d => [`<b class="${d.status === 200 ? 'ok' : 'no'}">${d.status}</b>`, esc(d.reason), esc(name(d.account)), esc(d.product),
+      num(d.billed_quantity), money(d.amount_micros, 6), d.gate_ms.toFixed(2) + ' ms', esc(d.request_id)]), 'No requests yet. Press Send request.');
+  table($('audit'), [['What happened']], S.audit.map(a => [esc(a.entry)]));
+  await showInvoice();
+  await reconcile();
+}
+async function showInvoice() {
+  const v = await api('/api/invoices/' + $('invAccount').value);
+  $('plan').textContent = `Plan: ${v.plan}${v.discount_pct ? ', ' + v.discount_pct + '% off list price' : ''}. Balance left before the check refuses: ${money(v.balance_micros, 2)}.`;
+  const rows = v.lines.map(l => [esc(l.name), num(l.quantity) + ' ' + esc(l.unit) + 's', money(l.price_micros) + ' per ' + num(l.unit_size), money(l.amount_micros, 2)]);
+  rows.push(['<b>Usage</b>', '', '', money(v.usage_micros, 2)]);
+  v.adjustments.forEach(a => rows.push([esc(a.label), '', '', money(a.amount_micros, 2)]));
+  rows.push(['<b>Amount due</b>', '', '', '<b>' + money(v.due_cents * 10000, 2) + '</b>']);
+  table($('invoice'), [['Line'], ['Quantity', 1], ['List price', 1], ['Amount', 1]], rows);
+}
+async function reconcile() {
+  const r = await api('/api/reconciliation');
+  table($('findings'), [['Alert'], ['Customer'], ['Reference'], ['Amount', 1]],
+    r.findings.map(f => [`<span class="no">${esc(f.text)}</span>`, esc(S.accounts.find(a => a.id === f.account).name), esc(f.ref), money(f.amount_micros, 6)]),
+    '<span class="ok">Gate, ledger and card processor agree.</span>');
+  table($('totals'), [['Customer'], ['Gate counted', 1], ['Ledger holds', 1], ['Difference', 1]],
+    r.totals.map(t => [esc(t.account), money(t.gate_micros, 6), money(t.ledger_micros, 6), money(t.difference_micros, 6)]));
+  $('recMsg').textContent = `Repeat deliveries ignored so far: ${r.duplicates_ignored}.`;
+}
+function call(requestId) {
+  return {account: $('account').value, team: $('team').value, product: $('product').value, quantity: Number($('quantity').value), request_id: requestId};
+}
+function say(id, d) { $(id).className = 'msg ' + (d.status === 200 ? 'ok' : 'no'); $(id).textContent = `${d.status}: ${d.reason}. Charged ${money(d.amount_micros, 6)}.`; }
+function on(id, fn, msg = 'recMsg') {
+  $(id).onclick = async () => {
+    try { const after = await fn(); await refresh(); if (after) after(); }
+    catch (e) { $(msg).className = 'msg no'; $(msg).textContent = e.message; }
+  };
+}
+on('send', async () => { last = call(); const d = await api('/v1/requests', last); last.request_id = d.request_id; return () => say('sendMsg', d); }, 'sendMsg');
+on('again', async () => { if (!last) throw new Error('Press Send request first'); const d = await api('/v1/requests', last); return () => say('sendMsg', d); }, 'sendMsg');
+on('burst', async () => {
+  const all = await api('/api/burst', call());
+  const ok = all.filter(d => d.status === 200).length;
+  return () => { $('sendMsg').className = 'msg ' + (ok === 20 ? 'ok' : 'no'); $('sendMsg').textContent = `${ok} allowed, ${20 - ok} refused.`; };
+}, 'sendMsg');
+on('topup', async () => { await api('/api/top-ups', {account: $('invAccount').value, dollars: 20}); });
+on('topupLost', async () => { await api('/api/top-ups', {account: $('invAccount').value, dollars: 20, notice: 'lost'}); });
+on('lose', async () => { await api('/api/faults/lose-event', {}); });
+on('dup', async () => { await api('/api/faults/redeliver', {}); });
+on('check', async () => {});
+on('repair', async () => { await api('/api/reconciliation/repair', {}); });
+on('reset', async () => { await api('/api/reset', {}); last = null; $('sendMsg').textContent = ''; $('launchMsg').textContent = ''; });
+on('launch', async () => {
+  const p = {name: $('pName').value, unit: $('pUnit').value, price_dollars: Number($('pPrice').value), unit_size: Number($('pSize').value),
+    increment: Number($('pStep').value), minimum: Number($('pMin').value),
+    accounts: [...$('pAccounts').querySelectorAll('input:checked')].map(i => i.value)};
+  const made = await api('/api/products', p);
+  return () => { $('product').value = made.id; unitLabel(); $('quantity').value = 3; $('launchMsg').className = 'msg ok'; $('launchMsg').textContent = `${p.name} is live. It is now selected in section 1.`; };
+}, 'launchMsg');
+$('account').onchange = teamOptions;
+$('product').onchange = unitLabel;
+$('invAccount').onchange = showInvoice;
+refresh();
+</script>
+</body>
+</html>
