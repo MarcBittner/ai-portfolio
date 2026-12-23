@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certified data cutover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#0f3d4c;color:#fff;padding:16px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;max-width:80ch;opacity:.9}
+main{max-width:1000px;margin:0 auto;padding:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+button{font:inherit;padding:6px 12px;border:1px solid #7b8b99;border-radius:6px;background:#fff;cursor:pointer}
+button.on{background:#0f3d4c;color:#fff}
+.card{background:#fff;border:1px solid #d8dee4;border-radius:8px;padding:12px;margin-bottom:10px}
+.card h2{margin:0 0 6px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3e8ec;vertical-align:top}
+.ok{color:#17703a;font-weight:600}.bad{color:#b3261e;font-weight:600}.muted{color:#5c6b78}
+tr.diff td{background:#fdecea}
+#msg{min-height:1.4em;margin:0 0 8px;color:#b3261e;font-weight:600}
+code{font-size:12px;word-break:break-word}
+</style></head><body>
+<header><h1>Certified data cutover</h1>
+<p>Moving a heart monitor company from its old Azure warehouse to Microsoft Fabric.
+No old report is switched off until the new numbers match. All data is invented.</p></header>
+<main>
+<nav id="tabs"></nav>
+<div id="msg" role="status"></div>
+<div id="view"></div>
+<button id="reset">Reset sample data</button>
+</main>
+<script>
+const TABS=["Move to Fabric","Master data","Publish gate","Audit evidence"];
+let tab=0, S=null, compared={};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"none").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows}</table></div>`;
+const btn=(label,act,off)=>`<button data-act="${act}" ${off?"disabled":""}>${label}</button>`;
+const mark=(ok,y,n)=>`<span class="${ok?"ok":"bad"}">${ok?y:n}</span>`;
+async function call(url){
+  const r=await fetch(url,{method:"POST"}), j=await r.json();
+  $("#msg").textContent=r.ok?"":j.detail;
+  return r.ok?j:null;
+}
+async function load(){S=await (await fetch("/api/state")).json();draw()}
+function move(){
+  return S.reports.map(r=>{
+    const c=compared[r.id];
+    return `<div class="card"><h2>${esc(r.name)}</h2>
+    <div class="muted">Old report, to be replaced by the "${esc(r.model)}" semantic model</div>
+    <p>Parity: <span class="${r.parity==="passed"?"ok":r.parity==="not run"?"muted":"bad"}">${esc(r.parity)}</span>
+    &middot; Model: ${r.certified?'<span class="ok">certified</span>':"not certified"}
+    &middot; Old report: ${r.retired?'<span class="ok">retired</span>':"still live"}</p>
+    <div class="row">${btn("Run parity check",`parity:${r.id}`)}${btn("Certify model",`certify:${r.id}`,r.certified)}
+    ${btn("Retire old report",`retire:${r.id}`,r.retired)}
+    ${r.id==="wear"?btn("Remove repeated load","dedupe"):""}</div>
+    ${c?table(["Row","Old warehouse","New lakehouse","Match"],c.map(x=>`<tr class="${x.match?"":"diff"}"><td>${esc(x.key)}</td><td>${esc(x.old)}</td><td>${esc(x.new)}</td><td>${mark(x.match,"yes","no")}</td></tr>`).join("")):""}
+    </div>`}).join("");
+}
+function master(){
+  return `<div class="card"><h2>Possible duplicate clinic accounts</h2>
+  ${table(["Record A","Record B","Why suggested","Steward decision"],S.pairs.map(p=>`<tr><td>${esc(p.a)}</td><td>${esc(p.b)}</td><td>${esc(p.reason)}</td><td>${p.decision==="open"?`<div class="row">${btn("Merge",`pair:${p.id}:merge`)}${btn("Keep separate",`pair:${p.id}:separate`)}</div>`:p.decision==="merge"?"merged":"kept separate"}</td></tr>`).join(""))}
+  </div><div class="card"><h2>Data quality rules by domain</h2>
+  ${table(["Domain and owner","Rule","Steward","Score","Owner's threshold"],S.quality.map(q=>`<tr><td>${esc(q.domain)}<div class="muted">${esc(q.owner)}</div></td><td>${esc(q.rule)}<details><summary>SQL</summary><code>${esc(q.sql)}</code></details></td><td>${esc(q.steward)}</td><td>${mark(q.ok,q.score+"%",q.score+"%")}</td><td>${q.threshold}%</td></tr>`).join(""))}</div>`;
+}
+function gate(){
+  const s=S.submission;
+  return `<div class="card"><h2>${esc(s.title)}</h2>
+  <div class="muted">Submitted by: ${esc(s.author)}</div>
+  <p>Source: ${esc(s.model)} &middot; Label: ${esc(s.label)} &middot; Fields: ${s.fields.map(esc).join(", ")}
+  &middot; Owner: ${esc(s.owner||"none")} &middot; ${s.published?'<span class="ok">Published</span>':"Not published"}</p>
+  ${table(["Publishing rule","Result","What to do"],S.checks.map(c=>`<tr><td>${esc(c.rule)}</td><td>${mark(c.ok,"pass","fail")}</td><td>${c.ok?"":esc(c.fix)}</td></tr>`).join(""))}
+  <div class="row" style="margin-top:8px">${btn("Apply required fixes","fix",s.published)}${btn("Publish report","publish",s.published)}</div></div>`;
+}
+function audit(){
+  return `<div class="card"><h2>Validation evidence, newest first</h2>
+  ${table(["Time (UTC)","Who","Action","Detail"],S.log.map(l=>`<tr><td>${l.at}</td><td>${esc(l.actor)}</td><td>${esc(l.action)}</td><td>${esc(l.detail)}</td></tr>`).join(""))}</div>`;
+}
+function draw(){
+  $("#tabs").innerHTML=TABS.map((t,i)=>`<button class="${i===tab?"on":""}" data-tab="${i}">${t}</button>`).join("");
+  $("#view").innerHTML=[move,master,gate,audit][tab]();
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.tab){tab=+b.dataset.tab;$("#msg").textContent="";return draw()}
+  if(b.id==="reset"){await call("/api/reset");compared={};return load()}
+  const [a,x,y]=(b.dataset.act||"").split(":");
+  if(a==="parity"){const r=await call(`/api/reports/${x}/parity`); if(r)compared[x]=r.rows}
+  else if(a==="certify"||a==="retire")await call(`/api/reports/${x}/${a}`);
+  else if(a==="pair")await call(`/api/pairs/${x}/${y}`);
+  else if(a==="dedupe"){if(await call("/api/wear/dedupe"))delete compared.wear}
+  else if(a==="fix"||a==="publish")await call(`/api/submission/${a}`);
+  load();
+});
+load();
+</script></body></html>
