@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BWR I&amp;C change impact review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202a}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}
+section{background:#fff;border:1px solid #d8dde3;border-radius:6px;padding:12px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:7px 12px;border:1px solid #8b98a5;background:#fff;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:#14365c;border-color:#14365c;color:#fff}
+select,input{font:inherit;max-width:100%;padding:4px}
+label{display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #e3e7eb;padding:6px 8px;text-align:left;vertical-align:top}
+td.sub{padding-left:24px}
+.tag{white-space:nowrap;border-radius:4px;padding:1px 7px;font-weight:600;font-size:13px}
+.bad{background:#fde3e1;color:#8f1d14}
+.warn{background:#fff1cc;color:#6d4c00}
+.good{background:#dcf2e3;color:#14532d}
+.changed{outline:3px solid #e0a100}
+#verdict{font-size:18px;font-weight:700;padding:12px;margin-top:12px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>BWR I&amp;C change impact review</h1>
+<p>A design change can look simple on a drawing and still change what operators can rely on.
+Pick a change package to see which reactor protection requirements it breaks, which single failures matter
+and what has to be verified again. All plant data is invented.</p>
+<section>
+<h2>Change package</h2>
+<div class="row" id="packages"></div>
+<p id="drawing"></p>
+</section>
+<div id="verdict" role="status">Loading</div>
+<section>
+<h2>Proposed design</h2>
+<p>High vessel pressure scram. Logic: (A1 or A2) and (B1 or B2). Changed items are outlined. Edit any of them.</p>
+<div class="scroll"><table>
+<thead><tr><th>Channel</th><th>Input card</th><th>Power supply</th></tr></thead>
+<tbody id="channels"></tbody>
+</table></div>
+<div class="row" id="settings" style="margin-top:10px"></div>
+</section>
+<section>
+<h2>Requirements and traceability</h2>
+<div class="scroll"><table>
+<thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Evidence</th><th>Allocated to</th><th>Verified by</th></tr></thead>
+<tbody id="reqs"></tbody>
+</table></div>
+</section>
+<section>
+<h2>Single-failure analysis</h2>
+<p id="fsum"></p>
+<div class="scroll"><table>
+<thead><tr><th>Part that fails</th><th>How</th><th>Channels</th><th>Effect</th></tr></thead>
+<tbody id="failures"></tbody>
+</table></div>
+</section>
+<section>
+<h2>Licensing basis: 10 CFR 50.59 screening aid</h2>
+<div class="scroll"><table><tbody id="screening"></tbody></table></div>
+<p id="reverify"></p>
+<p><button id="download">Download review record</button></p>
+</section>
+</main>
+<script>
+const CH = ["A1", "A2", "B1", "B2"];
+const SETTINGS = [
+  ["trip_unit", "Trip unit", [["analog", "Analog"], ["fpga", "FPGA card"]]],
+  ["reset", "Half scram reset", [["manual", "Operator resets"], ["auto", "Clears itself"]]],
+  ["power_loss", "On power loss", [["trip", "Channel trips"], ["hold", "Holds last state"]]],
+  ["bypass", "Channel bypass", [["keyswitch", "Keyed switch"], ["software", "Software menu"]]],
+  ["display_link", "Display data link", [["one-way", "One-way"], ["two-way", "Two-way"]]],
+];
+let base, packs, design, turn = 0;
+const $ = (id) => document.getElementById(id);
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function tr(cells) {
+  const row = el("tr");
+  cells.forEach((c) => row.append(c instanceof Node ? c : el("td", c)));
+  return row;
+}
+function tag(text, cls) {
+  const cell = el("td");
+  cell.append(el("span", text, "tag " + cls));
+  return cell;
+}
+function select(options, value, changed, onchange) {
+  const s = el("select");
+  options.forEach(([v, t]) => s.append(new Option(t, v)));
+  s.value = value;
+  if (changed) s.className = "changed";
+  s.onchange = () => onchange(s.value);
+  return s;
+}
+function names(group) {
+  const all = [base[group], ...packs.map((p) => p.design[group])].flatMap((m) => Object.values(m));
+  return [...new Set(all)].map((n) => [n, n]);
+}
+function drawDesign() {
+  $("channels").replaceChildren(...CH.map((c) => {
+    const cells = ["cards", "power"].map((group) => {
+      const td = el("td");
+      const s = select(names(group), design[group][c], design[group][c] !== base[group][c],
+        (v) => { design[group][c] = v; update(); });
+      s.setAttribute("aria-label", (group === "cards" ? "Input card " : "Power supply ") + c);
+      td.append(s);
+      return td;
+    });
+    return tr([c, ...cells]);
+  }));
+  const labels = SETTINGS.map(([key, title, options]) => {
+    const label = el("label", title);
+    label.append(select(options, design[key], design[key] !== base[key], (v) => { design[key] = v; update(); }));
+    return label;
+  });
+  const label = el("label", "Input filter (ms)");
+  const input = el("input");
+  Object.assign(input, { type: "number", min: 0, max: 200, value: design.filter_ms });
+  if (design.filter_ms !== base.filter_ms) input.className = "changed";
+  input.onchange = () => {
+    design.filter_ms = Math.min(200, Math.max(0, Math.round(Number(input.value) || 0)));
+    update();
+  };
+  label.append(input);
+  $("settings").replaceChildren(...labels, label);
+}
+function post(path) {
+  return fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(design) })
+    .then((r) => { if (!r.ok) throw new Error("request failed with status " + r.status); return r; });
+}
+async function update() {
+  const mine = ++turn;
+  const same = (p) => JSON.stringify(p.design) === JSON.stringify(design);
+  const active = packs.find(same);
+  document.querySelectorAll("#packages button").forEach((b) =>
+    b.setAttribute("aria-pressed", String(active ? b.dataset.id === active.id : b.dataset.id === "base" &&
+      JSON.stringify(design) === JSON.stringify(base))));
+  $("drawing").textContent = active ? active.title + ". " + active.drawing : "";
+  drawDesign();
+  let r;
+  try {
+    r = await (await post("/api/review")).json();
+  } catch (error) {
+    $("verdict").textContent = "Could not run the review: " + error.message;
+    $("verdict").className = "bad";
+    return;
+  }
+  if (mine !== turn) return;
+  $("verdict").textContent = r.summary;
+  $("verdict").className = { return: "bad", evaluate: "warn", proceed: "good", baseline: "good" }[r.verdict];
+  const cls = { "not met": "bad", "verify again": "warn", unchanged: "good" };
+  $("reqs").replaceChildren(...r.requirements.map((q) => {
+    const id = el("td", q.id, q.level === "Subsystem" ? "sub" : "");
+    return tr([id, q.text, tag(q.status, cls[q.status]), q.evidence, q.allocated, q.verification]);
+  }));
+  const bad = r.failures.filter((f) => f.result !== "tolerated");
+  $("fsum").textContent = r.failures.length + " single failures tried. " + bad.length + " matter. Response time " +
+    r.response_ms + " ms.";
+  const rows = [...bad, ...r.failures.filter((f) => f.result === "tolerated")];
+  $("failures").replaceChildren(...rows.map((f) => tr([f.component, f.mode, f.channels.join(", "),
+    tag(f.result, f.result === "tolerated" ? "good" : "bad")])));
+  $("screening").replaceChildren(...r.screening.map((q) =>
+    tr([q.question, tag(q.yes ? "Yes" : "No", q.yes ? "warn" : "good"), q.why])));
+  $("reverify").textContent = r.reverify.length ? "Run again: " + r.reverify.join(", ") + "." :
+    "Nothing to run again.";
+}
+$("download").onclick = async () => {
+  const text = await (await post("/api/record")).text();
+  const a = el("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));
+  a.download = "change-review.md";
+  a.click();
+};
+fetch("/api/packages").then((r) => r.json()).then((data) => {
+  base = data.baseline;
+  packs = data.packages;
+  const all = [{ id: "base", label: "Installed design", design: base },
+    ...packs.map((p) => ({ id: p.id, label: p.id, design: p.design }))];
+  $("packages").replaceChildren(...all.map((p) => {
+    const b = el("button", p.label);
+    b.dataset.id = p.id;
+    b.onclick = () => { design = structuredClone(p.design); update(); };
+    return b;
+  }));
+  design = structuredClone(packs[0].design);
+  update();
+});
+</script>
+</body>
+</html>
