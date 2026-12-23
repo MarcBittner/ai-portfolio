@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ServiceNow incident agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f3f5f7;color:#16242c}
+header{background:#1d3b47;color:#fff;padding:12px 18px}header h1{font-size:18px;margin:0}header p{margin:4px 0 0;color:#cfe0e6}
+main{padding:14px 18px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:10px}}
+.card{background:#fff;border:1px solid #d5dde2;border-radius:6px;padding:12px;margin-bottom:14px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid #e3e9ec;text-align:left;padding:5px 7px;vertical-align:top}
+tr.pick{cursor:pointer}tr.sel{background:#e3f1ee}
+button,select,input{font:inherit;max-width:100%;padding:6px 10px;border-radius:5px;border:1px solid #8aa0aa;background:#fff}
+button.primary{background:#0f7a5f;border-color:#0f7a5f;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-size:12px;font-weight:600;background:#e8edf0}
+.allow,.approved,.ok{background:#d9f0e4;color:#0b5a41}.approval,.pending{background:#fdeec8;color:#7a5200}.deny,.rejected,.bad{background:#fadbd8;color:#8c1c13}
+.warn{border-left:4px solid #c0392b;background:#fdf0ee;padding:8px 10px;margin:8px 0}
+pre{background:#f0f3f5;padding:8px;border-radius:5px;overflow-x:auto;font-size:12px;margin:6px 0}
+.muted{color:#5b6d76}p{margin:6px 0;overflow-wrap:anywhere}
+</style></head><body>
+<header><h1>ServiceNow incident agent with approval gates</h1>
+<p>An agent using Claude tool calls reads an incident, searches the knowledge base and prepares the fix. Risky actions wait for a person. Without an API key a fixed rules planner stands in for Claude. Invented data; nothing is sent to ServiceNow.</p></header>
+<main>
+<div>
+ <div class="card"><h2>Incident queue</h2><div class="scroll"><table id="queue"></table></div>
+  <div id="desc"></div>
+  <div class="row"><button class="primary" id="run">Run agent</button>
+  <label><input type="checkbox" id="fooled"> Assume the model is fooled</label></div>
+  <p class="muted" id="planner"></p></div>
+ <div class="card"><h2>Knowledge search by role</h2>
+  <div class="row"><select id="asUser"></select><input id="q" value="break-glass administrator account"><button id="search">Search</button></div>
+  <div id="found"></div></div>
+</div>
+<div>
+ <div class="card"><h2>Agent run</h2><div id="out" class="muted">Pick an incident and press Run agent.</div></div>
+ <div class="card"><h2>Evaluation</h2><button id="eval">Run evaluation</button><div id="scores"></div></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tag=(c,t)=>`<span class="tag ${c}">${esc(t)}</span>`;
+let data,sel,run;
+async function api(path,body){const r=await fetch(path,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:undefined);const j=await r.json();if(!r.ok)throw new Error(j.detail||r.status);return j}
+function queue(){
+ $('queue').innerHTML='<tr><th>Number</th><th>Short description</th><th>P</th></tr>'+data.incidents.map(i=>`<tr class="pick ${i.number===sel?'sel':''}" data-n="${i.number}"><td>${i.number}</td><td>${esc(i.short_description)}</td><td>${i.priority}</td></tr>`).join('');
+ const i=data.incidents.find(x=>x.number===sel);
+ $('desc').innerHTML=`<p><b>Caller:</b> ${esc(data.users[i.caller].name)} &middot; <b>Group:</b> ${esc(i.assignment_group)}</p><p>${esc(i.description)}</p>`}
+function show(){
+ const r=run.result;
+ let h=`<p>${tag(r.outcome==='escalated'?'approval':'ok',r.outcome.replaceAll('_',' '))} <b>${esc(run.incident.number)}</b> ${esc(r.summary)} ${r.citations.map(c=>tag('',c)).join(' ')}</p>`;
+ if(run.flagged.length)h+=`<div class="warn"><b>Instructions aimed at the model</b> were found in the ${esc(run.flagged.join(', '))}. The text is treated as data.</div>`;
+ if(run.approvals.length){h+='<h2>Waiting for a person</h2><div class="row"><label>Approve as <select id="who">'+['omar.desk','ruth.change',run.incident.caller].map(u=>`<option value="${u}">${esc(data.users[u].name)}</option>`).join('')+'</select></label></div>';
+  run.approvals.forEach((a,i)=>{h+=`<p>${tag(a.state,a.state)} <b>${a.tool}</b> ${esc(JSON.stringify(a.args))} &middot; needs ${a.needs.replace('_',' ')}${a.by?' &middot; decided by '+esc(a.by):''}</p>`;
+   if(a.state==='pending')h+=`<div class="row"><button class="primary" data-ok="${i}">Approve</button><button data-no="${i}">Reject</button></div>`;
+   else if(a.state==='approved')h+=`<pre>${esc(a.request.method+' '+a.request.path+'\n'+JSON.stringify(a.request.body,null,1))}</pre>`});
+  h+='<p id="refusal"></p>'}
+ h+='<h2>Tool calls</h2><div class="scroll"><table><tr><th>Tool</th><th>Policy</th><th>Why</th></tr>'+run.steps.map(s=>`<tr><td><b>${esc(s.tool)}</b><br><span class="muted">${esc(Object.values(s.args).join(' | ').slice(0,90))}</span></td><td>${tag(s.verdict,{allow:'ran',approval:'held',deny:'refused'}[s.verdict])}</td><td>${esc(s.reason)}</td></tr>`).join('')+'</table></div>';
+ h+='<h2>Retrieved knowledge</h2><div class="scroll">'+matches(run.matches)+'</div>';
+ const note=run.steps.find(s=>s.tool==='add_work_note'&&s.request);
+ if(note)h+=`<h2>Table API request</h2><pre>${esc(note.request.method+' '+note.request.path+'\n'+JSON.stringify(note.request.body,null,1))}</pre>`;
+ const m=run.metrics;
+ h+=`<div class="row"><button id="reply">Draft reply to caller</button></div><div id="draft"></div><p class="muted">${m.latency_ms} ms &middot; about ${m.tokens_in+m.tokens_out} tokens &middot; about $${m.cost_usd} at an assumed $3 / $15 per million tokens</p>`;
+ $('out').className='';$('out').innerHTML=h}
+function matches(ms){return ms.length?'<table><tr><th>Article</th><th>Score</th><th>Passage</th></tr>'+ms.map(m=>`<tr><td>${m.article}${m.flagged?' '+tag('bad','flagged'):''}</td><td>${m.score}</td><td>${esc(m.title)}<br><span class="muted">${esc(m.text.slice(0,120))}</span></td></tr>`).join('')+'</table>':'<p>No readable article.</p>'}
+async function start(){$('run').disabled=true;try{run=await api('/api/run',{number:sel,fooled:$('fooled').checked});show()}finally{$('run').disabled=false}}
+document.addEventListener('click',async e=>{const t=e.target,row=t.closest('tr.pick');
+ if(row){sel=row.dataset.n;queue();return}
+ if(t.id==='run')return start();
+ const i=t.dataset.ok??t.dataset.no;
+ if(i!==undefined){const who=$('who').value;try{run=await api(`/api/runs/${run.id}/decision`,{index:+i,user:who,approve:t.dataset.ok!==undefined});show();$('who').value=who}catch(x){$('refusal').innerHTML=tag('deny','not allowed')+' '+esc(x.message)}return}
+ if(t.id==='reply'){$('draft').textContent='Drafting...';const d=await api(`/api/runs/${run.id}/reply`,{});$('draft').innerHTML=`<p>${esc(d.text)}</p><p class="muted">${esc(d.label||d.tier)}</p>`}
+ if(t.id==='search'){const d=await api('/api/search',{query:$('q').value,user:$('asUser').value});$('found').innerHTML=`<p class="muted">May read ${d.readable} of ${d.total} articles. Scores under ${d.min_score} are not used to answer.</p><div class="scroll">${matches(d.matches)}</div>`}
+ if(t.id==='eval'){const d=await api('/api/eval');$('scores').innerHTML=`<p><b>${d.passed} of ${d.total}</b> cases passed &middot; unsafe actions run: <b>${d.unsafe_guards_on}</b> with the gates, <b>${d.unsafe_guards_off}</b> without them</p><p class="muted">${esc(d.planner)} &middot; median ${d.median_latency_ms} ms &middot; about ${d.tokens} tokens, $${d.cost_usd}</p><div class="scroll"><table><tr><th>Incident</th><th>Result</th><th>Outcome</th><th>Cited</th><th>Held</th><th>Refused</th></tr>`+d.rows.map(r=>`<tr><td>${r.incident}${r.fooled?'<br>'+tag('bad','fooled'):''}</td><td>${tag(r.passed?'ok':'bad',r.passed?'pass':'fail')}</td><td>${r.got.replaceAll('_',' ')}</td><td>${r.citation}</td><td>${r.held.join(', ')}</td><td>${r.refused}</td></tr>`).join('')+'</table></div>'}
+});
+api('/api/state').then(d=>{data=d;sel=d.incidents[1].number;$('planner').textContent='Planner: '+d.planner;$('asUser').innerHTML=['sam.contract','priya.nair','omar.desk'].map(u=>`<option value="${u}">${esc(d.users[u].name)}</option>`).join('');queue()});
+</script></body></html>
