@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program replan desk: release plan, dependencies and budget</title>
+<style>
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17212b; background: #f4f6f8; }
+  main { max-width: 1060px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 4px 0 10px; }
+  section { background: #fff; border: 1px solid #dde3e9; border-radius: 8px; padding: 14px; margin-top: 14px; }
+  select, button { font: inherit; max-width: 100%; padding: 6px 10px; border-radius: 6px; border: 1px solid #9aa8b5;
+    background: #fff; }
+  button { cursor: pointer; }
+  button.on { background: #14532d; border-color: #14532d; color: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .card { flex: 1 1 240px; background: #fff; border: 1px solid #dde3e9; border-left: 6px solid #15803d;
+    border-radius: 8px; padding: 12px; }
+  .card.bad { border-left-color: #b91c1c; }
+  .card b { display: block; font-size: 22px; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e6ebf0; vertical-align: top; }
+  th { font-size: 13px; color: #52616f; }
+  .late { color: #b91c1c; font-weight: 600; }
+  .ok { color: #15803d; font-weight: 600; }
+  .tag { font-size: 12px; background: #fef3c7; border-radius: 4px; padding: 1px 6px; }
+  .track { position: relative; width: 220px; height: 12px; background: #eef1f4; border-radius: 3px; }
+  .bar { position: absolute; height: 12px; border-radius: 3px; background: #2563eb; }
+  .bar.R2 { background: #7c3aed; } .bar.R3 { background: #94a3b8; }
+  .gates { display: flex; flex-wrap: wrap; gap: 20px; }
+  .gates > div { flex: 1 1 300px; }
+  label { display: block; margin: 4px 0; }
+  pre { white-space: pre-wrap; background: #f4f6f8; padding: 12px; border-radius: 6px; font: inherit; }
+  small { color: #52616f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Where the program stands</h1>
+  <p>A telecom client is adopting a new order platform, in two releases. A dependency has slipped. See what it does
+     to the dates and the money, choose a response, and send the client the update. All data is invented.</p>
+  <div class="row">
+    <label for="slip">Client billing API sandbox is late by</label>
+    <select id="slip">
+      <option value="0">0 working days</option><option value="5">5 working days</option>
+      <option value="10" selected>10 working days</option><option value="15">15 working days</option>
+      <option value="20">20 working days</option>
+    </select>
+    <button id="reset">Start over</button>
+    <small id="arrives"></small>
+  </div>
+  <div class="cards" id="cards"></div>
+  <section>
+    <h2>Decision for the client product owner</h2>
+    <div class="wrap"><table id="options"></table></div>
+  </section>
+  <section>
+    <h2>Release plan across workstreams</h2>
+    <p><small>Each task starts when its inputs, a person with the right skill and, for testing, an environment
+       are free.</small></p>
+    <div class="wrap"><table id="tasks"></table></div>
+  </section>
+  <section>
+    <h2>Is the release ready?</h2>
+    <div class="gates" id="gates"></div>
+  </section>
+  <section>
+    <h2>Client update</h2>
+    <pre id="update"></pre>
+    <button id="copy">Copy update</button>
+  </section>
+</main>
+<script>
+const state = { option: null, checked: new Set() };
+const $ = (id) => document.getElementById(id);
+const day = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const usd = (n) => "$" + n.toLocaleString("en-US");
+const lateness = (n) => n ? `<span class="late">${n} days late</span>` : '<span class="ok">on time</span>';
+
+async function load() {
+  const query = new URLSearchParams({ slip: $("slip").value });
+  if (state.option) query.set("option", state.option);
+  state.checked.forEach((id) => query.append("checked", id));
+  const plan = await (await fetch("/api/plan?" + query)).json();
+  const money = plan.finance;
+  $("arrives").textContent = `Due ${day(plan.external.due)}, now expected ${day(plan.external.arrives)}. ` +
+    `Owner: ${plan.external.owner}.`;
+  $("cards").innerHTML = plan.releases.map((r) => `
+    <div class="card ${r.days_late ? "bad" : ""}">${r.name}<b>${day(r.forecast)}</b>
+      target ${day(r.target)}, ${lateness(r.days_late)}</div>`).join("") + `
+    <div class="card ${money.over_budget > 0 ? "bad" : ""}">Estimate at completion (EAC)<b>${usd(money.eac)}</b>
+      budget ${usd(money.budget)}, spent ${usd(money.actual)}, to complete ${usd(money.etc)},
+      margin ${money.margin_pct}%</div>`;
+  $("options").innerHTML = `<tr><th>Option</th><th>Release 2</th><th>EAC</th><th>Margin</th>
+    <th>What users get</th><th></th></tr>` + plan.options.map((o) => `
+    <tr><td>${o.title} ${o.recommended ? '<span class="tag">Recommended</span>' : ""}</td>
+      <td>${day(o.forecast)}<br>${lateness(o.days_late)}</td><td>${usd(o.eac)}</td><td>${o.margin_pct}%</td>
+      <td>${o.users}</td>
+      <td><button data-option="${o.id}" class="${plan.chosen === o.id ? "on" : ""}">
+        ${plan.chosen === o.id ? "Chosen" : "Choose"}</button></td></tr>`).join("");
+  const span = Math.max(...plan.tasks.map((t) => t.end));
+  $("tasks").innerHTML = `<tr><th>Task</th><th>Release</th><th>Dates</th><th>Timeline</th><th>Waiting on</th></tr>` +
+    Object.entries(plan.workstreams).map(([key, title]) => `<tr><th colspan="5">${title}</th></tr>` +
+      plan.tasks.filter((t) => t.workstream === key).map((t) => `
+      <tr><td>${t.name}<br><small>${t.role}, ${t.days} days</small></td><td>${t.release}</td>
+        <td>${day(t.starts)} to ${day(t.ends)}</td>
+        <td><div class="track"><div class="bar ${t.release}" style="left:${100 * t.start / span}%;width:${
+          100 * (t.end - t.start) / span}%"></div></div></td>
+        <td>${t.waiting_on}</td></tr>`).join("")).join("");
+  $("gates").innerHTML = plan.releases.map((r) => {
+    const gate = plan.readiness[r.id];
+    return `<div><strong>${r.name}</strong>
+      <p class="${gate.verdict.startsWith("Ready") ? "ok" : "late"}">${gate.verdict}</p>` +
+      gate.items.map((i) => `<label><input type="checkbox" data-check="${i.id}" ${i.done ? "checked" : ""}>
+        ${i.label}</label>`).join("") + "</div>";
+  }).join("");
+  $("update").textContent = plan.update;
+}
+
+$("slip").addEventListener("change", () => { state.option = null; load(); });
+$("reset").addEventListener("click", () => {
+  state.option = null; state.checked.clear(); $("slip").value = "10"; load();
+});
+$("options").addEventListener("click", (e) => {
+  const id = e.target.dataset.option;
+  if (id) { state.option = id; load(); }
+});
+$("gates").addEventListener("change", (e) => {
+  const id = e.target.dataset.check;
+  e.target.checked ? state.checked.add(id) : state.checked.delete(id);
+  load();
+});
+$("copy").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("update").textContent);
+  $("copy").textContent = "Copied";
+  setTimeout(() => ($("copy").textContent = "Copy update"), 1500);
+});
+load();
+</script>
+</body>
+</html>
