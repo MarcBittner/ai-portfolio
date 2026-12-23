@@ -1,0 +1,14 @@
+{
+  "name": "match-night-readiness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.web.json",
+    "test": "node --test dist/tests/*.test.js",
+    "start": "node dist/src/server.js"
+  },
+  "devDependencies": { "@types/node": "22.10.2", "typescript": "5.7.2" }
+}

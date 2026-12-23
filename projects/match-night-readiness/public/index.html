@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match night readiness: is it safe to ship before the live event?</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Match night readiness</h1>
+  <p>A championship final is coming and 120,000 people are expected to stream it. Prove the platform holds, block unsafe changes from people and agents alike, and fix what breaks on the night. Invented data.</p>
+  <button id="reset">Reset</button>
+  <p id="status" role="status"></p>
+</header>
+<main>
+  <section>
+    <h2>1. Will the platform hold at peak?</h2>
+    <div id="budgets"></div>
+    <p><button data-act="loadtest">Run load test</button> <a href="/api/k6" target="_blank" rel="noopener">View as a k6 script</a></p>
+    <div id="report"></div>
+  </section>
+  <section>
+    <h2>2. Is this change safe to ship?</h2>
+    <p>Every change gets the same fixed checks, whoever wrote it.</p>
+    <div id="changes"></div>
+  </section>
+  <section>
+    <h2>3. Match night: an agent with three narrow tools</h2>
+    <p><button data-act="start">Start the match</button></p>
+    <div id="night"></div>
+  </section>
+</main>
+<script type="module" src="/main.js"></script>
+</body>
+</html>
