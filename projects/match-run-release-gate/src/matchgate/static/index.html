@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match run release gate</title>
+<style>
+  :root { --ink:#17202e; --soft:#5b6678; --line:#dde2ea; --bg:#f5f6f9; --card:#fff; --ok:#12704a; --no:#b3261e; --act:#2450b2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:4px 0; } h2 { font-size:17px; margin:0 0 8px; } h3 { font-size:15px; margin:14px 0 6px; }
+  p { margin:6px 0; } .soft { color:var(--soft); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-top:12px; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; padding:7px 12px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
+  button.on { border-color:var(--act); box-shadow:inset 0 0 0 1px var(--act); color:var(--act); }
+  button.primary { background:var(--act); border-color:var(--act); color:#fff; }
+  input, select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:7px; max-width:100%; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--soft); font-weight:600; white-space:nowrap; }
+  .pass { color:var(--ok); font-weight:700; } .fail { color:var(--no); font-weight:700; }
+  .note { margin-top:10px; padding:9px 12px; border-radius:7px; background:#eef2fb; }
+  .note.bad { background:#fbeceb; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Match run release gate</h1>
+  <p>A nightly job merges company and people records from several sources into one profile each. This desk checks a changed run before its profiles replace production. All records are invented.</p>
+  <div class="card">
+    <div id="live"></div>
+    <h3>Candidate run to check</h3>
+    <div class="row" id="runs"></div>
+    <p class="soft" id="change"></p>
+  </div>
+  <div class="row card" id="tabs"></div>
+  <div id="note" role="status"></div>
+  <div class="card" id="view">Loading</div>
+</main>
+<script>
+const TABS = [["gate","Release gate"],["quality","Matching quality"],["review","Review queue"],["profiles","Golden records"]];
+let run = "run-a", tab = "gate", state, data, query = "", open = null, message = null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => (v * 100).toFixed(1) + "%";
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.detail || res.statusText);
+  return body;
+}
+async function act(path, body, done) {
+  try {
+    await api(path, {method:"POST", headers:{"content-type":"application/json"}, body: body ? JSON.stringify(body) : undefined});
+    message = {text: done};
+  } catch (e) { message = {text: e.message, bad: true}; }
+  await load();
+}
+async function load() {
+  [state, data] = await Promise.all([api("/api/state"), api(`/api/runs/${run}`)]);
+  await render();
+}
+function pairTable(pairs, buttons) {
+  if (!pairs.length) return `<p class="soft">None.</p>`;
+  const side = r => `<b>${esc(r.name)}</b><br>${esc(r.domain || r.email || "no domain or email")}<br><span class="soft">${esc(r.city || "no city")} · ${esc(r.source)} · ${r.id}</span>`;
+  const head = ["Record A","Record B","Why","Run links them"].concat(buttons ? ["Your call"] : []);
+  return table(head, pairs.map(p => {
+    const why = `score ${p.score}${p.rule ? ", rule: " + esc(p.rule) : ""}<br><span class="soft">${p.evidence.map(e => `${esc(e[0])} ${e[1]}`).join(", ")}</span>`;
+    const row = [side(p.a), side(p.b), why, p.linked ? "yes" : "no"];
+    if (buttons) row.push(`<div class="row">${["same","different"].map(k => `<button class="${p.decision === k ? "on" : ""}" data-a="${p.a.id}" data-b="${p.b.id}" data-same="${k === "same"}">${k === "same" ? "Same" : "Different"}</button>`).join("")}</div>`);
+    return row;
+  }));
+}
+function gateView() {
+  const rows = data.checks.map(c => [`<span class="${c.passed ? "pass" : "fail"}">${c.passed ? "PASS" : "FAIL"}</span>`, esc(c.check), esc(c.detail)]);
+  const diff = data.disagreements.length ? `<h3>Survivors that depend on the engine</h3>` + table(["Profile","Field","DuckDB picks","SQLite picks"], data.disagreements.map(d => [d.canonical_id, d.field, esc(d.duckdb), esc(d.sqlite)])) : "";
+  return `<h2>Release gate: ${esc(data.run.title)}</h2><p class="soft">${data.profiles} profiles in this run.</p>${table(["Result","Check","Detail"], rows)}
+    <div class="row" style="margin-top:12px"><button class="primary" id="publish">Publish this run</button><button id="rollback">Roll back</button></div>${diff}
+    <h3>Publication history</h3>${table(["Iceberg snapshot","Run","Profiles"], state.publications.map(p => [p.snapshot_id + (p.snapshot_id === state.current_snapshot ? " (live)" : ""), esc(p.title), p.profiles]))}`;
+}
+function qualityView(sweep) {
+  const was = Object.fromEntries(data.published_metrics.map(m => [m.kind + m.segment, m]));
+  const rows = data.metrics.map(m => [`${m.kind} / ${m.segment}`, pct(m.precision), pct(was[m.kind + m.segment].precision), pct(m.recall), pct(was[m.kind + m.segment].recall), m.false_links, m.missed_links, (m.false_positive_rate * 100).toFixed(3) + "%", pct(m.false_negative_rate)]);
+  return `<h2>Matching quality against labelled truth</h2>${table(["Segment","Precision","In production","Recall","In production","False links","Missed links","False positive rate","False negative rate"], rows)}
+    <h3>Threshold tradeoff for this run</h3>${table(["Threshold","Company precision","Company recall","Person precision","Person recall"], sweep.map(s => [s.threshold + (s.this_run ? " (this run)" : ""), pct(s.company.precision), pct(s.company.recall), pct(s.person.precision), pct(s.person.recall)]))}
+    <h3>False links: two different entities merged</h3>${pairTable(data.false_links)}
+    <h3>Missed links: one entity left as two</h3>${pairTable(data.missed_links)}`;
+}
+function reviewView() {
+  return `<h2>Review queue</h2><p class="soft">Pairs whose score is close to this run's threshold. Your call wins over the score in every candidate run, and the gate is recalculated.</p>${pairTable(data.queue, true)}`;
+}
+async function profilesView() {
+  const list = await api(`/api/profiles?run=${run}&q=${encodeURIComponent(query)}`);
+  let detail = "";
+  if (open) {
+    try {
+      const p = await api(`/api/profiles/${open}?run=${run}`);
+      detail = `<h3>${p.id}${p.replaces.length ? " (also answers to " + p.replaces.join(", ") + ")" : ""}</h3>` +
+        table(["Field","Value","Won from","Trust","Age in days","Other values"], p.fields.map(f => [f.field, esc(f.value) || '<span class="soft">blank</span>', f.source ? `${esc(f.source)} ${f.record_id}` : "", f.trust ?? "", f.age_days ?? (f.source ? "undated" : ""), f.other_values.map(esc).join("<br>")])) +
+        `<p class="soft">${p.records.length} source records: ${p.records.map(r => `${r.id} ${esc(r.name)} (${esc(r.source)})`).join("; ")}</p>`;
+    } catch (e) { detail = `<p class="soft">${esc(open)} is not in this run.</p>`; }
+  }
+  return `<h2>Golden records in this candidate run</h2>
+    <div class="row"><input id="q" placeholder="Company, person or ID" value="${esc(query)}"><button id="search">Search</button></div>${detail}
+    ${table(["Profile","Name","Type","Source records"], list.map(p => [`<button data-open="${p.id}">${p.id}</button>`, esc(p.name), p.kind, p.records]))}`;
+}
+async function render() {
+  const live = state.publications[state.publications.length - 1];
+  $("live").innerHTML = `In production: <b>${esc(live.title)}</b>, ${live.profiles} profiles. The demo holds ${state.records} source records. <button id="reset">Reset demo</button>`;
+  $("runs").innerHTML = state.runs.map(r => `<button class="${r.id === run ? "on" : ""}" data-run="${r.id}">${esc(r.title)}</button>`).join("");
+  $("change").textContent = data.run.change;
+  $("tabs").innerHTML = TABS.map(t => `<button class="${t[0] === tab ? "on" : ""}" data-tab="${t[0]}">${t[1]}</button>`).join("");
+  $("note").innerHTML = message ? `<div class="note ${message.bad ? "bad" : ""}">${esc(message.text)}</div>` : "";
+  if (tab === "gate") $("view").innerHTML = gateView();
+  if (tab === "quality") $("view").innerHTML = qualityView(await api(`/api/runs/${run}/sweep`));
+  if (tab === "review") $("view").innerHTML = reviewView();
+  if (tab === "profiles") $("view").innerHTML = await profilesView();
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.run) { run = d.run; message = null; await load(); }
+  else if (d.tab) { tab = d.tab; message = null; await render(); }
+  else if (d.open) { open = d.open; await render(); }
+  else if (d.a) await act("/api/decisions", {a: d.a, b: d.b, same: d.same === "true"}, "Saved. The candidate runs were recalculated.");
+  else if (b.id === "publish") await act(`/api/runs/${run}/publish`, null, "Published as a new Iceberg snapshot.");
+  else if (b.id === "rollback") await act("/api/rollback", null, "Rolled back to the previous snapshot.");
+  else if (b.id === "reset") await act("/api/reset", null, "Demo reset.");
+  else if (b.id === "search") { query = $("q").value; open = null; await render(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "q") $("search").click(); });
+load();
+</script>
+</body>
+</html>
