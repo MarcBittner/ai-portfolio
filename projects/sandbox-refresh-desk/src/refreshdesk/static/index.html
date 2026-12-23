@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Health department sandbox refresh and release desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#0f3b52;color:#fff;padding:16px}
+h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#cfe0ea}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.card,section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:12px;min-width:0}
+section{margin-top:12px}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+.bad{color:#a02323;font-weight:600}
+.ok{color:#1d6b3a;font-weight:600}
+button,select{font:inherit;padding:7px 11px;border-radius:6px;border:1px solid #9fb0bd;background:#fff;max-width:100%}
+button{cursor:pointer}
+button.primary{background:#0f6a8b;border-color:#0f6a8b;color:#fff}
+nav{margin-top:12px}
+nav button[aria-selected=true]{background:#0f3b52;color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e4e9ee;vertical-align:top}
+td.drift{background:#fdecec}
+#msg{margin-top:12px;padding:10px;border-radius:6px;background:#fdecec;border:1px solid #e5a9a9}
+pre{background:#10202b;color:#dbe7ee;padding:10px;border-radius:6px;overflow-x:auto;font-size:13px}
+ul{margin:6px 0;padding-left:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Health department sandbox refresh and release desk</h1>
+  <p>Keep development, staging and production in step, let testers sign in, and ship changes with evidence.</p>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+  <nav class="row" role="tablist">
+    <button data-tab="env">Environments</button>
+    <button data-tab="access">Sign-in problems</button>
+    <button data-tab="release">Release</button>
+    <button data-tab="evidence">Evidence</button>
+    <button id="reset">Reset sample data</button>
+  </nav>
+  <div id="msg" role="alert" hidden></div>
+  <div id="view"></div>
+</main>
+<script>
+const sid = sessionStorage.sid || (sessionStorage.sid = String(Math.random()).slice(2) + Date.now());
+let S, tab = 'env', box = 'staging', discard = false, approver = '', checks = {}, yaml = '';
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const env = k => S.envs.find(e => e.key === k);
+const label = k => S.components.find(c => c.key === k).label;
+
+async function call(path, body) {
+  const r = await fetch(path, {method: body === undefined ? 'GET' : 'POST',
+    headers: {'X-Session': sid, 'Content-Type': 'application/json'},
+    body: body ? JSON.stringify(body) : undefined});
+  const data = await r.json().catch(() => ({detail: 'The server did not answer. Try again.'}));
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request refused.');
+  return data;
+}
+async function act(path, body) {
+  $('msg').hidden = true;
+  try { S = await call(path, body); }
+  catch (e) { $('msg').textContent = e.message; $('msg').hidden = false; S = await call('/api/state'); }
+  await loadChecks();
+  render();
+}
+async function loadChecks() {
+  for (const t of ['staging', 'production'])
+    checks[t] = (await call('/api/gate', {target: t, approver})).checks;
+}
+function cards() {
+  return S.envs.map(e => {
+    const lines = [e.drift.length ? `<span class="bad">${e.drift.length} hand edit(s) not in git</span>` : '<span class="ok">Matches git</span>'];
+    if (e.sandbox) {
+      lines.push(e.blocked.length ? `<span class="bad">${e.blocked.length} people cannot sign in</span>` : '<span class="ok">Everyone can sign in</span>');
+      lines.push(e.masked ? '<span class="ok">Health information masked</span>' : '<span class="bad">Holds unmasked health information</span>');
+      lines.push(`Refreshed ${e.age_days === 0 ? 'today' : e.age_days + ' days ago'}`);
+    } else lines.push('Live case records. Source for every refresh.');
+    return `<div class="card"><h3>${esc(e.label)}</h3>${lines.map(l => `<div>${l}</div>`).join('')}</div>`;
+  }).join('');
+}
+function sandboxPicker() {
+  return `<label>Sandbox <select id="box">${S.envs.filter(e => e.sandbox).map(e =>
+    `<option value="${e.key}" ${e.key === box ? 'selected' : ''}>${esc(e.label)}</option>`).join('')}</select></label>`;
+}
+function envView() {
+  const e = env(box);
+  const rows = S.components.map(c => `<tr><td>${esc(c.label)}<br><small>${c.kind}</small></td>${['dev','staging','production'].map(k =>
+    `<td class="${c.drift[k] ? 'drift' : ''}">${esc(c.values[k])}${c.drift[k] ? `<br><button data-capture="${k}|${c.key}">Save to git</button> <button data-revert="${k}|${c.key}">Restore from git</button>` : ''}</td>`).join('')}</tr>`).join('');
+  return `<section><h2>Refresh a sandbox from production</h2>
+    <div class="row">${sandboxPicker()}
+      <label><input type="checkbox" id="discard" ${discard ? 'checked' : ''}> discard hand edits</label>
+      <button class="primary" id="refresh">Refresh from production</button></div>
+    <p>Lab feed: ${esc(e.lab_feed)}. Outbound email and text: ${esc(e.outbound)}.</p>
+    ${e.steps.length ? `<div class="scroll"><table><tr><th>Step</th><th>Result</th></tr>${e.steps.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.result)}</td></tr>`).join('')}</table></div>` : ''}
+    <h2 style="margin-top:12px">Case records in the ${esc(e.label.toLowerCase())}</h2>
+    <div class="scroll"><table><tr><th>Case</th><th>Name</th><th>Born</th><th>Phone</th><th>Condition</th><th>Status</th></tr>${e.cases.map(c =>
+      `<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${c.dob}</td><td>${c.phone}</td><td>${esc(c.condition)}</td><td>${esc(c.status)}</td></tr>`).join('')}</table></div></section>
+  <section><h2>Where the environments differ</h2><p>Red cells were changed by hand and are not in git.</p>
+    <div class="scroll"><table><tr><th>Component</th><th>Development</th><th>Staging</th><th>Production</th></tr>${rows}</table></div></section>`;
+}
+function accessView() {
+  const e = env(box);
+  const rows = e.blocked.map(u => `<tr><td>${esc(u.name)}<br><small>${esc(u.role)}</small></td><td><ul>${u.problems.map(p =>
+    `<li>${esc(p.cause)}<br><button data-fix="${u.id}|${p.code}">${esc(p.fix)}</button></li>`).join('')}</ul></td></tr>`).join('');
+  return `<section><h2>Who cannot sign in, and why</h2><div class="row">${sandboxPicker()}</div>
+    ${e.blocked.length ? `<div class="scroll"><table><tr><th>Person</th><th>Cause and fix</th></tr>${rows}</table></div>`
+      : '<p class="ok">Everyone can sign in to this sandbox.</p>'}
+    <p>Fixes apply to the sandbox only. Production accounts are not touched.</p></section>`;
+}
+function checkTable(t) {
+  return `<div class="scroll"><table>${checks[t].map(c => `<tr><td class="${c.ok ? 'ok' : 'bad'}">${c.ok ? 'Pass' : 'Fail'}</td><td>${esc(c.name)}</td><td>${esc(c.detail)}</td></tr>`).join('')}</table></div>`;
+}
+function releaseView() {
+  const c = S.change, done = t => S.released.includes(t);
+  return `<section><h2>${c.id}: ${esc(c.title)}</h2><p>Written by ${esc(c.author)}. Adds ${esc(c.field)} and ${label('flow').toLowerCase()} version 8.</p></section>
+  <section><h2>1. Staging</h2>${done('staging') ? '<p class="ok">Deployed to staging.</p>' : checkTable('staging') + '<p><button class="primary" data-release="staging">Deploy to staging</button></p>'}</section>
+  <section><h2>2. Production</h2>${done('production') ? '<p class="ok">Deployed to production.</p>' : `<label>Approver <select id="approver"><option value="">choose</option>${S.approvers.map(a =>
+    `<option ${a === approver ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></label>${checkTable('production')}<p><button class="primary" data-release="production">Approve and deploy to production</button></p>`}</section>
+  <section><h2>The same checks in GitHub Actions (example workflow)</h2><pre>${esc(yaml)}</pre></section>`;
+}
+function evidenceView() {
+  return `<section><h2>Evidence for audit</h2><p>Every refresh, access fix, release and blocked attempt, with who and when.</p>
+    <p><a href="/api/audit.csv?session=${sid}">Download evidence.csv</a></p>
+    ${S.audit.length ? `<div class="scroll"><table><tr><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Detail</th></tr>${S.audit.map(a =>
+      `<tr><td>${a.at.replace('T', ' ').slice(0, 19)}</td><td>${esc(a.who)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</table></div>` : '<p>Nothing recorded yet.</p>'}</section>`;
+}
+function render() {
+  $('cards').innerHTML = cards();
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  $('view').innerHTML = {env: envView, access: accessView, release: releaseView, evidence: evidenceView}[tab]();
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.tab) { tab = d.tab; $('msg').hidden = true; render(); }
+  else if (t.id === 'reset') { approver = ''; discard = false; act('/api/reset', {}); }
+  else if (t.id === 'refresh') act('/api/refresh', {sandbox: box, discard});
+  else if (d.fix) { const [user, code] = d.fix.split('|'); act('/api/fix', {sandbox: box, user, code}); }
+  else if (d.capture) { const [e, key] = d.capture.split('|'); act('/api/capture', {env: e, key}); }
+  else if (d.revert) { const [e, key] = d.revert.split('|'); act('/api/revert', {env: e, key}); }
+  else if (d.release) act('/api/release', {target: d.release, approver: d.release === 'production' ? approver : ''});
+});
+document.addEventListener('change', async ev => {
+  const t = ev.target;
+  if (t.id === 'box') box = t.value;
+  else if (t.id === 'discard') discard = t.checked;
+  else if (t.id === 'approver') { approver = t.value; await loadChecks(); }
+  render();
+});
+(async () => {
+  yaml = await (await fetch('/api/pipeline')).text();
+  await act('/api/state');
+})();
+</script>
+</body>
+</html>

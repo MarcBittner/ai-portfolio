@@ -1,0 +1,26 @@
+# Example GitHub Actions workflow. It is shown by the app and is not run by this repository.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      approver:
+        description: person approving the production step
+        required: true
+jobs:
+  staging:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install .
+      - run: python -m refreshdesk.cli plan --sandbox staging
+      - run: python -m refreshdesk.cli gate --target staging
+  production:
+    needs: staging
+    runs-on: self-hosted
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install .
+      - run: python -m refreshdesk.cli gate --target production --approver "$APPROVER"
+        env:
+          APPROVER: ${{ inputs.approver }}
