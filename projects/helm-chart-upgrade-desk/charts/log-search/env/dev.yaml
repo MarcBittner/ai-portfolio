@@ -1,0 +1,4 @@
+replicas: 1
+storage: 30Gi
+javaOpts: "-Xms1g -Xmx1g"
+host: search.dev.example.internal

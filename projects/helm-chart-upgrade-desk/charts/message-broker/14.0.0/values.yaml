@@ -1,0 +1,9 @@
+replicaCount: 1
+resources:
+  requests: {cpu: 250m, memory: 512Mi}
+primary:
+  persistence:
+    size: 8Gi
+    storageClass: standard-rwo
+pdb:
+  maxUnavailable: 1

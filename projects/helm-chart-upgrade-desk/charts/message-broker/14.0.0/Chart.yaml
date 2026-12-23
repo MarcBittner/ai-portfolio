@@ -1,0 +1,4 @@
+apiVersion: v2
+name: message-broker
+version: 14.0.0
+appVersion: "3.13.7"

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helm chart upgrade desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Helm chart upgrade desk</h1>
+  <p>Will this third-party chart upgrade break on GKE? Check it, fix it, then promote it through ArgoCD from dev to prod.</p>
+</header>
+<main>
+  <section class="bar">
+    <label>Application<select id="app"></select></label>
+    <label>GKE version<select id="gke"></select></label>
+    <span id="version" class="pill"></span>
+  </section>
+  <nav id="envs" aria-label="Promotion path"></nav>
+  <div class="cols">
+    <section class="card">
+      <h2 id="valuesTitle">Values file</h2>
+      <textarea id="values" spellcheck="false" rows="12" aria-label="Values file"></textarea>
+      <div class="row">
+        <button id="run" class="primary">Run preflight</button>
+        <button id="move">Move ignored keys</button>
+        <button id="reset">Reset values</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Findings</h2>
+      <p id="summary" role="status">Press Run preflight to render both chart versions.</p>
+      <ul id="findings"></ul>
+      <label id="planBox" class="check" hidden><input type="checkbox" id="planned"> Plan the orphan delete in the runbook</label>
+      <div class="row"><button id="sync" class="primary" disabled>Sync this environment</button></div>
+      <p id="syncMsg" role="status"></p>
+    </section>
+  </div>
+  <section class="card" id="diffCard" hidden>
+    <h2>What Helm would change</h2>
+    <div id="diff"></div>
+  </section>
+  <section class="card" id="outCard" hidden>
+    <h2>Runbook</h2>
+    <pre id="runbook"></pre>
+    <h2>ArgoCD Application</h2>
+    <pre id="application"></pre>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

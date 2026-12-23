@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#16202a}
+header{background:#10233b;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c6d4e6}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.bar,.row,nav{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:#506070}
+label.check{flex-direction:row;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+select,button,textarea{font:inherit;max-width:100%}
+select,button{padding:7px 12px;border:1px solid #b9c4d0;border-radius:6px;background:#fff}
+button{cursor:pointer}
+button.primary{background:#1a5fd0;border-color:#1a5fd0;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.pill{padding:7px 12px;border-radius:6px;background:#e3e9f1;font-size:13px}
+nav{margin:14px 0}
+nav button{min-width:130px;text-align:left}
+nav button.on{border:2px solid #1a5fd0}
+nav small{display:block;color:#607080}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px}
+.card{background:#fff;border:1px solid #dbe2ea;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{margin:0 0 8px;font-size:15px}
+textarea{width:100%;font:13px/1.5 ui-monospace,monospace;border:1px solid #b9c4d0;border-radius:6px;padding:8px;margin-bottom:8px}
+ul{list-style:none;margin:0;padding:0}
+li{border-left:4px solid #999;padding:6px 10px;margin:8px 0;background:#f7f9fb;overflow-wrap:anywhere}
+li.block{border-color:#c62828}
+li.warn{border-color:#d98e04}
+li.planned{border-color:#1a5fd0}
+li b{display:block}
+li .fix{color:#1c6b33}
+pre{background:#0f1b2b;color:#dbe7f5;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px;margin:0 0 10px}
+#runbook{white-space:pre-wrap}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.pair pre span{display:block;min-height:1.5em}
+.del{background:#5a1e24}
+.add{background:#1d4a2c}
+@media(max-width:760px){.cols,.pair{grid-template-columns:minmax(0,1fr)}}

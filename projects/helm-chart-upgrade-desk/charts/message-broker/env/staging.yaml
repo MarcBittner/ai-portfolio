@@ -1,0 +1,4 @@
+replicaCount: 3
+persistence:
+  size: 50Gi
+  storageClass: premium-rwo

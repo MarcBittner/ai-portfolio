@@ -1,0 +1,4 @@
+replicas: 3
+storage: 100Gi
+javaOpts: "-Xms2g -Xmx2g"
+host: search.staging.example.internal

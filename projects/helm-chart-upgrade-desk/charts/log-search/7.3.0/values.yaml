@@ -1,0 +1,6 @@
+replicas: 1
+javaOpts: "-Xms1g -Xmx1g"
+storage: 30Gi
+host: search.example.internal
+resources:
+  requests: {cpu: 500m, memory: 2Gi}

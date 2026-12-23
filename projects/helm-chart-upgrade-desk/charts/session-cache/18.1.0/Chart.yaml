@@ -1,0 +1,4 @@
+apiVersion: v2
+name: session-cache
+version: 18.1.0
+appVersion: "7.0.15"

@@ -1,0 +1,4 @@
+replicas: 3
+storage: 500Gi
+javaOpts: "-Xms4g -Xmx4g"
+host: search.prod.example.internal

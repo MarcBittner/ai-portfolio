@@ -1,0 +1,4 @@
+apiVersion: v2
+name: log-search
+version: 7.3.0
+appVersion: "7.10.2"
