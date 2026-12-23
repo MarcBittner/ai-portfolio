@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharma AI mentor desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f8;color:#1b1f2a}
+header{background:#14213d;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;color:#c9d2e8}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}
+button{font:inherit;padding:7px 12px;border:1px solid #b9c0d0;border-radius:6px;background:#fff;cursor:pointer}
+button.on,button.go{background:#2447a8;border-color:#2447a8;color:#fff}
+main{padding:12px 16px 32px}
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:12px}
+.card{background:#fff;border:1px solid #dde1ea;border-radius:8px;padding:12px;margin-bottom:8px;min-width:0}
+.post{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px}
+.post.sel{border:2px solid #2447a8}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;background:#e8ebf3;margin-right:6px}
+.Patient{background:#fbdada;color:#8a1111}.Platform{background:#fdeac2;color:#6b4a00}.Stuck{background:#dbe6ff;color:#1d3577}
+.done{opacity:.55}
+pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow-x:auto;font-size:13px;max-width:100%}
+textarea{width:100%;max-width:100%;min-height:220px;font:13px/1.4 ui-monospace,monospace;padding:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.finding{border-left:4px solid #c2410c;padding:2px 10px;margin:8px 0}
+.msg{padding:8px 10px;border-radius:6px;margin:8px 0;background:#fbdada;color:#8a1111}
+.ok{background:#dcf2e0;color:#14532d}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff;min-width:640px}
+th,td{border:1px solid #dde1ea;padding:8px;text-align:left;vertical-align:top}
+ul{margin:4px 0;padding-left:18px}
+h2{font-size:17px;margin:0 0 6px}
+p,li,h2{overflow-wrap:anywhere}
+@media (max-width:720px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Pharma AI mentor desk</h1>
+<p>Accelerator cohort: which learner needs you first, what to tell them, what to cover in each 1:1.</p>
+</header>
+<nav>
+<button id="t-queue">Forum queue</button>
+<button id="t-sessions">1:1 sessions</button>
+<button id="t-check">Check learner code</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<main id="view"></main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab = 'queue', selected = null, message = null, drafts = {};
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({detail: 'The server did not answer. Try again.'}));
+  if (!r.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'That input was not accepted.');
+  return data;
+}
+const findingsHtml = list => list.map(f => `<div class="finding"><b>${esc(f.title)}</b>${f.line ? ` (line ${f.line})` : ''}<br>${esc(f.why)}</div>`).join('');
+
+async function render() {
+  for (const t of ['queue', 'sessions', 'check']) $('t-' + t).className = t === tab ? 'on' : '';
+  if (tab === 'queue') return renderQueue();
+  if (tab === 'sessions') return renderSessions();
+  renderCheck();
+}
+
+async function renderQueue() {
+  const posts = await api('/api/posts');
+  const post = posts.find(p => p.id === selected) || posts[0];
+  selected = post.id;
+  const open = posts.filter(p => p.status === 'open').length;
+  const list = posts.map(p => `<button class="card post ${p.id === post.id ? 'sel' : ''} ${p.status === 'open' ? '' : 'done'}" data-id="${p.id}">
+    <span class="tag ${p.kind.split(' ')[0]}">${esc(p.kind)}</span>${p.status === 'open' ? `waiting ${p.hours}h` : esc(p.status)}<br>
+    <b>${esc(p.title)}</b><br>${esc(p.learner_name)}, ${esc(p.learner_role)}</button>`).join('');
+  const buttons = post.status !== 'open' ? '' : `<div class="row">
+    ${post.identifiers.length ? '<button class="go" id="redact">Remove patient details</button>' : ''}
+    ${post.kind === 'Platform fault' ? '<button class="go" id="escalate">Escalate to Mentor Operations</button>' : ''}
+    <button id="draft">Draft reply</button></div>
+    <textarea id="reply" aria-label="Your reply" placeholder="Your reply">${esc(drafts[post.id])}</textarea>
+    <div class="row"><button class="go" id="send">Post reply</button></div>`;
+  $('view').innerHTML = `<p>${open} of ${posts.length} posts still need you, most urgent first.</p><div class="cols"><div>${list}</div>
+    <div class="card"><h2>${esc(post.title)}</h2><p>${esc(post.why)}</p>
+    ${message ? `<div class="msg ${message.ok ? 'ok' : ''}">${esc(message.text)}</div>` : ''}
+    <p>${esc(post.body)}</p>${post.code ? `<pre>${esc(post.code)}</pre>` : ''}
+    ${findingsHtml(post.findings)}
+    ${post.note ? `<div class="msg ok">${esc(post.note)}</div>` : ''}
+    ${post.reply ? `<h2>Your posted reply</h2><pre>${esc(post.reply)}</pre>` : ''}
+    ${buttons}</div></div>`;
+  document.querySelectorAll('.post').forEach(b => b.onclick = () => { selected = b.dataset.id; message = null; render(); });
+  if ($('reply')) $('reply').oninput = e => drafts[post.id] = e.target.value;
+  const act = (id, fn, done) => { if ($(id)) $(id).onclick = async () => {
+    try { await fn(); message = done ? {ok: true, text: done} : null; } catch (e) { message = {text: e.message}; }
+    render(); }; };
+  const base = '/api/posts/' + post.id;
+  act('draft', async () => drafts[post.id] = (await api(base + '/draft')).text);
+  act('redact', () => api(base + '/redact', {}), 'Patient details removed from the post.');
+  act('escalate', () => api(base + '/escalate', {}), 'Escalated with a handover note.');
+  act('send', () => api(base + '/reply', {text: $('reply').value}), 'Reply posted.');
+}
+
+async function renderSessions() {
+  const {sessions, webinar} = await api('/api/sessions');
+  $('view').innerHTML = `${webinar ? `<div class="card"><h2>Suggested group deep dive: ${esc(webinar.title)}</h2>
+    <p>Most common problem in the forum: ${esc(webinar.problem.toLowerCase())} (${esc(webinar.learners.join(', '))}).</p></div>` : ''}
+    <div class="scroll"><table><tr><th>UK time</th><th>Learner</th><th>Project</th><th>Bring to the call</th><th>Deep dive</th></tr>
+    ${sessions.map(s => `<tr><td>${esc(s.uk_time)}<br><small>${esc(s.local_time)} ${esc(s.zone)}</small></td><td>${esc(s.name)}<br><small>${esc(s.role)}</small></td>
+    <td>${esc(s.project)}</td><td><ul>${s.agenda.map(a => `<li>${esc(a)}</li>`).join('')}</ul></td><td>${esc(s.deep_dive)}</td></tr>`).join('')}</table></div>`;
+}
+
+const SAMPLE = `def screen(client, narrative):
+    while True:
+        out = client.chat.completions.create(model="gpt-4o-mini", temperature=1.0, messages=[])
+        submit_report(out)`;
+function renderCheck() {
+  $('view').innerHTML = `<div class="card"><h2>Check learner code</h2><p>Paste agent code. It is read, never run.</p>
+    <textarea id="code" aria-label="Learner code">${esc(SAMPLE)}</textarea>
+    <div class="row"><button class="go" id="run">Check code</button></div><div id="out"></div></div>`;
+  $('run').onclick = async () => {
+    try {
+      const found = await api('/api/check', {code: $('code').value});
+      $('out').innerHTML = found.length ? findingsHtml(found) : '<div class="msg ok">None of the known problems found.</div>';
+    } catch (e) { $('out').innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
+  };
+}
+
+for (const t of ['queue', 'sessions', 'check']) $('t-' + t).onclick = () => { tab = t; message = null; render(); };
+$('reset').onclick = async () => { await api('/api/reset', {}); selected = null; drafts = {}; message = null; render(); };
+render();
+</script>
+</body>
+</html>
