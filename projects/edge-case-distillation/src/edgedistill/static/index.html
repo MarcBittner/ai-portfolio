@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge-case distillation: rare event mining for drive logs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f141b;color:#e6edf3}
+main{max-width:1080px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0;color:#9fb0c3}
+section{background:#171f2a;border:1px solid #263244;border-radius:10px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;max-width:100%;border-radius:7px;border:1px solid #35465e;background:#1f2b3b;color:#e6edf3;padding:7px 12px}
+button{cursor:pointer}
+button.primary{background:#2f81f7;border-color:#2f81f7;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.card{background:#111923;border:1px solid #263244;border-radius:8px;padding:10px}
+.big{font-size:26px;font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #263244;white-space:nowrap}
+.bar{display:inline-block;height:8px;border-radius:4px;background:#2f81f7;margin-right:6px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.clip{background:#111923;border:1px solid #263244;border-radius:8px;padding:8px;font-size:13px;overflow-wrap:anywhere}
+.clip.hit{border-color:#2ea043}
+.clip.miss{border-color:#d29922}
+svg{width:100%;height:auto;border-radius:6px;display:block;margin-bottom:6px}
+#msg{min-height:20px;color:#d29922}
+</style>
+</head>
+<body>
+<main>
+<h1>Find rare driving events in multimodal drive logs</h1>
+<p>A large teacher model learns the rare events from a few labelled clips, then a small student copies it and searches the whole fleet. Each round picks the next clips to label. All clips are invented.</p>
+<p id="msg" role="status">Loading the models...</p>
+
+<section>
+<h2>1. Active-learning loop</h2>
+<div class="row">
+<button class="primary" id="targeted">Run a targeted labelling round</button>
+<button id="random">Run a random labelling round</button>
+<button id="reset">Start over</button>
+</div>
+<div class="cards" id="cards"></div>
+<div class="scroll"><table id="history"></table></div>
+<div class="clips" id="added"></div>
+</section>
+
+<section>
+<h2>2. Where the student still misses</h2>
+<p>True events found in the student's top results, on held-out clips that are never labelled.</p>
+<div class="scroll"><table id="slices"></table></div>
+<p id="conditions"></p>
+</section>
+
+<section>
+<h2>3. Search the fleet</h2>
+<div class="row">
+<select id="event" aria-label="Event"></select>
+<select id="condition" aria-label="Condition"><option value="">Any condition</option><option value="day">Day</option><option value="night">Night</option><option value="rain">Rain</option></select>
+<button class="primary" id="search">Search</button>
+</div>
+<p id="timing"></p>
+<div class="clips" id="results"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const pct = v => Math.round(v * 100) + "%"
+const num = v => v.toLocaleString("en-US")
+
+function sketch(kind, cond) {
+  const sky = {day: "#4a5566", night: "#0b0f17", rain: "#2b3a4a"}[cond]
+  const person = (x, y, c) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}"/>`
+  const car = (x, y, c) => `<rect x="${x}" y="${y}" width="18" height="30" rx="4" fill="${c}"/>`
+  const extra = {
+    0: car(71, 12, "#8b98a9"), 1: car(71, 14, "#8b98a9") + `<circle cx="80" cy="6" r="4" fill="#f85149"/>`,
+    2: person(120, 40, "#e3b341"), 3: person(108, 40, "#56d4dd"), 4: `<ellipse cx="80" cy="30" rx="14" ry="8" fill="#000" opacity=".35"/>`,
+    5: car(106, 30, "#f85149"), 6: car(106, 24, "#db6d28"),
+    7: car(106, 26, "#8b98a9") + person(96, 34, "#e3b341") + `<path d="M94 34H82" stroke="#e3b341" stroke-width="2" marker-end="url(#a)"/>`,
+    8: person(92, 36, "#56d4dd") + `<path d="M104 36H66" stroke="#56d4dd" stroke-width="2"/>`,
+    9: `<path d="M72 32l8-9 9 6-4 9-10 1z" fill="#c9a26d"/>`,
+    10: car(71, 100, "#f85149") + `<circle cx="80" cy="112" r="4" fill="#58a6ff"/>`,
+    11: person(78, 28, "#db6d28") + `<path d="M78 28l12-10" stroke="#db6d28" stroke-width="3"/>`,
+  }[kind]
+  const rain = cond === "rain" ? [20, 45, 70, 95, 120, 145].map(x => `<path d="M${x} 0l-14 90" stroke="#9cc4e4" opacity=".3"/>`).join("") : ""
+  return `<svg viewBox="0 0 160 110" role="img" aria-label="Top-down sketch"><rect width="160" height="110" fill="${sky}"/><rect x="50" width="60" height="110" fill="#232b36"/><path d="M80 0V110" stroke="#667" stroke-dasharray="8 8"/>${car(71, 68, "#2f81f7")}${extra}${rain}</svg>`
+}
+
+const clipCard = (c, note, cls = "") => `<div class="clip ${cls}">${sketch(c.kind, c.condition)}<strong>${c.event}</strong><br>${c.condition}, ${c.city}<br>${note}</div>`
+
+function render(s) {
+  const h = s.history, now = h[h.length - 1], k = s.cost
+  $("cards").innerHTML = [
+    [pct(now.student), "rare events the student finds", h.length > 1 ? "started at " + pct(h[0].student) : "from " + now.labelled + " labelled clips"],
+    [pct(now.teacher), "rare events the teacher finds", num(k.teacher_params) + " parameters, " + num(k.adapter_params) + " of them trained (LoRA)"],
+    [Math.round(k.teacher_params / k.student_params) + "x", "smaller student", num(k.student_params) + " parameters"],
+    [k.student_ms_per_1000 + " ms", "student time per 1,000 clips", "teacher: " + k.teacher_ms_per_1000 + " ms, measured now"],
+  ].map(([a, b, c]) => `<div class="card"><div class="big">${a}</div>${b}<p>${c}</p></div>`).join("")
+  $("history").innerHTML = "<tr><th>Round</th><th>Picking</th><th>Labelled clips</th><th>Rare clips added</th><th>Student</th><th>Teacher</th></tr>" +
+    h.map(r => `<tr><td>${r.round}</td><td>${r.strategy}</td><td>${r.labelled}</td><td>${r.added ? r.rare_added + " of " + r.added : "-"}</td><td><span class="bar" style="width:${r.student * 90}px"></span>${pct(r.student)}</td><td>${pct(r.teacher)}</td></tr>`).join("")
+  $("slices").innerHTML = "<tr><th>Event</th><th>Start</th><th>Now</th><th>Found now</th></tr>" +
+    now.events.map((e, i) => `<tr><td>${e.event}</td><td>${pct(h[0].events[i].found / h[0].events[i].exist)}</td><td><span class="bar" style="width:${e.found / e.exist * 90}px"></span>${pct(e.found / e.exist)}</td><td>${e.found} of ${e.exist}</td></tr>`).join("")
+  $("conditions").textContent = "By condition: " + Object.entries(now.conditions).map(([c, v]) => `${c} ${pct(v)}`).join(", ")
+  $("added").innerHTML = (s.added || []).map(c => clipCard(c, "sent for labelling")).join("")
+  if (!$("event").options.length) $("event").innerHTML = s.events.map(e => `<option value="${e.id}">${e.name}</option>`).join("")
+  $("targeted").disabled = $("random").disabled = s.rounds_left <= 0
+}
+
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)})
+  if (!r.ok) throw new Error((await r.json()).detail || r.statusText)
+  return r.json()
+}
+
+async function act(label, fn) {
+  const buttons = document.querySelectorAll("button")
+  buttons.forEach(b => b.disabled = true)
+  $("msg").textContent = label
+  let state
+  try {
+    await fn()
+    $("msg").textContent = ""
+  } catch (e) {
+    $("msg").textContent = e.message
+  }
+  buttons.forEach(b => b.disabled = false)
+  try { state = await call("state"); $("targeted").disabled = $("random").disabled = state.rounds_left <= 0 } catch {}
+}
+
+async function search() {
+  const s = await call("search", {event: +$("event").value, condition: $("condition").value || null})
+  $("timing").textContent = `Student scanned ${num(s.scanned)} clips in ${s.student_ms} ms. Teacher re-ranked the best ${s.reranked} in ${s.teacher_ms} ms. ${s.results.filter(r => r.match).length} of ${s.results.length} shown are real matches (${s.exist} exist).`
+  $("results").innerHTML = s.results.map(c => clipCard(c, `score ${c.score}, ${c.match ? "match" : "not a match"}`, c.match ? "hit" : "miss")).join("")
+}
+
+for (const strategy of ["targeted", "random"])
+  $(strategy).onclick = () => act("Labelling 60 clips, fine-tuning the teacher, distilling the student...", async () => {
+    render(await call("round", {strategy}))
+    $("results").innerHTML = $("timing").textContent = ""
+  })
+$("reset").onclick = () => act("Starting over...", async () => {
+  render(await call("reset", {}))
+  $("results").innerHTML = $("timing").textContent = ""
+})
+$("search").onclick = () => act("Searching...", search)
+act("Loading the models...", async () => render(await call("state")))
+</script>
+</body>
+</html>
