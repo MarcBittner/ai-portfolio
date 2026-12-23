@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Speech reward from listener reactions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f5f2;color:#1c1c1c}
+main{max-width:1060px;margin:0 auto;padding:16px}
+h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}
+section{background:#fff;border:1px solid #ddd9d0;border-radius:10px;padding:14px;margin-top:14px}
+button{font:inherit;padding:7px 13px;border-radius:7px;border:1px solid #2b4c7e;background:#2b4c7e;color:#fff;cursor:pointer}
+button.plain{background:#fff;color:#2b4c7e}
+button:disabled{opacity:.5;cursor:wait}
+select,input{font:inherit;max-width:100%}
+input[type=number]{width:80px}
+.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.take{border:1px solid #ddd9d0;border-radius:8px;padding:10px;min-width:0}
+.take.top{border:2px solid #1f7a4d;background:#f1f8f4}
+canvas{width:100%;height:46px;display:block;margin:6px 0}
+audio{width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:4px 10px 4px 0;text-align:left;border-bottom:1px solid #eee;white-space:nowrap}
+.muted{color:#666;font-size:13px}
+.bar{height:8px;background:#2b4c7e;border-radius:4px}
+.pos{color:#1f7a4d}.neg{color:#a33b2b}
+.note{background:#fbf3dc;border-radius:7px;padding:8px 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Which spoken reply did people respond to?</h1>
+<p>Train a speech reward model from how listeners reacted (laughing, leaning in, cutting it off), then check it against listeners' direct choices on scenes it never saw.</p>
+<p class="muted" id="summary">Loading the recordings. The first load can take a minute.</p>
+
+<section>
+<h2>1. Hear one scene</h2>
+<div class="row">
+<label>Scene <select id="scene"></select></label>
+<span class="muted" id="held"></span>
+</div>
+<p id="lines"></p>
+<div class="takes" id="takes"></div>
+</section>
+
+<section>
+<h2>2. Train the reward model</h2>
+<p class="muted">Reactions that count as a preference signal:</p>
+<div class="row" id="signals"></div>
+<p class="muted">Data cleaning and evaluation:</p>
+<div class="row">
+<label><input type="checkbox" id="drop_bad_audio" checked> Remove clipped or silent audio</label>
+<label><input type="checkbox" id="drop_careless" checked> Remove react-to-everything listeners</label>
+<label><input type="checkbox" id="hold_out_scenes" checked> Keep benchmark scenes out of training</label>
+</div>
+<p class="row"><label>Training steps <input type="number" id="epochs" value="120" min="10" max="300"></label>
+<label>Seed <input type="number" id="seed" value="0" min="0" max="999"></label>
+<button id="train">Train reward model</button></p>
+<p id="status" role="status"></p>
+<div class="scroll"><table id="funnel"></table></div>
+</section>
+
+<section>
+<h2>3. Benchmark on held-out scenes</h2>
+<p class="muted">Share of take pairs where the pick matches what three listeners chose when asked directly.</p>
+<div class="scroll"><table id="bench"></table></div>
+<p id="leak" class="note" hidden>This run trained on reactions to the benchmark scenes, so its score is not a fair test.</p>
+<div class="scroll"><table id="runs"></table></div>
+</section>
+<p class="muted">All voices, listeners and reactions are invented. The audio is synthetic tones shaped like sentences, not recorded speech.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const pct=v=>(100*v).toFixed(1)+"%";
+let info,runs=[],current=null;
+async function api(path,options){
+  const r=await fetch(path,options),body=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof body.detail==="string"?body.detail:"Request failed ("+r.status+"). Check the settings.");
+  return body;
+}
+function row(table,cells,head){
+  const tr=table.insertRow();
+  for(const c of cells){const td=el(head?"th":"td");td.append(c);tr.append(td)}
+}
+function draw(canvas,wave){
+  const w=canvas.width=320,h=canvas.height=46,g=canvas.getContext("2d");
+  g.fillStyle="#2b4c7e";
+  wave.forEach((v,i)=>{const a=Math.max(1,Math.min(1,v*2.2)*h);g.fillRect(i*w/wave.length,(h-a)/2,w/wave.length-.5,a)});
+}
+async function showScene(){
+  const s=await api("/api/scenes/"+$("scene").value+(current?"?run="+current:""));
+  $("held").textContent=s.held_out?"Held out: a benchmark scene.":"A training scene.";
+  $("lines").textContent=`Person: “${s.said}” Reply, same words in four deliveries: “${s.reply}”`;
+  const best=s.takes[0].reward===null?null:Math.max(...s.takes.map(t=>t.reward));
+  $("takes").replaceChildren(...s.takes.map(t=>{
+    const card=el("div",undefined,"take"+(best!==null&&t.reward===best?" top":""));
+    card.append(el("strong","Take "+t.take+(best!==null&&t.reward===best?" (model's pick)":"")));
+    if(t.reward!==null)card.append(el("div","Reward "+t.reward.toFixed(2)));
+    if(t.bad_audio)card.append(el("div","Faulty audio (clipped or silent)","neg"));
+    const c=el("canvas");card.append(c);draw(c,t.wave);
+    const a=el("audio");a.controls=true;a.preload="none";a.src="/api/clips/"+t.id+".wav";card.append(a);
+    const p=t.prosody;
+    card.append(el("div",`pitch ${Math.round(p["pitch (Hz)"])} Hz, range ${pct(p["pitch range"])}, pause ${p["longest pause (s)"].toFixed(2)} s, loudness ${p.loudness.toFixed(3)}`,"muted"));
+    const seen=el("div",undefined,"muted");seen.append(`${t.plays} plays. `);
+    for(const [name,n] of Object.entries(t.reactions))if(n)seen.append(el("span",`${name} ${n}. `,info.positive.includes(name)?"pos":"neg"));
+    card.append(seen);
+    return card;
+  }));
+}
+function showRuns(){
+  const last=runs.find(r=>r.id===current);
+  const b=$("bench");b.replaceChildren();
+  const names=Object.keys(info.baselines[0].by_context);
+  row(b,["Picker","Agreement","95% interval","",...names],true);
+  const all=[...(last?[{name:"Reward model (run "+last.id+")",...last.benchmark}]:[]),...info.baselines];
+  for(const x of all){
+    const bar=el("div",undefined,"bar");bar.style.width=Math.round(x.agreement*120)+"px";
+    row(b,[x.name,pct(x.agreement),pct(x.low)+" to "+pct(x.high),bar,...names.map(n=>pct(x.by_context[n]))]);
+  }
+  $("leak").hidden=!last||last.config.hold_out_scenes;
+  const t=$("runs");t.replaceChildren();
+  if(!runs.length)return;
+  row(t,["Run","Held-out agreement","","Pairs","Reactions used","Bad audio removed","Careless removed","Scenes held out","Steps","Seed","Seconds"],true);
+  const yes=v=>v?"yes":"no";
+  for(const r of [...runs].reverse()){
+    const c=r.config,open=el("button","Show","plain");
+    open.onclick=()=>{current=r.id;showRuns();showFunnel(r);showScene()};
+    row(t,[String(r.id),pct(r.benchmark.agreement),open,String(r.pairs),c.signals.length+" of "+info.reactions.length,yes(c.drop_bad_audio),yes(c.drop_careless),yes(c.hold_out_scenes),String(c.epochs),String(c.seed),String(r.seconds)]);
+  }
+}
+function showFunnel(r){
+  const t=$("funnel");t.replaceChildren();
+  row(t,["Step in run "+r.id,"Left"],true);
+  for(const f of r.funnel)row(t,[f.step,String(f.kept)]);
+  $("status").textContent=`Run ${r.id}: ${r.pairs} preference pairs, loss ${r.loss[0]} to ${r.loss[r.loss.length-1]}, ${r.seconds} s. Held-out agreement ${pct(r.benchmark.agreement)}.`;
+}
+$("train").onclick=async()=>{
+  const button=$("train");button.disabled=true;$("status").textContent="Training…";
+  try{
+    const body={signals:[...document.querySelectorAll("#signals input:checked")].map(i=>i.value),epochs:+$("epochs").value,seed:+$("seed").value};
+    for(const id of ["drop_bad_audio","drop_careless","hold_out_scenes"])body[id]=$(id).checked;
+    const r=await api("/api/runs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    runs=[...runs,r].slice(-8);current=r.id;showFunnel(r);showRuns();await showScene();
+  }catch(e){$("status").textContent=e.message}
+  button.disabled=false;
+};
+(async()=>{
+  info=await api("/api/overview");runs=info.runs;
+  $("summary").textContent=`${info.clips} takes of ${info.scenes} scenes, ${info.events} listening events from ${info.listeners} listeners. ${info.held_out} scenes are kept for the benchmark.`;
+  for(const name of info.reactions){
+    const label=el("label"),box=el("input");box.type="checkbox";box.checked=true;box.value=name;
+    label.append(box," ",el("span",name,info.positive.includes(name)?"pos":"neg"));$("signals").append(label);
+  }
+  for(let i=0;i<info.scenes;i++){const o=el("option",`${i+1}${i>=info.scenes-info.held_out?" (held out)":""}`);o.value=i;$("scene").append(o)}
+  $("scene").value=info.scenes-info.held_out;
+  $("scene").onchange=showScene;
+  showRuns();await showScene();
+})().catch(e=>{$("summary").textContent=e.message});
+</script>
+</body>
+</html>

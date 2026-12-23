@@ -1,0 +1,7 @@
+.git
+__pycache__
+*.egg-info
+*.pt
+tests
+docs
+*.shards
