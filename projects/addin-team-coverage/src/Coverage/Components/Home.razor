@@ -1,0 +1,232 @@
+@page "/"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+<main>
+    <header>
+        <div>
+            <h1>Can your Revit tools team ship if one person is out?</h1>
+            <p>Owners, releases, pairing plans and one-to-ones for a team that builds Revit add-ins, Blazor apps, installers and licensing. All people and work are invented.</p>
+        </div>
+        <button @onclick="Reset">Reset sample data</button>
+    </header>
+
+    <section class="stats">
+        <div><b id="singles">@Board.Areas.Count(a => board.Owners(a).Count < 2)</b> areas with fewer than two owners</div>
+        <div><b id="unsafe">@board.Releases.Count(r => board.ReleaseStatus(r) != Status.Covered)</b> of @board.Releases.Count releases not covered</div>
+        <div><b id="over">@board.Engineers.Count(e => board.Load(e.Name) > Board.WeeklyHours)</b> people over a @Board.WeeklyHours h week</div>
+        <div><b id="late">@board.Engineers.Count(e => e.DaysSinceOneToOne > Board.OneToOneEveryDays)</b> one-to-ones overdue</div>
+    </section>
+
+    @if (message is not null)
+    {
+        <p class="msg" role="status">@message</p>
+    }
+
+    <section>
+        <h2>Upcoming releases</h2>
+        <label>Who is out this week?
+            <select id="out" value="@away" @onchange="SetAway">
+                <option value="">Everyone is in</option>
+                @foreach (var e in board.Engineers)
+                {
+                    <option value="@e.Name">@e.Name</option>
+                }
+            </select>
+        </label>
+        <div class="scroll">
+            <table id="releases">
+                <thead><tr><th>Release</th><th>Versions</th><th>Due</th><th>Status</th><th>Why</th></tr></thead>
+                <tbody>
+                    @foreach (var r in board.Releases)
+                    {
+                        var s = board.ReleaseStatus(r);
+                        <tr>
+                            <td>@r.Name</td>
+                            <td>@r.RevitVersions</td>
+                            <td>@r.DueInDays days</td>
+                            <td><span class="tag @s">@Label(s)</span></td>
+                            <td>@board.ReleaseReason(r)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section>
+        <h2>Who can own what</h2>
+        <p class="key">3 owns it alone, 2 works with review, 1 is learning.</p>
+        <div class="scroll">
+            <table id="matrix">
+                <thead>
+                    <tr>
+                        <th>Area</th>
+                        @foreach (var e in board.Engineers)
+                        {
+                            <th class="@(board.Out.Contains(e.Name) ? "away" : "")">@e.Name</th>
+                        }
+                        <th>Cover</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var area in Board.Areas)
+                    {
+                        var owners = board.Owners(area).Count;
+                        <tr>
+                            <th>@area</th>
+                            @foreach (var e in board.Engineers)
+                            {
+                                <td class="l@(e.Level(area)) @(board.Out.Contains(e.Name) ? "away" : "")">@(e.Level(area) == 0 ? "" : e.Level(area).ToString())</td>
+                            }
+                            <td>
+                                @if (owners < 2)
+                                {
+                                    <span class="tag @(owners == 0 ? Status.Blocked : Status.AtRisk)">@(owners == 0 ? "No owner" : "One owner")</span>
+                                    <button aria-label="Plan pairing for @area" @onclick="() => Plan(area)">Plan pairing</button>
+                                }
+                                else
+                                {
+                                    <span class="tag Covered">@owners owners</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="pairings">
+        <h2>Pairing plans</h2>
+        @if (board.Pairings.Count == 0)
+        {
+            <p class="key">None yet. Press Plan pairing on an area with one owner.</p>
+        }
+        @foreach (var p in board.Pairings)
+        {
+            <article>
+                <h3>@p.Area: @p.Owner teaches @p.Learner</h3>
+                <p class="key">@(p.Done ? $"Ready. {p.Learner} is now an owner." : $"{Board.PairingHours} h a week from each. {p.Learner} counts as an owner only when all three are met.")</p>
+                @for (var i = 0; i < Board.Criteria.Length; i++)
+                {
+                    var index = i;
+                    <label class="check">
+                        <input type="checkbox" checked="@p.Met[index]" disabled="@p.Done" @onchange="x => board.SetCriterion(p, index, (bool)x.Value!)" />
+                        @Board.Criteria[index]
+                    </label>
+                }
+            </article>
+        }
+    </section>
+
+    <section>
+        <h2>People</h2>
+        <div class="scroll">
+            <table id="people">
+                <thead><tr><th>Engineer</th><th>Role</th><th>Hours committed</th><th>Last one-to-one</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var e in board.Engineers)
+                    {
+                        var load = board.Load(e.Name);
+                        <tr>
+                            <td>@e.Name</td>
+                            <td>@e.Role</td>
+                            <td><span class="tag @(load > Board.WeeklyHours ? Status.Blocked : Status.Covered)">@load of @Board.WeeklyHours h</span></td>
+                            <td><span class="@(e.DaysSinceOneToOne > Board.OneToOneEveryDays ? "tag AtRisk" : "")">@(e.DaysSinceOneToOne == 0 ? "today" : $"{e.DaysSinceOneToOne} days ago")</span></td>
+                            <td><button aria-label="Open @e.Name" @onclick="() => Open(e.Name)">Open</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    @if (selected is not null)
+    {
+        var person = board.Person(selected);
+        var sole = Board.Areas.Where(a => board.Owners(a) is [var only] && only == person).ToList();
+        <section id="person">
+            <h2>@person.Name: one-to-one</h2>
+            <p><b>Development goal:</b> @person.Goal</p>
+            <p><b>Only owner of:</b> @(sole.Count == 0 ? "nothing" : string.Join(", ", sole))</p>
+            <h3>Committed work</h3>
+            <ul>
+                @foreach (var c in board.Commitments.Where(c => c.Who == person.Name))
+                {
+                    var taker = board.TakerFor(c);
+                    <li>
+                        @c.Title (@c.Hours h)
+                        @if (taker is not null)
+                        {
+                            <button @onclick="() => Move(c)">Move to @taker.Name</button>
+                        }
+                        else
+                        {
+                            <span class="key">no one else has the skill and the hours</span>
+                        }
+                    </li>
+                }
+            </ul>
+            <label>Note from this one-to-one
+                <input id="note" @bind="note" maxlength="300" placeholder="What you agreed, and by when" />
+            </label>
+            <button @onclick="Log">Log one-to-one</button>
+            <ul>
+                @foreach (var n in person.Notes)
+                {
+                    <li>@n</li>
+                }
+            </ul>
+        </section>
+    }
+</main>
+
+@code {
+    private Board board = Board.Sample();
+    private string? selected, message;
+    private string away = "", note = "";
+
+    private static string Label(Status s) => s switch { Status.Covered => "Covered", Status.AtRisk => "At risk", _ => "Blocked" };
+
+    private void Reset()
+    {
+        board = Board.Sample();
+        selected = message = null;
+        away = note = "";
+    }
+
+    private void SetAway(ChangeEventArgs x)
+    {
+        away = x.Value?.ToString() ?? "";
+        board.Out.Clear();
+        if (away != "") board.Out.Add(away);
+    }
+
+    private void Plan(string area)
+    {
+        message = board.PlanPairing(area);
+        if (message is null)
+        {
+            var p = board.Pairings[^1];
+            message = $"Pairing planned: {p.Owner} teaches {p.Learner}. Tick the readiness checks under Pairing plans.";
+        }
+    }
+
+    private void Open(string name)
+    {
+        selected = name;
+        note = "";
+    }
+
+    private void Move(Commitment c)
+    {
+        var from = c.Who;
+        if (board.Move(c)) message = $"Moved \"{c.Title}\" from {from} to {c.Who}.";
+    }
+
+    private void Log()
+    {
+        board.LogOneToOne(selected!, note);
+        note = "";
+    }
+}
