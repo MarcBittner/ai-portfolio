@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17202a; background: #f5f6f8; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px 14px; }
+h1 { font-size: 1.5rem; margin: 0 0 8px; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #d5d9e0; padding: 10px; text-align: left; vertical-align: top; }
+thead th { background: #e9ecf1; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #8a93a3; border-radius: 6px; background: #fff; cursor: pointer; }
+button[aria-pressed='true'] { background: #1f4fd8; border-color: #1f4fd8; color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+input { font: inherit; padding: 6px; max-width: 100%; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+td .row { min-width: 250px; }
+.stack { display: grid; gap: 10px; max-width: 320px; }
+.stack label { display: grid; gap: 4px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; font-weight: 400; font-size: .9rem; }
+.checks { list-style: none; margin: 0 0 8px; padding: 0; min-width: 240px; }
+.pass b { color: #116b34; }
+.fail b, td.fail, .lost { color: #b3261e; }
+.fail div { color: #b3261e; }
+.msg { background: #fff6d6; border: 1px solid #e3c65c; padding: 10px; border-radius: 6px; }
+.note { color: #5b6472; font-size: .9rem; }
+nav { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; }
+.served { padding: 8px 10px; border-radius: 6px; }
+.new .served { background: #e1ebff; }
+.old { font-family: Georgia, serif; }
+.old .served { background: #ece3d0; }
+.plans { display: flex; flex-wrap: wrap; gap: 12px; list-style: none; padding: 0; }
+.plans li { background: #fff; border: 1px solid #d5d9e0; border-radius: 8px; padding: 0 16px; min-width: 180px; }
