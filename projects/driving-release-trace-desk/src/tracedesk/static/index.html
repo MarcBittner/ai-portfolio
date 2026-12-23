@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driving release trace desk</title>
+<style>
+:root{--line:#d5dbe3;--mute:#5b6778;--bad:#a8261c;--ok:#176b3a;--accent:#1d4e89}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f9;color:#152033}
+main{max-width:1100px;margin:0 auto;padding:18px}
+h1{margin:0 0 6px;font-size:24px}h2{font-size:17px;margin:22px 0 8px}
+button,select,input{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-wrap:anywhere}
+#verdict{font-size:20px;font-weight:700}.bad{color:var(--bad)}.ok{color:var(--ok)}.mute{color:var(--mute);font-size:13px}
+.measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.measures .card{margin:0}.measures b{font-size:21px;display:block}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top;white-space:nowrap}
+tr.gap td:first-child{border-left:4px solid var(--bad)}
+.link{border:0;padding:0;background:none;color:var(--accent);text-decoration:underline}
+.link.flag{color:var(--bad);font-weight:700}
+.form{display:grid;gap:6px;margin-top:8px}
+.row>label{display:flex;flex-direction:column;min-width:0;max-width:100%}.row>label select{width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Driving release trace desk</h1>
+<p>Can this automated truck software release be baselined? Follow each requirement to design, code, test result and
+anomaly, see what a change leaves unchecked, and close each finding with a root cause and corrective action.
+All records are invented.</p>
+<div class="row" id="releases"></div>
+<div class="card"><div id="verdict" aria-live="polite">Loading…</div><div id="baseline" class="mute"></div></div>
+<div class="measures" id="measures"></div>
+<h2>Findings</h2>
+<div id="findings"></div>
+<h2>Traceability, product requirement to release evidence</h2>
+<p class="mute">Select any ID to see what it traces from and to.</p>
+<div class="card" id="trace" hidden></div>
+<div class="scroll"><table><thead><tr><th>ASIL</th><th>Product</th><th>System</th><th>Software</th><th>Design</th>
+<th>Code</th><th>Test result</th><th>Anomaly</th></tr></thead><tbody id="rows"></tbody></table></div>
+<h2>Change impact</h2>
+<div class="row"><label>Requirement <select id="changeItem"></select></label>
+<label>Reason <input id="reason" value="Supplier changed brake response data"></label>
+<button id="raise">Raise change</button></div>
+<div id="changes"></div>
+<h2>Closed findings</h2>
+<div id="closed"></div>
+<div class="row"><button id="evidence">Build audit evidence packet</button><button id="reset">Reset records</button></div>
+<pre id="packet" hidden></pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+let release = null, actions = {}, state = null;
+const body = () => JSON.stringify({release, actions: actions[release] || []});
+const post = url => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: body()});
+
+async function load() {
+  state = await (await post("/api/review")).json();
+  render();
+}
+function act(a) { (actions[release] ||= []).push(a); $("packet").hidden = true; load(); }
+
+function idButton(text, flagged) {
+  const id = text.split(" ")[0];
+  const b = el("button", text, "link" + (flagged.includes(id) ? " flag" : ""));
+  b.onclick = () => trace(id);
+  return b;
+}
+function trace(id) {
+  const by = Object.fromEntries(state.items.map(i => [i.id, i]));
+  const i = by[id], box = $("trace");
+  box.replaceChildren(el("b", `${i.id} rev ${i.rev}: ${i.title}`));
+  for (const [label, ids] of [["Traces up to", i.up], ["Traces down to", i.down]]) {
+    box.append(el("div", `${label}: ${ids.length ? "" : "nothing"}`, "mute"));
+    for (const x of ids) box.append(el("div", `${x} rev ${by[x].rev}: ${by[x].title}`));
+  }
+  box.hidden = false;
+  box.scrollIntoView({block: "nearest"});
+}
+function findingCard(f) {
+  const card = el("div", "", "card");
+  card.dataset.key = f.key;
+  card.append(el("div", f.message), el("div", `${f.area} · ASPICE ${f.process} · ${f.kind}`, "mute"));
+  const open = el("button", f.fix);
+  open.onclick = () => {
+    const form = el("div", "", "form");
+    const cause = el("input"), fix = el("input"), save = el("button", "Close and verify"), note = el("div", "", "bad");
+    cause.placeholder = "Root cause"; cause.setAttribute("aria-label", "Root cause");
+    fix.placeholder = "Corrective action"; fix.setAttribute("aria-label", "Corrective action");
+    save.onclick = () => {
+      if (!cause.value.trim() || !fix.value.trim()) { note.textContent = "Enter a root cause and a corrective action."; return; }
+      act({type: "fix", key: f.key, cause: cause.value.trim(), action: fix.value.trim()});
+    };
+    form.append(cause, fix, save, note);
+    open.replaceWith(form);
+  };
+  card.append(open);
+  return card;
+}
+function render() {
+  const s = state, blocked = s.findings.length;
+  $("verdict").textContent = blocked ? `${s.title}: Blocked, ${blocked} open finding${blocked > 1 ? "s" : ""}` : `${s.title}: Ready to baseline`;
+  $("verdict").className = blocked ? "bad" : "ok";
+  $("baseline").textContent = s.baseline ? `Baseline ${s.baseline.id}, ${s.baseline.configuration_items} configuration items. Build ${s.build}.` : `Release build ${s.build}. No baseline while findings are open.`;
+  $("measures").replaceChildren(...Object.entries(s.measures).map(([k, v]) => {
+    const c = el("div", "", "card");
+    c.append(el("span", k, "mute"), el("b", v.percent + "%"), el("span", `${v.done} of ${v.total}`, "mute"));
+    return c;
+  }));
+  $("findings").replaceChildren(...(blocked ? s.findings.map(findingCard) : [el("div", "No open findings.", "card ok")]));
+  $("rows").replaceChildren(...s.rows.map(r => {
+    const tr = el("tr", "", r.gaps.length ? "gap" : "");
+    tr.append(el("td", r.asil));
+    for (const k of ["product", "system", "software", "design", "code", "test", "anomaly"]) {
+      const td = el("td");
+      for (const t of r[k]) { const d = el("div"); d.append(idButton(t, r.gaps)); td.append(d); }
+      if (!r[k].length) td.textContent = "-";
+      tr.append(td);
+    }
+    return tr;
+  }));
+  const chosen = $("changeItem").value;
+  $("changeItem").replaceChildren(...s.items.filter(i => i.kind === "system").map(i => {
+    const o = el("option", `${i.id}: ${i.title.slice(0, 40)}`); o.value = i.id; return o;
+  }));
+  if (s.items.some(i => i.id === chosen)) $("changeItem").value = chosen;
+  $("changes").replaceChildren(...s.changes.map(c => el("div", `${c.item} is now revision ${c.rev}. Reason: ${c.reason} Impacted: ${c.impacted.join(", ") || "nothing"}.`, "card")));
+  $("closed").replaceChildren(...(s.closed.length ? s.closed.map(c => el("div", `${c.message} Root cause: ${c.cause}. Action: ${c.action}. ${c.verified ? "Effect verified." : "Still open."}`, "card")) : [el("div", "None yet.", "card mute")]));
+  for (const b of $("releases").children) b.setAttribute("aria-pressed", b.dataset.id === release);
+}
+$("raise").onclick = () => act({type: "change", key: $("changeItem").value, cause: $("reason").value});
+$("reset").onclick = () => { delete actions[release]; $("trace").hidden = true; $("packet").hidden = true; load(); };
+$("evidence").onclick = async () => { $("packet").textContent = await (await post("/api/packet")).text(); $("packet").hidden = false; };
+(async () => {
+  const list = await (await fetch("/api/releases")).json();
+  $("releases").append(...list.map(r => {
+    const b = el("button", r.title); b.dataset.id = r.id;
+    b.onclick = () => { release = r.id; $("trace").hidden = true; $("packet").hidden = true; load(); };
+    return b;
+  }));
+  release = list[0].id;
+  load();
+})();
+</script>
+</body>
+</html>
