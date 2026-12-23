@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in on-call desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Sign-in on-call desk</h1>
+  <p>People cannot sign in. Find the cause, act, confirm it worked, hand over. Target: 99.9% of requests succeed. All data is invented.</p>
+  <div class="bar">
+    <span>Shift time <strong id="now"></strong> UTC</span>
+    <button id="wait">Wait 5 minutes</button>
+    <button id="restart">Start over</button>
+    <a href="api/alerts.tf">Alert rules as Terraform</a>
+  </div>
+  <p id="error" role="alert" hidden></p>
+</header>
+<main>
+  <section>
+    <h2>Alerts</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Region and endpoint</th><th>State</th><th>Since</th><th>Burn, last 5 min</th><th></th></tr></thead>
+      <tbody id="alerts"></tbody>
+    </table></div>
+  </section>
+  <section id="detail"></section>
+  <section>
+    <h2>Handoff note for the next shift</h2>
+    <pre id="handoff"></pre>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
