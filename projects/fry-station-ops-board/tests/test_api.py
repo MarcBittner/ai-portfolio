@@ -1,4 +1,5 @@
 import os
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from fastapi.testclient import TestClient
@@ -7,6 +8,11 @@ from fryboard import ai, db
 from fryboard.api import app
 
 pytestmark = pytest.mark.skipif(not os.environ.get("DATABASE_URL"), reason="needs PostgreSQL")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def schema():
+    db.create()
 
 
 @pytest.fixture
@@ -73,3 +79,14 @@ def test_report_must_mention_silence(client):
     d = client.get("/api/stores/airport").json()
     out = ai.report(d, chat=lambda *_: ("A fine shift.", "model"))
     assert "no signal" in out["text"] and "left out" in out["checked"]
+
+
+def test_reset_is_safe_while_others_read_write_and_reset(client):
+    before = stores(client)
+    calls = [lambda: client.post("/api/reset"), lambda: client.get("/api/fleet"),
+             lambda: client.get("/api/stores/mill"), lambda: client.post("/api/replay")] * 10
+    with ThreadPoolExecutor(8) as pool:
+        codes = [r.status_code for r in pool.map(lambda call: call(), calls)]
+    assert set(codes) == {200}
+    client.post("/api/reset")
+    assert stores(client) == before

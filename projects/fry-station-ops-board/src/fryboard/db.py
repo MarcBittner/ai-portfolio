@@ -46,7 +46,7 @@ def ingest(c: psycopg.Connection, store_id: str, raw: list, source: str) -> dict
     return result
 
 
-def reset() -> None:
+def create() -> None:
     with connect() as c:
         c.execute(SCHEMA)
         for store_id, name in seed.STORES.items():
@@ -54,6 +54,17 @@ def reset() -> None:
             with c.cursor() as cur:
                 cur.executemany("INSERT INTO forecast VALUES (%s, %s, %s)",
                                 [(store_id, hour, n) for hour, n in enumerate(seed.DEMAND)])
+    reset()
+
+
+def reset() -> None:
+    # No DROP here: its table locks deadlock against requests that are still reading.
+    with connect() as c:
+        c.execute("SELECT pg_advisory_xact_lock(1)")
+        c.execute("SELECT 1 FROM stores ORDER BY id FOR UPDATE")
+        for table in ("rejects", "batches", "events"):
+            c.execute(f"DELETE FROM {table}")
+        for store_id, name in seed.STORES.items():
             live = [m for m in seed.shift_messages(store_id)
                     if not (store_id == seed.OUTAGE_STORE and seed.held(m))]
             ingest(c, store_id, live, f"{name} gateway")
