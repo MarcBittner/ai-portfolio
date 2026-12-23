@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Order cloud usage report</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+header{background:#14324a;color:#fff;padding:14px 20px}
+h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#cfe0ee}
+main{max-width:1100px;margin:auto;padding:16px}
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.card{flex:1 1 200px;background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:10px 14px}
+.card b{display:block;font-size:24px}
+section{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:12px 14px;margin-top:14px;min-width:0}
+h2{margin:0 0 8px;font-size:16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eef1f4;white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+.bad{color:#a32020;font-weight:600}.warn{color:#8a5a00;font-weight:600}.ok{color:#1d6b35}
+button{font:inherit;padding:6px 12px;border:1px solid #14324a;border-radius:6px;background:#14324a;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#14324a}
+select,textarea{font:inherit;max-width:100%;padding:5px}
+textarea{width:100%;font:12px ui-monospace,monospace}
+pre{overflow-x:auto;background:#f0f3f6;padding:10px;border-radius:6px;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#error{color:#a32020;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Cloud usage and compliance by Work Order</h1>
+<p>AWS and Azure, IL2 / IL4 / IL5. <span id="period"></span> Sample data is invented.</p>
+</header>
+<main>
+<div class="cards" id="cards"></div>
+<section><h2>Compute and storage by Work Order</h2><div class="scroll"><table id="usage"></table></div></section>
+<section><h2>Prepay and reservations against actual use</h2><div class="scroll"><table id="res"></table></div></section>
+<section><h2>Tagging compliance</h2><div class="scroll"><table id="tags"></table></div><pre id="patch" hidden></pre></section>
+<section><h2>Workload placement across impact levels</h2><div class="scroll"><table id="place"></table></div></section>
+<section><h2>Terraform plan check (NIST 800-53)</h2>
+<div class="scroll"><table id="findings"></table></div>
+<p>Paste the output of <code>terraform show -json</code>, or edit the sample.</p>
+<textarea id="plan" rows="8" aria-label="Terraform plan JSON"></textarea>
+<div class="row"><button id="check">Check plan</button><button class="alt" id="poam">Download POA&amp;M CSV</button></div>
+<p id="error" role="alert"></p>
+</section>
+<section><h2>Monthly report</h2>
+<div class="row"><button id="report">Build monthly report</button><button class="alt" id="reset">Reset sample data</button></div>
+<pre id="out" hidden></pre>
+</section>
+</main>
+<script>
+let changes = {tag_fixes: {}, moves: {}, plan: ""};
+let samplePlan = "";
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const money = v => "$" + v.toLocaleString("en-US");
+const table = (id, heads, rows) => $(id).innerHTML =
+  "<tr>" + heads.map(h => "<th>" + h + "</th>").join("") + "</tr>" + rows.join("");
+const row = cells => "<tr>" + cells.map(c => "<td>" + c + "</td>").join("") + "</tr>";
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    throw new Error(typeof j.detail === "string" ? j.detail : "Request failed (" + r.status + ").");
+  }
+  return r;
+}
+
+async function refresh(next) {
+  try {
+    const s = await (await post("/api/state", next)).json();
+    changes = next;
+    $("error").textContent = "";
+    $("out").hidden = true;
+    render(s);
+  } catch (e) { $("error").textContent = e.message; }
+}
+
+function render(s) {
+  $("period").textContent = s.month + " to date, day " + s.day + " of " + s.days + ".";
+  const total = s.usage.reduce((a, u) => a + u.projected, 0);
+  const unused = s.reservations.reduce((a, r) => a + r.unused_dollars, 0);
+  const violations = s.placement.filter(p => p.status === "violation").length;
+  $("cards").innerHTML = [
+    ["Projected month cost", money(total)],
+    ["Cost assigned to a Work Order", s.tagging.attributed_pct + "%"],
+    ["Unused reservation", money(unused)],
+    ["Below required impact level", violations],
+    ["Open plan findings", s.findings.length],
+  ].map(([k, v]) => '<div class="card">' + k + "<b>" + v + "</b></div>").join("");
+  table("usage", ["Work Order", "vCPU hours", "Storage TB", "Cost to date", "Projected"], s.usage.map(u =>
+    row([esc(u.work_order) + " " + esc(u.name), u.vcpu_hours.toLocaleString("en-US"), u.storage_tb,
+      money(u.cost_to_date), money(u.projected)])));
+  table("res", ["Work Order", "Cloud", "Committed hours", "Projected hours", "Used", "Result"], s.reservations.map(r =>
+    row([r.work_order, r.cloud, r.committed_vcpu_hours.toLocaleString("en-US"), r.projected_vcpu_hours.toLocaleString("en-US"),
+      r.utilization_pct + "%",
+      r.over_commit_hours ? '<span class="warn">' + r.over_commit_hours.toLocaleString("en-US") + " hours billed on demand</span>"
+        : '<span class="' + (r.utilization_pct < 90 ? "bad" : "ok") + '">' + money(r.unused_dollars) + " unused</span>"])));
+  const options = Object.keys(s.work_orders).map(w => "<option>" + w + "</option>").join("");
+  table("tags", ["Resource", "Missing tags", "Cost to date", "Work Order", ""], s.tagging.non_compliant.map(n =>
+    row([esc(n.id), '<span class="bad">' + esc(n.missing.join(", ")) + "</span>", money(n.cost_to_date),
+      n.missing.includes("WorkOrder") ? '<select aria-label="Work Order for ' + esc(n.id) + '">' + options + "</select>" : "already set",
+      '<button data-tag="' + esc(n.id) + '" data-missing="' + esc(n.missing.join(",")) + '" data-level="' + n.data_level + '">Apply tags</button>'])));
+  if (!s.tagging.non_compliant.length) $("tags").innerHTML = '<tr><td class="ok">All resources carry the required tags.</td></tr>';
+  $("patch").hidden = !s.tag_patch;
+  $("patch").textContent = s.tag_patch;
+  table("place", ["Workload", "Data level", "Runs in", "Status", "Monthly change", ""], s.placement.map(p =>
+    row([esc(p.id), p.data_level, p.env,
+      p.status === "violation" ? '<span class="bad">below required level</span>' : '<span class="warn">paying for a higher level</span>',
+      (p.monthly_change > 0 ? "+" : "-") + money(Math.abs(p.monthly_change)),
+      '<button data-move="' + esc(p.id) + '" data-env="' + p.move_to + '">Plan move to ' + p.move_to + "</button>"])));
+  if (!s.placement.length) $("place").innerHTML = '<tr><td class="ok">Every workload runs at its data\'s impact level.</td></tr>';
+  $("findings").innerHTML = "";
+  table("findings", ["Control", "Severity", "Resource", "Problem", "Fix"], s.findings.map(f =>
+    "<tr><td>" + f.control + '</td><td class="' + (f.severity === "high" ? "bad" : "warn") + '">' + f.severity +
+    "</td><td>" + esc(f.address) + '</td><td class="wrap">' + esc(f.problem) + '</td><td class="wrap">' + esc(f.fix) + "</td></tr>"));
+  if (!s.findings.length) $("findings").innerHTML = '<tr><td class="ok">No findings in this plan.</td></tr>';
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.tag) {
+    const rid = b.dataset.tag, missing = b.dataset.missing.split(","), tags = {...changes.tag_fixes[rid]};
+    const sel = b.closest("tr").querySelector("select");
+    if (sel) tags.WorkOrder = sel.value;
+    if (missing.includes("Owner")) tags.Owner = "platform";
+    if (missing.includes("ImpactLevel")) tags.ImpactLevel = b.dataset.level;
+    refresh({...changes, tag_fixes: {...changes.tag_fixes, [rid]: tags}});
+  } else if (b.dataset.move) {
+    refresh({...changes, moves: {...changes.moves, [b.dataset.move]: b.dataset.env}});
+  }
+});
+$("check").onclick = () => refresh({...changes, plan: $("plan").value});
+$("reset").onclick = () => { $("plan").value = samplePlan; refresh({tag_fixes: {}, moves: {}, plan: ""}); };
+$("report").onclick = async () => {
+  try {
+    $("out").textContent = await (await post("/api/report.md", changes)).text();
+    $("out").hidden = false;
+  } catch (e) { $("error").textContent = e.message; }
+};
+$("poam").onclick = async () => {
+  try {
+    const blob = await (await post("/api/poam.csv", changes)).blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "poam.csv";
+    a.click();
+  } catch (e) { $("error").textContent = e.message; }
+};
+fetch("/api/sample-plan").then(r => r.json()).then(p => { samplePlan = $("plan").value = JSON.stringify(p, null, 1); });
+refresh(changes);
+</script>
+</body>
+</html>
