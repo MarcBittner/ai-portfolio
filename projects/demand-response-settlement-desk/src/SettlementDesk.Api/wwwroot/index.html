@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demand response settlement desk</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Demand response settlement desk</h1>
+    <p>Register customer sites in market programs, declare what they can deliver, and settle each event from meter reading to customer payment. All data is invented.</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<nav>
+  <button data-tab="enrollment" class="on">1. Enrollment</button>
+  <button data-tab="availability">2. Availability</button>
+  <button data-tab="settlement">3. Settlement</button>
+</nav>
+<div id="message" role="status" hidden></div>
+<main id="view"></main>
+<script src="app.js"></script>
+</body>
+</html>
