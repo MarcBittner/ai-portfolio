@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering data thread</title>
+<style>
+:root{--line:#d8dee6;--ink:#17202a;--mute:#5b6775}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f9}
+header,main{max-width:1100px;margin:0 auto;padding:14px 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0;color:var(--mute)}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.bar,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+select,input,button{font:inherit;padding:6px 10px;border:1px solid #b8c2cf;border-radius:6px;background:#fff;max-width:100%}
+label{max-width:100%;min-width:0}.bar>*,.row>*{min-width:0}button{cursor:pointer}button.primary{background:#1f4e8c;border-color:#1f4e8c;color:#fff}
+button.link{border:0;padding:0;color:#1f4e8c;text-decoration:underline;background:none}
+input#claim{flex:1 1 260px}
+.chip{display:inline-block;border-radius:10px;padding:1px 9px;font-weight:600;font-size:13px;white-space:nowrap}
+.verified,.supported{background:#dcf2e3;color:#14612f}.stale{background:#fdeccb;color:#7a4b00}
+.failed,.unsupported{background:#fbdcdc;color:#8c1c1c}.no-evidence,.withheld,.unknown{background:#e6e9ee;color:#414b57}
+code{font-size:12px;overflow-wrap:anywhere}
+.node{border-left:3px solid #2e8b57;padding:6px 0 6px 10px;margin:6px 0;overflow-wrap:anywhere}.node.old{border-color:#c77d00}
+#msg{color:#8c1c1c;min-height:1.4em}
+</style>
+</head>
+<body>
+<header>
+<h1>Engineering data thread: which requirements are still proven?</h1>
+<p>Requirements, design models, simulations and tests from several organisations, linked version to version. When an input changes, the evidence built on it stops counting. All data is invented.</p>
+<div class="bar">
+<label>Viewing as <select id="role"><option value="program">Program engineer (restricted)</option><option value="supplier">Supplier engineer (controlled)</option><option value="outside">Outside partner (public)</option></select></label>
+<button id="reset">Reset sample data</button>
+<strong id="summary"></strong>
+</div>
+<div id="msg" role="alert"></div>
+</header>
+<main>
+<section><h2>Requirements</h2><div class="scroll"><table><thead><tr><th>Requirement</th><th>Limit</th><th>Status</th><th>Why</th></tr></thead><tbody id="reqs"></tbody></table></div></section>
+<div class="cols">
+<section><h2>Publish new version</h2>
+<p>The new version is linked to the current version of everything the last one used.</p>
+<form id="publish" class="row">
+<label>Item <select id="item"></select></label>
+<label>Value <input id="value" type="number" step="any" min="0" required style="width:110px"> <span id="unit"></span></label>
+<label>Note <input id="note" maxlength="200" placeholder="what changed"></label>
+<button class="primary">Publish</button>
+</form></section>
+<section><h2>Check an AI agent claim</h2>
+<p>An agent's sentence is judged against the record, at your access level.</p>
+<form id="check" class="row"><input id="claim" maxlength="500" value="REQ-1 is verified by SIM-1" aria-label="Agent claim"><button class="primary">Check claim</button></form>
+<p class="row"><button class="link" data-c="REQ-1 is verified by SIM-1">SIM-1 verifies REQ-1</button><button class="link" data-c="REQ-1 is verified, tip deflection is 8 mm">A wrong figure</button><button class="link" data-c="REQ-3 is verified by SIM-3">An invented simulation</button></p>
+<div id="verdict"></div></section>
+</div>
+<section><h2 id="threadtitle">Thread</h2><div id="thread"><p>Select a requirement to trace where its evidence came from.</p></div></section>
+<section><h2>Items and versions</h2><div class="scroll"><table><thead><tr><th>Item</th><th>Owner</th><th>Current</th><th>Built on</th><th>Level</th></tr></thead><tbody id="items"></tbody></table></div></section>
+<section><h2>Audit log</h2><div class="row"><button id="verify">Verify audit log</button><span id="intact"></span></div><div class="scroll"><table><tbody id="audit"></tbody></table></div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
