@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue incident root cause desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.muted{color:#5b6775;font-size:13px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:8px 12px;border:1px solid #b9c1cb;border-radius:6px;background:#fff;cursor:pointer}
+button.on,button.primary{background:#14406b;border-color:#14406b;color:#fff}
+.chain div{flex:1 1 140px;border:2px solid #cfd5dc;border-radius:6px;padding:8px}
+.chain div.bad{border-color:#b3261e;background:#fdecea}
+.chain b{display:block;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px}
+.grid section{margin:0}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e5e8ec;vertical-align:top}
+code,pre{font:12.5px/1.5 ui-monospace,monospace}
+pre{background:#0f1b2a;color:#e6edf5;padding:10px;border-radius:6px;overflow-x:auto;margin:0;white-space:pre}
+.add{color:#7ee2a0}.del{color:#ff9d96}
+label{display:block;font-size:12px;color:#5b6775}
+input{font:inherit;width:100%;max-width:100%;padding:6px;border:1px solid #b9c1cb;border-radius:6px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+svg{width:100%;height:auto;display:block}
+.verdict{font-weight:600;padding:8px;border-radius:6px;margin:8px 0}
+.ok{background:#e4f4e8;color:#14612c}.no{background:#fdecea;color:#8c1d17}
+</style>
+</head>
+<body>
+<main>
+<h1>Queue incident root cause desk</h1>
+<p>A production escalation on an AWS send pipeline: find the root cause, change the Terraform, replay the same traffic, and see which DataDog monitor would have paged first. All data is invented.</p>
+<div class="row" id="tabs" style="margin-top:10px"></div>
+<section>
+  <h2 id="title"></h2><p id="ticket"></p><p class="muted" id="change"></p>
+  <div class="row chain" id="chain" style="margin-top:8px"></div>
+</section>
+<section><h2>Root cause</h2><div id="cause"></div></section>
+<div class="grid" style="margin-top:12px">
+  <section><h2>Age of the oldest message (minutes)</h2><div id="chart"></div>
+    <p class="muted">Red: what happened. Green: the same traffic with the settings below. Dashed: first customer ticket.</p></section>
+  <section><h2>Terraform change</h2><pre id="tf"></pre></section>
+</div>
+<section><h2>Try a change</h2>
+  <form id="form"><div class="fields" id="fields"></div>
+  <div class="row"><button class="primary" type="submit">Replay traffic</button>
+  <button type="button" id="suggest">Use proposed fix</button>
+  <button type="button" id="reset">Back to incident settings</button></div></form>
+  <div id="verdict"></div>
+  <div class="wide"><table id="compare"></table></div>
+</section>
+<section><h2>DataDog monitors</h2><div class="wide"><table id="monitors"></table></div></section>
+<section><h2>Status update for stakeholders</h2><pre id="update" style="white-space:pre-wrap"></pre></section>
+</main>
+<script>
+const LABELS={reserved_concurrency:"Reserved concurrency",batch_size:"Batch size",function_timeout_s:"Function timeout (s)",
+visibility_timeout_s:"Visibility timeout (s)",table_write_units:"Table write units",max_receive_count:"Max receive count"};
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+let all=[],cur;
+function fill(values){for(const k in LABELS)$(k).value=values[k]}
+function read(){const o={};for(const k in LABELS)o[k]=Number($(k).value);return o}
+function line(rows,color,max){const pts=rows.map(r=>`${36+r.minute*7.4},${170-r.oldest_s/60/max*150}`).join(" ");
+  return `<polyline fill="none" stroke="${color}" stroke-width="3" points="${pts}"/>`}
+function chart(d){const max=Math.max(5,Math.ceil(Math.max(d.before.totals.peak_oldest_s,d.after.totals.peak_oldest_s)/60));
+  const x=36+d.ticket_minute*7.4;
+  $("chart").innerHTML=`<svg viewBox="0 0 480 190" role="img" aria-label="Oldest message age over 60 minutes">
+  <path d="M36 20V170H474" fill="none" stroke="#9aa4af"/><text x="4" y="25" font-size="12">${max}</text><text x="18" y="174" font-size="12">0</text>
+  <text x="36" y="186" font-size="12">minute 0</text><text x="430" y="186" font-size="12">60</text>
+  <path d="M${x} 20V170" stroke="#5b6775" stroke-dasharray="4 4"/>${line(d.before.rows,"#b3261e",max)}${line(d.after.rows,"#1e8e47",max)}</svg>`}
+function table(id,head,rows){const t=$(id);t.replaceChildren();const h=t.insertRow();head.forEach(x=>h.append(el("th",x)));
+  rows.forEach(r=>{const tr=t.insertRow();r.forEach(c=>{const td=tr.insertCell();c instanceof Node?td.append(c):td.textContent=c})})}
+function show(d){
+  const bad=d.findings[0]?.part;
+  $("chain").replaceChildren(...[["topic","SNS topic",cur.queue+"-events"],["queue","SQS queue",cur.queue],["function","Lambda",cur.function],["table","DynamoDB",cur.table]]
+    .map(([part,kind,name])=>{const b=el("div",undefined,part===bad?"bad":"");b.append(el("span",kind,"muted"),el("b",name));return b}));
+  $("cause").replaceChildren(...d.findings.flatMap((f,i)=>[el("p",`${i?"Also":"Root cause"} at minute ${f.minute}: ${f.cause}`,i?"":"verdict no"),el("p",f.evidence)]));
+  $("tf").replaceChildren(...d.terraform.split("\n").map(l=>el("div",l,l[0]==="+"?"add":l[0]==="-"?"del":"")));
+  chart(d);
+  const a=d.after;
+  $("verdict").replaceChildren(el("p",a.healthy?"These settings survive the same traffic.":
+    "These settings still fail"+(a.findings[0]?": "+a.findings[0].cause+".":"."),"verdict "+(a.healthy?"ok":"no")));
+  const rows=[["Longest wait (s)","peak_oldest_s"],["Most messages waiting","peak_waiting"],["Duplicate sends","duplicates"],["Dead-lettered","dead"]];
+  table("compare",["Measure","Incident","With these settings"],rows.map(([n,k])=>[n,d.before.totals[k].toLocaleString(),a.totals[k].toLocaleString()]));
+  table("monitors",["Monitor","Would page","Query"],d.monitors.map(m=>[m.name,
+    m.fires_at===null?"does not fire":`minute ${m.fires_at}`+(m.fires_at<d.ticket_minute?`, ${d.ticket_minute-m.fires_at} min before the ticket`:""),el("code",m.query)]));
+  $("update").textContent=d.update;
+}
+async function replay(){
+  const r=await fetch(`/api/incidents/${cur.id}/replay`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(read())});
+  if(!r.ok){$("verdict").replaceChildren(el("p","A value is out of range.","verdict no"));return}
+  show(await r.json());
+}
+function pick(i){cur=i;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.id===i.id));
+  $("title").textContent=i.title;$("ticket").textContent=`Ticket at minute ${i.ticket_minute}: ${i.ticket}`;
+  $("change").textContent="What changed: "+i.change;fill(i.settings);replay()}
+(async()=>{
+  for(const k in LABELS){const w=el("div"),l=el("label",LABELS[k]),n=el("input");l.htmlFor=k;n.id=k;n.type="number";n.required=true;w.append(l,n);$("fields").append(w)}
+  all=await (await fetch("/api/incidents")).json();
+  for(const i of all){const b=el("button",i.title);b.dataset.id=i.id;b.onclick=()=>pick(i);$("tabs").append(b)}
+  $("form").onsubmit=e=>{e.preventDefault();replay()};
+  $("suggest").onclick=()=>{fill(cur.proposed);replay()};
+  $("reset").onclick=()=>{fill(cur.settings);replay()};
+  pick(all[0]);
+})();
+</script>
+</body>
+</html>
