@@ -1,0 +1,8 @@
+vendor
+var
+.phpunit.cache
+web/node_modules
+public/assets
+public/index.html
+tests
+docs
