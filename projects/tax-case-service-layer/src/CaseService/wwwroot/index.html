@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax case service layer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Tax case service layer</h1>
+    <p>Case rules live in the C# API, not in the browser. This screen only sends requests and shows the answers. All data is invented.</p>
+  </div>
+  <div class="who">
+    <label>Acting as <select id="user"></select></label>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <section class="card queue">
+    <h2>Case queue</h2>
+    <form id="find"><input id="key" placeholder="CRM id or legacy CaseID" maxlength="20"><button>Find case</button></form>
+    <div class="scroll"><table id="cases"></table></div>
+  </section>
+
+  <section class="card detail">
+    <h2 id="title">Case</h2>
+    <dl id="record"></dl>
+    <h3>Move the case</h3>
+    <div class="row">
+      <button id="advance">Advance stage</button>
+      <button id="stale">Save with an old copy</button>
+      <button id="poa">Record signed Form 2848</button>
+      <button id="fin">Record Form 433-A</button>
+    </div>
+    <h3>Activities</h3>
+    <div class="row">
+      <input id="note" value="Client sent last two bank statements." maxlength="300" aria-label="Note text">
+      <button id="add">Add note</button>
+      <button id="resend">Resend same request</button>
+      <button id="call">Send call event twice</button>
+    </div>
+    <ul id="activities"></ul>
+    <h3>Assignment</h3>
+    <div class="row">
+      <label>Assign to <select id="assignee"><option value="okafor">Agent Okafor</option><option value="rivera">Agent Rivera</option></select></label>
+      <label>Notification service <select id="notify"><option value="">healthy</option><option value="fail-twice">fails twice</option><option value="down">down</option></select></label>
+      <button id="assign">Assign</button>
+    </div>
+    <h3>Legacy case system</h3>
+    <div class="row">
+      <label>Legacy system <select id="legacyMode"><option value="">healthy</option><option value="flaky">flaky</option><option value="down">down</option></select></label>
+      <button id="reload">Reload case</button>
+    </div>
+    <pre id="legacy"></pre>
+  </section>
+
+  <section class="card answers">
+    <h2>What the API answered</h2>
+    <div id="log"><p class="hint">Press a button. Each request and the real response appear here.</p></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Notifications</h2>
+    <div class="scroll"><table id="notifications"></table></div>
+  </section>
+  <section class="card wide">
+    <h2>Audit trail</h2>
+    <div class="scroll"><table id="audit"></table></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
