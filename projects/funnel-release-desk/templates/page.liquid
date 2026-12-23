@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ product }}</title>
+<style>body{font:15px/1.45 system-ui,sans-serif;margin:0;padding:18px;color:#1d2430;background:#fff;overflow-wrap:anywhere}h1{font-size:22px;margin:0 0 6px}.price{font-size:26px;font-weight:700}button{font:inherit;font-weight:700;background:#0b6b4f;color:#fff;border:0;border-radius:8px;padding:11px 18px;width:100%}small{color:#5c6675}section{border-top:1px solid #e3e7ee;margin-top:14px;padding-top:12px}</style></head>
+<body>
+<section data-step="lander" style="border:0;margin:0;padding:0">
+<h1>{{ page.headline }}</h1>
+<p>{{ page.subhead }}</p>
+<ul>{% for b in page.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+</section>
+<section data-step="checkout">
+<div class="price">{{ page.price_cents | money }}</div>
+<p>{{ product }}, one jar. Free shipping.</p>
+<button type="button">{{ page.cta }}</button>
+<p><small data-disclosure="terms">{{ page.terms }}</small></p>
+</section>
+<section data-step="upsell">
+<strong>Before you go: {{ page.upsell_title }}</strong>
+<p>{{ page.upsell_price_cents | money }} added to this order.</p>
+</section>
+<section data-step="downsell">
+<strong>Not today? Travel tin</strong>
+<p>{{ downsell_price_cents | money }} added to this order.</p>
+</section>
+</body></html>
