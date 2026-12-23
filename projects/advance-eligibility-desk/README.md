@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://advance-eligibility-desk-demo.tanglement.dev
-
 ![support inbox with a declined member](docs/screenshot.png)
 
 A money app offers small cash advances before payday. Members who are turned down write to support asking why, and the team wants to approve more of them without more late repayments. This page finds the paycheck in the bank deposits, shows each check behind a decision, writes the reply, and tries a new rule before it ships. All members, deposits and repayment history are invented.
