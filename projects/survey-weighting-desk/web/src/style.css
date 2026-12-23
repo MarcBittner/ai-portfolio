@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #1c2430; }
+main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 26px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+header p { margin: 0 0 12px; max-width: 75ch; }
+section { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 14px; margin-bottom: 12px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; }
+legend { float: left; font-weight: 600; margin-right: 12px; }
+input, select { font: inherit; max-width: 100%; }
+input[type="number"] { width: 5.5em; margin-left: 6px; padding: 4px; }
+input[type="checkbox"] { margin-right: 4px; }
+select { margin-left: 8px; }
+button, .button { font: inherit; background: #1f4fd1; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; text-decoration: none; display: inline-block; }
+button:disabled { opacity: .6; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.cards strong { display: block; font-size: 34px; }
+.cards p { margin: 4px 0 0; color: #4d5868; }
+.warn { background: #fff4d6; border: 1px solid #e4b93c; border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; }
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 28px; }
+figure { margin: 0; }
+figcaption { font-weight: 600; margin-bottom: 4px; }
+svg { width: 100%; height: auto; font-size: 12px; }
+rect.sample { fill: #b6bfcc; }
+rect.weighted { fill: #1f4fd1; }
+line.target { stroke: #d2541c; stroke-width: 3; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin: 0 4px 0 12px; vertical-align: -1px; }
+.legend i.sample { background: #b6bfcc; margin-left: 0; }
+.legend i.weighted { background: #1f4fd1; }
+.legend i.target { width: 3px; background: #d2541c; }
+.scroll { overflow-x: auto; margin-top: 10px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6e9ee; }
+td button { padding: 2px 10px; }
+tr.current { background: #eaf0ff; }
+pre { overflow-x: auto; background: #f4f5f7; padding: 10px; font-size: 13px; }
