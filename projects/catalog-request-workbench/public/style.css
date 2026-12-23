@@ -1,0 +1,31 @@
+:root { --ink: #16202b; --line: #d5dbe3; --accent: #1f5fa8; --bg: #f3f5f8; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+header, main { max-width: 1100px; margin: 0 auto; padding: 0 14px; }
+h1 { margin: 16px 0 4px; font-size: 24px; }
+h2 { margin: 0 0 8px; font-size: 17px; }
+header p { margin: 0 0 10px; max-width: 80ch; }
+label { max-width: 100%; min-width: 0; }
+select { min-width: 0; }
+nav, .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+button, select, input, textarea { font: inherit; max-width: 100%; padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; }
+button { cursor: pointer; }
+button.on, button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-bottom: 12px; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; }
+form label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 9px; }
+label[hidden] { display: none; }
+.field-msg { color: var(--accent); font-size: 13px; }
+textarea { width: 100%; }
+#code, pre { font: 13px/1.4 ui-monospace, monospace; }
+pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; }
+.cols > div { min-width: 0; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td button { padding: 3px 8px; margin: 0 4px 4px 0; }
+.muted { color: #647082; }
+#messages p { margin: 0 0 8px; padding: 8px 12px; border-radius: 6px; background: #fdeceb; border: 1px solid #f0b4b0; }
+#messages p.good { background: #e8f5ec; border-color: #b3dbc0; }
+.pass { color: #1c7a3d; font-weight: 600; }
+.fail { color: #b3261e; font-weight: 600; }

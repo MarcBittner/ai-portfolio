@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission system access: catalog request workbench</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Mission system access requests</h1>
+  <p>An agency catalog item built with ServiceNow-style Client Scripts, Business Rules, Script Includes, ACLs and a workflow activity. The scripts run here on a small stand-in for the platform APIs. Invented data.</p>
+  <nav>
+    <button data-tab="portal" class="on">Portal request</button>
+    <button data-tab="change">Requested change</button>
+    <button data-tab="speed">Slow report</button>
+    <button data-tab="scripts">Scripts and standards</button>
+  </nav>
+</header>
+<main>
+  <section id="portal">
+    <div class="bar">
+      <label>Signed in as <select id="user"></select></label>
+      <label>Release <select id="release"><option>1.0</option><option>1.1</option></select></label>
+      <label class="check"><input type="checkbox" id="down"> Identity service is down</label>
+      <button id="reset">Reset data</button>
+    </div>
+    <div id="messages" role="status"></div>
+    <div class="cols">
+      <form id="form" class="card">
+        <h2>Request access</h2>
+        <label data-field="system">Mission system <select name="system"></select></label>
+        <label data-field="access_level">Access level <select name="access_level"><option value="standard">Standard</option><option value="privileged">Privileged (administrator)</option></select></label>
+        <label data-field="admin_reason" hidden>Administrator tasks <input name="admin_reason"></label>
+        <label data-field="end_date">Access ends <input type="date" name="end_date"></label>
+        <label data-field="justification">Justification <textarea name="justification" rows="3">Assigned to the quarterly case review team.</textarea></label>
+        <button class="primary">Submit request</button>
+      </form>
+      <div class="card">
+        <h2>Scripts that ran</h2>
+        <ol id="trace"><li class="muted">Submit a request to see which scripts fire.</li></ol>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Requests you can read</h2>
+      <div class="scroll"><table><thead><tr><th>Number</th><th>For</th><th>System</th><th>Level</th><th>State</th><th>Approvals</th><th>Action</th></tr></thead><tbody id="requests"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Integration and incidents</h2>
+      <div class="scroll"><table><thead><tr><th>Record</th><th>Request</th><th>Detail</th></tr></thead><tbody id="integration"></tbody></table></div>
+    </div>
+  </section>
+  <section id="change" hidden>
+    <div class="card">
+      <h2>What the business asked for</h2>
+      <p>"Privileged access needs the security officer too. Contractors must not keep access after their contract ends."</p>
+      <p>Release 1.1 changes one Script Include. The same checks run on both releases before rollout.</p>
+      <button id="run-checks" class="primary">Run acceptance checks</button>
+      <p id="check-summary"></p>
+      <div class="scroll"><table><thead><tr><th>Check</th><th>Release 1.0</th><th>Release 1.1</th></tr></thead><tbody id="checks"></tbody></table></div>
+    </div>
+  </section>
+  <section id="speed" hidden>
+    <div class="card">
+      <h2>"The open requests report takes too long"</h2>
+      <p>Two server scripts produce the same report: open requests per system.</p>
+      <div class="bar">
+        <label>Requests in the table <select id="size"><option value="2000">2,000</option><option value="20000">20,000</option></select></label>
+        <button id="run-speed" class="primary">Run both scripts</button>
+      </div>
+      <p id="speed-summary"></p>
+      <div class="scroll"><table><thead><tr><th>Script</th><th>Database queries</th><th>Rows returned</th><th>Time here</th><th>Report</th></tr></thead><tbody id="runs"></tbody></table></div>
+      <div id="sources" class="cols"></div>
+    </div>
+  </section>
+  <section id="scripts" hidden>
+    <div class="card">
+      <h2>Scripts and development standards</h2>
+      <div class="bar">
+        <label>Script <select id="script"></select></label>
+        <label>Type <select id="kind"><option value="business_rule">Business Rule</option><option value="client_script">Client Script</option><option value="script_include">Script Include</option><option value="acl">ACL</option><option value="workflow">Workflow activity</option><option value="report">Report script</option></select></label>
+      </div>
+      <textarea id="code" rows="18" spellcheck="false" aria-label="Script source"></textarea>
+      <div class="bar">
+        <button id="check" class="primary">Check standards</button>
+        <button id="bad">Load a poor example</button>
+      </div>
+      <ul id="findings"></ul>
+    </div>
+  </section>
+</main>
+<script type="module" src="/main.js"></script>
+</body>
+</html>
