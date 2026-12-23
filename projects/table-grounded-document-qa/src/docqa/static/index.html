@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Table-grounded document QA</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#1a2230;background:#f5f6f8}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 8px}
+.sub{margin:0 0 12px;color:#4a5568}
+.panel{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0;max-width:100%}label{display:flex;gap:6px;flex-wrap:wrap;align-items:center}label>*{min-width:0;max-width:100%}
+select,input,button{font:inherit;padding:7px 10px;border:1px solid #b9c0cc;border-radius:6px;background:#fff;max-width:100%}
+button{cursor:pointer}button.primary{background:#1f4fd1;border-color:#1f4fd1;color:#fff}
+#question{flex:1 1 260px;min-width:0}
+.chips button{font-size:13px;padding:4px 9px;text-align:left}
+.chips button.on{border-color:#1f4fd1;background:#e8eefc}
+.layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;margin-top:12px;align-items:start}
+.card{display:block;width:100%;text-align:left;margin-bottom:8px;border:2px solid #dde1e8;border-radius:8px;padding:10px;background:#fff}
+.card.on{border-color:#1f4fd1}
+.card .value{font-size:24px;font-weight:700;margin-right:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 7px;border-radius:99px;vertical-align:4px}
+.good{background:#d8f3e0;color:#14632f}.bad{background:#fbdede;color:#8f1d1d}
+.card p{margin:4px 0 0;font-size:13px;color:#4a5568;overflow-wrap:anywhere}
+.card ol{margin:6px 0 0;padding-left:18px;font-size:13px;overflow-wrap:anywhere}
+.page{position:relative;margin-bottom:10px;border:1px solid #dde1e8;background:#fff}
+.page img{display:block;width:100%;height:auto}
+.mark{position:absolute;border:2px solid #e25c00;background:rgba(255,200,0,.2);border-radius:3px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{border-bottom:1px solid #e4e7ed;padding:5px 8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.error{color:#8f1d1d;font-weight:600}
+.note{font-size:13px;color:#4a5568}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Table-grounded document QA</h1>
+<p class="sub">An agent reading a report as plain text loses the column headings, the page break and the "in thousands" line, then quotes the wrong number. Compare three ways of reading the same PDF, and check the cell each answer came from.</p>
+
+<div class="panel">
+  <div class="row">
+    <label>Document <select id="doc"></select></label>
+    <label>Upload PDF <input id="upload" type="file" accept="application/pdf"></label>
+    <a id="download" href="#">Download this PDF</a>
+  </div>
+  <p id="upload-note" class="note" role="status"></p>
+  <p class="note" style="margin:8px 0 4px">Try a hard case:</p>
+  <div id="chips" class="row chips"></div>
+  <form id="form" class="row" style="margin-top:8px">
+    <input id="question" aria-label="Question" placeholder="Name a row and a column, e.g. Q2 revenue at a site" maxlength="300">
+    <button class="primary">Ask</button>
+  </form>
+</div>
+
+<div class="layout">
+  <section><h2 style="margin-top:0">Answers</h2><p id="truth" class="note"></p><div id="answers"></div></section>
+  <section><h2 style="margin-top:0">Cited page</h2><p id="cited" class="note"></p><div id="pages"></div></section>
+</div>
+
+<h2>Parsed tables</h2>
+<div class="row"><button id="show-tables">Show parsed tables</button></div>
+<div id="tables"></div>
+
+<h2>Benchmark</h2>
+<p class="note">40 generated reports per set, never used to train the line model. Each cell is correct answers out of questions asked. "Not in the document" counts a refusal as correct.</p>
+<div id="bench"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let docs = [], current, result, selected = "model";
+
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node[k] = v;
+  node.append(...kids);
+  return node;
+}
+
+async function api(path, options) {
+  const r = await fetch(path, options);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : "The request failed (" + r.status + ").");
+  return body;
+}
+
+function fillSelect() {
+  $("doc").replaceChildren(...docs.map(d => el("option", {value: d.id}, d.label + ": " + d.title)));
+}
+
+function choose(id, first) {
+  current = docs.find(d => d.id === id);
+  $("doc").value = id;
+  $("download").href = "/api/documents/" + id + "/file.pdf";
+  $("question").value = "";
+  $("answers").replaceChildren(); $("truth").textContent = ""; $("cited").textContent = ""; $("tables").replaceChildren();
+  const byKind = new Map();
+  for (const q of current.questions) if (!byKind.has(q.kind)) byKind.set(q.kind, q);
+  $("chips").replaceChildren(...[...byKind.values()].map(q => {
+    const b = el("button", {type: "button", textContent: q.kind[0].toUpperCase() + q.kind.slice(1), title: q.text, onclick: () => run(q.text)});
+    b.dataset.question = q.text;
+    return b;
+  }));
+  draw(null);
+  if (first) {
+    const q = current.questions.find(q => q.kind === first) || current.questions[0];
+    if (q) run(q.text);
+  }
+}
+
+function draw(answer) {
+  const cites = answer ? answer.citations : [];
+  const frames = [];
+  for (let n = 1; n <= current.pages; n++) {
+    const img = el("img", {src: "/api/documents/" + current.id + "/pages/" + n + ".png", alt: "Page " + n, width: 918, height: 1188});
+    const frame = el("div", {className: "page"}, img);
+    for (const c of cites.filter(c => c.page === n)) {
+      const mark = el("div", {className: "mark", title: c.text});
+      img.addEventListener("load", () => place(mark, c.box, img));
+      if (img.complete && img.naturalWidth) place(mark, c.box, img);
+      frame.append(mark);
+    }
+    frames.push(frame);
+  }
+  if (cites.length) frames.sort((a, b) => b.querySelectorAll(".mark").length - a.querySelectorAll(".mark").length);
+  $("pages").replaceChildren(...frames);
+}
+
+function place(mark, box, img) {
+  const w = img.naturalWidth / 1.5, h = img.naturalHeight / 1.5;
+  mark.style.left = (box[0] - 6) / w * 100 + "%";
+  mark.style.top = (box[1] - 2) / h * 100 + "%";
+  mark.style.width = (box[2] - box[0] + 12) / w * 100 + "%";
+  mark.style.height = (box[3] - box[1] + 4) / h * 100 + "%";
+}
+
+const number = v => v === null ? "no answer in the document" : v.toLocaleString("en-US");
+
+function render() {
+  $("truth").textContent = result.checked ? "True answer: " + number(result.expected) : "Your own question: there is no answer key, so check the marked cell.";
+  $("answers").replaceChildren(...result.answers.map(a => {
+    const card = el("div", {className: "card" + (a.pipeline === selected ? " on" : ""), tabIndex: 0, role: "button"},
+      el("strong", {}, a.name), el("br"), el("span", {className: "value"}, a.display));
+    card.dataset.pipeline = a.pipeline;
+    if (a.correct !== null) card.append(el("span", {className: "badge " + (a.correct ? "good" : "bad")}, a.correct ? "correct" : "wrong"));
+    card.append(el("p", {}, a.reason));
+    if (a.pipeline === selected && a.steps.length) card.append(el("ol", {}, ...a.steps.map(s => el("li", {}, s))));
+    card.onclick = () => { selected = a.pipeline; render(); };
+    card.onkeydown = e => { if (e.key === "Enter") card.onclick(); };
+    return card;
+  }));
+  const a = result.answers.find(a => a.pipeline === selected);
+  $("cited").textContent = a.citations.length ? a.citations.map(c => "Page " + c.page + ": " + c.text).join("  •  ") : "This reading cites no cell.";
+  draw(a);
+}
+
+async function run(question) {
+  $("question").value = question;
+  for (const b of $("chips").children) b.classList.toggle("on", b.dataset.question === question);
+  try {
+    result = await api("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({document: current.id, question})});
+    selected = "model";
+    render();
+  } catch (e) {
+    $("answers").replaceChildren(el("p", {className: "error"}, e.message));
+  }
+}
+
+async function showTables() {
+  const list = await api("/api/documents/" + current.id + "/tables");
+  if (!list.length) { $("tables").replaceChildren(el("p", {}, "No table was found.")); return; }
+  $("tables").replaceChildren(...list.map(t => el("div", {className: "panel", style: "margin-top:8px"},
+    el("strong", {}, t.title || "Untitled table"),
+    el("div", {className: "note"}, "Pages " + t.pages.join(", ") + (t.units ? ". " + t.units : "")),
+    el("div", {className: "scroll"}, el("table", {},
+      el("thead", {}, el("tr", {}, el("th", {}, "Row"), ...t.columns.map(c => el("th", {}, c)), el("th", {}, "Page"))),
+      el("tbody", {}, ...t.rows.map(r => el("tr", {}, el("td", {}, r.label + (r.total ? " (totals row)" : "")), ...r.values.map(v => el("td", {}, v)), el("td", {}, String(r.page))))))))));
+}
+
+async function showBench() {
+  const bench = await api("/api/bench");
+  const names = {same: "Same style as training", unseen: "Restyled: new font, size, spacing and totals label"};
+  $("bench").replaceChildren(...Object.entries(bench).map(([key, set]) => el("div", {className: "panel", style: "margin-top:8px"},
+    el("strong", {}, names[key]),
+    el("div", {className: "scroll"}, el("table", {},
+      el("thead", {}, el("tr", {}, ...["Question type", "Plain text", "Layout + rules", "Layout + PyTorch"].map(h => el("th", {}, h)))),
+      el("tbody", {}, ...Object.entries(set.kinds).map(([kind, v]) => el("tr", {}, el("td", {}, kind), ...["flat", "rules", "model"].map(p => el("td", {}, v[p] + " / " + v.n))))))))));
+}
+
+$("form").onsubmit = e => { e.preventDefault(); if ($("question").value.trim().length >= 3) run($("question").value.trim()); };
+$("doc").onchange = () => choose($("doc").value, "table lookup");
+$("show-tables").onclick = showTables;
+$("upload").onchange = async () => {
+  const file = $("upload").files[0];
+  if (!file) return;
+  $("upload-note").textContent = "Reading " + file.name + "...";
+  try {
+    const body = new FormData();
+    body.append("file", file);
+    const doc = await api("/api/documents", {method: "POST", body});
+    docs.push(doc); fillSelect(); choose(doc.id);
+    $("upload-note").textContent = "Read " + doc.pages + " page(s). Type a question above.";
+  } catch (e) {
+    $("upload-note").textContent = e.message;
+  }
+  $("upload").value = "";
+};
+
+(async () => {
+  docs = await api("/api/documents");
+  fillSelect();
+  choose(docs[0].id, "row on a later page");
+  showBench();
+})();
+</script>
+</body>
+</html>
