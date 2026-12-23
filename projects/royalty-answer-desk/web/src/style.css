@@ -1,0 +1,37 @@
+:root { font-family: system-ui, sans-serif; color: #171a21; background: #f4f3f8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1060px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; }
+h2 { font-size: 1.1rem; margin-top: 0; }
+header p { margin-top: 0; color: #4a4f5c; }
+section { background: #fff; border: 1px solid #dedbe8; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+nav, .chips, form { display: flex; gap: 8px; flex-wrap: wrap; }
+nav { margin-bottom: 14px; }
+form input { flex: 1 1 240px; }
+input, select { font: inherit; padding: 8px 10px; border: 1px solid #b9b5c9; border-radius: 6px; max-width: 100%; }
+button { font: inherit; padding: 8px 14px; border: 1px solid #4b2fa8; border-radius: 6px; background: #4b2fa8; color: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+nav button, .chips button { background: #fff; color: #33236f; }
+nav button.on { background: #4b2fa8; color: #fff; }
+nav .quiet { margin-left: auto; border-color: #b9b5c9; }
+.chips { margin-top: 10px; }
+.chips button { font-size: .85rem; padding: 5px 10px; text-align: left; }
+td button, select + button { margin-left: 6px; }
+.asked { color: #6a6f7d; margin: 0; }
+.text { font-size: 1.2rem; margin: 6px 0; }
+.meta { color: #6a6f7d; font-size: .85rem; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 16px; }
+.scroll { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eceaf2; }
+td { white-space: nowrap; }
+thead th { color: #6a6f7d; font-weight: 500; }
+blockquote { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid #4b2fa8; background: #f7f6fb; overflow-wrap: anywhere; }
+blockquote.flag { border-color: #b4232a; background: #fdf0f0; }
+blockquote em, .bad { color: #b4232a; }
+.tag { font-weight: 600; }
+.note { background: #fff6da; border: 1px solid #e6cf7a; border-radius: 6px; padding: 8px 12px; }
+.verdict { font-weight: 600; font-size: 1.1rem; }
+.verdict.ok { color: #146c3a; }
+.verdict.bad { color: #b4232a; }
