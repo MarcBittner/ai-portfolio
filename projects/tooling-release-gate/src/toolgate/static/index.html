@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tooling release gate: handheld massager</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <p class="eyebrow">Handheld percussive massager · Engineering prototype 2 · invented data</p>
+  <h1>Can this prototype go to mould tooling?</h1>
+  <div id="verdict" aria-live="polite">Loading</div>
+</header>
+<main>
+  <section>
+    <h2>Product requirements</h2>
+    <div id="requirements" class="tiles"></div>
+  </section>
+  <section>
+    <h2>Design changes</h2>
+    <p>Tick a change to see what it does to mass, cost and test results. A ticked change stays unproven until its retest is in.</p>
+    <div id="changes" class="cards"></div>
+    <div class="actions">
+      <button id="retest">Record retest results</button>
+      <button id="record" class="second">Write factory change record</button>
+      <button id="reset" class="second">Reset</button>
+    </div>
+    <p id="message" role="status"></p>
+    <pre id="ecr" hidden></pre>
+  </section>
+  <section>
+    <h2>DFMEA and root cause</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Item and failure</th><th>Effect</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>State</th><th>Why it happens</th></tr></thead>
+      <tbody id="failures"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>User test: grip comfort</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Tester</th><th>Hand</th><th>Comfort (of 5)</th><th>First-session comment</th></tr></thead>
+      <tbody id="testers"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Bill of materials</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Part</th><th>Description</th><th>Cost USD</th><th>Mass g</th><th>Changed by</th></tr></thead>
+      <tbody id="bom"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
