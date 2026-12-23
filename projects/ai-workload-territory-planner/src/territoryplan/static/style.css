@@ -1,0 +1,30 @@
+:root { --ink: #14212b; --mute: #5b6b78; --line: #d8e0e6; --accent: #0b6bcb; --bg: #f4f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+header, nav, main, #error { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding-top: 16px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 14px 0 6px; } h3 { font-size: 14px; margin: 10px 0 4px; }
+header p { margin: 4px 0 0; color: var(--mute); }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+button { font: inherit; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; }
+button.on, #save, #addnote, #advance { background: var(--accent); border-color: var(--accent); color: #fff; }
+#error { color: #a31515; min-height: 1.45em; }
+.hint { color: var(--mute); font-size: 13px; margin: 4px 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.tile, article, .theme { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; min-width: 0; }
+.tile b { display: block; font-size: 21px; } .tile span { color: var(--mute); font-size: 13px; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 13px; color: var(--mute); }
+.tier { font-weight: 700; } td button { border: 0; padding: 0; text-align: left; color: var(--accent); text-decoration: underline; background: none; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; align-items: start; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; }
+label { display: block; margin: 6px 0; min-width: 0; max-width: 100%; }
+select, input, textarea { display: block; font: inherit; width: 100%; max-width: 100%; padding: 6px; }
+#deal label { display: flex; gap: 8px; align-items: center; } #deal input { width: auto; }
+.big { font-size: 24px; font-weight: 700; margin: 8px 0 0; }
+pre { white-space: pre-wrap; font: inherit; }
+.block { color: #a31515; font-weight: 600; }
+details { margin: 12px 0 30px; } #sql pre { font: 12px/1.4 ui-monospace, monospace; overflow-x: auto; white-space: pre; }
+@media (min-width: 900px) { #accounts th, #accounts td { white-space: normal; padding: 6px 7px; font-size: 14px; } }

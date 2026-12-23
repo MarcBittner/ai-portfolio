@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI workload territory planner</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+ <div><h1>AI workload territory planner</h1>
+ <p>Which accounts to work this quarter, which AI play to run, and what customers need from the product. All data is invented.</p></div>
+ <button id="reset">Reset sample data</button>
+</header>
+<nav><button data-tab="territory" class="on">Territory</button><button data-tab="play">Sales play</button><button data-tab="needs">Customer needs</button></nav>
+<p id="error" role="alert"></p>
+<main>
+ <section id="territory">
+  <div class="tiles" id="tiles"></div>
+  <h2>Target account list</h2>
+  <p class="hint">Score is platform use, data already loaded, a named sponsor and renewal timing. Press an account to plan its play.</p>
+  <div class="scroll"><table id="accounts"></table></div>
+  <h2>Pipeline by stage</h2>
+  <div class="scroll"><table id="stages"></table></div>
+  <details><summary>Show the SQL behind these tables</summary><div id="sql"></div></details>
+ </section>
+ <section id="play" hidden>
+  <div class="row"><label>Account <select id="account"></select></label><label>Sales play <select id="playpick"></select></label></div>
+  <div class="cols">
+   <article><h2 id="playname"></h2><p id="why" class="hint"></p><p id="point"></p>
+    <h3>Discovery questions</h3><ul id="questions"></ul><h3>Proof test</h3><p id="proof"></p></article>
+   <article><h2>Consumption estimate</h2>
+    <label><span id="unit"></span><input id="units" type="number" min="1"></label>
+    <label>Price per credit, $<input id="price" type="number" min="0.5" step="0.1" value="3"></label>
+    <p id="estimate" class="big"></p><p id="breakdown" class="hint"></p>
+    <p class="hint">Planning assumptions for a first conversation, not a price list.</p>
+    <button id="save">Put estimate in pipeline</button> <button id="draft">Draft executive brief with AI</button></article>
+   <article><h2>Deal path</h2><div id="deal"></div></article>
+  </div>
+  <article id="briefbox" hidden><h2>Executive brief</h2><pre id="brief"></pre><p id="briefsource" class="hint"></p></article>
+ </section>
+ <section id="needs" hidden>
+  <article><h2>Add a call note</h2>
+   <div class="row"><label>Account <select id="noteaccount"></select></label></div>
+   <label>What the customer said<textarea id="note" rows="4">We cannot roll this out until answers stay inside our access rules. Monthly spend needs a cap.</textarea></label>
+   <button id="addnote">Read note</button> <a href="/api/needs/brief.md" target="_blank">Open product brief (Markdown)</a>
+   <ul id="read"></ul></article>
+  <h2>Needs ranked by blocked pipeline</h2>
+  <div id="themes"></div>
+  <p class="hint" id="unsorted"></p>
+ </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
