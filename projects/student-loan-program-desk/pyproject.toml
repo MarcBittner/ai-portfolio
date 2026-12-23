@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "student-loan-program-desk"
+version = "0.1.0"
+description = "Operations desk for a school-run private student loan program: decisions, disclosures, servicing, collections and reports. Django and React."
+requires-python = ">=3.11"
+dependencies = ["django>=5.1,<5.3", "gunicorn>=22"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.8", "ruff>=0.6"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/loandesk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+DJANGO_SETTINGS_MODULE = "loandesk.settings"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+extend-exclude = ["src/loandesk/migrations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4"]
