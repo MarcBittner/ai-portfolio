@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign handoff desk</title>
+<style>
+:root{--ink:#17202a;--mute:#5d6b7a;--line:#dde3ea;--bg:#f5f7fa;--accent:#1f5fbf;--bad:#b3261e;--ok:#1b7a43}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{margin:8px 0 4px;font-size:24px}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button,.btn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;color:var(--ink);text-decoration:none}
+button.on,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.cards section{margin:0}
+.big{font-size:26px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.hot{background:#fdecea}
+.bar{display:flex;height:12px;width:220px}
+.bar i{display:block;height:12px}.w{background:var(--bad)}.k{background:#8fa3bf}
+.over{color:var(--bad);font-weight:700}.good{color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+pre{white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:6px;overflow-wrap:anywhere}
+textarea{width:100%;max-width:100%;height:110px;font:12px ui-monospace,monospace}
+input{max-width:100%}
+</style>
+</head>
+<body>
+<main>
+<h1>Campaign handoff desk</h1>
+<p class="mute">Where pharma media campaigns wait between teams, who is overloaded next week, and a fix for the worst handoff. All data is invented.</p>
+<nav>
+<button data-tab="wait" class="on">1. Where work waits</button>
+<button data-tab="load">2. Who is overloaded</button>
+<button data-tab="fix">3. Fix the handoff</button>
+</nav>
+
+<div id="wait">
+<div class="cards" id="headline"></div>
+<section>
+<h2>Campaign workstream, stage by stage</h2>
+<p class="mute">Average days per task. Red is waiting for the previous team's work to be picked up. Grey is working, including rework.</p>
+<div class="scroll"><table><thead><tr><th>Stage</th><th>Team</th><th>Days</th><th>Wait / work</th><th>Sent back</th><th>Hours by hand</th></tr></thead><tbody id="stages"></tbody></table></div>
+</section>
+<section>
+<h2>Why work gets sent back</h2>
+<div class="scroll"><table><thead><tr><th>Reason</th><th>Times</th></tr></thead><tbody id="reasons"></tbody></table></div>
+</section>
+<section>
+<h2>Try your own work export</h2>
+<p class="mute">CSV with the same columns as the sample. It is read once and not stored.</p>
+<div class="row"><a class="btn" href="/api/export.csv" download="campaign-export.csv">Download sample CSV</a><input type="file" id="file" accept=".csv,text/csv"></div>
+<textarea id="csv" aria-label="CSV text" placeholder="Or paste CSV here"></textarea>
+<div class="row"><button id="analyze" class="primary">Analyze export</button><button id="sample">Back to sample data</button><span id="msg" role="status"></span></div>
+</section>
+</div>
+
+<div id="load" hidden>
+<section>
+<h2>Next week: planned hours against capacity</h2>
+<div class="scroll"><table><thead><tr><th>Person</th><th>Capacity</th><th>Planned</th><th id="afterhead">After moves</th><th>Can do</th></tr></thead><tbody id="people"></tbody></table></div>
+<div class="row"><button id="rebalance" class="primary">Recommend moves</button></div>
+<div id="moves"></div>
+</section>
+</div>
+
+<div id="fix" hidden>
+<div class="cards" id="effect"></div>
+<section>
+<h2>Pre-flight before medical, legal and regulatory (MLR) review</h2>
+<p class="mute">A piece can be sent only when every item passes.</p>
+<div class="row" id="subs"></div>
+<div id="sub"></div>
+<div class="row"><button id="reset">Reset sample data</button></div>
+</section>
+<section>
+<h2>Written steps for the teams</h2>
+<div class="row"><button id="sopbtn" class="primary">Write the SOP</button></div>
+<pre id="sop" hidden></pre>
+</section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = cells => { const tr = el('tr'); cells.forEach(c => { const td = el('td'); td.append(c instanceof Node ? c : String(c)); tr.append(td); }); return tr; };
+const card = (label, big, note) => { const s = el('section'); s.append(el('div', label, 'mute'), el('div', big, 'big'), el('div', note)); return s; };
+const api = async (path, opts) => {
+  const r = await fetch(path, opts);
+  const body = (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(body.detail || 'Request failed');
+  return body;
+};
+
+function showFindings(f) {
+  const s = f.slowest, h = f.most_hand_work;
+  $('headline').replaceChildren(
+    card('Slowest handoff', s.stage, `${s.total_days} days a task, ${s.wait_days} of them waiting. Sent back ${s.sent_back_pct}% of the time.`),
+    card('Most work done by hand', h ? h.stage : 'None', h ? `${h.hand_hours} hours across ${h.tasks} tasks. Best candidate to automate.` : 'No tasks marked by hand.'),
+    card('Tasks read', String(f.tasks), `${f.stages.length} stages`));
+  const max = Math.max(...f.stages.map(x => x.total_days), 1);
+  $('stages').replaceChildren(...f.stages.map(x => {
+    const bar = el('div', undefined, 'bar'), w = el('i', undefined, 'w'), k = el('i', undefined, 'k');
+    w.style.width = (100 * x.wait_days / max) + '%'; k.style.width = (100 * x.work_days / max) + '%'; bar.append(w, k);
+    const tr = row([x.stage, x.team, x.total_days, bar, x.sent_back_pct + '%', x.hand_hours || '-']);
+    if (x.stage === s.stage) tr.className = 'hot';
+    return tr;
+  }));
+  $('reasons').replaceChildren(...f.reasons.map(r => row(r)));
+}
+
+let plan;
+function showLoad(applied) {
+  $('afterhead').hidden = !applied;
+  $('people').replaceChildren(...plan.people.map(p => {
+    const planned = el('span', p.planned + ' h', p.planned > p.capacity ? 'over' : '');
+    const after = el('span', p.after + ' h', p.after > p.capacity ? 'over' : 'good');
+    const tr = row([p.person, p.capacity + ' h', planned, after, p.skills.join(', ')]);
+    tr.children[3].hidden = !applied;
+    return tr;
+  }));
+  if (!applied) { $('moves').replaceChildren(); return; }
+  const list = el('ul');
+  plan.moves.forEach(m => list.append(el('li', `Move "${m.task}" (${m.campaign}, ${m.hours} h) from ${m.from} to ${m.to}.`)));
+  plan.escalate.forEach(e => list.append(el('li', `Escalate: ${e.person} is still ${e.hours_over} h over and nobody with the skill has room.`, 'over')));
+  $('moves').replaceChildren(list);
+}
+
+let subs = [], picked = null;
+async function loadFix() {
+  const d = await api('/api/preflight'), e = d.effect;
+  subs = d.submissions;
+  $('effect').replaceChildren(
+    card('Past send-backs the checklist covers', `${e.caught} of ${e.sent_back}`, 'Counted from the MLR review history.'),
+    card('Review days that rework cost', `${e.days_saved} days`, 'Extra days on those pieces compared with first-time approvals.'),
+    card('Working days in MLR review', `${e.days_before} → ${e.days_after}`, 'Estimate: assumes a caught item does not come back.'));
+  showSubs();
+}
+function showSubs() {
+  $('subs').replaceChildren(...subs.map(s => {
+    const b = el('button', `${s.campaign}: ${s.piece}`, s.id === picked ? 'on' : '');
+    b.onclick = () => { picked = s.id; showSubs(); };
+    return b;
+  }));
+  const s = subs.find(x => x.id === picked);
+  if (!s) { $('sub').replaceChildren(el('p', 'Choose a piece.', 'mute')); return; }
+  const box = el('div');
+  box.append(el('p', s.sent ? 'Sent to MLR review.' : s.failed.length ? `Pre-flight failed: ${s.failed.length} to fix.` : 'Pre-flight passed.', s.failed.length ? 'over' : 'good'));
+  s.failed.forEach(f => {
+    const line = el('div', undefined, 'row'), b = el('button', 'Mark fixed');
+    b.onclick = async () => { await api(`/api/submissions/${s.id}/fix/${f.key}`, {method: 'POST'}); await loadFix(); };
+    line.append(b, el('span', f.label)); box.append(line);
+  });
+  const send = el('button', 'Send to MLR review', 'primary');
+  send.disabled = s.sent || s.failed.length > 0;
+  send.onclick = async () => { await api(`/api/submissions/${s.id}/send`, {method: 'POST'}); await loadFix(); };
+  box.append(send);
+  $('sub').replaceChildren(box);
+}
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['wait', 'load', 'fix'].forEach(t => $(t).hidden = t !== b.dataset.tab);
+});
+$('file').onchange = async e => { const f = e.target.files[0]; if (f) $('csv').value = await f.text(); };
+$('analyze').onclick = async () => {
+  try { showFindings(await api('/api/analyze', {method: 'POST', body: $('csv').value})); $('msg').textContent = 'Showing your export.'; $('msg').className = 'good'; scrollTo(0, 0); }
+  catch (err) { $('msg').textContent = err.message; $('msg').className = 'over'; }
+};
+$('sample').onclick = async () => { showFindings(await api('/api/findings')); $('msg').textContent = 'Showing sample data.'; $('msg').className = ''; };
+$('rebalance').onclick = () => showLoad(true);
+$('reset').onclick = async () => { await api('/api/reset', {method: 'POST'}); picked = null; await loadFix(); };
+$('sopbtn').onclick = async () => { $('sop').textContent = await api('/api/sop.md'); $('sop').hidden = false; };
+
+(async () => {
+  showFindings(await api('/api/findings'));
+  plan = await api('/api/workload'); showLoad(false);
+  await loadFix();
+})();
+</script>
+</body>
+</html>
