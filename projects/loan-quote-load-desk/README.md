@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://loan-quote-load-desk-demo.tanglement.dev
-
 ![load desk screen](docs/screenshot.png)
 
 A data team at a lending and insurance marketplace must know each morning whether the report can be sent. Overnight files arrive with a renamed column, repeated records and impossible values, and a worker can die half way. This demo loads those files, stops or sets aside what is wrong, and says whether the numbers can be trusted. All data is invented.
@@ -15,8 +13,6 @@ A data team at a lending and insurance marketplace must know each morning whethe
 3. Press **Map apr_pct to apr**, tick **Kill the worker mid-load** and press **Load 2 March files**. Run 3 shows **failed** and every table is as it was before.
 4. Untick **Kill the worker mid-load** and press **Load 2 March files**. The banner turns green, 27 applications are added, 4 replayed records are skipped and 2 bad rows appear under **Rows set aside**. Press it once more: 0 applications are added.
 5. In **Borrower credit band**, choose **as it is now**. Three borrowers moved up a band, so their earlier loans move with them. **as it was when they applied** keeps the report as it was decided.
-
-The free server sleeps when idle, so the first visit can take a minute.
 
 ## Why it is built this way
 
