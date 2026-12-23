@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loan scoring operations desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+main{max-width:1040px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}section{background:#fff;border:1px solid #dde3e9;border-radius:10px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:flex;flex-direction:column;font-size:12px;color:#51606f;gap:3px;max-width:100%}
+label.check{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:#17212b;padding-bottom:6px}
+select,input[type=number],button{font:inherit;padding:6px 10px;border:1px solid #b9c4cf;border-radius:7px;background:#fff;max-width:100%}
+button{background:#14532d;border-color:#14532d;color:#fff;cursor:pointer}
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.card{flex:1 1 180px;border:1px solid #dde3e9;border-radius:8px;padding:10px}
+.card b{display:block;font-size:26px}.bad{background:#fdecec;border-color:#e5a3a3}.good{background:#e9f7ee;border-color:#9fd1b0}
+.verdict{padding:10px;border-radius:8px;border:1px solid}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebf0;white-space:nowrap}small{color:#51606f}
+</style>
+</head>
+<body>
+<main>
+<h1>Loan scoring operations desk</h1>
+<p>Loan decisions are made in real time. Are they made on fresh data and fast enough, and what does the fix cost the team's quarter? <small>All borrowers, events, models and people here are invented.</small></p>
+
+<section id="live">
+<h2>1. Live scoring: one hour of applications</h2>
+<div class="row">
+<label>What is happening<select id="incident">
+<option value="stream_lag">Event stream falls behind</option><option value="partner_launch">Partner launch, 4x traffic</option>
+<option value="big_model">Large v4 model to all traffic</option><option value="normal">Normal hour</option></select></label>
+<label>Scoring replicas<input type="number" id="replicas" value="2" min="1" max="12"></label>
+<label class="check"><input type="checkbox" id="guard">Hold decisions on stale features</label>
+<label class="check"><input type="checkbox" id="rollback">Roll back to v3 model</label>
+<button id="replay">Replay the hour</button>
+</div>
+<div id="liveOut">Scoring…</div>
+</section>
+
+<section id="release">
+<h2>2. Model release gate: v4 against v3</h2>
+<div class="row">
+<label>Share of traffic for v4 (%)<input type="number" id="share" value="10" min="1" max="100"></label>
+<button id="gate">Run release gate</button>
+</div>
+<div id="gateOut"></div>
+</section>
+
+<section id="plan">
+<h2>3. Team quarter plan</h2>
+<p>Every incident you replay adds its follow-up work at the top of the plan. Capacity does not grow, so something else drops.</p>
+<div id="planOut"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const seen = new Set();
+const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error("request failed (" + r.status + ")"); return r.json(); };
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const card = (label, value, target, bad) => `<div class="card ${bad ? "bad" : "good"}">${label}<b>${value}</b><small>${target}</small></div>`;
+const run = (out, fn) => async () => { $(out).style.opacity = .5; try { await fn(); } catch (e) { $(out).textContent = "Could not run: " + e.message; } $(out).style.opacity = 1; };
+
+const live = run("liveOut", async () => {
+  const inc = $("incident").value;
+  const d = await get(`/api/replay?incident=${inc}&replicas=${+$("replicas").value || 2}&stale_guard=${$("guard").checked}&champion_only=${$("rollback").checked}`);
+  const m = d.measured, over = k => d.breached.includes(k);
+  $("liveOut").innerHTML = `<div class="cards">${
+    card("Slowest 1% of decisions", m.p99_ms > 5000 ? "over 5 s" : m.p99_ms + " ms", "objective: 300 ms or less", over("p99_ms"))}${
+    card("Scored on stale features", m.stale_pct + "%", "objective: 1% or less", over("stale_pct"))}${
+    card("Wrong decisions", m.wrong_pct + "%", "objective: 0.5% or less", over("wrong_pct"))}${
+    card("Held for manual review", d.held, "of " + d.applications + " applications", d.held > 0)}</div>
+    <p class="verdict ${d.breached.length ? "bad" : "good"}">${d.breached.length ? "<strong>Page the on-call engineer.</strong> " : "<strong>Within objectives.</strong> "}${d.title}. ${d.wrong} decisions differ from what fresh data gives, ${d.bad_approvals} of them loans that should have been declined.${d.held ? " The stale-feature guard is holding applications instead of guessing." : ""} Model ${d.model}, ${d.replicas} replicas, ${d.per_sec} applications per second.</p>
+    ${d.examples.length ? "<h2>Decisions the lag changed</h2>" + table(["Applicant", "Market", "Loan (USD)", "Failed debits seen / real", "Default risk seen / real", "Did", "Should"],
+      d.examples.map(e => [e.id, e.market, e.amount, `${e.failed_live} / ${e.failed_true}`, `${e.risk_live} / ${e.risk_true}`, e.did, e.should])) : ""}
+    <h2>By market</h2>${table(["Market", "Applications", "Approved %", "Wrong", "Held"], d.by_market.map(r => [r.market, r.applications, r.approved_pct, r.wrong, r.held]))}`;
+  if (inc !== "normal") { seen.add(inc); await quarter(); }
+});
+
+const gate = run("gateOut", async () => {
+  const d = await get(`/api/release?traffic_pct=${+$("share").value || 10}&replicas=${+$("replicas").value || 2}`);
+  $("gateOut").innerHTML = `<p class="verdict ${d.promote ? "good" : "bad"}"><strong>${d.promote ? "Promote" : "Do not promote"}</strong> v4 at ${d.traffic_pct}% of traffic on ${d.replicas} replicas.</p>` +
+    table(["Check", "v4 vs v3", "Result"], d.checks.map(c => [c.check, c.value.replace(/\b\d{5,} ms/, "over 5 s"), c.pass ? "pass" : "FAIL"])) +
+    table(["Model", "AUC", "Approved %", "Default % of approved"], Object.entries(d.models).map(([n, r]) => [n, r.auc, r.approved_pct, r.default_pct]));
+});
+
+async function quarter() {
+  const d = await get("/api/plan?" + [...seen].map(i => "incident=" + i).join("&"));
+  $("planOut").innerHTML = `<div class="cards">${card("Team capacity", d.capacity + " wk", "engineer-weeks after leave, on-call and ramp", false)}${
+    card("Committed", d.committed + " wk", Object.entries(d.mix).map(([k, v]) => `${k} ${v}`).join(", "), false)}${
+    card("Not this quarter", d.items.filter(i => !i.committed).length, "items to tell partners about", d.items.some(i => !i.committed))}</div>` +
+    table(["Work", "Kind", "Weeks", "This quarter"], d.items.map(i => [i.title, i.kind, i.weeks, i.committed ? "committed" : "<strong>deferred</strong>"])) +
+    table(["Engineer", "Level", "On-call weeks", "Leave weeks", "Available weeks"], d.people.map(p => [p.name, p.level, p.oncall_weeks, p.leave_weeks, p.weeks]));
+}
+
+$("replay").onclick = live;
+$("gate").onclick = gate;
+live(); gate(); run("planOut", quarter)();
+</script>
+</body>
+</html>
