@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Ads lead pipeline: which days are stale?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+select,button{font:inherit;padding:7px 10px;border:1px solid #9aa4b2;border-radius:6px;background:#fff;max-width:100%}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button:disabled{opacity:.5}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tile{flex:1 1 150px;background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-size:22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 8px;border-bottom:1px solid #eceef1;text-align:right;white-space:nowrap}
+th{white-space:normal;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+tr.stale td{background:#fff4e0}
+.bad{color:#b42318;font-weight:600}
+.good{color:#067647;font-weight:600}
+ul{margin:6px 0;padding-left:20px}
+pre{overflow-x:auto;background:#f4f5f7;padding:10px;font-size:12px}
+.note{color:#566070;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Meta keeps changing last week's lead counts. Is your warehouse still right?</h1>
+<p>Leads arrive days after the click, so Meta restates past days. This daily Python and SQL load pulls ad insights,
+joins them to lead quality and shows which days went stale. All data is invented.</p>
+
+<section class="row">
+  <label>Reload window
+    <select id="window">
+      <option value="1">Yesterday only</option>
+      <option value="3">Last 3 days</option>
+      <option value="7">Last 7 days</option>
+    </select>
+  </label>
+  <button id="next" class="primary">Run next day's load</button>
+  <button id="reset">Start over</button>
+  <label><input type="checkbox" id="rate_limit"> API rate limit</label>
+  <label><input type="checkbox" id="renamed_field"> API renames a field</label>
+  <label><input type="checkbox" id="double_fire"> Pixel fires twice</label>
+</section>
+
+<div class="tiles" id="tiles"></div>
+
+<section><h2>Data checks</h2><ul id="checks"></ul>
+<p class="note" id="log"></p><ul id="retries" class="note"></ul></section>
+
+<section><h2>Cost per lead against cost per qualified lead</h2>
+<p class="note">Sorted by cost per qualified lead. A qualified lead scores 60 or more in the CRM.</p>
+<div class="scroll"><table><thead><tr><th>Ad set</th><th>Spend</th><th>Leads</th><th>Cost per lead</th>
+<th>Rank on CPL</th><th>Qualified</th><th>Cost per qualified</th><th>ROAS</th><th>CTR</th><th>CPC</th></tr></thead><tbody id="adsets"></tbody></table></div>
+<p id="verdict"></p>
+<details><summary>Show the SQL</summary><pre id="sql"></pre></details></section>
+
+<section><h2>Warehouse against Meta, by click date</h2>
+<div class="scroll"><table><thead><tr><th>Click date</th><th>Spend</th><th>Leads in warehouse</th><th>Leads in Meta today</th>
+<th>Missing</th><th>Last loaded</th></tr></thead><tbody id="days"></tbody></table></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const usd = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const START = 14, LAST = 28;
+let runs = START, seq = 0;
+
+function cell(tr, text, cls) {
+  const td = tr.insertCell();
+  td.textContent = text;
+  if (cls) td.className = cls;
+}
+
+async function refresh() {
+  const mine = ++seq;
+  const q = new URLSearchParams({runs, window: $('window').value});
+  for (const f of ['rate_limit', 'renamed_field', 'double_fire']) q.set(f, $(f).checked);
+  const res = await fetch('api/pipeline?' + q);
+  if (mine !== seq) return;
+  if (!res.ok) { $('log').textContent = 'The load failed (' + res.status + '). Press Start over.'; return; }
+  const d = await res.json();
+  const t = d.totals;
+  $('tiles').replaceChildren(...[
+    ['Run date', d.log.date],
+    ['Leads in warehouse', t.stored],
+    ['Leads in Meta today', t.now],
+    ['Cost per lead, warehouse', usd(t.cpl_stored)],
+    ['Cost per lead, true', usd(t.cpl_now)],
+  ].map(([k, v]) => {
+    const div = document.createElement('div');
+    div.className = 'tile';
+    const b = document.createElement('b');
+    b.textContent = v;
+    div.append(k, b);
+    return div;
+  }));
+  $('checks').replaceChildren(...d.checks.map(c => {
+    const li = document.createElement('li');
+    const s = document.createElement('span');
+    s.className = c.ok ? 'good' : 'bad';
+    s.textContent = (c.ok ? 'Pass' : 'Fail') + ' · ' + c.name;
+    li.append(s, ': ' + c.detail);
+    return li;
+  }));
+  const l = d.log;
+  $('log').textContent = `Today's load: ${l.from} to ${l.to}, ${l.pages} API pages, ${l.rows} rows upserted, ` +
+    `${l.retries.length} retries (${l.waited_s}s of simulated waiting).`;
+  $('retries').replaceChildren(...l.retries.map(r => Object.assign(document.createElement('li'), {textContent: r})));
+  $('adsets').replaceChildren(...d.adsets.map(a => {
+    const tr = document.createElement('tr');
+    cell(tr, a.campaign + ' · ' + a.adset);
+    for (const v of [usd(a.spend), a.leads, usd(a.cpl), a.cpl_rank, a.qualified,
+      usd(a.cost_per_qualified), a.roas + 'x', a.ctr_pct + '%', usd(a.cpc)]) cell(tr, v);
+    return tr;
+  }));
+  const cheap = d.adsets.find(a => a.cpl_rank === 1);
+  const place = d.adsets.indexOf(cheap) + 1;
+  $('verdict').textContent = `"${cheap.adset}" has the cheapest leads (${usd(cheap.cpl)}) and ranks ${place} of ` +
+    `${d.adsets.length} on cost per qualified lead (${usd(cheap.cost_per_qualified)}). ` +
+    `"${d.adsets[0].adset}" is the best buy at ${usd(d.adsets[0].cost_per_qualified)}.`;
+  $('sql').textContent = d.sql;
+  $('days').replaceChildren(...d.days.slice().reverse().map(x => {
+    const tr = document.createElement('tr');
+    if (x.missing) tr.className = 'stale';
+    for (const v of [x.date, usd(x.spend), x.stored, x.now, x.missing, x.loaded_on || 'never']) cell(tr, v);
+    return tr;
+  }));
+  $('next').disabled = runs >= LAST;
+}
+
+$('next').onclick = () => { runs = Math.min(runs + 1, LAST); refresh(); };
+$('reset').onclick = () => {
+  runs = START;
+  $('window').value = '1';
+  for (const f of ['rate_limit', 'renamed_field', 'double_fire']) $(f).checked = false;
+  refresh();
+};
+for (const id of ['window', 'rate_limit', 'renamed_field', 'double_fire']) $(id).onchange = refresh;
+refresh();
+</script>
+</body>
+</html>
