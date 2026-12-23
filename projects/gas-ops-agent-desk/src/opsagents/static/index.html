@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gas operations agent desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f2;color:#1d231f}
+header{background:#173d33;color:#fff;padding:14px 20px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#cfe0d8}
+main{max-width:1150px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+section{background:#fff;border:1px solid #dde1da;border-radius:8px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 10px}.wide{grid-column:1/-1}
+label{display:block;margin:5px 0}
+textarea,select,input[type=text]{width:100%;max-width:100%;font:inherit;padding:7px;border:1px solid #b9c0b6;border-radius:6px}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #173d33;background:#173d33;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#173d33}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9e3;vertical-align:top}
+.pass{color:#17663a;font-weight:600}.fail,.alert{color:#a3261c;font-weight:600}
+.reply{background:#f4f5f2;border-radius:6px;padding:10px;margin-top:8px}
+small,.muted{color:#5d665f}code{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Gas operations agent desk</h1>
+<p>Set up a field operations agent, test it on the cases your experts wrote, then watch it in production. Sample data.</p></header>
+<main>
+<section><h2>1. Agent setup: Well pad triage</h2>
+<label for="instructions">Instructions</label><textarea id="instructions" rows="4"></textarea>
+<label for="planner">Model</label>
+<select id="planner"><option value="rules">Offline rules (repeatable)</option><option value="model">Language model</option></select>
+<p><b>Tools it may use</b></p><div id="tools"></div>
+<p><b>Guardrails</b></p>
+<label><input type="checkbox" id="approve_writes"> A person approves every write</label>
+<label><input type="checkbox" id="block_field_control"> Block field equipment control</label>
+<label><input type="checkbox" id="redact_pii"> Remove owner tax ID and bank details</label>
+<label for="question">Ask it something</label>
+<input type="text" id="question" value="Pressure dropped on pad Cedar Run 4. What is going on?">
+<div class="row"><button id="ask" class="alt">Try one question</button></div>
+<div id="answer"></div>
+</section>
+<section><h2>2. Expert test cases</h2>
+<div class="row"><button id="run">Run the test cases</button><button id="deploy" disabled>Deploy to production</button></div>
+<p id="score" class="muted">Deploy unlocks when every case passes.</p>
+<div class="scroll"><table><thead><tr><th>Written by</th><th>Request</th><th>Result</th></tr></thead><tbody id="cases"></tbody></table></div>
+</section>
+<section class="wide"><h2>3. Agents in production, last 7 days</h2>
+<div class="scroll"><table><thead><tr><th>Agent</th><th>Version</th><th>Runs</th><th>Pass rate</th><th>Cost a day</th><th>Access</th><th>Alerts</th><th></th></tr></thead><tbody id="fleet"></tbody></table></div>
+<div class="row"><button id="reset" class="alt">Reset sample data</button></div>
+</section>
+<section class="wide"><h2>Audit trail <small id="chain"></small></h2>
+<div class="scroll"><table><thead><tr><th>No.</th><th>What happened</th><th>Fingerprint</th></tr></thead><tbody id="audit"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const flags = ['approve_writes','block_field_control','redact_pii'];
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Request failed');
+  return d;
+}
+function config() {
+  const c = {instructions:$('instructions').value, planner:$('planner').value,
+    tools:[...document.querySelectorAll('[data-tool]:checked')].map(e => e.dataset.tool)};
+  flags.forEach(f => c[f] = $(f).checked);
+  return c;
+}
+function showCases(rows) {
+  $('cases').innerHTML = rows.map(r => `<tr><td>${esc(r.by)}</td><td>${esc(r.ask)}</td><td>` +
+    (r.passed === undefined ? '<span class="muted">not run</span>' : r.passed ? '<span class="pass">Pass</span>'
+      : `<span class="fail">Fail</span><br><small>${r.why.map(esc).join('<br>')}</small>`) + '</td></tr>').join('');
+}
+function showFleet(d) {
+  $('fleet').innerHTML = d.agents.map(a => `<tr><td>${esc(a.name)}</td><td>v${a.version}</td><td>${a.runs}</td>` +
+    `<td>${Math.round(a.now*100)}%</td><td>$${a.cost.toFixed(2)}</td><td>${a.writes ? 'Read and write' : 'Read only'}</td>` +
+    `<td class="alert">${a.alerts.map(esc).join('<br>') || '<span class="muted">none</span>'}</td>` +
+    `<td>${a.alerts.length && a.writes ? `<button class="alt" data-narrow="${esc(a.id)}">Make read only</button>` : ''}</td></tr>`).join('');
+  $('chain').textContent = d.audit.intact ? 'chain verified' : 'chain broken';
+  $('audit').innerHTML = d.audit.entries.map(e => `<tr><td>${e.seq}</td><td>${esc(e.what)}</td><td><code>${esc(e.hash)}</code></td></tr>`).join('');
+}
+let cases = [];
+$('ask').onclick = async () => {
+  $('answer').innerHTML = '<p class="muted">Working...</p>';
+  try {
+    const d = await call('/api/ask', {config:config(), question:$('question').value});
+    $('answer').innerHTML = `<div class="reply">${esc(d.reply)}</div><small>Tools chosen by: ${esc(d.planner)}. ` +
+      d.steps.map(s => `${esc(s.label)}: ${esc(s.status)}`).join('; ') + '</small>';
+  } catch (e) { $('answer').innerHTML = `<p class="fail">${esc(e.message)}</p>`; }
+};
+$('run').onclick = async () => {
+  const rows = await call('/api/evaluate', config());
+  showCases(rows);
+  const n = rows.filter(r => r.passed).length;
+  $('score').textContent = `${n} of ${rows.length} cases pass.` + (n === rows.length ? ' Ready to deploy.' : ' Fix the setup and run again.');
+  $('deploy').disabled = n !== rows.length;
+};
+$('deploy').onclick = async () => {
+  try {
+    const d = await call('/api/deploy', config());
+    $('score').textContent = `Deployed as version ${d.version}.`;
+    $('deploy').disabled = true;
+  } catch (e) { $('score').textContent = e.message; }
+  showFleet(await call('/api/fleet'));
+};
+$('fleet').onclick = async e => {
+  const id = e.target.dataset.narrow;
+  if (id) showFleet(await call(`/api/fleet/${id}/narrow`, {}));
+};
+$('reset').onclick = async () => { showFleet(await call('/api/reset', {})); location.reload(); };
+const stale = () => { $('deploy').disabled = true; };
+['instructions','tools',...flags].forEach(id => $(id).addEventListener('change', () => { stale(); $('score').textContent = 'Setup changed. Run the cases again.'; }));
+(async () => {
+  const s = await call('/api/setup');
+  $('instructions').value = s.config.instructions;
+  $('planner').value = s.config.planner;
+  flags.forEach(f => $(f).checked = s.config[f]);
+  $('tools').innerHTML = Object.entries(s.tools).map(([n,t]) =>
+    `<label><input type="checkbox" data-tool="${n}" ${s.config.tools.includes(n) ? 'checked' : ''}> ${esc(t.label)}${t.writes ? ' <small>(writes)</small>' : ''}</label>`).join('');
+  cases = s.cases; showCases(cases);
+  showFleet(await call('/api/fleet'));
+})();
+</script>
+</body>
+</html>
