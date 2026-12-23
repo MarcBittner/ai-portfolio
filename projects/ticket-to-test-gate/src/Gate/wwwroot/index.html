@@ -96,7 +96,7 @@ function render() {
 
 async function refresh() {
   board = await api('/api/board');
-  last = await fetch(`/api/tickets/${selected}`).then(r => r.ok ? r.json() : null);
+  last = await fetch(`/api/tickets/${selected}`).then(r => r.status === 200 ? r.json() : null);
   render();
 }
 async function guard(work) { try { await work(); } catch (e) { alert(e.message); } await refresh(); }

@@ -80,4 +80,15 @@ public class PipelineTests
         Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync("/api/tickets/SDK-999/run", null)).StatusCode);
         Assert.Contains("ok", await client.GetStringAsync("/health"));
     }
+
+    [Fact]
+    public async Task Ticket_without_a_run_has_no_content_yet()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        var client = factory.CreateClient();
+        Assert.Equal(HttpStatusCode.NoContent, (await client.GetAsync("/api/tickets/SDK-412")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/api/tickets/SDK-999")).StatusCode);
+        await client.PostAsync("/api/tickets/SDK-412/run", null);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/tickets/SDK-412")).StatusCode);
+    }
 }

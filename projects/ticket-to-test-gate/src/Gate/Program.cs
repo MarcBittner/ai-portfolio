@@ -13,7 +13,9 @@ app.UseStaticFiles();
 app.MapGet("/health", () => new { status = "ok" });
 app.MapGet("/api/board", (Board board) => board.Snapshot());
 app.MapGet("/api/tickets/{key}", (string key, Board board) =>
-    board.Last(key) is { } last ? Results.Ok(new { result = last.Result, status = last.Status }) : Results.NotFound());
+    Tickets.Find(key) is null ? Results.NotFound()
+    : board.Last(key) is { } last ? Results.Ok(new { result = last.Result, status = last.Status })
+    : Results.NoContent());
 app.MapPost("/api/tickets/{key}/run", (string key, string? skill, Board board) =>
     Tickets.Find(key) is not { } ticket ? Results.NotFound()
     : !Parse(skill, out var s) ? Results.BadRequest(new { error = "skill must be v1 or v2" })
