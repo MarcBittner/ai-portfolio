@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal image release gate</title>
+<style>
+  :root { --line: #d8d8e0; --muted: #5c5c6b; --bad: #b3261e; --good: #1b6e3c; --warn: #8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1b1b22; background: #f6f6f8; }
+  main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0; }
+  h2 { font-size: 17px; margin: 0 0 8px; }
+  h3 { font-size: 14px; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin-top: 12px; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); }
+  code, pre, textarea { font-family: ui-monospace, monospace; font-size: 12.5px; }
+  textarea { width: 100%; max-width: 100%; height: 250px; padding: 8px; }
+  pre { overflow-x: auto; background: #f1f1f5; padding: 8px; border-radius: 6px; max-height: 260px; }
+  button { font: inherit; padding: 6px 12px; border: 1px solid #3a3a55; border-radius: 6px; background: #fff; cursor: pointer; }
+  button.primary { background: #2c2c54; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; white-space: nowrap; border: 1px solid currentColor; }
+  .bad { color: var(--bad); } .good { color: var(--good); } .warn { color: var(--warn); }
+  #message { min-height: 22px; font-weight: 600; }
+  a { color: #2c2c94; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Minimal image release gate</h1>
+  <p>Hardened Ubuntu-style container images, from YAML definition to signed stable release. An upstream fix has landed:
+    which published images still ship the old library, and is each rebuild safe to promote? All data is invented.</p>
+  <section>
+    <h2>Image portfolio</h2>
+    <p id="headline"></p>
+    <div class="row">
+      <button class="primary" id="rebuild">Rebuild affected images</button>
+      <button id="reset">Reset sample data</button>
+    </div>
+    <div class="scroll"><table id="portfolio"></table></div>
+    <p id="message" role="status"></p>
+  </section>
+  <section id="detail" hidden></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const short = (d) => (d ? d.slice(7, 19) : "none");
+const tone = { "up to date": "good", "ready to promote": "warn", "rebuild needed": "bad", blocked: "bad" };
+const tag = (text, cls) => `<span class="tag ${cls}">${esc(text)}</span>`;
+let selected = null;
+
+async function call(url, body) {
+  const res = await fetch(url, body === undefined ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || res.statusText);
+  return data;
+}
+
+async function act(fn) {
+  document.querySelectorAll("button").forEach((b) => (b.disabled = true));
+  $("#message").textContent = "Working...";
+  $("#message").className = "";
+  let note = "", cls = "good";
+  try { note = (await fn()) || ""; } catch (e) { note = "Refused: " + e.message; cls = "bad"; }
+  await refresh();
+  $("#message").textContent = note;
+  $("#message").className = cls;
+}
+
+async function refresh() {
+  const { images } = await call("/api/portfolio");
+  const stale = images.filter((i) => i.fixable.length).length;
+  const blocked = images.filter((i) => i.state === "blocked").length;
+  $("#headline").textContent = `${stale} stable images ship a library with a fix available. Blocked before release: ${blocked}.`;
+  $("#portfolio").innerHTML = `<tr><th>Image</th><th>State</th><th>Fixable in stable</th><th>Size</th><th>Platforms</th><th>Stable</th><th>Candidate</th><th></th></tr>` +
+    images.map((i) => `<tr><td><b>${esc(i.name)}</b></td><td>${tag(i.state, tone[i.state])}</td><td>${esc(i.fixable.join(", ") || (i.stable ? "none" : "no stable yet"))}</td>
+      <td>${i.size_mb} MB</td><td>${esc(i.platforms.join(", "))}</td><td><code>${short(i.stable)}</code></td><td><code>${short(i.candidate)}</code></td>
+      <td><button data-open="${esc(i.name)}">Open ${esc(i.name)}</button></td></tr>`).join("");
+  $("#rebuild").disabled = !images.some((i) => i.state === "rebuild needed");
+  $("#reset").disabled = false;
+  document.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { selected = b.dataset.open; act(async () => ""); }));
+  if (selected) render(await call("/api/images/" + selected));
+}
+
+function render(d) {
+  const box = $("#detail");
+  box.hidden = false;
+  box.innerHTML = `<h2>${esc(d.name)} ${tag(d.state, tone[d.state])}</h2>
+    <p>Last build <code>${short(d.latest)}</code>, ${d.latest_size_mb} MB</p>
+    <div class="scroll"><table><tr><th>Stage</th><th>Result</th><th>Detail</th></tr>${d.stages.map((s) =>
+      `<tr><td>${esc(s.name)}</td><td>${tag(s.ok ? "pass" : "fail", s.ok ? "good" : "bad")}</td><td>${esc(s.detail)}</td></tr>`).join("")}</table></div>
+    <div class="row">
+      <button class="primary" id="promote" ${d.candidate ? "" : "disabled"}>Promote to stable</button>
+      <a href="/api/images/${esc(d.name)}/sbom">SBOM</a> <a href="/api/images/${esc(d.name)}/index">OCI index</a>
+      ${d.stages.every((s) => s.ok) ? `<a href="/api/images/${esc(d.name)}/provenance">Provenance and signature</a>` : ""}
+    </div>
+    <h3>Compliance and compatibility checks</h3>
+    <div class="scroll"><table><tr><th>Check</th><th>Result</th><th>Detail</th></tr>${d.checks.map((c) =>
+      `<tr><td>${esc(c.id)}</td><td>${tag(c.ok ? "pass" : "fail", c.ok ? "good" : "bad")}</td><td>${esc(c.detail)}</td></tr>`).join("")}</table></div>
+    <h3>Vulnerability findings in the last build</h3>
+    <div class="scroll"><table><tr><th>Advisory</th><th>Severity</th><th>Package</th><th>Installed</th><th>Fixed in</th><th>Effect</th></tr>${d.findings.map((f) =>
+      `<tr><td>${esc(f.id)}<br>${esc(f.title)}</td><td>${esc(f.severity)}</td><td>${esc(f.package)}</td><td>${esc(f.installed)}</td><td>${esc(f.fixed || "no fix yet")}</td><td>${f.blocks ? "blocks release" : "tracked"}</td></tr>`).join("") || `<tr><td colspan="6">none</td></tr>`}</table></div>
+    ${d.changes.length ? `<h3>Package changes against stable</h3><div class="scroll"><table><tr><th>Package</th><th>In stable</th><th>In last build</th></tr>${d.changes.map((c) =>
+      `<tr><td>${esc(c.package)}</td><td>${esc(c.stable || "not there")}</td><td>${esc(c.latest || "removed")}</td></tr>`).join("")}</table></div>` : ""}
+    ${d.superseded.length ? `<h3>Superseded releases</h3><div class="scroll"><table><tr><th>Digest</th><th></th></tr>${d.superseded.map((s) =>
+      `<tr><td><code>${short(s.digest)}</code></td><td>${s.retired ? "retired" : `<button data-retire="${esc(s.digest)}">Retire</button>`}</td></tr>`).join("")}</table></div>` : ""}
+    <h3>Image definition</h3>
+    <textarea id="definition" aria-label="Image definition" spellcheck="false">${esc(d.definition)}</textarea>
+    <div class="row"><button id="build">Build and test</button></div>
+    <h3>Bash check output</h3><pre>${esc(d.log)}</pre>`;
+  const base = "/api/images/" + d.name;
+  $("#build").onclick = () => { const definition = $("#definition").value; act(async () => {
+    const r = await call(base + "/build", { definition });
+    return r.stages.every((s) => s.ok) ? "Every gate passed. The candidate is ready." : "Blocked. Nothing was published.";
+  }); };
+  $("#promote").onclick = () => act(async () => { await call(base + "/promote", {}); return `${d.name}: the same digest is now stable.`; });
+  document.querySelectorAll("[data-retire]").forEach((b) => (b.onclick = () => act(async () => { await call(base + "/retire", { digest: b.dataset.retire }); return "Release retired."; })));
+}
+
+$("#rebuild").onclick = () => act(async () => { const r = await call("/api/rebuild-affected", {}); return `Rebuilt ${r.rebuilt.join(", ")}. Open one to review and promote it.`; });
+$("#reset").onclick = () => act(async () => { await call("/api/reset", {}); selected = null; $("#detail").hidden = true; return "Sample data reset."; });
+refresh();
+</script>
+</body>
+</html>
