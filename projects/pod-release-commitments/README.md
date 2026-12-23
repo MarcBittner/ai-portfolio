@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://pod-release-commitments-demo.tanglement.dev
+
 ![release board with promises, odds, held changes](docs/screenshot.png)
 
 An engineering manager with three small teams has promised a release. Coding agents now write much of the work, so changes arrive faster than people can check them. This screen shows which promises will make the date, which changes may not ship yet, and who on the team is overloaded. The software, teams and people are invented.
