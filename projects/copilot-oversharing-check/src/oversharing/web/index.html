@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot oversharing check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:#f4f5f7;color:#1b1f24}
+header{background:#10403f;color:#fff;padding:18px 20px}
+header h1{margin:0 0 4px;font-size:21px}header p{margin:0;opacity:.85}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;min-width:0}
+h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+label{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:3px;font-size:13px;color:#555;max-width:100%}
+select,input[type=text]{font:inherit;padding:7px;border:1px solid #b9c0c8;border-radius:5px;max-width:100%}
+input[type=text]{width:360px}
+button{font:inherit;padding:8px 13px;border:1px solid #10403f;background:#10403f;color:#fff;border-radius:5px;cursor:pointer}
+button.plain{background:#fff;color:#10403f}button:disabled{opacity:.45;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{background:#eef2f2;color:#10403f;border-color:#cfdada;font-size:13px;padding:4px 9px}
+.hit{border:1px solid #dde1e6;border-left:5px solid #3b7d4f;border-radius:6px;padding:9px 11px;margin-top:8px;overflow-wrap:anywhere}
+.hit.exposed{border-left-color:#b3261e;background:#fdf1f0}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:0 8px;background:#e8ebee;margin-left:4px}
+.bad{color:#b3261e;font-weight:600}.good{color:#2e6b40;font-weight:600}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e3e6ea;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#667}
+pre{background:#14181d;color:#e6edf3;padding:12px;border-radius:6px;overflow:auto;max-height:380px;font-size:12.5px}
+#error{color:#b3261e}
+</style>
+</head>
+<body>
+<header>
+  <h1>Before you switch on Copilot: what will it tell your staff?</h1>
+  <p>Copilot answers from any SharePoint file the person can already open. Check that first, fix it, then license.</p>
+</header>
+<main>
+  <section>
+    <h2>1. Ask as one of your staff</h2>
+    <form id="ask" class="row">
+      <label>Ask Copilot as<select id="person"></select></label>
+      <label>Question<input type="text" id="question" maxlength="200" required></label>
+      <button>Ask</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <p id="verdict" aria-live="polite"></p>
+    <div id="hits"></div>
+  </section>
+  <section>
+    <h2>2. Fix what is overshared</h2>
+    <p id="readiness" aria-live="polite"></p>
+    <div class="row">
+      <button id="fixhigh">Fix all High</button>
+      <button id="reset" class="plain">Reset tenant</button>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr><th>Risk</th><th>File</th><th>Problem</th><th>Fix</th></tr></thead>
+      <tbody id="findings"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>3. Hand the change to your administrator</h2>
+    <div class="row">
+      <button id="make">Generate PowerShell</button>
+      <button id="download" class="plain" disabled>Download .ps1</button>
+    </div>
+    <p id="scriptnote">Covers the fixes you have applied above. Nothing connects to a real tenant.</p>
+    <pre id="script" hidden></pre>
+  </section>
+  <p id="error" role="alert"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let fixes = [];
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+async function call(path, body) {
+  const res = await fetch(path, body && {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) throw new Error("The request failed (" + res.status + "). Reload the page and try again.");
+  $("error").textContent = "";
+  return res.headers.get("content-type").includes("json") ? res.json() : res.text();
+}
+
+const guard = fn => (...args) => fn(...args).catch(e => $("error").textContent = e.message);
+
+async function ask() {
+  const result = await call("/api/ask", {person: $("person").value, question: $("question").value || " ", fixes});
+  const name = $("person").selectedOptions[0].textContent.split(",")[0];
+  const n = result.exposed;
+  $("verdict").textContent = n
+    ? `${n} sensitive file${n > 1 ? "s" : ""} ${name} should not see would feed the answer.`
+    : result.hits.length ? `Only files ${name} is meant to see would feed the answer.`
+    : `Copilot finds nothing ${name} can open for this question.`;
+  $("verdict").className = n ? "bad" : "good";
+  $("hits").replaceChildren(...result.hits.map(h => {
+    const card = el("div", undefined, "hit " + h.verdict);
+    const title = el("div");
+    title.append(el("strong", h.file), el("span", h.site, "tag"), el("span", h.label || "No label", "tag"));
+    card.append(title,
+      el("div", (h.verdict === "exposed" ? "Should not see this. " : "Expected. ") + "Access: " + h.why),
+      el("div", h.snippet));
+    return card;
+  }));
+}
+
+async function audit() {
+  const result = await call("/api/audit", {fixes});
+  $("readiness").textContent = result.ready
+    ? `Ready to pilot: no High risks left. ${result.open} smaller item(s) open, ${fixes.length} fixed.`
+    : `Not ready to license: ${result.high} High risk(s), ${result.open} item(s) open, ${fixes.length} fixed.`;
+  $("readiness").className = result.ready ? "good" : "bad";
+  $("fixhigh").disabled = result.ready;
+  $("findings").replaceChildren(...result.findings.map(f => {
+    const row = el("tr");
+    const button = el("button", f.fix, "plain");
+    button.onclick = guard(() => change([...fixes, f.id]));
+    const file = el("td", f.file);
+    file.append(el("div", f.site, "tag"));
+    const action = el("td");
+    action.append(button);
+    row.append(el("td", f.severity, f.severity === "High" ? "bad" : ""), file, el("td", f.problem), action);
+    return row;
+  }));
+}
+
+async function change(next) {
+  fixes = next;
+  $("script").hidden = true;
+  $("download").disabled = true;
+  await Promise.all([audit(), ask()]);
+}
+
+$("ask").onsubmit = event => { event.preventDefault(); guard(ask)(); };
+$("person").onchange = guard(ask);
+$("reset").onclick = guard(() => change([]));
+$("fixhigh").onclick = guard(async () => {
+  const result = await call("/api/audit", {fixes});
+  await change([...fixes, ...result.findings.filter(f => f.severity === "High").map(f => f.id)]);
+});
+$("make").onclick = guard(async () => {
+  $("script").textContent = fixes.length ? await call("/api/script", {fixes}) : "# No fixes applied yet. Apply some in step 2.";
+  $("script").hidden = false;
+  $("download").disabled = !fixes.length;
+});
+$("download").onclick = () => {
+  const link = el("a");
+  link.href = URL.createObjectURL(new Blob([$("script").textContent], {type: "text/plain"}));
+  link.download = "fix-oversharing.ps1";
+  link.click();
+  URL.revokeObjectURL(link.href);
+};
+
+guard(async () => {
+  const options = await call("/api/options");
+  $("person").append(...options.people.map(p => new Option(`${p.name}, ${p.role}`, p.id)));
+  $("chips").append(...options.questions.map(q => {
+    const button = el("button", q);
+    button.type = "button";
+    button.onclick = () => { $("question").value = q; guard(ask)(); };
+    return button;
+  }));
+  $("question").value = options.questions[0];
+  await change([]);
+})();
+</script>
+</body>
+</html>
