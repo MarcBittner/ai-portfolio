@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pooled account triage desk</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Which accounts need a person this week?</h1>
+    <p>One small team, 240 enterprise accounts. Agents triage health and handle routine outreach; people take the judgment calls. All data is invented.</p>
+  </div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section class="plan">
+    <label for="hours">Human hours this week: <b id="hoursValue">20</b></label>
+    <input id="hours" type="range" min="0" max="80" step="2" value="20">
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <nav>
+    <button data-view="week" class="on">This week</button>
+    <button data-view="book">Whole book</button>
+    <button data-view="voice">Voice of customer</button>
+  </nav>
+  <div class="split">
+    <section id="list"></section>
+    <aside id="detail"><p class="muted">Pick an account to see the evidence, the routing reason and the draft.</p></aside>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
