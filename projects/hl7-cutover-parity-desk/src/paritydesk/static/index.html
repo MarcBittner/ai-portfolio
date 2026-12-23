@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HL7 cutover parity desk</title>
+<style>
+  :root{--ink:#16222e;--mute:#5b6b7a;--line:#d8e0e7;--bg:#f4f6f8;--card:#fff;--bad:#b3261e;--good:#1b7a43;--warn:#8a5a00;--blue:#14558f}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  h1{font-size:21px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 8px}
+  p{margin:4px 0}.mute{color:var(--mute)}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .feeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:12px}
+  .feed{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:12px;font:inherit;color:inherit;cursor:pointer}
+  .feed[aria-pressed=true]{border-color:var(--blue)}
+  .pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:13px;font-weight:600;border:1px solid}
+  .open{color:var(--bad)}.ready{color:var(--warn)}.signed,.go{color:var(--good)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+  .field{font:600 13px ui-monospace,monospace;background:#eaf0f5;border-radius:4px;padding:2px 6px}
+  .scroll{overflow-x:auto;max-width:100%}
+  table{border-collapse:collapse;width:100%;margin:8px 0}
+  td,th{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;font:13px ui-monospace,monospace;vertical-align:top;white-space:nowrap}
+  th{font-family:system-ui,sans-serif;color:var(--mute)}
+  pre{background:#101a24;color:#e6edf3;border-radius:6px;padding:10px;overflow-x:auto;font-size:12.5px;margin:6px 0}
+  .msg pre{background:#f0f3f6;color:var(--ink)}
+  mark{background:#ffd9d4}
+  button.act{font:inherit;font-weight:600;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer}
+  button.act[disabled]{background:#9aabba;cursor:not-allowed}
+  button.plain{font:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+  input,select,textarea{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:6px;padding:6px}
+  textarea{width:100%;min-height:120px;font:12.5px ui-monospace,monospace}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .row input{flex:1 1 260px}
+  summary{cursor:pointer;color:var(--blue)}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <div>
+      <h1>Can we switch off the old interface engine?</h1>
+      <p class="mute">Northfield General (invented) is moving three HL7 feeds to InterSystems HealthConnect. Each message is replayed and compared, field by field, with what the old engine sent.</p>
+    </div>
+    <button class="plain" id="reset">Start over</button>
+  </div>
+  <p id="verdict" role="status"></p>
+  <div class="feeds" id="feeds"></div>
+  <section id="detail"></section>
+  <h2>Cutover note for the hospital</h2>
+  <div class="card"><pre id="note" style="white-space:pre-wrap"></pre></div>
+  <h2>Try your own message</h2>
+  <div class="card">
+    <p class="mute">Runs one message through the selected feed's mapping with the rules you have switched on.</p>
+    <textarea id="input" aria-label="HL7 message" spellcheck="false"></textarea>
+    <div class="row"><button class="act" id="run">Transform</button></div>
+    <pre id="output" hidden style="white-space:pre-wrap;word-break:break-all"></pre>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const empty = () => ({fixes: [], accepted: {}, signed: []});
+let state = empty(), data, current = "adt", shown = {};
+const label = {open: "Not ready", ready: "Ready to sign", signed: "Signed off"};
+
+async function load() {
+  const res = await fetch("api/replay", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(state)});
+  data = await res.json();
+  render();
+}
+
+function lines(message, differs) {
+  return message.split("\r").map((l) => {
+    const name = l.slice(0, 3);
+    const hit = differs.some((f) => f === name || f.startsWith(name + "-"));
+    return hit ? `<mark>${esc(l)}</mark>` : esc(l);
+  }).join("\n");
+}
+
+function difference(d) {
+  const rows = d.examples.map((e) => `<tr><td>${esc(e.message)}</td><td>${esc(e.old) || "(empty)"}</td><td>${esc(e.new) || "(not sent)"}</td></tr>`).join("");
+  let action = "";
+  if (d.fix) {
+    action = `<details><summary>Show the ObjectScript rule</summary><pre>${esc(d.code)}</pre></details>
+      <div class="row"><button class="act" data-fix="${d.fix}">Apply mapping fix</button></div>`;
+  } else if (d.accepted) {
+    action = `<p class="signed">Accepted by the hospital: ${esc(d.accepted)}</p>`;
+  } else if (d.suggested) {
+    action = `<div class="row"><input id="why-${d.field}" aria-label="Reason" value="${esc(d.suggested)}" maxlength="300">
+      <button class="act" data-accept="${d.key}" data-input="why-${d.field}">Accept as intended</button></div>`;
+  }
+  return `<div class="card"><p><span class="field">${d.field}</span> <b>${esc(d.title)}</b> <span class="mute">${d.messages.length} message(s)</span></p>
+    <p>${esc(d.impact)}</p>
+    <div class="scroll"><table><tr><th>Message</th><th>Old engine sent</th><th>HealthConnect sends</th></tr>${rows}</table></div>${action}</div>`;
+}
+
+function render() {
+  const signed = data.feeds.filter((f) => f.status === "signed").length;
+  $("verdict").innerHTML = data.go
+    ? `<span class="pill go">GO</span> All three feeds are signed off.`
+    : `<span class="pill open">NO GO</span> ${signed} of 3 feeds signed off.`;
+  $("feeds").innerHTML = data.feeds.map((f) => `<button class="feed" data-feed="${f.id}" aria-pressed="${f.id === current}">
+    <b>${esc(f.name)}</b><br><span class="mute">${esc(f.route)}</span><br>
+    <span class="pill ${f.status}">${label[f.status]}</span> ${f.matching} of ${f.replayed} messages match</button>`).join("");
+  const feed = data.feeds.find((f) => f.id === current);
+  const message = feed.messages.find((m) => m.id === shown[current]) || feed.messages[0];
+  const sign = feed.status === "signed"
+    ? `<p class="signed"><b>${esc(feed.name)} is signed off.</b></p>`
+    : `<div class="row"><button class="act" id="sign" ${feed.status === "ready" ? "" : "disabled"}>Sign off this feed</button>
+       <span class="mute">${feed.open ? feed.open + " difference(s) still open" : "Nothing open"}</span></div>`;
+  const applied = feed.applied.map((a) => `<details><summary>Fixed: ${esc(a.title)}</summary><pre>${esc(a.code)}</pre></details>`).join("");
+  $("detail").innerHTML = `<h2>${esc(feed.name)}: differences to settle</h2>
+    ${feed.differences.map(difference).join("")}${applied ? `<div class="card">${applied}</div>` : ""}${sign}
+    <h2>Look at one message</h2>
+    <div class="card msg"><select id="pick" aria-label="Message">${feed.messages.map((m) => `<option ${m.id === message.id ? "selected" : ""}>${m.id}</option>`).join("")}</select>
+    <p class="mute">Old engine sent</p><pre>${lines(message.old, message.differs)}</pre>
+    <p class="mute">HealthConnect sends (${esc(feed.transform)})</p><pre>${lines(message.new, message.differs)}</pre></div>`;
+  $("note").textContent = data.note;
+  if ($("input").dataset.feed !== current) {
+    $("input").dataset.feed = current;
+    $("input").value = feed.messages[0].source.replaceAll("\r", "\n");
+    $("output").hidden = true;
+  }
+}
+
+document.addEventListener("click", async (event) => {
+  const el = event.target.closest("button");
+  if (!el) return;
+  if (el.dataset.feed) { current = el.dataset.feed; return render(); }
+  if (el.dataset.fix) state.fixes.push(el.dataset.fix);
+  else if (el.dataset.accept) {
+    const reason = $(el.dataset.input).value.trim();
+    if (!reason) return $(el.dataset.input).focus();
+    state.accepted[el.dataset.accept] = reason;
+  }
+  else if (el.id === "sign") state.signed.push(current);
+  else if (el.id === "reset") { state = empty(); current = "adt"; shown = {}; delete $("input").dataset.feed; }
+  else if (el.id === "run") {
+    const res = await fetch("api/transform", {method: "POST", headers: {"content-type": "application/json"},
+      body: JSON.stringify({feed: current, message: $("input").value, fixes: state.fixes})});
+    const body = await res.json();
+    $("output").hidden = false;
+    $("output").textContent = res.ok ? body.output.replaceAll("\r", "\n") : typeof body.detail === "string" ? body.detail : "That message is too long.";
+    return;
+  }
+  else return;
+  load();
+});
+document.addEventListener("change", (event) => {
+  if (event.target.id === "pick") { shown[current] = event.target.value; render(); }
+});
+load();
+</script>
+</body>
+</html>
