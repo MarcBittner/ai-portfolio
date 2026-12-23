@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://plant-security-readiness-desk-demo.tanglement.dev
-
 ![three milestones at risk above the list of connections between zones](docs/screenshot.png)
 
 The person who leads security for a new fuel component plant has to set the rules for how office, cloud, engineering, plant floor, safety and classified systems may connect, get the site cleared for each milestone, and tell leadership what to decide and whom to hire. This desk does those three jobs on one page. The plant, connections, dates and team are all invented.
