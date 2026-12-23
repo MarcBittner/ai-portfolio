@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indirect tax integration desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header{background:#14213d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d1e6}
+main{max-width:1180px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.tile{border:1px solid #dde1e8;border-radius:8px;padding:6px 14px;background:#fff}
+.tile b{font-size:22px;display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid #e6e9ef;padding:6px;text-align:left;white-space:nowrap}
+td.num,th.num{text-align:right}
+tr.sel{background:#eef3ff}
+#docs td:nth-child(3),#docs td:last-child{white-space:normal;min-width:130px}
+.badge{border-radius:10px;padding:1px 8px;font-size:12px}
+.blocked{background:#fde2e1;color:#9b1c1c}.ready{background:#fff1cc;color:#7a5200}.posted{background:#dcf5e3;color:#11622e}
+button{font:inherit;padding:6px 12px;border:1px solid #2b50a8;background:#2b50a8;color:#fff;border-radius:6px;cursor:pointer}
+button.plain{background:#fff;color:#2b50a8}
+label{display:flex;flex-direction:column;font-size:12px;color:#57606f;max-width:100%}
+input,select{font:inherit;padding:5px;border:1px solid #bcc3cf;border-radius:6px;max-width:100%}
+#msg{position:sticky;top:0;z-index:2;background:#14213d;color:#fff;padding:8px 12px;border-radius:6px;margin-bottom:10px}
+#msg:empty{display:none}
+code{font-size:12px}
+ol{padding-left:20px;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<header>
+<h1>Indirect tax integration desk</h1>
+<p>Billing, order and procurement documents are checked for sales and use tax, VAT and GST before they post to the ERP ledger.</p>
+</header>
+<main>
+<div id="msg" role="status"></div>
+<div class="row" style="margin-bottom:14px">
+<div class="tile"><b id="c-blocked"></b>blocked exceptions</div>
+<div class="tile"><b id="c-ready"></b>ready to post</div>
+<div class="tile"><b id="c-posted"></b>posted to ERP</div>
+<button id="post-all">Post all ready</button>
+<button id="reset" class="plain">Reset sample data</button>
+</div>
+<section>
+<h2>Documents from source systems</h2>
+<div class="scroll"><table>
+<thead><tr><th>Document</th><th>Source</th><th>Customer</th><th>Where</th><th class="num">Net</th><th class="num">Billed tax</th><th class="num">Engine tax</th><th>Status</th><th>Exception</th></tr></thead>
+<tbody id="docs"></tbody>
+</table></div>
+</section>
+<section id="detail" hidden></section>
+<section>
+<h2>Tax rule change</h2>
+<p>A change is run against every document first. A second person has to approve it.</p>
+<form id="change" class="row">
+<label>Jurisdiction<input name="jurisdiction" value="US-IL" required></label>
+<label>Product<input name="product" value="Object storage" required></label>
+<label>Tax type<select name="tax_type"><option>sales tax</option><option>use tax</option><option>VAT</option><option>GST</option></select></label>
+<label>Rate %<input name="rate" value="6.25" inputmode="decimal" size="6" required></label>
+<label>Effective from<input name="effective" type="date" value="2026-12-01" required></label>
+<label>Your name<input name="author" value="Sam" required></label>
+<button>Run regression</button>
+</form>
+<div id="changes"></div>
+</section>
+<section>
+<h2>Audit log</h2>
+<p>Each entry is chained to the one before it by a hash.</p>
+<div class="scroll"><table><thead><tr><th>#</th><th>Who</th><th>What</th><th>Hash</th></tr></thead><tbody id="audit"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let state, selected;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Check the values you entered");
+  return data;
+}
+async function act(fn) {
+  $("#msg").textContent = "";
+  try { $("#msg").textContent = await fn() || ""; }
+  catch (e) { $("#msg").textContent = e.message; }
+  state = await api("/api/state");
+  render();
+}
+function actions(d) {
+  if (d.issue === "certificate") return `<form id="cert" class="row">
+    <label>Certificate number<input name="number" value="NY-EX-5120" required></label>
+    <label>Valid to<input name="expires" type="date" value="2028-12-31" required></label>
+    <button>Add certificate</button></form>`;
+  if (d.issue === "mismatch") return `<button data-do="reissue">Re-issue in billing with ${esc(d.tax)} ${esc(d.currency)}</button>`;
+  if (d.issue === "no_rule") return `<p>Add the missing rule under <b>Tax rule change</b> below.</p>`;
+  if (d.ledger) return `<p>In the ledger as <code>${esc(d.ledger.key)}</code>, account ${esc(d.ledger.account)}.</p>
+    <button class="plain" data-do="post">Send again</button>`;
+  return `<button data-do="post">${d.issue === "unposted" ? "Retry posting" : "Post to ERP"}</button>`;
+}
+function render() {
+  for (const k of ["blocked", "ready", "posted"]) $("#c-" + k).textContent = state.counts[k];
+  $("#docs").innerHTML = state.documents.map(d => `<tr class="${d.id === selected ? "sel" : ""}">
+    <td><button class="plain" data-open="${d.id}">${d.id}</button></td><td>${esc(d.source)}</td><td>${esc(d.customer)}</td>
+    <td>${esc(d.jurisdiction)}</td><td class="num">${esc(d.net)} ${esc(d.currency)}</td><td class="num">${esc(d.billed_tax)}</td>
+    <td class="num">${esc(d.tax ?? "-")}</td><td><span class="badge ${d.status}">${d.status}</span></td><td>${esc(d.issue_text)}</td></tr>`).join("");
+  const d = state.documents.find(x => x.id === selected);
+  $("#detail").hidden = !d;
+  if (d) $("#detail").innerHTML = `<h2>${d.id}: how the tax was decided</h2>
+    <ol>${d.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${actions(d)}`;
+  $("#changes").innerHTML = state.changes.map(c => {
+    const g = c.regression;
+    return `<h2 style="margin-top:14px">Change ${c.id}: ${esc(c.rule.jurisdiction)} ${esc(c.rule.product)} at ${esc(c.rule.rate)}% from ${esc(c.rule.effective)}</h2>
+    <p>${g.tested} documents tested, ${g.changed.length} would change. Proposed by ${esc(c.author)}.</p>
+    <div class="scroll"><table><thead><tr><th>Document</th><th>Now</th><th>With change</th><th>Already posted</th></tr></thead><tbody>
+    ${g.changed.map(r => `<tr><td>${r.id}</td><td>${esc(r.before)}</td><td>${esc(r.after)}</td><td>${r.posted ? "yes, needs adjustment" : "no"}</td></tr>`).join("")}</tbody></table></div>
+    ${c.approver ? `<p>Published, approved by ${esc(c.approver)}.</p>` : `<form class="row" data-approve="${c.id}">
+    <label>Approver name<input name="name" required></label><button>Approve and publish</button></form>`}`;
+  }).reverse().join("");
+  $("#audit").innerHTML = state.audit.map(a => `<tr><td>${a.seq}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td><td><code>${a.hash}</code></td></tr>`).join("");
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.open) { selected = b.dataset.open; render(); $("#detail").scrollIntoView({block: "nearest"}); }
+  else if (b.dataset.do === "reissue") act(async () => { await api(`/api/documents/${selected}/reissue`, {}); return `${selected} re-issued.`; });
+  else if (b.dataset.do === "post") act(async () => {
+    const r = await api(`/api/documents/${selected}/post`, {});
+    return r.replayed ? "Already in the ledger. Nothing posted twice." : `${selected} posted.`;
+  });
+  else if (b.id === "reset") act(async () => { selected = null; await api("/api/reset", {}); return "Sample data reset."; });
+  else if (b.id === "post-all") act(async () => {
+    let ok = 0; const failed = [];
+    for (const d of state.documents.filter(x => x.status === "ready")) {
+      try { await api(`/api/documents/${d.id}/post`, {}); ok++; }
+      catch (err) { failed.push(`${d.id}: ${err.message}`); }
+    }
+    return `Posted ${ok}. ${failed.join(" ")}`;
+  });
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, body = Object.fromEntries(new FormData(f));
+  if (f.id === "cert") act(async () => { await api(`/api/documents/${selected}/certificate`, body); return "Certificate added."; });
+  else if (f.id === "change") act(async () => { await api("/api/changes", body); return "Regression run. Review the result below."; });
+  else if (f.dataset.approve) act(async () => { await api(`/api/changes/${f.dataset.approve}/approve`, body); return "Rule published."; });
+});
+act(async () => "");
+</script>
+</body>
+</html>
