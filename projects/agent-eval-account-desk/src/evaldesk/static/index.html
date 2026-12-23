@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent eval account desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#1b2440;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:#c3cbe0;font-size:13px}
+main{max-width:1120px;margin:0 auto;padding:16px;display:grid;gap:14px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:14px 16px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eceef2;vertical-align:top}
+th{font-size:12px;color:#647084;font-weight:600}
+tr.pick{cursor:pointer}tr.pick:hover{background:#f2f5ff}tr.on{background:#e8eeff}
+button{font:inherit;border:1px solid #3452c7;background:#3452c7;color:#fff;border-radius:7px;padding:7px 13px;cursor:pointer}
+button.quiet{background:transparent;border-color:#8d99bd;color:#fff}
+button.link{background:none;border:0;color:#2a45b0;padding:0;text-align:left;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.bad{background:#fde5e3;color:#9d1c12}.warn{background:#fff0d1;color:#7a4b00}.good{background:#e1f4e5;color:#17602c}
+pre{background:#0f1729;color:#dbe5ff;padding:10px;border-radius:8px;overflow-x:auto;font-size:12px;margin:6px 0}
+.muted{color:#647084;font-size:13px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:90px}
+.bars div{flex:1;position:relative;background:#c9d3f5;border-radius:4px 4px 0 0}
+.bars div i{position:absolute;bottom:0;left:0;right:0;background:#3452c7}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Agent eval account desk</h1>
+  <p>Which customer account needs you this week, and can you prove their agent got better? Invented data.</p></div>
+  <button class="quiet" id="reset">Reset sample data</button>
+</header>
+<main>
+  <section><h2>My accounts, riskiest first</h2><div class="scroll"><table id="portfolio"></table></div></section>
+  <div id="account" style="display:contents"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api = async (path, method = 'GET') => {
+  const r = await fetch(path, {method});
+  if (!r.ok) throw new Error('request failed');
+  return r.json();
+};
+const band = b => `<span class="tag ${b === 'At risk' ? 'bad' : b === 'Watch' ? 'warn' : 'good'}">${b}</span>`;
+let selected = null;
+
+async function portfolio() {
+  const d = await api('/api/portfolio');
+  $('#portfolio').innerHTML = '<tr><th>Account</th><th>Health</th><th>Risk</th><th>Annual value</th><th>Renews</th><th>Top reason</th></tr>' +
+    d.accounts.map(a => `<tr class="pick ${a.id === selected ? 'on' : ''}" data-id="${a.id}">
+      <td><button class="link">${esc(a.name)}</button><div class="muted">${esc(a.industry)}</div></td>
+      <td>${band(a.band)}</td><td>${a.risk}</td><td>$${a.annual_value.toLocaleString('en-US')}</td>
+      <td>${a.renewal_date}</td><td>${esc(a.why)}</td></tr>`).join('');
+  document.querySelectorAll('tr.pick').forEach(tr => tr.onclick = () => open(tr.dataset.id));
+}
+
+async function open(id) {
+  selected = id;
+  const a = await api('/api/accounts/' + id);
+  await portfolio();
+  const max = Math.max(...a.weeks.map(w => w.traces));
+  $('#account').innerHTML = `
+  <section><h2>1. Account health: ${esc(a.name)} ${band(a.band)}</h2>
+    <div class="muted">${esc(a.agent)} · champion: ${esc(a.champion)} · their goal: ${esc(a.goal)}</div>
+    <h3>Signals</h3><div class="scroll"><table><tr><th>Signal</th><th>Value</th><th>Risk points</th><th>How it is measured</th></tr>
+    ${a.signals.map(s => `<tr><td>${esc(s.label)}</td><td><span class="tag ${s.bad ? 'bad' : 'good'}">${esc(s.value)}</span></td><td>${s.points}</td>
+      <td><details><summary>SQL</summary><pre>${esc(s.sql)}</pre></details></td></tr>`).join('')}</table></div>
+    <h3>Weekly traces (light) and evaluated traces (dark)</h3>
+    <div class="bars">${a.weeks.map(w => `<div title="week ${w.week}: ${w.traces} traces, ${w.evaluated} evaluated" style="height:${100 * w.traces / max}%"><i style="height:${100 * w.evaluated / w.traces}%"></i></div>`).join('')}</div>
+    <h3>Teams</h3><div class="scroll"><table><tr><th>Team</th><th>Onboarded</th><th>Eval runs, 30 days</th></tr>
+    ${a.teams.map(t => `<tr><td>${esc(t.name)}</td><td>${t.onboarded ? 'Yes' : 'Not yet'}</td><td>${t.eval_runs_30d}</td></tr>`).join('')}</table></div>
+  </section>
+  <section><h2>2. Evaluate their agent</h2>
+    <div class="muted">Check: ${esc(a.check.label)}</div>
+    <details><summary>Evaluator (Python)</summary><pre>${esc(a.check.source)}</pre></details>
+    <div class="row"><button id="run">Run eval on production traces</button><button id="cmp" disabled>Compare with the new prompt</button></div>
+    <div id="evals"></div>
+  </section>
+  <section><h2>3. QBR and account plan</h2>
+    <button id="qbr">Draft QBR</button><div id="draft"></div></section>`;
+  $('#run').onclick = async () => {
+    const r = await api(`/api/accounts/${id}/evaluate`, 'POST');
+    $('#evals').innerHTML = `<h3>Current prompt: ${r.passed} of ${r.total} traces pass</h3>` + table(r.results);
+    $('#cmp').disabled = false;
+  };
+  $('#cmp').onclick = async () => {
+    const c = await api(`/api/accounts/${id}/compare`, 'POST');
+    $('#evals').innerHTML = `<h3>Current prompt ${c.before.passed} of ${c.before.total} → new prompt ${c.after.passed} of ${c.after.total}</h3>
+      <p>${c.newly_failing.length ? 'Newly failing: ' + c.newly_failing.map(esc).join(', ') : 'No trace that passed before fails now.'}</p>` + table(c.after.results);
+  };
+  $('#qbr').onclick = async () => {
+    const q = await api(`/api/accounts/${id}/qbr`);
+    $('#draft').innerHTML = `<h3>${esc(q.title)}</h3>
+      <p><b>Their goal:</b> ${esc(q.goal)}<br><b>Health:</b> ${esc(q.health)}</p>
+      <p><span class="tag ${q.ready ? 'good' : 'warn'}">${q.ready ? 'Evidence attached' : 'Missing evidence'}</span> ${esc(q.evidence)}</p>
+      <h3>Usage</h3><ul>${q.usage.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <h3>Account plan</h3><ol>${q.plan.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  };
+}
+
+const table = rows => `<div class="scroll"><table><tr><th>Trace</th><th>Question</th><th>Agent answer</th><th>Result</th></tr>
+  ${rows.map(r => `<tr><td>${esc(r.id)}<div class="muted">${esc(r.tool_called)} · ${r.latency_ms} ms</div></td>
+    <td>${esc(r.question)}<div class="muted">Retrieved: ${esc(r.context)}</div></td><td>${esc(r.answer)}</td>
+    <td><span class="tag ${r.passed ? 'good' : 'bad'}">${r.passed ? 'Pass' : 'Fail'}</span><div class="muted">${esc(r.reason)}</div></td></tr>`).join('')}</table></div>`;
+
+$('#reset').onclick = async () => { await api('/api/reset', 'POST'); selected = null; $('#account').innerHTML = ''; await portfolio(); };
+portfolio();
+</script>
+</body>
+</html>
