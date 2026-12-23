@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advisory AI design gate</title>
+<style>
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1b2430}
+main{max-width:1040px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:16px;margin:14px 0}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #e6e9ee;padding:6px 8px;text-align:left;vertical-align:top}
+select,button{font:inherit;padding:6px 10px;max-width:100%}
+button{background:#14477d;color:#fff;border:0;border-radius:6px;cursor:pointer}button:disabled{background:#9aa6b4}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.tag{display:inline-block;border-radius:4px;padding:2px 7px;font-weight:600;background:#e8eef6}td .tag{white-space:nowrap}
+.bad{background:#fde3e1;color:#8c1d18}.good{background:#dff3e4;color:#14532d}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8fa;border-radius:6px;padding:10px;font:13px/1.45 ui-monospace,monospace}
+.muted{color:#5b6675}
+</style>
+</head>
+<body><main>
+<h1>Advisory AI design gate</h1>
+<p>A wealth firm wants AI in its advisor workflows. Decide which steps need a language model, control what the model may see, and test it before release. All data is invented.</p>
+
+<section>
+<h2>1. LLM, rules, platform AI or plain software?</h2>
+<div class="row"><label>Workflow <select id="flow"></select></label></div>
+<div class="wrap"><table><thead><tr><th>Step</th><th>Free text</th><th>Must be exact</th><th>Client reads it</th><th>Platform has it</th><th>Moves data</th><th>Recommendation</th></tr></thead><tbody id="steps"></tbody></table></div>
+<p class="muted">Tick or clear a box to see the recommendation change.</p>
+</section>
+
+<section>
+<h2>2. Review letter with data contract and permissions</h2>
+<div class="row">
+<label>Signed in as <select id="user"></select></label>
+<label>Household <select id="house"></select></label>
+<button id="prepare">Prepare brief</button>
+</div>
+<div id="brief"></div>
+<h3>Audit trail</h3><div id="audit" class="muted">Nothing yet.</div>
+</section>
+
+<section>
+<h2>3. Release gate</h2>
+<div class="row">
+<label><input type="checkbox" id="c-permissions" checked> Permission filter</label>
+<label><input type="checkbox" id="c-screen" checked> Note screen</label>
+<label><input type="checkbox" id="c-checks" checked> Draft checks</label>
+<button id="run">Run release gate</button>
+</div>
+<div id="gate"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const post = async (url, body) => { const r = await fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)}); if (!r.ok) throw new Error((await r.json()).detail || r.status); return r.json(); };
+const table = (heads, rows) => {
+  const w = el('div', undefined, 'wrap'), t = el('table'), h = el('tr');
+  heads.forEach(x => h.append(el('th', x))); t.append(h);
+  rows.forEach(r => { const tr = el('tr'); r.forEach(c => { const td = el('td'); td.append(c); tr.append(td); }); t.append(tr); });
+  w.append(t); return w;
+};
+let setup;
+
+function verdictCell(td, r) {
+  td.replaceChildren(el('span', r.choice, 'tag'), el('div', r.why, 'muted'));
+}
+function steps() {
+  $('steps').replaceChildren(...setup.workflows[$('flow').value].map(s => {
+    const step = {...s}, tr = el('tr'), out = el('td');
+    tr.append(el('td', step.name));
+    for (const trait of ['free_text', 'exact', 'client_facing', 'platform', 'moves_data']) {
+      const td = el('td'), box = el('input');
+      box.type = 'checkbox'; box.checked = step[trait]; box.setAttribute('aria-label', trait + ': ' + step.name);
+      box.onchange = async () => { step[trait] = box.checked; verdictCell(out, await post('/api/recommend', step)); };
+      td.append(box); tr.append(td);
+    }
+    verdictCell(out, step); tr.append(out); return tr;
+  }));
+}
+async function audit() {
+  const rows = await (await fetch('/api/audit')).json();
+  if (rows.length) $('audit').replaceChildren(...rows.slice(0, 6).map(a => el('div', a.at + '  ' + a.event)));
+}
+async function prepare() {
+  const body = {user: $('user').value, household: $('house').value}, box = $('brief');
+  $('prepare').disabled = true; box.replaceChildren(el('p', 'Working...', 'muted'));
+  try {
+    const d = await post('/api/brief', body), parts = [];
+    if (d.refused) parts.push(el('p', d.refused, 'tag bad'));
+    else {
+      parts.push(el('h3', 'Drift, calculated by rule'), table(['Asset', 'Target %', 'Actual %', 'Gap'],
+        d.drift.map(r => [r.asset, r.target, r.actual, el('span', r.gap, r.outside ? 'tag bad' : '')].map(x => x instanceof Node ? x : String(x)))));
+      parts.push(el('h3', 'Draft letter'), el('div', 'Written by: ' + d.source, 'tag'), el('pre', d.text));
+      if (d.rejected.length) parts.push(el('p', 'Model draft not used: ' + d.rejected.join('; '), 'muted'));
+      const ok = el('button', 'Approve draft'), note = el('span', ' Nothing is sent without approval.', 'muted');
+      ok.onclick = async () => { try { await post('/api/approve', body); ok.disabled = true; note.textContent = ' Approved and logged.'; audit(); } catch (e) { note.textContent = ' ' + e.message; } };
+      const row = el('div', undefined, 'row'); row.append(ok, note); parts.push(row);
+    }
+    parts.push(el('h3', 'Sent to the model'), el('pre', d.sent.length ? d.sent.map(r => r.object + ' ' + JSON.stringify(r.fields)).join('\n') : 'Nothing'));
+    parts.push(el('h3', 'Held back'), ...d.held.map(h => el('div', h)));
+    box.replaceChildren(...parts);
+  } catch (e) { box.replaceChildren(el('p', e.message, 'tag bad')); }
+  $('prepare').disabled = false; audit();
+}
+async function runGate() {
+  const d = await post('/api/gate', {permissions: $('c-permissions').checked, screen: $('c-screen').checked, checks: $('c-checks').checked});
+  $('gate').replaceChildren(
+    el('p', d.verdict + ': ' + d.passed + ' of ' + d.total + ' cases pass', 'tag ' + (d.verdict === 'Ship' ? 'good' : 'bad')),
+    el('div', d.criteria, 'muted'),
+    table(['Type', 'Case', 'Result'], d.cases.map(c => [c.kind, c.name, el('span', c.passed ? 'Pass' : 'Fail', 'tag ' + (c.passed ? 'good' : 'bad'))])));
+  audit();
+}
+(async () => {
+  setup = await (await fetch('/api/setup')).json();
+  for (const [id, list] of [['flow', Object.keys(setup.workflows)], ['user', setup.users], ['house', setup.households]])
+    $(id).replaceChildren(...list.map(x => el('option', x)));
+  $('flow').onchange = steps; $('prepare').onclick = prepare; $('run').onclick = runGate;
+  steps(); audit();
+})();
+</script>
+</body></html>
