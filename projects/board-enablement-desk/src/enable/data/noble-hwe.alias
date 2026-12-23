@@ -1,0 +1,9 @@
+# Invented sample table in modules.alias format
+alias pci:v00001DCAd00008125sv*sd*bc02sc00i* calder_eth
+alias pci:v00001DCAd0000A0??sv*sd*bc03sc*i* calder_gpu
+alias pci:v00001DCAd00002522sv*sd*bc01sc08i02 nvme
+alias pci:v00001DCAd00000792sv*sd*bc02sc80i* calder_wifi
+alias usb:v1DCAp4080d*dc*dsc*dp*ic01isc*ip*in* snd_usb_audio
+alias pci:v00001DCAd0000B1??sv*sd*bc03sc*i* calder_gpu
+alias pci:v00001DCAd0000C400sv*sd*bc02sc07i* calder_rdma
+alias of:N*T*Ccalder,can-fd* calder_can

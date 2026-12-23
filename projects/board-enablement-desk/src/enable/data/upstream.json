@@ -1,0 +1,6 @@
+{
+  "calder_gpu": {"since": "6.11", "patches": ["drm/calder: add display engine for B1xx silicon", "drm/calder: enable HDMI link training on B1xx"]},
+  "calder_rdma": {"since": "6.12", "patches": ["RDMA/calder: add C400 host channel adapter", "RDMA/calder: fix memory registration over 4 GB"]},
+  "calder_can": {"since": "6.13", "patches": ["can: calder: add CAN FD controller", "dt-bindings: can: document calder,can-fd"]},
+  "calder_npu": {"since": "6.17", "patches": ["accel/calder: add NPU driver", "accel/calder: add job timeout and recovery"]}
+}

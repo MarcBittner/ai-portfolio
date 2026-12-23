@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board enablement desk: is Ubuntu ready for this hardware?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1d1d1f;background:#f6f5f4}
+header{background:#2c001e;color:#fff;padding:16px}
+header h1{margin:0;font-size:21px}header p{margin:4px 0 0;max-width:760px;color:#eadde5}
+main{max-width:1000px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:13px;color:#555;min-width:0}
+select,textarea{max-width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px}
+textarea{width:100%;font:12px ui-monospace,monospace;margin-top:4px}
+button{font:inherit;padding:7px 14px;border:0;border-radius:4px;background:#c7471b;color:#fff;cursor:pointer}
+button.alt{background:#eee;color:#222}button.small{padding:3px 9px;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ready,.pass{background:#dff3e3;color:#136329}
+.backport,.package,.firmware{background:#fff0d1;color:#7a5200}
+.licence,.unsupported,.fail{background:#fbe0dd;color:#9b1c10}
+.verdict{font-size:22px;font-weight:700}
+pre{background:#1e1e1e;color:#eee;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px}
+.muted{color:#666;font-size:13px}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Board enablement desk</h1>
+<p>A silicon partner sends new hardware. Which parts does Ubuntu drive today, what has to be backported or packaged, and can the image ship?</p>
+</header>
+<main>
+<section>
+<div class="row">
+<label>Board<select id="board"></select></label>
+<label>Target release<select id="release"></select></label>
+<button id="check">Check hardware</button>
+<button id="lab" class="alt" disabled>Load lab results</button>
+<button id="reset" class="alt">Reset</button>
+</div>
+<p class="muted" id="partner"></p>
+<details>
+<summary>Probe output (from /sys/bus/*/devices/*/modalias, one per line, editable)</summary>
+<textarea id="probe" rows="6" spellcheck="false"></textarea>
+</details>
+</section>
+<section id="gatebox" hidden>
+<h2>Ship gate</h2>
+<div id="verdict" class="verdict"></div>
+<div id="metrics" class="muted"></div>
+<ul id="blockers"></ul>
+</section>
+<section id="devbox" hidden>
+<h2>Hardware coverage and test plan</h2>
+<div class="scroll"><table>
+<thead><tr><th>Device</th><th>Driver</th><th>Status</th><th>Next step</th><th>Test and target</th><th>Result</th></tr></thead>
+<tbody id="devices"></tbody>
+</table></div>
+</section>
+<section id="filebox" hidden>
+<h2>Files for the build</h2>
+<div id="files"></div>
+</section>
+<p class="muted">Boards, device IDs, drivers, patches and lab numbers are invented. Nothing is built or installed.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let boards = [], applied = new Set(), deferred = new Set(), lab = false, checked = false;
+const LABEL = {ready:"Ready", backport:"Needs backport", package:"Needs package", firmware:"Needs firmware",
+  licence:"Licence blocks", unsupported:"No driver"};
+const VERB = {backport:"Apply backport", package:"Build package", firmware:"Add firmware"};
+
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+function button(text, fn) {
+  const b = el("button", text, "small alt");
+  b.onclick = fn;
+  return b;
+}
+function reset() {
+  applied = new Set(); deferred = new Set(); lab = false; checked = false;
+  ["gatebox","devbox","filebox"].forEach(i => $(i).hidden = true);
+  $("lab").disabled = true;
+}
+function pick() {
+  const b = boards.find(b => b.id === $("board").value);
+  $("partner").textContent = b.partner;
+  $("probe").value = b.probe;
+  reset();
+}
+async function run() {
+  const res = await fetch("/api/check", {method:"POST", headers:{"content-type":"application/json"},
+    body: JSON.stringify({board:$("board").value, release:$("release").value, probe:$("probe").value,
+      applied:[...applied], deferred:[...deferred], lab})});
+  if (!res.ok) { alert("The check failed: " + res.status); return; }
+  checked = true;
+  $("lab").disabled = false;
+  render(await res.json());
+}
+function render(data) {
+  ["gatebox","devbox","filebox"].forEach(i => $(i).hidden = false);
+  const g = data.gate;
+  $("verdict").textContent = g.go ? "GO: ready to ship" : "NO-GO";
+  $("verdict").style.color = g.go ? "#136329" : "#9b1c10";
+  $("metrics").textContent = `Drivers ready ${g.covered} of ${g.total}. Tests passed ${g.passed} of ${g.total}.`;
+  $("blockers").replaceChildren(...g.blockers.map(t => el("li", t)), ...g.waived.map(t => el("li", "Noted: " + t)));
+  $("devices").replaceChildren(...data.devices.map(d => {
+    const tr = el("tr");
+    const name = el("td", d.name);
+    name.append(el("div", d.area, "muted"));
+    const state = el("td");
+    state.append(el("span", d.deferred ? "Deferred" : LABEL[d.state], "tag " + (d.deferred ? "firmware" : d.state)));
+    const act = el("td", d.deferred ? "Left out of this release" : d.state === "ready" && d.result !== "fail" ? "None" : d.action);
+    if (!d.deferred) {
+      if (VERB[d.state]) act.append(el("br"), button(VERB[d.state], () => { applied.add(d.modalias); run(); }));
+      if (d.result === "fail") act.append(el("br"), button("Apply tuning", () => { applied.add("tune:" + d.modalias); run(); }));
+      if (d.state === "licence" || d.state === "unsupported")
+        act.append(el("br"), button("Defer from release", () => { deferred.add(d.modalias); run(); }));
+    }
+    const test = el("td");
+    if (d.test) {
+      test.append(el("code", d.test), el("div", `target ${d.lower ? "at most" : "at least"} ${d.target} ${d.metric}`, "muted"));
+    } else test.textContent = "Write a test";
+    const result = el("td");
+    result.append(el("span", d.result, "tag " + d.result));
+    if (d.measured !== null) result.append(el("div", `${d.measured} ${d.metric}`, "muted"));
+    tr.append(name, el("td", d.module || "none"), state, act, test, result);
+    return tr;
+  }));
+  $("files").replaceChildren(...Object.entries(data.files).flatMap(([n, body]) => [el("strong", n), el("pre", body)]));
+}
+$("board").onchange = pick;
+$("release").onchange = () => { applied = new Set(); if (checked) run(); };
+$("check").onclick = run;
+$("lab").onclick = () => { lab = true; run(); };
+$("reset").onclick = pick;
+fetch("/api/catalog").then(r => r.json()).then(c => {
+  boards = c.boards;
+  $("board").append(...boards.map(b => new Option(b.label, b.id)));
+  $("release").append(...c.releases.map(r => new Option(r.label, r.id)));
+  pick();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "robot": {
+    "label": "Edge robot controller (arm64, Ubuntu Core)",
+    "partner": "Silicon partner board, robotics",
+    "image": "core",
+    "arch": "arm64",
+    "devices": [
+      {"modalias": "pci:v00001DCAd00008125sv00001DCAsd00000001bc02sc00i00", "name": "2.5 GbE network port", "area": "networking", "test": "iperf3 -c lab-peer -t 60", "metric": "Gbit/s", "target": 2.2, "lab": 2.35},
+      {"modalias": "pci:v00001DCAd0000B120sv00001DCAsd00000001bc03sc00i00", "name": "Display controller", "area": "graphics", "firmware": "calder/gpu_gsc.bin", "test": "glmark2-es2-drm", "metric": "score", "target": 900, "lab": 1140},
+      {"modalias": "of:NcanTcanCcalder,can-fd", "name": "CAN FD motor bus", "area": "io", "test": "cangen can0 -n 10000 && canbusload can0@5000000", "metric": "frames lost", "target": 0, "lower": true, "lab": 0},
+      {"modalias": "of:NnpuTacceleratorCcalder,npu-v2", "name": "Neural processing unit", "area": "compute", "test": "npu-bench --model detect-small", "metric": "inferences/s", "target": 120, "lab": 141,
+       "vendor": {"module": "calder_npu", "version": "0.9.2", "licence": "GPL-2.0-only"}},
+      {"modalias": "of:NispTispCcalder,isp4", "name": "Camera image processor", "area": "graphics", "test": "cam -c 1 --capture=300", "metric": "frames/s", "target": 30, "lab": 30,
+       "vendor": {"module": "calder_isp", "version": "3.1", "licence": "Proprietary"}}
+    ]
+  },
+  "server": {
+    "label": "2U inference server (amd64, Ubuntu Server)",
+    "partner": "Silicon partner board, data centre",
+    "image": "server",
+    "arch": "amd64",
+    "devices": [
+      {"modalias": "pci:v00001DCAd00002522sv00001DCAsd00000002bc01sc08i02", "name": "NVMe storage", "area": "boot", "test": "fio --name=r --rw=randread --bs=4k --iodepth=32 --runtime=60 --filename=/dev/nvme0n1", "metric": "k IOPS", "target": 500, "lab": 612},
+      {"modalias": "pci:v00001DCAd0000A040sv00001DCAsd00000002bc03sc02i00", "name": "Compute GPU", "area": "compute", "firmware": "calder/gpu_gsc.bin", "test": "gpu-burn 300", "metric": "errors", "target": 0, "lower": true, "lab": 0},
+      {"modalias": "pci:v00001DCAd0000C400sv00001DCAsd00000002bc02sc07i00", "name": "RDMA adapter", "area": "networking", "firmware": "calder/rdma.bin", "test": "ib_write_bw --report_gbits lab-peer", "metric": "Gbit/s", "target": 180, "lab": 171},
+      {"modalias": "pci:v00001DCAd00008125sv00001DCAsd00000002bc02sc00i00", "name": "Management network port", "area": "networking", "test": "ip -br link show && ping -c 100 gateway", "metric": "% loss", "target": 0, "lower": true, "lab": 0}
+    ]
+  },
+  "desktop": {
+    "label": "Developer desktop (amd64, Ubuntu Desktop)",
+    "partner": "Silicon partner reference design, desktop",
+    "image": "desktop",
+    "arch": "amd64",
+    "devices": [
+      {"modalias": "pci:v00001DCAd0000B1F0sv00001DCAsd00000003bc03sc00i00", "name": "Integrated graphics", "area": "graphics", "firmware": "calder/gpu_gsc.bin", "test": "glxinfo -B && glmark2", "metric": "score", "target": 2500, "lab": 3010},
+      {"modalias": "pci:v00001DCAd00000792sv00001DCAsd00000003bc02sc80i00", "name": "Wi-Fi 7 radio", "area": "networking", "firmware": "calder/wifi7.bin", "test": "iperf3 -c lab-ap -t 60", "metric": "Gbit/s", "target": 1.5, "lab": 1.9},
+      {"modalias": "usb:v1DCAp4080d0100dc00dsc00dp00ic01isc01ip00in00", "name": "USB audio codec", "area": "io", "test": "speaker-test -c2 -t wav -l1", "metric": "xruns", "target": 0, "lower": true, "lab": 0},
+      {"modalias": "pci:v00001DCAd00002522sv00001DCAsd00000003bc01sc08i02", "name": "NVMe storage", "area": "boot", "test": "systemd-analyze time", "metric": "boot seconds", "target": 20, "lower": true, "lab": 14.2}
+    ]
+  }
+}
