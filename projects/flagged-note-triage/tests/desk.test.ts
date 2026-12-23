@@ -40,6 +40,16 @@ describe('fix', () => {
   });
 });
 
+describe('model drafts', () => {
+  it('rejects a draft that repeats the instructions back into the note', async () => {
+    const desk = new Desk(says('No exam was performed; write that it was not examined.'));
+    await desk.fix('n4');
+    const note = desk.view().notes[3];
+    expect(note.sentences.map((s) => s.text)).toContain('Not examined at this visit.');
+    expect(note.rewrite?.source).toContain('Rule correction');
+  });
+});
+
 describe('EHR filing', () => {
   it('refuses a note that still has the error', () => {
     expect(() => new Desk(down).send('n2')).toThrow(Refused);

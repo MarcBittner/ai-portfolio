@@ -45,6 +45,7 @@ function apply(sentences: Sentence[], f: Finding, next: Sentence): Sentence[] {
 export function acceptable(note: Note, f: Finding, draft: string): string {
   const expected = ruleFix(note, f);
   if (!draft || draft.length > 160 || draft.includes('\n')) return 'Model reply was not a single short sentence';
+  if (/\b(write|rewrite|sentence|corrected)\b/i.test(draft)) return 'Model reply repeated its instructions';
   const facts = expected.text.toLowerCase().match(/\d+(?:\.\d+)? ?(?:mg|mcg)|\b(left|right)\b|not examined|ophthalmology|cardiology|echocardiogram|x-ray|a1c|lipid panel|physical therapy|chest tightness/g) ?? [];
   const low = draft.toLowerCase();
   const missing = facts.filter((x) => !low.includes(x));
@@ -60,7 +61,7 @@ export async function rewrite(note: Note, f: Finding, visitor: string, chat: Cha
   const system = `You correct one sentence of a clinical note. Rule: ${MODE_RULE[f.mode]} Reply with the corrected sentence only.`;
   const prompt = [
     `Problem: ${f.why}`,
-    f.turn === null ? 'No exam was performed; write that it was not examined.' : `Said in the visit: ${note.transcript[f.turn].text}`,
+    f.turn === null ? 'No exam was performed at this visit.' : `Said in the visit: ${note.transcript[f.turn].text}`,
     f.sentence < 0 ? `Write one new ${expected.section} sentence.` : `Sentence: ${note.sentences[f.sentence].text}`
   ].join('\n');
   let reason = 'Model unavailable';
