@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab order interface desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Lab order interface desk</h1>
+    <p>Epic orders and results between hospitals and a diagnostic lab: what is stuck, who owns it, and whether the next site can go live. Invented data.</p>
+  </div>
+  <button id="reset" class="plain">Reset sample data</button>
+</header>
+<section id="tiles"></section>
+<nav>
+  <button data-tab="traffic">Orders and results</button>
+  <button data-tab="golive">Go-live readiness</button>
+  <button data-tab="status">Risks and status</button>
+</nav>
+<p id="note" role="status"></p>
+<main>
+  <section id="traffic">
+    <div class="scroll"><table>
+      <thead><tr><th>Message</th><th>Site</th><th>Type</th><th>State</th><th>Problem and owner</th></tr></thead>
+      <tbody id="messages"></tbody>
+    </table></div>
+    <article id="detail"></article>
+  </section>
+  <section id="golive"></section>
+  <section id="status">
+    <h2>Risks, actions and dependencies</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>ID</th><th>Item</th><th>Owner</th><th>Due</th><th></th></tr></thead>
+      <tbody id="items"></tbody>
+    </table></div>
+    <h2>Decision and change log</h2>
+    <ol id="log"></ol>
+    <h2>Weekly status</h2>
+    <button id="write">Write status update</button>
+    <pre id="report"></pre>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

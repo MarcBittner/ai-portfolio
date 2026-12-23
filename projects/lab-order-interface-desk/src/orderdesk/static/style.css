@@ -1,0 +1,22 @@
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1060px;padding:16px;font:15px/1.45 system-ui,sans-serif;color:#172230;background:#f5f7f9}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start}
+h1{margin:0;font-size:22px}h2{font-size:17px}header p{margin:4px 0;max-width:680px;color:#4a5a6b}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #1d5c8c;background:#1d5c8c;color:#fff;max-width:100%;cursor:pointer}
+select,button.plain,nav button{background:#fff;color:#1d5c8c}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}nav button.on{background:#1d5c8c;color:#fff}
+#tiles{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.tile{flex:1 1 150px;background:#fff;border:1px solid #d8e0e7;border-radius:8px;padding:10px}
+.tile b{display:block;font-size:24px}
+main>section{display:none}main>section.on{display:block}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e3e9ee;vertical-align:top}
+tr.pick{cursor:pointer}tr.sel{background:#e8f1f9}
+td button.link{background:none;border:0;color:#1d5c8c;padding:0;text-decoration:underline}
+.held,.no{color:#a4301f;font-weight:600}.delivered,.yes{color:#1c6b3a;font-weight:600}.discarded{color:#6b7783}
+article,.card{background:#fff;border:1px solid #d8e0e7;border-radius:8px;padding:12px;margin-top:12px}
+article:empty{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#10202f;color:#e4eef7;padding:10px;border-radius:6px}
+pre:empty{display:none}pre mark{background:#ffd666}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+#note{min-height:1.4em;color:#1d5c8c;font-weight:600}
