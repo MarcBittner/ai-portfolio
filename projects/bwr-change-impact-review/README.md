@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://bwr-change-impact-review-demo.tanglement.dev
+
 ![change package review screen](docs/screenshot.png)
 
 An engineer modernizing the controls of a boiling water reactor has to know what a proposed change does to the automatic shutdown system, not just how it looks on the drawing. This demo reviews a change package against the requirements, tries every single equipment failure, and lists what must be tested again. The plant data is invented.
