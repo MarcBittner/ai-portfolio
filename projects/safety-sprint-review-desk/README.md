@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://safety-sprint-review-desk.demo.tanglement.ai
+Live: https://safety-sprint-review-desk-demo.tanglement.dev
 
 ![end-of-sprint review screen](docs/screenshot.png)
 
