@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident replay workshop</title>
+<style>
+:root{--ink:#1b2130;--muted:#5b6475;--line:#dde1ea;--accent:#4b3fbf;--bad:#b3261e;--ok:#1a7f4b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f6f7fa}
+main{max-width:1060px;margin:0 auto;padding:18px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.muted{color:var(--muted)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+button,select{font:inherit;max-width:100%;border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;color:inherit}
+button{cursor:pointer}button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+.page{border-left:5px solid var(--bad)}.page.done{border-left-color:var(--ok)}
+.stats{display:flex;gap:22px;flex-wrap:wrap;margin-top:8px}.stats b{display:block;font-size:22px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.group{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+ol{margin:0;padding:0;list-style:none}li{padding:6px 0;border-top:1px solid var(--line)}
+li small{display:block;color:var(--muted)}
+svg{width:100%;height:96px;display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 9px;border-top:1px solid var(--line);vertical-align:top}
+.bad{color:var(--bad)}
+label{display:inline-flex;align-items:center;gap:6px;margin:0 16px 8px 0;max-width:100%}select{min-width:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f2f7;border-radius:8px;padding:12px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Teach on-call by replaying the incident</h1>
+<p class="muted">Handle a page, automate the response, then turn your run into a review, a talk or a workshop. All services and numbers are invented.</p>
+<nav role="tablist">
+<button role="tab" data-tab="run" aria-selected="true">1. Run the incident</button>
+<button role="tab" data-tab="auto" aria-selected="false">2. Automate the response</button>
+<button role="tab" data-tab="teach" aria-selected="false">3. Turn it into a lesson</button>
+</nav>
+
+<section id="run">
+<p><label>Incident <select id="scenario"></select></label><button id="reset">Start over</button></p>
+<div class="card page" id="page">
+<h2 id="pageTitle"></h2>
+<p id="pageText" class="muted"></p>
+<div class="stats">
+<div>Minutes since errors began<b id="minute"></b></div>
+<div>Burn rate<b id="burn"></b></div>
+<div>Failed requests<b id="failed"></b></div>
+<div>30-day error budget spent<b id="budget"></b></div>
+</div>
+<p id="cause"></p>
+<p class="muted" id="peak"></p>
+<svg id="chart" viewBox="0 0 600 102" preserveAspectRatio="none" role="img" aria-label="Error rate over time"></svg>
+</div>
+<div class="cols">
+<div class="card"><h2>What do you do?</h2><div id="actions"></div></div>
+<div class="card"><h2>Timeline</h2><ol id="timeline"></ol></div>
+</div>
+</section>
+
+<section id="auto" hidden>
+<div class="card">
+<h2>One response workflow, three incidents</h2>
+<label><input type="checkbox" id="declare" checked> Open the incident and post status</label>
+<label><input type="checkbox" id="check_first" checked> Check evidence before changing anything</label>
+<label><input type="checkbox" id="approval" checked> Ask a person to approve the change</label>
+<p class="muted">With the evidence check off, the workflow always rolls back the last release.</p>
+<div class="scroll"><table>
+<thead><tr><th>Incident</th><th>By hand</th><th>Workflow</th><th>What the workflow did</th></tr></thead>
+<tbody id="compare"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="teach" hidden>
+<div class="card">
+<h2>Make teaching material from your run</h2>
+<p id="teachHint" class="muted"></p>
+<div class="group">
+<button data-format="review">Post-incident review</button>
+<button data-format="talk">Talk outline</button>
+<button data-format="workshop">Workshop guide</button>
+<button id="copy">Copy</button>
+</div>
+<pre id="output"></pre>
+</div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let catalog, actions = [], last, format;
+const post = async (url, body) => (await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)})).json();
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+
+async function refresh() {
+  const id = $("scenario").value, sc = catalog.scenarios[id];
+  const r = last = await post("/api/run", {scenario: id, actions});
+  const done = r.resolved_minute !== null;
+  $("page").classList.toggle("done", done);
+  $("pageTitle").textContent = (done ? "Resolved: " : sc.severity + " page: ") + sc.title;
+  $("pageText").textContent = sc.service + " · target 99.9% of requests succeed · " + sc.requests_per_minute.toLocaleString() + " requests a minute";
+  $("minute").textContent = r.minute;
+  $("burn").textContent = r.burn_rate + "×";
+  $("failed").textContent = r.failed_requests.toLocaleString();
+  $("budget").textContent = r.budget_spent_pct + "%";
+  $("cause").textContent = done ? "Cause: " + r.cause + " Open tab 3 to write it up." : "";
+  $("timeline").replaceChildren(...r.events.map(e => {
+    const li = el("li", e.minute + " min · " + e.text);
+    if (e.note) li.append(el("small", e.note));
+    return li;
+  }));
+  const groups = {};
+  for (const [key, a] of Object.entries(catalog.actions)) (groups[a.group] ||= []).push([key, a]);
+  $("actions").replaceChildren(...["Look", "Tell people", "Change"].flatMap(name => {
+    const box = el("div", undefined, "group");
+    for (const [key, a] of groups[name]) {
+      const b = el("button", a.label + " (" + a.minutes + " min)");
+      b.disabled = r.taken.includes(key) || (done && name !== "Tell people");
+      b.onclick = () => { actions.push(key); refresh(); };
+      box.append(b);
+    }
+    return [el("strong", name), box];
+  }));
+  const series = [0, 0, 0, 0, 0, ...r.series];
+  const peak = Math.max(...series), bar = 600 / Math.max(series.length, 40);
+  $("chart").innerHTML = series.map((v, i) => `<rect x="${(i * bar).toFixed(1)}" y="${(100 - v / peak * 96).toFixed(1)}" width="${(bar * .8).toFixed(1)}" height="${(v / peak * 96).toFixed(1)}" fill="#b3261e"/>`).join("") + '<line x1="0" x2="600" y1="100" y2="100" stroke="#9aa1b1"/>';
+  $("peak").textContent = "Failed requests each minute, from 5 minutes before errors began. Highest bar: " + +(peak * 100).toFixed(1) + "%.";
+  $("output").textContent = "";
+  format = null;
+}
+
+async function compare() {
+  const rows = await post("/api/workflow", {declare: $("declare").checked, check_first: $("check_first").checked, approval: $("approval").checked});
+  $("compare").replaceChildren(...rows.map(r => {
+    const tr = el("tr");
+    const steps = el("td");
+    for (const s of r.steps) steps.append(el("p", s, s.includes("does not help") ? "bad" : ""));
+    tr.append(el("td", r.title), el("td", r.hand_minutes + " min, " + r.hand_budget_pct + "% of budget"),
+      el("td", r.auto_minutes + " min, " + r.auto_budget_pct + "% of budget", r.wrong_change ? "bad" : ""), steps);
+    return tr;
+  }));
+}
+
+function teachState() {
+  const done = last && last.resolved_minute !== null;
+  $("teachHint").textContent = done ? "Built from the steps you took." : "Resolve the incident in tab 1 first.";
+  document.querySelectorAll("#teach button").forEach(b => b.disabled = !done);
+}
+
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(o => o.setAttribute("aria-selected", o === b));
+  for (const id of ["run", "auto", "teach"]) $(id).hidden = id !== b.dataset.tab;
+  if (b.dataset.tab === "auto") compare();
+  if (b.dataset.tab === "teach") teachState();
+});
+document.querySelectorAll("[data-format]").forEach(b => b.onclick = async () => {
+  format = b.dataset.format;
+  $("output").textContent = (await post("/api/teach", {scenario: $("scenario").value, actions, format})).markdown;
+});
+$("copy").onclick = () => navigator.clipboard.writeText($("output").textContent);
+["declare", "check_first", "approval"].forEach(id => $(id).onchange = compare);
+$("scenario").onchange = $("reset").onclick = () => { actions = []; refresh(); };
+
+fetch("/api/catalog").then(r => r.json()).then(c => {
+  catalog = c;
+  for (const [id, s] of Object.entries(c.scenarios)) $("scenario").add(new Option(s.title, id));
+  refresh();
+});
+</script>
+</body>
+</html>
