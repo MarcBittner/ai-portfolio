@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Department agent hub</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Department agent hub</h1>
+  <p>One company goal in, tasks routed to each person's agent. Nothing is paid, signed or sent outside without a
+  person. Confidential data only reaches an approved model. A robotics company with invented people and data. No model is called and no company system is connected.</p>
+</header>
+<main>
+  <section class="bar">
+    <label>Goal <select id="playbook"></select></label>
+    <label>Customer region <select id="region"><option value="CN">China</option><option value="US">United States</option></select></label>
+    <label>Requested by <select id="requester"></select></label>
+    <button id="break" class="primary">Break down goal</button>
+    <button id="reset">Reset</button>
+  </section>
+  <section class="bar"><label>Acting as <select id="acting"></select></label></section>
+  <p id="message" role="status"></p>
+  <section>
+    <h2>Tasks <span id="summary"></span></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Task</th><th>Agent of</th><th>Data</th><th>Model</th><th>Status</th><th>Person needed</th></tr></thead>
+      <tbody id="tasks"></tbody>
+    </table></div>
+  </section>
+  <section>
+    <h2>Approved models</h2>
+    <p class="hint">Switch one off and open tasks are routed again. Data never leaves its region to find a model.</p>
+    <div id="models"></div>
+  </section>
+  <section>
+    <h2>What a personal agent receives</h2>
+    <p class="hint">Sent over MCP. Other departments pass status and decisions, not their data.</p>
+    <button id="dispatch">Show the MCP reply for "Acting as"</button>
+    <pre id="mcp" hidden></pre>
+  </section>
+  <section>
+    <h2>Audit log</h2>
+    <p><a class="button" href="/api/audit.csv">Export CSV</a> <button id="verify">Check the chain</button>
+    <button id="tamper">Test tampering on a copy</button></p>
+    <p id="chain" role="status"></p>
+    <div class="scroll tall"><table>
+      <thead><tr><th>#</th><th>Time (UTC)</th><th>Who</th><th>Event</th><th>Task</th><th>Detail</th><th>Hash</th></tr></thead>
+      <tbody id="audit"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
