@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f8; color: #1d2433; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 24px; }
+h2 { font-size: 19px; margin: 8px 0; }
+h3 { font-size: 15px; margin: 18px 0 6px; }
+header p { margin: 4px 0 10px; }
+nav, .actions, .rule, aside form { display: flex; flex-wrap: wrap; gap: 8px; }
+button, input { font: inherit; padding: 7px 12px; border: 1px solid #c3c9d6; border-radius: 6px; background: #fff; color: inherit; max-width: 100%; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button.primary, nav button[aria-pressed="true"] { background: #2447b5; border-color: #2447b5; color: #fff; }
+.columns { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; margin-top: 14px; align-items: start; }
+aside { display: grid; gap: 8px; min-width: 0; }
+aside form input { flex: 1; min-width: 0; }
+.card { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; }
+.card span:last-child { grid-column: 1 / -1; color: #525c70; font-size: 13px; }
+.card[aria-pressed="true"] { border-color: #2447b5; box-shadow: 0 0 0 1px #2447b5; }
+.panel { background: #fff; border: 1px solid #dde1ea; border-radius: 8px; padding: 16px; min-width: 0; margin-top: 0; }
+.columns + footer, main > .panel { margin-top: 14px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid #e6e9f0; }
+.num { text-align: right; }
+.ok { color: #176b3a; font-weight: 600; }
+.no { color: #a32929; font-weight: 600; }
+.muted, footer { color: #525c70; font-size: 13px; }
+blockquote { margin: 8px 0; padding-left: 10px; border-left: 3px solid #2447b5; }
+.reply { white-space: pre-wrap; font: inherit; background: #f4f5f8; padding: 10px; border-radius: 6px; }
+.actions { margin-top: 12px; }
+.error { color: #a32929; background: #fdecec; padding: 8px 10px; border-radius: 6px; }
+.rule label { display: grid; gap: 3px; font-size: 13px; }
+.rule button { align-self: end; }
+.verdict { font-weight: 600; background: #eef1fb; padding: 10px; border-radius: 6px; }
+footer { margin-top: 18px; }
+@media (max-width: 760px) { .columns { grid-template-columns: minmax(0, 1fr); } }
