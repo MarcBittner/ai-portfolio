@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patch window desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div><h1>Patch window desk</h1>
+  <p>Patch Windows and Linux servers without colliding with website releases, close POA&amp;M items on scan evidence, and roll the analyst desktop image out in stages. Invented data.</p></div>
+  <button id="reset" class="ghost">Reset sample data</button>
+</header>
+<p id="msg" role="status"></p>
+<main>
+  <section id="tiles" class="tiles"></section>
+
+  <section>
+    <div class="head"><h2>Patch windows</h2><button id="plan">Plan patch windows</button></div>
+    <p class="muted" id="releases"></p>
+    <div class="scroll"><table id="servers"></table></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Scan findings and POA&amp;M</h2><button id="rescan">Import new scan</button></div>
+    <div class="scroll"><table id="items"></table></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Analyst desktop image (Amazon WorkSpaces)</h2></div>
+    <p class="muted" id="image"></p>
+    <div id="rings" class="rings"></div>
+    <div class="buttons"><button id="checks">Run smoke checks</button><button id="fix" class="ghost">Rebuild package repository</button><button id="promote">Release to next group</button></div>
+    <div class="scroll"><table id="checkrows"></table></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Cost and client update</h2><button id="update">Draft weekly update</button></div>
+    <div class="scroll"><table id="costs"></table></div>
+    <div id="draft" hidden><p id="drafttext"></p><p class="muted" id="draftsource"></p></div>
+  </section>
+
+  <section><h2>Change record</h2><ul id="log"></ul></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Weekday alert for overdue POA&M items and AI service budget.
+Parameters:
+  CodeBucket: {Type: String}
+  CodeKey: {Type: String}
+  ItemsBucket: {Type: String}
+  ItemsKey: {Type: String, Default: poam/items.json}
+  AlertEmail: {Type: String}
+Resources:
+  Alerts:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - {Protocol: email, Endpoint: !Ref AlertEmail}
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Effect: Allow, Principal: {Service: lambda.amazonaws.com}, Action: "sts:AssumeRole"}
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: read-items-and-alert
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - {Effect: Allow, Action: "s3:GetObject", Resource: !Sub "arn:${AWS::Partition}:s3:::${ItemsBucket}/${ItemsKey}"}
+              - {Effect: Allow, Action: "sns:Publish", Resource: !Ref Alerts}
+  Function:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.12
+      Handler: patchdesk.alert.handler
+      Role: !GetAtt Role.Arn
+      Timeout: 30
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Environment:
+        Variables: {ITEMS_BUCKET: !Ref ItemsBucket, ITEMS_KEY: !Ref ItemsKey, TOPIC_ARN: !Ref Alerts}
+  Schedule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: cron(0 12 ? * MON-FRI *)
+      Targets:
+        - {Id: alert, Arn: !GetAtt Function.Arn}
+  Invoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref Function
+      Action: lambda:InvokeFunction
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt Schedule.Arn
