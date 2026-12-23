@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataverse release gate</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Dataverse release gate</h1>
+  <p>Is this Dynamics 365 CE and Power Platform solution safe to import? Design checks on ALM, environments, integrations, data, security and Copilot agents for a manufacturer's program. All data is invented.</p>
+</header>
+<main>
+  <section class="controls">
+    <label>Release <select id="release"></select></label>
+    <label>Target environment <select id="target"></select></label>
+    <button id="reset" type="button">Reset release</button>
+  </section>
+  <p id="summary"></p>
+  <p id="error" role="alert"></p>
+
+  <section>
+    <div class="verdict" id="verdict"></div>
+    <div class="wrap"><table>
+      <thead><tr><th>Severity</th><th>Area</th><th>Component</th><th>Problem and fix</th><th></th></tr></thead>
+      <tbody id="findings"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Who can reach which records</h2>
+    <p>Dataverse privilege depth from this release's security roles.</p>
+    <div class="controls">
+      <label>User <select id="user"></select></label>
+      <label>Table <select id="table"></select></label>
+      <label>Action <select id="action"></select></label>
+    </div>
+    <div class="wrap"><table>
+      <thead><tr><th>Record</th><th>Owner</th><th>Business unit</th><th>Access</th><th>Reason</th></tr></thead>
+      <tbody id="access"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Design review record</h2>
+    <button id="record" type="button">Write design record</button>
+    <pre id="recordText" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Solution manifest</h2>
+    <p>Edit it and review again.</p>
+    <textarea id="manifest" rows="14" spellcheck="false" aria-label="Solution manifest"></textarea>
+    <button id="apply" type="button">Review edited manifest</button>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
