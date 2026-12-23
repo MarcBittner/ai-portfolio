@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f6f8; color: #17202a; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+h1 { margin: 0; font-size: 1.5rem; } h2 { margin: 0 0 10px; font-size: 1.15rem; } h3 { font-size: 1rem; }
+header p { margin: 4px 0 0; }
+section { background: #fff; border: 1px solid #d5dbe1; border-radius: 8px; padding: 14px; margin-top: 14px; min-width: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 14px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+td:first-child { white-space: nowrap; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e7ea; vertical-align: top; }
+small { display: block; color: #52606d; max-width: 260px; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #1d4e89; background: #fff; color: #1d4e89; cursor: pointer; }
+button.primary { background: #1d4e89; color: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #c26a00; outline-offset: 2px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; max-width: 100%; }
+form { display: grid; gap: 8px; margin-top: 10px; justify-items: start; }
+form label { width: 100%; }
+input, select { font: inherit; padding: 6px; border: 1px solid #7b8794; border-radius: 6px; max-width: 100%; }
+[aria-invalid="true"] { border-color: #b42318; }
+.error { color: #b42318; font-weight: 400; }
+.message { min-height: 1.45em; margin: 10px 0 0; font-weight: 600; }
+.tag { font-weight: 600; }
+.tag.needs_fix { color: #b42318; } .tag.verified { color: #1d4e89; } .tag.approved { color: #1e6b37; }
+.alert { color: #b42318; font-weight: 700; } .fine { color: #1e6b37; }
+tr.bad { background: #fdecea; }
