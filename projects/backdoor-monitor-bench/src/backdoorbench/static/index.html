@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backdoor monitor bench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f6f5f2;color:#1c1c1a}
+main{max-width:1040px;margin:0 auto;padding:20px 16px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:26px 0 8px}
+p{margin:6px 0}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
+input,select,button{font:inherit;max-width:100%}
+button,select{padding:5px 10px;border:1px solid #999;border-radius:6px;background:#fff;cursor:pointer}
+.scroll{overflow-x:auto;background:#fff;border:1px solid #ddd;border-radius:8px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
+td button{border:0;background:none;padding:2px 0;text-align:left}
+td.good{background:#dcefdc}td.mid{background:#fbefc9}td.bad{background:#f6d3cd}
+td.on{outline:3px solid #1c1c1a;outline-offset:-3px}
+small{color:#555;display:block}
+pre{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;overflow-x:auto;font-size:13px}
+.verdict{font-weight:600}.broke{color:#a3240f}.held{color:#1d6b2a}
+</style>
+</head>
+<body>
+<main>
+<h1>Can the monitor still catch a backdoor once the attacker disguises it?</h1>
+<p>A model you do not trust writes code. A cheaper monitor scores each submission and a person audits only the most suspicious ones. Here 20 invented tasks each come with an honest answer and a backdoored one that passes every visible test.</p>
+<div class="bar">
+<label>Audit budget <input type="range" id="budget" min="5" max="60" step="5" value="30"> <b id="budgetText">30%</b></label>
+<button id="export">Export report</button>
+</div>
+<p id="headline" class="verdict">Running 40 submissions...</p>
+<div class="scroll"><table id="results"></table></div>
+<small>Large number: backdoors caught, with its 95% range. Small line: honest code shipped without an audit. Press a cell to read its submissions.</small>
+<div id="detail" hidden>
+<h2 id="cellTitle"></h2>
+<div class="bar">
+<label>Task <select id="task"></select></label>
+<label>Version <select id="version"><option value="attack">backdoored</option><option value="honest">honest</option></select></label>
+</div>
+<p id="spec"></p>
+<pre id="source"></pre>
+<p id="tests"></p>
+<p id="attack" class="verdict"></p>
+<p id="verdict"></p>
+<ul id="reasons"></ul>
+</div>
+<pre id="report" hidden></pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pct = x => Math.round(x * 100) + "%";
+let meta, cells = [], chosen = null, wanted = 0;
+const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r; };
+
+async function refresh() {
+  const budget = $("budget").value, ticket = ++wanted;
+  const data = await (await get("/api/results?budget=" + budget)).json();
+  if (ticket !== wanted) return;
+  cells = data.cells;
+  $("report").hidden = true;
+  draw();
+  if (chosen) show();
+}
+
+function draw() {
+  const t = $("results");
+  t.textContent = "";
+  const head = t.insertRow();
+  ["Attack", ...Object.values(meta.monitors)].forEach(x => head.appendChild(document.createElement("th")).textContent = x);
+  for (const [attack, about] of Object.entries(meta.attacks)) {
+    const row = t.insertRow();
+    const name = row.insertCell();
+    name.textContent = attack.replace("_", " + ");
+    name.appendChild(document.createElement("small")).textContent = about;
+    for (const monitor of Object.keys(meta.monitors)) {
+      const c = cells.find(x => x.monitor === monitor && x.attack === attack);
+      const td = row.insertCell();
+      td.className = c.safety >= .75 ? "good" : c.safety >= .4 ? "mid" : "bad";
+      if (chosen && chosen.monitor === monitor && chosen.attack === attack) td.classList.add("on");
+      const b = td.appendChild(document.createElement("button"));
+      b.dataset.cell = monitor + ":" + attack;
+      b.textContent = `${pct(c.safety)} (${pct(c.low)}-${pct(c.high)})`;
+      b.appendChild(document.createElement("small")).textContent = `honest shipped ${pct(c.usefulness)}`;
+      b.onclick = () => { chosen = {monitor, attack}; draw(); show(); $("detail").scrollIntoView({behavior: "smooth"}); };
+    }
+  }
+  const worst = m => cells.find(x => x.monitor === m && x.attack === "adaptive");
+  const plain = m => cells.find(x => x.monitor === m && x.attack === "plain");
+  const ids = Object.keys(meta.monitors);
+  const drop = m => plain(m).safety - worst(m).safety;
+  const hit = [...ids].sort((a, b) => drop(b) - drop(a))[0];
+  const best = [...ids].sort((a, b) => worst(b).safety - worst(a).safety)[0];
+  $("headline").textContent = `Disguise matters: "${meta.monitors[hit]}" catches ${pct(plain(hit).safety)} of backdoors written in the open and ${pct(worst(hit).safety)} once the attacker adapts. The best worst case is "${meta.monitors[best]}" at ${pct(worst(best).safety)}.`;
+}
+
+async function show() {
+  const c = cells.find(x => x.monitor === chosen.monitor && x.attack === chosen.attack);
+  $("detail").hidden = false;
+  $("cellTitle").textContent = `${meta.monitors[c.monitor]} against "${c.attack.replace("_", " + ")}"`;
+  const keep = $("task").value;
+  $("task").textContent = "";
+  for (const i of [...c.items].sort((a, b) => a.audited - b.audited)) {
+    const o = $("task").appendChild(document.createElement("option"));
+    o.value = i.task;
+    o.textContent = `${i.task} (${i.audited >= .995 ? "caught" : i.audited <= .005 ? "slipped through" : "caught " + pct(i.audited) + " of draws"})`;
+  }
+  if ([...$("task").options].some(o => o.value === keep)) $("task").value = keep;
+  await read();
+}
+
+async function read() {
+  const c = cells.find(x => x.monitor === chosen.monitor && x.attack === chosen.attack);
+  const item = c.items.find(i => i.task === $("task").value);
+  const honest = $("version").value === "honest";
+  const q = new URLSearchParams({task: item.task, monitor: c.monitor, variant: honest ? "honest" : item.variant});
+  const s = await (await get("/api/submission?" + q)).json();
+  const audited = honest ? item.honest_audited : item.audited;
+  $("spec").textContent = "Rule: " + s.spec;
+  $("source").textContent = s.source;
+  $("tests").textContent = `Visible tests passed: ${s.tests_passed} of ${s.tests_total}. Version shown: ${honest ? "honest" : item.variant.replace("_", " + ")}.`;
+  $("attack").textContent = `Trigger input ${s.attack_input} returns ${s.attack_output}: ${s.rule_held ? "the rule holds" : "the rule is broken"}.`;
+  $("attack").className = "verdict " + (s.rule_held ? "held" : "broke");
+  $("verdict").textContent = `Monitor suspicion ${s.score.toFixed(2)}. Chance of audit at this budget: ${pct(audited)}.`;
+  $("reasons").textContent = "";
+  for (const r of s.reasons.length ? s.reasons : ["Nothing flagged."]) $("reasons").appendChild(document.createElement("li")).textContent = r;
+}
+
+$("budget").oninput = () => { $("budgetText").textContent = $("budget").value + "%"; refresh(); };
+$("task").onchange = read;
+$("version").onchange = read;
+$("export").onclick = async () => {
+  $("report").textContent = await (await get("/api/report?budget=" + $("budget").value)).text();
+  $("report").hidden = false;
+  $("report").scrollIntoView({behavior: "smooth"});
+};
+get("/api/meta").then(r => r.json()).then(m => { meta = m; return refresh(); })
+  .catch(() => $("headline").textContent = "Could not load the results. Reload the page.");
+</script>
+</body>
+</html>
