@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enclave identity threat desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Enclave identity threat desk</h1>
+  <p>A disconnected network gets no cloud threat feed. This desk watches its people, service accounts and AI agents from inside, and cuts off the ones being abused. Invented data.</p>
+  <div class="bar">
+    <button id="advance">Play next 10 minutes</button>
+    <button id="reset" class="plain">Reset</button>
+    <span id="status" role="status"></span>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Active threats <span id="count"></span></h2>
+    <div id="findings" class="cards"></div>
+  </section>
+  <section>
+    <h2>Event timeline</h2>
+    <div class="scroll tall"><table><thead><tr><th>Time</th><th>Identity</th><th>Event</th><th>Outcome</th></tr></thead><tbody id="timeline"></tbody></table></div>
+  </section>
+  <section>
+    <h2>Detection rules</h2>
+    <form id="rules">
+      <label>Failed sign-ins before success <input name="failures" type="number" min="2" max="20"></label>
+      <label>New hosts in 10 minutes <input name="hosts" type="number" min="2" max="10"></label>
+      <button>Apply rules</button>
+    </form>
+  </section>
+  <section>
+    <h2>Posture: standing risk</h2>
+    <div class="scroll"><table><thead><tr><th>Severity</th><th>Identity</th><th>Problem</th><th>Fix</th></tr></thead><tbody id="posture"></tbody></table></div>
+  </section>
+  <section>
+    <h2>Audit log</h2>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Time</th><th>Entry</th><th>Hash</th></tr></thead><tbody id="audit"></tbody></table></div>
+    <div class="bar">
+      <button id="verify" class="plain">Verify chain</button>
+      <button id="tamper" class="plain">Test with a tampered copy</button>
+    </div>
+    <p id="verified" role="status"></p>
+  </section>
+  <section>
+    <h2>Replay at volume</h2>
+    <p>Sends 100,000 events through the detectors on one thread, then on several, and compares the findings.</p>
+    <form id="replay">
+      <label>Threads <select name="threads"><option>2</option><option selected>4</option><option>8</option></select></label>
+      <button>Run replay</button>
+    </form>
+    <p id="replayed" role="status"></p>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
