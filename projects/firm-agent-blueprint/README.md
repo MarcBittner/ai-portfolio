@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://firm-agent-blueprint-demo.tanglement.dev
-
 ![how work moves through the firm](docs/screenshot.png)
 
 A plaintiff law firm wants AI agents but does not know where its cases really wait or what to build first. This demo maps a year of closed matters, ranks six agents by the staff hours they return, runs the first one on a matter file, and shows who has stopped using it. The firm, clients, providers and data are invented.
