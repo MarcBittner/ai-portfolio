@@ -1,0 +1,8 @@
+name: spend_desk
+version: "1.0"
+profile: spend_desk
+model-paths: ["models"]
+seed-paths: ["seeds"]
+models:
+  spend_desk:
+    +materialized: view

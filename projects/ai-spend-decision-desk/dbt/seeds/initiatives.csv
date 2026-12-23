@@ -1,0 +1,9 @@
+id,name,sponsor,announced,summary,build_k,run_k,revenue_k,cost_k,risk_k,experience,quarters,depends_on
+assistant,Member chat assistant,Chief Executive,1,Generative assistant that answers members about cover and claims,1400,450,700,1400,0,High,3,
+platform,Governed claims and policy data platform,Chief Data Officer,0,Lineage and quality controls for claims and policy data,900,180,0,450,500,Low,2,
+triage,Claims triage model,Head of Claims,0,Routes simple claims to fast payment and complex ones to senior adjusters,650,160,0,900,200,High,2,platform
+fraud,Provider billing anomaly flags,Chief Financial Officer,0,Ranks provider bills for the investigation team,500,140,0,200,800,Low,2,platform
+summaries,Call summaries for service agents,Head of Service,0,Drafts the call note so agents do not type it,250,90,0,520,0,Medium,1,
+documents,Policy document search,Head of Underwriting,0,Finds the clause and shows its source page,300,80,120,330,60,Medium,1,
+churn,Renewal risk early warning,Chief Revenue Officer,0,Flags members likely to leave before renewal,450,120,850,0,0,Medium,2,platform
+marketing,Marketing copy generator,Chief Marketing Officer,1,Writes campaign variants,350,200,90,110,0,Low,1,

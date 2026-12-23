@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI spend decision desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#1b2330}
+header{background:#14233b;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c4d0e4}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:13px;color:#56627a;max-width:100%}
+input,select{font:inherit;padding:6px;max-width:100%}
+button{font:inherit;padding:7px 12px;border:1px solid #2356a8;border-radius:6px;background:#2356a8;color:#fff;cursor:pointer}
+button.tab{background:#fff;color:#2356a8}button.tab[aria-selected=true]{background:#2356a8;color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:24px}.stats b{display:block;font-size:22px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+th{font-size:12px;color:#56627a;font-weight:600}
+tbody tr.pick{cursor:pointer}tbody tr.pick:hover,tr.on{background:#eef3fb}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;font-size:13px;white-space:nowrap}
+.Fund,.On{background:#dcf2e2;color:#14612c}.Pause,.Intervene{background:#ffe9c2;color:#7a4a00}
+.Later{background:#e6e9ef;color:#3d4a63}.Stop{background:#fadadd;color:#8d1521}
+.bar{height:16px;background:#2356a8;border-radius:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 system-ui,sans-serif}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+</style>
+</head>
+<body>
+<header><h1>AI spend decision desk</h1>
+<p>Which AI and data initiatives to fund, which to pause, and whether funded work is delivering. Fictional insurer, invented figures.</p></header>
+<main>
+<form class="card row" id="inputs">
+  <label>First year budget ($ thousands)<input id="budget" type="number" min="0" max="20000" step="100" value="2400"></label>
+  <label>Benefit confidence (% of claim counted)<input id="confidence" type="number" min="10" max="100" step="5" value="70"></label>
+  <label>Readiness bar (score out of 4)<select id="bar"><option value="1">1 - lenient</option><option value="2" selected>2 - standard</option><option value="3">3 - strict</option></select></label>
+  <button type="submit">Run the numbers</button>
+</form>
+<div class="card stats" id="stats"></div>
+<div class="row" style="margin-bottom:10px" role="tablist">
+  <button class="tab" role="tab" data-tab="decisions" aria-selected="true">Decisions</button>
+  <button class="tab" role="tab" data-tab="roadmap">Roadmap</button>
+  <button class="tab" role="tab" data-tab="delivery">Delivery check</button>
+  <button class="tab" role="tab" data-tab="memo">Steering memo</button>
+</div>
+<section data-panel="decisions">
+  <div class="card"><div class="wrap"><table><thead><tr><th>Initiative</th><th>Decision</th><th>Why</th><th>Readiness</th><th>3 year NPV</th><th>Year 1 ask</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+  <div class="card" id="detail"></div>
+</section>
+<section data-panel="roadmap" hidden><div class="card"><h2>Funded work by quarter</h2><p>Dependencies come first. Two delivery teams run at once.</p><div class="wrap"><table id="gantt"></table></div></div></section>
+<section data-panel="delivery" hidden><div class="card"><h2>Already funded: is it delivering?</h2><p>Under 40% of planned weekly users means stop and redesign. Under 80% of planned benefit or over 115% of planned spend means intervene.</p><div class="wrap"><table><thead><tr><th>Initiative</th><th>Verdict</th><th>Benefit vs plan</th><th>Weekly users vs plan</th><th>Spend vs plan</th><th>Next step</th></tr></thead><tbody id="live"></tbody></table></div></div></section>
+<section data-panel="memo" hidden><div class="card"><button id="copy" type="button">Copy memo</button> <span id="copied"></span><pre id="memo"></pre></div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = k => (k < 0 ? "-$" : "$") + (Math.abs(k) / 1000).toFixed(2) + "M";
+const tag = d => `<span class="tag ${d.split(" ")[0]}">${esc(d)}</span>`;
+let data, picked = "assistant";
+
+function detail() {
+  const d = data.decisions.find(x => x.id === picked);
+  $("#detail").innerHTML = `<h2>${esc(d.name)} ${tag(d.decision)}</h2>
+  <p>${esc(d.summary)}. Sponsor: ${esc(d.sponsor)}.${d.announced ? " <b>Already announced.</b>" : ""} Member experience effect: ${esc(d.experience)}.</p>
+  <h3>For the finance conversation</h3>
+  <div class="wrap"><table><thead><tr><th>Year</th><th>Cost</th><th>Benefit counted</th><th>Net</th></tr></thead><tbody>${d.years.map(y =>
+    `<tr><td>${y.year}</td><td>${money(y.cost_k)}</td><td>${money(y.benefit_k)}</td><td>${money(y.benefit_k - y.cost_k)}</td></tr>`).join("")}</tbody></table></div>
+  <h3>For the platform team conversation</h3>
+  <div class="wrap"><table><thead><tr><th>Control</th><th>Score</th><th>What we found</th><th>Fix</th></tr></thead><tbody>${d.controls.map(c =>
+    `<tr><td>${esc(c.control.replace("_", " "))}</td><td>${c.below_bar ? `<span class="tag Stop">${c.score}, below bar</span>` : c.score}</td><td>${esc(c.evidence)}</td><td>${c.below_bar ? esc(c.fix) + " (" + money(c.fix_cost_k) + ")" : ""}</td></tr>`).join("")}</tbody></table></div>`;
+  document.querySelectorAll("#rows tr").forEach(r => r.classList.toggle("on", r.dataset.id === picked));
+}
+
+function render() {
+  const t = data.totals;
+  $("#stats").innerHTML = [["Funded", t.funded], ["Year 1 spend", money(t.spend_k)], ["3 year NPV of funded", money(t.npv_k)], ["Paused", t.paused]]
+    .map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join("");
+  $("#rows").innerHTML = data.decisions.map(d => `<tr class="pick" data-id="${d.id}"><td><button type="button" class="tab">${esc(d.name)}</button>${d.announced ? "<br><small>announced</small>" : ""}</td>
+    <td>${tag(d.decision)}</td><td>${esc(d.reason)}</td><td>${d.readiness}</td><td>${money(d.npv_k)}</td><td>${money(d.first_year_ask_k)}</td></tr>`).join("");
+  const last = Math.max(1, ...data.roadmap.map(r => r.end));
+  const qs = Array.from({length: last}, (_, i) => i + 1);
+  $("#gantt").innerHTML = `<thead><tr><th>Initiative</th>${qs.map(q => `<th>Q${q}</th>`).join("")}</tr></thead><tbody>${data.roadmap.map(r =>
+    `<tr><td>${esc(r.name)}</td>${qs.map(q => `<td>${q >= r.start && q <= r.end ? '<div class="bar"></div>' : ""}</td>`).join("")}</tr>`).join("") || "<tr><td>Nothing is funded under these inputs.</td></tr>"}</tbody>`;
+  $("#live").innerHTML = data.delivery.map(r => `<tr><td>${esc(r.name)}<br><small>${r.quarters_live} quarters live</small></td><td>${tag(r.verdict)}</td><td>${r.benefit_pct}%</td><td>${r.adoption_pct}%</td><td>${r.spend_pct}%</td><td>${esc(r.next_step)}</td></tr>`).join("");
+  detail();
+}
+
+async function run() {
+  const q = new URLSearchParams({budget_k: $("#budget").value, confidence: $("#confidence").value, bar: $("#bar").value});
+  const [a, b] = await Promise.all([fetch("/api/portfolio?" + q), fetch("/api/memo?" + q)]);
+  if (!a.ok || !b.ok) { $("#stats").textContent = "Check the inputs: budget 0 to 20000, confidence 10 to 100."; return; }
+  data = await a.json();
+  $("#memo").textContent = await b.text();
+  render();
+}
+
+$("#inputs").addEventListener("submit", e => { e.preventDefault(); run(); });
+$("#rows").addEventListener("click", e => { const r = e.target.closest("tr"); if (r) { picked = r.dataset.id; detail(); } });
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
+}));
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#memo").textContent); $("#copied").textContent = "Copied"; }
+  catch { $("#copied").textContent = "Select the text and copy it"; }
+});
+run();
+</script>
+</body>
+</html>

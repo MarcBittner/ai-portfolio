@@ -1,0 +1,49 @@
+initiative_id,control,score,evidence,fix,fix_cost_k
+assistant,data_quality,2,"Started, with gaps still open",Profile the source fields and set tests with an owner,90
+assistant,lineage,1,No one can trace an answer back to the source record,Map lineage from source system to model output,120
+assistant,governance,2,"Started, with gaps still open",Stand up the review board and usage policy,60
+assistant,privacy,1,Personal data reaches the model with no GDPR or CCPA basis recorded,"Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+assistant,model_risk,1,"No test set, no human review step, no rollback","Build a test set, a human review step and a rollback",110
+assistant,owner_adoption,3,A named business owner has committed the team,Name an owner and write the adoption plan,40
+platform,data_quality,2,"Started, with gaps still open",Profile the source fields and set tests with an owner,90
+platform,lineage,3,Source to output is traced for every field used,Map lineage from source system to model output,120
+platform,governance,3,Approval path and usage policy are in place,Stand up the review board and usage policy,60
+platform,privacy,3,"Lawful basis, retention and deletion are recorded","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+platform,model_risk,4,"Test set, human review and rollback are agreed","Build a test set, a human review step and a rollback",110
+platform,owner_adoption,3,A named business owner has committed the team,Name an owner and write the adoption plan,40
+triage,data_quality,3,Critical fields are profiled and within tolerance,Profile the source fields and set tests with an owner,90
+triage,lineage,3,Source to output is traced for every field used,Map lineage from source system to model output,120
+triage,governance,2,"Started, with gaps still open",Stand up the review board and usage policy,60
+triage,privacy,3,"Lawful basis, retention and deletion are recorded","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+triage,model_risk,2,"Started, with gaps still open","Build a test set, a human review step and a rollback",110
+triage,owner_adoption,3,A named business owner has committed the team,Name an owner and write the adoption plan,40
+fraud,data_quality,2,"Started, with gaps still open",Profile the source fields and set tests with an owner,90
+fraud,lineage,2,"Started, with gaps still open",Map lineage from source system to model output,120
+fraud,governance,2,"Started, with gaps still open",Stand up the review board and usage policy,60
+fraud,privacy,3,"Lawful basis, retention and deletion are recorded","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+fraud,model_risk,1,"No test set, no human review step, no rollback","Build a test set, a human review step and a rollback",110
+fraud,owner_adoption,2,"Started, with gaps still open",Name an owner and write the adoption plan,40
+summaries,data_quality,3,Critical fields are profiled and within tolerance,Profile the source fields and set tests with an owner,90
+summaries,lineage,3,Source to output is traced for every field used,Map lineage from source system to model output,120
+summaries,governance,2,"Started, with gaps still open",Stand up the review board and usage policy,60
+summaries,privacy,2,"Started, with gaps still open","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+summaries,model_risk,3,"Test set, human review and rollback are agreed","Build a test set, a human review step and a rollback",110
+summaries,owner_adoption,4,A named business owner has committed the team,Name an owner and write the adoption plan,40
+documents,data_quality,3,Critical fields are profiled and within tolerance,Profile the source fields and set tests with an owner,90
+documents,lineage,3,Source to output is traced for every field used,Map lineage from source system to model output,120
+documents,governance,3,Approval path and usage policy are in place,Stand up the review board and usage policy,60
+documents,privacy,3,"Lawful basis, retention and deletion are recorded","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+documents,model_risk,2,"Started, with gaps still open","Build a test set, a human review step and a rollback",110
+documents,owner_adoption,3,A named business owner has committed the team,Name an owner and write the adoption plan,40
+churn,data_quality,2,"Started, with gaps still open",Profile the source fields and set tests with an owner,90
+churn,lineage,2,"Started, with gaps still open",Map lineage from source system to model output,120
+churn,governance,2,"Started, with gaps still open",Stand up the review board and usage policy,60
+churn,privacy,2,"Started, with gaps still open","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+churn,model_risk,2,"Started, with gaps still open","Build a test set, a human review step and a rollback",110
+churn,owner_adoption,3,A named business owner has committed the team,Name an owner and write the adoption plan,40
+marketing,data_quality,3,Critical fields are profiled and within tolerance,Profile the source fields and set tests with an owner,90
+marketing,lineage,3,Source to output is traced for every field used,Map lineage from source system to model output,120
+marketing,governance,2,"Started, with gaps still open",Stand up the review board and usage policy,60
+marketing,privacy,3,"Lawful basis, retention and deletion are recorded","Record lawful basis, masking, retention and deletion (GDPR, CCPA)",80
+marketing,model_risk,3,"Test set, human review and rollback are agreed","Build a test set, a human review step and a rollback",110
+marketing,owner_adoption,1,No business owner has agreed to change how the team works,Name an owner and write the adoption plan,40
