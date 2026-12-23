@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop day checkout</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f5f2;color:#17171a}
+main{max-width:920px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 8px}
+section{background:#fff;border:1px solid #dedbd4;border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;font-size:13px;gap:3px;max-width:100%}
+label.check{flex-direction:row;align-items:center;gap:6px;min-height:34px}
+input,select,button{font:inherit;max-width:100%;padding:6px 8px;border:1px solid #b9b5ac;border-radius:6px;background:#fff}
+input[type=number]{width:110px}
+button{background:#17171a;color:#fff;border-color:#17171a;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{flex:1 1 130px;border:1px solid #dedbd4;border-radius:6px;padding:8px}
+.card b{display:block;font-size:22px}
+.bad{border-color:#b3261e;background:#fdecea}
+.good{border-color:#1e7a46;background:#eaf6ee}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;min-width:420px}
+th,td{padding:5px 8px;border-bottom:1px solid #eceae5;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.bar{width:45%;text-align:left}
+.bar i{display:block;height:10px;background:#17171a;border-radius:3px}
+#verdict{padding:10px;border-radius:6px;border:1px solid #dedbd4;margin-bottom:10px}
+small{color:#5d5a54}
+ul{margin:8px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Drop day checkout</h1>
+<p>A new style goes live and everyone checks out at once. Order messages repeat and a service fails. See whether stock and orders stay right.</p>
+<small>Satin cargo pant, 120 units. Invented data. <span id="backend">Connecting.</span></small>
+
+<section>
+<h2>1. Open the drop</h2>
+<div class="row">
+<label>Shoppers<input id="shoppers" type="number" min="20" max="300" value="150"></label>
+<label>Messages sent twice (%)<input id="repeats" type="number" min="0" max="50" value="20"></label>
+<label>Warehouse service fails for size<select id="failing"><option value="">None</option></select></label>
+<label class="check"><input id="idem" type="checkbox" checked>Ignore repeat messages</label>
+<button id="run">Run the drop</button>
+</div>
+</section>
+
+<section>
+<h2>2. What happened</h2>
+<div id="verdict">Press Run the drop.</div>
+<div class="cards" id="cards"></div>
+<div class="scroll"><table><thead><tr><th>Size</th><th>Stock</th><th>Held</th><th>Left</th><th>Share held</th></tr></thead><tbody id="sizes"></tbody></table></div>
+<ul id="log"></ul>
+<p><button id="replay" disabled>Fix the warehouse and replay dead letters</button></p>
+</section>
+
+<section>
+<h2>3. Size the stock rows for a bigger drop</h2>
+<div class="row">
+<label>Peak orders per second on one size<input id="ops" type="number" min="1" value="2000"></label>
+<label>Commit time (ms)<input id="commit" type="number" min="1" value="10"></label>
+</div>
+<p id="rows"></p>
+<small>Planning estimate, not a measurement: orders that change the same row wait for each other, so split a hot size's stock across rows and keep each under 70% busy.</small>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+for (const s of ["XS","S","M","L","XL","1X","2X"]) $("failing").add(new Option(s, s));
+
+async function call(url, body) {
+  const r = await fetch(url, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : body === null ? {method: "POST"} : {});
+  const data = await r.json();
+  if (!r.ok) throw Object.assign(new Error(typeof data.detail === "string" ? data.detail : "Check the numbers entered."), {status: r.status});
+  return data;
+}
+
+function show(s) {
+  $("backend").textContent = "Running on " + s.backend + ".";
+  $("sizes").innerHTML = s.sizes.map(x => `<tr><td>${x.size}</td><td>${x.stock}</td><td>${x.held}</td><td>${x.left}</td><td class="bar"><i style="width:${Math.round(100 * x.held / x.stock)}%"></i></td></tr>`).join("");
+  $("replay").disabled = !s.dead_letters;
+  if (!s.ran) return;
+  const c = s.counts;
+  const cards = [["Messages delivered", c.delivered], ["Orders reserved", c.reserved], ["Told sold out", c.sold_out],
+    ["Repeats ignored", c.repeat], ["Units held twice", s.units_held_twice, s.units_held_twice], ["Waiting in dead letter", s.dead_letters, s.dead_letters]];
+  $("cards").innerHTML = cards.map(([k, v, bad]) => `<div class="card${bad ? " bad" : ""}">${k}<b>${v}</b></div>`).join("");
+  const v = $("verdict");
+  let bad = true, text;
+  if (s.units_held_twice) text = `${s.shoppers_held_twice} shoppers were given stock twice. ${s.units_held_twice} units are locked up that other shoppers could have bought.`;
+  else if (s.dead_letters) text = `${s.dead_letters} orders are parked in the dead-letter topic. Nothing is lost. Fix the fault, then replay them.`;
+  else { bad = false; text = `No shopper was given stock twice, and held plus left equals stock for every size.`; }
+  v.textContent = `${text} (${s.published} messages from ${s.shoppers} shoppers, ${s.seconds} s)`;
+  v.className = bad ? "bad" : "good";
+  $("log").innerHTML = s.log.map(l => `<li>${l}</li>`).join("");
+}
+
+async function act(label, work) {
+  $("run").disabled = $("replay").disabled = true;
+  $("verdict").textContent = label; $("verdict").className = "";
+  try { show(await work()); }
+  catch (e) { $("verdict").textContent = e.message; $("verdict").className = "bad"; }
+  $("run").disabled = false;
+}
+
+$("run").onclick = () => act("Publishing and reserving.", () => call("/api/run", {
+  shoppers: +$("shoppers").value, repeat_percent: +$("repeats").value, idempotent: $("idem").checked, failing_size: $("failing").value}));
+$("replay").onclick = () => act("Replaying.", () => call("/api/replay", null));
+
+async function rows() {
+  try {
+    const r = await call(`/api/rows?orders_per_second=${+$("ops").value}&commit_ms=${+$("commit").value}`);
+    $("rows").textContent = `One row takes at most ${r.per_row_limit} writes a second. Use ${r.counter_rows} stock rows for this size.`;
+  } catch (e) { $("rows").textContent = "Enter a commit time from 1 to 1000 ms and at least 1 order per second."; }
+}
+$("ops").oninput = $("commit").oninput = rows;
+
+async function start() {
+  try { show(await call("/api/state")); $("run").disabled = false; }
+  catch (e) {
+    $("run").disabled = true;
+    $("backend").textContent = "Spanner and Pub/Sub are starting. This can take a minute after a quiet spell.";
+    setTimeout(start, 3000);
+  }
+}
+start(); rows();
+</script>
+</body>
+</html>
