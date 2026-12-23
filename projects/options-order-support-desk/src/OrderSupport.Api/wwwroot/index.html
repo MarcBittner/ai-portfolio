@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options desk live support</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --text:#e6edf3; --dim:#9da7b3; --bad:#ff7b72; --ok:#56d364; --warn:#e3b341; --accent:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:21px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  p { margin:0 0 8px; color:var(--dim); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; margin-top:12px; min-width:0; }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+  @media (max-width:800px) { .two { grid-template-columns:minmax(0,1fr); } }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td.wrap { white-space:normal; min-width:220px; }
+  th { color:var(--dim); font-weight:500; }
+  button { background:#21262d; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 11px; cursor:pointer; font:inherit; }
+  button.primary { background:#1f6feb; border-color:#1f6feb; }
+  .alert { border-left:3px solid var(--bad); padding:8px 10px; margin-bottom:8px; background:#21161a; border-radius:4px; }
+  .alert b { display:block; }
+  .alert .row, form, .head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:6px; }
+  .clear { border-left-color:var(--ok); background:#12261a; }
+  .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); } .blocked { color:var(--warn); font-weight:600; }
+  select,input { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; font:inherit; max-width:100%; }
+  input { width:90px; }
+  tr.pick { cursor:pointer; } tr.sel { background:#1c2a3f; }
+  .stat { display:inline-block; margin-right:22px; } .stat b { display:block; font-size:18px; }
+  code { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Options desk live support</h1>
+  <p>Something is wrong with this morning's trading. Open an alert, follow the order through the pipeline, apply the C# fix and replay the session. All prices and orders are invented.</p>
+  <div class="two">
+    <section class="card">
+      <div class="head"><h2 style="margin:0;flex:1">Live alerts</h2><button id="reset">Reset session</button></div>
+      <div id="alerts" style="margin-top:8px"></div>
+    </section>
+    <section class="card">
+      <h2>Desk book against exchange clearing</h2>
+      <div class="scroll"><table id="positions"></table></div>
+      <div id="totals" style="margin-top:10px"></div>
+    </section>
+  </div>
+  <section class="card">
+    <h2 id="traceTitle">Order trace</h2>
+    <div class="scroll"><table id="trace"></table></div>
+  </section>
+  <section class="card">
+    <h2>Order blotter</h2>
+    <div class="scroll"><table id="orders"></table></div>
+  </section>
+  <section class="card">
+    <h2>Manual order ticket</h2>
+    <p>Human orders take the same path as the algorithms: market data, pricer, risk check, gateway.</p>
+    <form id="ticket">
+      <label>Series <select name="series"></select></label>
+      <label>Side <select name="side"><option>Buy</option><option>Sell</option></select></label>
+      <label>Quantity <input name="qty" type="number" value="500" min="1" max="10000" required></label>
+      <label>Price <input name="price" type="number" step="0.01" value="3.50" min="0.01" required></label>
+      <button class="primary">Send order</button>
+    </form>
+    <div class="scroll"><table id="ticketTrace" style="margin-top:8px"></table></div>
+  </section>
+</main>
+<script>
+const FIXES = {
+  duplicates: "Book each execution id once (ExecIdFillBook)",
+  stale: "Refuse to quote on a price older than 500 ms (FreshOnlyCache)",
+  working: "Count working orders against the limit (WorkingOrderRiskGate)"
+};
+const applied = new Set();
+let data, selected;
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const money = v => (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US");
+const query = () => "?fixes=" + [...applied].join(",");
+
+function traceRows(order) {
+  return "<tr><th>Time</th><th>Stage</th><th>Result</th><th>What happened</th></tr>" + order.trace.map(s =>
+    `<tr><td>${s.time}</td><td>${s.stage}</td><td class="${s.status}">${s.status === "bad" ? "FAULT" : s.status === "ok" ? "ok" : "STOPPED"}</td><td class="wrap">${esc(s.detail)}</td></tr>`).join("");
+}
+
+function render() {
+  $("alerts").innerHTML = data.alerts.map(a => `<div class="alert"><b>${esc(a.title)}</b>${esc(a.detail)}
+      <div class="row"><button data-open="${a.orderId}">Trace ${a.orderId}</button><button class="primary" data-fix="${a.fix}">Apply fix and replay</button></div></div>`).join("")
+    || `<div class="alert clear"><b>No open alerts</b>The desk book matches exchange clearing and no limit is broken.</div>`;
+  $("alerts").innerHTML += [...applied].map(f => `<p class="ok">Applied: ${FIXES[f]}</p>`).join("");
+  $("positions").innerHTML = "<tr><th>Series</th><th>Desk</th><th>Clearing</th><th>Limit</th><th>Theo</th></tr>" + data.positions.map(p =>
+    `<tr><td>${p.series}</td><td class="${p.desk !== p.clearing ? "bad" : ""}">${p.desk}</td><td class="${Math.abs(p.clearing) > p.limit ? "bad" : ""}">${p.clearing}</td><td>${p.limit}</td><td>${p.theo.toFixed(2)}</td></tr>`).join("");
+  const t = data.totals;
+  $("totals").innerHTML = [["Desk P&L", money(t.deskPnl), t.deskPnl !== t.clearingPnl ? "bad" : ""], ["Clearing P&L", money(t.clearingPnl), ""],
+    ["Delta (shares)", t.deltaShares.toLocaleString("en-US"), ""], ["Vega ($ per vol point)", t.vega.toLocaleString("en-US"), ""]]
+    .map(([k, v, c]) => `<span class="stat">${k}<b class="${c}">${v}</b></span>`).join("");
+  $("orders").innerHTML = "<tr><th>Order</th><th>Time</th><th>From</th><th>Side</th><th>Qty</th><th>Series</th><th>Price</th><th>State</th></tr>" + data.orders.map(o =>
+    `<tr class="pick ${o.id === selected ? "sel" : ""}" data-open="${o.id}"><td>${o.id}</td><td>${o.time}</td><td>${o.source}</td><td>${o.side}</td><td>${o.qty}</td><td>${o.series}</td><td>${o.price ? o.price.toFixed(2) : "no quote"}</td><td>${o.sent ? "filled " + o.filled : '<span class="blocked">stopped</span>'}</td></tr>`).join("");
+  const order = data.orders.find(o => o.id === selected);
+  $("traceTitle").textContent = order ? `Order trace: ${order.id} (${order.source})` : "Order trace";
+  $("trace").innerHTML = order ? traceRows(order) : "<tr><td>Pick an alert or an order to see each stage.</td></tr>";
+}
+
+async function load() {
+  data = await (await fetch("api/session" + query())).json();
+  const select = document.querySelector("[name=series]");
+  if (!select.options.length) select.innerHTML = data.positions.map(p => `<option>${p.series}</option>`).join("");
+  $("ticketTrace").innerHTML = "";
+  render();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-open],[data-fix]");
+  if (!el) return;
+  if (el.dataset.fix) { applied.add(el.dataset.fix); load(); return; }
+  selected = el.dataset.open;
+  render();
+  $("trace").closest("section").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+$("reset").onclick = () => { applied.clear(); selected = undefined; load(); };
+$("ticket").onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const response = await fetch("api/orders" + query(), { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ series: f.get("series"), side: f.get("side"), qty: Number(f.get("qty")), price: Number(f.get("price")) }) });
+  const body = await response.json().catch(() => ({}));
+  $("ticketTrace").innerHTML = response.ok ? traceRows(body) : `<tr><td class="bad">${esc(body.detail || "The order could not be read.")}</td></tr>`;
+};
+load();
+</script>
+</body>
+</html>
