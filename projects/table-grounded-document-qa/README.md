@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://table-grounded-document-qa-demo.tanglement.dev
+Live: https://table-grounded-document-qa.demo.tanglement.ai
 
 ![a question answered three ways, with the cited cell marked on page 2](docs/screenshot.png)
 
