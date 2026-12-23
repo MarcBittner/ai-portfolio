@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internal AI request desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Internal AI request desk</h1>
+  <p>Research, clinical, manufacturing and commercial teams all want an AI tool. Pick the one worth building, try its agent, test it, and only then release it. All data is invented.</p>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section>
+    <h2>1. Requests, best first</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Request</th><th>Team</th><th>Score</th><th>Stage</th></tr></thead>
+      <tbody id="queue"></tbody>
+    </table></div>
+    <details>
+      <summary>Add a request</summary>
+      <form id="add">
+        <label>Team <input name="team" required minlength="2" maxlength="40"></label>
+        <label>Problem <input name="title" required minlength="5" maxlength="90"></label>
+        <label>Hours saved a week <input name="hours" type="number" min="1" max="200" value="8" required></label>
+        <label>Data ready <select name="data_ready"><option>yes</option><option selected>partly</option><option>no</option></select></label>
+        <label class="check"><input type="checkbox" name="gxp"> Regulated (GxP) work</label>
+        <label class="check"><input type="checkbox" name="personal"> Personal data</label>
+        <button>Score it</button>
+      </form>
+    </details>
+  </section>
+  <div id="detail"></div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
