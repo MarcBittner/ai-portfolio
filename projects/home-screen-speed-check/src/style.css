@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #12101a; color: #efedf5; }
+#app { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 14px; margin: 12px 0 4px; }
+h3 { font-size: 14px; margin: 0 0 6px; }
+header p, .hint, .timing { color: #aaa4bd; margin: 4px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+fieldset { flex: 1 1 280px; min-width: 0; border: 1px solid #38334a; border-radius: 8px; }
+label { display: block; padding: 2px 0; }
+.report { border: 1px solid #38334a; border-radius: 8px; padding: 12px; }
+.verdict { display: inline-block; font-size: 20px; font-weight: 700; padding: 4px 14px; border-radius: 6px; background: #2a2638; }
+.verdict.ok { background: #14532d; }
+.verdict.bad { background: #7f1d1d; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #2a2638; }
+td.ok { color: #6ee7a0; }
+td.bad, p.bad { color: #fca5a5; }
+.note { background: #1d1a29; border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; }
+.again { background: #6d28d9; color: #fff; border: 0; border-radius: 6px; padding: 7px 14px; cursor: pointer; }
+.playing { margin: 4px 0; }
+.screen { height: 440px; overflow-y: auto; border: 8px solid #000; border-radius: 12px; background: #0b0a11; padding: 10px; }
+.row { margin-bottom: 14px; }
+.strip { overflow-x: auto; overflow-y: hidden; }
+.track { position: relative; height: 132px; }
+.slot { position: absolute; top: 0; }
+.card { position: relative; display: block; width: 150px; padding: 0; border: 3px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.card:focus { border-color: #fbbf24; outline: none; }
+.card img, .blank { display: block; width: 144px; height: 96px; background: #2a2638; border-radius: 3px; }
+.name { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; }
+.progress { display: block; height: 3px; background: #38334a; }
+.progress i { display: block; height: 100%; background: #a855f7; }
