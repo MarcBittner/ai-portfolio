@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #16202a; background: #f4f6f8; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 24px; }
+h2 { font-size: 17px; margin: 20px 0 6px; }
+h2 span { font-weight: 400; color: #5b6774; }
+h3 { font-size: 12px; text-transform: uppercase; color: #5b6774; margin: 8px 0 4px; }
+header p { margin: 2px 0 12px; color: #5b6774; }
+.banner { border-radius: 10px; padding: 14px 16px; border-left: 6px solid; background: #fff; }
+.banner.bad { border-color: #c0392b; }
+.banner.ready { border-color: #b7791f; }
+.banner.done { border-color: #2f855a; }
+.banner strong { font-size: 19px; }
+dl { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 10px 0 0; }
+dt { font-size: 12px; color: #5b6774; }
+dd { margin: 0; font-size: 20px; font-variant-numeric: tabular-nums; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+button { font: inherit; padding: 7px 14px; border-radius: 7px; border: 1px solid #1f4e79; background: #1f4e79; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+nav button { background: #fff; color: #1f4e79; }
+nav button.on { background: #1f4e79; color: #fff; }
+nav button.quiet { margin-left: auto; border-color: #c3ccd5; color: #5b6774; }
+.error { background: #fdecea; border: 1px solid #c0392b; border-radius: 7px; padding: 8px 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+article { background: #fff; border-radius: 10px; padding: 0 14px 14px; border: 1px solid #dde3e9; min-width: 0; display: flex; flex-direction: column; }
+article h2 { margin-top: 12px; }
+article p { margin: 0; flex: 1; }
+article button { align-self: flex-start; margin-top: 10px; }
+article.posted { background: #eef7f1; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; background: #fff; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #e6eaee; }
+td + td, th + th { white-space: nowrap; }
+th { font-size: 12px; color: #5b6774; }
+.checks, .audit { list-style: none; padding: 0; }
+.checks .ok { color: #276749; }
+.checks .no { color: #a5281b; }
+.download { display: inline-block; margin-left: 14px; }
