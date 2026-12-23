@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://relaunch-search-gate-demo.tanglement.dev
+
 ![launch check with eleven faults and the visits at risk](docs/screenshot.png)
 
 A company is about to replace its website. Pages have moved, some settings were copied over from the test copy, and the AI answer engines are still shut out. This demo crawls the new WordPress site before launch, shows which old addresses would lose visitors and why, fixes each fault, and refuses to approve the launch until none is left. The company, pages, visit numbers and server log are invented.
