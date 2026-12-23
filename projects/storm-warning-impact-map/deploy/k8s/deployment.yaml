@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storm-warning-impact-map
+spec:
+  # The map keeps its database inside the pod, so it runs as one replica.
+  replicas: 1
+  selector:
+    matchLabels: { app: storm-warning-impact-map }
+  template:
+    metadata:
+      labels: { app: storm-warning-impact-map }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1001 }
+      containers:
+        - name: web
+          image: storm-warning-impact-map:latest
+          ports: [{ containerPort: 8080 }]
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
