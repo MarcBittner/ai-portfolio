@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claim payment error finder</title>
+<style>
+:root{--ink:#17212b;--mute:#5b6875;--line:#dde3ea;--bg:#f5f7f9;--accent:#0b6e63;--warn:#a23b2a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+button,select,input,textarea{font:inherit;max-width:100%}
+label{max-width:100%;min-width:0}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.on,button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=number]{width:96px;border:1px solid var(--line);border-radius:6px;padding:6px}
+select{border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff}
+textarea{width:100%;min-height:190px;border:1px solid var(--line);border-radius:6px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px}
+.card b{display:block;font-size:24px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;color:var(--mute);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.pick{cursor:pointer}tr.pick:hover,tr.sel{background:#eaf4f2}
+.tag{display:inline-block;border-radius:4px;padding:1px 6px;font-size:12px;background:#eef1f5;margin:1px}
+.tag.stop{background:#fbe6e2;color:var(--warn)}
+pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;font:13px/1.45 ui-monospace,monospace}
+#error{color:var(--warn)}
+</style>
+</head>
+<body>
+<main>
+<h1>Claim payment error finder</h1>
+<p>Which claims should be checked <em>before</em> they are paid? Payment edits written in SQL and a model trained on past audits rank December's claims by the money at risk. All members, providers and claims are invented.</p>
+<nav>
+  <button data-tab="queue" class="on">Pre-pay queue</button>
+  <button data-tab="check">Model check</button>
+  <button data-tab="leak">Recovery leakage</button>
+  <button data-tab="sql">SQL</button>
+</nav>
+<div class="bar" id="controls">
+  <label>Claims the team can review a month <input type="number" id="capacity" value="200" min="10" max="1500" step="10"></label>
+  <label>Cost of one review $ <input type="number" id="cost" value="12" min="0" max="500"></label>
+  <button class="main" id="apply">Update</button>
+</div>
+<p id="error" role="alert"></p>
+
+<section id="queue">
+  <div class="cards" id="cards"></div>
+  <p class="mute" id="curve"></p>
+  <h2>Highest money at risk</h2>
+  <p class="mute">Ordered by risk times amount. Select a claim to see why.</p>
+  <p><label><input type="checkbox" id="unflagged"> Only claims no payment edit caught</label></p>
+  <div class="scroll"><table id="rows"></table></div>
+  <div id="detail"></div>
+  <p><button id="reset">Reset decisions</button></p>
+</section>
+
+<section id="check" hidden></section>
+<section id="leak" hidden></section>
+
+<section id="sql" hidden>
+  <p class="bar"><label>Saved query <select id="saved"></select></label> <button class="main" id="run">Run query</button></p>
+  <textarea id="query" spellcheck="false" aria-label="SQL query"></textarea>
+  <p class="mute">Read only. Tables: claims, codes, audit (January to November). First 100 rows are shown.</p>
+  <div class="scroll"><table id="result"></table></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = v => (v < 0 ? "-$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const num = v => v.toLocaleString("en-US");
+const capacity = () => Math.min(1500, Math.max(10, parseInt($("#capacity").value, 10) || 200));
+const cost = () => Math.min(500, Math.max(0, parseFloat($("#cost").value) || 0));
+let tab = "queue", selected = "";
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({detail: "The server did not answer. Try again."}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "That value is not accepted.");
+  return d;
+}
+const guard = f => async (...a) => { $("#error").textContent = ""; try { await f(...a); } catch (e) { $("#error").textContent = e.message; } };
+const table = (head, rows) => `<tr>${head.map(h => `<th class="${h.n ? "n" : ""}">${esc(h.t ?? h)}</th>`).join("")}</tr>` +
+  rows.map(r => `<tr>${r.map((c, i) => `<td class="${head[i].n ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("");
+const N = t => ({t, n: true});
+const compareTable = list => `<div class="scroll"><table>${table(["How claims are chosen", N("Reviewed"), N("Real errors"), N("Hit rate"), N("Overpayment stopped")],
+  list.map(c => [c.method, num(c.reviewed), num(c.errors), c.hit_rate + "%", money(c.dollars)]))}</table></div>`;
+
+async function loadQueue() {
+  const d = await api(`/api/queue?capacity=${capacity()}&cost=${cost()}&unflagged=${$("#unflagged").checked}`);
+  const [model, edits] = d.compare;
+  $("#cards").innerHTML = [
+    [d.batch + " claims awaiting payment", num(d.claims), money(d.batch_paid) + " to be paid"],
+    ["Overpayment stopped, edits and model", money(model.dollars), `${model.errors} real errors in ${num(model.reviewed)} reviews`],
+    ["Overpayment stopped, edits only", money(edits.dollars), `${edits.errors} real errors in ${num(edits.reviewed)} reviews`],
+    ["You have held so far", num(d.stopped.claims), money(d.stopped.dollars) + " not paid yet"],
+  ].map(([a, b, c]) => `<div class="card">${esc(a)}<b>${esc(b)}</b><span class="mute">${esc(c)}</span></div>`).join("");
+  $("#curve").textContent = "Overpayment stopped minus review cost, by team capacity: " +
+    d.curve.map(p => `${p.capacity} claims ${money(p.net)}`).join(" · ") + `. Highest at ${d.best_capacity}.`;
+  $("#rows").innerHTML = `<tr><th>Claim</th><th>Service</th><th>Provider</th><th class="n">Paid amount</th><th class="n">Risk</th><th>Payment edits hit</th><th>Decision</th></tr>` +
+    d.rows.map(r => `<tr class="pick${r.claim_id === selected ? " sel" : ""}" tabindex="0" data-id="${esc(r.claim_id)}"><td>${esc(r.claim_id)}</td><td>${esc(r.description)}</td>
+    <td>${esc(r.provider_id)}</td><td class="n">${money(r.paid)}</td><td class="n">${r.risk}%</td>
+    <td>${r.edits.map(e => `<span class="tag">${esc(e)}</span>`).join("") || '<span class="mute">none, model only</span>'}</td>
+    <td>${r.decision ? `<span class="tag ${r.decision === "stop" ? "stop" : ""}">${r.decision === "stop" ? "Held" : "Pay"}</span>` : ""}</td></tr>`).join("");
+}
+
+async function openClaim(id) {
+  selected = id;
+  const c = await api("/api/claims/" + id);
+  document.querySelectorAll("tr.pick").forEach(t => t.classList.toggle("sel", t.dataset.id === id));
+  $("#detail").innerHTML = `<h2>${esc(c.claim_id)}: ${esc(c.description)}</h2>
+  <p>Provider ${esc(c.provider_id)}, member ${esc(c.member_id)}, ${esc(c.service_date)}. ${c.units} unit(s) at a contract rate of $${c.contract_rate}, $${c.paid.toFixed(2)} to be paid${c.modifier ? ", modifier " + esc(c.modifier) : ""}. Risk ${c.risk}%.</p>
+  <h2>Why it is here</h2>
+  <div class="scroll"><table>${table(["What the model weighed", N("Points of risk it adds")], c.reasons.length ? c.reasons.map(r => [r.factor, r.points]) : [["No single input stands out", ""]])}</table></div>
+  ${c.related.length ? `<h2>Other claims that day, same member and provider</h2><div class="scroll"><table>${table(["Claim", "Service", N("Units"), N("Paid amount"), "Modifier"], c.related.map(r => [r.claim_id, r.description, r.units, money(r.paid), r.modifier]))}</table></div>` : ""}
+  <p class="bar"><button class="main" id="hold">Hold payment</button><button id="pay">Pay it</button><button id="notice">Draft provider notice</button></p>
+  <div id="draft"></div>`;
+  const decide = action => guard(async () => { await api(`/api/claims/${id}/decision`, {action}); await loadQueue(); });
+  $("#hold").onclick = decide("stop");
+  $("#pay").onclick = decide("pay");
+  $("#notice").onclick = guard(async () => {
+    $("#draft").textContent = "Writing…";
+    const n = await api(`/api/claims/${id}/notice`, {});
+    $("#draft").innerHTML = `<pre>${esc(n.text)}</pre><p class="mute">${esc(n.source)}. ${esc(n.checked)}. Nothing is sent.</p>`;
+  });
+}
+
+async function loadCheck() {
+  const d = await api(`/api/check?capacity=${capacity()}`);
+  $("#check").innerHTML = `<h2>Tested on months the model never saw</h2>
+  <p>It learned from ${esc(d.train)} and is scored here on ${esc(d.test)}, with ${num(capacity())} reviews each month.</p>${compareTable(d.compare)}
+  <h2>By kind of error</h2><div class="scroll"><table>${table(["Error", N("In those months"), N("Caught"), N("Dollars overpaid"), N("Dollars caught")],
+  d.by_type.map(r => [r.type, num(r.errors), num(r.caught), money(r.dollars), money(r.caught_dollars)]))}</table></div>
+  <p class="mute">Small errors are often left unreviewed on purpose: the queue ranks by money, so a cheap test ranks below an expensive scan.</p>`;
+}
+
+async function loadLeak() {
+  const d = await api(`/api/leakage?capacity=${capacity()}`), t = d.total;
+  $("#leak").innerHTML = `<h2>Money lost after payment, ${esc(d.months)}</h2>
+  <div class="cards">${[["Overpaid", money(t.overpaid), "before anyone checked"], ["Leakage", money(t.leak), "firm fees plus never recovered"],
+  ["Avoidable by checking before payment", money(t.avoidable), `at ${num(capacity())} reviews a month`]]
+  .map(([a, b, c]) => `<div class="card">${a}<b>${b}</b><span class="mute">${c}</span></div>`).join("")}</div>
+  <div class="scroll"><table>${table(["Error", N("Overpaid"), N("Recovered by outside firms"), N("Fees paid to them"), N("Never recovered"), N("Leakage"), N("Avoidable")],
+  d.rows.map(r => [r.type, money(r.overpaid), money(r.recovered), money(r.fees), money(r.never), money(r.leak), money(r.avoidable)]))}</table></div>
+  <p class="mute">Recovery firms keep 22% or 30% of what they claw back. The top row is the next payment edit worth building.</p>`;
+}
+
+const loaders = {queue: loadQueue, check: loadCheck, leak: loadLeak, sql: async () => {}};
+const refresh = guard(() => loaders[tab]());
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== tab);
+  $("#controls").hidden = tab === "sql";
+  refresh();
+});
+$("#apply").onclick = refresh;
+$("#unflagged").onchange = refresh;
+$("#rows").onclick = e => { const tr = e.target.closest("tr.pick"); if (tr) guard(openClaim)(tr.dataset.id); };
+$("#rows").onkeydown = e => { if (e.key === "Enter") $("#rows").onclick(e); };
+$("#reset").onclick = guard(async () => { await api("/api/reset", {}); selected = ""; $("#detail").innerHTML = ""; await loadQueue(); });
+const runQuery = guard(async () => {
+  $("#result").innerHTML = "";
+  const d = await api("/api/sql", {sql: $("#query").value});
+  $("#result").innerHTML = table(d.columns.map(c => ({t: c})), d.rows);
+});
+$("#run").onclick = runQuery;
+guard(async () => {
+  const saved = await api("/api/sql/saved");
+  $("#saved").innerHTML = saved.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+  $("#query").value = saved[0].sql;
+  $("#saved").onchange = () => { $("#query").value = saved[$("#saved").value].sql; runQuery(); };
+})();
+refresh();
+</script>
+</body>
+</html>
