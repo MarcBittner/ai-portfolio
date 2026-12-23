@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #16191d; }
+main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: flex-start; }
+h1 { margin: 0; font-size: 24px; } h2 { font-size: 17px; margin: 0 0 8px; } h3 { font-size: 15px; margin: 16px 0 6px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #1f4e8c; border-radius: 6px; background: #1f4e8c; color: #fff; cursor: pointer; }
+button.quiet, button.link { background: #fff; color: #1f4e8c; }
+button.link { border: 0; padding: 0; text-align: left; text-decoration: underline; }
+input, select { font: inherit; padding: 5px; max-width: 100%; }
+.panel, #verdict, .totals > div { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 14px; }
+.panel, #verdict { margin-top: 12px; }
+#verdict.hold { border-left: 8px solid #b3261e; }
+#verdict.limited { border-left: 8px solid #b26a00; }
+#verdict.ready { border-left: 8px solid #2e7d32; }
+#verdict strong { font-size: 22px; }
+#verdict ul, .gaps { margin: 8px 0 0; padding-left: 20px; }
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+.totals strong { display: block; font-size: 22px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e6e9ed; vertical-align: top; }
+tr.selected { background: #e8f0fb; }
+dl { display: grid; grid-template-columns: minmax(90px, 170px) 1fr; gap: 4px 12px; margin: 0; }
+dt { color: #5a626c; } dd { margin: 0; }
+form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 8px; }
+form label { display: flex; flex-direction: column; font-size: 13px; }
+.bad { color: #b3261e; } .good { color: #2e7d32; }
+[role=alert] { background: #fdecea; border-radius: 6px; padding: 8px 10px; }
+footer { margin-top: 20px; color: #5a626c; font-size: 13px; }
+@media (max-width: 500px) { dl { grid-template-columns: 1fr; } }

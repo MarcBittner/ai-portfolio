@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vehicle software issue closure and release readiness</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Vehicle software issue closure</h1>
+    <p>Can this software package be released? Which issues are still open, and is the closure evidence real?</p>
+  </div>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<section id="verdict" aria-live="polite"><p>Loading the programme…</p></section>
+<section id="metrics" class="totals"></section>
+<section class="panel">
+  <h2>Software and controls issues</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Issue</th><th>Severity</th><th>System</th><th>Owner</th><th>Stage</th><th>Gaps to closure</th></tr></thead>
+    <tbody id="issues"></tbody>
+  </table></div>
+</section>
+<section id="detail" class="panel" hidden></section>
+<footer>The vehicle programme and all data are invented. <a href="/docs">API reference</a></footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
