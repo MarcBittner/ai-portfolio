@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather API gateway desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Weather API gateway desk</h1>
+    <p>Customers call your forecast API through a gateway. See who gets through, stop a change that would break them, and catch a forecast the radar disagrees with. All data is invented.</p>
+  </div>
+  <button id="reset">Reset demo</button>
+</header>
+<main>
+  <section>
+    <h2>1. Call the API as a customer</h2>
+    <div class="row">
+      <label>Customer<select id="customer"></select></label>
+      <label>Version<select id="version"><option>v2</option><option>v1</option></select></label>
+      <label>Operation<select id="operation"><option value="forecast">Forecast</option><option value="observations">Observations</option><option value="sites">Sites</option></select></label>
+      <label>Site<select id="site"><option value="north-feeder">North Feeder Yard</option><option value="river-bend">River Bend Fields</option><option value="cedar-bluff">Cedar Bluff Substation</option></select></label>
+    </div>
+    <div class="row">
+      <button id="send" class="primary">Send request</button>
+      <button id="burst">Send 10 in a row</button>
+    </div>
+    <p id="status" class="status" aria-live="polite">No request sent yet.</p>
+    <pre id="response"></pre>
+  </section>
+  <section>
+    <h2>2. Release a gateway change</h2>
+    <p class="hint">Published revision <b id="revision">1</b>. Edit the development copy of <code>gateway.json</code>, then check it against production.</p>
+    <div class="row">
+      <button data-edit="drop-v1">Remove v1</button>
+      <button data-edit="lower">Lower Starter limit</button>
+      <button data-edit="grant">Give Starter observations</button>
+    </div>
+    <textarea id="config" spellcheck="false" aria-label="Development gateway configuration"></textarea>
+    <div class="row">
+      <button id="check" class="primary">Check change</button>
+      <button id="publish">Publish</button>
+    </div>
+    <div id="report" aria-live="polite"></div>
+  </section>
+  <section>
+    <h2>3. Watch production</h2>
+    <ul id="alerts"></ul>
+    <div class="scroll"><table><thead><tr><th>Customer</th><th>Requests</th><th>OK</th><th>Refused</th><th>Throttled</th><th>p95 ms</th></tr></thead><tbody id="usage"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Request id</th><th>Customer</th><th>Call</th><th>Status</th></tr></thead><tbody id="calls"></tbody></table></div>
+  </section>
+  <section>
+    <h2>4. Forecast against radar</h2>
+    <p class="hint">Mean rain error over the last 6 hours. Above 2 mm the v2 response says <code>under-review</code>, so a customer can tell before acting on it.</p>
+    <div class="scroll"><table><thead><tr><th>Site</th><th>Mean error mm</th><th>Data quality</th></tr></thead><tbody id="accuracy"></tbody></table></div>
+    <p><a href="openapi/v2.json">OpenAPI for v2</a> · <a href="openapi/v1.json">v1</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

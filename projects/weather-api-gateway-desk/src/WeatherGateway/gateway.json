@@ -1,0 +1,16 @@
+{
+  "requireKey": true,
+  "apis": [
+    { "version": "v1", "deprecated": true, "sunset": "2027-06-30", "operations": ["sites", "forecast", "observations"] },
+    { "version": "v2", "deprecated": false, "sunset": null, "operations": ["sites", "forecast", "observations"] }
+  ],
+  "products": [
+    { "name": "Starter", "requestsPerMinute": 5, "versions": ["v1", "v2"], "operations": ["sites", "forecast"] },
+    { "name": "Utility", "requestsPerMinute": 60, "versions": ["v1", "v2"], "operations": ["sites", "forecast", "observations"] }
+  ],
+  "subscriptions": [
+    { "customer": "Prairie Grid Cooperative", "key": "demo-grid-key", "product": "Utility", "active": true },
+    { "customer": "Ridgeline Farms", "key": "demo-farm-key", "product": "Starter", "active": true },
+    { "customer": "Harbor Events", "key": "demo-events-key", "product": "Starter", "active": false }
+  ]
+}
