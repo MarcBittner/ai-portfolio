@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure care platform change review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#0f3d57;color:#fff;padding:16px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;max-width:80ch;color:#cfe3ee}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:14px}
+section{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,textarea,button{font:inherit;max-width:100%}
+select,textarea{border:1px solid #b9c6d0;border-radius:6px;padding:7px}
+textarea{width:100%;height:260px;font:13px/1.4 ui-monospace,monospace}
+button{border:0;border-radius:6px;padding:8px 14px;background:#0b6e99;color:#fff;cursor:pointer}
+button.quiet{background:#e3ebf1;color:#17212b}
+#verdict{font-size:18px;font-weight:700;padding:12px 14px;border-radius:8px}
+.bad{background:#fdecec;color:#96201c}.good{background:#e6f5ec;color:#146236}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6ecf0;vertical-align:top}
+.tag{display:inline-block;border-radius:4px;padding:1px 7px;font-weight:700;font-size:12px}
+small{color:#5a6b78}
+pre{margin:0;overflow-x:auto;font:12.5px/1.45 ui-monospace,monospace}
+.add{background:#e6f5ec}.del{background:#fdecec}
+summary{cursor:pointer;font-weight:600}
+ol{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>Azure care platform change review</h1>
+<p>Care Advocates and nurses depend on this platform for members' care plans and medical records. Before a Terraform change ships, see whether it stays HIPAA and SOC 2 safe, whether care continues if a region is lost, and what it costs. All data is invented.</p>
+</header>
+<main>
+<section>
+<div class="row"><label for="change"><b>Proposed change</b></label><select id="change"></select><button id="review">Review change</button></div>
+<p id="asks"></p>
+<details id="editor"><summary>Edit the Terraform</summary>
+<div class="row" style="margin:8px 0"><label for="file">File</label><select id="file"></select><button class="quiet" id="revert">Undo my edits</button></div>
+<textarea id="code" spellcheck="false" aria-label="Terraform source"></textarea>
+</details>
+</section>
+<div id="verdict" role="status"></div>
+<section><h2>If East US 2 is lost</h2><div class="scroll"><table id="drill"></table></div><p><small>Minutes are planning assumptions for this example, not measurements.</small></p></section>
+<section><h2>Safeguards</h2><div class="scroll"><table id="checks"></table></div></section>
+<section><h2>Monthly cost</h2><div class="scroll"><table id="cost"></table></div><p><small>Rough planning figures, not a price quote.</small></p></section>
+<section><h2>Terraform diff</h2><pre id="diff"></pre></section>
+<section><h2>Failover runbook for this version</h2><ol id="runbook"></ol><p><button class="quiet" id="download">Download change record</button></p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let changes = [], original = {}, files = {}, record = "";
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const table = (id, head, rows) => {
+  const t = $(id); t.replaceChildren();
+  const tr = el("tr"); head.forEach(h => tr.append(el("th", h))); t.append(tr);
+  rows.forEach(cells => { const r = el("tr"); cells.forEach(c => { const td = el("td"); td.append(...[].concat(c)); r.append(td); }); t.append(r); });
+};
+const badge = (ok, yes, no) => el("span", ok ? yes : no, "tag " + (ok ? "good" : "bad"));
+const mins = v => v === null ? "not until the region returns" : v + " min";
+const lost = v => v === null ? "no copy elsewhere" : v + " min";
+const usd = v => "$" + v.toLocaleString("en-US");
+
+async function load() {
+  const c = changes.find(x => x.id === $("change").value);
+  $("asks").textContent = c.asks;
+  original = await (await fetch(`/api/changes/${c.id}/files`)).json();
+  files = {...original};
+  $("code").value = files[$("file").value];
+}
+async function review() {
+  const edited = Object.fromEntries(Object.entries(files).filter(([k, v]) => v !== original[k]));
+  const response = await fetch("/api/review", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({change: $("change").value, files: edited})});
+  const data = await response.json();
+  const v = $("verdict");
+  if (!response.ok) { v.textContent = typeof data.detail === "string" ? data.detail : "The review failed"; v.className = "bad"; return; }
+  v.textContent = data.verdict; v.className = data.blocked ? "bad" : "good";
+  table("checks", ["Result", "Safeguard"], data.checks.map(c => [badge(c.passed, "PASS", "FAIL"), [el("div", c.title), el("small", c.cites), ...c.problems.map(p => el("div", p))]]));
+  table("drill", ["Result", "What the care team needs", "Back in", "Data lost"], data.drill.map(j => [badge(j.met, "MET", "MISSED"),
+    [el("div", j.title), ...j.steps.map(s => { const d = el("div"); d.append(el("small", `${s.part}: ${s.how}`)); return d; })],
+    [el("div", mins(j.rto)), el("small", `target ${j.rto_target} min`)], [el("div", lost(j.rpo)), el("small", `target ${j.rpo_target} min`)]]));
+  table("cost", ["Item", "Today", "Proposed"], [...data.cost.map(r => [r.item, usd(r.today), usd(r.proposed)]), [el("b", "Total"), el("b", usd(data.cost_today)), el("b", usd(data.cost_proposed))]]);
+  $("diff").replaceChildren(...(data.diff || "No change from the main branch.").split("\n").map(line => el("div", line || " ", /^\+(?!\+)/.test(line) ? "add" : /^-(?!-)/.test(line) ? "del" : "")));
+  $("runbook").replaceChildren(...data.runbook.map(s => el("li", s)));
+  record = data.record;
+}
+$("change").onchange = async () => { await load(); await review(); };
+$("file").onchange = () => $("code").value = files[$("file").value];
+$("code").oninput = () => files[$("file").value] = $("code").value;
+$("revert").onclick = async () => { await load(); await review(); };
+$("review").onclick = review;
+$("download").onclick = () => { const a = el("a"); a.href = URL.createObjectURL(new Blob([record], {type: "text/markdown"})); a.download = "change-record.md"; a.click(); };
+(async () => {
+  changes = await (await fetch("/api/changes")).json();
+  changes.forEach(c => $("change").append(new Option(c.title, c.id)));
+  $("change").value = "one-region";
+  Object.keys(await (await fetch("/api/changes/main/files")).json()).forEach(f => $("file").append(new Option(f, f)));
+  $("file").value = "main.tf";
+  await load(); await review();
+})();
+</script>
+</body>
+</html>
