@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone radar field test desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f7;color:#17212b}
+header{background:#17212b;color:#fff;padding:14px 20px}
+header h1{font-size:20px;margin:0 0 4px}
+header p{margin:0;color:#c5d0da}
+main{max-width:1200px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:14px;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:#51606d;gap:3px}
+input,select,textarea,button{font:inherit;max-width:100%;padding:6px 8px;border:1px solid #b9c4ce;border-radius:5px}
+input{width:130px}
+textarea{width:100%;height:150px;font:12px/1.4 ui-monospace,monospace}
+button{background:#1d5fd1;color:#fff;border-color:#1d5fd1;cursor:pointer}
+.scroll{overflow-x:auto;margin-top:8px}
+td:first-child{white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6ebef;vertical-align:top}
+.ok{color:#12713a}.bad{color:#b3261e}.unk{color:#8a5a00}
+.verdict{font-weight:600;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px}
+.card{border:1px solid #d9e0e6;border-radius:6px;padding:10px;min-width:0}
+svg{width:100%;height:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:10px;border-radius:6px;font-size:12px}
+#error{color:#b3261e;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Counter-drone radar: will it see the drone early enough?</h1>
+<p>Turn what operators say into requirements, compare radars, then check them against flight test data. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>1. What the operator needs</h2>
+<form id="needs" class="row">
+<label>Drone speed (m/s)<input name="threat_speed" type="number" value="40" min="1" max="150" step="any"></label>
+<label>Warning time (s)<input name="warning_s" type="number" value="60" min="5" max="600" step="any"></label>
+<label>Keep-out distance (m)<input name="keep_out_m" type="number" value="400" min="0" max="5000" step="any"></label>
+<label>Drone radar cross section (m2)<input name="rcs_m2" type="number" value="0.01" min="0.0001" max="10" step="any"></label>
+<label>Slowest speed to see (m/s)<input name="min_velocity" type="number" value="3" min="0.1" max="30" step="any"></label>
+<label>Track revisit (s)<input name="revisit_s" type="number" value="2" min="0.1" max="30" step="any"></label>
+<label>Vehicle power (W)<input name="draw_w" type="number" value="600" min="10" max="10000" step="any"></label>
+<button>Update requirements</button>
+</form>
+<div class="scroll"><table id="reqs"></table></div>
+</section>
+<section>
+<h2>2. Trade study: three candidate radars</h2>
+<p id="trade-verdict" class="verdict"></p>
+<div class="scroll"><table id="trade"></table></div>
+</section>
+<section>
+<h2>3. Flight test of Radar A: does it do what the paper says?</h2>
+<div class="row">
+<button id="run" type="button">Analyse flights</button>
+<button id="sample" type="button">Restore sample log</button>
+</div>
+<h3>Flight log (looks and hits per range)</h3>
+<textarea id="log" spellcheck="false" aria-label="Flight log"></textarea>
+<p id="error" role="alert"></p>
+<div id="result">
+<div class="scroll"><table id="verdicts"></table></div>
+<div id="charts" class="cards"></div>
+<h3>Findings for engineering</h3>
+<div class="scroll"><table id="findings"></table></div>
+<h3>Update for the customer</h3>
+<pre id="update"></pre>
+<details><summary>Model export (SysML v2 style text)</summary><pre id="sysml"></pre></details>
+</div>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const needs = () => Object.fromEntries([...new FormData($("needs"))].map(([k, v]) => [k, Number(v)]));
+const table = (id, head, rows) => {
+  $(id).innerHTML = "<tr>" + head.map((h) => `<th>${h}</th>`).join("") + "</tr>" +
+    rows.map((r) => "<tr>" + r.map((c) => `<td>${c}</td>`).join("") + "</tr>").join("");
+};
+async function call(path, body) {
+  const res = await fetch(path, body && {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Check the values in section 1.");
+  return data;
+}
+function chart(c, need) {
+  const W = 360, H = 210, L = 34, B = 30, max = Math.max(need, ...c.points.map((p) => p.range_m)) * 1.08;
+  const x = (r) => L + (W - L - 8) * r / max, y = (p) => 8 + (H - B - 8) * (1 - p);
+  const line = c.points.map((p) => `${x(p.range_m)},${y(p.predicted)}`).join(" ");
+  const dots = c.points.map((p) => `<line x1="${x(p.range_m)}" x2="${x(p.range_m)}" y1="${y(p.low)}" y2="${y(p.high)}" stroke="#17212b"/><circle cx="${x(p.range_m)}" cy="${y(p.observed)}" r="3.5" fill="#17212b"/>`).join("");
+  const ticks = c.points.map((p) => `<text x="${x(p.range_m)}" y="${H - 16}" font-size="9" text-anchor="middle">${p.range_m / 1000}</text>`).join("");
+  const fit = c.blind ? `In the clutter notch: ${c.radial_speed} m/s toward the radar.` :
+    `Planned loss ${c.planned_loss_db} dB, flights fit ${c.measured_loss_db.toFixed(1)} dB. Range at 80%: about ${c.measured_reach_m} m.`;
+  return `<div class="card"><b>${esc(c.label)}</b><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Detection probability by range, ${esc(c.label)}">
+<line x1="${L}" x2="${W - 8}" y1="${y(0)}" y2="${y(0)}" stroke="#999"/><line x1="${L}" x2="${W - 8}" y1="${y(0.8)}" y2="${y(0.8)}" stroke="#999" stroke-dasharray="3 3"/>
+<text x="4" y="${y(0.8) + 3}" font-size="9">80%</text><text x="4" y="${y(0) + 3}" font-size="9">0%</text>
+<line x1="${x(need)}" x2="${x(need)}" y1="8" y2="${y(0)}" stroke="#b3261e"/><text x="${x(need) - 3}" y="${y(0.3)}" font-size="9" fill="#b3261e" text-anchor="end">required</text>
+<polyline points="${line}" fill="none" stroke="#1d5fd1" stroke-width="2"/>${dots}${ticks}
+<text x="${W / 2}" y="${H - 3}" font-size="9" text-anchor="middle">range (km). blue = predicted, dots = flown</text></svg>${fit}</div>`;
+}
+async function plan() {
+  const d = await call("api/plan", needs());
+  table("reqs", ["ID", "Operator said", "Requirement", "Basis"],
+    d.requirements.map((r) => [r.id, "&ldquo;" + esc(r.said) + "&rdquo;", esc(r.text), esc(r.why)]));
+  $("trade-verdict").textContent = d.verdict;
+  table("trade", ["Candidate", "Type", "REQ-1 range", "REQ-2 slow", "REQ-3 fast", "REQ-4 revisit", "REQ-5 power"],
+    d.candidates.map((c) => [esc(c.name), `${c.kind}, ${c.freq_ghz} GHz`,
+      ...c.checks.map((k) => `<span class="${k.ok ? "ok" : "bad"}">${k.ok ? "Pass" : "Fail"}</span><br>${esc(k.detail)}`)]));
+}
+async function test() {
+  const d = await call("api/test", {needs: needs(), log: $("log").value});
+  const cls = {Verified: "ok", Failed: "bad"};
+  table("verdicts", ["Flight condition", "REQ-1 result", "Evidence"],
+    d.verdicts.map((v) => [esc(v.label), `<b class="${cls[v.result] || "unk"}">${v.result}</b>`, esc(v.evidence)]));
+  $("charts").innerHTML = d.conditions.map((c) => chart(c, d.required_range_m)).join("");
+  table("findings", ["Owner", "Finding", "Detail"], d.findings.map((f) => [f.owner, esc(f.title), esc(f.detail)]));
+  $("update").textContent = d.update;
+  $("sysml").textContent = d.sysml;
+}
+async function refresh() {
+  $("error").textContent = "";
+  try { await plan(); await test(); $("result").hidden = false; }
+  catch (e) { $("error").textContent = e.message; $("result").hidden = true; }
+}
+async function restore() { $("log").value = (await call("api/sample-log")).log; await refresh(); }
+$("needs").addEventListener("submit", (e) => { e.preventDefault(); refresh(); });
+$("run").addEventListener("click", refresh);
+$("sample").addEventListener("click", restore);
+restore();
+</script>
+</body>
+</html>
