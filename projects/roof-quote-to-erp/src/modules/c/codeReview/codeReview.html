@@ -1,0 +1,21 @@
+<template lwc:render-mode="light">
+  <section class="card">
+    <h2>Partner code review</h2>
+    <p>First pass on Apex from an implementation partner, checked against the team's standards. A person still reviews the design.</p>
+    <button onclick={loadDelivered}>Load partner's handler</button>
+    <button onclick={loadReworked}>Load reworked handler</button>
+    <label>Apex class or trigger<textarea rows="16" spellcheck="false" wrap="off" oninput={edit}></textarea></label>
+    <button class="primary" onclick={run}>Review code</button>
+    <template lwc:if={error}><p class="bad" role="alert">{error}</p></template>
+  </section>
+  <template lwc:if={result}>
+    <section class="card">
+      <h2 class={verdictTone}>{result.verdict}</h2>
+      <p>{summary}</p>
+      <template for:each={result.limits} for:item="l"><p key={l} class="note warn">{l}</p></template>
+      <ul class="findings"><template for:each={result.findings} for:item="f">
+        <li key={f.id}><strong>{f.severity}: {f.title}</strong> (line {f.line})<pre>{f.code}</pre><p>{f.fix}</p></li>
+      </template></ul>
+    </section>
+  </template>
+</template>

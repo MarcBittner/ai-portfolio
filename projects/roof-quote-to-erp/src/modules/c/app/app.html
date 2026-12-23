@@ -1,0 +1,16 @@
+<template lwc:render-mode="light">
+  <header>
+    <h1>Roofing quote to ERP desk</h1>
+    <p>Price a roof system, hand the order to JD Edwards or SAP without shipping it twice, and check a partner's Apex before it reaches a release. All data is invented.</p>
+    <nav>
+      <button class={quoteClass} onclick={showQuote}>1. Quote</button>
+      <button class={erpClass} onclick={showErp}>2. Send to ERP</button>
+      <button class={reviewClass} onclick={showReview}>3. Review partner code</button>
+    </nav>
+  </header>
+  <main>
+    <div class={quoteHidden}><c-quote-builder onsendquote={takeQuote}></c-quote-builder></div>
+    <div class={erpHidden}><c-erp-handoff quote={quote}></c-erp-handoff></div>
+    <div class={reviewHidden}><c-code-review></c-code-review></div>
+  </main>
+</template>

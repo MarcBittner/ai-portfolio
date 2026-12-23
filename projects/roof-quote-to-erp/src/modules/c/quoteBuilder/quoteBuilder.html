@@ -1,0 +1,56 @@
+<template lwc:render-mode="light">
+  <section class="card form">
+    <label>Account<select name="account" onchange={change}>
+      <template for:each={accounts} for:item="o"><option key={o.value} value={o.value}>{o.label}</option></template>
+    </select></label>
+    <label>Roof area (sq ft)<input name="area" type="number" value={input.area} oninput={change}></label>
+    <label>Membrane<select name="membrane" onchange={change}>
+      <template for:each={membranes} for:item="o"><option key={o.value} value={o.value}>{o.label}</option></template>
+    </select></label>
+    <label>Attachment<select name="attachment" onchange={change}>
+      <template for:each={attachments} for:item="o"><option key={o.value} value={o.value}>{o.label}</option></template>
+    </select></label>
+    <label>Insulation<select name="insulation" onchange={change}>
+      <template for:each={insulations} for:item="o"><option key={o.value} value={o.value}>{o.label}</option></template>
+    </select></label>
+    <label>Warranty<select name="warranty" onchange={change}>
+      <template for:each={warranties} for:item="o"><option key={o.value} value={o.value}>{o.label}</option></template>
+    </select></label>
+    <label>Rep discount (%)<input name="repDiscount" type="number" value={input.repDiscount} oninput={change}></label>
+  </section>
+
+  <template lwc:if={blocked}>
+    <section class="card bad" role="alert">
+      <h2>This system cannot be quoted</h2>
+      <template for:each={result.errors} for:item="e"><p key={e}>{e}</p></template>
+    </section>
+  </template>
+  <template lwc:else>
+    <section class="card">
+      <h2>Bill of materials</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th>Line total</th></tr></thead>
+        <tbody><template for:each={lines} for:item="l">
+          <tr key={l.sku}><td>{l.name}</td><td>{l.qtyText}</td><td>{l.priceText}</td><td>{l.totalText}</td></tr>
+        </template></tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>Price waterfall</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Step</th><th>Change</th><th>Price</th></tr></thead>
+        <tbody><template for:each={waterfall} for:item="w">
+          <tr key={w.label}><td>{w.label}</td><td>{w.amountText}</td><td>{w.runningText}</td></tr>
+        </template></tbody>
+      </table></div>
+      <p class="total">Net price {netText} <span>({result.discountPercent}% off list)</span></p>
+      <template lwc:if={needsApproval}>
+        <div class="note warn"><strong>Approval needed before this can be ordered</strong>
+          <template for:each={result.approvals} for:item="a"><p key={a}>{a}</p></template>
+          <label class="check"><input type="checkbox" checked={approved} onchange={approve}> Approvals received</label>
+        </div>
+      </template>
+      <button class="primary" disabled={cannotSend} onclick={sendQuote}>Turn quote into order</button>
+    </section>
+  </template>
+</template>

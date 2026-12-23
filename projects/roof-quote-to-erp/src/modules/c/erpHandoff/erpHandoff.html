@@ -1,0 +1,50 @@
+<template lwc:render-mode="light">
+  <section class="card">
+    <h2>Order handoff</h2>
+    <template lwc:if={quote}>
+      <p>Quote ready: {quoteText}</p>
+      <div class="form">
+        <label>What happens at the ERP<select name="scenario" onchange={pick}>
+          <template for:each={scenarios} for:item="s"><option key={s.value} value={s.value}>{s.label}</option></template>
+        </select></label>
+        <label class="check"><input type="checkbox" checked={matchOnKey} onchange={toggle}> ERP checks the order key before creating</label>
+      </div>
+      <button class="primary" onclick={send}>Send order</button>
+      <button onclick={clear}>Clear all orders</button>
+    </template>
+    <template lwc:else><p>Build a quote on screen 1 and press "Turn quote into order".</p></template>
+  </section>
+
+  <template lwc:if={hasOrders}>
+    <section class="card">
+      <h2>Orders in Salesforce</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Order key</th><th>ERP</th><th>Net</th><th>Status</th><th>ERP number</th><th></th></tr></thead>
+        <tbody><template for:each={orders} for:item="o">
+          <tr key={o.key}><td>{o.key}</td><td>{o.system}</td><td>{o.totalText}</td><td><span class={o.tone}>{o.status}</span></td><td>{o.erpNumber}</td>
+            <td><template lwc:if={o.stuck}><button data-key={o.key} onclick={resend}>Map part and resend</button></template></td></tr>
+        </template></tbody>
+      </table></div>
+    </section>
+    <section class="card">
+      <h2>Integration log</h2>
+      <ol class="log"><template for:each={log} for:item="e"><li key={e.id} class={e.tone}>{e.text}</li></template></ol>
+    </section>
+    <section class="card">
+      <h2>Check both systems agree</h2>
+      <button onclick={check}>Run reconciliation</button>
+      <template lwc:if={report}>
+        <p class={reportTone} role="status">{reportSummary}</p>
+        <template for:each={report.issues} for:item="i"><p key={i} class="bad">{i}</p></template>
+      </template>
+    </section>
+  </template>
+
+  <section class="card">
+    <h2>Who owns which data</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Data</th><th>System of record</th><th>Rule</th></tr></thead>
+      <tbody><template for:each={ownership} for:item="r"><tr key={r.data}><td>{r.data}</td><td>{r.owner}</td><td>{r.rule}</td></tr></template></tbody>
+    </table></div>
+  </section>
+</template>
