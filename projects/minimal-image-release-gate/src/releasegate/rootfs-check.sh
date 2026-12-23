@@ -32,7 +32,8 @@ if [ -n "$port" ] && [ "$port" -lt 1024 ]; then low_port="port $port needs a pri
 report unprivileged-port "$low_port" "listens on no privileged port"
 
 missing=""
-if [ ! -x "$root$command" ]; then missing="$command is missing or not executable"; fi
+# Mode bits, not test -x: on a noexec scratch mount -x is false for every file.
+if [ -z "$(find "$root$command" -maxdepth 0 -type f -perm -0100 2>/dev/null)" ]; then missing="$command is missing or not executable"; fi
 report entrypoint "$missing" "$command exists and is executable"
 
 exit "$failed"
