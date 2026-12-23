@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://plant-report-migration-signoff-demo.tanglement.dev
+
 ![plant reports with figures that differ from the old warehouse, and a teammate's time-zone fix that was refused](docs/screenshot.png)
 
 A manufacturer moves its plant reports to a new data warehouse, and the new numbers do not match the old ones. Nobody will switch over until they do. This demo shows each figure that differs and the order lines behind it, lets a lead consultant review the team's fixes, and only signs a report off when it matches. All data is invented.
