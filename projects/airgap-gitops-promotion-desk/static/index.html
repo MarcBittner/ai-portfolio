@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air-gap GitOps promotion desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+header{background:#101c2e;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#b9c6da}
+main{max-width:1000px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #d9dfe6;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+#envs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#envs button{flex:1 1 200px;text-align:left;background:#fff;color:#17202a;border:2px solid #d9dfe6;font-weight:400}
+#envs button[aria-pressed=true]{border-color:#1b5fc1;background:#eaf2fd}
+button{font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:6px;border:1px solid #1b5fc1;background:#1b5fc1;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1b5fc1}
+#actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.verdict{font-size:20px;font-weight:700}
+.badge{display:inline-block;min-width:52px;text-align:center;border-radius:4px;font-size:12px;font-weight:700;padding:1px 6px;margin-right:8px;text-transform:uppercase}
+.pass{background:#dff3e4;color:#14672c}.block{background:#fbe0de;color:#9d1c14}.warn{background:#fdefcc;color:#7a5200}
+.check{border-top:1px solid #eef1f4;padding:8px 0;overflow-wrap:anywhere}
+.check ul{margin:4px 0 0;padding-left:18px;color:#4a5665;font-size:13px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eef1f4;vertical-align:top}
+pre,textarea{font:12px/1.45 ui-monospace,monospace;background:#f7f9fb;border:1px solid #d9dfe6;border-radius:6px;padding:10px;width:100%;max-width:100%;overflow:auto}
+pre{max-height:320px}textarea{height:200px}
+label{display:block;font-weight:600;margin:8px 0 4px}
+#msg{color:#9d1c14;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+<h1>Can release 4.2 go into the disconnected site?</h1>
+<p>Satellite imagery platform. Build once, then promote the same build through EKS to air-gapped RKE2 with Argo CD. All data is invented.</p>
+</header>
+<main>
+<div id="envs"></div>
+<section>
+<div class="verdict" id="verdict">Loading</div>
+<div id="actions"></div>
+<div id="msg" role="status"></div>
+<div id="checks"></div>
+</section>
+<section><h2>Images the chart starts, against the air-gapped package</h2><div class="wrap" id="images"></div>
+<details><summary>zarf.yaml for this build</summary><pre id="zarf"></pre></details></section>
+<section><h2>Drift: Git against the live cluster</h2><div class="wrap" id="drift"></div></section>
+<section><h2>Upgrade capacity for tile-server</h2><div class="wrap" id="capacity"></div></section>
+<section>
+<h2>Check your own chart output</h2>
+<p>Paste <code>helm template</code> output and a <code>zarf.yaml</code>. The same checks run on your text. Nothing is stored.</p>
+<label for="m">Rendered manifests</label><textarea id="m" spellcheck="false"></textarea>
+<label for="z">zarf.yaml</label><textarea id="z" spellcheck="false"></textarea>
+<div style="margin-top:8px"><button id="run">Check package</button></div>
+<div id="own"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+let state=null,env="prod",loaded=false;
+const label=n=>n?"4.2 build "+n:"release 4.1";
+
+function table(head,rows){
+  const t=el("table"),h=t.insertRow();
+  head.forEach(x=>h.append(el("th",x)));
+  rows.forEach(r=>{const tr=t.insertRow();r.forEach(c=>{const td=tr.insertCell();td.append(c)})});
+  return t;
+}
+function checkRow(status,title,detail){
+  const d=el("div",undefined,"check");detail=detail.map(x=>x.replace(/@sha256:(.{12})[0-9a-f]+/,"@sha256:$1…"));
+  d.append(el("span",status,"badge "+status),el("strong",title));
+  const u=el("ul");detail.forEach(x=>u.append(el("li",x)));d.append(u);return d;
+}
+async function call(path,body){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();if(!r.ok)throw new Error(j.error);return j;
+}
+async function load(action){
+  $("msg").textContent="";
+  try{render(await call(action?"/api/act":"/api/view",{state,env,action}))}
+  catch(e){$("msg").textContent=e.message}
+}
+function button(text,action,alt){
+  const b=el("button",text,alt?"alt":"");b.onclick=()=>load(action);$("actions").append(b);
+}
+function render(v){
+  state=v.state;
+  $("envs").replaceChildren(...v.envs.map(e=>{
+    const b=el("button");b.setAttribute("aria-pressed",e.id===env);
+    b.append(el("strong",e.name),el("div",e.platform),el("div","runs "+label(state.running[e.id])));
+    b.onclick=()=>{env=e.id;load()};return b;
+  }));
+  const held=v.checks.filter(c=>c.status==="block").length;
+  $("verdict").textContent=v.env.name+": "+(v.deployed?"running "+label(state.latest):v.ready?"ready for "+label(state.latest):"held, "+held+(held===1?" check fails":" checks fail"));
+  $("actions").replaceChildren();
+  if(state.latest===1)button("Rebuild with fixes","rebuild");
+  if(v.drift.length){button("Write the live change into Git","keep",true);button("Revert the cluster to Git","revert",true)}
+  if(v.capacity.fits<v.capacity.surge)button("Upgrade one pod at a time","rolling",true);
+  if(v.ready&&!v.deployed)button("Promote to "+v.env.name,"promote");
+  const reset=el("button","Start over","alt");reset.onclick=()=>{state=null;env="prod";load()};$("actions").append(reset);
+  $("checks").replaceChildren(...v.checks.map(c=>checkRow(c.status,c.title,c.detail)));
+  $("images").replaceChildren(table(["Image","Started by","In package","Digest"],v.report.images.map(i=>[
+    i.ref.replace(/@sha256:(.{12}).*/,"@sha256:$1…"),i.usedBy,
+    el("span",i.inPackage?"yes":"missing","badge "+(i.inPackage?"pass":"block")),
+    el("span",i.pinned?"pinned":"tag only","badge "+(i.pinned?"pass":"block"))])));
+  $("zarf").textContent=v.zarf;
+  const note=state.drift==="kept"&&env==="prod"?"The hand edit is now committed to the production overlay. Git and cluster agree.":state.drift==="reverted"&&env==="prod"?"The cluster was synced back to Git. The 8Gi memory limit is back, so watch tile-server for restarts.":"No drift in this cluster.";
+  $("drift").replaceChildren(v.drift.length?table(["Object","Field","Git","Live","What it means"],v.drift.map(d=>[d.object,d.field,d.git,d.live,d.effect])):el("p",note));
+  const c=v.capacity;
+  $("capacity").replaceChildren(el("p",c.surge?"Rolling update with maxSurge "+c.surge+": needs "+c.surge+" free slots of "+c.podCpu+" CPU, has "+c.fits+".":"maxSurge 0, maxUnavailable 1: needs no extra CPU."),
+    table(["Node","Free CPU"],c.nodes.map(n=>[n.name,String(n.freeCpu)])));
+  if(!loaded||$("m").dataset.build!=state.latest){loaded=true;$("m").value=v.manifests;$("z").value=v.zarf;$("m").dataset.build=state.latest;$("own").replaceChildren()}
+}
+$("run").onclick=async()=>{
+  try{
+    const r=await call("/api/check",{manifests:$("m").value,zarf:$("z").value});
+    const groups=[["Images missing from the package",r.missing],["Images without a digest",r.unpinned],["Calls to the internet",r.internet],["Sync order",r.order]];
+    $("own").replaceChildren(el("p",r.images.length+" images found."),...groups.map(([t,x])=>checkRow(x.length?"block":"pass",t,x.length?x:["None."])));
+  }catch(e){$("own").replaceChildren(el("p",e.message,"badge block"))}
+};
+load();
+</script>
+</body>
+</html>
