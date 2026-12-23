@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #1b2330; }
+header { background: #12263f; color: #fff; padding: 16px 20px 0; }
+h1 { margin: 0 0 4px; font-size: 21px; }
+h2 { font-size: 16px; margin: 22px 0 8px; }
+header p { margin: 0 0 12px; color: #c5d0e0; }
+nav, .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+nav button { background: none; border: 0; border-bottom: 3px solid transparent; color: #c5d0e0; border-radius: 0; }
+nav button.on { color: #fff; border-color: #f2b134; }
+main { max-width: 1000px; margin: 0 auto; padding: 16px 20px 40px; }
+button, input { font: inherit; max-width: 100%; }
+button { padding: 7px 13px; border: 1px solid #b8c0cc; border-radius: 6px; background: #fff; cursor: pointer; }
+button.primary { background: #1257a6; border-color: #1257a6; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+input { padding: 5px; border: 1px solid #b8c0cc; border-radius: 6px; }
+input[type=number] { width: 80px; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde1e7; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 7px 10px; border-bottom: 1px solid #e8ebef; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 12px; text-transform: uppercase; color: #5b6675; }
+.bad { color: #b02020; font-weight: 600; }
+.good { color: #176b3a; font-weight: 600; }
+.pill { padding: 4px 12px; border-radius: 20px; font-weight: 600; background: #e2e6ec; }
+.pill.held { background: #fbdada; color: #8f1414; }
+.pill.ok { background: #d5f0df; color: #11542c; }
+.check { background: #fff; border: 1px solid #dde1e7; border-left: 5px solid #b8c0cc; border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+.check.fail { border-left-color: #c93030; }
+.check.pass { border-left-color: #22874b; }
+.check p { margin: 6px 0; }
+pre { background: #0f1b2d; color: #dbe6f5; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12.5px; }
+summary { cursor: pointer; color: #1257a6; margin: 4px 0; }
+#msg { color: #8f1414; font-weight: 600; }
+small { color: #5b6675; display: block; }

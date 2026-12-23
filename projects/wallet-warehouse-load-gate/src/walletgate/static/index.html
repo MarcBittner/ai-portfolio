@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cashless wallet: nightly load gate</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Cashless wallet: nightly load gate</h1>
+  <p>Casino, sportsbook, online, lottery and racing wallet money, checked against source before any partner sees a report. Invented data.</p>
+  <nav>
+    <button data-tab="load" class="on">Last night's load</button>
+    <button data-tab="report">Partner report</button>
+    <button data-tab="recovery">Recovery drill</button>
+  </nav>
+</header>
+<main>
+  <div id="msg" role="status"></div>
+  <section id="load">
+    <div class="bar">
+      <button id="run" class="primary">Run the load</button>
+      <button id="reset">Reset sample data</button>
+      <span id="gate" class="pill"></span>
+    </div>
+    <h2>Source against warehouse</h2>
+    <div class="scroll"><table id="feeds"></table></div>
+    <h2>Release checks</h2>
+    <div id="checks"></div>
+    <ul id="history"></ul>
+  </section>
+  <section id="report" hidden>
+    <div id="reportBody"></div>
+  </section>
+  <section id="recovery" hidden>
+    <p>Lose a server at a chosen time. See how much data would be lost and how long the restore would take, against the target for each database. These are calculations from assumed sizes and restore speeds, not a restore.</p>
+    <div class="bar">
+      <label>Failure time <input id="when" type="time" value="14:40"></label>
+      <button id="drill" class="primary">Run drill</button>
+    </div>
+    <div class="scroll"><table id="drillTable"></table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
