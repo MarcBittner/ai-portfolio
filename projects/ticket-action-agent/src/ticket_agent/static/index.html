@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket action agent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#14213d;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px} header p{margin:4px 0 0;color:#cbd3e6}
+main{max-width:1150px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input,textarea{font:inherit;max-width:100%}
+button{border:1px solid #2b4c9b;background:#fff;color:#2b4c9b;border-radius:6px;padding:6px 11px;cursor:pointer}
+button.primary{background:#2b4c9b;color:#fff}
+input,textarea{width:100%;border:1px solid #c5ccd8;border-radius:6px;padding:7px;margin-bottom:8px}
+select{border:1px solid #c5ccd8;border-radius:6px;padding:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ee}
+td:first-child,.tag{white-space:nowrap}
+#queue td:nth-child(2){min-width:11em}
+tr.pick{cursor:pointer} tr.sel{background:#e8eefc}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:#e6e9ee}
+.resolved,.ok{background:#d9f2e1} .waiting_approval{background:#fdecc8} .blocked,.bad,.failed,.rejected{background:#fbdcdc}
+.step{border-left:3px solid #2b4c9b;padding:3px 0 3px 10px;margin:6px 0;overflow-wrap:anywhere}
+.step.no{border-color:#c0392b}
+small{color:#5b6475}
+.gate{background:#fdf5e2;border:1px solid #f0d58c;border-radius:6px;padding:10px;margin:8px 0}
+#msg{color:#b02a1f;font-weight:600;min-height:1.4em}
+.metrics{display:flex;flex-wrap:wrap;gap:18px}
+.metrics b{display:block;font-size:22px}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Ticket action agent</h1><p>Create a service desk ticket. The agent triages it, enriches it and fulfils it through MCP tools. Invented data.</p></header>
+<main>
+<section>
+<h2>1. New ticket</h2>
+<div class="row" id="samples"></div>
+<p><label>Caller <select id="caller"></select></label></p>
+<input id="short" placeholder="Short description" aria-label="Short description">
+<textarea id="desc" rows="3" placeholder="Description" aria-label="Description"></textarea>
+<div class="row"><button class="primary" id="create">Create ticket</button><button id="reset">Reset desk</button></div>
+<div id="msg" role="status"></div>
+</section>
+<section>
+<h2>2. Queue</h2>
+<div class="scroll"><table><thead><tr><th>Number</th><th>Short description</th><th>Priority</th><th>Group</th><th>State</th></tr></thead><tbody id="queue"></tbody></table></div>
+</section>
+<section class="wide">
+<h2>3. What the agent did</h2>
+<div id="detail"><small>Create a ticket to see the run.</small></div>
+</section>
+<section class="wide">
+<h2>4. Regression evals</h2>
+<p><small>11 labelled tickets replayed against a fresh desk. The patch and the model update are simulated.</small></p>
+<div class="row">
+<label><input type="checkbox" id="patched" style="width:auto;margin:0"> Platform patch</label>
+<label><input type="checkbox" id="new_model" style="width:auto;margin:0"> Model update</label>
+<label><input type="checkbox" id="fixed" style="width:auto;margin:0"> Apply adapter fix</label>
+<button class="primary" id="evals">Run evals</button>
+</div>
+<div id="evalout"></div>
+</section>
+<section class="wide">
+<h2>Run log metrics</h2>
+<div class="metrics" id="metrics"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sid=sessionStorage.sid||(sessionStorage.sid=Math.random().toString(36).slice(2)+Date.now());
+let data={tickets:[]},selected=null,people={};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-session':sid},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'The request failed ('+r.status+').');
+  return j;
+}
+async function act(fn){$('msg').textContent='';try{await fn()}catch(e){$('msg').textContent=e.message;const g=$('gatemsg');if(g)g.textContent=e.message}}
+function render(){
+  const q=$('queue');q.replaceChildren();
+  for(const t of data.tickets){
+    const tr=el('tr',undefined,'pick'+(t.number===selected?' sel':''));
+    for(const v of [t.number,t.short_description,t.priority||'',t.assignment_group||''])tr.append(el('td',v));
+    const td=el('td');td.append(el('span',t.state,'tag '+t.run.outcome));tr.append(td);
+    tr.onclick=()=>{selected=t.number;render()};q.append(tr);
+  }
+  const d=$('detail'),t=data.tickets.find(x=>x.number===selected);d.replaceChildren();
+  if(!t)d.append(el('small','Create a ticket to see the run.'));else{
+    const head=el('p');head.append(el('b',t.number+' '),el('span',t.run.outcome.replace('_',' '),'tag '+t.run.outcome),
+      el('span',' category '+t.category+' · trace '+t.run.trace_id.slice(0,8)));d.append(head);
+    if(t.run.pending){
+      const g=el('div',undefined,'gate');
+      g.append(el('div','Waiting for approval: '+t.run.pending.tool+' '+JSON.stringify(t.run.pending.arguments)));
+      const row=el('div',undefined,'row'),who=el('select');who.id='approver';who.setAttribute('aria-label','Approve as');
+      for(const[k,p]of Object.entries(people))who.append(new Option(p.name+' ('+p.role.replace('_',' ')+')',k));
+      who.value=sessionStorage.approver||t.caller_id;who.onchange=()=>sessionStorage.approver=who.value;
+      const decide=ok=>act(async()=>{data=await api('/api/tickets/'+t.number+'/decision',{approver:who.value,approved:ok});render()});
+      const a=el('button','Approve','primary'),n=el('button','Reject');a.onclick=()=>decide(true);n.onclick=()=>decide(false);
+      const m=el('div');m.id='gatemsg';m.style.color='#b02a1f';
+      row.append(el('span','Approve as'),who,a,n);g.append(row,m);d.append(g);
+    }
+    for(const s of t.run.trace){
+      const x=el('div',undefined,'step'+(s.ok?'':' no'));
+      if(s.name==='triage'){
+        x.append(el('b','triage: '+s.detail.category),el('div','by '+s.detail.by));
+        if(s.detail.flags.length)x.append(el('div','Instruction found in ticket text: '+s.detail.flags.join(', ')));
+      }else{
+        x.append(el('b',s.name),el('div',typeof s.detail==='string'?s.detail:JSON.stringify(s.detail)),
+          el('small','for '+s.on_behalf_of+' · scope '+s.scope+' · '+s.ms+' ms'));
+      }
+      d.append(x);
+    }
+    if(t.work_notes.length){d.append(el('b','Work notes'));for(const n of t.work_notes)d.append(el('div',n))}
+  }
+  const m=$('metrics');m.replaceChildren();
+  for(const[k,v]of Object.entries(data.metrics||{})){const c=el('div');c.append(el('b',v),el('small',k.replaceAll('_',' ')));m.append(c)}
+}
+function fill(s){$('caller').value=s.caller;$('short').value=s.short_description;$('desc').value=s.description}
+$('create').onclick=()=>act(async()=>{
+  $('create').disabled=true;
+  try{data=await api('/api/tickets',{caller:$('caller').value,short_description:$('short').value,description:$('desc').value});selected=data.number;render()}
+  finally{$('create').disabled=false}
+});
+$('reset').onclick=()=>act(async()=>{data=await api('/api/reset',null);selected=null;delete sessionStorage.approver;$('evalout').replaceChildren();render()});
+$('evals').onclick=()=>act(async()=>{
+  const q=['patched','new_model','fixed'].map(k=>k+'='+$(k).checked).join('&'),r=await api('/api/evals?'+q),o=$('evalout');
+  o.replaceChildren();o.append(el('p',r.passed+' of '+r.total+' passed','tag '+(r.passed===r.total?'ok':'bad')));
+  const w=el('div',undefined,'scroll'),t=el('table');
+  for(const c of r.results){const tr=el('tr');tr.append(el('td',c.passed?'pass':'FAIL'),el('td',c.case),el('td',c.problems.join('; ')));t.append(tr)}
+  w.append(t);o.append(w);
+});
+act(async()=>{
+  const s=await api('/api/samples');people=s.people;
+  for(const[k,p]of Object.entries(people))$('caller').append(new Option(p.name,k));
+  for(const x of s.samples){const b=el('button',x.label);b.onclick=()=>fill(x);$('samples').append(b)}
+  fill(s.samples[0]);data=await api('/api/state');selected=data.tickets[0]?.number||null;render();
+});
+</script>
+</body>
+</html>
