@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://freight-invoice-ai-change-desk-demo.tanglement.dev
+Live: https://freight-invoice-ai-change-desk.demo.tanglement.ai
 
 ![AI draft of a fuel surcharge with two failing billing checks](docs/screenshot.png)
 
