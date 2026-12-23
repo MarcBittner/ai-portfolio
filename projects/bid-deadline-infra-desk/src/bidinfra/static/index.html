@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bid deadline infrastructure desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#13233a;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c4d0e3}
+main{max-width:980px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:12px;color:#566275;gap:3px;max-width:100%}
+select,input,textarea,button{font:inherit;padding:6px 8px;border:1px solid #b9c1ce;border-radius:6px;max-width:100%}
+textarea{width:100%;height:150px;font:12px ui-monospace,monospace}
+button{background:#1d4ed8;border-color:#1d4ed8;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#1d4ed8}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ee;white-space:nowrap}
+.badge{padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.ok,.ship{background:#dcf5e3;color:#14602f}
+.tight,.review{background:#fff0c9;color:#7a5200}
+.missed,.block{background:#fbdcdc;color:#8c1d1d}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:6px;font-weight:600}
+.muted{color:#566275;font-size:13px}
+pre{white-space:pre-wrap;background:#f4f5f7;padding:10px;border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Will this infrastructure work make us miss a bid?</h1>
+<p>Power market bid deadlines do not move. Check a change, a failure or a quarter plan against them. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>1. Check a change before you apply it</h2>
+<div class="row">
+<label>Change<select id="change"></select></label>
+<label>Start time (Eastern)<input type="time" id="start" value="09:00"></label>
+<button id="checkChange">Check change</button>
+</div>
+<p class="muted">Or paste the output of <code>terraform show -json</code> and use the same start time.</p>
+<textarea id="plan" aria-label="Terraform plan JSON"></textarea>
+<div class="row"><button class="alt" id="checkPlan">Check Terraform plan</button></div>
+</section>
+<section aria-live="polite">
+<h2 id="boardTitle">Today's bid deadlines</h2>
+<div id="verdict"></div>
+<div class="scroll"><table id="bids"></table></div>
+<div id="detail" class="muted"></div>
+</section>
+<section>
+<h2>2. What if something fails?</h2>
+<div class="row">
+<label>Component<select id="component"></select></label>
+<label>Fails at<input type="time" id="failAt" value="08:30"></label>
+<label>Minutes down<input type="number" id="minutes" value="90" min="5" max="720"></label>
+<button id="runOutage">Simulate failure</button>
+</div>
+</section>
+<section>
+<h2>3. What should Infrastructure do this quarter?</h2>
+<div class="row">
+<label>Engineer weeks available<input type="number" id="weeks" value="10" min="0" max="52"></label>
+<button id="runPlan">Build plan</button>
+</div>
+<div class="scroll"><table id="backlog"></table></div>
+<pre id="memo" hidden></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const minute = v => { const [h, m] = v.split(":").map(Number); return h * 60 + m; };
+const WORDS = {ok: "On time", tight: "Tight", missed: "Missed"};
+
+function board(rows) {
+  $("bids").innerHTML = "<tr><th>Bid run</th><th>Data ready</th><th>Deadline</th><th>Run takes</th><th>Spare</th><th>Status</th></tr>" +
+    rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.ready}</td><td>${r.deadline}</td><td>${r.run_minutes} min</td>` +
+      `<td>${r.spare} min</td><td><span class="badge ${r.status}">${WORDS[r.status]}</span></td></tr>`).join("");
+}
+
+function show(res, title) {
+  const missed = res.bids.filter(r => r.status === "missed").length;
+  let text = {block: `Do not do this: ${missed} bid run(s) would miss the deadline.`,
+    review: "Needs a person to look: a bid has little spare time, or part of the plan is not mapped.",
+    ship: "Safe: every bid run still has time to finish."}[res.verdict];
+  if (title === "failure") {
+    text = missed ? `${missed} bid run(s) would miss the deadline.` : "Every bid run can still make its deadline.";
+  } else if (res.verdict !== "ship") {
+    text += res.safe_start ? ` Earliest safe start today: ${res.safe_start} Eastern.` : " No safe start is left today.";
+  }
+  $("verdict").innerHTML = `<div class="verdict ${res.verdict}">${esc(text)}</div>`;
+  $("boardTitle").textContent = "Effect on today's bid deadlines";
+  board(res.bids);
+  let detail = res.down.map(d => `${d.name} unavailable ${d.from} to ${d.to}`).join("; ") || "Nothing becomes unavailable.";
+  if (res.resources) detail += ". Plan: " + res.resources.map(r => `${r.address} (${r.action}, ${r.minutes} min)`).join("; ");
+  if (res.unknown.length) detail += ". Not mapped, review by hand: " + res.unknown.join(", ");
+  if (res.note) detail += ". " + res.note;
+  $("detail").textContent = detail;
+  $("verdict").scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+function fail(message) {
+  $("verdict").innerHTML = `<div class="verdict block">${esc(message)}</div>`;
+  $("detail").textContent = "";
+  $("verdict").scrollIntoView({block: "nearest"});
+}
+
+async function call(url, body) {
+  const r = await fetch(url, body && {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof json.detail === "string" ? json.detail : "Check the times and numbers, then try again.");
+  return json;
+}
+
+async function run(url, body, kind) {
+  try { show(await call(url, body), kind); } catch (e) { fail(e.message); }
+}
+
+async function plan() {
+  try {
+    const p = await call(`/api/plan?weeks=${encodeURIComponent($("weeks").value)}`);
+    const rows = [...p.chosen.map(i => [i, "Do", "ok"]), ...p.deferred.map(i => [i, "Later", "review"])];
+    $("backlog").innerHTML = "<tr><th>Decision</th><th>Project</th><th>Weeks</th><th>Missed bids avoided a year</th><th>Per week</th></tr>" +
+      rows.map(([i, d, c]) => `<tr><td><span class="badge ${c}">${d}</span></td><td>${esc(i.name)}</td><td>${i.weeks}</td>` +
+        `<td>${i.removed.toFixed(2)}</td><td>${i.per_week.toFixed(3)}</td></tr>`).join("");
+    $("memo").textContent = p.memo;
+    $("memo").hidden = false;
+  } catch (e) { $("memo").textContent = e.message; $("memo").hidden = false; }
+}
+
+$("checkChange").onclick = () => run("/api/check-change", {change: $("change").value, start: minute($("start").value || "0:0")});
+$("checkPlan").onclick = () => run("/api/check-plan", {plan: $("plan").value, start: minute($("start").value || "0:0")});
+$("runOutage").onclick = () => run("/api/outage", {component: $("component").value, start: minute($("failAt").value || "0:0"),
+  minutes: Number($("minutes").value)}, "failure");
+$("runPlan").onclick = plan;
+
+call("/api/state").then(s => {
+  $("change").innerHTML = s.changes.map(c => `<option value="${c.id}">${esc(c.name)} (${c.minutes} min)</option>`).join("");
+  $("component").innerHTML = s.components.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  $("component").value = "dagster";
+  $("plan").value = s.sample_plan;
+  board(s.bids);
+});
+</script>
+</body>
+</html>
