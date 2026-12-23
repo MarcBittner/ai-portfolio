@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://security-exception-approval-hub-demo.tanglement.dev
+
 ![A security analyst's view: a new request form beside the list of security requests, with approve and reject buttons](docs/screenshot.png)
 
 A security team gets policy exceptions, access requests and incident reports by email and chat, then loses track of who approved what. This demo puts them in one SharePoint-style list: a flow sends each one to the right approver, people see only what their role allows, and failed steps are shown and can be run again. All data is invented. It runs on its own and is not connected to Microsoft 365.
