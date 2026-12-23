@@ -1,0 +1,11 @@
+export type Status = "ready" | "blocked" | "released" | "recall";
+export type Install = { pn: string; name: string; required_rev: string; lot: string | null; rev: string | null; cert: string | null; status: string | null };
+export type Step = { seq: number; name: string; kind: "work" | "torque" | "inspect"; lo: number | null; hi: number | null; value: number | null; signed_by: string | null };
+export type Ncr = { id: number; seq: number; value: number; opened_by: string; disposition: string | null; reason: string | null; closed_by: string | null };
+export type Unit = { serial: string; released_by: string | null; status: Status; blockers: string[]; installs: Install[]; steps: Step[]; ncrs: Ncr[] };
+export type Lot = { lot: string; pn: string; name: string; rev: string; supplier: string; cert: string | null; status: string; used_in: string[] };
+export type Message = { msg_id: string; status: string; attempts: number; note: string };
+export type Event = { seq: number; at: string; actor: string; action: string; serial: string | null; detail: Record<string, unknown>; hash: string };
+export type State = { people: Record<string, string>; units: Unit[]; lots: Lot[]; inbox: Message[]; deliveries_left: number; events: Event[] };
+export type Draft = { text: string; source: string; checked: string };
+export type Chain = { ok: boolean; records: number; broken_at: number | null; head: string };

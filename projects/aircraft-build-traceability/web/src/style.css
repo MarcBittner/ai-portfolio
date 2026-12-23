@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f3f5f8; color: #17202e; }
+main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.45rem; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+h3 { font-size: 0.95rem; margin: 18px 0 6px; }
+header p { margin: 0 0 10px; color: #4a5568; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.end { margin-top: 18px; gap: 16px; }
+.block { display: block; margin: 8px 0; }
+input, select { font: inherit; padding: 6px 8px; border: 1px solid #aab4c3; border-radius: 6px; max-width: 100%; }
+.block input, .block select { display: block; width: 100%; max-width: 420px; }
+button { font: inherit; padding: 7px 14px; border: 1px solid #1c4fa0; border-radius: 6px; background: #1c4fa0; color: #fff; cursor: pointer; }
+button.quiet { background: #fff; color: #1c4fa0; }
+button:disabled { opacity: 0.5; cursor: default; }
+.split { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; }
+.units { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.unit { display: grid; gap: 4px; width: 100%; text-align: left; justify-items: start; background: #fff; color: inherit; border-color: #d5dbe5; }
+.unit.picked { border: 2px solid #1c4fa0; }
+.card { background: #fff; border: 1px solid #d5dbe5; border-radius: 10px; padding: 16px; min-width: 0; }
+.tag { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.ready { background: #dcefff; color: #0b4f8a; }
+.blocked { background: #fde7c3; color: #7a4a00; }
+.released { background: #d8f2df; color: #14602c; }
+.recall { background: #fbd5d5; color: #8a1c1c; }
+.blockers { margin: 0; padding-left: 20px; color: #7a4a00; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid #e6eaf0; vertical-align: top; }
+small { color: #64748b; }
+.notice { padding: 8px 12px; border-radius: 6px; }
+.notice.ok { background: #d8f2df; }
+.notice.bad { background: #fbd5d5; }
+.ncr { border: 1px solid #f0c987; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+.ncr p { margin: 0 0 8px; }
+blockquote { margin: 8px 0; padding: 8px 12px; background: #f3f5f8; border-radius: 6px; }
+blockquote footer { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+a { color: #1c4fa0; }
+@media (max-width: 720px) { .split { grid-template-columns: minmax(0, 1fr); } }
