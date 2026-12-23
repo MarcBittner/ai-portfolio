@@ -1,0 +1,6 @@
+student_outcomes:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: ":memory:"

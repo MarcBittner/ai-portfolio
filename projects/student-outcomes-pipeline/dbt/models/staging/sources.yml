@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: enrollments
+        description: Student and course records copied from the application database.
+      - name: attendance
+        description: One row per student per session, from the attendance bot.
+      - name: clearinghouse
+        description: College enrollment return file, matched on name and birth date.
+      - name: employment
+        description: Employment outcomes feed, keyed on email.

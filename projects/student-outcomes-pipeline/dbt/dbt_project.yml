@@ -1,0 +1,11 @@
+name: student_outcomes
+version: "1.0"
+profile: student_outcomes
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  student_outcomes:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

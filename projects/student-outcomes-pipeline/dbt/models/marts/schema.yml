@@ -1,0 +1,44 @@
+version: 2
+models:
+  - name: stg_enrollments
+    description: One row per enrollment.
+    columns:
+      - name: enrollment_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [completed, enrolled, withdrawn]
+  - name: dim_student
+    description: One row per student. Holds names, email and birth date; only the access layer reads it.
+    columns:
+      - name: student_id
+        data_tests: [unique, not_null]
+  - name: fct_enrollment
+    description: One row per enrollment, keyed to the student.
+    columns:
+      - name: student_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_student')
+                field: student_id
+  - name: stg_attendance
+    columns:
+      - name: student_id
+        data_tests: [not_null]
+  - name: int_clearinghouse_match
+    description: Each clearinghouse record matched to at most one student; two candidates means a person decides.
+    columns:
+      - name: record_id
+        data_tests: [unique, not_null]
+  - name: mart_completion
+    description: Completion by university, course and term.
+  - name: mart_attendance
+    description: Attendance and completion by course and term.
+  - name: mart_college
+    description: College enrollment after the program, by university.
+  - name: mart_employment
+    description: Students with an employment record, by university.
