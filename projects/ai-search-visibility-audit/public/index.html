@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI search visibility audit</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>AI search visibility audit</h1>
+  <p>Which customer questions can ChatGPT, Perplexity, Claude and Google AI Overviews answer from your site, and what to fix first. Client, pages and citations are invented.</p>
+</header>
+<main>
+  <section id="tiles" class="tiles" aria-live="polite"></section>
+
+  <section>
+    <h2>Questions customers ask, fanned out from the client's topics</h2>
+    <label class="pick">Intent <select id="intent"><option>All</option><option>Learn</option><option>Compare</option><option>Buy</option><option>Support</option></select></label>
+    <div class="scroll"><table id="rows"></table></div>
+  </section>
+
+  <section id="briefbox" hidden>
+    <h2>Brief</h2>
+    <button id="copy" type="button">Copy brief</button>
+    <pre id="brief"></pre>
+  </section>
+
+  <section>
+    <h2>Technical check: AI crawler access</h2>
+    <p>Edit the file and run the audit again. GPTBot only collects training data, so blocking it does not change the answers above.</p>
+    <label>robots.txt<textarea id="robots" rows="12" spellcheck="false"></textarea></label>
+    <label class="check"><input type="checkbox" id="ssr"> Pretend all page text is sent in the server HTML</label>
+    <div class="buttons"><button id="run" type="button">Run audit</button> <button id="reset" type="button" class="plain">Reset</button></div>
+    <p id="error" role="alert"></p>
+    <div class="scroll"><table id="access"></table></div>
+  </section>
+
+  <section>
+    <h2>Structured data (JSON-LD / schema.org)</h2>
+    <label class="pick">Page <select id="page"></select></label>
+    <label>JSON-LD on this page<textarea id="ld" rows="10" spellcheck="false"></textarea></label>
+    <div class="buttons"><button id="validate" type="button">Validate JSON-LD</button></div>
+    <ul id="ldresult" aria-live="polite"></ul>
+  </section>
+
+  <section>
+    <h2>Who the engines cite</h2>
+    <ul id="share" class="bars"></ul>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

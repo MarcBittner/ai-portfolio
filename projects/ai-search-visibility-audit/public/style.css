@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17212b; background: #f4f6f8; }
+header, main { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+h1 { margin: 20px 0 4px; font-size: 24px; }
+h2 { font-size: 17px; margin: 0 0 10px; }
+section { background: #fff; border: 1px solid #dde3e9; border-radius: 8px; padding: 16px; margin: 14px 0; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; background: none; border: 0; padding: 0; }
+.tile { flex: 1 1 220px; background: #fff; border: 1px solid #dde3e9; border-radius: 8px; padding: 12px 16px; }
+.tile strong { display: block; font-size: 30px; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e8ecf0; vertical-align: top; }
+td.q { min-width: 180px; font-weight: 600; }
+td.you { color: #0b6b3a; font-weight: 700; }
+small { display: block; color: #5b6875; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; white-space: nowrap; background: #e6eaee; }
+.tag.unblock, .tag.render { background: #fbdcda; color: #8a1c14; }
+.tag.create, .tag.optimize { background: #fdeec8; color: #6b4a00; }
+.tag.keep { background: #d8f1e1; color: #0b6b3a; }
+td.ok, li.ok { color: #0b6b3a; }
+td.bad, li.bad, #error { color: #a3231a; font-weight: 600; }
+label { display: block; margin: 8px 0; }
+textarea, select { max-width: 100%; font: inherit; }
+textarea { display: block; width: 100%; font: 13px/1.4 ui-monospace, monospace; padding: 8px; }
+button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid #1d4ed8; background: #1d4ed8; color: #fff; cursor: pointer; white-space: nowrap; }
+button.plain { background: #fff; color: #1d4ed8; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f6f8; padding: 12px; border-radius: 6px; }
+.bars { list-style: none; padding: 0; margin: 0; }
+.bars li { display: grid; grid-template-columns: 130px 1fr 40px; gap: 8px; align-items: center; margin: 4px 0; }
+.bars i { display: block; height: 12px; background: #94a3b3; border-radius: 3px; }
+.bars li.you { font-weight: 700; }
+.bars li.you i { background: #0b6b3a; }
