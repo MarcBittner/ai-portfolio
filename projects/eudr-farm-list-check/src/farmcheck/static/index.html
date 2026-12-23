@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EUDR farm list check</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>EUDR farm list check</h1>
+  <p>A buyer sends a list of coffee farms. See which plots are ready for due diligence, which rows need fixing,
+     which touch forest loss after 31 December 2020, and why.</p>
+</header>
+<main>
+  <section class="bar">
+    <button id="sample">Load sample list</button>
+    <label>Rules <select id="rules">
+      <option value="current">Current rules</option>
+      <option value="draft">Draft update (invented, stricter)</option>
+    </select></label>
+    <a id="export" class="link" href="#">Download results CSV</a>
+  </section>
+  <details>
+    <summary>Check your own farm list</summary>
+    <p class="hint">Columns: farmer_ref, country (CO, HN, ET, PE), area_ha, latitude, longitude, polygon
+       (<code>lat lon; lat lon; ...</code>). Use invented data only: other visitors share this demo.</p>
+    <textarea id="csv" rows="7" spellcheck="false" aria-label="Farm list CSV"></textarea>
+    <button id="check">Check farm list</button>
+  </details>
+  <p id="message" role="alert"></p>
+  <section id="counts" class="counts"></section>
+  <div class="split">
+    <section class="card">
+      <h2 id="listname">Farms</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Farm</th><th>Result</th><th>What is wrong</th><th></th></tr></thead>
+        <tbody id="farms"></tbody>
+      </table></div>
+    </section>
+    <section class="card" id="trace">
+      <h2>Trace one farm</h2>
+      <p class="hint">Press <b>Trace</b> on a row to see what arrived, what was changed, and every check with its numbers.</p>
+    </section>
+  </div>
+  <section class="card">
+    <h2>Why the deforestation query stays fast</h2>
+    <button id="plan">Compare query plans</button>
+    <div id="planout" class="scroll"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
