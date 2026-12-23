@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buying committee forecast desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Buying committee forecast desk</h1>
+  <p>AI platform deals: is the forecast backed by the engineers, operators, data team and sponsor? All data is invented.</p>
+  <nav>
+    <button id="tab-deals" class="on" type="button">Open deals</button>
+    <button id="tab-prospects" type="button">New logos</button>
+    <button id="reset" type="button">Reset sample data</button>
+  </nav>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+  <section id="deals">
+    <h2 id="headline">Loading</h2>
+    <p id="subline"></p>
+    <div class="scroll"><table id="deal-table">
+      <thead><tr><th>Account</th><th>Amount</th><th>Rep says</th><th>Evidence says</th>
+        <th>AI eng</th><th>AI ops</th><th>Data</th><th>Sponsor</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <article id="detail"></article>
+  </section>
+  <section id="prospects" hidden></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

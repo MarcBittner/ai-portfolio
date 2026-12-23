@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #172026; background: #f4f6f7; }
+header { background: #12313f; color: #fff; padding: 14px 20px; }
+header h1 { margin: 0; font-size: 20px; }
+header p { margin: 4px 0 10px; color: #c8dbe3; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #8aa0aa; border-radius: 6px; background: #fff; cursor: pointer; }
+nav button.on { background: #ffd666; border-color: #ffd666; }
+h2 { margin: 6px 0 2px; font-size: 22px; }
+h3 { margin: 18px 0 6px; font-size: 16px; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #d7dfe3; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6ecef; vertical-align: top; }
+td button { border: 0; padding: 0; background: none; color: #0b5c84; text-decoration: underline; text-align: left; }
+tr.selected { background: #fff8e1; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.engaged, .ok { background: #d9f2e1; color: #14532d; }
+.stale { background: #fdefc8; color: #6b4a00; }
+.missing, .bad { background: #fbdcdc; color: #8a1c1c; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.card { background: #fff; border: 1px solid #d7dfe3; border-radius: 8px; padding: 12px; min-width: 0; }
+.card h4 { margin: 0 0 6px; font-size: 15px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f6f7; padding: 8px; border-radius: 6px; font: inherit; }
+ul { padding-left: 18px; margin: 4px 0; }
+form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+label { display: flex; flex-direction: column; font-size: 13px; max-width: 100%; }
+select, input { font: inherit; padding: 5px; max-width: 100%; }
+#error { background: #fbdcdc; padding: 8px; border-radius: 6px; }
