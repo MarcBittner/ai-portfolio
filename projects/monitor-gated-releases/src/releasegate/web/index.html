@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release gate: dev, test, production</title>
+<style>
+:root{--ink:#17202a;--mute:#5f6b7a;--line:#d9dee5;--bg:#f4f6f8;--ok:#156b38;--bad:#a8231a;--accent:#1f4fa3}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px}.mute{color:var(--mute);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wrap{white-space:normal;min-width:180px}
+tr.pick{cursor:pointer}tr.sel{background:#eaf0fb}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:var(--accent)}
+button.name{background:none;border:0;padding:0;color:var(--accent);font-weight:600}
+input,select{font:inherit;padding:6px;border:1px solid var(--line);border-radius:6px;max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+#message{padding:10px 12px;border-radius:6px;background:#eef1f5}
+#message.bad{background:#fdecea}#message.ok{background:#e8f5ec}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+svg{width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+pre{overflow:auto;max-height:340px;background:#111820;color:#e6edf3;padding:12px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Release gate: dev, test, production</h1>
+<p>A marketplace sells live advice sessions by phone and chat. A bad release at the evening peak means callers who cannot pay or reach an advisor. Here a release moves up only while its Datadog-style monitors stay healthy, and rolls back on its own when they do not.</p>
+<p class="mute">All services, versions and measurements are invented and simulated.</p>
+
+<section>
+<h2>Releases waiting</h2>
+<div class="scroll"><table>
+<thead><tr><th>Service</th><th>What it does</th><th>Dev</th><th>Test</th><th>Production</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<div class="row"><button class="quiet" id="reset">Reset sample data</button></div>
+</section>
+
+<section>
+<h2 id="title"></h2>
+<p class="mute" id="facts"></p>
+<div class="row">
+<label>Approver <input id="approver" placeholder="your name" maxlength="60"></label>
+<label>Traffic <select id="traffic"><option value="peak">Evening peak</option><option value="quiet">Quiet morning</option></select></label>
+</div>
+<div class="row">
+<button id="to-test" class="quiet">Promote to test</button>
+<button id="to-prod">Promote to production</button>
+<button id="fix" class="quiet" hidden></button>
+</div>
+<p id="message" role="status">Press a promote button. Each deploy is watched for ten minutes.</p>
+<p id="watch"></p>
+<div class="charts" id="charts"></div>
+</section>
+
+<section>
+<h2>Rollbacks and failed gates</h2>
+<div class="scroll"><table>
+<thead><tr><th>Service</th><th>Stage</th><th>Version</th><th>What the monitor saw</th><th>Restored</th></tr></thead>
+<tbody id="incidents"></tbody>
+</table></div>
+</section>
+
+<section>
+<h2>Pipeline and monitor code</h2>
+<div class="row">
+<button class="quiet" data-file="pipeline.yml">Pipeline (Azure DevOps)</button>
+<button class="quiet" data-file="monitors.tf">Monitors (Terraform)</button>
+</div>
+<pre id="file" hidden></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let state, selected = "checkout-payments", shown = "test";
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function cell(service, env) {
+  const result = service.results[env];
+  const td = el("td", service.versions[env] + " ");
+  if (result) td.append(el("span", result.version === service.versions[env] ? "passed" : `(${result.version} ${result.ok ? "passed" : "failed"})`, result.ok ? "ok" : "bad"));
+  return td;
+}
+
+function chart(monitor, values, limit) {
+  const box = el("div");
+  const last = values.length ? values[values.length - 1] : null;
+  const bad = last !== null && (monitor.key === "hosts" ? last < limit : last > limit);
+  box.append(el("div", `${monitor.label}: ${last === null ? "no data" : last + monitor.unit}`, bad ? "bad" : ""));
+  box.append(el("div", `${monitor.key === "hosts" ? "minimum" : "limit"} ${limit}${monitor.unit}`, "mute"));
+  const top = Math.max(limit, ...values) * 1.2;
+  const x = i => 8 + i * 24, y = v => 72 - v / top * 64;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 232 80");
+  const line = (points, colour, dash) => {
+    const p = document.createElementNS(svg.namespaceURI, "polyline");
+    p.setAttribute("points", points);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", colour);
+    p.setAttribute("stroke-width", "2");
+    if (dash) p.setAttribute("stroke-dasharray", "5 4");
+    svg.append(p);
+  };
+  line(`8,${y(limit)} 224,${y(limit)}`, "#8a94a3", true);
+  if (values.length) line(values.map((v, i) => `${x(i)},${y(v)}`).join(" "), bad ? "#a8231a" : "#1f4fa3");
+  box.append(svg);
+  return box;
+}
+
+function render() {
+  const rows = $("rows");
+  rows.replaceChildren(...state.services.map(s => {
+    const tr = el("tr", undefined, "pick" + (s.name === selected ? " sel" : ""));
+    const name = el("td");
+    name.append(el("button", s.name, "name"));
+    tr.append(name, el("td", s.what, "wrap"), cell(s, "dev"), cell(s, "test"), cell(s, "prod"));
+    tr.onclick = () => {
+      selected = s.name;
+      shown = s.results.prod ? "prod" : s.results.test ? "test" : "dev";
+      say("Press a promote button. Each deploy is watched for ten minutes.");
+      render();
+    };
+    return tr;
+  }));
+  const s = state.services.find(x => x.name === selected);
+  $("title").textContent = `${s.name}: release ${s.candidate}`;
+  const restore = s.restore_days === null ? "" : ` · database restore last tested ${s.restore_days} days ago (limit 30)`;
+  $("facts").textContent = `${s.runs_on}${restore}`;
+  $("fix").hidden = !s.fix;
+  $("fix").textContent = s.fix || "";
+  const result = s.results[shown];
+  if (!result) {
+    $("watch").textContent = `No ${shown} run for ${s.candidate} yet.`;
+    $("charts").replaceChildren();
+  } else {
+    const stage = shown === "prod" ? "production" : shown;
+    const note = shown === "prod" && result.load < 50 && result.ok ? " Quiet traffic: a pass here says little about the evening peak." : "";
+    $("watch").textContent = `Monitor watch in ${stage}, version ${result.version}, ${result.load}% of peak traffic.${note}`;
+    $("charts").replaceChildren(...state.monitors.map(m => chart(m, result.series[m.key], s.limits[m.key])));
+  }
+  $("incidents").replaceChildren(...(state.incidents.length ? state.incidents.map(i => {
+    const tr = el("tr");
+    const what = i.state === "No Data" ? "No data for 5 minutes. No data is not a pass." : `Minute ${i.minute}: ${i.monitor} ${i.value}${i.unit}, limit ${i.limit}${i.unit}`;
+    tr.append(el("td", i.service), el("td", i.env === "prod" ? "production" : i.env), el("td", i.version), el("td", what, "wrap"), el("td", i.restored));
+    return tr;
+  }) : [(() => { const tr = el("tr"); const td = el("td", "None yet.", "mute"); td.colSpan = 5; tr.append(td); return tr; })()]));
+}
+
+function say(text, cls) {
+  $("message").textContent = text;
+  $("message").className = cls || "";
+}
+
+async function post(path, body) {
+  const response = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body || {})});
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request refused.");
+  return data;
+}
+
+async function promote(env) {
+  try {
+    const data = await post("/api/promote", {service: selected, env, approver: $("approver").value, traffic: $("traffic").value});
+    state = data.state;
+    shown = env;
+    const r = data.result, stage = env === "prod" ? "production" : env;
+    if (r.ok) say(`${r.version} is in ${stage}. Monitors stayed healthy for ten minutes.`, "ok");
+    else if (r.failed.state === "No Data") say(`Stopped in ${stage}: the monitors returned no data. The previous version is back.`, "bad");
+    else say(`Rolled back in minute ${r.failed.minute}: ${r.failed.monitor} reached ${r.failed.value}${r.failed.unit}, limit ${r.failed.limit}${r.failed.unit}.`, "bad");
+    render();
+  } catch (e) {
+    say(`Refused: ${e.message}`, "bad");
+  }
+}
+
+async function load() {
+  state = await (await fetch("/api/state")).json();
+  render();
+}
+
+$("to-test").onclick = () => promote("test");
+$("to-prod").onclick = () => promote("prod");
+$("fix").onclick = async () => {
+  try {
+    const data = await post("/api/fix", {service: selected});
+    state = data.state;
+    shown = "dev";
+    say(data.message, "ok");
+    render();
+  } catch (e) {
+    say(`Refused: ${e.message}`, "bad");
+  }
+};
+$("reset").onclick = async () => {
+  state = await post("/api/reset");
+  selected = "checkout-payments";
+  shown = "test";
+  say("Sample data reset.");
+  render();
+};
+document.querySelectorAll("[data-file]").forEach(b => b.onclick = async () => {
+  $("file").textContent = await (await fetch("/api/" + b.dataset.file)).text();
+  $("file").hidden = false;
+});
+load().catch(() => say("Could not load the releases. Reload the page.", "bad"));
+</script>
+</body>
+</html>

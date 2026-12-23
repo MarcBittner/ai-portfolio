@@ -1,0 +1,71 @@
+# One service per run. Approvals for production are set on the `marketplace-prod` environment in Azure DevOps.
+# Needs a variable group `release-gate` with DD_API_KEY, DD_APP_KEY, AWS credentials and ARTIFACT_BUCKET.
+trigger: none
+
+parameters:
+  - name: service
+    type: string
+    values: [checkout-payments, advisor-availability, call-routing, account-web]
+
+variables:
+  - group: release-gate
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: build
+    jobs:
+      - job: package
+        steps:
+          - script: |
+              aws deploy push --application-name "${{ parameters.service }}" \
+                --s3-location "s3://$(ARTIFACT_BUCKET)/${{ parameters.service }}/$(Build.BuildId).zip" \
+                --source "services/${{ parameters.service }}"
+            displayName: Upload revision
+            env:
+              AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+              AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+
+  - ${{ each env in split('dev,test,prod', ',') }}:
+      - stage: ${{ env }}
+        jobs:
+          - deployment: deploy
+            environment: marketplace-${{ env }}
+            timeoutInMinutes: 60
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - checkout: self
+                    - script: |
+                        set -euo pipefail
+                        aws deploy get-deployment-group --application-name "$APP" --deployment-group-name "$GROUP" \
+                          --query deploymentGroupInfo.targetRevision > "$(Agent.TempDirectory)/last-good.json"
+                        id=$(aws deploy create-deployment --application-name "$APP" --deployment-group-name "$GROUP" \
+                          --s3-location "bucket=$(ARTIFACT_BUCKET),key=$APP/$(Build.BuildId).zip,bundleType=zip" \
+                          --query deploymentId --output text)
+                        aws deploy wait deployment-successful --deployment-id "$id"
+                      displayName: Deploy with CodeDeploy
+                      env:
+                        APP: ${{ parameters.service }}
+                        GROUP: ${{ env }}
+                        AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+                        AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
+                    - script: python3 scripts/gate.py --service "${{ parameters.service }}" --env "${{ env }}"
+                      displayName: Watch Datadog monitors
+                      env:
+                        DD_API_KEY: $(DD_API_KEY)
+                        DD_APP_KEY: $(DD_APP_KEY)
+                    - script: |
+                        set -euo pipefail
+                        id=$(aws deploy create-deployment --application-name "$APP" --deployment-group-name "$GROUP" \
+                          --revision "file://$(Agent.TempDirectory)/last-good.json" --query deploymentId --output text)
+                        aws deploy wait deployment-successful --deployment-id "$id"
+                      displayName: Roll back to the last good revision
+                      condition: failed()
+                      env:
+                        APP: ${{ parameters.service }}
+                        GROUP: ${{ env }}
+                        AWS_ACCESS_KEY_ID: $(AWS_ACCESS_KEY_ID)
+                        AWS_SECRET_ACCESS_KEY: $(AWS_SECRET_ACCESS_KEY)
