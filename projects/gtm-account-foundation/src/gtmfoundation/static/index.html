@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTM account foundation</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17202a}
+header{background:#102a43;color:#fff;padding:14px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#cbd8e6}
+main{max-width:1100px;margin:0 auto;padding:12px}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;max-width:100%;padding:6px 10px;border:1px solid #9fb0c0;border-radius:6px;background:#fff}
+button{cursor:pointer}button.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+input{flex:1 1 260px;min-width:0}
+section{background:#fff;border:1px solid #dde4ea;border-radius:10px;padding:12px 14px;margin:12px 0}
+h2{font-size:16px;margin:0 0 8px}.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e8edf2;white-space:nowrap}
+.ok{color:#146c2e}.bad{color:#b42318;font-weight:600}
+.row+.row{margin-top:8px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.card{border:1px solid #dde4ea;border-radius:8px;padding:8px 10px}
+pre{white-space:pre-wrap;word-break:break-word;background:#f0f3f6;padding:8px;border-radius:6px}
+</style>
+</head>
+<body>
+<header><h1>GTM account foundation</h1>
+<p>CRM, intent, firmographic, product usage and billing data as one account record Marketing, Sales, Partner and Product can trust. All data is invented.</p></header>
+<main>
+<nav>
+<button data-tab="foundation">Accounts</button><button data-tab="load">Vendor load</button>
+<button data-tab="ask">Ask the data</button><button data-tab="controls">Access and changes</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<div id="message" role="status"></div>
+
+<div id="foundation">
+<section><h2>Data checks</h2><div class="cards" id="checks"></div></section>
+<section><h2>Vendor records that could not be joined safely</h2><p id="matched"></p><div class="wrap" id="queue"></div></section>
+<section><h2>One row per account</h2><div class="row"><label>Show <select id="health"><option value="">All accounts</option><option>At risk</option><option>Expansion ready</option><option>Healthy</option></select></label></div><div class="wrap" id="accounts"></div></section>
+</div>
+
+<div id="load" hidden><section><h2>Intent vendor file</h2>
+<p>A file is checked for column changes, row count and value range before it replaces anything.</p>
+<div class="row"><button id="bad">Deliver changed file</button><button id="good">Deliver corrected file</button></div>
+<div class="wrap" id="loads"></div></section></div>
+
+<div id="ask" hidden><section><h2>Ask a question in plain words</h2>
+<form class="row" id="form"><input id="question" value="What is ARR by region?" aria-label="Question"><button>Ask</button></form>
+<div class="row" id="examples"></div><div id="answer"></div></section>
+<section><h2>Is self-service answering correctly?</h2><p>Each question is compared with hand-written SQL, or must be refused.</p>
+<button id="test">Run answer test</button><div id="score"></div></section></div>
+
+<div id="controls" hidden>
+<section><h2>What each role sees</h2><label>Role <select id="role"><option value="marketing_analyst">Marketing analyst</option><option value="sales_ops">Sales operations</option><option value="finance">Finance</option><option value="data_engineer">Data engineer</option></select></label><div id="sample"></div></section>
+<section><h2>Change requests</h2><div class="row"><label>You are <select id="who"><option>Ana</option><option>Ben</option><option>Cleo</option><option>Dev</option></select></label><span id="whorole"></span></div><div class="wrap" id="changes"></div></section>
+<section><h2>Audit trail</h2><p id="chain"></p><div class="wrap" id="audit"></div></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = v => typeof v === "number" ? "$" + v.toLocaleString("en-US") : v;
+const table = (heads, rows) => `<table><tr>${heads.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const generic = rows => rows.length ? table(Object.keys(rows[0]), rows.map(r => Object.entries(r).map(([k, v]) => esc(["arr", "open_pipeline", "at_risk_arr"].includes(k) ? money(v) : v)))) : "<p>No rows.</p>";
+let data;
+
+async function api(path, body) {
+  const res = await fetch("/api/" + path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const json = await res.json();
+  if (!res.ok) throw new Error(typeof json.detail === "string" ? json.detail : "Check the input and try again.");
+  return json;
+}
+const say = (text, bad) => $("message").innerHTML = text ? `<section class="${bad ? "bad" : "ok"}">${esc(text)}</section>` : "";
+const act = fn => async e => { say(""); try { await fn(e); } catch (err) { say(err.message, true); } };
+
+async function foundation() {
+  data = await api("foundation");
+  $("checks").innerHTML = data.checks.map(c => `<div class="card"><b class="${c.ok ? "ok" : "bad"}">${c.ok ? "Pass" : "Needs attention"}</b><br>${esc(c.check)}<br><small>${esc(c.detail)}</small></div>`).join("");
+  $("matched").textContent = "Matched so far: " + data.matched.filter(m => m.matched_by !== "unmatched").map(m => `${m.records} by ${m.matched_by}`).join(", ");
+  const options = data.crm.map(c => `<option value="${c.crm_id}">${esc(c.name)}</option>`).join("");
+  $("queue").innerHTML = data.queue.length ? table(["Source", "Vendor name", "Website", "Match to", ""], data.queue.map(q => [esc(q.source), esc(q.company), esc(q.website || "none"), `<select id="m-${q.record_id}" aria-label="Account for ${esc(q.company)}"><option value="">Choose account</option>${options}</select>`, `<button data-match="${q.record_id}">Confirm match</button>`])) : "<p class=ok>Nothing waiting.</p>";
+  accounts();
+  $("loads").innerHTML = table(["File", "Result", "Rows", "Why"], data.loads.map(l => [esc(l.file), `<span class="${l.status === "loaded" ? "ok" : "bad"}">${esc(l.status)}</span>`, l.rows, l.problems.map(esc).join("<br>") || "passed checks"]));
+}
+function accounts() {
+  const want = $("health").value;
+  const pct = v => v === null ? "" : Math.round(v * 100) + "%";
+  $("accounts").innerHTML = table(["Account", "Health", "Adoption", "Usage change", "ARR", "Renewal", "Pipeline", "Intent", "Stage", "Region", "Partner", "Industry"],
+    data.accounts.filter(a => !want || a.health === want).map(a => [esc(a.account), a.health ? `<span class="${a.health === "At risk" ? "bad" : "ok"}">${a.health}</span>` : "", pct(a.adoption), pct(a.usage_change), money(a.arr), a.renewal_date ?? "", money(a.open_pipeline), a.intent_score ?? "none", esc(a.stage), a.region, esc(a.partner), esc(a.industry)]));
+}
+async function controls() {
+  const d = await api("access?role=" + $("role").value);
+  $("sample").innerHTML = Object.entries(d.sample).map(([name, rows]) => `<h2>${name}</h2><div class="wrap">${rows ? generic(rows) : "<p class=bad>This role has no grant on this table.</p>"}</div>`).join("");
+  $("whorole").textContent = "role: " + d.policy.people[$("who").value].replace("_", " ");
+  $("changes").innerHTML = table(["#", "Change", "Requested by", "Status", ""], d.changes.map(c => [c.id, esc(c.what), c.requested_by, c.status + (c.decided_by ? " by " + c.decided_by : ""), c.status === "waiting" ? `<button data-approve="${c.id}">Approve</button>` : ""]));
+  $("chain").innerHTML = d.broken_at ? `<span class=bad>Chain broken at entry ${d.broken_at}</span>` : "<span class=ok>Every entry still matches the hash of the one before it.</span>";
+  $("audit").innerHTML = table(["#", "Who", "What", "Hash"], d.audit.map(a => [a.n, esc(a.who), esc(a.what), a.hash]));
+}
+function tab(name) {
+  for (const t of ["foundation", "load", "ask", "controls"]) $(t).hidden = t !== name;
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  say("");
+  (name === "controls" ? controls : foundation)().catch(err => say(err.message, true));
+}
+async function ask() {
+  const a = await api("ask", {question: $("question").value});
+  $("answer").innerHTML = a.answered
+    ? `<div class="wrap">${generic(a.rows)}</div><p><b>Definition:</b> ${esc(a.definition)}</p><pre>${esc(a.sql)}${a.values.length ? "\nvalues: " + esc(a.values.join(", ")) : ""}</pre><small>Question read by ${esc(a.planner)}.</small>`
+    : `<p class="bad">No answer given. ${esc(a.reason)}</p><small>Question read by ${esc(a.planner)}.</small>`;
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => tab(b.dataset.tab));
+for (const q of ["ARR in the West", "How much revenue at risk is there in Central?", "What was revenue by region?"]) {
+  const b = document.createElement("button");
+  b.textContent = q;
+  b.onclick = act(async () => { $("question").value = q; await ask(); });
+  $("examples").append(b);
+}
+$("form").onsubmit = e => { e.preventDefault(); act(ask)(); };
+$("health").onchange = accounts;
+$("role").onchange = act(controls);
+$("who").onchange = act(controls);
+$("reset").onclick = act(async () => { await api("reset", {}); location.reload(); });
+for (const kind of ["good", "bad"]) $(kind).onclick = act(async () => { await api("load", {kind: kind === "bad" ? "broken" : "good"}); await foundation(); });
+$("test").onclick = act(async () => {
+  const s = await api("answer-test", {});
+  $("score").innerHTML = `<p><b>${s.correct} correct, ${s.refused} correctly refused, ${s.wrong} wrong answers</b> out of ${s.total}.</p><div class="wrap">${table(["Question", "Result"], s.results.map(r => [esc(r.question), esc(r.verdict)]))}</div>`;
+});
+document.addEventListener("click", e => {
+  const m = e.target.dataset?.match, c = e.target.dataset?.approve;
+  if (m || c) act(async () => {
+  if (m) {
+    if (!$("m-" + m).value) throw new Error("Choose an account first.");
+    await api("match", {record_id: m, crm_id: $("m-" + m).value});
+    await foundation();
+  }
+  if (c) { try { await api(`changes/${c}/approve`, {who: $("who").value}); } finally { await controls(); } }
+  })();
+});
+tab("foundation");
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "roles": {
+    "marketing_analyst": {"tables": ["account_360", "contacts"], "see_pii": false, "see_money": false},
+    "sales_ops": {"tables": ["account_360", "contacts"], "see_pii": true, "see_money": true},
+    "finance": {"tables": ["account_360", "subscriptions"], "see_pii": false, "see_money": true},
+    "data_engineer": {"tables": ["account_360", "contacts", "subscriptions"], "see_pii": false, "see_money": false}
+  },
+  "people": {"Ana": "data_engineer", "Ben": "data_engineer", "Cleo": "finance", "Dev": "sales_ops"},
+  "approvers": ["data_engineer", "finance"],
+  "pii_columns": ["email", "phone"],
+  "money_columns": ["arr", "open_pipeline"]
+}
