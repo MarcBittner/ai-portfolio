@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://program-submission-agent-demo.tanglement.dev
+Live: https://program-submission-agent.demo.tanglement.ai
 
 ![one submission with its recommendation and the source of each value](docs/screenshot.png)
 
