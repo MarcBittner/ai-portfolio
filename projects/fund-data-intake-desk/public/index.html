@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund data intake desk</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202b}
+  main{max-width:1080px;margin:0 auto;padding:16px}
+  h1{margin:4px 0;font-size:1.5rem} h2{font-size:1.1rem;margin:0 0 8px}
+  section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  button,select{font:inherit;padding:6px 11px;border:1px solid #b8c0ca;border-radius:6px;background:#fff;cursor:pointer;max-width:100%}
+  button.primary{background:#14457a;color:#fff;border-color:#14457a}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceef1;vertical-align:top}
+  th{font-size:.8rem;color:#5a6776;white-space:nowrap}
+  textarea{width:100%;max-width:100%;min-height:96px;font:13px ui-monospace,monospace;padding:8px}
+  pre{background:#f4f5f7;border-radius:6px;padding:10px;max-height:300px;overflow:auto;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .muted{color:#5a6776;margin:4px 0} .bad{color:#a3231b} .ok{color:#14663a}
+  #message{min-height:1.4em;font-weight:600;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Fund data intake desk</h1>
+  <p class="muted">Cashflow files from fund administrators arrive twice, change their columns and carry bad rows. This desk loads them once, holds what it cannot trust, and serves each client only its own numbers. All data is invented.</p>
+  <div class="row">
+    <label>Signed in as <select id="client"><option value="alder">Alder Ridge Capital</option><option value="cedar">Cedar Point Endowment</option></select></label>
+    <button id="reset">Reset sample data</button>
+  </div>
+
+  <section>
+    <h2>1. Receive administrator files (Alder Ridge)</h2>
+    <div class="row">
+      <button class="primary" data-sample="monthly">Load September file</button>
+      <button data-sample="renamed">Load October file</button>
+      <button data-sample="messy">Load corrections file</button>
+    </div>
+    <p id="message" role="status"></p>
+    <div id="deliveries" class="scroll"></div>
+  </section>
+
+  <section>
+    <h2>Fund performance</h2>
+    <div id="funds" class="scroll"></div>
+  </section>
+
+  <section>
+    <h2>Quarantined rows</h2>
+    <div class="row"><button id="replay">Add GBP rates and replay</button></div>
+    <div id="quarantine" class="scroll"></div>
+  </section>
+
+  <section>
+    <h2>2. Client GraphQL API</h2>
+    <textarea id="graphql" aria-label="GraphQL query" spellcheck="false">{
+  funds {
+    name dpi tvpi
+    cashflows { date kind usd investor }
+  }
+}</textarea>
+    <div class="row"><button class="primary" id="run-query">Run query</button></div>
+    <pre id="graphql-out"></pre>
+    <h2>Field usage, for planning changes</h2>
+    <div id="usage" class="scroll"></div>
+  </section>
+
+  <section>
+    <h2>3. AI agent access (MCP tools)</h2>
+    <div class="row">
+      <select id="tool" aria-label="Tool"><option value="fund_performance">fund_performance</option><option value="fund_cashflows">fund_cashflows</option><option value="investor_names">investor_names</option></select>
+      <button class="primary" id="call-tool">Call tool as agent</button>
+    </div>
+    <pre id="mcp-out"></pre>
+    <h2>Investors (analyst view)</h2>
+    <div id="investors" class="scroll"></div>
+  </section>
+
+  <section>
+    <h2>Audit log</h2>
+    <div id="audit" class="scroll"></div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
