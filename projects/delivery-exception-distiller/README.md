@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://delivery-exception-distiller-demo.tanglement.dev
-
 ![release desk with the baseline table, training data and a passed release gate](docs/screenshot.png)
 
 A parcel carrier's drivers type a short note when a stop goes wrong, and the note decides what happens next: text the customer, fix the address, open a claim, send a person. Keyword rules get this wrong often, and calling a large language model on every note is slow and costs money. This demo sets a baseline, trains a small model to take over, and only lets it go live if it passes on notes it never saw. All notes, prices and volumes are invented.
