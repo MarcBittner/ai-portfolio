@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient risk model attack bench</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#17212b;background:#f4f6f8}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 8px}
+p{margin:4px 0 8px}
+.banner{padding:10px 14px;border-radius:6px;font-weight:600;margin:12px 0}
+.blocked{background:#fde4e1;color:#8a1c12}.allowed{background:#dcf2e3;color:#14532d}
+.wrap{overflow-x:auto;background:#fff;border:1px solid #d7dde3;border-radius:6px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid #e6eaee;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:#5b6873;border-top:0}
+.fail{color:#b42318;font-weight:700}.pass{color:#157347;font-weight:700}
+label{display:flex;gap:6px;align-items:flex-start;min-width:180px}
+button{font:inherit;padding:6px 12px;border-radius:5px;border:1px solid #7b8794;background:#fff;cursor:pointer}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #d7dde3;border-radius:6px;padding:10px}
+small{color:#5b6873}
+.nowrap{white-space:nowrap}
+@media(max-width:620px){
+#attacks thead{display:none}
+#attacks tr{display:block;border-top:1px solid #d7dde3;padding:8px 0}
+#attacks td{display:block;border:0;padding:2px 10px}
+#attacks td:nth-child(3)::before{content:"Limit: "}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Hospital admission risk: can the model be attacked?</h1>
+<p>A primary care network ranks patients by risk of admission and calls the top 10% first.
+Five attacks on that model, its data feed and its language model input. All patients are invented.</p>
+<div id="banner" class="banner">Loading</div>
+<p><button id="all">Turn on all controls</button> <button id="none">Turn off all controls</button></p>
+<div class="wrap"><table id="attacks">
+<thead><tr><th>Attack</th><th>Measured</th><th>Release limit</th><th>Result</th><th>Control</th></tr></thead>
+<tbody id="checks"></tbody>
+</table></div>
+<p><small id="cost"></small></p>
+<details><summary>Data feeds used for training</summary><div class="wrap"><table>
+<thead><tr><th>Feed</th><th>Rows</th><th>Admitted, 3+ conditions</th><th>Trusted history</th><th>Action</th></tr></thead>
+<tbody id="feeds"></tbody></table></div></details>
+<details><summary>What the language model would receive</summary><div class="wrap"><table>
+<thead><tr><th>Visit note</th><th>Sent to the model</th><th>Identifiers that got through</th></tr></thead>
+<tbody id="notes"></tbody></table></div></details>
+
+<h2>Incident response</h2>
+<p><button id="load">Review yesterday's API traffic</button> <button id="reset">Reset keys</button></p>
+<div class="wrap"><table>
+<thead><tr><th>API key</th><th>Scores</th><th>Alert</th><th>Action</th></tr></thead>
+<tbody id="keys"><tr><td colspan="4">Not reviewed yet.</td></tr></tbody></table></div>
+<pre id="record" hidden></pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const on = new Set();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const pct = v => Math.round(v * 100) + "%";
+const show = (c, v) => c === "membership" ? v.toFixed(2) : pct(v);
+let checks = [];
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  return {status: r.status, body: await r.json()};
+}
+
+async function run() {
+  const data = (await api("/api/bench?controls=" + [...on].join(","))).body;
+  checks = data.checks;
+  $("banner").className = "banner " + data.release;
+  $("banner").textContent = data.release === "allowed"
+    ? `Release allowed: all ${data.total} attacks are within limits.`
+    : `Release blocked: ${data.total - data.passed} of ${data.total} attacks are over the limit.`;
+  $("checks").innerHTML = checks.map(c => `<tr><td><b>${esc(c.title)}</b><br><small>${esc(c.severity)}</small></td>
+    <td><b>${show(c.id, c.value)}</b> ${esc(c.unit)}</td><td>${show(c.id, c.limit)} or less</td>
+    <td class="${c.passed ? "pass" : "fail"}">${c.passed ? "Pass" : `Fail<br><small class="nowrap">fix by ${esc(c.fix_by)}</small>`}</td>
+    <td><label><input type="checkbox" data-id="${c.id}" ${c.on ? "checked" : ""}>${esc(c.control)}</label></td></tr>`).join("");
+  const byId = Object.fromEntries(checks.map(c => [c.id, c]));
+  const found = byId.evasion.detail;
+  $("cost").textContent = `The call list finds ${pct(found.capture)} of all admissions ` +
+    `(${pct(found.capture_all)} when self reported answers are used). ` +
+    `Notes sent to the language model: ${byId.notes.detail.summarized} of ${byId.notes.detail.notes.length}.`;
+  $("feeds").innerHTML = byId.poisoning.detail.feeds.map(f => `<tr><td>${esc(f.source)}</td><td>${f.rows}</td>
+    <td>${pct(f.rate)}</td><td>${pct(f.expected)}</td>
+    <td class="${f.quarantined ? "fail" : ""}">${f.quarantined ? (byId.poisoning.on ? "Quarantined" : "Off history, used anyway") : "Used"}</td></tr>`).join("");
+  $("notes").innerHTML = byId.notes.detail.notes.map(n => `<tr><td>${esc(n.original)}</td>
+    <td>${n.blocked ? "<b>Blocked: injected instruction</b>" : n.held ? "<b>Held for a person</b>" : esc(n.sent)}</td>
+    <td class="${n.leaked.length ? "fail" : "pass"}">${n.leaked.length ? esc(n.leaked.join(", ")) : "None"}</td></tr>`).join("");
+}
+
+$("checks").addEventListener("change", e => {
+  e.target.checked ? on.add(e.target.dataset.id) : on.delete(e.target.dataset.id);
+  run();
+});
+$("all").onclick = () => { checks.forEach(c => on.add(c.id)); run(); };
+$("none").onclick = () => { on.clear(); run(); };
+
+async function loadKeys() {
+  const data = (await api("/api/incident")).body;
+  $("keys").innerHTML = data.keys.map(k => `<tr><td>${esc(k.key)}</td><td>${k.calls}</td>
+    <td class="${k.alert ? "fail" : "pass"}">${k.alert ? esc(k.reasons.join("; ")) : "Normal"}</td>
+    <td>${!k.alert ? "" : k.revoked
+      ? `<button data-try="${esc(k.key)}">Try the key again</button> <span></span>`
+      : `<button data-revoke="${esc(k.key)}">Revoke key</button>`}</td></tr>`).join("");
+}
+
+$("load").onclick = loadKeys;
+$("reset").onclick = async () => { await api("/api/reset", {method: "POST"}); $("record").hidden = true; loadKeys(); };
+$("keys").addEventListener("click", async e => {
+  const {revoke, try: retry} = e.target.dataset;
+  if (revoke) {
+    const r = await api(`/api/incident/${encodeURIComponent(revoke)}/revoke`, {method: "POST"});
+    $("record").textContent = r.body.record;
+    $("record").hidden = false;
+    loadKeys();
+  }
+  if (retry) {
+    const r = await api("/api/score", {method: "POST", headers: {"Content-Type": "application/json", "X-API-Key": retry},
+      body: JSON.stringify({age: 70, admissions_12m: 1, er_visits_12m: 1, chronic_conditions: 3, a1c: 7,
+        systolic_bp: 140, medications: 6, missed_visits: 1, falls: 0})});
+    e.target.nextElementSibling.textContent = r.status === 403 ? "Refused: key revoked" : "Answered " + r.status;
+  }
+});
+run();
+</script>
+</body>
+</html>
