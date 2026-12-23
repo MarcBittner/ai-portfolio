@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://loan-quote-load-desk-demo.tanglement.dev
+
 ![load desk screen](docs/screenshot.png)
 
 A data team at a lending and insurance marketplace must know each morning whether the report can be sent. Overnight files arrive with a renamed column, repeated records and impossible values, and a worker can die half way. This demo loads those files, stops or sets aside what is wrong, and says whether the numbers can be trusted. All data is invented.
