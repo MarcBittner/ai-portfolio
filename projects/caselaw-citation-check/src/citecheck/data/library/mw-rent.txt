@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Malawi
+CITATION: MW Rent Act 2016
+TITLE: Rent and Tenancy Act
+DATE: 2016-08-02
+
+s.20 A landlord who wishes to end a monthly tenancy must give the tenant at least one month written notice.
+s.22 A landlord may not increase rent more than once in any period of twelve months.

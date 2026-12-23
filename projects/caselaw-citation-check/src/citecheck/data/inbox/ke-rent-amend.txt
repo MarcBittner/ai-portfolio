@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Kenya
+CITATION: KE Tenancy Amendment 2026
+TITLE: Residential Tenancy (Amendment) Act
+DATE: 2026-12-18
+REPEALS: KE Tenancy Act 2019 s.12
+
+s.3 A landlord may end a monthly tenancy only by giving the tenant at least 60 days written notice stating the ground relied on.

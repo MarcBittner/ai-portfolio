@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Malawi
+CITATION: MW Companies Amendment 2026
+TITLE: Companies (Amendment) Act
+DATE: 2026-12-14
+REPEALS: MW Companies Act 2013 s.176
+
+s.2 A company that files its annual return late is liable to a penalty of 200,000 kwacha.

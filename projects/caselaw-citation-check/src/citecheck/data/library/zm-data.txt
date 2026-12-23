@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Zambia
+CITATION: ZM Data Protection Act 2021
+TITLE: Data Protection Act
+DATE: 2021-03-24
+
+s.49 A data controller must report a personal data breach to the Data Protection Commissioner within 24 hours.
+s.50 A controller that fails to report a breach commits an offence.

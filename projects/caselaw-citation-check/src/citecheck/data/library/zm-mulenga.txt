@@ -1,0 +1,8 @@
+TYPE: Judgment
+JURISDICTION: Zambia
+CITATION: [2023] ZM-HC 77
+TITLE: Mulenga v Copperline Freight
+DATE: 2023-09-22
+
+[9] The employer bears the burden of proving that the reason for termination was valid.
+[14] A notice clause in a contract cannot reduce the period that the Code guarantees.

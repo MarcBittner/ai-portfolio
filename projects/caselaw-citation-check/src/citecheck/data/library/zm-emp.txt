@@ -1,0 +1,9 @@
+TYPE: Statute
+JURISDICTION: Zambia
+CITATION: ZM Employment Code 2019
+TITLE: Employment Code
+DATE: 2019-04-11
+
+s.53 A contract paid monthly may be terminated by either party giving 30 days written notice.
+s.52 An employer must not terminate a contract without giving a valid reason connected with the employee's capacity or conduct.
+s.55 A redundant employee is entitled to two months basic pay for each completed year of service.

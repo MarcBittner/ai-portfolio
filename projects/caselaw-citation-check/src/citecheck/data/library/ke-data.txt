@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Kenya
+CITATION: KE Data Protection Regulations 2021
+TITLE: Personal Data Regulations
+DATE: 2021-11-20
+
+s.38 A data controller must notify the Commissioner of a personal data breach within 72 hours of becoming aware of it.
+s.39 The controller must inform the affected person in writing unless the data was encrypted.

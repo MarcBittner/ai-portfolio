@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Nigeria
+CITATION: NG Limitation Law 2015
+TITLE: Limitation Law
+DATE: 2015-01-12
+
+s.8 An action founded on a simple contract must not be brought after six years from the date the cause of action accrued.
+s.9 An action to recover land must not be brought after twelve years.

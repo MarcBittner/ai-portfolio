@@ -1,0 +1,8 @@
+TYPE: Regulatory notice
+JURISDICTION: Nigeria
+CITATION: NG Lending Notice 2022/4
+TITLE: Digital lenders registration notice
+DATE: 2022-08-18
+
+s.3 A digital lender must register with the consumer protection agency before offering loans.
+s.6 A digital lender must not access a borrower's contact list or send messages to the borrower's contacts.

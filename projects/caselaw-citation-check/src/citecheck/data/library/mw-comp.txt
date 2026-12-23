@@ -1,0 +1,8 @@
+TYPE: Statute
+JURISDICTION: Malawi
+CITATION: MW Companies Act 2013
+TITLE: Companies Act
+DATE: 2013-07-01
+
+s.175 A company must file its annual return within 28 days after its annual general meeting.
+s.176 A company that files late is liable to a penalty of 50,000 kwacha.

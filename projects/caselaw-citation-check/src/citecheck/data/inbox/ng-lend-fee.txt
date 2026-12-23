@@ -1,0 +1,7 @@
+TYPE: Regulatory notice
+JURISDICTION: Nigeria
+CITATION: NG Lending Notice 2026/11
+TITLE: Digital lender renewal fee
+DATE: 2026-12-15
+
+s.4 A registered digital lender must pay an annual renewal fee of 500,000 naira by 31 March each year.

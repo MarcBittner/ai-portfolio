@@ -1,0 +1,9 @@
+TYPE: Judgment
+JURISDICTION: Kenya
+CITATION: [2024] KE-ELRC 14
+TITLE: Wanjiru v Baraka Mills Ltd
+DATE: 2024-05-09
+
+[18] A dismissal without a hearing is unfair even where the employer had a valid reason for it.
+[21] An invitation sent by text message the night before did not give the employee a fair chance to prepare a defence.
+[27] The court awarded six months gross wages as compensation.

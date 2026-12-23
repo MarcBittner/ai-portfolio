@@ -1,0 +1,9 @@
+TYPE: Statute
+JURISDICTION: Kenya
+CITATION: KE Employment Act 2018
+TITLE: Employment Relations Act
+DATE: 2018-03-15
+
+s.35 A contract paid monthly may be terminated by either party giving 28 days written notice.
+s.41 Before dismissing an employee for misconduct, the employer must explain the reason and hear the employee in the presence of a colleague.
+s.49 Compensation for unfair termination must not exceed twelve months gross wages.

@@ -1,0 +1,7 @@
+TYPE: Regulatory notice
+JURISDICTION: Zambia
+CITATION: ZM DPC Notice 2026/9
+TITLE: Breach reporting form notice
+DATE: 2026-12-16
+
+s.2 From 1 January 2027 a breach report must be filed on the Commissioner's online form within 24 hours.

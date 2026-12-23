@@ -1,0 +1,8 @@
+TYPE: Judgment
+JURISDICTION: Malawi
+CITATION: [2022] MW-HC 31
+TITLE: Banda v Shire Traders
+DATE: 2022-02-17
+
+[11] A landlord who changed the locks without a court order was liable in damages for unlawful eviction.
+[15] Arrears of rent do not give a landlord the right to evict without a court order.

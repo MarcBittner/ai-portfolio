@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caselaw citation check</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1c2430;background:#f4f5f7}
+header{background:#14233b;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c5cfdf;max-width:760px}
+main{max-width:1000px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+input,textarea,select,button{font:inherit;max-width:100%}
+input,textarea,select{border:1px solid #c3cad5;border-radius:6px;padding:8px;background:#fff}
+textarea{width:100%;min-height:330px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+#verdicts .claim{margin:0 0 6px;padding:6px 10px;font-size:13px}#verdicts h3{margin-top:0}
+button{background:#1f5fbf;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.alt{background:#e7ebf2;color:#14233b}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row input{flex:1 1 260px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #e6e9ef;padding:6px 8px;text-align:left;vertical-align:top}
+.claim{border-left:4px solid #2e8b57;background:#f1f9f4;padding:8px 10px;margin:6px 0}
+.claim.bad{border-left-color:#c0392b;background:#fdf1ef}
+.tag{font-size:12px;color:#5b6677}.ok{color:#1e7a46;font-weight:600}.no{color:#b03025;font-weight:600}
+.passage{border:1px solid #e1e5ec;border-radius:6px;padding:8px 10px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Caselaw citation check</h1>
+<p>Research an answer across Kenya, Zambia, Malawi and Nigeria, and see whether each sentence is really backed by the law it cites. All decisions, statutes and parties here are invented.</p>
+</header>
+<main>
+<section>
+<h2>1. Is every sentence of this draft backed by the law it cites?</h2>
+<p class="tag">A drafted answer to: "How much notice must a landlord give to end a monthly tenancy in Kenya?" Edit it if you like. The source of each sentence goes in braces.</p>
+<div class="split">
+<div><textarea id="draft" aria-label="Draft"></textarea>
+<div class="row"><button id="check">Check citations</button><button class="alt" id="plant">Load a draft with mistakes</button></div></div>
+<div id="verdicts"></div>
+</div>
+</section>
+<section>
+<h2>2. This week's court and regulatory filings</h2>
+<div class="row"><button id="ingest">Ingest this week's filings</button><button class="alt" id="load">Load test: 3,000 filings</button><span class="tag" id="state">Library: before this week's filings</span></div>
+<div id="loadout"></div><div id="ingestout"></div>
+</section>
+<section>
+<h2>3. Research a question</h2>
+<div class="row"><input id="q" value="How much notice must a landlord give to end a monthly tenancy in Kenya?" aria-label="Question"><button id="ask">Draft answer</button></div>
+<div id="answer"></div>
+</section>
+<section>
+<h2>4. Is it safe to release?</h2>
+<p class="tag">Scores retrieval and the citation checks against hand-labelled questions and claims.</p>
+<button id="eval">Run evaluation</button>
+<div id="evalout"></div>
+</section>
+</main>
+<script>
+let week = false, question = "";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pct = x => Math.round(x * 100) + "%";
+const table = (head, rows) => `<div class="wrap"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+async function call(url, body) {
+  const r = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const claims = list => list.map(c => `<div class="claim ${c.ok ? "" : "bad"}">${esc(c.sentence)}<div class="tag">${esc(c.cites.join("; ") || "no source")}</div><div class="${c.ok ? "ok" : "no"}">${c.ok ? "Supported" : "Flagged: " + esc(c.problem)}</div></div>`).join("");
+function on(id, fn) {
+  $(id).onclick = async () => {
+    $(id).disabled = true;
+    try { await fn(); } catch (e) { alert("Request failed: " + e.message); }
+    $(id).disabled = false;
+  };
+}
+on("ingest", async () => {
+  const d = await call("/api/ingest", {});
+  week = true;
+  $("state").textContent = "Library: includes this week's filings";
+  $("ingestout").innerHTML = table(["File", "Citation", "Result", "Detail"], d.files.map(f => [esc(f.file), esc(f.citation), `<span class="${f.status === "added" ? "ok" : "no"}">${esc(f.status)}</span>`, esc(f.detail)]))
+    + "<h3>New this week</h3>" + table(["Where", "Date", "What changed", "Source", "Check"], d.updates.map(u => [esc(u.jurisdiction), esc(u.date), `<b>${esc(u.title)}.</b> ${esc(u.summary)}`, esc(u.cite), u.ok ? '<span class="ok">Supported</span>' : '<span class="no">Flagged</span>']));
+});
+on("load", async () => {
+  const d = await call("/api/load-test", {});
+  $("loadout").innerHTML = `<p>${d.files} generated filings read in ${d.seconds} s: <b>${d.added}</b> added, <b>${d.duplicate}</b> duplicates, <b>${d["held for review"]}</b> held for review.</p>`;
+});
+on("ask", async () => {
+  $("answer").innerHTML = "<p class='tag'>Drafting. This can take half a minute.</p>";
+  question = $("q").value;
+  const d = await call("/api/research", {question, week});
+  $("answer").innerHTML = `<h3>Draft answer</h3><p class="tag">Written by: ${esc(d.source)}</p>${claims(d.checks)}<h3>Passages retrieved</h3>`
+    + d.passages.map(p => `<div class="passage"><b>${esc(p.id)}</b> <span class="tag">${esc(p.jurisdiction)} · ${esc(p.kind)} · ${esc(p.date)}</span><br>${esc(p.text)}</div>`).join("");
+  $("draft").value = d.text;
+});
+async function plant() {
+  const d = await call("/api/planted");
+  question = d.question;
+  $("draft").value = d.text;
+  await runCheck();
+}
+on("plant", plant);
+async function runCheck() {
+  const d = await call("/api/check", {text: $("draft").value, question, week});
+  const bad = d.checks.filter(c => !c.ok).length;
+  $("verdicts").innerHTML = `<h3>${bad} of ${d.checks.length} sentences flagged</h3>` + claims(d.checks);
+}
+on("check", runCheck);
+on("eval", async () => {
+  const d = await call("/api/evals");
+  const c = d.citations;
+  $("evalout").innerHTML = `<h3 class="${d.release ? "ok" : "no"}">${d.release ? "Release gate: pass" : "Release gate: blocked"}</h3>`
+    + table(["Rule", "Measured", "Result"], d.gate.map(g => [esc(g.rule), esc(g.value), g.pass ? '<span class="ok">Pass</span>' : '<span class="no">Fail</span>']))
+    + `<h3>Retrieval on ${d.questions} questions</h3>` + table(["Method", "Right passage in top 3", "Mean reciprocal rank", "Questions returning repealed law", "Time per question"], d.retrieval.map(r => [esc(r.label), pct(r.recall), r.mrr.toFixed(2), r.stale, r.ms.toFixed(1) + " ms"]))
+    + "<h3>Bad citations caught, by kind</h3>" + table(["Kind", "Caught"], c.kinds.map(k => [esc(k.kind), `${k.caught} of ${k.total}`]))
+    + "<h3>Where the checks were wrong</h3>" + (c.wrong.length ? table(["Claim", "Should be", "Checker said"], c.wrong.map(w => [esc(w.claim), esc(w.expected), esc(w.got)])) : "<p>Nowhere in this set.</p>");
+});
+plant();
+</script>
+</body>
+</html>

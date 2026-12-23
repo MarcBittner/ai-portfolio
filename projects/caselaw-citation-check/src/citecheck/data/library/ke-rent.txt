@@ -1,0 +1,9 @@
+TYPE: Statute
+JURISDICTION: Kenya
+CITATION: KE Tenancy Act 2019
+TITLE: Residential Tenancy Act
+DATE: 2019-06-01
+
+s.12 A landlord may end a monthly tenancy by giving the tenant at least 30 days written notice.
+s.13 A landlord must not remove a tenant's goods or lock the premises without a court order.
+s.18 A deposit must not exceed two months rent and must be refunded within 14 days after the tenancy ends.
