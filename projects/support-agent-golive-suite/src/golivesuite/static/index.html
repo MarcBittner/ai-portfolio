@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support agent go-live suite</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2230}
+header,main{max-width:1180px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+.sub{color:#4d576b;margin:0}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+.cfg{flex:1 1 300px}.res{flex:3 1 520px}
+label{display:block;font-size:13px;color:#4d576b;margin-top:8px}
+input,select{width:100%;max-width:100%;padding:6px;border:1px solid #c3c9d4;border-radius:5px;font:inherit}
+input[type=checkbox]{width:auto}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #2b50c8;background:#2b50c8;color:#fff;cursor:pointer;margin-top:10px}
+button.plain{background:#fff;color:#2b50c8}button:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid #e8ebf0;vertical-align:top}
+tr.case{cursor:pointer}tr.sel{background:#eef2ff}
+.pass{color:#10743a;font-weight:600}.fail{color:#b3261e;font-weight:600}
+.banner{padding:10px 12px;border-radius:6px;font-weight:600;background:#eef0f4}
+.banner.ok{background:#e2f4e8;color:#10743a}.banner.no{background:#fdeceb;color:#b3261e}
+ol{padding-left:20px}li{margin-bottom:6px;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:8px;border-radius:5px;font-size:12px;margin:4px 0}
+.fix{background:#fff6dd;padding:8px;border-radius:5px}
+p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>Support agent go-live suite</h1>
+<p class="sub">A partner engineer is putting one customer service agent template live for a new client. Run the suite, open a failing case, see which hop broke, fix the connector and run it again. All companies and callers are invented.</p>
+</header>
+<main>
+<div class="row">
+<section class="card cfg">
+<h2>Partner deployment</h2>
+<label for="partner">Client</label><select id="partner"></select>
+<p id="docs" class="sub"></p>
+<label for="auth_scheme">Sign-in scheme</label><select id="auth_scheme"></select>
+<label for="signature_payload">Webhook signature covers</label><select id="signature_payload"></select>
+<label for="refund_limit">Refund limit ($)</label><input id="refund_limit" type="number" min="0">
+<label for="handoff_queue">Hand-off queue</label><input id="handoff_queue">
+<details open><summary>Field mapping</summary><div id="mapping"></div></details>
+<button id="run">Run go-live suite</button>
+<button id="reset" class="plain">Reset this client</button>
+</section>
+<section class="res">
+<div class="card">
+<div id="banner" class="banner">Not run yet. Press Run go-live suite.</div>
+<div class="scroll"><table id="cases"></table></div>
+<button id="bundle" class="plain" disabled>Download handover file</button>
+</div>
+<div class="card" id="detail" hidden></div>
+<div class="card">
+<h2>Try one message</h2>
+<label for="caller">Caller's number</label><select id="caller"></select>
+<label for="message">Message</label><input id="message" maxlength="400">
+<label><input type="checkbox" id="use_model"> Let a language model choose the specialist</label>
+<button id="send">Send message</button>
+<div id="answer"></div>
+</div>
+<div class="card">
+<h2>Agent template</h2>
+<div class="scroll"><table id="prompts"></table></div>
+<p class="sub">Help articles for this client:</p><ol id="articles"></ol>
+</div>
+</section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+let meta, partner, report = null, history = [];
+const fields = () => ["auth_scheme", "signature_payload", "refund_limit", "handoff_queue", ...meta.mapped];
+const config = () => Object.fromEntries(fields().map(f => [f, f === "refund_limit" ? Number($(f).value) : $(f).value]));
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error("The server refused the request (" + r.status + "). Check the values and try again.");
+  return r.json();
+}
+function load(id) {
+  partner = meta.partners.find(p => p.id === id); report = null; history = [];
+  for (const f of fields()) $(f).value = partner.config[f];
+  $("docs").textContent = partner.trade[0].toUpperCase() + partner.trade.slice(1) + ". Their API notes: sign-in is " + partner.api_docs.sign_in + "; webhook signatures cover " + partner.api_docs.webhook_signature_covers + ".";
+  $("caller").replaceChildren(...partner.callers.map(c => new Option(c, c)));
+  $("message").value = "Where is my order " + partner.orders[0] + "?";
+  $("articles").replaceChildren(...Object.entries(partner.articles).map(([t, b]) => el("li", t + ": " + b)));
+  $("banner").className = "banner"; $("banner").textContent = "Not run yet. Press Run go-live suite.";
+  $("cases").replaceChildren(); $("detail").hidden = true; $("bundle").disabled = true; $("answer").replaceChildren();
+}
+function hops(trace) {
+  const list = el("ol");
+  for (const t of trace) {
+    const li = el("li"); li.append(el("strong", t.step + " · " + t.name + ": "), el("span", t.detail));
+    if (Object.keys(t.data).length) { const d = el("details"); d.append(el("summary", "data"), el("pre", JSON.stringify(t.data, null, 1))); li.append(d); }
+    list.append(li);
+  }
+  return list;
+}
+function show(r, row) {
+  document.querySelectorAll("tr.case").forEach(x => x.classList.toggle("sel", x === row));
+  const d = $("detail"); d.hidden = false;
+  d.replaceChildren(el("h2", r.title), el("p", "Caller or system sent: " + r.said));
+  if (r.reply) d.append(el("p", "Agent replied: " + r.reply));
+  for (const f of r.failures) d.append(el("p", f, "fail"));
+  if (r.fix) d.append(el("p", "What to change: " + r.fix, "fix"));
+  d.append(el("h2", "Every hop, in order"), hops(r.trace));
+}
+async function run() {
+  $("run").disabled = true;
+  try {
+    const cfg = config(); report = await post(`/api/${partner.id}/suite`, {config: cfg});
+    history.push({config: cfg, failed: report.results.filter(r => !r.passed).map(r => r.title)});
+    $("banner").className = "banner " + (report.ready ? "ok" : "no");
+    $("banner").textContent = report.ready ? `Ready to go live: ${report.passed} of ${report.passed} cases pass.`
+      : `Not ready: ${report.failed} of ${report.passed + report.failed} cases fail. Click a failing case.`;
+    const head = el("tr"); head.append(el("th", "Case"), el("th", "Result")); $("cases").replaceChildren(head);
+    for (const r of report.results) {
+      const tr = el("tr", undefined, "case");
+      tr.append(el("td", r.title), el("td", r.passed ? "pass" : "FAIL", r.passed ? "pass" : "fail"));
+      tr.onclick = () => show(r, tr); $("cases").append(tr);
+    }
+    $("detail").hidden = true; $("bundle").disabled = !report.ready;
+  } catch (e) { $("banner").className = "banner no"; $("banner").textContent = e.message; }
+  $("run").disabled = false;
+}
+function download() {
+  const changes = fields().filter(f => String(history[0].config[f]) !== String(history.at(-1).config[f]))
+    .map(f => ({setting: f, from: history[0].config[f], to: history.at(-1).config[f]}));
+  const file = {template: meta.template, client: partner.name, prompts: meta.prompts, config: history.at(-1).config,
+    failed_on_first_run: history[0].failed, settings_changed: changes, suite: report.results.map(r => ({case: r.title, passed: r.passed}))};
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], {type: "application/json"}));
+  a.download = partner.id + "-handover.json"; a.click();
+}
+async function send() {
+  $("send").disabled = true;
+  try {
+    const out = await post(`/api/${partner.id}/message`, {config: config(), phone: $("caller").value, message: $("message").value, use_model: $("use_model").checked});
+    $("answer").replaceChildren(el("p", "Agent: " + out.reply), el("p", "Specialist chosen by " + out.routed_by + ".", "sub"), hops(out.trace));
+  } catch (e) { $("answer").replaceChildren(el("p", e.message, "fail")); }
+  $("send").disabled = false;
+}
+(async () => {
+  meta = await (await fetch("/api/partners")).json();
+  $("partner").replaceChildren(...meta.partners.map(p => new Option(p.name, p.id)));
+  $("auth_scheme").replaceChildren(...meta.auth_schemes.map(s => new Option(s, s)));
+  $("signature_payload").replaceChildren(...meta.signature_payloads.map(s => new Option(s, s)));
+  for (const f of meta.mapped) { const l = el("label", f.replace("_", " ")); l.htmlFor = f; const i = el("input"); i.id = f; $("mapping").append(l, i); }
+  $("prompts").replaceChildren(...Object.entries(meta.prompts).map(([a, p]) => { const tr = el("tr"); tr.append(el("th", a), el("td", p)); return tr; }));
+  $("partner").onchange = () => load($("partner").value);
+  $("run").onclick = run; $("reset").onclick = () => load(partner.id); $("bundle").onclick = download; $("send").onclick = send;
+  load(meta.partners[0].id);
+})();
+</script>
+</body>
+</html>
