@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://military-skills-migration-desk-demo.tanglement.dev
+Live: https://military-skills-migration-desk.demo.tanglement.ai
 
 ![regression run listing service records where the .NET code differs from the Java code](docs/screenshot.png)
 
