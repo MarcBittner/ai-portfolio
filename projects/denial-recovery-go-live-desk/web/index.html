@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Denial recovery go-live desk</title>
+<style>
+:root{--ink:#14233b;--muted:#5a6880;--line:#dde3ec;--bg:#f5f7fa;--bad:#b42318;--warn:#9a5b00;--good:#067647;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1180px;margin:0 auto;padding:14px 16px}
+h1{margin:0;font-size:22px}h2{font-size:17px;margin:0 0 8px}p{margin:4px 0 8px}
+.muted{color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button,select,input{font:inherit;max-width:100%}
+button{padding:7px 13px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.cards .card{flex:1 1 180px;margin:0}
+.big{font-size:24px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:var(--muted)}
+.bad{color:var(--bad)}.warn{color:var(--warn)}.good{color:var(--good)}
+.tag{font-weight:600;white-space:nowrap}
+a.name{color:var(--accent);cursor:pointer;font-weight:600;background:none;border:0;padding:0;text-align:left}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12px}
+ul{padding-left:18px;margin:6px 0}
+#error{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+<h1>Denial recovery go-live desk</h1>
+<p class="muted">Which provider groups will miss go-live or the recovery they bought, and what unblocks them. Invented data.</p>
+<nav>
+<button data-view="book" aria-pressed="true">Customers</button>
+<button data-view="claims">Claim files</button>
+<button data-view="team">Team</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<p id="error" role="alert"></p>
+</header>
+<main id="main">Loading</main>
+<script src="/app.js"></script>
+</body>
+</html>
