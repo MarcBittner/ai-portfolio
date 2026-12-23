@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workflow pilot desk</title>
+<style>
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f4f0;color:#1d2320}
+  main{max-width:1000px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:22px 0 8px}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:12px 0}
+  select,input{max-width:100%;font:inherit}
+  button{font:inherit;padding:6px 12px;border:1px solid #24503f;border-radius:6px;background:#fff;cursor:pointer}
+  button.primary{background:#24503f;color:#fff}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+  .card{background:#fff;border:1px solid #ddd9cf;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .card.open{border:2px solid #24503f}
+  .call{font-weight:700;font-size:18px}
+  .Ship{color:#1c6b3c}.Rework{color:#9a5b00}.Not{color:#6b6b6b}
+  .scroll{overflow-x:auto;background:#fff;border:1px solid #ddd9cf;border-radius:8px}
+  table{border-collapse:collapse;width:100%;min-width:560px}
+  td,th{padding:6px 10px;border-bottom:1px solid #eee;text-align:left;vertical-align:top}
+  tr.harmful{background:#fbe3df} tr.wrong{background:#fdf0d5} tr.person{color:#666}
+  #note{background:#fff;border-left:4px solid #24503f;padding:10px 12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Which workflow is worth automating, and did it stick?</h1>
+  <div>A heating and cooling company. Each prototype is replayed against past work before anyone uses it. All data is invented.</div>
+  <div class="controls">
+    <label>Prototype
+      <select id="version">
+        <option value="first">First prototype</option>
+        <option value="team">Rebuilt around how the team works</option>
+      </select>
+    </label>
+    <label>Send to a person below confidence <b id="tv">0.70</b>
+      <input id="threshold" type="range" min="0.3" max="0.95" step="0.05" value="0.7">
+    </label>
+  </div>
+  <div id="cards" class="cards"></div>
+  <section id="detail"></section>
+  <section id="roll"></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
+const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+const words = (v) => (Array.isArray(v) ? v.join(", ") || "nothing" : v).replaceAll("_", " ");
+const query = () => `version=${$("version").value}&threshold=${$("threshold").value}`;
+const LABEL = { agrees: "Agrees", wrong: "Disagrees", harmful: "Harmful", person: "Goes to a person" };
+let open = null;
+
+async function get(url) {
+  const r = await fetch(url);
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.detail);
+  return body;
+}
+
+function table(head, rows) {
+  const wrap = el("div", undefined, "scroll"), t = el("table"), h = el("tr");
+  head.forEach((x) => h.append(el("th", x)));
+  t.append(h);
+  rows.forEach(({ cells, cls }) => { const tr = el("tr", undefined, cls); cells.forEach((c) => tr.append(el("td", c))); t.append(tr); });
+  wrap.append(t);
+  return wrap;
+}
+
+async function cards() {
+  const data = await get(`/api/portfolio?${query()}`);
+  if (data.model_available && !$("version").querySelector("[value=model]")) {
+    const o = el("option", "Language model"); o.value = "model"; $("version").append(o);
+  }
+  $("cards").replaceChildren(...data.workflows.map((w) => {
+    const c = el("div", undefined, "card" + (open === w.key ? " open" : ""));
+    c.dataset.key = w.key;
+    const b = el("button", "Test against past work", "primary");
+    b.onclick = () => { open = w.key; $("roll").replaceChildren(); refresh(); };
+    c.append(el("b", w.name), el("div", w.who),
+      el("div", w.call, "call " + w.call.split(" ")[0]), el("div", w.why),
+      el("div", `Agrees with staff: ${Math.round(w.agreement * 100)}% of ${w.handled} handled`),
+      el("div", `Handled without a person: ${Math.round(w.coverage * 100)}%`),
+      el("div", `Harmful cases: ${w.harmful}`),
+      el("div", `Net per year: ${money(w.yearly_net)}`), b);
+    return c;
+  }));
+}
+
+async function detail() {
+  if (!open) return;
+  const w = await get(`/api/workflows/${open}?${query()}`);
+  const order = { harmful: 0, wrong: 1, person: 2, agrees: 3 };
+  const rows = [...w.rows].sort((a, b) => order[a.outcome] - order[b.outcome])
+    .map((r) => ({ cls: r.outcome, cells: [r.text, words(r.staff), words(r.prototype), r.confidence.toFixed(2), LABEL[r.outcome]] }));
+  const out = [el("h2", `${w.name}: ${w.cases} past cases`), table(["Past case", "Staff did", "Prototype said", "Confidence", "Result"], rows)];
+  if (w.call === "Ship") {
+    const b = el("button", "See six weeks of rollout", "primary");
+    b.style.marginTop = "10px";
+    b.onclick = () => rollout();
+    out.push(b);
+  }
+  $("detail").replaceChildren(...out);
+}
+
+async function rollout() {
+  const r = await get(`/api/workflows/${open}/rollout?${query()}`);
+  const rows = r.teams.map((t) => ({ cls: t.stalled ? "wrong" : "", cells: [t.team, ...t.weekly_use.map((u) => Math.round(u * 100) + "%"), t.next_step] }));
+  const note = el("p", r.board_note); note.id = "note";
+  $("roll").replaceChildren(el("h2", "Rollout: share of drafts each team actually used"),
+    table(["Team", "Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Next step"], rows),
+    el("h2", "Line for the board"), note);
+  $("roll").scrollIntoView();
+}
+
+async function refresh() {
+  $("tv").textContent = Number($("threshold").value).toFixed(2);
+  try { await cards(); await detail(); } catch (e) { $("cards").replaceChildren(el("p", e.message)); }
+}
+const changed = () => { $("roll").replaceChildren(); refresh(); };
+$("version").onchange = changed;
+$("threshold").onchange = changed;
+refresh();
+</script>
+</body>
+</html>
