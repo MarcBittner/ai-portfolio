@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eye-tracking state at the edge</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f7f9;color:#17202a}
+  main{max-width:960px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:4px 0}
+  h2{font-size:17px;margin:0 0 8px}
+  section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-top:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  select,button{font:inherit;padding:8px 10px;max-width:100%;border-radius:6px;border:1px solid #b9c0ca;background:#fff}
+  button{background:#1c5d99;color:#fff;border-color:#1c5d99;cursor:pointer}
+  canvas{width:100%;height:170px;display:block;margin-top:10px}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e6e9ee;white-space:nowrap}
+  .withheld{color:#a4420f;font-weight:600}
+  .state{color:#17603a;font-weight:600}
+  .big{font-size:16px;margin:10px 0 0}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f5;padding:10px;border-radius:6px;margin:10px 0 0}
+  small{color:#5b6673}
+</style>
+</head>
+<body>
+<main>
+  <h1>Eye-tracking state at the edge</h1>
+  <div>One C++ signal core runs on the device and behind a Python API. It reports a viewer state only when
+    the camera signal is good enough to support one. <small>Recordings are invented. The state rules are
+    illustrative, not a validated model.</small></div>
+
+  <section>
+    <h2>1. Analyze a recording</h2>
+    <div class="row">
+      <label for="rec">Camera recording</label>
+      <select id="rec"></select>
+      <button id="go">Analyze recording</button>
+    </div>
+    <p class="big" id="verdict"></p>
+    <canvas id="trace" aria-label="Horizontal gaze position over time"></canvas>
+    <small>Horizontal gaze over 10 seconds. Blue: fixation. Orange: saccade. Gap: signal lost.</small>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Seconds</th><th>State</th><th>Rate</th><th>Lost</th><th>Fixations</th>
+          <th>Mean fixation</th><th>Saccades</th></tr></thead>
+        <tbody id="windows"></tbody>
+      </table>
+    </div>
+    <p id="parity"></p>
+  </section>
+
+  <section>
+    <h2>2. Call the API as a client</h2>
+    <div class="row">
+      <label for="client">Client</label>
+      <select id="client">
+        <option value="research-app">Research app</option>
+        <option value="readonly-dashboard">Read-only dashboard</option>
+        <option value="expired-token">App with an expired token</option>
+      </select>
+      <button id="call">Call the API</button>
+    </div>
+    <pre id="api">No call yet.</pre>
+    <small><a href="/docs">API reference</a></small>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let current = null;
+
+function cell(row, text, cls) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (cls) td.className = cls;
+  row.appendChild(td);
+}
+
+function draw() {
+  if (!current) return;
+  const canvas = $("trace"), ratio = window.devicePixelRatio || 1;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  canvas.width = w * ratio; canvas.height = h * ratio;
+  const g = canvas.getContext("2d");
+  g.scale(ratio, ratio);
+  const end = current.trace[current.trace.length - 1][0];
+  current.trace.forEach(([t, x, valid], i) => {
+    if (!valid) return;
+    g.fillStyle = current.events[i] === 2 ? "#e07b00" : "#1c5d99";
+    g.fillRect(t / end * (w - 3), h / 2 - x / 14 * (h / 2 - 4), 2, 2);
+  });
+}
+
+async function analyze() {
+  $("verdict").textContent = "Analyzing...";
+  current = await (await fetch("/v1/recordings/" + $("rec").value)).json();
+  const body = $("windows");
+  body.textContent = "";
+  let reported = 0;
+  for (const w of current.windows) {
+    const tr = document.createElement("tr");
+    cell(tr, `${w.start_ms / 1000}-${w.start_ms / 1000 + 2}`);
+    if (w.state) { reported++; cell(tr, w.state, "state"); }
+    else cell(tr, "Withheld: " + w.withheld, "withheld");
+    cell(tr, `${Math.round(w.rate_hz)} Hz`);
+    cell(tr, `${Math.round(w.lost_fraction * 100)}%`);
+    cell(tr, w.fixations);
+    cell(tr, `${Math.round(w.mean_fixation_ms)} ms`);
+    cell(tr, w.saccades);
+    body.appendChild(tr);
+  }
+  $("verdict").textContent = `State reported for ${reported} of ${current.windows.length} two-second windows.`;
+  $("parity").textContent = `C++ core: ${current.samples} samples in ${current.core_micros} µs. ` +
+    `Python reference: ${current.reference_micros} µs. ` +
+    (current.matches_reference ? "Both give identical results." : "RESULTS DIFFER.");
+  draw();
+}
+
+async function callApi() {
+  const client = $("client").value;
+  const issued = await (await fetch("/v1/token", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({client})})).json();
+  const samples = Array.from({length: 240}, (_, i) => ({t_ms: i * 8, x_deg: i < 120 ? 0 : 5, y_deg: 0}));
+  const res = await fetch("/v1/sessions/analyze", {method: "POST",
+    headers: {"content-type": "application/json", authorization: "Bearer " + issued.access_token},
+    body: JSON.stringify({samples})});
+  const out = await res.json();
+  const summary = res.ok
+    ? `${out.samples} samples accepted. State: ${out.windows[0]?.state || "none (under one window)"}`
+    : out.detail;
+  $("api").textContent = `POST /v1/sessions/analyze\nJWT scope: ${issued.scope}\nHTTP ${res.status}\n${summary}`;
+}
+
+async function start() {
+  for (const r of await (await fetch("/v1/recordings")).json()) $("rec").add(new Option(r.name, r.id));
+  $("go").onclick = analyze;
+  $("rec").onchange = analyze;
+  $("call").onclick = callApi;
+  window.addEventListener("resize", draw);
+  analyze();
+}
+start();
+</script>
+</body>
+</html>
