@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://sigma-detection-quality-gate-demo.tanglement.dev
-
 ![a detection blocked by the quality gate](docs/screenshot.png)
 
 A small security team relies on the detections that come with its SIEM. A rule that alerts on the nightly software job gets muted, and a rule whose log field was renamed stops firing without any error. This demo treats each detection as a file with its tests and guidance, and blocks it until it passes. All events, users and hosts are invented.
