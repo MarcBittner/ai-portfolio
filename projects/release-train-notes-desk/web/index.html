@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release train notes desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Release train notes desk</h1>
+  <p>Is the next release ready to ship, what will miss it, and do the release notes match what is really going out? Sample data is invented.</p>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <p id="message" role="alert"></p>
+  <div id="releases"></div>
+  <section>
+    <h2>Stand-up: blockers, risks and sign-offs</h2>
+    <ul id="standup"></ul>
+  </section>
+  <section>
+    <h2>Release notes and announcements for 27.1</h2>
+    <div id="notes"></div>
+  </section>
+  <section>
+    <h2>Check a draft announcement for 27.1</h2>
+    <p>Paste notes written by a person or an AI tool. Every item is checked against what is in the release.</p>
+    <textarea id="draft" rows="7" aria-label="Draft announcement"></textarea>
+    <div class="row"><button id="sample">Load sample draft</button><button id="check">Check draft</button></div>
+    <ul id="problems"></ul>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
