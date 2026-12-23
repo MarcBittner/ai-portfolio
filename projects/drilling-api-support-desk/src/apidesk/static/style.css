@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #17212b; background: #f2f4f7; }
+header { background: #132a3a; color: #fff; padding: 14px 20px 10px; }
+header h1 { margin: 0; font-size: 21px; }
+header p { margin: 4px 0 10px; color: #c6d6e2; max-width: 80ch; }
+nav, .row { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; border: 1px solid #9aabb8; border-radius: 6px; background: #fff; color: #17212b; padding: 5px 12px; cursor: pointer; }
+nav button.on { background: #f5a524; border-color: #f5a524; }
+button.go { background: #0b6bcb; border-color: #0b6bcb; color: #fff; }
+main { padding: 16px 20px; max-width: 1200px; margin: 0 auto; }
+#inbox { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
+[hidden] { display: none !important; }
+#list { list-style: none; margin: 0; padding: 0; }
+#list button { width: 100%; text-align: left; margin-bottom: 6px; }
+#list button.on { border: 2px solid #0b6bcb; }
+#list small { display: block; color: #5b6b78; }
+.card { background: #fff; border: 1px solid #dbe2e8; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; min-width: 0; }
+.card h2 { margin: 0 0 6px; font-size: 17px; }
+label { display: block; font-size: 13px; color: #5b6b78; margin: 8px 0 2px; }
+input, select { font: inherit; max-width: 100%; width: 100%; padding: 6px 8px; border: 1px solid #9aabb8; border-radius: 6px; }
+pre { background: #0f1c26; color: #d8e6f0; border-radius: 6px; padding: 10px 12px; overflow-x: auto; max-width: 100%; font-size: 12.5px; margin: 6px 0; }
+.row { margin: 10px 0 6px; }
+.status { display: inline-block; font-weight: 600; border-radius: 4px; padding: 1px 8px; }
+.good { background: #d9f2e1; color: #12602c; }
+.bad { background: #fde2e1; color: #99211c; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid #dbe2e8; text-align: left; padding: 5px 8px; vertical-align: top; }
+footer { text-align: center; color: #5b6b78; font-size: 13px; padding: 10px; }
+@media (max-width: 760px) { #inbox { grid-template-columns: minmax(0, 1fr); } header, main { padding-left: 12px; padding-right: 12px; } }

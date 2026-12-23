@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drilling API support desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Drilling API support desk</h1>
+  <p>A developer's request for rig data fails or returns the wrong rows. Run it, find the cause, and answer with Python and JavaScript that were checked against the API.</p>
+  <nav>
+    <button data-tab="inbox" class="on">Support inbox</button>
+    <button data-tab="check">Check a request</button>
+    <button data-tab="dict">Data definitions</button>
+    <button data-tab="faq">FAQ <span id="faqn">0</span></button>
+    <button data-tab="eng">For engineering <span id="engn">0</span></button>
+    <button id="reset">Reset</button>
+  </nav>
+</header>
+<main>
+  <section id="inbox">
+    <ul id="list"></ul>
+    <div>
+      <article class="card">
+        <h2 id="subject"></h2>
+        <p id="message"></p>
+        <label>Their request</label><pre id="request"></pre>
+        <div class="row"><button id="run" class="go">Run their request</button><button id="fix" class="go">Find the cause</button></div>
+        <div id="result"></div>
+      </article>
+      <div id="answer"></div>
+    </div>
+  </section>
+  <section id="check" hidden>
+    <article class="card">
+      <h2>Check any request</h2>
+      <label for="curl">Request path and query</label>
+      <input id="curl" value="/api/v1/data/wit?well=W-1001&amp;fields=depth,rop&amp;limit=500">
+      <label for="cauth">Authorization header</label>
+      <input id="cauth" value="demo-key">
+      <label for="goal">What the developer wants</label>
+      <select id="goal"><option value="rows">Some rows</option><option value="latest">The newest reading</option><option value="all">Every matching row</option></select>
+      <div class="row"><button id="crun" class="go">Run their request</button><button id="cfix" class="go">Find the cause</button></div>
+      <div id="cresult"></div>
+    </article>
+    <div id="canswer"></div>
+  </section>
+  <section id="dict" hidden></section>
+  <section id="faq" hidden></section>
+  <section id="eng" hidden></section>
+</main>
+<footer>All data, wells and tickets are invented.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
