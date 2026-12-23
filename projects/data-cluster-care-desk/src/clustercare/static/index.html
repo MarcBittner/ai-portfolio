@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data cluster care desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1b2330}
+header{background:#14263d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c9d6e8}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #eceef2;vertical-align:top}
+th{font-size:12px;color:#5b6677;text-transform:uppercase}
+tbody.pick tr{cursor:pointer}tbody.pick tr:hover,tr.on{background:#eef4ff}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.critical,.remove{background:#fde2e1;color:#8f1d18}.warning,.tune{background:#fdf0cd;color:#6d4c00}
+.ok,.keep{background:#dcf2e3;color:#14572b}
+button{font:inherit;border:1px solid #1d4ed8;background:#1d4ed8;color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.plain{background:#fff;color:#1d4ed8}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+textarea{width:100%;max-width:100%;height:220px;font:13px ui-monospace,monospace}
+pre{background:#0f1b2d;color:#e6edf7;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px;max-height:340px}
+pre.text{background:#f4f5f7;color:#1b2330;white-space:pre-wrap}
+.err{color:#8f1d18;font-weight:600}.muted{color:#5b6677}
+</style>
+</head>
+<body>
+<header><h1>Data cluster care desk</h1>
+<p>Client Elasticsearch, Redis and Kafka platforms: what is at risk, what to change, and how to back it out.</p></header>
+<main>
+<section><h2 id="headline">Loading</h2>
+<div class="scroll"><table><thead><tr><th>Client platform</th><th>State</th><th>Error budget left</th><th>Burn (1h)</th><th>Disk hits 85%</th></tr></thead><tbody class="pick" id="fleet"></tbody></table></div>
+<p class="muted">Press a row to open it. All clients and readings are invented.</p></section>
+
+<section><h2 id="title"></h2>
+<div class="scroll"><table><thead><tr><th>Severity</th><th>Finding and evidence</th><th>What happens if left</th></tr></thead><tbody id="findings"></tbody></table></div>
+<p class="row"><button id="build">Build maintenance plan</button></p></section>
+
+<section id="planbox" hidden><h2>Maintenance plan</h2><p id="rehearsal"></p>
+<div class="scroll"><table><thead><tr><th>#</th><th>Step</th><th>Before you start</th><th>Change</th><th>Check</th><th>Back out</th></tr></thead><tbody id="steps"></tbody></table></div>
+<h3>Ansible playbook</h3><pre id="playbook"></pre>
+<p><button class="plain" id="download">Download playbook</button></p>
+<h3>Update for the client</h3><pre class="text" id="update"></pre></section>
+
+<section><h2>Readings</h2>
+<p class="muted">The numbers the checks read. Change any value and run the checks again.</p>
+<textarea id="readings" aria-label="Readings as JSON" spellcheck="false"></textarea>
+<p class="row"><button id="recheck">Re-run checks</button><button class="plain" id="reset">Reset readings</button><span class="err" id="err" role="alert"></span></p></section>
+
+<section><h2>Alert hygiene, last 30 days</h2>
+<div class="scroll"><table><thead><tr><th>Alert</th><th>Fired</th><th>Needed action</th><th>Verdict</th><th>Why</th></tr></thead><tbody id="alerts"></tbody></table></div>
+<h3>Page on error budget burn instead</h3><pre id="rule"></pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let current, original;
+
+async function call(url, body) {
+  const r = await fetch(url, body ? {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)} : undefined);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.detail || "Request failed");
+  return data;
+}
+const tag = s => `<span class="tag ${s}">${s}</span>`;
+
+function findings(v) {
+  $("title").textContent = `${v.client}: ${v.name} (${v.engine}, ${v.env})`;
+  $("findings").innerHTML = v.findings.length ? v.findings.map(f =>
+    `<tr><td>${tag(f.severity)}</td><td><b>${esc(f.title)}</b><br>${esc(f.evidence)}</td><td>${esc(f.risk)}</td></tr>`).join("")
+    : `<tr><td>${tag("ok")}</td><td colspan="2">All checks pass.</td></tr>`;
+  $("planbox").hidden = true;
+}
+
+async function fleet() {
+  const rows = await call("/api/platforms");
+  const need = rows.filter(r => r.findings_count).length;
+  $("headline").textContent = `${need} of ${rows.length} client platforms need work`;
+  $("fleet").innerHTML = rows.map(r => `<tr data-id="${r.id}" tabindex="0"><td><b>${esc(r.client)}</b><br>${esc(r.name)} · ${r.engine}</td>
+    <td>${tag(r.worst)}<br>${r.findings_count} findings</td><td>${r.budget.left_pct < 0 ? "overspent by " + -r.budget.left_pct : r.budget.left_pct}% of ${r.budget.allowed_minutes} min<br><span class="muted">SLO ${r.budget.target_pct}%</span></td>
+    <td>${r.budget.burn_rate_1h}x</td><td>${r.days_to_85 === null ? "never" : r.days_to_85 === 0 ? "past it" : "in " + r.days_to_85 + " days"}</td></tr>`).join("");
+  document.querySelectorAll("#fleet tr").forEach(tr => {
+    tr.onclick = () => open_(tr.dataset.id);
+    tr.onkeydown = e => { if (e.key === "Enter") open_(tr.dataset.id); };
+  });
+  return rows;
+}
+
+async function open_(id) {
+  const v = await call(`/api/platforms/${id}`);
+  current = id; original = v.readings;
+  document.querySelectorAll("#fleet tr").forEach(tr => tr.classList.toggle("on", tr.dataset.id === id));
+  $("readings").value = JSON.stringify(v.readings, null, 2);
+  $("err").textContent = "";
+  findings(v);
+  $("alerts").innerHTML = v.alerts.map(a => `<tr><td>${esc(a.name)}</td><td>${a.fired}</td><td>${a.acted}</td><td>${tag(a.verdict)}</td><td>${esc(a.why)}</td></tr>`).join("");
+  $("rule").textContent = v.alert_rule;
+}
+
+async function submit(path, show) {
+  $("err").textContent = "";
+  try {
+    const readings = JSON.parse($("readings").value);
+    show(await call(`/api/platforms/${current}/${path}`, {readings}));
+  } catch (e) {
+    $("err").textContent = e instanceof SyntaxError ? "That is not valid JSON." : e.message;
+    $("err").scrollIntoView({block:"center"});
+  }
+}
+
+$("recheck").onclick = () => submit("check", findings);
+$("reset").onclick = () => open_(current);
+$("build").onclick = () => submit("plan", p => {
+  $("planbox").hidden = false;
+  $("rehearsal").innerHTML = p.rehearsal.before
+    ? `Rehearsed on a copy of the readings: <b>${p.rehearsal.before} findings before, ${p.rehearsal.after} after.</b> Nothing is run against a real system. ${esc(p.rehearsal.open.join("; "))}`
+    : "Nothing to change.";
+  $("steps").innerHTML = p.steps.map(s => `<tr><td>${s.n}</td><td><b>${esc(s.title)}</b></td><td>${esc(s.precheck)}</td><td>${esc(s.change)}</td><td>${esc(s.verify)}</td><td>${esc(s.rollback)}</td></tr>`).join("");
+  $("playbook").textContent = p.playbook || "No changes, so no playbook.";
+  $("update").textContent = p.client_update;
+  $("planbox").scrollIntoView();
+});
+$("download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("playbook").textContent], {type:"text/yaml"}));
+  a.download = `${current}-maintenance.yml`; a.click();
+};
+fleet().then(rows => open_(rows[0].id));
+</script>
+</body>
+</html>
