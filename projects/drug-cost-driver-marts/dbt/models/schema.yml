@@ -1,0 +1,592 @@
+{
+ "version": 2,
+ "sources": [
+  {
+   "name": "raw",
+   "schema": "main",
+   "tables": [
+    {
+     "name": "claims"
+    },
+    {
+     "name": "members"
+    },
+    {
+     "name": "drug_file"
+    },
+    {
+     "name": "price_holds"
+    }
+   ]
+  }
+ ],
+ "models": [
+  {
+   "name": "stg_drug_prices",
+   "description": "Third-party drug file with NDCs normalised, duplicates removed and held prices replaced by the previous price.",
+   "columns": [
+    {
+     "name": "ndc",
+     "description": "11 digit National Drug Code.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     },
+     "data_tests": [
+      "not_null"
+     ]
+    },
+    {
+     "name": "drug_name",
+     "description": "Drug and strength.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "therapeutic_class",
+     "description": "Class used for reporting.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "equivalence_group",
+     "description": "Drugs that can substitute for each other.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "brand_generic",
+     "description": "brand, generic or biosimilar.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     },
+     "data_tests": [
+      {
+       "accepted_values": {
+        "arguments": {
+         "values": [
+          "brand",
+          "generic",
+          "biosimilar"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    {
+     "name": "effective_date",
+     "description": "First day the price applies.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "unit_price",
+     "description": "List price per unit.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     },
+     "data_tests": [
+      "not_null"
+     ]
+    },
+    {
+     "name": "next_effective_date",
+     "description": "Day the next price starts.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "stg_members",
+   "description": "Members with a token and coarse age and area.",
+   "columns": [
+    {
+     "name": "member_id",
+     "description": "Plan member number.",
+     "config": {
+      "meta": {
+       "phi": "identifier"
+      }
+     },
+     "data_tests": [
+      "not_null",
+      "unique"
+     ]
+    },
+    {
+     "name": "member_token",
+     "description": "Stable stand-in for the member number.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     },
+     "data_tests": [
+      "not_null"
+     ]
+    },
+    {
+     "name": "member_name",
+     "description": "Member name.",
+     "config": {
+      "meta": {
+       "phi": "identifier"
+      }
+     }
+    },
+    {
+     "name": "birth_date",
+     "description": "Date of birth.",
+     "config": {
+      "meta": {
+       "phi": "identifier"
+      }
+     }
+    },
+    {
+     "name": "age_band",
+     "description": "Age band.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "zip3",
+     "description": "First three digits of the ZIP code.",
+     "config": {
+      "meta": {
+       "phi": "quasi"
+      }
+     }
+    },
+    {
+     "name": "plan",
+     "description": "Plan sponsor.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "fct_claim_fills",
+   "description": "One row per paid fill, priced as of the fill date.",
+   "columns": [
+    {
+     "name": "claim_id",
+     "description": "Claim number.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     },
+     "data_tests": [
+      "not_null",
+      "unique"
+     ]
+    },
+    {
+     "name": "member_id",
+     "description": "Plan member number.",
+     "config": {
+      "meta": {
+       "phi": "identifier"
+      }
+     }
+    },
+    {
+     "name": "member_token",
+     "description": "Stable stand-in for the member number.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "member_name",
+     "description": "Member name.",
+     "config": {
+      "meta": {
+       "phi": "identifier"
+      }
+     }
+    },
+    {
+     "name": "birth_date",
+     "description": "Date of birth.",
+     "config": {
+      "meta": {
+       "phi": "identifier"
+      }
+     }
+    },
+    {
+     "name": "age_band",
+     "description": "Age band.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "zip3",
+     "description": "First three digits of the ZIP code.",
+     "config": {
+      "meta": {
+       "phi": "quasi"
+      }
+     }
+    },
+    {
+     "name": "plan",
+     "description": "Plan sponsor.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "ndc",
+     "description": "11 digit National Drug Code.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "drug_name",
+     "description": "Drug and strength.",
+     "config": {
+      "meta": {
+       "phi": "health"
+      }
+     },
+     "data_tests": [
+      "not_null"
+     ]
+    },
+    {
+     "name": "therapeutic_class",
+     "description": "Class used for reporting.",
+     "config": {
+      "meta": {
+       "phi": "health"
+      }
+     }
+    },
+    {
+     "name": "equivalence_group",
+     "description": "Substitution group.",
+     "config": {
+      "meta": {
+       "phi": "health"
+      }
+     }
+    },
+    {
+     "name": "brand_generic",
+     "description": "brand, generic or biosimilar.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "fill_date",
+     "description": "Date filled.",
+     "config": {
+      "meta": {
+       "phi": "quasi"
+      }
+     }
+    },
+    {
+     "name": "quarter",
+     "description": "Calendar quarter.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "days_supply",
+     "description": "Days of therapy.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "quantity",
+     "description": "Units dispensed.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "paid_amount",
+     "description": "Amount the plan paid.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     },
+     "data_tests": [
+      "not_null"
+     ]
+    },
+    {
+     "name": "list_amount",
+     "description": "Quantity times list price on the fill date.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "mart_cost_drivers",
+   "description": "Change in paid cost per drug split into price, volume and mix.",
+   "columns": [
+    {
+     "name": "drug_name",
+     "description": "Drug.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "therapeutic_class",
+     "description": "Class.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "cost_q2",
+     "description": "Paid in Q2.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "cost_q3",
+     "description": "Paid in Q3.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "days_q2",
+     "description": "Days of therapy in Q2.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "days_q3",
+     "description": "Days of therapy in Q3.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "price_effect",
+     "description": "Change from cost per day of therapy.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "volume_effect",
+     "description": "Change from total days of therapy.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "mix_effect",
+     "description": "Change from the drug's share of days.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "mart_savings",
+   "description": "Brand use that has a lower-cost equivalent.",
+   "columns": [
+    {
+     "name": "equivalence_group",
+     "description": "Substitution group.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "brand_drug",
+     "description": "Brand in use.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "switch_to",
+     "description": "Lower-cost equivalent.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "brand_days",
+     "description": "Q3 days on the brand.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "brand_per_day",
+     "description": "Brand cost per day.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "switch_per_day",
+     "description": "Equivalent cost per day.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "quarterly_savings",
+     "description": "Savings if every brand day moved.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "mart_client_extract",
+   "description": "Plan and class totals safe to share, small groups suppressed.",
+   "columns": [
+    {
+     "name": "plan",
+     "description": "Plan sponsor.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "therapeutic_class",
+     "description": "Class.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "members",
+     "description": "Distinct members, blank under 11.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "paid_amount",
+     "description": "Paid, blank under 11 members.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    },
+    {
+     "name": "suppressed",
+     "description": "True when the group is under 11 members.",
+     "config": {
+      "meta": {
+       "phi": "none"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

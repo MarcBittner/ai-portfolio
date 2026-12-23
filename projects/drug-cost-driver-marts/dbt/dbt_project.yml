@@ -1,0 +1,8 @@
+name: drugcost
+version: "1.0"
+profile: drugcost
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  drugcost:
+    +materialized: table

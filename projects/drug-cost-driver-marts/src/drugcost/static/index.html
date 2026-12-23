@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why did drug spend go up?</title>
+<style>
+  :root { --ink:#17212b; --mute:#5b6876; --line:#dde3ea; --bg:#f5f7f9; --brand:#0b6e69; --bad:#a8321f; --ok:#1d6b35; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1080px; margin:0 auto; padding:20px 14px 60px; }
+  h1 { font-size:25px; margin:0 0 4px; } h2 { font-size:18px; margin:0 0 8px; }
+  p { margin:4px 0 10px; } .mute { color:var(--mute); }
+  section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-top:14px; min-width:0; }
+  button { font:inherit; border:1px solid var(--brand); background:var(--brand); color:#fff; border-radius:6px; padding:7px 14px; cursor:pointer; }
+  button.plain { background:#fff; color:var(--brand); }
+  button.link { border:0; background:none; color:var(--brand); padding:0; text-decoration:underline; text-align:left; }
+  select,input { font:inherit; padding:7px; border:1px solid var(--line); border-radius:6px; max-width:100%; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .wide { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { text-align:left; padding:6px 10px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td.n,th.n { text-align:right; }
+  .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:12px; }
+  .tile { border:1px solid var(--line); border-radius:8px; padding:10px 12px; }
+  .tile b { display:block; font-size:22px; }
+  .steps span { display:inline-block; border:1px solid var(--line); border-radius:20px; padding:3px 10px; margin:0 4px 6px 0; font-size:13px; }
+  #msg { color:var(--bad); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Why did drug spend go up?</h1>
+  <p>Pharmacy claims joined to a third-party drug price file: what drove the change from Q2 to Q3, where a lower-cost drug would save money,
+     and who may see patient columns. PySpark, dbt and Airflow. All data is invented.</p>
+  <div class="row">
+    <button id="run">Run pipeline</button>
+    <button id="reset" class="plain">Reset sample data</button>
+    <span id="summary" class="mute"></span>
+  </div>
+  <p id="msg" role="alert"></p>
+
+  <section>
+    <h2>1. Is the vendor's price file fit to use?</h2>
+    <p class="mute" id="waiting">Press <b>Run pipeline</b> to check the new file.</p>
+    <div id="checks" hidden>
+      <p class="steps" id="tasks"></p>
+      <div class="wide"><table id="checktable"></table></div>
+      <div id="holdbox" hidden>
+        <p id="holdtext"></p>
+        <div class="row">
+          <input id="reason" size="34" maxlength="200" placeholder="Reason" aria-label="Reason">
+          <button id="hold">Keep previous price and publish</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="marts" hidden>
+    <section>
+      <h2>2. What drove the change in plan paid, Q2 to Q3</h2>
+      <div class="tiles" id="tiles"></div>
+      <p class="mute">Price is cost per day of therapy. Volume is total days. Mix is which drugs those days were on. The three add up to the change. Press a drug to see its claims.</p>
+      <div class="wide"><table id="drivers"></table></div>
+    </section>
+
+    <section>
+      <h2>3. Cost-saving opportunities</h2>
+      <div class="wide"><table id="savings"></table></div>
+    </section>
+
+    <section>
+      <h2>4. Claims and patient data</h2>
+      <div class="row">
+        <label for="role">Signed in as</label>
+        <select id="role"><option value="analyst">Data analyst</option><option value="pharmacist">Care pharmacist</option><option value="ml">ML engineer</option></select>
+        <span id="fillsfor" class="mute"></span>
+      </div>
+      <div class="wide"><table id="fills"></table></div>
+      <h2 style="margin-top:14px">Access log</h2>
+      <div class="wide"><table id="audit"></table></div>
+    </section>
+
+    <section>
+      <h2>5. What leaves the company</h2>
+      <p class="mute">Totals by plan and class. Any group under 11 members is blank.</p>
+      <button id="showextract" class="plain">Show client extract</button>
+      <div class="wide"><table id="extract"></table></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Data dictionary</h2>
+    <p class="mute">Read from the dbt schema file. The patient-data tag on each column is what the masking uses, and a test fails if a column has no description or tag.</p>
+    <button id="showdict" class="plain">Show data dictionary</button>
+    <div class="wide"><table id="dict"></table></div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = v => (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+const signed = v => (v > 0 ? '+' : '') + money(v);
+let drug = null;
+
+function table(el, heads, rows) {
+  el.replaceChildren();
+  const tr = el.insertRow();
+  for (const [h, num] of heads) { const th = document.createElement('th'); th.textContent = h; if (num) th.className = 'n'; tr.append(th); }
+  for (const cells of rows) {
+    const r = el.insertRow();
+    cells.forEach((c, i) => {
+      const td = r.insertCell();
+      if (heads[i][1]) td.className = 'n';
+      if (c instanceof Node) td.append(c); else td.textContent = c ?? '';
+    });
+  }
+}
+const span = (text, cls) => { const s = document.createElement('span'); s.textContent = text; s.className = cls; return s; };
+
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body ? 'POST' : 'GET'), headers: body ? {'content-type': 'application/json'} : {}, body: body && JSON.stringify(body)});
+  const data = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(typeof data?.detail === 'string' ? data.detail : r.status === 422 ? 'Give a reason of at least 5 characters.' : 'The server did not answer (' + r.status + '). Try again.');
+  return data;
+}
+async function act(fn) {
+  $('msg').textContent = '';
+  try { await fn(); } catch (e) { $('msg').textContent = e.message; }
+}
+
+async function render(s) {
+  const ran = s.log.length > 0;
+  $('summary').textContent = `${s.claims.toLocaleString('en-US')} claims, ${s.file_rows} price rows landed. ` + (s.published ? 'Marts published.' : ran ? 'Publishing is blocked.' : 'Nothing published.');
+  $('waiting').hidden = ran; $('checks').hidden = !ran; $('marts').hidden = !s.published;
+  $('holdbox').hidden = true;
+  if (!ran) { drug = null; $('extract').replaceChildren(); return; }
+  $('tasks').replaceChildren(...s.log.map(t => span(`${t.task}: ${t.state}`, t.state === 'ok' ? 'ok' : 'bad')));
+  const cell = (c, held) => span(c.passed ? (held ? `passes, ${held} price held` : 'passes') : `${c.failing.toLocaleString('en-US')} ${c.unit}`, c.passed ? 'ok' : 'bad');
+  table($('checktable'), [['Check'], ['As received'], ['After cleaning'], ['Example']],
+    s.raw_checks.map((c, i) => [c.check, cell(c), cell(s.clean_checks[i], s.clean_checks[i].check === 'Price change is plausible' ? s.holds.length : 0), (s.clean_checks[i].examples[0] || c.examples[0] || '')]));
+  const open = s.clean_checks.flatMap(c => c.holdable || []);
+  if (open.length) {
+    const h = open[0];
+    $('holdbox').hidden = false;
+    $('holdtext').textContent = `Cleaning cannot fix the ${h.drug_name} price from ${h.effective_date}. A person decides: give a reason to keep the previous price.`;
+    $('hold').dataset.ndc = h.ndc; $('hold').dataset.date = h.effective_date;
+  }
+  if (s.published) await marts();
+}
+
+async function marts() {
+  const d = await api('/api/drivers'), t = d.total;
+  const tiles = [['Change in plan paid', t.cost_q3 - t.cost_q2, `${money(t.cost_q2)} to ${money(t.cost_q3)}`], ['Price', t.price_effect], ['Volume', t.volume_effect], ['Mix', t.mix_effect]];
+  $('tiles').replaceChildren(...tiles.map(([name, v, sub]) => {
+    const e = document.createElement('div'); e.className = 'tile';
+    const b = document.createElement('b'); b.textContent = signed(v);
+    e.append(name, b); if (sub) e.append(span(sub, 'mute'));
+    return e;
+  }));
+  table($('drivers'), [['Drug'], ['Class'], ['Change', 1], ['Price', 1], ['Volume', 1], ['Mix', 1]], d.drugs.map(r => {
+    const b = document.createElement('button'); b.className = 'link'; b.textContent = r.drug_name;
+    b.onclick = () => act(async () => { drug = r.drug_name; await fills(); $('role').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+    return [b, r.therapeutic_class, signed(r.cost_q3 - r.cost_q2), signed(r.price_effect), signed(r.volume_effect), signed(r.mix_effect)];
+  }));
+  table($('savings'), [['Brand in use'], ['Lower-cost equivalent'], ['Q3 days on brand', 1], ['Brand per day', 1], ['Equivalent per day', 1], ['Saving per quarter', 1]],
+    d.savings.map(s => [s.brand_drug, s.switch_to, s.brand_days.toLocaleString('en-US'), '$' + s.brand_per_day.toFixed(2), '$' + s.switch_per_day.toFixed(2), money(s.quarterly_savings)]));
+  drug = drug || d.drugs[0].drug_name;
+  await fills();
+}
+
+async function fills() {
+  const d = await api(`/api/fills?drug=${encodeURIComponent(drug)}&role=${$('role').value}`);
+  $('fillsfor').textContent = `${drug}, 8 largest Q3 claims. ` + (d.hidden.length ? `Masked for this role: ${d.hidden.join(', ')}.` : 'All columns visible for this role.');
+  const keys = Object.keys(d.rows[0]).filter(k => k !== 'drug_name');
+  table($('fills'), keys.map(k => [k]), d.rows.map(r => keys.map(k => r[k])));
+  table($('audit'), [['Time'], ['Role'], ['Read'], ['Identifiers shown']], d.audit.map(a => [a.at, a.role, a.read, a.identifiers_shown ? 'yes' : 'no']));
+}
+
+$('run').onclick = () => act(async () => render(await api('/api/run', null, 'POST')));
+$('reset').onclick = () => act(async () => { $('reason').value = ''; await render(await api('/api/reset', null, 'POST')); });
+$('hold').onclick = e => act(async () => render(await api('/api/hold', {ndc: e.target.dataset.ndc, effective_date: e.target.dataset.date, reason: $('reason').value})));
+$('role').onchange = () => act(fills);
+$('showextract').onclick = () => act(async () => {
+  const rows = await api('/api/extract');
+  table($('extract'), [['Plan'], ['Class'], ['Members', 1], ['Paid', 1]], rows.map(r => [r.plan, r.therapeutic_class, r.suppressed ? 'under 11' : r.members, r.suppressed ? 'withheld' : money(r.paid_amount)]));
+});
+$('showdict').onclick = () => act(async () => {
+  const models = await api('/api/dictionary');
+  table($('dict'), [['Model'], ['Column'], ['Meaning'], ['Patient-data tag']], models.flatMap(m => m.columns.map(c => [m.model, c.name, c.about, c.phi])));
+});
+act(async () => render(await api('/api/state')));
+</script>
+</body>
+</html>
