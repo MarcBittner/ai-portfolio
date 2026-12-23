@@ -55,6 +55,16 @@ test('destroying a card needs a witness and leaves a history', async ({ page }) 
   await expect(page.getByTestId('history').locator('tbody tr')).toHaveCount(2)
 })
 
+test('the old screen cannot be used while sample data is resetting', async ({ page }) => {
+  await page.route('**/api/reset', async (route) => {
+    await new Promise((done) => setTimeout(done, 1000))
+    await route.continue()
+  })
+  await page.getByRole('button', { name: 'Reset sample data' }).click()
+  await expect(page.getByRole('button', { name: 'Check in' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Check in' })).toBeVisible()
+})
+
 test('no sideways scrolling on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   const width = () => page.evaluate(() => document.documentElement.scrollWidth)

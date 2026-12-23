@@ -13,6 +13,7 @@ const start = ref<{ transferId: number; locationId: number } | null>(null)
 const serial = ref('')
 const error = ref('')
 const generation = ref(0)
+const resetting = ref(false)
 
 async function load() {
   try {
@@ -41,10 +42,16 @@ function history(s: string) {
 }
 
 async function reset() {
-  await api('/reset', 'POST')
-  await load()
-  generation.value++
-  open('dashboard')
+  resetting.value = true
+  try {
+    await api('/reset', 'POST')
+    generation.value++
+    open('dashboard')
+  } catch (e) {
+    error.value = (e as Error).message
+  } finally {
+    resetting.value = false
+  }
 }
 
 onMounted(load)
@@ -56,15 +63,15 @@ onMounted(load)
       <h1>Prepaid card stock, ships and offices</h1>
       <p>Every blank crew card accounted for: received, transferred, destroyed. No card numbers are stored.</p>
     </div>
-    <button type="button" @click="reset">Reset sample data</button>
+    <button type="button" :disabled="resetting" @click="reset">Reset sample data</button>
   </header>
   <nav>
     <button v-for="[v, label] in views" :key="v" type="button" :aria-current="view === v ? 'page' : undefined" @click="open(v)">{{ label }}</button>
   </nav>
   <main>
     <p v-if="error" class="alert" role="alert">{{ error }} <button type="button" @click="load">Try again</button></p>
-    <p v-if="!overview && !error">Loading...</p>
-    <template v-if="overview">
+    <p v-if="resetting || (!overview && !error)">Loading...</p>
+    <template v-if="overview && !resetting">
       <Dashboard v-if="view === 'dashboard'" :key="generation" :overview="overview" @check-in="checkIn" @history="history" />
       <Scan v-else-if="view === 'scan'" :overview="overview" :start="start" @saved="load" />
       <BackOffice v-else :overview="overview" :serial="serial" @saved="load" />
