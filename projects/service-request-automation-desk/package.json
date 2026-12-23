@@ -1,0 +1,12 @@
+{
+  "name": "service-request-automation-desk",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "typecheck": "node --check src/server.js && node --check src/app.js && node --check public/app.js && node --check servicenow/AccessRequestPolicy.js && node --check servicenow/AutomationBacklog.js",
+    "test": "node --test test/*.test.js",
+    "start": "node src/server.js"
+  }
+}

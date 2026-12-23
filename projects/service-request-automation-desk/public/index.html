@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service request automation desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Service request automation desk</h1>
+    <p>Health system IT: pick the repeat ticket worth automating, run it as a self-service request, and recover when a connected system fails. Sample data is invented.</p>
+  </div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section>
+    <h2>1. Automation backlog</h2>
+    <p>Repeat tickets ranked by hours spent, rework, staff votes and build effort.</p>
+    <div class="scroll"><table id="backlog"></table></div>
+    <p id="results" class="result"></p>
+  </section>
+  <section>
+    <h2>2. Request system access</h2>
+    <p>The self-service request that replaces the top ticket.</p>
+    <form id="request">
+      <label>Staff ID<input name="staffId" value="RN-1042" maxlength="12" required></label>
+      <label>System<select name="system"></select></label>
+      <label>Role<select name="role"></select></label>
+      <label>Reason<input name="reason" value="New nurse starting on ward 4" maxlength="200" required></label>
+      <label>Identity service behaviour<select name="identity">
+        <option value="timeout-after-save">Saves, then the reply times out</option>
+        <option value="healthy">Healthy</option>
+        <option value="fails-twice">Fails twice, then recovers</option>
+        <option value="down">Down</option>
+      </select></label>
+      <button type="submit">Submit request</button>
+    </form>
+  </section>
+  <section>
+    <h2>3. Flow runs</h2>
+    <p>Approvals, every REST call, and what to do when one fails.</p>
+    <div id="runs"></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
