@@ -1,0 +1,16 @@
+groups:
+  - name: bare-metal
+    rules:
+      - alert: RentedServerFault
+        expr: fleet_server_fault{rented="true", alert!="BMCUnreachable"} == 1
+        for: 2m
+        labels: {severity: page}
+      - alert: RackSharedCause
+        expr: count by (rack, alert) (fleet_server_fault) >= 3
+        labels: {severity: page}
+      - alert: ErrorBudgetMostlySpent
+        expr: fleet_error_budget_used_ratio > 0.8
+        labels: {severity: ticket}
+      - alert: AutomatedRepairEscalated
+        expr: increase(fleet_repairs_total{outcome="escalated"}[15m]) > 0
+        labels: {severity: ticket}

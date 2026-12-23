@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bare metal repair desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#161a1f}
+main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.card{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:12px;margin-top:12px;min-width:0}
+.site{flex:1 1 200px;margin-top:0}.bar{height:8px;background:#e8ebef;border-radius:4px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#1b7f5b}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid #1f4fd1;background:#1f4fd1;color:#fff;cursor:pointer}button.alt{background:#fff;color:#1f4fd1}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e8ebef;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover,tr.sel{background:#eef2ff}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.auto{background:#e2f3ea;color:#11603f}.approval{background:#fff1d6;color:#7a4b00}.hold{background:#fde3e1;color:#96231b}.person{background:#eadcfb;color:#54218f}.done{background:#e8ebef;color:#444}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:10px;border-radius:6px;font-size:13px}
+.muted{color:#5b636d;font-size:13px}#msg{min-height:20px;margin-top:8px;font-weight:600}a{color:#1f4fd1}
+</style></head><body><main>
+<h1>Which broken servers can be repaired automatically, and which need a person?</h1>
+<p>Single-tenant bare metal fleet, four sites. A rented server is never rebooted without the customer's yes, and a fault that hits a whole rack stops the automation. All data is invented.</p>
+<p id="summary" class="muted"></p>
+<div class="row"><button id="run">Run safe repairs</button><button id="reset" class="alt">Reset sample fleet</button>
+<a href="/metrics">Prometheus metrics</a><a href="/alerts.yml">Alert rules</a></div>
+<div id="msg" role="status"></div>
+<div id="sites" class="row" style="margin-top:8px"></div>
+<section class="card"><h2>Open alerts</h2><p class="muted">Select a row for the reason, the runbook and the trace.</p>
+<div class="scroll"><table><thead><tr><th>Server</th><th>Fault</th><th>Customer</th><th>Repair</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card" id="detail" hidden></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let state,sel,extra='';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label={auto:'Safe to automate',approval:'Needs customer approval',hold:'Held: shared cause',person:'Needs an engineer',done:'Fixed'};
+async function call(url,method){
+  const r=await fetch(url,{method:method||'GET'});const j=await r.json();
+  if(!r.ok){$('msg').textContent=j.error;return null}
+  state=j.state;render();return j}
+function render(){
+  const c=state.counts,n=k=>c[k]||0;
+  $('summary').textContent=`${state.servers} servers, ${state.faults.length} faults, clock ${state.now} UTC. ${n('auto')} safe to automate, ${n('approval')} need customer approval, ${n('hold')} held, ${n('person')} need an engineer, ${n('done')} fixed.`;
+  $('sites').innerHTML=state.budgets.map(b=>`<div class="card site"><b>${esc(b.name)}</b><div class="bar"><i style="width:${Math.min(100,b.used_pct)}%;background:${b.used_pct>80?'#b3261e':b.used_pct>50?'#b7791f':'#1b7f5b'}"></i></div><div>${b.used_pct.toFixed(0)}% of error budget used</div><div class="muted">99.9% over 30 days, ${b.rented} rented servers, ${b.open} open faults</div></div>`).join('');
+  $('rows').innerHTML=state.faults.map(f=>`<tr data-id="${f.server}" class="${f.server===sel?'sel':''}" tabindex="0"><td><b>${f.server}</b></td><td>${esc(f.title)}</td><td>${f.rented?'Rented':'Free pool'}</td><td>${esc(f.action)}</td><td><span class="tag ${f.decision.verdict}">${label[f.decision.verdict]}</span></td></tr>`).join('');
+  detail()}
+function detail(){
+  const f=state.faults.find(x=>x.server===sel),d=$('detail');d.hidden=!f;if(!f)return;
+  const v=f.decision.verdict;let b='';
+  if(v==='approval')b+=`<button data-act="/api/approve?server=${f.server}">Record customer approval</button>`;
+  if(v==='auto')b+=`<button data-act="/api/run?server=${f.server}">Run repair</button>`;
+  if(v==='hold'&&!state.paged[f.rack])b+=`<button data-act="/api/page?rack=${f.rack}">Open one rack incident</button>`;
+  b+=`<button class="alt" data-review="${f.server}">Draft post-incident review</button><button class="alt" data-runbook="${f.runbook}">Show runbook</button>`;
+  d.innerHTML=`<h2>${f.server}: ${esc(f.title)}</h2><p><span class="tag ${v}">${label[v]}</span> ${esc(f.decision.reason)}</p><p class="muted">Alert ${f.alert}. Customer impact so far: ${f.impact_minutes.toFixed(0)} minutes.</p><div class="row">${b}</div>
+  <h2 style="margin-top:14px">Timeline</h2><ul>${f.log.map(e=>`<li>${e.at} ${esc(e.who)}: ${esc(e.what)}</li>`).join('')}</ul>
+  ${f.spans.length?`<h2>Trace ${f.trace_id}</h2><div class="scroll"><table><thead><tr><th>Step</th><th>Start</th><th>Minutes</th><th>Result</th></tr></thead><tbody>${f.spans.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.start}</td><td>${s.minutes}</td><td>${s.ok?'ok':'failed'}</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${extra?`<pre>${esc(extra)}</pre>`:''}`}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,tbody#rows tr');if(!t)return;
+  if(t.matches('tr')){sel=t.dataset.id;extra='';$('msg').textContent='';render();$('detail').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  $('msg').textContent='';
+  if(t.id==='reset'){sel=null;extra='';await call('/api/reset','POST');$('msg').textContent='Sample fleet reset.'}
+  else if(t.id==='run'){const j=await call('/api/run','POST');if(!j)return;const ran=j.ran||[];
+    $('msg').textContent=ran.length?`Ran ${ran.length} repairs: ${ran.join(', ')}.`+(j.queued?` Waiting for a free slot at the site: ${j.queued.join(', ')}.`:''):'Nothing is safe to automate right now.'}
+  else if(t.dataset.act){extra='';await call(t.dataset.act,'POST')}
+  else if(t.dataset.review){const j=await call('/api/review?server='+t.dataset.review);if(j){extra=j.review;detail()}}
+  else if(t.dataset.runbook){extra=await (await fetch('/runbooks/'+t.dataset.runbook)).text();detail()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr'))e.target.click()});
+call('/api/state');
+</script></body></html>
