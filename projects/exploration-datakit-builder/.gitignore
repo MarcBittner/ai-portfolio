@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+node_modules/
+web/dist/
+*.sqlite3
+.pytest_cache/
+.ruff_cache/
+.venv/
