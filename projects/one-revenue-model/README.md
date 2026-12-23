@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://one-revenue-model-demo.tanglement.dev
+Live: https://one-revenue-model.demo.tanglement.ai
 
 ![three reports showing different revenue next to the shared model](docs/screenshot.png)
 
