@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lakehouse domain cutover desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header{background:#14213d;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:19px}header p{margin:4px 0 0;color:#c9d2e6}
+main{max-width:1100px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}
+.gate{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;background:#e8ebf0;white-space:nowrap}
+.bad{background:#fde2e1;color:#8a1c17}.warn{background:#fdf0cf;color:#73530a}.good{background:#dcf2e1;color:#14582a}
+button{font:inherit;border:1px solid #2b4c9b;background:#2b4c9b;color:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.alt{background:#fff;color:#2b4c9b}button:disabled{opacity:.45;cursor:default}
+select{font:inherit;padding:4px;max-width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e8ebf0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.flow{display:flex;flex-wrap:wrap;gap:8px}.flow div{border:1px solid #dde1e8;border-radius:6px;padding:8px 12px}
+.flow b{display:block;font-size:18px}
+pre{background:#101828;color:#d7deea;padding:10px;border-radius:6px;overflow:auto;max-height:340px;font-size:12px}
+small{color:#5a6478}#msg{color:#8a1c17}
+</style>
+</head>
+<body>
+<header>
+<h1>Orders domain: move the legacy nightly SQL job to the lakehouse</h1>
+<p>Bronze, silver, gold. Every gap against the old report explained, every column classified, before production.</p>
+</header>
+<main>
+<section>
+  <div class="gate">
+    <div><h2>Promotion to prod <span id="gate" class="pill"></span></h2><div id="blockers"></div></div>
+    <div><button id="approve">Approve promotion</button> <button id="reset" class="alt">Reset sample data</button></div>
+  </div>
+  <div id="msg" role="alert"></div>
+</section>
+<section>
+  <h2>1. Medallion run</h2>
+  <p><button id="run">Run pipeline</button> <small>Five order files and a customer history, all invented.</small></p>
+  <div id="flow" class="flow"></div>
+  <div class="scroll"><table id="quarantine"></table></div>
+</section>
+<section>
+  <h2>2. Reconciliation: old job vs gold</h2>
+  <div class="scroll"><table id="recon"></table></div>
+</section>
+<section>
+  <h2>3. Unity Catalog governance: customers</h2>
+  <div class="scroll"><table id="classes"></table></div>
+  <p><label>Read as <select id="who"></select></label></p>
+  <div class="scroll"><table id="view"></table></div>
+  <small id="viewsql"></small>
+</section>
+<section>
+  <h2>4. Databricks bundle <span id="bstate" class="pill"></span></h2>
+  <p><label>File <select id="file"></select></label> <a id="dl" download>Download file</a></p>
+  <pre id="code"></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const table = (head, rows) => "<thead><tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody>";
+const LABEL = {match:["match","good"], needs_sign_off:["needs sign-off","warn"], accepted:["signed off","good"], unexplained:["unexplained","bad"]};
+let state, files = {};
+
+async function call(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({detail: "The server did not answer. Try again."}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request refused");
+  return data;
+}
+async function act(path, body) {
+  $("msg").textContent = "";
+  try { state = await call(path, body); await draw(); } catch (e) { $("msg").textContent = e.message; }
+}
+async function draw() {
+  const s = state;
+  $("gate").textContent = s.approved ? "Approved" : s.blockers.length ? "Blocked" : "Ready for approval";
+  $("gate").className = "pill " + (s.approved ? "good" : s.blockers.length ? "bad" : "warn");
+  $("blockers").innerHTML = s.blockers.map(b => `<div>${esc(b)}</div>`).join("");
+  $("approve").disabled = s.approved || s.blockers.length > 0;
+  $("flow").innerHTML = s.counts ? [["Bronze rows", s.counts.bronze, "every file, as delivered"], ["After dedupe", s.counts.after_dedupe, "latest version per order"],
+    ["Silver rows", s.counts.silver, "passed expectations"], ["Gold cells", s.counts.gold, "revenue per day and region"]]
+    .map(([a, n, c]) => `<div>${a}<b>${n}</b><small>${c}</small></div>`).join("") : "";
+  $("quarantine").innerHTML = s.quarantine.length ? table(["Dropped order", "Customer", "Amount", "Failed expectation"],
+    s.quarantine.map(q => `<tr><td>${esc(q.order_id)}</td><td>${esc(q.customer_id)}</td><td>${esc(q.amount)}</td><td><span class="pill bad">${esc(q.expectation)}</span></td></tr>`)) : "";
+  $("recon").innerHTML = s.ran ? table(["Day", "Region", "Old job", "Gold", "Why they differ", "Status"], s.reconciliation.map(r => {
+    const [text, cls] = LABEL[r.status];
+    return `<tr><td>${r.order_date}</td><td>${r.region}</td><td class="n">${r.legacy}</td><td class="n">${r.lakehouse}</td>
+      <td>${r.causes.map(c => `<div>${esc(c.text)} (${c.amount})</div>`).join("")}</td>
+      <td><span class="pill ${cls}">${text}</span>${r.status === "needs_sign_off" ? ` <button class="alt" data-key="${r.key}" aria-label="Sign off ${r.order_date} ${r.region}">Sign off</button>` : ""}</td></tr>`;
+  })) : "<tbody><tr><td>Run the pipeline to compare.</td></tr></tbody>";
+  $("classes").innerHTML = table(["Column", "Classification"], Object.entries(s.classes).map(([c, v]) =>
+    `<tr><td>${c}</td><td><select data-column="${c}" aria-label="Classification of ${c}">${v ? "" : '<option value="">not classified</option>'}${s.class_options.map(o => `<option ${o === v ? "selected" : ""}>${o}</option>`).join("")}</select>${v ? "" : ' <span class="pill bad">blocks promotion</span>'}</td></tr>`));
+  if (!$("who").options.length) $("who").innerHTML = Object.entries(s.principals).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  await Promise.all([drawView(), drawBundle()]);
+}
+async function drawView() {
+  const v = await call("/api/view/" + $("who").value);
+  const cols = Object.keys(state.classes);
+  $("view").innerHTML = table(cols, v.rows.map(r => "<tr>" + cols.map(c => `<td>${esc(r[c])}</td>`).join("") + "</tr>"));
+  $("viewsql").textContent = v.sql;
+}
+async function drawBundle() {
+  const b = await call("/api/bundle");
+  files = b.files;
+  $("bstate").textContent = b.approved ? "approved for prod" : "draft, not approved";
+  $("bstate").className = "pill " + (b.approved ? "good" : "warn");
+  if (!$("file").options.length) $("file").innerHTML = Object.keys(files).map(f => `<option>${f}</option>`).join("");
+  showFile();
+}
+function showFile() {
+  const f = $("file").value;
+  $("code").textContent = files[f];
+  $("dl").href = "/api/bundle/" + f;
+}
+$("run").onclick = () => act("/api/run", {});
+$("reset").onclick = () => act("/api/reset", {});
+$("approve").onclick = () => act("/api/approve", {});
+$("recon").onclick = e => e.target.dataset.key && act("/api/accept", {key: e.target.dataset.key});
+$("classes").onchange = e => act("/api/classify", {column: e.target.dataset.column, classification: e.target.value});
+$("who").onchange = drawView;
+$("file").onchange = showFile;
+act("/api/state");
+</script>
+</body>
+</html>
