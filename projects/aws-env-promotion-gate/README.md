@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://aws-env-promotion-gate-demo.tanglement.dev
+Live: https://aws-env-promotion-gate.demo.tanglement.ai
 
 ![a change blocked from dev, staging and production, with its findings](docs/screenshot.png)
 
