@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store release preflight</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2330}
+header{background:#14213d;color:#fff;padding:16px 20px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c8d0e0}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tile{flex:1 1 140px;border:1px solid #dde1e8;border-radius:8px;padding:10px}.tile b{display:block;font-size:26px}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #14213d;background:#14213d;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#14213d}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff3;vertical-align:top}
+.WillFail{color:#b3261e;font-weight:600}.AtRisk{color:#8a5a00;font-weight:600}.Ready{color:#1b6e3c;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;border-radius:6px;padding:10px;font-size:13px}
+li{overflow-wrap:anywhere}
+select{font:inherit;max-width:100%}
+.small{color:#5b6474;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>Store release preflight</h1><p id="headline">Loading</p></header>
+<main>
+<section>
+  <div class="row" id="tiles"></div>
+  <h2 style="margin-top:12px">If this release ships tonight</h2>
+  <ul id="forecast"></ul>
+  <div class="row" id="fixes"></div>
+  <p class="small">All stores, devices, logs and tickets are invented.</p>
+  <button class="quiet" id="reset">Reset sample data</button>
+</section>
+<section>
+  <h2>Devices</h2>
+  <p><label>Show <select id="filter"><option value="">All devices</option><option value="WillFail">Will fail</option><option value="AtRisk">At risk</option><option value="Ready">Ready</option></select></label></p>
+  <div class="scroll"><table><thead><tr><th>Device</th><th>App</th><th>Windows</th><th>Verdict</th><th>Why</th></tr></thead><tbody id="devices"></tbody></table></div>
+</section>
+<section>
+  <h2>Rollout plan and runbook</h2>
+  <button id="plan">Build rollout plan</button>
+  <pre id="runbook" hidden></pre>
+</section>
+<section>
+  <h2>Support escalations</h2>
+  <div class="scroll"><table><tbody id="tickets"></tbody></table></div>
+  <div id="diagnosis"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+const label = { WillFail: 'Will fail', AtRisk: 'At risk', Ready: 'Ready' };
+let view, openTicket;
+
+async function call(url, method = 'GET') {
+  const r = await fetch(url, { method });
+  if (!r.ok) throw new Error('Request failed with status ' + r.status);
+  return r.json();
+}
+
+function render() {
+  const count = v => view.results.filter(r => r.verdict === v).length;
+  $('headline').textContent = `Client ${view.release.version}: ${count('WillFail')} of ${view.results.length} in-store devices would fail. Checked as of ${view.asOf}.`;
+  $('tiles').replaceChildren(...['WillFail', 'AtRisk', 'Ready'].map(v => {
+    const t = el('div', undefined, 'tile');
+    t.append(el('b', count(v), v), el('span', label[v]));
+    return t;
+  }));
+  $('forecast').replaceChildren(...(view.forecast.length ? view.forecast : ['No device is expected to fail.']).map(x => el('li', x)));
+
+  const fixes = [];
+  for (const n of view.release.needs) {
+    const have = view.services.find(s => s.name === n.service).version;
+    if (view.results.some(r => r.findings.some(f => f.kind === 'service' && f.text.includes(n.service)))) {
+      const b = el('button', `Deploy ${n.service} ${n.minimum} (now ${have})`);
+      b.onclick = () => act(`api/services/${n.service}/upgrade`);
+      fixes.push(b);
+    }
+  }
+  for (const store of new Set(view.results.filter(r => r.findings.some(f => f.kind === 'setting')).map(r => r.device.store))) {
+    const b = el('button', `Add missing setting to store ${store}`, 'quiet');
+    b.onclick = () => act(`api/stores/${store}/settings`);
+    fixes.push(b);
+  }
+  $('fixes').replaceChildren(...fixes);
+  devices();
+
+  $('tickets').replaceChildren(...view.tickets.map(t => {
+    const tr = el('tr');
+    const td = el('td');
+    const b = el('button', `Diagnose ${t.id}`, 'quiet');
+    b.onclick = () => diagnose(t.id);
+    td.append(b);
+    tr.append(el('td', `${t.id} · ${t.deviceId}: ${t.title}`), td);
+    return tr;
+  }));
+}
+
+function devices() {
+  const want = $('filter').value;
+  $('devices').replaceChildren(...view.results.filter(r => !want || r.verdict === want).map(r => {
+    const tr = el('tr');
+    const why = el('td', r.findings.map(f => f.text).join('. '));
+    const store = view.stores.find(s => s.number === r.device.store);
+    tr.append(el('td', `${r.device.id} (${store.name})`), el('td', r.device.appVersion), el('td', r.os), el('td', label[r.verdict], r.verdict), why);
+    return tr;
+  }));
+}
+
+async function diagnose(id) {
+  const d = await call(`api/tickets/${id}/diagnosis`);
+  openTicket = id;
+  const list = items => { const u = el('ul'); u.append(...items.map(x => el('li', x))); return u; };
+  $('diagnosis').replaceChildren(
+    el('h2', `${id}: likely cause`), el('p', d.cause),
+    el('h2', 'Evidence'), el('pre', d.evidence.join('\n')),
+    el('h2', 'Next steps'), list(d.next),
+    el('p', `Escalate to: ${d.escalateTo}`),
+    el('h2', 'Reply to send to support'), el('pre', d.replyToSupport));
+}
+
+async function refresh(data) {
+  view = data;
+  render();
+  if (!$('runbook').hidden) await plan();
+  if (openTicket) await diagnose(openTicket);
+}
+async function act(url) { await refresh(await call(url, 'POST')); }
+async function plan() {
+  $('runbook').textContent = (await call('api/plan')).runbook;
+  $('runbook').hidden = false;
+}
+
+$('plan').onclick = plan;
+$('filter').onchange = devices;
+$('reset').onclick = async () => {
+  openTicket = undefined;
+  $('diagnosis').replaceChildren();
+  $('runbook').hidden = true;
+  await act('api/reset');
+};
+call('api/preflight').then(refresh).catch(e => { $('headline').textContent = e.message; });
+</script>
+</body>
+</html>
