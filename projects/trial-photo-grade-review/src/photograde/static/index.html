@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial photo grade review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#1c2430;background:#f4f5f7}
+header,main{max-width:1100px;margin:0 auto;padding:12px 16px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:0 0 8px}
+header p{margin:0;color:#556}
+.bar,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar{margin-top:10px}
+select,input,button{font:inherit;max-width:100%;padding:6px 10px;border:1px solid #c3c9d2;border-radius:6px;background:#fff}
+button{cursor:pointer}button.primary{background:#14508c;border-color:#14508c;color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi,section{background:#fff;border:1px solid #e0e3e8;border-radius:8px;padding:12px;min-width:0}
+.kpi b{display:block;font-size:22px}.kpi span{color:#667}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+@media(max-width:800px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.queue{max-height:430px;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceef1;vertical-align:top}
+tr.pick{cursor:pointer}tr.sel{background:#e8f1fb}
+.tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;white-space:nowrap;background:#eceef1}
+.open{background:#fde8c8}.confirmed,.corrected{background:#d8efd9}.excluded{background:#f5d5d5}
+figure{margin:0;flex:1 1 200px;min-width:0}figure img{width:100%;border-radius:6px;display:block}
+figcaption{color:#667;font-size:12px}
+ul{margin:8px 0;padding-left:18px}
+#msg{color:#a12626;min-height:1.4em}
+section{margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>Trial photo grade review</h1>
+<p>Frown-line severity graded from photos. Clear every data problem before the results open. All data is invented.</p>
+<div class="bar">
+<label>Study <select id="study"></select></label>
+<button id="reset">Reset sample data</button>
+</div>
+</header>
+<main>
+<div class="kpis" id="kpis"></div>
+<div class="cols">
+<section>
+<h2>Review queue</h2>
+<div class="scroll queue"><table><thead><tr><th>Record</th><th>Problem</th><th>State</th></tr></thead><tbody id="queue"></tbody></table></div>
+<p id="missing"></p>
+</section>
+<section id="detail"></section>
+</div>
+<section>
+<h2>Results by arm</h2>
+<div id="results"></div>
+</section>
+<section>
+<h2>Audit trail</h2>
+<div class="scroll"><table><thead><tr><th>When (UTC)</th><th>Record</th><th>Action</th><th>Grade</th><th>Reason</th></tr></thead><tbody id="audit"></tbody></table></div>
+</section>
+<p id="model"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = v => v === null ? '-' : Math.round(v * 100) + '%';
+let data, selected;
+const grade = g => g === null ? 'not entered' : `${g} ${data.grades[g]}`;
+
+async function load() {
+  data = await (await fetch(`/api/studies/${$('study').value}`)).json();
+  if (!data.queue.some(r => r.id === selected)) selected = data.queue[0].id;
+  render();
+}
+
+function render() {
+  const k = data.kpis;
+  $('kpis').innerHTML = [[k.open, `records to review, of ${k.flagged} flagged`], [`${k.records} / ${k.expected}`, 'visit photos received'],
+    [pct(k.photo_pass_rate), 'photos passing quality'], [pct(k.agreement), 'investigator and model agree']]
+    .map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('queue').innerHTML = data.queue.map(r => `<tr class="pick ${r.id === selected ? 'sel' : ''}" data-id="${r.id}">
+    <td>${r.id}<br><small>${r.site}, ${r.visit}</small></td><td>${r.flags.map(f => esc(f.text)).join('<br>')}</td>
+    <td><span class="tag ${r.status}">${r.status}</span></td></tr>`).join('');
+  $('missing').textContent = data.missing.length
+    ? 'Missing visits: ' + data.missing.map(m => `${m.subject} ${m.visit}`).join(', ') : 'No missing visits.';
+  detail();
+  results();
+  $('audit').innerHTML = data.audit.map(a => `<tr><td>${a.at.slice(0, 19).replace('T', ' ')}</td><td>${a.record}</td>
+    <td>${a.action}</td><td>${a.grade === null ? '-' : grade(a.was) + ' to ' + grade(a.grade)}</td><td>${esc(a.reason)}</td></tr>`).join('')
+    || '<tr><td colspan="5">No decisions yet.</td></tr>';
+  const m = data.model;
+  $('model').textContent = `Model check on ${m.test} held-out synthetic photos: ${pct(m.agreement)} exact grade match, weighted kappa ${m.kappa}. Trained on ${m.train} others. It flags disagreements and never changes a grade.`;
+}
+
+function detail() {
+  const r = data.queue.find(x => x.id === selected);
+  const src = `/api/studies/${data.id}/photos/${r.id}.png`;
+  const d = r.decision;
+  $('detail').innerHTML = `<h2>${r.id} <span class="tag ${r.status}">${r.status}</span></h2>
+    <div class="row"><figure><img src="${src}" alt="Visit photo"><figcaption>Visit photo, ${r.date}</figcaption></figure>
+    <figure><img src="${src}?lines=true" alt="Measured lines"><figcaption>Lines measured, in blue</figcaption></figure></div>
+    <ul>${r.flags.map(f => `<li>${esc(f.text)}</li>`).join('')}
+    <li>Investigator grade: <b>${grade(r.investigator)}</b></li>
+    <li>Model grade: <b>${r.quality.faults.length ? 'not read, photo failed' : grade(r.model) + ` (confidence ${pct(r.confidence)})`}</b></li>
+    <li>Sharpness ${r.quality.sharpness}, brightness ${r.quality.brightness}</li></ul>
+    <p><input id="reason" size="40" placeholder="Reason (required)" aria-label="Reason" value="${d ? esc(d.reason) : ''}"></p>
+    <div class="row"><button data-act="confirmed">Confirm investigator grade</button>
+    <label>Corrected grade <select id="newgrade">${data.grades.map((g, i) => `<option value="${i}" ${i === r.model ? 'selected' : ''}>${i} ${g}</option>`).join('')}</select></label>
+    <button data-act="corrected">Correct grade</button><button data-act="excluded">Exclude photo</button></div>
+    <p id="msg" role="alert"></p>`;
+}
+
+function results() {
+  const r = data.results;
+  if (!r.locked) {
+    $('results').innerHTML = `<p>Hidden while ${r.open} records are open, so no one reviews a photo knowing its treatment arm.</p>
+      <button id="simulate">Close remaining flags (demo shortcut)</button>`;
+    return;
+  }
+  $('results').innerHTML = `<p>Responder: at least one grade better than baseline. 95% Wilson interval.</p>
+    <div class="scroll"><table><thead><tr><th>Visit</th><th>Arm</th><th>Responders</th><th>Rate</th><th>95% interval</th></tr></thead><tbody>
+    ${r.table.map(t => `<tr><td>${t.visit}</td><td>${t.arm}</td><td>${t.responders} of ${t.n}</td><td>${pct(t.rate)}</td><td>${pct(t.low)} to ${pct(t.high)}</td></tr>`).join('')}
+    </tbody></table></div><p><a href="/api/studies/${data.id}/dataset.csv">Download analysis dataset (CSV)</a></p>`;
+}
+
+async function send(id, body) {
+  return fetch(`/api/studies/${data.id}/records/${id}/decision`,
+    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+}
+
+document.addEventListener('click', async e => {
+  const row = e.target.closest('tr.pick');
+  if (row) { selected = row.dataset.id; render(); return; }
+  const act = e.target.dataset.act;
+  if (act) {
+    const res = await send(selected, {action: act, grade: Number($('newgrade').value), reason: $('reason').value});
+    if (!res.ok) { const j = await res.json(); $('msg').textContent = typeof j.detail === 'string' ? j.detail : 'Check the form'; return; }
+    selected = null;
+    await load();
+    return;
+  }
+  if (e.target.id === 'simulate') {
+    for (const r of data.queue.filter(x => x.status === 'open')) {
+      const unusable = r.flags.some(f => f.code === 'photo_quality' || f.code === 'duplicate_photo' || f.code === 'missing_grade');
+      await send(r.id, {action: unusable ? 'excluded' : 'confirmed', reason: 'Closed by the demo shortcut'});
+    }
+    await load();
+  }
+  if (e.target.id === 'reset') { await fetch('/api/reset', {method: 'POST'}); selected = null; await load(); }
+});
+
+(async () => {
+  const list = await (await fetch('/api/studies')).json();
+  $('study').innerHTML = list.map(s => `<option value="${s.id}">${s.id}: ${s.title}</option>`).join('');
+  $('study').onchange = () => { selected = null; load(); };
+  await load();
+})();
+</script>
+</body>
+</html>
