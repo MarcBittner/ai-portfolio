@@ -1,0 +1,78 @@
+model Model
+	culture: en-US
+
+table dim_program
+	column program_code
+		dataType: string
+	column program_name
+		dataType: string
+
+table dim_month
+	column month
+		dataType: string
+
+table fact_premium
+	column policy_number
+		dataType: string
+	column program_code
+		dataType: string
+	column month
+		dataType: string
+	column written_premium
+		dataType: decimal
+	measure 'Written premium' = SUM(fact_premium[written_premium])
+		formatString: "#,0.00"
+
+table fact_earned
+	column program_code
+		dataType: string
+	column month
+		dataType: string
+	column earned_premium
+		dataType: decimal
+	measure 'Earned premium' = SUM(fact_earned[earned_premium])
+		formatString: "#,0.00"
+
+table fact_claim
+	column claim_number
+		dataType: string
+	column program_code
+		dataType: string
+	column month
+		dataType: string
+	column paid
+		dataType: decimal
+	column case_reserve
+		dataType: decimal
+	measure 'Paid losses' = SUM(fact_claim[paid])
+		formatString: "#,0.00"
+	measure 'Incurred losses' = SUM(fact_claim[paid]) + SUM(fact_claim[case_reserve])
+		formatString: "#,0.00"
+	measure 'Claim count' = DISTINCTCOUNT(fact_claim[claim_number])
+		formatString: "#,0"
+	measure 'Loss ratio' = DIVIDE([Incurred losses], [Earned premium])
+		formatString: "0.0%"
+
+relationship premium_program
+	fromColumn: fact_premium.program_code
+	toColumn: dim_program.program_code
+
+relationship earned_program
+	fromColumn: fact_earned.program_code
+	toColumn: dim_program.program_code
+
+relationship claim_program
+	fromColumn: fact_claim.program_code
+	toColumn: dim_program.program_code
+
+relationship premium_month
+	fromColumn: fact_premium.month
+	toColumn: dim_month.month
+
+relationship earned_month
+	fromColumn: fact_earned.month
+	toColumn: dim_month.month
+
+relationship claim_month
+	fromColumn: fact_claim.month
+	toColumn: dim_month.month

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Premium and claims load check</title>
+<style>
+  :root { --ink:#17202a; --mut:#5b6773; --line:#d9dee4; --bg:#f4f6f8; --acc:#0b5cab; --bad:#a3360b; --good:#1c6b3c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:0 0 8px; }
+  p { margin:0 0 10px; color:var(--mut); }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:14px; margin-top:12px; }
+  .scroll { overflow-x:auto; max-width:100%; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th,td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  tfoot td { font-weight:600; }
+  button { font:inherit; padding:7px 14px; border-radius:6px; border:1px solid var(--acc); background:var(--acc); color:#fff; cursor:pointer; }
+  button.alt { background:#fff; color:var(--acc); }
+  button:disabled { opacity:.5; cursor:default; }
+  input { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:5px; width:11em; max-width:100%; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .cards { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .card { flex:1 1 180px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px; }
+  .card b { display:block; font-size:24px; }
+  .card > span { color:var(--mut); font-size:13px; }
+  .bad { color:var(--bad); } .good { color:var(--good); }
+  .fix { display:flex; flex-wrap:wrap; gap:8px; align-items:end; }
+  .fix label { font-size:12px; color:var(--mut); display:block; }
+  .held td { white-space:normal; vertical-align:top; }
+  pre { background:#f4f6f8; padding:10px; border-radius:6px; overflow-x:auto; font-size:12.5px; }
+  summary { cursor:pointer; }
+  a { color:var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Specialty lines premium and claims: monthly load check</h1>
+  <p>A program administrator sends premium and claim files each month. This loads them, holds the rows that are wrong, proves nothing went missing, and reports loss ratio by program. All data is invented.</p>
+  <div class="bar">
+    <button id="load"></button>
+    <button class="alt" id="reset">Reset sample data</button>
+    <span id="msg" role="status"></span>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h2>Loss ratio by program</h2>
+    <p id="asof"></p>
+    <div class="scroll"><table id="report"></table></div>
+  </section>
+
+  <section>
+    <h2>Held rows</h2>
+    <p>Held rows are left out of the report until a person corrects them. The file itself is never edited.</p>
+    <div class="scroll"><table class="held" id="held"></table></div>
+  </section>
+
+  <section>
+    <h2>Control totals: did every dollar arrive?</h2>
+    <p>Each file ends with the sender's own total. Loaded plus held must equal it. Premium files are totalled on written premium, claim files on paid amount.</p>
+    <div class="scroll"><table id="recon"></table></div>
+  </section>
+
+  <section>
+    <h2>Semantic model measures (DAX)</h2>
+    <p>Read from the model file in the repository. The numbers above are computed by the SQL below, not by running DAX.</p>
+    <div class="scroll"><table id="measures"></table></div>
+    <div id="sql"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const money = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pct = (v) => (v === null ? "n/a" : (v * 100).toFixed(1) + "%");
+const monthName = (m) => new Date(m + "-15T00:00:00Z").toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+const label = (f) => f.replace(/_/g, " ");
+
+function render(s) {
+  $("load").textContent = s.next_month ? `Load ${monthName(s.next_month)} files` : "All files loaded";
+  $("load").disabled = !s.next_month;
+  const t = s.report.total;
+  const heldPremium = s.reconciliation.filter((r) => r.file === "premium").reduce((a, r) => a + r.held_total, 0);
+  const off = s.reconciliation.filter((r) => r.difference !== 0).length;
+  $("cards").innerHTML = [
+    ["Loss ratio", pct(t.loss_ratio), "incurred losses / earned premium"],
+    ["Earned premium", "$" + money(t.earned), "through " + s.as_of],
+    ["Incurred losses", "$" + money(t.incurred), `${t.claims} claims, paid plus case reserve`],
+    ["Held rows", s.held.length, `$${money(heldPremium)} premium held`],
+    ["Control totals", off ? `<span class="bad">${off} do not tie</span>` : '<span class="good">All tie</span>', "loaded + held = file total"],
+  ].map(([a, b, c]) => `<div class="card"><span>${a}</span><b>${b}</b><span>${c}</span></div>`).join("");
+
+  $("asof").textContent = `Files loaded: ${s.months.map(monthName).join(", ")}. As of ${s.as_of}.` +
+    (s.held.length ? ` Figures leave out ${s.held.length} held rows.` : " No rows are held.");
+  const line = (r) => `<tr><td>${esc(r.program)}</td><td class="n">${money(r.written)}</td><td class="n">${money(r.earned)}</td><td class="n">${money(r.paid)}</td><td class="n">${money(r.incurred)}</td><td class="n">${r.claims}</td><td class="n">${pct(r.loss_ratio)}</td></tr>`;
+  $("report").innerHTML = `<thead><tr><th>Program</th><th class="n">Written premium</th><th class="n">Earned premium</th><th class="n">Paid losses</th><th class="n">Incurred losses</th><th class="n">Claim count</th><th class="n">Loss ratio</th></tr></thead><tbody>${s.report.rows.map(line).join("")}</tbody><tfoot>${line(t)}</tfoot>`;
+
+  $("held").innerHTML = s.held.length
+    ? `<thead><tr><th>Month</th><th>Row</th><th>Why it is held</th><th>Correct it</th></tr></thead><tbody>` + s.held.map((h) => {
+        const inputs = Object.entries(h.values).map(([k, v]) => `<span><label>${label(k)}</label><input name="${k}" data-old="${esc(v)}" value="${esc(h.suggested[k] ?? v)}" aria-label="${label(k)} for ${esc(h.key)}"></span>`).join("");
+        const hint = Object.keys(h.suggested).length ? '<div class="good">A likely policy number is filled in. Check it before you press the button.</div>' : "";
+        return `<tr><td>${monthName(h.line_id.slice(0, 7))}</td><td>${h.kind} ${esc(h.key)}</td><td class="bad">${esc(h.reason)}</td><td>${inputs ? `<form class="fix" data-id="${esc(h.line_id)}">${inputs}<button class="alt">Correct and reload</button></form>${hint}` : "Nothing to correct. The first copy is loaded."}</td></tr>`;
+      }).join("") + "</tbody>"
+    : "<tbody><tr><td>Nothing is held.</td></tr></tbody>";
+
+  $("recon").innerHTML = `<thead><tr><th>Month</th><th>File</th><th class="n">Rows sent</th><th class="n">Loaded</th><th class="n">Held</th><th class="n">File total</th><th class="n">Loaded total</th><th class="n">Held total</th><th class="n">Difference</th></tr></thead><tbody>` +
+    s.reconciliation.map((r) => `<tr><td>${monthName(r.month)}</td><td><a href="/files/${r.month}/${r.file}.csv">${r.file}.csv</a></td><td class="n">${r.rows_sent}</td><td class="n">${r.rows_loaded}</td><td class="n">${r.rows_held}</td><td class="n">${money(r.file_total)}</td><td class="n">${money(r.loaded_total)}</td><td class="n">${money(r.held_total)}</td><td class="n ${r.difference ? "bad" : "good"}">${money(r.difference)}</td></tr>`).join("") + "</tbody>";
+
+  $("measures").innerHTML = "<thead><tr><th>Measure</th><th>DAX</th></tr></thead><tbody>" +
+    s.measures.map((m) => `<tr><td>${esc(m.name)}</td><td><code>${esc(m.dax)}</code></td></tr>`).join("") + "</tbody>";
+  if (!$("sql").innerHTML) {
+    const titles = { bronze_silver: "SQL: raw rows to checked rows", gold: "SQL: star schema and earned premium", report: "SQL: the report above" };
+    $("sql").innerHTML = Object.entries(s.sql).map(([k, v]) => `<details><summary>${titles[k]}</summary><pre>${esc(v)}</pre></details>`).join("");
+  }
+}
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const out = await res.json().catch(() => ({ detail: "The server did not answer. Try again in a moment." }));
+  if (!res.ok) throw new Error(typeof out.detail === "string" ? out.detail : "The request was refused.");
+  return out;
+}
+
+async function run(path, body, done) {
+  try {
+    render(await call(path, body));
+    $("msg").className = "good";
+    $("msg").textContent = done || "";
+  } catch (e) {
+    $("msg").className = "bad";
+    $("msg").textContent = e.message;
+  }
+}
+
+$("load").onclick = () => run("/api/load-next", {}, "Loaded. Check the held rows and the control totals.");
+$("reset").onclick = () => run("/api/reset", {}, "Sample data reset.");
+$("held").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const changed = [...e.target.querySelectorAll("input")].filter((i) => i.value !== i.dataset.old);
+  if (!changed.length) {
+    $("msg").className = "bad";
+    $("msg").textContent = "Change a value first.";
+    return;
+  }
+  run("/api/correct", { line_id: e.target.dataset.id, values: Object.fromEntries(changed.map((i) => [i.name, i.value])) },
+      "Corrected and reloaded. If the row is still listed, read its new reason.");
+});
+run("/api/state");
+</script>
+</body>
+</html>
