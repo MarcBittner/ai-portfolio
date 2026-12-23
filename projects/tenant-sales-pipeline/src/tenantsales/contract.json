@@ -1,0 +1,8 @@
+{
+  "dataset": "tenant_daily_sales",
+  "owner": "data engineering",
+  "columns": ["store_id", "business_date", "currency", "net_sales", "tickets"],
+  "key": ["store_id", "business_date"],
+  "max_times_usual_day": 5,
+  "sla_local_time": "07:00"
+}

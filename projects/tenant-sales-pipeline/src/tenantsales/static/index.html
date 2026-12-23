@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenant sales pipeline: Chile, Peru, Colombia</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f5f7; color: #1c2430; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 4px 0; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 4px 0; }
+  .muted { color: #5d6878; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  select, button { font: inherit; padding: 7px 12px; border: 1px solid #b9c1cd; border-radius: 6px; background: #fff; max-width: 100%; }
+  button.main { background: #1f5fbf; border-color: #1f5fbf; color: #fff; }
+  section { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 12px; margin-bottom: 12px; min-width: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .grid section { margin: 0; }
+  .state { font-weight: 700; font-size: 18px; }
+  .good { border-top: 4px solid #2e8b57; } .warn { border-top: 4px solid #c98a00; } .bad { border-top: 4px solid #c0392b; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e6e9ee; white-space: nowrap; }
+  td.n, th.n { text-align: right; }
+  ul { margin: 0; padding-left: 18px; }
+  li.alert { color: #a02b1f; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Did last night's tenant sales land, complete and correct?</h1>
+  <p>Six shopping malls in Chile, Peru and Colombia. Stores send daily sales; percentage rent is billed from them.</p>
+  <p class="muted">All malls, stores and figures are invented. Business date <span id="date"></span>.</p>
+  <div class="bar">
+    <label for="scenario">What happens tonight</label>
+    <select id="scenario"></select>
+    <button class="main" id="run">Run tonight's pipeline</button>
+    <button id="corrected">Load corrected files</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="grid" id="feeds"></div>
+  <section id="alertbox" hidden><h2>Alerts</h2><ul id="alerts"></ul></section>
+  <div id="detail" hidden>
+    <section><h2>Pipeline run</h2><div class="scroll"><table id="steps"></table></div><p id="merge"></p></section>
+    <section><h2>Rows held by the data contract</h2><div class="scroll"><table id="held"></table></div></section>
+  </div>
+  <section><h2>Mall sales and rent, month to date</h2><div class="scroll"><table id="malls"></table></div>
+    <p class="muted">US dollar figures use fixed demo exchange rates. Rent is the larger of base rent and a share of sales.</p></section>
+  <section id="doorbox" hidden><h2>Door counter stream</h2><p id="doors"></p></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const num = v => v == null ? '–' : Math.round(v).toLocaleString('en-US');
+function table(el, heads, rows) {
+  el.replaceChildren();
+  const add = (cells, tag) => {
+    const tr = el.insertRow();
+    cells.forEach((c, i) => {
+      const td = document.createElement(tag);
+      td.textContent = c;
+      if (heads[i][1]) td.className = 'n';
+      tr.append(td);
+    });
+  };
+  add(heads.map(h => h[0]), 'th');
+  rows.forEach(r => add(r, 'td'));
+}
+function show(s) {
+  $('date').textContent = s.business_date;
+  if (!$('scenario').options.length)
+    Object.entries(s.scenarios).forEach(([k, v]) => $('scenario').add(new Option(v, k)));
+  const ran = s.run > 0;
+  $('corrected').disabled = !ran;
+  const tone = {Complete: 'good', 'Complete, rows held': 'warn', Incomplete: 'warn', Late: 'bad', Blocked: 'bad'};
+  const feeds = ran ? s.feeds : ['Chile', 'Peru', 'Colombia'].map(c => ({country: c, state: 'Waiting for tonight', note: 'Press Run.'}));
+  $('feeds').replaceChildren(...feeds.map(f => {
+    const card = document.createElement('section');
+    card.className = tone[f.state] || '';
+    const lines = [[f.country, 'muted'], [f.state, 'state'], [ran ? `${f.landed} of ${f.expected} stores reported` : '', ''], [f.note, 'muted']];
+    lines.forEach(([text, cls]) => { const p = document.createElement('p'); p.textContent = text; p.className = cls; card.append(p); });
+    return card;
+  }));
+  $('alertbox').hidden = !s.alerts.length;
+  $('alerts').replaceChildren(...s.alerts.map(a => Object.assign(document.createElement('li'), {textContent: a, className: 'alert'})));
+  $('detail').hidden = $('doorbox').hidden = !ran;
+  if (ran) {
+    table($('steps'), [['Task'], ['State'], ['Attempts', 1], ['Result']], s.steps.map(t => [t.task, t.state, t.attempts, t.detail]));
+    const m = s.merge;
+    $('merge').textContent = `Incremental load: ${num(m.incremental_rows_read)} rows read, ${m.inserted} new, ${m.changed} changed, ${m.unchanged} unchanged. A full reload would read ${num(m.full_reload_rows_read)} rows.`;
+    table($('held'), [['Country'], ['Store'], ['Currency'], ['Sales', 1], ['Why it was held']],
+      s.quarantine.map(r => [r.country, r.store_id, r.currency, num(r.net_sales), r.reason]));
+    if (!s.quarantine.length) { const c = $('held').insertRow().insertCell(); c.colSpan = 5; c.textContent = 'No rows held.'; }
+    const d = s.doors;
+    $('doors').textContent = `${num(d.read)} events read. ${d.duplicates} duplicates dropped. ${d.late} arrived more than ${d.watermark_minutes} minutes late and were added to their own hour. ${num(d.visitors)} visitors counted.`;
+  }
+  table($('malls'), [['Mall'], ['Stores reported', 1], ['Sales tonight', 1], ['In US$', 1], ['Visitors', 1], ['US$ per visitor', 1], ['Rent ready to bill', 1], ['Stores not billable', 1]],
+    s.malls.map(m => [`${m.name} (${m.country})`, `${m.reported}/${m.stores}`, `${num(m.day_sales)} ${m.currency}`, num(m.day_sales_usd), num(m.visitors),
+      m.visitors && m.reported ? (m.day_sales_usd / m.visitors).toFixed(2) : '–', `${num(m.rent_ready)} ${m.currency}`, m.not_billable]));
+}
+async function call(path, body) {
+  const buttons = [...document.querySelectorAll('button')];
+  buttons.forEach(b => b.disabled = true);
+  try {
+    const options = body === undefined ? {} : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)};
+    const res = await fetch(path, options);
+    if (!res.ok) throw new Error(res.status);
+    const state = await res.json();
+    buttons.forEach(b => b.disabled = false);
+    show(state);
+  } catch (e) {
+    buttons.forEach(b => b.disabled = false);
+    alert('The request failed. Try again.');
+  }
+}
+$('run').onclick = () => call('/api/run', {scenario: $('scenario').value});
+$('corrected').onclick = () => call('/api/corrected', {});
+$('reset').onclick = () => call('/api/reset', {});
+call('/api/state');
+</script>
+</body>
+</html>
