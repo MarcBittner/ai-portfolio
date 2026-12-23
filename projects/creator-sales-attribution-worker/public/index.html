@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator sales and commission</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17202a; background: #f5f6f8; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { font: inherit; padding: 7px 12px; border: 1px solid #b6bec8; border-radius: 6px; background: #fff; cursor: pointer; }
+  button.main { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile { flex: 1 1 140px; background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 8px 12px; }
+  .tile b { display: block; font-size: 20px; }
+  section { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 12px; margin-top: 12px; min-width: 0; }
+  .cols { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .cols > div { flex: 1 1 400px; min-width: 0; } .cols > div + div { flex: 1.3 1 520px; }
+  .scroll { overflow-x: auto; max-width: 100%; }
+  table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+  th, td { font-size: 14px; text-align: left; padding: 5px; border-bottom: 1px solid #edf0f3; }
+  td.n, th.n { text-align: right; }
+  tbody.pick tr { cursor: pointer; } tbody.pick tr:hover, tr.on { background: #eef3ff; }
+  .tag { padding: 1px 7px; border-radius: 10px; font-size: 13px; background: #e8ebef; }
+  .tag.bad { background: #fde2e1; color: #9b1c1c; } .tag.ok { background: #dcf5e3; color: #14532d; } .tag.wait { background: #fff1cc; color: #713f12; }
+  ol { margin: 0; padding-left: 20px; } li { margin-bottom: 4px; overflow-wrap: anywhere; }
+  time { color: #66707c; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  #msg { min-height: 22px; color: #1d4ed8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Which creator earned this sale, and why were they paid that?</h1>
+  <p>Store events go into a PostgreSQL queue. A background worker credits each sale to a creator's code or link and writes the commission. Invented data, shared by everyone on this page.</p>
+  <div class="bar">
+    <button class="main" data-post="/api/sample">Send a day of sales</button>
+    <button data-post="/api/crash">Kill the worker mid-job</button>
+    <button data-post="/api/rate">Add the missing rate</button>
+    <button data-post="/api/replay">Replay set-aside events</button>
+    <button data-post="/api/reset">Reset</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <p id="killed" hidden>The worker was killed while handling <button id="killedOrder"></button></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="cols">
+    <div>
+      <section><h2>Owed to creators</h2><div class="scroll"><table>
+        <thead><tr><th>Creator</th><th class="n">Orders</th><th class="n">Earned</th><th class="n">Refunded</th><th class="n">Owed</th></tr></thead>
+        <tbody id="creators"></tbody></table></div></section>
+      <section id="why"><h2>Order history</h2><p>Click an order to see everything that happened to it.</p></section>
+    </div>
+    <div>
+      <section><h2>Orders (set aside first)</h2><div class="scroll"><table>
+        <thead><tr><th>Order</th><th>Status</th><th class="n">Sale</th><th>Creator</th><th class="n">Commission</th></tr></thead>
+        <tbody id="orders" class="pick"></tbody></table></div></section>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const money = (c) => c == null || isNaN(c) ? "" : (c < 0 ? "-$" : "$") + (Math.abs(c) / 100).toFixed(2);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const row = (cells) => { const tr = el("tr"); for (const [v, cls] of cells) { const td = el("td", v instanceof Node ? null : v, cls); if (v instanceof Node) td.append(v); tr.append(td); } return tr; };
+let open = null;
+
+function status(o) {
+  if (o.dead) return el("span", "set aside", "tag bad");
+  if (o.working) return el("span", "in queue", "tag wait");
+  if (o.refunded) return el("span", "refunded", "tag");
+  if (o.creator) return el("span", "credited", "tag ok");
+  return el("span", "no creator", "tag");
+}
+
+async function refresh() {
+  const s = await (await fetch("/api/state")).json();
+  const tiles = [
+    ["Waiting or running", s.queue.waiting + s.queue.running],
+    ["Handled", s.queue.done],
+    ["Set aside", s.queue.dead],
+    ["Repeat deliveries ignored", s.checks.duplicates],
+    ["Orders paid twice", s.checks.paid_twice],
+    ["Commission owed", money(s.checks.owed_cents)],
+    ["Worker", s.worker_up ? (s.crash_next ? "will be killed" : "running") : "restarting"],
+  ];
+  $("tiles").replaceChildren(...tiles.map(([k, v]) => { const d = el("div", k, "tile"); d.append(el("b", v)); return d; }));
+  $("killed").hidden = !s.killed_on;
+  if (s.killed_on) { $("killedOrder").textContent = s.killed_on; $("killedOrder").dataset.id = s.killed_on; }
+  $("creators").replaceChildren(...s.creators.map((c) => row([[c.creator], [c.orders, "n"], [money(c.earned_cents), "n"], [money(c.refunded_cents), "n"], [money(c.owed_cents), "n"]])));
+  $("orders").replaceChildren(...s.orders.map((o) => {
+    const tr = row([[o.order_id], [status(o)], [/^\d+$/.test(o.amount_cents) ? money(Number(o.amount_cents)) : `text "${o.amount_cents ?? ""}"`, "n"], [o.creator ?? ""], [money(o.commission_cents), "n"]]);
+    tr.dataset.id = o.order_id;
+    if (o.order_id === open) tr.className = "on";
+    return tr;
+  }));
+  if (open) await history();
+}
+
+async function history() {
+  const r = await fetch("/api/orders/" + encodeURIComponent(open));
+  if (!r.ok) { open = null; $("why").replaceChildren(el("h2", "Order history"), el("p", "Click an order to see everything that happened to it.")); return; }
+  const o = await r.json();
+  const list = el("ol");
+  for (const t of o.trace) { const li = el("li"); li.append(el("time", t.at), t.note); list.append(li); }
+  $("why").replaceChildren(el("h2", "Order history: " + o.orderId), list);
+}
+
+$("killedOrder").addEventListener("click", (e) => { open = e.target.dataset.id; refresh(); });
+
+$("orders").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr");
+  if (!tr) return;
+  open = tr.dataset.id;
+  refresh();
+});
+
+document.addEventListener("click", async (e) => {
+  const path = e.target.dataset?.post;
+  if (!path) return;
+  const r = await fetch(path, { method: "POST" });
+  const d = await r.json();
+  $("msg").textContent = !r.ok ? d.error
+    : path === "/api/sample" ? `${d.queued} events queued, ${d.duplicate} repeats ignored, ${d.rejected} rejected.`
+    : path === "/api/crash" ? "The worker will be killed during its next job. Send a day of sales if the queue is empty."
+    : path === "/api/rate" ? (d.added ? "Rate added: @kettle.and.co earns 12% on Winter cookware." : "That rate is already there.")
+    : path === "/api/replay" ? `${d.replayed} events put back in the queue.`
+    : "Demo reset.";
+  if (path === "/api/reset") open = null;
+  refresh();
+});
+
+async function loop() {
+  try { await refresh(); } catch { $("msg").textContent = "Cannot reach the server. Trying again."; }
+  setTimeout(loop, 1000);
+}
+loop();
+</script>
+</body>
+</html>
