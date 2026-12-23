@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://shared-drive-move-desk.demo.tanglement.ai
+Live: https://shared-drive-move-desk-demo.tanglement.dev
 
 ![permissions plan screen](docs/screenshot.png)
 
