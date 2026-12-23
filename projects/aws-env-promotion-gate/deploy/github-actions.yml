@@ -1,0 +1,33 @@
+# Example pipeline: copy to .github/workflows/ in the repository that holds the Terraform.
+name: infrastructure
+on:
+  push:
+    branches: [main]
+jobs:
+  gate:
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ./tools/aws-env-promotion-gate
+      - run: python -m envgate infra/main.tf
+  dev:
+    needs: gate
+    runs-on: self-hosted
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform -chdir=infra init && terraform -chdir=infra apply -auto-approve -var-file=dev.tfvars
+  staging:
+    needs: dev
+    runs-on: self-hosted
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform -chdir=infra init && terraform -chdir=infra apply -auto-approve -var-file=staging.tfvars
+  prod:
+    needs: staging
+    runs-on: self-hosted
+    environment: prod  # set required reviewers on this environment
+    steps:
+      - uses: actions/checkout@v4
+      - run: terraform -chdir=infra init && terraform -chdir=infra apply -auto-approve -var-file=prod.tfvars

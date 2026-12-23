@@ -1,0 +1,5 @@
+{
+  "dev": {"node_type": "t3.medium", "node_count": 2, "db_class": "db.t3.medium", "multi_az": false, "backup_days": 1, "deletion_protection": false},
+  "staging": {"node_type": "m6i.large", "node_count": 3, "db_class": "db.r6g.large", "multi_az": true, "backup_days": 7, "deletion_protection": true},
+  "prod": {"node_type": "m6i.large", "node_count": 6, "db_class": "db.r6g.large", "multi_az": true, "backup_days": 14, "deletion_protection": true}
+}

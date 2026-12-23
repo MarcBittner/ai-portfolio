@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS environment promotion gate</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f6f8; color: #17212b; }
+  header { background: #112e51; color: #fff; padding: 14px 20px; }
+  header h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { margin: 0; max-width: 80ch; }
+  main { max-width: 1200px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  section { background: #fff; border: 1px solid #d8dee4; border-radius: 8px; padding: 14px; min-width: 0; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  button { font: inherit; border: 1px solid #112e51; background: #112e51; color: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  button.quiet { background: #fff; color: #112e51; }
+  button:disabled { opacity: .4; cursor: default; }
+  select, textarea { font: inherit; width: 100%; max-width: 100%; border: 1px solid #b9c2cc; border-radius: 6px; padding: 6px; }
+  textarea { font: 12px/1.4 ui-monospace, monospace; height: 430px; white-space: pre; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stage { border: 2px solid #d8dee4; border-radius: 8px; padding: 8px; }
+  .stage.blocked, .stage.rolled_back { border-color: #b50909; background: #fdf0f0; }
+  .stage.healthy { border-color: #00703c; background: #eefaf3; }
+  .stage b { display: block; text-transform: uppercase; font-size: 12px; }
+  .verdict { font-weight: 700; font-size: 17px; margin: 0 0 10px; }
+  .bad { color: #b50909; } .good { color: #00703c; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px; border-bottom: 1px solid #e6eaee; }
+  code { overflow-wrap: anywhere; }
+  pre { background: #111b27; color: #d9e2ec; padding: 10px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AWS environment promotion gate</h1>
+  <p>A change to the infrastructure behind a veterans' claim status service must pass security and data-loss checks before Terraform may carry it from dev to staging to production. All data is invented; nothing touches AWS.</p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Proposed change</h2>
+      <label for="scenario">Change to review</label>
+      <select id="scenario"></select>
+      <div class="row"><label for="tf">Terraform (main.tf), editable</label></div>
+      <textarea id="tf" spellcheck="false"></textarea>
+      <div class="row"><button id="check">Check change</button></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Release pipeline</h2>
+      <p class="verdict" id="verdict" role="status"></p>
+      <div class="stages" id="stages"></div>
+      <div class="row">
+        <button id="deploy">Deploy to dev</button>
+        <label><input type="checkbox" id="fail"> Fail the health check</label>
+      </div>
+      <pre id="log">No deploys yet.</pre>
+    </section>
+    <section>
+      <h2>Findings</h2>
+      <div class="scroll" id="findings"></div>
+    </section>
+    <section>
+      <h2>Terraform plan against what is live</h2>
+      <div class="scroll" id="plan"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ENVS = ["dev", "staging", "prod"];
+let scenarios = [], report = null, state = {}, log = [];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const post = async (url, body) => {
+  const res = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request was rejected.");
+  return data;
+};
+const next = () => ENVS.find(e => state[e] !== "healthy");
+
+function render() {
+  const v = $("verdict");
+  v.className = "verdict " + (report && report.passed ? "good" : "bad");
+  v.textContent = !report ? "Not checked yet." : report.passed
+    ? (next() ? "Checks passed. Ready for " + next() + "." : "Released to production.")
+    : "Blocked. Nothing can be deployed.";
+  $("stages").innerHTML = ENVS.map(name => {
+    const env = report && report.environments.find(e => e.name === name);
+    const cls = state[name] || (env && env.blocked ? "blocked" : "");
+    const text = {healthy: "Deployed, healthy", rolled_back: "Rolled back", blocked: "Blocked", "": env ? "Waiting" : "Not checked"}[cls];
+    const delta = env && env.cost_delta ? " (" + (env.cost_delta > 0 ? "+" : "") + env.cost_delta + ")" : "";
+    return `<div class="stage ${cls}"><b>${name}</b>${text}<br><small>${env ? "$" + env.monthly_cost + "/mo" + delta : ""}</small></div>`;
+  }).join("");
+  const button = $("deploy");
+  button.textContent = next() ? (next() === "prod" ? "Promote to prod" : "Deploy to " + next()) : "Released";
+  button.disabled = !report || !report.passed || !next();
+  $("log").textContent = log.length ? log.join("\n") : "No deploys yet.";
+
+  const lost = report ? report.environments.flatMap(e => e.plan.filter(s => s.data_loss).map(s => ({...s, env: e.name}))) : [];
+  const rows = (report ? report.findings : []).map(f => `<tr><td><b>${esc(f.title)}</b><br>${esc(f.why)}<br><code>${esc(f.address)}</code></td>
+    <td>${esc(f.control)}</td><td>${f.environments.join(", ")}</td><td><button class="quiet" data-fix="${esc(f.id)}">Fix: ${esc(f.fix)}</button></td></tr>`);
+  for (const address of [...new Set(lost.map(s => s.address))]) {
+    const hit = lost.filter(s => s.address === address);
+    rows.push(`<tr><td><b>This change would destroy stored data</b><br>Terraform would ${hit[0].action} it and start empty.<br><code>${esc(address)}</code></td>
+      <td>CP-9 backup</td><td>${hit.map(s => s.env).join(", ")}</td><td>Change the Terraform back</td></tr>`);
+  }
+  $("findings").innerHTML = !report ? "" : rows.length
+    ? `<table><tr><th>Problem</th><th>NIST 800-53</th><th>Where</th><th>Action</th></tr>${rows.join("")}</table>`
+    : "<p>No problems found in any environment.</p>";
+  const steps = report ? report.environments.flatMap(e => e.plan.map(s => ({...s, env: e.name}))) : [];
+  $("plan").innerHTML = !report ? "" : steps.length
+    ? `<table><tr><th>Env</th><th>Action</th><th>Resource</th><th>Fields</th></tr>${steps.map(s =>
+        `<tr class="${s.data_loss ? "bad" : ""}"><td>${s.env}</td><td>${s.action}</td><td><code>${esc(s.address)}</code></td><td>${esc(s.detail)}</td></tr>`).join("")}</table>`
+    : "<p>No difference from what is live.</p>";
+}
+
+async function runCheck() {
+  state = {}; log = []; report = null;
+  try { report = await post("/api/check", {terraform: $("tf").value}); render(); }
+  catch (e) { render(); $("verdict").textContent = e.message; }
+}
+
+$("check").onclick = runCheck;
+$("tf").oninput = () => { report = null; state = {}; log = []; render(); };
+$("scenario").onchange = () => { $("tf").value = scenarios[$("scenario").selectedIndex].terraform; runCheck(); };
+$("findings").onclick = async e => {
+  const id = e.target.dataset.fix;
+  if (!id) return;
+  try { $("tf").value = (await post("/api/fix", {terraform: $("tf").value, finding: id})).terraform; await runCheck(); }
+  catch (err) { $("verdict").textContent = err.message; }
+};
+$("deploy").onclick = async () => {
+  const env = next();
+  $("deploy").disabled = true;
+  try {
+    const out = await post("/api/deploy", {terraform: $("tf").value, environment: env,
+      completed: ENVS.filter(e => state[e] === "healthy"), fail_health: $("fail").checked});
+    if (out.status !== "refused") state[env] = out.status;
+    log.push(...out.log);
+    render();
+  } catch (err) { render(); $("verdict").textContent = err.message; }
+};
+
+fetch("/api/scenarios").then(r => r.json()).then(list => {
+  scenarios = list;
+  $("scenario").innerHTML = list.map(s => `<option>${esc(s.title)}</option>`).join("");
+  $("tf").value = list[0].terraform;
+  runCheck();
+});
+</script>
+</body>
+</html>
