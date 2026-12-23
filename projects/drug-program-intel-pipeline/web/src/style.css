@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17202a; background: #f5f6f8; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+h2 { font-size: 18px; }
+header p { margin: 0 0 12px; color: #4a5568; }
+section { margin-bottom: 20px; }
+button { font: inherit; padding: 8px 14px; border: 1px solid #14532d; border-radius: 6px; background: #14532d; color: #fff; cursor: pointer; }
+button.quiet, button.tab { background: #fff; color: #14532d; }
+button.tab.on { background: #14532d; color: #fff; }
+button.link { border: 0; background: none; color: #14532d; padding: 0; text-decoration: underline; }
+button:disabled { opacity: .5; cursor: default; }
+.feeds, nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde1e7; border-radius: 8px; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #edf0f3; vertical-align: top; }
+td small { display: block; color: #667085; }
+.bar { display: flex; gap: 2px; margin-bottom: 3px; }
+.bar i { width: 14px; height: 6px; background: #e2e8f0; border-radius: 2px; }
+.bar i.on { background: #16a34a; }
+.panel { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 4px 14px 12px; margin: 12px 0; }
+.panel h4 { margin: 10px 0 2px; }
+.panel p { margin: 4px 0; }
+.pre { white-space: pre-line; }
+mark { background: #fde68a; }
+small { color: #667085; }
+.steps li { margin-bottom: 2px; }
+.checks { list-style: none; padding: 0; }
+.checks li { border-left: 4px solid #16a34a; padding: 4px 10px; margin-bottom: 6px; background: #fff; }
+.checks li.fail { border-color: #dc2626; }
+.checks li.warn { border-color: #d97706; }
+.badge { font-size: 13px; padding: 2px 8px; border-radius: 10px; background: #e2e8f0; }
+.badge.published { background: #dcfce7; }
+.badge.blocked, .badge.failed { background: #fee2e2; }
+.error { color: #b91c1c; }
+th:first-child, td:first-child { position: sticky; left: 0; background: #fff; }
+td:first-child { max-width: 160px; }
