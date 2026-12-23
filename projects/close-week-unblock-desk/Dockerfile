@@ -12,7 +12,7 @@ ENV NODE_ENV=production PORT=8080
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY package.json start.sh ./
-COPY public ./public
+COPY --from=build /app/public ./public
 USER node
 RUN /usr/lib/postgresql/15/bin/initdb -D /home/node/pg -U node --auth=trust --no-sync --wal-segsize=1 >/dev/null
 EXPOSE 8080
