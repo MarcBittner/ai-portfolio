@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joiner-leaver SCIM desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0 10px}
+section{background:#fff;border:1px solid #d9e0e6;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,a.btn{font:inherit;padding:7px 12px;border:1px solid #1f5fbf;border-radius:6px;background:#1f5fbf;color:#fff;cursor:pointer;text-decoration:none}
+button.plain,a.btn{background:#fff;color:#1f5fbf}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6ebef;vertical-align:top}
+.ok{color:#146c2e;font-weight:600}.bad{color:#b3261e;font-weight:600}.off{color:#6b7785}
+.pill{display:inline-block;border-radius:10px;padding:0 8px;background:#eef1f4;font-size:12px}
+#msg{font-weight:600}
+.note{border-left:3px solid #1f5fbf;padding-left:10px;margin:10px 0}
+code{font-size:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Onboarding, offboarding and access changes from one HR event</h1>
+<p>Google Workspace, Slack, Jira and the Macs, kept in step with HR over SCIM and device commands, with a SOC 2 access review. All people and systems are simulated.</p>
+
+<section>
+<h2>1. HR events</h2>
+<div class="row">
+<button data-ev="hire">New hire: Dana Reyes</button>
+<button data-ev="leave">Marcus Lee leaves</button>
+<button data-ev="move">Ana Costa moves to Engineering</button>
+<button class="plain" id="forged">Send a forged event</button>
+<button class="plain" id="reset">Reset sample data</button>
+</div>
+<div class="row" style="margin-top:8px">
+<label><input type="checkbox" id="jira"> Jira is down</label>
+<label><input type="checkbox" id="slack"> Slack rate limits the next call</label>
+</div>
+<p id="msg" role="status"></p>
+<div id="run"></div>
+</section>
+
+<section>
+<h2>2. Access review <span class="pill" id="count"></span></h2>
+<p>HR roster compared with what each app and Mac really holds. Each finding names its SOC 2 criterion.</p>
+<div class="scroll"><table id="findings"></table></div>
+<p style="margin-top:10px"><a class="btn" href="/api/evidence.csv">Download evidence (CSV)</a></p>
+</section>
+
+<section>
+<h2>3. People, accounts and Macs</h2>
+<div class="scroll"><table id="people"></table></div>
+</section>
+<p class="off">SCIM user lists: <a href="/scim/google/v2/Users">Google Workspace</a>, <a href="/scim/slack/v2/Users">Slack</a>, <a href="/scim/jira/v2/Users">Jira</a>. API reference: <a href="/docs">/docs</a></p>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let last = null;
+
+async function call(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({detail: "The server did not answer"}));
+  if (!r.ok) throw new Error(j.detail);
+  return j;
+}
+
+function showRun(r) {
+  last = r;
+  const failed = r.steps.filter(s => !s.ok).length;
+  const msg = $("#msg");
+  msg.className = failed ? "bad" : "ok";
+  msg.textContent = `${r.kind} for ${r.who}: ` + (!r.steps.length ? "already up to date, nothing sent" :
+    failed ? `${r.steps.length - failed} of ${r.steps.length} changes applied, ${failed} not finished` : `${r.steps.length} changes applied`) +
+    (r.signature ? " (signature verified)" : "");
+  const rows = r.steps.map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.action)}<br><code>${esc(s.method)} ${esc(s.path)}</code></td>
+    <td class="${s.ok ? "ok" : "bad"}">${s.ok ? "Done" : "Not done"} ${esc(s.status ?? "")}</td><td>${esc(s.note)}</td></tr>`).join("");
+  $("#run").innerHTML = (failed ? `<p><button id="retry">Retry what is left</button></p>` : "") +
+    (r.note ? `<div class="note"><b>Note for People Ops</b><br>${esc(r.note.text)}<br><span class="off">${esc(r.note.source)}</span></div>` : "") +
+    (rows ? `<div class="scroll"><table><tr><th>System</th><th>Change</th><th>Result</th><th>Detail</th></tr>${rows}</table></div>` : "");
+  if (failed) $("#retry").onclick = () => act(async () => showRun(await call(`/api/retry/${r.employee_id}`)));
+}
+
+async function load() {
+  const s = await (await fetch("/api/state")).json();
+  $("#count").textContent = `${s.findings.length} open`;
+  $("#findings").innerHTML = s.findings.length ? "<tr><th>Criterion</th><th>Person</th><th>Finding</th><th></th></tr>" +
+    s.findings.map((f, i) => `<tr><td>${esc(f.control)}</td><td>${esc(f.who)}</td><td>${esc(f.what)}</td><td><button class="plain" data-i="${i}">Fix</button></td></tr>`).join("")
+    : "<tr><td class='ok'>No open findings</td></tr>";
+  document.querySelectorAll("[data-i]").forEach(b => b.onclick = () => act(async () => {
+    const f = s.findings[b.dataset.i];
+    const r = await call("/api/review/fix", {who: f.who, what: f.what});
+    $("#msg").className = r.ok ? "ok" : "bad";
+    $("#msg").textContent = r.ok ? `Fixed for ${f.who}: ${f.action}` : `Not fixed for ${f.who}: ${r.note}`;
+    $("#run").innerHTML = "";
+  }));
+  const cell = a => !a ? "<span class='off'>no account</span>" : `<span class="${a.active ? "ok" : "off"}">${a.active ? "active" : "deactivated"}</span><br>${esc(a.groups.join(", "))}`;
+  const mac = m => !m ? "<span class='off'>none</span>" : m.locked ? "<span class='off'>locked</span>" :
+    `macOS ${esc(m.macos)}<br><span class="${m.filevault ? "ok" : "bad"}">FileVault ${m.filevault ? "on" : "off"}</span>`;
+  $("#people").innerHTML = "<tr><th>Person</th><th>HR status</th>" + Object.values(s.apps).map(a => `<th>${esc(a)}</th>`).join("") + "<th>Mac</th></tr>" +
+    s.people.map(p => `<tr><td>${esc(p.name)}<br><span class="off">${esc(p.department ?? "")}</span></td><td>${esc(p.status)}</td>` +
+      Object.keys(s.apps).map(a => `<td>${cell(p.apps[a])}</td>`).join("") + `<td>${mac(p.mac)}</td></tr>`).join("");
+}
+
+async function act(fn) {
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  try { await fn(); } catch (e) { $("#msg").className = "bad"; $("#msg").textContent = e.message; $("#run").innerHTML = ""; }
+  await load();
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+}
+
+const faults = () => call("/api/faults", {jira_down: $("#jira").checked, slack_rate_limit: $("#slack").checked});
+document.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => act(async () => { await faults(); showRun(await call(`/api/hr/${b.dataset.ev}`)); }));
+$("#jira").onchange = $("#slack").onchange = () => act(faults);
+$("#forged").onclick = () => act(async () => showRun(await call("/api/hr/leave?forged=true")));
+$("#reset").onclick = () => act(async () => {
+  await call("/api/reset");
+  $("#jira").checked = $("#slack").checked = false;
+  $("#msg").textContent = ""; $("#run").innerHTML = "";
+});
+load();
+</script>
+</body>
+</html>
