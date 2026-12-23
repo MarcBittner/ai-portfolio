@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movement search: who was where, when, and who met whom</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#0f1720; --panel:#17222e; --line:#2b3b4d; --text:#e6edf3; --dim:#93a4b8; --a:#4cc2ff; --b:#ffb454; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 system-ui,sans-serif; }
+  main { max-width:1200px; margin:0 auto; padding:14px; }
+  h1 { font-size:21px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  p { margin:0 0 10px; color:var(--dim); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+  button, select, input { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font:inherit; max-width:100%; }
+  button { cursor:pointer; } button.on { border-color:var(--a); color:var(--a); }
+  label { color:var(--dim); display:inline-flex; gap:6px; align-items:center; max-width:100%; }
+  .grid { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:12px; }
+  @media (max-width:860px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+  canvas { width:100%; display:block; background:#0b121a; border-radius:6px; }
+  #map { touch-action:none; cursor:crosshair; }
+  .wide { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--dim); font-weight:500; }
+  tbody#meetings tr { cursor:pointer; } tbody#meetings tr.on, tbody#meetings tr:hover { background:#223446; }
+  .big { color:var(--text); font-size:16px; }
+  #times { margin-bottom:8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who was in this area, during these hours, and who met whom?</h1>
+  <p>Seven days of position reports from 400 invented vessels, about a million records, searched by a C++20 engine. Drag a box on the map, pick the hours, then click a meeting to follow both vessels.</p>
+  <div class="row" id="presets"></div>
+  <div class="row" id="times">
+    <label>From <select id="d0"></select><select id="h0"></select></label>
+    <label>To <select id="d1"></select><select id="h1"></select></label>
+    <label>Close means within <select id="metres"><option>50</option><option selected>100</option><option>250</option><option>500</option></select> m</label>
+    <label>Index <select id="layout"></select></label>
+    <label>Threads <select id="threads"><option>1</option><option>2</option><option>4</option></select></label>
+  </div>
+  <p class="big" id="summary" aria-live="polite">Loading...</p>
+  <div class="grid">
+    <section>
+      <h2>Area (80 by 60 km). Drag to draw a new search box.</h2>
+      <canvas id="map" width="800" height="600"></canvas>
+    </section>
+    <section>
+      <h2>Link chart: vessels that stayed together</h2>
+      <canvas id="chart" width="520" height="360"></canvas>
+      <div class="wide"><table>
+        <thead><tr><th>Pair</th><th>First seen together</th><th>For about</th></tr></thead>
+        <tbody id="meetings"></tbody>
+      </table></div>
+    </section>
+  </div>
+  <section style="margin-top:12px">
+    <h2>Which way of storing the records searches this box best?</h2>
+    <p>Each layout answers the current search five times; the middle time is shown. All must return the same records.</p>
+    <div class="row"><button id="compare">Compare index layouts</button></div>
+    <div class="wide"><table>
+      <thead><tr><th>Layout</th><th>Search time</th><th>Records read</th><th>Memory per record</th><th>Matches</th><th>Same answer</th></tr></thead>
+      <tbody id="layouts"></tbody>
+    </table></div>
+  </section>
+</main>
+<script>
+const W = 80000, H = 60000, DAY = 8640, HOUR = 360;
+const $ = id => document.getElementById(id);
+const tab = Math.random().toString(36).slice(2);
+const name = id => "V-" + String(id).padStart(3, "0");
+const when = t => `Day ${Math.floor(t / DAY) + 1} ${String(Math.floor(t % DAY / HOUR)).padStart(2, "0")}:${String(Math.floor(t % HOUR / 6)).padStart(2, "0")}`;
+const presets = [
+  { label: "West anchorage, night of day 3", box: [15000, 33000, 32000, 48000], from: [3, 0], to: [3, 6] },
+  { label: "South-east shoal, days 4 to 5", box: [48000, 66000, 9000, 26000], from: [4, 0], to: [5, 8] },
+  { label: "Whole area, days 3 to 6", box: [0, W, 0, H], from: [3, 0], to: [6, 6] },
+];
+let box = presets[0].box.slice(), result = null, track = null, request = null;
+
+for (const id of ["d0", "d1"]) for (let d = 1; d <= 7; d++) $(id).add(new Option("day " + d, d));
+for (const id of ["h0", "h1"]) for (let h = 0; h < 24; h++) $(id).add(new Option(String(h).padStart(2, "0") + ":00", h));
+const ticks = (d, h) => (Number($(d).value) - 1) * DAY + Number($(h).value) * HOUR;
+
+function params() {
+  let t0 = ticks("d0", "h0"), t1 = ticks("d1", "h1");
+  if (t1 < t0) [t0, t1] = [t1, t0];
+  return { x0: box[0], x1: box[1], y0: box[2], y1: box[3], t0, t1, threads: $("threads").value };
+}
+
+async function search() {
+  request?.abort();
+  request = new AbortController();
+  track = null;
+  const q = new URLSearchParams({ ...params(), layout: $("layout").value, metres: $("metres").value, tab });
+  try {
+    const res = await fetch("/api/search?" + q, { signal: request.signal });
+    const body = await res.json();
+    if (body.cancelled) return;
+    if (!res.ok) throw new Error(body.error);
+    result = body;
+  } catch (e) {
+    if (e.name !== "AbortError") $("summary").textContent = "Search failed: " + e.message;
+    return;
+  }
+  $("layouts").replaceChildren();
+  const read = result.examined === null ? "" : ` after reading ${result.examined.toLocaleString()}`;
+  $("summary").textContent = `${result.count.toLocaleString()} position reports from ${result.vessels} vessels, found in ${result.searchMs} ms${read}. ` +
+    (result.meetings ? `${result.meetings.total} pairs stayed close for 3 or more ten-minute periods.` : "Too many records to look for meetings: narrow the box or the hours.");
+  meetings();
+  draw();
+  chart();
+}
+
+function meetings() {
+  const body = $("meetings");
+  body.replaceChildren();
+  for (const m of result.meetings?.rows ?? []) {
+    const tr = body.insertRow();
+    tr.tabIndex = 0;
+    for (const cell of [`${name(m.a)} and ${name(m.b)}`, when(m.first), `${m.windows * 10} min`]) tr.insertCell().textContent = cell;
+    tr.onclick = tr.onkeydown = e => { if (!e.key || e.key === "Enter") follow(m, tr); };
+  }
+  if (!body.rows.length) body.insertRow().insertCell().textContent = "No meetings in this search.";
+}
+
+async function follow(m, tr) {
+  for (const row of $("meetings").rows) row.classList.toggle("on", row === tr);
+  const t0 = Math.max(0, m.first - 6 * HOUR), t1 = Math.min(7 * DAY, m.last + 6 * HOUR);
+  const res = await fetch(`/api/track?${new URLSearchParams({ a: m.a, b: m.b, t0, t1 })}`);
+  track = { ...await res.json(), m };
+  draw();
+  chart();
+  $("summary").textContent = `${name(m.a)} (blue) and ${name(m.b)} (orange), from six hours before to six hours after they were together, ${when(m.first)} to ${when(m.last)}.`;
+}
+
+const map = $("map"), ctx = map.getContext("2d");
+const px = x => x / W * map.width, py = y => map.height - y / H * map.height;
+
+function draw(drag) {
+  ctx.clearRect(0, 0, map.width, map.height);
+  ctx.strokeStyle = "#1d2a37"; ctx.fillStyle = "#6d8097"; ctx.font = "14px system-ui"; ctx.lineWidth = 1;
+  for (let k = 10000; k < W; k += 10000) { ctx.beginPath(); ctx.moveTo(px(k), 0); ctx.lineTo(px(k), map.height); ctx.stroke(); ctx.fillText(k / 1000 + " km", px(k) + 3, map.height - 5); }
+  for (let k = 10000; k < H; k += 10000) { ctx.beginPath(); ctx.moveTo(0, py(k)); ctx.lineTo(map.width, py(k)); ctx.stroke(); ctx.fillText(k / 1000 + " km", 3, py(k) - 3); }
+  ctx.fillStyle = track ? "#3a4f66" : "#8fb8d8";
+  for (const [x, y] of result?.points ?? []) ctx.fillRect(px(x) - 1, py(y) - 1, 2.5, 2.5);
+  if (track) {
+    for (const [points, color] of [[track.a, "#4cc2ff"], [track.b, "#ffb454"]]) {
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(px(x), py(y)) : ctx.moveTo(px(x), py(y)));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#fff"; ctx.beginPath(); ctx.arc(px(track.m.x), py(track.m.y), 10, 0, 7); ctx.stroke();
+  }
+  const b = drag ?? box;
+  ctx.strokeStyle = "#ffd866"; ctx.lineWidth = 2;
+  ctx.strokeRect(px(b[0]), py(b[3]), px(b[1]) - px(b[0]), py(b[2]) - py(b[3]));
+}
+
+function chart() {
+  const c = $("chart"), g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  const links = result?.meetings?.rows ?? [];
+  const nodes = [...new Set(links.flatMap(m => [m.a, m.b]))];
+  if (!nodes.length) return;
+  const groups = new Map(nodes.map(n => [n, n]));
+  const root = n => groups.get(n) === n ? n : root(groups.get(n));
+  for (const m of links) groups.set(root(m.a), root(m.b));
+  nodes.sort((a, b) => root(a) - root(b) || a - b);
+  const at = new Map(nodes.map((n, i) => {
+    const angle = i / nodes.length * 2 * Math.PI - Math.PI / 2;
+    return [n, [c.width / 2 + Math.cos(angle) * (c.width / 2 - 60), c.height / 2 + Math.sin(angle) * (c.height / 2 - 36)]];
+  }));
+  for (const m of links) {
+    g.strokeStyle = track && track.m.a === m.a && track.m.b === m.b ? "#fff" : "#557089";
+    g.lineWidth = Math.min(8, 1 + m.windows / 2);
+    g.beginPath(); g.moveTo(...at.get(m.a)); g.lineTo(...at.get(m.b)); g.stroke();
+  }
+  g.font = "16px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
+  for (const [n, [x, y]] of at) {
+    g.fillStyle = track?.m.a === n ? "#4cc2ff" : track?.m.b === n ? "#ffb454" : "#e6edf3";
+    g.fillRect(x - 30, y - 13, 60, 26);
+    g.fillStyle = "#0f1720"; g.fillText(name(n), x, y);
+  }
+}
+
+let from = null;
+const world = e => {
+  const r = map.getBoundingClientRect();
+  return [Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * W),
+          Math.round(Math.min(1, Math.max(0, 1 - (e.clientY - r.top) / r.height)) * H)];
+};
+const span = (a, b) => [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])];
+map.onpointerdown = e => { from = world(e); map.setPointerCapture(e.pointerId); };
+map.onpointermove = e => { if (from) draw(span(from, world(e))); };
+map.onpointerup = e => {
+  if (!from) return;
+  const next = span(from, world(e));
+  from = null;
+  if (next[1] - next[0] > 500 && next[3] - next[2] > 500) { box = next; mark(null); search(); } else draw();
+};
+
+function mark(button) { for (const b of $("presets").children) b.classList.toggle("on", b === button); }
+function apply(p, button) {
+  box = p.box.slice();
+  [$("d0").value, $("h0").value] = p.from;
+  [$("d1").value, $("h1").value] = p.to;
+  mark(button);
+  search();
+}
+for (const p of presets) {
+  const b = document.createElement("button");
+  b.textContent = p.label;
+  b.onclick = () => apply(p, b);
+  $("presets").append(b);
+}
+for (const id of ["d0", "h0", "d1", "h1", "metres", "layout", "threads"]) $(id).onchange = () => { mark(null); search(); };
+
+$("compare").onclick = async () => {
+  $("compare").disabled = true;
+  try {
+    const res = await fetch("/api/compare?" + new URLSearchParams(params()));
+    const body = await res.json();
+    $("layouts").replaceChildren();
+    for (const r of body.rows) {
+      const tr = $("layouts").insertRow();
+      for (const cell of [r.label, r.ms + " ms", r.examined === null ? "not reported" : r.examined.toLocaleString(), r.bytesPerRecord + " bytes", r.count.toLocaleString(), r.same ? "yes" : "NO"])
+        tr.insertCell().textContent = cell;
+    }
+  } finally {
+    $("compare").disabled = false;
+  }
+};
+
+(async () => {
+  const info = await (await fetch("/api/info")).json();
+  for (const l of info.layouts) $("layout").add(new Option(l.label, l.key));
+  $("layout").value = "packed";
+  apply(presets[0], $("presets").firstChild);
+})();
+</script>
+</body>
+</html>
