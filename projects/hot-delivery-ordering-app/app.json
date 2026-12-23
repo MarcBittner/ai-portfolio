@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Hot Delivery Ordering",
+    "slug": "hot-delivery-ordering-app",
+    "platforms": ["ios", "android", "web"],
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}
