@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release gate and audit evidence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1b2430}
+header{background:#14273d;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:19px}
+header p{margin:4px 0 0;color:#c8d6e8}
+main{max-width:1100px;margin:0 auto;padding:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+button,a.btn{font:inherit;border:1px solid #9aa8bb;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer;color:inherit;text-decoration:none}
+button.on,button.primary{background:#1f5fbf;border-color:#1f5fbf;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+section{background:#fff;border:1px solid #dde2ea;border-radius:8px;padding:12px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+.tag{display:inline-block;border-radius:10px;padding:1px 9px;font-size:13px;white-space:nowrap;background:#e8ebf1}
+.bad{background:#fde3e1;color:#8c1c13}.good{background:#dcf2e3;color:#14592d}.warn{background:#fdf0cf;color:#7a5300}
+input,select{font:inherit;padding:6px;border:1px solid #9aa8bb;border-radius:6px;max-width:100%}
+pre{overflow:auto;max-height:320px;background:#0f1b2b;color:#dbe7f7;padding:10px;border-radius:6px;font-size:12px}
+#msg{min-height:1.4em;color:#8c1c13;font-weight:600}
+.muted{color:#5b6778}
+</style>
+</head>
+<body>
+<header>
+<h1>Release gate and audit evidence</h1>
+<p>Employer health benefit platform: stop unsafe releases, and keep the SOC 2 and HIPAA proof as you go. All data is invented.</p>
+</header>
+<main>
+<nav>
+<button data-tab="releases">Releases</button>
+<button data-tab="vulns">Vulnerabilities</button>
+<button data-tab="evidence">Audit evidence</button>
+<button id="reset">Reset sample data</button>
+</nav>
+<div id="msg" role="alert"></div>
+<div id="view"></div>
+</main>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let data,tab="releases",svc="claims-api",checked="";
+const tag=(t,c)=>`<span class="tag ${c}">${esc(t)}</span>`;
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r.join("")}</table></div>`;
+const state=r=>r.released_by?tag("released","good"):!r.gate?tag("not checked",""):r.gate.passed?tag("ready for approval","warn"):tag("blocked","bad");
+async function call(url,body,method="POST"){
+  const res=await fetch(url,{method,headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});
+  const json=await res.json();
+  document.querySelector("#msg").textContent=res.ok?"":(typeof json.detail==="string"?json.detail:"Check the values you entered");
+  if(res.ok&&json.releases){data=json;checked="";render()}
+  return res.ok?json:null;
+}
+function releases(){
+  const r=data.releases.find(x=>x.service===svc), g=r.gate;
+  let out=`<section><h2>Changes waiting to ship</h2>${table(["Service","Change","Author","Status"],data.releases.map(x=>
+    `<tr><td><button class="${x.service===svc?"on":""}" data-svc="${x.service}">${x.service}</button></td><td>${esc(x.title)} <span class="muted">${x.commit}</span></td><td>${esc(x.author)}</td><td>${state(x)}</td></tr>`))}</section>
+  <section><h2>${r.service}: ${esc(r.title)}</h2>
+  <div class="row"><button class="primary" data-act="gate">Run security gate</button>
+  <button data-act="fix" ${r.fix_available?"":"disabled"}>Apply suggested Terraform fix</button></div>`;
+  if(g&&!g.passed) out+=`<p>${tag("blocked","bad")} ${g.findings.length} finding(s)</p>`+table(["Where","Problem","Fix","SOC 2","HIPAA"],g.findings.map(f=>
+    `<tr><td>${esc(f.where)}</td><td>${esc(f.problem)}</td><td>${esc(f.fix)}</td><td>${f.control.soc2}</td><td>${f.control.hipaa}</td></tr>`));
+  if(g&&g.passed) out+=`<p>${tag("gate passed","good")} No findings. A second person has to approve.</p>`;
+  if(r.released_by) out+=`<p>${tag("released","good")} Approved by ${esc(r.released_by)}.</p>`;
+  else out+=`<div class="row" style="margin-top:8px"><label>Approver name <input id="approver" placeholder="Sam K."></label><button data-act="approve">Approve and release</button></div>`;
+  return out+`<details><summary>Terraform plan being checked (terraform show -json)</summary><pre>${esc(JSON.stringify(r.plan,null,2))}</pre></details></section>`;
+}
+function vulns(){
+  const rows=data.vulns.map(v=>{
+    const due=v.status==="patched"?tag("patched","good"):v.accepted_until?tag("risk accepted to "+v.accepted_until,"warn"):v.due_in<0?tag(-v.due_in+" days overdue","bad"):tag("due in "+v.due_in+" days",v.blocks?"bad":"");
+    const acts=v.status==="patched"?"":`<div class="row"><button data-patch="${v.id}">Patch</button><button data-accept="${v.id}">Accept risk</button></div>`;
+    return `<tr><td>${v.id}<br><span class="muted">${v.service}</span></td><td>${v.package} to ${v.fixed_in}</td><td>${tag(v.severity,v.severity==="critical"||v.severity==="high"?"bad":"warn")}</td><td>${due}</td><td>${v.blocks?"yes":"no"}</td><td>${acts}</td></tr>`});
+  return `<section><h2>Open findings from dependency scans</h2><p class="muted">Patch deadlines: critical 7 days, high 30, medium 90. A critical or overdue finding blocks the service's release.</p>
+  ${table(["Finding","Upgrade","Severity","Deadline","Blocks release","Action"],rows)}
+  <p><label>Reason for accepting a risk <input id="reason" size="40" placeholder="Not reachable: the function is never called"></label> <label>for <select id="days"><option>7</option><option>14</option><option>30</option></select> days</label></p></section>`;
+}
+function evidence(){
+  return `<section><h2>Controls</h2>${table(["SOC 2","HIPAA","Control","Records","Status"],data.controls.map(c=>
+    `<tr><td>${c.soc2}</td><td>${c.hipaa}</td><td>${c.name}</td><td>${c.records}</td><td>${tag(c.status,c.status==="failing"?"bad":c.records?"good":"warn")}</td></tr>`))}</section>
+  <section><h2>Evidence records</h2><div class="row"><button data-act="verify">Verify records</button><a class="btn" href="/api/evidence/pack" download>Download audit pack</a><span id="checked">${esc(checked)}</span></div>
+  ${data.evidence.length?table(["#","When (UTC)","SOC 2","Result","Subject","What happened","Hash"],data.evidence.slice().reverse().map(e=>
+    `<tr><td>${e.n}</td><td>${e.at.slice(0,19).replace("T"," ")}</td><td>${data.controls.find(c=>c.key===e.control).soc2}</td><td>${tag(e.result,e.result==="pass"?"good":"bad")}</td><td>${esc(e.subject)}</td><td>${esc(e.detail)}</td><td class="muted">${e.hash.slice(0,10)}</td></tr>`)):"<p>No records yet. Run the security gate on a release.</p>"}</section>`;
+}
+function render(){
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  document.querySelector("#view").innerHTML={releases,vulns,evidence}[tab]();
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  const d=b.dataset, base=`/api/releases/${svc}`;
+  if(d.tab){tab=d.tab;document.querySelector("#msg").textContent="";render()}
+  else if(d.svc){svc=d.svc;document.querySelector("#msg").textContent="";render()}
+  else if(b.id==="reset")call("/api/reset");
+  else if(d.act==="gate")call(base+"/gate");
+  else if(d.act==="fix")call(base+"/fix");
+  else if(d.act==="approve")call(base+"/approve",{approver:document.querySelector("#approver").value});
+  else if(d.patch)call(`/api/vulns/${d.patch}/patch`);
+  else if(d.accept)call(`/api/vulns/${d.accept}/accept`,{reason:document.querySelector("#reason").value,days:+document.querySelector("#days").value});
+  else if(d.act==="verify"){const r=await call("/api/evidence/verify",null,"GET");if(r){checked=r.intact?`${r.records} records, none altered`:`Record ${r.first_bad} was altered`;document.querySelector("#checked").textContent=checked}}
+});
+call("/api/state",null,"GET");
+</script>
+</body>
+</html>
