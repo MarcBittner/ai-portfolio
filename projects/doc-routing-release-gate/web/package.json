@@ -1,0 +1,11 @@
+{
+  "name": "docgate-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && cp index.html style.css dist/",
+    "test": "tsc && node --test test/*.test.js"
+  },
+  "devDependencies": { "typescript": "^5.6.0" }
+}
