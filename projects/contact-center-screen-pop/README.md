@@ -10,7 +10,7 @@ When a call rings, the agent's screen should open the caller's account. Contact 
 
 ## Try it
 
-1. Read the first screen. It reads **Last message wins** and most desktops are marked red as showing the wrong call. Press a red agent row: **Screen pop** shows the account that agent would see, with a **Wrong screen** warning.
+1. Press **Replay shift: last message wins**. Most desktops are marked red as showing the wrong call. Press a red agent row: **Screen pop** shows the account that agent would see, with a **Wrong screen** warning.
 2. Press **Replay shift: ordered by event time**. The same messages now give **0 of 8 desktops show the wrong call**, and the line below counts the resends and late messages ignored.
 3. Under **Platform messages**, press a row marked `duplicate` or `late` to read the raw XML or JSON.
 4. Press **Run report** and read the database time and the plan below it.
