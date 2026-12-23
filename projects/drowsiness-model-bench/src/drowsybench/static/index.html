@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drowsiness from eye movements</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0f1419;color:#e6e9ee}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px;color:#aab3bf}
+section{background:#171e26;border:1px solid #27313d;border-radius:10px;padding:14px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+label{display:block;font-size:12px;color:#aab3bf}
+select,input,button{font:inherit;padding:7px 9px;border-radius:6px;border:1px solid #3a4756;background:#0f1419;color:#e6e9ee;max-width:100%}
+input{width:110px}
+button{background:#2f6fde;border-color:#2f6fde;cursor:pointer}
+canvas{display:block;width:100%;background:#0f1419;border-radius:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #27313d;white-space:nowrap}
+.big{font-size:30px;font-weight:700}
+.alert{color:#4ccf8a}.drowsy{color:#ffb454}.bad{color:#ff7a7a}
+.cards{display:flex;flex-wrap:wrap;gap:18px;margin:8px 0}
+pre{overflow-x:auto;background:#0f1419;padding:10px;border-radius:6px;font-size:12px}
+a{color:#7fb0ff}
+</style>
+</head>
+<body>
+<main>
+<h1>Drowsiness from eye movements</h1>
+<p>Predict in real time whether a driver is getting drowsy from 10-second windows of eye tracking, on any camera. Then decide which model is good enough to ship to a device. All drivers and recordings are invented.</p>
+
+<section>
+<h2>Live drive</h2>
+<div class="row">
+<div><label for="pid">Driver (never seen in training)</label><select id="pid"></select></div>
+<div><label for="camera">Camera</label><select id="camera"></select></div>
+<div><label for="model">Model</label><select id="model"></select></div>
+<button id="play">Play drive</button>
+</div>
+<div class="cards">
+<div><label>Now</label><div class="big" id="state">ready</div></div>
+<div><label>Window</label><div class="big" id="win">0</div></div>
+<div><label>Accuracy on this drive</label><div class="big" id="acc">-</div></div>
+<div><label>Model time per window</label><div class="big" id="ms">-</div></div>
+</div>
+<p>Signal in the current window: <span class="alert">eyelid openness</span>, <span class="drowsy">pupil size</span>, <span style="color:#7fb0ff">horizontal gaze</span></p>
+<canvas id="trace" height="150"></canvas>
+<p style="margin-top:10px">Drowsiness probability over the drive. Orange bands mark windows that really were drowsy. Dashed line: calibrated to this driver.</p>
+<canvas id="line" height="150"></canvas>
+<div class="row" style="margin-top:12px">
+<div><label for="shots">Labelled windows per state</label><select id="shots"><option>1</option><option selected>3</option><option>5</option></select></div>
+<button id="calibrate">Calibrate on this driver</button>
+</div>
+<p id="calout">Few-shot calibration uses a handful of labelled windows from one person to adjust the score to their own eyes.</p>
+</section>
+
+<section>
+<h2>Which model, and why</h2>
+<p id="split"></p>
+<div class="scroll"><table id="compare"></table></div>
+</section>
+
+<section>
+<h2>Release to device</h2>
+<div class="row">
+<div><label for="rmodel">Model</label><select id="rmodel"></select></div>
+<div><label for="variant">Build</label><select id="variant"><option value="int8">int8 (quantised)</option><option value="float32">float32</option></select></div>
+<div><label for="budget">Time budget, ms</label><input id="budget" type="number" value="10"></div>
+<div><label for="maxkb">Size limit, KB</label><input id="maxkb" type="number" value="100"></div>
+<div><label for="missed">Worst group may miss, %</label><input id="missed" type="number" value="25"></div>
+<button id="check">Run release checks</button>
+</div>
+<div class="big" id="decision"></div>
+<div class="scroll"><table id="checks"></table></div>
+<p id="download"></p>
+<pre id="manifest" hidden></pre>
+</section>
+
+<section>
+<h2>Where it fails, and what changes with drowsiness</h2>
+<div class="row"><div><label for="gmodel">Model</label><select id="gmodel"></select></div></div>
+<div class="scroll"><table id="groups"></table></div>
+<p style="margin-top:12px">Shift from alert to drowsy windows, in standard deviations, by age group. Larger numbers are stronger warning signs.</p>
+<div class="scroll"><table id="signs"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pct = v => Math.round(v * 100) + "%";
+let info, drive, tuned = null, shown = 0, timer = null;
+
+async function api(url, body) {
+  const r = await fetch(url, body ? {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)} : undefined);
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "request refused");
+  return data;
+}
+
+function option(select, value, text) { select.add(new Option(text, value)); }
+
+function table(el, head, rows) {
+  el.replaceChildren();
+  for (const [i, row] of [head, ...rows].entries()) {
+    const tr = el.insertRow();
+    for (const cell of row) {
+      const td = document.createElement(i ? "td" : "th");
+      td.textContent = cell.text ?? cell;
+      if (cell.cls) td.className = cell.cls;
+      tr.append(td);
+    }
+  }
+}
+
+function canvas(id) {
+  const c = $(id), w = c.clientWidth, h = 150, d = window.devicePixelRatio || 1;
+  c.width = w * d; c.height = h * d; c.style.height = h + "px";
+  const g = c.getContext("2d"); g.scale(d, d);
+  return [g, w, h];
+}
+
+function path(g, values, x, y, colour, dash = []) {
+  g.strokeStyle = colour; g.lineWidth = 1.5; g.setLineDash(dash); g.beginPath();
+  values.forEach((v, i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v)));
+  g.stroke(); g.setLineDash([]);
+}
+
+function draw() {
+  if (!drive) return;
+  const at = Math.max(0, shown - 1), win = drive.windows[at];
+  let [g, w, h] = canvas("trace");
+  const x = i => i / (win.openness.length - 1) * w;
+  const fit = (vals, lo, hi) => v => hi - (v - Math.min(...vals)) / Math.max(1e-6, Math.max(...vals) - Math.min(...vals)) * (hi - lo);
+  path(g, win.openness, x, v => 55 - v * 45, "#4ccf8a");
+  path(g, win.pupil, x, fit(win.pupil, 62, 98), "#ffb454");
+  path(g, win.gaze, x, fit(win.gaze, 106, 142), "#7fb0ff");
+  [g, w, h] = canvas("line");
+  const n = drive.label.length, lx = i => (i + 0.5) / n * w, ly = v => h - 6 - v * (h - 12);
+  drive.label.forEach((l, i) => { if (l) { g.fillStyle = "rgba(255,180,84,.16)"; g.fillRect(i / n * w, 0, w / n + 0.5, h); } });
+  g.strokeStyle = "#3a4756"; g.beginPath(); g.moveTo(0, ly(0.5)); g.lineTo(w, ly(0.5)); g.stroke();
+  path(g, drive.probability.slice(0, shown), lx, ly, "#e6e9ee");
+  if (tuned) {
+    path(g, tuned.probability.slice(0, shown), lx, ly, "#4ccf8a", [5, 4]);
+    g.fillStyle = "#4ccf8a";
+    tuned.support.forEach(i => g.fillRect(lx(i) - 2, h - 5, 4, 5));
+  }
+  const p = (tuned ?? drive).probability[at];
+  if (shown) {
+    $("state").textContent = (p >= 0.5 ? "drowsy " : "alert ") + pct(p);
+    $("state").className = "big " + (p >= 0.5 ? "drowsy" : "alert");
+  }
+  $("win").textContent = shown + " / " + n;
+}
+
+async function load() {
+  clearInterval(timer); tuned = null; shown = 0;
+  $("state").textContent = "ready"; $("state").className = "big";
+  drive = await api(`/api/drive?pid=${$("pid").value}&camera=${$("camera").value}&model=${$("model").value}`);
+  $("acc").textContent = pct(drive.summary.accuracy);
+  $("ms").textContent = drive.ms_per_window + " ms";
+  $("calout").textContent = "Few-shot calibration uses a handful of labelled windows from one person to adjust the score to their own eyes.";
+  draw();
+}
+
+function play() {
+  clearInterval(timer); shown = 0;
+  timer = setInterval(() => { shown++; draw(); if (shown >= drive.label.length) clearInterval(timer); }, 200);
+}
+
+async function calibrate() {
+  try {
+    tuned = await api("/api/calibrate", {pid: +$("pid").value, camera: $("camera").value, model: $("model").value, shots: +$("shots").value});
+  } catch (e) { $("calout").textContent = e.message; return; }
+  clearInterval(timer); shown = drive.label.length; draw();
+  const s = tuned.study[$("shots").value];
+  let text = `This driver, windows not used for calibration: accuracy ${pct(tuned.before.accuracy)} before, ${pct(tuned.after.accuracy)} after.`;
+  if (s) text += ` Average over all unseen drivers (convolutional network, headset camera): ${pct(s.before)} before, ${pct(s.after)} after. It does not help every driver.`;
+  $("calout").textContent = text;
+}
+
+function compare() {
+  const rows = [];
+  for (const [key, m] of Object.entries(info.report.models))
+    for (const [variant, r] of Object.entries(m.variants))
+      rows.push([info.models[key], variant, r.auc.toFixed(3), pct(r.missed_drowsy), pct(r.false_alarm),
+                 r.groups["camera: webcam"].auc.toFixed(3), r.kb + " KB", m.train_seconds + " s"]);
+  table($("compare"), ["Model", "Build", "AUC", "Missed drowsy", "False alarms", "AUC at 30 Hz", "Size", "Training time"], rows);
+  const rep = info.report;
+  $("split").textContent = `Trained on ${rep.train.windows} windows from ${rep.train.people} people, chosen on ${rep.validation.people} others, and scored below on ${rep.test.windows} windows from ${rep.test.people} people the models never saw. AUC: 1.0 ranks every drowsy window above every alert one, 0.5 is a coin toss.`;
+}
+
+function groups() {
+  const r = info.report.models[$("gmodel").value].variants.float32;
+  table($("groups"), ["Group", "Windows", "AUC", "Missed drowsy", "False alarms"],
+    Object.entries(r.groups).map(([k, g]) => [k, g.windows, g.auc.toFixed(3), {text: pct(g.missed_drowsy), cls: g.missed_drowsy > 0.25 ? "bad" : ""}, pct(g.false_alarm)]));
+}
+
+function signs() {
+  const ages = Object.keys(info.report.signs);
+  table($("signs"), ["Eye measure", ...ages.map(a => "Age " + a)],
+    Object.keys(info.report.signs[ages[0]]).map(f => [f, ...ages.map(a => info.report.signs[a][f].toFixed(2))]));
+}
+
+async function release() {
+  const out = await api("/api/release", {model: $("rmodel").value, variant: $("variant").value,
+    budget_ms: +$("budget").value, max_kb: +$("maxkb").value, max_missed: +$("missed").value / 100}).catch(e => e);
+  $("manifest").hidden = out instanceof Error;
+  if (out instanceof Error) {
+    $("decision").textContent = out.message; $("decision").className = "big bad";
+    $("checks").replaceChildren(); $("download").replaceChildren(); return;
+  }
+  $("decision").textContent = out.decision === "release" ? "Release" : "Hold";
+  $("decision").className = "big " + (out.decision === "release" ? "alert" : "bad");
+  table($("checks"), ["Check", "Measured", "Result"], out.checks.map(c => [c.check, c.value, {text: c.passed ? "pass" : "fail", cls: c.passed ? "alert" : "bad"}]));
+  const a = document.createElement("a");
+  a.href = out.download; a.textContent = "Download the model binary";
+  $("download").replaceChildren(a);
+  $("manifest").textContent = JSON.stringify(out.manifest, null, 2);
+}
+
+(async () => {
+  info = await api("/api/overview");
+  for (const p of info.people) option($("pid"), p.pid, `${p.name}, age ${p.age}${p.glasses ? ", glasses" : ""}`);
+  for (const [k, v] of Object.entries(info.report.cameras)) option($("camera"), k, v);
+  for (const [k, v] of Object.entries(info.models)) for (const id of ["model", "rmodel", "gmodel"]) option($(id), k, v);
+  $("camera").value = "headset"; $("model").value = "cnn"; $("rmodel").value = "cnn"; $("gmodel").value = "cnn";
+  $("pid").value = "162";
+  compare(); groups(); signs();
+  for (const id of ["pid", "camera", "model"]) $(id).onchange = load;
+  $("play").onclick = play; $("calibrate").onclick = calibrate; $("check").onclick = release; $("gmodel").onchange = groups;
+  window.onresize = draw;
+  await load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,642 @@
+{
+ "train": {
+  "people": 120,
+  "windows": 5760
+ },
+ "validation": {
+  "people": 24,
+  "windows": 1080
+ },
+ "test": {
+  "people": 30,
+  "windows": 1800
+ },
+ "cameras": {
+  "lab": "Lab tracker, 250 Hz",
+  "headset": "Headset, 120 Hz",
+  "webcam": "Laptop or phone camera, 30 Hz"
+ },
+ "fewshot": {
+  "weight": 0.2,
+  "scale": [
+   0.05418,
+   0.16423,
+   0.11636,
+   0.33075,
+   1.75726,
+   0.04206,
+   0.04518,
+   0.17854,
+   0.0596
+  ],
+  "test": {
+   "1": {
+    "before": 0.865,
+    "after": 0.878
+   },
+   "3": {
+    "before": 0.863,
+    "after": 0.908
+   },
+   "5": {
+    "before": 0.867,
+    "after": 0.898
+   }
+  }
+ },
+ "signs": {
+  "18-29": {
+   "eyes-closed share": 0.59,
+   "blinks per second": 0.16,
+   "mean blink seconds": 0.67,
+   "peak eye speed": -0.49,
+   "fast movements per second": -0.18,
+   "pupil swing": 1.17,
+   "pupil slow wave": 1.24,
+   "gaze spread": -0.08,
+   "signal lost share": 0.52
+  },
+  "30-49": {
+   "eyes-closed share": 0.76,
+   "blinks per second": 0.23,
+   "mean blink seconds": 0.81,
+   "peak eye speed": -0.63,
+   "fast movements per second": -0.17,
+   "pupil swing": 1.1,
+   "pupil slow wave": 1.15,
+   "gaze spread": 0.06,
+   "signal lost share": 0.76
+  },
+  "50+": {
+   "eyes-closed share": 0.38,
+   "blinks per second": 0.02,
+   "mean blink seconds": 0.59,
+   "peak eye speed": -0.46,
+   "fast movements per second": -0.18,
+   "pupil swing": 1.23,
+   "pupil slow wave": 1.29,
+   "gaze spread": -0.14,
+   "signal lost share": 0.32
+  }
+ },
+ "models": {
+  "logreg": {
+   "train_seconds": 0.0,
+   "val_auc": 0.902,
+   "variants": {
+    "float32": {
+     "windows": 1800,
+     "auc": 0.905,
+     "accuracy": 0.822,
+     "missed_drowsy": 0.166,
+     "false_alarm": 0.19,
+     "kb": 1,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.91,
+       "accuracy": 0.832,
+       "missed_drowsy": 0.159,
+       "false_alarm": 0.177
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.902,
+       "accuracy": 0.81,
+       "missed_drowsy": 0.171,
+       "false_alarm": 0.209
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.902,
+       "accuracy": 0.823,
+       "missed_drowsy": 0.167,
+       "false_alarm": 0.185
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.892,
+       "accuracy": 0.815,
+       "missed_drowsy": 0.15,
+       "false_alarm": 0.217
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.92,
+       "accuracy": 0.848,
+       "missed_drowsy": 0.159,
+       "false_alarm": 0.144
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.902,
+       "accuracy": 0.802,
+       "missed_drowsy": 0.189,
+       "false_alarm": 0.207
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.914,
+       "accuracy": 0.829,
+       "missed_drowsy": 0.122,
+       "false_alarm": 0.216
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.898,
+       "accuracy": 0.811,
+       "missed_drowsy": 0.227,
+       "false_alarm": 0.149
+      }
+     }
+    }
+   }
+  },
+  "trees": {
+   "train_seconds": 1.7,
+   "val_auc": 0.903,
+   "variants": {
+    "float32": {
+     "windows": 1800,
+     "auc": 0.907,
+     "accuracy": 0.809,
+     "missed_drowsy": 0.153,
+     "false_alarm": 0.226,
+     "kb": 81,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.916,
+       "accuracy": 0.82,
+       "missed_drowsy": 0.153,
+       "false_alarm": 0.207
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.914,
+       "accuracy": 0.808,
+       "missed_drowsy": 0.124,
+       "false_alarm": 0.259
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.892,
+       "accuracy": 0.8,
+       "missed_drowsy": 0.185,
+       "false_alarm": 0.213
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.896,
+       "accuracy": 0.787,
+       "missed_drowsy": 0.146,
+       "false_alarm": 0.275
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.921,
+       "accuracy": 0.84,
+       "missed_drowsy": 0.142,
+       "false_alarm": 0.178
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.906,
+       "accuracy": 0.802,
+       "missed_drowsy": 0.171,
+       "false_alarm": 0.223
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.924,
+       "accuracy": 0.817,
+       "missed_drowsy": 0.108,
+       "false_alarm": 0.251
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.891,
+       "accuracy": 0.799,
+       "missed_drowsy": 0.216,
+       "false_alarm": 0.186
+      }
+     }
+    }
+   }
+  },
+  "cnn": {
+   "train_seconds": 45.6,
+   "val_auc": 0.935,
+   "variants": {
+    "float32": {
+     "windows": 1800,
+     "auc": 0.928,
+     "accuracy": 0.836,
+     "missed_drowsy": 0.219,
+     "false_alarm": 0.111,
+     "kb": 65,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.94,
+       "accuracy": 0.852,
+       "missed_drowsy": 0.186,
+       "false_alarm": 0.111
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.92,
+       "accuracy": 0.83,
+       "missed_drowsy": 0.231,
+       "false_alarm": 0.11
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.922,
+       "accuracy": 0.827,
+       "missed_drowsy": 0.242,
+       "false_alarm": 0.113
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.914,
+       "accuracy": 0.848,
+       "missed_drowsy": 0.216,
+       "false_alarm": 0.093
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.961,
+       "accuracy": 0.883,
+       "missed_drowsy": 0.129,
+       "false_alarm": 0.104
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.908,
+       "accuracy": 0.777,
+       "missed_drowsy": 0.318,
+       "false_alarm": 0.137
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.937,
+       "accuracy": 0.844,
+       "missed_drowsy": 0.18,
+       "false_alarm": 0.135
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.922,
+       "accuracy": 0.825,
+       "missed_drowsy": 0.274,
+       "false_alarm": 0.073
+      }
+     }
+    },
+    "int8": {
+     "windows": 1800,
+     "auc": 0.928,
+     "accuracy": 0.838,
+     "missed_drowsy": 0.208,
+     "false_alarm": 0.119,
+     "kb": 29,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.94,
+       "accuracy": 0.858,
+       "missed_drowsy": 0.173,
+       "false_alarm": 0.111
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.92,
+       "accuracy": 0.828,
+       "missed_drowsy": 0.217,
+       "false_alarm": 0.126
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.921,
+       "accuracy": 0.827,
+       "missed_drowsy": 0.235,
+       "false_alarm": 0.119
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.914,
+       "accuracy": 0.847,
+       "missed_drowsy": 0.209,
+       "false_alarm": 0.102
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.961,
+       "accuracy": 0.887,
+       "missed_drowsy": 0.116,
+       "false_alarm": 0.111
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.907,
+       "accuracy": 0.78,
+       "missed_drowsy": 0.304,
+       "false_alarm": 0.143
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.937,
+       "accuracy": 0.842,
+       "missed_drowsy": 0.173,
+       "false_alarm": 0.146
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.922,
+       "accuracy": 0.832,
+       "missed_drowsy": 0.258,
+       "false_alarm": 0.076
+      }
+     }
+    }
+   }
+  },
+  "gru": {
+   "train_seconds": 167.4,
+   "val_auc": 0.933,
+   "variants": {
+    "float32": {
+     "windows": 1800,
+     "auc": 0.925,
+     "accuracy": 0.811,
+     "missed_drowsy": 0.08,
+     "false_alarm": 0.293,
+     "kb": 28,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.936,
+       "accuracy": 0.83,
+       "missed_drowsy": 0.078,
+       "false_alarm": 0.259
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.92,
+       "accuracy": 0.803,
+       "missed_drowsy": 0.084,
+       "false_alarm": 0.309
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.917,
+       "accuracy": 0.798,
+       "missed_drowsy": 0.078,
+       "false_alarm": 0.31
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.921,
+       "accuracy": 0.788,
+       "missed_drowsy": 0.101,
+       "false_alarm": 0.313
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.954,
+       "accuracy": 0.837,
+       "missed_drowsy": 0.03,
+       "false_alarm": 0.299
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.901,
+       "accuracy": 0.807,
+       "missed_drowsy": 0.112,
+       "false_alarm": 0.268
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.929,
+       "accuracy": 0.808,
+       "missed_drowsy": 0.057,
+       "false_alarm": 0.312
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.922,
+       "accuracy": 0.814,
+       "missed_drowsy": 0.112,
+       "false_alarm": 0.262
+      }
+     }
+    },
+    "int8": {
+     "windows": 1800,
+     "auc": 0.925,
+     "accuracy": 0.802,
+     "missed_drowsy": 0.067,
+     "false_alarm": 0.321,
+     "kb": 29,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.935,
+       "accuracy": 0.827,
+       "missed_drowsy": 0.058,
+       "false_alarm": 0.285
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.92,
+       "accuracy": 0.792,
+       "missed_drowsy": 0.074,
+       "false_alarm": 0.342
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.917,
+       "accuracy": 0.788,
+       "missed_drowsy": 0.071,
+       "false_alarm": 0.335
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.921,
+       "accuracy": 0.782,
+       "missed_drowsy": 0.094,
+       "false_alarm": 0.332
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.954,
+       "accuracy": 0.82,
+       "missed_drowsy": 0.023,
+       "false_alarm": 0.339
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.901,
+       "accuracy": 0.805,
+       "missed_drowsy": 0.087,
+       "false_alarm": 0.293
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.929,
+       "accuracy": 0.802,
+       "missed_drowsy": 0.047,
+       "false_alarm": 0.333
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.921,
+       "accuracy": 0.803,
+       "missed_drowsy": 0.096,
+       "false_alarm": 0.301
+      }
+     }
+    }
+   }
+  },
+  "transformer": {
+   "train_seconds": 111.6,
+   "val_auc": 0.928,
+   "variants": {
+    "float32": {
+     "windows": 1800,
+     "auc": 0.921,
+     "accuracy": 0.843,
+     "missed_drowsy": 0.171,
+     "false_alarm": 0.144,
+     "kb": 132,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.932,
+       "accuracy": 0.855,
+       "missed_drowsy": 0.149,
+       "false_alarm": 0.141
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.917,
+       "accuracy": 0.837,
+       "missed_drowsy": 0.174,
+       "false_alarm": 0.153
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.913,
+       "accuracy": 0.837,
+       "missed_drowsy": 0.192,
+       "false_alarm": 0.138
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.913,
+       "accuracy": 0.85,
+       "missed_drowsy": 0.157,
+       "false_alarm": 0.144
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.956,
+       "accuracy": 0.888,
+       "missed_drowsy": 0.099,
+       "false_alarm": 0.124
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.897,
+       "accuracy": 0.79,
+       "missed_drowsy": 0.262,
+       "false_alarm": 0.162
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.927,
+       "accuracy": 0.844,
+       "missed_drowsy": 0.149,
+       "false_alarm": 0.163
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.917,
+       "accuracy": 0.842,
+       "missed_drowsy": 0.203,
+       "false_alarm": 0.113
+      }
+     }
+    },
+    "int8": {
+     "windows": 1800,
+     "auc": 0.921,
+     "accuracy": 0.843,
+     "missed_drowsy": 0.176,
+     "false_alarm": 0.138,
+     "kb": 97,
+     "groups": {
+      "camera: headset": {
+       "windows": 600,
+       "auc": 0.932,
+       "accuracy": 0.858,
+       "missed_drowsy": 0.149,
+       "false_alarm": 0.134
+      },
+      "camera: lab": {
+       "windows": 600,
+       "auc": 0.918,
+       "accuracy": 0.837,
+       "missed_drowsy": 0.174,
+       "false_alarm": 0.153
+      },
+      "camera: webcam": {
+       "windows": 600,
+       "auc": 0.912,
+       "accuracy": 0.835,
+       "missed_drowsy": 0.206,
+       "false_alarm": 0.129
+      },
+      "age: 18-29": {
+       "windows": 600,
+       "auc": 0.912,
+       "accuracy": 0.852,
+       "missed_drowsy": 0.16,
+       "false_alarm": 0.137
+      },
+      "age: 30-49": {
+       "windows": 600,
+       "auc": 0.956,
+       "accuracy": 0.887,
+       "missed_drowsy": 0.103,
+       "false_alarm": 0.124
+      },
+      "age: 50+": {
+       "windows": 600,
+       "auc": 0.897,
+       "accuracy": 0.792,
+       "missed_drowsy": 0.269,
+       "false_alarm": 0.153
+      },
+      "glasses: no": {
+       "windows": 1080,
+       "auc": 0.927,
+       "accuracy": 0.843,
+       "missed_drowsy": 0.153,
+       "false_alarm": 0.161
+      },
+      "glasses: yes": {
+       "windows": 720,
+       "auc": 0.917,
+       "accuracy": 0.844,
+       "missed_drowsy": 0.208,
+       "false_alarm": 0.101
+      }
+     }
+    }
+   }
+  }
+ }
+}
