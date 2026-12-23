@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game build pipeline desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Game build pipeline desk</h1>
+  <p>Three games, six platforms. See what breaks the builds, stop it before the full build, and get tonight's builds
+    finished before the studio starts work. All data is invented.</p>
+  <button id="reset" class="quiet">Reset the data</button>
+</header>
+<main>
+  <p id="error" role="alert" hidden></p>
+
+  <section>
+    <h2>1. What is costing the most build time (last 14 days)</h2>
+    <div class="scroll"><table id="failures"></table></div>
+    <pre id="postmortem" hidden></pre>
+  </section>
+
+  <section>
+    <h2>2. Submit a change</h2>
+    <div class="row">
+      <label>Game <select id="title"></select></label>
+      <label>Break it with <select id="fault"></select></label>
+    </div>
+    <div class="row" id="platforms"></div>
+    <button id="run">Run the pipeline</button>
+    <div id="result"></div>
+  </section>
+
+  <section>
+    <h2>3. Tonight's full rebuild (starts 20:00, needed by 07:00)</h2>
+    <div class="row">
+      <label>Windows build agents <select id="agents"></select></label>
+      <label>Mac agents <select id="macs"></select></label>
+      <label class="check"><input type="checkbox" id="cache"> Shared asset cache</label>
+      <label class="check"><input type="checkbox" id="incremental"> Incremental compile</label>
+    </div>
+    <p id="verdict"></p>
+    <div class="scroll"><div id="timeline"></div></div>
+  </section>
+
+  <section>
+    <h2>Platform health</h2>
+    <div class="scroll"><table id="health"></table></div>
+  </section>
+
+  <section>
+    <h2>Latest builds and artifacts</h2>
+    <div class="scroll"><table id="recent"></table></div>
+  </section>
+
+  <section>
+    <h2>The pipeline as a Jenkinsfile</h2>
+    <p>Checks you add in step 1 appear in the Validate stage. The file is shown, not run here.</p>
+    <button id="showjf" class="quiet">Show Jenkinsfile</button>
+    <pre id="jenkinsfile" hidden></pre>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

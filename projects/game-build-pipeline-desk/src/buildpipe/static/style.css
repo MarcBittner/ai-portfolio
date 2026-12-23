@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #14161c; color: #e6e8ee; }
+header, main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { font-size: 1.1rem; margin-top: 0; }
+section { background: #1d2029; border: 1px solid #30343f; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #30343f; vertical-align: top; }
+th { color: #a7adbd; font-weight: 600; white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; align-items: end; }
+label { display: flex; flex-direction: column; max-width: 100%; }
+label.check { flex-direction: row; gap: 6px; align-items: center; }
+select { max-width: 100%; padding: 6px; background: #14161c; color: inherit; border: 1px solid #485064; border-radius: 6px; }
+button { padding: 7px 12px; border: 0; border-radius: 6px; background: #5b8cff; color: #08101f; font-weight: 600; cursor: pointer; }
+button.quiet { background: #30343f; color: #e6e8ee; }
+button:disabled { opacity: .6; cursor: default; }
+td button { margin: 0 6px 4px 0; white-space: nowrap; }
+.passed, .good { color: #6fd99a; }
+.failed, .bad { color: #ff8b82; }
+code, pre { font: 12px/1.5 ui-monospace, monospace; }
+code { overflow-wrap: anywhere; color: #c5cbda; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0f1116; padding: 12px; border-radius: 8px; }
+#error { background: #4a1f1f; padding: 10px; border-radius: 8px; }
+.build { border-top: 1px solid #30343f; padding: 8px 0; }
+.stages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.stages span { border: 1px solid currentColor; border-radius: 12px; padding: 1px 8px; font-size: 12px; }
+#verdict { font-size: 1.05rem; }
+#timeline { min-width: 640px; }
+.lane { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.lane b { width: 62px; font-size: 12px; }
+.track { position: relative; flex: 1; height: 26px; background: #0f1116; border-radius: 4px; }
+.job { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; background: #5b8cff; color: #08101f; font-size: 11px; overflow: hidden; white-space: nowrap; padding: 0 3px; }
+.deadline { position: absolute; top: 0; bottom: 0; width: 2px; background: #ffd166; }
