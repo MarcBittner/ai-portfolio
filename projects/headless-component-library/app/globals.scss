@@ -1,0 +1,78 @@
+$ink: #172033;
+$muted: #5b6478;
+$line: #d9deea;
+$brand: #3448c5;
+$bad: #b42318;
+$ok: #176b3a;
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f6fa; color: $ink; font: 15px/1.45 system-ui, sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.5rem; }
+h2 { margin: 0 0 8px; font-size: 1rem; }
+header p { margin: 0 0 12px; color: $muted; max-width: 80ch; }
+button { font: inherit; padding: 5px 10px; border: 1px solid $line; border-radius: 6px; background: #fff; color: $ink; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
+button[aria-pressed="true"], button.primary { background: $brand; border-color: $brand; color: #fff; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 10px;
+  fieldset { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; border: 0; }
+  legend { font-size: 0.75rem; color: $muted; padding: 0; }
+  .check { padding: 5px 0; }
+}
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; border: 1px solid;
+  &--bad { border-color: $bad; background: #fdecea; color: $bad; }
+  &--ok { border-color: $ok; background: #e7f5ec; color: $ok; }
+}
+.columns { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start;
+  @media (max-width: 860px) { grid-template-columns: minmax(0, 1fr); }
+}
+.panel { background: #fff; border: 1px solid $line; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; min-width: 0; }
+
+.preview { container-type: inline-size; margin: 0 auto 12px; background: #fff; border: 1px solid $line; border-radius: 10px; overflow-wrap: anywhere; }
+.block { position: relative; padding: 30px 18px 16px; border-bottom: 1px solid $line; border-left: 4px solid transparent;
+  &--bad { border-left-color: $bad; }
+  &--on { background: #f4f6ff; box-shadow: inset 0 0 0 2px $brand; }
+  &__tag { position: absolute; top: 4px; right: 6px; font-size: 0.72rem; padding: 1px 8px; }
+  h2 { font-size: 1.6rem; line-height: 1.2; }
+  h3 { margin: 0 0 8px; font-size: 1.1rem; }
+  p { margin: 0; color: $muted; }
+}
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 260px); gap: 16px; align-items: center;
+  img { width: 100%; height: auto; }
+  &__noimage { display: grid; place-items: center; min-height: 140px; border: 2px dashed $line; color: $muted; }
+}
+.features ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0;
+  li { display: flex; flex-direction: column; padding: 10px; border: 1px solid $line; border-radius: 8px; min-width: 0; }
+  span { color: $muted; }
+}
+.quote { margin: 0;
+  blockquote { margin: 0 0 4px; font-size: 1.15rem; }
+  figcaption { color: $muted; }
+}
+.cta { text-align: center;
+  a { display: inline-block; padding: 8px 18px; border-radius: 6px; background: $brand; color: #fff; text-decoration: none; }
+}
+@container (max-width: 500px) {
+  .hero, .features ul { grid-template-columns: minmax(0, 1fr); }
+}
+
+.findings { list-style: none; margin: 0; padding: 0;
+  li { margin-bottom: 4px; }
+  button { width: 100%; text-align: left; }
+}
+.tag { font-size: 0.72rem; text-transform: uppercase; padding: 1px 6px; border-radius: 4px;
+  &--blocker { background: $bad; color: #fff; }
+  &--advice { background: #fef0c7; color: #7a4b00; }
+}
+.field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px;
+  code { font-size: 0.72rem; color: $muted; overflow-wrap: anywhere; }
+  input, textarea { font: inherit; width: 100%; max-width: 100%; padding: 5px 8px; border: 1px solid $line; border-radius: 6px; }
+}
+pre { overflow-x: auto; font-size: 0.75rem; background: #f5f6fa; padding: 8px; border-radius: 6px; }
+.note { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; }
+.scroll { overflow-x: auto; }
+table { width: 100%; min-width: 620px; border-collapse: collapse;
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-top: 1px solid $line; }
+}
