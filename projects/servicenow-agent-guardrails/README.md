@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://servicenow-agent-guardrails-demo.tanglement.dev
+Live: https://servicenow-agent-guardrails.demo.tanglement.ai
 
 ![incident queue beside an agent run with a multi-factor reset held for approval](docs/screenshot.png)
 
