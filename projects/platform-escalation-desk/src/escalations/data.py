@@ -1,0 +1,57 @@
+"""Invented escalations from a Tier 1 support team."""
+
+ALERTS = [
+    {
+        "id": "enrollment-restarts",
+        "service": "enrollment-api",
+        "title": "Enrollment API tasks keep restarting",
+        "priority": "P2",
+        "raised_by": "Auto-escalated: memory alarm",
+        "impact": "Plan members see errors when they save an open enrollment election.",
+        "evidence": [
+            "08:12 task stopped: OutOfMemoryError: container killed due to memory usage",
+            "08:31 task stopped: OutOfMemoryError: container killed due to memory usage",
+            "Peak memory in the last 24 hours: 735 MiB of 512 MiB requested, limit reached 6 times",
+            "No deploy since last week. CPU stayed under 40%",
+        ],
+        "runbook": ["Read the stopped task reason", "Compare peak memory with the task size",
+                    "Raise memory in Terraform; do not restart by hand"],
+        "fix": {"setting": "memory", "label": "Task memory (MiB)", "minimum": 0},
+        "peak_mib": 735,
+        "cause": "The task size was smaller than the memory the service needs during open enrollment.",
+    },
+    {
+        "id": "claims-logs",
+        "service": "claims-intake",
+        "title": "Claims intake logs are deleted after two weeks",
+        "priority": "P3",
+        "raised_by": "Tier 1 ticket: logs for a claim dispute are gone",
+        "impact": "A fund office asked what happened to a claim file from last month and the logs no longer exist.",
+        "evidence": [
+            "Log group /ecs/claims-intake has retention 14 days",
+            "Security standard: application logs are kept at least 90 days",
+            "Every other service already keeps 365 days",
+        ],
+        "runbook": ["Confirm the log group retention", "Compare with the Security standard",
+                    "Change retention in Terraform; deleted logs cannot be recovered"],
+        "fix": {"setting": "log_retention_days", "label": "Log retention (days)", "minimum": 90},
+        "cause": "Retention was set to 14 days, below the standard, and nothing checked it.",
+    },
+    {
+        "id": "batch-backups",
+        "service": "eligibility-batch",
+        "title": "Eligibility database has no backups",
+        "priority": "P2",
+        "raised_by": "Auto-escalated: weekly disaster recovery check",
+        "impact": "If the database is lost, the nightly eligibility file cannot be rebuilt for providers.",
+        "evidence": [
+            "Automated backups: disabled (retention 0 days)",
+            "Latest restorable time: none",
+            "Last successful restore test: never for this database",
+        ],
+        "runbook": ["Check the retention period and latest restorable time", "Turn backups on in Terraform",
+                    "Schedule a restore test after the first backup completes"],
+        "fix": {"setting": "database_backup_days", "label": "Backup retention (days)", "minimum": 7},
+        "cause": "The database was created with backup retention 0, which turns automated backups off.",
+    },
+]
