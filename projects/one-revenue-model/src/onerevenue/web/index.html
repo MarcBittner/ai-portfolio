@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One revenue number: board, retail and marketing</title>
+<style>
+:root{--ink:#17202b;--mut:#5d6877;--line:#dde2ea;--bg:#f5f6f9;--ok:#14764a;--bad:#b3261e;--acc:#2f4bc7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1150px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin:0 0 6px}p{margin:4px 0 8px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+button,select,input{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.45;cursor:default}
+button.tab.on{background:var(--ink);color:#fff}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px}
+.big{font-size:26px;font-weight:700}.pair{display:flex;flex-wrap:wrap;gap:18px;margin:6px 0}
+.pair div span{display:block;color:var(--mut);font-size:12px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.banner{border-radius:8px;padding:9px 12px;margin-bottom:12px;background:#e7f4ec;border:1px solid #bfe0cc}
+.banner.bad{background:#fdecea;border-color:#f3c1bd}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:8px;border-radius:6px;font-size:12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px}label input{width:150px}
+</style>
+</head>
+<body>
+<main>
+<h1>Three reports, three revenue numbers. Which one is right?</h1>
+<p>An online-first consumer brand that also sells through a marketplace and retail stores. Each report grew its own job. Here one tested dbt model replaces them, and nothing reaches a report while a test fails. All data is invented.</p>
+<div class="row">
+<button class="tab on" data-tab="reports">Board, retail, marketing</button>
+<button class="tab" data-tab="pipeline">Pipeline incidents</button>
+<button class="tab" data-tab="cost">Warehouse cost</button>
+<label>Month <select id="month"></select></label>
+<button id="reset">Reset data</button>
+</div>
+<div id="banner" class="banner"></div>
+<p id="msg" class="bad" role="alert"></p>
+<div id="reports" class="grid"></div>
+<div id="pipeline" hidden>
+<section><h2>Break a source feed</h2><p>Each button loads a real kind of bad data, then runs the models and tests.</p><div class="row" id="faults"></div></section>
+<section id="incident" hidden></section>
+</div>
+<div id="cost" hidden>
+<section><h2>Rebuild everything, or only the newest days?</h2><p>Scan cost per month on a pay-per-byte warehouse. The figures are estimates from the values below.</p>
+<form id="costform" class="row">
+<label>Million rows a day<input name="million_rows_per_day" type="number" step="any" value="0.5"></label>
+<label>Days of history<input name="history_days" type="number" value="730"></label>
+<label>Days re-read when incremental<input name="lookback_days" type="number" value="3"></label>
+<label>Runs a day<input name="runs_per_day" type="number" value="24"></label>
+<label>Dollars per TiB scanned<input name="usd_per_tib" type="number" step="any" value="6.25"></label>
+<button class="go">Estimate cost</button>
+</form><div id="costout" class="wrap"></div></section>
+</div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const usd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+let S, open = new Set();
+
+async function call(path, method = "POST") {
+  const month = $("#month").value;
+  const r = await fetch(path + (month ? "?month=" + month : ""), {method});
+  const body = await r.json();
+  $("#msg").textContent = r.ok ? "" : body.detail;
+  if (r.ok) { S = body; render(); }
+}
+
+function card(c) {
+  const diff = c.legacy_usd - c.model_usd;
+  const roas = c.legacy_roas ? `<p>Ad spend ${usd(c.ad_spend_usd)}. Return on ad spend: old job <b>${c.legacy_roas}x</b>, shared model <b>${c.model_roas}x</b>.</p>` : "";
+  return `<section><h2>${c.title}</h2><p>${c.question}</p>
+  <div class="pair"><div><span>${c.retired ? "Old job (retired)" : "What the report shows today"}</span><b class="big ${c.retired ? "" : "bad"}">${usd(c.legacy_usd)}</b></div>
+  <div><span>${c.retired ? "What the report shows today (shared model)" : "Shared model"}</span><b class="big ok">${usd(c.model_usd)}</b></div></div>
+  <p>Difference ${usd(diff)}. Unexplained: <b class="${Math.abs(c.unexplained_usd) < 0.005 ? "ok" : "bad"}">${usd(c.unexplained_usd)}</b></p>${roas}
+  <div class="wrap"><table><tr><th>Why the old number differs</th><th class="n">Amount</th></tr>
+  ${c.bridge.map((b) => `<tr><td>${b.reason}</td><td class="n">${usd(b.usd)}</td></tr>`).join("")}</table></div>
+  <details data-key="${c.key}" ${open.has(c.key) ? "open" : ""}><summary>Old job SQL</summary><pre>${esc(c.legacy_sql)}</pre></details>
+  <p><button class="go" data-retire="${c.key}" ${c.retired || S.blocked ? "disabled" : ""}>${c.retired ? "Report now reads the shared model" : "Move report to shared model"}</button></p></section>`;
+}
+
+function render() {
+  const m = $("#month");
+  if (!m.options.length) m.innerHTML = S.months.map((x) => `<option>${x}</option>`).join("");
+  m.value = S.month;
+  const b = $("#banner");
+  b.className = "banner" + (S.blocked ? " bad" : "");
+  b.innerHTML = S.blocked
+    ? `<b>Publish blocked: ${S.tests_failed} of ${S.tests_total} tests failed.</b> The shared model holds version ${S.version}, the last good one. Old jobs read the raw feeds, so bad data shows up there.`
+    : `<b>Version ${S.version} published: all ${S.tests_total} tests passed.</b> ${S.reports.filter((c) => c.retired).length} of 3 reports read the shared model.`;
+  $("#reports").innerHTML = S.reports.map(card).join("");
+  $("#faults").innerHTML = Object.entries(S.faults).map(([k, v]) => `<button data-fault="${k}" ${S.fault ? "disabled" : ""}>${v}</button>`).join("");
+  const inc = $("#incident");
+  inc.hidden = !S.blocked;
+  if (!S.blocked) return;
+  const found = S.investigation;
+  inc.innerHTML = `<h2>Open incident</h2>
+  <div class="pair"><div><span>Latest month, still published</span><b class="big ok">${usd(S.blocked.published_usd)}</b></div>
+  <div><span>Would have been published</span><b class="big bad">${usd(S.blocked.would_publish_usd)}</b></div></div>
+  <div class="wrap"><table><tr><th>Failed test</th><th class="n">Rows</th><th>First failing rows</th></tr>
+  ${S.blocked.tests.map((t) => `<tr><td>${t.test}</td><td class="n">${t.failures}</td><td>${t.rows.map((r) => esc(Object.values(r).join(" · "))).join("<br>")}</td></tr>`).join("")}</table></div>
+  <div class="row" style="margin-top:8px"><button class="go" id="investigate">Investigate</button></div>
+  ${found ? `<p><b>Cause.</b> ${found.cause}</p><p><b>Effect if published.</b> ${found.month} revenue off by ${usd(found.impact_usd)}.</p><p><b>Fix.</b> ${found.fix}</p><button class="go" id="fix">Apply fix and rebuild</button>` : ""}`;
+}
+
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, summary");
+  if (!t) return;
+  if (t.tagName === "SUMMARY") { const k = t.parentElement.dataset.key; open.has(k) ? open.delete(k) : open.add(k); return; }
+  if (t.dataset.tab) {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+    ["reports", "pipeline", "cost"].forEach((id) => ($("#" + id).hidden = id !== t.dataset.tab));
+  } else if (t.dataset.retire) call("/api/retire/" + t.dataset.retire);
+  else if (t.dataset.fault) call("/api/break/" + t.dataset.fault);
+  else if (t.id === "investigate") call("/api/investigate");
+  else if (t.id === "fix") call("/api/fix");
+  else if (t.id === "reset") call("/api/reset");
+});
+$("#month").addEventListener("change", () => call("/api/state", "GET"));
+$("#costform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, Number(v)]));
+  const r = await fetch("/api/cost", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json();
+  $("#costout").innerHTML = r.ok ? `<table><tr><th>Table</th><th class="n">Full rebuild</th><th class="n">Incremental</th><th class="n">Saved a month</th></tr>
+  ${d.tables.map((t) => `<tr><td>${t.table}</td><td class="n">${usd(t.full_usd)}</td><td class="n">${usd(t.incremental_usd)}</td><td class="n">${usd(t.saved_usd)}</td></tr>`).join("")}</table>
+  <p>Total saved: <b>${usd(d.saved_usd)}</b> a month. The price of incremental: a change to older rows is missed unless someone runs a full rebuild.</p>` : "<p class='bad'>Enter values above zero.</p>";
+});
+call("/api/state", "GET");
+</script>
+</body>
+</html>

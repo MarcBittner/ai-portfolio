@@ -1,0 +1,8 @@
+name: revenue
+version: "1.0"
+profile: revenue
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  revenue:
+    +materialized: table
