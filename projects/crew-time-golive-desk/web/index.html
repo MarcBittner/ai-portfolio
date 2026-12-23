@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crew time go-live desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Crew time go-live desk</h1>
+  <p>Get a construction client live on time tracking, and close the questions automated help could not. Sample data is invented.</p>
+  <nav>
+    <button data-tab="setup" class="on">1. New client setup</button>
+    <button data-tab="tickets">2. Escalated tickets</button>
+    <button data-tab="help">3. Automated help</button>
+    <button id="reset" class="plain">Reset sample data</button>
+  </nav>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section id="setup">
+    <h2>Summit Ridge Electric <span id="golive" class="tag"></span></h2>
+    <ul id="steps"></ul>
+    <h3>Map their spreadsheet columns</h3>
+    <div id="mapping" class="map"></div>
+    <button id="check">Check import</button>
+    <ul id="issues"></ul>
+    <h3>Their spreadsheet</h3>
+    <div class="scroll"><table id="sheet"></table></div>
+  </section>
+  <section id="tickets" hidden></section>
+  <section id="help" hidden>
+    <h2>Ask what a client would ask</h2>
+    <form id="ask">
+      <input id="q" maxlength="300" value="Why is daily overtime missing for my California crew?" aria-label="Question">
+      <button>Ask automated help</button>
+    </form>
+    <div id="reply" class="card" hidden></div>
+    <h3>Published articles</h3>
+    <ul id="articles"></ul>
+    <h3>Feedback for the product team</h3>
+    <ul id="feedback"></ul>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
