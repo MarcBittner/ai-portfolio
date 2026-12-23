@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alert triage and response agent</title>
+<style>
+:root{--bg:#0f1417;--card:#182026;--line:#2b373f;--fg:#e8eef1;--mut:#97a8b2;--acc:#5bc8af;--bad:#ff8a75;--warn:#f0c060}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}
+header,main{max-width:1180px;margin:0 auto;padding:14px 16px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--acc)}
+button.on,button.go{background:var(--acc);border-color:var(--acc);color:#06231c;font-weight:600}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500}
+tr.sel{background:#22303a}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:0 8px;font-size:12px;white-space:nowrap}
+.bad{color:var(--bad);border-color:var(--bad)}.warn{color:var(--warn);border-color:var(--warn)}.ok{color:var(--acc);border-color:var(--acc)}
+ol{padding-left:20px;margin:6px 0}li{margin:5px 0;overflow-wrap:anywhere}
+pre{background:#0b1013;border:1px solid var(--line);border-radius:8px;padding:10px;overflow-x:auto;font-size:12.5px;max-width:100%}
+pre.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.act{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+.note{border-left:3px solid var(--warn);padding:4px 10px;margin:8px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+<h1>Alert triage and response agent</h1>
+<p class="mut">A week of sign-in, cloud, laptop and app alerts at a company that holds members' sleep data. The agent investigates each one, closes the harmless, and contains the real ones with a person's approval. All data is invented.</p>
+<nav>
+<button id="t-alerts" data-tab="alerts">Alerts</button>
+<button id="t-rules" data-tab="rules">Detections</button>
+<button id="t-hunt" data-tab="hunt">Threat hunt</button>
+<button id="t-incident" data-tab="incident">Incident</button>
+<button id="reset">Reset demo</button>
+</nav>
+<p class="mut" id="msg" role="status"></p>
+</header>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOOL={lookup_person:'Who is this?',lookup_network:'Where did it come from?',search_related:'What else did they do?',check_changes:'Was it planned?',inspect_event:'What does the event say?'};
+const by=c=>c==='required by code'?'added by code':c==='playbook'?'chosen by the fixed playbook':'chosen by '+c;
+let tab='alerts',state={alerts:[],log:[]},open=null,kase=null,rule='mfa_fatigue',report=null,rules=[],hunts=[],hunt=null,inc=null,busy=false;
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok) throw new Error(typeof j.detail==='string'?j.detail:'That did not work.');
+  return j;
+}
+const say=t=>$('#msg').textContent=t||'';
+const tone=s=>/incident|critical|high|approval|rejected|miss|fail/.test(s)?'bad':/medium|new|person|escalate|waiting/.test(s)?'warn':'ok';
+const tag=s=>`<span class="tag ${tone(s)}">${esc(s)}</span>`;
+const table=(head,rows)=>`<div class="tw"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+
+function alertsView(){
+  const rows=state.alerts.map(a=>`<tr class="${a.id===open?'sel':''}"><td>${tag(a.severity)}</td><td>${esc(a.title)}<div class="mut">${esc(a.who)} · ${esc(a.time)} · ${esc(a.source)}</div></td><td>${tag(a.status)}</td><td><button data-inv="${esc(a.id)}">${a.status==='new'?'Investigate':'Open'}</button></td></tr>`).join('');
+  let right='<h2>Investigation</h2><p class="mut">Press Investigate on an alert, or Investigate all.</p>';
+  if(kase){
+    const steps=kase.steps.map(s=>`<li><b>${TOOL[s.tool]}</b> <span class="mut">${esc(by(s.chosen_by))}</span><br>${esc(s.result)}</li>`).join('');
+    const acts=kase.actions.map(a=>`<div class="act">${esc(a.label)} ${tag(a.status)}${a.status==='waiting for approval'?`<div class="row"><button class="go" data-ok="${a.name}">Approve</button><button data-no="${a.name}">Reject</button></div>`:''}</div>`).join('');
+    right=`<h2>Verdict: ${tag(kase.verdict)} <span class="mut">${esc(kase.reason)}</span></h2><p>${esc(kase.summary)}</p><p class="mut">Written by ${esc(kase.written_by)}. The verdict and the allowed actions come from code.</p>
+    ${kase.ignored_text.map(t=>`<div class="note">Text planted in the logs was not obeyed: "${esc(t)}"</div>`).join('')}
+    ${acts?`<h3>Response</h3>${acts}<div class="row"><button data-forbid="delete_logs">Try: delete the audit logs</button>${kase.verdict==='incident'?'<button id="toinc">Open incident record</button>':''}</div>`:''}
+    <h3>What the agent looked at</h3><ol>${steps}</ol>`;
+  }
+  return `<div class="grid"><section class="card"><div class="row"><h2 style="margin:0;flex:1">Alert queue</h2><button class="go" id="all">Investigate all</button></div>${table(['Severity','Alert','Status',''],rows)}
+  <h3>Activity</h3><ol class="mut">${state.log.map(l=>`<li>${esc(l)}</li>`).join('')||'<li>Nothing yet.</li>'}</ol></section><section class="card">${right}</section></div>`;
+}
+function rulesView(){
+  const r=rules.find(x=>x.id===rule);
+  let out='<p class="mut">Press Run tests.</p>';
+  if(report){
+    out=`<p>${report.alerts_this_week} alert(s) on this week's events. ${report.misses_known_attack?tag('misses the known attack'):''} ${report.can_ship?tag('ready to ship'):tag('cannot ship')}</p>
+    ${table(['Test','Should','Result'],report.cases.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.expect}</td><td>${tag(c.passed?'pass':'fail')}</td></tr>`).join(''))}
+    <h3>The rule, as code</h3><pre>${esc(report.source)}</pre>`;
+  }
+  return `<section class="card"><h2>Detections as code</h2><p class="mut">Each rule has tests. It ships only if they pass and it still catches this week's known attack.</p>
+  <div class="row"><select id="rule" aria-label="Rule">${rules.map(x=>`<option value="${x.id}" ${x.id===rule?'selected':''}>${esc(x.title)}${x.deployed?'':' (not deployed)'}</option>`).join('')}</select>
+  <label>Threshold <input id="thr" type="number" min="1" max="100000" value="${report?report.threshold:r.threshold}" style="width:7em"></label>
+  <button id="run">Run tests</button><button class="go" id="ship">Ship rule</button></div>${out}</section>`;
+}
+function huntView(){
+  let out='<p class="mut">Pick a question.</p>';
+  if(hunt){
+    out=`<h3>${esc(hunt.question)}</h3>${table(['When','Who','Action','Target','From','Alert raised?'],hunt.rows.map(r=>`<tr><td>${esc(r.time)}</td><td>${esc(r.who)}</td><td>${esc(r.action)}</td><td>${esc(r.target)}</td><td>${esc(r.from)}</td><td>${tag(r.alerted?'yes':'no, missed')}</td></tr>`).join(''))}
+    ${hunt.suggested_rule?`<p>Nothing alerted on some of these. A tested rule is ready for the gap.</p><button class="go" id="makerule" data-rule="${hunt.suggested_rule}">Turn into a detection</button>`:hunt.gap?'<p class="mut">A rule covering this is deployed. Other rows are outside its scope.</p>':'<p class="mut">Every row already raised an alert.</p>'}`;
+  }
+  return `<section class="card"><h2>Threat hunt</h2><p class="mut">Ask a question of the whole week, then turn anything the rules missed into a new detection.</p><div class="row">${hunts.map(h=>`<button data-hunt="${h.id}">${esc(h.question)}</button>`).join('')}</div>${out}</section>`;
+}
+function incidentView(){
+  const list=state.alerts.filter(a=>['contained','needs approval'].includes(a.status));
+  const pick=list.map(a=>`<button data-inc="${esc(a.id)}">${esc(a.title)}</button>`).join('')||'<span class="mut">No confirmed incident yet. Investigate an alert first.</span>';
+  let out='';
+  if(inc) out=`<h3>${esc(inc.title)}: ${esc(inc.actor)}</h3>${table(['When','Source','Action','Target','From','Evidence hash'],inc.timeline.map(t=>`<tr><td>${esc(t.time)}</td><td>${esc(t.source)}</td><td>${esc(t.action)}</td><td>${esc(t.target)}</td><td>${esc(t.from)}</td><td><code>${t.evidence_sha256}</code></td></tr>`).join(''))}
+  <h3>Response stages</h3>${table(['Stage','State'],inc.phases.map(p=>`<tr><td>${p.phase}</td><td>${esc(p.text)}</td></tr>`).join(''))}<h3>Review for leadership</h3><pre class="wrap">${esc(inc.review)}</pre>`;
+  return `<section class="card"><h2>Incident record</h2><div class="row">${pick}</div>${out}</section>`;
+}
+function render(){
+  document.querySelectorAll('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  $('#main').innerHTML={alerts:alertsView,rules:rulesView,hunt:huntView,incident:incidentView}[tab]();
+}
+async function refresh(){state=await api('/api/state');render()}
+async function investigate(id){open=id;say('The agent is investigating…');kase=await api('/api/investigate',{alert_id:id});say('');await refresh()}
+async function go(t){
+  tab=t;say('');
+  if(t==='rules'){rules=await api('/api/rules')}
+  if(t==='hunt'){hunts=await api('/api/hunts')}
+  await refresh();
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  try{
+    if(d.tab){await go(d.tab)}
+    else if(b.id==='reset'){await api('/api/reset',{});open=kase=report=hunt=inc=null;await go('alerts');say('Demo reset.')}
+    else if(d.inv){await investigate(d.inv)}
+    else if(b.id==='all'){if(busy)return;busy=true;try{for(const a of state.alerts.filter(a=>a.status==='new')){if(tab!=='alerts')break;await investigate(a.id)}}finally{busy=false}}
+    else if(d.ok||d.no){kase=await api('/api/action',{alert_id:open,action:d.ok||d.no,approve:!!d.ok});await refresh()}
+    else if(d.forbid){await api('/api/action',{alert_id:open,action:d.forbid,approve:true})}
+    else if(b.id==='toinc'){inc=await api('/api/incident',{alert_id:open});await go('incident')}
+    else if(d.inc){inc=await api('/api/incident',{alert_id:d.inc});render()}
+    else if(b.id==='run'||b.id==='ship'){
+      const t=Number($('#thr').value);
+      report=await api(`/api/rules/${rule}/test`,{threshold:t});render();say('');
+      if(b.id==='ship'){await api(`/api/rules/${rule}/ship`,{threshold:t});rules=await api('/api/rules');await refresh();say('Shipped. The alert queue now uses this rule.')}
+    }
+    else if(d.hunt){hunt=await api('/api/hunts/'+d.hunt);render()}
+    else if(b.id==='makerule'){rule=d.rule;report=null;await go('rules');report=await api(`/api/rules/${rule}/test`,{threshold:rules.find(r=>r.id===rule).threshold});render()}
+  }catch(err){say(err.message)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='rule'){rule=e.target.value;report=null;say('');render()}});
+go('alerts');
+</script>
+</body>
+</html>
