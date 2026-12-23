@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this morning's lending and insurance report be trusted?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.muted{color:#5b6875;font-size:13px}
+section{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:14px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #9aa7b4;background:#fff;max-width:100%}
+button.primary{background:#14507d;border-color:#14507d;color:#fff}
+button:disabled{opacity:.45}
+.banner{padding:10px 12px;border-radius:8px;margin-top:12px;font-weight:600}
+.ok{background:#e3f4e8;color:#155a2c}.bad{background:#fdecea;color:#8c1d18}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>*{min-width:0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6ebf0;white-space:nowrap}
+td.wrap{white-space:normal;min-width:200px}
+.tag{padding:1px 7px;border-radius:10px;font-size:12px}
+pre{background:#10202e;color:#e6eef5;padding:10px;border-radius:6px;overflow-x:auto;font-size:12px}
+ol{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can this morning's lending and insurance report be trusted?</h1>
+<p>Yesterday's load: loan application events, lender offers and insurance quotes into a fact and dimension model. Today is 3 Mar 07:00 and the 2 March files are waiting. All data is invented.</p>
+<div id="banner" class="banner" role="status">Loading the warehouse...</div>
+<section>
+<h2>Nightly load</h2>
+<div class="row">
+<button class="primary" id="run">Load 2 March files</button>
+<button id="map" disabled>Map apr_pct to apr</button>
+<label><input type="checkbox" id="crash"> Kill the worker mid-load</label>
+<button id="reset">Start over</button>
+</div>
+<div class="scroll"><table id="runs"></table></div>
+</section>
+<div class="grid">
+<section><h2>Freshness (limit 24 hours)</h2><div class="scroll"><table id="freshness"></table></div></section>
+<section><h2>Data tests on the model</h2><div class="scroll"><table id="checks"></table></div></section>
+</div>
+<section>
+<h2>Loan funnel by credit band</h2>
+<div class="row"><label for="history">Borrower credit band</label>
+<select id="history"><option value="as_applied">as it was when they applied</option><option value="current">as it is now</option></select></div>
+<div class="scroll"><table id="report"></table></div>
+<p id="insurance"></p>
+</section>
+<div class="grid">
+<section><h2>Rows set aside</h2><div class="scroll"><table id="quarantine"></table></div></section>
+<section><h2>Borrowers with history</h2><div class="scroll"><table id="borrowers"></table></div></section>
+</div>
+<section>
+<h2>The SQL that ran</h2>
+<div class="row"><select id="model" aria-label="SQL file"></select></div>
+<pre id="sql"></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const visitor = sessionStorage.visitor || (sessionStorage.visitor = Math.random().toString(36).slice(2));
+const esc = v => String(v ?? "-").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tag = (ok, text) => `<span class="tag ${ok ? "ok" : "bad"}">${esc(text)}</span>`;
+function table(id, heads, rows, empty) {
+  $(id).innerHTML = "<tr>" + heads.map(h => `<th>${h}</th>`).join("") + "</tr>" +
+    (rows.length ? rows.join("") : `<tr><td class="muted wrap" colspan="${heads.length}">${empty}</td></tr>`);
+}
+const tr = cells => "<tr>" + cells.map(c => `<td>${c}</td>`).join("") + "</tr>";
+async function api(path, body) {
+  const res = await fetch(path, {method: body ? "POST" : "GET",
+    headers: {"X-Visitor": visitor, "Content-Type": "application/json"}, body: body && JSON.stringify(body)});
+  if (!res.ok) throw new Error("The request failed (" + res.status + "). Press Start over.");
+  return res.json();
+}
+async function refresh() {
+  const s = await api("/api/state?history=" + $("history").value);
+  const stale = s.freshness.filter(f => f.stale);
+  $("banner").className = "banner " + (s.trusted ? "ok" : "bad");
+  $("banner").textContent = s.trusted ? "Trusted: every source is inside 24 hours and every data test passes."
+    : "Do not send the report: " + (stale.length ? stale.map(f => f.source).join(", ") + " are more than 24 hours old." : "a data test fails.");
+  const stopped = s.runs.length && s.runs[0].status === "stopped";
+  $("map").disabled = s.mapped || !stopped;
+  table("runs", ["Run", "Result", "What happened"], s.runs.map(r =>
+    `<tr><td>${r.run}</td><td>${tag(r.status === "loaded", r.status)}</td><td class="wrap">${esc(r.message)}</td></tr>`), "");
+  table("freshness", ["Source", "Feed", "Data through", "Age"], s.freshness.map(f =>
+    tr([esc(f.source), esc(f.kind), esc(f.data_through), tag(!f.stale, f.age_hours + " h")])), "");
+  table("checks", ["Test", "Result"], s.checks.map(c =>
+    tr([esc(c.check), tag(!c.failing_rows, c.failing_rows ? c.failing_rows + " rows fail" : "pass")])), "");
+  table("report", ["Credit band", "Applications", "With offer", "Funded", "Funded amount", "Avg best APR"], s.report.map(r =>
+    tr([esc(r.credit_band), r.applications, r.with_offer, r.funded, "$" + r.funded_amount.toLocaleString("en-US"), r.avg_best_apr + "%"])), "");
+  const i = s.insurance;
+  $("insurance").textContent = `Insurance: ${i.quotes} quotes, ${i.bound} bound, $${i.premium.toLocaleString("en-US")} monthly premium.`;
+  table("quarantine", ["Source", "Record", "Rule", "Detail"], s.quarantine.map(q =>
+    `<tr><td>${esc(q.source)}</td><td>${esc(q.record_id)}</td><td>${esc(q.rule)}</td><td class="wrap">${esc(q.detail)}</td></tr>`), "None.");
+  table("borrowers", ["Borrower", "Credit band", "From", "To"], s.borrower_history.map(b =>
+    tr([esc(b.borrower_id), esc(b.credit_band), esc(b.valid_from), esc(b.valid_to)])), "No borrower has changed yet.");
+}
+async function act(path, body) {
+  try { await api(path, body); await refresh(); }
+  catch (e) { $("banner").className = "banner bad"; $("banner").textContent = e.message; }
+}
+$("run").onclick = () => act("/api/run", {crash: $("crash").checked});
+$("map").onclick = () => act("/api/map-column", {});
+$("reset").onclick = () => { $("crash").checked = false; $("history").value = "as_applied"; act("/api/reset", {}); };
+$("history").onchange = () => refresh();
+(async () => {
+  await refresh();
+  const sql = await api("/api/sql");
+  $("model").innerHTML = Object.keys(sql).map(n => `<option value="${n}">${n}.sql</option>`).join("");
+  $("model").value = "dim_borrower";
+  const show = () => $("sql").textContent = sql[$("model").value];
+  $("model").onchange = show;
+  show();
+})();
+</script>
+</body>
+</html>
