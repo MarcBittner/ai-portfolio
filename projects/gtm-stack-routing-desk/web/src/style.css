@@ -1,0 +1,36 @@
+:root { font-family: system-ui, sans-serif; color: #17212b; background: #f5f6f8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { font-size: 1.1rem; }
+.lede { margin: 4px 0 12px; color: #4a5866; }
+nav, .chips, .numbers { display: flex; flex-wrap: wrap; gap: 8px; }
+button, select, input, textarea { font: inherit; max-width: 100%; }
+button { border: 1px solid #b9c3cd; background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+nav button.on, button.primary { background: #173f5f; color: #fff; border-color: #173f5f; }
+button:disabled { opacity: 0.6; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 14px 0; }
+.cards div { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; padding: 10px 12px; }
+.cards b { display: block; font-size: 1.4rem; }
+.cards span, small { color: #5b6976; font-size: 0.85rem; }
+.cards .good b { color: #146c43; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde2e8; border-radius: 8px; margin-top: 8px; }
+.tall { max-height: 420px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #eceff2; white-space: nowrap; vertical-align: top; }
+td.why { white-space: normal; min-width: 210px; }
+td small { display: block; }
+select.v-Cut, select.v-Consolidate { background: #fde8e6; }
+select.v-Fix { background: #fff3d6; }
+select.v-Keep { background: #e4f4ea; }
+.soon { color: #b3261e; font-weight: 600; }
+.bad { color: #b3261e; }
+fieldset { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; min-width: 0; }
+fieldset > label { display: block; margin: 4px 0; }
+.numbers { margin: 8px 0; }
+.numbers label { display: flex; flex-direction: column; font-size: 0.85rem; }
+.numbers input { width: 9rem; }
+pre { background: #fff; border: 1px solid #dde2e8; border-radius: 8px; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea { width: 100%; margin: 10px 0 8px; padding: 8px; }
+blockquote { margin: 14px 0; background: #fff; border-left: 4px solid #173f5f; padding: 8px 14px; }
