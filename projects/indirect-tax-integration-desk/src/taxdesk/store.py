@@ -123,7 +123,7 @@ class Store:
                 self.timeouts.discard(doc_id)
                 self.failed.add(doc_id)
                 self.log(actor, f"ERP timed out posting {doc_id}; nothing recorded")
-                raise Problem(504, "The ERP timed out. It is safe to retry.")
+                raise Problem(424, "The ERP timed out. It is safe to retry.")
             entry = {"key": f"tax:{doc_id}", "tax": view["tax"], "tax_type": view["tax_type"],
                      "currency": doc["currency"], "account": "2200 Tax payable"}
             self.ledger[doc_id] = entry

@@ -43,7 +43,7 @@ def test_certificate_clears_exception():
 
 
 def test_timeout_then_retry_posts_once():
-    assert post("INV-1005").status_code == 504
+    assert post("INV-1005").status_code == 424
     assert docs()["INV-1005"]["issue"] == "unposted"
     assert post("INV-1005").json()["replayed"] is False
     assert post("INV-1005").json()["replayed"] is True
