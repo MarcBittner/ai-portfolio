@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://lab-order-interface-desk-demo.tanglement.dev
+
 ![held orders and results with the reason and owner for each](docs/screenshot.png)
 
 A diagnostic lab takes test orders from hospitals that run Epic and sends the results back. When a message gets stuck, a patient waits, and someone has to know why and who fixes it. This desk shows each held message with its cause and owner, says whether the next hospital can go live, and writes the weekly status from the same facts. The hospitals, patients and messages are invented.
