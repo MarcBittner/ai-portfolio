@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant security readiness desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Plant security readiness desk</h1>
+  <p>A new fuel component plant is being built. Which connections between office, engineering, plant floor and classified systems break the security standard, what blocks each milestone, and who is missing to clear it. All data is invented.</p>
+  <button id="reset">Reset sample plant</button>
+</header>
+<main>
+  <section id="gates" class="gates"></section>
+
+  <section>
+    <h2>1. Connections between zones</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Connection</th><th>From and to</th><th>Result</th><th>What breaks and the fix</th></tr></thead>
+      <tbody id="flows"></tbody>
+    </table></div>
+    <form id="propose">
+      <h3>Review a new connection before engineering builds it</h3>
+      <label>Name <input name="name" required maxlength="80" value="Camera system vendor support"></label>
+      <label>From <select name="src" aria-label="From"></select></label>
+      <label>To <select name="dst" aria-label="To"></select></label>
+      <label>Carried by <select name="how" aria-label="Carried by"><option value="network">Network</option><option value="media">Removable media</option></select></label>
+      <fieldset id="controls"><legend>Protections planned</legend></fieldset>
+      <button type="submit">Review connection</button>
+      <p id="formerror" role="alert"></p>
+    </form>
+  </section>
+
+  <section>
+    <h2>2. What blocks each milestone</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Open item</th><th>Blocks</th><th>Reference</th><th>Owner</th><th>Effort</th><th></th></tr></thead>
+      <tbody id="blockers"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>3. Security team</h2>
+    <p>People in each role today. Change a number to see which milestones the team can clear in time.</p>
+    <div id="team" class="team"></div>
+  </section>
+
+  <section>
+    <h2>4. Brief for leadership</h2>
+    <pre id="brief"></pre>
+    <button id="copy">Copy brief</button>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
