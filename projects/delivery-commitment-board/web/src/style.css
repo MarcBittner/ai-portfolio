@@ -1,0 +1,29 @@
+:root { font-family: system-ui, sans-serif; color: #1d2733; background: #f5f7f9; }
+body { margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+header { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+h1 { margin: 0; } h2 { font-size: 1rem; } h3 { font-size: 0.9rem; }
+button { font: inherit; cursor: pointer; border: 1px solid #1f6f5c; background: #1f6f5c; color: #fff; border-radius: 6px; padding: 5px 10px; }
+button:disabled { opacity: 0.5; cursor: default; }
+button.quiet { background: #fff; color: #1f6f5c; }
+.totals { display: grid; gap: 12px; }
+.totals { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.totals div, .panel { background: #fff; border: 1px solid #dde3e8; border-radius: 8px; padding: 12px; }
+.totals strong { display: block; font-size: 1.6rem; }
+.badge { white-space: nowrap; align-self: flex-start; font-size: 0.75rem; border-radius: 10px; padding: 1px 8px; background: #dcefe7; }
+.panel { margin-top: 14px; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; margin-top: 8px; }
+input, select { font: inherit; padding: 4px; max-width: 100%; box-sizing: border-box; } input[type=number] { width: 70px; }
+[role="alert"] { background: #ffd2cc; padding: 8px; border-radius: 6px; }
+footer { margin-top: 20px; color: #6b7886; font-size: 0.85rem; }
+.badge.At-risk { background: #ffe9b8; } .badge.Will-miss { background: #ffd2cc; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #dde3e8; vertical-align: top; }
+tr.selected { background: #e8f3ef; }
+button.link { background: none; border: 0; padding: 0; color: #1f6f5c; text-decoration: underline; text-align: left; }
+.row, .teams { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 8px; }
+.row label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+input.wide { width: 320px; }
+.missing { border: 2px solid #c0392b; }
+.week { color: #52606d; }
