@@ -1,0 +1,33 @@
+:root { font-family: system-ui, sans-serif; color: #16212b; background: #eef1f4; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1060px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.5rem; }
+h2 { margin: 0 0 8px; font-size: 1.05rem; }
+header p { margin: 0 0 10px; }
+.panel { background: #fff; border: 1px solid #d5dce3; border-radius: 8px; padding: 12px; margin-top: 12px; }
+.row, nav, .advice { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+button, select, input { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid #9aa8b6; background: #fff; color: inherit; max-width: 100%; }
+button { cursor: pointer; white-space: normal; text-align: left; }
+button:disabled { opacity: .5; cursor: default; }
+button[aria-pressed="true"] { background: #16212b; color: #fff; }
+.advice { background: #fff6da; border: 1px solid #e3c56a; border-radius: 6px; padding: 8px; }
+.clock { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; }
+.clock strong { font-size: 2rem; }
+.good { color: #146c3c; font-weight: 600; }
+.bad, .error { color: #a3231b; font-weight: 600; }
+.scroll { overflow-x: auto; }
+.events { max-height: 260px; overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #e3e8ed; white-space: nowrap; }
+.tag { padding: 1px 8px; border-radius: 10px; background: #e3e8ed; }
+.on-time, .shipped { background: #d7f0e0; color: #0f5a31; }
+.tight { background: #fdeec4; color: #6b4e00; }
+.will-miss, .shipped-late { background: #fbdcd9; color: #8c1d16; }
+.lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.lane { display: flex; flex-direction: column; gap: 4px; border: 1px solid #d5dce3; border-radius: 6px; padding: 8px; }
+.lane.down { border-color: #a3231b; background: #fdf0ef; }
+.lane progress { width: 100%; }
+.note { color: #4b5a68; font-size: .9rem; margin: 8px 0 0; }
+.grow { flex: 1; min-width: 220px; }
+.grow input { width: 100%; }
