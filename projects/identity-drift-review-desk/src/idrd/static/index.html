@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Identity as code: drift, offboarding and access reviews</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f5f6f8; color: #17202a; }
+header { background: #14213d; color: #fff; padding: 16px; }
+header h1 { margin: 0 0 4px; font-size: 20px; }
+header p { margin: 0; color: #cbd5e1; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+button { font: inherit; padding: 7px 12px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; cursor: pointer; }
+button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+button[aria-pressed="true"] { background: #14213d; border-color: #14213d; color: #fff; }
+section { background: #fff; border: 1px solid #dbe1e8; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; color: #64748b; }
+select, input { font: inherit; padding: 5px; max-width: 100%; }
+.tag { display: inline-block; font-size: 12px; border-radius: 4px; padding: 1px 6px; margin: 0 4px 4px 0; background: #e2e8f0; }
+.bad { background: #fee2e2; color: #991b1b; }
+.ok { background: #dcfce7; color: #166534; }
+.why { color: #475569; font-size: 13px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; white-space: pre; font-size: 13px; }
+pre .add { color: #86efac; }
+pre .del { color: #fca5a5; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+.error { color: #991b1b; font-weight: 600; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Identity as code: what changed outside Terraform</h1>
+  <p>Okta and Opal for a research company that works with genomic data. All people and settings are invented.</p>
+</header>
+<main>
+  <nav>
+    <button data-tab="drift" aria-pressed="true">1. Code vs. live</button>
+    <button data-tab="jml" aria-pressed="false">2. Joiners, movers, leavers</button>
+    <button data-tab="review" aria-pressed="false">3. Quarterly access review</button>
+  </nav>
+
+  <div id="drift">
+    <section>
+      <h2 id="drift-count">Loading</h2>
+      <div class="row">Choose what to do with each one, then build the pull request.</div>
+      <div class="scroll"><table>
+        <thead><tr><th>Difference</th><th>Terraform says</th><th>Live says</th><th>Decision</th></tr></thead>
+        <tbody id="drift-rows"></tbody>
+      </table></div>
+      <div class="row"><button class="primary" id="build">Build pull request</button><span class="error" id="drift-error"></span></div>
+    </section>
+    <section id="pr" hidden>
+      <h2 id="pr-title"></h2>
+      <div id="pr-tags"></div>
+      <pre id="pr-body" style="white-space:pre-wrap"></pre>
+      <pre id="pr-diff"></pre>
+    </section>
+  </div>
+
+  <div id="jml" hidden>
+    <section>
+      <h2>Events from the HR system</h2>
+      <div class="row" id="event-buttons"></div>
+    </section>
+    <section id="plan" hidden>
+      <h2 id="plan-title"></h2>
+      <div id="plan-groups"></div>
+      <div class="scroll"><table>
+        <thead><tr><th>System</th><th>Step</th><th>Done by</th></tr></thead>
+        <tbody id="plan-rows"></tbody>
+      </table></div>
+      <div class="row"><button class="primary" id="check">Check nothing is left open</button></div>
+      <div id="plan-result"></div>
+    </section>
+  </div>
+
+  <div id="review" hidden>
+    <section>
+      <h2>Who has access to in-scope systems</h2>
+      <div class="row">
+        <label for="reviewer">Reviewing as</label>
+        <select id="reviewer"></select>
+        <span class="why" id="progress"></span>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Person and access</th><th>Flags</th><th>Reason (needed to keep flagged access)</th><th>Decision</th></tr></thead>
+        <tbody id="review-rows"></tbody>
+      </table></div>
+      <div class="row">
+        <button class="primary" id="evidence">Produce auditor evidence</button>
+        <span class="error" id="review-error"></span>
+      </div>
+    </section>
+    <section id="proof" hidden>
+      <h2 id="proof-title"></h2>
+      <div id="proof-revoke"></div>
+      <div class="row"><a id="download" download="access-review.csv">Download CSV</a></div>
+      <pre id="proof-csv"></pre>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const cell = (...children) => { const td = el('td'); td.append(...children); return td; };
+async function api(path, body) {
+  const res = await fetch(path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Request failed');
+  return data;
+}
+
+document.querySelectorAll('nav button').forEach((button) => button.onclick = () => {
+  document.querySelectorAll('nav button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b === button));
+    $(b.dataset.tab).hidden = b !== button;
+  });
+});
+
+const choices = {};
+async function loadDrift() {
+  const { items } = await api('/api/drift');
+  $('drift-count').textContent = `${items.length} settings no longer match the code`;
+  for (const item of items) {
+    const what = cell(el('div', item.what), el('div', item.why, 'why'), el('span', item.where, 'tag'));
+    if (item.weakens) what.append(el('span', 'weakens a control', 'tag bad'));
+    const select = el('select');
+    select.setAttribute('aria-label', `Decision for ${item.what}`);
+    select.append(new Option('Decide...', ''), new Option('Revert live to code', 'revert'), new Option('Adopt into code', 'adopt'));
+    select.onchange = () => {
+      if (select.value) choices[item.id] = select.value; else delete choices[item.id];
+      $('pr').hidden = true;
+    };
+    const tr = el('tr');
+    tr.append(what, el('td', item.code), el('td', item.live), cell(select));
+    $('drift-rows').append(tr);
+  }
+}
+
+$('build').onclick = async () => {
+  $('drift-error').textContent = '';
+  try {
+    const pr = await api('/api/pull-request', { choices });
+    $('pr').hidden = false;
+    $('pr-title').textContent = pr.title;
+    const tags = [
+      el('span', pr.verified ? 'edited Terraform re-read: matches your choices' : 'edited Terraform does not match', pr.verified ? 'tag ok' : 'tag bad'),
+      el('span', `${pr.apply_changes} live setting(s) restored on apply`, 'tag'),
+    ];
+    if (pr.second_reviewer) tags.push(el('span', 'second reviewer required', 'tag bad'));
+    $('pr-tags').replaceChildren(...tags);
+    $('pr-body').textContent = pr.body;
+    const lines = (pr.diff || 'No code change. Running apply restores the live settings.').split('\n');
+    $('pr-diff').replaceChildren(...lines.map((line) => el('div', line || ' ',
+      line.startsWith('+') ? 'add' : line.startsWith('-') ? 'del' : '')));
+  } catch (err) {
+    $('drift-error').textContent = err.message;
+  }
+};
+
+let current = null;
+async function loadEvents() {
+  for (const event of await api('/api/events')) {
+    const button = el('button', `${event.user}: ${event.title}`);
+    button.onclick = () => showPlan(event.id, button);
+    $('event-buttons').append(button);
+  }
+}
+async function showPlan(id, button) {
+  current = await api(`/api/events/${id}`);
+  [...$('event-buttons').children].forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+  $('plan').hidden = false;
+  $('plan-result').replaceChildren();
+  $('plan-title').textContent = `${current.event.type}: ${current.event.user}`;
+  $('plan-groups').textContent = `Groups before: ${current.groups_before.join(', ') || 'none'}. After: ${current.groups_after.join(', ') || 'none'}.`;
+  $('plan-rows').replaceChildren(...current.steps.map((step) => {
+    const by = el('td');
+    if (step.manual) {
+      const label = el('label');
+      const box = el('input');
+      box.type = 'checkbox';
+      box.value = step.id;
+      label.append(box, ' done by hand');
+      by.append(label);
+    } else {
+      by.textContent = 'automation';
+    }
+    const tr = el('tr');
+    tr.append(el('td', step.system), el('td', step.action), by);
+    return tr;
+  }));
+}
+$('check').onclick = async () => {
+  const done = [...document.querySelectorAll('#plan-rows input:checked')].map((box) => box.value);
+  const result = await api(`/api/events/${current.event.id}/verify`, { done });
+  const box = $('plan-result');
+  box.replaceChildren(el('p', result.closed ? 'Nothing left open. This ticket can close.' : `${result.open.length} manual step(s) still open:`,
+    result.closed ? 'tag ok' : 'error'));
+  result.open.forEach((s) => box.append(el('div', `${s.system}: ${s.action}`)));
+};
+
+let rows = [];
+const decisions = {};
+function progress() {
+  $('progress').textContent = `${Object.keys(decisions).length} of ${rows.length} decided`;
+}
+async function loadReview() {
+  const data = await api('/api/review');
+  rows = data.rows;
+  data.reviewers.forEach((name) => $('reviewer').append(new Option(name, name)));
+  for (const row of rows) {
+    const who = cell(el('div', `${row.user}: ${row.app} ${row.role}`),
+      el('div', `from ${row.granted_by}, last used ${row.last_used_days} day(s) ago`, 'why'));
+    const flags = el('td');
+    row.flags.forEach((f) => flags.append(el('span', f, f === 'privileged' ? 'tag' : 'tag bad')));
+    const note = el('input');
+    note.setAttribute('aria-label', `Reason for ${row.id}`);
+    note.id = `note-${row.id}`;
+    note.oninput = () => { if (decisions[row.id]) decisions[row.id].note = note.value; $('proof').hidden = true; };
+    const buttons = el('div', undefined, 'row');
+    const signed = el('div', '', 'why');
+    for (const [value, label] of [['keep', 'Keep'], ['revoke', 'Revoke']]) {
+      const button = el('button', label);
+      button.id = `${value}-${row.id}`;
+      button.setAttribute('aria-pressed', 'false');
+      button.onclick = () => {
+        const reviewer = $('reviewer').value;
+        $('review-error').textContent = '';
+        $('proof').hidden = true;
+        if (reviewer === row.user) {
+          signed.textContent = `${reviewer} cannot certify their own access. Switch reviewer.`;
+          signed.className = 'error';
+          return;
+        }
+        decisions[row.id] = { reviewer, decision: value, note: note.value };
+        [...buttons.children].forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        signed.textContent = `by ${reviewer}`;
+        signed.className = 'why';
+        progress();
+      };
+      buttons.append(button);
+    }
+    const tr = el('tr');
+    tr.append(who, flags, cell(note), cell(buttons, signed));
+    $('review-rows').append(tr);
+  }
+  progress();
+}
+$('evidence').onclick = async () => {
+  $('review-error').textContent = '';
+  $('proof').hidden = true;
+  try {
+    const out = await api('/api/review/evidence', { decisions });
+    $('proof').hidden = false;
+    $('proof-title').textContent = `Evidence for all ${out.rows} rows`;
+    $('proof-revoke').replaceChildren(el('p', `Population fingerprint (SHA-256): ${out.population_sha256.slice(0, 16)}...`),
+      el('strong', `${out.revocations.length} removal(s) to carry out`), ...out.revocations.map((r) => el('div', r)));
+    $('download').href = URL.createObjectURL(new Blob([out.csv], { type: 'text/csv' }));
+    $('proof-csv').textContent = out.csv;
+  } catch (err) {
+    $('review-error').textContent = err.message;
+  }
+};
+
+loadDrift();
+loadEvents();
+loadReview();
+</script>
+</body>
+</html>

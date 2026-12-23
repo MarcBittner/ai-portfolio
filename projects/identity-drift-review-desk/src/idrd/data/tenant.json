@@ -1,0 +1,49 @@
+{
+  "live": {
+    "members": {"aws-admins": ["lena.hruska", "minh.tran", "raj.patel"]},
+    "app_groups": {
+      "GitHub": ["engineering", "bioinformatics"],
+      "Atlassian": ["engineering", "it"],
+      "Tableau": ["bioinformatics", "contractors"],
+      "Slack": ["engineering", "it", "contractors"],
+      "Google Workspace": ["engineering", "bioinformatics", "it"],
+      "AWS": ["aws-admins"]
+    },
+    "factor_mode": {"github-signon": "1FA", "aws-signon": "2FA"},
+    "opal": {
+      "prod-genomic-data-read": {"max_duration_minutes": 0, "reviewer_group": "data-owners"},
+      "prod-pipeline-deploy": {"max_duration_minutes": 240, "reviewer_group": "platform-leads"}
+    }
+  },
+  "audit_log": {
+    "member:aws-admins:raj.patel": "Added in the Okta admin console, Tuesday 16:12, by a super admin. No access request.",
+    "app_group:Tableau:contractors": "Assigned in the console for a one-week data review. The review ended in October.",
+    "factor:github-signon": "Changed to password only while debugging a sign-in ticket. Never changed back.",
+    "opal:prod-genomic-data-read": "Time limit removed in the Opal console. Access now never expires.",
+    "missing:Slack:bioinformatics": "Merged in pull request #212, but the apply job failed on a rate limit."
+  },
+  "apps": {
+    "Google Workspace": {"provisioning": "SCIM"},
+    "Slack": {"provisioning": "SCIM"},
+    "GitHub": {"provisioning": "SCIM"},
+    "Atlassian": {"provisioning": "SCIM"},
+    "Tableau": {"provisioning": "manual"},
+    "AWS": {"provisioning": "SAML group"}
+  },
+  "events": [
+    {"id": "joiner", "type": "joiner", "user": "thao.nguyen", "title": "Bioinformatics scientist starts Monday", "to": {"department": "Bioinformatics", "userType": "Employee"}, "laptop": "Ship and enrol a MacBook in Jamf; record it in Snipe-IT"},
+    {"id": "mover", "type": "mover", "user": "petr.novak", "title": "Moves from Engineering to IT", "from": {"department": "Engineering", "userType": "Employee"}, "to": {"department": "IT", "userType": "Employee"}},
+    {"id": "leaver", "type": "leaver", "user": "dana.cole", "title": "Bioinformatics analyst leaves today", "from": {"department": "Bioinformatics", "userType": "Employee"}, "laptop": "Lock the laptop in Jamf; book it back in Snipe-IT"}
+  ],
+  "review": [
+    {"id": "r1", "user": "lena.hruska", "app": "AWS", "role": "admin", "manager": "sofia.marek", "last_used_days": 1, "granted_by": "Terraform", "status": "active"},
+    {"id": "r2", "user": "minh.tran", "app": "AWS", "role": "admin", "manager": "sofia.marek", "last_used_days": 3, "granted_by": "Terraform", "status": "active"},
+    {"id": "r3", "user": "raj.patel", "app": "AWS", "role": "admin", "manager": "sofia.marek", "last_used_days": 140, "granted_by": "console", "status": "active"},
+    {"id": "r4", "user": "sofia.marek", "app": "GitHub", "role": "org owner", "manager": "omar.haddad", "last_used_days": 2, "granted_by": "request OPL-1041", "status": "active"},
+    {"id": "r5", "user": "dana.cole", "app": "GitHub", "role": "member", "manager": "omar.haddad", "last_used_days": 6, "granted_by": "group rule", "status": "leaving today"},
+    {"id": "r6", "user": "kim.le", "app": "Tableau", "role": "creator", "manager": "omar.haddad", "last_used_days": 118, "granted_by": "console", "status": "contract ended"},
+    {"id": "r7", "user": "petr.novak", "app": "GitHub", "role": "maintainer", "manager": "sofia.marek", "last_used_days": 12, "granted_by": "request OPL-0877", "status": "active"},
+    {"id": "r8", "user": "omar.haddad", "app": "Atlassian", "role": "site admin", "manager": "sofia.marek", "last_used_days": 4, "granted_by": "request OPL-0902", "status": "active"}
+  ],
+  "reviewers": ["sofia.marek", "omar.haddad"]
+}
