@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closeout readiness desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#17324d;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;color:#c4d3e3}
+main{padding:16px 20px;max-width:1280px;margin:0 auto}
+button,.btn{font:inherit;border:1px solid #b6c0cc;background:#fff;color:#17324d;border-radius:6px;padding:5px 11px;cursor:pointer;text-decoration:none}
+button.go{background:#1d6f42;border-color:#1d6f42;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tile{background:#fff;border:1px solid #dde2e9;border-radius:8px;padding:10px 16px;flex:1 1 190px}
+.tile b{display:block;font-size:23px}
+.held{margin:12px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.held button.on{background:#17324d;color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #dde2e9;border-radius:8px;padding:12px 14px;margin-bottom:12px;min-width:0}
+h2{font-size:16px;margin:0 0 6px}h3{font-size:13px;margin:14px 0 6px;text-transform:uppercase;color:#5b6777}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eceff3;vertical-align:top}
+th{font-size:12px;color:#5b6777}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.pick{cursor:pointer}tr.sel{background:#e8f0f9}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;white-space:nowrap;background:#e7eaee}
+.Blocked{background:#fbe3dd;color:#96290f}.Ready{background:#dcf1e3;color:#14592f}.Invoiced{background:#e2ebfb;color:#1c448e}
+.block{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;border-left:3px solid #c2410c;padding:6px 10px;margin-bottom:6px;background:#fdf6f3}
+.block div{flex:1 1 220px}.muted{color:#6b7686;font-size:12px}
+.docs{columns:2 180px;margin:0;padding:0;list-style:none}
+textarea{width:100%;max-width:100%;font:inherit;padding:8px;border:1px solid #b6c0cc;border-radius:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f7;padding:10px;border-radius:6px}
+#msg{min-height:20px;color:#96290f}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Closeout readiness desk</h1><p>Field service projects from manufacturing complete to invoice and financial close. Sample data is invented.</p></div>
+  <div><a class="btn" href="/api/report.csv">Download status report</a> <button id="reset">Reset sample data</button></div>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="held" id="held"></div>
+  <div id="msg" role="status"></div>
+  <div class="cols">
+    <section class="card"><h2>My project portfolio</h2><div class="scroll"><table>
+      <thead><tr><th>Project</th><th>Status</th><th class="n">Order total</th><th class="n">Days since built</th><th class="n">Open</th></tr></thead>
+      <tbody id="rows"></tbody></table></div></section>
+    <section class="card" id="detail"></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = n => "$" + n.toLocaleString("en-US");
+const SAMPLE = "Load-bank test moved to Friday. M. Haddad will retorque the B-phase lugs before the test. Customer asked us to send the as-built drawings. Weather was fine.";
+let state = null, sel = null, filter = null, note = "", extra = "";
+
+async function call(url, body) {
+  $("msg").textContent = "";
+  const r = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $("msg").textContent = typeof d.detail === "string" ? d.detail : "That did not work. Please try again."; throw new Error(r.status); }
+  return d;
+}
+async function load() {
+  state = await call("/api/portfolio");
+  if (!state.projects.some(p => p.id === sel)) sel = "P-24107";
+  render();
+}
+const pill = s => `<span class="pill ${esc(s.split(" ")[0])}">${esc(s)}</span>`;
+
+function render() {
+  $("tiles").innerHTML = Object.entries(state.totals).map(([k, v]) =>
+    `<div class="tile">${esc(k)}<b>${usd(v.value)}</b><span class="muted">${v.count} project(s)</span></div>`).join("");
+  $("held").innerHTML = "<span>What is holding invoices:</span>" + state.held_by.map(([k, v]) =>
+    `<button data-kind="${esc(k)}" class="${filter === k ? "on" : ""}">${esc(k)} ${usd(v)}</button>`).join("") +
+    (filter ? '<button data-kind="">Show all</button>' : "");
+  const order = {"Blocked": 0, "Ready to invoice": 1, "Invoiced": 2, "Closed": 3};
+  $("rows").innerHTML = state.projects
+    .filter(p => !filter || p.blockers.some(b => b.kind === filter))
+    .sort((a, b) => order[a.status] - order[b.status] || b.age_days - a.age_days)
+    .map(p => `<tr class="pick ${p.id === sel ? "sel" : ""}" data-id="${p.id}"><td><b>${p.id}</b> ${esc(p.customer)}<div class="muted">${esc(p.equipment)}</div></td><td>${pill(p.status)}</td><td class="n">${usd(p.order_amount)}</td><td class="n">${p.age_days}</td><td class="n">${p.blockers.length}</td></tr>`).join("");
+  detail();
+}
+
+function detail() {
+  const p = state.projects.find(x => x.id === sel);
+  const open = p.stage === "open";
+  $("detail").innerHTML = `<h2>${p.id} ${esc(p.customer)} ${pill(p.status)}</h2>
+  <div class="muted">${esc(p.equipment)}, serial ${esc(p.serial)}, ${esc(p.site)}. Platform manager ${esc(p.manager)}, field rep ${esc(p.rep)}.</div>
+  <h3>Invoice readiness</h3>
+  ${p.blockers.map(b => `<div class="block"><div>${esc(b.text)}<div class="muted">${esc(b.kind)}, waiting on ${esc(b.who)}</div></div><button data-code="${esc(b.code)}">${esc(b.action)}</button></div>`).join("")}
+  ${open && !p.blockers.length ? "<p>Every required record is on file and the numbers agree.</p>" : ""}
+  ${p.stage === "invoiced" ? "<p>Released to invoicing. Close it when payment arrives.</p>" : ""}
+  ${p.stage === "closed" ? "<p>Financially closed.</p>" : ""}
+  <p>${open ? `<button class="go" id="release" ${p.blockers.length ? "disabled" : ""}>Release to invoicing</button> <button id="chase">Draft chase note</button>` : ""}
+  ${p.stage === "invoiced" ? '<button class="go" id="close">Record payment and close</button>' : ""}</p>
+  ${extra}
+  <h3>Project documents</h3>
+  <ul class="docs">${p.documents.map(d => `<li>${d.received ? "✅" : "❌"} ${esc(d.name)}</li>`).join("")}</ul>
+  <h3>Order record</h3>
+  <div>Purchase order ${usd(p.po_amount)}, order total ${usd(p.order_amount)}</div>
+  ${p.change_orders.map(c => `<div class="muted">${esc(c.number)} ${esc(c.title)}: ${usd(c.amount)}, ${esc(c.status)}</div>`).join("")}
+  <h3>Commissioning</h3>
+  ${p.actions.length ? `<div class="scroll"><table><thead><tr><th>Action</th><th>Owner</th><th>Holds invoice</th><th>Done</th></tr></thead><tbody>${p.actions.map(a => `<tr><td>${esc(a.text)}</td><td>${esc(a.owner)}</td><td>${a.blocks_billing ? "Yes" : "No"}</td><td>${a.done ? "Yes" : "No"}</td></tr>`).join("")}</tbody></table></div>` : '<div class="muted">No commissioning actions recorded.</div>'}
+  ${open ? `<p><label for="note">Commissioning call notes</label><textarea id="note" rows="4" maxlength="1500">${esc(note)}</textarea></p>
+  <p><button id="sample">Use sample notes</button> <button id="log">Log call and pull actions</button></p>` : ""}
+  ${p.log.length ? `<h3>Record of changes</h3>${p.log.map(l => `<div class="muted">${esc(l.at.slice(11, 19))} UTC ${esc(l.text)}</div>`).join("")}` : ""}`;
+}
+
+document.addEventListener("input", e => { if (e.target.id === "note") note = e.target.value; });
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button, tr.pick");
+  if (!t) return;
+  const base = `/api/projects/${sel}`;
+  if (t.matches("tr.pick")) { sel = t.dataset.id; note = extra = ""; $("msg").textContent = ""; render();
+    if (matchMedia("(max-width:900px)").matches) $("detail").scrollIntoView(); return; }
+  if (t.dataset.kind !== undefined) { filter = t.dataset.kind || null; render(); return; }
+  if (t.id === "sample") { note = SAMPLE; detail(); return; }
+  t.disabled = true;
+  try {
+    if (t.id === "reset") { await call("/api/reset", {}); note = extra = ""; filter = null; sel = null; }
+    else if (t.dataset.code) { extra = ""; await call(base + "/resolve", {code: t.dataset.code}); }
+    else if (t.id === "release") { extra = ""; await call(base + "/release", {}); }
+    else if (t.id === "close") { await call(base + "/close", {}); }
+    else if (t.id === "chase") { const d = await call(base + "/chase-note"); extra = `<pre>${esc(d.text)}</pre><div class="muted">Draft only. Nothing is sent.</div>`; }
+    else if (t.id === "log") {
+      if (note.trim().length < 10) { $("msg").textContent = "Write a few words of notes first."; t.disabled = false; return; }
+      const d = await call(base + "/call-notes", {note}); note = "";
+      extra = `<p><b>${d.added} action(s) added.</b> <span class="muted">${esc(d.source)}.</span></p>`;
+    }
+    await load();
+  } catch (err) {}
+  t.disabled = false;
+});
+load();
+</script>
+</body>
+</html>
