@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agreement renewal desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+header{background:#10263f;color:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:20px;margin:0}header p{margin:2px 0 0;color:#c4d2e2}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tile,.card{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px}
+.tile{flex:1 1 180px}.tile b{display:block;font-size:24px}
+.card{margin-top:14px;min-width:0}
+h2{font-size:17px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #edf0f4}
+tbody tr.pick{background:#e8f1fd}
+button,select,input{font:inherit;padding:6px 10px;border-radius:6px;border:1px solid #aebccb;background:#fff;max-width:100%}
+button{cursor:pointer}button.primary{background:#1459b8;color:#fff;border-color:#1459b8}
+button.link{border:0;background:none;color:#1459b8;padding:0;text-decoration:underline}
+.tag{padding:2px 8px;border-radius:10px;font-size:13px;background:#e7ebf0}
+.r0{background:#fde2e1;color:#8c1d18}.r1{background:#fdefd3;color:#7a4b00}.r3{background:#dcf3e3;color:#175c33}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+pre{white-space:pre-wrap;background:#f7f9fb;border:1px solid #e3e8ee;border-radius:6px;padding:10px;font:14px/1.5 ui-monospace,monospace}
+</style>
+</head>
+<body>
+<header>
+<div><h1>Which renewals are at risk, and what closes the quarter?</h1>
+<p>Enterprise Agreement and software renewal territory. Invented data, as of <span id="asof"></span>.</p></div>
+<button id="reset">Reset sample data</button>
+</header>
+<main>
+<div class="tiles">
+<div class="tile">Renewing within 180 days<b id="due"></b></div>
+<div class="tile">At risk from low adoption<b id="risk"></b></div>
+<div class="tile">Weighted forecast<b id="weighted"></b><span id="committed"></span></div>
+<div class="tile">Gap to quarter target<b id="gap"></b><span id="target"></span></div>
+</div>
+<section class="card"><h2>Accounts, most urgent first</h2><div class="scroll"><table>
+<thead><tr><th>Account</th><th>Next play</th><th>Annual value</th><th>In use</th><th>Renews in</th><th>Pipeline stage</th></tr></thead>
+<tbody id="accounts"></tbody></table></div></section>
+<section class="card" id="detail" hidden>
+<h2 id="name"></h2>
+<p id="why"></p>
+<div class="scroll"><table><thead><tr><th>Suite</th><th>Licences bought</th><th>In use</th><th>Annual value</th><th>Ends</th></tr></thead><tbody id="suites"></tbody></table></div>
+<div class="row"><button id="rollout">Record a rollout wave</button><label>Pipeline stage <select id="stage"></select></label></div>
+<h2>Enterprise Agreement option</h2>
+<div class="row"><label>Term <select id="term"><option value="3">3 years</option><option value="5">5 years</option></select></label>
+<label>Expected licence growth % <input id="growth" type="number" min="0" max="50" value="10" style="width:90px"></label></div>
+<p id="ea"></p>
+<h2>Executive meeting brief</h2>
+<pre id="brief"></pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toLocaleString("en-US");
+const pct = n => Math.round(n * 100) + "%";
+let current = null;
+
+async function call(path, method = "GET", body) {
+  const res = await fetch(path, {method, headers: {"content-type": "application/json"}, body: body && JSON.stringify(body)});
+  if (!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+function cells(tr, values) {
+  for (const v of values) {
+    const td = tr.insertCell();
+    if (v instanceof Node) td.append(v); else td.textContent = v;
+  }
+}
+
+async function load() {
+  const t = await call("/api/territory");
+  $("asof").textContent = t.as_of;
+  $("due").textContent = money(t.due);
+  $("risk").textContent = money(t.at_risk);
+  $("weighted").textContent = money(t.forecast.weighted);
+  $("committed").textContent = money(t.forecast.committed) + " committed";
+  $("gap").textContent = money(t.forecast.gap);
+  $("target").textContent = "target " + money(t.forecast.target);
+  $("accounts").replaceChildren();
+  for (const a of t.accounts) {
+    const tr = $("accounts").insertRow();
+    tr.className = a.id === current ? "pick" : "";
+    const open = document.createElement("button");
+    open.className = "link"; open.textContent = a.name;
+    open.onclick = () => { current = a.id; load(); };
+    const tag = document.createElement("span");
+    tag.className = "tag r" + a.play.rank; tag.textContent = a.play.name;
+    cells(tr, [open, tag, money(a.annual), pct(a.adoption), a.days + " days", a.stage || "Not in pipeline"]);
+  }
+  $("stage").replaceChildren(new Option("Not in pipeline", "Remove"), ...t.stages.map(s => new Option(s)));
+  if (current) await show(); else $("detail").hidden = true;
+}
+
+async function show() {
+  const growth = Math.min(50, Math.max(0, parseInt($("growth").value, 10) || 0));
+  const a = await call(`/api/accounts/${current}?term=${$("term").value}&growth=${growth}`);
+  $("detail").hidden = false;
+  $("name").textContent = `${a.name} (${a.industry})`;
+  $("why").textContent = `${a.play.name}: ${a.play.why} ${a.play.next}`;
+  $("stage").value = a.stage || "Remove";
+  $("suites").replaceChildren();
+  for (const s of a.suites)
+    cells($("suites").insertRow(), [s.name, s.bought.toLocaleString("en-US"),
+      `${s.used.toLocaleString("en-US")} (${pct(s.used / s.bought)})`, money(s.value), s.ends]);
+  const e = a.agreement;
+  $("ea").textContent = `${money(e.annual)} a year, ${money(e.total)} over ${e.term} years, one end date instead of ` +
+    `${e.end_dates_today}. Today's contracts total ${money(e.annual_today)} a year. Assumed term discount and growth, not a quote.`;
+  $("brief").textContent = a.brief;
+}
+
+$("reset").onclick = async () => { await call("/api/reset", "POST"); current = null; $("term").value = "3"; $("growth").value = 10; await load(); };
+$("rollout").onclick = async () => { await call(`/api/accounts/${current}/rollout`, "POST"); await load(); };
+$("stage").onchange = async () => { await call(`/api/pipeline/${current}`, "PUT", {stage: $("stage").value}); await load(); };
+$("term").onchange = show;
+$("growth").onchange = show;
+load();
+</script>
+</body>
+</html>
