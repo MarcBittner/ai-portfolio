@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last night's school data load</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f5f6f8;color:#1b2430}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,button{font:inherit;padding:8px 10px;border-radius:6px;border:1px solid #aab2bf;background:#fff;max-width:100%}
+button.primary{background:#14532d;border-color:#14532d;color:#fff}
+button:disabled{opacity:.45}
+.banner{padding:10px 14px;border-radius:8px;font-weight:600}
+.bad{background:#fde8e8;color:#8a1c1c}.good{background:#e3f4e8;color:#14532d}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:12px 0}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px}
+.card b{display:block;font-size:28px}
+.tag{font-size:12px;border-radius:4px;padding:1px 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e8ebef;vertical-align:top}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f4f6;padding:10px;border-radius:6px;font-size:13px;margin:6px 0}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Can we trust this morning's attendance numbers?</h1>
+<p>12 schools in 4 regions send attendance every night. This checks the load before dashboards see it, finds where it broke, and sizes who is affected. All data is invented.</p>
+<div class="row">
+  <label for="incident">Last night's problem</label>
+  <select id="incident"></select>
+  <button id="fix" class="primary">Apply fix and re-run</button>
+  <button id="undo">Show the broken load again</button>
+</div>
+<p id="banner" class="banner" role="status">Running the load…</p>
+<div id="cards" class="cards"></div>
+<section id="alert" hidden></section>
+<section><h2>Load checks</h2><div id="checks"></div></section>
+<section><h2>Semantic layer: one definition per number</h2><div class="scroll"><table id="semantic"></table></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = (v, m) => m.unit === "%" ? v.toFixed(2) + "%" : v.toLocaleString("en-US");
+const table = (head, body) => `<div class="scroll"><table><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>` +
+  body.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("") + "</table></div>";
+let fixed = false, seq = 0;
+
+async function load() {
+  const mine = ++seq, incident = $("incident").value;
+  $("fix").disabled = $("undo").disabled = true;
+  $("banner").className = "banner"; $("banner").textContent = "Running the load…";
+  let data;
+  try {
+    const res = await fetch(`/api/load?incident=${incident}&fixed=${fixed}`);
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch (e) {
+    if (mine === seq) { $("banner").className = "banner bad"; $("banner").textContent = "The load did not run. Reload the page."; }
+    return;
+  }
+  if (mine !== seq) return;
+  const a = data.alert;
+  $("fix").disabled = !a || a.resolved; $("undo").disabled = !a || !a.resolved;
+  $("banner").className = "banner " + (data.published_ok ? "good" : "bad");
+  $("banner").textContent = data.published_ok
+    ? "All checks passed. Today's numbers are published."
+    : "Publish stopped. Dashboards keep yesterday's numbers until the load is fixed.";
+  $("cards").innerHTML = data.metrics.map(m => `<div class="card">${esc(m.label)}<b>${num(m.published, m)}</b>` +
+    `<span class="tag ${m.held ? "bad" : "good"}">${m.held ? "held from yesterday" : "published today"}</span>` +
+    (a && m.unchecked !== m.corrected ? `<div>Without the check: <s>${num(m.unchecked, m)}</s><br>Correct for today: ${num(m.corrected, m)}</div>` : "") +
+    "</div>").join("");
+  $("alert").hidden = !a;
+  if (a) {
+    const sample = a.sample.length ? Object.keys(a.sample[0]) : [];
+    $("alert").innerHTML = `<h2>${a.resolved ? "Resolved" : "Alert"} ${esc(a.severity)}: ${esc(a.label)}</h2>
+      <p><strong>Broke at:</strong> ${esc(a.layer)}<br><strong>Root cause:</strong> ${esc(a.cause)}<br><strong>Fix:</strong> ${esc(a.fix)}</p>
+      <h2>Size of the damage</h2>` +
+      table(["Bad or missing rows", "Students", "Schools", "School days"], [[a.rows, a.students, a.school_count, a.days]]) +
+      `<p><strong>${a.wrongly_on_call_list}</strong> families would have been called about absences that did not happen.
+       <strong>${a.missed_from_call_list}</strong> students who need a call would have been missed.<br>
+       <strong>Reports held:</strong> ${esc(a.reports.join(", "))}</p>` +
+      table(["School", "Region", "Rows"], a.schools.map(s => [s.name, s.region, s.bad_rows])) +
+      `<p>First failing rows</p>` + table(sample, a.sample.map(r => sample.map(k => r[k]))) +
+      `<h2>Ticket for the sprint board</h2><pre id="ticket">${esc(a.ticket)}</pre><button id="copy">Copy ticket</button>`;
+    $("copy").onclick = () => navigator.clipboard.writeText(a.ticket).then(() => $("copy").textContent = "Copied");
+  }
+  $("checks").innerHTML = data.checks.map(c => `<details><summary><span class="tag ${c.passed ? "good" : "bad"}">` +
+    `${c.passed ? "PASS" : "FAIL"}</span> ${esc(c.label)}${c.passed ? "" : `: ${c.failing_rows} rows`}</summary><pre>${esc(c.sql)}</pre></details>`).join("");
+  $("semantic").innerHTML = "<tr><th>Number</th><th>Definition</th><th>Read by</th></tr>" + data.metrics.map(m =>
+    `<tr><td>${esc(m.label)}</td><td>${esc(m.definition)}</td><td>${esc(m.reports.join(", "))}</td></tr>`).join("");
+}
+
+fetch("/api/incidents").then(r => r.json()).then(list => {
+  $("incident").innerHTML = list.map(i => `<option value="${i.key}">${esc(i.label)}</option>`).join("");
+  $("incident").onchange = () => { fixed = false; load(); };
+  $("fix").onclick = () => { fixed = true; load(); };
+  $("undo").onclick = () => { fixed = false; load(); };
+  load();
+});
+</script>
+</body>
+</html>
