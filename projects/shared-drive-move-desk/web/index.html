@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharePoint to Shared Drive move desk</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>SharePoint to Shared Drive move desk</h1>
+  <p>Move the <b id="site"></b> site into Google Shared Drives without widening anyone's access, and rebuild its Power Apps form in Apps Script. All names and data are invented.</p>
+  <div class="bar">
+    <nav>
+      <button data-tab="plan" class="on">1. Permissions plan</button>
+      <button data-tab="move">2. Move and verify</button>
+      <button data-tab="form">3. Power Apps to Apps Script</button>
+    </nav>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <p id="msg" role="alert" hidden></p>
+</header>
+<main>
+  <section id="plan">
+    <p id="planSummary" class="summary"></p>
+    <div id="planRows"></div>
+  </section>
+
+  <section id="move" hidden>
+    <div class="bar">
+      <button id="run" class="primary">Run next batch</button>
+      <span id="progress"></span>
+    </div>
+    <p class="hint">Apps Script stops a run after 6 minutes, so each batch saves a checkpoint and the next one picks up from it. Time is simulated here.</p>
+    <h2>Cleanup list</h2>
+    <p id="verifySummary" class="summary"></p>
+    <div class="scroll"><table><thead><tr><th>Item</th><th>What is wrong</th><th>Action</th></tr></thead><tbody id="findings"></tbody></table></div>
+    <h2>Run log</h2>
+    <pre id="log"></pre>
+  </section>
+
+  <section id="form" hidden>
+    <h2>Purchase request</h2>
+    <form id="request">
+      <label>Vendor<input name="vendor" value="Field Fleet Co" maxlength="120"></label>
+      <label>Amount in USD<input name="amount" type="number" step="0.01" value="7200"></label>
+      <label>Business reason<input name="reason" maxlength="120" placeholder="Required above $2,000"></label>
+      <label>Needed by<input name="neededBy" type="date" value="2027-01-20"></label>
+      <label>I am the<select name="requesterRole"><option value="">staff member</option><option value="team-lead">team lead</option><option value="department-head">department head</option><option value="finance-director">finance director</option></select></label>
+      <button class="primary">Submit request</button>
+    </form>
+    <p class="hint">Today is 2027-01-05 in this sample.</p>
+    <div id="result"></div>
+    <h2>Same answers as the old app</h2>
+    <p id="paritySummary" class="summary"></p>
+    <div class="scroll"><table><thead><tr><th>Case</th><th>Power Apps answered</th><th>Apps Script answers</th><th>Match</th></tr></thead><tbody id="parity"></tbody></table></div>
+    <h2>Each formula and the function that replaced it</h2>
+    <div id="formulas"></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

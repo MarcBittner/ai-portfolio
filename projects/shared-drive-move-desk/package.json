@@ -1,0 +1,11 @@
+{
+  "name": "shared-drive-move-desk",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/index.js",
+    "typecheck": "node --check server/index.js && node --check server/desk.js && node --check server/google.js && node --check web/app.js",
+    "test": "node --test test/desk.test.js"
+  }
+}

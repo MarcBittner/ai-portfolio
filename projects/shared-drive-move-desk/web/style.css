@@ -1,0 +1,28 @@
+:root { --ink: #18212b; --mute: #5b6775; --line: #d8dee6; --accent: #1455a8; --warn: #8a4b00; --warnbg: #fff4e0; --ok: #176c3a; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: #f6f8fa; }
+header, main { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+h1 { font-size: 22px; margin: 16px 0 4px; }
+h2 { font-size: 17px; margin: 22px 0 8px; }
+.bar, nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar { justify-content: space-between; margin: 10px 0; }
+button, input, select { font: inherit; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 7px 11px; background: #fff; color: var(--ink); }
+button { cursor: pointer; }
+button.on, button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+#msg { background: var(--warnbg); color: var(--warn); padding: 8px 12px; border-radius: 6px; }
+.summary { font-weight: 600; }
+.hint, .mute { color: var(--mute); font-size: 13px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0; min-width: 0; }
+.card.open { border-color: #d98a00; }
+.card h3 { margin: 0 0 6px; font-size: 15px; overflow-wrap: anywhere; }
+.issue { color: var(--warn); margin: 8px 0; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { text-align: left; border: 1px solid var(--line); padding: 6px 9px; vertical-align: top; }
+pre { background: #101923; color: #dbe7f3; padding: 10px; border-radius: 8px; overflow-x: auto; max-height: 320px; font-size: 12px; }
+form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; max-width: 100%; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.pair pre { margin: 0; }
+.good { color: var(--ok); font-weight: 600; }
+@media (max-width: 700px) { .pair { grid-template-columns: minmax(0, 1fr); } }
