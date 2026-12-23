@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://conditional-access-change-gate-demo.tanglement.dev
-
 ![policy change screen](docs/screenshot.png)
 
 A clinic network wants stricter sign-in rules. One wrong rule can stop nurses at a shared workstation, cut off a lab results job overnight, or lock the administrators out too. This tool shows who would be refused before the rule is switched on, and refuses to switch it on while that list is dangerous. The clinic network and every account are invented.
