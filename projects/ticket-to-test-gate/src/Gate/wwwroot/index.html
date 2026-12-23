@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket to merged test</title>
+<style>
+:root{--ink:#17212b;--muted:#5b6775;--line:#d8dee6;--bg:#f4f6f8;--good:#176b3a;--bad:#a3261b;--warn:#8a5a00;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1180px;margin:0 auto;padding:14px 16px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 4px}
+p{margin:4px 0}.muted{color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.bar label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%;min-width:0}
+select{min-width:0;width:auto}
+@media(max-width:500px){.bar label,.bar select{width:100%}}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;max-width:100%;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:14px;min-width:0}
+.ticket{display:block;width:100%;text-align:left;margin-bottom:6px}
+.ticket.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;background:#eef1f5;margin-right:4px}
+.good{background:#e2f3e8;color:var(--good)}.bad{background:#fbe5e3;color:var(--bad)}.warn{background:#fdf0d5;color:var(--warn)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre{background:#101820;color:#e7edf3;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+ol{padding-left:20px;margin:4px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>
+  <h1>Ticket to merged test: agents for a Windows scan SDK</h1>
+  <p class="muted">Each ticket carries a manual regression case. The pipeline turns it into a C# xUnit test, proves the test against three builds, and decides whether it may merge or a person must sign. All data is invented; the SDK is simulated.</p>
+  <div class="bar">
+    <label>Agent skill
+      <select id="skill"><option value="v2">v2: waits for state, keeps every check</option><option value="v1">v1: fixed delays, admin session, loose checks</option></select>
+    </label>
+    <button id="run" class="primary">Run agents</button>
+    <button id="measure">Measure agents</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <section id="eval" hidden></section>
+  <div class="grid">
+    <div>
+      <section><h2>Jira-style tickets</h2><div id="tickets"></div></section>
+      <section><h2>Earned trust by area</h2><div class="scroll" id="trust"></div></section>
+      <section><h2>Activity</h2><div class="scroll" id="log"></div></section>
+    </div>
+    <div id="detail"></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let board, selected = 'SDK-412', last = null;
+
+async function api(path, method = 'GET') {
+  const r = await fetch(path, { method });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Request failed: ' + r.status);
+  return r.status === 204 ? null : r.json();
+}
+const tone = s => /^(Merged|Ready)/.test(s) ? 'good' : /(Sent|Rejected|Flaky|False|Cannot|defect)/i.test(s) ? 'bad' : /(Needs|Manual)/i.test(s) ? 'warn' : '';
+const tag = s => `<span class="tag ${tone(s)}">${esc(s)}</span>`;
+const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+
+function render() {
+  $('tickets').innerHTML = board.tickets.map(t => `<button class="ticket ${t.key === selected ? 'on' : ''}" data-key="${t.key}">
+    <strong>${t.key}</strong> ${esc(t.title)}<br><span class="tag">${t.area}</span><span class="tag">${t.risk} risk</span>${tag(t.status)}</button>`).join('');
+  $('trust').innerHTML = table(['Area', 'Accepted unchanged', 'Share'], board.trust.map(t => [t.area, `${t.accepted} of ${t.reviewed}`, t.percent + '%']));
+  $('log').innerHTML = board.log.length ? table(['Time', 'Ticket', 'What happened'], board.log.map(e => [e.at, e.key, esc(e.event)])) : '<p class="muted">Nothing yet.</p>';
+  const t = board.tickets.find(t => t.key === selected);
+  let html = `<section><h2>${t.key}: ${esc(t.title)}</h2><h3>Manual regression case (${t.manualMinutes} min by hand)</h3><ol>${t.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
+  if (!last) {
+    $('detail').innerHTML = html + `<h3>Ticket text</h3><p>${esc(t.description)}</p><p class="muted">Press Run agents.</p></section>`;
+    return;
+  }
+  const r = last.result;
+  html += `<h3>1. What the agent was allowed to read</h3><p>${esc(r.agentInput)}</p>${r.securityFlags.map(f => `<p><span class="tag warn">${esc(f)}</span></p>`).join('')}</section>`;
+  if (r.code) {
+    html += `<section><h2>2. Generated test (skill ${r.skill.toLowerCase()})</h2><pre>${esc(r.code)}</pre></section>
+    <section><h2>3. Proof runs and triage</h2><div class="scroll">${table(['Build', 'Passed', 'First failure'], r.runs.map(x => [x.build, `${x.passed}/${x.runs}`, esc(x.firstFailure || 'none')]))}</div>
+    <p>${tag(r.verdict)} ${esc(r.reason)}</p></section>`;
+  } else {
+    html += `<section><h2>2. No test generated</h2><p>${tag(r.verdict)} ${esc(r.reason)}</p><ol>${r.manualSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>`;
+  }
+  html += `<section><h2>Review gate</h2><p>${tag(last.status)}</p><ol>${r.gateReasons.map(g => `<li>${esc(g)}</li>`).join('')}</ol>`;
+  if (last.status === 'Needs human sign-off')
+    html += `<div class="bar"><button class="primary" data-approve="true">Approve and merge</button><button data-approve="false">Reject</button></div>`;
+  $('detail').innerHTML = html + '</section>';
+}
+
+async function refresh() {
+  board = await api('/api/board');
+  last = await fetch(`/api/tickets/${selected}`).then(r => r.ok ? r.json() : null);
+  render();
+}
+async function guard(work) { try { await work(); } catch (e) { alert(e.message); } await refresh(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.key) { selected = b.dataset.key; guard(async () => {}); }
+  else if (b.dataset.approve) guard(() => api(`/api/tickets/${selected}/review?approve=${b.dataset.approve}`, 'POST'));
+  else if (b.id === 'run') guard(() => api(`/api/tickets/${selected}/run?skill=${$('skill').value}`, 'POST'));
+  else if (b.id === 'reset') guard(async () => { await api('/api/reset', 'POST'); $('eval').hidden = true; });
+  else if (b.id === 'measure') guard(async () => {
+    const [a, c] = await api('/api/evaluation');
+    const row = (label, f) => [label, f(a), f(c)];
+    $('eval').hidden = false;
+    $('eval').innerHTML = `<h2>Evaluation set: ${a.cases} tickets with a reviewer's expected verdict</h2><div class="scroll">${table(['Measure', 'Skill v1', 'Skill v2'], [
+      row('Verdict matches the reviewer', x => `${x.matched} of ${x.cases}`),
+      row('Cases turned into tests', x => `${x.automated} of ${x.cases}`),
+      row('False positives', x => x.falsePositives),
+      row('Flaky tests', x => x.flaky),
+      row('Tests that cannot fail', x => x.cannotFail),
+      row('Manual minutes now covered', x => `${x.manualMinutesCovered} of ${x.manualMinutesTotal}`),
+    ])}</div>`;
+  });
+});
+refresh();
+</script>
+</body>
+</html>
