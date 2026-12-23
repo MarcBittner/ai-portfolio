@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flow support desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f8;color:#1d2330}
+header{background:#1f2a5c;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:21px}
+header p{margin:4px 0 0;color:#cfd6f5}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde0ea;border-radius:8px;padding:14px 16px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:14px;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #eceef4;vertical-align:top}
+th{font-size:12px;color:#5b6275;font-weight:600}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid #2f46b5;background:#2f46b5;color:#fff;cursor:pointer;max-width:100%}
+button.plain{background:#fff;color:#2f46b5}
+button.link{background:none;border:0;color:#2f46b5;padding:0;text-decoration:underline;text-align:left}
+tr.on{background:#eef1ff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+pre{margin:0;background:#161b2e;color:#d9def0;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+.add{color:#8be28b}.del{color:#ff9b9b}
+.bad{color:#b3261e;font-weight:600}.good{color:#1a6b35;font-weight:600}
+.warn{color:#8a5a00;font-weight:600}
+.box{border-left:4px solid #2f46b5;background:#f4f6ff;padding:8px 12px;margin:8px 0}
+.box.stop{border-color:#b3261e;background:#fdf1f0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Flow support desk: failed Power Automate runs across your customers</h1>
+  <p>Find why a flow or Copilot agent action failed, prove the fix in Test, then promote it.</p>
+</header>
+<main>
+  <section>
+    <h2>Open support cases</h2>
+    <div class="scroll"><table><thead><tr><th>Customer and problem</th><th>Area</th><th>Failed runs</th><th>Open</th></tr></thead><tbody id="queue"></tbody></table></div>
+  </section>
+  <div id="case"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api = async (url, method) => (await fetch(url, {method})).json();
+let current, fixed;
+
+async function loadQueue() {
+  const rows = await api('api/cases');
+  $('queue').innerHTML = rows.map(r => `<tr data-id="${r.id}"><td><button class="link">${esc(r.customer)}: ${esc(r.flow)}</button><br>${esc(r.reported)}</td>
+    <td>${esc(r.kind)}</td><td>${r.failedRuns}</td><td>${r.hoursOpen} h</td></tr>`).join('');
+  $('queue').querySelectorAll('tr').forEach(tr => tr.querySelector('button').onclick = () => open_(tr.dataset.id));
+}
+
+async function open_(id) {
+  current = await api('api/cases/' + id);
+  fixed = false;
+  $('queue').querySelectorAll('tr').forEach(tr => tr.classList.toggle('on', tr.dataset.id === id));
+  const c = current, d = c.diagnosis;
+  $('case').innerHTML = `<section id="diag">
+    <h2>${esc(c.case.customer)}: ${esc(c.case.flow)}</h2>
+    <div>${esc(c.environment)}</div>
+    <h3>Failed step</h3>
+    <pre>${esc(c.error.action)}\n${c.error.status} ${esc(c.error.code)}\n${esc(c.error.message)}</pre>
+    <div class="box"><strong>${esc(d.cause)}.</strong> ${esc(d.explanation)}<br><strong>Fix:</strong> ${esc(d.fix)}<br><strong>Who does it:</strong> ${esc(d.owner)}</div>
+    <h3>Flow checks on the current version</h3>
+    <ul>${c.findings.map(f => `<li><span class="${f.level === 'Error' ? 'bad' : 'warn'}">${f.level}</span> ${esc(f.action)}: ${esc(f.text)}</li>`).join('') || '<li>No findings.</li>'}</ul>
+    <div class="row"><button class="plain" id="asis">Resubmit as it is</button><button id="apply">Apply fix in Test</button></div>
+    <div id="change"></div>
+  </section><div id="out"></div>`;
+  $('asis').onclick = () => replay(false);
+  $('apply').onclick = apply;
+  $('diag').scrollIntoView({behavior: 'smooth'});
+}
+
+function apply() {
+  fixed = true;
+  const c = current;
+  $('change').innerHTML = `<h3>Change made in Test</h3>
+    ${c.diff.length ? `<pre>${c.diff.map(l => `<span class="${l.mark === '+' ? 'add' : l.mark === '-' ? 'del' : ''}">${esc(l.mark + ' ' + l.text)}</span>`).join('\n')}</pre>` : '<p>The flow definition does not change.</p>'}
+    ${c.environmentChanges.map(x => `<div class="box">${esc(x)}</div>`).join('')}
+    <div class="row" style="margin-top:8px"><button id="replay">Replay failed runs</button><button class="plain" id="promote">Promote to Production</button></div>`;
+  $('replay').onclick = () => replay(true);
+  $('promote').onclick = promote;
+  $('out').innerHTML = '';
+}
+
+async function replay(fix) {
+  const r = await api(`api/cases/${current.case.id}/replay?fix=${fix}`, 'POST');
+  const clean = !r.failed && !r.duplicates;
+  $('out').innerHTML = `<section><h2>${fix ? 'Replay in Test with the fix' : 'Resubmit of the current version (simulated)'}</h2>
+    <p class="${clean ? 'good' : 'bad'}">${r.succeeded} succeeded, ${r.failed} failed, ${r.duplicates} duplicate rows written.</p>
+    <div class="scroll"><table><thead><tr><th>Run</th><th>Step</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+    ${r.runs.map(run => run.steps.map((s, i) => `<tr><td>${i ? '' : esc(run.runId)}</td><td>${esc(s.action)}</td>
+      <td class="${s.status === 'Failed' ? 'bad' : s.status === 'Succeeded' ? 'good' : ''}">${s.status}</td><td>${esc(s.detail)}</td></tr>`).join('')).join('')}
+    </tbody></table></div></section>`;
+  $('out').scrollIntoView({behavior: 'smooth'});
+}
+
+async function promote() {
+  const r = await api(`api/cases/${current.case.id}/promote?fix=${fixed}`, 'POST');
+  $('out').innerHTML = r.promoted
+    ? `<section><h2 class="good">Promoted to Production</h2><h3>Release note</h3><pre>${r.releaseNote.map(esc).join('\n')}</pre>
+       <h3>Draft update for the customer (not sent)</h3><div class="box">${esc(r.customerUpdate)}</div></section>`
+    : `<section><h2 class="bad">Promotion blocked</h2><ul>${r.blockers.map(b => `<li>${esc(b)}</li>`).join('')}</ul></section>`;
+  $('out').scrollIntoView({behavior: 'smooth'});
+}
+
+loadQueue();
+</script>
+</body>
+</html>
