@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service takeover roadmap</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Service takeover roadmap</h1>
+  <p>A mobile game studio is taking its live services back from a co-development partner and a central platform team. See what it can own each quarter, what holds the rest back, and what a change of priorities costs. All data is invented.</p>
+  <p id="headline" role="status">Loading the plan...</p>
+</header>
+<main>
+  <section class="controls">
+    <h2>What changes</h2>
+    <label class="check"><input type="checkbox" id="regionLaunch"> New region launch in Q2 2027 (borrows 2 infra, 1 backend)</label>
+    <label class="check"><input type="checkbox" id="hiringSlips"> Hiring slips one quarter</label>
+    <label class="check"><input type="checkbox" id="offPeak"> Scale match servers down off-peak (saves $35k a month once owned)</label>
+    <div class="fields">
+      <label>Time on new features <select id="featureShare"></select></label>
+      <label>Smallest on-call rotation <select id="minRotation"></select></label>
+      <label>backend hires per quarter <select id="hire-backend"></select></label>
+      <label>infra hires per quarter <select id="hire-infra"></select></label>
+      <label>data hires per quarter <select id="hire-data"></select></label>
+      <label>Take over first <select id="first"></select></label>
+    </div>
+    <button id="reset">Back to the agreed plan</button>
+  </section>
+
+  <section>
+    <h2>Moved from the agreed plan</h2>
+    <ul id="changes"></ul>
+  </section>
+
+  <section>
+    <h2>Roadmap</h2>
+    <p class="hint">A shaded cell is engineer time spent on the takeover. "Owned" is the quarter the studio starts running it. Select a service to see its readiness checks.</p>
+    <div class="scroll"><table id="roadmap"></table></div>
+  </section>
+
+  <section id="detail" hidden>
+    <h2 id="detail-name"></h2>
+    <p id="detail-facts"></p>
+    <div id="checks"></div>
+  </section>
+
+  <section>
+    <h2>Team and live cost</h2>
+    <div class="scroll"><table id="team"></table></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
