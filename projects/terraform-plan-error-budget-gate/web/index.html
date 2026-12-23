@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release check: Terraform plan and error budget</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f8;color:#16202e}
+  main{max-width:1100px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:4px 0}
+  h2{font-size:16px;margin:22px 0 8px}
+  p{margin:6px 0}
+  .card{background:#fff;border:1px solid #dbe1ea;border-radius:8px;padding:12px;min-width:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .split{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:10px}
+  @media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #b9c3d3;background:#fff;cursor:pointer}
+  button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .rel{display:block;width:100%;text-align:left;margin-bottom:8px}
+  .rel.sel{outline:2px solid #1d4ed8}
+  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#e6eaf1}
+  .held,.hold,.rolledback,.block{background:#fde3e1;color:#8f1d14}
+  .canary,.caution{background:#fdf0cd;color:#6f4a00}
+  .released,.ship,.ready{background:#d9f2e0;color:#14532d}
+  .bar{height:8px;background:#e6eaf1;border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#15803d}
+  .bar i.low{background:#b45309}
+  .scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6eaf1;vertical-align:top}
+  textarea{width:100%;max-width:100%;height:190px;font:12px/1.4 ui-monospace,monospace;border:1px solid #b9c3d3;border-radius:6px;padding:8px}
+  input{width:100%;max-width:100%;font:inherit;padding:6px;border:1px solid #b9c3d3;border-radius:6px;margin:3px 0 8px}
+  .num{font-size:24px;font-weight:600}
+  .muted{color:#56657a;font-size:13px}
+  #msg{color:#8f1d14;min-height:1.4em}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <h1>Is this release safe to ship?</h1>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <p>A platform for shared construction drawings. Each release is checked against its Terraform plan, the service's error budget and its readiness, then rolled out in steps that undo themselves. All data is invented and the traffic is simulated.</p>
+  <p id="msg" role="alert"></p>
+
+  <div class="split">
+    <section class="card"><h2 style="margin-top:0">Releases waiting</h2><div id="releases"></div></section>
+    <section class="card" id="detail"></section>
+  </div>
+
+  <h2>Error budgets, last 30 days</h2>
+  <div class="grid" id="services"></div>
+
+  <h2>Post-incident reviews</h2>
+  <div id="incidents"></div>
+
+  <h2>Delivery, last 30 days</h2>
+  <div class="grid" id="delivery"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const tag = s => `<span class="tag ${s.replace(' ','')}">${esc(s)}</span>`
+let state, selected = 'REL-202', drafts = {}
+
+async function call(path, body) {
+  $('msg').textContent = ''
+  const res = await fetch(path, body === undefined ? {} : {method:'POST', body: JSON.stringify(body)})
+  const data = await res.json()
+  if (!res.ok) { $('msg').textContent = data.error; return false }
+  state = data
+  draw()
+  return true
+}
+
+function detail() {
+  const r = state.releases.find(x => x.id === selected)
+  const done = r.status === 'released' || r.status === 'rolled back'
+  const v = r.verdict
+  let h = `<h2 style="margin-top:0">${esc(r.id)} ${esc(r.title)}</h2>
+    <p class="muted">${esc(r.service)}, requested by ${esc(r.by)} ${tag(r.status)}</p>
+    <label for="plan">Terraform plan (<code>terraform show -json</code>). Edit it or paste your own.</label>
+    <textarea id="plan" spellcheck="false" ${done ? 'readonly' : ''}>${esc(drafts[r.id] ?? r.plan)}</textarea>
+    <div class="row">
+      <button class="go" id="check" ${done ? 'disabled' : ''}>Check release</button>
+      ${r.corrected && !done ? '<button id="fixed">Load corrected plan</button>' : ''}
+      <button id="roll" ${r.status === 'ready' ? '' : 'disabled'}>Start rollout</button>
+    </div>`
+  if (v) {
+    h += `<p id="verdict">${tag(v.decision)} <b>${esc(v.summary)}</b> <span class="muted">${v.changes} resource change(s) read.</span></p>`
+    if (v.findings) h += '<div class="scroll"><table><tr><th></th><th>Where</th><th>Problem</th><th>What to do</th></tr>' +
+      v.findings.map(f => `<tr><td>${tag(f.level)}</td><td>${esc(f.where)}</td><td>${esc(f.why)}</td><td>${esc(f.fix)}</td></tr>`).join('') + '</table></div>'
+  }
+  if (r.steps) {
+    h += '<h2>Rollout</h2><div class="scroll"><table id="steps"><tr><th>Traffic</th><th>Errors</th><th>Burn rate (limit 14.4x)</th><th></th></tr>' +
+      r.steps.map(s => `<tr><td>${s.traffic}%</td><td>${s.errorPercent}%</td><td>${s.burnRate}x</td><td>${tag(s.ok ? 'ship' : 'hold').replace(/>(ship|hold)</, s.ok ? '>healthy<' : '>rolled back<')}</td></tr>`).join('') + '</table></div>'
+    if (r.exposure) h += `<p id="exposure">This cost <b>${r.exposure.gatedMinutes}</b> minutes of error budget. A full release undone by hand after 45 minutes would have cost <b>${r.exposure.ungatedMinutes}</b>. A review is open below.</p>`
+  }
+  $('detail').innerHTML = h
+  $('plan').oninput = e => drafts[r.id] = e.target.value
+  $('check').onclick = () => call(`/api/releases/${r.id}/check`, {plan: $('plan').value})
+  $('roll').onclick = () => call(`/api/releases/${r.id}/roll`, {})
+  if ($('fixed')) $('fixed').onclick = () => { drafts[r.id] = r.corrected; detail() }
+}
+
+function draw() {
+  $('releases').innerHTML = state.releases.map(r =>
+    `<button class="rel ${r.id === selected ? 'sel' : ''}" data-id="${r.id}"><b>${r.id}</b> ${tag(r.status)}<br>${esc(r.title)}<br><span class="muted">${esc(r.service)}</span></button>`).join('')
+  document.querySelectorAll('.rel').forEach(b => b.onclick = () => { selected = b.dataset.id; $('msg').textContent = ''; draw() })
+  detail()
+  $('services').innerHTML = state.services.map(s => `<div class="card"><b>${esc(s.name)}</b><p class="muted">${esc(s.does)}</p>
+    <div class="bar"><i class="${s.budgetLeft < .25 ? 'low' : ''}" style="width:${s.budgetLeft * 100}%"></i></div>
+    <p>${Math.round(s.budgetLeft * 100)}% left of ${s.budgetMinutes} min <span class="muted">(SLO ${s.slo}%)</span></p>
+    <p class="muted">On call: ${esc(s.owner)}. Runbook: ${s.runbook ? 'yes' : '<b>missing</b>'}</p></div>`).join('')
+  $('incidents').innerHTML = state.incidents.length ? state.incidents.map(i => `<div class="card">
+    <p><b>${i.id}</b> ${esc(i.service)} ${tag(i.open ? 'caution' : 'ready').replace(/>(caution|ready)</, i.open ? '>open<' : '>closed<')}</p>
+    <pre>${esc(i.timeline.join('\n'))}</pre>
+    ${i.open ? `<form data-id="${i.id}"><label>Cause<input name="cause"></label><label>Follow-up action<input name="action"></label><label>Owner<input name="owner"></label><button>Close review</button></form>`
+      : `<p><b>Cause:</b> ${esc(i.cause)}</p><p><b>Action:</b> ${esc(i.action)} (${esc(i.owner)})</p>`}</div>`).join('')
+    : '<p class="muted">None open. A rollback writes the timeline here.</p>'
+  document.querySelectorAll('form').forEach(f => f.onsubmit = e => {
+    e.preventDefault()
+    call(`/api/incidents/${f.dataset.id}/close`, Object.fromEntries(new FormData(f)))
+  })
+  const d = state.delivery
+  $('delivery').innerHTML = [
+    [d.releases30d, `releases (${d.perDay} a day)`],
+    [d.medianLeadHours + ' h', 'median time from commit to production'],
+    [d.changeFailurePercent + '%', 'releases that failed'],
+    [d.medianRestoreMinutes + ' min', 'median time to restore'],
+  ].map(([n, l]) => `<div class="card"><div class="num">${n}</div><div class="muted">${l}</div></div>`).join('')
+}
+
+$('reset').onclick = () => { drafts = {}; selected = 'REL-202'; call('/api/reset', {}) }
+call('/api/state')
+</script>
+</body>
+</html>
