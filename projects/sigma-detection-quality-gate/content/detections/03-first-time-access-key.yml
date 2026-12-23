@@ -1,0 +1,31 @@
+title: Principal creates a cloud access key for the first time
+id: det-003
+description: Attackers keep access by minting keys. Key rotation jobs do the same thing every day.
+threat: A stolen account creates a long-lived access key.
+tags: [attack.persistence, attack.t1098.001]
+falsepositives: A new automation account on its first run.
+tuning: The baseline window absorbs routine jobs. Lengthen it before adding exclusions.
+response:
+  - Disable the new key.
+  - Review everything the principal did in the hour before.
+  - Confirm with the account owner out of band.
+detection:
+  selection:
+    event.action: CreateAccessKey
+    event.outcome: success
+  condition: selection
+novelty:
+  field: user.name
+tests:
+  - name: A person who never made keys makes one
+    expect: alert
+    baseline:
+      - {event.action: CreateAccessKey, event.outcome: success, user.name: svc-rotate}
+    events:
+      - {event.action: CreateAccessKey, event.outcome: success, user.name: emery}
+  - name: The rotation job does its daily run
+    expect: quiet
+    baseline:
+      - {event.action: CreateAccessKey, event.outcome: success, user.name: svc-rotate}
+    events:
+      - {event.action: CreateAccessKey, event.outcome: success, user.name: svc-rotate}

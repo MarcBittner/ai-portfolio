@@ -1,0 +1,31 @@
+title: Office document starts encoded PowerShell
+id: det-001
+description: A SOC with no time to read every process start needs to know when a document runs hidden script.
+threat: A phishing attachment opens in Office and launches PowerShell with an encoded command.
+tags: [attack.execution, attack.t1059.001]
+falsepositives: Software deployment tools run encoded commands on a schedule.
+tuning: >-
+  Exclude the deployment tool by parent process, never by host or user, so a document on any machine still alerts.
+response:
+  - Isolate the host and keep the Office file.
+  - Decode the command and search all hosts for the same string.
+  - Reset the user's sessions if the script reached the network.
+detection:
+  selection:
+    event.action: start
+    process.name|endswith: powershell.exe
+    process.command_line|contains: [" -enc ", "-EncodedCommand"]
+  condition: selection
+tests:
+  - name: Word starts an encoded command
+    expect: alert
+    events:
+      - {event.action: start, process.name: powershell.exe, process.parent.name: winword.exe, process.command_line: "powershell.exe -w hidden -enc SQBFAFgA"}
+  - name: The deployment tool runs its nightly encoded command
+    expect: quiet
+    events:
+      - {event.action: start, process.name: powershell.exe, process.parent.name: deploytool.exe, process.command_line: "powershell.exe -EncodedCommand SQBuAHYA"}
+  - name: A user runs a plain script
+    expect: quiet
+    events:
+      - {event.action: start, process.name: powershell.exe, process.parent.name: explorer.exe, process.command_line: "powershell.exe -File report.ps1"}

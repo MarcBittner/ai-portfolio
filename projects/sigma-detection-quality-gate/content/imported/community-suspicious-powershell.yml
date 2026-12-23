@@ -1,0 +1,8 @@
+title: Suspicious PowerShell (community import)
+id: imp-001
+description: Any PowerShell start.
+tags: [attack.execution, attack.t1059.001]
+detection:
+  selection:
+    Image|endswith: powershell.exe
+  condition: selection

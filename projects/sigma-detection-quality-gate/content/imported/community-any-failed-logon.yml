@@ -1,0 +1,22 @@
+title: Failed sign-in (community import)
+id: imp-002
+description: Alert on every failed sign-in.
+threat: Password guessing.
+tags: [attack.credential_access, attack.t1110.003]
+falsepositives: Typos.
+tuning: None written.
+response: [Look at the user., Ask them.]
+detection:
+  selection:
+    event.category: authentication
+    event.outcome: failure
+  condition: selection
+tests:
+  - name: One failure
+    expect: alert
+    events:
+      - {event.category: authentication, event.outcome: failure, user.name: a}
+  - name: A success
+    expect: quiet
+    events:
+      - {event.category: authentication, event.outcome: success, user.name: a}

@@ -1,0 +1,27 @@
+title: Unexpected process reads LSASS memory
+id: det-004
+description: Reading LSASS is how one compromised laptop becomes a domain compromise.
+threat: A tool dumps credentials from the LSASS process.
+tags: [attack.credential_access, attack.t1003.001]
+falsepositives: Endpoint security agents read LSASS by design.
+tuning: Allow the signed security agent by process name; review the list at every agent upgrade.
+response:
+  - Isolate the host.
+  - Reset credentials for every account with a session on it.
+  - Collect a memory image before rebooting.
+detection:
+  selection:
+    event.action: access
+    target.process.name: lsass.exe
+  filter_security_agent:
+    process.name: edr-sensor.exe
+  condition: selection and not filter_security_agent
+tests:
+  - name: rundll32 opens LSASS
+    expect: alert
+    events:
+      - {event.action: access, process.name: rundll32.exe, target.process.name: lsass.exe}
+  - name: The security agent opens LSASS
+    expect: quiet
+    events:
+      - {event.action: access, process.name: edr-sensor.exe, target.process.name: lsass.exe}
