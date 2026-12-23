@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator earnings pipeline</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f6f5f2;color:#1c1b19}
+main{max-width:1040px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px} h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0} .muted{color:#6b665e}
+section{background:#fff;border:1px solid #e2dfd8;border-radius:10px;padding:14px;margin-top:12px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:7px 12px;border-radius:7px;border:1px solid #bbb6ac;background:#fff;cursor:pointer}
+button.main{background:#1c1b19;color:#fff;border-color:#1c1b19}
+button[aria-pressed=true]{background:#2f5d8a;color:#fff;border-color:#2f5d8a}
+button:disabled{opacity:.4;cursor:default}
+#verdict{font-size:18px;font-weight:700}
+.ok{border-left:6px solid #2e7d4f} .stop{border-left:6px solid #b3372f}
+.tag{display:inline-block;min-width:58px;text-align:center;border-radius:5px;font-size:12px;font-weight:700;padding:2px 6px;margin-right:8px}
+.pass{background:#dcefe2;color:#1e5c37}.warn{background:#fbeecb;color:#7a5600}.fail{background:#f8d9d6;color:#8f231c}
+ul{list-style:none;margin:0;padding:0} li{padding:7px 0;border-top:1px solid #eee}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid #eee;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+tr.off td{background:#fdf3d8}
+pre{overflow-x:auto;background:#1c1b19;color:#eee;padding:10px;border-radius:8px;font-size:12px}
+summary{cursor:pointer}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Can we publish today's creator earnings?</h1>
+<p class="muted">A daily pipeline credits each sale to the creator whose link the shopper clicked, checks the numbers and compares them with what brands report. All data is invented.</p>
+<section>
+  <div class="bar">
+    <button class="main" id="next">Load next day</button>
+    <button id="hold" aria-pressed="false">Hold bad rows</button>
+    <button id="fix" aria-pressed="false">Load corrected file</button>
+    <button id="reset">Start over</button>
+    <span id="when" class="muted"></span>
+  </div>
+</section>
+<section id="gate"><div id="verdict">Running...</div><p id="summary"></p></section>
+<div class="two">
+<section><h2>Data checks</h2><ul id="checks"></ul></section>
+<section><h2>Work this run did</h2><p id="work"></p><div id="restated"></div></section>
+</div>
+<section><h2>Creator earnings, all loaded days</h2><div class="scroll"><table id="creators"></table></div><p class="muted" id="unattributed"></p></section>
+<section><h2>Brand reconciliation</h2><p class="muted">Brand's report against our earnings table. Highlighted rows differ.</p><div class="scroll"><table id="recon"></table></div></section>
+<section><h2>The SQL that ran</h2><div id="sql"></div></section>
+</main>
+<script>
+const state = {day: 1, hold: false, corrected: false};
+const $ = id => document.getElementById(id);
+const money = n => n.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
+function table(node, head, rows, mark) {
+  node.replaceChildren();
+  const tr = el("tr"); head.forEach(h => tr.append(el("th", h))); node.append(tr);
+  rows.forEach((r, i) => { const row = el("tr", undefined, mark && mark(i) ? "off" : ""); r.forEach(c => row.append(el("td", c))); node.append(row); });
+}
+let latest = 0;
+async function show() {
+  const mine = ++latest;
+  $("verdict").textContent = "Running...";
+  const res = await fetch(`api/run?day=${state.day}&hold=${state.hold}&corrected=${state.corrected}`);
+  if (!res.ok) { $("verdict").textContent = "The run failed. Press Start over."; return; }
+  const d = await res.json();
+  if (mine !== latest) return;
+  const delivered = d.delivered;
+  $("when").textContent = `Day ${d.day} of ${d.last_day}: ${d.date}`;
+  $("next").disabled = d.day >= d.last_day;
+  $("fix").disabled = !d.can_correct;
+  $("hold").setAttribute("aria-pressed", state.hold);
+  $("fix").setAttribute("aria-pressed", state.corrected);
+  $("gate").className = d.publish ? "ok" : "stop";
+  $("verdict").textContent = d.publish ? "Yes. Safe to publish." : "No. Publishing is blocked.";
+  $("summary").textContent = `Creator commission to date: ${money(d.total_commission)}. Today's files: ${delivered.clicks} clicks, ${delivered.orders} order rows, ${delivered.returns} returns.` + (d.held ? ` ${d.held} orders held back.` : "");
+  $("checks").replaceChildren(...d.checks.map(c => {
+    const li = el("li"); li.append(el("span", c.status.toUpperCase(), "tag " + c.status), el("strong", c.name), el("p", c.detail));
+    if (c.action) li.append(el("p", "Next: " + c.action, "muted"));
+    return li;
+  }));
+  const w = d.work;
+  $("work").textContent = `Rebuilt ${w.changed_days.length} of ${w.stored_days} stored days (${w.changed_days.join(", ")}): ${w.rows_incremental} orders read. A full reload would read ${w.rows_full}.`;
+  $("restated").replaceChildren(...(d.restated.length ? [el("strong", "Earlier days that changed (tell finance)")] : []),
+    ...d.restated.map(r => el("p", `${r.day}: commission ${money(r.was)} is now ${money(r.now)}`)));
+  table($("creators"), ["Creator", "Orders", "Sales", "Commission"], d.creators.map(c => [c.creator, c.orders, money(c.sales), money(c.commission)]));
+  $("unattributed").textContent = `${d.unattributed} orders had no creator click in the 7 days before them, so no commission is owed on them.`;
+  const rows = [...d.reconcile].sort((a, b) => (b.gap !== 0) - (a.gap !== 0) || a.day.localeCompare(b.day));
+  table($("recon"), ["Day", "Brand", "Brand orders", "Our orders", "Brand sales", "Our sales", "Difference"],
+    rows.map(r => [r.day, r.brand, r.brand_orders, r.our_orders, money(r.brand_sales), money(r.our_sales), money(r.gap)]), i => rows[i].gap !== 0);
+}
+$("next").onclick = () => { state.day++; show(); };
+$("hold").onclick = () => { state.hold = !state.hold; show(); };
+$("fix").onclick = () => { state.corrected = !state.corrected; show(); };
+$("reset").onclick = () => { Object.assign(state, {day: 1, hold: false, corrected: false}); show(); };
+fetch("api/sql").then(r => r.json()).then(q => $("sql").replaceChildren(...Object.entries(q).map(([name, text]) => {
+  const d = el("details"); d.append(el("summary", name), el("pre", text.trim())); return d;
+})));
+show();
+</script>
+</body>
+</html>
