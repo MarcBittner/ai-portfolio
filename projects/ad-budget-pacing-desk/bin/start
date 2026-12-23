@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+PGDATA=/tmp/pg
+PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
+# The database is throwaway: start clean so a container restart always comes back.
+rm -rf "$PGDATA" && mkdir -p "$PGDATA" && chmod 700 "$PGDATA"
+"$PGBIN/initdb" -D "$PGDATA" -A trust -U app -E UTF8 >/dev/null
+"$PGBIN/pg_ctl" -D "$PGDATA" -l /tmp/pg.log -w -o "-k /tmp -c listen_addresses='' -c shared_buffers=32MB -c max_connections=30" start >/dev/null
+"$PGBIN/createdb" -h /tmp -U app pacing
+rm -f /tmp/redis.pid
+redis-server --port 6379 --bind 127.0.0.1 --dir /tmp --save "" --appendonly no --daemonize yes --pidfile /tmp/redis.pid --logfile /tmp/redis.log >/dev/null
+export SECRET_KEY_BASE=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+bin/rails db:schema:load db:seed
+MALLOC_ARENA_MAX=2 bundle exec sidekiq -c 2 -q default > /tmp/sidekiq.log 2>&1 &
+MALLOC_ARENA_MAX=2 exec bundle exec puma -C config/puma.rb

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campaign budget and pacing desk</title>
+  <%= csrf_meta_tags %>
+  <link rel="icon" href="data:,">
+  <%= stylesheet_link_tag "app" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body data-controller="busy" data-action="submit->busy#start">
+  <%= yield %>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<% money = ->(micros) { number_to_currency(micros / 1_000_000.0) } %>
+<header>
+  <h1>Campaign budget and pacing desk</h1>
+  <p>Ad serving for one day: does each campaign stay inside its daily budget, spend evenly, stop showing the same viewer the same ad, and bill each impression once? All advertisers and numbers are invented.</p>
+  <%= button_to "Reset sample data", reset_path, form_class: "inline" %>
+</header>
+
+<section id="campaigns">
+  <h2>Campaigns at <%= format("%02d:00", @hour) %> Eastern</h2>
+  <form method="get" action="/" class="row">
+    <label>Time of day <%= select_tag :hour, options_for_select((0..23).map { |h| [format("%02d:00", h), h] }, @hour) %></label>
+    <button>Show pace</button>
+  </form>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Campaign</th><th>Price per view</th><th>Spent / daily budget</th><th>Allowed by now</th><th>Status</th><th>Redis counter</th><th>Postgres total</th><th>Settings</th></tr></thead>
+      <tbody>
+        <% @campaigns.each do |c| %>
+          <% live = @live.fetch(c.id, 0); total = c.spend_total&.spend_micros.to_i; allowed = c.allowed_micros(@hour) %>
+          <% status = if c.paused then ["Paused", "off"]
+             elsif live + c.price_micros > c.daily_budget_micros then ["Budget used up", "bad"]
+             elsif live + c.price_micros > allowed then ["Ahead of pace, held", "warn"]
+             else ["Serving", "good"] end %>
+          <tr>
+            <td><strong><%= c.name %></strong><small><%= c.advertiser %> · cap <%= c.frequency_cap %> per viewer · <%= c.pacing == "even" ? "even pacing" : "as fast as possible" %></small></td>
+            <td>$<%= format("%.3f", c.price_micros / 1e6) %></td>
+            <td><%= money.(live) %> / <%= money.(c.daily_budget_micros) %>
+              <span class="bar"><span style="width:<%= c.daily_budget_micros.zero? ? 0 : [100 * live / c.daily_budget_micros, 100].min %>%"></span></span></td>
+            <td><%= money.(allowed) %></td>
+            <td><span class="tag <%= status[1] %>"><%= status[0] %></span></td>
+            <td><%= money.(live) %></td>
+            <td><%= money.(total) %></td>
+            <td>
+              <details>
+                <summary>Edit</summary>
+                <%= form_with url: campaign_path(c), method: :patch, class: "edit" do %>
+                  <label>Budget $<input name="daily_budget" type="number" min="0" max="100000" step="1" value="<%= c.daily_budget_micros / 1_000_000 %>"></label>
+                  <label>Cap <input name="frequency_cap" type="number" min="1" max="100" value="<%= c.frequency_cap %>"></label>
+                  <label><input type="checkbox" name="paused" value="1" <%= "checked" if c.paused %>> Paused</label>
+                  <button aria-label="Save <%= c.name %>">Save</button>
+                <% end %>
+              </details>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if (r = @results["campaign"]) %><p class="note"><%= r["text"] %></p><% end %>
+</section>
+
+<section id="request">
+  <h2>1. Ask for an ad</h2>
+  <%= form_with url: ad_requests_path, class: "row" do %>
+    <label>Viewer id <input name="viewer" value="<%= @results.dig("request", "viewer") || "viewer-42" %>"></label>
+    <input type="hidden" name="hour" value="<%= @hour %>">
+    <button>Request ad</button>
+  <% end %>
+  <% if (r = @results["request"]) %>
+    <% if r["error"] %>
+      <p class="note"><%= r["error"] %></p>
+    <% else %>
+      <div class="note">
+        <p><strong><%= r["served"] ? "Served #{r['served']}" : "No ad served" %></strong> to <%= r["viewer"] %>.</p>
+        <% if r["skipped"].any? %><ul><% r["skipped"].each do |line| %><li>Skipped <%= line %></li><% end %></ul><% end %>
+      </div>
+      <% if r["served"] %>
+        <%= button_to "Send the view event twice", impressions_path, form_class: "inline" %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <div id="impression">
+    <% if (r = @results["impression"]) %>
+      <p class="note"><%= r["error"] || "Sent #{r['sent']} times for #{r['campaign']}, billed #{r['billed'] == 1 ? 'once' : "#{r['billed']} times"}. The event id is unique in Postgres, so a retry adds nothing." %></p>
+    <% end %>
+  </div>
+</section>
+
+<section id="burst">
+  <h2>2. 200 requests at once, budget for 50</h2>
+  <p>A scratch campaign with room for exactly 50 views takes 200 requests on 20 threads.</p>
+  <%= form_with url: bursts_path, class: "row" do %>
+    <button name="mode" value="naive">Burst: read, then write</button>
+    <button name="mode" value="atomic">Burst: atomic reserve</button>
+  <% end %>
+  <% if (r = @results["burst"]) && r.any? %>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Budget check</th><th>Requests</th><th>Room for</th><th>Served</th><th>Spent over budget</th></tr></thead>
+        <tbody>
+          <% { "naive" => "Read, then write", "atomic" => "Atomic reserve" }.each do |mode, label| %>
+            <% if (row = r[mode]) %>
+              <tr><td><%= label %></td><td><%= row["requests"] %></td><td><%= row["room"] %></td>
+                <td><span class="tag <%= row["served"] > row["room"] ? "bad" : "good" %>"><%= row["served"] %></span></td><td><%= money.(row["over"]) %></td></tr>
+            <% end %>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>
+
+<section id="rollup">
+  <h2>3. Background job: move views into the totals</h2>
+  <p><%= pluralize(@pending, "billed view") %> waiting to be added to the Postgres total.</p>
+  <%= button_to "Run the rollup job", rollups_path, form_class: "inline" %>
+  <% if (r = @results["rollup"]) %>
+    <p class="note">Sidekiq job <code><%= r["job"].to_s.first(8) %></code>: <%= r["picked"] %> waiting before, <%= r["left"] %> after. Running it again adds nothing.</p>
+  <% end %>
+</section>
+
+<section id="cache">
+  <h2>4. Lose the cache</h2>
+  <div class="row">
+    <%= button_to "Clear Redis counters", cache_clear_path, form_class: "inline" %>
+    <%= button_to "Rebuild from Postgres", cache_rebuild_path, form_class: "inline" %>
+  </div>
+  <% if (r = @results["cache"]) %><p class="note"><%= r["text"] %></p><% end %>
+</section>
