@@ -1,0 +1,61 @@
+account_id,account_name,segment,annual_value_usd,seats,renewal_on
+A-001,Lakeside Plumbing,Contractor,15300,41,2027-06-21
+A-002,Cedar Industrial,Trade school,24400,64,2027-05-15
+A-003,Redwood Facilities,Contractor,8000,23,2027-02-15
+A-004,Harbor Solar,Enterprise,27400,73,2027-09-07
+A-005,Ridgeline Plumbing,Trade school,17400,42,2027-05-19
+A-006,Pinnacle Electric,Contractor,5700,17,2027-03-09
+A-007,Iron Mechanical,Enterprise,22800,71,2027-02-18
+A-008,Keystone Facilities,Trade school,21600,62,2027-08-12
+A-009,Orchard Facilities,Contractor,19300,56,2027-11-11
+A-010,Harbor Industrial,Enterprise,44800,148,2027-12-27
+A-011,Anchor Electric,Contractor,24000,58,2027-02-19
+A-012,Northgate Industrial,Contractor,5900,16,2027-09-01
+A-013,Harbor Electric,Enterprise,43600,115,2027-09-13
+A-014,Ridgeline Industrial,Contractor,6000,17,2027-12-06
+A-015,Beacon Rigging,Contractor,17900,45,2027-08-26
+A-016,Beacon Heating and Air,Contractor,8200,22,2027-09-15
+A-017,Ridgeline Electric,Enterprise,25600,90,2027-05-10
+A-018,Prairie Facilities,Trade school,10500,29,2027-02-24
+A-019,Ridgeline Rigging,Trade school,18300,54,2027-03-12
+A-020,Beacon Solar,Contractor,12200,33,2027-09-06
+A-021,Harbor Rigging,Enterprise,26600,77,2027-06-23
+A-022,Iron Rigging,Contractor,16300,55,2027-08-18
+A-023,Prairie Electric,Trade school,14300,43,2027-01-22
+A-024,Pinnacle Heating and Air,Enterprise,71800,179,2027-12-04
+A-025,Canyon Facilities,Contractor,5900,16,2027-08-30
+A-026,Canyon Solar,Contractor,27000,70,2027-03-13
+A-027,Prairie Mechanical,Enterprise,37700,102,2027-08-07
+A-028,Harbor Heating and Air,Contractor,19500,57,2027-11-15
+A-029,Cedar Plumbing,Enterprise,27300,79,2027-03-19
+A-030,Copper Plumbing,Enterprise,51000,158,2027-12-22
+A-031,Orchard Mechanical,Contractor,4700,12,2027-05-11
+A-032,Cedar Solar,Enterprise,45600,146,2027-05-06
+A-033,Iron Industrial,Contractor,15500,49,2027-03-09
+A-034,Copper Electric,Contractor,19800,53,2027-03-01
+A-035,Cedar Rigging,Trade school,7400,20,2027-09-11
+A-036,Granite Rigging,Trade school,4700,13,2027-04-02
+A-037,Beacon Mechanical,Contractor,24900,67,2027-10-29
+A-038,Lakeside Rigging,Trade school,11700,30,2027-04-27
+A-039,Pinnacle Facilities,Trade school,27600,70,2027-04-01
+A-040,Harbor Facilities,Contractor,14100,42,2027-02-24
+A-041,Anchor Plumbing,Contractor,11100,29,2027-01-24
+A-042,Delta Industrial,Contractor,14900,52,2027-02-01
+A-043,Lakeside Electric,Contractor,14900,43,2027-05-13
+A-044,Canyon Electric,Contractor,17900,59,2027-07-24
+A-045,Bluewater Rigging,Contractor,4800,16,2027-05-04
+A-046,Anchor Industrial,Contractor,14400,45,2027-04-16
+A-047,Granite Industrial,Trade school,20000,49,2027-03-14
+A-048,Keystone Heating and Air,Contractor,14100,47,2027-05-07
+A-049,Harbor Mechanical,Contractor,5700,15,2027-03-06
+A-050,Copper Mechanical,Contractor,24700,59,2027-04-04
+A-051,Summit Rigging,Enterprise,56900,180,2027-08-28
+A-052,Copper Rigging,Enterprise,57900,165,2027-02-01
+A-053,Iron Plumbing,Enterprise,27800,97,2027-03-12
+A-054,Prairie Rigging,Enterprise,33900,81,2027-08-30
+A-055,Delta Plumbing,Trade school,18500,48,2027-07-11
+A-056,Granite Solar,Contractor,12700,38,2027-07-19
+A-057,Orchard Solar,Contractor,21200,59,2027-12-23
+A-058,Redwood Heating and Air,Contractor,19300,69,2027-05-06
+A-059,Bluewater Mechanical,Contractor,23300,57,2027-07-07
+A-060,Prairie Heating and Air,Trade school,14500,48,2027-05-18

@@ -1,0 +1,11 @@
+name: priority_desk
+version: "1.0"
+profile: priority_desk
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+vars:
+  as_of: "2027-01-04"
+models:
+  priority_desk:
+    +materialized: table

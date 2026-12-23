@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data team priority desk</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Data team priority desk</h1>
+  <p>Sales, Customer Success, Product, Marketing and Growth all want something from four people. See what the team takes this sprint, what waits, and which customers leaders should hear about before renewal. A training company for the skilled trades, invented data, as of Monday 4 January 2027.</p>
+  <nav>
+    <button data-tab="requests" class="on">This sprint</button>
+    <button data-tab="risk">Renewals at risk</button>
+    <button data-tab="metric">One definition</button>
+  </nav>
+</header>
+<main>
+  <section id="requests">
+    <div id="team" class="cards"></div>
+    <p id="bumped" class="notice" hidden></p>
+    <h2>Taken this sprint</h2><div class="scroll"><table id="taken"></table></div>
+    <h2>Not now</h2><div class="scroll"><table id="waiting"></table></div>
+    <p id="reply" class="notice" hidden></p>
+    <details><summary>Add a request</summary>
+      <form id="add">
+        <label>Team<select name="team"><option>Sales</option><option>Customer Success</option><option>Product</option><option>Marketing</option><option>Growth</option></select></label>
+        <label>Question<input name="title" required minlength="3" maxlength="120" value="Which trades finish courses fastest?"></label>
+        <label>Decision it supports<input name="decision" required minlength="3" maxlength="120" value="Where Product adds lessons"></label>
+        <label>Needed in (days)<input name="due_days" type="number" min="1" max="180" value="14"></label>
+        <label>Value at stake ($)<input name="value_usd" type="number" min="0" max="5000000" value="250000"></label>
+        <label>Effort (days)<input name="effort_days" type="number" min="1" max="30" value="3"></label>
+        <label>Who can do it<select name="skill"><option>analyst</option><option>engineer</option><option>senior engineer</option></select></label>
+        <label>Kind of need<select name="shape"><option value="watch">A number to keep watching</option><option value="repeat">The same steps every time</option><option value="text">Reading lots of text</option><option value="question">A one-time question</option></select></label>
+        <label class="check"><input name="learner_level" type="checkbox"> Uses individual learner records</label>
+        <button>Add to queue</button>
+      </form>
+    </details>
+  </section>
+  <section id="risk" hidden>
+    <h2 id="riskhead">Accounts</h2>
+    <p>Active learners in the last 4 weeks against the 8 before, renewal date and open tickets. "Act now" means a 25% drop with renewal inside 90 days.</p>
+    <button id="brief">Write Monday's leadership note</button>
+    <div id="note" hidden><pre id="notetext"></pre><p id="notesource" class="muted"></p>
+      <details><summary>What was sent to the model</summary><pre id="sent"></pre></details></div>
+    <div class="scroll"><table id="accounts"></table></div>
+  </section>
+  <section id="metric" hidden>
+    <h2>"How many active learners do we have?"</h2>
+    <p>Two teams counted it two ways. The agreed definition lives in one dbt model that every report reads.</p>
+    <div id="counts" class="cards"></div>
+    <p id="checks"></p>
+    <details open><summary>dim_active_learner.sql</summary><pre id="sql"></pre></details>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

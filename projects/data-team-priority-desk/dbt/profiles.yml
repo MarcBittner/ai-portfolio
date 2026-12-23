@@ -1,0 +1,6 @@
+priority_desk:
+  target: build
+  outputs:
+    build:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_PATH', 'warehouse.duckdb') }}"

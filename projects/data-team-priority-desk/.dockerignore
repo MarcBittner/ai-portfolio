@@ -1,0 +1,4 @@
+dbt/target
+dbt/logs
+dbt/warehouse.duckdb
+.venv

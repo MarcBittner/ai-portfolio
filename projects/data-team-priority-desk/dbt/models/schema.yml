@@ -1,0 +1,45 @@
+version: 2
+seeds:
+  - name: accounts
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              values: ["Contractor", "Enterprise", "Trade school"]
+  - name: weekly_usage
+    columns:
+      - name: account_id
+        data_tests:
+          - relationships:
+              to: ref('accounts')
+              field: account_id
+  - name: learners
+    columns:
+      - name: learner_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships:
+              to: ref('accounts')
+              field: account_id
+  - name: tickets
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+models:
+  - name: fct_account_health
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+      - name: risk
+        data_tests:
+          - accepted_values:
+              values: ["act now", "watch", "steady"]
+      - name: days_to_renewal
+        data_tests: [not_null]
+  - name: dim_active_learner
+    columns:
+      - name: is_active
+        data_tests: [not_null]
