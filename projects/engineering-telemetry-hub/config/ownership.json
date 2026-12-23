@@ -1,0 +1,21 @@
+{
+  "teams": {
+    "cluster-lifecycle": "#cluster-lifecycle-oncall",
+    "gpu-scheduling": "#gpu-scheduling-oncall",
+    "model-serving": "#model-serving-oncall"
+  },
+  "services": {
+    "cluster-manager": "cluster-lifecycle",
+    "gpu-scheduler": "gpu-scheduling",
+    "inference-gateway": "model-serving"
+  },
+  "environments": ["dev", "staging", "prod"],
+  "baseline": {
+    "recent": 3,
+    "min_history": 10,
+    "metrics": {
+      "p95_latency_ms": { "min_band_pct": 10, "min_band_abs": 20 },
+      "error_rate_pct": { "min_band_pct": 25, "min_band_abs": 0.5 }
+    }
+  }
+}

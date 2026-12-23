@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering telemetry hub</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header,main{max-width:1100px;margin:0 auto;padding:16px}
+h1{margin:0 0 4px;font-size:22px}h2{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px}.muted{color:#5b6675;font-size:13px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;padding:7px 12px;border:1px solid #2a5bd7;background:#2a5bd7;color:#fff;border-radius:6px;cursor:pointer}
+button.quiet{background:#fff;color:#2a5bd7}button:disabled{opacity:.5}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #eceef2;white-space:nowrap}
+th{font-size:12px;color:#5b6675;font-weight:600}
+.tag{display:inline-block;padding:0 7px;border-radius:10px;font-size:12px;font-weight:600}
+.broken,.drifting,.slower{background:#fde2e2;color:#9b1c1c}.flaky{background:#fdf0cd;color:#7a5200}
+.healthy,.normal{background:#e0f2e4;color:#1c6b33}.learning{background:#eceef2;color:#444}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.cards div{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px}
+.cards b{display:block;font-size:24px}
+#status{min-height:1.4em;margin:10px 0 0;font-weight:600;overflow-wrap:anywhere}
+a{color:#2a5bd7}
+</style>
+</head>
+<body>
+<header>
+  <h1>Can you trust a red build? Are the services healthy?</h1>
+  <p>Test results, CI timings and service health from every team, sent to one endpoint. It separates flaky tests from broken ones and alerts the owning team when a service leaves its baseline. All data is invented.</p>
+</header>
+<main>
+  <section>
+    <h2>Send telemetry</h2>
+    <div class="row">
+      <button id="send-run">Send a retried CI run</button>
+      <button id="resend" class="quiet" disabled>Send the same report again</button>
+      <button id="send-samples">Send slow staging samples</button>
+      <button id="reset" class="quiet">Reset sample data</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <div class="cards" id="cards"></div>
+  <section><h2>Tests that need an owner</h2>
+    <p class="muted">Broken: fails on every attempt of the newest commits. Flaky: the same commit both passed and failed.</p>
+    <div class="scroll"><table id="tests"></table></div>
+    <p class="muted"><a href="/api/v1/tests.csv">Download all tests as CSV</a></p></section>
+  <section><h2>Service baselines by environment</h2>
+    <p class="muted">Drifting: the last 3 samples are all above the alert line learned from earlier samples.</p>
+    <div class="scroll"><table id="baselines"></table></div></section>
+  <section><h2>Releases</h2>
+    <div class="scroll"><table id="releases"></table></div></section>
+  <section><h2>Slower in the newest release</h2>
+    <div class="scroll"><table id="regressions"></table></div></section>
+  <p class="muted">API: <a href="/api/v1/overview">overview</a>, <a href="/api/v1/daily">daily rollups</a>, <a href="/metrics">Prometheus metrics</a></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let lastReport = null;
+
+function table(id, heads, rows, empty) {
+  const t = $(id);
+  t.replaceChildren();
+  const tr = (cells, tag) => {
+    const row = t.insertRow();
+    for (const c of cells) {
+      const cell = document.createElement(tag);
+      if (c && c.tag) {
+        const s = document.createElement('span');
+        s.className = 'tag ' + c.tag;
+        s.textContent = c.tag;
+        cell.append(s);
+      } else cell.textContent = c;
+      row.append(cell);
+    }
+  };
+  tr(heads, 'th');
+  rows.forEach(r => tr(r, 'td'));
+  if (!rows.length) tr([empty, ...heads.slice(1).map(() => '')], 'td');
+}
+
+function spark(values) {
+  const bars = '▁▂▃▄▅▆▇█';
+  const tail = values.slice(-12), lo = Math.min(...tail), hi = Math.max(...tail);
+  return tail.map(v => bars[hi === lo ? 0 : Math.round((v - lo) / (hi - lo) * 7)]).join('');
+}
+
+async function load() {
+  const res = await fetch('/api/v1/overview');
+  if (!res.ok) { $('status').textContent = 'Could not load: ' + res.status; return; }
+  const o = await res.json();
+  const count = v => o.tests.filter(t => t.verdict === v).length;
+  const drifting = o.baselines.filter(b => b.state === 'drifting').length;
+  const last = o.releases[o.releases.length - 1];
+  $('cards').replaceChildren(...[
+    [count('broken'), 'broken: fix the code'], [count('flaky'), 'flaky: fix the test'],
+    [drifting, 'service metrics drifting'], [last ? last.pass_rate_pct + '%' : '-', 'pass rate, newest release']
+  ].map(([n, label]) => {
+    const d = document.createElement('div'), b = document.createElement('b');
+    b.textContent = n;
+    d.append(b, label);
+    return d;
+  }));
+  table('tests', ['Verdict', 'Test', 'Service', 'Pass rate', 'Evidence', 'Owner'],
+    o.tests.filter(t => t.verdict !== 'healthy').map(t => [{tag: t.verdict}, t.name, t.service, t.pass_rate_pct + '%',
+      t.verdict === 'broken' ? 'failing since ' + t.failing_since
+        : t.commits_with_both_outcomes + ' of ' + t.commits + ' commits passed and failed', t.team]),
+    'No broken or flaky tests');
+  table('baselines', ['State', 'Service', 'Env', 'Metric', 'Latest', 'Baseline', 'Alert above', 'Trend', 'Alert goes to'],
+    o.baselines.map(b => [{tag: b.state}, b.service, b.env, b.metric, b.latest, b.baseline, b.alert_above,
+      spark(b.series), b.state === 'drifting' ? b.channel : b.team]), 'No samples yet');
+  table('releases', ['Release', 'Results', 'Pass rate', 'Median test time'],
+    o.releases.map(r => [r.release, r.results, r.pass_rate_pct + '%', r.median_test_ms + ' ms']), 'No runs yet');
+  table('regressions', ['Test', 'Service', 'Before', 'Now', 'Owner'],
+    o.regressions.map(r => [r.name, r.service, r.before_ms + ' ms', r.after_ms + ' ms in ' + r.release, r.team]),
+    'No test got slower');
+}
+
+async function post(url, type, body) {
+  const res = await fetch(url, {method: 'POST', headers: {'Content-Type': type}, body});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.status);
+  return data;
+}
+
+function action(id, fn) {
+  $(id).onclick = async () => {
+    $(id).disabled = true;
+    try { $('status').textContent = await fn(); await load(); }
+    catch (e) { $('status').textContent = 'Failed: ' + e.message; }
+    finally { $(id).disabled = id === 'resend' && !lastReport; }
+  };
+}
+
+action('send-run', async () => {
+  const stamp = Date.now().toString(36);
+  const q = attempt => '/api/v1/runs?' + new URLSearchParams({service: 'gpu-scheduler', env: 'dev',
+    release: 'v0.10.0', commit: 'demo-' + stamp, ci_run: 'ci-' + stamp, attempt});
+  const xml = failed => '<testsuite name="scheduler"><testcase classname="scheduler" name="TestTopologyAwarePlacement" time="0.43">' +
+    (failed ? '<failure message="timed out waiting for placement"/>' : '') + '</testcase></testsuite>';
+  await post(q(1), 'application/xml', xml(true));
+  await post(q(2), 'application/xml', xml(false));
+  lastReport = [q(2), xml(false)];
+  $('resend').disabled = false;
+  return 'Stored 2 attempts on one commit: TestTopologyAwarePlacement failed, then passed. It is now listed as flaky.';
+});
+
+action('resend', async () => {
+  const d = await post(lastReport[0], 'application/xml', lastReport[1]);
+  return d.duplicate ? 'Duplicate report: nothing was counted twice.' : 'Stored.';
+});
+
+action('send-samples', async () => {
+  await post('/api/v1/samples', 'application/json', JSON.stringify([452, 468, 481].map(value =>
+    ({service: 'inference-gateway', env: 'staging', metric: 'p95_latency_ms', value}))));
+  return 'Stored 3 samples: inference-gateway in staging is slow. See the first baseline row.';
+});
+
+action('reset', async () => {
+  await post('/api/v1/reset', 'application/json', '{}');
+  lastReport = null;
+  $('resend').disabled = true;
+  return 'Sample data restored.';
+});
+
+load();
+</script>
+</body>
+</html>

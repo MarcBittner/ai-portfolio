@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telemetry-hub
+  labels: { app: telemetry-hub }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: telemetry-hub } }
+  template:
+    metadata:
+      labels: { app: telemetry-hub }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: hub
+          image: telemetry-hub:latest
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: DATABASE_URL
+              valueFrom: { secretKeyRef: { name: telemetry-hub, key: database-url } }
+          readinessProbe: { httpGet: { path: /health, port: 8080 } }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: telemetry-hub }
+spec:
+  selector: { app: telemetry-hub }
+  ports: [{ port: 80, targetPort: 8080 }]
