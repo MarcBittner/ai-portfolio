@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operator-free tillage: obstacle stop qualification</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f2ec;color:#1d2a1f}
+header{background:#1f3d2a;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:21px}
+header p{margin:4px 0 0;color:#cfe0d2}
+main{max-width:1040px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #ddd8ca;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:flex;flex-direction:column;font-size:13px;gap:4px;max-width:100%}
+select,input{font:inherit;padding:6px;max-width:100%}
+button{font:inherit;padding:7px 14px;border:0;border-radius:6px;background:#2f6b3f;color:#fff;cursor:pointer}
+button:disabled{background:#9aa89d;cursor:default}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+table:not(:empty){min-width:680px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eae6da;vertical-align:top}
+th{font-size:12px;color:#5b665d}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap}
+.good{background:#d8efd9;color:#1c5b27}
+.warn{background:#fcebc0;color:#6e5000}
+.bad{background:#f8d4cd;color:#8c2314}
+#decision{font-size:20px;font-weight:700;margin:0 0 4px}
+a{color:#2f6b3f}
+</style>
+<header>
+  <h1>Operator-free tillage: can the obstacle stop ship?</h1>
+  <p>One new feature, from design choice to release limits to field issues. All data is invented.</p>
+</header>
+<main>
+<section>
+  <h2>1. Design under test</h2>
+  <div class="controls">
+    <label>Sensors<select id="sensors"></select></label>
+    <label>Field speed (mph)<input id="speed" type="number" min="4" max="12" step="0.5" value="8"></label>
+    <label>Frames to confirm<input id="frames" type="number" min="1" max="6" value="3"></label>
+    <button id="run">Evaluate design</button>
+  </div>
+</section>
+<section>
+  <h2>2. Release decision</h2>
+  <p id="decision"></p>
+  <p id="summary"></p>
+  <div class="scroll"><table id="conditions"></table></div>
+</section>
+<section>
+  <h2>3. Architecture trade study</h2>
+  <p>Best speed and frame count for each sensor set while still tilling 30 acres an hour.</p>
+  <button id="compare">Compare sensor sets</button>
+  <div class="scroll"><table id="trade"></table></div>
+</section>
+<section>
+  <h2>4. Field issues</h2>
+  <p>Turn an issue from the field into a measurable requirement and test it against the design above.</p>
+  <div class="scroll"><table id="issues"></table></div>
+</section>
+<section>
+  <h2>5. Requirements and test plan</h2>
+  <div class="scroll"><table id="reqs"></table></div>
+  <p><a id="plan" href="api/plan.md">Download concept of operations and test plan</a></p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const accepted = new Set();
+const TONE = {"Operator-free":"good","Supervised only":"warn","Do not run":"bad",Pass:"good",Fail:"bad"};
+const tag = v => `<span class="tag ${TONE[v]}">${v}</span>`;
+const table = (id, head, rows) => $(id).innerHTML =
+  `<tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>` +
+  rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("");
+const design = () => ({sensors: $("sensors").value, speed_mph: +$("speed").value, frames: +$("frames").value});
+
+async function evaluate() {
+  const res = await fetch("api/evaluate", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({...design(), accepted: [...accepted]})});
+  if (!res.ok) {
+    $("decision").textContent = "Speed must be 4 to 12 mph and frames a whole number from 1 to 6.";
+    $("summary").textContent = "";
+    $("conditions").innerHTML = "";
+    return;
+  }
+  const r = await res.json();
+  $("decision").textContent = r.decision;
+  $("summary").textContent = `Stopping needs ${r.stop_distance_m} m. ${r.acres_per_hour} acres per hour ` +
+    `(${r.meets_productivity ? "meets" : "misses"} the 30 acre target).`;
+  table("conditions", ["Condition", "Verdict", "Metres to spare", "False stops / 100 acres", "Field hours", "Why"],
+    r.conditions.map(c => [c.condition, tag(c.verdict), c.margin_m, c.false_stops, c.hours, c.reasons.join("; ")]));
+  table("issues", ["Issue", "Root cause", "Requirement", "Against this design"],
+    r.issues.map(i => [`<b>${i.id}</b> ${i.title}`, i.root_cause,
+      i.accepted ? `${i.text}<br><small>${i.method}</small>` : `<button data-id="${i.id}">Write requirement</button>`,
+      i.accepted ? `${tag(i.result)}<br>${i.value} ${i.unit}` : "not tested"]));
+  $("plan").href = "api/plan.md?" + new URLSearchParams({...design(), accepted: [...accepted].join(",")});
+}
+
+$("issues").addEventListener("click", e => {
+  if (e.target.dataset.id) { accepted.add(e.target.dataset.id); evaluate(); }
+});
+$("run").addEventListener("click", evaluate);
+$("compare").addEventListener("click", async () => {
+  const rows = await (await fetch("api/trade-study")).json();
+  table("trade", ["Sensor set", "Added cost per machine", "Speed", "Frames", "Acres / hour", "Operator-free in", "Field issues passed", ""],
+    rows.map(o => [o.name, "$" + o.added_cost.toLocaleString("en-US"), o.speed_mph + " mph", o.frames,
+      o.acres_per_hour, o.released.join(", ") || "none", `${o.issues_passed} of 3`,
+      `<button data-s="${o.sensors}" data-v="${o.speed_mph}" data-f="${o.frames}">Use this design</button>`]));
+});
+$("trade").addEventListener("click", e => {
+  const d = e.target.dataset;
+  if (!d.s) return;
+  $("sensors").value = d.s; $("speed").value = d.v; $("frames").value = d.f;
+  evaluate();
+});
+
+(async () => {
+  const c = await (await fetch("api/catalog")).json();
+  $("sensors").innerHTML = Object.entries(c.sensors).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  $("sensors").value = "camera_radar";
+  table("reqs", ["ID", "Requirement", "Reason", "Qualification method"],
+    c.requirements.map(r => [r.id, r.text, r.why, r.method]));
+  evaluate();
+})();
+</script>
+</html>
