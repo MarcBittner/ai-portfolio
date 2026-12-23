@@ -1,0 +1,9 @@
+apiVersion: platform.example.com/v1alpha1
+kind: AgentPolicy
+metadata:
+  name: staging-bot
+spec:
+  purpose: Keeps staging healthy without waking anyone
+  tools: [list_services, get_service_health, read_logs, restart_service, rollback_release]
+  writeEnvironments: [staging]
+  maxCallsPerRun: 12

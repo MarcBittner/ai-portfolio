@@ -1,0 +1,12 @@
+apiVersion: platform.example.com/v1alpha1
+kind: AgentPolicy
+metadata:
+  name: triage-agent
+spec:
+  purpose: First responder for platform alerts
+  tools: [list_services, get_service_health, read_logs, get_runbook, restart_service, scale_service, rollback_release]
+  writeEnvironments: [staging, production]
+  approvalRequiredIn: [production]
+  minReplicas: 1
+  maxReplicas: 40
+  maxCallsPerRun: 12

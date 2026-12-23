@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-tool-gateway
+spec:
+  replicas: 1  # approvals and audit live in memory
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: agent-tool-gateway}}
+  template:
+    metadata:
+      labels: {app: agent-tool-gateway}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1001}
+      containers:
+        - name: gateway
+          image: studio-agent-tool-gateway:0.1.0
+          ports: [{containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /health, port: 8080}}
+          livenessProbe: {httpGet: {path: /health, port: 8080}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-tool-gateway
+spec:
+  selector: {app: agent-tool-gateway}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agent-tool-gateway
+spec:
+  podSelector: {matchLabels: {app: agent-tool-gateway}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {agent-access: "true"}}}]
+      ports: [{port: 8080}]

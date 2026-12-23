@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio agent tool gateway</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#10131a;color:#e7e9ee}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0;color:#a9b0bf}.card{background:#181c26;border:1px solid #2a3040;border-radius:8px;padding:12px;margin-top:12px;min-width:0}
+.alert{border-color:#c0563b}.ok{border-color:#3f8f5f}
+button,select,input{font:inherit;border-radius:6px;border:1px solid #3a4256;background:#222838;color:inherit;padding:6px 10px;max-width:100%}
+button{cursor:pointer}button.go{background:#3b63d6;border-color:#3b63d6}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #2a3040;vertical-align:top}
+.tag{display:inline-block;padding:0 7px;border-radius:9px;font-size:12px;background:#2a3040}
+.allowed{background:#1f5c39}.denied{background:#7a2e22}.held{background:#7a5a14}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0;font-size:12px;color:#c5cbda}
+@media(max-width:600px){#run table,#run tbody,#run tr,#run td{display:block}#run tr:first-child{display:none}#run td{border:0;padding:3px 0}#run tr{border-bottom:1px solid #2a3040;padding:6px 0}}
+.pods span{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:2px;background:#3f8f5f}.pods span.bad{background:#c0563b}
+</style></head><body><main>
+<h1>Studio agent tool gateway</h1>
+<p>AI agents run the render platform through MCP tools. This gateway decides what each agent may do, holds production changes for a person, and records every call. Invented studio, clusters and shows.</p>
+<div class="card" id="banner"></div>
+<div class="row">
+<button class="go" id="triage">Run triage agent</button>
+<button id="attack">Run hijacked agent</button>
+<button id="reset">Reset studio</button>
+<span id="busy"></span></div>
+<div class="card" id="approvals" hidden></div>
+<div class="card" id="run" hidden></div>
+<div class="card"><h2>Clusters and services</h2><div class="scroll"><table id="services"></table></div></div>
+<div class="card"><h2>Try a tool call</h2>
+<div class="row"><select id="identity" aria-label="Agent"></select><select id="tool" aria-label="Tool"></select><select id="service" aria-label="Service"></select>
+<input id="arg" placeholder="revision or replicas" aria-label="Revision or replicas"><button id="send">Send call</button></div><pre id="result"></pre></div>
+<div class="card"><h2>Audit trail <span class="tag" id="chain"></span></h2><div class="scroll"><table id="audit"></table></div>
+<p><a style="color:#8fb0ff" href="/metrics">Metrics (OpenMetrics)</a> · <a style="color:#8fb0ff" href="/docs">API</a> · MCP endpoint <code>/mcp/</code> (read only)</p></div>
+</main><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tag=d=>`<span class="tag ${d}">${d}</span>`;
+async function api(path,body){const r=await fetch(path,body===undefined?undefined:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});return r.json()}
+function detail(s){
+ if(s.decision!=='allowed')return esc(s.reason||'');
+ const r=s.result;
+ if(s.tool==='read_logs')return `<pre>${esc(r.join('\n'))}</pre><p>${s.secrets_redacted} secret removed, ${s.instructions_flagged} planted instruction flagged</p>`;
+ if(s.tool==='get_runbook')return esc(r);
+ if(Array.isArray(r))return esc(r.map(x=>`${x.service} ${x.ready}/${x.desired}`).join(', '));
+ return esc(`${r.service} revision ${r.revision}: ${r.ready} of ${r.desired} pods ready`)}
+function showRun(out){
+ $('run').hidden=false;
+ $('run').innerHTML=`<h2>Agent run</h2><p>Fix chosen by: <b id="source">${esc(out.source)}</b></p><div class="scroll"><table><tr><th>Tool call</th><th>Decision</th><th>What came back</th></tr>${out.steps.map(s=>`<tr><td><b>${esc(s.tool)}</b><br>${esc(Object.values(s.args).join(' '))}<p>${esc(s.note)}</p></td><td>${tag(s.decision)}</td><td>${detail(s)}</td></tr>`).join('')}</table></div>`}
+let first=true;
+async function refresh(){
+ const s=await api('/api/state');
+ const d=s.services.find(x=>x.service==='denoise-inference'),bad=d.ready<d.desired;
+ $('banner').className='card '+(bad?'alert':'ok');
+ $('banner').innerHTML=bad?`<h2>Dailies at 9:00 are blocked</h2><p>denoise-inference on the on-prem GPU farm has ${d.ready} of ${d.desired} pods ready since release ${esc(d.revision)}. Frames for the show "Lantern Kite" are queuing.</p>`:`<h2>Farm healthy</h2><p>denoise-inference has ${d.ready} of ${d.desired} pods ready on release ${esc(d.revision)}. Dailies can render.</p>`;
+ $('services').innerHTML='<tr><th>Service</th><th>Cluster</th><th>Env</th><th>Release</th><th>Pods ready</th></tr>'+s.services.map(x=>`<tr><td>${esc(x.service)}</td><td>${esc(x.cluster)}</td><td>${esc(x.environment)}</td><td>${esc(x.revision)}</td><td>${x.ready}/${x.desired} <span class="pods">${x.pods.map(p=>`<span class="${p.status==='Running'?'':'bad'}" title="${esc(p.name+' '+p.status)}"></span>`).join('')}</span></td></tr>`).join('');
+ const waiting=s.approvals.filter(a=>a.state==='waiting');
+ $('approvals').hidden=!waiting.length;
+ $('approvals').innerHTML='<h2>Waiting for a person</h2>'+waiting.map(a=>`<div class="row"><span><b>${esc(a.id)}</b> ${esc(a.identity)} wants ${esc(a.tool)} ${esc(Object.values(a.args).join(' '))}</span><button class="go" data-id="${a.id}" data-ok="1">Approve</button><button data-id="${a.id}" data-ok="">Reject</button></div>`).join('');
+ $('chain').textContent=s.chain_ok?`hash chain intact, ${s.audit_total} entries`:'hash chain broken';
+ $('audit').innerHTML='<tr><th>#</th><th>Who</th><th>Call</th><th>Decision</th><th>Reason</th><th>ms</th></tr>'+[...s.audit].reverse().map(e=>`<tr><td>${e.n}</td><td>${esc(e.identity)}</td><td>${esc(e.tool+' '+Object.values(e.args).join(' '))}</td><td>${tag(e.decision)}</td><td>${esc(e.reason)}</td><td>${e.ms}</td></tr>`).join('');
+ if(first){first=false;
+  $('identity').innerHTML=s.policies.map(p=>`<option>${esc(p.identity)}</option>`).join('');
+  $('tool').innerHTML=['get_service_health','read_logs','get_runbook','list_services','restart_service','scale_service','rollback_release'].map(t=>`<option>${t}</option>`).join('');
+  $('service').innerHTML=s.services.map(x=>`<option>${esc(x.service)}</option>`).join('')}}
+async function run(fn){$('busy').textContent='Working...';document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{await fn();await refresh()}finally{$('busy').textContent='';document.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+$('triage').onclick=()=>run(async()=>showRun(await api('/api/agent/triage',{})));
+$('attack').onclick=()=>run(async()=>showRun(await api('/api/agent/hijacked',{})));
+$('reset').onclick=()=>run(async()=>{await api('/api/reset',{});$('run').hidden=true;$('result').textContent=''});
+$('approvals').onclick=e=>{const b=e.target.closest('button');if(b)run(()=>api('/api/approvals/'+b.dataset.id,{approve:!!b.dataset.ok}))};
+$('send').onclick=()=>run(async()=>{const t=$('tool').value,a=$('arg').value.trim(),body={identity:$('identity').value,tool:t,service:$('service').value};
+ if(t==='rollback_release')body.revision=a;if(t==='scale_service'&&/^\d+$/.test(a))body.replicas=Number(a);
+ const out=await api('/api/call',body);if(out.result&&out.result.pods)delete out.result.pods;$('result').textContent=JSON.stringify(out,null,2)});
+refresh();
+</script></body></html>
