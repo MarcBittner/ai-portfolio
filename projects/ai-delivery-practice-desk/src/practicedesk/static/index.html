@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI delivery practice desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#17202e;background:#f4f5f7}
+header{background:#14213d;color:#fff;padding:16px}
+header h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;max-width:760px;color:#cdd6ea}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile,.card{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;min-width:0}
+.tile b{display:block;font-size:22px}
+.tile span{color:#5b6577;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+button{font:inherit;border:1px solid #c3cad6;background:#fff;border-radius:6px;padding:6px 12px;cursor:pointer}
+button.primary,nav button[aria-selected=true]{background:#14213d;border-color:#14213d;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}
+h2{font-size:16px;margin:14px 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+textarea,input,select{font:inherit;max-width:100%;border:1px solid #c3cad6;border-radius:6px;padding:6px}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.good{background:#dcf3e3;color:#15683a}.bad{background:#fde2e0;color:#9d231a}.warn{background:#fdf0d0;color:#7a5500}
+ul{margin:6px 0;padding-left:18px}
+.note{color:#5b6577;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>AI delivery practice desk</h1>
+<p>Every team uses AI coding assistants its own way. Put them on one standard, gate the work, try new tools the same way, and report adoption and cost per project. All data is invented.</p>
+</header>
+<main>
+<section class="tiles" id="tiles"></section>
+<nav id="tabs" role="tablist"></nav>
+<p class="note" id="msg" role="status"></p>
+<div id="view"></div>
+<div class="row"><button id="reset">Reset sample data</button></div>
+</main>
+<script>
+const TABS = {standard:'Team standards', flow:'Work gates', trials:'Tool trials', report:'Project report'};
+let data, tab = 'standard', team = 'app', project = 'APP';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = v => '$' + v.toLocaleString('en-US');
+const tag = (kind, text) => `<span class="tag ${kind}">${esc(text)}</span>`;
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(path, {method, headers: body ? {'content-type':'application/json'} : {}, body: body && JSON.stringify(body)});
+  if (!r.ok) throw new Error('The request was not accepted (' + r.status + '). Check the field and try again.');
+  return r.json();
+}
+async function load(message = '') {
+  data = await api('/api/overview');
+  const t = data.tiles;
+  $('tiles').innerHTML = [[t.on_standard, 'teams on the standard'], [t.dev_rate + '%', 'developers active, 30 days'],
+    [t.tpm_rate + '%', 'program managers active'], [money(t.token_cost), 'AI token cost this month'],
+    [money(t.people_cost), 'headcount cost this month']]
+    .map(([v, l]) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  render();
+  $('msg').textContent = message;
+}
+function render() {
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button role="tab" aria-selected="${k === tab}" data-tab="${k}">${v}</button>`).join('');
+  $('msg').textContent = '';
+  ({standard, flow, trials, report})[tab]();
+}
+function standard() {
+  const t = data.teams.find(x => x.id === team);
+  $('view').innerHTML = `<h2>Which teams follow the standard?</h2>
+  <div class="wrap"><table><tr><th>Team</th><th>Assistant</th><th>Rules met</th><th>Status</th><th></th></tr>
+  ${data.teams.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.tool_name)}</td><td>${x.met} of ${x.required}</td>
+  <td>${x.on_standard ? tag('good', 'On standard') : tag('bad', x.findings.length + (x.findings.length === 1 ? ' gap' : ' gaps'))}</td>
+  <td><button data-team="${x.id}">Open ${esc(x.name)}</button></td></tr>`).join('')}</table></div>
+  <div class="grid" style="margin-top:10px">
+  <div class="card"><h3>${esc(t.name)}: ${esc(t.path)}</h3>
+  <textarea id="content" rows="11" aria-label="Instruction file">${esc(t.content)}</textarea>
+  <div class="row"><button class="primary" data-act="generate">Generate from standard</button><button data-act="check">Check my edits</button></div></div>
+  <div class="card"><h3>Gaps in this file</h3>${t.findings.length ? '<ul>' + t.findings.map(f => `<li>${tag(f.kind === 'local' ? 'warn' : 'bad', f.kind)} ${esc(f.detail)}</li>`).join('') + '</ul>' : '<p>' + tag('good', 'No gaps') + ' This file matches the standard.</p>'}</div></div>
+  <h2>The standard (one source for every assistant)</h2>
+  <div class="wrap"><table><tr><th>Rule</th><th>Wording</th><th>Applies to</th><th></th></tr>
+  ${data.rules.map(r => `<tr><td>${r.id} v${r.version}<br>${esc(r.title)}</td>
+  <td style="min-width:240px"><textarea rows="2" id="rule-${r.id}" aria-label="Wording of ${r.id}">${esc(r.text)}</textarea></td>
+  <td class="note">${r.tools.join(', ')}</td><td><button data-rule="${r.id}">Publish ${r.id}</button></td></tr>`).join('')}</table></div>`;
+}
+function flow() {
+  $('view').innerHTML = `<h2>Spec, plan, build, review, released</h2>
+  <p class="note">A work item moves one stage when the gate for that stage passes. The same gates apply whichever assistant wrote the code.</p>
+  <div class="grid">${data.items.map(i => {
+    const field = {
+      spec: `<textarea id="spec-${i.id}" rows="4" aria-label="Spec">${esc(i.spec)}</textarea>`,
+      plan: `<label>Plan approved by <input id="plan_approver-${i.id}" value="${esc(i.plan_approver)}"></label>`,
+      build: `<label>Tests written <input type="number" min="0" max="99" style="width:80px" id="tests-${i.id}" value="${i.tests}"></label>`,
+      review: `<label>Reviewer <input id="reviewer-${i.id}" value="${esc(i.reviewer)}"></label>`,
+    }[i.stage] || '';
+    return `<div class="card"><h3>${i.id} ${esc(i.title)}</h3><p class="note">${esc(i.team)}, run by ${esc(i.author)}</p>
+    <p>${data.stages.map(s => s === i.stage ? tag('warn', s) : `<span class="note">${s}</span>`).join(' &rsaquo; ')}</p>
+    ${i.stage === 'build' ? `<pre style="white-space:pre-wrap" class="note">${esc(i.spec)}</pre>` : ''}${field}
+    <ul>${i.checks.map(c => `<li>${tag(c.ok ? 'good' : 'bad', c.ok ? 'Pass' : 'Blocked')} ${esc(c.label)}</li>`).join('')}</ul>
+    ${i.stage === 'released' ? tag('good', 'Released') : `<button class="primary" data-item="${i.id}">Check gate and advance ${i.id}</button>`}</div>`;
+  }).join('')}</div>`;
+}
+function trials() {
+  $('view').innerHTML = `<h2>Adopt, hold or drop</h2>
+  <div class="card"><div class="row">${Object.entries(data.criteria).map(([k, v]) => `<label>${v} weight <input type="number" min="0" max="100" style="width:72px" id="w-${k}" value="${data.weights[k]}"></label>`).join('')}
+  <button class="primary" data-act="decide">Recalculate decisions</button></div>
+  <p class="note">Hard gates come first. Then the weighted score (adopt at 70, drop below 50). Adopting needs 20 trial tasks.</p></div>
+  <div id="results" style="margin-top:10px">${results(data.candidates)}</div>`;
+}
+const results = list => `<div class="wrap"><table><tr><th>Tool on trial</th><th>Tasks</th><th>Score</th><th>Decision</th><th>Why</th></tr>
+  ${list.map(c => `<tr><td>${esc(c.name)}</td><td>${c.tasks}</td><td>${c.score}</td><td>${tag({Adopt:'good',Hold:'warn',Drop:'bad'}[c.decision], c.decision)}</td><td style="min-width:220px">${esc(c.reason)}</td></tr>`).join('')}</table></div>`;
+function report() {
+  const p = data.projects.find(x => x.code === project);
+  $('view').innerHTML = `<h2>Adoption, cost and delivery per project</h2>
+  <div class="wrap"><table><tr><th>Project</th><th>Developers active</th><th>TPMs active</th><th>AI tokens</th><th>Headcount</th><th>Cycle days</th><th>Escaped defects</th><th>Status admin hours</th><th></th></tr>
+  ${data.projects.map(x => `<tr><td>${esc(x.name)}</td><td>${x.devs_active} of ${x.devs} (${x.dev_rate}%)</td><td>${x.tpms_active} of ${x.tpms}</td>
+  <td>${money(x.token_cost)} ${x.token_cost > x.token_budget ? tag('bad', 'over budget') : ''}</td><td>${money(x.people_cost)}</td>
+  <td>${x.cycle_before} &rarr; ${x.cycle_now}</td><td>${x.defects_before} &rarr; ${x.defects_now}</td><td>${x.admin_before} &rarr; ${x.admin_now}</td>
+  <td><button data-project="${x.code}">Report ${x.code}</button></td></tr>`).join('')}</table></div>
+  <div class="grid" style="margin-top:10px">
+  <div class="card"><h3>${esc(p.name)}: risk log</h3>${p.risks.length ? '<ul>' + p.risks.map(r => `<li>${tag('bad', r.kind)} ${esc(r.detail)}</li>`).join('') + '</ul>' : '<p>No risks found by the rules.</p>'}
+  <p class="note">Forecast from the last six weeks: likely ${p.forecast.likely} weeks, range ${p.forecast.best} to ${p.forecast.worst}, ${p.forecast.due} to the date.</p></div>
+  <div class="card"><h3>Status report</h3><button class="primary" data-act="draft">Draft status report</button>
+  <textarea id="draft" rows="13" aria-label="Status report draft">${esc(p.approved_report?.text)}</textarea>
+  <div class="row"><label>Approved by <input id="approver" value="${esc(p.approved_report?.approver)}"></label><button data-act="approve">Approve report</button></div>
+  <p>${p.approved_report ? tag('good', 'Approved by ' + p.approved_report.approver) : tag('warn', 'Not approved')}</p></div></div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  try {
+    if (d.tab) { tab = d.tab; render(); }
+    else if (d.team) { team = d.team; render(); }
+    else if (d.project) { project = d.project; render(); }
+    else if (d.rule) { const r = await api('/api/rules/' + d.rule, 'PUT', {text: $('rule-' + d.rule).value}); await load(`${r.id} is now v${r.version}. Files still on an older version show as outdated.`); }
+    else if (d.act === 'generate') { await api(`/api/teams/${team}/generate`, 'POST'); await load('File generated from the standard.'); }
+    else if (d.act === 'check') { await api(`/api/teams/${team}/check`, 'POST', {content: $('content').value}); await load('File checked.'); }
+    else if (d.item) {
+      const body = {};
+      for (const k of ['spec', 'plan_approver', 'tests', 'reviewer']) { const el = $(`${k}-${d.item}`); if (el) body[k] = k === 'tests' ? Number(el.value) : el.value; }
+      const r = await api(`/api/items/${d.item}/advance`, 'POST', body);
+      await load(r.moved ? `${d.item} moved to ${r.stage}.` : `${d.item} is blocked at ${r.stage}. See the failed check.`);
+    }
+    else if (d.act === 'decide') {
+      const w = Object.fromEntries(Object.keys(data.criteria).map(k => [k, Number($('w-' + k).value)]));
+      $('results').innerHTML = results(await api('/api/trials/decide', 'POST', w));
+      $('msg').textContent = 'Decisions recalculated.';
+    }
+    else if (d.act === 'draft') { $('draft').value = (await api(`/api/projects/${project}/draft`)).text; }
+    else if (d.act === 'approve') {
+      if (!$('draft').value.trim() || !$('approver').value.trim()) { $('msg').textContent = 'Draft the report and enter your name first.'; return; }
+      await api(`/api/projects/${project}/approve`, 'POST', {text: $('draft').value, approver: $('approver').value});
+      await load('Report approved.');
+    }
+    else if (b.id === 'reset') { await api('/api/reset', 'POST'); await load('Sample data reset.'); }
+  } catch (err) { $('msg').textContent = err.message; }
+});
+load();
+</script>
+</body>
+</html>
