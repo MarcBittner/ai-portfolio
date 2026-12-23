@@ -1,0 +1,1 @@
+{"id":"CH-103","title":"Let coaches send a note to a student","author":"agent","specLink":"","reviewer":"","asked":"A coach wants to say well done after a lesson.","paths":["src/Classroom/CoachNoteController.php","tests/Classroom/CoachNoteTest.php"]}

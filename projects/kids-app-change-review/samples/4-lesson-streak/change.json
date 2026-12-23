@@ -1,0 +1,1 @@
+{"id":"CH-104","title":"Show a practice streak after each lesson","author":"agent","specLink":"specs/lesson-streak.md","reviewer":"Web lead","asked":"Children should see how many days in a row they practised.","paths":["src/Lessons/StreakResponse.php","web/src/streak.ts","tests/Lessons/StreakTest.php"]}

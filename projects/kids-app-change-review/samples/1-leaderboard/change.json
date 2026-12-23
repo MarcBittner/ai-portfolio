@@ -1,0 +1,1 @@
+{"id":"CH-101","title":"Show classmates on the class leaderboard","author":"agent","specLink":"specs/class-leaderboard.md","reviewer":"","asked":"Coaches want children to see how their classmates are doing this week.","paths":["src/Classroom/LeaderboardController.php"],"fixAdds":["tests/Classroom/LeaderboardTest.php"]}

@@ -1,0 +1,1 @@
+{"id":"CH-102","title":"Rename the puzzle rating field","author":"agent","specLink":"specs/puzzle-progress.md","reviewer":"Backend lead","asked":"Call the field puzzle_rating so it is not confused with the game rating.","paths":["src/Puzzles/ProgressResponse.php","web/src/progress.ts","ios/Progress.swift","android/Progress.kt","tests/Puzzles/ProgressResponseTest.php"]}

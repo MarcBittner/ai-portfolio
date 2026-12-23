@@ -1,0 +1,1 @@
+{"id":"CH-106","title":"Let teachers search their students by name","author":"agent","specLink":"specs/student-search.md","reviewer":"Backend lead","asked":"Teachers with big classes cannot find a child quickly.","paths":["src/Classroom/StudentSearch.php","tests/Classroom/StudentSearchTest.php"]}
