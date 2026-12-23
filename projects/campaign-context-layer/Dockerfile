@@ -1,0 +1,10 @@
+FROM python:3.11-slim-bookworm
+RUN useradd --create-home --uid 1001 app
+WORKDIR /app
+RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "duckdb>=1.1" "pyyaml>=6"
+COPY src/ /app/src/
+COPY dbt/ /app/dbt/
+ENV PYTHONPATH=/app/src PORT=8080 DBT_DIR=/app/dbt
+USER app
+EXPOSE 8080
+CMD ["python", "-m", "campaigndesk"]

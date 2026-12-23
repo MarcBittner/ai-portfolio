@@ -1,0 +1,11 @@
+name: campaign
+version: "1.0"
+profile: campaign
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+models:
+  campaign:
+    bronze: {+materialized: view}
+    silver: {+materialized: table}
+    gold: {+materialized: table}

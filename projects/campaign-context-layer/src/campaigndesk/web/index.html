@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign data the AI can trust</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#14212b}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0 10px}
+section{background:#fff;border:1px solid #dde3e8;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 14px}
+button{font:inherit;padding:6px 12px;border:1px solid #1d5d8c;border-radius:6px;background:#1d5d8c;color:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.quiet{background:#fff;color:#1d5d8c}
+input,select{font:inherit;padding:6px 8px;border:1px solid #b9c4cd;border-radius:6px;max-width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.row input{flex:1 1 240px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e6ebef;white-space:nowrap}
+pre{background:#f0f3f6;padding:10px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:8px 0}
+.state{padding:8px 12px;border-radius:6px;font-weight:600}
+.ok{background:#e4f4e8;color:#14612d}.held{background:#fdecd8;color:#8a4b00}
+.bad{color:#a3261b;font-weight:600}
+summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Can the AI answer this client question from data we trust?</h1>
+<p>Media, referral and CRM files for a healthcare marketing agency, modelled bronze to silver to gold. A failed test holds the new week back, and every answer comes from a defined metric. All data is invented.</p>
+<div id="banner" class="state ok">Loading</div>
+<div class="row">
+  <button id="load">Load tonight's files</button>
+  <button id="fix">Quarantine bad rows and rerun</button>
+  <button id="reset" class="quiet">Reset demo</button>
+</div>
+
+<section>
+  <h2>Ask about campaign results</h2>
+  <div class="row">
+    <button class="quiet q">Cost per referral by service line</button>
+    <button class="quiet q">Spend by channel for Blue Mesa Medical</button>
+    <button class="quiet q">Referrals by channel</button>
+    <button class="quiet q">Which patients were referred?</button>
+  </div>
+  <form id="form" class="row">
+    <input id="question" aria-label="Question" placeholder="e.g. referrals by market" maxlength="200">
+    <button>Ask</button>
+  </form>
+  <div id="answer"></div>
+</section>
+
+<div class="two">
+<section>
+  <h2>Data quality tests</h2>
+  <div id="notes"></div>
+  <div class="scroll"><table id="tests"></table></div>
+</section>
+<section>
+  <h2>Pipeline layers</h2>
+  <div class="scroll"><table id="layers"></table></div>
+</section>
+</div>
+
+<section>
+  <h2>Knowledge cards the agent reads</h2>
+  <p>Built from the same dbt YAML as the tables, so a card cannot drift from its model.</p>
+  <div id="cards"></div>
+</section>
+
+<section>
+  <h2>Monday client note for the account team</h2>
+  <div class="row"><select id="client" aria-label="Client"></select><button id="write">Write note</button></div>
+  <pre id="note">Pick a client and press Write note.</pre>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const api = async (path, body) => (await fetch(path, body === undefined ? {} :
+  {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)})).json();
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls; return e; };
+const table = (node, head, rows) => {
+  node.replaceChildren();
+  const tr = el('tr'); head.forEach(h => tr.append(el('th', h))); node.append(tr);
+  rows.forEach(r => { const line = el('tr'); r.forEach(v => line.append(
+    v instanceof Node ? v : el('td', typeof v === 'number' ? v.toLocaleString('en-US') : v))); node.append(line); });
+};
+function show(s) {
+  const b = $('banner');
+  b.className = 'state ' + (s.held ? 'held' : 'ok');
+  b.textContent = s.held
+    ? `Held: the ${s.loaded_week} load failed tests. Answers still use data through the week of ${s.published_week}.`
+    : `Published: data through the week of ${s.published_week}.`;
+  $('fix').disabled = !s.held;
+  $('load').disabled = s.held;
+  table($('tests'), ['Model', 'Column', 'Test', 'Result'], s.tests.map(t => [t.model, t.column, t.test,
+    el('td', t.failures ? `${t.failures} failing` : 'pass', t.failures ? 'bad' : '')]));
+  table($('layers'), ['Layer', 'Model', 'Rows'], s.layers.map(l => [l.layer, l.model, l.rows]));
+  const notes = $('notes'); notes.replaceChildren();
+  if (s.blocked_columns.length) notes.append(el('p',
+    `The referral file arrived with a ${s.blocked_columns.join(', ')} column. It was dropped before storage.`, 'bad'));
+  s.quarantined.forEach(q => notes.append(el('p', `Quarantined from ${q.file}: ${q.detail}`)));
+}
+async function ask(question) {
+  $('question').value = question;
+  const a = await api('/api/ask', {question}), box = $('answer');
+  box.replaceChildren();
+  if (!a.answered) { box.append(el('p', a.reason || 'Type a question of 3 characters or more.', 'state held')); return; }
+  box.append(el('p', `${a.metric}. ${a.definition} Data through the week of ${a.as_of}` +
+    (a.stale ? ', because the newer load is on hold.' : '.'), 'state ' + (a.stale ? 'held' : 'ok')));
+  const wrap = el('div', undefined, 'scroll'), t = el('table'); table(t, a.columns, a.rows); wrap.append(t);
+  box.append(wrap, el('pre', a.sql + (a.filters.length ? `\n-- ${a.filters.join(', ')}` : '')),
+    el('p', `Matched by ${a.matched_by}. Limits: ${a.limits.join(' ')}`));
+}
+async function act(path) { show(await api(path, {})); $('answer').replaceChildren();
+  $('note').textContent = 'Pick a client and press Write note.'; }
+$('load').onclick = () => act('/api/load');
+$('fix').onclick = () => act('/api/quarantine');
+$('reset').onclick = () => act('/api/reset');
+$('form').onsubmit = e => { e.preventDefault(); ask($('question').value); };
+document.querySelectorAll('.q').forEach(b => b.onclick = () => ask(b.textContent));
+$('write').onclick = async () => { $('note').textContent =
+  (await api('/api/note?client=' + encodeURIComponent($('client').value))).text; };
+(async () => {
+  show(await api('/api/status'));
+  (await api('/api/clients')).forEach(c => $('client').append(el('option', c)));
+  (await api('/api/cards')).forEach(c => { const d = el('details'); d.append(el('summary', `${c.model}: ${c.meaning}`),
+    el('pre', c.agent_text)); $('cards').append(d); });
+  ask('Cost per referral by service line');
+})();
+</script>
+</body>
+</html>

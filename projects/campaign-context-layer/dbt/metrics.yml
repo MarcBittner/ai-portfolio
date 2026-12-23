@@ -1,0 +1,32 @@
+# The only numbers an agent or a report may use.
+metrics:
+  spend:
+    label: Media spend
+    definition: Sum of media cost in US dollars.
+    expr: sum(spend)
+    models: [gld_campaign_week, gld_channel_week]
+    words: [spend, spent, cost, budget, invest]
+  referrals:
+    label: Referrals
+    definition: Sum of vendor attributed referrals.
+    expr: sum(referrals)
+    models: [gld_campaign_week]
+    words: [referral]
+  cost_per_referral:
+    label: Cost per referral
+    definition: Total spend divided by total referrals. Never an average of weekly ratios.
+    expr: round(sum(spend) / nullif(sum(referrals), 0), 2)
+    models: [gld_campaign_week]
+    words: [cost per referral, cpr, per referral, efficien]
+  cost_per_click:
+    label: Cost per click
+    definition: Total spend divided by total clicks.
+    expr: round(sum(spend) / nullif(sum(clicks), 0), 2)
+    models: [gld_campaign_week, gld_channel_week]
+    words: [cost per click, cpc, per click]
+dimensions:
+  service_line: {column: service_line, words: [service line, specialty]}
+  client: {column: client_name, words: [client, health system, hospital]}
+  market: {column: market, words: [market, city, metro]}
+  channel: {column: channel, words: [channel, platform]}
+  week: {column: week_start, words: [week, trend, over time]}

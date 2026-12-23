@@ -1,0 +1,60 @@
+version: 2
+models:
+  - name: brz_media_delivery
+    description: Ad platform delivery rows exactly as received.
+  - name: brz_referrals
+    description: Referral vendor rows exactly as received.
+  - name: brz_crm_accounts
+    description: Campaign list from the CRM.
+  - name: slv_campaigns
+    description: One row per campaign.
+    columns:
+      - name: campaign_id
+        data_tests: [unique, not_null]
+  - name: slv_media
+    description: Typed delivery rows. Quarantined rows are left out.
+    columns:
+      - name: campaign_id
+        data_tests:
+          - relationships: {to: ref('slv_campaigns'), field: campaign_id}
+      - name: spend
+        data_tests: [not_null]
+  - name: slv_referrals
+    description: Referral counts by campaign and week. No patient fields.
+    columns:
+      - name: referral_id
+        data_tests: [unique, not_null]
+      - name: campaign_id
+        data_tests:
+          - relationships: {to: ref('slv_campaigns'), field: campaign_id}
+  - name: gld_campaign_week
+    description: Spend, clicks and referrals for one campaign in one week.
+    meta:
+      grain: One row per campaign per week.
+      joins: Join to other gold tables on client_name and week_start only.
+      limits:
+        - Referrals are counts from one vendor. They are not proof that an ad caused a visit.
+        - No patient, provider or visit level detail exists here.
+        - Do not join to gld_channel_week on campaign; referrals are not split by channel.
+    columns:
+      - {name: week_start, description: Monday of the reporting week.}
+      - {name: campaign_id, description: Agency campaign code.}
+      - {name: client_name, description: Health system that owns the campaign.}
+      - {name: service_line, description: Clinical area the campaign promotes.}
+      - {name: market, description: Metro area.}
+      - {name: spend, description: Media cost in US dollars.}
+      - {name: clicks, description: Ad clicks reported by the platform.}
+      - {name: referrals, description: Referrals the vendor attributes to the campaign that week.}
+  - name: gld_channel_week
+    description: Spend and clicks by ad channel.
+    meta:
+      grain: One row per client, channel and week.
+      joins: Join to gld_campaign_week on client_name and week_start only.
+      limits:
+        - No referrals by channel. The referral vendor does not report channel.
+    columns:
+      - {name: week_start, description: Monday of the reporting week.}
+      - {name: client_name, description: Health system that owns the campaigns.}
+      - {name: channel, description: Ad channel.}
+      - {name: spend, description: Media cost in US dollars.}
+      - {name: clicks, description: Ad clicks reported by the platform.}
