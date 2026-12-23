@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Partner support desk: RMM, SentinelOne and Bitdefender on Windows</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#14213d;color:#fff;padding:14px 18px}
+h1{font-size:19px;margin:0 0 4px}header p{margin:0;color:#c9d3e6}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:14px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;min-width:0;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9ef;vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover,tr.on{background:#eaf1ff}
+.tag{display:inline-block;border-radius:10px;padding:0 8px;font-size:12px;background:#e6e9ef;margin:1px 2px 1px 0}
+.urgent{background:#ffd9d6}.high{background:#ffe9c2}.flag{background:#fff3cd}.done{background:#d5f0dc}
+button{font:inherit;padding:6px 12px;border:1px solid #2b50a8;background:#2b50a8;color:#fff;border-radius:6px;cursor:pointer;margin:3px 4px 3px 0}
+button.alt{background:#fff;color:#2b50a8}
+pre{background:#101826;color:#dbe6ff;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px;margin:4px 0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.doc{background:#f7f8fa;color:#1c2430;border:1px solid #dde1e8}
+textarea,input{font:inherit;width:100%;max-width:100%;padding:7px;border:1px solid #c4cad6;border-radius:6px}
+.trend{border-color:#d9822b;background:#fff8ec}
+#msg{color:#a3261b;font-weight:600;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.muted{color:#5b6576;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Partner support desk: RMM, SentinelOne and Bitdefender on Windows</h1>
+<p>An IT provider says a server is offline. Find the cause in the logs, fix it safely, and spot the fault that is hitting other providers too. All data is invented.</p>
+</header>
+<main>
+<div>
+<section id="trends" class="trend" hidden></section>
+<section>
+<h2>Case queue</h2>
+<div class="row"><span id="review" class="muted"></span><button class="alt" id="reset">Reset sample data</button></div>
+<div class="scroll"><table><thead><tr><th>Case</th><th>Partner and problem</th><th>Owner</th><th>Needs attention</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<h2>Check your own log lines</h2>
+<textarea id="paste" rows="4">2026-12-22 10:00:00 SentinelOne: killed process RmmAgent.exe
+2026-12-22 10:00:01 Service state: RMMAgent Stopped</textarea>
+<button id="check">Check these lines</button>
+<div id="pasteOut"></div>
+</section>
+<section id="kb" hidden></section>
+</div>
+<div><section id="case"><h2>Pick a case</h2><p class="muted">Start with C-1041, the offline file server.</p></section></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let open = null;
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body === undefined ? "GET" : "POST"),
+    headers: {"content-type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "Request failed (" + r.status + ")");
+  return d;
+}
+function button(label, fn, alt) {
+  const b = el("button", label, alt ? "alt" : "");
+  b.onclick = async () => {
+    b.disabled = true;
+    try { await fn(); } catch (e) { const m = $("msg"); if (m) { m.textContent = e.message; m.scrollIntoView({block: "nearest"}); } }
+    b.disabled = false;
+  };
+  return b;
+}
+function list(items, ordered) {
+  const l = el(ordered ? "ol" : "ul");
+  items.forEach(i => l.append(el("li", i)));
+  return l;
+}
+function findings(box, d) {
+  d.findings.forEach(f => {
+    box.append(el("h3", f.title), el("div", f.cause));
+    box.append(el("div", "Evidence", "muted"), el("pre", f.evidence.map(e => e.line + "  " + e.text).join("\n")));
+    box.append(el("div", "Run in the remote session (read only)", "muted"), el("pre", f.checks.join("\n")));
+    box.append(el("div", "Fix, after the partner approves", "muted"), list(f.fix, true));
+  });
+  if (!d.findings.length) box.append(el("h3", "No known fault matches. Do not guess."), el("div", "Collect:", "muted"), list(d.collect));
+}
+async function queue() {
+  const d = await api("/api/queue");
+  $("rows").replaceChildren(...d.cases.map(c => {
+    const tr = el("tr", undefined, c.id === open ? "on" : "");
+    const id = el("td"), what = el("td"), flags = el("td");
+    id.append(el("div", c.id), el("span", c.priority, "tag " + c.priority));
+    what.append(el("strong", c.partner), el("div", c.subject));
+    if (c.status !== "open") flags.append(el("span", c.status, "tag done"));
+    c.flags.forEach(f => flags.append(el("span", f, "tag flag")));
+    tr.append(id, what, el("td", c.owner), flags);
+    tr.onclick = () => show(c.id, true);
+    return tr;
+  }));
+  $("review").textContent = "Junior queue review: " + Object.entries(d.review).map(([k, v]) => k + " has " + v + " to check").join(", ");
+  const t = $("trends");
+  t.hidden = !d.trends.length;
+  t.replaceChildren(...d.trends.map(x => {
+    const div = el("div");
+    div.append(el("h2", "Same fault at " + x.partners.length + " partners"),
+      el("div", x.title + ": " + x.cases.join(", ") + " (" + x.partners.join(", ") + ")"),
+      el("div", x.reported ? "Defect report sent to development." : "Open one of these cases, run the diagnosis, then escalate to development.", "muted"));
+    return div;
+  }));
+  const kb = $("kb");
+  kb.hidden = !d.articles.length;
+  kb.replaceChildren(el("h2", "Knowledge base drafts"), ...d.articles.flatMap(a => [el("h3", a.title + " (from " + a.from_case + ")"), el("pre", a.body, "doc")]));
+}
+function render(c) {
+  const box = $("case");
+  box.replaceChildren(el("h2", c.id + " · " + c.subject), el("div", c.partner + " · " + c.device + " · opened " + c.opened_h + " h ago", "muted"));
+  box.append(el("h3", "Log lines from the device"), el("pre", c.log));
+  const bar = el("div", undefined, "row");
+  bar.append(button("Run diagnosis", async () => { render(await api("/api/cases/" + c.id + "/diagnose", null, "POST")); await queue(); }));
+  bar.append(button("Draft partner reply", async () => {
+    const r = await api("/api/cases/" + c.id + "/reply", null, "POST");
+    $("reply").replaceChildren(el("h3", "Draft reply (not sent)"), el("pre", r.text, "doc"), el("div", "Written by: " + r.source + ". Check: " + r.checked, "muted"));
+  }, true));
+  bar.append(button("Escalate to senior", async () => { render(await api("/api/cases/" + c.id + "/escalate", {to: "senior"})); await queue(); }, true));
+  bar.append(button("Escalate to development", async () => { render(await api("/api/cases/" + c.id + "/escalate", {to: "development"})); await queue(); }, true));
+  const msg = el("div"); msg.id = "msg";
+  const reply = el("div"); reply.id = "reply";
+  box.append(bar, msg, reply);
+  if (c.diagnosis) findings(box, c.diagnosis);
+  c.known.forEach(a => box.append(el("h3", "Knowledge base match, from " + a.from_case), el("pre", a.body, "doc")));
+  c.defects.forEach(d => box.append(el("h3", "Defect report for development"), el("pre", d.text, "doc")));
+  box.append(el("h3", "Result and how you checked it"));
+  const input = el("input");
+  input.id = "result"; input.value = c.result; input.placeholder = "Example: exclusion added, service started, check-in seen at 16:10";
+  input.setAttribute("aria-label", "Result and how you checked it");
+  const bar2 = el("div", undefined, "row");
+  bar2.append(button("Resolve case", async () => { render(await api("/api/cases/" + c.id + "/resolve", {result: input.value})); await queue(); }, true));
+  bar2.append(button("Write knowledge article", async () => { await api("/api/cases/" + c.id + "/article", null, "POST"); render(await api("/api/cases/" + c.id)); await queue(); }, true));
+  box.append(input, bar2, el("h3", "Case notes"), c.notes.length ? list(c.notes) : el("div", "None yet.", "muted"));
+}
+async function show(id, jump) {
+  open = id;
+  render(await api("/api/cases/" + id));
+  await queue();
+  if (jump && window.innerWidth <= 900) $("case").scrollIntoView();
+}
+$("reset").onclick = async () => {
+  await api("/api/reset", null, "POST");
+  open = null;
+  $("case").replaceChildren(el("h2", "Pick a case"), el("p", "Start with C-1041, the offline file server.", "muted"));
+  await queue();
+};
+$("check").onclick = async () => {
+  const out = $("pasteOut");
+  out.replaceChildren();
+  try { findings(out, await api("/api/diagnose", {log: $("paste").value})); }
+  catch (e) { out.textContent = e.message; }
+};
+queue();
+</script>
+</body>
+</html>
