@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f6f8; color: #17212b; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.45rem; margin: 4px 0; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+h3 { font-size: 1rem; margin: 8px 0 0; }
+.card { background: #fff; border: 1px solid #dbe1e7; border-radius: 8px; padding: 14px; margin: 12px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+label { display: flex; flex-direction: column; gap: 2px; font-weight: 600; max-width: 100%; }
+label.check { flex-direction: row; gap: 6px; align-items: center; }
+select, button { font: inherit; padding: 6px 10px; max-width: 100%; }
+button { border: 1px solid #9aa8b6; border-radius: 6px; background: #fff; cursor: pointer; }
+button.primary { background: #14532d; border-color: #14532d; color: #fff; }
+button:disabled { opacity: .45; cursor: default; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+th, td { border-bottom: 1px solid #e3e8ed; padding: 5px 8px; text-align: left; white-space: nowrap; }
+tr.current { background: #eef6ff; font-weight: 600; }
+.banner { padding: 8px 10px; border-radius: 6px; font-weight: 600; background: #e8f0fe; }
+.banner.HALTED { background: #fde8e8; color: #8a1c1c; }
+.banner.COMPLETE, .banner.AWAITING_APPROVAL { background: #e5f5ea; color: #14532d; }
+.error { color: #8a1c1c; }
+.muted { color: #5b6a78; }
+blockquote { margin: 10px 0; padding: 4px 12px; border-left: 3px solid #5b6a78; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); gap: 3px; margin: 10px 0; }
+.dot { display: inline-block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 3px; background: #c6ced6; }
+.dot.on { outline: 3px solid #17212b; }
+.dot.QUEUED, .dot.DOWNLOADING, .dot.INSTALLING, .dot.CHECKING { background: #2563eb; }
+.dot.WAITING_FOR_ROOM { background: #d97706; }
+.dot.OFFLINE { background: #4b5563; }
+.dot.UPDATED { background: #15803d; }
+.dot.ROLLED_BACK { background: #b91c1c; }
+.dot.SKIPPED { background: #7c3aed; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: .85rem; }
+.legend i { width: 12px; margin-right: 4px; }
