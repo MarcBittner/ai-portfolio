@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebate warehouse load desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,sans-serif;color:#1c2430;background:#f4f5f7}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:21px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 8px}
+p{margin:4px 0}
+.card{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:12px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border:1px solid #b9c0cb;border-radius:6px;background:#fff;max-width:100%;cursor:pointer}
+button.primary{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 10px 5px 0;border-bottom:1px solid #eceef2;white-space:nowrap}
+td.n,th.n{text-align:right}
+.tag{display:inline-block;border-radius:4px;padding:0 7px;font-weight:600;font-size:12px}
+.pass{background:#dcfce7;color:#14532d}.fail{background:#fee2e2;color:#7f1d1d}.warn{background:#fef3c7;color:#78350f}
+#banner{font-weight:600}
+#banner.fail,#banner.pass{padding:8px 12px;border-radius:6px;display:block}
+.flow{display:flex;flex-wrap:wrap;gap:8px}
+.flow div{border:1px solid #dde1e7;border-radius:6px;padding:6px 10px;background:#fafbfc}
+.flow b{display:block;font-size:17px}
+pre{overflow-x:auto;background:#111827;color:#e5e7eb;padding:10px;border-radius:6px;font-size:12px}
+a.pick{color:#1d4ed8;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<h1>Rebate warehouse load desk</h1>
+<p>Three business apps send changes: quoting, contracts and billing. This desk loads them into an operational data store, a data vault and a star schema, and publishes the rebate owed per customer only when the totals match billing. All data is invented.</p>
+
+<div class="card">
+  <div class="row">
+    <button class="primary" id="next">Load next batch</button>
+    <button id="reset">Start over</button>
+    <label>Load method
+      <select id="method">
+        <option value="merge">Merge changes by key</option>
+        <option value="append">Append every change (faulty)</option>
+      </select>
+    </label>
+  </div>
+  <p id="batch"></p>
+  <p id="banner"></p>
+</div>
+
+<div class="card">
+  <h2>Rebate owed by customer <span id="asof"></span></h2>
+  <div class="scroll"><table id="report"></table></div>
+  <p>Press a customer name to see where its figure comes from.</p>
+</div>
+
+<div class="card" id="traceCard" hidden>
+  <h2 id="traceTitle"></h2>
+  <p><b>Fact rows</b> (each invoice line takes the contract rate in force on its sale date)</p>
+  <div class="scroll"><table id="lines"></table></div>
+  <p><b>What billing delivered</b></p>
+  <div class="scroll"><table id="delivered"></table></div>
+</div>
+
+<div class="card">
+  <h2>Load checks</h2>
+  <div class="scroll"><table id="checks"></table></div>
+</div>
+
+<div class="card">
+  <h2>Layers</h2>
+  <div class="flow" id="flow"></div>
+  <div class="row" style="margin-top:10px">
+    <label>Table <select id="table"></select></label>
+  </div>
+  <div class="scroll"><table id="rows"></table></div>
+</div>
+
+<div class="card">
+  <h2>SQL</h2>
+  <label>File <select id="file"></select></label>
+  <pre id="sql"></pre>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const MONEY = new Set(["amount", "sales", "rebate", "rebate_owed"]);
+let batch = 1, files = {}, shown = 0, listed = 0;
+
+const get = async url => {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${r.status} ${url}`);
+  return r.json();
+};
+const q = () => `?method=${$("method").value}`;
+
+function cell(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function fill(table, data, cols, render) {
+  table.replaceChildren();
+  if (!data.length) { table.append(cell("caption", "Nothing to show.")); return; }
+  cols = cols || Object.keys(data[0]).map(k => [k, k]);
+  const head = table.insertRow();
+  cols.forEach(([k, label]) => head.append(cell("th", label, MONEY.has(k) ? "n" : "")));
+  data.forEach(row => {
+    const tr = table.insertRow();
+    cols.forEach(([k]) => {
+      let v = row[k];
+      if (MONEY.has(k) && v !== null) v = Number(v).toLocaleString("en-US", {minimumFractionDigits: 2});
+      if (k === "rebate_rate" && v !== null) v = `${(Number(v) * 100).toFixed(1)}%`;
+      const td = cell("td", v === null ? "held" : typeof v === "object" ? JSON.stringify(v) : v, MONEY.has(k) ? "n" : "");
+      if (render) render(k, row, td);
+      tr.append(td);
+    });
+  });
+}
+
+async function show() {
+  const turn = ++shown;
+  const d = await get(`/api/run/${batch}${q()}`);
+  if (turn !== shown) return;
+  $("batch").textContent = `Batch ${d.batch} of 4: ${d.batch_name}`;
+  $("next").disabled = batch === 4;
+  const banner = $("banner");
+  banner.className = d.blocked ? "fail" : "pass";
+  banner.textContent = d.blocked
+    ? "Load blocked: the totals do not match billing. The report below is the last one that passed."
+    : "Checks passed. The report is published.";
+  $("asof").textContent = d.published_batch ? `(as of batch ${d.published_batch})` : "(never published)";
+  fill($("report"), d.published, [["customer_name", "Customer"], ["invoice_lines", "Invoice lines"],
+    ["sales", "Sales"], ["rebate_owed", "Rebate owed"], ["held_lines", "Held lines"]], (k, row, td) => {
+    if (k !== "customer_name") return;
+    const a = cell("a", row.customer_name, "pick");
+    a.tabIndex = 0;
+    a.onclick = a.onkeydown = () => trace(row);
+    td.replaceChildren(a);
+  });
+  fill($("checks"), d.checks, [["status", "Result"], ["name", "Check"], ["detail", "Detail"]], (k, row, td) => {
+    if (k === "status") td.replaceChildren(cell("span", row.status.toUpperCase(), `tag ${row.status}`));
+  });
+  $("flow").replaceChildren(...Object.entries(d.counts).map(([name, n]) => {
+    const e = cell("div", name);
+    e.prepend(cell("b", n));
+    return e;
+  }));
+  if (!$("table").options.length) {
+    Object.keys(d.counts).forEach(n => $("table").add(new Option(n, n)));
+    $("table").value = "dim_contract";
+  }
+  $("traceCard").hidden = true;
+  await rows();
+}
+
+async function rows() {
+  const turn = ++listed;
+  const data = await get(`/api/table/${batch}/${$("table").value}${q()}`);
+  if (turn === listed) fill($("rows"), data);
+}
+
+async function trace(row) {
+  const t = await get(`/api/trace/${batch}/${row.tax_id}${q()}`);
+  $("traceTitle").textContent = `Trace: ${row.customer_name}, batch ${batch}`;
+  fill($("lines"), t.lines, [["line_id", "Invoice line"], ["sale_date", "Sale date"], ["amount", "Amount"],
+    ["contract_id", "Contract"], ["rate_from", "Rate from"], ["rebate_rate", "Rate"], ["rebate", "Rebate"]]);
+  fill($("delivered"), t.delivered, [["batch", "Batch"], ["line_id", "Invoice line"], ["op", "Change"],
+    ["amount", "Amount"], ["outcome", "What the load did"]]);
+  $("traceCard").hidden = false;
+  $("traceCard").scrollIntoView({behavior: "smooth"});
+}
+
+$("next").onclick = () => { if (batch < 4) { batch++; show(); } };
+$("reset").onclick = () => { batch = 1; $("method").value = "merge"; show(); };
+$("method").onchange = show;
+$("table").onchange = rows;
+$("file").onchange = () => { $("sql").textContent = files[$("file").value]; };
+get("/api/sql").then(s => {
+  files = s;
+  Object.keys(s).forEach(n => $("file").add(new Option(n, n)));
+  $("file").value = "04_star.sql";
+  $("file").onchange();
+});
+show();
+</script>
+</body>
+</html>
