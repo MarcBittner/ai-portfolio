@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wallet SDK quickstart desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Wallet SDK quickstart desk</h1>
+  <p>Can a new developer get from install to a first signed message on each chain, and where do they give up? Run the quickstart against the real Wallet Development Kit (WDK). Adoption numbers and feedback are invented.</p>
+  <nav>
+    <button data-tab="quickstart" class="on">Quickstart check</button>
+    <button data-tab="adoption">Developer adoption</button>
+    <button data-tab="feedback">Feedback to product</button>
+  </nav>
+</header>
+<main>
+  <section id="quickstart">
+    <div class="bar">
+      <label>Chain <select id="chain"></select></label>
+      <label>Quickstart text <select id="draft"></select></label>
+      <button id="run" class="primary">Run quickstart</button>
+      <button id="runall">Check every chain</button>
+    </div>
+    <p id="verdict" role="status"></p>
+    <div class="scroll"><table id="matrix" hidden></table></div>
+    <ol id="steps"></ol>
+  </section>
+  <section id="adoption" hidden>
+    <div class="bar"><label>Platform <select id="platform"></select></label></div>
+    <div id="kpis" class="kpis"></div>
+    <h2>Developers reaching each step, last 4 weeks</h2>
+    <div class="scroll"><table id="funnel"></table></div>
+    <h2>By platform</h2>
+    <div class="scroll"><table id="platforms"></table></div>
+  </section>
+  <section id="feedback" hidden>
+    <div class="bar"><span>Ranked by reporters times developers lost at that step.</span><button id="reset">Reset sample data</button></div>
+    <div class="scroll"><table id="queue"></table></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

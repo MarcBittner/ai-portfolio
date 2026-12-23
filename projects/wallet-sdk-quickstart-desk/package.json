@@ -1,0 +1,29 @@
+{
+  "name": "wallet-sdk-quickstart-desk",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tetherto/wdk": "1.0.0-beta.24",
+    "@tetherto/wdk-wallet-btc": "1.0.0-beta.19",
+    "@tetherto/wdk-wallet-evm": "1.0.0-beta.29",
+    "@tetherto/wdk-wallet-ton": "1.0.0-beta.22",
+    "@tetherto/wdk-wallet-tron": "1.0.0-beta.21",
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "typescript": "5.7.2",
+    "vitest": "2.1.8",
+    "@types/node": "22.10.2",
+    "@types/express": "5.0.6"
+  }
+}
