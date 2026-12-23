@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #17221c; background: #f3f5f2; }
+main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 24px; margin: 4px 0 6px; }
+h2 { font-size: 18px; margin: 0 0 6px; }
+h3 { font-size: 15px; margin: 14px 0 8px; }
+section { background: #fff; border: 1px solid #dbe1da; border-radius: 10px; padding: 14px; margin-top: 14px; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.stats > div { background: #fff; border: 1px solid #dbe1da; border-radius: 10px; padding: 8px 14px; display: flex; flex-direction: column; }
+.stats b { font-size: 24px; }
+.stats > button { margin-left: auto; align-self: center; }
+.scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e6eae5; vertical-align: top; }
+th { font-size: 12px; color: #56645b; }
+tr.on { background: #e9f3ec; }
+button { font: inherit; background: #1d6b45; color: #fff; border: 1px solid #1d6b45; border-radius: 7px; padding: 7px 12px; cursor: pointer; max-width: 100%; }
+button:disabled { opacity: .55; cursor: default; }
+button.ghost { background: #fff; color: #1d6b45; }
+button.link { background: none; border: 0; color: #14583a; padding: 0; text-decoration: underline; text-align: left; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.test { background: #f7f9f6; border-radius: 8px; padding: 1px 10px 10px; }
+.options { display: grid; gap: 8px; }
+.option { display: flex; gap: 10px; border: 1px solid #dbe1da; border-radius: 8px; padding: 10px; }
+.option.on { border-color: #1d6b45; background: #e9f3ec; }
+.option > span { display: flex; flex-direction: column; min-width: 0; }
+.meta { font-size: 13px; }
+.hint { color: #56645b; font-size: 13px; margin: 2px 0 8px; }
+form { margin-top: 10px; }
+form label { display: block; }
+textarea { display: block; width: 100%; max-width: 100%; font: inherit; margin: 4px 0 8px; padding: 6px; }
+.tag { display: inline-block; border-radius: 5px; padding: 0 6px; font-size: 12px; white-space: nowrap; }
+.tag.ok { background: #d8efdf; color: #12512f; }
+.tag.wait { background: #fbeccb; color: #6e4b00; }
+.tag.bad { background: #f8dcd8; color: #8c1d12; }
+.error { color: #8c1d12; }
+.done { color: #12512f; font-weight: 600; }
+.log { padding-left: 18px; }
+.log li { margin-bottom: 8px; overflow-wrap: anywhere; }
