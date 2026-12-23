@@ -1,0 +1,12 @@
+.page { max-width: 68rem; margin: 0 auto; padding: 0 1rem 3rem; }
+.scroll { overflow-x: auto; }
+.scroll table { width: 100%; }
+.scenarios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.scenario { border: 1px solid #a9aeb1; border-radius: 4px; padding: 0 1rem 1rem; min-width: 0; }
+.scenario .usa-input, .scenario .usa-select, .who .usa-select { max-width: 100%; }
+.amount { font-size: 2rem; font-weight: 700; margin: 0.75rem 0 0; }
+.finding { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; border-left: 0.5rem solid #e5a000; background: #f5f5f0; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+.finding.done { border-color: #00a91c; }
+.finding.info { border-color: #71767a; }
+.finding > div { flex: 1 1 18rem; min-width: 0; }
+pre { white-space: pre; overflow-x: auto; background: #f0f0f0; padding: 0.75rem; }
