@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaintiff firm agent blueprint</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Where do this firm's cases wait, and which agent should it get first?</h1>
+  <p>A plaintiff firm with 3 attorneys, one year of closed matters. The firm and its data are invented.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<nav id="tabs">
+  <button data-tab="map">1. How work moves</button>
+  <button data-tab="plan">2. What to build first</button>
+  <button data-tab="agent">3. Run the first agent</button>
+  <button data-tab="proof">4. Check on closed files</button>
+  <button data-tab="use">5. Who is using it</button>
+</nav>
+<main>
+  <section id="map">
+    <label>Case type
+      <select id="casetype">
+        <option value="mva">Motor vehicle injury</option>
+        <option value="premises">Premises liability</option>
+        <option value="employment">Employment</option>
+      </select>
+    </label>
+    <p id="mapsummary" class="lead"></p>
+    <div class="scroll"><table id="maptable"></table></div>
+  </section>
+  <section id="plan">
+    <p class="lead">Tick the agents for the first wave. Ranked by staff hours returned per week of building.</p>
+    <div class="stats" id="effect"></div>
+    <div class="scroll"><table id="plantable"></table></div>
+    <p class="hint">"Share of hours taken over" is a planning guess. Change it and the figures follow.
+      Cases per attorney assumes hands-on work is what limits intake. Revenue per matter does not change from saved
+      time.</p>
+    <div id="specs"></div>
+  </section>
+  <section id="agent">
+    <label>Matter <select id="matter"></select></label>
+    <label class="block">Case manager's note (you can edit it)
+      <textarea id="note" rows="5" maxlength="2000"></textarea></label>
+    <div class="scroll"><table id="filetable"></table></div>
+    <button id="run" class="primary">Run agent</button>
+    <div id="result" aria-live="polite"></div>
+  </section>
+  <section id="proof">
+    <p class="lead">40 closed files, each as it stood when the demand was sent. Did the agent spot the providers
+      whose bills turned up afterwards?</p>
+    <button id="check" class="primary">Check 40 closed files</button>
+    <div class="stats" id="score"></div>
+    <div class="scroll"><table id="prooftable"></table></div>
+  </section>
+  <section id="use">
+    <p class="lead" id="usesummary"></p>
+    <div class="scroll"><table id="usetable"></table></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
