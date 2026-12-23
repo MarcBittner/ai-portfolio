@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f7;color:#17202a}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;padding:18px 24px;background:#10283f;color:#fff}
+h1{margin:0;font-size:22px}
+h2{margin:0 0 10px;font-size:16px}
+header p{margin:4px 0 0;color:#c4d4e4}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 24px 0}
+nav button{background:#fff;color:#10283f;border:1px solid #c5ced8}
+nav button.on{background:#10283f;color:#fff}
+main{padding:12px 24px 32px;max-width:1100px}
+.card{background:#fff;border:1px solid #d9e0e7;border-radius:8px;padding:14px 16px;margin-bottom:12px;min-width:0}
+.controls,.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4a5868;max-width:100%}
+label.check{flex-direction:row;align-items:center;color:#17202a}
+label.wide{flex:1 1 240px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-size:13px;color:#4a5868;padding:0}
+select,input,button,.btn{font:inherit;max-width:100%}
+select,input:not([type=checkbox]){padding:6px 8px;border:1px solid #b9c3ce;border-radius:6px}
+button,.btn{padding:7px 14px;border:1px solid #1d5fa7;border-radius:6px;background:#1d5fa7;color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.quiet{background:transparent;color:#1d5fa7}
+header button.quiet{color:#fff;border-color:#7d93aa}
+#verdict{border-left:8px solid #2e7d4f}
+#verdict.bad{border-left-color:#b3261e}
+#verdict strong{font-size:24px;display:block}
+#verdict.bad strong{color:#b3261e}
+#verdict ul{margin:8px 0 0;padding-left:20px}
+.scroll{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e4e9ee;vertical-align:top}
+th{font-size:12px;color:#5d6b7a}
+.msg{margin:10px 0 0;font-weight:600}
+.msg.bad,.alert{color:#b3261e}
+.alert{background:#fdecea;border-radius:6px;padding:8px 10px;margin-top:8px}
+pre{overflow-x:auto;background:#0f1a26;color:#dce7f3;padding:12px;border-radius:6px;font-size:12px}
+small{color:#5d6b7a}
+@media(max-width:600px){header,main,nav{padding-left:12px;padding-right:12px}}

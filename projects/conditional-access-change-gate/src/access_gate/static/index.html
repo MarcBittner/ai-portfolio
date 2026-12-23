@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional Access change gate</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Will this Conditional Access change lock out a clinic?</h1>
+    <p>Test an Entra ID policy against every account's usual sign-in before it is enforced. The clinic network is invented.</p>
+  </div>
+  <button id="reset" class="quiet">Reset demo data</button>
+</header>
+<nav>
+  <button data-tab="gate" class="on">Policy change</button>
+  <button data-tab="access">Privileged access</button>
+  <button data-tab="people">Joiners and leavers</button>
+  <button data-tab="evidence">Audit evidence</button>
+</nav>
+<main>
+<section id="gate">
+  <div class="card controls">
+    <label>Change <select id="change"></select></label>
+    <label>Rollout ring <select id="ring"></select></label>
+    <fieldset><legend>Exclude</legend>
+      <label class="check"><input type="checkbox" value="emergency-access"> Emergency access accounts</label>
+      <label class="check"><input type="checkbox" value="service-accounts"> Unattended service accounts</label>
+    </fieldset>
+  </div>
+  <div id="verdict" class="card"></div>
+  <div class="card">
+    <h2>Who would be refused</h2>
+    <div class="scroll"><table><thead><tr><th>Account</th><th>Who</th><th>Where</th><th>Why</th></tr></thead><tbody id="hits"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Roll out</h2>
+    <div class="row">
+      <button data-mode="report">Run in report-only</button>
+      <label>Approver <select id="approver"><option>eng02</option><option>eng03</option><option>eng01</option></select></label>
+      <button data-mode="enforce">Approve and enforce</button>
+      <button data-mode="rollback" class="quiet">Roll back to report-only</button>
+    </div>
+    <p id="rollmsg" class="msg" role="status">The report-only step is run by eng01.</p>
+    <details id="code" hidden><summary>Terraform and Microsoft Graph request for this step</summary>
+      <pre id="tf"></pre><pre id="graph"></pre></details>
+  </div>
+</section>
+
+<section id="access" hidden>
+  <div class="card">
+    <h2>Ask for a role for a few hours</h2>
+    <div class="row">
+      <label>Engineer <select id="user"></select></label>
+      <label>Role <select id="role"></select></label>
+      <label>Hours <input id="hours" type="number" min="1" max="24" value="2"></label>
+      <label class="wide">Reason <input id="reason" value="CHG-2041: fix a sign-in policy"></label>
+      <label>Approver <select id="approve2"></select></label>
+      <button id="elevate">Request and approve</button>
+      <button id="advance" class="quiet">Advance clock 4 hours</button>
+    </div>
+    <p id="accmsg" class="msg" role="status"></p>
+  </div>
+  <div class="card"><h2>Active now</h2>
+    <div class="scroll"><table><thead><tr><th>Engineer</th><th>Role</th><th>Approved by</th><th>Ends (UTC)</th></tr></thead><tbody id="active"></tbody></table></div></div>
+  <div class="card"><h2>Permanent admin rights</h2>
+    <div class="scroll"><table><thead><tr><th>Account</th><th>Role</th><th>Finding</th></tr></thead><tbody id="standing"></tbody></table></div></div>
+</section>
+
+<section id="people" hidden>
+  <div class="card">
+    <h2>HR changes waiting</h2>
+    <button id="runhr">Run automation</button>
+    <div id="alerts" role="status"></div>
+    <div class="scroll"><table><thead><tr><th>Change</th><th>Account</th><th>Status</th><th>Sign-in</th><th>Groups</th><th>Graph calls</th></tr></thead><tbody id="hr"></tbody></table></div>
+  </div>
+</section>
+
+<section id="evidence" hidden>
+  <div class="card">
+    <h2>Every decision, chained by hash</h2>
+    <p id="chain" class="msg"></p>
+    <a class="btn" href="/api/evidence" download="access-evidence.json">Download evidence</a>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Hash</th></tr></thead><tbody id="log"></tbody></table></div>
+  </div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
