@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: <https://delivery-commitment-board-demo.tanglement.dev>
+
 ![commitment board screen](docs/screenshot.png)
 
 An engineering director for a patient texting platform has to know which of the quarter's promises will slip, early enough to say so. This board forecasts each one from the team's workload and the work it waits on, and drafts the notice to partner teams. It also shows systems nobody owns and people with no growth goal. The teams, people and work are invented.
