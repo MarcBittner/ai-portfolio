@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plant report migration sign-off</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c232b}
+header,main{max-width:1180px;margin:0 auto;padding:12px 16px}
+h1{font-size:21px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:0}
+p{margin:6px 0}
+.grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:12px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}
+th,td{border:1px solid #e3e6ea;padding:4px 6px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.off{background:#fdecea}td.off button{color:#a5261b}
+td button{all:unset;cursor:pointer;text-decoration:underline;text-align:right}
+td button:focus-visible{outline:2px solid #2457c5}
+small{color:#5d6773}
+button{font:inherit;padding:5px 11px;border:1px solid #b9c0c9;background:#fff;border-radius:6px;cursor:pointer}
+button.go{background:#2457c5;border-color:#2457c5;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+input{font:inherit;padding:5px 8px;border:1px solid #b9c0c9;border-radius:6px;max-width:100%;flex:1 1 180px}
+pre{background:#f0f2f5;border-radius:6px;padding:8px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{font-size:12px;border-radius:10px;padding:2px 9px;background:#fdecea;color:#a5261b}
+.tag.ok{background:#e5f4ea;color:#1d6b38}
+.card{border-top:1px solid #e3e6ea;padding:10px 0}
+.msg{min-height:1.2em;color:#a5261b;font-weight:600}
+.big{font-size:18px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Plant report migration sign-off</h1>
+  <p>A pump maker is moving its plant reports from an old SQL Server warehouse to a new lakehouse fed by its new ERP.
+  Nobody trusts the new numbers until they match the old ones. Review your team's fixes, then sign each report off. All data is invented.</p>
+  <div class="row"><span class="big" id="score"></span><button id="reset">Reset demo</button></div>
+  <p class="msg" id="msg" role="alert"></p>
+</header>
+<main class="grid">
+  <div>
+    <div id="reports"></div>
+    <section id="drill" hidden></section>
+  </div>
+  <div>
+    <section><h2>Team changes to review</h2><div id="queue"></div><div id="history"></div></section>
+    <section><h2>Weekly note to the client</h2>
+      <button id="draft">Draft status note</button>
+      <pre id="note" hidden></pre><small id="notesource"></small></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const monthName = m => new Date(m + '-15').toLocaleString('en-US', {month: 'short', year: 'numeric'});
+const fmt = (v, u) => u === '$' ? '$' + Math.round(v).toLocaleString('en-US')
+  : u === '%' ? v.toFixed(1) + '%' : v.toLocaleString('en-US');
+let previews = {}, open = null;
+
+async function api(path, body, method) {
+  const r = await fetch(path, {method: method || (body === undefined ? 'GET' : 'POST'),
+    headers: {'content-type': 'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.detail || 'The request failed. Try again.');
+  return d;
+}
+async function run(fn) {
+  $('msg').textContent = '';
+  try { await fn(); } catch (e) { $('msg').textContent = e.message; }
+}
+function render(s) {
+  $('score').textContent = `${s.matching} of ${s.total} figures match the old reports`;
+  $('reports').innerHTML = s.reports.map(r => `<section><div class="row"><h2>${esc(r.name)}</h2>
+    <span><span class="tag ${r.differ ? '' : 'ok'}">${esc(r.status)}</span>
+    <button class="go" data-sign="${r.key}" ${r.status === 'Signed off' ? 'disabled' : ''}>Sign off</button></span></div>
+    <div class="scroll"><table><tr><th>Plant</th>${s.months.map(m => `<th>${monthName(m)}</th>`).join('')}</tr>
+    ${s.plants.map(p => `<tr><td>${p}</td>${s.months.map(m => {
+      const c = r.cells.find(c => c.plant === p && c.month === m);
+      return c.match ? `<td>${fmt(c.new, r.unit)}</td>` :
+        `<td class="off"><button data-cell="${r.key}|${p}|${m}">${fmt(c.new, r.unit)}</button><br><small>old ${fmt(c.old, r.unit)}</small></td>`;
+    }).join('')}</tr>`).join('')}</table></div></section>`).join('');
+  $('queue').innerHTML = s.queue.map(c => {
+    const p = previews[c.key];
+    return `<div class="card" data-card="${c.key}"><h3>${esc(c.title)}</h3><small>${esc(c.author)}: ${esc(c.note)}</small>
+      <pre>${esc(c.sql)}</pre>
+      ${p ? `<p><b>${p.lines_fixed} order lines move closer to the old report. Matching figures ${p.before} &rarr; ${p.after} of ${p.total}.</b>
+        ${p.lines_broken ? `<span class="tag">Makes ${p.lines_broken} right lines wrong: ${esc(p.broken_plants.join(', '))}</span>` : '<span class="tag ok">Breaks nothing</span>'}</p>` : ''}
+      <div class="row"><button data-preview="${c.key}">Preview</button><button class="go" data-merge="${c.key}">Merge</button></div>
+      <div class="row" style="margin-top:6px"><input aria-label="Note to ${esc(c.author)}" placeholder="Note to ${esc(c.author)}" data-reason="${c.key}">
+      <button data-back="${c.key}">Send back</button></div></div>`;
+  }).join('') || '<p>Nothing is waiting for review.</p>';
+  $('history').innerHTML = [
+    ...s.merged.map(c => `<p><span class="tag ok">Merged</span> ${esc(c.title)}</p>`),
+    ...s.sent_back.map(c => `<p><span class="tag">Sent back</span> ${esc(c.title)}<br><small>${esc(c.reason)}</small></p>`)].join('');
+}
+async function drill() {
+  if (!open) { $('drill').hidden = true; return; }
+  const [report, plant, month] = open;
+  const d = await api(`/api/lines?report=${report}&plant=${plant}&month=${month}`);
+  const v = x => x === null ? 'not counted' : report === 'ontime' ? (x ? 'on time' : 'late') : x.toLocaleString('en-US');
+  $('drill').hidden = false;
+  $('drill').innerHTML = `<div class="row"><h2>Order lines behind ${esc(d.report)}, ${esc(plant)}, ${monthName(month)}</h2>
+    <button id="close">Close</button></div>` + (d.lines.length ? `<div class="scroll"><table>
+    <tr><th>Line</th><th>Why it differs</th><th>Old</th><th>New</th><th>Item</th><th>Customer</th><th>Qty</th><th>Status</th>
+    <th>Shipped (UTC)</th><th>Plant date</th><th>Requested</th><th>Confirmed</th></tr>
+    ${d.lines.map(l => `<tr><td>${l.line_id}</td><td style="text-align:left">${esc(l.why)}</td><td>${v(l.old)}</td><td>${v(l.new)}</td>
+      <td>${esc(l.item)}</td><td>${esc(l.customer)}</td><td>${esc(l.qty)}</td><td>${l.status}</td><td>${l.shipped_utc}</td>
+      <td>${l.plant_date}</td><td>${l.requested}</td><td>${l.confirmed}</td></tr>`).join('')}</table></div>`
+    : '<p>Every line in this cell now counts the same way.</p>');
+}
+async function show(state) { previews = {}; render(state); await drill(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  const d = t.dataset;
+  run(async () => {
+    if (d.cell) { open = d.cell.split('|'); await drill(); $('drill').scrollIntoView({behavior: 'smooth', block: 'nearest'}); }
+    else if (t.id === 'close') { open = null; await drill(); }
+    else if (d.preview) { previews[d.preview] = await api(`/api/changes/${d.preview}/preview`); render(await api('/api/state')); }
+    else if (d.merge) await show(await api(`/api/changes/${d.merge}/merge`, undefined, 'POST'));
+    else if (d.back) await show(await api(`/api/changes/${d.back}/send-back`,
+      {reason: document.querySelector(`[data-reason="${d.back}"]`).value}));
+    else if (d.sign) await show(await api(`/api/reports/${d.sign}/sign-off`, undefined, 'POST'));
+    else if (t.id === 'reset') { open = null; $('note').hidden = true; $('notesource').textContent = ''; await show(await api('/api/reset', undefined, 'POST')); }
+    else if (t.id === 'draft') {
+      t.disabled = true;
+      try {
+        const n = await api('/api/note', undefined, 'POST');
+        $('note').hidden = false; $('note').textContent = n.text;
+        $('notesource').textContent = `Written by: ${n.source}. ${n.checked}.`;
+      } finally { t.disabled = false; }
+    }
+  });
+});
+run(async () => render(await api('/api/state')));
+</script>
+</body>
+</html>
