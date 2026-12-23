@@ -69,8 +69,7 @@ async function fetchRows(offset) {
   const res = await fetch(`/api/rows?${query}`)
   if (!res.ok) throw new Error(`catalog answered ${res.status}`)
   const text = await res.text()
-  dataBytes += new TextEncoder().encode(text).length
-  return JSON.parse(text)
+  return { ...JSON.parse(text), bytes: new TextEncoder().encode(text).length }
 }
 
 async function load() {
@@ -89,6 +88,7 @@ async function load() {
   try {
     const data = await fetchRows(0)
     if (mine !== run.value) return
+    dataBytes += data.bytes
     total.value = data.total
     rows.value = data.rows
     await nextTick()
@@ -107,7 +107,10 @@ async function more() {
   const mine = run.value
   try {
     const data = await fetchRows(rows.value.length)
-    if (mine === run.value) rows.value = [...rows.value, ...data.rows]
+    if (mine === run.value) {
+      dataBytes += data.bytes
+      rows.value = [...rows.value, ...data.rows]
+    }
   } finally {
     loading = false
   }
@@ -124,7 +127,7 @@ function settle() {
     const bytes = performance
       .getEntriesByType('resource')
       .filter((e) => e.name.includes('/api/art/') && e.name.includes(`run=${mine}`))
-      .reduce((sum, e) => sum + e.encodedBodySize, 0)
+      .reduce((sum, e) => sum + e.decodedBodySize, 0)
     measured.value = {
       tiles: screen.value.querySelectorAll('.card').length,
       artKb: Math.round(bytes / 1024),

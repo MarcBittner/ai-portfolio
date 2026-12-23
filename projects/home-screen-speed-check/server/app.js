@@ -29,7 +29,11 @@ export function createApp(dist) {
     let file = join(dist, normalize(url.pathname))
     if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) file = join(dist, 'index.html')
     if (!existsSync(file)) return json(res, 404, { error: 'front end not built' })
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' })
+    res.writeHead(200, {
+      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+      // Stops a proxy injecting scripts into the page being measured.
+      'cache-control': 'no-cache, no-transform',
+    })
     createReadStream(file).pipe(res)
   })
 }
