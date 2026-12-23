@@ -55,10 +55,10 @@ export function createApp(opts: { gateway?: string } = {}): Server {
     return w;
   };
 
+  // Behind a proxy the Host header is internal, so the page says which address it was loaded from.
   const publicBase = (req: IncomingMessage) => {
-    const host = req.headers.host ?? "localhost";
-    const local = /^(localhost|127\.0\.0\.1)(:|$)/.test(host);
-    return `${local ? "http" : "https"}://${host}`;
+    const origin = String(req.headers["x-origin"] ?? "");
+    return /^https?:\/\/[a-z0-9.-]+(:\d+)?$/i.test(origin) ? origin : `http://${req.headers.host}`;
   };
 
   const server = createServer(async (req, res) => {

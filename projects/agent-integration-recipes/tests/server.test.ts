@@ -56,6 +56,11 @@ test("the copied snippet runs as written", async () => {
   }
 });
 
+test("the code shows the address the page was loaded from", async () => {
+  const res = await fetch(base + "/api/state", { headers: { "x-workspace": id, "x-origin": "https://recipes.example" } });
+  assert.match(((await res.json()) as any).recipes[0].snippet, /https:\/\/recipes\.example\/mcp\?workspace=/);
+});
+
 test("bad input is refused", async () => {
   assert.equal((await post("/api/run", { recipe: "nope" })).status, 404);
   assert.equal((await fetch(base + "/api/state")).status, 400);

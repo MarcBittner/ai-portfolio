@@ -24,7 +24,7 @@ async function api<T>(path: string, data?: unknown): Promise<T> {
   try {
     const res = await fetch(path, {
       method: data ? "POST" : "GET",
-      headers: { "x-workspace": workspace, "content-type": "application/json" },
+      headers: { "x-workspace": workspace, "x-origin": location.origin, "content-type": "application/json" },
       body: data ? JSON.stringify(data) : undefined,
     });
     const out = await res.json();
