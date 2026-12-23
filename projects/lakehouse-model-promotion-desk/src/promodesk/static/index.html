@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Late-parcel model: release desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#14213d;color:#fff;padding:16px 20px}
+h1{font-size:21px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+header p{margin:0;color:#c9d3ea;max-width:760px}
+main{max-width:1080px;margin:0 auto;padding:14px;display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;min-width:0}
+.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #b8c0cc;background:#fff;max-width:100%}
+button{cursor:pointer}button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceef2;white-space:nowrap}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:#e8ebf0}
+.bad{background:#fde2e1;color:#8f1d18}.warn{background:#fdf0cd;color:#7a5200}.good{background:#dcf2e3;color:#14592c}
+.big{font-size:30px;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:5px;height:90px;margin-top:8px}
+.bar{flex:1;background:#3b6fd4;border-radius:3px 3px 0 0;position:relative;min-width:0;max-width:56px}
+.bar.hub{background:#c2571a}
+.bar span{position:absolute;bottom:2px;left:0;right:0;text-align:center;color:#fff;font-size:10px}
+ul{padding-left:18px;margin:6px 0}
+pre{overflow-x:auto;background:#0f172a;color:#dbe4f5;padding:10px;border-radius:6px;font-size:12px}
+#note{white-space:pre-line}
+#msg{color:#8f1d18;min-height:1.4em;margin:6px 0 0}
+.muted{color:#5b6678;font-size:13px}
+@media (max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Is the late-parcel model still right, and should the new one go live?</h1>
+  <p>A parcel carrier's dispatchers can phone one customer in five before the van leaves. The model picks which ones.
+  A new hub has opened. All data here is invented.</p>
+</header>
+<main>
+  <section class="wide">
+    <div class="row">
+      <strong id="week"></strong>
+      <button class="go" id="next">Load next week</button>
+      <button id="reset">Reset</button>
+    </div>
+    <p id="msg" role="status">Loading the registry...</p>
+  </section>
+  <section>
+    <h2>Live model result</h2>
+    <div class="big" id="caught"></div>
+    <div class="muted">of late parcels found by this week's calls. Blue: before the hub. Orange: after.</div>
+    <div class="bars" id="bars"></div>
+  </section>
+  <section>
+    <h2>Drift since training</h2>
+    <div class="scroll"><table><thead><tr><th>Input</th><th>Training</th><th>Now</th><th>PSI</th><th></th></tr></thead>
+    <tbody id="drift"></tbody></table></div>
+    <div class="muted">PSI above 0.25 means the input no longer looks like the training weeks.</div>
+  </section>
+  <section class="wide">
+    <h2>Model registry: <span id="model"></span></h2>
+    <div class="row">
+      <select id="recipe" aria-label="Training recipe"></select>
+      <button class="go" id="train">Train challenger</button>
+      <button id="gates">Run release gates</button>
+      <button id="promote">Promote to champion</button>
+      <button id="rollback">Roll back</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Version</th><th>Role</th><th>Recipe</th><th>Weeks</th>
+    <th>Training AUC</th><th>MLflow run</th></tr></thead><tbody id="versions"></tbody></table></div>
+  </section>
+  <section>
+    <h2>Release gates</h2>
+    <div id="gateout" class="muted">Not run yet for this week.</div>
+  </section>
+  <section>
+    <h2>Note for the client</h2>
+    <div id="note"></div>
+  </section>
+  <section class="wide">
+    <h2>What the client asked for, and what it became</h2>
+    <div class="scroll"><table><tbody>
+      <tr><th>"We can only phone one in five"</th><td>Score: late parcels found in the riskiest 20%</td></tr>
+      <tr><th>"Decide before the van leaves"</th><td>Gate: no column recorded on the road</td></tr>
+      <tr><th>"The hill routes always lose out"</th><td>Gate: the weakest region may not get worse</td></tr>
+      <tr><th>"We must be able to undo it"</th><td>Old version stays registered; one button moves back</td></tr>
+    </tbody></table></div>
+    <details><summary>Feature table SQL</summary><pre id="sql"></pre></details>
+    <h2 style="margin-top:12px">Change log</h2>
+    <ul id="log"></ul>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls; return n; };
+const tr = cells => { const r = el('tr'); cells.forEach(c => { const d = el('td');
+  c instanceof Node ? d.append(c) : d.textContent = c; r.append(d); }); return r; };
+const pct = v => Math.round(v * 100) + '%';
+function render(d) {
+  $('week').textContent = `Week ${d.week} (${d.parcels} parcels)`;
+  $('caught').textContent = pct(d.history.at(-1).caught);
+  $('bars').replaceChildren(...d.history.map(h => { const b = el('div', undefined, 'bar' + (h.week >= d.hub_opens ? ' hub' : ''));
+    b.style.height = pct(h.caught); b.title = `Week ${h.week}: ${pct(h.caught)}`; b.append(el('span', h.week)); return b; }));
+  $('drift').replaceChildren(...d.drift.map(x => tr([x.label, x.then, x.now, x.psi.toFixed(2),
+    el('span', x.status, 'tag ' + {drifted: 'bad', watch: 'warn', stable: 'good'}[x.status])])));
+  $('model').textContent = d.model;
+  if (!$('recipe').options.length) for (const [k, v] of Object.entries(d.recipes)) $('recipe').append(new Option(v, k));
+  $('versions').replaceChildren(...d.versions.map(v => {
+    const role = v.version === d.champion.version ? 'champion' : v.version === d.challenger?.version ? 'challenger' : '';
+    return tr([v.version, role ? el('span', role, 'tag ' + (role === 'champion' ? 'good' : 'warn')) : '',
+      v.label, v.weeks, v.training_auc, v.run_id.slice(0, 8)]); }));
+  const g = d.gates;
+  if (g) {
+    const list = el('ul');
+    g.checks.forEach(c => { const li = el('li'); li.append(el('span', c.passed ? 'pass' : 'fail', 'tag ' + (c.passed ? 'good' : 'bad')),
+      ` ${c.name}. ${c.detail}.`); list.append(li); });
+    $('gateout').replaceChildren(el('div', `Version ${g.challenger} against champion ${g.champion}, week ${g.week}`), list);
+  } else $('gateout').textContent = 'Not run yet for this week.';
+  $('gates').disabled = !d.challenger;
+  $('promote').disabled = !(g && g.passed && d.challenger);
+  $('rollback').disabled = !d.can_rollback;
+  $('note').textContent = d.note;
+  $('sql').textContent = d.feature_sql;
+  $('log').replaceChildren(...(d.log.length ? d.log : ['Nothing changed yet.']).map(t => el('li', t)));
+}
+async function call(url, post) {
+  $('msg').textContent = 'Working...';
+  try {
+    const r = await fetch(url, {method: post ? 'POST' : 'GET'});
+    const body = await r.json();
+    if (!r.ok) { $('msg').textContent = body.detail || 'That did not work.'; return; }
+    render(body); $('msg').textContent = '';
+  } catch { $('msg').textContent = 'The server did not answer. Try again.'; }
+}
+$('next').onclick = () => call('/api/next-week', true);
+$('reset').onclick = () => call('/api/reset', true);
+$('train').onclick = () => call('/api/train/' + $('recipe').value, true);
+for (const a of ['gates', 'promote', 'rollback']) $(a).onclick = () => call('/api/' + a, true);
+call('/api/desk');
+</script>
+</body>
+</html>
