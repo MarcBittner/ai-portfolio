@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonight's tables</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>A table tonight, from one search</h1>
+  <p>Three booking platforms, one vetted list. Ask in plain words, book once, and see cancellations as they happen. All venues and guests are invented.</p>
+</header>
+<main>
+  <section>
+    <form id="ask">
+      <label for="text">What are you after tonight?</label>
+      <div class="row">
+        <input id="text" value="Quiet dinner for two in the West Village after 7, under $100" maxlength="300">
+        <button>Find tables</button>
+      </div>
+    </form>
+    <p id="read" class="note"></p>
+    <label for="guest">Guest name</label>
+    <input id="guest" value="Sam Rivera" maxlength="40">
+    <p id="result" role="status"></p>
+    <div class="scroll"><table id="tables"></table></div>
+  </section>
+  <section>
+    <h2>Reservations</h2>
+    <div class="scroll"><table id="reservations"></table></div>
+    <h2>Live activity</h2>
+    <ul id="events"></ul>
+  </section>
+  <section>
+    <h2>Feed import</h2>
+    <p id="feeds"></p>
+    <ul id="rejected"></ul>
+    <h2>Editors' list</h2>
+    <div class="scroll"><table id="venues"></table></div>
+    <button id="reset" class="plain">Reset sample data</button>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
