@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demand forecast release gate</title>
+<style>
+:root{--ink:#17212b;--mute:#5c6b7a;--line:#d8dee5;--blue:#1f5fbf;--red:#b3261e;--green:#1c6b3a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:#f4f6f8}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:0 0 8px}
+p{margin:6px 0}.mute{color:var(--mute);font-size:13px}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.45}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}.tile{flex:1 1 170px;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.tile b{display:block;font-size:20px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.wrap{white-space:normal;min-width:220px}
+ol.steps{list-style:none;padding:0;margin:8px 0}ol.steps li{border-left:4px solid var(--green);padding:3px 10px;margin:4px 0;overflow-wrap:anywhere}
+ol.steps li.Failed{border-color:var(--red);background:#fdf1f0}
+.alarm{background:#fdf1f0;border:1px solid var(--red);border-radius:6px;padding:8px 10px;color:var(--red)}
+.ok{color:var(--green)}.bad{color:var(--red)}
+svg{width:100%;height:auto;display:block}
+tr.best{background:#eef4ff}
+</style>
+</head>
+<body>
+<main>
+<h1>Will the next fortnight's order be too much or too little?</h1>
+<p>A fresh food distributor orders from a 14 day demand forecast. A new model reaches the live endpoint only if it
+costs less in waste and missed sales than the one running now, and a person approves it. All data is invented.</p>
+<div class="row"><button id="reset">Reset demo</button><span class="mute" id="today"></span></div>
+<div id="error" class="alarm" role="alert" hidden></div>
+
+<section><h2>Live endpoint</h2><div class="tiles" id="tiles"></div><div id="drift"></div></section>
+
+<section><h2>1. Training pipeline</h2>
+<div class="row">
+<label>Order export <select id="feed"><option value="clean">Latest export</option><option value="broken">Broken export</option></select></label>
+<button class="go" id="run">Run pipeline</button>
+<a href="/api/pipeline-definition">SageMaker Pipelines definition (JSON)</a>
+</div>
+<div id="run-out"><p class="mute">No run yet.</p></div>
+</section>
+
+<section><h2>2. Model registry</h2><div class="scroll"><table id="registry"></table></div></section>
+
+<section><h2>3. New orders arrive</h2>
+<div class="row">
+<label>Market <select id="market"><option value="shift">Demand shift</option><option value="steady">Steady</option></select></label>
+<button class="go" id="advance">Advance 8 weeks</button>
+<button id="rollback">Roll back endpoint</button>
+</div>
+<div class="row" style="margin-top:10px"><label>Product <select id="product"></select></label><span id="next"></span></div>
+<svg id="chart" viewBox="0 0 700 220" role="img" aria-label="Actual orders and forecast"></svg>
+<p class="mute">Black: orders received. Blue: forecast from the serving model. Shaded: the next 14 days.</p>
+<ul class="mute" id="events"></ul>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = v => "$" + Math.round(v).toLocaleString("en-US");
+let state;
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json().catch(() => ({detail: "The server did not answer. Try again."}));
+  if (!res.ok) throw new Error(data.detail);
+  return data;
+}
+
+async function act(button, path, body) {
+  const label = button.textContent;
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  button.textContent = "Working...";
+  $("error").hidden = true;
+  try { state = await call(path, body); }
+  catch (e) { $("error").textContent = e.message; $("error").hidden = false; }
+  button.textContent = label;
+  document.querySelectorAll("button").forEach(b => b.disabled = false);
+  render();
+}
+
+function tile(label, value) { return `<div class="tile">${label}<b>${value}</b></div>`; }
+
+function render() {
+  const m = state.monitoring, v = state.versions[state.serving - 1];
+  $("today").textContent = "Orders received up to " + state.today;
+  $("tiles").innerHTML = tile("Serving", `v${v.version}`) + tile("Method", `<span style="font-size:14px">${esc(v.method)}</span>`)
+    + tile("Waste and missed sales, backtest", money(v.cost_per_week) + " / week")
+    + tile("Same, on new orders", m.live_days ? money(m.cost_per_week) + " / week" : "nothing new since training");
+  let drift = "";
+  if (m.live_days) {
+    const moved = m.moved.map(x => `${esc(x.product)} ${x.change_pct > 0 ? "+" : ""}${Math.round(x.change_pct)}%`).join(", ");
+    const words = `The serving model costs ${m.ratio.toFixed(2)} times what its backtest promised, over the last ${m.live_days} days it has not trained on.`
+      + (moved ? ` Demand moved: ${moved}.` : "")
+      + (m.previous ? ` v${m.previous.version} would have cost ${money(m.previous.cost_per_week)} a week on the same days.` : "");
+    drift = m.alarm ? `<p class="alarm"><b>Drift alarm.</b> ${words} Run the pipeline to retrain.</p>` : `<p class="ok">Within limits. ${words}</p>`;
+  }
+  $("drift").innerHTML = drift;
+  $("rollback").disabled = !state.can_roll_back;
+
+  const run = state.run;
+  if (run) {
+    let html = `<ol class="steps">${run.steps.map(s => `<li class="${s.status}"><b>${esc(s.name)}</b>: ${s.status}. ${esc(s.detail)}</li>`).join("")}</ol>`;
+    if (run.candidates.length) {
+      const rows = [...run.candidates, {...run.champion, method: `Serving at run time: v${run.champion.version}, ${run.champion.method}`}];
+      html += `<div class="scroll"><table><tr><th>Candidate</th><th>Cost / week</th><th>Forecast error</th><th>Units wasted / week</th><th>Units short / week</th></tr>`
+        + rows.map(c => `<tr class="${c.key === run.best ? "best" : ""}"><td>${esc(c.method)}</td><td>${money(c.cost_per_week)}</td><td>${c.error_pct.toFixed(1)}%</td><td>${Math.round(c.waste_units_per_week)}</td><td>${Math.round(c.short_units_per_week)}</td></tr>`).join("")
+        + `</table></div>`;
+    }
+    html += `<p><b>${esc(run.outcome)}</b></p>`;
+    $("run-out").innerHTML = html;
+  } else $("run-out").innerHTML = `<p class="mute">No run yet.</p>`;
+
+  $("registry").innerHTML = `<tr><th>Version</th><th>Status</th><th>Method</th><th>Trained to</th><th>Backtest cost / week</th><th>Note</th><th></th></tr>`
+    + state.versions.slice().reverse().map(x => `<tr><td>v${x.version}${x.version === state.serving ? " (serving)" : ""}</td><td>${esc(x.status)}</td><td>${esc(x.method)}</td><td>${x.trained_to}</td><td>${money(x.cost_per_week)}</td><td class="wrap">${esc(x.note)}</td><td>${x.status === "PendingManualApproval" ? `<button class="go" data-v="${x.version}">Approve and deploy</button>` : ""}</td></tr>`).join("");
+  $("events").innerHTML = state.events.map(e => `<li>${esc(e)}</li>`).join("");
+  if (!$("product").options.length) $("product").innerHTML = state.products.map((p, i) => `<option value="${i}">${esc(p)}</option>`).join("");
+  chart();
+}
+
+async function chart() {
+  const f = await call("/api/forecast?product=" + ($("product").value || 0));
+  const all = [...f.actual, ...f.forecast], max = Math.max(...all) * 1.05, min = Math.min(...all) * 0.85, n = f.dates.length;
+  const x = i => 40 + i * 650 / (n - 1), y = v => 195 - (v - min) / (max - min) * 180;
+  const line = (values, color) => `<polyline fill="none" stroke="${color}" stroke-width="2" points="${values.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>`;
+  $("chart").innerHTML = `<rect x="${x(f.actual.length - .5)}" y="10" width="${690 - x(f.actual.length - .5)}" height="185" fill="#eef4ff"/>`
+    + [min, (min + max) / 2, max].map(v => `<text x="0" y="${y(v) + 4}" font-size="11" fill="#5c6b7a">${Math.round(v)}</text>`).join("")
+    + [0, 28, 56, n - 1].map(i => `<text x="${x(i)}" y="213" font-size="11" fill="#5c6b7a" text-anchor="${i === n - 1 ? "end" : "middle"}">${f.dates[i].slice(5)}</text>`).join("")
+    + line(f.actual, "#17212b") + line(f.forecast, "#1f5fbf");
+  $("next").textContent = `Next 14 days: ${f.next_14_days_units.toLocaleString("en-US")} units (v${f.version})`;
+}
+
+$("run").onclick = e => act(e.target, "/api/pipeline/run", {feed: $("feed").value});
+$("advance").onclick = e => act(e.target, "/api/orders/advance", {market: $("market").value});
+$("rollback").onclick = e => act(e.target, "/api/endpoint/rollback", {});
+$("reset").onclick = e => act(e.target, "/api/reset", {});
+$("registry").onclick = e => { if (e.target.dataset.v) act(e.target, "/api/registry/approve", {version: +e.target.dataset.v}); };
+$("product").onchange = chart;
+call("/api/state").then(s => { state = s; render(); });
+</script>
+</body>
+</html>
