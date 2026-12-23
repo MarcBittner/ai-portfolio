@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Officeholder vote loader</title>
+<style>
+  * { box-sizing: border-box }
+  body { font: 15px/1.45 system-ui, sans-serif; margin: 0; background: #f5f6f3; color: #18211b }
+  main { max-width: 980px; margin: 0 auto; padding: 16px }
+  h1 { margin: 0 0 4px; font-size: 22px } h2 { font-size: 16px; margin: 0 }
+  p { margin: 6px 0 }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 }
+  button, select { font: inherit; max-width: 100%; padding: 6px 12px; border-radius: 6px; border: 1px solid #8a978d; background: #fff }
+  button { cursor: pointer } button.go { background: #1d6b45; border-color: #1d6b45; color: #fff }
+  button:disabled { opacity: .45; cursor: default }
+  #banner { padding: 10px 14px; border-radius: 8px; background: #e8ebe6; font-weight: 600 }
+  #banner.bad { background: #fbe5dc } #banner.good { background: #dcf0e3 }
+  section { background: #fff; border: 1px solid #dde2da; border-radius: 8px; padding: 12px 14px; margin: 10px 0 }
+  .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e8ebe6 }
+  .tag.fail { background: #c4481f; color: #fff } .tag.pass { background: #1d6b45; color: #fff }
+  .item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #eef0ec; padding: 8px 0 2px; margin-top: 8px }
+  .item span { flex: 1 1 260px }
+  .scroll { overflow-x: auto } table { border-collapse: collapse; width: 100% }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e6e9e3; white-space: nowrap }
+  details { margin-top: 8px; color: #56635a } pre { overflow-x: auto; font-size: 12px }
+  #error { color: #a3320f }
+</style>
+</head>
+<body>
+<main>
+  <h1>How did each officeholder vote on the climate bills?</h1>
+  <p>Two bill feeds and the county election files disagree on names, votes and who holds which seat. Nothing is published until every check passes. All people, bills and results are invented.</p>
+  <div class="bar">
+    <button id="load" class="go">Load new feeds</button>
+    <button id="publish">Publish voting records</button>
+    <button id="reset">Reset sample data</button>
+  </div>
+  <div id="banner"></div>
+  <p id="error" role="alert"></p>
+  <div id="published"></div>
+  <div id="checks"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+async function call(path, body) {
+  $("error").textContent = "";
+  const res = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await res.json();
+  if (!res.ok) { $("error").textContent = data.detail; return; }
+  render(data);
+}
+function button(label, path, body) {
+  const b = el("button", label);
+  b.onclick = () => call(path, body());
+  return b;
+}
+function item(text, ...controls) {
+  const row = el("div", undefined, "item");
+  row.append(el("span", text), ...controls);
+  return row;
+}
+const actions = {
+  matched(f, s) {
+    const pick = el("select");
+    pick.setAttribute("aria-label", "Officeholder for " + f.raw_name);
+    for (const o of s.officeholders.filter((o) => o.district === f.district)) {
+      const opt = el("option", o.name); opt.value = o.id; pick.append(opt);
+    }
+    return item(`"${f.raw_name}" (${f.district}) matches no name on file.`, pick,
+      button("Link name", "/api/link", () => ({row_id: f.id, officeholder_id: Number(pick.value)})));
+  },
+  term(f) {
+    return item(`${f.name} is listed on ${f.bill} on ${f.vote_date}, but the term ended ${f.term_end}.`,
+      button("Drop this vote", "/api/drop", () => ({row_id: f.id})));
+  },
+  agree(f) {
+    const use = (label, vote) => button(`${label}: ${vote}`, "/api/rule",
+      () => ({bill: f.bill, officeholder_id: f.officeholder_id, vote}));
+    return item(`${f.name} on ${f.bill}: feed A says ${f.feed_a}, feed B says ${f.feed_b}.`,
+      use("Use feed A", f.feed_a), use("Use feed B", f.feed_b));
+  },
+  totals(f) {
+    return item(`${f.bill}: official ${f.official_yes} yes, ${f.official_no} no. Counted ${f.counted_yes} yes, ${f.counted_no} no.`);
+  },
+  winners(f) {
+    return item(`${f.candidate} won ${f.district} with ${f.ballots.toLocaleString("en-US")} ballots and has no record.`,
+      button("Add officeholder", "/api/winner", () => ({district: f.district})));
+  },
+};
+function render(s) {
+  const failing = s.checks.filter((c) => c.failing.length).length;
+  const banner = $("banner");
+  if (!s.loads) { banner.textContent = "Nothing loaded yet. Press Load new feeds."; banner.className = ""; }
+  else {
+    const l = s.last_load;
+    const read = `Last load: ${l.vote_rows_read} vote rows read, ${l.new_rows} new, ${l.precinct_rows} precinct rows. `;
+    banner.textContent = read + (s.published ? "Published." : failing
+      ? `Not ready to publish: ${failing} of ${s.checks.length} checks fail.` : "All checks pass. Ready to publish.");
+    banner.className = failing ? "bad" : "good";
+  }
+  $("publish").disabled = !s.loads || failing > 0 || s.published;
+  $("checks").replaceChildren(...s.checks.map((c) => {
+    const card = el("section");
+    const head = el("div", undefined, "head");
+    const state = !s.loads ? ["NOT RUN", "tag"] : c.failing.length ? [`FAIL (${c.failing.length})`, "tag fail"] : ["PASS", "tag pass"];
+    head.append(el("h2", c.title), el("span", state[0], state[1]));
+    card.append(head, ...c.failing.map((f) => actions[c.key](f, s)));
+    const sql = el("details");
+    sql.append(el("summary", "SQL for this check"), el("pre", c.sql));
+    card.append(sql);
+    return card;
+  }));
+  const out = $("published");
+  out.replaceChildren();
+  if (!s.published) return;
+  const card = el("section");
+  const wrap = el("div", undefined, "scroll");
+  const table = el("table");
+  const header = el("tr");
+  for (const h of ["Officeholder", "District", ...s.bills.map((b) => `${b.bill} ${b.title}`), "Yes votes"]) header.append(el("th", h));
+  table.append(header);
+  for (const r of s.table) {
+    const tr = el("tr");
+    for (const v of [r.name, r.district, ...s.bills.map((b) => r.votes[b.bill] || "-"), r.record]) tr.append(el("td", v));
+    table.append(tr);
+  }
+  wrap.append(table);
+  card.append(el("h2", "Published voting records"), wrap, el("p", "What this table does not say:"));
+  const list = el("ul");
+  for (const t of s.limits) list.append(el("li", t));
+  card.append(list);
+  out.append(card);
+}
+$("load").onclick = () => call("/api/load", {});
+$("publish").onclick = () => call("/api/publish", {});
+$("reset").onclick = () => call("/api/reset", {});
+call("/api/state");
+</script>
+</body>
+</html>
