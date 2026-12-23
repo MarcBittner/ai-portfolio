@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://endpoint-agent-case-desk.demo.tanglement.ai
+Live: https://endpoint-agent-case-desk-demo.tanglement.dev
 
 ![case queue beside a diagnosed case](docs/screenshot.png)
 
