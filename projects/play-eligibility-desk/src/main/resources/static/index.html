@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can this customer place a bet?</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#14202b;--mute:#5b6b7a;--line:#d8e0e8;--bg:#f4f6f9;--ok:#146c43;--no:#b02a37;--hold:#8a5a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header,main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 10px}
+p{margin:0;color:var(--mute)}
+main{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.wide{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody.pick tr{cursor:pointer}tr.on{background:#e7f0fb}
+label{display:block;margin:0 0 10px;font-size:13px;color:var(--mute)}
+select,input{display:block;width:100%;max-width:100%;padding:7px;font:inherit;border:1px solid var(--line);border-radius:6px;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.main{background:#14385c;border-color:#14385c;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+#verdict{font-size:26px;font-weight:700;margin:0 0 6px}
+.ALLOWED,.PASS{color:var(--ok)}.BLOCKED,.FAIL{color:var(--no)}.HELD,.UNKNOWN{color:var(--hold)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Can this customer place a bet?</h1>
+<p>Sportsbook account eligibility: identity, login, location, self-exclusion, prohibited persons and loss limits, decided on every bet. All customers are invented.</p>
+</header>
+<main>
+<section class="wide">
+<h2>Customer accounts</h2>
+<div class="scroll"><table><thead><tr><th>Account</th><th>Situation</th><th>Home</th><th>Weekly loss limit</th><th>Lost this week</th><th>Open stakes</th><th>Room left</th></tr></thead><tbody class="pick" id="accounts"></tbody></table></div>
+</section>
+<section>
+<h2>Place a bet on <span id="who"></span></h2>
+<label>Where the device is<select id="state"><option>NJ</option><option>PA</option><option>MI</option><option>NY</option><option>CO</option><option>OH</option><option>UT</option></select></label>
+<label>Stake in dollars<input id="stake" type="number" min="1" max="10000" value="25"></label>
+<label>Vendor condition<select id="fault">
+<option value="NONE">All vendors healthy</option>
+<option value="GEO_SLOW_ONCE">Location vendor times out once</option>
+<option value="GEO_DOWN">Location vendor is down</option>
+<option value="WATCHLIST_DOWN">Watchlist vendor is down</option>
+</select></label>
+<div class="row">
+<button class="main" id="check">Check bet</button>
+<button id="again" disabled>Send same request again</button>
+<button id="exclude">Self-exclude customer</button>
+<button id="reset">Reset sample data</button>
+</div>
+</section>
+<section>
+<h2>Decision</h2>
+<div id="verdict">No bet checked yet</div>
+<p id="note">Pick an account, then press Check bet.</p>
+<div class="scroll"><table><tbody id="checks"></tbody></table></div>
+</section>
+<section>
+<h2>Decision log</h2>
+<div class="scroll"><table><thead><tr><th>Request</th><th>Account</th><th>State</th><th>Stake</th><th>Result</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+<section>
+<h2>Events waiting for other services</h2>
+<div class="scroll"><table><thead><tr><th>No.</th><th>Topic</th><th>Account</th></tr></thead><tbody id="events"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let accounts = [], picked = 'A-1001', last = null;
+const money = n => '$' + Number(n).toFixed(2);
+function row(cells, cls) {
+  const tr = document.createElement('tr');
+  for (const c of cells) {
+    const td = document.createElement('td');
+    if (Array.isArray(c)) { td.textContent = c[0]; td.className = c[1]; } else td.textContent = c;
+    tr.append(td);
+  }
+  if (cls) tr.className = cls;
+  return tr;
+}
+async function api(path, options) {
+  const r = await fetch(path, options);
+  const text = await r.text();
+  const body = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(body?.message || body?.error || 'Request failed (' + r.status + ')');
+  return body;
+}
+async function refresh() {
+  const [a, d, e] = await Promise.all([api('/api/accounts'), api('/api/decisions'), api('/api/events')]);
+  accounts = a;
+  $('accounts').replaceChildren(...a.map(x => {
+    const room = Math.max(0, x.weeklyLossLimit - x.weekLoss - x.openStake);
+    const tr = row([x.id, x.selfExcluded ? 'Self-excluded' : x.label, x.homeState, money(x.weeklyLossLimit), money(x.weekLoss), money(x.openStake), money(room)], x.id === picked ? 'on' : '');
+    tr.tabIndex = 0;
+    tr.onclick = () => pick(x.id);
+    tr.onkeydown = ev => { if (ev.key === 'Enter') pick(x.id); };
+    return tr;
+  }));
+  $('who').textContent = picked;
+  $('log').replaceChildren(...d.map(x => row([x.key.slice(0, 8), x.account, x.state, money(x.stake), [x.verdict, x.verdict]])));
+  $('events').replaceChildren(...e.map(x => row([x.seq, x.topic, x.account])));
+}
+function pick(id) {
+  picked = id;
+  $('state').value = accounts.find(x => x.id === id).homeState;
+  refresh();
+}
+function show(d) {
+  $('verdict').textContent = d.verdict;
+  $('verdict').className = d.verdict;
+  $('note').textContent = d.replayed
+    ? 'Repeat of an earlier request: the stored answer was returned and nothing was reserved again.'
+    : { ALLOWED: 'Stake reserved against the weekly limit.', BLOCKED: 'A rule failed. No money moves.', HELD: 'A vendor did not answer, so the bet is not accepted.' }[d.verdict];
+  $('checks').replaceChildren(...d.checks.map(c => row([[c.result, c.result], c.rule, c.detail])));
+}
+async function run(action) {
+  try { await action(); } catch (err) { $('note').textContent = err.message; }
+  await refresh();
+}
+async function send() {
+  show(await api('/api/play-checks', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Idempotency-Key': last.key }, body: last.body }));
+}
+$('check').onclick = () => run(async () => {
+  last = { key: crypto.randomUUID(), body: JSON.stringify({ accountId: picked, state: $('state').value, stake: Number($('stake').value), fault: $('fault').value }) };
+  $('again').disabled = false;
+  await send();
+});
+$('again').onclick = () => run(send);
+$('exclude').onclick = () => run(async () => {
+  await api('/api/accounts/' + picked + '/self-exclusion', { method: 'POST' });
+  $('note').textContent = picked + ' is now self-excluded. Check a bet to see it refused.';
+});
+$('reset').onclick = () => run(async () => {
+  await api('/api/reset', { method: 'POST' });
+  last = null;
+  $('again').disabled = true;
+  $('verdict').textContent = 'No bet checked yet';
+  $('verdict').className = '';
+  $('note').textContent = 'Sample data restored.';
+  $('checks').replaceChildren();
+});
+refresh();
+</script>
+</body>
+</html>
