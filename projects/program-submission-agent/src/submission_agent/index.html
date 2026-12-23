@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Program submission agent</title>
+<style>
+:root{--ink:#14202e;--muted:#5b6777;--line:#dbe0e8;--bg:#f4f6f9;--accent:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0f2440;color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;color:#c3d2ea}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px 0}
+button,select,input{font:inherit;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);padding:6px 10px}
+button{cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button[aria-pressed=true]{background:#0f2440;color:#fff}
+main{padding:12px 18px 30px;max-width:1200px;margin:0 auto}
+.cols{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}main,nav{padding-left:10px;padding-right:10px}}
+section{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:14px;margin:12px 0 4px}
+.queue button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.queue small{display:block;color:var(--muted)}.queue button[aria-pressed=true] small{color:#c3d2ea}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tag{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:600;background:#e5e9f0;white-space:nowrap}
+.supported,.quote{background:#dcfce7;color:#14532d}.corrected{background:#dbeafe;color:#1e3a8a}
+.missing,.refer,.need{background:#fef3c7;color:#78350f}.unsupported,.decline{background:#fee2e2;color:#7f1d1d}
+.warn{border-left:4px solid #d97706;background:#fffbeb;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:8px;border-radius:6px;margin:4px 0;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--muted)}mark{background:#fde68a}
+#msg{position:sticky;top:0;z-index:2}
+</style>
+<header><h1>Program submission agent</h1>
+<p>Reads a broker submission, shows the source line behind every value, and writes nothing until an underwriter accepts it. All data is invented.</p></header>
+<nav>
+<button data-tab="desk" aria-pressed="true">Submission desk</button>
+<button data-tab="evals">Evaluation and release</button>
+<button data-tab="audit">Audit log</button>
+<button id="reset">Reset demo</button>
+</nav>
+<main><div id="msg" role="status"></div><div id="view"></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tab="desk",current="S-101",role="underwriter",report=null;
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"The request failed.");
+  return d;
+}
+function say(text){$("#msg").innerHTML=text?`<div class="warn">${esc(text)}</div>`:""}
+const tag=(k,t)=>`<span class="tag ${esc(k.split(" ")[0])}">${esc(t??k)}</span>`;
+async function desk(){
+  const [q,s]=await Promise.all([api("/api/queue"),api("/api/submissions/"+current)]);
+  const fields=Object.entries(s.fields).map(([k,f])=>`<tr><td>${esc(f.label)}</td><td><b>${esc(f.value??"not stated")}</b> ${tag(f.status)}</td>
+    <td>${f.quote?`<button data-src="${k}">Show source</button> <span class="muted">${esc(f.source)}</span>`:`<span class="muted">${f.status==="corrected"?"underwriter entry":"no source"}</span>`}</td></tr>`).join("");
+  const docs=Object.entries(s.documents).map(([n,t])=>`<h3>${esc(n)}</h3><pre data-doc="${esc(n)}">${esc(t)}</pre>`).join("");
+  $("#view").innerHTML=`<div class="cols"><div><section class="queue"><h2>Submissions</h2>${q.submissions.map(r=>
+    `<button data-id="${r.id}" aria-pressed="${r.id===current}">${esc(r.insured)}<small>${r.id} · ${esc(r.written?"written":r.recommendation)}</small></button>`).join("")}
+    <p class="muted">Live prompt: ${esc(q.live)}</p></section></div><div>
+  <section><h2>${esc(s.insured)} ${tag(s.recommendation)}</h2>
+    ${s.flagged.map(l=>`<div class="warn"><b>Instruction found in a document and kept away from the model:</b> ${esc(l)}</div>`).join("")}
+    ${s.conflicts.map(c=>`<div class="warn"><b>Conflict:</b> ${esc(c)}</div>`).join("")}
+    <ul>${s.reasons.map(r=>`<li>${r.rule?`<b>${r.rule}</b> `:""}${esc(r.why)}</li>`).join("")}</ul>
+    ${s.written?`<div class="warn">Written to the policy system as <b>${esc(s.written.number)}</b>: ${esc(s.written.status)}, by ${esc(s.written.by)}.</div>`:
+    `<div class="row"><label>Your role <select id="role">${["assistant","underwriter","senior underwriter"].map(r=>`<option ${r===role?"selected":""}>${r}</option>`).join("")}</select></label>
+    <button class="primary" id="approve">Accept and write to policy system</button></div>`}</section>
+  <section><h2>Extracted fields</h2><div class="scroll"><table><tr><th>Field</th><th>Value</th><th>Source</th></tr>${fields}</table></div>
+    ${s.written?"":`<h3>Correct a value</h3><div class="row"><select id="cfield" aria-label="Field">${Object.entries(s.fields).map(([k,f])=>`<option value="${k}" ${f.status==="missing"?"selected":""}>${esc(f.label)}</option>`).join("")}</select>
+    <input id="cvalue" placeholder="New value" aria-label="New value"><button id="save">Save correction</button></div>`}</section>
+  <section><h2>Documents as the model saw them</h2>${docs}</section>
+  <section><h2>Agent steps</h2><div class="scroll"><table>${s.steps.map((x,i)=>`<tr><td>${i+1}. ${esc(x.step)}</td><td>${esc(x.result)}</td></tr>`).join("")}</table></div>
+    <h3>Guidelines used</h3>${s.guidelines.map(g=>`<p><b>${g.id} ${esc(g.title)}.</b> ${esc(g.text)}</p>`).join("")}</section></div></div>`;
+  document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{current=b.dataset.id;say("");desk()});
+  document.querySelectorAll("[data-src]").forEach(b=>b.onclick=()=>{
+    const f=s.fields[b.dataset.src];
+    document.querySelectorAll("pre[data-doc]").forEach(p=>{const t=s.documents[p.dataset.doc];
+      p.innerHTML=p.dataset.doc===f.source?esc(t).replace(esc(f.quote),`<mark>${esc(f.quote)}</mark>`):esc(t)});
+    $("mark")?.scrollIntoView({block:"center"});
+  });
+  if($("#role"))$("#role").onchange=e=>role=e.target.value;
+  if($("#approve"))$("#approve").onclick=()=>act(()=>api(`/api/submissions/${current}/approve`,{role}));
+  if($("#save"))$("#save").onclick=()=>act(()=>api(`/api/submissions/${current}/corrections`,{field:$("#cfield").value,value:$("#cvalue").value}));
+}
+async function act(fn){try{say("");await fn();await show()}catch(e){say(e.message)}}
+const pct=v=>(v*100).toFixed(1)+"%";
+function evalsView(){
+  const r=report;
+  $("#view").innerHTML=`<section><h2>Test a prompt change before it ships</h2>
+    <p>Each prompt version is scored on the labelled submissions plus every correction you have saved. A version that invents a value or scores below the live one cannot be released.</p>
+    <div class="row"><select id="ver" aria-label="Prompt version"><option ${r?.candidate.version!=="v2"?"selected":""}>v1</option><option ${r?.candidate.version==="v2"?"selected":""}>v2</option></select>
+    <button class="primary" id="run">Run evaluation</button>${r?`<button id="rel">Release ${esc(r.candidate.version)}</button>`:""}</div></section>`+
+  (r?`<section><h2>Prompt ${esc(r.candidate.version)} against live ${esc(r.live.version)} ${r.failures.length?tag("decline","blocked"):tag("quote","passes")}</h2>
+    <pre>${esc(r.prompt)}</pre><div class="scroll"><table><tr><th>Measure</th><th>${esc(r.candidate.version)}</th><th>Live ${esc(r.live.version)}</th></tr>
+    <tr><td>Field accuracy</td><td>${pct(r.candidate.accuracy)}</td><td>${pct(r.live.accuracy)}</td></tr>
+    <tr><td>Values with no source</td><td>${pct(r.candidate.unsupported_rate)}</td><td>${pct(r.live.unsupported_rate)}</td></tr>
+    <tr><td>Estimated input tokens</td><td>${r.candidate.tokens}</td><td>${r.live.tokens}</td></tr>
+    <tr><td>Run time (seconds)</td><td>${r.candidate.seconds}</td><td>${r.live.seconds}</td></tr></table></div>
+    <h3>Wrong fields in ${esc(r.candidate.version)}</h3>${r.candidate.misses.length?`<div class="scroll"><table><tr><th>Case</th><th>Field</th><th>Expected</th><th>Got</th></tr>${r.candidate.misses.map(m=>
+    `<tr><td>${m.case}</td><td>${esc(m.field)}</td><td>${esc(m.expected??"not stated")}</td><td>${esc(m.got??"not stated")}</td></tr>`).join("")}</table></div>`:"<p>None.</p>"}</section>`:"");
+  $("#run").onclick=()=>act(async()=>{report=await api("/api/evals",{version:$("#ver").value})});
+  if($("#rel"))$("#rel").onclick=()=>act(async()=>{const d=await api("/api/release",{version:r.candidate.version});report=null;say("Released prompt "+d.live+".")});
+}
+async function auditView(){
+  const a=await api("/api/audit");
+  $("#view").innerHTML=`<section><h2>Audit log ${a.intact?tag("quote","chain intact"):tag("decline","chain broken")}</h2>
+  <div class="scroll"><table><tr><th>Time (UTC)</th><th>Who</th><th>Action</th><th>Detail</th><th>Hash</th></tr>${a.entries.map(e=>
+  `<tr><td>${esc(e.at.slice(11,19))}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td>${esc(e.detail)}</td><td><code>${e.hash.slice(0,10)}</code></td></tr>`).join("")}</table></div></section>`;
+}
+async function show(){try{await (tab==="desk"?desk():tab==="evals"?evalsView():auditView())}catch(e){say(e.message)}}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;say("");
+  document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-pressed",x===b));show()});
+$("#reset").onclick=()=>act(async()=>{await api("/api/reset",{});report=null;current="S-101";role="underwriter"});
+show();
+</script>
