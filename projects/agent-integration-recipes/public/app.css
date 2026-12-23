@@ -1,0 +1,28 @@
+:root { --ink:#17211f; --muted:#5b6b68; --line:#d9e2e0; --bg:#f5f7f6; --accent:#0b6b5c; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+header, main { max-width:900px; margin:0 auto; padding:0 16px; }
+h1 { margin:24px 0 4px; font-size:26px; } h2 { margin:0 0 10px; font-size:18px; } h3 { font-size:15px; margin:16px 0 4px; }
+header p { margin:0 0 16px; color:var(--muted); }
+.card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; min-width:0; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
+.grow { flex:1 1 220px; min-width:0; }
+input:not([type=checkbox]), select { display:block; width:100%; max-width:100%; padding:8px; font:inherit; border:1px solid var(--line); border-radius:6px; }
+fieldset { border:1px solid var(--line); border-radius:8px; margin:0 0 12px; min-width:0; align-items:center; }
+button { font:inherit; padding:8px 14px; border-radius:6px; border:1px solid var(--accent); background:#fff; color:var(--accent); cursor:pointer; }
+button.primary, button[aria-pressed=true] { background:var(--accent); color:#fff; }
+button:disabled { opacity:.5; cursor:wait; }
+.hint { color:var(--muted); margin:6px 0; }
+.ask { font-weight:600; margin-top:0; }
+#trace { padding-left:20px; } #trace > li { margin-bottom:8px; overflow-wrap:anywhere; }
+#trace ul { list-style:none; padding:0; margin:4px 0; }
+#trace ul li { padding:2px 8px; border-left:3px solid var(--line); }
+li.expired, li.rate_limited { border-color:#c98a00 !important; background:#fff7e3; }
+li.reconnect, .bad { border-color:#b3261e !important; color:#8c1d18; background:#fdeceb; }
+li.refreshed { border-color:var(--accent) !important; background:#e7f4f1; }
+#outcome:not(:empty) { padding:10px; border-radius:8px; background:#e7f4f1; }
+#outcome.bad { background:#fdeceb; }
+pre { background:#101c1a; color:#e3f0ed; padding:12px; border-radius:8px; overflow:auto; max-height:340px; font-size:12.5px; }
+.scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; } th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; }
+#error { color:#8c1d18; text-align:center; }

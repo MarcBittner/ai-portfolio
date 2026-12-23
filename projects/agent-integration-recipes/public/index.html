@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent integration recipes</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <h1>Agent integration recipes</h1>
+  <p>Give an AI agent a job that touches your users' business apps. Watch it call tools over MCP, break the sign-in on purpose, then copy the code. All apps and data are invented.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Pick a use case</h2>
+    <form id="matchForm" class="row">
+      <label class="grow">What do you want your agent to do?
+        <input id="request" maxlength="200" placeholder="Tell engineering about new bugs">
+      </label>
+      <button>Find a recipe</button>
+    </form>
+    <p id="matched" class="hint" aria-live="polite"></p>
+    <div id="recipes" class="row"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Run the agent</h2>
+    <p id="ask" class="ask"></p>
+    <fieldset class="row">
+      <legend>Break something first</legend>
+      <label class="grow">App <select id="provider"></select></label>
+      <label><input type="checkbox" id="expired"> Expire the access token</label>
+      <label><input type="checkbox" id="rateLimited"> Hit the rate limit</label>
+      <label><input type="checkbox" id="revoked"> User removes access</label>
+    </fieldset>
+    <button id="run" class="primary">Run agent</button>
+    <ol id="trace" aria-live="polite"></ol>
+    <p id="outcome"></p>
+  </section>
+
+  <section class="card">
+    <h2>3. Build and share it</h2>
+    <div class="row">
+      <button id="copy">Copy code</button>
+      <button id="write">Write it up</button>
+      <span id="copied" class="hint" aria-live="polite"></span>
+    </div>
+    <pre id="code" tabindex="0"></pre>
+    <pre id="post" tabindex="0" hidden></pre>
+  </section>
+
+  <section class="card">
+    <h2>What builders run into</h2>
+    <p class="hint">Sample history plus your own runs.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Use case</th><th>Runs</th><th>Code copied</th><th>Token expired</th><th>Rate limited</th><th>Access removed</th></tr></thead>
+      <tbody id="board"></tbody>
+    </table></div>
+    <h3>Notes for product and engineering</h3>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<p id="error" role="alert"></p>
+<script type="module" src="build/app.js"></script>
+</body>
+</html>
