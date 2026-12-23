@@ -10,8 +10,6 @@ Software that reads a person's attention from their eye movements has to work wi
 
 ## Try it
 
-The free server sleeps when idle, so the first visit can take a minute.
-
 1. The page opens on **Lab tracker, 250 Hz, reading**. All 5 two-second windows read **reading-like**.
 2. Under **Camera recording**, choose **Laptop webcam, 30 Hz, reading**. Every window shows **Withheld: sample rate too low**.
 3. Choose **Headset, 120 Hz, long blinks and dropouts**. The trace has gaps, and 2 of the 5 windows show **Withheld: too much signal lost**.
