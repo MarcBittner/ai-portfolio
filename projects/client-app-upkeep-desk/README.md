@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://client-app-upkeep-desk-demo.tanglement.dev
+
 ![change board for the firm's applications](docs/screenshot.png)
 
 A firm runs a few applications for itself and its clients, looked after by a part-time PHP contractor. The firm needs to see each fault or change go from design to support, know it was tested, find it written down and stay within the agreed hours. This desk does that in PHP with Symfony. The applications, clients and figures are invented.
