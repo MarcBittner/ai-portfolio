@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRE task proving ground</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#18212b;--mute:#5b6775;--line:#dde2e8;--ok:#0f7a43;--bad:#b3261e;--blue:#1f4fd1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
+p{margin:0 0 10px}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,select{font:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;padding:7px 12px;cursor:pointer;max-width:100%}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff}
+button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);color:var(--blue)}
+textarea{width:100%;max-width:100%;font:12.5px/1.45 ui-monospace,monospace;border:1px solid var(--line);border-radius:6px;padding:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+tr.wrong{background:#fdecea}
+.verdict{font-size:17px;font-weight:700;margin:6px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:10px}
+input[type=text]{font:inherit;width:100%;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:6px}
+label{display:block;margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>SRE task proving ground</h1>
+<p class="mute">Write a reliability task for an AI model, prove its checks cannot be fooled, then review other authors' tasks. All systems, files and traffic are invented.</p>
+<div class="row" role="tablist">
+  <button id="t-build" aria-pressed="true">1. Prove a task</button>
+  <button id="t-try" aria-pressed="false">2. Try a solution</button>
+  <button id="t-review" aria-pressed="false">3. Review queue</button>
+</div>
+
+<section id="v-build">
+  <div class="card">
+    <div class="row"><label for="task">Task</label><select id="task"></select></div>
+    <p id="prompt"></p>
+    <div class="row">
+      <button id="draft" class="go">Prove first-draft checks</button>
+      <button id="hardened" class="go">Prove hardened checks</button>
+    </div>
+    <div id="proof" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="v-try" hidden>
+  <div class="card">
+    <h2 id="try-title"></h2>
+    <div class="row" id="loaders"></div>
+    <div class="cols" id="editors"></div>
+    <div class="row"><button id="run" class="go">Run hardened checks</button></div>
+    <div id="out" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="v-review" hidden>
+  <div id="queue"></div>
+</section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids.filter((k) => k !== null && k !== undefined));
+  return n;
+};
+const api = async (url, body) => {
+  const r = await fetch(url, body === undefined ? {} : {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "The request failed (" + r.status + ").");
+  return data;
+};
+const table = (heads, rows) =>
+  el("div", {className: "scroll"}, el("table", {},
+    el("thead", {}, el("tr", {}, ...heads.map((h) => el("th", {textContent: h})))),
+    el("tbody", {}, ...rows)));
+const mark = (ok, yes = "pass", no = "fail") => el("td", {className: ok ? "ok" : "bad", textContent: ok ? yes : no});
+const cell = (t) => el("td", {textContent: t});
+
+let tasks = [];
+const current = () => tasks.find((t) => t.id === $("#task").value);
+
+function pickTask() {
+  const t = current();
+  $("#prompt").textContent = t.prompt;
+  $("#try-title").textContent = t.title;
+  $("#proof").replaceChildren();
+  $("#loaders").replaceChildren(...t.candidates.map((c) => {
+    const b = el("button", {textContent: c.name});
+    b.onclick = () => load(c.files);
+    return b;
+  }));
+  load(t.files);
+}
+
+function load(files) {
+  $("#out").replaceChildren();
+  $("#editors").replaceChildren(...Object.entries(files).map(([name, text]) => {
+    const area = el("textarea", {rows: 20, value: text, spellcheck: false});
+    area.dataset.file = name;
+    return el("div", {}, el("label", {}, name, area));
+  }));
+}
+
+async function prove(grader) {
+  const data = await api(`/api/tasks/${current().id}/prove?grader=${grader}`, {});
+  const wrong = data.rows.filter((r) => !r.right).length;
+  $("#proof").replaceChildren(
+    el("p", {className: "verdict " + (data.ready ? "ok" : "bad"),
+      textContent: data.ready ? "Ready to submit: every candidate got the right result."
+        : `Do not submit: the checks are wrong on ${wrong} of ${data.rows.length} candidates.`}),
+    table(["Candidate", "Kind", "Should", "Did", "Evidence"], data.rows.map((r) =>
+      el("tr", {className: r.right ? "" : "wrong"}, cell(r.name), cell(r.kind), cell(r.wanted ? "pass" : "fail"),
+        mark(r.passed), cell(r.because)))));
+}
+
+async function run() {
+  const files = Object.fromEntries([...document.querySelectorAll("textarea[data-file]")].map((a) => [a.dataset.file, a.value]));
+  try {
+    const data = await api(`/api/tasks/${current().id}/check`, {grader: "hardened", files});
+    $("#out").replaceChildren(
+      el("p", {className: "verdict " + (data.passed ? "ok" : "bad"), textContent: data.passed ? "Solution accepted." : "Solution rejected."}),
+      table(["Check", "Result", "Evidence"], data.results.map((r) =>
+        el("tr", {}, cell(r.check), mark(r.passed), cell(r.evidence)))));
+  } catch (e) {
+    $("#out").replaceChildren(el("p", {className: "bad", textContent: e.message}));
+  }
+}
+
+async function loadQueue() {
+  const data = await api("/api/reviews");
+  $("#queue").replaceChildren(...data.submissions.map((s) => {
+    const boxes = Object.entries(data.judgement).map(([key, text]) => {
+      const box = el("input", {type: "checkbox", value: key});
+      return el("label", {}, box, " " + text);
+    });
+    const comment = el("input", {type: "text", placeholder: "Comment to the author"});
+    const said = el("p", {});
+    said.setAttribute("aria-live", "polite");
+    const send = async (verdict) => {
+      try {
+        await api(`/api/reviews/${s.id}`, {verdict, comment: comment.value,
+          ticked: boxes.map((l) => l.firstChild).filter((b) => b.checked).map((b) => b.value)});
+        said.className = "verdict " + (verdict === "accept" ? "ok" : "bad");
+        said.textContent = verdict === "accept" ? "Accepted." : "Sent back: " + comment.value;
+      } catch (e) {
+        said.className = "bad";
+        said.textContent = e.message;
+      }
+    };
+    const accept = el("button", {textContent: "Accept", className: "go"});
+    const back = el("button", {textContent: "Send back"});
+    accept.onclick = () => send("accept");
+    back.onclick = () => send("send back");
+    const failed = s.items.filter((i) => !i.passed).length;
+    const card = el("div", {className: "card"},
+      el("h2", {textContent: `${s.author}: ${s.title}`}),
+      el("p", {className: "mute", textContent: "Author's note: " + s.note}),
+      el("p", {textContent: s.prompt}),
+      el("p", {className: failed ? "bad" : "ok", textContent: failed ? `${failed} automatic checklist item(s) failed` : "All automatic checklist items passed"}),
+      table(["Checklist item", "Result", "Evidence"], s.items.map((i) => el("tr", {}, cell(i.item), mark(i.passed), cell(i.evidence)))),
+      ...boxes, comment, el("div", {className: "row"}, accept, back), said);
+    card.id = "sub-" + s.id;
+    return card;
+  }));
+}
+
+for (const name of ["build", "try", "review"]) {
+  $("#t-" + name).onclick = () => {
+    for (const other of ["build", "try", "review"]) {
+      $("#v-" + other).hidden = other !== name;
+      $("#t-" + other).setAttribute("aria-pressed", other === name);
+    }
+  };
+}
+$("#task").onchange = pickTask;
+$("#draft").onclick = () => prove("draft");
+$("#hardened").onclick = () => prove("hardened");
+$("#run").onclick = run;
+
+(async () => {
+  tasks = await api("/api/tasks");
+  $("#task").replaceChildren(...tasks.map((t) => el("option", {value: t.id, textContent: t.title})));
+  pickTask();
+  loadQueue();
+})();
+</script>
+</body>
+</html>
