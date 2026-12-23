@@ -1,0 +1,97 @@
+<header>
+  <h1>Military training to civilian credential: moving a Java app to .NET and Angular</h1>
+  <p>Does the new code give every service member the same answer as the old one? All records are invented.</p>
+</header>
+<nav>
+  @for (name of tabs; track name) {
+    <button [class.on]="tab() === $index" (click)="show($index)">{{ name }}</button>
+  }
+</nav>
+<main>
+  @if (error()) { <p class="card bad">{{ error() }}</p> }
+
+  @if (tab() === 0) {
+    @if (regression(); as r) {
+      <div class="card">
+        <div class="big" [class.bad]="r.differences.length" [class.good]="!r.differences.length">
+          @if (r.differences.length) { {{ r.differences.length }} of {{ r.total }} records differ from the Java application }
+          @else { All {{ r.total }} records match the Java application }
+        </div>
+        @for (f of r.fixes; track f.id) {
+          <label><input type="checkbox" [checked]="applied().includes(f.id)" (change)="toggle(f.id)">
+            <b>{{ f.title }}</b>. {{ f.detail }}</label>
+        }
+        <button (click)="reset()">Reset to first port</button>
+      </div>
+      @if (r.differences.length) {
+        <div class="card scroll">
+          <table>
+            <tr><th>Record</th><th>Code</th><th>Java says</th><th>.NET says</th><th>Cause</th></tr>
+            @for (d of r.differences; track d.id) {
+              <tr>
+                <td><button (click)="open(d.id)">{{ d.id }}</button><br>{{ d.name }}</td>
+                <td>{{ d.code }}</td>
+                <td>{{ d.legacy.status }}<br>{{ d.legacy.countedHours }} h, {{ d.legacy.creditHours }} credit</td>
+                <td class="bad">{{ d.port.status }}<br>{{ d.port.countedHours }} h, {{ d.port.creditHours }} credit</td>
+                <td>@for (c of d.causes; track c) { <div>{{ title(c) }}</div> }</td>
+              </tr>
+            }
+          </table>
+        </div>
+      }
+    } @else { <p class="card">Running the regression…</p> }
+  }
+
+  @if (tab() === 1) {
+    <div class="card">
+      <label>Service record
+        <select (change)="open($any($event.target).value)">
+          @for (r of records(); track r.id) {
+            <option [value]="r.id" [selected]="r.id === selected">{{ r.id }} {{ r.name }} ({{ r.code }})</option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Old: Java page</h3>
+        @if (legacyScreen(); as src) { <iframe [src]="src" title="Old Java screen"></iframe> }
+      </div>
+      <div class="card">
+        <h3>New: Angular on ASP.NET Core</h3>
+        @if (detail(); as d) {
+          <p><b>{{ d.record.name }}</b>, code {{ d.record.code }}</p>
+          <div class="scroll"><table>
+            <tr><th>Course</th><th>Completed</th><th>Hours</th></tr>
+            @for (c of d.record.courses; track c.title) { <tr><td>{{ c.title }}</td><td>{{ c.completed }}</td><td>{{ c.hours }}</td></tr> }
+          </table></div>
+          <p class="big">{{ d.result.credential }}: {{ d.result.status }}</p>
+          <p>Hours counted {{ d.result.countedHours }}, credit hours {{ d.result.creditHours }}, short {{ d.result.shortHours }}</p>
+          @if (legacyOf(d.record.id)) { <p class="bad">Differs from the Java page.</p> } @else { <p class="good">Matches the Java page.</p> }
+        }
+      </div>
+    </div>
+  }
+
+  @if (tab() === 2) {
+    <div class="card scroll">
+      <table>
+        <tr><th>Old component</th><th>New component</th><th>Depends on</th><th>How it is checked</th></tr>
+        @for (c of components; track c.old) { <tr><td>{{ c.old }}</td><td>{{ c.next }}</td><td>{{ c.needs }}</td><td>{{ c.check }}</td></tr> }
+      </table>
+    </div>
+  }
+
+  @if (tab() === 3) {
+    <div class="card">
+      <p>Report: hours still current for each combat medic. Measured on SQL Server 2022 with 20,000 members and 800,000 courses:</p>
+      <div class="scroll"><table>
+        <tr><th></th><th>Logical reads</th></tr>
+        <tr><td>Before</td><td class="bad">2,441</td></tr>
+        <tr><td>Tuned query with indexes</td><td class="good">607</td></tr>
+      </table></div>
+      <p>Both return the same 200 rows. The page shows the recorded figures; it does not run SQL Server.</p>
+      @for (s of sql(); track s.name) { <h3>{{ s.name }}</h3><pre>{{ s.text }}</pre> }
+    </div>
+  }
+</main>
