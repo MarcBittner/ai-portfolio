@@ -1,0 +1,15 @@
+relationship opportunity_account
+	fromColumn: fact_opportunity.account_key
+	toColumn: dim_account.account_key
+
+relationship opportunity_product
+	fromColumn: fact_opportunity.product_key
+	toColumn: dim_product.product_key
+
+relationship order_account
+	fromColumn: fact_order.account_key
+	toColumn: dim_account.account_key
+
+relationship order_product
+	fromColumn: fact_order.product_key
+	toColumn: dim_product.product_key

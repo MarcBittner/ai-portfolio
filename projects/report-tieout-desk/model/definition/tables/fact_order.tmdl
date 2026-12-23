@@ -1,0 +1,39 @@
+table fact_order
+
+	measure 'Ordered Revenue' =
+			CALCULATE(SUM(fact_order[amount]), dim_account[is_test] = FALSE())
+		formatString: \$#,0
+
+	column order_no
+		dataType: string
+		sourceColumn: order_no
+		summarizeBy: none
+
+	column account_key
+		dataType: int64
+		sourceColumn: account_key
+		summarizeBy: none
+
+	column product_key
+		dataType: int64
+		sourceColumn: product_key
+		summarizeBy: none
+
+	column amount
+		dataType: decimal
+		sourceColumn: amount
+		summarizeBy: none
+
+	column order_date
+		dataType: dateTime
+		sourceColumn: order_date
+		summarizeBy: none
+
+	partition fact_order = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(SqlServer, Warehouse),
+					Rows = Source{[Schema="dbo", Item="fact_order"]}[Data]
+				in
+					Rows

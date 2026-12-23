@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report tie-out desk</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Do the November bookings on the dashboard match NetSuite?</h1>
+  <p>Power BI reporting for a healthcare practice software company: Salesforce, NetSuite and SQL Server. All data is invented.</p>
+  <nav>
+    <button data-tab="tie" class="on">Tie-out</button>
+    <button data-tab="dict">Metric dictionary</button>
+    <button data-tab="access">Access test</button>
+  </nav>
+</header>
+<main>
+  <section id="tie">
+    <div class="tiles">
+      <div><span>Power BI Bookings</span><b id="report">-</b></div>
+      <div><span>NetSuite sales orders</span><b id="source">-</b></div>
+      <div><span>Difference</span><b id="gap">-</b></div>
+    </div>
+    <p id="verdict" class="verdict"></p>
+    <h2>Report logic</h2>
+    <div id="rules" class="rules"></div>
+    <h2>Why they differ</h2>
+    <div id="groups"></div>
+    <h2>The measure</h2>
+    <div class="code">
+      <figure><figcaption>DAX</figcaption><pre id="dax"></pre></figure>
+      <figure><figcaption>SQL that runs here</figcaption><pre id="sql"></pre></figure>
+    </div>
+    <h2>Note to the business partner</h2>
+    <button id="draft" class="act">Draft note with AI</button>
+    <p id="notesrc" class="muted"></p>
+    <p id="note" class="note"></p>
+  </section>
+  <section id="dict" hidden>
+    <h2>One name, three numbers</h2>
+    <p class="muted">Three reports all say "Bookings".</p>
+    <div class="scroll"><table id="reports"></table></div>
+    <h2>Metric dictionary</h2>
+    <div class="scroll"><table id="metrics"></table></div>
+  </section>
+  <section id="access" hidden>
+    <h2>Row-level security test</h2>
+    <label>Signed in as
+      <select id="user">
+        <option>east.manager</option><option>central.manager</option><option>west.manager</option><option>finance.lead</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="filtered" checked> Apply the role filter</label>
+    <button id="run" class="act">Run access test</button>
+    <div id="result"></div>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

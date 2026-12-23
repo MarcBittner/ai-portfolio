@@ -1,0 +1,30 @@
+table dim_account
+
+	column account_key
+		dataType: int64
+		sourceColumn: account_key
+		summarizeBy: none
+
+	column account_name
+		dataType: string
+		sourceColumn: account_name
+		summarizeBy: none
+
+	column region
+		dataType: string
+		sourceColumn: region
+		summarizeBy: none
+
+	column is_test
+		dataType: boolean
+		sourceColumn: is_test
+		summarizeBy: none
+
+	partition dim_account = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(SqlServer, Warehouse),
+					Rows = Source{[Schema="dbo", Item="dim_account"]}[Data]
+				in
+					Rows

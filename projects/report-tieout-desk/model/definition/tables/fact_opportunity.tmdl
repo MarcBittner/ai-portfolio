@@ -1,0 +1,73 @@
+table fact_opportunity
+
+	measure 'Bookings' =
+			CALCULATE(
+			    SUM(fact_opportunity[amount]),
+			    fact_opportunity[stage] = "Closed Won",
+			    fact_opportunity[is_first_for_order] = TRUE(),
+			    dim_account[is_test] = FALSE()
+			)
+		formatString: \$#,0
+
+	measure 'Gap To Orders' =
+			[Bookings] - [Ordered Revenue]
+		formatString: \$#,0
+
+	column opp_id
+		dataType: string
+		sourceColumn: opp_id
+		summarizeBy: none
+
+	column account_key
+		dataType: int64
+		sourceColumn: account_key
+		summarizeBy: none
+
+	column product_key
+		dataType: int64
+		sourceColumn: product_key
+		summarizeBy: none
+
+	column stage
+		dataType: string
+		sourceColumn: stage
+		summarizeBy: none
+
+	column amount
+		dataType: decimal
+		sourceColumn: amount
+		summarizeBy: none
+
+	column close_utc
+		dataType: dateTime
+		sourceColumn: close_utc
+		summarizeBy: none
+
+	column close_date_pacific
+		dataType: dateTime
+		sourceColumn: close_date_pacific
+		summarizeBy: none
+
+	column netsuite_order
+		dataType: string
+		sourceColumn: netsuite_order
+		summarizeBy: none
+
+	column is_first_for_order
+		dataType: boolean
+		sourceColumn: is_first_for_order
+		summarizeBy: none
+
+	partition fact_opportunity = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(SqlServer, Warehouse),
+					Rows = Source{[Schema="dbo", Item="fact_opportunity"]}[Data],
+					Pacific = Table.AddColumn(Rows, "close_date_pacific", each Date.From(DateTimeZone.SwitchZone(DateTime.AddZone([close_utc], 0), -8)), type date),
+					First = Table.Group(Table.SelectRows(Pacific, each [netsuite_order] <> null), {"netsuite_order"}, {{"first_opp_id", each List.Min([opp_id]), type text}}),
+					Joined = Table.NestedJoin(Pacific, {"netsuite_order"}, First, {"netsuite_order"}, "f", JoinKind.LeftOuter),
+					Expanded = Table.ExpandTableColumn(Joined, "f", {"first_opp_id"}),
+					Result = Table.AddColumn(Expanded, "is_first_for_order", each [first_opp_id] = null or [first_opp_id] = [opp_id], type logical)
+				in
+					Result

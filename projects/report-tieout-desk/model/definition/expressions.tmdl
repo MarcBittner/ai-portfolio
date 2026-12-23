@@ -1,0 +1,3 @@
+expression SqlServer = "sql.example.internal" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Warehouse = "reporting" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

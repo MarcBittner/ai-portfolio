@@ -1,0 +1,4 @@
+role 'Region East'
+	modelPermission: read
+
+	tablePermission dim_account = dim_account[region] = "East"
