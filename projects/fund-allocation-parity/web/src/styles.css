@@ -1,0 +1,37 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #15222e; background: #f4f6f8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1160px; margin: 0 auto; padding: 16px; }
+header, .row, nav, .stats { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+header { justify-content: space-between; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { font-size: 1.05rem; margin: 4px 0 8px; }
+small, .hint { color: #5a6b7b; font-weight: 400; }
+button, select, input { font: inherit; padding: 6px 12px; border: 1px solid #b9c4cf; border-radius: 6px; background: #fff; max-width: 100%; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button.primary, nav button.active { background: #10456b; border-color: #10456b; color: #fff; }
+button.num { border-color: transparent; background: none; font-variant-numeric: tabular-nums; padding: 2px 4px; }
+button.num:hover, button.num.active { border-color: #10456b; background: #e3eef6; }
+.row input[placeholder] { flex: 1 1 260px; }
+.banner { padding: 8px 12px; border-radius: 6px; }
+.ok { background: #e2f4e8; }
+.warn { background: #fff1d6; }
+.bad { background: #fde3e1; }
+.card, .stats > div { background: #fff; border: 1px solid #dde3e9; border-radius: 8px; padding: 12px; }
+.card { margin: 12px 0; }
+.stats > div { flex: 1 1 180px; }
+.stats > div.ok { background: #e2f4e8; }
+.stats > div.bad { background: #fde3e1; }
+.stats span { display: block; color: #5a6b7b; }
+.stats strong { font-size: 1.25rem; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #dde3e9; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 6px 10px; border-bottom: 1px solid #edf0f3; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child, .names th:nth-child(2), .names td:nth-child(2) { text-align: left; }
+nav, .row, .stats { margin: 12px 0; }
+.card .row { margin: 8px 0 0; }
+th:first-child, td:first-child { padding-left: 12px; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+dd { margin: 0; overflow-wrap: anywhere; }
+em { color: #a8480d; }
