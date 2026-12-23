@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net-new pursuit review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{background:#16233b;color:#fff;padding:14px 16px}
+header h1{margin:0;font-size:20px} header p{margin:4px 0 0;color:#c9d3e6;max-width:70ch}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{flex:1 1 160px;background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-size:22px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:12px;margin-top:12px}
+h2{font-size:16px;margin:0 0 8px} h3{font-size:14px;margin:14px 0 6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff3;vertical-align:top}
+button,input,select{font:inherit;max-width:100%}
+button{padding:6px 10px;border:1px solid #2b56a8;background:#2b56a8;color:#fff;border-radius:6px;cursor:pointer}
+button.link{background:none;color:#1d4690;border:0;padding:0;text-decoration:underline;text-align:left}
+button.quiet{background:#fff;color:#2b56a8}
+input,select{padding:5px 7px;border:1px solid #b9c1cf;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;white-space:nowrap}
+.Pursue{background:#dcf2e2;color:#14602f}.Close{background:#fdf0cf;color:#7a5200}.Walk{background:#fbdede;color:#8d1f1f}
+.msg{color:#8d1f1f;margin:8px 0 0} .ok{color:#14602f}
+pre{white-space:pre-wrap;background:#f4f5f7;border-radius:6px;padding:10px;font:inherit}
+.tco label{display:flex;flex-direction:column;font-size:13px;flex:1 1 150px}
+.muted{color:#5b667a;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Net-new pursuit review</h1>
+<p>Accounts with no installed base. Which deals deserve a systems engineer, which proofs of concept may start, and what each engineer should ask next. All accounts and figures are invented.</p>
+</header>
+<main>
+<div class="tiles" id="tiles"></div>
+<section>
+<div class="row" style="justify-content:space-between;margin:0 0 8px"><h2 style="margin:0">Pipeline inspection (MEDDPICC)</h2><button class="quiet" id="reset">Reset sample data</button></div>
+<div class="scroll"><table><thead><tr><th>Account</th><th>Engineer</th><th>Value</th><th>Rep call</th><th>Score</th><th>Verdict</th><th>Proof of concept</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<section id="detail"></section>
+<section>
+<h2>Displacement cost over five years</h2>
+<p class="muted">Keep the incumbent array, or replace it with all-flash. Change any figure.</p>
+<form id="tco" class="row tco"></form>
+<p id="tcoOut" aria-live="polite"></p>
+</section>
+<section>
+<h2>Coaching plan by engineer</h2>
+<div id="coach"></div>
+</section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US');
+let board, open = 'northwind', brief = null, message = '';
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(path, {method, headers: {'content-type': 'application/json'}, body: body && JSON.stringify(body)});
+  const d = await r.json().catch(() => ({detail: 'The server did not answer. Try again.'}));
+  if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Check the values and try again.');
+  return d;
+}
+async function act(path, method, body) {
+  message = '';
+  try { board = await api(path, method, body); } catch (e) { message = e.message; }
+  render();
+}
+const tag = v => `<span class="tag ${v.split(' ')[0]}">${v}</span>`;
+const current = () => board.deals.find(d => d.key === open);
+
+function render() {
+  const s = board.summary;
+  $('#tiles').innerHTML = [
+    ['Rep commit', money(s.commit)], ['Commit backed by evidence', money(s.backed)],
+    ['Accounts to walk away from', s.walk], ['Proofs of concept ready', `${s.poc_ready} of ${s.deals}`]
+  ].map(([k, v]) => `<div class="tile">${k}<b>${v}</b></div>`).join('');
+  $('#rows').innerHTML = board.deals.map(d => `<tr><td><button class="link" data-open="${d.key}">${esc(d.account)}</button></td>
+    <td>${d.se}</td><td>${money(d.value)}</td><td>${d.rep_call}</td><td>${d.score}/16</td><td>${tag(d.verdict)}</td>
+    <td>${d.poc_started ? 'Running' : d.blockers.length ? 'Blocked' : 'Ready to start'}</td></tr>`).join('');
+  detail();
+  $('#coach').innerHTML = board.coaching.map(c => `<h3>${c.se}: ${c.accounts.map(esc).join(', ')}</h3>
+    <ul>${c.weak.map(w => `<li><b>${w.name}</b>: ${w.question}</li>`).join('')}</ul>`).join('');
+}
+
+function detail() {
+  const d = current(), L = board.letters;
+  $('#detail').innerHTML = `<h2>${esc(d.account)} ${tag(d.verdict)}</h2>
+  <p>${esc(d.why)} <span class="muted">Incumbent: ${esc(d.incumbent)}.</span></p>
+  <div class="scroll"><table><thead><tr><th>MEDDPICC item</th><th>Score</th><th>What the buyer said or did</th></tr></thead><tbody>
+  ${Object.entries(L).map(([k, n]) => `<tr><td>${n}</td><td>${d.evidence[k].score}/2</td><td>${d.evidence[k].note ? esc(d.evidence[k].note) : '<span class="muted">nothing on record</span>'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <form class="row" id="evidence"><select name="letter" aria-label="Item">${Object.entries(L).map(([k, n]) => `<option value="${k}" ${d.evidence[k].score ? '' : 'data-empty'}>${n}</option>`).join('')}</select>
+  <select name="score" aria-label="Score"><option value="2">2 confirmed</option><option value="1">1 partial</option><option value="0">0 none</option></select>
+  <input name="note" aria-label="Note" placeholder="What the buyer said or did" size="34" maxlength="200"><button>Record evidence</button></form>
+  <h3>Proof of concept gate</h3>
+  <div class="scroll"><table><thead><tr><th>Success criterion</th><th>Target</th><th>Buyer agreed</th><th></th></tr></thead><tbody>
+  ${d.criteria.map((c, i) => `<tr><td>${esc(c.test)}</td><td>${c.target ? esc(c.target) : '<span class="muted">none</span>'}</td><td>${c.agreed ? 'Yes' : 'No'}</td><td><button class="link" data-drop="${i}">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No success criteria yet.</td></tr>'}
+  </tbody></table></div>
+  <form class="row" id="criterion"><input name="test" aria-label="Success criterion" placeholder="Success criterion" required minlength="3" maxlength="80">
+  <input name="target" aria-label="Target" placeholder="Target, e.g. under 4 hours" maxlength="60">
+  <label><input type="checkbox" name="agreed"> Buyer agreed</label><button>Add criterion</button></form>
+  <form class="row" id="weeks"><label>Length in weeks <input name="weeks" type="number" min="1" max="52" value="${d.poc_weeks || ''}" required style="width:80px"></label><button class="quiet">Set length</button>
+  <button type="button" id="start">Start proof of concept</button></form>
+  ${d.poc_started ? '<p class="ok">Proof of concept is running.</p>' : d.blockers.length ? `<ul class="msg">${d.blockers.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : '<p class="ok">Ready to start.</p>'}
+  <p class="msg" role="alert">${esc(message)}</p>
+  <h3>Next call</h3>
+  <button id="draft">Draft call plan with AI</button>
+  ${brief && brief.key === d.key ? `<pre>${esc(brief.text)}</pre><p class="muted">${esc(brief.source)}. ${esc(brief.checked)}</p>` : ''}`;
+  const empty = $('#evidence option[data-empty]');
+  if (empty) empty.selected = true;
+  const form = (id, fn) => $(id).onsubmit = e => { e.preventDefault(); fn(new FormData(e.target)); };
+  const base = `/api/deals/${d.key}`;
+  form('#evidence', f => act(base + '/evidence', 'POST', {letter: f.get('letter'), score: +f.get('score'), note: f.get('note')}));
+  form('#criterion', f => act(base + '/criteria', 'POST', {test: f.get('test'), target: f.get('target'), agreed: f.has('agreed')}));
+  form('#weeks', f => act(base + '/weeks', 'POST', {weeks: +f.get('weeks')}));
+  $('#start').onclick = () => act(base + '/start', 'POST');
+  $('#draft').onclick = async e => {
+    e.target.disabled = true; e.target.textContent = 'Drafting...';
+    try { brief = {key: d.key, ...await api(base + '/brief', 'POST')}; message = ''; } catch (x) { message = x.message; }
+    render();
+  };
+}
+
+const FIELDS = [['tb', 'Usable TB', 600], ['old_support', 'Incumbent support, $/TB/year', 420], ['old_kw', 'Incumbent power, kW', 18],
+  ['old_hours', 'Incumbent admin hours/month', 80], ['new_price', 'All-flash price, $/TB', 900], ['new_support', 'All-flash support, $/TB/year', 140],
+  ['new_kw', 'All-flash power, kW', 4], ['new_hours', 'All-flash admin hours/month', 20]];
+$('#tco').innerHTML = FIELDS.map(([k, n, v]) => `<label>${n}<input type="number" step="any" min="0" name="${k}" value="${v}"></label>`).join('');
+async function cost() {
+  const body = Object.fromEntries([...new FormData($('#tco'))].map(([k, v]) => [k, +v]));
+  try {
+    const t = await api('/api/tco', 'POST', body);
+    $('#tcoOut').innerHTML = `Keep incumbent: <b>${money(t.incumbent)}</b>. Replace: <b>${money(t.proposed)}</b>. Difference: <b>${money(t.saving)}</b>. ${t.payback_months === null ? 'The purchase never pays back.' : `Payback in <b>${t.payback_months} months</b>.`}`;
+  } catch (e) { $('#tcoOut').textContent = e.message; }
+}
+$('#tco').oninput = cost;
+$('#tco').onsubmit = e => e.preventDefault();
+document.addEventListener('click', e => {
+  const o = e.target.dataset.open, drop = e.target.dataset.drop;
+  if (o) { open = o; message = ''; render(); $('#detail').scrollIntoView(); }
+  if (drop !== undefined) act(`/api/deals/${open}/criteria/${drop}`, 'DELETE');
+});
+$('#reset').onclick = () => { brief = null; open = 'northwind'; act('/api/reset', 'POST'); };
+act('/api/board');
+cost();
+</script>
+</body>
+</html>
