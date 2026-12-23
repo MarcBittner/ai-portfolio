@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fielded kit update desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#eef1f4;color:#16202b}
+header{background:#14253a;color:#fff;padding:14px 20px}
+h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#c6d3e2}
+main{max-width:1100px;margin:0 auto;padding:14px}
+section{background:#fff;border:1px solid #d5dce4;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+.kits,.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:7px 12px;border:1px solid #2d5b8c;border-radius:6px;background:#fff;color:#1d4470;cursor:pointer}
+button.primary{background:#1d4470;color:#fff}
+button.kit{text-align:left}button.kit[aria-pressed=true]{background:#1d4470;color:#fff}
+button small{display:block;opacity:.8}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3e8ee;padding:7px 8px;text-align:left;vertical-align:top}
+.pass{color:#146c34;font-weight:700}.fail{color:#b02a1f;font-weight:700}
+#verdict{font-size:17px;font-weight:700;margin:0 0 8px}
+pre{background:#0f1a27;color:#dbe7f3;padding:12px;border-radius:6px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px}
+textarea,input{font:13px ui-monospace,monospace;max-width:100%;padding:8px;border:1px solid #b9c4d0;border-radius:6px}
+textarea{width:100%}
+.finding{border-left:4px solid #b02a1f;padding:4px 0 4px 10px;margin-top:10px;overflow-wrap:anywhere}
+code{background:#eef1f4;padding:1px 4px;border-radius:4px}
+</style>
+</head>
+<body>
+<header><h1>Fielded kit update desk</h1>
+<p>Update containerized software on a mobile server, laptop or customer cluster that has no internet. Sample data.</p></header>
+<main>
+<section><h2>1. Pick the kit</h2><div class="kits" id="kits"></div></section>
+<section><h2>2. Preflight before you carry the drive</h2>
+<p id="verdict" aria-live="polite"></p>
+<div class="scroll"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th><th>Fix</th></tr></thead><tbody id="checks"></tbody></table></div>
+<p><button id="reset">Undo all fixes</button></p></section>
+<section><h2>3. Transfer bundle</h2><p id="carry"></p>
+<div class="scroll"><table><thead><tr><th>Image to carry</th><th>MB</th><th>Loads as</th></tr></thead><tbody id="images"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button id="download">Download bundle (.zip)</button><button id="show">Show deploy.sh</button></div>
+<pre id="script" hidden></pre></section>
+<section><h2>4. Rehearse the update</h2><button class="primary" id="run">Run update</button>
+<pre id="log" hidden></pre></section>
+<section><h2>5. Troubleshoot</h2><p>Paste pod, runtime or connection output from the kit.</p>
+<textarea id="output" rows="6" aria-label="Output from the kit">Get "https://feed.partner.local/v1/tracks": x509: certificate has expired or is not yet valid</textarea>
+<p><button class="primary" id="diagnose">Diagnose</button></p><div id="findings" aria-live="polite"></div></section>
+<section><h2>6. Maintenance record</h2>
+<div class="row"><input id="tech" placeholder="Technician" aria-label="Technician"><button id="record">Write record</button></div>
+<pre id="rec" hidden></pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let kit = "MS-02", fixes = [], kits = [], turn = 0;
+const body = () => ({kit, fixes, technician: $("tech").value});
+async function post(path, data) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+  if (!r.ok) throw new Error(path + " " + r.status);
+  return r;
+}
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function row(cells) { const tr = el("tr"); for (const c of cells) { const td = el("td"); td.append(c); tr.append(td); } return tr; }
+function clear() { for (const id of ["script", "log", "rec"]) $(id).hidden = true; }
+function drawKits() {
+  $("kits").replaceChildren(...kits.map(k => {
+    const b = el("button", k.name, "kit");
+    b.append(el("small", `${k.installed} installed, Kubernetes ${k.k8s}, ${k.arch}`));
+    b.setAttribute("aria-pressed", k.id === kit);
+    b.onclick = () => { kit = k.id; fixes = []; clear(); drawKits(); refresh(); };
+    return b;
+  }));
+}
+async function refresh() {
+  const mine = ++turn;
+  const p = await (await post("/api/plan", body())).json();
+  if (mine !== turn) return;
+  const bad = p.checks.filter(c => !c.ok).length;
+  $("verdict").textContent = bad ? `Not ready: ${bad} of ${p.checks.length} checks fail for ${p.from} to ${p.to}` : `Ready to update ${p.from} to ${p.to}`;
+  $("verdict").className = bad ? "fail" : "pass";
+  $("checks").replaceChildren(...p.checks.map(c => {
+    let fix = "";
+    if (c.fix) { fix = el("button", c.fix_label); fix.onclick = () => { fixes.push(c.fix); clear(); refresh(); }; }
+    return row([c.title, el("span", c.ok ? "PASS" : "FAIL", c.ok ? "pass" : "fail"), c.detail, fix]);
+  }));
+  $("carry").textContent = `${p.carry_mb} MB to carry.` + (p.skipped.length ? ` Already on the kit: ${p.skipped.join(", ")}.` : "");
+  $("images").replaceChildren(...p.images.map(i => row([`${i.name}:${i.tag}`, String(i.size_mb), i.ref])));
+}
+$("reset").onclick = () => { fixes = []; clear(); refresh(); };
+$("show").onclick = async () => { $("script").textContent = await (await post("/api/script", body())).text(); $("script").hidden = false; };
+$("download").onclick = async () => {
+  const a = el("a"); a.href = URL.createObjectURL(await (await post("/api/bundle", body())).blob());
+  a.download = `update-${kit}.zip`; a.click(); URL.revokeObjectURL(a.href);
+};
+$("run").onclick = async () => {
+  const r = await (await post("/api/run", body())).json();
+  $("log").textContent = r.log.join("\n"); $("log").hidden = false;
+  if (!r.ok) $("output").value = r.log.join("\n");
+};
+$("diagnose").onclick = async () => {
+  const r = await (await post("/api/diagnose", {text: $("output").value})).json();
+  $("findings").replaceChildren(...(r.findings.length ? r.findings.map(f => {
+    const d = el("div", undefined, "finding");
+    d.append(el("strong", f.cause), el("div", f.advice), el("div", "Seen in: " + f.line));
+    d.append(el("code", f.command));
+    return d;
+  }) : [el("p", "No known pattern. Send the development team the full output, the kit name and the version.")]));
+};
+$("record").onclick = async () => { $("rec").textContent = await (await post("/api/record", body())).text(); $("rec").hidden = false; };
+fetch("/api/kits").then(r => r.json()).then(d => { kits = d.kits; drawKits(); refresh(); });
+</script>
+</body>
+</html>
