@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ app.name }}: documentation{% endblock %}
+{% block body %}
+<p><a href="/">Back to the board</a></p>
+<h1>{{ app.name }}</h1>
+<dl>
+  <dt>Used by</dt><dd>{{ app.usedBy }}</dd>
+  <dt>What it does</dt><dd>{{ app.purpose }}</dd>
+  <dt>Runs on</dt><dd>{{ app.runsWith }}</dd>
+</dl>
+<h2>What changed</h2>
+<div class="scroll">
+<table>
+  <tr><th>Released</th><th>Change</th></tr>
+  {% for change in app.changeLog %}<tr><td>{{ change.date }}</td><td>{{ change.text }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

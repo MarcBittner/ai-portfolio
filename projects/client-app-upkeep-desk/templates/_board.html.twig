@@ -1,0 +1,47 @@
+<div class="hours{% if hours >= weekHours %} full{% endif %}">
+  <strong>Contractor hours this week: {{ hours }} of {{ weekHours }}</strong>
+  <meter min="0" max="{{ weekHours }}" value="{{ hours }}">{{ hours }}</meter>
+</div>
+<nav>Documentation:{% for app in apps %} <a href="/apps/{{ app.slug }}">{{ app.name }}</a>{% endfor %}</nav>
+<div class="columns">
+{% for column in columns %}
+  <section class="column" data-stage="{{ column.stage.value }}">
+    <h2>{{ column.stage.value == 'live' ? 'Live and supported' : column.stage.label }} <span>{{ column.items|length }}</span></h2>
+    {% for item in column.items %}
+    <article>
+      <h3>{{ item.title }}</h3>
+      <p class="meta">{{ item.app.name }} · {{ item.hours }} h</p>
+      {% if item.acceptance %}<p class="proof">Accept when: {{ item.acceptance }}</p>{% endif %}
+      {% if item.branch %}<p class="proof">Branch: <code>{{ item.branch }}</code></p>{% endif %}
+      {% if item.testsPassed %}<p class="proof">Tests: {{ item.testsPassed }} passed, 0 failed</p>{% endif %}
+      {% if column.stage.next %}
+      <form data-post="/requests/{{ item.id }}/advance">
+        {% if column.stage.value == 'design' %}
+          <label>Acceptance check <input name="acceptance" maxlength="200"></label>
+          <button>Move to Build</button>
+        {% elseif column.stage.value == 'build' %}
+          <label>Git branch <input name="branch" maxlength="70" placeholder="fix/short-name"></label>
+          <button>Move to Test</button>
+        {% elseif column.stage.value == 'test' %}
+          <div class="pair">
+            <label>Tests passed <input name="passed" type="number" min="0"></label>
+            <label>Tests failed <input name="failed" type="number" min="0"></label>
+          </div>
+          <button>Move to Deploy</button>
+        {% else %}
+          <label>Documentation line <input name="docLine" maxlength="200" placeholder="What changed for the user"></label>
+          <button>Release</button>
+        {% endif %}
+      </form>
+      {% endif %}
+      <form data-post="/requests/{{ item.id }}/hours" class="log">
+        <label>Hours <input name="hours" type="number" min="0.25" step="0.25"></label>
+        <button class="quiet">Log hours</button>
+      </form>
+    </article>
+    {% else %}
+    <p class="empty">Nothing here.</p>
+    {% endfor %}
+  </section>
+{% endfor %}
+</div>

@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<header>
+  <h1>Client application upkeep desk</h1>
+  <p>Every change to the PHP applications the firm and its clients use, from design to support. Nothing moves on without its proof, and nothing is released without a line of documentation.</p>
+</header>
+<p id="message" role="alert" hidden></p>
+<div id="board">{% include '_board.html.twig' %}</div>
+<section class="report">
+  <h2>Report a fault or request a change</h2>
+  <form data-post="/requests">
+    <label>Application
+      <select name="app">{% for app in apps %}<option value="{{ app.slug }}">{{ app.name }}</option>{% endfor %}</select>
+    </label>
+    <label>What is wrong or wanted <input name="title" maxlength="80"></label>
+    <button>Add request</button>
+  </form>
+  <form data-post="/reset"><button class="quiet">Reset sample data</button></form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/jquery.min.js"></script>
+<script src="/desk.js"></script>
+{% endblock %}

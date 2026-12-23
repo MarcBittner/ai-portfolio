@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f3f4f1; color: #1d2420; }
+main { max-width: 1400px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 1.5rem; }
+h2 { font-size: 1rem; margin: 0 0 8px; }
+h2 span { color: #6a746d; font-weight: 400; }
+h3 { font-size: .95rem; margin: 0; }
+header p { margin: 0 0 12px; max-width: 70ch; }
+a { color: #1f5c43; }
+nav { margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#message { position: sticky; top: 8px; z-index: 1; background: #fdecea; border: 1px solid #b3261e; color: #7a1710; padding: 10px 12px; border-radius: 6px; }
+.hours { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.hours meter { width: 220px; max-width: 100%; height: 16px; }
+.hours.full strong { color: #b3261e; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; align-items: start; }
+.column { background: #e6e9e3; border-radius: 8px; padding: 10px; min-width: 0; }
+article { background: #fff; border-radius: 6px; padding: 10px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.meta, .empty, footer { color: #6a746d; font-size: .85rem; }
+.meta { margin: 2px 0 6px; }
+.proof { margin: 2px 0; font-size: .85rem; }
+form { margin-top: 8px; }
+label { display: block; font-size: .8rem; color: #47514a; }
+input, select { display: block; width: 100%; max-width: 100%; font: inherit; padding: 5px 7px; border: 1px solid #b9c0b8; border-radius: 4px; background: #fff; }
+.pair { display: flex; flex-wrap: wrap; gap: 6px; }
+.pair label { flex: 1 1 90px; }
+button { margin-top: 6px; font: inherit; padding: 6px 12px; border: 0; border-radius: 4px; background: #1f5c43; color: #fff; cursor: pointer; }
+button.quiet { background: #dde2db; color: #1d2420; }
+.log { display: flex; align-items: flex-end; gap: 6px; border-top: 1px solid #eceee9; padding-top: 6px; }
+.log label { width: 80px; }
+.report { margin-top: 16px; background: #fff; border-radius: 8px; padding: 12px; max-width: 520px; }
+dt { font-weight: 600; }
+dd { margin: 0 0 8px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #e1e4de; vertical-align: top; }
+td:first-child { white-space: nowrap; }
+footer { margin-top: 20px; }
