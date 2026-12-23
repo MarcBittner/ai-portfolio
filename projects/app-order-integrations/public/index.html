@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ticket app backend: orders that survive outages</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f8;color:#1c2130}
+main{max-width:1060px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:16px;margin:22px 0 8px}
+p{margin:6px 0}.muted{color:#5d6475}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;max-width:100%;border:1px solid #c3c8d4;border-radius:6px;background:#fff;padding:6px 10px}
+button{cursor:pointer}button.main{background:#2546c8;border-color:#2546c8;color:#fff}
+button.small{padding:2px 8px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.card{background:#fff;border:1px solid #dde0e8;border-radius:10px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.card.late{border:2px solid #c2410c;background:#fff7ed}
+.big{font-size:26px;font-weight:650}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.bad{color:#b42318}.ok{color:#18794e}
+.scroll{overflow-x:auto;background:#fff;border:1px solid #dde0e8;border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #eceef3;font-size:14px;vertical-align:top}
+.chip{display:inline-block;border-radius:10px;padding:0 8px;margin:1px 2px;font-size:12px;background:#eceef3;white-space:nowrap}
+.chip.done{background:#dcf2e4}.chip.sending,.chip.waiting{background:#fdefc8}.chip.needs_fix{background:#fbdcd8}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid #dde0e8;border-radius:10px;padding:12px;font:14px/1.45 system-ui,sans-serif}
+#message{min-height:22px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>Ticket app backend: orders that survive a bad night</h1>
+<p class="muted">Every purchase has to charge the card, email the ticket and send a push. Those are three outside services, and any of them can fail. Break one and see what buyers get. All buyers and money are invented.</p>
+
+<h2>1. Outside services</h2>
+<div class="cards" id="services"></div>
+
+<h2>2. Sell tickets</h2>
+<div class="row">
+  <button class="main" id="buy">Buy a ticket</button>
+  <button id="rush">Sell 100 at once</button>
+  <button id="bad">Buy with a mistyped email</button>
+  <label><input type="checkbox" id="inline"> Old way: call services during checkout</label>
+  <button id="reset">Reset demo</button>
+</div>
+<p id="message" role="status"></p>
+<div class="totals" id="totals"></div>
+
+<h2>3. Tell the client</h2>
+<div class="row"><button id="update">Write client update</button></div>
+<pre id="note" hidden></pre>
+
+<h2>Latest orders</h2>
+<div class="scroll"><table><thead><tr><th>Order</th><th>Buyer</th><th>Steps</th><th>Charged</th><th>Refunded</th><th></th></tr></thead><tbody id="orders"></tbody></table></div>
+<p class="muted">The API is real: <code>POST /api/orders</code> takes an <code>Idempotency-Key</code> header. The services are stand-ins inside this app, called over HTTP.</p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

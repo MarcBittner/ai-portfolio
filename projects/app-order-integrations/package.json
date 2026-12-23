@@ -1,0 +1,15 @@
+{
+  "name": "app-order-integrations",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node.js and TypeScript backend for a ticket app: orders, an outbox to payment, email and push services, retries and recovery.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test --test-concurrency=1 dist/tests/*.test.js",
+    "start": "node dist/src/main.js"
+  },
+  "dependencies": { "fastify": "^5.2.0", "pg": "^8.13.0" },
+  "devDependencies": { "@types/node": "^22", "@types/pg": "^8.11.0", "typescript": "~5.7.0" }
+}
