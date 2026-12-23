@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Factory Pursuit Desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>AI Factory Pursuit Desk</h1>
+    <p>Which operators can put factory-built compute on power they already hold, what is it worth to them, and which deals does the evidence support? All data is invented.</p>
+  </div>
+  <button id="reset">Reset sample data</button>
+</header>
+<main>
+  <section id="totals" class="totals"></section>
+  <section class="card">
+    <h2>Strategic accounts</h2>
+    <div class="scroll"><table id="accounts"></table></div>
+  </section>
+  <div id="detail" hidden>
+    <h2 id="name"></h2>
+    <p id="power" class="muted"></p>
+    <div class="grid">
+      <section class="card">
+        <h3>Speed to compute</h3>
+        <div id="speed"></div>
+      </section>
+      <section class="card">
+        <h3>Deal structure</h3>
+        <form id="terms">
+          <label>Modules <input name="modules" type="number" min="1" max="20" required></label>
+          <label>Discount % <input name="discount" type="number" min="0" max="30" step="0.5" required></label>
+          <button>Update terms</button>
+        </form>
+        <div id="deal"></div>
+      </section>
+    </div>
+    <section class="card">
+      <h3>Qualification (MEDDPICC)</h3>
+      <p id="verdict"></p>
+      <div class="scroll"><table id="meddpicc"></table></div>
+      <form id="evidence">
+        <label>Element <select name="element"></select></label>
+        <label class="wide">What the buyer said or did <input name="note" maxlength="200" required></label>
+        <button>Record evidence</button>
+        <span id="error" role="alert"></span>
+      </form>
+      <h3>Next steps for the account team</h3>
+      <ul id="steps"></ul>
+    </section>
+    <section class="card">
+      <h3>Executive brief</h3>
+      <form id="briefform">
+        <label>Reader <select name="persona">
+          <option value="finance">Chief financial officer</option>
+          <option value="operations">Chief operating officer</option>
+          <option value="power">Head of power and sites</option>
+        </select></label>
+        <button>Draft brief with AI</button>
+      </form>
+      <div id="brief"></div>
+    </section>
+  </div>
+  <p class="muted" id="assumptions"></p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
