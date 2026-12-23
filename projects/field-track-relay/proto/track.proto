@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package relay.v1;
+
+message Track {
+  string uid = 1;
+  string source = 2;
+  string cot_type = 3;
+  double lat = 4;
+  double lon = 5;
+  string label = 6;
+  string detail = 7;
+  int32 observed_minute = 8;
+}
+
+message Ack {
+  string uid = 1;
+  bool accepted = 2;
+}
+
+service TrackService {
+  rpc Publish(Track) returns (Ack);
+}

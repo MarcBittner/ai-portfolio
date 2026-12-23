@@ -1,0 +1,32 @@
+:root { font: 15px/1.45 system-ui, sans-serif; color: #e6ebe4; background: #12170f; }
+body { margin: 0 auto; max-width: 1100px; padding: 0 14px 40px; }
+h1 { margin: 18px 0 4px; font-size: 1.5rem; }
+h2 { font-size: 1.1rem; margin: 0 0 8px; }
+h4 { margin: 8px 0 4px; }
+header p { margin: 0 0 12px; color: #b9c4b2; max-width: 70ch; }
+section { background: #1b2217; border: 1px solid #333e2c; border-radius: 8px; padding: 12px; margin-bottom: 12px; min-width: 0; }
+.bar, form, .adapter, .counts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.counts { list-style: none; padding: 0; }
+.counts li { background: #1b2217; border: 1px solid #333e2c; border-radius: 8px; padding: 6px 14px; }
+.counts b { font-size: 1.3rem; margin-right: 6px; }
+button, .button, select, input { font: inherit; max-width: 100%; border-radius: 6px; border: 1px solid #55664a; padding: 6px 10px; background: #0f140c; color: inherit; }
+button, .button { background: #7fae5c; color: #0d120a; border-color: #7fae5c; cursor: pointer; font-weight: 600; text-decoration: none; }
+.quiet { background: transparent; color: inherit; border-color: #55664a; }
+#status { margin: 0; flex-basis: 100%; color: #ffd479; min-height: 1.4em; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.cols > * { min-width: 0; }
+svg { width: 100%; height: auto; background: #0f140c; border-radius: 6px; }
+svg text { fill: #cdd8c6; font-size: 9px; }
+.delivered { fill: #7fae5c; background: #7fae5c; }
+.queued { fill: #ffd479; background: #ffd479; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 4px 0 10px; }
+.adapter { border-top: 1px solid #333e2c; padding: 8px 0; }
+.adapter strong { flex-basis: 100%; }
+.adapter label { display: flex; flex-direction: column; font-size: .8rem; }
+.adapter input { width: 9.5em; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #333e2c; vertical-align: top; }
+td.why { color: #ff9b8a; }
+pre { background: #0f140c; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: .75rem; margin: 0; }
+input#text { width: 22em; }

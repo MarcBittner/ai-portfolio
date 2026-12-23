@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field track relay</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Field track relay</h1>
+  <p>A forward team has a drone detector, a terrain survey and an identity checkpoint. Each reports in its own format, and the link back drops. This gets all three onto one map. All data is invented.</p>
+</header>
+<main>
+  <section class="bar">
+    <button id="receive">Receive field reports</button>
+    <label>Link <select id="link"><option value="down">Down</option><option value="thin">Thin</option><option value="up">Up</option></select></label>
+    <button id="send">Send over link</button>
+    <button id="reset" class="quiet">Reset exercise</button>
+    <p id="status" role="status"></p>
+  </section>
+  <ul class="counts" id="counts"></ul>
+  <div class="cols">
+    <section>
+      <h2>Map client picture</h2>
+      <svg id="map" viewBox="0 0 400 260" role="img" aria-label="Positions of delivered and waiting reports"></svg>
+      <p class="key"><span class="dot delivered"></span>delivered <span class="dot queued"></span>waiting at the edge</p>
+    </section>
+    <section>
+      <h2>Adapters</h2>
+      <p>If a device sends new field names, point the adapter at them and replay.</p>
+      <div id="adapters"></div>
+    </section>
+  </div>
+  <section>
+    <h2>Reports</h2>
+    <div class="scroll"><table><thead><tr><th>#</th><th>Source</th><th>Report</th><th>Status</th><th>Order</th><th>Bytes</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div id="detail" hidden>
+      <h3 id="detail-title"></h3>
+      <div class="cols">
+        <div><h4>As the device sent it</h4><pre id="raw"></pre></div>
+        <div><h4>Cursor on Target XML for the map client</h4><pre id="cot"></pre></div>
+        <div><h4>gRPC message for the operating picture</h4><pre id="grpc"></pre></div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Back to the product team</h2>
+    <form id="note">
+      <label>Who said it <input id="who" maxlength="60" value="Team lead" required></label>
+      <label>What they need <input id="text" maxlength="400" placeholder="Show blocked routes before anything else" required></label>
+      <button>Add note</button>
+      <a id="report" class="button" href="#">Download field report</a>
+    </form>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
