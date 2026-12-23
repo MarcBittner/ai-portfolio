@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freight billing: check the AI change before it ships</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Freight billing: check the AI change before it ships</h1>
+    <p>An AI coding tool drafted three changes to a C#/.NET billing app. Attach the team's knowledge files, run the business-rule checks, and approve only what passes. Data is invented.</p>
+  </div>
+  <button id="reset">Reset demo</button>
+</header>
+<nav id="items" aria-label="Work items"></nav>
+<main>
+  <section>
+    <h2 id="title"></h2>
+    <p id="request"></p>
+    <div class="row" role="group" aria-label="Version to inspect">
+      <button data-version="draft">AI draft</button>
+      <button data-version="fixed">Corrected change</button>
+    </div>
+    <div class="scroll"><pre id="diff"></pre></div>
+    <p class="hint">Red lines are in the code running today. Green lines are new in the version shown.</p>
+    <div class="row">
+      <button id="run" class="primary">Run checks</button>
+      <button id="approve">Approve</button>
+      <button id="back">Send back</button>
+    </div>
+    <p id="message" role="status"></p>
+    <p id="impact"></p>
+    <div class="scroll"><table id="checks"></table></div>
+    <details id="sqlbox"><summary>SQL sent to the database</summary><div class="scroll"><pre id="sql"></pre></div></details>
+  </section>
+  <aside>
+    <h2>Knowledge files</h2>
+    <p class="hint">What the AI tool is told about this codebase.</p>
+    <div id="files"></div>
+    <div class="row">
+      <button id="review" class="primary">Ask AI reviewer</button>
+      <a id="skill" href="#" download="SKILL.md">Download SKILL.md</a>
+    </div>
+    <div id="findings"></div>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
