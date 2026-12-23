@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg?branch=main)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
+Live: https://publisher-ad-slot-blocks-demo.tanglement.dev
+
 ![A news article with a slot bench above it: layout shift 0.001, four bidders with the winner highlighted, and a filled ad slot](docs/screenshot.png)
 
 A sports, lifestyle or business news site earns money from ads, and ads that arrive late push the story down while someone is reading it. This is a small WordPress site with custom Gutenberg blocks that hold each ad's space in advance, so you can see the difference. The publication, stories, bidders and prices are invented.
@@ -11,7 +13,7 @@ A sports, lifestyle or business news site earns money from ads, and ads that arr
 1. Open the page. **Layout shift (CLS) on this load** reads close to 0 and the table shows which bidder won and why the others did not.
 2. Untick **Reserve ad space** and press **Load ads**. The story jumps when the ads arrive, the number goes up, and both readings sit side by side.
 3. Open **Slot settings**, set **Bidder timeout (ms)** to 1500 and press **Load ads**. Slowpoke Network now gets in and wins, and the ads arrive 600 ms later.
-4. Set **Floor price ($)** to 5 and press **Load ads**. No bid qualifies, so the slot shows a house ad.
+4. The page reloaded, so open **Slot settings** again. Set **Floor price ($)** to 5 and press **Load ads**. No bid qualifies, so the slot shows a house ad.
 5. Scroll to **More for you** and press **Business**. Business stories move to the top of the list.
 
 ## Why it is built this way
