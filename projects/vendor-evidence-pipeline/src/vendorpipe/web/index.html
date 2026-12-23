@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vendor evidence pipeline</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Vendor evidence pipeline</h1>
+  <p>Turn a vendor's SOC 2 report, scanned pentest letter, questionnaire and trust page into cited risk findings, and see what happens when a file is broken, a model provider throttles or the budget runs out.</p>
+  <p class="muted"><span id="vendor"></span>. All data is invented. <button id="reset">Reset</button></p>
+</header>
+<main>
+<p id="error" role="alert" hidden></p>
+
+<section>
+  <h2>1. Ingest the evidence</h2>
+  <div class="row">
+    <button id="ingest" class="primary">Run pipeline</button>
+    <label><input type="checkbox" id="twice"> Queue delivers one message twice</label>
+    <label class="file">Add your own file <input type="file" id="upload" accept=".pdf,.xlsx,.html,.htm,.txt"></label>
+  </div>
+  <p id="files" class="muted"></p>
+  <div id="dead" class="alert" hidden></div>
+  <div class="scroll"><table><thead><tr><th>Message</th><th>File</th><th>Attempt</th><th>Parser</th><th>Chunks</th><th>Result</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+
+<section>
+  <h2>2. Run the assessment</h2>
+  <div class="row">
+    <button id="assess" class="primary">Run assessment</button>
+    <label>Providers <select id="throttle">
+      <option value="">All healthy</option>
+      <option value="bedrock">Bedrock throttled</option>
+      <option value="bedrock,openai">Bedrock and OpenAI throttled</option>
+      <option value="bedrock,openai,vertex">All throttled</option>
+    </select></label>
+    <label>Budget <select id="budget">
+      <option value="0.02">$0.02</option>
+      <option value="0.001">$0.001 (tight)</option>
+    </select></label>
+  </div>
+  <p id="spend" class="muted"></p>
+  <div class="scroll"><table><thead><tr><th>Control</th><th>Finding</th><th>Evidence</th><th>Answered by</th><th>Cost</th><th></th></tr></thead><tbody id="findings"></tbody></table></div>
+  <div id="second" class="note" hidden></div>
+</section>
+
+<section>
+  <h2>3. Gate a pipeline change</h2>
+  <div class="row">
+    <label>Candidate <select id="candidate">
+      <option value="no-ocr">Skip OCR to save cost</option>
+      <option value="tiny-chunks">Fixed 80-character chunks</option>
+      <option value="current">No change</option>
+    </select></label>
+    <button id="eval" class="primary">Run evaluation</button>
+  </div>
+  <div id="verdict" class="note" hidden></div>
+</section>
+
+<section>
+  <h2>Trace</h2>
+  <p class="muted">OpenTelemetry spans from your actions, newest last.</p>
+  <div class="scroll tall"><table><thead><tr><th>Span</th><th>ms</th><th>Attributes</th></tr></thead><tbody id="trace"></tbody></table></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
