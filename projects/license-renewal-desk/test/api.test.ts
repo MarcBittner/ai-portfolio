@@ -13,8 +13,9 @@ beforeAll(async () => {
   db = await openDb();
   server = createApp(db).listen(0, "127.0.0.1");
 });
-afterAll(() => {
+afterAll(async () => {
   server.close();
+  await db.end();
 });
 beforeEach(() => seed(db));
 

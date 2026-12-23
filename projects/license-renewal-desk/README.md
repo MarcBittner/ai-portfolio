@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://license-renewal-desk-demo.tanglement.dev
+Live: https://license-renewal-desk.demo.tanglement.ai
 
 ![renewal queue with one licensee charged twice](docs/screenshot.png)
 
@@ -26,7 +26,7 @@ A health agency that still handles license renewals on paper has staff retyping 
 ## Technical details
 
 - Node 22, TypeScript, Express 5 REST API with Zod validation. React 18 built with Vite.
-- PostgreSQL through PGlite, which runs inside the Node process. Data resets on restart, and visitors share it.
+- PostgreSQL with parameterised SQL through `pg`. The image starts its own server, or uses `DATABASE_URL` when set. Data resets on restart, and visitors share it.
 - The licensing board and finance system are separate HTTP routes under `/sim`, called with `fetch`, a timeout and up to three attempts.
 - API: `GET/POST /api/renewals`, `POST /api/renewals/:id/check`, `POST /api/renewals/:id/approve`, `GET /api/reconciliation`, `POST /api/speed`, `POST /api/reset`, `GET /health`.
 - Tests: Vitest with Supertest against the real database engine: form errors, both payment handlers, finance down, double approval, and that old and new queries return the same rows.

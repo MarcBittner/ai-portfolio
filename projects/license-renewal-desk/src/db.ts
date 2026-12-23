@@ -1,6 +1,6 @@
-import { PGlite } from "@electric-sql/pglite";
+import pg from "pg";
 
-export type Db = PGlite;
+export type Db = pg.Pool;
 
 const SCHEMA = `
 DROP TABLE IF EXISTS renewal_events, integration_calls, finance_charges, renewals, board_licenses;
@@ -41,8 +41,23 @@ const OPEN: [string, string, LicenseType, number, string][] = [
 
 const HISTORY = 240;
 
-export async function seed(db: Db): Promise<void> {
-  await db.exec(SCHEMA);
+export async function seed(pool: Db): Promise<void> {
+  const db = await pool.connect();
+  try {
+    await db.query("BEGIN");
+    await db.query("SELECT pg_advisory_xact_lock(1)");
+    await load(db);
+    await db.query("COMMIT");
+  } catch (err) {
+    await db.query("ROLLBACK");
+    throw err;
+  } finally {
+    db.release();
+  }
+}
+
+async function load(db: pg.PoolClient): Promise<void> {
+  await db.query(SCHEMA);
   for (const [licenseNo, holder, type, ceHours, standing] of OPEN) {
     await db.query("INSERT INTO board_licenses VALUES ($1,$2,$3)", [licenseNo, holder, standing]);
     const email = `${holder.toLowerCase().replace(/ /g, ".")}@example.org`;
@@ -52,7 +67,7 @@ export async function seed(db: Db): Promise<void> {
     );
     await db.query("INSERT INTO renewal_events (renewal_id, note) VALUES ($1, 'Keyed in from a mailed form')", [rows[0]!.id]);
   }
-  await db.exec(`
+  await db.query(`
     INSERT INTO board_licenses VALUES ('RN-130555', 'Jordan Okafor', 'active');
     INSERT INTO renewals (license_no, holder, license_type, email, ce_hours, fee_cents, status)
       SELECT 'RN-' || (200000 + n), 'Past licensee ' || n, 'Registered Nurse', 'past' || n || '@example.org', 24, 15000, 'approved'
@@ -64,8 +79,8 @@ export async function seed(db: Db): Promise<void> {
   `);
 }
 
-export async function openDb(): Promise<Db> {
-  const db = new PGlite();
+export async function openDb(connectionString = process.env.DATABASE_URL): Promise<Db> {
+  const db = new pg.Pool({ connectionString, max: 5 });
   await seed(db);
   return db;
 }
