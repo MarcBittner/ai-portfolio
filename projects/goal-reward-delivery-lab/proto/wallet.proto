@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package wallet.v1;
+
+service Wallet {
+  rpc Credit(CreditRequest) returns (CreditReply);
+}
+
+message CreditRequest {
+  string fan_id = 1;
+  int64 coins = 2;
+  // Empty means "no key": the call is applied every time it arrives.
+  string idempotency_key = 3;
+}
+
+message CreditReply {
+  int64 balance = 1;
+  bool replayed = 2;
+}

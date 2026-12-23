@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal reward delivery lab: Rust and Tokio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f1a17;color:#e8f1ec;font:15px/1.45 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 14px 50px}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+p{margin:6px 0;color:#a9bfb3}
+.panel{background:#172621;border:1px solid #2a4138;border-radius:10px;padding:14px;margin-top:14px;min-width:0}
+.faults{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:10px 0}
+label{display:flex;gap:8px;align-items:flex-start;background:#0f1a17;border:1px solid #2a4138;border-radius:8px;padding:9px;cursor:pointer}
+button{background:#3ddc84;color:#062014;border:0;border-radius:8px;padding:11px 20px;font:600 15px system-ui;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
+.check{border-left:4px solid;padding:6px 10px;margin:6px 0;background:#0f1a17;border-radius:0 6px 6px 0}
+.ok{border-color:#3ddc84}.bad{border-color:#ff6b5e}
+.check b{display:block}.check span{color:#a9bfb3}
+.scroll{overflow-x:auto;max-height:260px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{padding:4px 8px;border-bottom:1px solid #2a4138;text-align:left;vertical-align:top}
+.wrong{color:#ff6b5e;font-weight:600}
+pre{overflow-x:auto;background:#0f1a17;padding:10px;border-radius:8px;font-size:12px}
+summary{cursor:pointer;margin-top:10px}
+#status{margin-left:10px;color:#ffcf5c}
+</style>
+</head>
+<body>
+<main>
+<h1>A goal is scored. Is every fan paid once, and does the chat see it in time?</h1>
+<p>A football app's Rust backend: live scores, wallet rewards, push, feed and chat, built by different teams. You are taking it over half finished. Pick what goes wrong on match night, then compare the code as you found it with the same services after stabilizing. All fans and coins are invented.</p>
+<div class="panel">
+<h2>Match night faults</h2>
+<div class="faults">
+<label><input type="checkbox" id="slow_push" checked><span>Push provider is slow (60 ms per message)</span></label>
+<label><input type="checkbox" id="lost_reply" checked><span>Wallet replies get lost after the money moved</span></label>
+<label><input type="checkbox" id="crash" checked><span>A consumer dies halfway through the rewards</span></label>
+<label><input type="checkbox" id="duplicate_goal"><span>Score provider sends the goal twice</span></label>
+</div>
+<button id="go">Score a goal</button><span id="status" role="status"></span>
+</div>
+<div class="two" id="results"></div>
+<div class="panel">
+<h2>What changed in the code</h2>
+<div class="scroll"><table>
+<tr><th>Failure</th><th>Fix</th><th>Rust</th></tr>
+<tr><td>One slow service stalls all</td><td>One task and one bounded queue per service</td><td><code>mpsc::channel(4)</code></td></tr>
+<tr><td>Retry pays twice</td><td>Idempotency key saved in the same transaction as the ledger entries</td><td><code>wallet.v1 Credit</code></td></tr>
+<tr><td>Crash loses rewards</td><td>Outbox written with the event; a supervisor restarts the consumer</td><td><code>JoinHandle::abort</code></td></tr>
+<tr><td>Goal counted twice</td><td>Unique provider event id</td><td><code>INSERT OR IGNORE</code></td></tr>
+</table></div>
+</div>
+</main>
+<script>
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const table=(head,rows)=>{const wrap=el('div',undefined,'scroll'),t=el('table'),h=el('tr');head.forEach(c=>h.append(el('th',c)));t.append(h);
+rows.forEach(r=>{const tr=el('tr');r.forEach(([v,cls])=>tr.append(el('td',v,cls)));t.append(tr)});wrap.append(t);return wrap};
+function column(title,r){
+const box=el('section',undefined,'panel');
+const passed=r.checks.filter(c=>c.passed).length;
+box.append(el('h2',`${title}: ${passed} of ${r.checks.length} checks pass`));
+r.checks.forEach(c=>{const d=el('div',undefined,'check '+(c.passed?'ok':'bad'));d.append(el('b',(c.passed?'Pass: ':'Fail: ')+c.name),el('span',c.found));box.append(d)});
+box.append(el('h3','Fan wallets (each is owed 10 coins)'));
+box.append(table(['Fan','Coins','Notifications'],r.fans.map(f=>[[f.id],[f.coins,f.coins===10?'':'wrong'],[f.pushes,f.pushes===1?'':'wrong']])));
+const d=el('details');d.append(el('summary',`Service log (${r.log.length} lines)`),table(['ms','Service','Event'],r.log.map(l=>[[l.ms],[l.service],[l.text]])));box.append(d);
+return box}
+document.getElementById('go').addEventListener('click',async e=>{
+const button=e.currentTarget,status=document.getElementById('status'),out=document.getElementById('results');
+const faults={};['slow_push','lost_reply','crash','duplicate_goal'].forEach(k=>faults[k]=document.getElementById(k).checked);
+button.disabled=true;status.textContent='Running both backends...';out.replaceChildren();
+try{const res=await fetch('v1/goals',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(faults)});
+if(!res.ok)throw new Error(await res.text());
+const data=await res.json();out.append(column('As inherited',data.inherited),column('After stabilizing',data.stabilized));status.textContent=''}
+catch(err){status.textContent=err.message}
+button.disabled=false});
+</script>
+</body>
+</html>
