@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://bid-deadline-infra-desk.demo.tanglement.ai
+Live: https://bid-deadline-infra-desk-demo.tanglement.dev
 
 ![change check showing missed bid runs and a safe start time](docs/screenshot.png)
 
