@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU cloud SLOs</title>
+<style>
+ body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f5f6f8;color:#172033}
+ main{max-width:1060px;margin:auto;padding:16px}
+ h1{font-size:23px;margin:4px 0} h2{font-size:17px;margin:26px 0 8px} p{margin:6px 0}
+ .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+ .card{background:#fff;border:1px solid #dde1ea;border-radius:8px;padding:12px}
+ .big{font-size:28px;font-weight:700}
+ .bad{color:#b3261e}.ok{color:#176c3a}.warn{color:#8a5a00}.muted{color:#5b6477;font-size:13px}
+ .scroll{overflow-x:auto;background:#fff;border:1px solid #dde1ea;border-radius:8px}
+ table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #eceef3;white-space:nowrap}
+ th{font-size:12px;color:#5b6477}
+ .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+ button{font:inherit;padding:7px 12px;border:1px solid #2b50c8;background:#2b50c8;color:#fff;border-radius:6px;cursor:pointer}
+ button.alt{background:#fff;color:#2b50c8}
+ input[type=number]{font:inherit;width:6.5em;max-width:100%;padding:4px}
+ pre{background:#172033;color:#e8ecf5;padding:12px;border-radius:8px;overflow:auto;max-height:340px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Which GPU cloud signals belong in your SLOs?</h1>
+<p>30 invented days of Kubernetes, BMC, NVIDIA DCGM, NVLink, InfiniBand and UFM signals from 32 GPU nodes. Every signal counts as bad time until you choose otherwise.</p>
+
+<div class="row">
+ <button id="recommended">Keep only signals that predict user impact</button>
+ <button id="all" class="alt">Count every signal</button>
+</div>
+<div class="cards" id="slos" aria-live="polite"></div>
+
+<h2>Paging, last 30 days</h2>
+<div class="cards" id="paging"></div>
+<div class="row">
+ <label>Fast burn <input type="number" id="fast_burn" min="1" max="100" step="0.1" value="14.4"></label>
+ <label>Slow burn <input type="number" id="slow_burn" min="1" max="100" step="0.1" value="6"></label>
+ <span class="muted" id="error" role="alert"></span>
+</div>
+
+<h2>Signals: which ones predict that users lose work?</h2>
+<div class="scroll"><table>
+ <thead><tr><th>In SLO</th><th>Signal</th><th>Source</th><th>SLO</th><th>Firings</th><th>Followed by user impact</th><th>Failures it warned of</th><th>Median warning</th></tr></thead>
+ <tbody id="signals"></tbody>
+</table></div>
+
+<h2>Diagnose: times users lost work</h2>
+<div class="scroll" style="max-height:300px;overflow-y:auto"><table>
+ <thead><tr><th>Day, time</th><th>Node</th><th>SLO</th><th>Lasted</th><th>Paged</th><th></th></tr></thead>
+ <tbody id="incidents"></tbody>
+</table></div>
+<div id="evidence" aria-live="polite"></div>
+
+<h2>API for platform administrators</h2>
+<p class="muted">Each call carries the definition on screen. <a href="openapi.json">OpenAPI document</a></p>
+<div class="row">
+ <button class="alt" data-api="api/v1/reliability">Reliability state</button>
+ <button class="alt" data-api="api/v1/rules">Prometheus rules</button>
+ <button class="alt" data-api="metrics">Metrics</button>
+</div>
+<p class="muted" id="url" style="overflow-wrap:anywhere"></p>
+<pre id="out" hidden></pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let chosen = null, recommended = [];
+const names = {node: 'Node ready', gpu: 'GPU and NVLink', fabric: 'InfiniBand fabric'};
+
+function query() {
+  const q = new URLSearchParams();
+  if (chosen) q.set('signals', [...chosen].join(','));
+  q.set('fast_burn', $('fast_burn').value);
+  q.set('slow_burn', $('slow_burn').value);
+  for (const i of document.querySelectorAll('[data-target]')) q.set('target_' + i.dataset.target, i.value);
+  return q.toString();
+}
+async function get(path) {
+  const r = await fetch(path + '?' + query());
+  const body = await r.json();
+  if (!r.ok) throw new Error(body.error);
+  return body;
+}
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function row(cells) {
+  const tr = el('tr');
+  for (const c of cells) { const td = el('td'); td.append(c); tr.append(td); }
+  return tr;
+}
+const when = b => `day ${Math.floor(b / 288) + 1}, ${String(Math.floor(b % 288 / 12)).padStart(2, '0')}:${String(b % 12 * 5).padStart(2, '0')}`;
+
+let seq = 0;
+async function refresh() {
+  const mine = ++seq;
+  let state, sig, inc;
+  try {
+    [state, sig, inc] = await Promise.all(['api/v1/reliability', 'api/v1/signals', 'api/v1/incidents'].map(get));
+  } catch (e) { $('error').textContent = e.message; return; }
+  if (mine !== seq) return;
+  $('error').textContent = '';
+  recommended = sig.recommended;
+  if (!chosen) chosen = new Set(state.signals_in_sli);
+
+  $('slos').replaceChildren(...state.slos.map(s => {
+    const c = el('div', undefined, 'card');
+    const cls = s.state === 'budget spent' ? 'bad' : s.state === 'at risk' ? 'warn' : 'ok';
+    const label = el('label', 'Target % ');
+    const input = el('input');
+    Object.assign(input, {type: 'number', min: 90, max: 99.99, step: 0.1, value: s.target_percent, onchange: refresh});
+    input.dataset.target = s.id;
+    label.append(input);
+    c.append(el('strong', s.name),
+      el('div', s.sli_percent.toFixed(2) + ' %', 'big ' + cls),
+      el('div', `${s.state}: ${s.error_budget_left_percent} % of error budget left`, cls),
+      el('p', `${s.counted_bad_time_users_felt_percent} % of the time counted as bad was felt by users. Users actually got ${s.what_users_got_percent.toFixed(2)} %.`),
+      label);
+    return c;
+  }));
+
+  $('paging').replaceChildren(...[['Page on every signal firing', state.threshold_paging], ['Page on error budget burn', state.burn_rate_paging]].map(([title, a]) => {
+    const c = el('div', undefined, 'card');
+    c.append(el('strong', title),
+      el('div', a.pages + ' pages', 'big'),
+      el('div', `${a.noise_pages} with no user impact`, a.noise_pages ? 'bad' : 'ok'),
+      el('div', `${a.failures_paged} of ${a.failures} user failures paged`));
+    return c;
+  }));
+
+  $('signals').replaceChildren(...sig.signals.map(s => {
+    const box = el('input');
+    box.type = 'checkbox';
+    box.checked = chosen.has(s.id);
+    box.ariaLabel = s.name;
+    box.onchange = () => { box.checked ? chosen.add(s.id) : chosen.delete(s.id); refresh(); };
+    return row([box, s.name, s.source, names[s.sli], s.episodes,
+      el('span', s.followed_by_user_impact_percent + ' %', s.predicts_user_impact ? 'ok' : 'bad'),
+      s.share_of_failures_warned_percent + ' %',
+      s.median_warning_minutes ? s.median_warning_minutes + ' min' : '-']);
+  }));
+
+  $('incidents').replaceChildren(...inc.map(i => {
+    const b = el('button', 'Show evidence', 'alt');
+    b.onclick = () => evidence(i.id);
+    return row([when(i.start), i.node_name, names[i.sli], (i.end - i.start) * 5 + ' min', el('span', i.paged ? 'yes' : 'no', i.paged ? 'ok' : 'bad'), b]);
+  }));
+  $('evidence').replaceChildren();
+  $('out').hidden = true;
+  $('url').textContent = '';
+}
+
+async function evidence(id) {
+  const d = await get('api/v1/incidents/' + id);
+  const box = $('evidence');
+  box.replaceChildren(el('p', `${d.incident.node_name}, ${when(d.incident.start)}: signals on this node around the failure`));
+  if (!d.evidence.length) box.append(el('p', 'No signal fired. This failure needs new instrumentation.', 'bad'));
+  else {
+    const wrap = el('div', undefined, 'scroll'), t = el('table');
+    for (const e of d.evidence) {
+      const off = e.minutes_from_user_impact;
+      t.append(row([off < 0 ? `${-off} min before` : off ? `${off} min after` : 'at failure', e.source, e.name, `lasted ${e.lasted_minutes} min`, e.in_sli ? 'in SLO' : 'not in SLO']));
+    }
+    wrap.append(t); box.append(wrap);
+  }
+}
+
+for (const b of document.querySelectorAll('[data-api]')) b.onclick = async () => {
+  const url = b.dataset.api + '?' + query();
+  const text = await (await fetch(url)).text();
+  $('url').textContent = 'GET /' + url;
+  $('out').textContent = text;
+  $('out').hidden = false;
+};
+$('recommended').onclick = () => { chosen = new Set(recommended); refresh(); };
+$('all').onclick = () => { chosen = null; refresh(); };
+$('fast_burn').onchange = $('slow_burn').onchange = refresh;
+refresh();
+</script>
+</body>
+</html>
