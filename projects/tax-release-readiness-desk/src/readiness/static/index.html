@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tax release readiness desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#16202c}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+section{background:#fff;border:1px solid #d9dee5;border-radius:8px;padding:14px;margin:12px 0}
+.decision{border-left:8px solid #b3261e}.decision.go{border-left-color:#1b7f3b}
+.decision strong{font-size:26px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e6e9ee;vertical-align:top}
+th{font-size:12px;color:#5b6675}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.met{background:#dcf2e3;color:#14602d}.failed{background:#fbe0de;color:#8f1d17}
+.gap{background:#fdefcc;color:#7a5200}.excepted{background:#e2e6fb;color:#26358c}
+button{font:inherit;padding:7px 13px;border-radius:6px;border:1px solid #1f4e8c;background:#1f4e8c;color:#fff;cursor:pointer}
+button.quiet{background:#fff;color:#1f4e8c}button:disabled{opacity:.45;cursor:default}
+input,select{font:inherit;padding:6px;max-width:100%;border:1px solid #bcc4ce;border-radius:6px}
+label{display:flex;flex-direction:column;font-size:12px;color:#5b6675;min-width:0}
+.measures{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.measures div{background:#f4f5f7;border-radius:6px;padding:8px}.measures b{display:block;font-size:22px}
+#message{color:#8f1d17;font-weight:600}
+small{color:#5b6675}
+</style>
+</head>
+<body>
+<main>
+<h1>Tax release readiness desk</h1>
+<div>Can this billing and payments release ship before the November tax bills go out? Alder County and all data are invented.</div>
+
+<section id="decision" class="decision">
+  <div class="row"><strong id="verdict">Running checks</strong><span id="build"></span></div>
+  <ul id="blockers"></ul>
+  <div class="row">
+    <button id="fix">Load fixed build 2026.11.1</button>
+    <button id="reset" class="quiet">Start over</button>
+  </div>
+</section>
+
+<section><h2>What we owe the client, and the proof</h2>
+<div class="scroll"><table><thead><tr><th>Client obligation and risk</th><th>Tier</th><th>Quality outcome</th><th>Status</th><th></th></tr></thead><tbody id="obligations"></tbody></table></div>
+</section>
+
+<section id="evidenceBox"><h2 id="evidenceTitle">Evidence</h2>
+<div class="scroll"><table><thead><tr><th>Test case</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead><tbody id="evidence"></tbody></table></div>
+</section>
+
+<section><h2>Request an exception</h2>
+<form id="exception" class="row">
+  <label>Obligation<select name="obligation"></select></label>
+  <label>Owner<input name="owner" value="Priya, payments lead"></label>
+  <label>Approver<input name="approver" value="Priya, payments lead"></label>
+  <label>Follow-up date<input name="follow_up" type="date" value="2026-11-16"></label>
+  <label style="flex:1;min-width:220px">Reason and interim control<input name="reason" value="Load test not built yet; on-call watches the portal on Nov 30"></label>
+  <button>Submit for approval</button>
+</form>
+<div id="message" role="alert"></div>
+</section>
+
+<section><h2>Learning from what reached clients</h2>
+<div class="scroll"><table><thead><tr><th>Release</th><th>Escaped defect</th><th>Root cause</th><th>Corrective action</th></tr></thead><tbody id="escapes"></tbody></table></div>
+</section>
+
+<section><h2>Quality measures</h2>
+<div class="measures" id="measures"></div>
+<div class="scroll"><table><thead><tr><th>Past release</th><th>Defects caught before release</th><th>Reached clients</th><th>Serious</th></tr></thead><tbody id="history"></tbody></table></div>
+</section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const fresh = () => ({build: "2026.11", added: [], exceptions: []});
+let release = fresh(), shown = null, data = null;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function row(cells) {
+  const tr = el("tr");
+  for (const c of cells) {
+    const td = el("td");
+    td.append(c instanceof Node ? c : document.createTextNode(c));
+    tr.append(td);
+  }
+  return tr;
+}
+const statusPill = (o) => o.exception ? el("span", "excepted", "pill excepted")
+  : el("span", o.status, "pill " + (o.status === "no test" ? "gap" : o.status));
+
+async function load(next) {
+  const res = await fetch("/api/readiness", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(next)});
+  const body = await res.json();
+  if (!res.ok) {
+    $("message").textContent = typeof body.detail === "string" ? body.detail : "Check the form fields.";
+    return;
+  }
+  release = next; data = body; $("message").textContent = "";
+  draw();
+}
+
+function draw() {
+  $("verdict").textContent = data.decision;
+  $("decision").classList.toggle("go", data.decision !== "Hold");
+  $("build").textContent = `build ${data.build}, release date ${data.release_date}`;
+  $("blockers").replaceChildren(...data.blockers.map((b) => el("li", `${b.obligation} (${b.status})`)));
+  $("fix").disabled = data.build !== "2026.11";
+
+  $("obligations").replaceChildren(...data.obligations.map((o) => {
+    const what = el("div");
+    what.append(el("div", o.obligation), el("small", o.risk));
+    const open = el("button", "Evidence", "quiet");
+    open.disabled = !o.cases.length;
+    open.onclick = () => { shown = o.id; drawEvidence(); $("evidenceBox").scrollIntoView({behavior: "smooth"}); };
+    const status = el("div");
+    status.append(statusPill(o));
+    if (o.exception) status.append(el("div", `${o.exception.approver} approved; follow up ${o.exception.follow_up}`));
+    return row([what, o.tier, o.outcome, status, open]);
+  }));
+  drawEvidence();
+
+  const select = $("exception").elements.obligation;
+  const before = select.value;
+  const open = data.obligations.filter((o) => o.status !== "met" && !o.exception);
+  select.replaceChildren(...open.map((o) => Object.assign(el("option", `Tier ${o.tier}: ${o.id}`), {value: o.id})));
+  if (open.some((o) => o.id === before)) select.value = before;
+  else if (open.some((o) => o.id === "peak")) select.value = "peak";
+  if (!open.length) select.append(Object.assign(el("option", "nothing open"), {value: ""}));
+
+  $("escapes").replaceChildren(...data.escapes.map((e) => {
+    const add = el("button", e.covered ? "Regression test added" : "Add regression test");
+    add.disabled = e.covered;
+    add.onclick = () => { shown = e.id; load({...release, added: [...release.added, e.id]}); };
+    return row([e.release, `${e.what} (${e.severity})`, e.cause, add]);
+  }));
+
+  const m = data.measures;
+  $("measures").replaceChildren(...[
+    [`${m.covered} of ${m.obligations}`, "obligations with a test"],
+    [`${m.containment}%`, "defects caught before release, last 4"],
+    [m.serious_reached, "serious defects reached clients"],
+    [m.open_actions, "open corrective actions"],
+  ].map(([value, name]) => { const d = el("div"); d.append(el("b", String(value)), el("span", name)); return d; }));
+  $("history").replaceChildren(...data.history.map((h) => row([h.release, h.caught, h.reached_clients, h.serious])));
+}
+
+function drawEvidence() {
+  const o = data.obligations.find((x) => x.id === shown && x.cases.length)
+    || data.obligations.find((x) => x.status === "failed") || data.obligations[0];
+  $("evidenceTitle").textContent = `Evidence: ${o.obligation}`;
+  $("evidence").replaceChildren(...o.cases.map((c) => {
+    const what = el("div", c.case);
+    if (c.reply) what.append(el("div", `Assistant said: ${c.reply}`, ""));
+    return row([what, c.expected, c.got, el("span", c.ok ? "pass" : "fail", "pill " + (c.ok ? "met" : "failed"))]);
+  }));
+}
+
+$("fix").onclick = () => load({...release, build: "2026.11.1", exceptions: []});
+$("reset").onclick = () => { shown = null; $("exception").reset(); load(fresh()); };
+$("exception").onsubmit = (event) => {
+  event.preventDefault();
+  const fields = Object.fromEntries(new FormData(event.target));
+  if (!fields.obligation) { $("message").textContent = "Nothing needs an exception."; return; }
+  load({...release, exceptions: [...release.exceptions, fields]});
+};
+load(release);
+</script>
+</body>
+</html>
