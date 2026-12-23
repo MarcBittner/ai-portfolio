@@ -1,0 +1,9 @@
+environment           = "dev"
+app_replicas          = 1
+db_instance_class     = "db.t4g.micro"
+php_version           = "8.3"
+mysql_version         = "8.4"
+nginx_read_timeout    = 30
+storage_encrypted     = true
+multi_az              = false
+backup_retention_days = 1

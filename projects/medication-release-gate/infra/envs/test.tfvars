@@ -1,0 +1,9 @@
+environment           = "test"
+app_replicas          = 1
+db_instance_class     = "db.t4g.small"
+php_version           = "8.1"
+mysql_version         = "8.4"
+nginx_read_timeout    = 30
+storage_encrypted     = true
+multi_az              = false
+backup_retention_days = 7

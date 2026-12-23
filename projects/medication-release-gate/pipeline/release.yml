@@ -1,0 +1,15 @@
+# Example GitHub Actions workflow for the gate. It is not active in this repository.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: [self-hosted]
+    steps:
+      - uses: actions/checkout@v4
+      - run: composer install --no-interaction
+      - run: composer audit
+      - run: php bin/gate.php "${GITHUB_REF_NAME#v}"

@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<phpunit bootstrap="vendor/autoload.php" cacheDirectory="/tmp/phpunit-medication-release-gate">
+    <testsuites><testsuite name="all"><directory>tests</directory></testsuite></testsuites>
+</phpunit>

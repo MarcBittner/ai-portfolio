@@ -1,0 +1,4 @@
+{
+    "same_everywhere": ["php_version", "mysql_version", "nginx_read_timeout", "storage_encrypted"],
+    "prod_minimum": { "app_replicas": 2, "multi_az": true, "backup_retention_days": 14 }
+}

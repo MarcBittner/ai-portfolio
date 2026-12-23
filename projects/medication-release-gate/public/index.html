@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medication order release gate</title>
+<style>
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f3f5f7;color:#17222d}
+header{background:#12324a;color:#fff;padding:16px}header h1{margin:0 0 4px;font-size:20px}header p{margin:0;max-width:760px}
+main{max-width:980px;margin:auto;padding:12px}section{background:#fff;border:1px solid #dbe2e8;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e6ebef;padding:5px 8px;text-align:left;white-space:nowrap}
+button,select{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #9fb0bf;background:#fff;max-width:100%}button{cursor:pointer}button.go{background:#12324a;color:#fff;border-color:#12324a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.bad{color:#a4161a}.good{color:#1b6b3a}td.bad{background:#fdeaea;font-weight:600}
+li{margin:3px 0;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;padding:10px;border-radius:6px}
+</style>
+</head>
+<body>
+<header><h1>Medication order release gate</h1>
+<p>A late release or a lost database can leave a hospice patient waiting for medication. This gate stops a release that drifts, leaks or delays orders, and rehearses the restore. All data is invented.</p></header>
+<main>
+<section><div class="row"><strong>Live in production: <span id="live"></span></strong><button id="rollback">Roll back</button><button id="reset">Reset demo</button></div></section>
+<section><h2>1. Are dev, test and production built the same?</h2><div class="scroll"><table id="envs"></table></div><div id="findings"></div></section>
+<section><h2>2. Can this release ship?</h2>
+<div class="row"><label>Release <select id="version"></select></label><button class="go" id="run">Run gate</button><button id="deploy">Deploy to production</button></div>
+<div id="result" aria-live="polite"></div></section>
+<section><h2>3. Restore drill: lose the orders database, get it back</h2>
+<div class="row"><label><input type="checkbox" id="journal" checked> Ship the order journal between backups</label><button class="go" id="drill">Run restore drill</button></div>
+<div id="drilled" aria-live="polite"></div></section>
+<section><h2>Alerts and log</h2><ul id="log"></ul></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', body: JSON.stringify(body)});
+  return r.json();
+}
+async function refresh() {
+  const s = await api('/api/state');
+  $('live').textContent = s.live;
+  $('rollback').disabled = !s.previous;
+  if (!$('version').options.length) $('version').innerHTML = s.candidates.map(v => `<option>${v}</option>`).join('');
+  const off = new Set(s.findings.map(f => f.path));
+  $('envs').innerHTML = '<tr><th>Terraform variable</th><th>dev</th><th>test</th><th>prod</th></tr>' +
+    Object.keys(s.environments.prod).filter(k => k !== 'environment').map(k => `<tr><td>${esc(k)}</td>` +
+      ['dev','test','prod'].map(e => `<td class="${off.has(e + '.' + k) ? 'bad' : ''}">${esc(s.environments[e][k])}</td>`).join('') + '</tr>').join('');
+  $('findings').innerHTML = s.findings.length
+    ? s.findings.map(f => `<div class="row"><span class="bad">${esc(f.why)}</span><button data-fix="${esc(f.path)}">Fix ${esc(f.path)}</button></div>`).join('')
+    : '<p class="good">All three environments match policy.</p>';
+  $('log').innerHTML = s.log.map(e => `<li class="${e.level === 'alert' ? 'bad' : ''}">${esc(e.at)} ${esc(e.level.toUpperCase())} ${esc(e.message)}</li>`).join('') || '<li>Nothing yet.</li>';
+}
+function gate(r) {
+  if (!r.blockers) { $('result').innerHTML = `<p class="bad">${esc(r.error)}</p>`; return; }
+  const late = r.canary.examples.map(o => `<tr><td>${esc(o.id)}</td><td>${String(o.hour).padStart(2,'0')}:00</td><td>${esc(o.was.route)}, ${o.was.hours} h</td><td class="bad">${esc(o.now.route)}, ${o.now.hours} h</td></tr>`).join('');
+  $('result').innerHTML = r.passed
+    ? `<p class="good"><strong>Release ${esc(r.version)} passes.</strong> ${r.canary.replayed} replayed orders route as they do today.</p>`
+    : `<p class="bad"><strong>Release ${esc(r.version)} is blocked.</strong></p><ul>${r.blockers.map(b => `<li>${b.id}: ${esc(b.text)}</li>`).join('')}</ul>` +
+      (late ? `<div class="scroll"><table><tr><th>Urgent order</th><th>Received</th><th>Today</th><th>With this release</th></tr>${late}</table></div>` : '') +
+      '<div class="row"><button id="explain">Write the on-call note with AI</button></div><div id="note"></div>';
+}
+document.body.addEventListener('click', async ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  b.disabled = true;
+  const version = $('version').value;
+  try {
+    if (b.dataset.fix) await api('/api/fix', {path: b.dataset.fix});
+    else if (b.id === 'reset') { await api('/api/reset', {}); $('result').innerHTML = $('drilled').innerHTML = ''; }
+    else if (b.id === 'rollback') await api('/api/rollback', {});
+    else if (b.id === 'run') gate(await api('/api/gate', {version}));
+    else if (b.id === 'deploy') {
+      const r = await api('/api/deploy', {version});
+      gate(r);
+      if (r.passed) $('result').innerHTML = `<p class="good"><strong>Release ${esc(version)} is live.</strong></p>`;
+    } else if (b.id === 'explain') {
+      $('note').textContent = 'Writing…';
+      const n = await api('/api/explain', {version});
+      $('note').innerHTML = n.text ? `<pre>${esc(n.text)}</pre><small>${esc(n.source)}. ${esc(n.checked)}.</small>` : esc(n.error);
+    } else if (b.id === 'drill') {
+      const d = await api('/api/drill', {journaling: $('journal').checked});
+      $('drilled').innerHTML = `<p class="${d.passed ? 'good' : 'bad'}"><strong>${d.passed ? 'Passed: no orders lost.' : `Failed: ${d.lost} medication orders lost.`}</strong></p>
+        <div class="scroll"><table><tr><th>Orders taken</th><th>From backup</th><th>From journal</th><th>Lost</th><th>Restore time</th></tr>
+        <tr><td>${d.taken}</td><td>${d.from_backup}</td><td>${d.from_journal}</td><td>${d.lost}</td><td>${d.restore_ms} ms</td></tr></table></div>`;
+    }
+  } finally {
+    b.disabled = false;
+    await refresh();
+  }
+});
+refresh();
+</script>
+</body>
+</html>

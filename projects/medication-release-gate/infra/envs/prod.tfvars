@@ -1,0 +1,9 @@
+environment           = "prod"
+app_replicas          = 3
+db_instance_class     = "db.r6g.large"
+php_version           = "8.3"
+mysql_version         = "8.4"
+nginx_read_timeout    = 30
+storage_encrypted     = true
+multi_az              = true
+backup_retention_days = 7

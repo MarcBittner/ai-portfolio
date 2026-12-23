@@ -1,0 +1,3 @@
+[
+    { "package": "example/label-pdf", "fixed_in": "2.3.4", "title": "Invented advisory: a crafted label template can read server files" }
+]

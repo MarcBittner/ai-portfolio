@@ -1,0 +1,7 @@
+{
+    "packages": [
+        { "name": "example/http-client", "version": "7.9.2" },
+        { "name": "example/label-pdf", "version": "2.3.4" },
+        { "name": "example/queue", "version": "3.4.0" }
+    ]
+}
