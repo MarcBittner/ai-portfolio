@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery exception notes: small model release desk</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f2;color:#1c2321}
+header{background:#14322b;color:#fff;padding:18px 16px}
+header h1{margin:0 0 4px;font-size:21px}
+header p{margin:0;max-width:760px;color:#cfe3da}
+main{max-width:1000px;margin:0 auto;padding:12px}
+section{background:#fff;border:1px solid #dde1da;border-radius:8px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button{font:inherit;padding:7px 12px;border-radius:6px;border:1px solid #14322b;background:#14322b;color:#fff;cursor:pointer}
+button.alt{background:#fff;color:#14322b}
+button:disabled{opacity:.4;cursor:default}
+input,select{font:inherit;padding:6px 8px;border:1px solid #bbc3ba;border-radius:6px;max-width:100%}
+input[type=number]{width:110px}
+#note{flex:1;min-width:200px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e6e9e3}
+th{vertical-align:bottom;font-size:13px}
+.ok{color:#146c3a;font-weight:600}.bad{color:#a8261b;font-weight:600}
+.banner{padding:9px 12px;border-radius:6px;margin:8px 0;font-weight:600}
+.banner.ok{background:#e2f3e8}.banner.bad{background:#fbe5e2}
+.muted{color:#5c6660;font-size:13px}
+ul{padding-left:18px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Delivery exception notes: can a small model take over?</h1>
+<p>Drivers type a short note when a stop goes wrong. The note decides what happens next. This desk sets a baseline, trains a small model, and only lets it go live if it passes on notes it never saw.</p>
+</header>
+<main>
+<section>
+<h2>1. Baseline and business outcome</h2>
+<div class="row">
+<label>Notes per day <input id="npd" type="number" value="20000" min="1"></label>
+<label>Cost of one wrong route ($) <input id="cwr" type="number" value="4" min="0" step="0.5"></label>
+<button id="recalc" class="alt">Recalculate</button>
+<button id="reset" class="alt">Reset demo</button>
+</div>
+<div class="scroll"><table id="compare"></table></div>
+<p class="muted">The large model is a stand-in with a fixed error rate. Its price ($1.90 per 1,000 notes) and speed (900 ms) are assumptions, not measurements. Wrong routes per day is the error rate on 96 held-out notes scaled to your volume.</p>
+</section>
+<section>
+<h2>2. Training data</h2>
+<ul id="dataset"></ul>
+</section>
+<section>
+<h2>3. Train and gate a release</h2>
+<div class="row">
+<button id="distill" class="alt">Train: distill only</button>
+<button id="finetune">Train: distill and fine-tune</button>
+</div>
+<div id="trained" class="muted"></div>
+<div id="gate"></div>
+<div class="row">
+<button id="ship" disabled>Ship release</button>
+<button id="rollback" class="alt" disabled>Roll back</button>
+<span id="live"></span>
+</div>
+</section>
+<section>
+<h2>4. Route a driver note</h2>
+<div class="row">
+<input id="note" value="nobody home and loose dog in yard" aria-label="Driver note" maxlength="300">
+<button id="classify">Route note</button>
+</div>
+<div id="routed"></div>
+</section>
+<section>
+<h2>5. Watch it in production</h2>
+<p class="muted">The table lists notes a reviewer should see: ones the small model was unsure of, and ones routed wrong.</p>
+<div class="row">
+<button id="normal" class="alt">Run a normal day</button>
+<button id="drift">Run a day after the driver app update</button>
+</div>
+<div id="monitor"></div>
+<div class="row"><button id="corrections" class="alt" disabled>Add reviewed notes to training data</button><span id="corr" class="muted"></span></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = v => v == null ? '-' : Math.round(v * 100) + '%';
+const table = (head, rows) => '<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>' + rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('');
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? undefined : {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify(body)});
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof json.detail === 'string' ? json.detail : 'Request failed (' + res.status + ')');
+  return json;
+}
+
+async function report() {
+  const r = await call(`/api/report?notes_per_day=${+$('npd').value || 20000}&cost_per_wrong_route=${+$('cwr').value || 0}`);
+  const role = {live: 'Live', reference: 'Reference', candidate: 'Candidate'};
+  $('compare').innerHTML = table(['', 'Setup', 'Held-out right', 'Small model alone', 'Safety notes caught', 'Sent to large model', 'Model cost per day', 'Average ms', 'Wrong routes per day', 'Their cost per day'],
+    r.rows.map(x => [role[x.role], esc(x.name), pct(x.accuracy['held-out']), pct(x.alone), pct(x.safety_recall), pct(x.large_share),
+      '$' + x.cost_per_day.toFixed(2), x.mean_ms, x.wrong_per_day.toLocaleString(), '$' + x.wrong_cost_per_day.toLocaleString()]));
+  if (!r.gate) { $('gate').innerHTML = ''; $('ship').disabled = true; return; }
+  $('gate').innerHTML = `<div class="banner ${r.gate.pass ? 'ok' : 'bad'}">${r.gate.pass ? 'PASSED' : 'BLOCKED'}: release ${esc(r.gate.release_id)}</div>`
+    + '<div class="scroll"><table>' + table(['Check', 'Result', ''], r.gate.checks.map(c => [esc(c.check), esc(c.value), c.pass ? '<span class="ok">pass</span>' : '<span class="bad">fail</span>'])) + '</table></div>'
+    + (r.misses.length ? '<h2>Notes it got wrong</h2><div class="scroll"><table>' + table(['Set', 'Note', 'Should be', 'Got'], r.misses.map(m => [esc(m.slice), esc(m.note), esc(m.expected), esc(m.got)])) + '</table></div>' : '');
+  $('ship').disabled = !r.gate.pass;
+}
+
+async function state() {
+  const s = await call('/api/state');
+  const d = s.dataset;
+  $('dataset').innerHTML = [`${d.raw_notes} raw scan-log notes`, `${d.duplicates_dropped} duplicates dropped`, `${d.held_out_leaks_dropped} copies of test notes removed, so the test stays unseen`,
+    `${d.phones_masked} notes had a phone number masked`, `${d.training_notes} notes labelled by the large model, used to distill`, `${d.reviewed_notes} notes labelled by a person, used to fine-tune`,
+    `${d.held_out_notes} held-out notes and ${d.hard_case_notes} hard cases, never trained on`].map(t => `<li>${t}</li>`).join('');
+  $('live').innerHTML = `Live: <b>${esc(s.live.name)}</b> (${esc(s.live.release_id)})`;
+  $('rollback').disabled = s.live.release_id === 'rules';
+  const m = s.monitor;
+  $('monitor').innerHTML = m.seen ? `<div class="banner ${m.alarm ? 'bad' : 'ok'}">${m.alarm ? 'ALARM: ' + esc(m.alarm) : 'Within limits'}</div>`
+    + `<p>${m.seen} notes. ${m.to_large} sent to the large model, ${m.to_person} to a person for safety, ${m.wrong} disagreed with the reviewer.</p>`
+    + (m.review_queue.length ? '<div class="scroll"><table>' + table(['Note', 'Routed as', 'Reviewer says'], m.review_queue.map(q => [esc(q.note), esc(q.got), esc(q.reviewer_label)])) + '</table></div>' : '') : '';
+  $('corrections').disabled = !m.review_queue.length;
+  $('corr').textContent = s.corrections ? `${s.corrections} reviewed notes added. Train again to use them.` : '';
+}
+
+async function refresh() { await state(); await report(); }
+
+function on(id, fn) {
+  $(id).onclick = async () => {
+    const b = $(id); b.disabled = true;
+    try { await fn(); b.disabled = false; await refresh(); }
+    catch (e) { b.disabled = false; alert(e.message); }
+  };
+}
+
+async function train(fineTune) {
+  $('trained').textContent = 'Training...';
+  $('gate').innerHTML = '';
+  $('ship').disabled = true;
+  const t = await call('/api/train', {fine_tune: fineTune});
+  $('trained').textContent = `${t.name}: ${t.steps.join(', then ')}.`;
+}
+
+on('distill', () => train(false));
+on('finetune', () => train(true));
+on('ship', () => call('/api/ship', {}));
+on('rollback', () => call('/api/rollback', {}));
+on('normal', () => call('/api/traffic', {kind: 'normal'}));
+on('drift', () => call('/api/traffic', {kind: 'drift'}));
+on('corrections', () => call('/api/corrections', {}));
+on('recalc', async () => {});
+on('reset', async () => { await call('/api/reset', {}); $('trained').textContent = ''; $('routed').innerHTML = ''; });
+on('classify', async () => {
+  const o = await call('/api/classify', {note: $('note').value});
+  $('routed').innerHTML = `<p><b>${esc(o.label || 'not decided')}</b>: ${esc(o.route)}<br><span class="muted">Handled by: ${esc(o.path)}${o.confidence == null ? '' : ', confidence ' + o.confidence}. Release ${esc(o.release_id)}.</span></p>`;
+});
+refresh();
+</script>
+</body>
+</html>
