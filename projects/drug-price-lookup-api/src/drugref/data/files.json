@@ -1,0 +1,6 @@
+[
+ {"name": "list-price-2026-01.csv", "source": "Published list price file", "price_type": "list", "received": "2025-12-18", "rows_expected": 4},
+ {"name": "list-price-2026-07.csv", "source": "Published list price file", "price_type": "list", "received": "2026-06-22", "rows_expected": 5},
+ {"name": "plan-net-2026-07.csv", "source": "Plan contract extract", "price_type": "plan_net", "received": "2026-06-25", "rows_expected": 4},
+ {"name": "list-price-2027-01.csv", "source": "Published list price file", "price_type": "list", "received": "2026-12-10", "rows_expected": 3}
+]

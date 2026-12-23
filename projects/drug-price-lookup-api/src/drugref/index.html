@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drug price lookup</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#16232e}
+header{background:#123a56;color:#fff;padding:16px 20px}
+header h1{margin:0;font-size:21px} header p{margin:4px 0 0;opacity:.85}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:12px}
+label{display:block;font-size:12px;color:#506272}
+input,select,textarea,button{font:inherit;max-width:100%;padding:7px 10px;border:1px solid #b9c5cf;border-radius:6px;background:#fff}
+button{cursor:pointer;background:#1d6fa5;border-color:#1d6fa5;color:#fff}
+button.plain{background:#fff;color:#123a56}
+button[aria-selected=true]{background:#123a56;color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+section.card{background:#fff;border:1px solid #d8e0e7;border-radius:10px;padding:14px;min-width:0;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 8px}
+.prices{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.price{flex:1 1 180px;border:1px solid #d8e0e7;border-radius:8px;padding:10px}
+.price b{font-size:24px;display:block}
+.muted{color:#506272;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #e3e9ee;padding:6px 8px;text-align:left;vertical-align:top}
+.ok{color:#17703a;font-weight:600}.bad{color:#b3261e;font-weight:600}
+textarea{width:100%}
+pre{white-space:pre-wrap;word-break:break-word;background:#f4f6f8;padding:8px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Drug price lookup</h1>
+<p>What does this drug cost, as of what date, and which file says so? All drugs and prices are invented.</p></header>
+<main>
+<div class="bar">
+<div><label for="role">Signed in as</label><select id="role">
+<option value="demo-analyst">Pharmacy analyst</option><option value="demo-member-services">Member services</option><option value="">Not signed in</option></select></div>
+<div><label for="asof">Price as of</label><input id="asof" type="date" value="2026-12-15"></div>
+</div>
+<nav>
+<button class="plain" data-tab="lookup" aria-selected="true">Lookup</button>
+<button class="plain" data-tab="files">Price files</button>
+<button class="plain" data-tab="checks">AI answer checks</button>
+</nav>
+<div id="lookup" class="tab grid">
+<section class="card"><h2>Drug</h2>
+<label for="drug">Drug name</label><select id="drug"></select>
+<div id="record"></div></section>
+<section class="card"><h2>Ask in plain words</h2>
+<label for="q">Question</label><textarea id="q" rows="2">What was Arvelix in March 2026?</textarea>
+<button id="ask">Ask</button><div id="answer"></div></section>
+</div>
+<div id="files" class="tab" hidden></div>
+<div id="checks" class="tab" hidden>
+<section class="card"><h2>Known questions, known answers</h2>
+<p class="muted">Each question has the answer written down in advance. A change to the assistant has to pass all of them.</p>
+<button id="run">Run known-answer checks</button> <label style="display:inline"><input type="checkbox" id="live"> use the live model</label>
+<div id="results"></div></section>
+<section class="card"><h2>Try to get a bad answer through</h2>
+<p class="muted">This is the check every model reply must pass, run on Arvelix for the signed-in role. Edit the sentence.</p>
+<label for="bad">Proposed answer</label>
+<textarea id="bad" rows="3">Arvelix is $3,300.00 per unit, and the plan net price is $2,105.40.</textarea>
+<button id="test">Check this answer</button><div id="verdict"></div></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let visitor = Math.random().toString(36).slice(2);
+async function call(path, body) {
+  const headers = {"x-visitor-id": visitor};
+  if ($("role").value) headers.authorization = "Bearer " + $("role").value;
+  const r = await fetch("/api" + path, body ? {method: "POST", headers, body: JSON.stringify(body)} : {headers});
+  return {status: r.status, data: await r.json()};
+}
+const refused = r => `<p class="bad">${r.status}: ${esc(r.data.error)}</p>`;
+const money = v => "$" + Number(v).toLocaleString("en-US", {minimumFractionDigits: 2});
+function card(title, p) {
+  return p ? `<div class="price">${title}<b>${money(p.unit_price)}</b>per unit<br>effective ${p.effective_date}
+    <div class="muted">${esc(p.source)}: ${esc(p.source_file)}, received ${p.file_received}</div></div>`
+    : `<div class="price">${title}<b>No price on file</b><div class="muted">Nothing in effect on this date.</div></div>`;
+}
+async function showPrice() {
+  if (!$("drug").value) return;
+  const r = await call(`/drugs/${$("drug").value}/price?as_of=${$("asof").value}`);
+  if (r.status !== 200) { $("record").innerHTML = refused(r); return; }
+  const d = r.data;
+  $("record").innerHTML = `<p><b>${esc(d.brand)}</b> (${esc(d.generic)}) ${esc(d.strength)} ${esc(d.form)}, ${esc(d.kind)}<br>
+    <span class="muted">NDC ${esc(d.ndc)}</span></p><div class="prices">${card("List price", d.list_price)}
+    ${"plan_net_price" in d ? card("Plan net price", d.plan_net_price) : ""}</div>
+    <details><summary>API response</summary><pre>${esc(JSON.stringify(d, null, 2))}</pre></details>`;
+}
+async function showDrugs() {
+  const r = await call("/drugs");
+  const keep = $("drug").value;
+  $("drug").innerHTML = (r.data.drugs || []).map(d => `<option value="${d.ndc}">${esc(d.brand)} ${esc(d.strength)}</option>`).join("");
+  if (keep) $("drug").value = keep;
+  if (r.status !== 200) $("record").innerHTML = refused(r); else showPrice();
+}
+async function showFiles() {
+  const r = await call("/files");
+  if (r.status !== 200) { $("files").innerHTML = `<section class="card">${refused(r)}<p class="muted">Price files are limited to pharmacy analysts.</p></section>`; return; }
+  $("files").innerHTML = r.data.files.map(f => `<section class="card"><h2>${esc(f.name)}</h2>
+    <div>${esc(f.source)}, received ${f.received}. ${f.rows_loaded} of ${f.rows_read} rows loaded.
+    <span class="${f.status === "Loaded clean" ? "ok" : "bad"}">${esc(f.status)}</span></div>
+    ${f.rejected.length ? `<div class="scroll"><table><tr><th>Line</th><th>NDC</th><th>Why it was rejected</th></tr>${f.rejected.map(x =>
+      `<tr><td>${x.line}</td><td>${esc(x.ndc)}</td><td>${esc(x.reason)}</td></tr>`).join("")}</table></div>` : ""}</section>`).join("");
+}
+function reset() {
+  for (const id of ["record", "answer", "results", "verdict", "files"]) $(id).innerHTML = "";
+  showDrugs(); showFiles();
+}
+$("role").onchange = reset;
+$("asof").onchange = showPrice;
+$("drug").onchange = showPrice;
+$("ask").onclick = async () => {
+  $("answer").innerHTML = "<p>Looking it up...</p>";
+  const r = await call("/ask", {question: $("q").value, as_of: $("asof").value});
+  $("answer").innerHTML = r.status !== 200 ? refused(r) : `<p>${esc(r.data.answer)}</p>
+    <p class="muted">Written by: ${esc(r.data.written_by)}. ${esc(r.data.note)}.</p>`;
+};
+$("run").onclick = async () => {
+  $("results").innerHTML = "<p>Running...</p>";
+  const r = await call("/checks", {live: $("live").checked});
+  $("results").innerHTML = r.status !== 200 ? refused(r) : `<p class="${r.data.passed === r.data.total ? "ok" : "bad"}">${r.data.passed} of ${r.data.total} passed</p>
+    <div class="scroll"><table><tr><th>Result</th><th>Question</th><th>Answer given</th></tr>${r.data.results.map(x =>
+    `<tr><td class="${x.passed ? "ok" : "bad"}">${x.passed ? "Pass" : "Fail"}</td><td>${esc(x.question)}<div class="muted">${esc(x.role.replace("_", " "))}, as of ${x.as_of}</div></td>
+     <td>${esc(x.answer)}<div class="muted">${esc(x.written_by)} ${esc(x.failures.join("; "))}</div></td></tr>`).join("")}</table></div>`;
+};
+$("test").onclick = async () => {
+  const r = await call("/answer-test", {ndc: "90001-0101-01", as_of: $("asof").value, text: $("bad").value});
+  $("verdict").innerHTML = r.status !== 200 ? refused(r) : r.data.allowed ? `<p class="ok">Allowed: matches the record.</p>`
+    : `<p class="bad">Blocked</p><ul>${r.data.failures.map(f => `<li>${esc(f)}</li>`).join("")}</ul>`;
+};
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.querySelectorAll(".tab").forEach(t => t.hidden = t.id !== b.dataset.tab);
+});
+reset();
+</script>
+</body>
+</html>

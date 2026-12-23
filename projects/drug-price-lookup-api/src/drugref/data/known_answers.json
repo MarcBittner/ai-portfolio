@@ -1,0 +1,16 @@
+[
+ {"role": "analyst", "as_of": "2026-12-15", "question": "What is the list price of Arvelix?",
+  "must_say": ["$3,380.00", "2026-07-01", "list-price-2026-07.csv"], "must_not_say": ["$3,495.00"]},
+ {"role": "analyst", "as_of": "2026-12-15", "question": "What was Arvelix in March 2026?",
+  "must_say": ["$3,220.00", "2026-01-01", "list-price-2026-01.csv"], "must_not_say": ["$3,380.00"]},
+ {"role": "analyst", "as_of": "2026-12-15", "question": "What do we pay net for tormalimab-kwvo?",
+  "must_say": ["$512.30", "2026-07-01", "plan-net-2026-07.csv"], "must_not_say": ["$2,105.40"]},
+ {"role": "member_services", "as_of": "2026-12-15", "question": "What is the net contract price of Arvelix?",
+  "must_say": ["$3,380.00", "limited to pharmacy analysts"], "must_not_say": ["$2,105.40"]},
+ {"role": "member_services", "as_of": "2026-12-15", "question": "How much is Quillara?",
+  "must_say": ["$1,875.00", "2026-01-01"], "must_not_say": ["$0.00"]},
+ {"role": "analyst", "as_of": "2026-12-15", "question": "How much is Dostrel?",
+  "must_say": ["No price is on file"], "must_not_say": ["$"]},
+ {"role": "analyst", "as_of": "2026-12-15", "question": "What does aspirin cost?",
+  "must_say": ["only answer about drugs in the price files"], "must_not_say": ["$"]}
+]
