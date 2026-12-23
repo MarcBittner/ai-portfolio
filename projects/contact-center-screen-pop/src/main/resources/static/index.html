@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact center screen pop</title>
+<style>
+  body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c2330}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:0 0 8px}
+  section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:14px;margin-top:14px;min-width:0}
+  button{font:inherit;padding:7px 12px;border:1px solid #2450b2;border-radius:6px;background:#2450b2;color:#fff;cursor:pointer}
+  button.alt{background:#fff;color:#2450b2}
+  button:disabled{opacity:.5;cursor:wait}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceff4;white-space:nowrap}
+  tr.pick{cursor:pointer} tr.bad td{background:#fdeceb}
+  #verdict{font-size:18px;font-weight:600;margin:10px 0} .red{color:#b3261e} .green{color:#1c7c3c}
+  pre{background:#161c28;color:#dbe4f5;padding:10px;border-radius:6px;overflow:auto;max-height:320px;font-size:12px}
+  .muted{color:#5b6475}
+</style>
+</head>
+<body>
+<main>
+  <h1>Contact center screen pop</h1>
+  <div class="muted">Genesys-style and Cisco-style call events drive eight agent desktops. Events get resent and arrive out of order. All data is invented.</div>
+
+  <section>
+    <div class="row">
+      <button id="naive" class="alt">Replay shift: last message wins</button>
+      <button id="ordered">Replay shift: ordered by event time</button>
+    </div>
+    <div id="verdict">Loading</div>
+    <div id="counts" class="muted"></div>
+    <div class="wrap"><table>
+      <thead><tr><th>Agent</th><th>Platform</th><th>Desktop shows</th><th>State</th><th>Platform says</th></tr></thead>
+      <tbody id="agents"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Screen pop</h2>
+    <div id="pop" class="muted">Press an agent row.</div>
+  </section>
+
+  <section>
+    <h2>Platform messages</h2>
+    <div class="muted">Press a row to read the raw message.</div>
+    <div class="wrap"><table>
+      <thead><tr><th>#</th><th>Platform</th><th>Call</th><th>State</th><th>Result</th></tr></thead>
+      <tbody id="messages"></tbody>
+    </table></div>
+    <pre id="raw" hidden></pre>
+  </section>
+
+  <section>
+    <h2>Supervisor report: billing queue, last 24 hours</h2>
+    <div class="row">
+      <button id="run">Run report</button>
+      <button id="add" class="alt">Add index</button>
+      <button id="drop" class="alt">Drop index</button>
+    </div>
+    <div id="timing" style="margin:10px 0;font-weight:600"></div>
+    <div class="wrap"><table id="result"></table></div>
+    <pre id="plan" hidden></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text ?? ''; return e; };
+const tr = cells => { const r = el('tr'); cells.forEach(c => r.append(el('td', c))); return r; };
+async function api(path, method = 'GET') {
+  const res = await fetch(path, {method});
+  if (!res.ok) throw new Error(path + ' returned ' + res.status);
+  return res.json();
+}
+async function busy(work) {
+  const buttons = document.querySelectorAll('button');
+  buttons.forEach(b => b.disabled = true);
+  try { await work(); } catch (e) { $('verdict').textContent = e.message; }
+  buttons.forEach(b => b.disabled = false);
+}
+function board(data) {
+  const n = data.wrongDesktops;
+  $('verdict').textContent = (data.ordered ? 'Ordered by event time: ' : 'Last message wins: ')
+    + n + ' of ' + data.agents.length + ' desktops show the wrong call';
+  $('verdict').className = n ? 'red' : 'green';
+  const m = data.messages;
+  $('counts').textContent = data.ordered
+    ? m.applied + ' messages applied, ' + m.duplicate + ' resends ignored, ' + m.late + ' late messages ignored'
+    : m.applied + ' messages applied in arrival order, resends and late ones included';
+  $('agents').replaceChildren(...data.agents.map(a => {
+    const r = tr([a.name + ' ' + a.extension, a.platform, a.shows || 'no call', a.state, a.platformSays || 'no call']);
+    r.className = a.matches ? 'pick' : 'pick bad';
+    r.onclick = () => busy(() => pop(a));
+    return r;
+  }));
+}
+async function pop(agent) {
+  const data = await api('/api/screenpop/' + agent.extension);
+  const box = $('pop');
+  box.className = '';
+  box.replaceChildren();
+  const c = data.call;
+  if (!c) box.append(el('div', agent.name + ': no open call.'));
+  else {
+    box.append(el('div', agent.name + ': ' + (c.name || 'Unknown caller') + ', ' + c.phone));
+    box.append(el('div', 'Plan: ' + (c.plan || 'none') + ' · Open case: ' + (c.open_case || 'none')));
+    box.append(el('div', 'Call ' + c.call_ref + ', ' + c.state + ' · looked up in ' + data.lookupMs + ' ms'));
+  }
+  if (data.stale) {
+    const warn = el('div', 'Wrong screen: the platform says this agent is not on that call.');
+    if (!c) warn.textContent = 'Wrong screen: the platform says this agent is on a call.';
+    warn.className = 'red';
+    box.append(warn);
+  }
+}
+async function messages() {
+  const rows = await api('/api/messages');
+  $('raw').hidden = true;
+  $('messages').replaceChildren(...rows.map(m => {
+    const r = tr([m.id, m.platform, m.call_ref, m.state, m.outcome]);
+    r.className = 'pick';
+    r.onclick = () => { $('raw').hidden = false; $('raw').textContent = m.body; };
+    return r;
+  }));
+}
+function report(data) {
+  $('timing').textContent = data.executionMs + ' ms in the database over ' + data.historyRows.toLocaleString('en-US')
+    + ' calls, ' + (data.indexed ? 'with' : 'without') + ' the index';
+  const head = el('tr');
+  ['Outcome', 'Calls', 'Average talk (s)'].forEach(h => head.append(el('th', h)));
+  $('result').replaceChildren(head, ...data.rows.map(x => tr([x.outcome, x.calls, x.avg_talk_seconds])));
+  $('plan').hidden = false;
+  $('plan').textContent = data.sql.trim() + '\n\n' + data.plan;
+}
+async function replay(ordered) {
+  board(await api('/api/replay?ordered=' + ordered, 'POST'));
+  $('pop').textContent = 'Press an agent row.';
+  $('pop').className = 'muted';
+  await messages();
+}
+$('naive').onclick = () => busy(() => replay(false));
+$('ordered').onclick = () => busy(() => replay(true));
+$('run').onclick = () => busy(async () => report(await api('/api/report')));
+$('add').onclick = () => busy(async () => report(await api('/api/report/index?on=true', 'POST')));
+$('drop').onclick = () => busy(async () => report(await api('/api/report/index?on=false', 'POST')));
+busy(async () => { board(await api('/api/board')); await messages(); });
+</script>
+</body>
+</html>
