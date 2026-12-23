@@ -7848,5 +7848,310 @@
     "name": "workflow-pilot-desk",
     "tag": "An operating company has several slow office jobs and wants to know which ones AI should take over.",
     "url": "https://workflow-pilot-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-breakeven-desk",
+    "tag": "A merchant who sells straight from ads has to know two things fast: is this ad safe to run, and does it make money.",
+    "url": "https://ad-breakeven-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ad-insights-lead-pipeline",
+    "tag": "A marketing team buys leads with Meta ads. Leads keep arriving for days after the click, so Meta rewrites past days, and a warehouse that loads only yesterday reports too few leads and too high a cost.",
+    "url": "https://ad-insights-lead-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "addin-team-coverage",
+    "tag": "The manager of a team that builds Revit add-ins needs to know what stops if one person is away: the installer, the licensing, or support for a Revit version.",
+    "url": "https://addin-team-coverage.demo.tanglement.ai"
+  },
+  {
+    "name": "agent-eval-account-desk",
+    "tag": "agent-eval-account-desk",
+    "url": "https://agent-eval-account-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-delivery-practice-desk",
+    "tag": "When each team adopts AI coding assistants its own way, the results depend on who leads the team.",
+    "url": "https://ai-delivery-practice-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "ai-search-visibility-audit",
+    "tag": "People now ask ChatGPT, Perplexity, Claude and Google AI Overviews what to buy, and a company's site is often missing from the answer.",
+    "url": "https://ai-search-visibility-audit.demo.tanglement.ai"
+  },
+  {
+    "name": "bare-metal-repair-desk",
+    "tag": "A company that rents out whole physical servers gets alerts about broken ones all day. Some can be repaired by a script.",
+    "url": "https://bare-metal-repair-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "bid-deadline-infra-desk",
+    "tag": "A power trading firm has to file its bids by fixed times each day. The people who run its cloud platform need to know whether an upgrade, a failure or a new project puts those filings at risk.",
+    "url": "https://bid-deadline-infra-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "cell-fade-explorer",
+    "tag": "A battery engineer running cells on a test bench needs to know which ones are wearing out too fast, and why.",
+    "url": "https://cell-fade-explorer.demo.tanglement.ai"
+  },
+  {
+    "name": "client-app-upkeep-desk",
+    "tag": "A firm runs a few applications for itself and its clients, looked after by a part-time PHP contractor.",
+    "url": "https://client-app-upkeep-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "closet-configurator",
+    "tag": "A home-organization dealer designs a closet with a homeowner, shows it in 3D and quotes a price.",
+    "url": "https://closet-configurator.demo.tanglement.ai"
+  },
+  {
+    "name": "consumer-gpu-gateway",
+    "tag": "A company sells AI model access, but the graphics cards doing the work sit in people's homes.",
+    "url": "https://consumer-gpu-gateway.demo.tanglement.ai"
+  },
+  {
+    "name": "copilot-oversharing-check",
+    "tag": "A company wants to give its staff Microsoft 365 Copilot. Copilot answers from any file the person can already open, so an old sharing mistake can turn a salary spreadsheet into an answer for anyone who asks.",
+    "url": "https://copilot-oversharing-check.demo.tanglement.ai"
+  },
+  {
+    "name": "crew-time-golive-desk",
+    "tag": "A construction company that moves to a new time tracking product brings a messy employee spreadsheet, and later asks questions the automated help cannot answer.",
+    "url": "https://crew-time-golive-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "data-cluster-care-desk",
+    "tag": "A support team keeps other companies' search, cache and message systems (Elasticsearch, Redis, Kafka) running.",
+    "url": "https://data-cluster-care-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "data-team-priority-desk",
+    "tag": "A company sells training to skilled trades businesses. Sales, Customer Success, Product, Marketing and Growth all send questions to a data team of four.",
+    "url": "https://data-team-priority-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "drowsiness-model-bench",
+    "tag": "A team that reads driver drowsiness from eye movements has to answer two questions: which model is good enough, and will it still work for this person, on this camera, on a small device.",
+    "url": "https://drowsiness-model-bench.demo.tanglement.ai"
+  },
+  {
+    "name": "drug-cost-driver-marts",
+    "tag": "A pharmacy benefits team is asked why drug spend went up and where it could come down. The answer depends on a drug price file from another company, and that file arrives with mistakes.",
+    "url": "https://drug-cost-driver-marts.demo.tanglement.ai"
+  },
+  {
+    "name": "drug-program-intel-pipeline",
+    "tag": "A drug company's strategy team needs to know who else is developing a medicine for the same disease, and how far along each one is.",
+    "url": "https://drug-program-intel-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "engineering-data-thread",
+    "tag": "A team building a wing works with several outside organisations. A requirement says how far the tip may bend, a supplier owns the design model, and a partner runs the simulation.",
+    "url": "https://engineering-data-thread.demo.tanglement.ai"
+  },
+  {
+    "name": "eudr-farm-list-check",
+    "tag": "Coffee sold into the EU has to be traced to farm plots with no forest loss after 31 December 2020.",
+    "url": "https://eudr-farm-list-check.demo.tanglement.ai"
+  },
+  {
+    "name": "flagged-note-triage",
+    "tag": "Software writes a draft note after a patient visit, and sometimes it gets a fact wrong: a dose, a left or a right, a referral that vanishes.",
+    "url": "https://flagged-note-triage.demo.tanglement.ai"
+  },
+  {
+    "name": "footfall-answers",
+    "tag": "A store chain sees that visits moved and wants to know which store and why. This assistant answers in plain words, shows each lookup it made, and checks every number in the answer against the data before you read it.",
+    "url": "https://footfall-answers.demo.tanglement.ai"
+  },
+  {
+    "name": "fraud-rule-backtest-desk",
+    "tag": "A fraud team sees a new scheme that its current monitoring rule does not catch. This desk lets an analyst write a better rule, test it on 60 days of past activity, and compare it with the live rule before it goes anywhere.",
+    "url": "https://fraud-rule-backtest-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "fry-station-ops-board",
+    "tag": "A company running robot fry stations in restaurants needs to know which stores are cooking, which are stopped, and which have simply stopped reporting.",
+    "url": "https://fry-station-ops-board.demo.tanglement.ai"
+  },
+  {
+    "name": "fund-allocation-parity",
+    "tag": "A private markets fund asks its investors for money in capital calls. The calculation that splits each call often lives inside an old desktop program, and moving it into a new service can change amounts without anyone noticing.",
+    "url": "https://fund-allocation-parity.demo.tanglement.ai"
+  },
+  {
+    "name": "funnel-release-desk",
+    "tag": "A merchant who sells straight from ads wants new landing pages and offers fast, but a page that sells more can still earn less.",
+    "url": "https://funnel-release-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "goal-reward-delivery-lab",
+    "tag": "A goal is scored in a football app. Fans who called it are owed coins, their phones should buzz, and the feed and chat should show the goal at once.",
+    "url": "https://goal-reward-delivery-lab.demo.tanglement.ai"
+  },
+  {
+    "name": "grant-payment-mismatch-tracer",
+    "tag": "A foundation's finance team finds that the board report, the ledger and the awards list show three different totals for the same grants.",
+    "url": "https://grant-payment-mismatch-tracer.demo.tanglement.ai"
+  },
+  {
+    "name": "gtm-account-foundation",
+    "tag": "A software company that sells contact center tools keeps facts about each customer in its CRM, in bought intent and company data, in product usage logs and in billing.",
+    "url": "https://gtm-account-foundation.demo.tanglement.ai"
+  },
+  {
+    "name": "helm-chart-upgrade-desk",
+    "tag": "A platform team has to upgrade software it did not write: a message broker, a search cluster, a cache.",
+    "url": "https://helm-chart-upgrade-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hl7-cutover-parity-desk",
+    "tag": "A hospital is replacing its old interface engine with InterSystems HealthConnect and has to know that nurses, the lab and radiology will still get what they rely on.",
+    "url": "https://hl7-cutover-parity-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "hot-delivery-ordering-app",
+    "tag": "A restaurant dinner sent to someone's home is only good for so long, even in a sealed, insulated vessel.",
+    "url": "https://hot-delivery-ordering-app.demo.tanglement.ai"
+  },
+  {
+    "name": "lakehouse-domain-cutover-desk",
+    "tag": "A company is moving its daily revenue report from an old nightly SQL job to a data lakehouse.",
+    "url": "https://lakehouse-domain-cutover-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "loan-scoring-ops-desk",
+    "tag": "A manager of a machine learning platform team runs the service that decides small loans while the applicant waits.",
+    "url": "https://loan-scoring-ops-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "lookalike-takedown-pipeline",
+    "tag": "Criminals copy a company's name to make fake sites, social accounts and apps that steal passwords and money.",
+    "url": "https://lookalike-takedown-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "match-run-release-gate",
+    "tag": "Company and people data arrives from several sources that spell the same thing differently.",
+    "url": "https://match-run-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "medication-release-gate",
+    "tag": "A hospice orders medication for a patient, and a bad release or a lost database can make it arrive late.",
+    "url": "https://medication-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "military-skills-migration-desk",
+    "tag": "An application that turns military training into civilian credentials is being moved from Java to .NET and Angular.",
+    "url": "https://military-skills-migration-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "offer-search-experiment-desk",
+    "tag": "A shopping team earns money when a shopper finds an offer, clicks through to the store and buys.",
+    "url": "https://offer-search-experiment-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "patch-window-desk",
+    "tag": "A cloud engineer looks after the servers behind a public health data website and the desktops of about 180 analysts.",
+    "url": "https://patch-window-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "practice-customer-360",
+    "tag": "A company that sells software to dental practices keeps each customer in several systems: sales, subscriptions, payments, accounting, calls, support and the product itself.",
+    "url": "https://practice-customer-360.demo.tanglement.ai"
+  },
+  {
+    "name": "premium-claims-load-check",
+    "tag": "A specialty insurer gets premium and claim files every month from the company that writes its policies.",
+    "url": "https://premium-claims-load-check.demo.tanglement.ai"
+  },
+  {
+    "name": "program-submission-agent",
+    "tag": "A program administrator gets new business from brokers as emails, applications and loss runs.",
+    "url": "https://program-submission-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "publisher-ad-slot-blocks",
+    "tag": "A sports, lifestyle or business news site earns money from ads, and ads that arrive late push the story down while someone is reading it.",
+    "url": "https://publisher-ad-slot-blocks.demo.tanglement.ai"
+  },
+  {
+    "name": "purchase-to-share-investing",
+    "tag": "The live site sleeps when idle, so the first visit can take about a minute.",
+    "url": "https://purchase-to-share-investing.demo.tanglement.ai"
+  },
+  {
+    "name": "road-speed-feed-checks",
+    "tag": "A city engineer reads traffic speeds to decide where to act. Those speeds come from GPS points sent by outside feeds, and a feed can break without any error: wrong time zone, wrong unit, rows sent twice, half the vehicles missing.",
+    "url": "https://road-speed-feed-checks.demo.tanglement.ai"
+  },
+  {
+    "name": "royalty-answer-desk",
+    "tag": "A music label's operations team is asked what an artist is owed and why. The answer sits in two places: streaming statements and contract terms.",
+    "url": "https://royalty-answer-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "security-exception-approval-hub",
+    "tag": "A security team gets policy exceptions, access requests and incident reports by email and chat, then loses track of who approved what.",
+    "url": "https://security-exception-approval-hub.demo.tanglement.ai"
+  },
+  {
+    "name": "shared-drive-move-desk",
+    "tag": "A company is leaving SharePoint and Power Apps for Google Shared Drives and Apps Script. Two things go wrong in a move like that: a private folder quietly opens up to the whole team, and files are reported as moved when they are not.",
+    "url": "https://shared-drive-move-desk.demo.tanglement.ai"
+  },
+  {
+    "name": "sigma-detection-quality-gate",
+    "tag": "A small security team relies on the detections that come with its SIEM. A rule that alerts on the nightly software job gets muted, and a rule whose log field was renamed stops firing without any error.",
+    "url": "https://sigma-detection-quality-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "storage-command-tracker",
+    "tag": "A company runs batteries and flywheels at customer sites so the site draws less from the grid at peak times.",
+    "url": "https://storage-command-tracker.demo.tanglement.ai"
+  },
+  {
+    "name": "store-release-preflight",
+    "tag": "A restaurant software team is about to send a new client version to the registers, kiosks and kitchen screens in its stores.",
+    "url": "https://store-release-preflight.demo.tanglement.ai"
+  },
+  {
+    "name": "storm-warning-impact-map",
+    "tag": "A weather forecaster has minutes to decide where a flood or thunderstorm warning goes. This map takes river and storm readings as they arrive, says which hazard has no warning yet, and shows who is inside an area before the warning is issued: how many people, and which schools and hospitals.",
+    "url": "https://storm-warning-impact-map.demo.tanglement.ai"
+  },
+  {
+    "name": "table-grounded-document-qa",
+    "tag": "A software agent that reads a business report as plain text loses the column headings, the page break and the line that says \"amounts in thousands\".",
+    "url": "https://table-grounded-document-qa.demo.tanglement.ai"
+  },
+  {
+    "name": "ticket-action-agent",
+    "tag": "An IT service desk gets tickets that a person has to read, sort and then carry out by hand.",
+    "url": "https://ticket-action-agent.demo.tanglement.ai"
+  },
+  {
+    "name": "ticket-to-test-gate",
+    "tag": "A quality team for Windows security software keeps a long list of regression cases that people run by hand.",
+    "url": "https://ticket-to-test-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "tooling-release-gate",
+    "tag": "A product developer has a second prototype of a handheld massager and a date to cut the moulds.",
+    "url": "https://tooling-release-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "vendor-evidence-pipeline",
+    "tag": "A company that buys software has to check each supplier's security. The proof arrives as reports, scanned letters, spreadsheets and web pages.",
+    "url": "https://vendor-evidence-pipeline.demo.tanglement.ai"
+  },
+  {
+    "name": "wallet-warehouse-load-gate",
+    "tag": "A data team that moves cashless wallet money into a warehouse has to know, every morning, that it matches what the casino floor, the apps and the lottery recorded.",
+    "url": "https://wallet-warehouse-load-gate.demo.tanglement.ai"
+  },
+  {
+    "name": "weather-api-gateway-desk",
+    "tag": "A company sells weather forecasts through an API, and its customers build on it. One careless gateway change can cut a customer off, one busy client can flood the service, and a forecast can disagree with what the radar saw.",
+    "url": "https://weather-api-gateway-desk.demo.tanglement.ai"
   }
 ]
