@@ -1,0 +1,47 @@
+# Set CLIENT_IMAGE and REFERENCE_RPC for your chain.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rpc
+spec:
+  serviceName: rpc
+  replicas: 6
+  selector:
+    matchLabels: {app: rpc}
+  updateStrategy:
+    type: RollingUpdate
+    # Lower the partition batch by batch; 5 upgrades only rpc-5 as the canary.
+    rollingUpdate: {partition: 5}
+  template:
+    metadata:
+      labels: {app: rpc}
+    spec:
+      initContainers:
+        - name: gate-binary
+          image: chain-node-upgrade-gate
+          command: [cp, /app/gate, /gate/gate]
+          volumeMounts: [{name: gate, mountPath: /gate}]
+      containers:
+        - name: client
+          image: CLIENT_IMAGE
+          ports: [{containerPort: 8545}]
+          env: [{name: REFERENCE_RPC, value: "http://reference-rpc:8545"}]
+          readinessProbe:
+            exec:
+              command: [/bin/sh, -c, '/gate/gate probe --reference "$REFERENCE_RPC"']
+            periodSeconds: 12
+            timeoutSeconds: 11
+            successThreshold: 3
+          volumeMounts: [{name: gate, mountPath: /gate}]
+      volumes:
+        - name: gate
+          emptyDir: {}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: rpc
+spec:
+  minAvailable: 4
+  selector:
+    matchLabels: {app: rpc}

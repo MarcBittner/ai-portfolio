@@ -1,0 +1,23 @@
+groups:
+- name: chain-node
+  rules:
+  - alert: ChainNodeRPCDown
+    expr: chain_node_rpc_up == 0
+    for: 1m
+    annotations:
+      summary: RPC endpoint does not answer
+  - alert: ChainNodeBehind
+    expr: chain_node_blocks_behind > 5
+    for: 1m
+    annotations:
+      summary: node is behind the chain head
+  - alert: ChainNodeLowPeers
+    expr: chain_node_peers < 8
+    for: 5m
+    annotations:
+      summary: node has too few peers
+  - alert: ChainNodeWrongBlocks
+    expr: chain_node_block_hash_match == 0 and chain_node_rpc_up == 1
+    for: 0m
+    annotations:
+      summary: node disagrees with the reference chain

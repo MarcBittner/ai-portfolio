@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chain node upgrade gate</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; background: #f4f6f8; color: #17202a; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 8px; }
+  section { background: #fff; border: 1px solid #d9dee4; border-radius: 8px; padding: 12px; margin-top: 12px; min-width: 0; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; min-width: 0; max-width: 100%; }
+  select, input, button { font: inherit; max-width: 100%; padding: 6px 8px; }
+  button { background: #1f4fd8; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+  th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid #e6eaee; }
+  .bad { color: #b3261e; font-weight: 700; }
+  .ok { color: #1b6e3c; }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 8px; }
+  .stats b { display: block; font-size: 22px; }
+  tr.current { background: #e8efff; }
+  input[type=range] { width: 100%; }
+  ul { padding-left: 18px; margin: 6px 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Chain node upgrade gate</h1>
+  <div>A blockchain node can answer every request and still serve old or wrong data. Upgrade six RPC nodes and compare two health gates. Simulated fleet, invented data.</div>
+
+  <section class="controls">
+    <label>Release <select id="release"></select></label>
+    <label>Health gate <select id="gate">
+      <option value="web">Web check: RPC answers</option>
+      <option value="chain">Chain checks: sync, height, peers, block hash</option>
+    </select></label>
+    <button id="run">Run rollout</button>
+  </section>
+
+  <section>
+    <h2 id="title"></h2>
+    <div class="stats">
+      <div>Outcome <b id="outcome"></b></div>
+      <div>Worst share of reads with wrong data <b id="worst"></b></div>
+      <div>Nodes left on v1.15.0 <b id="onnew"></b></div>
+      <div>Indexed blocks to redo <b id="rows"></b></div>
+    </div>
+    <ul id="evidence"></ul>
+    <div id="action"></div>
+  </section>
+
+  <section>
+    <h2>Same release, both gates</h2>
+    <div class="scroll"><table id="compare"></table></div>
+  </section>
+
+  <section>
+    <h2>Fleet at check <span id="checkno"></span></h2>
+    <input type="range" id="scrub" min="0" value="0" aria-label="Health check number">
+    <div id="event"></div>
+    <div class="stats">
+      <div>Reads with wrong data <b id="now"></b></div>
+      <div>Chain head <b id="head"></b></div>
+      <div>Indexer behind, blocks <b id="idx"></b></div>
+    </div>
+    <div class="scroll"><table id="fleet"></table></div>
+  </section>
+
+  <section>
+    <h2>Alert rules</h2>
+    <a href="/alerts.yaml">Prometheus rules built from the same limits as the gate</a>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const gateNames = { web: "Web check", chain: "Chain checks" };
+let run;
+
+function row(cells, tag = "td") {
+  const tr = document.createElement("tr");
+  for (const c of cells) {
+    const [text, cls] = Array.isArray(c) ? c : [c, ""];
+    const td = document.createElement(tag);
+    td.textContent = text;
+    if (cls) td.className = cls;
+    tr.append(td);
+  }
+  return tr;
+}
+
+function paint(id, text, bad) {
+  $(id).textContent = text;
+  $(id).className = bad ? "bad" : "ok";
+}
+
+function showFrame(i) {
+  const f = run.frames[i];
+  $("checkno").textContent = i + " of " + (run.frames.length - 1);
+  $("event").textContent = f.event;
+  paint("now", f.badReadsPct + "%", f.badReadsPct > 0);
+  $("head").textContent = f.head.toLocaleString("en-US");
+  paint("idx", f.indexerBehind, f.indexerBehind > 5);
+  $("fleet").replaceChildren(row(["Node", "Version", "Traffic", "RPC", "Behind", "Peers", "Block hash"], "th"),
+    ...f.nodes.map(n => row([
+      n.name, n.version,
+      n.inService ? "serving" : "held out",
+      n.httpUp ? "answers" : ["restarting", "bad"],
+      [n.behind, n.behind > 5 ? "bad" : ""],
+      [n.peers, n.peers < 8 ? "bad" : ""],
+      n.hashMatch ? "matches" : ["differs", "bad"],
+    ])));
+}
+
+async function load() {
+  const rel = $("release").value, gate = $("gate").value;
+  const [web, chain] = await Promise.all(["web", "chain"].map(async g =>
+    (await fetch(`/api/run?release=${rel}&gate=${g}`)).json()));
+  run = gate === "web" ? web : chain;
+  $("title").textContent = run.incident.title;
+  paint("outcome", run.outcome, run.outcome === "completed" && run.worstBadReadsPct > 0);
+  paint("worst", run.worstBadReadsPct + "%", run.worstBadReadsPct > 0);
+  paint("onnew", run.nodesOnNew + " of 6", run.worstBadReadsPct > 0);
+  paint("rows", run.indexerBadRows, run.indexerBadRows > 0);
+  $("evidence").replaceChildren(...run.incident.evidence.map(e => {
+    const li = document.createElement("li");
+    li.textContent = e;
+    return li;
+  }));
+  $("action").textContent = run.incident.action;
+  $("compare").replaceChildren(row(["Gate", "Outcome", "Worst wrong reads", "Nodes on v1.15.0", "Blocks to redo"], "th"),
+    ...[web, chain].map(r => {
+      const tr = row([gateNames[r.gate], r.outcome, [r.worstBadReadsPct + "%", r.worstBadReadsPct ? "bad" : "ok"], r.nodesOnNew, r.indexerBadRows]);
+      if (r.gate === gate) tr.className = "current";
+      return tr;
+    }));
+  $("scrub").max = run.frames.length - 1;
+  $("scrub").value = run.frames.length - 1;
+  showFrame(run.frames.length - 1);
+}
+
+(async () => {
+  const releases = await (await fetch("/api/releases")).json();
+  for (const r of releases) $("release").add(new Option(r.label, r.id));
+  $("run").onclick = load;
+  $("release").onchange = $("gate").onchange = load;
+  $("scrub").oninput = e => showFrame(+e.target.value);
+  await load();
+})();
+</script>
+</body>
+</html>
