@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure cutover gate</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f6f8;color:#17222d}
+header{background:#10314a;color:#fff;padding:16px 24px}
+header h1{margin:0;font-size:21px}header p{margin:4px 0 0;color:#c9d8e4}
+main{max-width:1100px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:14px 16px;margin-bottom:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e8edf1;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid #1d5d8c;background:#fff;color:#1d5d8c;cursor:pointer}
+button.on{background:#1d5d8c;color:#fff}
+button.go{background:#1c6b45;border-color:#1c6b45;color:#fff}
+input{font:inherit;padding:8px;border:1px solid #b9c4cf;border-radius:6px;max-width:100%;flex:1 1 260px}
+#verdict{font-weight:600;padding:10px 14px;border-radius:6px}
+.bad{background:#fdecea;color:#8c1d14}.good{background:#e6f4ec;color:#17603c}
+pre{white-space:pre-wrap;background:#f4f6f8;padding:10px;border-radius:6px;margin:0}
+ul{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>Can the new dbt pipeline replace the legacy quality measure job?</h1>
+<p>Measurement year 2025. UAT compared with the legacy job, patient by patient. All data is invented.</p>
+</header>
+<main>
+<section>
+<div id="verdict" role="status">Loading</div>
+<div class="scroll"><table><thead><tr><th>Quality measure</th><th>Legacy rate</th><th>dbt rate</th>
+<th>Records that differ</th><th>Owner</th></tr></thead><tbody id="measures"></tbody></table></div>
+</section>
+<section>
+<h2>What is blocking the release</h2>
+<ul id="blockers"></ul>
+<div class="row">
+<button id="fixPerson" aria-pressed="false">Apply person matching fix</button>
+<button id="fixCodes" aria-pressed="false">Apply diabetes code fix</button>
+</div>
+<p class="row">
+<input id="reason" aria-label="Sign-off reason" placeholder="Why the reversed claims difference is correct" maxlength="300">
+<button id="sign">Sign off difference</button>
+</p>
+<p class="row"><button class="go" id="promote">Promote to production</button><span id="promoted" role="status"></span></p>
+</section>
+<section><h2>Differences by patient</h2><div class="scroll"><table><thead><tr><th>Patient</th><th>Measure</th>
+<th>Legacy</th><th>dbt</th><th>Cause</th></tr></thead><tbody id="diffs"></tbody></table></div></section>
+<section><h2>dbt tests on this build</h2><div class="scroll"><table><tbody id="checks"></tbody></table></div></section>
+<section><h2>Update for leadership</h2><pre id="update"></pre></section>
+</main>
+<script>
+const state = {match_by_person: false, include_type_1: false, reason: ""};
+const $ = id => document.getElementById(id);
+const post = url => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(state)});
+function row(cells) {
+  const tr = document.createElement("tr");
+  for (const c of cells) { const td = document.createElement("td"); td.textContent = c; tr.append(td); }
+  return tr;
+}
+async function refresh() {
+  const v = await (await post("/api/evaluate")).json();
+  $("verdict").textContent = v.ready ? "Ready to promote" : "Blocked: the legacy job stays on";
+  $("verdict").className = v.ready ? "good" : "bad";
+  const name = Object.fromEntries(v.measures.map(m => [m.id, m.name]));
+  const rate = r => `${r.rate}% (${r.met} of ${r.eligible})`;
+  $("measures").replaceChildren(...v.measures.map(m => row([m.name, rate(m.legacy), rate(m.dbt), m.open, m.squad])));
+  $("blockers").replaceChildren(...(v.blockers.length ? v.blockers.map(b => {
+    const li = document.createElement("li"), strong = document.createElement("strong");
+    strong.textContent = `${b.title} (${b.members}). `;
+    li.append(strong, `${b.detail} ${b.squad}: ${b.action.toLowerCase()}.`);
+    return li;
+  }) : [Object.assign(document.createElement("li"), {textContent: "Nothing open."})]));
+  const titles = Object.fromEntries(v.blockers.map(b => [b.cause, b.title]));
+  $("diffs").replaceChildren(...v.differences.map(d => row([d.person_id, name[d.measure], d.legacy, d.dbt,
+    d.signed_off ? `Signed off (claim ${d.claim_id} reversed)` : titles[d.cause] + (d.claim_id ? ` (claim ${d.claim_id})` : "")])));
+  $("checks").replaceChildren(...v.checks.map(c => row([c.passed ? "Pass" : "FAIL", c.name, c.passed ? "" : `${c.failing_rows} rows`])));
+  $("update").textContent = v.update;
+  $("promoted").textContent = "";
+}
+for (const [id, field] of [["fixPerson", "match_by_person"], ["fixCodes", "include_type_1"]]) {
+  $(id).onclick = () => {
+    state[field] = !state[field];
+    $(id).classList.toggle("on", state[field]);
+    $(id).setAttribute("aria-pressed", state[field]);
+    refresh();
+  };
+}
+$("sign").onclick = () => {
+  state.reason = $("reason").value;
+  if (state.reason.trim().length < 15) { $("promoted").textContent = "Write a reason of at least 15 characters."; return; }
+  refresh();
+};
+$("promote").onclick = async () => {
+  const r = await post("/api/promote"), body = await r.json();
+  $("promoted").textContent = r.ok ? "Promoted from UAT to production." : body.detail;
+};
+refresh();
+</script>
+</body>
+</html>

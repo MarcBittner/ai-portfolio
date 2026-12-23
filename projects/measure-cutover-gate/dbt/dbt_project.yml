@@ -1,0 +1,14 @@
+name: quality_measures
+version: "1.0"
+profile: quality_measures
+model-paths: ["models"]
+test-paths: ["tests"]
+vars:
+  match_by_person: false
+  include_type_1: false
+models:
+  quality_measures:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

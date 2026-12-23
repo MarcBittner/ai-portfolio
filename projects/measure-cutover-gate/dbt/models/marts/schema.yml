@@ -1,0 +1,15 @@
+version: 2
+models:
+  - name: dim_person
+    columns:
+      - name: person_id
+        tests: [not_null]
+  - name: fct_measure_member
+    columns:
+      - name: measure
+        tests:
+          - accepted_values:
+              arguments:
+                values: [diabetes_test, bp_control, breast_screen]
+      - name: person_id
+        tests: [not_null]

@@ -1,0 +1,7 @@
+quality_measures:
+  target: uat
+  outputs:
+    uat:
+      type: duckdb
+      path: "{{ env_var('CUTOVER_DB') }}"
+      threads: 1
