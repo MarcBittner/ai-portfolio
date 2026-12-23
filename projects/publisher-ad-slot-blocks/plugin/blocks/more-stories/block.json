@@ -1,0 +1,9 @@
+{
+  "apiVersion": 3,
+  "name": "asb/more-stories",
+  "title": "More stories for this reader",
+  "category": "widgets",
+  "icon": "list-view",
+  "editorScript": "asb-editor",
+  "render": "file:./render.php"
+}

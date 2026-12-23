@@ -1,0 +1,15 @@
+{
+  "apiVersion": 3,
+  "name": "asb/ad-slot",
+  "title": "Ad slot (space reserved)",
+  "category": "widgets",
+  "icon": "money-alt",
+  "attributes": {
+    "name": { "type": "string", "default": "in-article" },
+    "mobile": { "type": "string", "default": "300x250" },
+    "tablet": { "type": "string", "default": "728x90" },
+    "desktop": { "type": "string", "default": "970x250" }
+  },
+  "editorScript": "asb-editor",
+  "render": "file:./render.php"
+}

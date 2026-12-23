@@ -1,0 +1,47 @@
+/*
+Theme Name: Slot Bench News
+Description: Small mobile-first news theme, written from scratch.
+Version: 1.0.0
+*/
+:root{--ink:#16202a;--muted:#5b6875;--line:#d8dee4;--accent:#0b5cad}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 Georgia,"Times New Roman",serif;color:var(--ink);background:#fff}
+a{color:var(--accent)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px}
+.masthead{border-bottom:3px solid var(--ink);padding:10px 16px}
+.masthead a{color:inherit;text-decoration:none;font-weight:700;font-size:22px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+h1{font-size:28px;line-height:1.2;margin:8px 0 4px}
+.byline{color:var(--muted);font-size:14px;margin:0 0 12px}
+.bench{font:14px/1.45 system-ui,sans-serif;border:2px solid var(--ink);border-radius:8px;padding:12px;margin:14px 0;background:#f6f8fa}
+.bench h2{font-size:16px;margin:0 0 6px}
+.bench p{margin:6px 0}
+#asb-waited{min-height:1.5em}
+.shift{min-height:3.6em}
+#asb-compare{display:block}
+@media (min-width:600px){.shift{min-height:2.9em}#asb-compare{display:inline}}
+.cls{font-size:28px;font-weight:700}
+.cls[data-rating=good]{color:#1a7f37}.cls[data-rating=fair]{color:#9a6700}.cls[data-rating=poor]{color:#cf222e}
+.bench form,.settings{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bench details{max-width:100%}.bench details[open]{flex-basis:100%}
+.bench summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.settings{margin-top:8px;align-items:flex-end}
+.bench label{display:flex;flex-direction:column;gap:2px;max-width:100%}
+.bench select,.bench input[type=number]{font:inherit;padding:4px;max-width:100%}
+.bench input[type=number]{width:8em}
+.bench label.check{flex-direction:row;align-items:center;gap:6px}
+.bench button{font:inherit;font-weight:700;padding:7px 14px;border:0;border-radius:5px;background:var(--accent);color:#fff;cursor:pointer}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th,td{border-bottom:1px solid var(--line);padding:1px 8px;text-align:left;overflow-wrap:break-word;vertical-align:top}
+@media (max-width:599px){th,td{padding:1px 3px;font-size:12px}tbody td{height:40px}th:first-child{width:38%}}
+tr.won{background:#e6f4ea;font-weight:700}
+.asb-slot{margin:18px 0;text-align:center;overflow:hidden}
+.asb-label{display:block;font:11px system-ui,sans-serif;text-transform:uppercase;color:var(--muted)}
+.asb-box{margin:0 auto;background:#eef1f4}
+.asb-box:empty{background:repeating-linear-gradient(45deg,#eef1f4,#eef1f4 8px,#e4e8ec 8px,#e4e8ec 16px)}
+.asb-creative{margin:0 auto;max-width:100%;display:flex;align-items:center;justify-content:center;background:#123a5e;color:#fff;font:600 13px system-ui,sans-serif;padding:0 6px;text-align:center;overflow:hidden}
+.asb-pick a{display:inline-block;margin-right:8px}
+.asb-pick a[aria-current=true]{font-weight:700;text-decoration:none;color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:28px;padding:12px 16px;color:var(--muted);font:13px system-ui,sans-serif}
+@media (min-width:600px){h1{font-size:36px}}
