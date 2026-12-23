@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice Customer360: one view of every dental practice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#17212b}
+main{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0}.muted{color:#5b6875}
+section{background:#fff;border:1px solid #dde3e9;border-radius:8px;padding:14px;margin-top:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-weight:600;padding:10px 12px;border-radius:6px}
+.ok{background:#e3f4e8;color:#155a2c}.bad{background:#fde8e6;color:#8d1f14}.warn{background:#fff3d6;color:#6b4a00}
+.kpi{flex:1 1 180px}.kpi b{display:block;font-size:24px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid #e8ecf0;vertical-align:top}
+td.n,th.n{text-align:right}
+button,select{font:inherit;max-width:100%;padding:6px 12px;border:1px solid #9aa7b4;border-radius:6px;background:#fff;cursor:pointer}
+button.go{background:#0b5cab;border-color:#0b5cab;color:#fff}
+button.link{border:0;padding:0;color:#0b5cab;text-align:left;text-decoration:underline;background:none}
+tr.sel{background:#eaf2fb}
+pre{background:#f4f6f8;padding:8px;overflow-x:auto;font-size:12px;margin:6px 0}
+dl{margin:0;display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:4px 12px}dt{color:#5b6875}dd{margin:0;min-width:0}
+</style>
+</head>
+<body>
+<main>
+<h1>What is happening with this practice?</h1>
+<p class="muted">One customer view for dental practices, built from Salesforce, Maxio, Stripe, NetSuite, Gong, help desk and product data. It is published only when finance and operating numbers tie out. All data is invented.</p>
+
+<section>
+  <div id="status" class="status" role="status">Building the warehouse...</div>
+  <div class="row" id="kpis" style="margin-top:10px"></div>
+</section>
+
+<section id="review"></section>
+
+<section>
+  <h2>Nightly load</h2>
+  <div class="row">
+    <label for="load">What arrives tonight</label>
+    <select id="load"></select>
+    <button class="go" id="run">Run load</button>
+    <button id="reset">Start over</button>
+  </div>
+  <div id="recovery"></div>
+</section>
+
+<section>
+  <h2>Practices</h2>
+  <p class="muted">Select a practice name to see everything known about it.</p>
+  <div class="scroll"><table id="practices"></table></div>
+</section>
+
+<section id="detail"></section>
+
+<section>
+  <h2>Where the CRM and billing disagree</h2>
+  <div class="scroll"><table id="differences"></table></div>
+</section>
+
+<section>
+  <h2>Data tests</h2>
+  <div class="scroll"><table id="tests"></table></div>
+</section>
+
+<section>
+  <h2>Metric definitions</h2>
+  <div class="scroll"><table id="definitions"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const money = v => (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US");
+const words = s => s.replaceAll("_", " ");
+let decisions = [], load = "clean", data = null, selected = "SF-004";
+
+async function refresh() {
+  const response = await fetch("api/build", {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({load, decisions})});
+  if (!response.ok) { $("status").textContent = "The build did not run. Reload the page."; return; }
+  data = await response.json();
+  render();
+}
+
+function render() {
+  const t = data.tieout, gap = t.billing_arr - t.practice_arr;
+  const unmatched = data.records.filter(r => r.source === "Maxio" && !r.sf_id);
+  let cls = "ok", text = "Published. Every test passed and ARR ties out to billing.";
+  if (data.showing_last_good) {
+    cls = "bad";
+    text = "Not published: tonight's load failed a test. The numbers below are the last good load.";
+  } else if (!data.published) {
+    cls = "bad";
+    text = `Not published: ${money(gap)} of billing ARR belongs to no practice. Decide the ${unmatched.length} match${unmatched.length === 1 ? "" : "es"} below.`;
+  } else if (data.warnings.length) {
+    cls = "warn";
+    text = "Published with a warning: Gong has not loaded for three days, so recent calls are missing.";
+  }
+  $("status").className = "status " + cls;
+  $("status").textContent = text;
+  $("kpis").innerHTML = [["ARR in billing", t.billing_arr], ["ARR placed on a practice", t.practice_arr],
+    ["Gap", gap], ["ARR typed in the CRM", t.crm_arr]]
+    .map(([k, v]) => `<div class="kpi"><span class="muted">${k}</span><b>${money(v)}</b></div>`).join("");
+
+  const names = Object.fromEntries(data.practices.map(p => [p.sf_id, p.name]));
+  $("review").hidden = !unmatched.length;
+  $("review").innerHTML = `<h2>Needs a decision</h2><p class="muted">No id and no matching email. A similar name is not enough to merge two customers, so a person decides.</p>
+    <div class="scroll"><table><tr><th>Billing record</th><th>Suggested practice</th><th>Name match</th><th></th></tr>` +
+    unmatched.map(r => `<tr><td>${esc(r.name)}<br><span class="muted">${esc(r.source_key)}, ${esc(r.email_domain)}, ${esc(r.zip)}</span></td>
+      <td>${esc(names[r.suggested_sf_id])}<br><span class="muted">same postcode</span></td><td>${Math.round(r.name_similarity * 100)}%</td>
+      <td><button class="go" data-key="${esc(r.source_key)}" data-sf="${esc(r.suggested_sf_id)}">Same practice</button></td></tr>`).join("") + "</table></div>";
+
+  const steps = data.load.recovery;
+  $("recovery").innerHTML = steps && (data.showing_last_good || data.warnings.length)
+    ? `<p><b>Alert: ${esc(data.load.title)}.</b> Recovery steps:</p><ol>${steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+       <button class="go" id="recover">Run recovery</button>` : "";
+
+  $("practices").innerHTML = `<tr><th>Practice</th><th class="n">ARR</th><th class="n">Overdue</th><th class="n">Sign-in days</th><th class="n">Open tickets</th><th>Needs attention</th></tr>` +
+    data.practices.map(p => `<tr class="${p.sf_id === selected ? "sel" : ""}"><td><button class="link" data-practice="${esc(p.sf_id)}">${esc(p.name)}</button></td>
+      <td class="n">${money(p.arr)}</td><td class="n">${money(p.overdue_amount)}</td><td class="n">${p.login_days_30}</td>
+      <td class="n">${p.open_tickets}</td><td>${esc(p.attention)}</td></tr>`).join("");
+
+  const p = data.practices.find(x => x.sf_id === selected);
+  const mine = data.records.filter(r => r.sf_id === selected);
+  $("detail").innerHTML = `<h2>${esc(p.name)}</h2><dl>
+    <dt>Contract</dt><dd>${esc(p.owner_team)} team. CRM says ${money(p.crm_arr)} a year.</dd>
+    <dt>Billing</dt><dd>${money(p.arr)} ARR.${p.cancelled_subscriptions ? " Subscription cancelled." : ""}</dd>
+    <dt>Payments</dt><dd>${money(p.collected)} collected, ${p.failed_payments} failed, ${money(p.overdue_amount)} overdue.</dd>
+    <dt>Product usage</dt><dd>Signed in on ${p.login_days_30} of the last 30 days.</dd>
+    <dt>Support</dt><dd>${p.open_tickets} open. ${p.last_ticket ? "Latest: " + esc(p.last_ticket) : "No tickets."}</dd>
+    <dt>Sales activity</dt><dd>${p.last_call ? esc(p.last_call) + ": " + esc(p.last_call_topic) : "No calls on record."}</dd></dl>
+    <p class="muted" style="margin-top:10px">Source records joined to this practice, and the rule that joined each one</p>
+    <div class="scroll"><table><tr><th>Source</th><th>Record</th><th>Matched by</th></tr>${mine.map(r =>
+      `<tr><td>${esc(r.source)}</td><td>${esc(r.source_key)}${r.name ? " " + esc(r.name) : ""}</td><td>${esc(r.rule)}</td></tr>`).join("")}</table></div>`;
+
+  $("differences").innerHTML = `<tr><th>Practice</th><th class="n">CRM</th><th class="n">Billing</th><th>Likely reason</th></tr>` +
+    data.differences.map(d => `<tr><td>${esc(d.name)}</td><td class="n">${money(d.crm_arr)}</td><td class="n">${money(d.billing_arr)}</td><td>${esc(d.likely_reason)}</td></tr>`).join("");
+
+  const open = new Set([...document.querySelectorAll("#tests details[open]")].map(e => e.dataset.name));
+  $("tests").innerHTML = "<tr><th>Test</th><th>Result</th></tr>" + data.tests.map(x => {
+    const result = !x.failures ? "pass" : `${x.severity === "warn" ? "warning" : "FAIL"}: ${x.failures} row${x.failures === 1 ? "" : "s"}`;
+    const sample = x.failures ? `<pre>${esc(x.sample.map(r => JSON.stringify(r)).join("\n"))}</pre>` : "";
+    return `<tr><td><details data-name="${x.name}"${open.has(x.name) ? " open" : ""}><summary>${words(x.name)}</summary><pre>${esc(x.sql)}</pre></details>${sample}</td><td>${result}</td></tr>`;
+  }).join("");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.practice) { selected = b.dataset.practice; render(); $("detail").scrollIntoView({behavior: "smooth", block: "nearest"}); }
+  else if (b.dataset.key) { decisions.push({source: "Maxio", source_key: b.dataset.key, sf_id: b.dataset.sf}); selected = b.dataset.sf; refresh(); }
+  else if (b.id === "run") { load = $("load").value; refresh(); }
+  else if (b.id === "recover") { load = $("load").value = "clean"; refresh(); }
+  else if (b.id === "reset") { load = $("load").value = "clean"; decisions = []; selected = "SF-004"; refresh(); }
+});
+
+fetch("api/meta").then(r => r.json()).then(meta => {
+  $("load").innerHTML = meta.loads.map(l => `<option value="${l.id}">${esc(l.title)}</option>`).join("");
+  $("definitions").innerHTML = "<tr><th>Term</th><th>Meaning</th><th>Column</th></tr>" + meta.definitions.map(d =>
+    `<tr><td>${esc(d.term)}</td><td>${esc(d.meaning)}</td><td><code>${esc(d.column)}</code></td></tr>`).join("");
+});
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+practice360:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('PRACTICE360_DB', 'warehouse.duckdb') }}"
+      threads: 1

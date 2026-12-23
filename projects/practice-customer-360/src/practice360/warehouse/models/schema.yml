@@ -1,0 +1,47 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Tables as the connectors load them. All data is invented.
+    tables:
+      - {name: sf_accounts, description: Salesforce accounts. One per practice.}
+      - {name: maxio_subscriptions, description: Maxio subscriptions.}
+      - {name: stripe_payments, description: Stripe payments.}
+      - {name: netsuite_invoices, description: NetSuite invoices.}
+      - {name: gong_calls, description: Gong sales and success calls.}
+      - {name: support_tickets, description: Help desk tickets.}
+      - {name: product_usage, description: Product sign-ins over the last 30 days.}
+      - {name: identity_decisions, description: Matches a person confirmed.}
+      - {name: load_log, description: When each source last loaded.}
+
+models:
+  - name: stg_subscriptions
+    description: Maxio subscriptions with trimmed names and lower-case email domains.
+  - name: stg_payments
+    description: Stripe payments, one row per row loaded so duplicates stay visible to the tests.
+  - name: stg_invoices
+    description: NetSuite invoices.
+  - name: int_identity_map
+    description: >
+      Which practice each billing, finance, call, ticket and usage record belongs to, and the rule that decided it.
+      Order: a person's decision, the CRM id on the record, the email domain, then name and postcode.
+      A similar name alone never matches. It is only suggested to a person.
+  - name: customer360
+    description: One row per practice with contract, billing, payments, usage, support and sales activity.
+    columns:
+      - name: arr
+        description: "ARR: monthly recurring revenue of active Maxio subscriptions, times 12. One-time fees and cancelled subscriptions are left out."
+      - name: crm_arr
+        description: "CRM ARR: the amount typed on the Salesforce account. Shown to compare, never reported."
+      - name: overdue_amount
+        description: "Overdue: NetSuite invoices past their due date and not paid."
+      - name: failed_payments
+        description: "Failed payments: Stripe payments with status failed."
+      - name: open_tickets
+        description: "Open tickets: help desk tickets not yet closed."
+      - name: attention
+        description: "Needs attention: a failed payment or overdue invoice, or fewer than 8 sign-in days in 30, or 2 or more open tickets."
+  - name: arr_tieout
+    description: ARR in billing, ARR placed on a practice, and ARR typed in the CRM, side by side.
+  - name: arr_differences
+    description: Practices where CRM ARR and billing ARR disagree, with the likely reason.

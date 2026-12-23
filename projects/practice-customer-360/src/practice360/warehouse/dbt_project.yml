@@ -1,0 +1,8 @@
+name: practice360
+version: "1.0"
+profile: practice360
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  practice360:
+    +materialized: table
