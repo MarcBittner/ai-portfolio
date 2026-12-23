@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f6f8;color:#16232e}
+main{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}h2{font-size:18px;margin:0}h3{font-size:12px;text-transform:uppercase;color:#5b6b79;margin:14px 0 6px}
+header p{margin:4px 0;color:#5b6b79}
+button{font:inherit;padding:7px 12px;border:1px solid #b9c5cf;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:#0b5cad;border-color:#0b5cad;color:#fff}
+.warn{background:#a15c00;border-color:#a15c00;color:#fff}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.totals div,.detail,.card,.scroll,.log,pre{background:#fff;border:1px solid #dbe2e8;border-radius:8px}
+.totals div{padding:10px 12px}
+.totals b,.measure b{display:block;font-size:24px}
+.totals span,.measure span{color:#5b6b79;font-size:13px}
+.board{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;align-items:start}
+nav{display:grid;gap:8px}
+.card{text-align:left;display:grid;gap:4px;justify-items:start}
+.card.on{border:2px solid #0b5cad}
+.card small{color:#5b6b79}
+.pill{font-size:12px;border-radius:10px;padding:1px 9px;background:#e6ecf1}
+.Kept,.Allsites{background:#d8f0dd}.Pilot,.Discovery{background:#fdeccb}.Stopped{background:#f6d9d6}
+.detail{padding:14px 16px}
+.check{display:flex;gap:8px;margin:3px 0}
+.measure{display:flex;flex-wrap:wrap;gap:28px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+input,select{font:inherit;padding:6px 8px;border:1px solid #b9c5cf;border-radius:6px;max-width:100%}
+input[type=number]{width:90px}
+.grow{flex:1 1 200px}
+.good,.good b{color:#17692f}.bad,.bad b{color:#a32a1f}
+.error{background:#fdecea;border:1px solid #e3a49e;border-radius:6px;padding:8px 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
+.tabs .on{background:#16232e;color:#fff}
+.scroll{overflow:auto;max-height:420px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #edf1f4}
+th{position:sticky;top:0;background:#fff}
+.log{padding:12px 12px 12px 34px;margin:0}.log li{margin-bottom:6px}
+pre{padding:12px;white-space:pre-wrap;font:inherit}
+footer{color:#5b6b79;font-size:13px;margin-top:14px}
+@media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
