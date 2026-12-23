@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU storage rollout desk</title>
+<style>
+:root{--ink:#1d2330;--mut:#5d6677;--line:#d9dee7;--bg:#f4f6f9;--ok:#1b7f4b;--bad:#b3261e;--acc:#2b59c3}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0 0 4px;font-size:20px}header p{margin:0;color:var(--mut);max-width:920px}
+main{padding:14px 20px;max-width:1200px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+section{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+h2{margin:0 0 8px;font-size:15px}h2 span{color:var(--mut);font-weight:400}h3{margin:12px 0 4px;font-size:14px}
+button,select{font:inherit;padding:5px 10px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;max-width:100%}
+button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}th{color:var(--mut)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+.check{border-left:4px solid var(--ok);padding:6px 10px;margin:6px 0;background:#f7fbf9}.check.no,.find{border-left:4px solid var(--bad);background:#fff8f8}
+.find{padding:6px 10px;margin:6px 0}
+pre{margin:6px 0;padding:8px;background:#f4f6f9;border-radius:4px;overflow:auto;max-height:260px;font:12px ui-monospace,monospace}
+</style></head><body>
+<header><h1>GPU storage rollout desk</h1>
+<p>AI training jobs stall when persistent volumes will not mount or cannot feed the GPUs. This desk checks that a disconnected Kubernetes cluster can take the storage driver, syncs volumes from a manifest, and says whether a slow volume is held back by the client, the network or the storage array. Clusters, arrays and numbers are simulated.</p></header>
+<main>
+<section><div class="row"><label>Cluster <select id="cluster"></select></label><span id="about" class="mut"></span><button id="reset">Reset demo</button></div><div id="msg" class="bad" role="alert"></div></section>
+<section><h2>1 · Preflight <span>what a disconnected cluster needs before the driver goes in</span></h2><div id="checks"></div></section>
+<section><h2>2 · Sync <span id="rev"></span></h2><div id="plan" class="scroll"></div><div class="row"><button class="p" id="sync">Sync cluster</button></div></section>
+<section><h2>3 · Volumes and data path <span>what each job needs and what it gets</span></h2><div id="paths" class="scroll"></div><div id="finds"></div></section>
+<section><h2>Calls made <span>CSI and host changes, newest first</span></h2><pre id="calls"></pre><h2>Manifest <span>StorageClass and PersistentVolumeClaim YAML</span></h2><pre id="yaml"></pre></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state,current='gpu-train';
+async function send(path,body){
+  $('msg').textContent='';
+  const r=await fetch(path,{method:'POST',body:JSON.stringify({cluster:current,...body})});
+  const j=await r.json();
+  if(!r.ok){$('msg').textContent=j.error;return}
+  state=j;await draw();
+}
+const button=(label,path,body,cls='')=>`<button class="${cls}" data-path="${path}" data-body="${esc(JSON.stringify(body))}">${esc(label)}</button>`;
+async function draw(){
+  const c=state.clusters.find(x=>x.name===current);
+  $('cluster').innerHTML=state.clusters.map(x=>`<option ${x.name===current?'selected':''}>${esc(x.name)}</option>`).join('');
+  $('about').textContent=`${c.about}${c.airGapped?', air-gapped':''} · ${c.array}, ${c.arrayMBps} MB/s`;
+  $('checks').innerHTML=c.checks.map(k=>`<div class="check ${k.ok?'':'no'}"><b class="${k.ok?'ok':'bad'}">${k.ok?'Pass':'Fail'}</b> ${esc(k.title)}<div class="mut">${esc(k.detail)}</div>${k.ok?'':button(k.fix,'/api/fix',{check:k.id})}</div>`).join('');
+  $('rev').textContent=`manifest r${c.revision} · ${c.plan.length?'out of sync':'in sync'}`;
+  $('plan').innerHTML=c.plan.length?'<table><tr><th>Call</th><th>Volume</th><th>Detail</th></tr>'+c.plan.map(a=>`<tr><td>${esc(a.call)}</td><td>${esc(a.volume)}</td><td>${esc(a.detail)}</td></tr>`).join('')+'</table>':'<p class="mut">Nothing to do: the cluster matches the manifest.</p>';
+  $('plan').innerHTML+=`<p class="mut">${c.history.slice().reverse().map(esc).join('<br>')}</p>`;
+  $('sync').disabled=!c.ready||!c.plan.length;
+  $('paths').innerHTML=c.paths.length?'<table><tr><th>Volume</th><th>Needs MB/s</th><th>Gets MB/s</th><th>Client ms</th><th>Network ms</th><th>Storage ms</th><th>Actions</th></tr>'+c.paths.map(p=>`<tr><td>${esc(p.volume)}</td><td>${p.needMBps}</td><td class="${p.short?'bad':'ok'}"><b>${p.gotMBps}</b></td><td>${p.clientMs}</td><td>${p.networkMs}</td><td>${p.storageMs}</td><td>${button('Snapshot','/api/snapshot',{volume:p.volume})} ${button('Delete export','/api/drop-export',{volume:p.volume})} ${button('Grow 25%','/api/commit',{edit:{claim:p.volume,sizeGiB:Math.ceil(c.git.claims.find(k=>k.name===p.volume).sizeGiB*1.25)}})}</td></tr>`).join('')+'</table>':'<p class="mut">No volumes yet. Pass preflight, then sync.</p>';
+  $('finds').innerHTML=c.findings.map(f=>`<div class="find"><b>${esc(f.volume)}: ${esc(f.layer)} layer.</b> ${esc(f.why)}.<div class="row">${f.edit?button(f.fix,'/api/commit',{edit:f.edit},'p'):esc(f.fix)}</div></div>`).join('')+(c.paths.length&&!c.findings.length?'<p class="ok">Every volume gets the throughput its job needs.</p>':'')+(c.snapshots.length?`<p class="mut">Snapshots: ${c.snapshots.map(esc).join(', ')}</p>`:'');
+  $('calls').textContent=state.calls.slice().reverse().join('\n');
+  $('yaml').textContent=await (await fetch('/api/manifests?cluster='+encodeURIComponent(current))).text();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-path]');if(b)send(b.dataset.path,JSON.parse(b.dataset.body))});
+$('sync').onclick=()=>send('/api/sync',{});
+$('reset').onclick=()=>send('/api/reset',{});
+$('cluster').onchange=e=>{current=e.target.value;$('msg').textContent='';draw()};
+fetch('/api/state').then(r=>r.json()).then(j=>{state=j;return draw()});
+</script></body></html>
