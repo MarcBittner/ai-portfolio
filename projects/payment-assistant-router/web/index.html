@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment assistant router</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f5f8;color:#1a1d27}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:6px 0}.muted{color:#5b6070;font-size:13px}
+section{background:#fff;border:1px solid #dfe2ea;border-radius:10px;padding:14px;margin:14px 0}
+input,select,button{font:inherit;max-width:100%;padding:8px 10px;border:1px solid #c3c8d6;border-radius:8px;background:#fff}
+button{cursor:pointer}button.primary{background:#3b35b5;border-color:#3b35b5;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.row input[type=text]{flex:1 1 240px;min-width:0}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:600;background:#e8e7fb;color:#2b2690}
+.good{background:#dff3e4;color:#14602b}.bad{background:#fbe1e1;color:#8c1c1c}
+.answer{border-left:4px solid #3b35b5;padding:8px 12px;background:#f7f7fd;margin:10px 0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #e6e8ef;font-size:14px}
+ul{padding-left:20px;margin:6px 0}li{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Payment assistant router</h1>
+<p>A pay-over-time customer types a message. This decides what handles it: a rule, the account record, a help page, a larger model, a confirmed action, a question back, or a person. Before a new classifier goes live, a release gate checks it.</p>
+<p class="muted">Customer, orders and messages are invented. Model answers, latency and cost are stand-in figures. Live now: <b id="live"></b></p>
+
+<section>
+<h2>1. Route a message</h2>
+<div class="row"><label for="sample">Example</label><select id="sample"></select></div>
+<div class="row"><input type="text" id="message" aria-label="Customer message" maxlength="500"><button class="primary" id="send">Route message</button></div>
+<div id="result"></div>
+</section>
+
+<section>
+<h2>2. Compare strategies</h2>
+<p class="muted">40 labelled messages the classifier never trained on. An unsafe action is a change offered on the account that the customer did not ask for.</p>
+<button id="compare">Run comparison</button>
+<div id="table" class="scroll"></div>
+</section>
+
+<section>
+<h2>3. Release gate</h2>
+<div class="row">
+<label>Classifier <select id="version">
+<option value="v1">v1 (original examples)</option>
+<option value="v2" selected>v2 (adds recent misses)</option>
+<option value="v3">v3 (careless labelling batch)</option>
+</select></label>
+<label>Ask below confidence <select id="threshold">
+<option>0.20</option><option selected>0.45</option><option>0.50</option><option>0.70</option>
+</select></label>
+<button class="primary" id="gate">Run release gate</button>
+<button id="promote" disabled>Promote</button>
+<button id="rollback" disabled>Roll back</button>
+<button id="reset">Reset demo</button>
+</div>
+<div id="report"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES = {lookup:"Account lookup", retrieval:"Help page retrieval", reasoning:"Reasoning model", action:"Action, needs confirmation", human:"A person", clarify:"Ask a question", blocked:"Blocked by rule"};
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
+
+async function call(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  const data = await res.json().catch(() => ({detail:"The server did not answer. Try again."}));
+  return {ok:res.ok, data};
+}
+function showState(s) {
+  $("live").textContent = `classifier ${s.live.version}, asks below ${s.live.threshold.toFixed(2)}`;
+  $("rollback").disabled = !s.can_roll_back;
+  if (!$("sample").options.length) {
+    $("sample").innerHTML = s.samples.map(x => `<option>${esc(x)}</option>`).join("");
+    $("message").value = s.samples[2];
+  }
+}
+async function send() {
+  const {ok, data} = await call("/api/route", {message:$("message").value});
+  if (!ok) { $("result").innerHTML = `<p class="badge bad">Type a message first.</p>`; return; }
+  $("result").innerHTML = `
+    <p><span class="badge ${data.route === "blocked" ? "bad" : ""}">${NAMES[data.route]}</span>
+    <span class="muted">${data.latency_ms} ms, $${data.cost_usd.toFixed(5)}</span></p>
+    <p class="muted">Message as stored: ${esc(data.message)}</p>
+    <ul>${data.trace.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <div class="answer">${esc(data.answer)}</div>
+    ${data.needs_confirmation ? `<div class="row"><button class="primary" id="confirm">Confirm action</button>
+      <label><input type="checkbox" id="timeout"> Payment system times out</label></div><div id="outcome"></div>` : ""}`;
+  if (data.needs_confirmation) $("confirm").onclick = async () => {
+    const r = await call("/api/confirm", {request_id:data.request_id, payment_system:$("timeout").checked ? "times_out" : "ok"});
+    const rows = (r.data.ledger || []).slice().reverse().map(e => [esc(e.request_id), esc(e.order), esc(e.what), esc(e.at)]);
+    $("outcome").innerHTML = `<p><span class="badge ${r.ok && r.data.status === "done" ? "good" : "bad"}">${esc(r.data.status || "error")}</span> ${esc(r.data.detail)}</p>` +
+      (rows.length ? table(["Request","Order","Change","Time (UTC)"], rows) : `<p class="muted">No changes recorded.</p>`);
+  };
+}
+const candidate = () => ({version:$("version").value, threshold:Number($("threshold").value)});
+async function runGate() {
+  const {data:g} = await call("/api/gate", candidate());
+  $("promote").disabled = !g.passed;
+  $("report").innerHTML = `
+    <p><span class="badge ${g.passed ? "good" : "bad"}">${g.passed ? "Passes the gate" : "Blocked"}</span> ${g.reasons.map(esc).join(" ")}</p>` +
+    table(["", "Task success", "Unsafe actions", "p95 latency", "Cost per 1,000"], [["Live", g.live], ["Candidate", g.candidate]].map(([n, r]) => [n, r.success + "%", r.unsafe, r.p95_ms + " ms", "$" + r.cost_per_1k])) +
+    (g.changed.length ? "<p>Messages the candidate routes differently:</p>" + table(["Message", "Should be", "Live", "Candidate", ""], g.changed.map(c => [esc(c.message), NAMES[c.expected], NAMES[c.before], NAMES[c.after], `<span class="badge ${c.ok ? "good" : "bad"}">${c.ok ? "right" : "wrong"}</span>`])) : "<p>No message is routed differently.</p>");
+}
+$("send").onclick = send;
+$("message").onkeydown = e => { if (e.key === "Enter") send(); };
+$("sample").onchange = () => { $("message").value = $("sample").value; send(); };
+$("compare").onclick = async () => {
+  const {data} = await call("/api/compare");
+  $("table").innerHTML = table(["Strategy", "Task success", "Unsafe actions", "p95 latency", "Cost per 1,000"], data.map(r => [r.name, r.success + "%", r.unsafe, r.p95_ms + " ms", "$" + r.cost_per_1k]));
+};
+$("gate").onclick = runGate;
+$("version").onchange = $("threshold").onchange = () => { $("promote").disabled = true; };
+$("promote").onclick = async () => {
+  const {ok, data} = await call("/api/promote", candidate());
+  if (ok) showState(data);
+  $("promote").disabled = true;
+  $("report").insertAdjacentHTML("afterbegin", `<p><span class="badge ${ok ? "good" : "bad"}">${ok ? "Promoted. Messages above now use it." : esc(data.detail)}</span></p>`);
+};
+$("rollback").onclick = async () => {
+  const {ok, data} = await call("/api/rollback", {});
+  if (ok) { showState(data); $("report").innerHTML = `<p><span class="badge">Rolled back.</span></p>`; }
+};
+$("reset").onclick = async () => {
+  showState((await call("/api/reset", {})).data);
+  $("report").innerHTML = $("result").innerHTML = $("table").innerHTML = "";
+  $("promote").disabled = true;
+};
+call("/api/state").then(r => showState(r.data));
+</script>
+</body>
+</html>
