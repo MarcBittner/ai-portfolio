@@ -1,0 +1,5 @@
+/log/
+/tmp/
+/public/assets/
+web/node_modules/
+web/.test/

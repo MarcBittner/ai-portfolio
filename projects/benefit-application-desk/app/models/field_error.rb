@@ -1,0 +1,2 @@
+class FieldError < ApplicationRecord
+end

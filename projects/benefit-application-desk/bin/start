@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+PGDATA=/tmp/pg
+PGBIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1)
+# Demo data is throwaway, so every start begins from an empty cluster.
+rm -rf "$PGDATA"
+"$PGBIN/initdb" -D "$PGDATA" -A trust -U app -E UTF8 >/dev/null
+"$PGBIN/pg_ctl" -D "$PGDATA" -l /tmp/pg.log -w -o "-k /tmp -c listen_addresses='' -c shared_buffers=32MB -c max_connections=20" start >/dev/null
+"$PGBIN/createdb" -h /tmp -U app desk
+export SECRET_KEY_BASE=$(head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n')
+bin/rails db:schema:load db:seed DISABLE_DATABASE_ENVIRONMENT_CHECK=1
+exec bundle exec puma -C config/puma.rb
