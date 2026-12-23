@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lot disposition reasoner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f7;color:#17202a}
+header{background:#14233b;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c5d0e3}
+main{max-width:1240px;margin:0 auto;padding:14px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px}
+section{background:#fff;border:1px solid #dde1e7;border-radius:8px;padding:14px;min-width:0}
+h2{font-size:16px;margin:0 0 8px}
+.wide{grid-column:1/-1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #e8ebef;white-space:nowrap}
+tbody tr[data-lot]{cursor:pointer}
+tr.sel{background:#e8f0fe}
+.v{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600}
+.release{background:#d9f2e0;color:#14612c}.hold{background:#fbdcda;color:#8c1c13}
+.rework{background:#ffe9c2;color:#7a4a00}.measure{background:#e4e7ec;color:#344054}
+.conflict{background:#6b21a8;color:#fff}
+.alert{border-left:4px solid #b42318;background:#fef3f2;padding:8px 10px;margin-bottom:10px}
+.step{border:1px solid #dde1e7;border-radius:6px;padding:8px 10px;margin:8px 0}
+.step.off{opacity:.6}.step.off b{text-decoration:line-through}
+button,select,input{font:inherit;max-width:100%;padding:5px 10px;border:1px solid #b8c0cc;border-radius:6px;background:#fff}
+button{cursor:pointer}button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:12px;color:#526070}
+pre{background:#0f172a;color:#dbe4f3;padding:10px;border-radius:6px;overflow-x:auto;font-size:12.5px}
+.muted{color:#667085;font-size:13px}
+#error{color:#b42318}
+svg{display:block;width:100%;height:36px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Which wafer lots can ship, and why?</h1>
+<p>Fab rules with exceptions, priorities and missing data, answered with a proof. All data is invented.</p>
+</header>
+<main>
+<section>
+<h2>Lots after etch</h2>
+<div id="excursions"></div>
+<div id="counts" class="row"></div>
+<div class="scroll"><table><thead><tr><th>Lot</th><th>Decision</th><th>Grade</th><th>Chamber</th><th>CD nm</th><th>Particles</th><th>Wait h</th></tr></thead><tbody id="lots"></tbody></table></div>
+<div class="row"><button id="reset">Reset</button><span id="error"></span></div>
+</section>
+<section>
+<h2 id="proofTitle">Proof</h2>
+<div id="proof"></div>
+</section>
+<section class="wide">
+<h2>Is the rule book consistent?</h2>
+<p class="muted">The Z3 solver searches every possible lot, not only the lots above, for two rules that order different actions.</p>
+<div class="scroll"><table><thead><tr><th>Rule</th><th>When a lot</th><th>Action</th><th>Gives way to</th></tr></thead><tbody id="rules"></tbody></table></div>
+<div class="row"><button class="go" id="check">Check the rule book</button></div>
+<div id="checkOut"></div>
+<details><summary>Answer set program sent to clingo</summary><pre id="program"></pre></details>
+</section>
+<section>
+<h2>Excursion and likely cause</h2>
+<p class="muted">Daily particle monitor per chamber: ten baseline days, then the last five.</p>
+<div id="monitors"></div>
+<div class="scroll"><table><thead><tr><th>Chamber</th><th>Lots</th><th>Failing</th><th>Lift</th></tr></thead><tbody id="common"></tbody></table></div>
+<p class="muted">Lift above 1 means the chamber has more than its share of failing lots.</p>
+</section>
+<section>
+<h2>Ask the lot data</h2>
+<p class="muted">The question is compiled to SQL by code, using the grade hierarchy. No model writes the query.</p>
+<div class="row">
+<label>Measure<select id="measure"><option value="lots">Number of lots</option><option value="particles">Average particles</option><option value="cd">Average CD</option><option value="queue">Longest queue</option></select></label>
+<label>Grouped by<select id="group"><option value="chamber">Chamber</option><option value="tool">Tool</option><option value="grade">Grade</option><option value="step">Process step</option></select></label>
+<label>Lot class<select id="lot_class"><option value="lot">All lots</option><option value="high_reliability">High reliability</option><option value="automotive">Automotive</option><option value="medical">Medical</option><option value="consumer">Consumer</option><option value="engineering">Engineering</option></select></label>
+<label>Decision<select id="verdict"><option value="any">Any</option><option value="hold">Hold</option><option value="release">Release</option><option value="rework">Rework</option><option value="measure">Needs CD</option><option value="conflict">Conflict</option></select></label>
+<button class="go" id="run">Run query</button>
+</div>
+<pre id="sql">Press Run query.</pre>
+<div class="scroll"><table id="result"></table></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NAMES = {release:"Release", hold:"Hold", rework:"Rework", measure:"Needs CD", conflict:"Conflict", waive:"Waive R2"};
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const chip = v => `<span class="v ${esc(v)}">${NAMES[v]}</span>`;
+let state = {cd:{}, added:[]}, data, selected = "L-4105";
+
+async function post(url, body) {
+  const r = await fetch(url, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(body)});
+  const out = await r.json();
+  if (!r.ok) throw new Error(typeof out.detail === "string" ? out.detail : "request failed");
+  return out;
+}
+
+async function load(next) {
+  try {
+    data = await post("/api/evaluate", next);
+    state = next; $("error").textContent = "";
+    $("checkOut").innerHTML = ""; $("sql").textContent = "Press Run query."; $("result").innerHTML = "";
+    render();
+  } catch (e) { $("error").textContent = e.message; }
+}
+
+function render() {
+  const hot = data.chambers.filter(c => c.excursion);
+  $("excursions").innerHTML = hot.map(c => `<div class="alert"><b>Excursion on ${c.chamber}.</b> Particle monitor averaged ${c.recent} over five days; the control limit is ${c.limit}.</div>`).join("");
+  $("counts").innerHTML = Object.keys(NAMES).filter(k => k !== "waive").map(k => `${chip(k)} ${data.lots.filter(l => l.verdict === k).length}`).join(" ");
+  $("lots").innerHTML = data.lots.map(l => `<tr data-lot="${l.lot_id}" class="${l.lot_id === selected ? "sel" : ""}"><td><button>${l.lot_id}</button></td><td>${chip(l.verdict)}</td><td>${l.grade}</td><td>${l.chamber}</td><td>${l.cd === null ? "not measured" : (l.cd/10).toFixed(1)}</td><td>${l.particles}</td><td>${l.queue_hours}</td></tr>`).join("");
+  $("rules").innerHTML = data.rules.map(r => `<tr><td>${r.id}</td><td>${esc(r.when.join(" and "))}</td><td>${NAMES[r.effect]}</td><td>${data.priorities.filter(p => p[1] === r.id).map(p => p[0]).join(", ") || "none"}</td></tr>`).join("");
+  $("program").textContent = data.program;
+  $("common").innerHTML = data.commonality.map(c => `<tr><td>${c.chamber}</td><td>${c.lots}</td><td>${c.failing}</td><td>${c.lift}</td></tr>`).join("");
+  $("monitors").innerHTML = data.chambers.map(c => {
+    const y = v => 34 - v * 32 / 40;
+    const pts = c.series.map((v,i) => `${i*20+5},${y(v)}`).join(" ");
+    return `<div><span class="muted">${c.chamber}${c.excursion ? " (excursion)" : ""}</span><svg viewBox="0 0 290 36" preserveAspectRatio="none" role="img" aria-label="${c.chamber} particle counts"><line x1="0" x2="290" y1="${y(c.limit)}" y2="${y(c.limit)}" stroke="#98a2b3" stroke-dasharray="4"/><polyline fill="none" stroke="${c.excursion ? "#b42318" : "#1d4ed8"}" stroke-width="2" points="${pts}"/></svg></div>`;
+  }).join("");
+  renderProof();
+}
+
+function renderProof() {
+  const l = data.lots.find(x => x.lot_id === selected);
+  $("proofTitle").textContent = `Proof for ${l.lot_id}`;
+  let html = `<p>${chip(l.verdict)}</p>`;
+  if (l.verdict === "conflict") {
+    const ids = l.proof.filter(p => !p.defeated_by.length).map(p => p.rule);
+    html += `<p>Rules ${ids.join(" and ")} order different actions and neither has priority. An engineer decides:</p><div class="row"><button data-win="R4">R4 wins: hold</button><button data-win="R5">R5 wins: rework</button></div>`;
+  }
+  if (l.unknown) {
+    html += `<p><b>CD is unknown.</b> A missing measurement is not a pass, so no rule may assume it is in spec.</p><div class="row"><input id="cd" type="number" step="0.1" value="30.0" aria-label="Measured CD in nm"><button class="go" id="record">Record CD measurement</button></div>`;
+  }
+  html += l.proof.map(p => `<div class="step ${p.defeated_by.length ? "off" : ""}"><b>${p.rule} ${esc(p.title)}</b> &rarr; ${NAMES[p.effect]}<br>${p.because.map(esc).join("<br>")}${p.defeated_by.length ? `<br><i>Defeated by ${p.defeated_by.join(", ")}</i>` : ""}</div>`).join("") || "<p>No rule applies.</p>";
+  $("proof").innerHTML = html;
+}
+
+document.addEventListener("click", async e => {
+  const row = e.target.closest("tr[data-lot]");
+  if (row) { selected = row.dataset.lot; render(); return; }
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.win) {
+    const other = t.dataset.win === "R4" ? "R5" : "R4";
+    await load({...state, added:[[t.dataset.win, other]]});
+  } else if (t.id === "record") {
+    await load({...state, cd:{...state.cd, [selected]:Math.round(Number($("cd").value) * 10)}});
+  } else if (t.id === "reset") {
+    selected = "L-4105"; await load({cd:{}, added:[]});
+  } else if (t.id === "check") {
+    const r = await post("/api/check", state);
+    $("checkOut").innerHTML = (r.conflicts.length ? r.conflicts.map(c => `<div class="alert"><b>${c.rules.join(" and ")} can contradict</b> (${c.effects.map(x => NAMES[x]).join(" or ")}).<br>Example lot: ${esc(c.example)}.</div>`).join("") : "<p><b>No contradiction is possible.</b></p>")
+      + `<p class="muted">${r.proved_safe_pairs} rule pairs proved never to clash. Rules that can never take effect: ${r.never_take_effect.join(", ") || "none"}.</p>`;
+  } else if (t.id === "run") {
+    try {
+      const q = {...state};
+      for (const k of ["measure","group","lot_class","verdict"]) q[k] = $(k).value;
+      const r = await post("/api/query", q);
+      $("sql").textContent = r.sql + (r.params.length ? `\n-- parameters: ${r.params.join(", ")}` : "");
+      $("result").innerHTML = `<thead><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${r.rows.map(x => `<tr>${x.map(v => `<td>${v === null ? "no data" : esc(v)}</td>`).join("")}</tr>`).join("") || `<tr><td>No rows</td></tr>`}</tbody>`;
+    } catch (err) { $("sql").textContent = err.message; }
+  }
+});
+load(state);
+</script>
+</body>
+</html>
