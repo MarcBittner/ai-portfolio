@@ -2,8 +2,6 @@
 
 [![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 
-Live: https://paid-access-across-stores-demo.tanglement.dev
-
 ![customer access screen](docs/screenshot.png)
 
 A company sells tap cards with a digital profile. People pay for the premium plan in an app store, on the web, in the online shop or through an employer. When each app checks only its own store, a paying customer finds features locked. This demo gives every screen the same answer and checks a billing rule change before it ships. All customers and dates are invented.
