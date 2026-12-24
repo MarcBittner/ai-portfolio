@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynatrace onboarding rollout gate</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#f4f5f8;color:#1b2030}
+header{background:#1b2030;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:#c3c9da;max-width:80ch}
+main{max-width:1320px;margin:0 auto;padding:16px;display:grid;gap:14px;grid-template-columns:330px minmax(0,1fr)}
+section{background:#fff;border:1px solid #dde0e8;border-radius:8px;padding:12px 14px;margin-bottom:14px;min-width:0}
+h2{font-size:15px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eceef3;vertical-align:top}
+th{font-size:12px;color:#616a80;text-transform:uppercase}
+.svc{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:#fff;border:1px solid #dde0e8;border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font:inherit}
+.svc[aria-current=true]{border-color:#4a3fd0;box-shadow:0 0 0 1px #4a3fd0}
+.pill{border-radius:99px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap;align-self:center}
+.ok{background:#e1f4e6;color:#146c2e}
+.bad{background:#fde4e4;color:#a11d1d}
+button.act{font:inherit;border:1px solid #4a3fd0;background:#4a3fd0;color:#fff;border-radius:6px;padding:5px 11px;cursor:pointer}
+button.act:disabled{opacity:.45;cursor:not-allowed}
+pre{background:#12172a;color:#dfe4f5;padding:10px;border-radius:6px;overflow:auto;max-height:340px;font-size:12px}
+input{font:inherit;width:100%;max-width:100%;padding:6px 8px;border:1px solid #c6cbd8;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:#616a80}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Dynatrace onboarding: configuration rollout gate</h1>
+<p>A team asks to onboard a service. Before its alerting, zones, SLO, log masking and access go live, this checks them against the standard and replays sample problems: who would be paged, and what log data would be stored. Sample data, no tenant connected.</p>
+</header>
+<main>
+<div>
+<section><h2>Onboarding queue</h2><p class="muted" id="summary"></p><div id="queue"></div></section>
+</div>
+<div>
+<section>
+<div class="row"><h2 id="title" style="margin:0"></h2><span id="state" class="pill"></span></div>
+<p class="muted" id="req"></p>
+<div class="row">
+<button class="act" id="fixall">Apply all fixes</button>
+<button class="act" id="export">Export change record</button>
+<button class="act" id="reset">Reset to submitted</button>
+</div>
+</section>
+<section><h2>Standards checks</h2><div class="scroll"><table><tbody id="checks"></tbody></table></div></section>
+<section><h2>Problem replay: would the right people be paged?</h2><div class="scroll"><table><thead><tr><th>Problem</th><th>Env</th><th>Lasts</th><th>What happens</th><th>Test</th></tr></thead><tbody id="problems"></tbody></table></div></section>
+<section><h2>Log masking</h2><div class="scroll"><table><thead><tr><th>Line sent</th><th>Line stored</th><th>Test</th></tr></thead><tbody id="logs"></tbody></table></div>
+<p><label for="line">Try your own log line</label><input id="line" value="refund for card 4111 1111 1111 1111 sent to sam@example.com"></p>
+<div class="row"><button class="act" id="mask">Mask this line</button><span id="masked"></span></div></section>
+<section><h2>Settings as code</h2><pre id="yaml"></pre></section>
+<section><h2>DQL for troubleshooting and verification</h2><div id="queries"></div></section>
+<section id="recordbox" hidden><h2>Change record</h2><pre id="record"></pre></section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pill = ok => `<span class="pill ${ok ? 'ok' : 'bad'}">${ok ? 'pass' : 'fail'}</span>`;
+let list = [], current = null, fixes = {}, view = null;
+
+const query = id => (fixes[id] || []).map(f => 'fix=' + encodeURIComponent(f)).join('&');
+async function get(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error((await r.json()).detail);
+  return r;
+}
+
+function drawQueue() {
+  const blocked = list.filter(s => !s.ready).length;
+  $('summary').textContent = `${blocked} of ${list.length} services cannot roll out as submitted or edited.`;
+  $('queue').innerHTML = list.map(s => `<button class="svc" data-id="${s.id}" aria-current="${s.id === current}">
+    <span><b>${s.id}</b><br><span class="muted">${s.team} · tier ${s.tier}</span></span>
+    <span class="pill ${s.ready ? 'ok' : 'bad'}">${s.ready ? 'ready' : 'blocked'}</span></button>`).join('');
+}
+
+async function open_(id) {
+  current = id;
+  view = await (await get(`/api/services/${id}?${query(id)}`)).json();
+  const r = view.requirements;
+  list.find(s => s.id === id).ready = view.ready;
+  drawQueue();
+  $('title').textContent = id;
+  $('state').className = 'pill ' + (view.ready ? 'ok' : 'bad');
+  $('state').textContent = view.ready ? 'ready to roll out' : 'blocked';
+  $('req').textContent = `Asked for: ${r.availability_target}% availability, tier ${r.tier}, namespace ${r.namespace} in ${r.environment}, on call at ${r.on_call_channel}, sensitive data: ${r.data_classes.join(', ') || 'none'}.`;
+  $('fixall').disabled = view.checks.every(c => c.passed);
+  $('export').disabled = !view.ready;
+  $('checks').innerHTML = view.checks.map(c => `<tr><td>${pill(c.passed)}</td><td>${esc(c.title)}${c.finding ? `<br><span class="muted">${esc(c.finding)}</span>` : ''}</td>
+    <td>${c.passed ? '' : `<button class="act" data-fix="${c.id}">Fix</button>`}</td></tr>`).join('');
+  $('problems').innerHTML = view.problems.map(p => `<tr><td>${esc(p.title)}</td><td>${p.environment}</td><td>${p.minutes} min</td><td>${esc(p.outcome)}</td><td>${pill(p.passed)}</td></tr>`).join('');
+  $('logs').innerHTML = view.log_tests.map(t => `<tr><td>${esc(t.sent)}</td><td>${esc(t.stored)}</td><td>${pill(t.passed)}</td></tr>`).join('')
+    || '<tr><td colspan="3" class="muted">This service declares no sensitive data.</td></tr>';
+  $('yaml').textContent = view.yaml;
+  $('queries').innerHTML = view.queries.map(q => `<p>${esc(q.title)}</p><pre>${esc(q.dql)}</pre>`).join('');
+  $('recordbox').hidden = true;
+  $('masked').textContent = '';
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.id) return open_(b.dataset.id);
+  if (b.dataset.fix) { (fixes[current] ||= []).push(b.dataset.fix); return open_(current); }
+  if (b.id === 'fixall') { fixes[current] = [...(fixes[current] || []), ...view.checks.filter(c => !c.passed).map(c => c.id)]; return open_(current); }
+  if (b.id === 'reset') { fixes[current] = []; return open_(current); }
+  if (b.id === 'export') {
+    $('record').textContent = await (await get(`/api/services/${current}/change-record?${query(current)}`)).text();
+    $('recordbox').hidden = false;
+    $('recordbox').scrollIntoView({behavior: 'smooth'});
+  }
+  if (b.id === 'mask') {
+    const r = await (await fetch(`/api/services/${current}/mask`, {method: 'POST', headers: {'content-type': 'application/json'},
+      body: JSON.stringify({line: $('line').value, fixes: fixes[current] || []})})).json();
+    $('masked').innerHTML = `${esc(r.stored)} <span class="pill ${r.leaked.length ? 'bad' : 'ok'}">${r.leaked.length ? 'leaks ' + r.leaked.join(', ') : 'clean'}</span>`;
+  }
+});
+
+(async () => { list = await (await get('/api/services')).json(); await open_(list[0].id); })();
+</script>
+</body>
+</html>
