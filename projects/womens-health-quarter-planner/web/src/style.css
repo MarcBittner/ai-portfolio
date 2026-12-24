@@ -1,0 +1,92 @@
+:root {
+  color-scheme: light;
+  --ink: #2a1d33; --quiet: #675c70; --line: #dcd5e2; --page: #f4f1f6; --plum: #4d2d66;
+  --build: #2a78d6; --review: #4a3aa7; --release: #1baf7a; --wait: #eb6834; --agency: #6f6878;
+  --in: #0a6b48; --out: #b03a10;
+  font: 15px/1.5 "Avenir Next", "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--ink); background: var(--page);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1360px; margin: 0 auto; padding: 16px 28px 40px; }
+header, .top { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: center; }
+.brand { margin: 0; font-weight: 600; color: var(--plum); }
+.top { align-items: flex-end; margin: 14px 0 18px; }
+.top > div:first-child { flex: 1 1 420px; }
+.top p { margin: 6px 0 0; max-width: 78ch; font-size: 16px; }
+h1 { font-size: clamp(25px, 3.1vw, 38px); line-height: 1.12; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h2 { font-size: 20px; line-height: 1.25; margin: 0 0 10px; }
+h3 { font-size: 15px; margin: 20px 0 6px; }
+p { margin: 0 0 10px; }
+small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--quiet); font-weight: 400; }
+.quiet, .off { color: var(--quiet); }
+.in { color: var(--in); } .out { color: var(--out); }
+.figure { flex: 0 1 260px; }
+.figure strong { display: block; font-size: 38px; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.figure span { display: block; margin-top: 6px; font-size: 13px; line-height: 1.35; color: var(--quiet); }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-size: 12.5px; font-weight: 600; color: var(--quiet); vertical-align: bottom; }
+tbody th { font-weight: 600; }
+tr.best td { font-weight: 700; border-bottom: 0; }
+
+section[aria-label] > .scroll, .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.grid { min-width: 1080px; table-layout: fixed; }
+.grid th, .grid td { padding: 7px 0; vertical-align: middle; }
+.grid .name { padding-left: 16px; padding-right: 12px; width: 236px; }
+.grid .ships, .grid thead th:nth-child(2) { width: 92px; white-space: nowrap; }
+.grid .wk { text-align: center; padding: 7px 1px; }
+.grid thead .wk { font-weight: 400; }
+.grid .end { border-right: 3px solid var(--ink); }
+.grid .worth { width: 124px; padding: 7px 16px 7px 12px; text-align: right; }
+.grid tr:last-child > * { border-bottom: 0; }
+.grid tr.on > * { background: #f3ecf9; }
+.c { display: block; height: 24px; border-radius: 3px; font-style: normal; font-size: 12px; font-weight: 600; line-height: 24px; text-align: center; color: #fff; }
+.build { background: var(--build); } .review { background: var(--review); } .release { background: var(--release); } .agency { background: var(--agency); }
+.wait { background: repeating-linear-gradient(135deg, var(--wait) 0 3px, #fde3d8 3px 7px); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; font-size: 13px; color: var(--quiet); }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend .c { width: 20px; height: 16px; line-height: 16px; flex: none; }
+.hint { min-height: 23px; margin: 6px 0 18px; }
+
+.card { padding: 20px 22px; margin-bottom: 18px; min-width: 0; }
+.two { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
+p.row { align-items: center; margin: 14px 0; }
+label { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--quiet); min-width: 0; max-width: 100%; }
+label.wide { width: 100%; margin: 8px 0; }
+label.check { flex-direction: row; align-items: center; gap: 8px; margin: 14px 0; color: var(--ink); }
+input, select, textarea, button { font: inherit; color: var(--ink); max-width: 100%; }
+input, select, textarea { font-size: 15px; background: #fff; border: 1px solid #a99fb2; border-radius: 5px; padding: 7px 9px; }
+input[type="number"] { width: 92px; }
+input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--plum); }
+textarea { width: 100%; resize: vertical; }
+textarea.sheet { font: 12.5px/1.6 ui-monospace, Menlo, Consolas, monospace; }
+button { background: #fff; border: 1px solid #a99fb2; border-radius: 5px; padding: 7px 14px; min-height: 38px; cursor: pointer; text-align: left; }
+button:hover:not(:disabled) { border-color: var(--plum); background: #f3ecf9; }
+button.primary { background: var(--plum); border-color: var(--plum); color: #fff; font-weight: 600; }
+button.primary:hover:not(:disabled) { background: #371d4b; }
+button:disabled { opacity: .55; cursor: default; }
+button.link { border: 0; background: none; padding: 0; min-height: 24px; font-weight: 600; text-decoration: underline; text-decoration-color: #b9a8c7; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #b98ae0; outline-offset: 2px; }
+.said { background: #eef4f1; border-radius: 6px; padding: 10px 14px; margin: 14px 0; }
+.said.no, .errors { background: #fdeee7; }
+.errors { border-radius: 6px; padding: 10px 14px 10px 32px; }
+.advice, .note { background: #f7f3fa; border-radius: 6px; padding: 16px 18px; margin: 14px 0; }
+.advice h3 { margin-top: 0; font-size: 18px; }
+.advice ol { padding-left: 20px; } .advice li { margin-bottom: 8px; }
+.advice table { margin: 12px 0 8px; }
+.moves { list-style: none; margin: 0 0 10px; padding: 0; }
+.moves li { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.moves button { flex: none; }
+.teams { min-width: 980px; margin-bottom: 12px; } .teams td, .teams th { vertical-align: middle; } .teams thead th { vertical-align: bottom; } .teams input { width: 76px; }
+footer { font-size: 13px; color: var(--quiet); }
+@media (max-width: 900px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  main { padding: 12px 14px 32px; }
+  .card { padding: 16px 14px; }
+  .grid { min-width: 860px; }
+  .grid .name { position: sticky; left: 0; z-index: 1; background: #fff; width: 138px; min-width: 138px; padding-left: 10px; }
+}
+.card td:last-child { white-space: nowrap; }
