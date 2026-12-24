@@ -19,7 +19,7 @@ The company, its people and its tokens are invented. Nothing real is read or cha
 ## Try it
 
 1. On **App onboarding**, press **Check the request**. The payroll portal gets APPROVE with no failed checks.
-2. Pick the data notebook, then the batch runner, and check each. Both are blocked. The batch runner's Azure secret is 211 days old.
+2. Pick the data notebook, then the batch runner, and check each. Both are blocked. The batch runner's cloud secret is 211 days old.
 3. Open **Drift** and press **Check the tenant against the baseline**. Eight findings appear. Press **Write ticket** on one and see whether the text passed its check.
 4. Open **Change gate** and press **Require phishing-resistant sign-in (WebAuthn only) for every app**: 7 of 15 accounts would be locked out. The push-only change is blocked.
 5. Open **Token debugger** and press **Diagnose** on the sample already picked, a failed login. It names an issuer with a trailing slash and the fix.
@@ -28,7 +28,7 @@ The company, its people and its tokens are invented. Nothing real is read or cha
 
 | Screen | What it does |
 |---|---|
-| App onboarding | Checks one of three app requests and writes an Okta config, a short Terraform file and a Splunk alert |
+| App onboarding | Checks one of three app requests and writes an app config, a short Terraform file and a log-search alert |
 | Drift | Compares the live settings with the baseline kept as code |
 | Lifecycle | Turns joiners, movers and leavers into account operations |
 | Change gate | Shows who a proposed sign-in policy would lock out |
@@ -86,4 +86,4 @@ uvicorn itgd.api:app --port 8042
 - **Model use:** set `LLM_GATEWAY_URL`. If it is unset or cannot be reached, the page says the model was not used. The facts and an address read from the request are sent to it.
 - **Eval:** 16 drift snapshots, 15 token samples, 4 lifecycle events and 4 gate verdicts. The cases were written alongside the rules, so the scores do not show how it would do on a real tenant.
 - **State:** counters and ticket jobs are in memory and shared by all visitors.
-- **Not included:** a connection to Okta or Splunk, applying changes, sign-in to the desk and custom app requests.
+- **Not included:** a connection to a real sign-in or log system, applying changes, sign-in to the desk and custom app requests.

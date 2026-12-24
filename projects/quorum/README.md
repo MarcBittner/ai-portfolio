@@ -63,7 +63,7 @@ flowchart LR
 | App | Python, FastAPI, Uvicorn, Pydantic |
 | Page | One HTML file with inline script |
 | Storage | runs in memory, page settings in the browser |
-| AI | Anthropic, OpenAI, Ollama, OpenRouter or a shared gateway, whichever is set, with offline rules last |
+| AI | Paid, local or free hosted models, or a shared gateway, with offline rules last |
 | Tests | pytest |
 
 ## Run it
