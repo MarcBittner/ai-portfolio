@@ -80,7 +80,9 @@ function render(data) {
   const stat = (value, label) => h("div", { class: "stat" }, h("b", {}, value), h("span", {}, label));
   $("stats").replaceChildren(
     stat(`${fmt(result.gb_per_day)} GB/day`, `indexed after the cut, target ${fmt(data.target_gb)}`),
-    stat(usd(money.saving_usd), `saved a year if you sign ${fmt(data.tier)} (archive ${usd(money.archive_usd)} included)`),
+    stat(usd(money.saving_usd), verdict.reaches_target
+      ? `saved a year if you sign ${fmt(data.tier)} (archive ${usd(money.archive_usd)} included)`
+      : `not available yet: this volume does not fit the ${fmt(data.tier)} tier`),
     stat(`${held} of ${tested}`, "detections proven to still fire"),
     stat(String(result.techniques_dark.length), "ATT&CK techniques left with no working detection" +
       (result.techniques_dark.length ? `: ${result.techniques_dark.join(", ")}` : "")));
