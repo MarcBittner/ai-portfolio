@@ -22,7 +22,7 @@ All people, requests and dates are invented.
 ## Try it
 
 1. Press **Reset sample data**. **Request queue** lists five requests, the most urgent first: one is overdue and one is due today.
-2. Press the request for home care hours. **Approve** and **Deny** are disabled, because the social work review is missing. Press the button that signs it, and both open.
+2. Press the request for home care hours. **Approve** and **Deny** are disabled, because the social work review is missing. Press **Sign Social work review**, and both open.
 3. Type a reason in **Reason (needed to deny or extend)** and press **Deny**. Without a reason the desk refuses.
 4. Press **Draft participant letter with AI**. A letter appears, with a line that says who wrote it. Without a model, or if the draft fails the checks, it is the standard template. Press **Approve letter**. Nothing is sent.
 5. Open **Rewrite check**. It lists 14 past requests and marks those the old page dated later than the real deadline.
@@ -40,7 +40,7 @@ The app has two tabs. A request opens beside the queue.
 ## How the AI is kept honest
 
 - **The app leaves the participant's name out of the prompt.** The model writes `[NAME]`, and the server puts in the first name afterwards. The reason for a denial is sent as typed. If you type a name there, the model sees it.
-- **A draft has to pass fixed checks.** Code looks for the decision, the service and the word "appeal", and refuses diagnosis codes, phone numbers, links and blanks. It looks for words, not meaning. In a trial, "There is no appeal." passed, so a person still has to read the letter.
+- **A draft has to pass fixed checks.** Code looks for the decision and the service, and in a denial also for the word "appeal". It refuses common forms of diagnosis codes, phone numbers, links and blanks. It looks for words, not meaning. In a trial, "There is no appeal." passed, so a person still has to read the letter.
 - **A failed draft falls back to a template.** The desk then shows the standard letter and says why. The template carries your reason word for word, and that text is not checked.
 - **No decision before the reviews are in.** The server refuses it, not only the disabled buttons. It also refuses a denial without a reason, a second extension, and an extension after the deadline. There is no sign-in, so any visitor can sign for a reviewer.
 - **The rewrite is compared with the page it replaces.** The old rule skipped weekends, while the deadline counts calendar days. Both run side by side on the same dates. This covers the due date only, on made-up requests.

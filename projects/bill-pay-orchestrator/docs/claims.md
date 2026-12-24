@@ -7,6 +7,7 @@
 - "The books are compared with the providers. An entry is written when a provider confirms, and its debits must equal its credits. The comparison counts payments on both sides. It does not compare amounts." | src/BillPay/Engine.cs:195, src/BillPay/Ledger.cs:12 | Local app: 2 movements, 1 paid and 1 waiting read as "Books match providers". Read the comparison: counts only
 - "The table shows 6000 requests for 5000 payments during outages, with 0 under Paid twice." | src/BillPay/LoadRun.cs:23 | Pressed Run load test in the local app: 6000 requests, 5000 payments, 1000 repeats, paid twice 0
 - "10 tests cover repeats, failover, lost replies, risk limits, products, the load run and the API." | tests/BillPay.Tests/EngineTests.cs:17 | dotnet test: 10 passed
+- "Balances per account and currency, and a payment count compared with the providers" | src/BillPay/Ledger.cs:19, src/BillPay/Engine.cs:183 | Read Reconcile: it compares the number of paid and unconfirmed payments with the number of provider movements, and no amounts. xUnit: 10 passed
 
 ## Not run
 

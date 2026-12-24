@@ -32,7 +32,7 @@ The business, suppliers, bills and providers are invented. No money moves.
 | Bills due | Five sample bills, the product and the way to pay |
 | What happened to the payment | Each step, the risk score and the reasons for it |
 | Providers | Fee and state of each provider, with switches to break it |
-| Accounting record | Balances per account and currency, compared with the providers |
+| Accounting record | Balances per account and currency, and a payment count compared with the providers |
 | Launch a payment product | Name, markets and risk limits for a new product |
 | Under load | A burst of payments with repeats and outages |
 

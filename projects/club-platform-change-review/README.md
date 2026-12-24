@@ -21,7 +21,7 @@ The platform, its traffic and its tables are invented. Prices are approximate li
 Start it as shown under [Run it](#run-it) and open http://localhost:8080.
 
 1. The change "Tee-time release at 7:00 am" is already selected. Press **Estimate cost**. The table compares today with the change, and ends with a delta of +$2,788.22 per month.
-2. Tick **add a Redis read-through cache** and **1-year compute savings plan**, then press **Estimate cost** again. The delta falls to +$497.12, because the database needs a class two sizes smaller.
+2. Tick **add a Redis read-through cache** and **1-year compute savings plan**, then press **Estimate cost** again. The delta falls to +$497.12. With the cache the database needs a class two sizes smaller, which saves more than the cache costs. The savings plan takes off another $314.26.
 3. Under **2. Review the SQL the change leans on**, press **Review query**. The verdict is **change before launch**. It names the missing index and prints an `ALTER TABLE` line for it.
 4. Pick **Front-desk member search by name** and press **Review query**. It flags a leading wildcard and a deep `OFFSET`.
 5. Press **Write the ADR for this change**. The record holds the context, decision, database findings and cost.

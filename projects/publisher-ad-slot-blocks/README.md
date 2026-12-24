@@ -37,10 +37,10 @@ The publication, stories, ad companies and prices are invented.
 
 ## Why it is built this way
 
-- **The space is there before any script runs.** The server prints the height of each slot for phone, tablet and desktop widths with the page. In Chromium the reading was 0.001 with it and 0.066 without. It works because the ad has the size that was reserved. An ad of another size would still move the page.
+- **The space is there before any script runs.** The server prints the height of each slot for phone, tablet and desktop widths with the page. In Chromium the reading was 0.001 with it and 0.066 without. It works because the ad has the size that was reserved. A taller ad would still move the page.
 - **A slow bidder does not hold the page for long.** The auction ends at the timeout, which is kept between 200 and 2000 ms. The price is a lost bid: at the default of 800 ms the highest offer arrives too late. If one bidder is late, the ads wait for the full timeout.
 - **Slot sizes come from a fixed list.** A size in the web address that is not on the list is replaced by the default, so it does not reach the page as free text. A new ad size needs a code change.
-- **The public site has no way in to edit.** The sign-in page, the admin area and remote publishing answer with "forbidden". So the block editor is not part of the demo, and the read-only WordPress data address still answers.
+- **Changing a story needs the admin password.** The sign-in page, the admin area and remote publishing answer with "forbidden" at their usual addresses. The rule has a gap: with a slash at the end, `/wp-login.php/` still shows the sign-in form, `/xmlrpc.php/` still takes remote publishing calls and `/wp-comments-post.php/` still stores a comment without a password. The block editor is not part of the demo. The WordPress data address still answers.
 
 ![The same page without reserved space, with both readings and the bidder table](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/publisher-ad-slot-blocks/docs/after.webp)
 

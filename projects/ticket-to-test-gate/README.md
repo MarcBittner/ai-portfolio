@@ -8,8 +8,8 @@
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet)
 
 A quality team for Windows security software keeps a list of checks that people run by hand.
-This app turns each check into a C# test, tries hard to prove the test wrong, and then merges
-it, sends it back, or asks a person to sign.
+If its rules cover a check, this app writes a C# test and runs its steps on three builds, ten times
+each. It merges the test, sends it back, or asks for sign-off.
 
 **Live demo: [ticket-to-test-gate-demo.tanglement.dev](https://ticket-to-test-gate-demo.tanglement.dev)**
 

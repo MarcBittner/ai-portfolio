@@ -9,6 +9,8 @@
 - "The test passes only 5 of 10 runs on the last release, so it is called Flaky and goes back to the agent." | src/Gate/Pipeline.cs:86 | Ran SDK-431 with v1 in the local app: 5/10 on Last release
 - "Now it passes 10 of 10 on both good builds and 0 of 10 on the planted bug." | src/Gate/Pipeline.cs:93 | Ran SDK-431 with v2 in the local app: 10/10, 10/10, 0/10, "Ready", "Merged to CI"
 - "Under Earned trust by area, multi-user moves from 4 of 7 to 5 of 8." | src/Gate/Board.cs:24 | Pressed Approve and merge on SDK-447 in the local app and read the table
+- "If its rules cover a check, this app writes a C# test and runs its steps on three builds, ten times each." | src/Gate/Pipeline.cs:63, src/Gate/Pipeline.cs:71, src/Gate/Pipeline.cs:18 | Ran all seven tickets with both skills in an xUnit probe: six got a test and 10 runs on each of three builds; SDK-478 got no test and no runs, "Stays manual"
+- "It merges the test, sends it back, or asks for sign-off." | src/Gate/Pipeline.cs:96 | Same probe: the six tickets with a test ended as "Merged to CI", "Sent back to agent" or "Needs human sign-off"
 
 ## Not run
 

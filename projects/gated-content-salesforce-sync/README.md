@@ -36,7 +36,7 @@ All sponsors, readers and organisations are invented, and Salesforce is simulate
 ## Why it is built this way
 
 - **A lead counts once Salesforce accepts it.** The delivered number adds up leads with status `synced`, not forms sent on the site. In this demo, "accepts" means a simulator with a few required fields and value lists.
-- **Pressing download again updates one record.** The key is the sponsorship plus the email address in lower case, unique in the database, and the same key goes to Salesforce. A reader who registers with a second email becomes a second lead.
+- **Pressing download again reuses the same record.** The key is the sponsorship plus the email address in lower case, unique in the database, and the same key goes to Salesforce. A reader who registers with a second email becomes a second lead.
 - **Only temporary errors are tried again.** A locked row, a request limit or an outage gets up to three attempts. A data error opens a ticket at once. The attempts follow each other without a pause, so a longer outage ends as a ticket too.
 - **"Behind: tickets" and "behind: demand" are different problems.** If the stuck leads would close the gap, fixing them is enough. If not, the paper needs more readers. The target assumes an even pace over the campaign, so a slow start reads as behind.
 - **Guests do not receive the paper.** The server leaves the text out of its answer until someone signs in, so it is not hidden in the page. Registering is open, and the email address is not confirmed.
