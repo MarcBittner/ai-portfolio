@@ -1,0 +1,46 @@
+groups:
+  - name: fleet-recording
+    rules:
+      - record: sensor:silence_seconds
+        expr: time() - gateway_sensor_last_accepted_timestamp_seconds
+      - record: fleet:sensors_sending:count
+        expr: count(sensor:silence_seconds <= on (sensor, customer) gateway_sensor_max_silence_seconds) or vector(0)
+      # A sensor that cannot log in cannot report its spool. This goes on from its last report.
+      - record: sensor:spool_fill:estimate
+        expr: >-
+          (gateway_sensor_spool_bytes
+          + on (sensor, customer) gateway_sensor_spool_growth_bytes_per_second * on (sensor, customer) sensor:silence_seconds)
+          / on (sensor, customer) gateway_sensor_spool_limit_bytes
+
+  - name: fleet-alerts
+    rules:
+      - alert: SensorSilent
+        expr: round(sensor:silence_seconds > on (sensor, customer) gateway_sensor_max_silence_seconds)
+        for: 4s
+        labels:
+          severity: page
+        annotations:
+          summary: "{{ $labels.sensor }} at {{ $labels.customer }} has sent nothing for {{ $value | humanizeDuration }}."
+      - alert: EvidenceGapOpen
+        expr: gateway_open_gaps > 0
+        for: 8s
+        labels:
+          severity: page
+        annotations:
+          summary: "Evidence of {{ $labels.sensor }} at {{ $labels.customer }} is missing in {{ $value }} logs."
+      # Two check-ins have passed since the new key was made, and the old one still signs requests.
+      - alert: OldKeyStillUsed
+        expr: >-
+          gateway_key_last_used_timestamp_seconds
+          - on (sensor, customer, key_id) gateway_key_superseded_timestamp_seconds
+          > on (sensor, customer) group_left () (2 * gateway_sensor_check_in_seconds)
+        labels:
+          severity: ticket
+        annotations:
+          summary: "{{ $labels.sensor }} at {{ $labels.customer }} still uses its old key {{ $labels.key_id }}. Do not remove it."
+      - alert: SpoolNearlyFull
+        expr: round(sensor:spool_fill:estimate > 0.8, 0.01)
+        labels:
+          severity: page
+        annotations:
+          summary: "The spool of {{ $labels.sensor }} at {{ $labels.customer }} is about {{ $value | humanizePercentage }} full. After that evidence is lost."
