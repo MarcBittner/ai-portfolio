@@ -67,6 +67,7 @@ def view(w: World) -> dict:
         v = engine.verdict(w, h.id)
         steps = [{"step": a.step, "name": systems.NAMES[a.step], "kind": a.kind, "why": a.why, "due": a.due,
                   "late": a.kind != "keep" and w.today > a.due, "runnable": a.kind in engine.RUNNABLE,
+                  "repeatable": engine.repeatable(w, h.id, a),
                   "holds": [{"id": r.id, **_state(w, r), "payload": r.payload} for r in engine.held(w, h.id, a.step)]}
                  for a in engine.plan(w, h.id)]
         hires.append({"id": h.id, "facts": h.facts, "approved": h.approved, "finance_ok": h.finance_ok, "ready": v.ready,
@@ -133,7 +134,10 @@ def act(r: ActRequest) -> dict:
             raise Refused(f"The letter does not say: {', '.join(missing)}. Add it to the text and read it again.")
         if len(w.hires) >= 20:
             raise Refused("Twenty hires is the limit here. Reset the sample data to start over.")
-        w.hires.append(Hire(id=f"h{len(w.hires) + 1}", facts=_with(None, r.facts, w.today), approved=r.amount))
+        facts = _with(None, r.facts, w.today)
+        if any(h.facts.name.lower().split() == facts.name.lower().split() and not h.facts.withdrawn for h in w.hires):
+            raise Refused(f"{facts.name} is already in the list. Choose that hire and read the message as a change.")
+        w.hires.append(Hire(id=f"h{len(w.hires) + 1}", facts=facts, approved=r.amount))
     else:
         hire = w.hire(r.hire)
         if r.action == "facts":
@@ -153,4 +157,8 @@ def act(r: ActRequest) -> dict:
 def read(r: ReadRequest) -> dict:
     if not r.text.strip() or len(r.text) > 5000:
         raise Refused("Write a message of 1 to 5,000 characters.")
-    return letters.read_message(r.text, r.world.today, model.gateway if model.configured() else None, r.visitor)
+    got = letters.read_message(r.text, r.world.today, model.gateway if model.configured() else None, r.visitor)
+    if not r.hire:
+        return got
+    name = r.world.hire(r.hire).facts.name
+    return letters.for_hire(got, r.text, name, [h.facts.name for h in r.world.hires if h.id != r.hire])

@@ -1,4 +1,4 @@
-"""Six stand-in company systems. They fail the way real ones do: a caller that times out is told nothing more."""
+"""Eight stand-in company systems. They fail the way real ones do: a caller that times out is told nothing more."""
 from __future__ import annotations
 
 from .calendar import add_days

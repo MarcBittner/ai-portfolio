@@ -90,3 +90,35 @@ def test_dead_model_address(client, world, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     r = client.post("/api/read", json={"world": world, "text": CHANGE_MESSAGE}).json()
     assert r["source"] == "rules" and "did not answer" in r["note"] and len(r["facts"]) == 2
+
+
+def test_the_same_new_hire_is_not_added_twice(client, world):
+    facts = {"name": "Petra Sund", "role": "Recruiter", "manager": "Rosa Benn", "start": "2026-11-23", "salary": 78000}
+    d = act(client, world, "add", facts=facts, amount=80000)
+    again = {"world": d["world"], "action": "add", "facts": {**facts, "name": "petra  sund"}, "amount": 80000}
+    r = client.post("/api/act", json=again)
+    assert r.status_code == 422 and "already" in r.json()["error"]
+    d = act(client, d["world"], "facts", hire="h4", facts={"withdrawn": True})
+    assert client.post("/api/act", json={**again, "world": d["world"]}).status_code == 200
+
+
+def test_a_message_that_names_another_hire_is_questioned(client, world):
+    def ask(hire):
+        return client.post("/api/read", json={"world": world, "text": CHANGE_MESSAGE, "hire": hire}).json()["questions"]
+    assert any("names Omar Lind" in q and "Tomas Reyes" in q for q in ask("h1"))
+    assert ask("h3") == [] and ask("") == []
+
+
+def test_a_first_name_alone_does_not_rename_the_hire(client, world, monkeypatch):
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://model")
+    monkeypatch.setattr("hirerun.model.gateway", lambda *a: (
+        '{"facts": [{"field": "name", "value": "Omar", "quote": "Omar\'s current employer"}]}', "test"))
+    r = client.post("/api/read", json={"world": world, "text": CHANGE_MESSAGE, "hire": "h3"}).json()
+    assert r["source"] == "model" and r["facts"] == []
+
+
+def test_send_again_is_offered_only_where_it_is_allowed(client, world):
+    def offered(d):
+        return next(s for s in view(d, "h1")["steps"] if s["step"] == "laptop")["repeatable"]
+    assert offered(client.get("/api/sample").json())
+    assert not offered(act(client, world, "facts", hire="h1", facts={"withdrawn": True}))

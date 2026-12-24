@@ -82,3 +82,46 @@ def test_model_gone_or_garbled():
     for chat in (dead, lambda *a: ("no json", "m"), lambda *a: ('{"facts": 5}', "m")):
         r = read_message(CHANGE_MESSAGE, TODAY, chat=chat)
         assert r["source"] == "rules" and values(r)["start"] == "2026-10-19" and r["note"]
+
+
+@pytest.mark.parametrize("text", ["He has not withdrawn.", "She has not declined the offer.", "He won't withdraw.",
+                                  "There is no reason to withdraw the offer."])
+def test_a_denied_withdrawal_is_no_withdrawal(text):
+    assert "withdrawn" not in values(rules(text))
+    assert "withdrawn" not in values(ask(text, {"field": "withdrawn", "value": True, "quote": text.rstrip(".")}))
+
+
+def test_a_withdrawal_and_a_start_date_in_one_sentence_are_a_question():
+    r = rules("He is not joining on November 2 but on November 9.")
+    assert values(r) == {} and any("withdrawal" in q for q in r["questions"])
+
+
+def test_values_that_differ_between_two_sentences_are_a_question_and_not_the_last_one():
+    text = "Start date: November 23. We agreed that she starts November 30."
+    facts = [{"field": "start", "value": "2026-11-23", "quote": "Start date: November 23"},
+             {"field": "start", "value": "2026-11-30", "quote": "she starts November 30"}]
+    for r in (rules(text), ask(text, *facts)):
+        assert "start" not in values(r) and any("Which one counts" in q for q in r["questions"])
+    three = rules(text + " Start date: November 23.")
+    assert "start" not in values(three)
+
+
+def test_an_unclear_date_does_not_hide_the_salary_in_the_same_sentence():
+    r = rules("Start date November 31 and salary $70,000")
+    assert values(r) == {"salary": 70000} and r["questions"]
+
+
+def test_a_date_in_figures_is_a_question():
+    r = rules("Start date: 11/9/2026")
+    assert values(r) == {} and any("month as a word" in q for q in r["questions"])
+
+
+def test_a_short_month_with_a_point():
+    assert values(rules("She starts Nov. 9 as agreed.")) == {"start": "2026-11-09"}
+
+
+@pytest.mark.parametrize("text", ["The pay is $45 an hour.", "Salary: $6,500 per month", "Base salary $6,500/month"])
+def test_pay_that_is_not_per_year_is_a_question(text):
+    r = rules(text)
+    assert values(r) == {} and any("a year" in q for q in r["questions"])
+    assert values(ask(text, {"field": "salary", "value": 45 if "45" in text else 6500, "quote": text.rstrip(".")})) == {}

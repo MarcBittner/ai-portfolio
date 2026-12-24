@@ -18,7 +18,7 @@ All people, offers and company systems are invented.
 
 ## Try it
 
-1. Tomas Reyes is not ready: the laptop supplier gave no answer. Under **What the systems really hold** you can see that the order did arrive. Press **Send it again without looking** and there are two.
+1. Tomas Reyes is not ready: the laptop supplier gave no answer. Press **Send it again without looking** and the supplier holds two orders, because the first one did arrive.
 2. Press **Run the open steps**. The run asks the supplier first, finds both orders and cancels the extra one.
 3. Choose **Ines Falk**. Her offer is above what finance approved, so budget and payroll wait. Press **Approve as finance**, then **Run the open steps**.
 4. Press **Load the sample message for Omar Lind**, **Read the message**, then **Use these facts and plan again**. He starts four weeks earlier. Six records change, and a loaner covers the gap, because his laptop has shipped and is the wrong model.
@@ -31,12 +31,14 @@ All people, offers and company systems are invented.
 | What each system needs | The next move for each system, the reason, and the last safe day |
 | A message arrived about an offer | Reads your own email or letter into facts, and adds a new hire from a letter |
 | Make a system fail | Loses a request, loses an answer, refuses, or stays down |
+| What just happened | The calls of the last run, next to the verdict |
+| What the systems really hold | The actual records, to check the run |
 | Journal of this hire | Each call with its outcome |
 
 ## How the AI is kept honest
 
-- **A model reads, code compares.** Each fact comes with the words it was read from. Code checks that those words are in the message and give the same date, amount or laptop. A fact that fails becomes a question on the screen. A true sentence that the model misses is not noticed.
-- **You decide what counts.** The facts are listed next to the current ones, and each can be left out. Reading a message changes no system.
+- **A model reads, code compares.** Each fact comes with the words it was read from. Code checks that those words are in the message and give the same date, amount or laptop. A fact that fails, or two values for the same fact, becomes a question on the screen. A true sentence that the model misses is not noticed.
+- **You decide what counts.** The facts are listed next to the current ones, and each can be left out. Reading a message changes no system. If the message names another hire in the list and not the chosen one, the screen asks.
 - **The model has no part in the run.** `engine.py` compares what the systems hold with what the offer says and picks the next move by rules.
 - **No model, same path.** Without a model, rules read the message and the screen says so. They know common ways to write dates, amounts and withdrawals, and fewer turns of phrase than a model.
 
@@ -85,7 +87,7 @@ To let a model read the messages, set `LLM_GATEWAY_URL` before the last command.
 - **Money:** a finance approval counts for one exact salary. A new amount above the approved one waits again.
 - **Dates:** laptops ship after 3 working days and arrive after 7. Payroll closes 5 working days before a payday. Public holidays are not known.
 - **State:** the server keeps nothing between requests, so a restart loses nothing and visitors do not see each other. Each browser tab holds its own copy.
-- **Privacy:** a pasted message goes to the server, and to the model address if one is set. Names are not masked.
+- **Privacy:** a pasted message goes to the server, and to the model address if one is set, with a random number for the page visit. Names are not masked.
 - **Limits:** 20 hires, 5,000 characters for a message, and four roles with an app list.
-- **Tests:** dates were counted by hand on a calendar. They cover lost requests, lost answers, refusals, a system that stays down, double orders, withdrawal during an unknown order, and model values that do not match their words.
+- **Tests:** dates were counted by hand on a calendar. They cover lost requests, lost answers, refusals, a system that stays down, double orders, withdrawal during an unknown order, a denied withdrawal, pay by the hour, and model values that do not match their words.
 - **Not included:** connections to real company systems, sign-in, and parallel runs. The systems here are small stand-ins inside the same app.

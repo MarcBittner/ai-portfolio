@@ -231,3 +231,24 @@ def test_sample_world_comes_from_the_engine():
     assert kinds(w, "h2")["payroll"] == "wait_finance"
     assert verdict(w, "h3").ready
     assert {r.system for r in w.records} <= set(systems.NAMES)
+
+
+def test_sending_again_does_not_get_round_finance():
+    w = fresh()
+    w.faults["payroll"] = "lost_request"
+    run(w, "h1")
+    w.hire("h1").facts.salary = 128000
+    with pytest.raises(NotAllowed):
+        repeat_blindly(w, "h1", "payroll")
+    assert not [r for r in w.records if r.system == "payroll"]
+
+
+def test_many_blind_repeats_leave_a_state_the_server_still_accepts():
+    w = fresh()
+    w.faults["laptop"] = "lost_answer"
+    run(w, "h1")
+    for _ in range(80):
+        repeat_blindly(w, "h1", "laptop")
+    run(w, "h1")
+    assert len(orders(w)) == 1
+    type(w).model_validate(w.model_dump())

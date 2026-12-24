@@ -81,8 +81,17 @@ def due(w: World, hire: str, step: str) -> date:
     return add_days(start, -1)
 
 
+def show(key: str, value: str) -> str:
+    if key == "salary":
+        return f"${int(value):,}"
+    if key in ("start", "first payday", "active from", "session", "from"):
+        d = date.fromisoformat(value)
+        return f"{d:%b} {d.day}, {d.year}"
+    return value
+
+
 def _difference(record: Record, target: dict[str, str]) -> str:
-    return "; ".join(f"{k} {record.payload.get(k, 'missing')} becomes {v}" for k, v in target.items()
+    return "; ".join(f"{k} {show(k, record.payload[k])} becomes {show(k, v)}" for k, v in target.items()
                      if record.payload.get(k) != v)
 
 
@@ -117,14 +126,15 @@ def _decide(w: World, hire: str, step: str, want: dict[str, dict[str, str]]) -> 
                           "start. Reserve a loaner."}.get(step, "Not there yet.")
     change = _difference(record, target)
     if not change:
-        return "keep", f"{record.id} already says what the offer says."
+        return "keep", f"{record.id} matches the offer."
     if step == "laptop":
         state = systems.laptop_state(w, record)
         if state != "ordered":
             return "person", f"{change}, but {record.id} is already {state}. Someone must arrange its return first."
         return "replace", f"{change}. {record.id} has not shipped, so cancel it and order again."
     if step == "payroll" and w.today > payroll_cutoff(date.fromisoformat(record.payload["first payday"])):
-        return "person", f"{change}, but payroll closed for {record.payload['first payday']}. Someone must send a correction."
+        return "person", (f"{change}, but payroll closed for {show('first payday', record.payload['first payday'])}. "
+                          "Someone must send a correction.")
     return "update", f"{change}."
 
 
@@ -160,7 +170,7 @@ def _send(w: World, hire: str, step: str, call: str, work) -> bool:
         return False
     w.unknown.remove(key)
     w.journal[-1].outcome = "done"
-    w.journal[-1].note = note
+    w.journal[-1].note = note if len(note) <= 400 else note[:396] + " ..."
     return True
 
 
@@ -211,10 +221,14 @@ def _need(w: World, hire: str, step: str, kind: str, message: str) -> Action:
     return a
 
 
+def repeatable(w: World, hire: str, a: Action) -> bool:
+    return a.kind == "look_up" and a.target is not None and not (a.step in ("budget", "payroll") and money_waits(w, hire))
+
+
 def repeat_blindly(w: World, hire: str, step: str) -> None:
     a = _need(w, hire, step, "look_up", "Only a step without an answer can be sent again.")
-    if a.target is None:
-        raise NotAllowed("The offer no longer needs this step, so there is nothing to send again.")
+    if not repeatable(w, hire, a):
+        raise NotAllowed("The offer no longer needs this step, or finance has not approved the amount. Nothing was sent.")
     _log(w, hire, step, "create", "sent", "Sent again without looking")
     try:
         r = systems.create(w, step, hire, dict(a.target))
@@ -255,7 +269,7 @@ def verdict(w: World, hire: str) -> Verdict:
     for a in actions:
         if a.kind == "keep":
             continue
-        late = f" It was due by {a.due:%a %d %b}." if not f.withdrawn and w.today > a.due else ""
+        late = f" It was due by {a.due:%a, %b} {a.due.day}." if not f.withdrawn and w.today > a.due else ""
         text = {"look_up": "no answer, so nobody knows if the last call arrived", "wait_finance": "waits for finance",
                 "person": "needs a person", "wait": "waits for another step", "cancel_extra": "was done twice",
                 "undo": "still has to be undone", "create": "not done yet"}.get(a.kind, "still says the old offer")

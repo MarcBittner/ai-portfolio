@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "new-hire-run-recovery"
 version = "0.1.0"
-description = "Runs a new hire through six systems, recovers when one fails halfway, and replans when the offer changes."
+description = "Runs a new hire through eight systems, recovers when one fails halfway, and replans when the offer changes."
 license = "LicenseRef-Proprietary"
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "pydantic>=2.7"]
