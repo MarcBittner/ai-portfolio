@@ -1,6 +1,6 @@
 # Service takeover roadmap
 
-[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://service-handover-roadmap-demo.tanglement.dev)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://service-handover-roadmap.demo.tanglement.ai)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
@@ -10,7 +10,7 @@ A mobile game studio wants to run its own live services, which outside teams run
 planner shows which service the studio can take over in which quarter, and what moves when
 priorities change.
 
-**Live demo: [service-handover-roadmap-demo.tanglement.dev](https://service-handover-roadmap-demo.tanglement.dev)**
+**Live demo: [service-handover-roadmap.demo.tanglement.ai](https://service-handover-roadmap.demo.tanglement.ai)**
 
 The services, people and costs are invented.
 
