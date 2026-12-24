@@ -22,7 +22,7 @@ All merchants, listings and stock are invented.
 
 1. Open the page. Linking on the barcode alone gets 101 of 677 links wrong, so the verdict is **Keep this rule switched off**.
 2. Tick **Weight**, then **Variant in the title**. Only 3 links are wrong now, but the verdict is **Not proven yet**: the sample is too small to promise 1%.
-3. Tick **Pack count in the title**. The verdict becomes **Switch this rule on**, with the number of wrong links that should stop it. Tick **Price per unit** too, and people get more work for no gain. Untick it.
+3. Tick **Pack count in the title**. The verdict becomes **Switch this rule on**, with the number of wrong links that should stop it. **Price per unit** only adds work. Leave it off.
 4. In the list, open **Oat Bar Chocolate, two boxes of six** and press **Ask AI**. The link changes to 12 bars, and four checks test it.
 5. Press **Link and correct stock**. The count drops from 1,840 to 1,169, because 61 sales had each taken 1 instead of 12. **Undo link** brings it back.
 
@@ -87,7 +87,7 @@ uvicorn linkgate.main:app --port 8080
 
 ## Technical details
 
-- **How sure:** the highest true rate shown is an exact binomial bound, 95% sure. The stop line is the smallest number of wrong links in 200 that a rule at your limit would reach less than 5% of the time. It catches a bad rule, not a slightly bad one: at 6 of 200, a rule with 5% wrong links is stopped 94% of the time, one with 2% only 21%.
+- **How sure:** the highest true rate shown is an exact binomial bound, 95% sure. The stop line is the smallest number of wrong links in 200 that a rule at your limit would reach less than 5% of the time. At 6 of 200, it stops a rule with 5% wrong links 94% of the time, one with 2% only 21%.
 - **Limits:** the 800 listings come from a fixed seed, with mistake rates we chose and titles in patterns the checks can read. The rule is chosen and measured on the same 800. Expect more mistakes on real listings. Titles: English only.
 - **Stock entries:** a change adds an entry; earlier ones stay. The correction assumes the listing has had the same content since its first sale.
 - **Privacy:** settings, links and pasted listings stay in your browser. **Ask AI** sends the title, the weight and the catalog to the server, which stores none of them. The server passes on at most 120 questions an hour, without a key or a model name.

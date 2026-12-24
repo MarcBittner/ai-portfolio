@@ -7,5 +7,5 @@
 - "Only 3 links are wrong now, but the verdict is **Not proven yet**: the sample is too small to promise 1%." | web/src/rule.test.ts:68 | npm test for the verdict; the 3 was read on the page after both ticks
 - "The count drops from 1,840 to 1,169, because 61 sales had each taken 1 instead of 12." | web/src/ledger.test.ts:85 | by hand: 61 x 11 = 671, 1,840 - 671 = 1,169; npm test
 - "The stop line is the smallest number of wrong links in 200 that a rule at your limit would reach less than 5% of the time." | web/src/rule.test.ts:41 | npm test; by the binomial sum, 5 or more happens 5.2% of the time and 6 or more 1.6%
-- "It catches a bad rule, not a slightly bad one: at 6 of 200, a rule with 5% wrong links is stopped 94% of the time, one with 2% only 21%." | web/src/rule.ts:71 | binomial sum worked out apart from the code: 93.8% and 21.3%
+- "At 6 of 200, it stops a rule with 5% wrong links 94% of the time, one with 2% only 21%." | web/src/rule.ts:71 | binomial sum worked out apart from the code: 93.8% and 21.3%
 - "The server passes on at most 120 questions an hour, without a key or a model name." | src/linkgate/main.py:16 | pytest, test_calls_are_capped
