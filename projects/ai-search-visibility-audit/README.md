@@ -1,37 +1,84 @@
-# ai-search-visibility-audit
+# AI Search Visibility Audit
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-search-visibility-audit-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-Live: https://ai-search-visibility-audit-demo.tanglement.dev
+People now ask AI search tools what to buy, and a shop's site is often left out of the answer.
+This app takes the questions customers ask, checks whether AI crawlers can read an answer on the
+site, and says what to fix first.
 
-![audit screen with fourteen customer questions, the action for each and who each AI engine cites](docs/screenshot.png)
+**Live demo: [ai-search-visibility-audit-demo.tanglement.dev](https://ai-search-visibility-audit-demo.tanglement.dev)**
 
-People now ask ChatGPT, Perplexity, Claude and Google AI Overviews what to buy, and a company's site is often missing from the answer. This audit takes the questions customers ask and shows which ones the engines can answer from the site, what stops them, and what to tell the developer and the copywriter. The shop (it sells home water filters), its pages and the citations are invented.
+The shop, its pages and the citations are invented.
+
+![Questions with the next step for each, under three summary tiles](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-search-visibility-audit/docs/main.webp)
 
 ## Try it
 
-1. Read the three numbers at the top: **2 of 14** questions can be read by every answer engine, **9** are lost to a robots.txt rule or JavaScript rendering, and the shop holds **8 of 56** citations.
-2. In the row **does my tap water have lead**, press **Write brief**. The brief says which robots.txt rule shuts out PerplexityBot, what the writer should cover, and gives JSON-LD to add.
-3. Under **Technical check**, replace the **robots.txt** text with the two lines `User-agent: *` and `Disallow: /cart`, tick **Pretend all page text is sent in the server HTML**, and press **Run audit**. The first number becomes **11 of 14** and the second **0**. Citations stay at 8, because a fix to the site does not show what the engines will cite next.
-4. Under **Structured data**, keep the page `/products/under-sink-filter` and press **Validate JSON-LD**. It reports that the block is not valid JSON.
-5. In that box, change `"price": "189", }` to `"price": "189", "priceCurrency": "USD" }` and press **Validate JSON-LD** again. It now reports a valid Product.
+1. Read the three tiles. 2 of 14 questions can be answered from the site, 9 are lost to a crawler rule or to JavaScript, and 8 of 56 citations are the shop's.
+2. Press **Write brief** beside "does my tap water have lead". The brief names the blocked bot, `PerplexityBot`, and the rule that blocks it, `Disallow: /guides/`.
+3. In the **robots.txt** box, replace the text with two lines: `User-agent: *` and `Disallow: /cart`. Tick **Pretend all page text is sent in the server HTML** and press **Run audit**. The first tile goes to 11 of 14 and the second to 0. The third stays at 8 of 56.
+4. Under **Structured data**, choose the page `/products/under-sink-filter` and press **Validate JSON-LD**. It is not valid JSON, because of a stray comma. Add a USD price currency after that comma and check again. It passes.
+
+## What it does
+
+| Part of the screen | What it does |
+|---|---|
+| Questions customers ask | 14 questions with the page that fits, who is cited, and one next step |
+| Brief | A task list for the developer and the writer, ready to copy |
+| AI crawler access | Which of five bots may read each page, and how many words arrive without JavaScript |
+| Structured data | Checks the JSON-LD block of a page and names the missing field |
+| Who the engines cite | Each source's share of the citations |
 
 ## Why it is built this way
 
-- Pages are judged twice: by the text in the server HTML and by the text after JavaScript runs. Most AI crawlers do not run JavaScript, so an answer that appears only in the browser is invisible to them.
-- robots.txt is read by its published rules (RFC 9309): a named bot's group replaces the `*` group, and the longest rule wins. A guess here would send a developer after the wrong line.
-- Blocking GPTBot changes no action. It gathers training data, while other bots fetch pages for live answers, so it is a separate choice for the client.
-- The brief is assembled from the audit results by fixed rules. Every line in it can be traced to a finding, and it never invents a product claim.
+- **Each question gets one next step.** A blocked page comes first, then text that needs JavaScript, a missing page, thin text, and too few citations. Limit: a page counts as a match when it holds more than half of the question's key words. A page that says the same in other words is missed.
+- **Crawler rules are read by the published standard.** A group that names the bot replaces the general one, the longest rule wins, and a tie is allowed. Limit: a bot name must match in full, and encoded characters in a path are compared as typed.
+- **Blocking the training bot does not count against you.** `GPTBot` collects training data, so the tiles ignore it. Limit: that split is fixed in the code, and is only right while the bots keep these jobs.
+- **Fixing access changes what can be read, not who is cited.** Limit: the citations are a fixed sample. The app asks no search tool, so it cannot show that a fix worked.
+
+![Each question with who is cited today and what to do about it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-search-visibility-audit/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> S[Node server]
+  S --> A[Audit]
+  A --> R[robots.txt parser]
+  A --> J[JSON-LD check]
+  D[Sample pages, questions, citations] --> A
+  A --> W[Brief]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | JavaScript on Node 22, with no packages to install |
+| Server | `node:http` |
+| Page | HTML, CSS and one script |
+| Data | A sample site in `src/data.js` |
+| Tests | The test runner built into Node |
+
+## Run it
+
+Needs Node 18 or later. There is nothing to install.
+
+```bash
+cd projects/ai-search-visibility-audit
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- JavaScript throughout: Node's built-in HTTP server and a plain HTML, CSS and JavaScript page. No packages.
-- `src/robots.js` reads robots.txt, `src/jsonld.js` checks structured data, `src/audit.js` picks each question's landing page and action, `src/data.js` holds the invented site.
-- JSON API: `POST /api/audit`, `/api/brief`, `/api/jsonld`. Nothing is stored.
-- Page matching is by shared words, not meaning. JSON-LD checks cover a short list of required fields for a few types, not all of schema.org.
-- Tests (`node --test`) cover the robots.txt rules, the JSON-LD checks, the action chosen for each case, the brief and the HTTP errors.
-- Not included: crawling a real site, asking the engines for real citations, traffic data from analytics or Search Console, sign-in.
-
-```sh
-npm start   # then open http://localhost:8080
-```
+- **Privacy:** the server stores nothing. The text you paste is checked and sent back, and a request over 20,000 characters is refused.
+- **JSON-LD check:** it knows the required fields of six types, such as `Product` and `HowTo`. Other types pass if the block is valid JSON with the right context and a type.
+- **Brief:** it is put together from the audit by code. No language model is used. For a page that does not exist yet, it still says "which the page does not say yet".
+- **Limits:** the word match and the crawler rules run on the sample site. You can change the robots.txt text and the JSON-LD, not the pages.
+- **Tests:** 9 tests cover the rule parser, the JSON-LD check, the next step for each question, the brief and the server.
+- **Not included:** reading a real website, asking real search tools, and history over time.
