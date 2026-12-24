@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+RUN pip install --no-cache-dir "fastapi>=0.115" "uvicorn>=0.30" "pydantic>=2.7" "duckdb>=1.1"
+WORKDIR /app
+COPY src/ /app/src/
+ENV PYTHONPATH=/app/src PYTHONUNBUFFERED=1
+USER 1001
+EXPOSE 8080
+CMD ["python", "-m", "uvicorn", "tieout.main:app", "--host", "0.0.0.0", "--port", "8080"]

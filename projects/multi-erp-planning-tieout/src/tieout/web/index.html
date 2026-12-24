@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S&amp;OP tie-out: three ERPs, one shipment table</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23123b5d'/%3E%3Cpath d='M4 6h8M4 10h8' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="titles">
+      <h1>Three ERPs, one S&amp;OP shipment table</h1>
+      <p>For the data engineer and the planner before the monthly meeting. Two systems record shipments by SKU and day; the third only has family totals by fiscal period. Settle what is held, see that the totals tie, then publish.</p>
+    </div>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="problem" role="alert" hidden></div>
+  <section id="verdict" aria-live="polite"><p class="wait">Reading the four files…</p></section>
+  <nav id="tabs" aria-label="Screens"></nav>
+  <div id="view"></div>
+</main>
+<footer class="wrap">Companies, items and amounts are invented. Your rules and files stay in this browser. The server uses them to answer and does not save them.</footer>
+<dialog id="trace" aria-label="Where this number comes from"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
