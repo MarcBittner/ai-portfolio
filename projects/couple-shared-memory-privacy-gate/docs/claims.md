@@ -10,7 +10,7 @@
 - "Five hand-written wrong answers you can send to the checker" | src/gate/domain.py:120 | live Bad proposals panel
 - "Runs the five cases and five wrong answers and shows each result" | src/gate/evaluate.py:13 | python -m gate.evaluate 10/10
 - "Facts: eight entries written in the code, each with an owner, a date and a source." | src/gate/domain.py:15 | read the code
-- "a reply with no content or a wrongly typed field can make the request fail instead of falling back." | src/gate/domain.py:95 | read: unhashable cite raises TypeError, not caught in engine.py
+- "a reply whose content is null or a wrongly typed field can make the request fail instead of falling back." | src/gate/domain.py:95 | read: unhashable cite raises TypeError, not caught in engine.py
 
 - "After 200 runs, two people using it at once can approve each other's run." | src/gate/api.py:63 | read: run ids repeat after 200
 

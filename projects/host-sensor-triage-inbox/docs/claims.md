@@ -8,7 +8,7 @@
 - "Five hand-written wrong items you can send to the checker" | src/gate/domain.py:140 | pressed all five on the live page: all rejected
 - "Runs the five cases and five wrong items and shows each result" | src/gate/evaluate.py:13 | live Eval panel 10/10; python -m gate.evaluate 10/10
 - "Allow list: matched as plain text, so an address that merely contains \"10.\" counts as allowed." | src/gate/domain.py:65 | read the code
-- "a reply with no content, or a wrongly typed field such as a number for the host list, can make the request fail instead of falling back." | src/gate/engine.py:65 | engine.check with affected_hosts 5: TypeError, not caught by run()
+- "a reply whose content is null, or a wrongly typed field such as a number for the host list, can make the request fail instead of falling back." | src/gate/engine.py:65 | engine.check with affected_hosts 5: TypeError, not caught by run()
 
 - "After 200 runs, two people using it at once can approve each other's run." | src/gate/api.py:63 | read: run ids repeat after 200
 

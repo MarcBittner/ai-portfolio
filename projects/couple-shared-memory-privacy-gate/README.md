@@ -91,6 +91,6 @@ Then open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to make **As
 - **Privacy:** there is no sign-in. The asker is set by the case, not by who is visiting. This shows a filtering rule, not access control.
 - **Facts:** eight entries written in the code, each with an owner, a date and a source.
 - **Model call:** a reply labelled as the gateway's offline tier counts as no answer. A rejected reply falls back to the code-built answer.
-- **Wrong shapes:** a reply with no content or a wrongly typed field can make the request fail instead of falling back.
+- **Wrong shapes:** a reply whose content is null or a wrongly typed field can make the request fail instead of falling back.
 - **Limits:** the audit list is shared by all visitors, held in memory and lost on restart. After 200 runs, two people using it at once can approve each other's run. There is no way to add or edit facts.
 - **Eval:** the cases were written for this project, so a pass says nothing about how good a model is.

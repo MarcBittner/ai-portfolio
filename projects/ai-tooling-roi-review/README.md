@@ -1,43 +1,92 @@
-# ai-tooling-roi-review
+# Keep, trial or retire each AI coding workflow
 
-![AI tooling ROI review](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-tooling-roi-review.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Leading an engineering org through AI adoption means measuring where coding agents earn their keep and retiring the rest. This page reviews one quarter of measurements per workflow: cycle time, escaped defects and AI cost per change, each against a baseline. A model proposes keep, trial or retire for each workflow. Code recomputes the percent changes and applies the stated rule, and rejects any proposal that disagrees. Publishing the decision is simulated.
+An engineering lead has tried AI tools on several kinds of work and has before and after
+numbers for each. This app applies one written rule to those numbers and says which
+workflows to keep, try for longer or stop.
 
-**Live:** https://ai-tooling-roi-review.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+**Live demo: [ai-tooling-roi-review.demo.tanglement.ai](https://ai-tooling-roi-review.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+Every workflow and number is invented, and publishing is simulated.
 
-1. **Quarterly review, five workflows.** Press "Run it": agent-written migrations are faster but raised escaped defects, and ticket-to-PR drafts cost $55 a change, so both are retired.
-2. **Pricing pipeline team.** One workflow is a clear keep; the other gained too little and stays on trial.
-3. **Only clear wins.** Nothing to change.
-4. **Bad proposals.** Five wrong decisions (defects ignored, cost ignored, a wrong percent, a missing workflow, a small gain kept). Each is rejected with the reason.
+![Five workflows with their numbers and the decision for each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-tooling-roi-review/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- The rule is written down and applied the same way to every workflow, so an engineer can argue with the rule instead of the verdict.
-- Speed alone is never enough: defects and cost are checked first.
-- The output is a short written update, which fits a remote, async team.
+1. Pick **Quarterly review, five workflows** and press **Run it**. Two are kept, one stays on trial and two are retired.
+2. Press **Publish the decision to the team (simulated)**. This records a simulated approval.
+3. Pick **Pricing pipeline team** and press **Run it**. One is kept and one stays on trial.
+4. Pick **Only clear wins** and press **Run it**. No change is proposed.
+5. Press **Keeps migrations that raised escaped defects** under **Bad proposals**. It is rejected.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Three invented sets of measurements |
+| Run it | Applies the rule in code |
+| Ask the model first | A model proposes decisions, then code checks them |
+| Bad proposals | Five hand-written wrong answers you can send to the checker |
+| Audit | Recorded decisions |
+| Eval (offline, reproducible) | Runs the three cases and five wrong answers and shows each result |
+
+The rule: retire when escaped defects rose by more than 10 percent or AI cost per change is above $40. Otherwise keep when the rounded fall in cycle time is 15 percent or more, and trial the rest. Percentages are whole numbers rounded toward minus infinity, so a fall of 14.5 percent counts as 15 and a rise of 10.5 as 10.
+
+## How the AI is kept honest
+
+- **Code redoes the arithmetic.** A model answer is used only if its cycle-time percentages and its decisions match the ones code computes for each workflow. An extra percentage entry is ignored. Defect percentages are computed by code and not asked of the model.
+- **Defects and cost come before speed.** A faster workflow is still retired when it crosses either limit. The limits are fixed in the code, with no way to edit them on the page.
+- **Skipped workflows are rejected.** A proposal that skips a workflow or adds one is rejected. This checks coverage, not whether the rule is a good one.
+
+![A wrong decision rejected with the check that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-tooling-roi-review/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Web page] --> A[FastAPI service]
+  A --> R[Rule in code]
+  A -.optional.-> M[Model gateway]
+  M --> V[Verifier]
+  R --> V
+  V --> P[Result on the page]
+  P -->|approve or reject| L[Audit list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Service | FastAPI, served by Uvicorn |
+| Page | One static HTML file with an inline script |
+| Model | A chat completions gateway at `LLM_GATEWAY_URL`, called with no key and no model name |
+| Tests | pytest, plus an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/ai-tooling-roi-review
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
+PYTHONPATH=src pytest -q
+PYTHONPATH=src python -m gate.evaluate
 PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
-pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Then open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to make **Ask the model first** reach a model. Without it the page says no model answered, except where no model is asked.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Rule:** retire if escaped defects rose more than 10 percent or cost per change exceeds $40; keep if cycle time fell 15 percent or more; else trial.
-- **Arithmetic:** integer percent, rounded toward minus infinity ((after - before) * 100 / before).
-- **Verifier:** all workflows covered, cycle-time changes and each decision equal the recomputed values.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Data:** three sets of workflows written in the code. A set where every workflow already qualifies to keep gets no proposal and the model is not asked.
+- **Model call:** the measurements, the instructions and the visitor's address are sent to the gateway. A reply labelled as the gateway's offline tier counts as no answer.
+- **Wrong shapes:** a reply whose content is null, or a wrongly typed field, can make the request fail instead of falling back.
+- **Privacy and limits:** there is no sign-in. The audit list is shared by all visitors, held in memory and lost on restart. After 200 runs, two people using it at once can approve each other's run.
+- **Eval:** the cases were written for this project, so a pass says nothing about accuracy on real teams.

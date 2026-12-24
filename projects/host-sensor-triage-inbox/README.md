@@ -43,8 +43,6 @@ A group where no rule fires, such as **Only heartbeats**, gets "No change propos
 - **Cited events must be the ones that fired the rule.** An event id from outside the group is rejected, and so is an extra or missing id. This checks ids, not what the summary says about them.
 - **A missing sensor is written down.** When a rule fires and a host in the group runs a kernel without the connect probe, the item gets a coverage ticket. Other probes are not reported, and a group with no rule hit reports no gap.
 
-When **Ask the model first** gets a proposal that fails a check, or a plain text reply, the page says why and shows the rule-built item.
-
 ![A wrong proposal rejected with the check that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/host-sensor-triage-inbox/docs/after.webp)
 
 ## Architecture
@@ -91,7 +89,7 @@ Then open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to make **As
 - **Allow list:** matched as plain text, so an address that merely contains "10." counts as allowed.
 - **Hosts:** four invented hosts, each with a role, kernel version and supported probes. In these cases the role picks the owning team.
 - **Model call:** the event text, the instructions and the visitor's address are sent to the gateway. A reply labelled as the gateway's offline tier counts as no answer.
-- **Wrong shapes:** a reply with no content, or a wrongly typed field such as a number for the host list, can make the request fail instead of falling back.
+- **Wrong shapes:** a reply whose content is null, or a wrongly typed field such as a number for the host list, can make the request fail instead of falling back.
 - **Privacy and limits:** there is no sign-in. The audit list is shared by all visitors, held in memory and lost on restart. After 200 runs, two people using it at once can approve each other's run.
 - **Eval:** the cases were written for this project, so a pass says nothing about accuracy on real alerts.
 - **Not included:** real sensor collection, real paging or ticket creation.
