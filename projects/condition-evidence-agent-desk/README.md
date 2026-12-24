@@ -1,39 +1,100 @@
-# condition-evidence-agent-desk
+# Condition evidence agent desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://condition-evidence-agent-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
-Live: https://condition-evidence-agent-desk.demo.tanglement.ai
+A doctor has a few minutes before each visit, and a long chart can hide a lasting condition that
+nobody added to the problem list. This demo reads the chart first, suggests what is missing, shows
+the lines behind each suggestion, and waits for the doctor to accept or reject it.
 
-![the agent's suggestion with the chart lines behind it](docs/screenshot.png)
+**Live demo: [condition-evidence-agent-desk.demo.tanglement.ai](https://condition-evidence-agent-desk.demo.tanglement.ai)**
 
-A doctor has a few minutes before each visit, and a long chart can hide a chronic condition that nobody added to the problem list. This agent reads the chart first, suggests what is missing, shows the lines that support each suggestion, and waits for the doctor to accept or reject it. All patients and records are invented, and nothing here is medical advice.
+All patients and records are invented. Nothing here is medical advice.
+
+![A suggested kidney condition with the chart lines that support it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/condition-evidence-agent-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Find missing conditions**. For Alma Reyes you see one suggestion, *Chronic kidney disease, stage 3*, with two low lab results and a note line. Her sister's diabetes is under **Looked at and not suggested**.
-2. Press **Accept**. A kidney follow-up appears under **Follow-up tasks** and the condition joins her problem list.
-3. Click **Bruno Haas**, press **Find missing conditions**, type `Recovered since discharge` in **Reason for rejecting**, then press **Reject**.
-4. Press **Run the release check**. It now says *Blocked*, with 1 wrong: your rejection became a labelled test case, and the agent still suggests it.
-5. Click **Dov Lerner** and press **Run a careless agent**. Under **Tool calls** you see it refused when it asks for another practice's patient, writes to the chart, cites a line it never read, or treats a relative's illness as his. It stops at 30 calls.
+1. Press **Find missing conditions**. For the first patient you see one suggestion, **Chronic kidney disease, stage 3**, with two low lab results and a note line. Open **Looked at and not suggested** to see a sister's diabetes left out.
+2. Press **Accept**. A kidney recheck appears under **Follow-up tasks**, and the condition joins the problem list on the patient's card.
+3. Click the second patient card and press **Find missing conditions**. Type a reason in **Reason for rejecting** and press **Reject**.
+4. Press **Run the release check**. It now says **Blocked**, with one wrong: your rejection became a test label, and the rules still suggest that condition.
+5. Click the fourth patient card and press **Run a careless agent**. Five of its thirty calls are refused, each with the reason.
 
-## Why it is built this way
+## What it does
 
-- **The planner only asks; code decides.** Whether the next call is chosen by fixed rules or a model, it passes the same checks: allowed tool, allowed role, this patient only, cited lines actually retrieved, and the evidence rule for that condition.
-- **Patient and practice come from the signed-in session, never from a tool argument.** A confused or manipulated model has no way to name another patient.
-- **Nothing reaches the problem list without a doctor.** The agent has no tool that writes to the chart.
-- **Fixed rules are the default.** For lab thresholds and stated diagnoses, plain code is cheaper and repeatable. **Let a live model choose the calls** asks a hosted model, when one is configured, under the same checks, and falls back to the rules when it is slow or replies badly.
+| Part of the page | What it does |
+|---|---|
+| Today's visits | The patients of the chosen practice, with their problem lists |
+| Find missing conditions | Runs the review and shows suggestions with their evidence |
+| Tool calls | Each step of the run, its arguments, and whether it was refused |
+| What the planner could see | The chart lines that were read, after names and numbers were removed |
+| Release check | Compares the fixed rules with the labelled answers, including your decisions |
+| Audit log | The latest runs, decisions and refusals |
+
+## How the AI is kept honest
+
+- **By default no model runs.** Fixed rules choose the steps. With a gateway set, **Let a live model choose the calls** hands that choice to a model. If the model fails or its reply cannot be read, the rules start over and a note says so.
+- **A run is bound to one patient.** Both the patient and the practice are fixed before the first call, so a call that names another patient is refused. The **Signed in as** menu is only a stand-in: there is no real sign-in.
+- **A suggestion needs lines the run has read, and they must meet a rule.** Kidney disease needs two low results at least 90 days apart. The rule does not grade severity: it says "stage 3" for lower values too.
+- **Relatives and denials are filtered by a word list.** "Sister", "denies" and "rule out" are on it. "Aunt with heart failure" and "heart failure unlikely" are not caught, so a doctor still has to read the line.
+- **The agent has no tool that changes the chart.** A physician's **Accept** adds the condition. The release check tests the fixed rules on five patients, not a live model.
+
+![A careless agent whose calls are refused with reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/condition-evidence-agent-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  W[React page] --> A[FastAPI: api.py]
+  A --> P{Planner in agent.py}
+  P --> R[Fixed rules]
+  P --> C[Scripted mistakes]
+  P -.optional.-> M[Model gateway]
+  R --> K[Checks on each call]
+  C --> K
+  M --> K
+  K --> S[(SQLite: notes, labs, drugs)]
+  K --> Q[Suggestion waits for a physician]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11, FastAPI, Uvicorn |
+| Search | SQLite full-text search (`fts5`), ranked with `bm25` |
+| Page | React 18 and TypeScript, built with Vite |
+| AI | Optional model behind a gateway, called at `/v1/chat/completions` |
+| Tests | pytest and Vitest |
+
+## Run it
+
+Needs Python 3.11 or newer and Node 22. Start in this project's folder.
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+cd web && npm ci && npm test && npm run build && cd ..
+pytest -q
+python -m conddesk
+```
+
+Then open http://localhost:8080. Set `LLM_GATEWAY_URL` before the last command to try a model.
 
 ## Technical details
 
-Python 3.11 and FastAPI, with a React and TypeScript screen.
-
-- **Ingestion** (`index.py`): progress notes, a lab feed and medication lists are parsed, lab names are normalized, duplicate rows are dropped, and each line is stored with its practice, patient, date and source.
-- **Retrieval:** SQLite full-text search ranked by BM25, filtered by practice and patient. There are no embeddings.
-- **Agent** (`agent.py`): a tool loop with a 30 call limit and a 4000 character context budget. Names, record numbers, birth dates and phone numbers are removed before a planner sees any line.
-- **Review and audit** (`api.py`): physician-only decisions, an audit log, and state kept separately for each visitor in memory.
-- **Tests:** ingestion, redaction, practice isolation, refused calls, roles, model reply handling, review rules and the labelled patient cases.
-- **Not included:** real sign-in (the **Signed in as** menu stands in for it), a real health record connection, durable storage, and clinical validation. Redaction covers the known identifiers of the current patient, not free-form text about other people.
-
-```
-docker build -t conddesk . && docker run --rm -p 8080:8080 conddesk
-```
+- **Privacy:** the current patient's name, birth date, record number and phone number are removed from chart lines before a planner sees them. Names of relatives or staff in a note would stay.
+- **Limits:** a run stops after 30 calls and reads at most 4000 characters of chart text. No new model call starts after 45 seconds.
+- **Model gateway:** the request carries no key and no model name, so the gateway must supply both.
+- **State:** reviews are kept in memory per visitor, for up to 200 visitors, and are lost on restart.
+- **Data:** 14 documents and nine lab rows from two practices. One repeated lab row is dropped on loading.
+- **Roles:** a coordinator can run the review but not decide. The billing role gets the problem list only.
+- **Tests:** they cover loading, search limits, the evidence rules, refusals, decisions and the release check.
+- **Not included:** real sign-in, a connection to a health record system, and conditions beyond the six in the code.
