@@ -1,0 +1,127 @@
+# value: contract value a year, in thousand dollars. Invented customers.
+- name: Shared cloud US
+  value: 1400
+  platform: AWS
+  kubernetes: "1.31"
+  registries: [registry.catalog.example]
+  storage: {gp3: [ReadWriteOnce], efs-sc: [ReadWriteMany]}
+  ingress: [alb]
+  load_balancer: true
+  crds: [ServiceMonitor]
+  pod_security: baseline
+  egress: ["*"]
+  regions: [us-east-1]
+  identity: {kind: eks}
+  node_labels: {node.kubernetes.io/instance-type: [m6i.xlarge]}
+- name: Shared cloud EU
+  value: 950
+  platform: AWS
+  kubernetes: "1.32"
+  registries: [registry.catalog.example]
+  storage: {gp3: [ReadWriteOnce], efs-sc: [ReadWriteMany]}
+  ingress: [alb]
+  load_balancer: true
+  crds: [ServiceMonitor]
+  pod_security: baseline
+  egress: ["*"]
+  regions: [eu-central-1]
+  identity: {kind: eks}
+  node_labels: {node.kubernetes.io/instance-type: [m6i.xlarge]}
+- name: Alder Insurance
+  value: 420
+  platform: Azure
+  kubernetes: "1.32"
+  registries: [registry.catalog.example]
+  storage: {managed-csi: [ReadWriteOnce], azurefile-csi: [ReadWriteMany, ReadWriteOnce]}
+  ingress: [nginx]
+  load_balancer: true
+  crds: [ServiceMonitor]
+  pod_security: baseline
+  egress: ["*"]
+  regions: [germanywestcentral]
+  identity: {kind: azure, ref: 11111111-0000-0000-0000-000000000001}
+- name: Fjord Energy
+  value: 380
+  platform: Azure
+  kubernetes: "1.31"
+  registries: [registry.catalog.example]
+  storage: {managed-csi: [ReadWriteOnce], azurefile-csi: [ReadWriteMany, ReadWriteOnce]}
+  ingress: [nginx]
+  load_balancer: true
+  crds: []
+  pod_security: baseline
+  egress: ["*"]
+  regions: [norwayeast]
+  identity: {kind: azure, ref: 11111111-0000-0000-0000-000000000002}
+- name: Solano Retail
+  value: 260
+  platform: Google Cloud
+  kubernetes: "1.31"
+  registries: [registry.catalog.example]
+  storage: {premium-rwo: [ReadWriteOnce], filestore-rwx: [ReadWriteMany]}
+  ingress: [gce]
+  load_balancer: true
+  crds: []
+  pod_security: baseline
+  egress: ["*"]
+  regions: [us-west1, us-east-1]
+  identity: {kind: gke, ref: catalog@solano.iam.gserviceaccount.com}
+- name: Meridian Bank
+  value: 640
+  platform: On premises
+  kubernetes: "1.30"
+  registries: [images.meridian.internal]
+  mirror: images.meridian.internal/vendor
+  storage: {vsphere-block: [ReadWriteOnce], netapp-nfs: [ReadWriteMany]}
+  ingress: [nginx]
+  load_balancer: true
+  crds: [ServiceMonitor]
+  pod_security: restricted
+  egress: []
+  replace_hosts: {models.catalog.example: llm.meridian.internal}
+  regions: [on-site]
+  identity: {kind: none}
+- name: Harbour Works
+  value: 150
+  platform: On premises
+  kubernetes: "1.28"
+  registries: [images.harbour.internal]
+  mirror: images.harbour.internal/catalog
+  storage: {ceph-rbd: [ReadWriteOnce], cephfs: [ReadWriteMany]}
+  ingress: [nginx]
+  load_balancer: false
+  crds: []
+  pod_security: baseline
+  egress: [telemetry.catalog.example, models.catalog.example]
+  regions: [on-site]
+  identity: {kind: none}
+- name: National Archive
+  value: 720
+  platform: Air-gapped
+  kubernetes: "1.30"
+  registries: [registry.archive.local]
+  mirror: registry.archive.local/catalog
+  storage: {local-block: [ReadWriteOnce]}
+  ingress: [nginx]
+  load_balancer: true
+  crds: [ServiceMonitor]
+  pod_security: restricted
+  egress: []
+  replace_hosts: {models.catalog.example: models.archive.local}
+  object_store: https://objects.archive.local
+  regions: [on-site]
+  identity: {kind: none}
+- name: Kestrel Defence
+  value: 510
+  platform: Air-gapped
+  kubernetes: "1.28"
+  registries: [registry.kestrel.local]
+  mirror: registry.kestrel.local/vendor
+  storage: {longhorn: [ReadWriteOnce, ReadWriteMany]}
+  ingress: [nginx]
+  load_balancer: false
+  crds: []
+  pod_security: restricted
+  egress: []
+  regions: [on-site]
+  identity: {kind: none}
