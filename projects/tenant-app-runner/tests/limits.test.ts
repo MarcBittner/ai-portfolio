@@ -15,18 +15,28 @@ test("the rule regression set passes in every class", () => {
   for (const [name, c] of Object.entries(evaluate())) assert.equal(c.right, c.total, name);
 });
 
-test("asked limits are clamped to the plan and reported", () => {
-  const r = clamp({ memoryMb: 4096, timeoutMs: 1, rps: "abc" }, ruleLimits("none"));
-  assert.equal(r.limits.memoryMb, CEILING.memoryMb);
-  assert.equal(r.limits.timeoutMs, 50);
-  assert.equal(r.limits.rps, 50);
-  assert.equal(r.clamped.length, 2);
+test("each corrected limit says what happened, in the words on the page", () => {
+  const r = clamp({ memoryMb: 4096, timeoutMs: "", concurrency: "-3", rps: "abc" }, ruleLimits("none"));
+  assert.deepEqual(r.limits, { memoryMb: CEILING.memoryMb, timeoutMs: 500, concurrency: 1, rps: 50 });
+  assert.deepEqual(r.clamped, [
+    "Memory (MB): you asked for 4096, which is over the plan maximum. 128 was used.",
+    "Time per request (ms): the box was empty. The default for this app, 500, was used.",
+    "Requests at once: you asked for -3, which is below the minimum. 1 was used.",
+    "Requests per second: that was not a number. The default for this app, 50, was used.",
+  ]);
+  assert.deepEqual(clamp({ ...ruleLimits("cpu") }, ruleLimits("cpu")).clamped, []);
 });
 
 test("a model can tighten the rules and cannot loosen them", () => {
   const rules = ruleLimits("cpu");
   assert.deepEqual(tighten(rules, CEILING), rules);
   assert.equal(tighten(rules, { ...CEILING, timeoutMs: 60 }).timeoutMs, 60);
+});
+
+test("a model cannot cut the rate below the app's normal traffic, unless traffic is the danger", () => {
+  assert.equal(tighten(ruleLimits("memory"), { ...CEILING, rps: 5 }, 15).rps, 15);
+  assert.equal(tighten(ruleLimits("cpu"), { ...CEILING, rps: 5 }, 90).rps, 10);
+  assert.equal(tighten(ruleLimits("traffic"), { ...CEILING, rps: 5 }).rps, 5);
 });
 
 test("unusable model replies are rejected", () => {
