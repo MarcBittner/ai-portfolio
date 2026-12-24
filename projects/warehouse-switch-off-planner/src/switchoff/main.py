@@ -161,7 +161,7 @@ app.add_middleware(BodyLimit)
 
 
 @app.get("/health")
-def health():
+async def health():  # no worker thread, so it answers while plans wait for each other
     return {"ok": True}
 
 

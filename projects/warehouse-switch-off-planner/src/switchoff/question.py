@@ -106,21 +106,31 @@ def write(plan: Plan, table: str) -> dict:
 def letter(plan: Plan, table: str, holds: str) -> str:
     size = plan.e.tables[table].size_gb
     makers = plan.graph.makers.get(table, [])
-    along = [t for t, f in plan.fate.items() if f.follows == table]
+    fate, before = plan.fate[table], plan.lost.get(table, [])
+    along = [t for t, f in plan.fate.items() if f.follows == [table]]
+    shared = [t for t, f in plan.fate.items() if table in f.follows and len(f.follows) > 1]
+    filled = f"{join(makers)} still {'fills' if len(makers) == 1 else 'fill'} it"
     window = plan.window
     span = month_name(window[0]) if len(window) == 1 else f"{month_name(window[0])} to {month_name(window[-1])}"
     out = [f"Subject: May we leave {table} behind?", "",
            f"The old data warehouse is planned to be switched off on {day(plan.off)}. "
            f"{table} ({size:g} GB) is not on the list to move.", "",
            holds, "",
-           f"In the query log for {span} no report or person reads it"
-           + (f", although {join(makers)} still {'fills' if len(makers) == 1 else 'fill'} it." if makers else "."), ]
-    if plan.fate[table].ask:
-        out.append(f"The log cannot show every table for {join(plan.fate[table].ask)}, because that SQL is put together as it runs.")
+           f"{join(fate.stopped)} {'needs' if len(fate.stopped) == 1 else 'need'} it today, but the plan is to stop "
+           f"{'that' if len(fate.stopped) == 1 else 'those'}." if fate.stopped else
+           f"In the query log for {span} no report or person reads it" + (f", although {filled}." if makers else ".")]
+    if before:
+        out.append(f"Earlier months of the log show that {join(before)} {'needs' if len(before) == 1 else 'need'} it.")
+    if fate.ask:
+        out.append(f"The log cannot show every table for {join(fate.ask)}, because that SQL is put together as it runs.")
     if along:
         one = len(along) == 1
         out.append(f"If it stays behind, so {'does' if one else 'do'} {join(along)}, "
-                   f"which {'has' if one else 'have'} no other use in the log.")
+                   f"which {'has' if one else 'have'} no other use left.")
+    if shared:
+        one = len(shared) == 1
+        out.append(f"{join(shared)} also {'fills' if one else 'fill'} other tables, "
+                   f"so {'it' if one else 'each'} stays behind only if those owners agree too.")
     out += ["", "Does anyone need it, perhaps once a year or for an audit? "
             "Please answer \u201cleave it\u201d or \u201ckeep it\u201d, and say what it is for."]
     return "\n".join(out)

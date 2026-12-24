@@ -43,18 +43,18 @@ function Letter({ desk, table }: { desk: Desk; table: string }) {
 export function Owners({ desk, plan, asked, onAsked, onAnswer }: Props) {
   const owners = desk.terms.owners;
   const rows = plan.tables.filter((t) => t.fate.state === "waiting" || t.fate.state === "agreed" || owners[t.name]);
-  const with_ = (name: string) => plan.tables.filter((t) => t.fate.follows === name).map((t) => t.name);
-  const open = plan.tables.find((t) => t.name === asked && !t.fate.move && !t.fate.follows);
+  const with_ = (name: string) => plan.tables.filter((t) => t.fate.follows.length === 1 && t.fate.follows[0] === name).map((t) => t.name);
+  const open = plan.tables.find((t) => t.name === asked && !t.fate.move && !t.fate.follows.length);
   return (
     <section>
       <h2>{plan.waiting.length ? `${many(plan.waiting.length, "table")} still ${plan.waiting.length === 1 ? "needs" : "need"} an answer` : "Every owner has answered"}</h2>
       <p>A log shows who read a table, not who will ask for it later. So nothing is left behind without a yes from its owner. A “keep it” brings the table back with all that fills it, and the date moves.</p>
       <div className="estate">
-        <div className="scroll"><table>
+        <div className="scroll"><table className="cards">
           <thead><tr><th>Table</th><th>Size</th><th>Stays behind with it</th><th>Owner says</th><th>Question</th></tr></thead>
           <tbody>{rows.map((t) => (
-            <tr key={t.name}><th scope="row">{t.name}</th><td>{size(t.size_gb)}</td>
-              <td>{with_(t.name).join(", ") || (t.fate.move ? "it moves" : "nothing")}</td>
+            <tr key={t.name}><th scope="row">{t.name}</th><td data-label="Size">{size(t.size_gb)}</td>
+              <td data-label="Stays behind with it">{with_(t.name).join(", ") || (t.fate.move ? "it moves" : "nothing")}</td>
               <td><Answers table={t.name} answer={owners[t.name]} onAnswer={onAnswer} /></td>
               <td>{t.fate.move ? "" : <button aria-pressed={asked === t.name} onClick={() => onAsked(t.name)}>Draft</button>}</td></tr>))}
             {!rows.length && <tr><td colSpan={5}>Every table has a reader, so there is nobody to ask.</td></tr>}

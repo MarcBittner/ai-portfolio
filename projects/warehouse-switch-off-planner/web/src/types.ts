@@ -10,7 +10,7 @@ export type Total = {
   in_time: boolean; work_cost: number; new_cost: number; cost: number;
 };
 export type Fate = {
-  move: boolean; readers: string[]; path: string[]; ask: string[]; state: "moves" | "agreed" | "waiting" | "follows"; follows: string;
+  move: boolean; readers: string[]; path: string[]; ask: string[]; state: "moves" | "agreed" | "waiting" | "follows"; follows: string[]; stopped: string[];
 };
 export type LogLine = { who: string; kind: "reader" | "system"; runs: number; months: string[] };
 export type Table = {

@@ -86,9 +86,22 @@ def test_missing_the_date_costs_the_license():
     p = make(renewal=date(2027, 1, 20))
     assert not p.in_time and p.cost == pytest.approx(11500 + 100000)
     # 11.5 days with 2 people is 5.75 days: 11 January, compared by 25 January. Three: 3.83, so 7 and 21 January.
-    # Four: 2.875, so 6 and 20 January.
-    assert p.engineers_needed == 4
+    # Four: 2.875, so 6 and 20 January, the day of the renewal itself, which is too late. Five: 2.3, the same day.
+    # Six: 1.92, so 5 and 19 January.
+    assert p.engineers_needed == 6
     assert make().in_time and make().cost == 11500
+
+
+def test_off_on_the_day_of_the_renewal_is_too_late():
+    assert not make(renewal=date(2027, 2, 2)).in_time and make(renewal=date(2027, 2, 3)).in_time
+
+
+def test_a_table_that_fills_two_others_waits_for_both_owners():
+    jobs = JOBS + "-- job: build_other | nightly\nINSERT INTO mart.other SELECT * FROM dw.sales;\n"
+    p = make(estate(CATALOG + "mart.other,0,Sales\n", jobs), stopped=("Dashboard", "Finance"))
+    assert p.fate["dw.sales"].follows == ["mart.daily", "mart.forgotten", "mart.other", "mart.year_end"]
+    assert p.fate["dw.sales"].stopped == ["Dashboard", "Finance"]
+    assert p.fate["mart.daily"].stopped == ["Dashboard"] and p.fate["mart.forgotten"].stopped == []
 
 
 def test_no_team_is_big_enough_when_comparing_alone_is_too_long():

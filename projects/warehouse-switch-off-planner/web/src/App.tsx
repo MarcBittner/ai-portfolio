@@ -6,6 +6,7 @@ import { Owners } from "./Owners";
 import { Scope } from "./Scope";
 import type { Answer, Desk, Files, Plan, Terms } from "./types";
 import { Verdict } from "./Verdict";
+import { many } from "./view";
 
 const TABS = [{ id: "plan", name: "Plan" }, { id: "order", name: "Order" }, { id: "owners", name: "Owners" }, { id: "scope", name: "Scope" }, { id: "files", name: "Files" }];
 const KEY = "warehouse-switch-off-planner";
@@ -36,6 +37,8 @@ export function App() {
   const [sampleFiles, setSampleFiles] = useState<Files | null>(null);
   const turn = useRef(0);
   const wanted = useRef<Desk | null>(null);
+  const shown = useRef<Desk | null>(null);
+  const failed = useRef(0);
 
   const show = useCallback(async (next: Desk, before: Desk | null): Promise<boolean> => {
     const mine = ++turn.current;
@@ -44,13 +47,15 @@ export function App() {
     try {
       const p = await call<Plan>("/api/plan", next);
       if (mine !== turn.current) return false;
+      shown.current = next;
       setPlan(p); setDesk(next); setProblems([]);
       setNote(keep(next) ? "" : "These files are too big for this browser to remember. The plan works, but will be gone when you close the page.");
       if (before) setPast((s) => [...s.slice(-29), before]);
       return true;
     } catch (e) {
       if (mine !== turn.current) return false;
-      wanted.current = before ?? wanted.current;
+      wanted.current = shown.current ?? next;
+      failed.current = (e as Refused).status;
       setProblems((e as Refused).lines ?? [String(e)]);
       return false;
     } finally { if (mine === turn.current) setBusy(false); }
@@ -63,6 +68,8 @@ export function App() {
       setSampleFiles(s.files);
       const old = saved();
       if (old && (await show(old, null))) return;
+      // Only files the server refuses give way to the sample; after a busy or silent server they are tried again.
+      if (old && failed.current !== 422) return;
       await show(s, null);
     } catch (e) { setProblems((e as Refused).lines); }
   }, [show]);
@@ -88,7 +95,7 @@ export function App() {
   };
   const go = (id: string) => { location.hash = id; };
   const onPlan = () => { if (tab !== "plan") go("plan"); };
-  const undo = () => { const last = past[past.length - 1]; if (last) { setPast((s) => s.slice(0, -1)); void show(last, null); } };
+  const undo = async () => { const last = past[past.length - 1]; if (last && (await show(last, null))) setPast((s) => s.slice(0, -1)); };
   const reset = async () => {
     try {
       const s = await call<Desk>("/api/sample");
@@ -114,12 +121,12 @@ export function App() {
       <header>
         <h1>Warehouse switch-off planner</h1>
         <nav aria-label="Screens">{TABS.map((s) => <a key={s.id} href={`#${s.id}`} aria-current={tab === s.id ? "page" : undefined}>{s.name}{s.id === "owners" && plan.waiting.length > 0 && <b>{plan.waiting.length}</b>}</a>)}</nav>
-        <div className="tools"><button disabled={!past.length || busy} onClick={undo}>Undo</button><button disabled={busy} onClick={() => void reset()}>Reset sample data</button></div>
-        <p className="muted">{own ? "Your own files. They are not stored on the server." : "Invented data: a building supplies distributor and its 46-table warehouse."}</p>
+        <div className="tools"><button disabled={!past.length || busy} onClick={() => void undo()}>Undo</button><button disabled={busy} onClick={() => void reset()}>Reset sample data</button></div>
+        <p className="muted">{own ? "Your own files. They are not stored on the server. Reset brings the sample back." : "Invented data: a building supplies distributor and its 46-table warehouse."}</p>
         {!own && (wide || tab === "plan") && <details className="walk" open={wide}><summary>Try it in five clicks</summary><ol>{steps.map((s) => <li key={s.do}><button aria-pressed={s.on} disabled={busy} onClick={() => { s.run(); if (!wide) document.querySelector("main")?.scrollIntoView(); }}>{s.do}</button><span>{s.hint}</span></li>)}</ol></details>}
       </header>
       <main aria-busy={busy}>
-        {tab === "plan" && <p className="ask">Can the old data warehouse be switched off before its license renews, and which tables really have to move? The answer comes from its own SQL and 14 months of query log.</p>}
+        {tab === "plan" && <p className="ask">For the architect who has to scope a move to a new data platform: can the old warehouse be switched off before its license renews, and which tables really have to move? The answer comes from its own SQL and {many(plan.log_months.length, "month")} of query log.{!own && <> Start with <strong>Try it in five clicks</strong>.</>}</p>}
         {note && <p className="alarm">{note}</p>}
         {problems.length > 0 && tab !== "files" && <div className="alarm" role="alert"><strong>The plan was not changed.</strong> {problems.join(" ")}</div>}
         {tab === "plan" && <Verdict plan={plan} terms={t} picked={picked} onPick={setPicked} onTerms={(x) => void terms(x)} onAnswer={(n, a) => void answer(n, a)} onAsk={(n) => { setAsked(n); go("owners"); }} />}

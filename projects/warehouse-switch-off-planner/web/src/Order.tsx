@@ -11,19 +11,19 @@ export function Order({ busy, plan, terms, onTerms }: Props) {
     <>
       <section>
         <h2>Move one reader at a time</h2>
-        <p>A table that two readers share has to be filled in both warehouses until the second reader has moved. {plan.exact ? "This order was chosen from all possible orders" : "With this many readers the next best step was taken each time"}, to keep that double work small: <strong>{num(plan.both_sides)} table-weeks</strong>.</p>
-        <div className="scroll"><table className="waves">
-          <thead><tr><th>Reader</th><th className="time">{shortDate(terms.start)} to {date(latest(plan.total.off, terms.renewal))}</th><th>Working days</th><th>Moves with it</th><th>Filled twice meanwhile</th></tr></thead>
+        <p>A reader is a report, an app or a team that queries the warehouse. A table that two readers share has to be filled in both warehouses until the second reader has moved. {plan.exact ? "This order was chosen from all possible orders" : "With this many readers the next best step was taken each time"}, to keep that double work small: <strong>{num(plan.both_sides)} table-weeks</strong>.</p>
+        <div className="scroll"><table className="waves cards">
+          <thead><tr><th>Reader</th><th className="time">{shortDate(terms.start)} to {date(latest(plan.total.off, terms.renewal))}</th><th>Days for the team</th><th>Moves with it</th><th>Filled twice meanwhile</th></tr></thead>
           <tbody>
             {plan.waves.map((w, i) => (
               <tr key={w.reader}><th scope="row">{i + 1}. {w.reader}</th>
                 <td><div className="track"><span className="build" style={{ left: `${x(w.first)}%`, width: `${Math.max(1, x(w.last) - x(w.first))}%` }} />
                   <span className="renewal" style={{ left: `${x(terms.renewal)}%` }} /></div><small>{shortDate(w.first)} to {shortDate(w.last)}</small></td>
-                <td>{num(w.days)}</td><td>{many(w.tables.length, "table")}, {many(w.jobs.length, "job or view", "jobs and views")}</td><td>{w.both ? many(w.both, "table") : "none"}</td></tr>))}
+                <td data-label="Days for the team">{num(w.days)}</td><td data-label="Moves with it">{many(w.tables.length, "table")}, {many(w.jobs.length, "job or view", "jobs and views")}</td><td data-label="Filled twice meanwhile">{w.both ? many(w.both, "table") : "none"}</td></tr>))}
             <tr className="last"><th scope="row">Run both and compare</th>
               <td><div className="track"><span className="compare" style={{ left: `${x(plan.total.built)}%`, width: `${x(plan.total.off) - x(plan.total.built)}%` }} />
                 <span className="renewal" style={{ left: `${x(terms.renewal)}%` }} /></div><small>off on {date(plan.total.off)}</small></td>
-              <td /><td /><td /></tr>
+              <td className="none" /><td className="none" /><td className="none" /></tr>
           </tbody>
         </table></div>
         <p className="keys"><span className="k renewal" />license renews {date(terms.renewal)}</p>

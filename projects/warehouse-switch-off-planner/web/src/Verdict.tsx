@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DateField, NumberField } from "./NumberField";
 import { TablePanel } from "./TablePanel";
 import type { Answer, Plan, Table, Terms, Total } from "./types";
-import { against, CONSTRUCT, date, join, latest, look, many, money, num, scale, shortDate, size } from "./view";
+import { against, CONSTRUCT, date, join, latest, look, many, money, month, needs, num, scale, shortDate, size } from "./view";
 
 type Props = {
   plan: Plan; terms: Terms; picked: string; onPick: (t: string) => void; onTerms: (t: Partial<Terms>) => void;
@@ -13,7 +13,7 @@ function Line({ name, total, terms, x }: { name: string; total: Total; terms: Te
   const from = x(terms.start), mid = x(total.built), to = x(total.off);
   return (
     <div className="line">
-      <div className="who"><strong>{name}</strong><span>{many(total.tables, "table")}, {num(total.days)} working days</span></div>
+      <div className="who"><strong>{name}</strong><span>{many(total.tables, "table")}, {num(total.days)} engineer‑days</span></div>
       <div className="track" role="img" aria-label={`${name}: built by ${date(total.built)}, off on ${date(total.off)}, ${against(total, terms.renewal)} the license renews`}>
         <span className="build" style={{ left: `${from}%`, width: `${mid - from}%` }} />
         <span className="compare" style={{ left: `${mid}%`, width: `${to - mid}%` }} />
@@ -41,7 +41,7 @@ function Area({ name, tables, plan, picked, onPick }: { name: string; tables: Ta
   );
 }
 
-const LEGEND = [["moves", "Moves"], ["waiting", "Nobody reads it: ask its owner"], ["follows", "Only feeds one of those"], ["agreed", "Left behind, owner agreed"]] as const;
+const LEGEND = [["moves", "Moves"], ["waiting", "No reader: ask its owner"], ["follows", "Only fills those"], ["agreed", "Left behind, owner agreed"]] as const;
 
 export function Verdict({ plan, terms, picked, onPick, onTerms, onAnswer, onAsk }: Props) {
   const { total, everything: all } = plan;
@@ -66,11 +66,11 @@ export function Verdict({ plan, terms, picked, onPick, onTerms, onAnswer, onAsk 
         <div className="lines">
           <Line name="Move what is used" total={total} terms={terms} x={x} />
           <Line name="Move everything" total={all} terms={terms} x={x} />
-          <p className="keys"><span className="k build" />build and test<span className="k compare" />run both and compare<span className="k renewal" />license renews {shortDate(terms.renewal)}</p>
+          <p className="keys"><span className="pair"><span className="k build" />build and test</span><span className="pair"><span className="k compare" />run both and compare</span><span className="pair"><span className="k renewal" />license renews {shortDate(terms.renewal)}</span></p>
         </div>
       </section>
-      {lost.length > 0 && <p className="alarm" role="alert"><strong>{many(lost.length, "table")} would be lost.</strong> The last {plan.window.length} months of the log show no reader, but the whole log does: {join([...new Set(Object.values(plan.lost).flat())])} needs {lost.length === 1 ? "it" : "them"}. <button className="link" onClick={() => onTerms({ months: 0 })}>Use the whole log</button></p>}
-      {plan.empty_months.length > 0 && <p className="alarm">The log has no line for {join(plan.empty_months)}. A reader from those months would be missed.</p>}
+      {lost.length > 0 && <p className="alarm" role="alert"><strong>{many(lost.length, "table")} would be lost.</strong> The last {plan.window.length} months of the log show no reader, but the whole log does: {join([...new Set(Object.values(plan.lost).flat())])} {needs([...new Set(Object.values(plan.lost).flat())])} {lost.length === 1 ? "it" : "them"}. <button className="link" onClick={() => onTerms({ months: 0 })}>Use the whole log</button></p>}
+      {plan.empty_months.length > 0 && <p className="alarm">The log has no line for {plan.empty_months.length > 6 ? `${plan.empty_months.slice(0, 6).map(month).join(", ")} and ${many(plan.empty_months.length - 6, "more month")}` : join(plan.empty_months.map(month))}. A reader from those months would be missed.</p>}
       {plan.unlisted.length > 0 && <p className="alarm">Named in the SQL but not in the table list: {join(plan.unlisted.slice(0, 8))}{plan.unlisted.length > 8 && ` and ${plan.unlisted.length - 8} more`}. Planned without a size.</p>}
       <section className="terms" aria-label="What the plan rests on">
         <label className="field"><span>Months of query log to trust</span>

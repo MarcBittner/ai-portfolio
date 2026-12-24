@@ -1,3 +1,4 @@
+import inspect
 import json
 from copy import deepcopy
 
@@ -92,6 +93,24 @@ def test_without_a_model_a_rule_writes_the_sentence(monkeypatch):
     assert d["source"] == "rule" and not d["asked"]
     assert d["holds"] == "Each row holds snapshot day, branch id, product id and qty on hand."
     assert "May 31, 2027" in d["text"] and "November 2025 to December 2026" in d["text"] and "Pricing analysts" in d["text"]
+
+
+def test_the_letter_does_not_hide_a_reader():
+    nobody = "no report or person reads it"
+    stopped = ask("mart.rebate_claims", stopped=["Rebate claims app"]).json()["text"]
+    assert nobody not in stopped and "Rebate claims app needs it today" in stopped
+    short = ask("mart.tax_pack", months=3).json()["text"]
+    assert "Earlier months of the log show that Finance close needs it" in short
+    assert nobody in ask().json()["text"]
+
+
+def test_the_letter_says_when_another_owner_has_a_say():
+    text = ask("mart.supplier_score", stopped=["Supplier review", "Rebate claims app", "Finance close"]).json()["text"]
+    assert "dw.fact_purchases" in text and "also fill other tables" in text and "no other use" not in text
+
+
+def test_health_answers_while_all_workers_wait():
+    assert inspect.iscoroutinefunction(main.health)
 
 
 def test_the_rule_passes_the_checks_made_for_the_model():

@@ -38,11 +38,11 @@ The company, its tables, its SQL and its log are invented.
 
 ## How the AI is kept honest
 
-- **Code decides what moves, not a model.** It follows each query in the log back through views and jobs to the first table. The page shows that path.
-- **A nightly load or a row count is not use.** Only lines marked as readers count, so a monitor that touches each table does not keep it alive.
+- **Code decides what moves, not a model.** It follows each query in the log back through views and jobs to the first table. The page shows that path. It reads T-SQL only.
+- **A nightly load or a row count is not use.** Only lines marked as readers count, so a monitor that touches each table does not keep it alive. A wrong mark is not noticed.
 - **What the log cannot show becomes a question.** Some SQL is put together as it runs, and its tables cannot be seen. The planner names those readers instead of guessing.
 - **A model may write one or two sentences, and code writes the facts.** The model describes what a table holds. Code refuses names and numbers that are not in the SQL, and words about whether the table is needed. It cannot tell a wrong description made of right names.
-- **It works without a model.** If none is connected, or its sentence is refused, a rule reads the column names and the screen says so.
+- **It works without a model.** If none is connected, or its sentence is refused, a rule lists the column names, which tells less, and the screen says so.
 
 ![Finance tables that a three-month log would lose](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/warehouse-switch-off-planner/docs/detail.png)
 
@@ -91,10 +91,10 @@ npm test
 ## Technical details
 
 - **Effort:** half a day for a table plus a day for each terabyte, one day for a job, two for a reader. SQL that has to be rewritten, such as a cursor, adds days. These are planning figures, shown under **Cost and testing**, not measurements.
-- **Date:** working days are shared equally between the engineers, then both warehouses run side by side for the weeks you set. Holidays are not known.
+- **Date:** working days are shared equally between the engineers, then both warehouses run side by side for the weeks you set. Off on the day of the renewal counts as too late. Holidays are not known.
 - **Order:** with up to 12 readers the planner finds the best of all orders. It picks the one in which shared tables are filled twice for the shortest time.
 - **SQL:** the scanner follows the keywords that introduce a table. It covers T-SQL only and does not check that a statement is valid.
 - **Privacy:** the files live in the visitor's browser and are sent with each request. The server keeps no copy. A connected model gets the SQL of the one table it describes.
 - **Settings:** `LLM_GATEWAY_URL` connects a model. `LLM_MODEL` and `LLM_API_KEY` are optional.
-- **Limits:** 2,000 tables, 1,000 jobs and views, 10,000 log lines and 12 engineers. The server works out one plan at a time and says so when it is busy.
+- **Limits:** 2,000 tables, 1,000 jobs and views, 10,000 log lines and 12 engineers. The server works out one plan at a time.
 - **Not included:** sign-in, a connection to a live warehouse, and running the converted SQL.

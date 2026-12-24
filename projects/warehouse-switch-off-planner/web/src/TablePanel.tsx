@@ -1,5 +1,5 @@
 import type { Answer, Plan, Table } from "./types";
-import { CONSTRUCT, join, look, many, month, num, size } from "./view";
+import { CONSTRUCT, join, look, many, month, needs, num, size } from "./view";
 
 type Props = { plan: Plan; table: Table; answer?: Answer; onPick: (t: string) => void; onAnswer: (t: string, a: Answer | null) => void; onAsk: (t: string) => void };
 
@@ -33,11 +33,12 @@ export function TablePanel({ plan, table: t, answer, onPick, onAnswer, onAsk }: 
         <p>Needed by <strong>{join(t.fate.readers)}</strong>.</p>
         <ol className="path"><li>{t.fate.readers[0]}</li>{t.fate.path.map((s) => <li key={s}>{step(s)}</li>)}</ol></>}
       {t.fate.move && t.fate.readers[0] === plan.kept_name && t.fate.path.length === 1 && <p>No reader in the log, but its owner said to keep it.</p>}
-      {t.fate.follows && <p>It only feeds <button className="link" onClick={() => onPick(t.fate.follows)}>{t.fate.follows}</button>. One answer settles both.</p>}
+      {t.fate.stopped.length > 0 && kind !== "lost" && <p>Only <strong>{join(t.fate.stopped)}</strong> {needs(t.fate.stopped)} it, and you stopped {t.fate.stopped.length === 1 ? "that" : "those"} on the Order screen.</p>}
+      {t.fate.follows.length > 0 && <p>The only use left for it is to fill {t.fate.follows.map((f, i) => <span key={f}>{i > 0 && ", "}<button className="link" onClick={() => onPick(f)}>{f}</button></span>)}. {t.fate.follows.length === 1 ? "One answer settles both." : "Each of those owners has a say."}</p>}
       <dl>
         <dt>Read by people and reports</dt>
         <dd>{readers.length ? readers.map((l) => <div key={l.who}>{l.who}: {num(l.runs)} times in {l.months.length === 1 ? month(l.months[0]) : many(l.months.length, "month")}{l.months.length > 1 && `, last in ${month(l.months[l.months.length - 1])}`}</div>)
-          : t.fate.move && t.fate.readers[0] !== plan.kept_name ? "Not directly, only through the steps above" : "Nobody in the whole log"}</dd>
+          : t.fate.move && t.fate.readers[0] !== plan.kept_name ? "Not directly, only through the steps above" : t.fate.stopped.length || kind === "lost" ? "Not directly, only through other tables" : "Nobody in the whole log"}</dd>
         {system.length > 0 && <><dt>Read by the system</dt><dd>{system.map((l) => <div key={l.who}>{l.who}: {num(l.runs)} times. This does not count as use.</div>)}</dd></>}
         <dt>Filled by</dt><dd>{jobs.length ? jobs.map((j) => <div key={j.name}>{j.name}{j.schedule && `, ${j.schedule}`}</div>) : "No job in the files"}</dd>
         {t.fate.move && <><dt>Work to move it</dt><dd>{num(t.days)} days{jobs.length > 0 && `, and ${num(jobs.reduce((a, j) => a + j.days, 0))} for the job that fills it`}

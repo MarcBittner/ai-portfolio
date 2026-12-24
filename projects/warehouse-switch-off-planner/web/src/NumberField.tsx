@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 import { num } from "./view";
 
+// Not rounded: leaving a field must not change the number in it.
+const exact = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+
 type Props = { label: string; value: number; min: number; max: number; whole?: boolean; before?: string; after?: string; onSave: (n: number) => void };
 
 /** Saves on Enter or when left, so half-typed numbers are never sent. */
 export function NumberField({ label, value, min, max, whole, before, after, onSave }: Props) {
-  const [text, setText] = useState(num(value));
+  const [text, setText] = useState(exact(value));
   const [bad, setBad] = useState(false);
-  useEffect(() => { setText(num(value)); setBad(false); }, [value]);
+  useEffect(() => { setText(exact(value)); setBad(false); }, [value]);
   const save = () => {
     const n = text.trim() ? Number(text.replace(/[\s,$%]/g, "")) : NaN;
     if (!Number.isFinite(n) || n < min || n > max || (whole && !Number.isInteger(n))) { setBad(true); return; }
     setBad(false);
-    if (n !== value) onSave(n); else setText(num(value));
+    if (n !== value) onSave(n); else setText(exact(value));
   };
   return (
     <label className="field"><span>{label}</span>

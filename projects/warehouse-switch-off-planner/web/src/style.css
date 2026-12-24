@@ -75,4 +75,9 @@ textarea { width:100%; font:13px/1.5 ui-monospace,Menlo,Consolas,monospace; whit
   .readers li { grid-template-columns:minmax(0,1fr) auto; } .readers span { grid-column:1/-1; }
   .area,.own { grid-template-columns:minmax(0,1fr); gap:4px; } .area h3 { padding:0; }
   textarea { font-size:16px; } .sheet { padding:14px; }
+  .walk summary { display:flex; align-items:center; min-height:44px; padding:6px 14px; border-radius:6px; background:var(--plum); color:#fff; } .walk summary::before { content:"\25B8"; margin-right:8px; } .walk[open] summary::before { content:"\25BE"; }
+  /* Each row becomes a card, so that the name stays in sight of its buttons. */
+  .cards,.cards tbody,.cards tr,.cards th,.cards td { display:block; min-width:0; } .cards thead,.cards .none { display:none; }
+  .cards tr { padding:12px 0; border-bottom:1px solid var(--line); } .cards tbody th,.cards td { border:0; padding:2px 0; overflow-wrap:anywhere; } .scroll:has(.cards) { padding-right:3px; } .cards .answers,.cards td > button { margin:6px 0; }
+  .cards td[data-label]::before { content:attr(data-label) ": "; color:var(--soft); }
 }

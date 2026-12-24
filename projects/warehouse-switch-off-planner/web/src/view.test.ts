@@ -5,7 +5,7 @@ import { against, csv, date, gap, join, look, scale, scope, size } from "./view"
 const total = { off: "2027-05-31", built: "2027-05-03", in_time: true, days: 10, tables: 1, size_gb: 5, jobs: 1, readers: 1, work_cost: 100, new_cost: 50, cost: 150 } as Total;
 const table = (name: string, state: Table["fate"]["state"], more: Partial<Table> = {}): Table => ({
   name, size_gb: 5, area: "Sales, west", days: 1, makers: ["load"], feeds: [], log: [],
-  fate: { move: state === "moves", readers: state === "moves" ? ["Board"] : [], path: [], ask: [], state, follows: state === "follows" ? "mart.b" : "" }, ...more });
+  fate: { move: state === "moves", readers: state === "moves" ? ["Board"] : [], path: [], ask: [], state, follows: state === "follows" ? ["mart.b", "mart.c"] : [], stopped: [] }, ...more });
 const plan = {
   total, everything: total, lost: { "mart.y": ["Finance"] }, tables: [table("mart.a", "moves"), table("mart.b", "waiting"), table("stg.b", "follows")],
   waves: [{ reader: "Board", first: "2027-03-01", last: "2027-03-08", tables: ["mart.a"], jobs: ["load"], both: 0, start: 0, days: 5 }],
@@ -46,11 +46,19 @@ describe("handover", () => {
   it("names what is out, what is rewritten and what is assumed", () => {
     const s = scope(plan, terms);
     expect(s).toContain("mart.b: its owner has not answered");
-    expect(s).toContain("stg.b: goes with mart.b");
+    expect(s).toContain("stg.b: goes with mart.b and mart.c");
     expect(s).toContain("load: cursor");
     expect(s).not.toContain("old: cursor");
     expect(s).toContain("shorter than a year");
     expect(s).toContain("Analysts builds SQL as it runs");
     expect(s).toContain("empty for Nov 2026");
+    expect(s).toContain("not measurements");
+  });
+  it("does not pass on a table the short log lost, or a stopped reader, as unused", () => {
+    const y = table("mart.y", "waiting"), z = table("mart.z", "waiting");
+    z.fate.stopped = ["Old report"];
+    const s = scope({ ...plan, tables: [y, z] } as Plan, terms);
+    expect(s).toContain("mart.y: LEFT OUT BY MISTAKE, Finance needs it");
+    expect(s).toContain("mart.z: its owner has not answered, only Old report needs it and that stops");
   });
 });

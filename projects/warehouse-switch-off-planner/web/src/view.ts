@@ -12,6 +12,8 @@ export const many = (n: number, one: string, more = `${one}s`) => `${num(n)} ${n
 export const size = (gb: number) => (gb >= 1000 ? `${num(gb / 1000)} TB` : `${num(gb)} GB`);
 export const join = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
+export const needs = (who: string[]) => (who.length === 1 ? "needs" : "need");
+
 export const CONSTRUCT: Record<string, string> = {
   nolock: "NOLOCK hint", top: "TOP", isnull: "ISNULL", getdate: "GETDATE", convert_style: "CONVERT with a date style", temp_table: "temp table",
   merge: "MERGE", apply: "APPLY", pivot: "PIVOT", for_xml: "FOR XML", loop: "WHILE loop", cursor: "cursor", dynamic_sql: "SQL built as text",
@@ -44,9 +46,15 @@ const STATE = { moves: "moves", waiting: "owner to answer", agreed: "left behind
 
 export function csv(p: Plan): string {
   const wave = new Map(p.waves.flatMap((w, i) => w.tables.map((t) => [t, i + 1] as const)));
-  const rows = p.tables.map((t) => [t.name, t.area, t.size_gb, t.fate.follows ? `${STATE.follows} ${t.fate.follows}` : STATE[t.fate.state],
+  const rows = p.tables.map((t) => [t.name, t.area, t.size_gb, t.fate.follows.length ? `${STATE.follows} ${join(t.fate.follows)}` : STATE[t.fate.state],
     wave.get(t.name) ?? "", t.fate.readers.join("; "), t.makers.join("; ")]);
   return [["table", "area", "size_gb", "decision", "wave", "needed_by", "filled_by"], ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
+}
+
+function why(x: Table, p: Plan): string {
+  if (p.lost[x.name]) return `LEFT OUT BY MISTAKE, ${join(p.lost[x.name])} ${needs(p.lost[x.name])} it in earlier months of the log`;
+  const stops = x.fate.stopped.length ? `, only ${join(x.fate.stopped)} ${needs(x.fate.stopped)} it and that stops` : "";
+  return (x.fate.follows.length ? `goes with ${join(x.fate.follows)}` : x.fate.state === "agreed" ? "its owner agreed" : "its owner has not answered") + stops;
 }
 
 export function scope(p: Plan, t: Terms): string {
@@ -55,14 +63,14 @@ export function scope(p: Plan, t: Terms): string {
   const lines = [
     "SCOPE OF THE MOVE", "",
     `Goal: the old warehouse is switched off on ${date(p.total.off)}, ${against(p.total, t.renewal)} the license renews on ${date(t.renewal)}.`,
-    `Effort: ${num(p.total.days)} working days with ${many(t.engineers, "engineer")}, from ${date(t.start)}. Building ends ${date(p.total.built)}.`,
+    `Effort: ${num(p.total.days)} engineer-days with ${many(t.engineers, "engineer")}, from ${date(t.start)}. Building ends ${date(p.total.built)}.`,
     `Cost: ${money(p.total.work_cost)} for the work, ${money(p.total.new_cost)} to run the new platform until the switch-off`
       + `${p.total.in_time ? "" : `, ${money(t.license)} for one more license`}. Together ${money(p.total.cost)}.`,
     "", "IN SCOPE",
     `${many(p.total.tables, "table")} (${size(p.total.size_gb)}), ${many(p.total.jobs, "job or view", "jobs and views")}, ${many(p.total.readers, "reader")}.`,
     ...p.waves.map((w, i) => `${i + 1}. ${w.reader}: ${shortDate(w.first)} to ${shortDate(w.last)}, ${many(w.tables.length, "table")}, ${many(w.jobs.length, "job or view", "jobs and views")}`),
     "", "NOT IN SCOPE",
-    ...(left.length ? left.map((x) => `${x.name}: ${x.fate.follows ? `goes with ${x.fate.follows}` : x.fate.state === "agreed" ? "its owner agreed" : "its owner has not answered"}`) : ["Nothing is left behind."]),
+    ...(left.length ? left.map((x) => `${x.name}: ${why(x, p)}`) : ["Nothing is left behind."]),
     "", "REWRITE BY HAND",
     ...(hard.length ? hard.map((j) => `${j.name}: ${join(j.constructs.filter((c) => p.constructs[c] >= 0.5).map((c) => CONSTRUCT[c]))}`) : ["No job needs more than small changes."]),
     "", "WE ASSUME",
@@ -73,7 +81,7 @@ export function scope(p: Plan, t: Terms): string {
     ...p.blind_jobs.map((j) => `${j} builds SQL as it runs, so its tables have to be checked by hand.`),
     ...(p.empty_months.length ? [`The log is empty for ${join(p.empty_months.map(month))}.`] : []),
     ...(p.unlisted.length ? [`Named in the SQL but not in the table list, so planned without a size: ${join(p.unlisted)}.`] : []),
-    "Public holidays are not taken out.",
+    "The days are planning figures, not measurements. Public holidays are not taken out.",
   ];
   return lines.join("\n");
 }

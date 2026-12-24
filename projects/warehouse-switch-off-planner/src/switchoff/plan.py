@@ -37,7 +37,8 @@ class Fate:
     path: list[str]
     ask: list[str] = field(default_factory=list)
     state: str = "moves"  # moves, agreed, waiting, or follows: it only fills a table whose owner is asked
-    follows: str = ""
+    follows: list[str] = field(default_factory=list)  # every such table, because each of their owners has a say
+    stopped: list[str] = field(default_factory=list)  # readers that need it in the whole log and are to stop
 
 
 @dataclass
@@ -167,17 +168,21 @@ class Plan:
         up = {t: {n for n in self.graph.closure([t]) if n in self.e.tables and n != t} for t in leaving}
         # Only the last table of a chain needs an answer. In a circle the first by name stands for the others.
         ends = [t for t in leaving if not any(t in up[u] and (u not in up[t] or u < t) for u in leaving if u != t)]
+        stopping = {}
+        for r in sorted(set(self.t.stopped)):
+            mine = [x.sql for x in self.e.log if x.kind == "reader" and x.who == r]
+            stopping[r] = self.graph.closure({t for s in mine for t in s.reads | s.writes}, {c for s in mine for c in s.calls})
         out = {}
         for t in sorted(self.e.tables):
             if t in self.items:
                 by = [r for r, need in self.needs.items() if t in need]
                 out[t] = Fate(True, by, min((path_to(self.needs[r], t) for r in by), key=len))
                 continue
-            f = out[t] = Fate(False, [], [], ask=[*self.blind, *self.blind_jobs])
+            f = out[t] = Fate(False, [], [], ask=[*self.blind, *self.blind_jobs], stopped=[r for r, need in stopping.items() if t in need])
             if t in ends:
                 f.state = "agreed" if self.t.owners.get(t) == "agreed" else "waiting"
             else:
-                f.follows = next(u for u in ends if t in up[u])
+                f.follows = [u for u in ends if t in up[u]]
                 f.state = "follows"
         return out
 
@@ -212,7 +217,7 @@ class Plan:
         built, off = self._dates(days, t.engineers)
         tables = [i for i in items if i in self.e.tables]
         work, new = days * t.day_rate, t.new_monthly * (off - workday(t.start, 1)).days / 30.4375
-        in_time = off <= t.renewal
+        in_time = off < t.renewal
         return Total(len(tables), sum(self.e.tables[i].size_gb for i in tables), sum(i.startswith("job:") for i in items), readers, days,
                      built, off, in_time, work, new, work + new + (0 if in_time else t.license))
 
@@ -244,7 +249,7 @@ class Plan:
 
     @cached_property
     def engineers_needed(self) -> int | None:
-        return next((n for n in range(1, MOST_ENGINEERS + 1) if self._dates(self.days, n)[1] <= self.t.renewal), None)
+        return next((n for n in range(1, MOST_ENGINEERS + 1) if self._dates(self.days, n)[1] < self.t.renewal), None)
 
     # Order
 

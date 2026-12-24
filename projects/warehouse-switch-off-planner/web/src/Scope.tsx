@@ -15,6 +15,7 @@ export function Scope({ plan, terms }: { plan: Plan; terms: Terms }) {
     <section>
       <h2>Scope sheet for the delivery team</h2>
       {plan.waiting.length > 0 && <p className="alarm">Not ready to sign: {many(plan.waiting.length, "table")} {plan.waiting.length === 1 ? "waits" : "wait"} for an owner. <a href="#owners">Go to the owners</a></p>}
+      {Object.keys(plan.lost).length > 0 && <p className="alarm">Do not hand this over: {many(Object.keys(plan.lost).length, "table")} would be lost, because only {many(plan.window.length, "month")} of the log {plan.window.length === 1 ? "is" : "are"} in use. <a href="#plan">Go to the plan</a></p>}
       <div className="do"><CopyButton text={text} label="Copy the text" />
         <button onClick={() => save("scope.txt", "text/plain", text)}>Save as text</button>
         <button onClick={() => save("tables.csv", "text/csv", csv(plan))}>Save the table list (CSV)</button></div>
