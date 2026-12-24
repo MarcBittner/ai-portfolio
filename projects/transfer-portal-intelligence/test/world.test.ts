@@ -58,6 +58,19 @@ describe("the printed source rule", () => {
     expect(await contradictions(1)).toEqual([]);
     expect(await contradictions(DAYS)).toEqual([]);
   });
+  it("lists the value it uses first, and gives two rows of one feed different dates when they differ", async () => {
+    const bad: string[] = [];
+    for (const c of await rpc<AthleteCard[]>("tpi_cards", 1, world.athletes.map((a) => a.id))) {
+      if (c.status === "rostered") continue;
+      const recs = await rpc<SourceRecord[]>("tpi_profile_recs", 1, c.id);
+      for (const f of fieldRows(c, recs, world.events.filter((e) => e.athlete_id === c.id && e.day <= 1))) {
+        if (f.field === "Previous school") continue;
+        if (f.sources.length && f.sources[0].value !== f.platform) bad.push(`${c.id} ${f.field}: first ${f.sources[0].value}, used ${f.platform}`);
+        for (const a of f.sources) for (const b of f.sources) if (a.feed === b.feed && a.day === b.day && a.value !== b.value) bad.push(`${c.id} ${f.field}: two ${a.feed} values on day ${a.day}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
   it("follows a listing the visitor approves, and goes back when the visitor undoes it", async () => {
     const day = DAYS;
     const by = new Map(world.records.map((r) => [r.id, r.fields]));

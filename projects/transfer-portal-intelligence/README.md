@@ -22,8 +22,8 @@ All athletes, schools, conferences and agencies are invented.
 ## Try it
 
 1. On **Search**, press the question `best available left tackle over 300 pounds`. The filters appear, with "300 lb or more". The answer names players, gives reasons, and says what the data cannot tell you.
-2. Press a player's name. **Where each field came from** lists every source, and flags the fields where they disagree.
-3. Open **Destinations review**. The first case fits two brothers, and only one has the listed class and height. Press **Ask AI** to see what it would check. Approve the wrong one and precision falls below 100%. Press **Undo** to try again.
+2. Press a player's name. **Where each field came from** lists every source, the one used first, and flags where they disagree.
+3. Open **Destinations review**. The first case fits two brothers, and only one has the listed class and height. Press **Ask AI** to see what it would check. Approve the wrong one and precision falls below 100%. **Undo** it to try again.
 4. Press **Advance one day**. New entries, commitments and roster listings arrive.
 5. Set filters and press **Save list**. Advance a few days, and **Smart lists** shows who joined and left. **Reset sample data** starts over.
 
@@ -90,4 +90,4 @@ npm run dev
 - **Service key:** used only by the server for the first data load and cleanup, never in the browser bundle.
 - **AI limits:** calls are capped per visitor and per day (`ASK_DAY_CAP`). A second model endpoint can be set with `LLM_GATEWAY_URL`.
 - **Data:** generated from a fixed seed, so every install starts with the same athletes. A new version of the data replaces the old at the next start. At most 200 visitors are kept, each for up to 6 idle hours.
-- **Limits:** eligibility and the calendar are simplified. Not a compliance tool.
+- **Limits:** eligibility and the calendar are simplified.

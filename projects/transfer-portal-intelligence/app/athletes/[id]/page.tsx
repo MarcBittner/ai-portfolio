@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { statText } from "@/lib/domain";
+import { dayDate, statText } from "@/lib/domain";
 import { inches, profile } from "@/lib/queries";
 import { view } from "@/lib/view";
 import { StatusBadge, when } from "@/components/format";
@@ -17,7 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <p className="muted"><Link href="/">← Search</Link></p>
       <h1>{c.first} {c.last} <StatusBadge s={c.status} /></h1>
-      <p className="lead">{c.sport} · {c.position} · {c.cls} · {inches(c.height)}, {c.weight} lb · {c.home_town} · {c.elig_left} years of eligibility left (simplified rule){p.redshirt ? " · redshirt year used" : ""}</p>
+      <p className="lead">{c.sport} · {c.position} · {c.cls} · {inches(c.height)}, {c.weight} lb · {c.home_town} · {c.elig_left} {c.elig_left === 1 ? "year" : "years"} of eligibility left (simplified rule){p.redshirt ? " · redshirt year used" : ""}</p>
       <div className="stats">
         <div className="stat"><b>{c.status === "committed" ? c.cur_name : c.status === "portal" ? "In portal" : c.cur_name ?? c.juco_school}</b>{c.status === "committed" ? `from ${c.origin_name ?? c.juco_school}` : c.status === "portal" ? `from ${c.origin_name ?? c.juco_school}` : "Current school"}</div>
         <div className="stat"><b>{c.prod}</b>{statText(c.stat_value, c.stat_label)} (latest season)</div>
@@ -44,12 +44,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </div>
       <div className="card">
         <h3>Where each field came from</h3>
-        <p className="muted">The platform value follows a fixed rule: roster feed beats portal feed beats JUCO feed beats high school feed, then newest. School names are written in full. A field is flagged when the trusted feeds disagree.</p>
+        <p className="muted">The platform value follows a fixed rule: roster feed beats portal feed beats JUCO feed beats high school feed, then newest. The source listed first is the one used. School names are written in full. A field is flagged when the trusted feeds disagree.</p>
         <div className="scroll"><table><thead><tr><th>Field</th><th>Platform value</th><th>Sources (feed, date, value)</th><th></th></tr></thead><tbody>
           {p.fields.map((f) => (
             <tr key={f.field}>
               <td>{f.field}</td><td><b>{f.platform}</b></td>
-              <td>{f.sources.length ? f.sources.map((s, i) => <div key={i}>{s.feed} · {when(s.day)} · {s.value}</div>) : <span className="muted">No source row yet</span>}</td>
+              <td>{f.sources.length ? f.sources.map((s, i) => <div key={i}>{s.feed} · {dayDate(s.day)} · {s.value}</div>) : <span className="muted">No source row yet</span>}</td>
               <td>{f.conflict ? <span className="conf">Sources disagree</span> : ""}</td>
             </tr>
           ))}

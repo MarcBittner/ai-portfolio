@@ -7,7 +7,7 @@ import { checkPicks, partialAnswer } from "../lib/ask";
 import { statText } from "../lib/domain";
 import type { AthleteCard } from "../lib/queries";
 import { WORLD_VERSION, generate } from "../lib/gen";
-import { pageOf, pickSource } from "../lib/queries";
+import { bySourceRule, pageOf } from "../lib/queries";
 import { readFileSync } from "fs";
 import { join } from "path";
 
@@ -91,9 +91,9 @@ describe("stat text", () => {
 describe("source rule", () => {
   const s = (feed: string, day: number, value: string) => ({ feed, day, value });
   it("takes the most trusted feed first, then the newest", () => {
-    expect(pickSource([s("JUCO feed", 9, "PG"), s("Roster feed", 3, "SG"), s("Portal feed", 12, "SF")])?.value).toBe("SG");
-    expect(pickSource([s("Roster feed", 0, "6'2"), s("Roster feed", 7, "6'3")])?.value).toBe("6'3");
-    expect(pickSource([])).toBeUndefined();
+    expect(bySourceRule([s("JUCO feed", 9, "PG"), s("Roster feed", 3, "SG"), s("Portal feed", 12, "SF")]).map((x) => x.value)).toEqual(["SG", "SF", "PG"]);
+    expect(bySourceRule([s("Roster feed", 0, "6'2"), s("Roster feed", 7, "6'3")])[0].value).toBe("6'3");
+    expect(bySourceRule([])).toEqual([]);
   });
 });
 

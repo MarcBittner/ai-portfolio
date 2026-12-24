@@ -81,12 +81,8 @@ export const inches = (n: number) => `${Math.floor(n / 12)}'${n % 12}"`;
 const FEED_NAME: Record<string, string> = { roster: "Roster feed", portal: "Portal feed", juco: "JUCO feed", hs: "High school feed" };
 const TRUST = Object.values(FEED_NAME);
 
-export function pickSource(sources: FieldSource[]): FieldSource | undefined {
-  return sources.reduce<FieldSource | undefined>((best, s) => {
-    const d = best ? TRUST.indexOf(s.feed) - TRUST.indexOf(best.feed) : -1;
-    return d < 0 || (d === 0 && s.day >= best!.day) ? s : best;
-  }, undefined);
-}
+// Most trusted feed first, then newest; the first source is the value the platform uses.
+export const bySourceRule = (sources: FieldSource[]) => [...sources].reverse().sort((a, b) => TRUST.indexOf(a.feed) - TRUST.indexOf(b.feed) || b.day - a.day);
 
 export interface SourceRecord { feed: string; day: number; fields: Record<string, unknown>; record_id: string; arrival: boolean }
 
@@ -110,7 +106,8 @@ export function fieldRows(card: AthleteCard, recs: SourceRecord[], evs: { day: n
     const distinct = new Set(sources.filter((s) => s.feed !== "High school feed").map((s) => s.value.toLowerCase().replace(/[^a-z0-9]/g, "")));
     // Feeds abbreviate school names, so that field shows the full name and spelling differences are not conflicts.
     const school = key === "previous_school";
-    return { field: label, platform: (school ? undefined : pickSource(sources)?.value) ?? onFile[key], sources, conflict: !school && distinct.size > 1 };
+    const ranked = bySourceRule(sources);
+    return { field: label, platform: (school ? undefined : ranked[0]?.value) ?? onFile[key], sources: ranked, conflict: !school && distinct.size > 1 };
   });
 }
 
