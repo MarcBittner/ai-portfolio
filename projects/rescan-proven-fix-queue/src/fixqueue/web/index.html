@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rescan-proven fix queue</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <div>
+    <h1>The ticket says fixed. Does the cloud agree?</h1>
+    <p>For the security engineer who must get cloud findings fixed within SLA and show an auditor the proof. A finding closes only when a rescan passes. Invented data, no real cloud account.</p>
+  </div>
+  <div class="tools">
+    <a class="button" href="api/evidence.csv" download>Download audit evidence (CSV)</a>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+</header>
+<p id="problem" role="alert"></p>
+<p id="counts" class="counts"></p>
+<main>
+  <section class="list">
+    <div class="scroll">
+      <table>
+        <thead><tr><th>SLA</th><th>Finding</th><th>Severity</th><th>State</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="rule" class="muted"></p>
+    <details id="noise"></details>
+  </section>
+  <section id="detail" class="detail"></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
