@@ -6,8 +6,8 @@ export type Answer = ReturnType<typeof compute> & { n: number };
 
 export function compute({ base, ids, good }: Omit<Ask, "n">) {
   const done = apply(base, ids);
-  const was = forecast(base);
-  return { ...done, was, now: ids.length ? forecast(done.team) : was, options: rank(done.team, good) };
+  const was = forecast(base, good);
+  return { ...done, base, was, now: ids.length ? forecast(done.team, good) : was, options: rank(done.team, good) };
 }
 
 if (typeof document === "undefined" && typeof self !== "undefined") {

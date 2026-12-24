@@ -7,8 +7,8 @@
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A page for an engineering manager on Monday morning. It shows which promised dates the team will
-probably miss, whose queue is the reason, and which change to the plan helps most without hiring.
+A page for an engineering manager and a product manager who share one plan. It shows which promised
+dates are at risk, whose queue is the reason, and which single change helps most without hiring.
 
 **Live demo: [team-promise-checker-demo.tanglement.dev](https://team-promise-checker-demo.tanglement.dev)**
 
@@ -18,8 +18,8 @@ The team, its projects and its past tasks are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The headline says that 2 of 3 promises will probably break.
-2. Look at the first change on the list: put the licence project, last in the order, first. Press **Make this change**. The chance for the MCP project goes from 1% to 75%, because its licence check waits for the licence rules.
+1. Press **Reset sample data**. The headline says that 2 of 3 promises are at risk.
+2. Press **See what you could change** and look at the first change on the list: put the licence project, last in the order, first. Press **Make this change**. The chance for the MCP project goes from 1% to 75%, because its licence check waits for the licence rules.
 3. Press **Make this change** on the new first line, which leaves out an optional feature. All 3 promises are now likely to hold.
 4. Scroll to **Write it down** and press **Copy the text**. It lists the changes, the dates and what they cost.
 5. Open **People, support work and leave** and set **Days away** for Ira to 10. The MCP date breaks again, at 5%, and the list has new changes.
@@ -37,7 +37,7 @@ The team, its projects and its past tasks are invented.
 ## Why it is built this way
 
 - **The queue behind one person counts, not only the order of the tasks.** A task can be ready and still wait because the only person with the skill is busy. The path on the page runs through both kinds of waiting. Limit: a task has one owner, and nobody works on two tasks at once.
-- **Slips come from the team's own past.** Each run gives each open task the slip of one finished task, picked at random. Limit: slips are independent, so one cause that delays all tasks is not covered.
+- **Slips come from the team's own past.** Each run gives each open task the slip of one finished task, picked at random. Limit: estimates and past tasks must be in days of work without meetings and support, which the page adds itself, and slips are independent, so one cause that delays all tasks is not covered.
 - **Two plans are compared under the same luck.** A task has the same slip in run 12 of each plan, so a difference comes from the change and not from the dice. Limit: with 500 runs, a chance near 50% can still be off by about 4.5 points.
 - **Each change shows what it costs.** Stopping a project shows the promise it breaks, and support work is handed over, never deleted. Limit: the page counts days and dates, not trust or tiredness.
 - **Teaching has a price.** Both people lose 3 days, and the learner then needs half as long again. Both numbers are assumptions in `engine.ts`.
@@ -83,5 +83,5 @@ uvicorn promisecheck.main:app --port 8080
 - **Privacy:** the plan stays in the browser. The server has no address that takes one.
 - **Order of work:** each day, the free person with the right skill and the fewest other skills takes the next ready task of the most important project.
 - **Ranking:** most promises at or above the wanted chance first, then the best chance for the weakest promise. The page tries one change at a time, so a pair that only helps together can be missed.
-- **Limits:** 25 people, 60 tasks, 8 projects, 130 working days ahead, at least 8 finished tasks as history. The sample takes about a second. A team at the limit took 11 seconds on a small machine.
+- **Limits:** 25 people, 60 tasks, 8 projects, 130 working days ahead, at least 8 finished tasks as history. The sample takes about a second. A team at the limit took 13 seconds on a small machine.
 - **Not included:** a connection to a ticket system, public holidays, part-time weeks, sign-in.

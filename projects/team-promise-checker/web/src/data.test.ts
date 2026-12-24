@@ -23,11 +23,15 @@ test("a wrong team is refused with the place named", () => {
     ["text for days", (t) => { t.tasks[0].days = "7"; }, "days must be between"],
     ["short history", (t) => { t.history.length = 7; }, "at least 8"],
     ["bad date", (t) => { t.today = "2026-13-45"; }, "today must be"],
+    ["day that is not in the month", (t) => { t.today = "2026-02-31"; }, "today must be"],
+    ["promise past the plan", (t) => { t.projects[0].promised = 130; }, "from 1 to 129"],
+    ["promise before the start", (t) => { t.projects[0].promised = 0; }, "from 1 to 129"],
     ["null person", (t) => { t.people[0] = null; }, "people must be"],
   ];
   for (const [, edit, says] of broken) {
     const t = structuredClone(sample); edit(t);
     expect(read(JSON.stringify(t))).toMatchObject({ error: expect.stringContaining(says) });
   }
+  expect(read("[]")).toEqual({ error: "The team must be one JSON object." });
   expect(read("{")).toEqual({ error: "This is not valid JSON." });
 });

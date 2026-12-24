@@ -76,9 +76,11 @@ export function schedule(team: Team, ratio: (id: string) => number): Slot[] {
         if (best < 0) return true;
       }
       const ready = Math.max(0, ...needs.map((n) => end.get(n)!));
+      // Only work that ended after this task was ready held it up. Any other wait is leave.
+      const held = [best, helper].map((i) => lastOf[i]).filter((x): x is string => !!x && end.get(x)! > ready).sort((a, b) => end.get(b)! - end.get(a)!)[0];
       const slot: Slot = {
         task: t.id, person: people[best].name, helper: helper < 0 ? null : people[helper].name, ready, start: day, end: HORIZON,
-        after: needs.find((n) => ready > 0 && end.get(n) === ready) ?? null, waitedFor: day > ready ? lastOf[best] : null,
+        after: needs.find((n) => ready > 0 && end.get(n) === ready) ?? null, waitedFor: held ?? null,
       };
       slots.push(slot);
       busy[best] = { slot, left: t.days * (t.teach ? 1 : ratio(t.id)) * (bestLevel === "learning" ? LEARNER_FACTOR : 1), owns: true };
@@ -103,7 +105,7 @@ const skillCount = (p: Person) => Object.keys(p.skills).length;
 /** The people whose work or queue the last task of a project sat behind. */
 export function path(slots: Slot[], tasks: Task[], project: string): Slot[] {
   const byId = new Map(slots.map((s) => [s.task, s]));
-  let at = tasks.filter((t) => t.project === project).map((t) => byId.get(t.id)).filter((s): s is Slot => !!s).sort((a, b) => b.end - a.end)[0];
+  let at = tasks.filter((t) => t.project === project && !t.teach).map((t) => byId.get(t.id)).filter((s): s is Slot => !!s).sort((a, b) => b.end - a.end)[0];
   const out: Slot[] = [];
   while (at && !out.includes(at)) {
     out.push(at);
@@ -113,7 +115,8 @@ export function path(slots: Slot[], tasks: Task[], project: string): Slot[] {
   return out.reverse();
 }
 
-export function forecast(team: Team, runs = RUNS): Forecast {
+/** good: the wanted chance, which the date to offer has to reach. */
+export function forecast(team: Team, good = 0.8, runs = RUNS): Forecast {
   const past = ratios(team);
   const ends: Record<string, number[]> = Object.fromEntries(team.projects.map((p) => [p.id, []]));
   const blame: Record<string, Map<string, number>> = Object.fromEntries(team.projects.map((p) => [p.id, new Map()]));
@@ -121,7 +124,7 @@ export function forecast(team: Team, runs = RUNS): Forecast {
     const slots = schedule(team, (id) => past[Math.floor(luck(run, id) * past.length)] ?? 1);
     const end = new Map(slots.map((s) => [s.task, s.end]));
     for (const p of team.projects) {
-      ends[p.id].push(Math.max(0, ...team.tasks.filter((t) => t.project === p.id).map((t) => end.get(t.id) ?? HORIZON)));
+      ends[p.id].push(Math.max(0, ...team.tasks.filter((t) => t.project === p.id && !t.teach).map((t) => end.get(t.id) ?? HORIZON)));
       for (const name of new Set(path(slots, team.tasks, p.id).map((s) => s.person))) blame[p.id].set(name, (blame[p.id].get(name) ?? 0) + 1);
     }
   }
@@ -130,7 +133,7 @@ export function forecast(team: Team, runs = RUNS): Forecast {
     const sorted = [...ends[p.id]].sort((a, b) => a - b);
     const cut = (q: number) => sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * q) - 1)];
     byProject[p.id] = {
-      chance: p.promised === null ? null : sorted.filter((d) => d <= p.promised!).length / runs, likely: cut(0.5), late: cut(0.85),
+      chance: p.promised === null ? null : sorted.filter((d) => d < HORIZON && d <= p.promised!).length / runs, likely: cut(0.5), late: cut(0.85), offer: cut(good),
       blockers: [...blame[p.id]].map(([person, n]) => ({ person, runs: n })).sort((a, b) => b.runs - a.runs || (a.person < b.person ? -1 : 1)),
     };
   }
@@ -213,7 +216,7 @@ function needs(t: Team, from: (x: Task) => boolean): Set<string> {
 export function rank(team: Team, good: number, runs = RUNS): Option[] {
   const promised = team.projects.filter((p) => p.promised !== null).map((p) => p.id);
   return moves(team).map((m) => {
-    const f = forecast(m.team, runs);
+    const f = forecast(m.team, good, runs);
     const chances = promised.map((id) => (f.byProject[id] ? chanceOf(f, id) : 0));
     return { ...m, forecast: f, safe: chances.filter((c) => c >= good).length, worst: Math.min(1, ...chances) };
   }).sort((a, b) => b.safe - a.safe || b.worst - a.worst || (a.id < b.id ? -1 : 1));
@@ -242,6 +245,7 @@ export function costs(team: Team, was: Forecast, now: Forecast): { project: stri
     if (!a) return [];
     if (!b) return [{ project: p.name, text: p.promised === null ? "stops" : "stops, so this promise breaks" }];
     if (a.chance !== null && b.chance !== null) return b.chance <= a.chance - 0.03 ? [{ project: p.name, text: `chance falls from ${percent(a.chance)} to ${percent(b.chance)}` }] : [];
+    if (b.likely >= HORIZON) return a.likely < HORIZON ? [{ project: p.name, text: "gets no end date" }] : [];
     return b.likely >= a.likely + 2 ? [{ project: p.name, text: `ends about ${b.likely - a.likely} working days later` }] : [];
   });
 }

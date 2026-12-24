@@ -32,8 +32,8 @@ export function read(text: string): { team: Team } | { error: string } {
   const str = (x: unknown) => typeof x === "string" && x.trim() !== "" && x.length <= 120;
   const num = (x: unknown, lo: number, hi: number) => typeof x === "number" && x >= lo && x <= hi;
   const rows = (x: unknown): x is Record<string, unknown>[] => Array.isArray(x) && x.every((r) => r && typeof r === "object" && !Array.isArray(r));
-  if (!t || typeof t !== "object") return fail("The team must be one JSON object.");
-  if (!str(t.today) || !/^\d{4}-\d\d-\d\d$/.test(t.today) || Number.isNaN(+parse(t.today))) return fail("today must be a date like 2026-06-15.");
+  if (!t || typeof t !== "object" || Array.isArray(t)) return fail("The team must be one JSON object.");
+  if (!str(t.today) || !/^\d{4}-\d\d-\d\d$/.test(t.today) || Number.isNaN(+parse(t.today)) || iso(parse(t.today)) !== t.today) return fail("today must be a date like 2026-06-15.");
   if (!num(t.meetings, 0, 0.9)) return fail("meetings must be a share of the day between 0 and 0.9.");
   if (!rows(t.people) || !t.people.length || t.people.length > 25) return fail("people must be a list of 1 to 25.");
   if (!rows(t.projects) || !t.projects.length || t.projects.length > 8) return fail("projects must be a list of 1 to 8.");
@@ -48,7 +48,7 @@ export function read(text: string): { team: Team } | { error: string } {
   }
   for (const p of t.projects) {
     if (!str(p.id) || !str(p.name)) return fail("Each project needs an id and a name.");
-    if (p.promised !== null && !num(p.promised, 0, 1000)) return fail(`${p.name}: promised must be a count of working days, or null.`);
+    if (p.promised !== null && !num(p.promised, 1, HORIZON - 1)) return fail(`${p.name}: promised must be a count of working days from 1 to ${HORIZON - 1}, or null.`);
   }
   for (const [list, what] of [[t.people.map((p) => p.name), "people have the name"], [t.projects.map((p) => p.id), "projects have the id"], [t.tasks.map((x) => x.id), "tasks have the id"]] as const) {
     const twice = list.find((x, i) => list.indexOf(x) !== i);

@@ -148,3 +148,45 @@ test("a chance is only called 0% or 100% when each run agreed", () => {
 test("the reason for putting a project first names the task that others wait for", () => {
   expect(moves(sample).find((m) => m.id === "first:licence")!.why).toContain('"Check the client\'s licence on each call" in "Data access for clients\' AI tools (MCP)" waits for its "Licence rules per dataset"');
 });
+
+test("work that never ends keeps no promise, however late the date", () => {
+  const t = team([person("Ira", ["x"])], [task("a", "A", "z", 1)]);
+  t.projects[0].promised = HORIZON + 20;
+  expect(forecast(t).byProject.A.chance).toBe(0);
+});
+
+test("a wait for somebody on leave is not blamed on the task they finished before", () => {
+  // Ira ends a on day 2 and is away on days 4 to 8; b is ready on day 5 and starts on day 9.
+  const t = team([person("Ira", ["x"], { awayFrom: 4, awayDays: 5 }), person("Ben", ["y"])], [task("a", "A", "x", 2), task("c", "B", "y", 5), task("b", "B", "x", 1, ["c"])]);
+  const b = schedule(t, exact).find((s) => s.task === "b")!;
+  expect(b).toMatchObject({ ready: 5, start: 9, waitedFor: null, after: "c" });
+  expect(path(schedule(t, exact), t.tasks, "B").map((s) => s.task)).toEqual(["c", "b"]);
+});
+
+test("a lesson that waited for the learner names the learner's task", () => {
+  const t = team([person("Ira", ["x"]), person("Ben", ["y"])], [task("own", "A", "y", 5), { ...task("teach", "A", "x", 3), teach: { teacher: "Ira", learner: "Ben" } }, task("short", "A", "x", 4)]);
+  expect(schedule(t, exact).find((s) => s.task === "teach")).toMatchObject({ start: 5, waitedFor: "own" });
+});
+
+test("a lesson takes time but is not part of what a project promised", () => {
+  const t = team([person("Ira", ["x"]), person("Ben", [])], [task("a", "A", "x", 4), { ...task("teach", "A", "x", 3), teach: { teacher: "Ira", learner: "Ben" } }]);
+  expect(forecast(t).byProject.A.likely).toBe(4);
+  expect(path(schedule(t, exact), t.tasks, "A").map((s) => s.task)).toEqual(["a"]);
+});
+
+test("the date to offer has at least the chance that was asked for", () => {
+  for (const good of [0.5, 0.8, 0.95]) {
+    const offer = forecast(sample, good).byProject.mcp.offer;
+    const t = structuredClone(sample);
+    t.projects[1].promised = offer;
+    expect(forecast(t).byProject.mcp.chance).toBeGreaterThanOrEqual(good);
+    t.projects[1].promised = offer - 1;
+    expect(forecast(t).byProject.mcp.chance).toBeLessThan(good);
+  }
+});
+
+test("a project that loses its end is not called a number of days later", () => {
+  const a = team([person("Ira", ["x"])], [task("a", "A", "x", 4)], { projects: [{ id: "A", name: "A", promised: null, to: "" }] });
+  const b = structuredClone(a); b.tasks[0].skill = "z";
+  expect(costs(a, forecast(a), forecast(b))).toEqual([{ project: "A", text: "gets no end date" }]);
+});

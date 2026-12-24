@@ -15,6 +15,12 @@ export function Grid({ team, slots, path }: { team: Team; slots: Slot[]; path: s
   const slot = slots.find((s) => s.task === picked) ?? slots.find((s) => s.task === path[0]);
   const task = team.tasks.find((t) => t.id === slot?.task);
   const titleOf = (id: string) => team.tasks.find((t) => t.id === id)?.title ?? "";
+  function reason(s: Slot): string {
+    const before = slots.find((x) => x.task === s.waitedFor);
+    if (before) return `Ready on ${finish(team.today, s.ready + 1)}, but it waited until ${before.person} had finished "${titleOf(before.task)}"${s.start > before.end ? " and was back from leave" : ""}.`;
+    if (s.start > s.ready) return `Ready on ${finish(team.today, s.ready + 1)}, but it waited until ${s.person} was back from leave.`;
+    return s.after ? `It started when "${titleOf(s.after)}" was done.` : "It can start at once.";
+  }
   return (
     <>
       <div className="scroll">
@@ -38,7 +44,7 @@ export function Grid({ team, slots, path }: { team: Team; slots: Slot[]; path: s
       <p className="legend">{team.projects.map((p) => <span key={p.id}><i style={{ background: color(p.id) }} />{p.name}</span>)}</p>
       {slot && task && (
         <p className="picked" aria-live="polite"><b>{task.title}</b> ({task.skill}, estimated {task.days} days of work). {slot.person}{slot.helper ? ` and ${slot.helper}` : ""}, {finish(team.today, slot.start + 1)} to {finish(team.today, slot.end)}.{" "}
-          {slot.waitedFor ? `Ready on ${finish(team.today, slot.ready + 1)}, but it waited until ${slot.person} had finished "${titleOf(slot.waitedFor)}".` : slot.after ? `It started when "${titleOf(slot.after)}" was done.` : slot.start > slot.ready ? "It waited for somebody with this skill." : "It can start at once."}</p>)}
+          {reason(slot)}</p>)}
     </>
   );
 }

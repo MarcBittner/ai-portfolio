@@ -11,7 +11,7 @@ export type Done = { title: string; estimate: number; actual: number };
 export type Team = { today: string; people: Person[]; projects: Project[]; tasks: Task[]; history: Done[]; meetings: number };
 
 export type Slot = { task: string; person: string; helper: string | null; ready: number; start: number; end: number; after: string | null; waitedFor: string | null };
-export type Outcome = { chance: number | null; likely: number; late: number; blockers: { person: string; runs: number }[] };
+export type Outcome = { chance: number | null; likely: number; late: number; offer: number; blockers: { person: string; runs: number }[] };
 export type Forecast = { byProject: Record<string, Outcome>; middle: Slot[]; stuck: string[] };
 export type Move = { id: string; label: string; why: string; team: Team };
 export type Option = Move & { forecast: Forecast; safe: number; worst: number };
