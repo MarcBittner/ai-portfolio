@@ -41,6 +41,7 @@ def test_the_latest_day_is_one_day_before_the_harm():
     assert ask(edits={"RIDGE-1": {"day": "2027-02-03"}}).json()["lanes"]["plan"]["days_dark"] == 0
     late = ask(edits={"RIDGE-1": {"day": "2027-02-04"}}).json()
     assert late["lanes"]["plan"]["dark"]["RIDGE"][0]["from"] == "2027-02-03"
+    assert late["lanes"]["plan"]["days_dark"] == 2
     assert next(o for o in late["orders"] if o["id"] == "RIDGE-1")["latest"] == "2027-02-03"
 
 
@@ -62,7 +63,7 @@ def test_fewer_trips_have_a_price():
 def test_what_is_wrong_whatever_the_date():
     found = {(f["gateway"], f["text"].split(".")[0]) for f in ask().json()["findings"]}
     assert ("HUB-IN", "It trusts OUTER-CA-1, the CA of the other tunnel") in found
-    assert any(g == "FLINT-IN" and "secp256r1" in t for g, t in found)
+    assert any(g == "FLINT-IN" and "P-256" in t for g, t in found)
     assert {g for g, t in found if "but OUTER-CA-1 ends" in t} == {"HUB-OUT", "FLINT-OUT", "RIDGE-OUT"}
 
 
@@ -70,7 +71,10 @@ def test_what_is_wrong_whatever_the_date():
     ("change", "words"),
     [
         ({"settings": {"crl_days": 10, "spare_days": 7}}, "half the life"),
-        ({"settings": {"crl_days": 1}}, "Life of a CRL"),
+        ({"settings": {"crl_days": 1}}, "Life of a CRL: it must be at least 7."),
+        ({"settings": {"crl_days": 1.5}}, "Life of a CRL: it must be a whole number."),
+        ({"network": SAMPLE["network"] | {"today": ""}}, "Today: this is not a date."),
+        ({"network": 5}, "saved network file"),
         ({"network": {}}, "Today: Field required"),
         ({"network": SAMPLE["network"] | {"hub": "NOWHERE"}}, "not in the list of sites"),
         ({"network": SAMPLE["network"] | {"sites": SAMPLE["network"]["sites"][:3]}}, "RIDGE"),

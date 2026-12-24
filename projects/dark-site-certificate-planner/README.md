@@ -20,28 +20,28 @@ The sites, gateways and house rules are invented. The certificates and CRLs are 
 ## Try it
 
 1. Read the first line. RIDGE goes dark on Feb 9, 2027, though its own certificates run until September. Its CRLs are loaded by hand, and they end first.
-2. Press **Renew by end date**. All three sites still go dark. The hub gets its new certificate first, and CEDAR and FLINT do not trust the new CA yet.
-3. Press **Follow the plan**. No site goes dark. Each site trusts the new CA before the hub uses it.
-4. Under **Work orders of the plan**, set the day of RIDGE-1 to 02/04/2027. That is one day after its latest safe day, and RIDGE goes dark. Press **Back to the plan**.
-5. Under **What would save trips**, press **Plan with this** next to "RIDGE loads its CRLs itself". 7 trips become 1. **Write the work orders** gives you the list as text.
+2. Press **Renew by end date**. All three sites still go dark: the hub gets its new certificate before CEDAR and FLINT trust the new CA.
+3. Press **Follow the plan**. No site goes dark.
+4. Under **Work orders of the plan**, set the day of RIDGE-1 to 02/04/2027 and press Enter. That is one day after its latest safe day, and RIDGE goes dark for two days. Press **Back to the plan**.
+5. Under **What would save trips**, press **Plan with this** next to "RIDGE loads its CRLs itself". 7 trips become 1. **Write the work orders** gives the list as text.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
 | The three futures | Nothing is done, renewal by end date, and the plan, day by day for each site |
-| Work orders of the plan | Day, latest safe day, steps, and when to ask for a trip. Move or leave out any of them |
-| What would save trips | Trips saved, against the days a stolen gateway may still be accepted |
-| Wrong whatever the date | A CA trusted by both tunnels, a weak key, a certificate that outlives its CA |
+| Work orders of the plan | Day, latest safe day, steps, and when to ask for a trip. Each can be moved or left out |
+| What would save trips | Trips, against the days a stolen gateway may still be accepted |
+| Wrong whatever the date | A CA trusted by both tunnels, a weak certificate or CA, a certificate that outlives its CA |
 | Gateways | What the certificate says and how long it really works. Paste your own PEM files here |
 | Sites and rules | How each site is reached, the rules, and the whole network as one file |
 
 ## Why it is built this way
 
-- **It asks what a gateway asks.** For each day it checks the path to a trusted CA, the dates of every certificate on it, and the CRLs, in both directions and for both tunnels. A test puts the same questions to OpenSSL and expects the same answers.
-- **The order of a new CA matters more than the date.** The hub trusts the new CA first, then each site gets the trust and its certificate in one visit, and the hub's own certificate comes last. The usual list does it the other way round.
-- **Work can lock itself out.** A site that is reached only through its tunnel cannot be repaired once the tunnel is down. The app plays the work orders one after the other and refuses those that cannot be done any more.
-- **Fewer trips have a price.** A CRL that lives longer saves trips, but a visited site may accept a stolen gateway for longer. The table shows both numbers and leaves the choice to you.
+- **It asks what a gateway asks.** For each day it checks the path to a trusted CA, the dates of every certificate on it, and the CRLs, in both directions and for both tunnels. A test puts the same questions to OpenSSL and expects the same answers. OCSP and name constraints are not checked.
+- **The order of a new CA matters more than the date.** The hub trusts the new CA first, then each site gets the trust and its certificate in one visit, and the hub's own certificate comes last. The plan sets up its own new CA and does not go on with a change that is half done.
+- **Work can lock itself out.** A site that is reached only through its tunnel cannot be repaired once the tunnel is down. The app plays the work orders one after the other and refuses those that cannot be done any more. It knows one way into each site.
+- **Fewer trips have a price.** A CRL that lives longer saves trips, but a visited site may accept a stolen gateway for longer. The table shows both. The limit that your approved solution sets is not in the app.
 
 ![The work orders with one trip moved a day too late](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/dark-site-certificate-planner/docs/detail.png)
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.11 or newer.
+Python 3.11 or newer.
 
 ```bash
 cd projects/dark-site-certificate-planner
@@ -82,9 +82,9 @@ Then open http://localhost:8080.
 
 ## Technical details
 
-- **Privacy:** the server keeps nothing between two requests. The browser remembers your input until you press **Reset sample data**. A private key is refused.
-- **Days:** a day counts as dark when the file runs out before that day is over. Work counts from the end of its day.
-- **Latest safe day:** found by trying later days for one work order while the others stay where they are.
+- **Privacy:** the server keeps nothing between two requests. The browser remembers your input. A private key is refused.
+- **Days:** days are UTC. A site that is dark at any moment of a day is dark on that day, so work on the day a certificate ends is too late. Work of one day follows the order of the list.
+- **Latest safe day:** found by moving one work order later while the others stay.
 - **Limits:** 20 sites with two gateways each, 365 days, 600 KB of input. Latest safe days are worked out for up to 40 work orders.
-- **Sample files:** `tools/make_sample.py` makes them and throws the private keys away.
-- **Not included:** a connection to a gateway or a CA, OCSP, name constraints, emergency trips to a dark site, and two gateways for one tunnel. A gateway that fetches its CRLs itself is taken to have a current one. The rules are house rules you can change, not a quote of an official document.
+- **Sample files:** made by `tools/make_sample.py`, private keys thrown away.
+- **Not included:** a connection to a gateway or a CA, emergency trips to a dark site, and two gateways for one tunnel. A gateway that fetches its CRLs itself is taken to have a current one. The rules are house rules, not a quote of an official document.

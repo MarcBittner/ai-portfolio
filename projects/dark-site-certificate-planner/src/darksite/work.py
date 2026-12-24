@@ -69,18 +69,25 @@ def anchor(net: Network, tunnel: str) -> Cert:
     return min(found, key=lambda c: c.end, default=hub.trusts[0])
 
 
-def successor(label: str) -> str:
+def successor(net: Network, label: str) -> str:
+    """The name of the next CA: the number at the end goes up until no CA of the network has it."""
     m = re.fullmatch(r"(.*?)(\d+)", label)
-    return f"{m[1]}{int(m[2]) + 1}" if m else f"{label} 2"
+    base, number = (m[1], int(m[2]) + 1) if m else (f"{label} ", 2)
+    taken = {c.label for g in net.gateways.values() for c in g.trusts}
+    while f"{base}{number}" in taken:
+        number += 1
+    return f"{base}{number}"
 
 
 def simulate(net: Network, orders: list[Order], settings: Settings) -> Result:
-    """Plays the days one after the other. The state of a day is what holds at its end, after the work of that day."""
+    """
+    Plays the days one after the other. A day begins with what has run out by then, then comes its work, in the order
+    of the list. A site that is dark at any moment of a day is dark on that day.
+    """
     last = net.today + timedelta(days=settings.days)
     now: dict[str, Gateway] = dict(net.gateways)
     cas: dict[str, Cert] = {c.label: c for g in now.values() for c in g.trusts}
     out = Result({s: [] for s in net.far})
-    down: dict[str, str | None] = {s: dark(net, now, s, net.today) for s in net.far}
     waiting = sorted((o for o in orders if o.day <= last), key=lambda o: o.day)
     # Between two of these days nothing can change, so only they are looked at.
     days = {net.today, *(o.day for o in waiting)}
@@ -91,6 +98,8 @@ def simulate(net: Network, orders: list[Order], settings: Settings) -> Result:
         days.discard(day)
         if not net.today <= day < last:
             continue
+        down = {s: dark(net, now, s, day) for s in net.far}
+        seen = dict(down)
         for order in [o for o in waiting if o.day == day]:
             why = _hindrance(net, order, down, cas)
             if why:
@@ -101,8 +110,10 @@ def simulate(net: Network, orders: list[Order], settings: Settings) -> Result:
             for g in now.values():
                 days |= {d for d in _turning_days(g) if d > day}
             down = {s: dark(net, now, s, day) for s in net.far}
-        for site in net.far:
-            down[site] = why = dark(net, now, site, day)
+            seen = {s: seen[s] or down[s] for s in net.far}
+        for site, why in seen.items():
+            if why and not down[site]:
+                days.add(day + timedelta(days=1))  # repaired today, bright from tomorrow
             spans = out.dark[site]
             is_open = bool(spans) and spans[-1]["until"] is None
             if why and not is_open:
@@ -110,8 +121,6 @@ def simulate(net: Network, orders: list[Order], settings: Settings) -> Result:
             elif not why and is_open:
                 spans[-1]["until"] = day
                 spans[-1]["days"] = (day - spans[-1]["from"]).days
-                if not spans[-1]["days"]:
-                    spans.pop()
     return out
 
 
@@ -128,7 +137,7 @@ def _hindrance(net: Network, order: Order, down: dict[str, str | None], cas: dic
         return f"A trip to {site.name} needs {site.lead_days} days. The first possible day is {nice(net.today + timedelta(days=site.lead_days))}."
     if site.access == "tunnel" and down.get(site.name):
         return f"{site.name} is dark, and the tunnel is the only way in. Somebody has to travel there."
-    made = {successor(anchor(net, s.target).label) for s in order.steps if s.kind == "ca"}
+    made = {successor(net, anchor(net, s.target).label) for s in order.steps if s.kind == "ca"}
     if missing := next((s.ca for s in order.steps if s.ca and s.ca not in cas and s.ca not in made), None):
         return f"{missing} does not exist yet."
     return None
@@ -140,7 +149,7 @@ def _do(step: Step, day: date, now: dict[str, Gateway], cas: dict[str, Cert], ne
 
     if step.kind == "ca":
         old = anchor(net, step.target)
-        label = successor(old.label)
+        label = successor(net, old.label)
         cas[label] = Cert(label, f"new {label}", f"new {label}", day, day + timedelta(days=365 * CA_YEARS), is_ca=True)
         return
     g = now[step.target]
@@ -165,7 +174,7 @@ def by_end_date(net: Network, settings: Settings) -> list[Order]:
 
     for tunnel in ("outer", "inner"):
         ca = anchor(net, tunnel)
-        new = successor(ca.label)
+        new = successor(net, ca.label)
         for g in (g for g in net.gateways.values() if g.tunnel == tunnel and g.leaf.end < last):
             orders.append(Order(f"list {g.name}", when(g.leaf.end, g.site), g.site, (Step("cert", g.name, ca.label),)))
         if ca.end < last:
@@ -194,7 +203,7 @@ def plan(net: Network, settings: Settings) -> list[Order]:
     ready = net.today + timedelta(days=settings.ca_setup_days)
     found: list[tuple[date, str, list[Step]]] = []
     if ending:
-        made = [s for t in ending for s in (Step("ca", t), Step("trust", net.at(net.hub, t).name, successor(old[t].label)))]
+        made = [s for t in ending for s in (Step("ca", t), Step("trust", net.at(net.hub, t).name, successor(net, old[t].label)))]
         found.append((ready, net.hub, made))
 
     # A trip waits for the last safe day. Where no trip is needed the change to the new CA is made at once.
@@ -253,7 +262,7 @@ def _site_work(net: Network, name: str, settings: Settings, old: dict[str, Cert]
             t = g.tunnel
             # The hub has to wait until all the others trust the new CA. A site may go first.
             if t in turn and day > ready and (day >= turn[t] or not hub):
-                signer[t] = successor(old[t].label)
+                signer[t] = successor(net, old[t].label)
                 steps += (
                     [Step("cert", g.name, signer[t])]
                     if hub

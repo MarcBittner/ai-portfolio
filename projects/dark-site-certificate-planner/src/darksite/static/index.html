@@ -10,7 +10,7 @@
 <body>
 <header><b>Dark site certificate planner</b><button id="reset">Reset sample data</button></header>
 <main>
-  <p class="what">For the engineer who keeps CSfC sites up: an outer and an inner tunnel, a CA for each, and a site that goes dark when one certificate, CA or CRL runs out.</p>
+  <p class="what">For the engineer who keeps CSfC sites up. A site goes dark when one certificate, CA or CRL of its outer or inner tunnel runs out. This page finds that day and plans the work that prevents it.</p>
   <h1 id="verdict">Reading the certificates</h1>
   <p id="sum"></p>
   <div id="notice" role="status" aria-live="polite"></div>
@@ -27,6 +27,7 @@
 
   <section id="tripsBox">
     <h2>What would save trips</h2>
+    <p>Before you let a CRL live longer, check the limit that your approved solution sets.</p>
     <div class="scroll"><table id="trips" class="stack"><thead><tr><th>If</th><th class="n">Trips</th><th>A stolen gateway is refused by the visited sites</th><th></th></tr></thead><tbody></tbody></table></div>
   </section>
 
@@ -48,7 +49,7 @@
     <div class="row"><button id="again" class="main">Plan again</button><button id="save">Save network file</button><button id="open">Open network file</button><input id="file" type="file" accept=".json,application/json" hidden></div>
     <div id="inputNotice" role="status"></div>
   </section>
-  <p class="foot">Sites, gateways and house rules are invented. The certificates and CRLs are real X.509 files made for this page; no private key is needed or accepted. The server keeps nothing. This browser remembers your input until you press Reset sample data.</p>
+  <p class="foot">All days are UTC. Sites, gateways and house rules are invented. The certificates and CRLs are real X.509 files made for this page; no private key is needed or accepted. The server keeps nothing. This browser remembers your input until you press Reset sample data.</p>
 </main>
 <script src="app.js"></script>
 </body>

@@ -71,11 +71,17 @@ function drawVerdict() {
       : lane === 'list' ? `Renewed by end date, ${many(list.length, 'site')} still ${list.length === 1 ? 'goes' : 'go'} dark.`
         : `${isEdited() ? 'With your changes' : 'Even with the plan'} ${first.site} ${when}.`;
   $('sum').textContent = lane === 'nothing'
-    ? first ? `${first.why}. ` + (f.says > first.from ? `Its own certificates run until ${date(f.says)}, and the first end date on a list of gateway certificates is ${date(f.list_day)}.` : '') : 'Every certificate, CA and CRL lasts that long.'
+    ? first ? `${first.why}. ` + (f.says > first.from ? `Its own certificates run until ${date(f.says)}, and the first end date on a list of gateway certificates is ${date(f.list_day)}. ` : '') + 'Press Follow the plan to see the work it takes.' : 'Every certificate, CA and CRL lasts that long.'
     : lane === 'list' ? (first ? 'The usual way: sort the certificates by end date, renew each one 14 days before, start at the hub. ' + (result.lanes.list.blocked.length ? 'Once a site is dark, the new certificate cannot be sent to it any more.' : 'CRLs are not on that list.') : 'Here the usual list of end dates is enough.')
       : !result.orders.length ? 'There is nothing to do in this time.'
-        : first ? `${first.why}. ` + (isEdited() ? 'Press Back to the plan, or choose another day.' : 'The time to get there is longer than the time that is left.')
+        : first ? `${first.why}. ` + (isEdited() ? 'Press Back to the plan, or choose another day.' : whyDark(first))
           : `${many(result.orders.filter(o => !o.skipped).length, 'work order')} until ${date(result.last)}, ${many(trips(), 'trip')}. Every site is asked to trust a new CA before the hub starts to use it.`.replace(/ Every site.*/, m => result.orders.some(o => o.steps.some(s => s.startsWith('Set up'))) ? m : '');
+}
+// Why the plan itself cannot keep this site up.
+function whyDark({ site, until }) {
+  const block = result.lanes.plan.blocked.find(b => b.site === site);
+  return block ? `${block.id} cannot be done. ${block.why}` : until ? `The first work there is possible on ${date(result.orders.find(o => o.site === site)?.day || until)}. That is too late.`
+    : 'The plan only replaces what runs out. This needs a repair of its own.';
 }
 const trips = () => result.orders.filter(o => o.access === 'visit' && !o.skipped).length;
 
@@ -97,13 +103,14 @@ function drawChart() {
   const row = s => el('div', { className: 'line' },
     el('div', {}, el('b', {}, s.name), el('small', {}, ACCESS[s.access])),
     el('div', { className: 'bar', role: 'img', 'aria-label': `${s.name}: ${l.dark[s.name].map(d => `dark from ${date(d.from)}${d.until ? ' to ' + date(d.until) : ''}`).join(', ') || 'never dark'}` },
-      l.dark[s.name].map(d => place(el('i', { title: d.why }, `Dark from ${date(d.from, false)}`), d.from, d.until || result.last)),
+      l.dark[s.name].map(d => place(el('i', { title: d.why, className: d.days < 5 ? 'short' : '' }, d.days / total > 0.35 ? `Dark from ${date(d.from, false)}` : ''), d.from, d.until || result.last)),
       l.work.filter(w => w.site === s.name && w.day <= result.last).map(w => place(el('u', { className: w.blocked ? 'x' : '', title: `Work on ${date(w.day)}${w.blocked ? ', cannot be done' : ''}` }), w.day))));
   $('chart').replaceChildren(
     el('div', { className: 'line axis' }, el('div'), el('div', { className: 'bar' }, months.filter((d, i) => i % step === 0 && at(d) < 94).map(d => place(el('span', {}, new Date(d + 'T00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short' })), d)))),
     ...result.sites.map(row),
     el('p', { className: 'key' }, lane === 'nothing' ? 'Green: both tunnels are up. Red: at least one is down.' : 'Green: both tunnels are up. Red: at least one is down. Black line: work at the site. White line: work that cannot be done.'));
-  const all = [...darkSites(l).map(d => el('li', {}, el('b', {}, d.site), `: ${d.why}.`)),
+  const all = [...Object.entries(l.dark).flatMap(([site, spans]) => spans.map(s => ({ site, ...s }))).sort((a, b) => a.from < b.from ? -1 : 1)
+    .map(d => el('li', {}, el('b', {}, d.site), `, ${d.until ? `dark for ${many(d.days, 'day')} from ${date(d.from, false)}` : `dark from ${date(d.from, false)}`}: ${d.why}.`)),
     ...l.blocked.filter(b => lane === 'plan' || l.blocked.findIndex(x => x.site === b.site) === l.blocked.indexOf(b)).map(b => el('li', {}, el('b', {}, `${lane === 'plan' ? b.id : b.site}, work on ${date(b.day, false)}`), ` cannot be done. ${b.why}`))];
   $('reasons').replaceChildren(...all.length ? [el('ul', {}, all)] : []);
 }
@@ -117,12 +124,29 @@ async function change(id, edit) {
   else drawOrders();
 }
 
+// The browser reports each typed digit as a change. What is typed counts when Enter is pressed or the field is left.
+function dayField(o) {
+  let typing = false, done = false;
+  const commit = e => {
+    const day = e.target.value;
+    if (done || day === o.day) return;
+    done = true;
+    if (day) change(o.id, day === o.planned ? null : { day }); else drawOrders();
+  };
+  return {
+    onpointerdown: () => { typing = false; },
+    onkeydown: e => { if (e.key === 'Enter') commit(e); else typing = true; },
+    onchange: e => { if (!typing) commit(e); },
+    onblur: commit,
+  };
+}
+
 function drawOrders() {
   $('back').hidden = !isEdited();
   $('write').hidden = !result.orders.length;
   const rows = result.orders.map(o => el('tr', { className: o.skipped ? 'off' : '' },
     el('td', {}, el('b', { className: 'nw' }, o.id), o.access === 'visit' ? el('small', {}, `Trip, ask for it by ${date(o.ask_by, false)}`) : null),
-    el('td', { 'data-l': 'Day' }, el('input', { type: 'date', value: o.day, min: result.today, disabled: o.skipped, 'aria-label': `Day of ${o.id}`, onchange: e => e.target.value ? change(o.id, e.target.value === o.planned ? null : { day: e.target.value }) : drawOrders() }),
+    el('td', { 'data-l': 'Day' }, el('input', { type: 'date', value: o.day, min: result.today, disabled: o.skipped, 'aria-label': `Day of ${o.id}`, ...dayField(o) }),
       o.day !== o.planned ? el('small', {}, `The plan says ${date(o.planned, false)}`) : null),
     el('td', { 'data-l': 'Latest safe day' }, o.skipped ? 'left out' : o.blocked ? el('span', { className: 'bad' }, 'cannot be done') : o.latest ? el('span', { className: o.day > o.latest ? 'bad' : '' }, date(o.latest)) : el('span', { className: 'soft' }, 'not worked out for more than 40 orders')),
     el('td', {}, el('ul', { className: 'steps' }, o.steps.map(s => el('li', {}, s)))),
@@ -179,12 +203,12 @@ const pick = (options, value, label, set) => {
 
 function editor(now) {
   const g = draft.network.gateways.find(x => x.name === now.name);
-  const area = (key, label) => el('label', {}, label, el('textarea', { spellcheck: false, value: g[key], oninput: e => { g[key] = e.target.value; touched(); } }));
+  const area = (key, label) => el('label', {}, label, el('textarea', { spellcheck: false, value: g[key] ?? '', oninput: e => { g[key] = e.target.value; touched(); } }));
   return el('div', {},
     el('div', { className: 'three' }, area('certificate', 'Certificate (PEM)'), area('trusts', 'CAs it trusts (PEM, one after the other)'), area('crls', 'CRLs loaded now (PEM)')),
     el('div', { className: 'row' },
-      pick({ itself: 'Fetches new CRLs itself', hand: 'CRLs are loaded by hand' }, g.crl_by, 'How CRLs arrive', v => { g.crl_by = v; }),
-      pick({ strict: 'Refuses when a CRL is missing or old', off: 'Does not check CRLs' }, g.crl_check, 'CRL check', v => { g.crl_check = v; }),
+      pick({ itself: 'Fetches new CRLs itself', hand: 'CRLs are loaded by hand' }, g.crl_by ?? 'itself', 'How CRLs arrive', v => { g.crl_by = v; }),
+      pick({ strict: 'Refuses when a CRL is missing or old', off: 'Does not check CRLs' }, g.crl_check ?? 'strict', 'CRL check', v => { g.crl_check = v; }),
       el('button', { className: 'main', type: 'button', onclick: again }, 'Plan again')));
 }
 
@@ -237,7 +261,7 @@ $('file').onchange = async e => {
   try { read = JSON.parse(await f.text()); } catch { /* answered below */ }
   if (!read?.network) { say('This is not a network file. Press Save network file to see how one looks.', 'err', 'inputNotice'); return; }
   lane = 'nothing';
-  if (await plan({ network: read.network, settings: read.settings || input.settings, edits: {} }, 'inputNotice')) { say(`${f.name} was read.`); scrollTo({ top: 0 }); }
+  if (await plan({ network: read.network, settings: { ...input.settings, ...read.settings }, edits: {} }, 'inputNotice')) { say(`${f.name} was read.`); scrollTo({ top: 0 }); }
 };
 $('reset').onclick = async () => {
   const s = await call('/sample');
@@ -249,7 +273,9 @@ $('reset').onclick = async () => {
 (async () => {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('darksite')); } catch { /* nothing usable was kept */ }
+  if (saved?.edits && Object.keys(saved.edits).length) lane = 'plan';
   if (saved?.network && saved.settings && saved.edits && await plan(saved)) return;
+  lane = 'nothing';
   const s = await call('/sample');
   if (!s || !await plan(s)) $('verdict').textContent = 'The plan could not be loaded. Reload the page.';
 })();

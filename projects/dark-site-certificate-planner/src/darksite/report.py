@@ -94,6 +94,15 @@ def findings(net: Network) -> list[dict]:
     outer, inner = (
         {c.key: c.label for g in net.gateways.values() if g.tunnel == t for c in g.trusts} for t in ("outer", "inner")
     )
+    for ca in {c.key: c for g in net.gateways.values() for c in g.trusts}.values():
+        if ca.weak:
+            out.append(
+                {
+                    "gateway": ca.label,
+                    "text": f"This CA is too weak: {ca.weak}.",
+                    "do": "Plan a new CA that meets the rule. The work orders do not do that.",
+                }
+            )
     for g in net.gateways.values():
         for ca in g.trusts:
             if ca.key in outer and ca.key in inner:

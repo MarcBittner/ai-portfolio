@@ -45,7 +45,7 @@ class GatewayIn(Strict):
 
 
 class NetworkIn(Strict):
-    today: date
+    today: Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 1, 1))]
     hub: Name
     sites: Annotated[list[SiteIn], Field(min_length=2, max_length=20)]
     gateways: Annotated[list[GatewayIn], Field(min_length=4, max_length=40)]
@@ -105,6 +105,8 @@ class Network:
 
 def last_day_after(moment: datetime) -> date:
     """A day counts as dark when the item has run out before that day is over."""
+    if moment.date() == date.max:  # RFC 5280: no end date
+        return date.max
     return moment.date() if moment.time() < time(23, 59, 59) else moment.date() + timedelta(days=1)
 
 
@@ -123,11 +125,14 @@ def _label(name: x509.Name) -> str:
     return str(found[0].value)[:60] if found else name.rfc4514_string()[:60] or "without a name"
 
 
+CURVES = {"secp256r1": "P-256", "secp224r1": "P-224", "secp192r1": "P-192"}
+
+
 def _weak(c: x509.Certificate) -> str | None:
     public = c.public_key()
     if isinstance(public, ec.EllipticCurvePublicKey):
         if public.curve.key_size < 384:
-            return f"its key is {public.curve.name}, the rule is P-384"
+            return f"its key is {CURVES.get(public.curve.name, public.curve.name)}, the rule is P-384"
     elif isinstance(public, rsa.RSAPublicKey):
         if public.key_size < 3072:
             return f"its key is RSA {public.key_size}, the rule is 3072 or more"
@@ -197,6 +202,18 @@ def load(raw: NetworkIn) -> Network:
         parsed[g.name] = (own, trusts, _crls(g.crls, f"{g.name}, CRLs"))
     authorities = {c.fingerprint(hashes.SHA256()): c for own, trusts, _ in parsed.values() for c in [*own[1:], *trusts]}
 
+    # A CA often keeps its name when it gets a new key. Then the end date tells the two apart.
+    names: dict[str, str] = {}
+    for ca in authorities.values():
+        key, same = _key(ca.public_key()), [o for o in authorities.values() if _label(o.subject) == _label(ca.subject)]
+        label = _label(ca.subject)
+        if len({_key(o.public_key()) for o in same}) > 1:
+            end = last_day_after(ca.not_valid_after_utc)
+            label += f" (ends {end:%b} {end.day}, {end.year})"
+            if label in names.values() and key not in names:
+                label += f" key {key[:6]}"
+        names.setdefault(key, label)
+
     def signer(c: x509.Certificate) -> str | None:
         for ca in authorities.values():
             try:
@@ -208,7 +225,7 @@ def load(raw: NetworkIn) -> Network:
 
     def cert(c: x509.Certificate) -> Cert:
         return Cert(
-            _label(c.subject),
+            names.get(_key(c.public_key())) or _label(c.subject),
             _key(c.public_key()),
             signer(c),
             first_day(c.not_valid_before_utc),

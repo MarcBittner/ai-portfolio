@@ -23,8 +23,8 @@ def name(cn: str) -> x509.Name:
 
 
 class Authority:
-    def __init__(self, cn: str, start: str, end: str):
-        self.key = ec.generate_private_key(ec.SECP384R1())
+    def __init__(self, cn: str, start: str, end: str, curve=None):
+        self.key = ec.generate_private_key(curve or ec.SECP384R1())
         self.name = name(cn)
         self.cert = self._sign(self.name, self.key.public_key(), start, end, True)
 

@@ -56,6 +56,8 @@ async def wrong_input(_: Request, e: InputError):
 @app.exception_handler(RequestValidationError)
 async def wrong_request(_: Request, e: RequestValidationError):
     first = e.errors()[0]
+    if first["type"] == "json_invalid":
+        return JSONResponse({"error": "The request is not JSON that can be read."}, 422)
     names = {
         "settings": "Rules",
         "crl_days": "Life of a CRL",
@@ -67,7 +69,18 @@ async def wrong_request(_: Request, e: RequestValidationError):
     }
     place = [str(p) for p in first["loc"] if p != "body"]
     where = names.get(place[-1] if place else "", " ".join(place) or "The request")
-    return JSONResponse({"error": f"{where}: {first['msg'].removeprefix('Value error, ')}."}, 422)
+    kind, limit = first["type"], first.get("ctx", {})
+    if kind.startswith("date"):
+        said = "this is not a date"
+    elif kind in ("greater_than_equal", "less_than_equal"):
+        said = f"it must be at {'least' if 'ge' in limit else 'most'} {limit.get('ge', limit.get('le'))}"
+    elif kind.startswith("int"):
+        said = "it must be a whole number"
+    elif kind in ("model_type", "model_attributes_type", "dict_type", "list_type"):
+        said = "this part does not look like a saved network file"
+    else:
+        said = first["msg"].removeprefix("Value error, ")
+    return JSONResponse({"error": f"{where}: {said}."}, 422)
 
 
 @app.get("/health")

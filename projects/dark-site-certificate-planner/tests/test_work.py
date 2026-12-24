@@ -96,8 +96,8 @@ def test_a_site_that_loads_its_own_CRLs_needs_one_trip_for_the_new_CA():
 def test_a_trip_that_cannot_come_in_time_leaves_the_shortest_gap():
     net = network(lead_days=40)
     got = simulate(net, plan(net, S), S)
-    # January 11 plus 40 days is February 20.
-    assert [(d["from"], d["until"]) for d in got.dark["RIDGE"]] == [(date(2027, 2, 9), date(2027, 2, 20))]
+    # January 11 plus 40 days is February 20. RIDGE is still dark on the morning of that day.
+    assert [(d["from"], d["until"]) for d in got.dark["RIDGE"]] == [(date(2027, 2, 9), date(2027, 2, 21))]
 
 
 def test_moving_the_first_trip_past_the_CRL_or_dropping_it():
@@ -107,7 +107,7 @@ def test_moving_the_first_trip_past_the_CRL_or_dropping_it():
     got = simulate(NET, late, S)
     # The hub got its new certificate on February 3, before RIDGE trusted the new CA.
     assert got.dark["RIDGE"][0]["from"] == date(2027, 2, 3)
-    assert got.dark["RIDGE"][0]["until"] == date(2027, 2, 12)
+    assert got.dark["RIDGE"][0]["until"] == date(2027, 2, 13)
 
 
 def test_work_that_cannot_be_done_says_why():
