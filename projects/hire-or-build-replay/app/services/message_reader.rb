@@ -5,6 +5,8 @@ require "json"
 # The word rule always answers. A model may answer too, and only its "yes" changes anything.
 class MessageReader
   TIMEOUT = 12
+  # A slow model may hold this many requests. The rest use the word rule, so the page stays quick for others.
+  SLOTS = Queue.new(Array.new(3))
   Reading = Data.define(:more, :quote, :source, :detail)
 
   def initialize(ask, gateway: ENV["LLM_GATEWAY_URL"].to_s)
@@ -17,7 +19,7 @@ class MessageReader
     rule_quote = @ask.tool.more_quote(message)
     return Reading.new(by_rule, rule_quote, "rules", "No model is connected. The word rule read the message.") if @gateway.empty?
 
-    answer, fault = check(call(message), message)
+    answer, fault = ask_model(message)
     return Reading.new(by_rule, rule_quote, "rules", "The model's answer was not used: #{fault}. The word rule read the message.") if fault
 
     detail = if answer["more"] == by_rule then "The model and the word rule agree."
@@ -43,6 +45,17 @@ class MessageReader
   end
 
   private
+
+  def ask_model(message)
+    SLOTS.pop(true)
+    begin
+      check(call(message), message)
+    ensure
+      SLOTS.push(nil)
+    end
+  rescue ThreadError
+    [nil, "it is busy with other visitors"]
+  end
 
   def prompt
     "You read one message for a #{@ask.team.downcase} team. The usual request is: #{@ask.tool::KIND.downcase}. " \

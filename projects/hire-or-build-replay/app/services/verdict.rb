@@ -32,7 +32,7 @@ class Verdict
 
   def cannot_close
     reasons = ["The team is #{h(@gap)} short a week. With this rule the #{@ask.tool_name} gives back #{h(possible)} at best, " \
-               "even if it never got a case wrong."]
+               "counting only the cases it gets right and no time to check them."]
     if worth_building?
       reasons << "Those hours are worth #{dollars(hours_value)} a year at the price of the hire. The tool costs #{dollars(@settings.tool_cost)} in its first year, so build it as well."
       ["hire_and_build", "Open the role. The tool helps but cannot replace it", reasons]

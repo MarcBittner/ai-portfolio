@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { readCase } from "./api";
 import type { Ask, CaseAnswer } from "./types";
 import { factLabel } from "./view";
@@ -30,27 +30,36 @@ export function NewCase({ ask, settings }: { ask: Ask; settings: object }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // An answer belongs to one message under one rule. Any change drops it, also one that is still on its way.
+  const turn = useRef(0);
+  const input = JSON.stringify([message, facts, settings]);
+  useEffect(() => { turn.current++; setAnswer(null); setError(""); setBusy(false); }, [input]);
+
   async function run() {
+    const mine = ++turn.current;
     setBusy(true); setError(""); setAnswer(null);
-    try { setAnswer(await readCase(ask.id, { message, facts, settings })); } catch (e) { setError((e as Error).message); }
-    setBusy(false);
+    try {
+      const got = await readCase(ask.id, { message, facts, settings });
+      if (mine === turn.current) setAnswer(got);
+    } catch (e) { if (mine === turn.current) setError((e as Error).message); }
+    if (mine === turn.current) setBusy(false);
   }
 
   return (
     <>
       <p className="max-w-2xl">Write a message and see what the tool would do with it under the rule you set above. Nothing is paid or sent.</p>
       <div className="my-3 flex flex-wrap gap-2">
-        {start.messages.map(([name, text]) => <button key={name} className="btn-quiet" onClick={() => { setMessage(text); setAnswer(null); }}>{name}</button>)}
+        {start.messages.map(([name, text]) => <button key={name} className="btn-quiet" onClick={() => setMessage(text)}>{name}</button>)}
       </div>
       <label className="block font-semibold">Message
-        <textarea className="field mt-1 font-normal" rows={3} maxLength={1000} value={message} onChange={(e) => { setMessage(e.target.value); setAnswer(null); }} />
+        <textarea className="field mt-1 font-normal" rows={3} maxLength={1000} value={message} onChange={(e) => setMessage(e.target.value)} />
       </label>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {Object.entries(ask.facts).map(([name, type]) => (
           <label key={name} className="text-sm font-semibold">{factLabel(name)}{type === "money" && ", $"}
             {type === "flag"
-              ? <select className="field mt-1 font-normal" value={facts[name]} onChange={(e) => { setFacts({ ...facts, [name]: e.target.value }); setAnswer(null); }}><option>no</option><option>yes</option></select>
-              : <input className="field mt-1 font-normal" inputMode="decimal" value={facts[name]} onChange={(e) => { setFacts({ ...facts, [name]: e.target.value }); setAnswer(null); }} />}
+              ? <select className="field mt-1 font-normal" value={facts[name]} onChange={(e) => setFacts({ ...facts, [name]: e.target.value })}><option>no</option><option>yes</option></select>
+              : <input className="field mt-1 font-normal" inputMode="decimal" value={facts[name]} onChange={(e) => setFacts({ ...facts, [name]: e.target.value })} />}
           </label>
         ))}
       </div>

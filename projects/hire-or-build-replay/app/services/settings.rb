@@ -1,10 +1,10 @@
 class Settings
   ENGINEER_HOUR = 90
   RANGES = {
-    people: ["People on the team", 1, 200], case_hours: ["Case hours each, a week", 1, 60],
-    growth: ["Growth of cases a month, %", 0, 50], tolerance: ["Accepted rate of wrong actions, %", 0.5, 50],
+    people: ["People on the team", 1, 200], case_hours: ["Hours each spends on cases, a week", 1, 60],
+    growth: ["Growth of cases a month, %", 0, 50], tolerance: ["Wrong actions you accept, %", 0.5, 50],
     approve_minutes: ["Minutes to approve one case", 0, 60], fix_minutes: ["Minutes to fix a wrong action", 0, 600],
-    limit: ["Highest amount the tool may handle, $", 0, 100_000], hire_cost: ["Cost of the hire a year, $", 1_000, 1_000_000],
+    limit: ["Highest amount it may handle, $", 0, 100_000], hire_cost: ["Cost of the hire a year, $", 1_000, 1_000_000],
     build_days: ["Days to build the tool", 0, 400], upkeep_hours: ["Hours of upkeep a week", 0, 80]
   }.freeze
 

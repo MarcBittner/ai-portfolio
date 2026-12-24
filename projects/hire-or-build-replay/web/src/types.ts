@@ -10,7 +10,7 @@ export interface Example {
   tool: string; reason: string; person: string; caught_by: string | null; caught_label: string | null;
 }
 export interface Part {
-  weeks: number; cases: number; acted: number; same: number; different: number; handed_over: number; worst_rate: number;
+  weeks: number; cases: number; acted: number; same: number; different: number; handed_over: number; worst_rate: number | null;
   possible_hours: number; alone_hours: number; approved_hours: number; examples: Example[];
 }
 export interface Stop { key: string; label: string; why: string; on: boolean; touches: number; catches: number }

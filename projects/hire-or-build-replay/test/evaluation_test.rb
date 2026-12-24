@@ -71,6 +71,14 @@ class EvaluationTest < ActiveSupport::TestCase
     assert_in_delta 2.0, got[:verdict][:saved]
   end
 
+  test "the limit on the true rate is given for a clean test only" do
+    options = { people: 1, case_hours: 4, tolerance: 30 }
+    fresh = evaluate(month, **options, opened: true)
+    assert_nil fresh[:tuning][:worst_rate]
+    assert_in_delta 0.2589, fresh[:aside][:worst_rate], 0.0001
+    assert_nil evaluate(month, **options, opened: "dispute~500")[:aside][:worst_rate]
+  end
+
   test "changing a rule after looking uses the kept weeks up" do
     before = evaluate(month, people: 1, case_hours: 4, tolerance: 30, stops: [], opened: true)
     seen = before[:signature]
@@ -150,5 +158,7 @@ class EvaluationTest < ActiveSupport::TestCase
     assert_equal "hire_and_build", got[:verdict][:kind]
     assert_in_delta 14.6, got[:workload][:gap], 0.05
     assert_in_delta 3.9, got[:tuning][:possible_hours], 0.05
+    # The best case still leaves out the cases the rule gets wrong, so the reason must not claim otherwise.
+    assert_match "counting only the cases it gets right", got[:verdict][:reasons].first
   end
 end

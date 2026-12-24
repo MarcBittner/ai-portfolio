@@ -2,8 +2,9 @@ import { useState } from "react";
 import type { Ask, Example, Part, Result, Stop } from "./types";
 import { factLine, hours, num, percent, weekNames } from "./view";
 
-export function Load({ result }: { result: Result }) {
+export function Load({ result, ask }: { result: Result; ask: Ask }) {
   const { rows, hours: total, capacity, gap } = result.workload;
+  const lane = rows.find((r) => r.kind === ask.kind);
   const scale = Math.max(total, capacity) * 1.02;
   return (
     <figure className="mt-5">
@@ -19,6 +20,7 @@ export function Load({ result }: { result: Result }) {
       </div>
       <figcaption className="mt-2 text-soft">
         {hours(total)} of cases a week, {hours(capacity)} of people. {gap > 0 ? <b className="text-rust">{hours(gap)} short.</b> : <b className="text-pine">{hours(-gap)} spare.</b>}
+        {lane && ` ${ask.kind}s take ${hours(lane.hours_a_week)}.`}
       </figcaption>
     </figure>
   );
@@ -28,7 +30,7 @@ export function WorkTable({ result, ask }: { result: Result; ask: Ask }) {
   return (
     <>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[30rem] tabular-nums">
+        <table className="w-full text-sm tabular-nums sm:text-base max-sm:[&_td]:px-1.5 max-sm:[&_th]:px-1.5 max-sm:[&_th]:text-xs">
           <thead><tr><th>Kind of work</th><th>Cases a week</th><th>Minutes each</th><th>Hours a week</th><th>Share</th></tr></thead>
           <tbody>
             {result.workload.rows.map((r) => (
@@ -53,8 +55,8 @@ export function Score({ part, weeks }: { part: Part; weeks: number[] }) {
     [String(part.acted), `acted on, of ${part.cases} cases in ${weekNames(weeks)}`, false],
     [String(part.different), "did something else than the person", part.different > 0],
     [String(part.handed_over), "handed to a person", false],
-    [part.acted ? percent(part.worst_rate) : "unknown", "how high the true rate of differences could be (95% sure)", false],
   ];
+  if (part.worst_rate !== null) facts.push([part.acted ? percent(part.worst_rate) : "unknown", "how high the true rate of differences could be (95% sure)", false]);
   return (
     <dl className="my-4 grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
       {facts.map(([value, label, bad]) => (
@@ -97,15 +99,15 @@ export function Examples({ examples, total, ask, stops, onTurnOn }: { examples: 
     <div className="mt-5">
       <h3 className="font-bold">{examples.length === total ? "The cases it got different" : `${examples.length} of the ${total} cases it got different`}</h3>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[42rem]">
-          <thead><tr><th>Case</th><th>Tool</th><th>Person</th><th>What would catch it</th></tr></thead>
+        <table className="w-full max-sm:block max-sm:[&_tbody]:block">
+          <thead className="max-sm:hidden"><tr><th>Case</th><th>Tool</th><th>Person</th><th>What would catch it</th></tr></thead>
           <tbody>
             {examples.map((e) => (
-              <tr key={e.id}>
-                <td className="max-w-md"><q>{e.message}</q><span className="block text-sm text-soft">Week {e.week}, {e.minutes} min. {factLine(e, ask.facts)}</span></td>
-                <td className="font-semibold text-rust">{e.tool}<span className="block text-sm font-normal text-soft">{e.reason}</span></td>
-                <td className="font-semibold">{e.person}</td>
-                <td className="text-sm">{e.caught_by && !stops.includes(e.caught_by)
+              <tr key={e.id} className="max-sm:grid max-sm:grid-cols-2 max-sm:border-t max-sm:border-line max-sm:py-3 max-sm:[&>td]:border-0 max-sm:[&>td]:px-0 max-sm:[&>td]:py-1">
+                <td className="max-w-md max-sm:col-span-2"><q>{e.message}</q><span className="block text-sm text-soft">Week {e.week}, {e.minutes} min. {factLine(e, ask.facts)}</span></td>
+                <td className="font-semibold text-rust"><span className="sm:hidden">Tool: </span>{e.tool}<span className="block text-sm font-normal text-soft">{e.reason}</span></td>
+                <td className="font-semibold"><span className="sm:hidden">Person: </span>{e.person}</td>
+                <td className="text-sm max-sm:col-span-2"><span className="block text-soft sm:hidden">What would catch it</span>{e.caught_by && !stops.includes(e.caught_by)
                   ? <button className="min-h-11 cursor-pointer text-left font-semibold text-pine underline" onClick={() => onTurnOn(e.caught_by!)}>{e.caught_label}</button>
                   : "None of the stops. Ask the person why."}</td>
               </tr>

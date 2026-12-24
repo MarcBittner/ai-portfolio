@@ -30,10 +30,11 @@ class RefundTool < CaseTool
 
   def act(facts)
     days = facts["days_since_charge"]
+    age = "Charged #{days} #{days == 1 ? 'day' : 'days'} ago"
     if days <= WINDOW_DAYS
-      Decision.new("refund", "Charged #{days} days ago, inside #{WINDOW_DAYS} days", nil)
+      Decision.new("refund", "#{age}, inside #{WINDOW_DAYS} days", nil)
     else
-      Decision.new("decline", "Charged #{days} days ago, over #{WINDOW_DAYS} days", nil)
+      Decision.new("decline", "#{age}, over #{WINDOW_DAYS} days", nil)
     end
   end
 end

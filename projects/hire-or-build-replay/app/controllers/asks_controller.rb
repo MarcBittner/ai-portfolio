@@ -1,4 +1,7 @@
 class AsksController < ActionController::API
+  # A log of the largest size needs most of the memory that is free, so two are never worked on together.
+  ONE_LOG = Mutex.new
+
   wrap_parameters false
   rescue_from InvalidInput, with: :refuse
   rescue_from(ActionDispatch::Http::Parameters::ParseError) { refuse(InvalidInput.new("The request is not valid JSON.")) }
@@ -17,11 +20,11 @@ class AsksController < ActionController::API
     log = body["log"]
     raise InvalidInput, "The log must be text." unless log.nil? || log.is_a?(String)
 
-    rows = LogImport.new(@ask, log).rows if log
     opened = body["opened"]
     raise InvalidInput, "The opened rule must be text." unless opened.nil? || opened == true || opened.is_a?(String)
 
-    render json: WorkItem.with_log(rows) { Evaluation.new(@ask, settings, opened:).to_h }
+    answer = -> { Evaluation.new(@ask, settings, opened:).to_h }
+    render json: log ? ONE_LOG.synchronize { WorkItem.with_log(LogImport.new(@ask, log).rows, &answer) } : answer.call
   end
 
   # One new case: the message is read first, then the same rule as in the replay decides.

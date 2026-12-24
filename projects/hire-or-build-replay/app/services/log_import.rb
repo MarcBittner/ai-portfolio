@@ -2,8 +2,8 @@ require "csv"
 
 # Reads a visitor's case log. Every refusal names the row and the column.
 class LogImport
-  MAX_BYTES = 2_000_000
-  MAX_ROWS = 20_000
+  MAX_BYTES = 1_000_000
+  MAX_ROWS = 10_000
   MAX_WEEKS = 60
   BASE = %w[week kind minutes].freeze
 
@@ -24,14 +24,21 @@ class LogImport
   end
 
   def rows
-    raise InvalidInput, "The log is larger than 2 MB. Send fewer weeks." if @text.bytesize > MAX_BYTES
+    raise InvalidInput, "The log is larger than 1 MB. Send fewer weeks." if @text.bytesize > MAX_BYTES
 
     text = @text.dup.force_encoding("UTF-8").delete_prefix("\uFEFF")
     raise InvalidInput, "The log is not UTF-8 text." unless text.valid_encoding?
 
-    table = CSV.parse(text, headers: true, skip_blanks: true, header_converters: ->(h) { h.to_s.strip.downcase })
-    check_shape(table)
-    parsed = table.map.with_index(2) { |row, line| read(row, line) }
+    # Row by row: a whole table in memory would not fit next to a second visitor.
+    parsed = []
+    CSV.new(text, headers: true, skip_blanks: true, header_converters: ->(h) { h.to_s.strip.downcase }).each do |row|
+      check_columns(row.headers) if parsed.empty?
+      raise InvalidInput, "The log has more than #{MAX_ROWS.to_fs(:delimited)} rows. Send fewer weeks." if parsed.size == MAX_ROWS
+
+      parsed << read(row, parsed.size + 2)
+    end
+    raise InvalidInput, "The log is empty. The first line needs the column names, then one line per case." if parsed.empty?
+
     check_content(parsed)
     parsed
   rescue CSV::MalformedCSVError => e
@@ -40,11 +47,8 @@ class LogImport
 
   private
 
-  def check_shape(table)
-    raise InvalidInput, "The log is empty. The first line needs the column names, then one line per case." if table.empty?
-    raise InvalidInput, "The log has more than 20,000 rows. Send fewer weeks." if table.size > MAX_ROWS
-
-    missing = self.class.columns(@ask) - table.headers.compact
+  def check_columns(headers)
+    missing = self.class.columns(@ask) - headers.compact
     raise InvalidInput, "Missing columns: #{missing.join(', ')}." if missing.any?
   end
 

@@ -17,8 +17,9 @@ class Evaluation
   def to_h
     load_cases
     tuning = part(@tuning_weeks)
-    aside = part(@aside_weeks) if @opened && @aside_weeks.any?
-    spent = aside.present? && @opened != @settings.signature
+    opened = @opened.present? && @aside_weeks.any?
+    spent = opened && @opened != @settings.signature
+    aside = part(@aside_weeks, clean: !spent) if opened
     verdict = Verdict.new(@ask, @settings, gap: @workload[:hours] - @settings.capacity, hours: @workload[:hours],
                                            tuning:, aside:, spent:, kept: @aside_weeks.size,
                                            everything: @opened ? part(@weeks) : tuning).to_h
@@ -46,7 +47,8 @@ class Evaluation
 
   def cases_in(weeks) = weeks.flat_map { @outcomes.fetch(_1, []) }
 
-  def part(weeks)
+  # clean: the rule was fixed before these weeks were seen. Only then does the limit on the true rate hold.
+  def part(weeks, clean: false)
     cases = cases_in(weeks)
     acted = cases.select(&:acted?)
     same, different = acted.partition(&:same?)
@@ -54,7 +56,7 @@ class Evaluation
     per_week = 60.0 * weeks.size
     {
       weeks: weeks.size, cases: cases.size, acted: acted.size, same: same.size, different: different.size,
-      handed_over: cases.size - acted.size, worst_rate: Certainty.worst_rate(different.size, acted.size),
+      handed_over: cases.size - acted.size, worst_rate: (Certainty.worst_rate(different.size, acted.size) if clean),
       possible_hours: minutes / per_week,
       alone_hours: (minutes - different.size * @settings.fix_minutes) / per_week,
       approved_hours: (minutes - acted.size * @settings.approve_minutes) / per_week,

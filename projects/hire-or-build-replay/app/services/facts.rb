@@ -22,7 +22,7 @@ module Facts
       number = Float(text.delete("$,"), exception: false)
       return number if number&.between?(0, 1_000_000)
 
-      raise InvalidInput, "#{prefix}#{name} must be an amount from 0 to 1,000,000."
+      raise InvalidInput, "#{prefix}#{name} must be a number from 0 to 1,000,000."
     else
       number = Integer(text, 10, exception: false)
       return number if number&.between?(0, 10_000_000)

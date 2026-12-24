@@ -10,6 +10,7 @@ class ToolsTest < ActiveSupport::TestCase
   test "day 14 is refunded, day 15 is declined" do
     assert_equal "refund", decide(days_since_charge: 14).action
     assert_equal "decline", decide(days_since_charge: 15).action
+    assert_equal "Charged 1 day ago, inside 14 days", decide(days_since_charge: 1).reason
   end
 
   test "a stop hands the case over only when it is on" do

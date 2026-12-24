@@ -40,10 +40,10 @@ The newsletter company, its teams and all cases are invented.
 
 ## How the AI is kept honest
 
-- **The replay uses no model.** Rules decide the past cases, so the same log gives the same numbers. A model only reads the message under **Try one new case**, when one is connected.
+- **The replay uses no model.** Rules decide the past cases, so the same log gives the same numbers. A model only reads the message under **Try one new case**, if connected.
 - **A model can add caution, not remove it.** It is asked whether a message wants something beyond the usual request. A yes from the word rule stands whatever the model says. It only counts while that stop is on.
 - **Its evidence is checked.** When the model says yes it must quote the message. A quote that is not in the message, or an answer in another form, is thrown out.
-- **A clean test is not called perfect.** The page shows how high the true error rate could still be, from an exact binomial limit at 95%. The tool may act alone only when that limit is within the rate you accept. The limit assumes that next month's cases look like the ones tested.
+- **A clean test is not called perfect.** When the kept weeks are opened, the page shows how high the true error rate could still be, from an exact binomial limit at 95%. The tool may act alone only when that limit is within the rate you accept. The limit assumes that next month's cases look like the ones tested.
 - **The kept weeks count once.** The page remembers the rule they were opened with. Change it and the test is marked as used, until you reset. The page's address holds that memory, so it guards against mistakes, not cheating.
 
 ![Weeks 7 and 8 opened, with three cases the tool got different](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/hire-or-build-replay/docs/detail.png)
@@ -77,13 +77,13 @@ docker build -t hire-or-build-replay .
 docker run -p 8080:8080 hire-or-build-replay
 ```
 
-Open port 8080. Set `LLM_GATEWAY_URL` in the container to connect a model. `LLM_API_KEY` and `LLM_MODEL` are optional.
+Open port 8080. Set `LLM_GATEWAY_URL` in the container to connect a model. `LLM_API_KEY` and `LLM_MODEL` are optional. If it is slow or busy, the word rule answers.
 
 ## Technical details
 
 - **Hours:** a case the tool gets right gives back the minutes a person logged for it. Acting alone, a difference costs the minutes to fix it. With approval, each case costs the minutes to look at it.
 - **Privacy:** a log you send goes into a temporary table that is dropped after the answer. Messages, facts and logs are filtered from the request log. A message under **Try one new case** goes to the model if one is connected.
-- **Limits of a log:** 2 MB, 20,000 rows, 60 weeks.
-- **State:** the rule and the numbers live in the page's address. Visitors do not share anything, and a restart loses nothing except an own log on a reload.
+- **Limits of a log:** 1 MB, 10,000 rows, 60 weeks. Sent logs are worked on one at a time.
+- **State:** the rule and the numbers live in the page's address. A reload drops your own log.
 - **Assumption:** the person's answer counts as right. Where the two differ, read the case before you blame the tool.
 - **Not included:** sign-in, connections to a help desk or billing system, and the live refund itself.

@@ -96,6 +96,40 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "a log over the limits is refused before it is worked on" do
+    assert_match "10,000 rows", evaluate(log: "#{HEADER}\n#{"1,Other,10\n" * 10_001}")["error"]
+    assert_match "1 MB", evaluate(log: "a" * 1_000_001)["error"]
+  end
+
+  test "own logs are worked on one at a time" do
+    busy = AsksController::ONE_LOG
+    waiting = busy.synchronize do
+      thread = Thread.new do
+        session = ActionDispatch::Integration::Session.new(Rails.application)
+        session.post("/api/asks/support/evaluate", params: { log: "#{HEADER}\n1,Refund request,60,Hello,49,1,0,no,no,no,refund" }, as: :json)
+        session.response.status
+      end
+      assert_nil thread.join(0.3)
+      evaluate
+      assert_response :ok
+      thread
+    end
+    assert_equal 200, waiting.value
+  end
+
+  test "an unknown address leads back to the page" do
+    get "/nope"
+    assert_response :not_found
+    assert_match 'href="/"', response.body
+  end
+
+  test "every sample download is kept out of shared caches" do
+    %w[support adops].each do |id|
+      get "/files/#{id}-log.csv"
+      assert_equal "private, no-store", response.headers["Cache-Control"]
+    end
+  end
+
   test "bad settings, unknown requests and broken JSON are refused in words" do
     assert_match "from 0.5 to 50", evaluate(settings: { tolerance: 0 })["error"]
     assert_match "enter a number", evaluate(settings: { people: "many" })["error"]
@@ -119,6 +153,13 @@ class ApiTest < ActionDispatch::IntegrationTest
     assert_match "no model answered", got["reading"]["detail"]
   ensure
     ENV.delete("LLM_GATEWAY_URL")
+  end
+
+  test "when the model is busy the word rule answers at once" do
+    slots = MessageReader::SLOTS.size.times.map { MessageReader::SLOTS.pop }
+    with_model('{"more": true, "quote": "refund"}') { assert_match "busy", read("Please refund it")["reading"]["detail"] }
+    slots.each { MessageReader::SLOTS.push(nil) }
+    with_model('{"more": true, "quote": "refund"}') { assert_equal "model", read("Please refund it")["reading"]["source"] }
   end
 
   test "a model can add caution" do
