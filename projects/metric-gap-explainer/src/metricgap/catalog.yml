@@ -1,0 +1,44 @@
+metric: Benefit use
+month: March 2026
+meaning: dollars spent on the card, as a percent of the dollars loaded on it
+sent_to_customers: scorecard
+notice_from_points: 1.0
+reports:
+  scorecard: {name: Health plan scorecard, readers: "The health plans, every month"}
+  engagement: {name: Member engagement dashboard, readers: Product team}
+  finance: {name: Finance month end, readers: Program accounting}
+  renewal: {name: Renewal deck, readers: "Sales, for contract talks"}
+questions:
+  - key: join.coverage.on
+    ask: How is a member matched to coverage?
+    why: A member who changes tier in the month has two coverage rows.
+    answers:
+      scorecard: By member only
+      engagement: By the coverage row valid on day 1 of the month
+  - key: spend.where.status
+    ask: Does a pending purchase count as spent?
+    why: The money is held, but a pending purchase can still be cancelled.
+    answers:
+      scorecard: No, only settled purchases
+      engagement: Yes, settled and pending
+  - key: join.spend.kind
+    ask: Do members who bought nothing count?
+    why: Leaving them out hides the people the benefit does not reach.
+    settled: scorecard
+    answers:
+      scorecard: Yes, every member with an allowance
+      engagement: No, only members with a purchase
+  - key: spend.where.period
+    ask: Which date puts a purchase in the month?
+    why: A purchase posts up to three days after it is made.
+    settled: scorecard
+    answers:
+      scorecard: The day of purchase
+      finance: The day it posted
+  - key: funded.where.wallet
+    ask: Which wallets are in the number?
+    why: Transport is loaded for everyone and used least.
+    settled: scorecard
+    answers:
+      scorecard: All three
+      renewal: Without transport
