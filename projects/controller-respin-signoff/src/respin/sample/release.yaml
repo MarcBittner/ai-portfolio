@@ -1,0 +1,60 @@
+release: "27.1"
+now: 2027-03-15 08:00
+go_no_go: 2027-03-16 10:00
+work_hours: 08:00-18:00
+fly_hours: 08:00-17:00
+build_minutes: 120          # a new candidate takes this long to build and flash
+crash_limit: 5              # crashes per 1,000 sessions a known issue may have
+
+# Newest first. The first one is the candidate.
+builds:
+  RC4: [ch-219, ch-224, ch-228, ch-231]
+  RC3: [ch-219, ch-224]
+  RC2: [ch-219]
+  RC1: []
+
+changes:
+  ch-219: {title: Sharper zoom in live video, touches: [video-decoder]}
+  ch-224: {title: Sign in with a passkey, touches: [sign-in]}
+  ch-228: {title: Faster map tile store, touches: [storage]}
+  ch-231: {title: Stop the app closing when the link drops, touches: [link-service]}
+
+# What each part of the software is built on.
+modules:
+  radio-driver: {only: [C3]}
+  link-service: {uses: [radio-driver]}
+  video-decoder: {}
+  live-video: {uses: [video-decoder, link-service]}
+  flight-screen: {uses: [link-service]}
+  storage: {}
+  recorder: {uses: [storage]}
+  map-tiles: {uses: [storage]}
+  mission-editor: {uses: [map-tiles, storage]}
+  media-sync: {uses: [storage]}
+  sign-in: {}
+  buttons: {}
+  updater: {}
+
+configs:
+  c3-heron: {controller: C3, os: Android 13, vehicle: Heron}
+  c3-kite: {controller: C3, os: Android 13, vehicle: Kite}
+  c2-kite: {controller: C2, os: Android 10, vehicle: Kite}
+  ios26-kite: {controller: iPhone iOS 26, os: iOS 26, vehicle: Kite}
+  ios18-kite: {controller: iPhone iOS 18, os: iOS 18, vehicle: Kite}
+  pixel-kite: {controller: Pixel, os: Android 16, vehicle: Kite}
+
+people:
+  Ana: pilot
+  Ben: pilot
+  Chi: bench
+  Dee: bench
+
+units: {C3: 2, C2: 1, iPhone iOS 26: 1, iPhone iOS 18: 1, Pixel: 1, Heron: 1, Kite: 2}
+
+can_borrow:
+  C2: {from: the factory line, ready: 2027-03-15 13:00}
+
+# Calls made for this release. The page writes these lines.
+borrowed: []
+held_back: []
+stepped_updates: []

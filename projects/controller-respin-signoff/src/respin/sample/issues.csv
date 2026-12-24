@@ -1,0 +1,4 @@
+Key,Summary,Case,Config,Severity,Fixed by,Workaround,Crashes per 1000,Decision
+MOB-412,App closes when the link drops during landing,lost-link,c3-heron,safety,ch-231,,2.1,
+MOB-398,Map stays blank for a minute after a long flight,maps,c3-kite,major,ch-228,Close the map and open it again,0.4,
+MOB-405,Media sync stops when the phone locks,media,ios18-kite,minor,,Keep the screen on until the sync ends,0,ship as known issue
