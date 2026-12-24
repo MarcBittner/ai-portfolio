@@ -160,3 +160,55 @@ def test_big_config_is_answered_in_time():
     start = time.monotonic()
     assert option(run({"office-pcs": "suspected"}, config=config), "smallest")["cut"] == [10, 16, 24]
     assert time.monotonic() - start < 5
+
+
+def test_a_line_whose_own_machine_is_confirmed_is_down_until_the_cleaning_is_done():
+    a = run({"cmm": "confirmed"})
+    for o in a["options"]:
+        assert next(x for x in o["lines"] if x["line"] == "Inspection")["down"] == [(0, 30)]
+        assert "Plug in the spare license dongle" not in [t["do"] for t in o["tasks"]]
+    smart = option(a, "smallest")
+    assert smart["loss"] == 1100 * 30 and smart["helpless"] == []
+    assert [(x["system"], x["need"], x["by"]) for x in smart["restore"]] == [("cmm", None, 0)]
+    assert a["already_inside"] == ["ot-cnc"]
+
+
+def test_pulling_the_plug_leaves_deny_policies_on():
+    deny = '''    edit 2
+        set srcintf "any"
+        set dstintf "any"
+        set srcaddr "net-office"
+        set dstaddr "srv-files2"
+        set action deny
+        set schedule "always"
+        set service "ALL"
+    next
+'''
+    config = SAMPLE_CONFIG.replace("config firewall policy\n", "config firewall policy\n" + deny)
+    assert option(run({"office-pcs": "suspected"}, config=config), "unplug")["cut"] == [12, 18, 20, 24]
+
+
+def test_the_cut_names_what_else_it_closes():
+    smart = option(run({"office-pcs": "suspected"}), "smallest")
+    assert smart["closes"] == [{"policy": 10, "from": ["office"], "to": ["servers"]},
+                               {"policy": 16, "from": ["office"], "to": ["dmz"]}]
+
+
+@pytest.mark.parametrize("policies", [8, 12])
+def test_many_shared_needs_are_answered_in_time(policies):
+    import time
+    n = range(20)
+    sheet = load_sheet("systems:\n" + "".join(
+        f"  - {{name: i{k}, ip: 10.1.{k}.1, zone: it}}\n  - {{name: o{k}, ip: 10.2.{k}.1, zone: ot}}\n" for k in n)
+        + "lines: [{name: L, cost_per_hour: 10}]\nneeds:\n" + "".join(
+        f"  - {{name: n{k}, line: L, from: i{k % 20}, to: o{k % 20}, port: tcp/445, survives: {k % 5}, "
+        f"workaround: {{do: x, minutes: {20 + k}}}}}\n" for k in range(24)))
+    config = "config system interface\n" + "".join(
+        f' edit "{z}{k}"\n set ip 10.{q}.{k}.254 255.255.255.0\n next\n' for z, q in (("i", 1), ("o", 2)) for k in n)
+    config += "end\nconfig firewall policy\n" + "".join(
+        f' edit {p + 1}\n set srcintf "i{p}" "i{p + 1}"\n set dstintf "o{p}" "o{p + 3}" "i{p + 5}"\n set srcaddr "all"\n'
+        ' set dstaddr "all"\n set action accept\n set service "ALL"\n next\n' for p in range(policies)) + "end\n"
+    start = time.monotonic()
+    a = answer(config, sheet, Incident(states={"i1": "suspected", "i2": "suspected"}))
+    assert option(a, "smallest")["plant_reached"] == []
+    assert time.monotonic() - start < 5

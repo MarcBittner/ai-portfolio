@@ -109,6 +109,8 @@ def load_sheet(text: str) -> Sheet:
         raise SheetError(f"Plant sheet, {where}{getattr(e, 'problem', None) or 'this is not YAML'}") from None
     except RecursionError:
         raise SheetError("Plant sheet: nested too deeply") from None
+    except ValueError as e:                                  # a date or a number that does not exist
+        raise SheetError(f"Plant sheet: {str(e)[:80]}") from None
     if not isinstance(data, dict):
         raise SheetError("Plant sheet: it needs the parts systems, lines and needs")
     try:
@@ -159,11 +161,16 @@ def _schedule(order, staff: int) -> dict[str, tuple[float, float, int]]:
     return out
 
 
-def _downtime(sheet: Sheet, lost, times, end: float) -> dict[str, list[tuple[float, float]]]:
+def _stopped(sheet: Sheet, incident: Incident) -> set[str]:
+    """Lines with a confirmed system of their own. No manual job helps them before the cleaning is done."""
+    return {x.name for x in sheet.lines if any(incident.states.get(s) == "confirmed" for s in x.systems)}
+
+
+def _downtime(sheet: Sheet, lost, times, end: float, stopped) -> dict[str, list[tuple[float, float]]]:
     """For each line the stretches in which at least one lost need has neither run on nor been worked around."""
     out = {}
     for line in sheet.lines:
-        gaps = []
+        gaps = [(0, end)] if line.name in stopped else []
         for need in lost:
             if need.line != line.name:
                 continue
@@ -187,12 +194,13 @@ def _downtime(sheet: Sheet, lost, times, end: float) -> dict[str, list[tuple[flo
 def _work(sheet: Sheet, lost, incident: Incident):
     """The order of manual work that loses least. All orders are tried up to six jobs, else the first due goes first."""
     rate = {x.name: x.cost_per_hour for x in sheet.lines}
-    todo = sorted((n for n in lost if n.workaround), key=lambda n: (n.survives, -rate[n.line]))
+    stopped = _stopped(sheet, incident)
+    todo = sorted((n for n in lost if n.workaround and n.line not in stopped), key=lambda n: (n.survives, -rate[n.line]))
     orders = itertools.permutations(todo) if len(todo) <= 6 else [tuple(todo)]
     best = None
     for order in orders if incident.staff else [()]:
         times = _schedule(order, incident.staff)
-        down = _downtime(sheet, lost, times, incident.clean_hours)
+        down = _downtime(sheet, lost, times, incident.clean_hours, stopped)
         loss = sum(rate[k] * sum(b - a for a, b in v) for k, v in down.items())
         if best is None or loss < best[0] - 1e-6:
             best = (loss, times, down)
@@ -222,11 +230,17 @@ def _touches(fw, p, seg_a, seg_b, a, b) -> bool:
     return p["doubt"] or all(any(x <= hi and lo <= y for x, y in rows) for rows, (lo, hi) in ((p["src"], a), (p["dst"], b)))
 
 
-def _restore(sheet: Sheet, lost, times, gone, segment) -> list[dict]:
-    """When each lost connection has to be back: the moment the line stops for good without it."""
+def _restore(sheet: Sheet, lost, times, gone, segment, stopped) -> list[dict]:
+    """When each lost connection has to be back: the moment the line stops for good without it.
+
+    A confirmed system of a line comes first (need None): its line is down already.
+    """
     rate = {x.name: x.cost_per_hour for x in sheet.lines}
-    out = []
+    out = [{"system": s, "need": None, "line": x.name, "by": 0, "cost_per_hour": x.cost_per_hour}
+           for x in sheet.lines for s in x.systems if s in gone]
     for n in lost:
+        if n.line in stopped:
+            continue
         by = n.survives
         if n.name in times:
             by = None if n.workaround.lasts is None else max(times[n.name][1], n.survives) + n.workaround.lasts
@@ -251,17 +265,20 @@ def assess(fw: Firewall, sheet: Sheet, incident: Incident) -> dict:
     tasks = [{"need": n.name, "line": n.line, "do": n.workaround.do, "start": times[n.name][0], "done": times[n.name][1],
               "due": n.survives, "who": times[n.name][2], "lasts": n.workaround.lasts}
              for n in lost if n.name in times]
+    stopped = _stopped(sheet, incident)
     hit = [x for x in sheet.lines if set(x.systems) & set(plant_reached)]
     return {
         "reached": list(reached), "plant_reached": plant_reached, "steps": reached,
         "lost": [n.name for n in lost], "loss": round(loss, 2),
         "tasks": sorted(tasks, key=lambda t: (t["start"], t["who"])),
-        "restore": _restore(sheet, lost, times, gone, segment),
+        "restore": _restore(sheet, lost, times, gone, segment, stopped),
         "still_open": _still_open(fw, sheet, reached, segment, where),
-        "helpless": [n.name for n in lost if n.name not in times],
+        "helpless": [n.name for n in lost if n.name not in times and n.line not in stopped],
+        "stopped": sorted(stopped),
         "lines": [{"line": x.name, "cost_per_hour": x.cost_per_hour, "down": down[x.name],
                    "down_hours": round(sum(b - a for a, b in down[x.name]), 6)} for x in sheet.lines],
-        "at_stake": sum(x.cost_per_hour * x.rebuild_hours for x in hit), "lines_hit": [x.name for x in hit],
+        "at_stake": sum(x.cost_per_hour * x.rebuild_hours for x in hit),
+        "lines_hit": [{"line": x.name, "rebuild_hours": x.rebuild_hours} for x in hit],
     }
 
 
@@ -356,7 +373,7 @@ def _switch(config: Config, ids) -> tuple[list[str], list[str]]:
 def _unplug(config: Config, fw: Firewall, sheet: Sheet) -> tuple[list[int], str, str]:
     where = _ranges(sheet)
     ot = {fw.interface(where[s.name]) for s in sheet.systems if s.zone == "ot"}
-    cut = [p["id"] for p in fw.policies if p["enabled"] and any(
+    cut = [p["id"] for p in fw.policies if p["enabled"] and p["accept"] and any(
         "any" in p[side] or p[side] & ot for side in ("srcintf", "dstintf")) and not (
         p["srcintf"] <= ot and p["dstintf"] <= ot)]
     off, on = _switch(config, cut)
@@ -387,18 +404,25 @@ def _smallest(config: Config, fw: Firewall, sheet: Sheet, incident: Incident):
         kept = {(n.source, n.to, p, n.number) for n, p in keep}
         return [e for e in edges if e[2] not in cut or e in kept]
 
-    best = None
+    best, safe, losses = None, [], {}
     names = list(carried)[:10]
     for size in range(len(names), -1, -1):
         for chosen in itertools.combinations(names, size):
+            # Keeping more needs at no more loss was judged already.
+            if any(set(chosen) <= s for s in safe):
+                continue
             keep = [carried[n] for n in chosen]
             if protect & set(_reach(start, segment, left(set(useful), keep))):
                 continue
+            safe.append(set(chosen))
             for cut in _fewest(useful, lambda c, k=keep: _reach(start, segment, left(set(c), k)), protect):
                 stay = {n.name for n, p in keep}
                 lost = [n for n in sheet.needs if {n.source, n.to} & gone or (
                     n.name in carried and carried[n.name][1] in cut and n.name not in stay)]
-                loss = _work(sheet, lost, incident)[0]
+                names_lost = tuple(n.name for n in lost)
+                if names_lost not in losses:
+                    losses[names_lost] = _work(sheet, lost, incident)[0]
+                loss = losses[names_lost]
                 reach = len(_reach(start, segment, left(set(cut), keep)))
                 key = (round(loss, 2), len(lost), len(cut), reach, [order.index(p) for p in cut])
                 if best is None or key < best[0]:
@@ -419,11 +443,20 @@ def _unused(fw: Firewall, sheet: Sheet, cut) -> list[int]:
             and not p["srcintf"] & ot]
 
 
+def _closes(fw: Firewall, cut) -> list[dict]:
+    """Between which networks the spreading ports close, for the policies that stay on behind a deny."""
+    return [{"policy": p["id"], "from": sorted(p["srcintf"]), "to": sorted(p["dstintf"])}
+            for p in fw.policies if p["id"] in cut]
+
+
 def _fewest(useful, reach, protect):
     """All cuts of the smallest size that works. With many policies: drop one after the other while it stays safe."""
     if len(useful) <= 12:
-        for size in range(len(useful) + 1):
-            hits = [c for c in itertools.combinations(useful, size) if not protect & set(reach(c))]
+        must = [p for p in useful if protect & set(reach([x for x in useful if x != p]))]
+        rest = [p for p in useful if p not in must]
+        for size in range(len(rest) + 1):
+            hits = [c for c in (sorted((*must, *x), key=useful.index) for x in itertools.combinations(rest, size))
+                    if not protect & set(reach(c))]
             if hits:
                 return hits
     cut = list(useful)
@@ -487,6 +520,7 @@ def answer(config_text: str, sheet: Sheet, incident: Incident) -> dict:
         result["entry"] = min((path_to(result, s) for s in plant), key=len, default=[])
         del result["steps"]
         options.append({"key": key, "cut": ids, "kept": kept, "switched_off": unused if key == "smallest" else ids,
+                        "closes": _closes(fw, set(ids) - set(unused)) if key == "smallest" else [],
                         "change": change, "rollback": rollback, **result})
     if options[2]["plant_reached"]:
         raise ConfigError("No cut on this firewall keeps the malware out of the plant.")

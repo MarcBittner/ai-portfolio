@@ -46,19 +46,19 @@ def ip_range(text: str) -> tuple[int, int]:
 
 def _statements(text: str):
     """(line number, words). A quoted value may run over several lines."""
-    held, start = "", 0
+    held, start, is_open = [], 0, False
     for n, line in enumerate(text.replace("\r\n", "\n").split("\n"), 1):
-        if held:
-            held += "\n" + line
-        else:
+        if not held:
             if line.lstrip().startswith("#") or not line.strip():
                 continue
-            held, start = line, n
-        if len(re.findall(r'(?<!\\)"', held)) % 2:
+            start = n
+        held.append(line)
+        is_open ^= len(re.findall(r'(?<!\\)"', line)) % 2 == 1
+        if is_open:
             continue
         words = [re.sub(r"\\(.)", r"\1", m[1]) if m[1] is not None else m[0]
-                 for m in re.finditer(r'"((?:\\.|[^"\\])*)"|[^\s"]+', held, re.DOTALL)]
-        held = ""
+                 for m in re.finditer(r'"((?:\\.|[^"\\])*)"|[^\s"]+', "\n".join(held), re.DOTALL)]
+        held = []
         yield start, words
     if held:
         raise ConfigError(f"line {start}: a quoted value is not closed")
@@ -162,6 +162,8 @@ class Firewall:
         self.addresses = {"all": [ANY]}
         for name, e in config.table("firewall address").items():
             self.addresses[name] = self._address(name, e)
+        for name in [*config.table("firewall vip"), *config.table("firewall vipgrp")]:
+            self.addresses[name] = None                      # a port forward: NAT is not read
         self.services = {name: list(rows) for name, rows in BUILTIN.items()}
         for name, e in config.table("firewall service custom").items():
             self.services[name] = self._service(name, e)

@@ -16,7 +16,7 @@ The plant, its firewall config and its costs are invented.
 
 ## Try it
 
-1. The page opens with **office-pcs** suspected. **Leave it connected** puts five plant systems in reach. **Pull the plug** costs $118,700 of production in 30 hours. **Smallest safe cut** changes three policies and no line stops.
+1. The page opens with **office-pcs** suspected. **Leave it connected** puts five plant systems in reach. **Pull the plug** costs $118,700 of production in 30 hours. **Smallest safe cut** changes three policies and no line stops. The page also says what the office loses.
 2. Set **files2**, the file server, to **Suspected**. The cut moves to policy 12, at the plant's edge. The program push to the machines is lost, and one job appears under **By hand, in this order**, due before 08:10.
 3. Set **mes2** to **Confirmed**. Labels and batch records are gone whatever you choose. **Bring back first** says which connection must be back by 15:10 and which by 19:10.
 4. Set **People on site** to 1. The paper records now start too late, and heat treat stops for 45 minutes.
@@ -27,7 +27,7 @@ The plant, its firewall config and its costs are invented.
 | Part | What it does |
 |---|---|
 | Malware on the IT side | Mark each system as clean, suspected or confirmed |
-| Three choices | Plant systems in reach, lost production, policies changed |
+| Three choices | Plant systems in reach, lost production, policies changed, what else closes |
 | The lines from | When each line stops, on a clock |
 | By hand, in this order | Who does which job, and whether it is done before the line stops |
 | Bring back first | The time each lost connection has to be back |
@@ -37,9 +37,9 @@ The plant, its firewall config and its costs are invented.
 
 ## Why it is built this way
 
-- **The cut goes where it costs least.** With only office PCs suspected, the page blocks them from the servers and leaves the plant's own connections alone. It looks for the lowest loss first, then the fewest policies. With more than 12 policies in play, it finds a cut that needs each of its policies, perhaps not the fewest.
+- **The cut goes where it costs least.** With only office PCs suspected, the page blocks them from the servers and leaves the plant's own connections alone. It looks for the lowest loss first, then the fewest policies. With more than 12 policies in play, it finds a cut that needs each of its policies, perhaps not the fewest. The dollars cover the lines only, not the office work the cut interrupts.
 - **The change is run before you see it.** The page executes its own commands on a copy of the config, then judges the result with the same code. If the plant can still be reached, you get an error and no advice. No real device is involved.
-- **Doubt counts against you.** A policy with a user group or a time window counts as open for the malware and as not proven for the plant. The page lists it under **Check first**.
+- **Doubt counts against you.** A policy with a user group, a time window or a port forward counts as open for the malware and as not proven for the plant. The page lists it under **Check first**.
 - **Hands are limited.** Manual jobs share the people on site. The page tries each order for up to six jobs and keeps the one that loses least. Beyond six, the first due goes first.
 - **It says what stays open.** Spreading means SSH, RPC, NetBIOS, file sharing, remote desktop and WinRM. A suspected server may still print labels, and the page names that open port.
 
@@ -79,6 +79,6 @@ uvicorn cutoff.main:app --app-dir src --port 8080
 - **Privacy:** the server stores nothing. Your files live in the browser tab and travel with each request. Take secrets out of a config first.
 - **Config:** interfaces, zones, addresses, services, groups and IPv4 policies of one VDOM, up to 400 policies. VPN, NAT and routing are not read.
 - **Assumption:** systems on one network can reach each other. Open sessions are not looked at.
-- **Cost:** a line loses its hourly cost from the moment a lost connection can no longer be bridged. The figures come from the plant sheet.
+- **Cost:** a line loses its hourly cost from the moment a lost connection can no longer be bridged. A line with a confirmed system of its own is down until the cleaning is done. The figures come from the plant sheet.
 - **Tests:** the sample incident worked out by hand, each change taken back to the original config, and broken files.
 - **Not included:** sign-in, detection of malware, a connection to a firewall.

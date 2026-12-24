@@ -107,3 +107,30 @@ def test_faults_name_the_line(text, where):
 def test_unknown_object_is_reported():
     with pytest.raises(ConfigError, match="nowhere"):
         decide(policy(1, src="nowhere"))
+
+
+def test_a_quote_left_open_in_a_long_config_is_refused_fast():
+    import time
+    start = time.monotonic()
+    with pytest.raises(ConfigError, match="not closed"):
+        Config().run('config x\nset a "\n' + "b\n" * 100_000)
+    assert time.monotonic() - start < 3
+
+
+def test_a_port_forward_is_read_as_a_condition_this_page_cannot_judge():
+    fw = Firewall(Config().run('''config firewall vip
+edit "web"
+set extip 203.0.113.3
+next
+end
+config firewall policy
+edit 3
+set srcintf "a"
+set dstintf "b"
+set srcaddr "all"
+set dstaddr "web"
+set action accept
+set service "HTTPS"
+next
+end'''))
+    assert fw.policies[0]["doubt"] and "address web" in fw.warnings[0]

@@ -30,6 +30,7 @@ def test_sample(web):
     ({"sheet": "a: [1,"}, "Plant sheet, line"),
     ({"sheet": "[]"}, "systems, lines and needs"),
     ({"sheet": "- " * 5000}, "Plant sheet"),
+    ({"sheet": "systems: 2024-99-99"}, "Plant sheet"),
     ({"incident": {"staff": 99}}, "staff"),
     ({"incident": {"states": {"ghost": "confirmed"}}}, "ghost"),
 ])
