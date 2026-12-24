@@ -7,8 +7,6 @@
 - "The model only words the message." | src/note.ts:13 | live demo draft; npm test rejects an invented figure; the live draft said no fix was needed and passed the check
 - "The verdict, grade and ticket come from code." | src/review.ts:35 | read; no model call in review.ts
 - "Model limit: 20 drafts a minute for the whole server." | src/server.ts:40 | read; not run
-- "The inbox holds the eight findings." | src/findings.ts:40 | GET /api/scorecard reported 8
-- "Grading the grader" | static/index.html:47 | live demo
 
 - "For seven of the eight findings a normal request runs beside it as a control." | src/findings.ts:263 | read; second reader ran all eight
 
