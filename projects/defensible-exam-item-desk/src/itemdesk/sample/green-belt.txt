@@ -1,0 +1,263 @@
+Item: GB-01
+Domain: Define
+Level: Remember
+Syllabus: 1.1.2
+Stem: Which document states the problem, the scope and the goal before the work starts?
+A) Project charter
+B) Control plan
+C) Process map
+D) Pareto chart
+Key: A
+
+Item: GB-02
+Domain: Define
+Level: Remember
+Syllabus: 1.2.1
+Stem: Which of these is not a column of a SIPOC diagram?
+A) Supplier
+B) Output
+C) Variance
+D) Customer
+Key: C
+
+Item: GB-03
+Domain: Define
+Level: Apply
+Syllabus: 1.3.4
+Stem: A claims team has 240 claims in progress and completes 40 claims a day. How long does a new claim take on average?
+A) 6 days
+B) 200 days
+C) 0.17 days
+D) 240 days
+Key: A
+
+Item: GB-04
+Domain: Measure
+Level: Apply
+Syllabus: 2.3.1
+Stem: An auditor finds 36 errors in 1,200 invoices. Each invoice has 5 fields that can be wrong. What is the DPMO?
+A) 30,000
+B) 6,000
+C) 7,200
+D) 600
+Key: B
+
+Item: GB-05
+Domain: Measure
+Level: Apply
+Syllabus: 2.3.2
+Stem: A billing process runs at 6,210 DPMO. What is its sigma level?
+A) 1.0
+B) 2.5
+C) 4.0
+D) 5.5
+Key: C
+
+Item: GB-06
+Domain: Measure
+Level: Apply
+Syllabus: 2.3.3
+Stem: An order passes three steps with yields of 95%, 90% and 98%. What is the rolled throughput yield?
+A) 94.3%
+B) 90.0%
+C) 83.8%
+D) 98.0%
+Key: A
+
+Item: GB-07
+Domain: Measure
+Level: Apply
+Syllabus: 2.3.3
+Stem: Of 500 orders, 40 were corrected and then shipped, and 10 were scrapped. What is the yield of the process?
+A) 98%
+B) 92%
+C) 90%
+D) 10%
+Key: A
+
+Item: GB-08
+Domain: Measure
+Level: Remember
+Syllabus: 2.2.1
+Stem: What does a Gage R&R study tell the team?
+A) How far the mean is off target
+B) How much of the observed variation comes from the instrument and from the people who use it
+C) How many defects reach the customer
+D) How long the process takes
+Key: B
+
+Item: GB-09
+Domain: Measure
+Level: Apply
+Syllabus: 2.1.3
+Stem: A sample of five calls lasted 4, 6, 8, 10 and 12 minutes. What is the standard deviation?
+A) 2.83
+B) 3.16
+C) 10.00
+D) 8.00
+Key: B
+
+Item: GB-10
+Domain: Analyze
+Level: Analyze
+Syllabus: 3.3.2
+Stem: A test compares the delivery times of two suppliers at a significance level of 0.05 and gives a p-value of 0.03. What should the team conclude?
+A) The suppliers differ, because the p-value is below the limit
+B) The suppliers are equal, because the p-value is below the limit
+C) The difference is 3% of the delivery time
+D) The test is invalid and has to be run again
+Key: A
+
+Item: GB-11
+Domain: Analyze
+Level: Apply
+Syllabus: 3.3.4
+Stem: Handling time has a standard deviation of 12 minutes. The team wants to know the mean within 3 minutes at 95% confidence. What sample size does it need?
+A) 8
+B) 16
+C) 61
+D) 62
+Key: C
+
+Item: GB-12
+Domain: Analyze
+Level: Apply
+Syllabus: 3.1.2
+Stem: A loan request contains 18 minutes of value-added work and has a lead time of 6 hours. What is the process cycle efficiency?
+A) 5.0%
+B) 5.3%
+C) 95.0%
+D) 20.0%
+Key: A
+
+Item: GB-13
+Domain: Analyze
+Level: Understand
+Syllabus: 3.2.1
+Stem: A team wants to sort possible causes along the bones of a fishbone. Which tool should it use?
+A) Histogram
+B) Fishbone diagram
+C) Scatter plot
+D) Run chart
+Key: B
+
+Item: GB-14
+Domain: Improve
+Level: Apply
+Syllabus: 4.2.2
+Stem: In an FMEA a failure mode has severity 8, occurrence 3 and detection 5. What is the risk priority number?
+A) 16
+B) 24
+C) 120
+D) 850
+Key: C
+
+Item: GB-15
+Domain: Improve
+Level: Understand
+Syllabus: 4.2.3
+Stem: Which change is an example of fool-proofing?
+A) A plug that fits one way round
+B) A poster about careful work
+C) A second signature on each form
+D) A monthly report of all errors
+Key: A
+
+Item: GB-16
+Domain: Improve
+Level: Apply
+Syllabus: 4.1.1
+Stem: A team works an 8-hour shift with two 15-minute breaks. Customers order 150 units a shift. What is the takt time in minutes?
+A) 0.33
+B) 3.00
+C) 3.20
+D) 3.40
+Key: B
+
+Item: GB-17
+Domain: Control
+Level: Apply
+Syllabus: 5.1.3
+Stem: An X-bar chart uses subgroups of 5. The grand mean is 50.0 and the average range is 4.0. What is the upper control limit?
+A) 47.7
+B) 52.3
+C) 58.5
+D) 62.0
+Key: B
+
+Item: GB-18
+Domain: Control
+Level: Apply
+Syllabus: 5.2.1
+Stem: A shaft must measure between 9.4 and 10.6 mm. The process has a mean of 10.1 mm and a standard deviation of 0.1 mm. What is its process capability index?
+A) 1.67
+B) 2.00
+C) 2.33
+D) 4.00
+Key: A
+
+Item: GB-19
+Domain: Control
+Level: Understand
+Syllabus: 5.3.1
+Stem: What belongs in a control plan?
+A) The measure and its limits
+B) The person who acts
+C) The reaction to a signal
+D) All of the above
+Key: D
+
+Item: GB-20
+Domain: Control
+Level: Analyze
+Syllabus: 5.1.4
+Stem: A control chart shows nine points in a row above the center line, and each point lies inside the limits. What does this point to?
+A) Ordinary random variation
+B) A shift in the process mean
+C) A larger spread
+D) Limits that are too narrow
+Key: B
+
+Item: GB-21
+Domain: Control
+Level: Understand
+Syllabus: 5.3.2
+Stem: The owner has confirmed a shift in the process mean. What should happen next?
+A) Follow the reaction plan
+B) Recalculate the limits at once
+C) Close the improvement project
+D) Remove the points from the chart
+Key: A
+
+Item: GB-22
+Domain: Analyze
+Level: Apply
+Syllabus: 3.3.1
+Stem: What is a null hypothesis?
+A) The claim that there is no difference
+B) The claim that the team wants to prove
+C) A test without a result
+D) A sample of size zero
+Key: A
+
+Item: GB-23
+Domain: Measure
+Level: Apply
+Syllabus: 2.4.1
+Stem: A press has an availability of 90%, a performance of 95% and a quality of 98%. What is its OEE?
+A) 94.3%
+B) 90.0%
+C) 85.5%
+D) 88.2%
+Key: C
+
+Item: GB-24
+Domain: Define
+Level: Understand
+Syllabus: 1.4.1
+Stem: A nurse types the same patient details into two systems. Which waste is this?
+A) Overprocessing
+B) Inventory
+C) Waiting
+D) Transport
+Key: A
