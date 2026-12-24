@@ -46,7 +46,7 @@ final class World implements AutoCloseable {
         try {
             owner = DriverManager.getConnection(url, "owner", "");
             try (Statement s = owner.createStatement()) {
-                for (String sql : schema) s.execute(sql);
+                for (String sql : schema) if (!s.execute(sql) && s.getUpdateCount() > MAX_ROWS) throw new Unsupported("Tables: one INSERT writes more than 200 rows.");
                 // The handler gets no rights beyond rows, in case the word check lets something through.
                 s.execute("CREATE USER handler PASSWORD ''");
                 s.execute("GRANT SELECT, INSERT, UPDATE, DELETE ON SCHEMA PUBLIC TO handler");

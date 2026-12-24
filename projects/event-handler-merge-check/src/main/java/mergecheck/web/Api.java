@@ -82,6 +82,8 @@ public class Api {
             return work.get();
         } catch (StackOverflowError e) {
             throw new Unsupported("The handler is nested too deeply for the bench.");
+        } catch (OutOfMemoryError e) {
+            throw new Unsupported("This needs more memory than the bench has. Use fewer rows.");
         } finally {
             bench.release();
         }

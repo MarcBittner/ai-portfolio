@@ -39,6 +39,19 @@ final class Sql {
         }
     }
 
+    /** A write that multiplies tables could fill the memory within one statement. */
+    private static void oneTable(String sql, String where) {
+        int from = -1, depth = 0;
+        for (String w : tokens(sql)) {
+            String up = w.toUpperCase(Locale.ROOT);
+            if (w.equals("(")) depth++;
+            if (w.equals(")") && depth-- == from) from = -1;
+            if (up.equals("FROM") || up.equals("USING")) from = depth;
+            else if (from == depth && Set.of("WHERE", "GROUP", "ORDER", "UNION", "ON").contains(up)) from = -1;
+            if (up.equals("JOIN") || w.equals(",") && from == depth) throw new Unsupported(where + ": the bench does not write rows from two tables at once.");
+        }
+    }
+
     static void statement(String sql, boolean query, long line) {
         String where = "Line " + line;
         if (sql.length() > 2000) throw new Unsupported(where + ": the SQL is longer than 2,000 characters.");
@@ -48,6 +61,7 @@ final class Sql {
             throw new Unsupported(where + ": " + (query ? "a query must start with SELECT." : "an update must start with INSERT, UPDATE, DELETE or MERGE."));
         if (t.contains(";")) throw new Unsupported(where + ": one SQL statement at a time, without a semicolon.");
         words(sql, where);
+        if (!query) oneTable(sql, where);
     }
 
     /** The CREATE TABLE, CREATE INDEX and INSERT statements of a schema, in order. */
@@ -74,6 +88,7 @@ final class Sql {
             boolean ok = t.get(0).equals("INSERT") || t.get(0).equals("CREATE") && t.size() > 2 && (t.get(1).equals("TABLE") || t.get(1).equals("INDEX") || t.get(1).equals("UNIQUE") && t.get(2).equals("INDEX"));
             if (!ok || t.get(0).equals("CREATE") && t.contains("SELECT")) throw new Unsupported("Tables: only CREATE TABLE, CREATE INDEX and INSERT are allowed.");
             words(s, "Tables");
+            if (t.get(0).equals("INSERT")) oneTable(s, "Tables");
         }
         return out;
     }

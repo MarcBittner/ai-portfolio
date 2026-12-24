@@ -55,6 +55,16 @@ class InputTest {
     }
 
     @Test
+    void aStatementThatWouldFillTheMemoryIsRefused() {
+        for (String from : new String[] {"counter a, counter b", "counter a JOIN counter b ON 1 = 1", "(SELECT a.v FROM counter a, counter b) x"})
+            assertEquals("Line 6: the bench does not write rows from two tables at once.", refused(body("jdbc.update(\"INSERT INTO counter SELECT 'x', 1 FROM " + from + "\");"), COUNTER, ONE));
+        String log = COUNTER + "; CREATE TABLE log (id BIGINT GENERATED ALWAYS AS IDENTITY, v INT)";
+        assertEquals("Line 6: one statement writes more than 200 rows.",
+            refused(body("jdbc.update(\"INSERT INTO log (v) SELECT v FROM counter\"); " + "jdbc.update(\"INSERT INTO log (v) SELECT v FROM log\");".repeat(9)), log, ONE));
+        assertTrue(new Bench(new Bench.Input(body("jdbc.update(\"INSERT INTO log (v) SELECT v FROM counter c WHERE id IN ('c', 'd') AND NOT EXISTS (SELECT 1 FROM log)\");"), log, ONE)).report().tried() > 0);
+    }
+
+    @Test
     void eventsAreReadAsTheyStand() {
         assertEquals("{a=x \"y\", b=-2, c=null}", Events.read("{\"a\": \"x \\\"y\\\"\", \"b\": -2, \"c\": null}").get(0).toString());
         assertTrue(refused(body(""), COUNTER, "").contains("at least one event"));

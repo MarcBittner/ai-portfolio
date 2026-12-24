@@ -266,7 +266,9 @@ final class Trial implements AutoCloseable {
             Sql.statement(sql, false, line);
             return step(Kind.DB, line, filled(sql, args), () -> {
                 try (PreparedStatement s = prepare(sql, args, line)) {
-                    return s.executeUpdate();
+                    int rows = s.executeUpdate();
+                    if (rows > World.MAX_ROWS) throw new Unsupported(line, "one statement writes more than 200 rows.");
+                    return rows;
                 } catch (SQLException e) {
                     throw failure(e, line);
                 }
