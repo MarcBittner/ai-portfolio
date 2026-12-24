@@ -128,7 +128,7 @@ func (c *Cluster) Start(port int) error {
 	return c.run(port, c.dir(port), []string{"cluster-enabled yes", "cluster-config-file nodes.conf",
 		"cluster-node-timeout " + strconv.Itoa(int(NodeTimeout/time.Millisecond)), "cluster-announce-ip 127.0.0.1",
 		"masteruser repl", "masterauth " + c.replPass, "maxmemory " + strconv.Itoa(MaxMemory), "maxmemory-policy " + Policy,
-		"repl-diskless-sync-delay 0", "repl-backlog-size 4mb",
+		"repl-diskless-sync-delay 0", "repl-backlog-size 1mb",
 		// ElastiCache's default: a lost shard fails only its own slots.
 		"cluster-require-full-coverage no",
 		// Keep an emptied primary a primary while its last slot is being handed over.

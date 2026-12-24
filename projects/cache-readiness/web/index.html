@@ -32,8 +32,10 @@
 <section id="v-review">
   <div class="hero">
     <h1>Is this Redis cluster ready for its next peak, or for this change?</h1>
-    <p>cachecheck reads what Terraform declares, what the cluster really is and what the metrics show, then gives one verdict per risk with the evidence and the fix. It only reads.</p>
+    <p>For teams that depend on Redis or ElastiCache. cachecheck reads what Terraform declares, what the cluster really is and what the metrics show, then gives one verdict per risk with the evidence and the fix. It only reads.</p>
+    <p><b>Start here:</b> press <b>Make it risky</b> to break the cluster below on purpose. It takes a few seconds. Then press <b>Review the running cluster</b>. It is not told what broke, and has to find it.</p>
     <div class="row">
+      <button data-action="risky" class="primary">Make it risky</button>
       <button id="review" class="primary">Review the running cluster</button>
       <button id="foolbtn">Try to fool it</button>
       <a class="button" href="#files">Use your own files</a>
@@ -42,6 +44,7 @@
   </div>
   <div id="strip" class="strip" aria-label="The cluster now, measured"></div>
   <div id="clean" class="panel clean" role="status" hidden></div>
+  <div id="stale" class="panel clean row" role="status" hidden><span>The cluster changed after this review.</span><button id="reviewagain">Review again</button></div>
   <div id="verdict"></div>
   <div class="grid2 play">
   <div class="lab panel">
@@ -50,7 +53,7 @@
     <div class="row">
       <button data-action="risky">Make it risky</button>
       <button data-action="fix">Fix it</button>
-      <button data-action="reset" class="quiet">Reset</button>
+      <button data-action="reset" class="quiet">Reset sample data</button>
     </div>
     <ol id="labevents" class="events short"></ol>
   </div>
@@ -148,7 +151,7 @@ cachecheck collect --addr clustercfg.example.cache.amazonaws.com:6379 \
     <h2>No connection at all</h2>
     <p>A plan file and a CSV of CloudWatch data are enough for the plan, CPU and memory pressure checks. The rest reads as "not checked".</p>
     <h2>What it costs the cluster</h2>
-    <p id="overhead">One review on this lab: about 26,000 read commands in 2.5 s, 14 to 19 ms of command time on each sampled replica and under 1 ms on each primary (integration test run). Live service p99 was 23.4 to 24.1 ms without a review and 23.7 to 24.1 ms with reviews back to back (three paired 20 s windows). Measured 22 December 2026; a larger keyspace costs more.</p>
+    <p id="overhead">One review on this lab: about 26,000 read commands in 2.5 s, 14 to 19 ms of command time on each sampled replica and under 1 ms on each primary (integration test run). Live service p99 was 23.4 to 24.1 ms without a review and 23.7 to 24.1 ms with reviews back to back (three paired 20 s windows). Measured 22 December 2026, when the load generator still sent in 5 ms steps (now 1 ms); a larger keyspace costs more.</p>
   </div>
   <div class="panel"><h2>Limits</h2><ul>
     <li>Cluster mode and primary-replica Redis OSS. ElastiCache Serverless and Memcached are not supported.</li>
@@ -167,7 +170,7 @@ cachecheck collect --addr clustercfg.example.cache.amazonaws.com:6379 \
   <div class="row"><button id="tourdo" class="primary"></button><button id="tournext">Skip</button></div>
 </div>
 <div id="toast" role="alert" hidden></div>
-<footer><p>Sample workload: a generic device lookup API ("have we seen this device before?"). Every business and person here is invented. Source and design notes are in the repository.</p></footer>
+<footer><p>Sample workload: a generic device lookup API ("have we seen this device before?"). Every business and person here is invented. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/cache-readiness" target="_blank" rel="noopener">Source code</a> · <a href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cache-readiness/docs/DESIGN.md" target="_blank" rel="noopener">Design note</a> · <a href="https://github.com/MarcBittner/ai-portfolio/blob/main/projects/cache-readiness/docs/INCIDENT-REVIEW.md" target="_blank" rel="noopener">Incident review of a real run</a></p></footer>
 <script src="charts.js"></script>
 <script src="app.js"></script>
 </body>

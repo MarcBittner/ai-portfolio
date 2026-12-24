@@ -72,7 +72,7 @@ for (const width of [1360, 390]) {
     await page.goto(`${base}/#${v}`);
     await page.locator(`#v-${v.split('/')[0]}`).waitFor();
     if (v === 'review') {
-      for (const [kind, said] of [['stale', 'Not proven ready'], ['names', 'Not proven ready'], ['encryption', 'Ready with risks']]) {
+      for (const [kind, said] of [['stale', 'Not proven ready'], ['names', 'Not proven ready'], ['encryption', 'Not ready']]) {
         await page.locator(`[data-fool="${kind}"]`).click();
         await page.locator('#foolresult .fooled strong', { hasText: said }).waitFor({ timeout: 30_000 });
         await noSideScroll(page, `fool ${kind} at ${width}`);

@@ -173,6 +173,16 @@ func TestEveryRule(t *testing.T) {
 				g.Actions, g.Changed = []string{"update"}, []plan.Change{{Name: "node_type", From: "a", To: "b"}}
 			})}
 		}},
+		{"TF1", "encryption in transit turned off", Fail, func() Input {
+			return Input{Plan: group(func(g *plan.Group) {
+				g.Actions, g.Changed = []string{"update"}, []plan.Change{{Name: "transit_encryption_enabled", From: "true", To: "false"}}
+			})}
+		}},
+		{"TF1", "encryption in transit turned on", Warn, func() Input {
+			return Input{Plan: group(func(g *plan.Group) {
+				g.Actions, g.Changed = []string{"update"}, []plan.Change{{Name: "transit_encryption_enabled", From: "false", To: "true"}}
+			})}
+		}},
 		{"TF1", "a state file", NotChecked, func() Input { p := group(nil); p.Kind = "state"; return Input{Plan: p} }},
 		{"TF2", "agrees", Pass, func() Input { return Input{Snap: healthy(), Plan: group(nil)} }},
 		{"TF2", "fewer shards running than declared", Fail, func() Input {
@@ -233,5 +243,23 @@ func TestThresholdsAreEditable(t *testing.T) {
 	th.MemoryWarnRatio = 0.3
 	if got := find(t, Review(Input{Snap: healthy(), T: th, Peak: 1}), "MEM1").Verdict; got != Warn {
 		t.Fatalf("got %s", got)
+	}
+}
+
+// The page puts these sentences in its headline, so none may hide what a plan does.
+func TestPlanSentences(t *testing.T) {
+	const same = "What is declared is what runs."
+	three, one := 3, 1
+	plan3 := func(kind string, actions []string, changed ...plan.Change) Input {
+		return Input{Snap: healthy(), Plan: &plan.Declared{Kind: kind, Groups: []plan.Group{{Address: "g", Actions: actions, Shards: &three, Replicas: &one, Changed: changed}}}}
+	}
+	if got := find(t, Review(plan3("state", nil)), "TF2").Summary; got != same {
+		t.Errorf("state: %s", got)
+	}
+	if got := find(t, Review(plan3("plan", []string{"delete", "create"})), "TF2").Summary; got == same {
+		t.Error("a plan that replaces the cluster says that what is declared is what runs")
+	}
+	if got := find(t, Review(plan3("plan", []string{"update"}, plan.Change{Name: "replicas_per_node_group", From: "1", To: "2"})), "TF1"); got.Verdict != Pass || !strings.Contains(got.Summary, "adds replicas") {
+		t.Errorf("a plan that adds replicas: %s %s", got.Verdict, got.Summary)
 	}
 }

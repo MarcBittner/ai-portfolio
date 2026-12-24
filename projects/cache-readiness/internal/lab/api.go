@@ -147,6 +147,23 @@ type API struct {
 	tracer   trace.Tracer
 	provider trace.TracerProvider
 	metrics  *apiMetrics
+	redisMu  sync.Mutex
+	redisMS  []float64
+}
+
+// redisTook keeps the time one lookup spent in Redis calls, which its trace shows as spans.
+func (a *API) redisTook(d time.Duration) {
+	a.redisMu.Lock()
+	a.redisMS = append(a.redisMS, float64(d.Microseconds())/1000)
+	a.redisMu.Unlock()
+}
+
+func (a *API) drainRedis() []float64 {
+	a.redisMu.Lock()
+	defer a.redisMu.Unlock()
+	v := a.redisMS
+	a.redisMS = nil
+	return v
 }
 
 func (a *API) Use(cfg ClientSettings) error {
@@ -156,7 +173,9 @@ func (a *API) Use(cfg ClientSettings) error {
 	}
 	o := &redis.ClusterOptions{Addrs: addrs, Username: "app", Password: a.cluster.appPass, DialTimeout: cfg.Dial,
 		ReadTimeout: cfg.Read, WriteTimeout: cfg.Read, MaxRedirects: cfg.Retries, DisableIdentity: true,
-		ContextTimeoutEnabled: cfg.Budget > 0, PoolSize: 64}
+		ContextTimeoutEnabled: cfg.Budget > 0, PoolSize: 64,
+		// Records are about 1 KiB; the default buffers are sized for far larger answers.
+		ReadBufferSize: 4096, WriteBufferSize: 4096, ConnMaxIdleTime: 30 * time.Second}
 	rdb := redis.NewClusterClient(o)
 	if err := redisotel.InstrumentTracing(rdb, redisotel.WithDBStatement(false), redisotel.WithTracerProvider(a.provider)); err != nil {
 		return err
@@ -237,7 +256,10 @@ func (a *API) lookup(rctx, outer context.Context, c *client, fp, customer string
 	if tag != fp {
 		suffix += ":" + fp
 	}
+	start := time.Now()
 	rec, err := c.rdb.HGetAll(rctx, key).Result()
+	inRedis := time.Since(start)
+	defer func() { a.redisTook(inRedis) }()
 	if err != nil {
 		if !c.cfg.StoreFallback {
 			return Answer{}, err
@@ -268,7 +290,10 @@ func (a *API) lookup(rctx, outer context.Context, c *client, fp, customer string
 	p.Expire(rctx, "vh:"+suffix, historyTTL)
 	n := p.Incr(rctx, "vel:"+suffix)
 	p.Expire(rctx, "vel:"+suffix, velocityTTL)
-	if _, err := p.Exec(rctx); err != nil && !c.cfg.StoreFallback {
+	start = time.Now()
+	_, err = p.Exec(rctx)
+	inRedis += time.Since(start)
+	if err != nil && !c.cfg.StoreFallback {
 		return ans, err
 	}
 	ans.Recent = n.Val()

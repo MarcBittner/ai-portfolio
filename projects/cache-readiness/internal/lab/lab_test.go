@@ -237,6 +237,17 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 		}
 	})
 
+	t.Run("Redis time is reported apart from the wait on the store", func(t *testing.T) {
+		l.Watch()
+		time.Sleep(3 * time.Second)
+		pts := l.State(0).Points
+		p := pts[len(pts)-1]
+		t.Logf("lookup p50 %.2f p99 %.2f ms, Redis p99 %.2f ms", p.P50, p.P99, p.RedisP99)
+		if p.RedisP99 <= 0 || p.RedisP99 >= p.P99 {
+			t.Errorf("Redis p99 %.2f ms beside a lookup p99 of %.2f ms", p.RedisP99, p.P99)
+		}
+	})
+
 	t.Run("a dead replica fails FO1", func(t *testing.T) {
 		l.Cluster.Kill(7304)
 		if f := review(t, l, ctx)["FO1"]; f.Verdict != checks.Fail {
@@ -312,7 +323,13 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 	})
 
 	t.Run("proof: one hot shard", func(t *testing.T) {
+		// The finding that links here comes from the risky state, where a replica is dead.
+		act(t, l, ctx, "risky")
+		began := time.Now()
 		r := act(t, l, ctx, "hotkey")
+		if d := time.Since(began); d > 90*time.Second {
+			t.Errorf("the proof took %s from the risky state", d)
+		}
 		four, split := number(t, cell(t, r, "Commands", "one tag, 4", "max / mean")), number(t, cell(t, r, "Commands", "32 tags", "max / mean"))
 		if four < 1.8 || split > 1.5 {
 			t.Errorf("adding a shard: %v, splitting the key: %v", four, split)
@@ -331,6 +348,29 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 		}
 		if number(t, cell(t, r, "Each", "scale out", "MOVED")) == 0 {
 			t.Error("no MOVED seen while slots moved")
+		}
+		said := strings.Join(r.Summary, "\n")
+		for _, phase := range []string{"before, 3 shards", "scale out to 4", "after, 4 shards", "scale back in to 3"} {
+			for _, col := range []string{"Redis p99 ms", "lookup p99 ms"} {
+				if want := phase + " " + cell(t, r, "Each", phase, col) + " ms"; !strings.Contains(said, want) {
+					t.Errorf("the summary does not say %q: %s", want, said)
+				}
+			}
+		}
+		t.Log(said)
+	})
+
+	t.Run("proof: cold cache", func(t *testing.T) {
+		// The store answers 400 a second, so the full rate is needed to flood it.
+		l.FullRate.Store(1200)
+		defer l.FullRate.Store(600)
+		r := act(t, l, ctx, "coldcache")
+		if shed := number(t, cell(t, r, "Cold", "coalescing", "shed at once (429)")); shed == 0 {
+			t.Error("protection refused nothing while the store was flooded")
+		}
+		bare, guarded := number(t, cell(t, r, "Cold", "no protection", "longest store queue")), number(t, cell(t, r, "Cold", "coalescing", "longest store queue"))
+		if guarded >= bare/2 {
+			t.Errorf("store queue %v with protection, %v without", guarded, bare)
 		}
 	})
 

@@ -10,7 +10,12 @@ let liveReport = null, proofKind = 'failover', planName = '';
 async function api(path, opt) {
   const res = await fetch(path, opt);
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) { const e = new Error(body.error || res.statusText); e.status = res.status; throw e; }
+  if (!res.ok) {
+    // A second press of the same button is refused because the first one is still running.
+    const own = body.run && body.run.by === state.you;
+    const e = new Error(own ? `"${body.run.title}" is already running.` : body.error || res.statusText);
+    e.status = res.status; throw e;
+  }
   return body;
 }
 function toast(text) {
@@ -19,6 +24,7 @@ function toast(text) {
   clearTimeout(t.timer); t.timer = setTimeout(() => t.hidden = true, 5000);
 }
 const mib = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MiB' : (b / 1024).toFixed(0) + ' KiB';
+const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const vclass = v => v === 'fail' ? 'fail' : v === 'warn' ? 'warn' : v === 'pass' ? 'pass' : 'nc';
 
 // ---- report ----
@@ -49,7 +55,10 @@ function verdictHTML(rep, note) {
 }
 function uncheckedHTML(rep) {
   if (!rep.not_checked.length) return '';
-  return `<details class="panel unchecked"${rep.incomplete ? ' open' : ''}><summary><b>${rep.not_checked.length} item${rep.not_checked.length > 1 ? 's' : ''} not checked. That is not a pass.</b></summary><ul>${rep.not_checked.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>`;
+  // A part belongs to a check that did run, so it is not in the verdict's "not checked" count.
+  const whole = rep.findings.filter(f => f.verdict === 'not checked').length, parts = rep.not_checked.length - whole;
+  const what = [whole && count(whole, 'check'), parts && count(parts, 'part') + ' of checks'].filter(Boolean).join(' and ');
+  return `<details class="panel unchecked"${rep.incomplete ? ' open' : ''}><summary><b>${what} not checked. That is not a pass.</b></summary><ul>${rep.not_checked.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>`;
 }
 function findingsHTML(rep, side, prefix) {
   const fs = [...rep.findings].sort((a, b) => rank(a) - rank(b));
@@ -74,14 +83,21 @@ function shardMapHTML(snap) {
   <div class="scroll"><table>${cmds.map(([c, k]) => `<tr><td><code>${esc(c.toUpperCase().replace('|', ' '))}</code></td><td>${k}</td></tr>`).join('')}</table></div>
   <p><a href="/api/report.md?peak=${$('#peak').value}&plan=${$('#joinplan').value}">Download the review as Markdown</a><br><a href="/api/snapshot.json">Download a snapshot</a></p></div></div>`;
 }
-const ago = ms => ms < 5000 ? 'just now' : ms < 90000 ? `${Math.round(ms / 1000)} s ago` : `${Math.round(ms / 60000)} min ago`;
+const ago = ms => ms < 5000 ? 'just now' : ms < 90000 ? `${Math.round(ms / 1000)} s ago` : ms < 5400000 ? `${Math.round(ms / 60000)} min ago` : `${Math.round(ms / 3600000)} h ago`;
 function showReview(out, open) {
   liveReport = out;
   const who = out.by === state.you ? 'you' : 'another visitor';
   const note = `<span class="note">${out.age_ms > 5000 ? `latest review, ${ago(out.age_ms)}, run for ${who}` : 'reviewed just now'}</span>${(out.notes || []).map(n => `<span class="note">${esc(n)}</span>`).join('')}`;
   $('#verdict').innerHTML = verdictHTML(out.report, note) + uncheckedHTML(out.report);
   $('#report').innerHTML = findingsHTML(out.report, shardMapHTML(out.snapshot), 'f');
+  renderStale();
   if (open) { const d = $('#f-' + open); if (d) { d.open = true; d.scrollIntoView({block: 'center'}); } }
+}
+function renderStale() {
+  const run = state.run, at = liveReport && liveReport.at;
+  const stale = !!(at && run && (Date.parse(run.started) > at || run.ended && Date.parse(run.ended) > at));
+  $('#stale').hidden = !stale;
+  for (const id of ['#verdict', '#report']) $(id).classList.toggle('stale', stale);
 }
 async function review(open) {
   const btn = $('#review');
@@ -98,6 +114,12 @@ async function review(open) {
   $('#verdict').style.opacity = $('#report').style.opacity = 1;
   btn.disabled = false;
 }
+// On a phone the verdict is below the fold, so a press would seem to do nothing.
+async function reviewAndShow() {
+  await review();
+  const box = $('#verdict').getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight) $('#verdict').scrollIntoView({block: 'start'});
+}
 async function loadLatest() {
   $('#verdict').innerHTML = '<p class="spin">Reading the cluster...</p>';
   try {
@@ -112,8 +134,8 @@ function renderStrip() {
   if (!p || !nodes.length) return;
   const primaries = nodes.filter(n => n.role === 'primary' && n.slots).sort((a, b) => a.ranges[0][0] - b.ranges[0][0]);
   const replicas = nodes.filter(n => n.role === 'replica');
-  const cell = (k, v, bad) => `<div${bad ? ' class="bad"' : ''}><span>${k}</span><b>${v}</b></div>`;
-  $('#strip').innerHTML = cell('lookups a second', Math.round(p.rps).toLocaleString('en-US')) + cell('p99, ms', p.p99_ms.toFixed(1)) +
+  const cell = (k, v, bad, note) => `<div${bad ? ' class="bad"' : ''}><span>${k}</span><b>${v}</b>${note ? `<span>${note}</span>` : ''}</div>`;
+  $('#strip').innerHTML = cell('lookups a second', Math.round(p.rps).toLocaleString('en-US')) + cell('Redis p99, ms', p.redis_p99_ms.toFixed(2)) + cell('whole lookup p99, ms', p.p99_ms.toFixed(1), false, '2% wait 20 ms on a stand-in database') +
     primaries.map((n, i) => cell(`shard ${i + 1} memory`, `${(n.used_memory / 1048576).toFixed(1)} of ${(n.maxmemory / 1048576).toFixed(0)} MiB`, !n.alive || n.used_memory > .8 * n.maxmemory)).join('') +
     cell('replicas linked', `${replicas.filter(n => n.alive && n.linked).length} of ${primaries.length}`, replicas.filter(n => n.alive && n.linked).length < primaries.length);
 }
@@ -197,7 +219,7 @@ async function joinPlan(name) {
     const out = await api('/api/review', {method: 'POST', body: JSON.stringify({peak: 1.5, plan: name})});
     if (planName !== name) return;
     const by = id => out.report.findings.find(f => f.id === id);
-    const joined = ['MEM3', 'TF2', 'MEM1'].map(by).filter(Boolean);
+    const joined = ['TF1', 'MEM3', 'TF2', 'MEM1'].map(by).filter(Boolean);
     const lead = joined.find(f => f.verdict === 'fail') || joined.find(f => f.verdict === 'warn') || by('TF2');
     const cls = lead.verdict === 'fail' ? 'fail' : lead.verdict === 'warn' ? 'warn' : '';
     box.innerHTML = `<div class="panel join verdict ${cls}"><span class="note">This file against the running cluster, ${name}</span><strong>${esc(lead.summary)}</strong></div>
@@ -207,7 +229,7 @@ async function joinPlan(name) {
 
 // ---- proofs ----
 const PROOFS = {
-  failover: {tab: '1. A primary dies', seen: 'Measured on this lab, 22 December 2026, five runs (ten kills): suspected after 2.4 to 2.9 s, new primary after 3.2 to 4.7 s. With the default client about 2,400 to 2,500 caller errors; without WAIT 227 to 235 acknowledged writes gone, with WAIT 1 none of the confirmed ones.', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
+  failover: {tab: '1. A primary dies', seen: 'Measured on this lab, 22 December 2026, five runs (ten kills): suspected after 2.4 to 2.9 s, new primary after 3.2 to 4.7 s. With the default client about 2,400 to 2,500 caller errors; without WAIT 227 to 235 acknowledged writes gone, with WAIT 1 none of the confirmed ones. Your run can fall a little outside these.', q: 'A primary dies under load. How long until a replica takes over, what do callers see, and which acknowledged writes are lost?',
     prod: 'Set client timeouts and a per-request budget, and refresh the topology on error. Decide per write whether losing it matters; where it does, use WAIT and treat a short answer as a failure. Plan maintenance as a planned failover.',
     aws: `You cannot kill a node. Run a real failover with <code>aws elasticache test-failover</code> (${link(AWS + 'AutoFailover.html', 'AWS: testing automatic failover')}). <code>CLUSTER FAILOVER</code> and <code>CONFIG</code> are not available (${link(AWS + 'SupportedCommands.html', 'AWS: restricted commands')}). ElastiCache does not list <code>cluster-node-timeout</code> as a ${link(AWS + 'ParameterGroups.Engine.html', 'parameter')}, so measure detection time rather than compute it.`},
   hotkey: {tab: '2. One hot shard', q: 'One customer makes one shard hot. Does adding a shard fix it?',
@@ -253,7 +275,7 @@ function liveCharts(el, pts, marks, which, since) {
   const base = {xs, gap: 1.5, xLabel: since ? 'seconds since the run started' : 'seconds before now', marks: marks.map(m => ({x: (m.t - t0) / 1000, text: m.text}))};
   const all = {
     req: {title: 'Lookups', unit: 'per second', lines: [{name: 'requests', ys: pts.map(p => p.rps)}, {name: 'errors', color: '#a4232b', ys: pts.map(p => p.errors_per_sec)}, {name: 'shed', color: '#b98200', ys: pts.map(p => p.shed_per_sec)}]},
-    lat: {title: 'Latency from intended send', unit: 'ms', lines: [{name: 'p50', ys: pts.map(p => p.p50_ms)}, {name: 'p99', ys: pts.map(p => p.p99_ms)}]},
+    lat: {title: 'Latency from intended send', unit: 'ms', lines: [{name: 'p50', ys: pts.map(p => p.p50_ms)}, {name: 'p99', ys: pts.map(p => p.p99_ms)}, {name: 'Redis p99', ys: pts.map(p => p.redis_p99_ms)}]},
     ops: {title: 'Commands by primary', unit: 'per second', lines: lineSet(pts, 'ops', ports)},
     mem: {title: 'Memory by primary', unit: 'MiB', lines: lineSet(pts, 'mem', ports).map(l => ({...l, ys: l.ys.map(v => v / 1048576)}))},
     store: {title: 'Waiting on the store of record', unit: 'lookups', lines: [{name: 'waiting', ys: pts.map(p => p.store_waiting)}]}
@@ -262,7 +284,7 @@ function liveCharts(el, pts, marks, which, since) {
   while (el.children.length > which.length) el.lastChild.remove();
   which.forEach((k, i) => {
     lineChart(el.children[i], {...base, ...all[k]});
-    if (k === 'lat') el.children[i].insertAdjacentHTML('beforeend', '<p class="note">About 2% of lookups are new devices that wait 20 ms on the stand-in store, so p99 mostly shows that wait. p50 and the Traces page show Redis.</p>');
+    if (k === 'lat') el.children[i].insertAdjacentHTML('beforeend', '<p class="note">About 2% of lookups are new devices that wait 20 ms on the stand-in store, so p99 mostly shows that wait. p50 and p99 count from the planned send time, so they also hold up to 1 ms inside the load generator. Redis p99 is the time in Redis calls alone, the part a trace on the Traces page shows as Redis spans.</p>');
   });
 }
 const PROOFCHARTS = {failover: ['req', 'lat', 'ops', 'mem'], hotkey: ['ops', 'mem', 'req', 'lat'], scaling: ['lat', 'ops', 'req', 'mem'], coldcache: ['req', 'lat', 'store', 'ops']};
@@ -335,11 +357,11 @@ async function size() {
   const q = new URLSearchParams(new FormData($('#sizing')));
   try {
     const {result: r, node_source} = await api('/api/sizing?' + q);
-    $('#sizingout').innerHTML = `<div class="panel verdict"><strong>${r.shards} shard${r.shards > 1 ? 's' : ''}, ${r.nodes} nodes</strong><span>${r.replicas_per_shard} replica(s) each, bound by ${r.bound_by}</span></div>
-    <div class="panel"><div class="scroll"><table><thead><tr><th>step</th><th>formula</th><th>value</th></tr></thead><tbody>${r.steps.map(s => `<tr><td>${esc(s.name)}</td><td class="wrap">${esc(s.formula)}</td><td>${esc(s.value)}</td></tr>`).join('')}</tbody></table></div></div>
+    $('#sizingout').innerHTML = `<div class="panel verdict"><strong>${count(r.shards, 'shard')}, ${r.nodes} nodes</strong><span>${count(r.replicas_per_shard, 'replica')} each, bound by ${r.bound_by}</span></div>
+    <div class="panel"><div class="scroll"><table><thead><tr><th>step</th><th>value</th><th>formula</th></tr></thead><tbody>${r.steps.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.value)}</td><td class="wrap">${esc(s.formula)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="grid2"><div class="panel"><h2>If one zone is lost</h2><ul>${r.zone_loss.map(z => `<li>${esc(z)}</li>`).join('')}</ul></div>
     <div class="panel"><h2>Other node types</h2><div class="scroll"><table><tr><th>node type</th><th>shards</th><th>nodes</th></tr>${r.options.map(o => `<tr><td>${esc(o.node_type)}</td><td>${o.shards}</td><td>${o.nodes}</td></tr>`).join('')}</table></div>
-    <p class="note">Memory sizes from ${link(node_source, "AWS's supported node types")}, read 22 December 2026.</p></div></div>`;
+    <p class="note">Memory sizes from ${link(node_source, "AWS's supported node types")}, read 22 December 2026. Types that would need more than 500 nodes are left out.</p></div></div>`;
   } catch (e) { $('#sizingout').innerHTML = `<div class="panel">${esc(e.message)}</div>`; }
 }
 function buildSizing() {
@@ -374,10 +396,11 @@ document.addEventListener('click', e => {
   const a = e.target.closest('[data-action]');
   if (a) act(a.dataset.action);
   const j = e.target.closest('[data-join]');
-  if (j) { $('#joinplan').value = j.dataset.join; location.hash = '#review'; review(); }
+  if (j) { $('#joinplan').value = j.dataset.join; location.hash = '#review'; reviewAndShow(); }
   const f = e.target.closest('[data-fool]');
   if (f) fool(f.dataset.fool);
   if (e.target.id === 'foolbtn') $('#fool').scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (e.target.id === 'reviewagain') reviewAndShow();
   if (e.target.id === 'stoprun') api('/api/stop', {method: 'POST'}).catch(err => toast(err.message));
 });
 function renderRun() {
@@ -393,8 +416,9 @@ function renderRun() {
   if (run && ['risky', 'fix', 'reset', 'freeze'].includes(run.kind)) {
     $('#labevents').innerHTML = running || run.by === state.you
       ? eventsHTML(run) + (running ? '' : (run.summary || []).map(s => `<li class="good"><time></time><span>${esc(s)}</span></li>`).join(''))
-      : `<li><time></time><span>Last change, ${ago(state.now - Date.parse(run.started))}, by another visitor: ${esc(run.title)}.</span></li>`;
+      : state.now - Date.parse(run.started) > 3600000 ? '' : `<li><time></time><span>Last change, ${ago(state.now - Date.parse(run.started))}, by another visitor: ${esc(run.title)}.</span></li>`;
   }
+  renderStale();
   if (run && run.by === state.you && !running && (run.kind === 'fix' || PROOFS[run.kind]) && cleaned !== run.id) { cleaned = run.id; waitClean = run.state === 'done'; }
   if (run && !running && PROOFS[run.kind] && seenRun !== run.id + run.state) { seenRun = run.id + run.state; loadLast(run.kind); }
   renderProof();
@@ -417,7 +441,7 @@ const TOUR = [
   {t: 'Review the healthy cluster', x: 'The tool connects as a read-only user and checks what it can. Look at the verdict, and at what it says it could not check.', b: 'Review it', hash: '#review', run: async () => { $('#joinplan').value = ''; await review(); window.scrollTo(0, 0); }},
   {t: 'Make it risky', x: 'Real commands on the lab: a wrong eviction policy, a large customer under one hash tag, one replica killed.', b: 'Make it risky', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); }},
   {t: 'Review again', x: 'The tool was not told what changed. Expect "Not ready": a shard with no replica (FO1), identity keys that can be evicted (MEM3), one shard far above the rest (SK1).', b: 'Review again', hash: '#review', run: async () => { await review('MEM3'); }},
-  {t: 'Prove the eviction finding', x: 'The same request stream against five set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
+  {t: 'Prove the eviction finding', x: 'The same request stream against six set-ups of real redis-server. Watch returning devices being treated as new.', b: 'Run the proof', hash: '#prove/eviction', run: async () => { await act('eviction'); await done('eviction'); $('#proofsummary').scrollIntoView(); }, note: 'This proof restores the lab when it ends, so the risky state is cleared for you.'},
   {t: 'Make it risky again, then fix it', x: 'The fix sets the policy back, splits the big customer across 32 hash tags while serving, and restarts the replica.', b: 'Risky, then Fix it', hash: '#review', run: async () => { window.scrollTo(0, 0); await act('risky'); await done('risky'); await act('fix'); await done('fix'); }},
   {t: 'Review once more', x: 'The same checks on the repaired cluster. It first waits until the metrics window holds nothing from the risky state (up to a minute if keys were evicted). The rule is not relaxed.', b: 'Wait and review', hash: '#review', run: async () => { window.scrollTo(0, 0); waitClean = false; await clean(); await new Promise(r => setTimeout(r, 1200)); await review(); }},
   {t: 'Try to fool it', x: 'A primary is stopped with SIGSTOP: alive, holding connections, answering nothing. Most health checks of a list of nodes would not notice for a while.', b: 'Freeze a primary', hash: '#review', run: async () => { $('#fool').scrollIntoView(); await fool('freeze'); $('#foolresult').scrollIntoView({block: 'nearest'}); }},
@@ -484,7 +508,7 @@ async function init() {
   if (meta.plans.length) { const p = meta.plans.find(p => /risk/.test(p.name)) || meta.plans[0]; $('#sampleplan').href = `/api/plan/${encodeURIComponent(p.name)}?raw=1`; }
   if (meta.overhead) $('#overhead').textContent = meta.overhead;
   buildSizing();
-  $('#review').addEventListener('click', () => review());
+  $('#review').addEventListener('click', reviewAndShow);
   for (const id of ['#peak', '#joinplan']) $(id).addEventListener('change', () => { if (liveReport) review(); });
   window.addEventListener('hashchange', route);
   route();

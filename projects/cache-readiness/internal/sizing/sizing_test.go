@@ -1,6 +1,9 @@
 package sizing
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestCompute(t *testing.T) {
 	in := Default()
@@ -26,5 +29,29 @@ func TestCompute(t *testing.T) {
 		if _, err := Compute(x); err == nil {
 			t.Errorf("accepted %+v", x)
 		}
+	}
+}
+
+func TestShapeThatNoClusterCanHave(t *testing.T) {
+	for name, set := range map[string]func(*Input){
+		"throughput": func(i *Input) { i.PeakRPS = 999999999999 },
+		"memory":     func(i *Input) { i.Records, i.RecordBytes = 1e13, 1e13 },
+	} {
+		in := Default()
+		set(&in)
+		if r, err := Compute(in); err == nil || !strings.Contains(err.Error(), "500 nodes") {
+			t.Errorf("%s: %d shards, %v", name, r.Shards, err)
+		}
+	}
+	// 250 shards with one replica each is the last shape that fits.
+	in := Default()
+	in.CmdsPerReq, in.PeakRPS = 1, 250*40000
+	r, err := Compute(in)
+	if err != nil || r.Nodes != MaxNodes {
+		t.Fatalf("%d nodes, %v", r.Nodes, err)
+	}
+	in.PeakRPS++
+	if _, err := Compute(in); err == nil {
+		t.Fatal("accepted 502 nodes")
 	}
 }

@@ -484,7 +484,7 @@ func (l *Lab) opsShare(ctx context.Context, r *Run, phase string, d time.Duratio
 			}
 		}
 	}
-	r.Row("Commands per shard", []string{"step", "shards", "share by shard", "hottest node (port)", "max / mean", "keys in slot of {cust:acme}", "p99 ms", "errors"},
+	r.Row("Commands per shard", []string{"step", "shards", "share by shard", "hottest node (port)", "max / mean", "keys in slot of {cust:acme}", "lookup p99 ms", "errors"},
 		phase, itoa(len(masters)), strings.Join(parts, " / "), itoa(hot), fmt.Sprintf("%.2f", skew), strconv.FormatInt(acme, 10), f1(st.P99), itoa(st.Errors))
 	r.Log("", "%s: max/mean %.2f", phase, skew)
 	return nil
@@ -568,25 +568,83 @@ func (l *Lab) redirects(ctx context.Context) (moved, ask int64) {
 	return
 }
 
-func (l *Lab) phase(ctx context.Context, r *Run, name string, f func() (slots, keys int, err error)) error {
+// phaseRun is one phase of the scaling proof with every lookup sent in it.
+type phaseRun struct {
+	name   string
+	slots  int
+	stamps []Stamped
+	// redisP99 is the worst half-second p99 of the time spent in Redis calls.
+	redisP99 float64
+}
+
+func worstRedisP99(points []Point, from, to time.Time) float64 {
+	worst := 0.0
+	for _, p := range points {
+		if p.T >= from.UnixMilli() && p.T <= to.UnixMilli() {
+			worst = max(worst, p.RedisP99)
+		}
+	}
+	return worst
+}
+
+// scalingSummary puts the run's own figures into words, so a spike on the chart has a sentence.
+func scalingSummary(started time.Time, phases []phaseRun) []string {
+	var parts, inRedis []string
+	var worst Stats
+	var at int
+	var during phaseRun
+	for _, p := range phases {
+		inRedis = append(inRedis, p.name+" "+f1(p.redisP99)+" ms")
+		parts = append(parts, p.name+" "+f1(Summarise(p.stamps).P99)+" ms")
+		seconds := map[int][]Stamped{}
+		for _, s := range p.stamps {
+			n := int(s.Intended.Sub(started) / time.Second)
+			seconds[n] = append(seconds[n], s)
+		}
+		for n, s := range seconds {
+			if st := Summarise(s); st.P99 > worst.P99 {
+				worst, at, during = st, n, p
+			}
+		}
+	}
+	out := []string{"Time in Redis calls, worst half-second p99 by phase: " + strings.Join(inRedis, ", ") + ".",
+		"p99 of whole lookups by phase, stand-in database included: " + strings.Join(parts, ", ") + ".",
+		fmt.Sprintf("The slowest second was %d s into the run, in the phase %q: p99 %s ms, slowest lookup %s ms.", at, during.name, f1(worst.P99), f1(worst.Max))}
+	base := Summarise(phases[0].stamps).P99
+	if base <= 0 || worst.P99 < 2*base {
+		return out
+	}
+	spike := fmt.Sprintf("That is %.1f times the p99 before the change. ", worst.P99/base)
+	if during.slots > 0 {
+		return append(out, spike+"Slots were moving then, but this run does not prove that they caused it.")
+	}
+	return append(out, spike+"In that phase no slots were moving, so the move itself does not explain it. All nodes share one host here, and this run does not show the cause.")
+}
+
+func (l *Lab) phase(ctx context.Context, r *Run, name string, f func() (slots, keys int, err error)) (phaseRun, error) {
 	m0, a0 := l.redirects(ctx)
 	collect := l.Load.Listen()
 	start := time.Now()
 	slots, keys, err := f()
 	if err != nil {
 		collect()
-		return err
+		return phaseRun{}, err
 	}
 	d := time.Since(start)
-	st := Summarise(collect())
+	stamps := collect()
+	st := Summarise(stamps)
+	l.mu.Lock()
+	// The first half-second bucket still holds lookups from before the phase.
+	redisP99 := worstRedisP99(l.points, start.Add(bucketMS*time.Millisecond), start.Add(d))
+	l.mu.Unlock()
 	m1, a1 := l.redirects(ctx)
 	pace := "-"
 	if slots > 0 {
 		pace = fmt.Sprintf("%.0f", float64(slots)/d.Seconds())
 	}
-	r.Row("Each phase, measured", []string{"phase", "seconds", "requests", "errors", "p50 ms", "p99 ms", "worst ms", "MOVED", "ASK", "slots moved", "keys moved", "slots/s"},
-		name, f1(d.Seconds()), itoa(st.Requests), itoa(st.Errors), f1(st.P50), f1(st.P99), f1(st.Max), strconv.FormatInt(m1-m0, 10), strconv.FormatInt(a1-a0, 10), itoa(slots), itoa(keys), pace)
-	return nil
+	r.Row("Each phase, measured", []string{"phase", "seconds", "requests", "errors", "Redis p99 ms", "lookup p50 ms", "lookup p99 ms", "worst ms", "MOVED", "ASK", "slots moved", "keys moved", "slots/s"},
+		name, f1(d.Seconds()), itoa(st.Requests), itoa(st.Errors), f1(redisP99), f1(st.P50), f1(st.P99), f1(st.Max), strconv.FormatInt(m1-m0, 10), strconv.FormatInt(a1-a0, 10), itoa(slots), itoa(keys), pace)
+	return phaseRun{name, slots, stamps, redisP99}, nil
 }
 
 func (l *Lab) proofScaling(ctx context.Context, r *Run) error {
@@ -594,28 +652,35 @@ func (l *Lab) proofScaling(ctx context.Context, r *Run) error {
 	if err := wait(ctx, time.Second); err != nil {
 		return err
 	}
-	if err := l.phase(ctx, r, "before, 3 shards", quiet); err != nil {
-		return err
-	}
-	if err := l.phase(ctx, r, "scale out to 4", func() (int, int, error) {
-		_, keys, err := l.reshard(ctx, r, 500)
-		return 4095, keys, err
-	}); err != nil {
-		return err
-	}
-	if err := l.phase(ctx, r, "after, 4 shards", quiet); err != nil {
-		return err
-	}
-	if err := l.phase(ctx, r, "scale back in to 3", func() (int, int, error) {
-		r.Log("act", "move the slots back and forget the spare pair")
-		var keys int
-		for _, p := range l.Cluster.Spare()[:1] {
-			n, _ := l.Cluster.Admin(p).DBSize(ctx).Result()
-			keys = int(n)
+	var phases []phaseRun
+	for _, x := range []struct {
+		name string
+		f    func() (int, int, error)
+	}{
+		{"before, 3 shards", quiet},
+		{"scale out to 4", func() (int, int, error) {
+			_, keys, err := l.reshard(ctx, r, 500)
+			return 4095, keys, err
+		}},
+		{"after, 4 shards", quiet},
+		{"scale back in to 3", func() (int, int, error) {
+			r.Log("act", "move the slots back and forget the spare pair")
+			var keys int
+			for _, p := range l.Cluster.Spare()[:1] {
+				n, _ := l.Cluster.Admin(p).DBSize(ctx).Result()
+				keys = int(n)
+			}
+			return 4095, keys, l.Cluster.removeSpare(ctx)
+		}},
+	} {
+		p, err := l.phase(ctx, r, x.name, x.f)
+		if err != nil {
+			return err
 		}
-		return 4095, keys, l.Cluster.removeSpare(ctx)
-	}); err != nil {
-		return err
+		phases = append(phases, p)
+	}
+	for _, s := range scalingSummary(r.Started, phases) {
+		r.Say("%s", s)
 	}
 	r.Say("Slots move one at a time. A client that asks the old owner for a moved key gets ASK while the slot is in flight and MOVED after; go-redis follows both. The table counts what still reached callers as errors.")
 	r.Say("The pace is the control: faster finishes sooner and takes more of the single command thread. A key much larger than these blocks its shard for as long as it takes to send.")

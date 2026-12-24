@@ -7,6 +7,8 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"runtime/debug"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -20,7 +22,7 @@ import (
 )
 
 const (
-	BigRecords  = 15000
+	BigRecords  = 10000
 	profileSize = 900
 	bucketMS    = 500
 	history     = 1200
@@ -45,15 +47,17 @@ type NodeState struct {
 }
 
 type Point struct {
-	T     int64           `json:"t"`
-	RPS   float64         `json:"rps"`
-	Err   float64         `json:"errors_per_sec"`
-	Shed  float64         `json:"shed_per_sec"`
-	P50   float64         `json:"p50_ms"`
-	P99   float64         `json:"p99_ms"`
-	Store int64           `json:"store_waiting"`
-	Ops   map[int]float64 `json:"ops"`
-	Mem   map[int]int64   `json:"mem"`
+	T    int64   `json:"t"`
+	RPS  float64 `json:"rps"`
+	Err  float64 `json:"errors_per_sec"`
+	Shed float64 `json:"shed_per_sec"`
+	P50  float64 `json:"p50_ms"`
+	P99  float64 `json:"p99_ms"`
+	// RedisP99 leaves out the wait on the store and in the load generator.
+	RedisP99 float64         `json:"redis_p99_ms"`
+	Store    int64           `json:"store_waiting"`
+	Ops      map[int]float64 `json:"ops"`
+	Mem      map[int]int64   `json:"mem"`
 }
 
 type Lab struct {
@@ -201,6 +205,9 @@ func (l *Lab) record(ctx context.Context) {
 			st := Summarise(s)
 			p.RPS, p.Err, p.Shed = float64(st.Requests)/secs, float64(st.Errors)/secs, float64(st.Shed)/secs
 			p.P50, p.P99 = st.P50, st.P99
+			redisMS := l.API.drainRedis()
+			sort.Float64s(redisMS)
+			p.RedisP99 = Percentile(redisMS, 0.99)
 			l.mu.Lock()
 			for _, n := range l.nodes {
 				if n.Role == "primary" && n.Slots > 0 {
@@ -411,8 +418,20 @@ func (l *Lab) Stop(by string, anyone bool) bool {
 func (l *Lab) execute(ctx context.Context, cancel context.CancelFunc, a action, r *Run) {
 	defer cancel()
 	l.Watch()
+	// The last run may have held 100 MB of waiting lookups, and Redis needs that memory now.
+	debug.FreeOSMemory()
 	// Start from a fresh slot map, so the last run's topology is not measured in this one.
 	if a.eta > 20*time.Second {
+		// A proof measures one change to a whole cluster; with a node missing, a new shard never joins.
+		l.mu.Lock()
+		risky := !l.risky.IsZero()
+		l.mu.Unlock()
+		if ok, _ := l.Cluster.Healthy(ctx); !ok || risky {
+			r.Log("", "repair the cluster first: the proof starts from a healthy one")
+			if err := l.restore(ctx, r); err != nil {
+				log.Printf("lab: repair before %s: %v", r.Kind, err)
+			}
+		}
 		l.API.Redis().ReloadState(ctx)
 		wait(ctx, 2*time.Second)
 	}
@@ -486,6 +505,8 @@ func (l *Lab) restore(ctx context.Context, r *Run) error {
 	defer func() {
 		for _, p := range l.Cluster.All() {
 			l.Cluster.Admin(p).Do(ctx, "slowlog", "reset")
+			// Hand back what the big customer used, before the next proof starts more servers.
+			l.Cluster.Admin(p).Do(ctx, "memory", "purge")
 		}
 		r.Log("", "cleared the slow log of the lab's own commands")
 	}()
@@ -502,9 +523,9 @@ func bigFP(i int) string { return fmt.Sprintf("acme%012x", i) }
 
 func (l *Lab) eachBig(ctx context.Context, f func(p redis.Pipeliner, i int)) error {
 	rdb := l.API.Redis()
-	for off := 0; off < BigRecords; off += 500 {
+	for off := 0; off < BigRecords; off += 100 {
 		p := rdb.Pipeline()
-		for i := off; i < off+500 && i < BigRecords; i++ {
+		for i := off; i < off+100 && i < BigRecords; i++ {
 			f(p, i)
 		}
 		if _, err := p.Exec(ctx); err != nil && !errors.Is(err, redis.Nil) {
@@ -634,6 +655,8 @@ func (l *Lab) freeze(ctx context.Context, r *Run) error {
 	if l.OnFrozen == nil {
 		return errors.New("no reviewer is attached")
 	}
+	l.Load.limit.Store(frozenInFlight)
+	defer l.Load.limit.Store(maxInFlight)
 	if err := l.Cluster.Signal(victim.Port, syscall.SIGSTOP); err != nil {
 		return err
 	}

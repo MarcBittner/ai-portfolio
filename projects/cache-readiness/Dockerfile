@@ -29,7 +29,8 @@ COPY --from=grafana-trim /grafana /opt/grafana
 RUN ln -s /opt/grafana/bin/grafana /usr/local/bin/grafana
 COPY --from=build /out/cachecheck /usr/local/bin/
 COPY deploy /app/deploy
-ENV GRAFANA_HOME=/opt/grafana
+# Collect garbage early in all four Go programs: the whole container has to fit in 256 MB.
+ENV GRAFANA_HOME=/opt/grafana GOGC=30
 RUN useradd --uid 10001 --no-create-home --home-dir /tmp --shell /usr/sbin/nologin lab
 USER 10001:10001
 EXPOSE 8080
