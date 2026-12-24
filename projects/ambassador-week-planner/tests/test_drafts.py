@@ -1,3 +1,7 @@
+import http.client
+import io
+import urllib.request
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -49,6 +53,26 @@ def test_a_dead_model_gives_the_standard_text(monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     assert "did not answer" in write()["note"]
     assert "did not answer" in write(chat=lambda s, p: None)["note"]
+
+
+@pytest.mark.parametrize("answer", [
+    '{"choices": [{"message": {"content": null}}]}', '{"choices": []}', "[]", "<html>", http.client.IncompleteRead(b"")])
+def test_a_broken_answer_gives_the_standard_text(monkeypatch, answer):
+    def urlopen(*_, **__):
+        if isinstance(answer, Exception):
+            raise answer
+        return io.StringIO(answer)
+
+    monkeypatch.setenv("LLM_GATEWAY_URL", "http://model")
+    monkeypatch.setattr(urllib.request, "urlopen", urlopen)
+    assert "did not answer" in write()["note"]
+
+
+def test_a_wrong_address_leads_back_to_the_planner():
+    web = TestClient(app)
+    r = web.get("/nowhere", follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "/")
+    assert web.get("/api/nowhere").status_code == 404
 
 
 def test_api():

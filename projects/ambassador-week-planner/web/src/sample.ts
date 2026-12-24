@@ -14,7 +14,7 @@ const TEAMS: Record<string, { role: string; people: string }> = {
   IT: { role: 'Service owner', people: '4 4 3 4 4' },
   Marketing: { role: 'Campaign manager', people: '4 4 4 3 4' },
   'Human Resources': { role: 'People partner', people: '4 4 4q' },
-  Legal: { role: 'Contract specialist', people: '3 4' },
+  Legal: { role: 'Legal counsel', people: '3 4' },
   Claims: { role: 'Claims handler', people: '4 4 3 4 4 4 3 4 4 4' },
   Underwriting: { role: 'Underwriter', people: '4 3 4p 4t 4 3' },
   Actuarial: { role: 'Analyst', people: '4' },
@@ -40,7 +40,7 @@ const dept = (name: string, people: number, signOff: Program['depts'][0]['signOf
 export function sample(): Program[] {
   count = 0
   const make = (id: string, title: string, hours: number, depts: Program['depts']): Program => ({
-    id, title, send: '2027-02-25', windowEnd: '2027-03-11', hours, spent: 0, noCatchUp: false,
+    id, title, send: '2027-02-25', hours, spent: 0, noCatchUp: false,
     settings: { ...SETTINGS }, depts, people: depts.flatMap(d => team(d.name))
   })
   return [

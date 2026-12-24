@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COST, gate, MAX_BORROWED, plan, quiet, ready, sendToAll, sessions, settle, trained, whyHeld, type Dept, type Person, type Program } from './rules'
+import { COST, gate, MAX_BORROWED, plan, quiet, ready, sendToAll, sessions, settle, trained, undo, whyHeld, type Dept, type Person, type Program } from './rules'
 
 const S = { ratio: 1, share: 40, seats: 12, sessionHours: 1.5 }
 let n = 0
@@ -8,7 +8,7 @@ const amb = (dept: string, x: Partial<Person> = {}): Person => ({
 })
 const dep = (name: string, people: number, x: Partial<Dept> = {}): Dept => ({ name, people, signOff: 'yes', question: null, must: false, ...x })
 const prog = (depts: Dept[], people: Person[], hours = 10): Program => ({
-  id: 't', title: 'T', send: '2027-02-25', windowEnd: '2027-03-11', hours, spent: 0, noCatchUp: false, settings: S, depts, people
+  id: 't', title: 'T', send: '2027-02-25', hours, spent: 0, noCatchUp: false, settings: S, depts, people
 })
 const many = (k: number, dept: string, x: Partial<Person> = {}) => Array.from({ length: k }, () => amb(dept, x))
 
@@ -98,6 +98,22 @@ describe('the week', () => {
     // 40 of 100 want a seat. A has 5 sessions of 12, so all fit. B has none.
     const p = prog([dep('A', 100), dep('B', 100, { signOff: 'waiting' })], [amb('A')])
     expect(sendToAll(p)).toEqual({ noSeat: 40, unsigned: 1, unanswered: 0 })
+  })
+})
+
+describe('what the screen says about it', () => {
+  it('says whether a waiting department costs too much or only brings in too few', () => {
+    const p = prog([dep('A', 300), dep('B', 100)], [...many(3, 'A', { approved: false }), amb('B', { approved: false })], 1.5)
+    expect(plan(p).added).toEqual(['A'])
+    expect(whyHeld(p, 'B')).toBe('Its cheapest way in takes 0.5 hours. You have 1.5, and they bring in more people elsewhere.')
+    expect(whyHeld({ ...p, hours: 1 }, 'A')).toBe('Its cheapest way in takes 1.5 hours. You have 1.')
+  })
+  it('takes back a step and keeps the fields you changed after it', () => {
+    const p = prog([dep('A', 200)], [amb('A'), amb('A', { approved: false })], 4)
+    const later = settle(p, plan(p).steps[0], true)
+    const back = undo(p, { ...later, hours: 6, send: '2027-03-04', settings: { ...S, seats: 20 }, depts: [{ ...later.depts[0], people: 150, must: true }] })
+    expect(back).toMatchObject({ hours: 6, spent: 0, send: '2027-03-04', settings: { seats: 20 }, depts: [{ people: 150, must: true }] })
+    expect(back.people).toEqual(p.people)
   })
 })
 

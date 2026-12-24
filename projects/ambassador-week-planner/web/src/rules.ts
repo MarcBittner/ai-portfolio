@@ -10,7 +10,7 @@ export interface Person {
 export interface Dept { name: string; people: number; signOff: SignOff; question: { text: string; days: number; dead?: boolean } | null; must: boolean }
 export interface Settings { ratio: number; share: number; seats: number; sessionHours: number }
 export interface Program {
-  id: string; title: string; send: string; windowEnd: string
+  id: string; title: string; send: string
   hours: number; spent: number; noCatchUp: boolean
   settings: Settings; depts: Dept[]; people: Person[]
 }
@@ -241,7 +241,8 @@ export function whyHeld(prog: Program, name: string): string {
       ? `The directory has ${able} of ${g.needed} ambassadors. Ask for ${g.needed - able} more names for the next message.`
       : 'Even with everyone ready the agreed hours do not cover the sessions. Ask managers for more hours or for more names.'
   }
-  return `Its cheapest way in takes ${halfHours(alone.best.cost) / 2} hours. You have ${Math.max(0, prog.hours - prog.spent)}, and they bring in more people elsewhere.`
+  const takes = halfHours(alone.best.cost) / 2, left = Math.max(0, prog.hours - prog.spent)
+  return `Its cheapest way in takes ${takes} hours. You have ${left}${takes > left ? '' : ', and they bring in more people elsewhere'}.`
 }
 
 export function settle(prog: Program, step: Step, worked: boolean): Program {
@@ -257,6 +258,14 @@ export function settle(prog: Program, step: Step, worked: boolean): Program {
     case 'catchUp': return worked
       ? { ...next, people: people(step.persons, p => ({ ...p, prompting: true, coaching: true, trainer: true })) }
       : { ...next, noCatchUp: true }
+  }
+}
+
+/** Takes back what a step or a new directory did. Hours, date, rules, sizes and wishes stay as they are now. */
+export function undo(before: Program, now: Program): Program {
+  return {
+    ...before, hours: now.hours, send: now.send, settings: now.settings,
+    depts: before.depts.map(d => { const same = now.depts.find(x => x.name === d.name); return same ? { ...d, people: same.people, must: same.must } : d })
   }
 }
 

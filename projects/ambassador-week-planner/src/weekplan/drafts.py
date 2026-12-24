@@ -1,5 +1,6 @@
 """Writes the short messages of the week. A model may word them; code decides whether its text is used."""
 
+import http.client
 import json
 import os
 import re
@@ -63,7 +64,7 @@ KINDS: dict[str, tuple[str, str]] = {
             "until {until}, within the {hours_a_week} a week already agreed. An answer is needed by {by}."
         ),
         (
-            "Hello,\n\n{team} is short of ambassadors and {lender} has one more than it needs. May {person} run sessions "
+            "Hello,\n\n{team} is short of ambassadors and {lender} can spare one. May {person} run sessions "
             "in {team} until {until}? It stays within the {hours_a_week} a week you agreed to.\n\nPlease let me know by "
             "{by}.\n\nThank you"
         ),
@@ -75,7 +76,7 @@ KINDS: dict[str, tuple[str, str]] = {
         ),
         (
             "Hello {people},\n\nthere is one more step before you start with your teams: a two hour session on peer "
-            "coaching and train the trainer. I am holding it by {by}, before the launch message goes out on {send}."
+            "coaching and train the trainer. I will hold it no later than {by}, before the launch message goes out on {send}."
             "\n\nCan you make it?\n\nThank you"
         ),
     ),
@@ -172,7 +173,7 @@ def write(
         text = chat(SYSTEM, goal)
         if not isinstance(text, str):
             raise TypeError("no text")
-    except (OSError, RuntimeError, KeyError, ValueError, TypeError, IndexError):
+    except (OSError, http.client.HTTPException, RuntimeError, LookupError, ValueError, TypeError, AttributeError):
         return plain | {"note": "Standard text. The language model did not answer."}
     if why := fault(kind, text, facts):
         return plain | {"note": f"Standard text. The language model wrote one too, but {why}."}

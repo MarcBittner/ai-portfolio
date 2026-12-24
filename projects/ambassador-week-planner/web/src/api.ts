@@ -1,10 +1,16 @@
-import type { Person, Program, Step } from './rules'
+import { WEEKS, type Person, type Program, type Step } from './rules'
 
 export interface Draft { text: string; source: 'model' | 'template'; note: string }
 export const nice = (iso: string, shift = 0) => {
   const d = new Date(iso + 'T12:00:00Z')
   d.setUTCDate(d.getUTCDate() + shift)
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+}
+export const windowEnd = (send: string) => nice(send, WEEKS * 7)
+/** The last working day before the message goes out. Public holidays are not known here. */
+export const answerBy = (send: string) => {
+  const day = new Date(send + 'T12:00:00Z').getUTCDay()
+  return nice(send, day === 1 ? -3 : day === 0 ? -2 : -1)
 }
 const list = (names: string[]) => (names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names.at(-1))
 
@@ -21,7 +27,7 @@ export async function draft(prog: Program, what: Step | { kind: 'held'; dept: st
   if (what.kind === 'signOff') changed = prog.depts.find(d => d.name === what.dept)!.signOff === 'changed'
   const r = await fetch('api/draft', {
     method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(45000),
-    body: JSON.stringify({ kind: what.kind, hours, changed, by: nice(prog.send, -1), send: nice(prog.send), until: nice(prog.windowEnd) })
+    body: JSON.stringify({ kind: what.kind, hours, changed, by: answerBy(prog.send), send: nice(prog.send), until: windowEnd(prog.send) })
   })
   if (!r.ok) throw new Error()
   const d: Draft = await r.json()

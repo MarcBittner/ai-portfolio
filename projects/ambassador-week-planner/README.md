@@ -24,7 +24,7 @@ Both companies, their people and their numbers are invented.
 2. On the first step, a call to a silent ambassador, press **Did not work**. The plan turns: Customer Service waits, Human Resources and Legal come in instead.
 3. Press **Undo last step**, then tick **Must go** for Legal. IT drops out to pay for it. Set **My hours** to 5 and nobody has to wait.
 4. Press **Write the message** on a step for a text you can send.
-5. Press **Fill in the current one to edit**, change a line, and press **Load this directory**.
+5. Press **Fill in the current one to edit**, change a line, and press **Load this directory**. Only the program on the screen changes.
 
 ## What it does
 
@@ -32,17 +32,17 @@ Both companies, their people and their numbers are invented.
 |---|---|
 | Your week, in this order | Steps with their hours. **Done** and **Did not work** change the plan |
 | Who waits for a later message | The reason, and what the cheapest way in would take |
-| Departments | Ambassadors on paper, really ready, and the sessions their hours allow |
-| Use your own directory | Reads a directory pasted from a sheet and names the lines with faults |
+| Departments | Ambassadors on paper, really ready, and the sessions their hours allow. Press one for its people, its sign-off and its open question |
+| Use your own directory | Reads a directory pasted from a sheet, names the lines with faults, and says which departments it does not mention |
 | The rules behind this | Ambassadors per 100 people, attendance, seats and hours, all editable |
 
 ## How the AI is kept honest
 
-- **The plan uses no model.** A search picks the departments with the most people for your hours. A test compares it with a brute-force search on 150 small random programs. It assumes that each step works, until you say it did not.
+- **The plan uses no model.** A search picks the departments with the most people for your hours. A test compares it with a brute-force search on 150 small random programs. It assumes that each step works, until you say it did not. With hundreds of departments the search can stop early, and the screen says so.
 - **One percent on paper is not enough.** Ambassadors count when their manager approved, their training is complete and they were active in the last two weeks. Their agreed hours must also cover the sessions.
 - **Names stay in the browser.** The server gets the kind of message, the dates and the hours. The browser puts names, departments and questions into the text afterwards.
-- **A model's text is checked.** With `LLM_GATEWAY_URL` set, a language model words the message. If it leaves out a name, the date or the agreed hours, or adds a number, the standard text is shown and the screen says why. Tone is not checked, so read it before you send it.
-- **A changed message needs a new sign-off.** A department whose wording changed after its sign-off waits until somebody signs again. The planner stores that state; it does not compare the texts.
+- **A model's text is checked.** With `LLM_GATEWAY_URL` set, a language model words the message. If it leaves out a name, the date or the agreed hours, or adds a number in digits, the standard text is shown and the screen says why. Tone is not checked, so read it before you send it.
+- **A changed message needs a new sign-off.** A department whose wording changed after its sign-off waits until somebody signs again. You set that state yourself; the planner does not compare the texts. A department that is new in your directory starts without a sign-off.
 
 ![The plan after a call that did not work](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ambassador-week-planner/docs/detail.png)
 
@@ -82,9 +82,19 @@ pytest -q
 python -m uvicorn weekplan.main:app --port 8080
 ```
 
+Or with Docker, from `projects/ambassador-week-planner`:
+
+```bash
+docker build -t week-planner .
+docker run --rm -p 8080:8080 week-planner
+```
+
+Then open http://localhost:8080.
+
 ## Technical details
 
 - **Privacy:** the work is kept in the browser tab. A server restart loses nothing of it, and visitors do not see each other's plans.
+- **Dates:** answers are asked for by the last working day before the message. Public holidays are not known.
 - **Borrowing:** a department lends only what it can spare today. At most two people go to the same department.
 - **Tired ambassadors:** above 4 hours in both of the last two weeks, one of the two coming weeks stays free.
 - **Starting values:** half an hour for a call and two for a shared catch-up session are assumptions, not measurements.

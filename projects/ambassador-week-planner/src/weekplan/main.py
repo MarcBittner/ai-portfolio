@@ -5,9 +5,10 @@ from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from starlette.exceptions import HTTPException
 
 from . import drafts
 
@@ -32,6 +33,14 @@ app = FastAPI(title="Ambassador week planner")
 @app.exception_handler(RequestValidationError)
 async def bad_request(_: Request, __: RequestValidationError):
     return JSONResponse({"error": "The request was not understood."}, 422)
+
+
+@app.exception_handler(HTTPException)
+async def lost(request: Request, error: HTTPException):
+    path = request.url.path
+    if error.status_code == 404 and request.method == "GET" and path != "/" and not path.startswith(("/api", "/assets")):
+        return RedirectResponse("/")
+    return JSONResponse({"error": "There is nothing at this address."}, error.status_code, error.headers)
 
 
 @app.middleware("http")

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { load, read, write } from './directory'
+import { load, missing, read, write } from './directory'
+import { answerBy, windowEnd } from './api'
 import { gate, plan, settle } from './rules'
 import { sample } from './sample'
 
@@ -26,11 +27,33 @@ describe('directory', () => {
     expect(read(HEAD).errors[0]).toContain('no ambassador')
     expect(read('Name,Department\nA,B').errors[0]).toContain('Manager approval')
   })
+  it('keeps a department that has no ambassador yet', () => {
+    const r = read(HEAD + 'A,Sales,yes,yes,yes,yes,4,1,1\n,Design,,,,,,,')
+    expect(r).toMatchObject({ errors: [], empty: ['Design'] })
+    expect(r.people).toHaveLength(1)
+    const p = load(sample()[0], r.people, r.empty)
+    expect(p.depts.map(d => d.name)).toEqual(['Sales', 'Design'])
+    const again = read(write(p.people, p.depts))
+    expect(load(p, again.people, again.empty).depts).toEqual(p.depts)
+  })
+  it('names the departments that a new directory leaves out', () => {
+    expect(missing(sample()[1], read(HEAD + 'A,claims,yes,yes,yes,yes,4,1,1\n,Actuarial,,,,,,,'))).toEqual(['Underwriting', 'Broker Service', 'Compliance'])
+  })
+  it('does not take a sign-off for granted', () => {
+    expect(load(sample()[0], read(HEAD + 'B,Design,yes,yes,yes,yes,4,1,1').people).depts[0].signOff).toBe('waiting')
+  })
   it('asks for the size of a department it does not know', () => {
     const p = load(sample()[0], read(HEAD + 'A,sales,yes,yes,yes,yes,4,1,1\nB,Design,yes,yes,yes,yes,4,1,1').people)
     expect(p.depts.map(d => [d.name, d.people])).toEqual([['Sales', 1100], ['Design', 0]])
     expect(gate(p, p.depts[1]).clear).toBe(false)
   })
+})
+
+describe('dates', () => {
+  it('asks for answers on the last working day before the message', () => {
+    expect(['2027-02-25', '2027-03-01', '2027-02-28'].map(answerBy)).toEqual(['Wednesday 24 February', 'Friday 26 February', 'Friday 26 February'])
+  })
+  it('counts sessions in the two weeks after the message', () => expect(windowEnd('2027-02-25')).toBe('Thursday 11 March'))
 })
 
 describe('sample week, worked out by hand', () => {
