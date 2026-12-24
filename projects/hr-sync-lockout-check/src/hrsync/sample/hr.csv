@@ -1,0 +1,39 @@
+Employee ID,First Name,Last Name,Work Email,Worker Status,Worker Type,Start Date,Last Day,Department,Location,Manager
+E1001,Ines,Moreau,ines.moreau@fernhill.example,Active,Employee,2019-02-04,,Operations,Lisbon,
+E1002,Grace,Adeyemi,grace.adeyemi@fernhill.example,Active,Employee,2019-05-13,,People,Remote,Ines Moreau
+E1003,Samantha,Reed,sam.reed@fernhill.example,Terminated,Employee,2019-08-05,2024-06-28,Sales,Denver,Ines Moreau
+E1004,Piotr,Zielinski,piotr.zielinski@fernhill.example,Active,Employee,2019-09-02,,Engineering,Warsaw,Ines Moreau
+E1005,Hana,Suzuki,hana.suzuki@fernhill.example,Active,Employee,2020-01-13,,Support,Denver,Ines Moreau
+E1006,Lucia,Ferreira,lucia.ferreira-santos@fernhill.example,Active,Employee,2020-03-02,,Finance,Lisbon,Ines Moreau
+E1007,Omar,Haddad,omar.haddad@fernhill.example,Active,Employee,2020-04-20,,Support,Denver,Hana Suzuki
+E1008,Bridget,O'Neill,bridget.oneill@fernhill.example,Active,Employee,2020-06-15,,Sales,Denver,Ines Moreau
+E1051,Tomas,Brandt,tomas.brandt@fernhill.example,Active,Employee,2026-10-05,,Engineering,Remote,Piotr Zielinski
+E1009,Tomas,Brandt,tomas.brandt@fernhill.example,Terminated,Employee,2020-07-06,2025-08-29,Engineering,Remote,Piotr Zielinski
+E1010,Yusuf,Demir,yusuf.demir@fernhill.example,Active,Employee,2020-09-14,,Support,Denver,Hana Suzuki
+E1011,Chloe,Martin,chloe.martin@fernhill.example,Active,Employee,2020-11-02,,Engineering,Remote,Piotr Zielinski
+E1012,Jonathan,Pike,jonathan.pike@fernhill.example,Active,Employee,2021-01-11,,Sales,Denver,Bridget O'Neill
+E1013,Priya,Nair,priya.nair@fernhill.example,Active,Employee,2021-02-08,,Engineering,Remote,Piotr Zielinski
+E1014,Mateo,Vargas,mateo.vargas@fernhill.example,Active,Employee,2021-03-22,,Support,Denver,Hana Suzuki
+E1015,Aisha,Khan,aisha.khan@fernhill.example,Active,Employee,2021-04-12,,Finance,Lisbon,Ines Moreau
+E1016,Erik,Lund,erik.lund@fernhill.example,Active,Employee,2021-06-07,,Engineering,Remote,Piotr Zielinski
+E1017,Christopher,Doyle,c.doyle@fernhill.example,Terminated,Employee,2021-07-12,2026-05-29,Sales,Denver,Bridget O'Neill
+E1018,Fatima,Bello,fatima.bello@fernhill.example,Active,Employee,2021-08-30,,Support,Denver,Hana Suzuki
+E1019,Lars,Holm,lars.holm@fernhill.example,On leave,Employee,2021-10-04,,Operations,Remote,Ines Moreau
+E1020,Nadia,Petrova,nadia.petrova@fernhill.example,Terminated,Employee,2021-11-15,2026-12-04,Finance,Lisbon,Ines Moreau
+E1021,Kwame,Boateng,kwame.boateng@fernhill.example,Active,Employee,2022-01-17,,Engineering,Remote,Piotr Zielinski
+E1022,Maya,Okafor,maya.okafor@fernhill.example,Active,Employee,2022-02-14,,People,Remote,Grace Adeyemi
+E1023,Rosa,Jimenez,rosa.jimenez@fernhill.example,Active,Employee,2022-04-04,,Support,Denver,Hana Suzuki
+E1024,Elif,Aydin-Kaya,elif.aydin-kaya@fernhill.example,Active,Employee,2022-05-23,,Operations,Remote,Ines Moreau
+E1025,Wei,Zhang,wei.zhang@fernhill.example,Active,Employee,2022-06-20,,Engineering,Remote,Piotr Zielinski
+E1026,Victor,Almeida,victor.almeida@fernhill.example,Terminated,Employee,2022-08-01,2026-11-20,Operations,Lisbon,Ines Moreau
+E1027,Leah,Cohen,leah.cohen@fernhill.example,Active,Employee,2022-09-12,,Support,Denver,Hana Suzuki
+E1028,Marek,Novak,marek.novak@fernhill.example,Active,Employee,2023-01-09,,Sales,Lisbon,Bridget O'Neill
+E1029,Daniela,Rossi,daniela.rossi@fernhill.example,Active,Employee,2023-03-06,,Engineering,Remote,Piotr Zielinski
+E1030,Peter,Walsh,peter.walsh@fernhill.example,Active,Employee,2023-05-15,,Finance,Denver,Ines Moreau
+E1031,Paul,Nash,paul.nash@fernhill.example,Terminated,Employee,2023-06-19,2026-09-30,Sales,Denver,Bridget O'Neill
+E1032,Anjali,Rao,anjali.rao@fernhill.example,Active,Employee,2023-08-21,,Support,Denver,Hana Suzuki
+E1033,Finn,Gallagher,finn.gallagher@fernhill.example,Active,Employee,2024-01-15,,People,Remote,Grace Adeyemi
+E1034,Jorge,Castillo,jorge.castillo@fernhill.example,Active,Contractor,2025-12-01,2026-11-30,Engineering,Remote,Piotr Zielinski
+E1035,Emma,Fischer,emma.fischer@fernhill.example,Active,Employee,2025-02-10,,Sales,Remote,Bridget O'Neill
+E1049,Sam,Reed,sam.reed@fernhill.example,Active,Employee,2026-12-07,,Support,Remote,Hana Suzuki
+E1050,Noor,Rahman,noor.rahman@fernhill.example,Active,Employee,2026-12-07,,Engineering,Remote,Piotr Zielinski
