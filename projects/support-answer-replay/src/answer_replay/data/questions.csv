@@ -1,0 +1,61 @@
+id,part,build,plan,sim,question,expected
+1,tune,8.4.0,monthly,plastic,how many GB do I have left this month,A-01
+2,tune,8.3.0,prepaid,plastic,someone took my phone on the bus please block the line,A-15
+3,tune,8.4.0,monthly,eSIM,can I read voicemails as text,A-03
+4,tune,8.4.0,monthly,plastic,my sim card broke in half,A-13
+5,tune,8.4.0,prepaid,plastic,I need to pay my bill right now,A-02
+6,tune,8.4.0,monthly,plastic,how do I return a phone I bought last week,none
+7,tune,8.3.0,monthly,plastic,calls keep dropping inside my house can I use wifi to call,A-07
+8,tune,8.4.0,monthly,eSIM,scam calls all day long make them stop,A-05
+9,tune,8.4.0,monthly,plastic,new credit card number where do I put it,A-17
+10,tune,8.3.0,prepaid,eSIM,going to Spain and don't want roaming fees,A-09
+11,tune,8.4.0,monthly,plastic,does my watch work with your app,none
+12,tune,8.4.0,prepaid,plastic,phone says enter PUK,A-11
+13,tune,8.4.0,monthly,eSIM,I wiped my phone and the esim disappeared,A-14
+14,tune,8.4.0,monthly,plastic,forward all calls to my wife,A-06
+15,tune,8.3.0,monthly,plastic,I got a new handset and want to keep the same number,A-12
+16,tune,8.4.0,monthly,plastic,take payment automatically every month,A-04
+17,tune,8.4.0,prepaid,plastic,what are your shop opening hours,none
+18,tune,8.4.0,monthly,plastic,need more data until friday,A-08
+19,tune,8.4.0,monthly,eSIM,is the network down in my town,A-23
+20,tune,8.3.0,monthly,plastic,mail me a paper bill,A-21
+21,tune,8.4.0,monthly,plastic,how do I add my daughter as a second user,none
+22,tune,8.4.0,monthly,plastic,I want to record my own voicemail greeting,A-10
+23,tune,8.4.0,monthly,eSIM,show me last month's invoice,A-16
+24,tune,8.3.0,monthly,plastic,block my ex from calling,A-24
+25,tune,8.4.0,prepaid,plastic,my plan is too expensive show me others,A-19
+26,tune,8.4.0,monthly,plastic,can I get a discount as a student,none
+27,tune,8.4.0,monthly,plastic,I changed my email address,A-22
+28,tune,8.3.0,monthly,plastic,let me speak to a real person,A-20
+29,tune,8.4.0,monthly,plastic,put a cap on what my son can spend,A-18
+30,tune,8.4.0,monthly,plastic,how do I turn on dark mode,none
+31,test,8.4.0,prepaid,plastic,am I near the end of my allowance,A-01
+32,test,8.3.0,monthly,eSIM,left my phone in a taxi and I need the number shut off,A-15
+33,test,8.4.0,monthly,plastic,I hate listening to voice messages can they be written out,A-03
+34,test,8.4.0,monthly,eSIM,my SIM stopped working since yesterday,A-14
+35,test,8.4.0,monthly,plastic,cancel my contract,none
+36,test,8.4.0,monthly,plastic,where can I pay the money I owe,A-02
+37,test,8.3.0,prepaid,plastic,no bars at home but the internet is fine how do I phone people,A-07
+38,test,8.4.0,monthly,plastic,robocalls,A-05
+39,test,8.4.0,prepaid,eSIM,my bank card has expired,A-17
+40,test,8.3.0,monthly,plastic,switch off data when I am in another country,A-09
+41,test,8.4.0,monthly,plastic,locked out after wrong pin three times,A-11
+42,test,8.4.0,monthly,plastic,can you unlock my phone for another carrier,none
+43,test,8.4.0,prepaid,plastic,I need a new sim card sent to me,A-13
+44,test,8.4.0,monthly,plastic,send incoming calls to my desk phone,A-06
+45,test,8.3.0,prepaid,plastic,transfer my number to my other phone,A-12
+46,test,8.4.0,monthly,eSIM,I always forget to pay can it be automatic,A-04
+47,test,8.4.0,monthly,plastic,my screen is cracked who repairs it,none
+48,test,8.4.0,prepaid,plastic,out of data what now,A-08
+49,test,8.4.0,monthly,plastic,nothing loads is there a fault,A-23
+50,test,8.3.0,monthly,eSIM,I prefer bills on paper in my letterbox,A-21
+51,test,8.4.0,monthly,plastic,people calling me hear an old message change it,A-10
+52,test,8.4.0,monthly,plastic,how do I see my call history from last year,none
+53,test,8.4.0,prepaid,plastic,why was I charged so much this month,A-16
+54,test,8.3.0,prepaid,plastic,stop my neighbour from ringing me,A-24
+55,test,8.4.0,monthly,eSIM,upgrade to a bigger plan,A-19
+56,test,8.4.0,monthly,plastic,do you sell phone cases,none
+57,test,8.4.0,prepaid,plastic,you are writing to the wrong email,A-22
+58,test,8.3.0,monthly,plastic,I need customer service,A-20
+59,test,8.4.0,monthly,plastic,limit extra costs,A-18
+60,test,8.4.0,monthly,plastic,how do I set up parental controls,none
