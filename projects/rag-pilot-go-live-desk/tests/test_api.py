@@ -105,8 +105,8 @@ def test_own_small_pilot(w):
     (lambda w: w["documents"].append(dict(w["documents"][0])), "share"),
     (lambda w: w["documents"][0].update(text="x" * 9000), "8000"),
     (lambda w: w["effort"].pop("search"), "search"),
-    (lambda w: w.update(days_left=-1), "days_left"),
-    (lambda w: w.update(questions=[]), "questions"),
+    (lambda w: w.update(days_left=-1), "Working days left"),
+    (lambda w: w.update(questions=[]), "Questions"),
 ])
 def test_bad_input_is_refused_with_a_sentence(w, break_it, says):
     break_it(w)
@@ -168,6 +168,11 @@ def test_note_names_teams_work_and_what_is_still_wrong(w):
     text = post("note", w, trial=post("plan", w)["by_date"]["config"])["text"]
     for part in ("190 of 500", "2.5 days", "Branch counter: wait", "When does an RMA run out?", "Pricing: open"):
         assert part in text
+
+
+def test_note_never_reads_as_if_passing_questions_leak(w):
+    assert "No prompt holds text the asker may not read." in post("note", w, trial=post("plan", w)["full"]["config"])["text"]
+    assert "In 8 questions the prompt holds text the asker may not read." in post("note", w, trial=w["pilot"])["text"]
 
 
 def test_health_and_page():

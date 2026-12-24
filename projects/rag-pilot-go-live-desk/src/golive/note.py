@@ -17,8 +17,9 @@ def note(desk: Desk, config: dict) -> str:
         head = "Do not open"
     elif late > 0:
         head += f", {days(late)} after the planned date"
+    leaks = f"In {run['leaks']} question{'' if run['leaks'] == 1 else 's'} the" if run["leaks"] else "No"
     summary = (f"{len(questions) - run['failed']} of {len(questions)} agreed questions pass. "
-               f"In {run['leaks']} of them the prompt holds text the asker may not read. "
+               f"{leaks} prompt holds text the asker may not read. "
                f"Work needed: {days(run['days'])}, with {days(w.days_left)} left. "
                f"Prompt cost: ${run['cost']:,.0f} a month, ceiling ${w.cost_ceiling:,.0f}.")
     lines = [f"# {head}", "", f"{w.name}.", "", summary, "", "## Teams", ""]

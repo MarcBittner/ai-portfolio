@@ -93,6 +93,8 @@ class Workspace(Strict):
             twice = {n for n in names if names.count(n) > 1}
             if twice:
                 raise ValueError(f"Two entries share the {label} name {min(twice)}")
+        if any(t.lower() == EVERYONE for t in teams):
+            raise ValueError("A team cannot be called Everyone: that name opens a document to all teams")
         for d in self.documents:
             unknown = [r for r in d.readers if r not in teams and r != EVERYONE]
             if unknown:

@@ -1,6 +1,7 @@
 """Cutting documents into pieces and searching them. Everything here runs for real on the text it is given."""
 import math
 import re
+import threading
 from collections import Counter
 from dataclasses import dataclass
 from itertools import pairwise
@@ -13,6 +14,8 @@ PIECE_WORDS = 60
 OVERLAP_WORDS = 20
 SECTION_WORDS = 170
 VECTOR_SIZE = 24
+MAX_PIECES = 1100
+building = threading.Lock()  # the one step that needs tens of megabytes; two at once would not fit
 
 STOP = {
     "a", "an", "and", "any", "are", "as", "at", "be", "before", "by", "can", "could", "do", "does", "for", "from",
@@ -21,6 +24,10 @@ STOP = {
     "there", "they", "this", "to", "up", "us", "was", "we", "what", "when", "where", "which", "who", "whom", "why",
     "will", "with", "would", "you", "your", "need", "needs", "take", "takes", "happens", "happen",
 }
+
+
+class TooManyPieces(ValueError):
+    """More pieces than the container has memory to compare."""
 
 
 @dataclass(frozen=True)
@@ -108,6 +115,9 @@ class Index:
 
     def __init__(self, documents: list[Document], how: str, glossary: list[Term]):
         texts = [(d.id, t) for d in documents for t in cut(d, how)]
+        if len(texts) > MAX_PIECES:
+            raise TooManyPieces(f"These documents fall into {len(texts):,} pieces. This desk compares at most "
+                                f"{MAX_PIECES:,}. Join very short sections.")
         self.chunks = [Chunk(n, doc, t, math.ceil(len(t) / 4)) for n, (doc, t) in enumerate(texts)]
         self.glossary = glossary
         self.counts = [Counter(terms(c.text)) for c in self.chunks]
@@ -116,19 +126,39 @@ class Index:
         total = len(self.chunks)
         self.idf = {w: math.log(1 + (total - n + 0.5) / (n + 0.5)) for w, n in seen.items()}
         self.unknown_idf = math.log(1 + (total + 0.5) / 0.5)
-        self.vocabulary = {w: i for i, w in enumerate(sorted(seen))}
-        matrix = np.zeros((total, max(1, len(self.vocabulary))))
-        for row, count in enumerate(self.counts):
-            for w, n in count.items():
-                matrix[row, self.vocabulary[w]] = (1 + math.log(n)) * self.idf[w]
-        matrix /= np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-9)
-        _, _, axes = np.linalg.svd(matrix, full_matrices=False)
-        self.axes = axes[:VECTOR_SIZE]
-        self.vectors = self._unit(matrix @ self.axes.T)
+        self.weights = [self._weights(count) for count in self.counts]
+        with building:
+            self._vectors()
         self.average = sum(map(len, self.sequences)) / max(1, total) or 1
         self._ranked: dict = {}
         self._covered: dict = {}
         self._scored: dict = {}
+
+    def _weights(self, count: Counter) -> dict[str, float]:
+        row = {w: (1 + math.log(n)) * self.idf[w] for w, n in count.items()}
+        length = math.sqrt(sum(v * v for v in row.values())) or 1
+        return {w: v / length for w, v in row.items()}
+
+    def _vectors(self) -> None:
+        """Truncated SVD of the piece-by-word table, taken from its piece-by-piece products.
+
+        The full table of a large vocabulary does not fit in the container. The products do, and give the same vectors.
+        """
+        places: dict[str, list[tuple[int, float]]] = {}
+        for row, weights in enumerate(self.weights):
+            for w, v in weights.items():
+                places.setdefault(w, []).append((row, v))
+        self.places = {w: (np.array([r for r, _ in at]), np.array([v for _, v in at])) for w, at in places.items()}
+        products = np.zeros((len(self.chunks), len(self.chunks)))
+        for rows, values in self.places.values():
+            for row, value in zip(rows, values, strict=True):
+                products[row, rows] += value * values
+        strength, sides = np.linalg.eigh(products)
+        strength, sides = strength[::-1][:VECTOR_SIZE], sides[:, ::-1][:, :VECTOR_SIZE]
+        real = strength > 1e-9
+        lengths, sides = np.sqrt(strength[real]), sides[:, real]
+        self.vectors = self._unit(sides * lengths)
+        self.to_axes = (sides / lengths).T.copy()
 
     @staticmethod
     def _unit(m):
@@ -167,11 +197,12 @@ class Index:
         return sorted(range(len(scores)), key=lambda n: (-round(float(scores[n]), 6), n))
 
     def _by_meaning(self, words):
-        q = np.zeros(max(1, len(self.vocabulary)))
+        overlap = np.zeros(len(self.chunks))
         for w in words:
-            if w in self.vocabulary:
-                q[self.vocabulary[w]] = self.idf[w]
-        return self.vectors @ self._unit(self.axes @ q)
+            if w in self.places:
+                rows, values = self.places[w]
+                overlap[rows] += values * self.idf[w]
+        return self.vectors @ self._unit(self.to_axes @ overlap)
 
     def _by_keyword(self, words):
         scores = []

@@ -46,7 +46,8 @@ def test_facts_in_two_pieces_can_never_be_quoted_together():
     docs = {**DOCS, "rules": Document(id="rules", title="R", readers=["everyone"], text="Zone 4 costs $385")}
     ranked = [Chunk(0, "rules", "Zone 4", 5), Chunk(1, "rules", "costs $385", 5)]
     r = trace(q, {"permission": "off", "versions": "all", "passages": 3, "refuse": "off"}, ranked, docs, lambda c: 1)
-    assert r.lost_at == "whole" and "Zone 4" in r.reason and "$385" in r.reason
+    assert r.lost_at == "whole"
+    assert r.reason == "The cut runs through the answer: a piece with “Zone 4” does not hold “$385”."
 
 
 def test_forbidden_passage_is_a_leak_even_when_the_right_answer_is_there_too():

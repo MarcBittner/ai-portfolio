@@ -1,4 +1,4 @@
-import { apply, copy, download, field, h, knobLabels, pick, render, say, state } from "./app.js";
+import { apply, call, copy, download, field, h, knobLabels, pick, render, say, state } from "./app.js";
 
 const slug = (title, taken) => {
   const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 34) || "document";
@@ -7,7 +7,13 @@ const slug = (title, taken) => {
   return id;
 };
 const value = (id) => document.getElementById(id).value;
-const change = (edit, more) => { const w = copy(state.w); const stop = edit(w); return stop ? say(stop) : apply(w, state.trial, more); };
+const change = (edit, more) => { const w = copy(state.w); const stop = edit(w); return stop ? say(stop) : apply(w, state.trial, more).then((done) => { if (done) say("Saved in this browser. All questions were run again.", true); return done; }); };
+
+/** Runs a save and puts back what was typed in the other fields of the screen. */
+async function keeping(ids, job) {
+  const typed = ids.map((id) => [id, value(id)]);
+  if (await job()) typed.forEach(([id, text]) => { const box = document.getElementById(id); if (box) box.value = text; });
+}
 
 function layout(items, name, onadd, form) {
   return h("div", { class: "edit" },
@@ -74,10 +80,10 @@ export function questionsScreen() {
     field("Source document", pick(q.document || w.documents[0].id, w.documents.map((d) => [d.id, d.title]), () => {}, { id: "q-document" })),
     field("Facts the answer needs, one per line, word for word as in the source", h("textarea", { id: "q-facts", rows: 3, value: (q.facts || []).join("\n") })),
     h("label", {}, h("input", { type: "checkbox", id: "q-held", checked: q.held_back }), " Hold back: check plans with it, never choose by it"),
-    h("div", { class: "row" }, h("button", { class: "main", onclick: save }, "Save question"),
+    h("div", { class: "row" }, h("button", { class: "main", onclick: () => keeping(["glossary"], save) }, "Save question"),
       !isNew && h("button", { onclick: () => change((next) => { next.questions.splice(w.questions.indexOf(q), 1); }, { edit: 0 }) }, "Delete question")),
     field("Customer glossary, one per line: customer's word = word in the documents", h("textarea", { id: "glossary", rows: 4, value: w.glossary.map((t) => `${t.says} = ${t.means}`).join("\n") })),
-    h("div", {}, h("button", { onclick: saveGlossary }, "Save glossary"))]);
+    h("div", {}, h("button", { onclick: () => keeping(["q-text", "q-team", "q-expect", "q-document", "q-facts"], saveGlossary) }, "Save glossary"))]);
 }
 
 export function limitsScreen() {
@@ -85,7 +91,8 @@ export function limitsScreen() {
   const labels = knobLabels();
   const number = (id, v) => h("input", { type: "number", min: 0, step: "any", id, value: v });
   const read = (id) => (value(id) === "" ? -1 : Number(value(id)));
-  const save = () => change((next) => {
+  // Also run before a team is added or removed, so that other edits on this screen are kept.
+  const collect = (next) => {
     const renamed = {};
     next.teams = w.teams.map((t, n) => { renamed[t.name] = value(`team-${n}`).trim(); return { name: renamed[t.name], people: read(`people-${n}`) }; });
     next.documents.forEach((d) => { d.readers = d.readers.map((r) => renamed[r] ?? r); });
@@ -94,30 +101,36 @@ export function limitsScreen() {
     next.questions_per_month = read("volume");
     next.price_per_million = read("price");
     next.name = value("pilot-name");
-  });
-  const dropTeam = (t) => change((next) => {
+  };
+  const save = () => change(collect);
+  const dropTeam = (t, place) => change((next) => {
     if (w.questions.some((q) => q.team === t.name)) return `${t.name} still asks questions. Move or delete those first.`;
-    next.teams = next.teams.filter((x) => x.name !== t.name);
-    next.documents.forEach((d) => { d.readers = d.readers.filter((r) => r !== t.name); });
+    collect(next);
+    const [gone] = next.teams.splice(place, 1);
+    next.documents.forEach((d) => { d.readers = d.readers.filter((r) => r !== gone.name); });
   });
-  const addTeam = () => change((next) => { let n = 1; while (w.teams.some((t) => t.name === `New team ${n}`)) n++; next.teams.push({ name: `New team ${n}`, people: 10 }); });
+  const addTeam = () => change((next) => { collect(next); let n = 1; while (next.teams.some((t) => t.name === `New team ${n}`)) n++; next.teams.push({ name: `New team ${n}`, people: 10 }); });
   const openFile = async (e) => {
     const f = e.target.files[0];
     if (!f) return;
+    const text = await f.text();
+    e.target.value = "";
+    let made;
+    try { made = JSON.parse(text); } catch { return say("That file is not a pilot saved from this desk."); }
     try {
-      const made = JSON.parse(await f.text());
-      await apply(made, made.pilot || {}, { screen: "check", plan: null, open: null });
-    } catch { say("That file is not a pilot saved from this desk."); }
+      const whole = await call("open", { workspace: made });
+      await apply(whole, copy(whole.pilot), { screen: "check", plan: null, open: null });
+    } catch (error) { say(`This pilot file cannot be used. ${error.message}`); }
   };
   return h("div", { class: "work" },
     h("section", { class: "card form" }, h("h2", {}, "Teams"),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Team"), h("th", {}, "People"), h("th", {}, ""))),
+      h("div", { class: "scroll" }, h("table", { class: "people" }, h("thead", {}, h("tr", {}, h("th", {}, "Team"), h("th", {}, "People"), h("th", {}, ""))),
         h("tbody", {}, w.teams.map((t, n) => h("tr", {}, h("td", {}, h("input", { id: `team-${n}`, "aria-label": "Team name", value: t.name, maxlength: 80 })), h("td", {}, number(`people-${n}`, t.people)),
-          h("td", {}, h("button", { onclick: () => dropTeam(t) }, "Remove"))))))),
+          h("td", {}, h("button", { onclick: () => dropTeam(t, n) }, "Remove"))))))),
       h("div", {}, h("button", { onclick: addTeam }, "Add a team")),
       h("h2", {}, "Work to reach each setting, in days"),
       h("p", { class: "soft small" }, "Counted only for settings that differ from the pilot."),
-      h("div", { class: "scroll" }, h("table", {}, h("tbody", {}, Object.entries(labels.option).map(([knob, options]) => h("tr", {}, h("th", {}, labels.knob[knob]),
+      h("div", { class: "scroll" }, h("table", { class: "effort" }, h("tbody", {}, Object.entries(labels.option).map(([knob, options]) => h("tr", {}, h("th", {}, labels.knob[knob]),
         h("td", {}, h("div", { class: "row" }, Object.entries(options).map(([o, text]) => field(text, number(`effort-${knob}-${o}`, w.effort[knob][o]))))))))))),
     h("section", { class: "card form" }, h("h2", {}, "Prompt cost"),
       field("Questions a month", number("volume", w.questions_per_month)), field("Dollars per million prompt tokens", number("price", w.price_per_million)),

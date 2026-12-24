@@ -84,8 +84,8 @@ def trace(question: Question, config: dict, ranked: list[Chunk], docs: dict[str,
     best_piece = max(own, key=lambda c: sum(holds(c.text, f) for f in question.facts), default=None)
     held = [f for f in question.facts if best_piece and holds(best_piece.text, f)]
     apart = [f for f in question.facts if f not in held]
-    if not step("whole", bool(whole), f"The cut runs through the answer: {quoted(held) or 'one part'} and "
-                                      f"{quoted(apart)} are in different pieces."):
+    if not step("whole", bool(whole), f"The cut runs through the answer: a piece with {quoted(held)} does not hold "
+                                      f"{quoted(apart)}." if held else f"The cut runs through {quoted(apart)}."):
         return t
 
     place = next((n for n, c in enumerate(searched, 1) if c.id in whole), 0)

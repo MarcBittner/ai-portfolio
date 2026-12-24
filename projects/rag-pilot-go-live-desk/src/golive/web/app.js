@@ -32,18 +32,19 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const option = (knob, value) => labels.option[knob][String(value)];
 export const copy = (x) => JSON.parse(JSON.stringify(x));
 
-export function say(text) {
+export function say(text, good = false) {
   const box = document.getElementById("message");
   box.textContent = text;
+  box.className = good ? "good" : "";
   box.hidden = !text;
 }
 
-async function call(path, body) {
+export async function call(path, body) {
   let reply;
   try {
     reply = await fetch(`api/${path}`, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch {
-    throw new Error("The desk did not answer. Try again in a few seconds.");
+    throw new Error("The desk did not answer. Your work is still in this browser. Try again in a few seconds.");
   }
   const data = await reply.json().catch(() => ({}));
   if (!reply.ok) throw new Error(typeof data.detail === "string" ? data.detail : `The desk refused this (${reply.status}).`);
@@ -75,11 +76,12 @@ export async function apply(w, trial, more = {}) {
 
 async function working(name, job) {
   if (state.busy) return;
+  // Only the check screen shows this work. Another screen may hold text the reader is typing.
   state.busy = name;
-  render();
+  render(false);
   try { await job(); say(""); } catch (e) { say(e.message); }
   state.busy = "";
-  render();
+  render(false);
 }
 
 function findPlan() {
@@ -90,12 +92,14 @@ function findPlan() {
   }).then(() => { if (w !== state.w && !state.plan) return findPlan(); });
 }
 
-const tryPlan = (plan) => apply(state.w, copy(plan.config));
+const show = (id) => document.getElementById(id)?.scrollIntoView({ block: "start" });
+const planPressed = () => findPlan().then(() => { if (state.plan && state.screen === "check") show("plans"); });
+const tryPlan = (plan) => apply(state.w, copy(plan.config)).then((done) => { if (done) window.scrollTo(0, 0); });
 
-async function reset() {
+async function reset(screen = "check") {
   const w = await call("sample");
   Object.assign(state, { plan: null, open: null, edit: 0 });
-  await apply(w, copy(w.pilot), { screen: "check" });
+  await apply(w, copy(w.pilot), { screen });
 }
 
 function verdict() {
@@ -108,11 +112,17 @@ function verdict() {
     id: `limit-${key}`, type: "number", min: 0, step: "any", value: w[key], ...attrs,
     onchange: (e) => apply({ ...w, [key]: e.target.value === "" ? -1 : Number(e.target.value) }, state.trial) }));
   return h("section", { class: "card verdict" },
+    h("p", { class: "intro" }, h("b", {}, "For the engineer who has to take a document assistant (RAG) live at a customer. "),
+      "The customer agreed on test questions. This desk runs them through the pipeline, shows where answers are lost, and finds the least work that lets each team start. ",
+      h("span", { class: "soft" }, "The sample customer is invented. To use your own pilot, edit the other screens.")),
     h("div", {},
       h("p", { class: "say" }, headline),
       h("p", {}, `${run.failed} of ${plural(w.questions.length, "agreed question")} fail. `,
         run.leaks ? `In ${run.leaks} the prompt holds text the asker may not read. ` : "No prompt holds text the asker may not read. ",
-        h("span", { class: "soft" }, run.changes.length ? `With ${plural(run.changes.length, "change")} to the pilot, ${money(run.cost)} a month.` : `This is the pilot as it runs today, ${money(run.cost)} a month.`))),
+        h("span", { class: "soft" }, run.changes.length ? `With ${plural(run.changes.length, "change")} to the pilot, ${money(run.cost)} a month.` : `This is the pilot as it runs today, ${money(run.cost)} a month.`)),
+      h("div", { class: "row gap" },
+        h("button", { class: "main", id: "find", disabled: Boolean(state.busy), onclick: planPressed }, state.busy === "plan" ? "Trying every combination" : "Find the least work"),
+        h("button", { id: "back", disabled: !run.changes.length, onclick: () => apply(w, copy(w.pilot)) }, "Back to the pilot"))),
     h("div", { class: "limits" },
       limit("days_left", "Working days left"),
       field("Restricted text must be filtered", pick(w.filter_rule, [["prompt", "before the prompt"], ["search", "inside the search"]],
@@ -132,9 +142,9 @@ function matrix() {
   });
   return h("section", { class: "card" },
     h("h2", {}, "Where each answer is lost"),
-    h("p", { class: "soft small" }, "Each agreed question runs through the real pipeline, left to right. Open a question to see its prompt."),
+    h("p", { class: "soft small" }, "Each question is cut, searched, filtered and checked, left to right. Open one to see its prompt. Held-back questions check a plan but do not help to choose it."),
     h("div", { class: "scroll", tabindex: 0, role: "region", "aria-label": "Questions by step" }, h("table", { class: "matrix" },
-      h("thead", {}, h("tr", {}, h("th", {}, "Agreed question"), STEPS.map(([, title]) => h("th", { class: "step" }, title)), h("th", {}, "Against the pilot"))),
+      h("thead", {}, h("tr", {}, h("th", {}, "Agreed question"), STEPS.map(([, title]) => h("th", { class: "step" }, title)), h("th", { class: "against" }, "Against the pilot"))),
       h("tbody", {}, rows))));
 }
 
@@ -149,10 +159,17 @@ function questionRows(q, r) {
   const tag = r.ok === r.was_ok ? null : r.ok ? h("span", { class: "tag good" }, "Fixed") : h("span", { class: "tag bad" }, "Broken");
   const row = h("tr", {},
     h("td", {}, h("button", { class: "ask", id: `ask-${q.id}`, "aria-expanded": String(open), onclick: () => { state.open = open ? null : q.id; state.reply = null; render(); } },
-      h("span", {}, q.id), q.text, " ", q.held_back && h("em", { class: "tag" }, "held back"))),
-    STEPS.map(cell), h("td", {}, tag));
+      h("span", {}, q.id), q.text, " ", q.held_back && h("em", { class: "tag" }, "held back")),
+      h("p", { class: "where" }, STEPS.filter(([key]) => r.steps[key] === "lost").map(([key, , lost]) => h("b", { class: key === "permitted" ? "leak" : "" }, key === "answer" && !r.declined ? "Made up" : lost)),
+        r.ok ? h("span", { class: "tag good" }, "Passes") : null)),
+    STEPS.map(cell), h("td", { class: "against" }, tag));
   return open ? [row, detail(q, r)] : [row];
 }
+
+const tally = (names) => [...new Set(names)].map((name) => {
+  const n = names.filter((x) => x === name).length;
+  return n > 1 ? `${name} (${n} passages)` : name;
+}).join(", ");
 
 function detail(q, r) {
   const doc = state.w.documents.find((d) => d.id === q.document);
@@ -167,7 +184,7 @@ function detail(q, r) {
     h("p", { class: "reason" }, r.ok ? (q.expect === "decline" ? "Declined, as agreed: nothing this team may read answers it." : "The right passage reaches the prompt, with nothing forbidden or outdated next to it.") : r.reason),
     h("p", { class: "small soft" }, q.expect === "decline" ? "Agreed result: the assistant declines." : `Agreed answer: ${q.facts.join(", ")}. Source: ${doc ? doc.title : q.document}.`),
     h("p", { class: "gap" }, h("b", {}, r.prompt.length ? "What the prompt holds" : "The prompt is empty"),
-      r.removed.length ? h("span", { class: "soft" }, ` Removed by the filter after search: ${r.removed.join(", ")}.`) : null),
+      r.removed.length ? h("span", { class: "soft" }, ` Removed by the filter after search: ${tally(r.removed)}.`) : null),
     h("div", { class: "gap" }, passages),
     h("button", { id: "answer", disabled: Boolean(state.busy), onclick: () => working("answer", async () => {
       const asked = state.run;
@@ -190,10 +207,8 @@ function settings() {
       h("label", { for: `set-${knob}` }, labels.knob[knob]),
       pick(trial[knob], Object.entries(labels.option[knob]), (v) => apply(w, { ...trial, [knob]: knob === "passages" ? Number(v) : v }), { id: `set-${knob}` }))),
     h("div", { class: "row gap" },
-      h("button", { class: "main", id: "find", disabled: Boolean(state.busy), onclick: findPlan }, state.busy === "plan" ? "Trying every combination" : "Find the least work"),
-      h("button", { id: "back", disabled: !run.changes.length, onclick: () => apply(w, copy(w.pilot)) }, "Back to the pilot"),
-      h("button", { id: "adopt", disabled: !run.changes.length, onclick: () => apply({ ...w, pilot: copy(trial) }, trial) }, "Make this the pilot")),
-    state.plan && plans(state.plan));
+      h("button", { id: "adopt", disabled: !run.changes.length, onclick: () => apply({ ...w, pilot: copy(trial) }, trial) }, "Make this the pilot"),
+      h("span", { class: "soft small" }, "Use this once the changes are done: work is then counted from here.")));
 }
 
 function plans(p) {
@@ -208,13 +223,13 @@ function plans(p) {
       plan.held_back.failed.length ? [h("span", { class: "tag lost" }, `${plan.held_back.failed.join(", ")} fail`), " A team opens only when its own pass. To plan for one of them, stop holding it back."] : null) : null,
     h("button", { onclick: () => tryPlan(plan) }, "Try this plan"));
   const gap = p.full && !same ? p.full.days - p.by_date.days : 0;
-  return h("div", { "aria-live": "polite" },
-    card(same ? `Every working question, within ${days(state.w.days_left)}` : `Best within ${days(state.w.days_left)}`, p.by_date),
-    same || !p.full ? null : card(`${p.full.people === state.run.people ? "Every team" : "Every working question"}: ${days(gap)} more work`, p.full),
-    p.over_ceiling ? card(`Every question passes only above the ceiling of ${money(state.w.cost_ceiling)}`, p.over_ceiling) : null,
-    p.stuck.length ? h("div", { class: "plan" }, h("p", { class: "big" }, "No setting fixes these"), h("ul", {}, p.stuck.map((s) => h("li", {}, h("b", {}, s.id), ` ${s.reason}`)))) : null,
-    !p.full && !p.over_ceiling && !p.stuck.length ? h("p", { class: "gap" }, "No combination passes every working question at once.") : null,
-    h("p", { class: "small soft gap" }, `${p.tried.toLocaleString("en-US")} combinations tried, all that keep the filter rule.`));
+  return h("section", { class: "card lower", id: "plans", "aria-live": "polite" }, h("h2", {}, "The least work"), h("div", { class: "plans" },
+    card(same ? `All questions not held back pass, within ${days(state.w.days_left)}` : `Best within ${days(state.w.days_left)}`, p.by_date),
+    same || !p.full ? null : card(`${p.full.people === state.run.people ? "Every team" : "All questions not held back"}: ${days(gap)} more work`, p.full),
+    p.over_ceiling ? card(`These pass together only above the ceiling of ${money(state.w.cost_ceiling)}`, p.over_ceiling) : null,
+    p.stuck.length ? h("div", { class: "plan" }, h("p", { class: "big" }, "No setting fixes these"), h("ul", {}, p.stuck.map((s) => h("li", {}, h("b", {}, s.id), ` ${s.reason}`)))) : null),
+    !p.full && !p.over_ceiling && !p.stuck.length ? h("p", { class: "gap" }, "No combination passes all questions that are not held back at once.") : null,
+    h("p", { class: "small soft gap" }, `${p.tried.toLocaleString("en-US")} combinations tried: all that keep the filter rule. Cost is prompt text for the average question, times the questions and price under Teams and effort.`));
 }
 
 function single() {
@@ -222,14 +237,14 @@ function single() {
   if (!p) return null;
   return h("section", { class: "card lower" },
     h("h2", {}, "One change at a time"),
-    h("p", { class: "soft small" }, "What each setting does to the pilot on its own, on the working questions."),
-    h("div", { class: "scroll" }, h("table", {},
+    h("p", { class: "soft small" }, "What each setting does to the pilot on its own. Held-back questions are left out."),
+    h("div", { class: "scroll" }, h("table", { class: "single" },
       h("thead", {}, h("tr", {}, ["Change", "Work", "Fixes", "Breaks", "Leaks"].map((t) => h("th", {}, t)))),
       h("tbody", {}, p.single.map((s) => h("tr", {},
-        h("td", {}, `${labels.knob[s.knob]}: ${option(s.knob, s.to)}`), h("td", {}, days(s.days)),
-        h("td", {}, s.fixes.join(", ") || "nothing"),
-        h("td", {}, s.breaks.length ? h("span", { class: "tag bad" }, s.breaks.join(", ")) : "nothing"),
-        h("td", {}, s.leaks > 0 ? h("span", { class: "tag bad" }, `${s.leaks} more`) : s.leaks < 0 ? h("span", { class: "tag good" }, `${-s.leaks} fewer`) : "same")))))));
+        h("td", {}, `${labels.knob[s.knob]}: ${option(s.knob, s.to)}`), h("td", { "data-label": "Work" }, days(s.days)),
+        h("td", { "data-label": "Fixes" }, s.fixes.join(", ") || "nothing"),
+        h("td", { "data-label": "Breaks" }, s.breaks.length ? h("span", { class: "tag bad" }, s.breaks.join(", ")) : "nothing"),
+        h("td", { "data-label": "Leaks" }, s.leaks > 0 ? h("span", { class: "tag bad" }, `${s.leaks} more`) : s.leaks < 0 ? h("span", { class: "tag good" }, `${-s.leaks} fewer`) : "same")))))));
 }
 
 export function download(name, text, type = "text/plain") {
@@ -251,27 +266,39 @@ function noteCard() {
     state.note && h("pre", { class: "note" }, state.note));
 }
 
+function go(key) {
+  if (state.screen === key) return;
+  Object.assign(state, { screen: key, edit: 0 });
+  say("");
+  render();
+  if (key === "check" && !state.plan && state.hadPlan) findPlan();
+}
+const asked = () => { const key = location.hash.slice(1); return SCREENS.some(([k]) => k === key) ? key : "check"; };
+window.addEventListener("hashchange", () => { if (state.w) go(asked()); });
+
 const SCREENS = [["check", "Go-live check"], ["documents", "Documents"], ["questions", "Questions"], ["limits", "Teams and effort"]];
 
 /** `clean` false keeps typed text on the editing screens after a refused save. */
 export function render(clean = true) {
-  if (!clean && state.screen !== "check") return;
+  if (!state.w || (!clean && state.screen !== "check")) return;
+  if (asked() !== state.screen) history.replaceState(null, "", `#${state.screen}`);
   const focus = document.activeElement?.id;
   const scrolled = [...document.querySelectorAll(".scroll")].map((s) => s.scrollLeft);
   document.getElementById("customer").textContent =
-    `${state.w.name}. ${plural(state.w.documents.length, "document")}, ${plural(state.w.questions.length, "agreed question")}.`;
+    `Pilot: ${state.w.name}. ${plural(state.w.documents.length, "document")}, ${plural(state.w.questions.length, "agreed question")}.`;
   document.getElementById("tabs").replaceChildren(
-    ...SCREENS.map(([key, title]) => h("button", { id: `tab-${key}`, "aria-current": state.screen === key ? "page" : false, onclick: () => { Object.assign(state, { screen: key, edit: 0 }); say(""); render(); if (key === "check" && !state.plan && state.hadPlan) findPlan(); } }, title)),
+    ...SCREENS.map(([key, title]) => h("button", { id: `tab-${key}`, "aria-current": state.screen === key ? "page" : false, onclick: () => { location.hash = key; } }, title)),
     h("button", { id: "reset", onclick: () => reset().catch((e) => say(e.message)) }, "Reset sample data"));
   state.hadPlan = Boolean(state.plan) || (state.hadPlan && state.screen !== "check");
   const screen = { documents: documentsScreen, questions: questionsScreen, limits: limitsScreen }[state.screen];
-  document.getElementById("main").replaceChildren(...(screen ? [screen()] : [verdict(), h("div", { class: "work" }, h("div", {}, matrix(), single(), noteCard()), h("div", { class: "side first" }, settings()))]));
+  document.getElementById("main").replaceChildren(...(screen ? [screen()] : [verdict(), state.plan ? plans(state.plan) : "", h("div", { class: "work" }, h("div", {}, matrix(), single(), noteCard()), h("div", { class: "side first" }, settings()))]));
   document.querySelectorAll(".scroll").forEach((s, n) => { s.scrollLeft = scrolled[n] || 0; });
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
 }
 
 async function start() {
   labels = await call("labels");
+  state.screen = asked();
   let kept;
   try { kept = JSON.parse(localStorage.getItem(KEEP)); } catch { kept = null; }
   if (kept?.w && kept?.trial) {
@@ -282,8 +309,11 @@ async function start() {
       return;
     } catch { /* kept by an older version of this page: start from the sample */ }
   }
-  await reset();
+  await reset(state.screen);
 }
 
 export const knobLabels = () => labels;
-start().catch((e) => say(e.message));
+start().catch((e) => {
+  say(e.message);
+  document.getElementById("main").replaceChildren(h("button", { class: "main", onclick: () => location.reload() }, "Load the page again"));
+});

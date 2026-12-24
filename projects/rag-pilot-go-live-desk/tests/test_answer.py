@@ -21,7 +21,12 @@ def ask(reply, question="How long to return unused stock?"):
 def test_checked_model_answer_is_shown_with_its_source():
     r = ask({"answer": "Within 45 days.", "passages": [1]})
     assert r == {"text": "Within 45 days.", "passages": [1], "source": "model", "label": "test model",
-                 "checked": "Every number is in the passages it names."}
+                 "checked": "Its numbers were found in the passages it names. Its wording was not checked."}
+
+
+def test_a_number_in_words_is_read_as_a_number():
+    assert ask({"answer": "Within forty-five days.", "passages": [1]})["source"] == "model"
+    assert ask({"answer": "One can return it within 45 days.", "passages": [1]})["source"] == "model"
 
 
 def test_small_numbers_may_be_written_as_words_in_the_source():
@@ -30,6 +35,8 @@ def test_small_numbers_may_be_written_as_words_in_the_source():
 
 @pytest.mark.parametrize("reply,why", [
     ({"answer": "Within 90 days.", "passages": [1]}, "90"),
+    ({"answer": "Within ninety days.", "passages": [1]}, "ninety"),
+    ({"answer": "Within forty-six days.", "passages": [1]}, "forty-six"),
     ({"answer": "It costs $385.", "passages": [1]}, "385"),
     ({"answer": "Within 45 days.", "passages": []}, "no passage"),
     ({"answer": "Within 45 days.", "passages": [7]}, "passage 7"),
