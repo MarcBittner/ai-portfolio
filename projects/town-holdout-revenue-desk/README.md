@@ -13,7 +13,7 @@ towns with matched towns that went without, and says what to ship, where, and wh
 
 **Live demo: [town-holdout-revenue-desk-demo.tanglement.dev](https://town-holdout-revenue-desk-demo.tanglement.dev)**
 
-All towns, businesses, prices and results are invented.
+All towns, businesses and results are invented.
 
 ![Five product changes with signups, money kept and the call for each](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/town-holdout-revenue-desk/docs/screenshot.png)
 
@@ -32,7 +32,7 @@ All towns, businesses, prices and results are invented.
 | Changes under test | Signups beside money kept, with its likely range and the call |
 | From signups to money kept | Splits the result by new buyers, existing buyers, other products, refunds, fees and running cost |
 | Where it makes money, and for whom | Compares towns with room and full newsletters, and buyers by job |
-| Try your own rollout | Prices the towns and buyers you pick |
+| Try your own rollout | Prices towns and buyers you pick |
 | Can the billing be trusted? | Finds missing refunds, a leaked offer and a half-billed month |
 | Note for the team | Writes the decision, the reasons and how many towns to hold back |
 
