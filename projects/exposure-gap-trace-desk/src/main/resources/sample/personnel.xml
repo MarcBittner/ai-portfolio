@@ -1,0 +1,13 @@
+<personnel batch="PER-0311" count="11">
+  <segment id="SEG-1" person="1180345561" born="1984-02-11" site="HARBOR7" from="2019-03-01" to="2019-06-30"/>
+  <segment id="SEG-2" person="0412345678" born="1988-04-12" site="HARBOR7" from="2019-03-12" to="2019-06-20"/>
+  <segment id="SEG-3" person="2298345678" born="1988-04-12" site="RIDGE2" from="2019-03-05" to="2019-05-28"/>
+  <segment id="SEG-4" person="1375520914" born="1990-09-30" site="RIDGE2" from="2019-03-01" to="2019-04-15"/>
+  <segment id="SEG-5" person="1375520914" born="1990-09-30" site="HARBOR7" from="2019-04-17" to="2019-06-30"/>
+  <segment id="SEG-6" person="0093317725" born="1979-12-02" site="DEPOTN" from="2019-03-01" to="2019-06-30"/>
+  <segment id="SEG-7" person="1466208837" born="1992-07-19" site="RIDGE2" from="2019-04-02" to="2019-06-30"/>
+  <segment id="SEG-8" person="1590074412" born="1986-01-25" site="HARBOR7" from="2019-03-01" to="2019-04-24"/>
+  <segment id="SEG-9" person="1622951038" born="1995-11-08" site="DEPOTN" from="2019-03-20" to="2019-05-10"/>
+  <segment id="SEG-10" person="0745118290" born="1991-05-17" site="RIDGE2" from="2019-03-01" to="2019-06-12"/>
+  <segment id="SEG-11" person="1709436625" born="1983-08-03" site="DEPOTN" from="2019-03-01" to="2019-05-31"/>
+</personnel>
