@@ -97,3 +97,5 @@ main > .errors { position: sticky; top: 0; z-index: 2; max-height: 40vh; overflo
   .timeline .mark { width: 40px; margin: 4px 6px 4px 0; }
   .timeline .advice { flex: 1 1 100%; min-width: 0; }
 }
+label.file { min-width: 0; max-width: 100%; }
+label.file input[type="file"] { width: 100%; min-width: 0; }
