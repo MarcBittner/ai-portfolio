@@ -1,53 +1,96 @@
-# regulatory-review-copilot
+# Regulatory review copilot
 
-A working slice of a regulatory-document review tool: load a bundle of drug-development documents, pull out key terms, and answer questions where every answer points to the exact page and characters it came from. If the documents do not contain the answer, it says so and hands the question to a human expert instead of guessing. The expert's correction becomes a new test case, and a scored eval decides whether a change to the system is allowed to ship.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://regulatory-review-copilot.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-The bundle is synthetic and fictional: a protocol with two amendments, a stability report, a clinical safety section, a sideways scanned lab report, an adverse-event listing that contains personal data, meeting minutes and draft labeling.
+People who review drug-development filings have to find facts across many documents and prove
+where each one came from. This app answers with a page and character citation, and queues
+thinly supported questions for an expert while the queue has room.
 
-## Try it (about three minutes)
+**Live demo: [regulatory-review-copilot.demo.tanglement.ai](https://regulatory-review-copilot.demo.tanglement.ai)**
 
-1. Open the app. The bundle is already loaded on the right.
-2. **Extract terms**: press Extract. Ten terms fill in. Click a source button to see the page with the cited characters highlighted. The sample size shows 180, from the second amendment, with the earlier values listed as superseded.
-3. **Ask a question**: press the guided question about the pediatric dose. It answers "not found in the bundle", explains why, and queues it for an expert.
-4. **Expert review**: open the queue. Confirm the question is not covered, or correct a value. The decision appears in the audit log and is added to the eval set.
-5. **Eval and gate**: run the eval. Recall, precision and the false-positive rate are reported per document type. Candidate changes (such as dropping the rerank step or the abstain rule) are blocked by the gate.
+The drug, documents and people are invented.
 
-The answer engine defaults to a deterministic offline extractor, so results are identical every run. A switch sends the question to the shared free LLM gateway instead; the page states which engine answered and says so when it fell back.
+![Extracted terms with citations and the source page highlighted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/regulatory-review-copilot/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Code decides, the model proposes.** A model may suggest an answer and a quote. The answer is shown only if the quote is found in the cited page text. A fabricated quote is rejected.
-- **Abstain rather than guess.** The question's terms must be covered by the evidence, weighted by how rare each term is. Below the threshold the system routes to a human.
-- **The latest version wins, visibly.** When an amendment changes a number, the newest document is cited and the older values are listed as superseded.
-- **Personal data never reaches the index.** Social security numbers, emails and phone numbers are redacted before chunking, so no answer or page view can show them.
-- **A change must beat the baseline.** The committed baseline numbers are the gate. Expert corrections extend the question set, so the next change is judged on what the experts found.
+These steps assume a fresh server, with room in the shared queue.
+
+1. The **1 Extract terms** tab is open. Press **Extract**. Nine of ten terms fill in, and the pediatric dose goes to the expert. Press a source button to see the cited characters highlighted.
+2. Open **2 Ask a question** and press **What is the pediatric dose?** You see "Not found in the bundle" and the reason.
+3. Open **3 Expert review**. On that question, press **Confirm not in bundle**. The decision shows in the audit log.
+4. Open **4 Eval and gate**. Scores appear for the current setup and five changed ones. Three of the changes are marked blocked.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Extract terms | Looks for ten key terms and shows a source for each one found |
+| Ask a question | Guided or typed questions, answered offline or by a model |
+| Expert review | Items to approve or correct, and an audit log |
+| Eval and gate | Scores for each changed setup, and a breakdown of the current one by document type and expert feedback |
+
+Alongside the four tabs, a source viewer highlights the cited span, and a list shows the nine documents with their scan repairs and redactions.
+
+## How the AI is kept honest
+
+- **A model's quote is checked against the text.** The model answer is shown only if its quote is in the cited passage and contains the answer. The limit: this shows the words exist, not that they answer your question.
+- **Thin evidence gets no answer.** The best passage must reach a score of about 75% on matched key words. The limit: some words are left out of the score, a model may cite another passage, and a wrong answer can pass, as when "maximum daily dose before Amendment 2" returns the newer 150 mg.
+- **Newer versions can outrank older ones.** For a question read as asking for a number or date, matching documents of one family are compared and the newest is cited. The limit: other wording, or a model's choice, can still cite an older one.
+- **Some personal data is redacted before indexing.** Patterns replace email addresses and numbers shaped like 123-45-6789 or 415-555-0142. The limit: other formats pass, and names stay.
+- **Changed setups are scored against a baseline.** Lower recall or precision, or more false positives, marks a change blocked. The limit: equal overall scores can pass, and after expert cases exist the baseline is rerun from the current setup.
+
+![The eval gate with three changes blocked](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/regulatory-review-copilot/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  D[Documents] --> I[Repair and redact] --> X[Search index]
+  B[Browser] --> A[FastAPI app]
+  A --> P[Pipeline: retrieve, extract, verify]
+  P --> X
+  P -.optional.-> G[Model gateway]
+  A --> S[(SQLite store)]
+  A --> E[Eval and gate]
+  E --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, Uvicorn, Pydantic |
+| Search | BM25 and hashed-feature embeddings, written in Python, then a rerank |
+| Store | SQLite, in memory by default |
+| Model | Optional, through a gateway set by `LLM_GATEWAY_URL` |
+| Page | One static HTML file with an inline script |
+| Tests | pytest, and a Playwright walk script |
 
 ## Run it
 
+Needs Python 3.11 or newer.
+
 ```bash
 cd projects/regulatory-review-copilot
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-PYTHONPATH=src uvicorn regreview.api:app --port 8080     # open http://127.0.0.1:8080
-python -m regreview.evaluate                              # offline eval and gate, no keys needed
 pytest -q
+python -m regreview.evaluate
+uvicorn regreview.api:app --port 8080
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway to enable the model engine. Docker: `docker build -t regreview . && docker run -p 8080:8080 regreview` (reads `$PORT`, serves `GET /health`, small memory).
-
-## Known limits
-
-- The answer key was written together with the bundle, so the eval measures regressions and the abstain behavior, not general accuracy on unseen documents.
-- One baseline question is missed on purpose to keep the numbers honest: the long-term storage temperature falls just under the coverage threshold and goes to the review queue.
-- The scanned page is a fixture: its text carries typical OCR errors and a rotation flag, and the repair step fixes the digit confusions. No image OCR runs in this demo.
-- The review queue is shared by every visitor and lives in memory; it resets when the container restarts.
+Open port 8080. The default answer engine is offline and needs no key.
 
 ## Technical details
 
-- Python 3.11, FastAPI, SQLite in memory, a single-file static UI. No external services required.
-- `ingest.py`: OCR digit repair, regex PII redaction, structure-aware units (headings, sentences, table rows with the table header folded into the index text). Spans are character offsets into the repaired, redacted page text; each page carries a content fingerprint.
-- `search.py`: BM25 plus hashed-feature embeddings, fused by reciprocal rank, then a rerank on weighted term coverage and bigram matches.
-- `agents.py`: a small state graph with six nodes (classify, retrieve, resolve_version, extract, verify, decide) and a per-run trace. The verify node recomputes the cited span against the page text.
-- `evaluate.py`: 22 answerable and 6 unanswerable cases in `cases.py`; recall, precision and false-positive rate overall and per document type; six candidate configurations are gated against `baseline.json` (recall and precision no lower, false-positive rate no higher, no document type dropping more than 25 points). `python -m regreview.evaluate --write-baseline` regenerates the baseline.
-- `store.py`: review queue, audit log and expert-added eval cases, capped at 300 rows.
-- `gateway.py`: stdlib client for the shared gateway, forwards the visitor address so per-visitor limits apply, and surfaces the serving tier.
-- Endpoints: `GET /health`, `/api/docs`, `/api/docs/{id}/pages/{n}`, `POST /api/extract`, `POST /api/ask`, `GET /api/review`, `POST /api/review/{id}/decide`, `GET /api/audit`, `GET /api/eval`.
+- **Privacy:** there is no sign-in. Queued questions and the audit log are visible to all visitors, so type nothing private. When the evidence passes the threshold, the model engine sends the question, a few passages and the visitor's address to the gateway.
+- **Limits:** the review queue holds 300 items. The answer key was written with the documents, so the eval finds regressions, not accuracy on new files. One storage temperature question is missed in the baseline.
+- **Scan:** the scanned report is text with a letter O where a zero belongs, and a rotation flag. A rule repairs it. No image OCR runs.
+- **Model fallback:** with a well-formed address, an unreachable gateway falls back to the offline extractor, as does a text reply with no readable JSON object, and the page says so. Some malformed responses end in a server error.
+- **Not included:** file upload. The documents are fixed in `src/regreview/corpus.py`.
