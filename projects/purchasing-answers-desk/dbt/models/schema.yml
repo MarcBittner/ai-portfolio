@@ -1,0 +1,33 @@
+version: 2
+sources:
+  - name: raw
+    tables:
+      - name: orders
+      - name: catalog
+      - name: suppliers
+      - name: accounts
+      - name: invoices
+      - name: tickets
+      - name: feed_loads
+
+models:
+  - name: stg_orders
+    columns:
+      - name: po_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["approved", "cancelled"]
+  - name: stg_catalog
+    columns:
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Reagents", "Antibodies", "Consumables", "Equipment", "Cold chain"]
+  - name: fct_purchases
+    columns:
+      - name: lab
+        data_tests: [not_null]

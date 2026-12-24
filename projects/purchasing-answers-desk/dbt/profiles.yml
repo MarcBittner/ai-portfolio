@@ -1,0 +1,7 @@
+purchasing:
+  target: demo
+  outputs:
+    demo:
+      type: duckdb
+      path: "{{ env_var('PURCHASING_DB', '/tmp/purchasing/warehouse.duckdb') }}"
+      threads: 1

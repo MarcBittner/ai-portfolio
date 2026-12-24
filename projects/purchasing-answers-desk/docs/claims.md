@@ -1,0 +1,1 @@
+- "Numbers and tickets are published when all checks pass." | src/purchasing/pipeline.py Warehouse.run | tests/test_desk.py test_a_broken_feed_is_held_and_numbers_do_not_move

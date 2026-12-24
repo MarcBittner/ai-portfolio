@@ -1,0 +1,8 @@
+name: purchasing
+version: "1.0"
+profile: purchasing
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  purchasing:
+    +materialized: table

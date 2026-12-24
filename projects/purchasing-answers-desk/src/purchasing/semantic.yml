@@ -1,0 +1,83 @@
+# The one place a number is defined. The dashboard, the agent and the MCP server all read this file.
+table: published.purchases
+metrics:
+  spend:
+    label: Spend
+    means: Value of approved purchase orders
+    sql: round(sum(spend), 2)
+    format: money
+    words: [spend, spent, spending, bought, purchases, cost, costs, costing, pay, paid]
+  savings:
+    label: Savings
+    means: List price minus the price paid, on approved orders
+    sql: round(sum(list_value - spend), 2)
+    format: money
+    words: [savings, saved, save]
+  savings_rate:
+    label: Savings rate
+    means: Savings as a share of list price value
+    sql: round(sum(list_value - spend) / nullif(sum(list_value), 0), 4)
+    format: percent
+    words: [savings rate, discount rate, percent saved]
+  orders:
+    label: Purchase orders
+    means: Approved purchase orders
+    sql: count(*)
+    format: count
+    words: [how many orders, purchase orders, number of orders, order count, orders]
+  approval_days:
+    label: Days to approve
+    means: Average days from request to approved purchase order
+    sql: round(avg(approval_days), 2)
+    format: days
+    words: [approve, approval, approvals, how long]
+  invoice_match_rate:
+    label: Invoice match rate
+    means: Share of invoiced orders whose invoice equals the order value
+    sql: round(sum(matched) / nullif(sum(invoiced), 0), 4)
+    format: percent
+    words: [invoice match, match rate, invoices match, matching invoices, invoice accuracy]
+  ticket_rate:
+    label: Tickets per 100 orders
+    means: Support tickets raised per 100 approved orders
+    sql: round(100.0 * sum(tickets) / nullif(count(*), 0), 2)
+    format: number
+    words: [ticket rate, tickets per, problem rate, how often do orders go wrong]
+splits:
+  week: {label: Week, words: [week, weekly, trend, over time]}
+  lab: {label: Customer lab, words: [by lab, by customer, which lab, which customer, each lab, per lab]}
+  supplier: {label: Supplier, words: [by supplier, which supplier, which vendor, by vendor, each supplier, per supplier]}
+  category: {label: Category, words: [by category, which category, each category, per category]}
+filters:
+  lab:
+    Aster Therapeutics: [aster]
+    Birchline Bio: [birchline]
+    Corvid Genomics: [corvid]
+    Dunmore Cell Labs: [dunmore]
+  supplier:
+    Helix Reagents: [helix]
+    Northbench Supply: [northbench]
+    Quartzline Instruments: [quartzline]
+    Palisade Antibodies: [palisade]
+    Frostway Freight: [frostway]
+  category:
+    Reagents: [reagents, reagent]
+    Antibodies: [antibodies, antibody]
+    Consumables: [consumables]
+    Equipment: [equipment]
+    Cold chain: [cold chain, dry ice, shipping]
+roles:
+  ops:
+    label: Operations team
+    metrics: all
+    lab: null
+  lab_aster:
+    label: Aster Therapeutics finance
+    metrics: all
+    lab: Aster Therapeutics
+  support:
+    label: Support desk
+    metrics: [orders, approval_days, ticket_rate]
+    lab: null
+not_defined: [runway, burn, forecast, budget, margin, price increase, carbon, headcount, profit, revenue]
+ticket_words: [why, ticket, tickets, complaint, complaints, delayed, delay, late, damaged, wrong, saying, problem with]

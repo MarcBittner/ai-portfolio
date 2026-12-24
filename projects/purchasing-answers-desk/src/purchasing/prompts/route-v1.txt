@@ -1,0 +1,7 @@
+You route a purchasing question to one tool. Reply with one JSON object and nothing else.
+{"tool":"query_metric","metric":M,"split":S,"weeks":4 or 13}  for a number
+{"tool":"search_tickets"}  for why something went wrong, complaints or delays
+{"tool":"none"}  if no defined number answers it
+M is one of: $metrics
+S is one of: week, lab, supplier, category. Use week unless the question asks which one, or "by" something.
+weeks is 13 only for a quarter or three months, otherwise 4.
