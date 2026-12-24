@@ -8,7 +8,7 @@ Internet-scale domain and DNS data only helps if each new feed is checked before
 
 1. **Well formed registrar dump.** Press "Validate": accepted, 0 bad rows, mostly new domains. Press "Publish clean rows": 240 rows spread over four partitions, lag shown for each.
 2. **Crash and replay.** Press "Consume, crash after 100 rows", then "Consume all". Lag returns to 0 and the index ignores every replayed duplicate write.
-3. **Resolver export with duplicates and bad rows.** Quarantined: 16 bad rows (duplicates, impossible addresses, malformed and over-long names). Upper-case names are normalised, not rejected. Publishing is refused.
+3. **Resolver export with duplicates and bad rows.** Quarantined: 6 bad rows of 231 (impossible addresses, malformed and over-long names); 10 exact repeats are set aside and not counted as bad. Upper-case names are normalised, not rejected. Publishing is refused.
 4. **Partner feed with broken timestamps.** Quarantined: future dates, 1970 epoch zeros, missing registrars, text in the address column.
 5. **A feed we mostly hold already.** Accepted, but the added value is about 10%: most of it is already in the corpus.
 6. **Search** `harbor`, or an address such as `192.0.2.1`, and follow the pivot to the other domains on the same address.
@@ -31,7 +31,8 @@ pytest -q
 ## Technical details
 
 - **Stack:** Python 3.11, FastAPI, one static page; in memory, 128 MB container, `GET /health`, `$PORT`.
-- **Rules** (`validate.py`): name syntax (63/253 limits), address literal, first-seen between 1985 and now, registrar present, duplicate (domain, address, time). Limit: more than 2% bad rows quarantines the feed.
+- **Rules** (`validate.py`): name syntax (63/253 limits, underscores allowed), address literal, first-seen between 1985 and now, registrar present, duplicate (domain, address, time). Limit: more than 2% bad rows quarantines the feed.
+- **Visitors:** each has their own index and log, kept by a cookie, 100 at most, in memory.
 - **Log** (`stream.py`): 4 partitions chosen by CRC32 of the domain, a consumer group with committed offsets, lag per partition, a simulated crash before commit. It models broker semantics in one process; it is not a broker.
 - **Index** (`index.py`): inverted maps by domain and by address; idempotent writes.
 - **Data:** deterministic, generated from fixed seeds in `data.py`.

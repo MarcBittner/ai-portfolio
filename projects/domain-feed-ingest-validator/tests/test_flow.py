@@ -64,3 +64,41 @@ def test_search_by_address_pivots_to_other_domains(client):
 def test_health_and_page(client):
     assert client.get("/health").json()["status"] == "ok"
     assert "Domain feed ingest validator" in client.get("/").text
+
+
+def test_underscore_dns_names_are_accepted_and_junk_is_not():
+    rec = {"ip": "192.0.2.1", "seen_at": "2026-11-01T00:00:00+00:00", "registrar": "X"}
+    assert validate([{**rec, "domain": "_dmarc.example.com"}, {**rec, "domain": "_sip._tcp.example.com"}], set())["bad_rows"] == 0
+    assert validate([{**rec, "domain": "bad_name!.example"}], set())["bad_rows"] == 1
+
+
+def test_repeats_are_counted_apart_from_bad_rows():
+    r = validate(data.feeds()["resolver-export-messy"]["records"], set())
+    assert (r["bad_rows"], r["repeats"], r["rows"], r["verdict"]) == (6, 10, 231, "quarantine")
+
+
+def test_one_visitor_does_not_change_another():
+    one, two = TestClient(app), TestClient(app)
+    one.post("/api/feeds/registrar-dump-clean/validate")
+    one.post("/api/feeds/registrar-dump-clean/publish")
+    one.post("/api/consume", json={})
+    assert one.get("/api/log").json()["index"]["documents"] == 540
+    assert two.get("/api/log").json()["index"]["documents"] == 300
+    two.post("/api/reset")
+    assert one.get("/api/log").json()["index"]["documents"] == 540
+
+
+def test_publishing_twice_adds_nothing(client):
+    client.post("/api/feeds/registrar-dump-clean/validate")
+    client.post("/api/feeds/registrar-dump-clean/publish")
+    again = client.post("/api/feeds/registrar-dump-clean/publish").json()
+    assert again["already"] and again["published"] == 0 and sum(again["lag"]) == 240
+
+
+def test_crash_reports_committed_and_uncommitted_rows(client):
+    client.post("/api/feeds/registrar-dump-clean/validate")
+    client.post("/api/feeds/registrar-dump-clean/publish")
+    crashed = client.post("/api/consume", json={"crash_after": 100}).json()
+    assert (sum(crashed["committed"]), crashed["uncommitted"]) == (60, 40)
+    client.post("/api/consume", json={})
+    assert client.get("/api/log").json()["index"]["duplicate_writes"] == 40

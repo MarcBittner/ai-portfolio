@@ -13,16 +13,22 @@ button.alt{background:#fff;color:#2b5fc7}button:disabled{opacity:.45;cursor:defa
 table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid #e6e8ec;padding:4px 6px;text-align:left;vertical-align:top}
 .ok{color:#18794e;font-weight:600}.bad{color:#b42318;font-weight:600}
 code{background:#eef0f3;padding:1px 4px;border-radius:4px}
-input{font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;min-width:260px}
-.bar{display:inline-block;height:10px;background:#2b5fc7;border-radius:3px;vertical-align:middle}
+input{font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;min-width:0;width:260px;max-width:100%}
+.scroll{overflow-x:auto;max-width:100%}code{overflow-wrap:anywhere}td.ex{min-width:140px}
+.hint{color:#555;font-size:13px;margin:4px 0}ol.start{padding-left:20px;margin:0 0 14px}footer{font-size:13px;color:#555}
+.bar{max-width:18vw;display:inline-block;height:10px;background:#2b5fc7;border-radius:3px;vertical-align:middle}
 </style></head><body><main>
 <h1>Domain feed ingest validator</h1>
-<p class="lead">Before a new domain and DNS data set is trusted, check it row by row, measure what it adds to the data already held, stream the clean rows through a partitioned log, and search the result. All names and addresses are made up.</p>
+<p class="lead">Before a new domain and DNS data set is trusted, check it row by row, measure what it adds to the data already held, stream the clean rows through a simulated partitioned log, and search the result. All names and addresses are made up.</p>
+<ol class="start"><li><b>Start here:</b> press <b>Validate</b> on the first feed, then <b>Publish clean rows</b>.</li>
+<li>Press <b>Consume, crash after 100 rows</b>, then <b>Consume all</b>. Nothing is indexed twice.</li>
+<li>Validate the other feeds to see two refused, then <b>Search</b> below.</li></ol>
 
 <section id="s1"><h2>1. Candidate data sets</h2>
 <div id="feeds"></div><div id="report"></div></section>
 
 <section id="s2"><h2>2. Publish to the partitioned log, then consume into the index</h2>
+<p class="hint">Kafka's rules (partitions, offsets, replay) modelled in one Python process, no broker. Publish unlocks when a feed passes Validate.</p>
 <div class="row"><button id="pub" class="alt" disabled>Publish clean rows</button>
 <button id="crash" class="alt">Consume, crash after 100 rows</button>
 <button id="cons">Consume all (replay from last commit)</button>
@@ -32,30 +38,32 @@ input{font:inherit;padding:6px 8px;border:1px solid #bbb;border-radius:6px;min-w
 <section id="s3"><h2>3. Search the index</h2>
 <div class="row"><input id="q" placeholder="part of a domain, or an address like 192.0.2.7" value="harbor"><button id="go">Search</button></div>
 <div id="hits"></div></section>
+<footer><a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/domain-feed-ingest-validator">Read the code</a>. Each visitor has their own copy of the data.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);let cur=null;
 const j=async(u,o)=>{const r=await fetch(u,o);const b=await r.json().catch(()=>({}));if(!r.ok)throw new Error(b.detail||r.status);return b};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function loadFeeds(){const fs=await j('/api/feeds');$('feeds').innerHTML=fs.map(f=>`<div class="row"><button data-f="${f.id}">Validate</button><b>${esc(f.title)}</b> <span>${f.rows} rows</span></div>`).join('');
+async function loadFeeds(){const fs=await j('/api/feeds');$('feeds').innerHTML=fs.map((f,i)=>`<div class="row"><button class="${i?'alt':''}" data-f="${f.id}">Validate</button><b>${esc(f.title)}</b> <span>${f.rows} rows</span></div>`).join('');
  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>val(b.dataset.f))}
 async function val(id){cur=id;const r=await j(`/api/feeds/${id}/validate`,{method:'POST'});
  const ok=r.verdict==='accept';$('pub').disabled=!ok;
- $('report').innerHTML=`<p>Verdict: <span class="${ok?'ok':'bad'}" id="verdict">${ok?'ACCEPT':'QUARANTINE'}</span> — ${r.bad_rows} of ${r.rows} rows bad (${(r.bad_rate*100).toFixed(1)}%, limit ${(r.threshold*100).toFixed(0)}%).
+ $('report').innerHTML=`<p>Verdict: <span class="${ok?'ok':'bad'}" id="verdict">${ok?'ACCEPT':'QUARANTINE'}</span> : ${r.bad_rows} of ${r.rows} rows bad (${(r.bad_rate*100).toFixed(1)}%, limit ${(r.threshold*100).toFixed(0)}%).${r.repeats?` ${r.repeats} exact repeats set aside, not counted as bad.`:''}
  It would add <b>${r.new_domains}</b> new domains; <b>${r.already_known}</b> are already held (added value ${(r.added_value*100).toFixed(0)}%).</p>
- <table><tr><th>Rule</th><th>Rows</th><th>Example</th></tr>${r.rules.map(x=>`<tr><td>${esc(x.text)}</td><td class="${x.count?'bad':''}">${x.count}</td><td><code>${x.samples[0]?esc(JSON.stringify(x.samples[0])):'—'}</code></td></tr>`).join('')}</table>`;
+ <div class="scroll"><table><tr><th>Rule</th><th>Rows</th><th>Example</th></tr>${r.rules.map(x=>`<tr><td>${esc(x.text)}</td><td class="${x.count?'bad':''}">${x.count}</td><td class="ex"><code>${x.samples[0]?esc(JSON.stringify(x.samples[0])):'none'}</code></td></tr>`).join('')}</table></div>`;
  $('msg').textContent=''}
-$('pub').onclick=async()=>{try{const r=await j(`/api/feeds/${cur}/publish`,{method:'POST'});$('msg').textContent=`Published ${r.published} rows. Consumer lag ${r.lag.reduce((a,b)=>a+b,0)}.`}catch(e){$('msg').textContent=e.message}refresh()};
+$('pub').onclick=async()=>{try{await j(`/api/feeds/${cur}/validate`,{method:'POST'});const r=await j(`/api/feeds/${cur}/publish`,{method:'POST'});const lag=r.lag.reduce((a,b)=>a+b,0);
+ $('msg').textContent=r.already?`Already published. Nothing was added to the log. Consumer lag ${lag}.`:`Published ${r.published} rows. Consumer lag ${lag}.`}catch(e){$('msg').textContent=e.message}refresh()};
 async function consume(body){const r=await j('/api/consume',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
- $('msg').textContent=r.crashed?`Consumer crashed after ${r.handled} rows, before committing. Press consume again to replay: ${r.index.duplicate_writes} duplicate writes so far are ignored by the index.`:`Consumed ${r.handled} rows. Duplicate writes ignored by the index: ${r.index.duplicate_writes}.`;refresh()}
+ $('msg').textContent=r.crashed?`Crashed after ${r.handled} rows: ${r.handled-r.uncommitted} committed, ${r.uncommitted} written but not committed. Press Consume all: those ${r.uncommitted} are sent twice and the index ignores them.`:r.handled?`Consumed ${r.handled} rows. Duplicate writes ignored by the index: ${r.index.duplicate_writes}.`:'Nothing to consume. Publish a feed first.';refresh();search()}
 $('crash').onclick=()=>consume({crash_after:100});$('cons').onclick=()=>consume({});
-$('rst').onclick=async()=>{await j('/api/reset',{method:'POST'});$('report').innerHTML='';$('hits').innerHTML='';$('msg').textContent='Reset.';$('pub').disabled=true;loadFeeds();refresh()};
+$('rst').onclick=async()=>{await j('/api/reset',{method:'POST'});cur=null;$('report').innerHTML='';$('msg').textContent='Reset.';$('pub').disabled=true;loadFeeds();refresh();search()};
 async function refresh(){const l=await j('/api/log');const mx=Math.max(1,...l.partitions.map(p=>p.records));
- $('log').innerHTML=`<table><tr><th>Partition</th><th>Records</th><th>Committed offset</th><th>Lag</th></tr>${l.partitions.map(p=>`<tr><td>${p.partition}</td><td><span class="bar" style="width:${Math.round(p.records/mx*160)}px"></span> ${p.records}</td><td>${p.committed}</td><td class="${p.lag?'bad':'ok'}">${p.lag}</td></tr>`).join('')}</table>
+ $('log').innerHTML=`<div class="scroll"><table><tr><th>Partition</th><th>Records</th><th>Committed offset</th><th>Lag</th></tr>${l.partitions.map(p=>`<tr><td>${p.partition}</td><td><span class="bar" style="width:${Math.round(p.records/mx*160)}px"></span> ${p.records}</td><td>${p.committed}</td><td class="${p.lag?'bad':'ok'}">${p.lag}</td></tr>`).join('')}</table></div>
  <p>Index: ${l.index.documents} documents, ${l.index.domains} domains, ${l.index.addresses} addresses.</p>`}
 async function search(){const r=await j('/api/search?q='+encodeURIComponent($('q').value));
- $('hits').innerHTML=`<p>${r.total||0} matching records${r.pivot&&r.pivot.length?`; ${r.kind==='ip'?'domains on this address':'other domains on the same addresses'}: ${r.pivot.slice(0,8).map(d=>`<code>${esc(d)}</code>`).join(' ')}`:''}</p>
- <table><tr><th>Domain</th><th>Address</th><th>First seen</th><th>Registrar</th></tr>${(r.hits||[]).slice(0,10).map(h=>`<tr><td>${esc(h.domain)}</td><td>${esc(h.ip)}</td><td>${esc(h.seen_at.slice(0,10))}</td><td>${esc(h.registrar)}</td></tr>`).join('')}</table>`}
+ $('hits').innerHTML=`<p>${r.total>10?`Showing 10 of ${r.total}`:r.total||0} matching records${r.pivot&&r.pivot.length?`; ${r.kind==='ip'?'domains on this address':'other domains on the same addresses'}: ${r.pivot.slice(0,8).map(d=>`<code>${esc(d)}</code>`).join(' ')}`:''}</p>
+ <div class="scroll"><table><tr><th>Domain</th><th>Address</th><th>First seen</th><th>Registrar</th></tr>${(r.hits||[]).slice(0,10).map(h=>`<tr><td>${esc(h.domain)}</td><td>${esc(h.ip)}</td><td>${esc(h.seen_at.slice(0,10))}</td><td>${esc(h.registrar)}</td></tr>`).join('')}</table></div>`}
 $('go').onclick=search;$('q').onkeydown=e=>{if(e.key==='Enter')search()};
 loadFeeds();refresh();search();
 </script></body></html>

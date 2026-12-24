@@ -11,15 +11,15 @@ from feedcheck.data import NOW
 
 THRESHOLD = 0.02
 EARLIEST = datetime(1985, 1, 1, tzinfo=UTC)
-LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+LABEL = re.compile(r"^[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?$")
 
 RULES = {
-    "domain_syntax": "Labels are letters, digits and hyphens, 63 characters at most; the whole name 253 at most.",
+    "domain_syntax": "Labels are letters, digits, hyphens and underscores (as in _dmarc), 63 characters at most; the whole name 253 at most.",
     "domain_case": "Names are lower case; upper case is normalised, not rejected.",
     "ip_valid": "The address is a valid IPv4 or IPv6 literal.",
-    "seen_at_range": "First-seen time is after 1985 and not later than today.",
+    "seen_at_range": "First-seen time is after 1985 and not later than 1 December 2026, when these sample feeds were taken.",
     "registrar_present": "A registrar is named.",
-    "duplicate": "The same domain, address and time appears once.",
+    "duplicate": "The same domain, address and time appears once. Repeats are set aside, not counted as bad: the index ignores them.",
 }
 
 
@@ -57,13 +57,15 @@ def validate(records: list[dict], known_domains: set[str]) -> dict:
     clean: list[dict] = []
     seen_keys: set[tuple] = set()
     bad_rows = 0
+    repeats = 0
     for rec in records:
         probs = _problems(rec)
         key = (str(rec.get("domain", "")).lower(), rec.get("ip"), rec.get("seen_at"))
-        if key in seen_keys:
+        repeat = key in seen_keys
+        if repeat:
             probs.append("duplicate")
         seen_keys.add(key)
-        fatal = [p for p in probs if p != "domain_case"]
+        fatal = [p for p in probs if p not in ("domain_case", "duplicate")]
         for p in probs:
             counts[p] += 1
             samples.setdefault(p, [])
@@ -71,6 +73,8 @@ def validate(records: list[dict], known_domains: set[str]) -> dict:
                 samples[p].append(rec)
         if fatal:
             bad_rows += 1
+        elif repeat:
+            repeats += 1
         else:
             clean.append(normalise(rec))
     n = len(records)
@@ -81,6 +85,7 @@ def validate(records: list[dict], known_domains: set[str]) -> dict:
     return {
         "rows": n,
         "bad_rows": bad_rows,
+        "repeats": repeats,
         "bad_rate": round(rate, 4),
         "threshold": THRESHOLD,
         "verdict": "accept" if accepted else "quarantine",
