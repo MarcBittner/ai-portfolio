@@ -1,0 +1,43 @@
+# What Terraform does not hold: the datacentre between the clouds, and the traffic that must survive.
+change: Move Azure to AWS traffic off the datacentre and onto a direct tunnel
+
+site:
+  name: Datacentre
+  prefixes: [10.10.0.0/16]
+  routes:
+    - {to: 10.20.0.0/16, tunnel: dc-aws}
+    - {to: 10.30.0.0/16, tunnel: dc-azure}
+  firewall:            # stateful, first match wins, everything else is denied
+    - {name: azure-to-aws, from: 10.30.0.0/16, to: 10.20.0.0/16}
+    - {name: aws-to-azure, from: 10.20.0.0/16, to: 10.30.0.0/16}
+    - {name: azure-to-dc, from: 10.30.0.0/16, to: 10.10.0.0/16}
+    - {name: aws-to-dc, from: 10.20.0.0/16, to: 10.10.0.0/16}
+    - {name: dc-to-azure, from: 10.10.0.0/16, to: 10.30.0.0/16}
+    - {name: dc-to-aws, from: 10.10.0.0/16, to: 10.20.0.0/16}
+  changes:             # done by hand on the firewall
+    - name: Remove the cloud-to-cloud transit rules
+      remove_rules: [azure-to-aws, aws-to-azure]
+      minutes: 5
+
+tunnels:               # which resource is on each end
+  dc-aws: [site, aws_vpn_connection.dc]
+  dc-azure: [site, azurerm_virtual_network_gateway_connection.dc]
+  direct: [aws_vpn_connection.azure, azurerm_virtual_network_gateway_connection.aws]
+  branch: [elsewhere, aws_vpn_connection.branch]
+
+flows:                 # allowed = minutes of outage the owner accepts tonight
+  - {name: Booking app to SQL, from: 10.30.1.10, to: 10.20.2.20, port: 1433, allowed: 0}
+  - {name: Booking app to DNS, from: 10.30.1.10, to: 10.20.1.53, port: 53, proto: udp, allowed: 0}
+  - {name: Reports to booking API, from: 10.20.1.15, to: 10.30.1.10, port: 443, allowed: 5}
+  - {name: Booking app sign-in, from: 10.30.1.10, to: 10.10.5.10, port: 636, allowed: 0}
+  - {name: SQL sign-in, from: 10.20.2.20, to: 10.10.5.10, port: 88, allowed: 0}
+  - {name: Front desk to booking, from: 10.10.8.25, to: 10.30.1.10, port: 443, allowed: 5}
+  - {name: SQL backup, from: 10.20.2.20, to: 10.10.9.40, port: 445, allowed: 30}
+
+timing:                # minutes, estimates: change them to your own
+  between_steps: 2
+  default: 1
+  aws_vpn_connection: 10
+  azurerm_virtual_network_gateway_connection: 3
+  azurerm_local_network_gateway: 2
+  firewall_bypass: 5
