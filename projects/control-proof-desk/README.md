@@ -7,8 +7,8 @@
 [![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A company can pass its paperwork review while a former employee's token still copies client data
-each night. This app is for the one person who runs security compliance there. It tests six ISO 27001
+A company can pass its paperwork review while a former employee's token still copies client data.
+This app is for the one person who runs security compliance there. It tests six ISO 27001
 and ISO 42001 controls against real exports, and shows which ones hold before the auditor arrives.
 
 **Live demo: [control-proof-desk-demo.tanglement.dev](https://control-proof-desk-demo.tanglement.dev)**
@@ -19,10 +19,10 @@ All people, companies, systems and AI agents are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The register calls 6 of 6 controls effective, and the records prove 1. The top finding is a token used 18 days after its owner left, although the offboarding ticket is closed. Each fact links to its file and line: press the link beside "Last used" to read it.
-2. Press **Send to counsel**. Accepting this one is not possible, and the screen says why. Then open the finding about the team wiki. It scores 6, so you may give a **Reason** and press **Accept the risk**.
+1. Press **Reset sample data**. The register calls 6 of 6 controls effective, and the records prove 0. The top finding is a token used 18 days after its owner left, although the offboarding ticket is closed. Each fact links to its file and line: press the link beside "Last used" to read it.
+2. Press **Send to counsel**. This also orders the fix. This finding cannot be accepted, and the screen says why. Then open the team wiki finding. It scores 6, so you may give a **Reason** and press **Accept the risk**.
 3. Press **Load Friday's export**. Five findings are fixed and proven. The token's new ticket is closed too, but the token still works, so it reads **Overdue, still failing**. The reporting account has vanished from the export and reads **Not proven**.
-4. Press **Load next Monday's export**. The token is disabled now. It stays on record until you press **Record the cause**.
+4. Press **Load next Monday's export**. The token is disabled now, but the control reads **Works now, failed before**. Write what let it happen and press **Record the cause**.
 5. Open **Leadership brief** for the page that goes to counsel and the president.
 
 ## Screens
@@ -31,15 +31,15 @@ All people, companies, systems and AI agents are invented.
 |---|---|
 | Controls | The six controls on paper and in the records, the findings by risk, and your decision on each |
 | Leadership brief | Decisions needed, overdue fixes, accepted risks and audit readiness in plain language |
-| Records | The seven CSV exports. Edit a line, paste your own or open a file, then run the tests again |
+| Records | The seven CSV exports. Edit, paste or open your own, then run the tests again |
 
 ## Why it is built this way
 
 - **A closed ticket is not proof.** A finding counts as fixed only when a newer export passes the test. The desk trusts the export: it cannot see a system that was left out of it.
-- **A missing line is not proof either.** If the account or agent is gone from the newer export, the finding reads "Not proven" and the control reads "Cannot tell".
-- **Past failures stay on record.** A review missed last quarter, or access closed too late, asks for a cause and no fix. The desk advises against backdating.
+- **A missing line is not proof either.** If the account or agent is gone from the newer export, the finding reads "Not proven", and its control does not read "Works". An agent outside the inventory has no approved tools to compare, so the tool check reads "Cannot tell".
+- **Past failures stay on record.** A missed review or late closure asks for a cause, not a fix. It stays when a newer export no longer shows it, until you start over or close the tab.
 - **Your authority has a limit.** Use after leaving goes to counsel. A score above your limit goes to leadership. An acceptance needs a reason, lasts at most 90 days, and ends early if the risk grows.
-- **The audit date changes the advice.** The desk counts the days between the due date of the last fix and the audit, and warns below 30. That 30 is this tool's own rule, not one from the standards.
+- **The audit date changes the advice.** The desk counts the days between the due date of the last fix and the audit, and warns below 30. That 30 is this tool's own rule.
 
 ![A finding whose ticket is closed while the export still shows the access open](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/control-proof-desk/docs/detail.png)
 
@@ -86,9 +86,10 @@ python -m uvicorn proofdesk.main:app --port 8080
 ## Technical details
 
 - **Privacy:** records stay in the browser tab's session storage. The server has no upload route, and its content policy sets `connect-src 'none'`. No model is used.
-- **Matching:** accounts are matched to HR by email address, former addresses included. A rehired person is not a leaver. An address shared by a leaver and a colleague becomes a finding.
+- **Matching:** accounts are matched to HR by email address, former addresses included. A rehired person is not a leaver. An open account whose address belongs to a leaver and a colleague becomes a finding.
 - **Risk score:** likelihood times impact, from 2 to 25. Each score shows its parts.
-- **Evidence record:** open a control and press **Show evidence record** for the rule, the population, the exceptions with file and line, and the SHA-256 of each file.
-- **Tests:** the expected results were worked out by hand, among them the exact 24-hour mark, a review of one's own access, and an agent that works on after its stop command.
+- **Evidence record:** open a control and press **Show evidence record** for the rule, the population, the exceptions and the SHA-256 of each file.
+- **Tests:** the expected results were worked out by hand.
 - **Limits:** 20,000 rows per file and 5 MB per opened file. Times without a zone are read as UTC.
-- **Not included:** connections to live systems, vendor reviews, training, and the other controls of both standards. The control references are a short mapping, not the text of the standards.
+- **Not kept:** the desk has no database and no log of its own decisions. Copy the brief before you close the tab.
+- **Not included:** connections to live systems, vendor reviews, training, and the other controls of both standards. The control references are a short mapping.

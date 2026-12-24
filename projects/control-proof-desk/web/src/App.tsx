@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { audit, auditLine, brief, briefText, current, evidenceText, headline, newDesk, paper, restore, save, takeExport, VERDICTS, type Desk } from "./desk";
+import { audit, auditLine, brief, briefText, current, evidenceText, headline, newDesk, paper, restore, save, status, takeExport, VERDICTS, type Desk } from "./desk";
 import { CONTROLS, CONTROL_IDS, plural, when, type ControlId } from "./engine";
 import { Findings } from "./Findings";
 import { parseTime, type Texts } from "./records";
@@ -8,7 +8,7 @@ import { CopyButton, dateValue, sha256, Tag } from "./parts";
 import { SNAPSHOTS } from "./sample";
 
 type State = { desk: Desk; step: number | null };
-const KEY = "control-proof-desk-1";
+const KEY = "control-proof-desk-2";
 const fresh = (): State => ({ desk: newDesk(SNAPSHOTS[0].texts, parseTime(SNAPSHOTS[0].asOf)!), step: 0 });
 
 function load(): State {
@@ -33,6 +33,7 @@ export function App() {
   const [news, setNews] = useState("");
   const [draft, setDraft] = useState<Texts>(desk.texts);
   const [hashes, setHashes] = useState<Record<string, string>>({});
+  const [unsaved, setUnsaved] = useState(false);
   const pressed = useRef(0);
 
   useEffect(() => {
@@ -40,7 +41,11 @@ export function App() {
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  useEffect(() => { try { sessionStorage.setItem(KEY, JSON.stringify({ desk: save(desk), step })); } catch { /* too large or blocked: the desk still works until the tab closes */ } }, [desk, step]);
+  useEffect(() => { scrollTo(0, 0); }, [at.tab]);
+  useEffect(() => {
+    try { sessionStorage.setItem(KEY, JSON.stringify({ desk: save(desk), step })); setUnsaved(false); }
+    catch { try { sessionStorage.removeItem(KEY); } catch { /* storage is blocked */ } setUnsaved(true); }
+  }, [desk, step]);
   useEffect(() => {
     let on = true;
     sha256(desk.texts).then((h) => { if (on) setHashes(h); });
@@ -50,14 +55,15 @@ export function App() {
   const set = (d: Desk) => setState((s) => ({ ...s, desk: d }));
   const tell = (d: Desk) => {
     const n = (x: string) => Object.values(d.outcomes).filter((o) => o.kind === x).length;
-    const failing = current(d).filter((f) => !f.past).length;
-    setNews(`Records of ${when(d.asOf)} loaded: ${n("proven")} fixed and proven, ${n("unproven")} not proven, ${failing} still open.`);
+    const failing = current(d).filter((f) => !f.past).length, causes = current(d).filter((f) => f.past && status(d, f.key).open).length;
+    setNews(`Records of ${when(d.asOf)} loaded: ${n("proven")} fixed and proven, ${n("unproven")} not proven, ${failing} still failing, ${plural(causes, "past failure")} to explain.`);
   };
   function show(next: Desk, nextStep: number | null, message?: string) {
     setState({ desk: next, step: nextStep });
     setDraft(next.texts);
     if (message) setNews(message); else tell(next);
     go("controls");
+    scrollTo(0, 0);
   }
   function reset() { show(fresh().desk, 0, "The sample is back to Monday, 7 December."); }
   function nextExport() {
@@ -85,16 +91,17 @@ export function App() {
         {at.tab === "controls" && <>
           <section className="hero">
             <h1>The register calls {p.effective} of {CONTROL_IDS.length} controls effective. <em>The records prove {p.proven}.</em></h1>
-            <p>For the person who runs ISO 27001 and ISO 42001 alone. The desk checks each control against HR, the accounts in every system and the agent log, before the auditor does. {upcoming ? `Decide on the top finding below, then press ${upcoming.button} to see what was really fixed.` : ""}</p>
+            <p>For the person who runs ISO 27001 and ISO 42001 alone. The desk checks each control against exports from HR, your systems and the AI agent log, before the auditor does. {current(desk).length > 0 && <><button className="link" onClick={() => document.getElementById("findings")?.scrollIntoView()}>Decide on the top finding</button>{upcoming ? <>, then press <b>{upcoming.button}</b> to see what was really fixed.</> : "."}</>}</p>
           </section>
           <section className="strip">
             <div><span>Records exported</span><b>{when(desk.asOf)} UTC</b></div>
             <label><span>Audit date</span><input type="date" value={dateValue(desk.audit)} onChange={(e) => { const t = parseTime(e.target.value); if (t !== null) set({ ...desk, audit: t }); }} /></label>
-            <label><span>I may accept a risk up to score</span><input type="number" min={0} max={25} value={desk.limit} onChange={(e) => set({ ...desk, limit: Math.max(0, Math.min(25, Math.floor(Number(e.target.value) || 0))) })} /></label>
+            <label><span>I may accept a risk up to score</span><input type="number" min={0} max={25} value={desk.limit} onChange={(e) => { const limit = Math.max(0, Math.min(25, Math.floor(Number(e.target.value) || 0))); e.target.value = String(limit); set({ ...desk, limit }); }} /></label>
             {upcoming ? <button className="main" onClick={nextExport}>{upcoming.button}</button>
               : <div><span>{step === null ? "These are your own records." : "This is the last sample export."}</span><a href="#/records">Open Records to change them</a></div>}
           </section>
           <p className="news" role="status">{news}</p>
+          {unsaved && <p className="error">This browser cannot keep these records. A reload brings the sample back, so copy the brief first.</p>}
           <ControlTable desk={desk} open={at.control} hashes={hashes} />
           <Findings desk={desk} set={set} control={at.control} open={at.key} />
         </>}
@@ -136,9 +143,12 @@ function ControlTable({ desk, open, hashes }: { desk: Desk; open: ControlId | nu
 
 function Evidence({ desk, id, hashes }: { desk: Desk; id: ControlId; hashes: Record<string, string> }) {
   const [shown, setShown] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  // On a phone the panel opens below all six controls, out of sight.
+  useEffect(() => { box.current?.scrollIntoView({ block: "nearest" }); }, []);
   const c = desk.controls.find((x) => x.id === id)!, text = evidenceText(desk, id, hashes);
   return (
-    <div className="panel">
+    <div className="panel" ref={box}>
       <h2>How this control is tested</h2>
       <p>{CONTROLS[id].rule}</p>
       <p>{CONTROLS[id].why}</p>

@@ -47,6 +47,11 @@ describe("C1 leavers lose access within 24 hours", () => {
     expect(late.findings[0]).toMatchObject({ kind: "late", past: true, score: 2 });
     expect(late.verdict).toBe("past");
   });
+  it("does not say that nobody used it when it was used within the first 24 hours", () => {
+    const f = run({ people: [sam], accounts: [acct({ last_used_at: "2026-11-13T22:00Z" })] }).C1.findings[0];
+    expect(f.why).not.toContain("no use seen");
+    expect(f.facts.map((x) => x.text).join(" ")).toContain("5 hours after Sam left");
+  });
   it("does not accuse somebody still inside the 24 hours, or on a bare last-day date", () => {
     const c = run({ people: ["P3,Jo,jo@x.test,Ops,2020-01-01,2026-12-06"], accounts: [acct({ owner_email: "jo@x.test", last_used_at: "2026-12-06T18:00Z" })] }).C1;
     expect(c.verdict).toBe("works");
@@ -97,6 +102,11 @@ describe("C2 privileged access is reviewed every quarter", () => {
   it("does not ask for a review of an account granted during that quarter", () => {
     expect(c2([], [acct({ owner_email: "ada@x.test", privileged: "yes", granted_at: "2026-07-02" })]).findings).toEqual([]);
   });
+  it("still tests an admin account that was closed after the quarter ended", () => {
+    const closed = (at: string) => acct({ owner_email: "ada@x.test", privileged: "yes", status: "disabled", disabled_at: at });
+    expect(kinds(c2([], [admin.replace("a1", "a2"), closed("2026-11-01")]).findings)).toEqual(["review_missed", "review_missed"]);
+    expect(kinds(c2([], [closed("2026-09-15")]).findings)).toEqual([]);
+  });
   it("cannot tell without any privileged account", () => {
     expect(c2([], [acct({ owner_email: "ada@x.test" })]).verdict).toBe("cannot_tell");
   });
@@ -129,6 +139,13 @@ describe("AI agents", () => {
   it("C4 cannot tell for an agent that leaves no trace in the log", () => {
     expect(run({ people: [ada], agents: [bot()], log: [act("2026-12-01", "read", "other")] }).C4.verdict).toBe("cannot_tell");
   });
+  it("C4 cannot tell while an agent without an approved list is at work, and says how many actions it compared", () => {
+    const c = run({ people: [ada], agents: [bot()], log: [act("2026-05-01"), act("2026-12-01"), act("2026-12-02", "read", "shadow")] }).C4;
+    expect(c.verdict).toBe("cannot_tell");
+    expect(c.checked).toBe("1 of 3 logged actions compared");
+    expect(c.notes.join(" ")).toContain("shadow is not in the inventory");
+    expect(c.notes.join(" ")).toContain("1 action is older than the last change of its agent");
+  });
   it("C5 finds an assessment that is missing or older than the last change", () => {
     const at = (d: string) => run({ people: [ada], agents: [bot({ changed_at: "2026-11-20", impact_assessed_at: d })] }).C5;
     expect(at("").findings[0]).toMatchObject({ kind: "no_assessment", score: 12 });
@@ -148,6 +165,17 @@ describe("AI agents", () => {
     expect(kinds(run({ people: [ada], agents: [bot()], log: [act("2026-12-01")] }).C6.findings)).toEqual(["never_stopped"]);
     expect(kinds(run({ people: [ada], agents: [bot()], log: [stop("2026-06-09T00:00Z")] }).C6.findings)).toEqual(["old_stop"]);
   });
+});
+
+describe("size", () => {
+  it("tests 20,000 accounts, reviews and tickets without freezing the page", () => {
+    const n = 19990, ids = Array.from({ length: n }, (_, i) => i);
+    const rows = { people: [ada, sam], accounts: ids.map((i) => acct({ account: `a${i}`, privileged: "yes" })), reviews: ids.map((i) => `2026-09-01,CRM,a${i},ada@x.test,keep`),
+      tickets: ids.map((i) => `T${i},CRM/a${i},Close,2026-11-14`), log: ids.map(() => act("2026-12-01")) };
+    const before = Date.now();
+    expect(run(rows).C1.findings).toHaveLength(n);
+    expect(Date.now() - before).toBeLessThan(5000);
+  }, 120000);
 });
 
 describe("records", () => {

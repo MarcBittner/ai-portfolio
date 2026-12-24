@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { accept, ACCEPT_DAYS, dueDays, escalate, orderFix, recordCause, status, undecide, whyNotAccept, type Desk } from "./desk";
 import { CONTROLS, DAY, plural, type ControlId, type Fact, type Finding } from "./engine";
 import { parseTime } from "./records";
 import { go } from "./App";
 import { dateValue, Tag } from "./parts";
 
+const PAGE = 100;
 type Props = { desk: Desk; set: (d: Desk) => void; control: ControlId | null; open: string | null };
 
 export function Findings({ desk, set, control, open }: Props) {
@@ -13,16 +14,21 @@ export function Findings({ desk, set, control, open }: Props) {
     .filter((f) => !control || f.control === control)
     .map((f) => ({ f, s: status(desk, f.key) }))
     .sort((a, b) => Number(b.s.open) - Number(a.s.open) || b.f.score - a.f.score || a.f.key.localeCompare(b.f.key));
+  // A decision can move the finding down the list, so it is kept open and in sight.
+  const box = useRef<HTMLElement>(null), moved = useRef(false);
+  const decided = (key: string) => (d: Desk) => { moved.current = true; set(d); go("controls", control ?? "", key); };
+  useEffect(() => { if (moved.current) { moved.current = false; box.current?.scrollIntoView({ block: "nearest" }); } }, [desk]);
   const todo = all.filter((x) => x.s.open).length;
   const shown = open ?? all[0]?.f.key;
+  const [limit, setLimit] = useState(PAGE);
   return (
-    <section className="findings">
+    <section className="findings" id="findings">
       <h2>{control ? CONTROLS[control].name : "Do these first"}: {todo ? `${todo} of ${plural(all.length, "finding")} need work, highest risk on top` : all.length ? `${plural(all.length, "finding")}, none needs work now` : "no findings"}</h2>
       {control && <p><a href="#/controls">Show the findings of all controls</a></p>}
-      {all.map(({ f, s }) => {
+      {all.filter((x, i) => i < limit || x.f.key === open).map(({ f, s }) => {
         const on = shown === f.key;
         return (
-          <article key={f.key} className={on ? "on" : ""}>
+          <article key={f.key} ref={on ? box : undefined} className={on ? "on" : ""}>
             <button className="head" aria-expanded={on} onClick={() => go("controls", control ?? "", on ? "-" : f.key)}>
               <span className={`score s${f.score >= 15 ? 3 : f.score > desk.limit ? 2 : 1}`} title={f.why}>{f.score}</span>
               <span className="title">{f.title}<small>{CONTROLS[f.control].name}</small></span>
@@ -34,11 +40,12 @@ export function Findings({ desk, set, control, open }: Props) {
                 <ol>{f.facts.map((x, i) => <FactLine key={i} fact={x} desk={desk} live={now.has(f.key)} />)}</ol>
                 <p className="why">Risk score {f.score}: {f.why}.</p>
               </div>
-              <Decide key={f.key + desk.asOf} f={f} desk={desk} set={set} live={now.has(f.key)} />
+              <Decide key={f.key + desk.asOf} f={f} desk={desk} set={decided(f.key)} live={now.has(f.key)} />
             </div>}
           </article>
         );
       })}
+      {all.length > limit && <button onClick={() => setLimit(limit + PAGE)}>Show {Math.min(PAGE, all.length - limit)} more of {all.length - limit}</button>}
     </section>
   );
 }

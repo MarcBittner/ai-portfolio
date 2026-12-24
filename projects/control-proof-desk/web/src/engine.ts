@@ -6,7 +6,7 @@ export type Fact = { text: string; file?: FileName; line?: number };
 export type Finding = {
   key: string; control: ControlId; kind: string; subject: string; title: string; facts: Fact[];
   likelihood: number; impact: number; score: number; why: string;
-  past: boolean; incident: boolean; fix: string; ask: string;
+  past: boolean; incident: boolean; fix: string; ask: string; kept?: boolean;
 };
 export type ControlResult = { id: ControlId; verdict: Verdict; checked: string; findings: Finding[]; notes: string[] };
 
@@ -18,7 +18,7 @@ export const CONTROLS: Record<ControlId, { name: string; ref: string; rule: stri
     rule: "Each account of a person who left is disabled within 24 hours, in all systems in the export.",
     why: "Compares HR leaving times with each account, not with the offboarding ticket." },
   C2: { name: "Privileged access is reviewed each quarter", ref: "ISO 27001 A.8.2",
-    rule: "Admin accounts held for the whole of the last finished quarter were reviewed in it, by somebody else, and removals were done within 7 days.",
+    rule: "Admin accounts held for the whole of the last finished quarter were reviewed in it, by somebody else, and no removal has been open for more than 7 days.",
     why: "Compares review sign-offs with the admin accounts that exist." },
   C3: { name: "AI agents are listed and owned", ref: "ISO 42001 A.4.2, A.3.2",
     rule: "Agents that act in the log are in the inventory, and their owner still works here.",
@@ -35,9 +35,10 @@ export const CONTROLS: Record<ControlId, { name: string; ref: string; rule: stri
 };
 export const CONTROL_IDS = Object.keys(CONTROLS) as ControlId[];
 
-export const when = (t: number) =>
-  new Date(t).toLocaleString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-export const day = (t: number) => new Date(t).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
+const DATE = { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" } as const;
+const dayTime = new Intl.DateTimeFormat("en-GB", { ...DATE, hour: "2-digit", minute: "2-digit" }), dayOnly = new Intl.DateTimeFormat("en-GB", DATE);
+export const when = (t: number) => dayTime.format(t);
+export const day = (t: number) => dayOnly.format(t);
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 export function span(ms: number): string {
   const min = Math.floor(ms / 60000);
@@ -80,10 +81,16 @@ function result(id: ControlId, checked: string, findings: Finding[], notes: stri
   return { id, verdict, checked, findings, notes };
 }
 
+const group = (rows: Row[], key: (r: Row) => string) => {
+  const out = new Map<string, Row[]>();
+  for (const r of rows) { const k = key(r), had = out.get(k); if (had) had.push(r); else out.set(k, [r]); }
+  return out;
+};
+const ticketIndex = new WeakMap<Records, Map<string, Row[]>>();
 export function closedTicket(r: Records, subjects: string[]): Row | undefined {
-  const want = new Set(subjects.map(lower));
-  return r.tickets.filter((t) => t.t.closed_at !== null && want.has(lower(t.v.subject)))
-    .sort((a, b) => b.t.closed_at! - a.t.closed_at!)[0];
+  let index = ticketIndex.get(r);
+  if (!index) ticketIndex.set(r, index = group(r.tickets.filter((t) => t.t.closed_at !== null), (t) => lower(t.v.subject)));
+  return [...new Set(subjects.map(lower))].flatMap((s) => index.get(s) ?? []).sort((a, b) => b.t.closed_at! - a.t.closed_at!)[0];
 }
 
 function leavers(r: Records, asOf: number): ControlResult {
@@ -125,16 +132,16 @@ function leavers(r: Records, asOf: number): ControlResult {
     facts.push(row);
     const usedLate = used !== null && used > leftAt + limit;
     if (usedLate) facts.push({ text: `Last used on ${when(used)}, ${span(used - leftAt)} after ${name} left.`, file: "accounts", line: a.line });
-    else if (used !== null) facts.push({ text: `Last used on ${when(used)}.`, file: "accounts", line: a.line });
+    else if (used !== null) facts.push({ text: used > leftAt ? `Last used on ${when(used)}, ${span(used - leftAt)} after ${name} left, inside the ${RULES.leaverHours} hours.` : `Last used on ${when(used)}.`, file: "accounts", line: a.line });
     const open = (active ? asOf : a.t.disabled_at!) - leftAt;
     const fix = active ? `Disable ${id} and send an export that shows it.` : `Find the cause of the late closure of ${id}.`;
     if (usedLate) findings.push(finding("C1", { ...base, kind: "used", likelihood: 5, because: "it was used after the leaving date", past: !active, incident: true,
       title: `${id} was used after ${name} left`, facts, fix,
       ask: `Counsel: decide whether the use of ${id} after ${name} left is a data breach that clients must be told about.` }));
     else if (open <= limit) { if (active) notes.push(`${id}: ${name} left ${span(open)} before the export, still inside the 24 hours.`); }
-    else if (active) findings.push(finding("C1", { ...base, kind: "open", likelihood: 3, because: "open, no use seen after leaving",
+    else if (active) findings.push(finding("C1", { ...base, kind: "open", likelihood: 3, because: used !== null && used > leftAt ? "open, last used within 24 hours of leaving" : "open, no use seen after leaving",
       title: `${id} is still open ${span(open)} after ${name} left`, facts, fix, ask: `Approve leaving ${id} open, or order it closed.` }));
-    else findings.push(finding("C1", { ...base, kind: "late", likelihood: 1, because: "closed now, no late use seen", past: true,
+    else findings.push(finding("C1", { ...base, kind: "late", likelihood: 1, because: "closed now, no use seen after the 24 hours", past: true,
       title: `${id} was closed ${span(open)} after ${name} left`, facts, fix, ask: `Note the late closure of ${id}.` }));
   }
   for (const p of r.people) if (gone.has(p.v.person_id) && !seen.has(p.v.person_id)) {
@@ -149,6 +156,7 @@ function reviews(r: Records, asOf: number): ControlResult {
   const q = quarterBefore(asOf);
   const findings: Finding[] = [];
   const admins = r.accounts.filter((a) => a.v.privileged === "yes" && a.v.status === "active");
+  const byAccount = group(r.reviews, (v) => lower(`${v.v.system}/${v.v.account}`));
   const ids = (email: string) => people.of(email).map((p) => p.v.person_id);
   const why = (a: Row, v: Row): string | null => {
     if (lower(v.v.reviewer_email) === lower(a.v.owner_email) || ids(v.v.reviewer_email).some((x) => ids(a.v.owner_email).includes(x))) return "reviewed their own access";
@@ -157,10 +165,11 @@ function reviews(r: Records, asOf: number): ControlResult {
   let inScope = 0, thisQuarter = 0;
   for (const a of r.accounts) {
     const id = accountId(a);
-    const mine = r.reviews.filter((v) => lower(`${v.v.system}/${v.v.account}`) === lower(id));
+    const mine = byAccount.get(lower(id)) ?? [];
     const base = { subject: id, client: a.v.client_data === "yes", admin: true };
-    if (admins.includes(a) && mine.some((v) => v.t.reviewed_at! >= q.end && !why(a, v))) thisQuarter++;
-    if (admins.includes(a) && a.t.granted_at! < q.start) {
+    const admin = a.v.privileged === "yes", active = admin && a.v.status === "active";
+    if (active && mine.some((v) => v.t.reviewed_at! >= q.end && !why(a, v))) thisQuarter++;
+    if (admin && a.t.granted_at! < q.start && (active || a.t.disabled_at! >= q.end)) {
       inScope++;
       const inQ = mine.filter((v) => v.t.reviewed_at! >= q.start && v.t.reviewed_at! < q.end);
       if (!inQ.some((v) => !why(a, v))) {
@@ -169,11 +178,11 @@ function reviews(r: Records, asOf: number): ControlResult {
         for (const v of inQ) facts.push({ text: `The review of ${day(v.t.reviewed_at!)} does not count: ${v.v.reviewer_email} ${why(a, v)}.`, file: "reviews", line: v.line });
         findings.push(finding("C2", { ...base, id: `${id}|${q.name}`, kind: "review_missed", likelihood: 2, because: "nobody else looked for a quarter", past: true,
           title: `${id} had no valid review in ${q.name}`, facts,
-          fix: `Do not backdate it. Review ${id} before ${day(q.nextEnd - 1)}, so that this quarter holds.`, ask: `Note the missed review of ${id}.` }));
+          fix: !active ? "Do not backdate it. The account is disabled now, so only the cause is missing." : `Do not backdate it. Review ${id} before ${day(q.nextEnd - 1)}, so that this quarter holds.`, ask: `Note the missed review of ${id}.` }));
       }
     }
     const last = mine.filter((v) => !why(a, v)).sort((x, y) => y.t.reviewed_at! - x.t.reviewed_at!)[0];
-    if (last?.v.decision === "remove" && admins.includes(a) && asOf - last.t.reviewed_at! > RULES.removalDays * DAY)
+    if (last?.v.decision === "remove" && active && asOf - last.t.reviewed_at! > RULES.removalDays * DAY)
       findings.push(finding("C2", { ...base, id: `${id}|removal`, kind: "removal_open", likelihood: 3, because: "refused by a reviewer and still open",
         title: `${id} kept admin rights ${span(asOf - last.t.reviewed_at!)} after the review said remove`,
         facts: [{ text: `${last.v.reviewer_email} decided "remove" on ${day(last.t.reviewed_at!)}.`, file: "reviews", line: last.line },
@@ -187,19 +196,20 @@ function reviews(r: Records, asOf: number): ControlResult {
 
 function agents(r: Records, asOf: number): ControlResult[] {
   const people = peopleIndex(r.people);
-  const log = new Map<string, Row[]>();
-  for (const l of r.log) log.set(lower(l.v.agent), [...(log.get(lower(l.v.agent)) ?? []), l]);
+  const log = group(r.log, (l) => lower(l.v.agent)), listed = new Set(r.agents.map((a) => lower(a.v.agent)));
   for (const ls of log.values()) ls.sort((a, b) => a.t.at! - b.t.at!);
   const on = r.agents.filter((a) => a.v.status === "on");
   const c3: Finding[] = [], c4: Finding[] = [], c5: Finding[] = [], c6: Finding[] = [];
   const n3: string[] = [], n4: string[] = [], n6: string[] = [];
-  let untraced = 0;
+  let untraced = 0, compared = 0, older = 0;
 
   for (const [name, lines] of log) {
-    if (r.agents.some((a) => lower(a.v.agent) === name)) continue;
+    if (listed.has(name)) continue;
     const acts = lines.filter((l) => l.v.event === "action");
     if (!acts.length) continue;
     const last = acts[acts.length - 1], touched = acts.filter((l) => l.v.client_data === "yes");
+    untraced++;
+    n4.push(`${last.v.agent} is not in the inventory, so there is no approved list to compare its ${plural(acts.length, "action")} with.`);
     c3.push(finding("C3", { id: last.v.agent, subject: last.v.agent, kind: "unlisted", client: touched.length > 0, likelihood: 4, because: "it is acting and nobody has assessed it",
       title: `${last.v.agent} is at work but is not in the inventory`,
       facts: [{ text: `${plural(acts.length, "action")} in the log, the last on ${when(last.t.at!)} with the tool ${last.v.tool || "(none named)"}.`, file: "log", line: last.line },
@@ -211,6 +221,8 @@ function agents(r: Records, asOf: number): ControlResult[] {
     const name = a.v.agent, client = a.v.client_data === "yes", lines = log.get(lower(name)) ?? [];
     const base = { subject: name, client }, line = a.line;
     const acts = lines.filter((l) => l.v.event === "action" && l.t.at! >= a.t.changed_at!);
+    compared += acts.length;
+    older += lines.filter((l) => l.v.event === "action").length - acts.length;
     if (a.v.status === "off") {
       if (acts.length) c3.push(finding("C3", { ...base, id: `${name}|off`, kind: "off_but_acting", likelihood: 4, because: "listed as off and still acting",
         title: `${name} is listed as off but still acts`,
@@ -270,10 +282,11 @@ function agents(r: Records, asOf: number): ControlResult[] {
     else n6.push(`${name}: stopped on ${day(at)}, nothing done after the limit.`);
   }
   const acted = r.log.filter((l) => l.v.event === "action").length;
+  if (older) n4.push(`${plural(older, "action")} ${older === 1 ? "is older than the last change of its agent and was" : "are older than the last change of their agent and were"} not compared. The approved list of that time is not in the export.`);
   if (!r.log.length) n3.push("The agent log is empty, so agents outside the inventory cannot be seen.");
   return [
     result("C3", `${plural(r.agents.length, "agent")} in the inventory, ${log.size} in the log`, c3, n3, r.log.length > 0),
-    result("C4", `${plural(acted, "logged action")}`, c4, n4, acted > 0 && !untraced),
+    result("C4", `${compared} of ${plural(acted, "logged action")} compared`, c4, n4, acted > 0 && !untraced),
     result("C5", plural(on.length, "running agent"), c5, [], on.length > 0),
     result("C6", plural(on.length, "running agent"), c6, n6, on.length > 0),
   ];

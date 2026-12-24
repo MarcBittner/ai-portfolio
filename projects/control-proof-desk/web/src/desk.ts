@@ -3,7 +3,7 @@ import { parseAll, type Records, type Texts } from "./records";
 import { AUDIT_DATE } from "./sample";
 
 export type Decision = { type: "fix" | "accept" | "escalate"; at: number; score: number; due?: number; until?: number; reason?: string };
-export type Outcome = { kind: "proven" | "unproven" | "past"; at: number; why: string };
+export type Outcome = { kind: "proven" | "unproven"; at: number; lastSeen: number; why: string };
 export type Desk = {
   texts: Texts; asOf: number; audit: number; limit: number; records: Records; controls: ControlResult[];
   decisions: Record<string, Decision>; causes: Record<string, string>;
@@ -24,18 +24,20 @@ export function newDesk(texts: Texts, asOf: number, keep?: { audit: number; limi
 
 /** A finding that is absent from a newer export is only proven fixed when the export still shows the thing it was about. */
 function outcome(f: Finding, r: Records, before: number, at: number): Outcome {
-  const no = (why: string): Outcome => ({ kind: "unproven", at, why });
-  const yes = (why: string): Outcome => ({ kind: "proven", at, why });
-  if (f.past) return { kind: "past", at, why: "It lies in the past and stays on record." };
+  const no = (why: string): Outcome => ({ kind: "unproven", at, lastSeen: before, why });
+  const yes = (why: string): Outcome => ({ kind: "proven", at, lastSeen: before, why });
   if (f.control === "C1" || f.control === "C2") {
     const a = r.accounts.find((x) => lower(accountId(x)) === lower(f.subject));
     if (!a) return no("The account is missing from this export. A missing line does not prove that access is closed. Ask for an export that shows it as disabled.");
-    return yes(a.v.status === "disabled" ? `The export shows it disabled on ${when(a.t.disabled_at!)}.`
-      : f.control === "C2" ? "The export shows it without admin rights, or a later review keeps it." : "The export shows an owner who works here.");
+    if (a.v.status === "disabled") return a.t.disabled_at! > before ? yes(`The export shows it disabled on ${when(a.t.disabled_at!)}.`)
+      : no(`This export says it was disabled on ${when(a.t.disabled_at!)}, but the earlier export showed it active on ${when(before)}. Ask which one is right.`);
+    if (f.control === "C2") return yes(a.v.privileged === "no" ? "The export shows it without admin rights." : "A later review decided to keep it.");
+    return yes(`The export shows ${a.v.owner_email} as owner. Check that its password or key was changed too.`);
   }
   const agent = r.agents.find((x) => lower(x.v.agent) === lower(f.subject));
   if (!agent) return no("The agent is in neither the inventory nor a finding. Ask for proof that it is switched off.");
-  if (agent.v.status === "off") return yes("The inventory lists it as off, and the log shows no action since.");
+  if (agent.v.status === "off") return r.log.some((l) => lower(l.v.agent) === lower(f.subject) && l.v.event === "action" && l.t.at! >= agent.t.changed_at!)
+    ? no("The inventory lists it as off, but the log shows it at work.") : yes("The inventory lists it as off, and the log shows no action since.");
   if (f.control === "C4" && !r.log.some((l) => lower(l.v.agent) === lower(f.subject) && l.v.event === "action" && l.t.at! > before && l.t.at! >= agent.t.changed_at!))
     return no("The agent has not worked since the last export, so the log proves nothing yet.");
   const why: Partial<Record<ControlId, string>> = { C3: `It is in the inventory, with ${agent.v.owner_email || "nobody"} as owner.`, C4: "It has worked since, with approved tools only.",
@@ -43,10 +45,26 @@ function outcome(f: Finding, r: Records, before: number, at: number): Outcome {
   return yes(why[f.control]!);
 }
 
-/** A control with an unproven fix cannot be called working. */
-function doubt(controls: ControlResult[], outcomes: Desk["outcomes"], seen: Desk["seen"]): ControlResult[] {
+const earlier = (f: Finding, more: Finding["facts"] = []): Finding["facts"] => {
+  const texts = f.facts.map((x) => (x.text.startsWith("Earlier export: ") ? x.text : `Earlier export: ${x.text}`));
+  return [...[...new Set(texts)].map((text) => ({ text })), ...more];
+};
+/** What happened stays: a past failure that a newer export no longer shows is kept, without line numbers that would point into the new file. */
+const keep = (f: Finding, note: string): Finding => (f.kept ? f
+  : { ...f, kept: true, past: true, facts: earlier(f, [{ text: note }]), fix: f.past ? f.fix : `Find the cause of the late closure of ${f.subject}.` });
+/** Use after leaving stays a question for counsel, also when the newer export has lost the name or the date that showed it. */
+const merge = (old: Finding | undefined, f: Finding): Finding => (!old?.incident || f.incident ? f
+  : { ...f, kind: old.kind, title: old.title, ask: old.ask, incident: true, likelihood: old.likelihood, impact: old.impact, score: old.score, why: old.why, facts: earlier(old, f.facts) });
+
+/** Puts kept failures back into their control. A control with an unproven fix cannot be called working. */
+function settle(controls: ControlResult[], outcomes: Desk["outcomes"], seen: Desk["seen"]): ControlResult[] {
   const open = new Set(Object.entries(outcomes).filter(([, o]) => o.kind === "unproven").map(([k]) => seen[k].control));
-  return controls.map((c) => (open.has(c.id) && c.verdict !== "fails" ? { ...c, verdict: "cannot_tell" as const } : c));
+  const kept = Object.values(seen).filter((f) => f.kept);
+  return controls.map((c) => {
+    const findings = [...c.findings.map((f) => seen[f.key]), ...kept.filter((f) => f.control === c.id)];
+    const verdict = c.verdict === "fails" ? c.verdict : open.has(c.id) ? "cannot_tell" : c.verdict === "works" && findings.length ? "past" : c.verdict;
+    return { ...c, findings, verdict };
+  });
 }
 
 export type Saved = Omit<Desk, "records" | "controls">;
@@ -56,7 +74,7 @@ export function save(d: Desk): Saved {
 }
 export function restore(s: Saved): Desk {
   const d = newDesk(s.texts, s.asOf);
-  return { ...s, records: d.records, controls: doubt(d.controls, s.outcomes, s.seen) };
+  return { ...s, records: d.records, controls: settle(d.controls, s.outcomes, s.seen) };
 }
 
 export function takeExport(d: Desk, texts: Texts, asOf: number): Desk | string {
@@ -65,22 +83,31 @@ export function takeExport(d: Desk, texts: Texts, asOf: number): Desk | string {
   if (problems.length) return fault(problems.length);
   const controls = runTests(records, asOf);
   const now = new Map(controls.flatMap((c) => c.findings).map((f) => [f.key, f]));
-  const outcomes: Desk["outcomes"] = {}, returned = new Set(d.returned);
+  const outcomes: Desk["outcomes"] = {}, returned = new Set(d.returned), seen = { ...d.seen };
   for (const [key, f] of Object.entries(d.seen)) {
     if (now.has(key)) { if (d.outcomes[key]?.kind === "proven") returned.add(key); continue; }
     returned.delete(key);
-    outcomes[key] = d.outcomes[key]?.kind === "proven" ? d.outcomes[key] : outcome(f, records, d.asOf, asOf);
+    if (f.past) { seen[key] = keep(f, "The newer export no longer shows this. It stays on record."); continue; }
+    const o = d.outcomes[key]?.kind === "proven" ? d.outcomes[key] : outcome(f, records, d.outcomes[key]?.lastSeen ?? d.asOf, asOf);
+    if (f.incident && o.kind === "proven") seen[key] = keep(f, `Now: ${o.why}`); else outcomes[key] = o;
   }
-  return { ...d, texts, asOf, records, controls: doubt(controls, outcomes, d.seen), outcomes, returned: [...returned], seen: { ...d.seen, ...Object.fromEntries(now) } };
+  for (const [key, f] of now) seen[key] = merge(d.seen[key], f);
+  return { ...d, texts, asOf, records, controls: settle(controls, outcomes, seen), outcomes, returned: [...returned], seen };
 }
 
-export const current = (d: Desk): Finding[] => d.controls.flatMap((c) => c.findings).sort((a, b) => b.score - a.score || Number(a.past) - Number(b.past) || a.key.localeCompare(b.key));
-const find = (d: Desk, key: string) => current(d).find((f) => f.key === key);
+const cache = new WeakMap<ControlResult[], { list: Finding[]; byKey: Map<string, Finding> }>();
+function index(d: Desk) {
+  let x = cache.get(d.controls);
+  if (!x) { const list = sorted(d); cache.set(d.controls, x = { list, byKey: new Map(list.map((f) => [f.key, f])) }); }
+  return x;
+}
+export const current = (d: Desk): Finding[] => index(d).list;
+const sorted = (d: Desk): Finding[] => d.controls.flatMap((c) => c.findings).sort((a, b) => b.score - a.score || Number(a.past) - Number(b.past) || a.key.localeCompare(b.key));
+const find = (d: Desk, key: string) => index(d).byKey.get(key);
 export const dueDays = (score: number) => (score >= 15 ? 1 : score >= 8 ? 7 : 30);
 
 export function paper(d: Desk) {
-  const on = d.records.register.filter((r) => r.v.status === "effective").map((r) => r.v.control);
-  return { effective: on.length, proven: d.controls.filter((c) => on.includes(c.id) && c.verdict === "works").length };
+  return { effective: d.records.register.filter((r) => r.v.status === "effective").length, proven: d.controls.filter((c) => c.verdict === "works").length };
 }
 
 export function whyNotAccept(d: Desk, f: Finding): string | null {
@@ -136,11 +163,11 @@ export function status(d: Desk, key: string): Status {
     const o = d.outcomes[key];
     if (!o) return { label: "Unknown", tone: "plain", detail: gone, open: false };
     if (o.kind === "unproven") return { label: "Not proven", tone: "warn", detail: o.why, open: true };
-    return { label: o.kind === "proven" ? "Fixed and proven" : "On record", tone: "ok", detail: o.why, open: false };
+    return { label: "Fixed and proven", tone: "ok", detail: o.why, open: false };
   }
   const told = x?.type === "escalate";
   if (f.past) {
-    if (f.incident && !told) return { label: "Closed, counsel must see it", tone: "bad", detail: "Access is closed now, but it was used after the leaving date.", open: true };
+    if (f.incident && !told) return { label: "Closed, counsel must see it", tone: "bad", detail: "This export shows no open access of the leaver, but it was used after the leaving date.", open: true };
     if (!d.causes[key]) return { label: f.control === "C2" ? "Missed, cause missing" : "Closed, cause missing", tone: "warn", detail: "It cannot be undone or backdated. The auditor will ask for the cause.", open: true };
     return { label: f.incident ? "With counsel, cause known" : "On record, cause known", tone: "ok", detail: d.causes[key], open: false };
   }
@@ -148,7 +175,7 @@ export function status(d: Desk, key: string): Status {
     : { label: "Needs a decision", tone: "bad", detail: "Nobody has decided on this yet.", open: true };
   if (x.type === "accept") {
     const why = f.score > x.score ? `The risk grew from ${x.score} to ${f.score} since it was accepted.`
-      : f.incident ? "It may now be an incident." : f.score > d.limit ? `Score ${f.score} is above your limit of ${d.limit}.` : d.asOf > x.until! ? `The acceptance ended on ${day(x.until!)}.` : "";
+      : f.incident ? "It may now be an incident." : f.score > d.limit ? `Score ${f.score} is above your limit of ${d.limit}.` : d.asOf >= x.until! + DAY ? `The acceptance ended on ${day(x.until!)}.` : "";
     return why ? { label: "Acceptance no longer holds", tone: "bad", detail: why, open: true } : { label: `Accepted until ${day(x.until!)}`, tone: "ok", detail: x.reason!, open: false };
   }
   const t = closedTicket(d.records, [f.subject]);
@@ -166,7 +193,7 @@ export function audit(d: Desk, id: ControlId): string {
   if (c.verdict === "works") return "Ready to show.";
   const open = c.findings.filter((f) => !f.past), past = c.findings.filter((f) => f.past);
   const noCause = past.filter((f) => status(d, f.key).open).length;
-  if (!open.length) return noCause ? `Works now. ${plural(noCause, "past failure")} still ${noCause === 1 ? "needs" : "need"} work.` : "Works now. Show the past failure with its cause.";
+  if (!open.length) return noCause ? `Works now. ${plural(noCause, "past failure")} still to explain.` : "Works now. Show the past failure with its cause.";
   let last = 0, ends = Infinity;
   for (const f of open) {
     const x = d.decisions[f.key];
@@ -191,16 +218,16 @@ export function brief(d: Desk): Section[] {
   const all = current(d), out: Section[] = [];
   const st = (f: Finding) => status(d, f.key);
   const add = (heading: string, lines: string[]) => { if (lines.length) out.push({ heading, lines }); };
-  const told = all.filter((f) => d.decisions[f.key]?.type === "escalate");
+  const lost = Object.entries(d.outcomes);
+  const told = [...all, ...lost.filter(([, o]) => o.kind === "unproven").map(([k]) => d.seen[k])].filter((f) => d.decisions[f.key]?.type === "escalate");
   add("Decisions we need from you", told.map((f) => `${f.ask} (${f.title}. Risk score ${f.score} of 25.)`));
   add("Overdue or still failing", all.filter((f) => !f.past && d.decisions[f.key] && /failing|no longer/.test(st(f).label)).map((f) => `${f.title}. ${st(f).detail}`));
   add("Not decided yet", all.filter((f) => !f.past && !d.decisions[f.key]).map((f) => `${f.title}. Risk score ${f.score}.${d.returned.includes(f.key) ? " It was fixed before and came back." : ""}${whyNotAccept(d, f) && !f.incident ? " Above what the security lead may accept." : ""}`));
   add("Being fixed", all.filter((f) => /ordered$/.test(st(f).label)).map((f) => `${f.title}. Due by ${day(d.decisions[f.key].due!)}.`));
   add("Risks accepted", all.filter((f) => /^Accepted/.test(st(f).label)).map((f) => `${f.title}. ${st(f).label}. Reason: ${d.decisions[f.key].reason}`));
-  const lost = Object.entries(d.outcomes);
-  add("Reported as done, not proven", lost.filter(([, o]) => o.kind === "unproven").map(([k, o]) => `Before: ${d.seen[k].title}. Now: ${o.why}`));
+  add("Gone from the finding list, but not proven fixed", lost.filter(([, o]) => o.kind === "unproven").map(([k, o]) => `Before: ${d.seen[k].title}. Now: ${o.why}`));
   add("Fixed and proven", lost.filter(([, o]) => o.kind === "proven").map(([k, o]) => `Before: ${d.seen[k].title}. Now: ${o.why}`));
-  add("Past failures that stay on record", all.filter((f) => f.past).map((f) => `${f.title}. ${d.causes[f.key] ? `Cause: ${d.causes[f.key]}` : "Cause not known yet."}`));
+  add("Past failures that stay on record", all.filter((f) => f.past).map((f) => `${f.title}. ${d.causes[f.key] ? `Cause: ${d.causes[f.key]}` : "Cause not known yet."}${f.incident && d.decisions[f.key]?.type !== "escalate" ? " Counsel has not been told yet." : ""}`));
   add("For the audit", d.controls.map((c) => `${CONTROLS[c.id].name}: ${audit(d, c.id)}`));
   return out;
 }

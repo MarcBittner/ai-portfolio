@@ -27,7 +27,9 @@ export function RecordsView({ desk, draft, setDraft, show }: Props) {
   async function upload(f: File | undefined) {
     if (!f) return;
     if (f.size > 5_000_000) return setError("The file is larger than 5 MB. Export a shorter period.");
-    edit(await f.text());
+    // The mark that Excel puts at the start is kept, so that the SHA-256 in the evidence record matches the file.
+    try { edit(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer())); }
+    catch { setError("This is not a CSV file in UTF-8. In Excel, choose Save as, then CSV UTF-8."); }
   }
   return (
     <section className="records">
