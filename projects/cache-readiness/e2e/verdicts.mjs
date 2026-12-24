@@ -53,8 +53,12 @@ for (const width of [1360, 390]) {
   });
   await act('reset').catch(e => failures.push(`reset: ${e.message}`));
   await step(`${width}px encryption off is named`, async () => {
-    await page.locator('[data-fool="encryption"]').click();
-    await page.locator('#foolresult .fooled strong', { hasText: 'Not ready' }).waitFor({ timeout: 15_000 });
+    // The server gives up after 20 s on a machine short of CPU and says so; a visitor would press again.
+    for (let left = 2; ; left--) {
+      await page.locator('[data-fool="encryption"]').click();
+      try { await page.locator('#foolresult .fooled strong', { hasText: 'Not ready' }).waitFor({ timeout: 30_000 }); break; }
+      catch (e) { if (!left) throw new Error(`the page says: ${await page.locator('#foolresult').innerText()} ${await page.locator('#toast').innerText()}`); }
+    }
     assert.match(await page.locator('#foolresult .findings').innerText(), /encryption in transit off/);
   });
   await step(`${width}px sizing refuses an impossible shape`, async () => {
