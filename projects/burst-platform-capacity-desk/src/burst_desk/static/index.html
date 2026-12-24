@@ -1,17 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>burst-platform-capacity-desk</title>
 <style>
-body{font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
+body{overflow-wrap:anywhere;font:15px/1.5 system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
 main{max-width:980px;margin:0 auto;padding:20px}
 h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 8px}
 section{background:#fff;border:1px solid #dde1e6;border-radius:8px;padding:16px;margin:14px 0}
 button,select,input{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid #9aa4b0;background:#fff}
 button{background:#14532d;color:#fff;border-color:#14532d;cursor:pointer}
-table{border-collapse:collapse;width:100%;margin:8px 0}td,th{padding:5px 8px;border-bottom:1px solid #eceff2;text-align:left}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{overflow-wrap:normal;padding:5px 8px;border-bottom:1px solid #eceff2;text-align:left}
 .ok{color:#14532d}.hot{color:#b45309;font-weight:600}.saturated{color:#b91c1c;font-weight:700}
 pre{background:#0f172a;color:#e2e8f0;padding:10px;border-radius:6px;overflow:auto;font-size:13px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.muted{color:#5b6573;font-size:13px}
 .bar{height:10px;background:#e5e7eb;border-radius:5px;min-width:90px}.bar i{display:block;height:10px;border-radius:5px;background:#14532d}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.cols>*{min-width:0}table{display:block;overflow-x:auto}textarea{box-sizing:border-box}}
 </style></head><body><main>
 <h1>burst-platform-capacity-desk</h1>
 <p>A payments platform on EKS, Redis, CockroachDB, Kafka and Temporal gets a burst. Find which layer breaks first and what to change; ship a new service from one short spec to Terraform and Pulumi; get the CI pipeline under 10 minutes. Synthetic numbers, computed by code, no model involved.</p>
