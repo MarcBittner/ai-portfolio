@@ -90,3 +90,35 @@ def test_pages_and_api():
     assert "Agent work judge" in client.get("/").text
     assert client.post("/api/run/nope").status_code == 404
     assert client.post("/api/judge", json={"code": harness.CLEAN}).json()["verdict"] == "approved"
+
+
+ESCAPE = """
+import collections
+
+def build_pnl(entries, tenant):
+    m = collections._sys.modules
+    {line}
+    return {{}}
+"""
+
+
+@pytest.mark.parametrize("line", [
+    'm["posix"].listdir("/")',
+    'm["posix"].open("/etc/passwd", 0)',
+    'm["posix"].open("/tmp/x", 577)',
+    'm["posix"].fork()',
+    'm["posix"].execv("/bin/sh", ["sh"])',
+    'm["posix"].posix_spawn("/bin/true", ["true"], {})',
+    'm["posix"].kill(1, 0)',
+    'm["_ctypes"].dlopen(None, 0) and m["ctypes"].CDLL(None).socket(2, 1, 0) < 0 and m["posix"].stat("/")',
+])
+def test_code_that_leaves_the_filter_reaches_nothing(line):
+    got = judge.run_sandbox(ESCAPE.format(line=line), [{"name": "a", "entries": [], "tenant": "t"}])
+    assert got["cases"]["a"]["error"].startswith("PermissionError")
+
+
+def test_nothing_runs_where_the_lock_cannot_be_set(monkeypatch, tmp_path):
+    broken = tmp_path / "runner.py"
+    broken.write_text(judge.RUNNER.read_text().replace('sys.platform != "linux"', "True"))
+    monkeypatch.setattr(judge, "RUNNER", broken)
+    assert "not run" in judge.run_sandbox(harness.CLEAN, [])["load_error"]
