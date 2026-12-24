@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from plancheck.book import read_book
-from plancheck.check import HouseRules, broken, review
+from plancheck.check import Fault, HouseRules, broken, harm, review
 from plancheck.engine import run
 from plancheck.plan import InputError
 from test_engine import plan
@@ -29,7 +29,7 @@ def test_a_big_increase_on_one_invoice_is_a_jump():
     # 106.66, then 286.66: 2.69 times as much.
     found = broken(BOOK[0], run(BOOK[0], NOW), HouseRules())
     assert list(found) == ["jump"]
-    assert "$106.66" in found["jump"] and "$286.66" in found["jump"]
+    assert "$106.66" in found["jump"].text and "$286.66" in found["jump"].text
     assert broken(BOOK[0], run(BOOK[0], NOW), HouseRules(jump=3.0)) == {}
 
 
@@ -40,7 +40,7 @@ def test_a_customer_who_stopped_paying_gets_a_notice_and_no_rule_is_broken():
 
 def test_the_rules_for_days_name_the_days():
     found = broken(BOOK[3], run(BOOK[3], plan(leadDays="14", noticeDays="7")), HouseRules())
-    assert "14 days" in found["pay_days"] and "7 days" in found["short_notice"]
+    assert "14 days" in found["pay_days"].text and "7 days" in found["short_notice"].text
 
 
 def test_one_change_is_blamed_alone_and_a_pair_only_when_neither_does_it_alone():
@@ -58,7 +58,16 @@ def test_one_change_is_blamed_alone_and_a_pair_only_when_neither_does_it_alone()
 
 def test_six_cents_on_another_invoice_is_only_cents():
     got = review(NOW, plan(increase="nextInvoice", remainder="first"), BOOK, HouseRules())
-    assert got["counts"] == {"policies": 4, "breaks": 0, "repairs": 0, "already": 1, "same": 0, "cents": 4, "changed": 0}
+    assert got["counts"] == {
+        "policies": 4,
+        "breaks": 0,
+        "repairs": 0,
+        "already": 1,
+        "worse": 0,
+        "same": 0,
+        "cents": 4,
+        "changed": 0,
+    }
 
 
 def test_the_safe_part_keeps_what_repairs_and_takes_out_as_little_as_it_can():
@@ -108,3 +117,34 @@ def test_a_late_payer_who_only_got_a_notice_and_is_now_cancelled_is_a_new_fault(
     assert [b["rule"] for b in got["accounts"][0]["breaks"]] == ["cancelled"]
     # On time enough again when 37 - lead <= 15.
     assert got["changes"][0]["nearest"] == "22"
+
+
+def test_a_fault_of_today_that_gets_worse_stops_the_change():
+    # 14 days to pay is one too few today. 3 days are twelve too few.
+    now, new = plan(increase="nextInvoice", leadDays="14"), plan(increase="nextInvoice", leadDays="3")
+    got = review(now, new, BOOK, HouseRules())
+    quiet = rows(got)["QUIET"]
+    assert not got["may_go"] and got["take_out"] == [LEAD] and got["counts"]["worse"] == 4
+    assert [(b["rule"], b["because"]) for b in quiet["breaks"]] == [("pay_days", [LEAD])]
+    assert "3 days" in quiet["breaks"][0]["text"] and "14 days" in quiet["breaks"][0]["today"]
+    assert quiet["already"] == []
+    # The other way round it gets better, but is still wrong: that does not stop it.
+    better = review(new, now, BOOK, HouseRules())
+    assert better["may_go"] and rows(better)["QUIET"]["already"][0]["rule"] == "pay_days"
+
+
+def test_the_same_number_of_wrong_notices_is_not_worse():
+    # 32 days after the invoice is 7 days late with 25 lead days, on each of the nine installments.
+    # With 6 grace days instead of 5 there are still nine.
+    book = read_book("account,effective,premium,pays,endorsements\nLATE,2026-01-15,1200.00,invoice+32,\n")
+    got = review(NOW, plan(increase="nextInvoice", graceDays="6"), book, HouseRules())
+    assert got["may_go"] and "9 such notices" in got["accounts"][0]["already"][0]["text"]
+
+
+def test_a_shift_of_a_few_cents_does_not_make_an_old_fault_worse():
+    def got(rule, now, new):
+        return harm({rule: Fault("", now)}, {rule: Fault("", new)})
+
+    assert (got("sent", 500, 600), got("sent", 500, 601)) == ([], ["sent"])
+    assert (got("jump", 2.5, 2.54), got("jump", 2.5, 2.56)) == ([], ["jump"])
+    assert got("pay_days", 1, 2) == ["pay_days"]

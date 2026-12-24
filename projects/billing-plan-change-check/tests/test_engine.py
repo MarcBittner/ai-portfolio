@@ -134,3 +134,22 @@ def test_a_small_invoice_waits_for_the_next_one():
 def test_the_fee_is_on_each_installment_invoice_but_not_on_the_down_payment():
     got = run(policy(), plan(installmentFee="4.00"))
     assert [i.billed for i in got.installments][:2] == [24000, 11066]
+
+
+def test_an_increase_does_not_land_on_an_invoice_whose_day_has_passed():
+    # The decrease of 110.00 empties number 3 (due April 14), so it is never sent. On June 10 numbers 1 to 5 are done.
+    # The increase goes on number 6 (due July 14), not on number 3 with a due date in the past.
+    got = run(
+        policy(endorsements="2026-03-10 -110.00; 2026-06-10 90.00"),
+        plan(increase="nextInvoice", decrease="nextInvoice"),
+    )
+    assert amounts(got)[3:8] == [0, 10666 + 10666 - 11000, 10666, 10666 + 9000, 10666]
+    assert got.installments[3].sent is None
+    assert not any(i.notice for i in got.installments)
+
+
+def test_a_policy_is_not_cancelled_after_its_term_has_ended():
+    # Number 11 is due December 14. Notice on December 19 plus 60 days is February 17, the term ends January 15.
+    got = run(policy(pays="stops after 10"), plan(count="11", noticeDays="60"))
+    assert got.installments[11].notice == date(2026, 12, 19)
+    assert got.cancelled is None

@@ -1,6 +1,6 @@
 :root{--ink:#23212e;--soft:#625e74;--line:#dcd9e6;--bg:#faf9fc;--brand:#352f6b;--bad:#a8231c;--badbg:#fceae8;--ok:#17663f;--okbg:#e3f3ea;--warn:#7d5200;--warnbg:#fcf1d8}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 28px;border-bottom:3px solid var(--brand);background:#fff}
 header b{color:var(--brand);font-size:16px}
 main{max-width:1304px;margin:0 auto;padding:18px 28px 40px}
@@ -21,6 +21,7 @@ button:hover:not(:disabled){filter:brightness(.94)}
 .head h2{margin-bottom:8px}
 .head label{margin-top:16px}
 .scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:4px}
+th{overflow-wrap:normal}
 table{border-collapse:collapse;width:100%}
 th{text-align:left;font-size:13px;font-weight:600;color:var(--soft);padding:8px 12px;border-bottom:1px solid var(--line)}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -54,6 +55,7 @@ textarea{display:block;width:100%;max-width:100%;min-height:300px;margin:4px 0 1
 #note{min-height:150px}
 .rules label{font-weight:400!important}
 .foot{color:var(--soft);font-size:13px;margin-top:24px}
+.cards{display:none}
 @media(max-width:800px){
   header,main{padding-left:14px;padding-right:14px}
   h1{font-size:24px}
@@ -65,4 +67,12 @@ textarea{display:block;width:100%;max-width:100%;min-height:300px;margin:4px 0 1
   .stack>tbody>tr>td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-size:13px;font-weight:400}
   .pair{margin-left:0;max-width:none}
   .link{padding:6px 0;white-space:normal}
+  #changes td[data-l]{display:inline-block;width:auto;padding-right:0}
+  .side{display:flex;flex-direction:column}
+  .side .scroll{display:none}
+  .cards{display:block;order:1}
+  .cards>div{background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 12px;margin-top:8px}
+  .cards h3{margin:0 0 4px}
+  .cards p{margin:0 0 4px;font-size:14px}
+  .cards .alarm{color:var(--bad)}
 }

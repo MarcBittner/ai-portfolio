@@ -101,7 +101,7 @@ def run(account: Account, plan: Plan) -> Outcome:
         for when, change in account.endorsements:
             if when == day:
                 out.owed += change
-                adjust(out, change, day, plan, visit)
+                adjust(out, change, day, account.effective, plan, visit)
 
         for n, item in enumerate(items):
             if item.sent or item.rolled or item.amount <= 0 or max(account.effective, item.due - lead) > day:
@@ -131,7 +131,7 @@ def run(account: Account, plan: Plan) -> Outcome:
                 out.story.append(
                     (day, f"{usd(item.open)} of invoice {item.number} is still open. A cancellation notice goes out.")
                 )
-            elif item.cancels == day:
+            elif item.cancels == day < account.expires:
                 out.cancelled = day
                 out.story.append((day, f"{usd(item.open)} of invoice {item.number} was not paid. The policy is cancelled."))
         if out.cancelled:
@@ -139,19 +139,29 @@ def run(account: Account, plan: Plan) -> Outcome:
     return out
 
 
-def adjust(out: Outcome, change: int, day: date, plan: Plan, visit) -> None:
+def adjust(out: Outcome, change: int, day: date, effective: date, plan: Plan, visit) -> None:
     """Puts a premium change on the installments. Only recalculate="all" may touch an invoice that was sent."""
     items = out.installments
     spread = plan["adjustment/@increase" if change > 0 else "adjustment/@decrease"] == "spread"
     everything = plan["adjustment/@recalculate"] == "all"
-    targets = [i for i in items if i.number and not i.rolled and (i.sent is None or (spread and everything and i.due >= day))]
+    lead = timedelta(days=plan["invoice/@leadDays"])
+
+    def takes_it(i: Installment) -> bool:
+        if not i.number or i.rolled:
+            return False
+        if i.sent:
+            return spread and everything and i.due >= day
+        # An invoice that a decrease brought to zero is never sent. Once its day has passed, it cannot take an increase.
+        return max(effective, i.due - lead) >= day
+
+    targets = [i for i in items if takes_it(i)]
     word = f"The premium {'rises' if change > 0 else 'falls'} by {usd(abs(change))}"
 
     if change > 0 and not targets:
-        extra = Installment(items[-1].number + 1, day + timedelta(days=plan["invoice/@leadDays"]), change)
+        extra = Installment(items[-1].number + 1, day + lead, change)
         items.append(extra)
         visit(day)
-        out.story.append((day, f"{word}. Every invoice was sent already, so it gets an invoice of its own."))
+        out.story.append((day, f"{word}. No invoice is left to send, so it gets an invoice of its own."))
         return
 
     before = {i.number: i.amount for i in targets}

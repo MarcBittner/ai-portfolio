@@ -1,6 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 from fastapi.testclient import TestClient
 
+from plancheck import check as checker
 from plancheck.main import app
 
 client = TestClient(app)
@@ -17,6 +20,7 @@ def test_the_guided_path_from_do_not_release_to_may_go():
     assert first["counts"] | {} == {
         "policies": 40,
         "breaks": 10,
+        "worse": 0,
         "repairs": 4,
         "already": 2,
         "same": 0,
@@ -64,6 +68,7 @@ def test_plan_xml_that_cannot_be_used_is_refused_with_the_place():
         ('tolerance="5.00"', 'tolerance="NaN"', "nonPay tolerance"),
         ('increase="spread"', 'increase="Spread"', "nextInvoice or spread"),
         ("<nonPay", "<nonpay/><nonPay", "nonpay"),
+        ('noticeDays="10"/>', 'noticeDays="10"><late days="3"/></nonPay>', "<nonPay> cannot hold other elements"),
     ]:
         assert old in SAMPLE["proposed"]
         r = check(proposed=SAMPLE["proposed"].replace(old, new))
@@ -100,7 +105,8 @@ def test_a_wrong_list_of_policies_is_refused_with_the_row(book, words):
 
 
 def test_wrong_rules_and_long_input_get_an_answer_in_words():
-    assert "Days to pay" in check(rules={"pay_days": 0}).json()["error"]
+    assert check(rules={"pay_days": 0}).json()["error"] == "Days to pay: enter a whole number from 1 to 60."
+    assert check(rules={"jump": 0}).json()["error"] == "Largest jump: enter a number from 1.1 to 20."
     assert check(book="x" * 250_000).status_code == 413
     assert client.post("/api/check", content="nonsense").status_code == 422
 
@@ -115,3 +121,21 @@ def test_the_largest_book_with_the_most_changes_is_answered():
     book = "\n".join([head] + [r.replace("DF-", f"{n}-") for n in range(5) for r in rows])
     r = check(book=book, proposed=SAMPLE["proposed"].replace('installmentFee="4.00"', 'installmentFee="3.00"'))
     assert r.status_code == 200 and r.json()["combinations"] == 64 and r.json()["counts"]["policies"] == 200
+
+
+def test_checks_that_arrive_together_run_one_after_another(monkeypatch):
+    # Two of the largest checks side by side once ran the server out of its 128 MB.
+    running, most, review = [], [], checker.review
+
+    def watched(*args):
+        running.append(1)
+        most.append(len(running))
+        try:
+            return review(*args)
+        finally:
+            running.pop()
+
+    monkeypatch.setattr(checker, "review", watched)
+    with ThreadPoolExecutor(4) as pool:
+        assert {r.status_code for r in pool.map(lambda _: check(), range(4))} == {200}
+    assert max(most) == 1

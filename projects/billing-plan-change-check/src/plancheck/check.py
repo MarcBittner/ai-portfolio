@@ -34,42 +34,78 @@ def day(d) -> str:
     return f"{d:%b} {d.day}, {d.year}"
 
 
-def broken(account: Account, got: Outcome, rules: HouseRules) -> dict[str, str]:
-    """Rule -> one sentence with the first case. Empty when the policy is billed as the house wants it."""
-    found: dict[str, str] = {}
+@dataclass(frozen=True)
+class Fault:
+    """One sentence with the case to look at, and how bad it is: days, cents, notices or times, depending on the rule."""
+
+    text: str
+    size: float
+
+
+def broken(account: Account, got: Outcome, rules: HouseRules) -> dict[str, Fault]:
+    """Rule -> its worst case. Empty when the policy is billed as the house wants it."""
+    found: dict[str, Fault] = {}
+
+    def note(rule: str, size: float, text: str) -> None:
+        if rule not in found or size > found[rule].size:
+            found[rule] = Fault(text, size)
+
     sent = sorted((i for i in got.installments if i.sent), key=lambda i: i.number)
-    before = None
-    if got.cancelled and account.habit.pays_in_full:
-        found["cancelled"] = (
-            f"The policy ends on {day(got.cancelled)} for non-payment, though the customer pays what each invoice asks."
+    full = account.habit.pays_in_full
+    if got.cancelled and full:
+        note(
+            "cancelled",
+            (account.expires - got.cancelled).days,
+            f"The policy ends on {day(got.cancelled)} for non-payment, though the customer pays what each invoice asks.",
         )
+    if full and (noticed := [i for i in sent if i.notice]):
+        i = noticed[0]
+        paid = f"paid {usd(i.paid)} on {day(i.paid_on)}" if i.paid_on else "has not paid when the policy ends"
+        more = f" {len(noticed)} such notices in the term." if len(noticed) > 1 else ""
+        note("false_notice", len(noticed), f"Invoice {i.number}: notice on {day(i.notice)}. The customer {paid}.{more}")
+    before = None
     for i in sent:
         name = f"Invoice {i.number}"
         if i.changed_after_sent:
-            found.setdefault(
-                "sent", f"{name} went out for {usd(i.billed)}. Later it asked for {usd(i.billed + i.changed_after_sent)}."
+            note(
+                "sent",
+                abs(i.changed_after_sent),
+                f"{name} went out for {usd(i.billed)}. Later it asked for {usd(i.billed + i.changed_after_sent)}.",
             )
-        if i.notice and account.habit.pays_in_full:
-            paid = f"paid {usd(i.paid)} on {day(i.paid_on)}" if i.paid_on else "has not paid when the policy ends"
-            found.setdefault("false_notice", f"{name}: notice on {day(i.notice)}. The customer {paid}.")
-        if i.notice and (i.cancels - i.notice).days < rules.notice_days:
-            found.setdefault(
+        if i.notice and (days := (i.cancels - i.notice).days) < rules.notice_days:
+            note(
                 "short_notice",
-                f"{name}: {(i.cancels - i.notice).days} days from notice to cancellation. The house rule is {rules.notice_days}.",
+                rules.notice_days - days,
+                f"{name}: {days} days from notice to cancellation. The house rule is {rules.notice_days}.",
             )
-        if i.number and (i.due - i.sent).days < rules.pay_days:
-            found.setdefault(
+        if i.number and (days := (i.due - i.sent).days) < rules.pay_days:
+            note(
                 "pay_days",
-                f"{name}: {(i.due - i.sent).days} days between sending and due date. The house rule is {rules.pay_days}.",
+                rules.pay_days - days,
+                f"{name}: {days} days between sending and due date. The house rule is {rules.pay_days}.",
             )
         if i.number and before and i.billed > before.billed * rules.jump:
-            found.setdefault(
-                "jump", f"{name} is {usd(i.billed)} after {usd(before.billed)}, {i.billed / before.billed:.1f} times as much."
-            )
+            times = i.billed / before.billed
+            note("jump", times, f"{name} is {usd(i.billed)} after {usd(before.billed)}, {times:.2f} times as much.")
         if i.due > account.expires:
-            found.setdefault("after_term", f"{name} is due {day(i.due)}. The policy ends {day(account.expires)}.")
+            note(
+                "after_term",
+                (i.due - account.expires).days,
+                f"{name} is due {day(i.due)}. The policy ends {day(account.expires)}.",
+            )
         before = i if i.number and i.billed else before
     return found
+
+
+# Moving a few cents between invoices does not make an old fault worse: 0.05 times, or one dollar.
+SLACK = {"jump": 0.05, "sent": 100}
+
+
+def harm(now: dict[str, Fault], new: dict[str, Fault]) -> list[str]:
+    """The rules that are broken now and were not before, or are broken worse than before."""
+    worse = [r for r, f in new.items() if r not in now or f.size > now[r].size + SLACK.get(r, 0)]
+    # A policy that is cancelled today has few notices only because it ends early. More of them later is not worse.
+    return [r for r in worse if not (r == "false_notice" and r in now and "cancelled" in now)]
 
 
 def difference(now: Outcome, new: Outcome) -> str:
@@ -103,9 +139,16 @@ def review(current: Plan, proposed: Plan, book: list[Account], rules: HouseRules
         )
     # Every combination of the changes is run over the whole book. That is what makes the blame and the advice facts and not guesses.
     combos = [frozenset(c) for n in range(len(paths) + 1) for c in combinations(paths, n)]
-    outcomes = {c: [run(a, current | {p: proposed[p] for p in c}) for a in book] for c in combos}
-    faults = {c: [broken(a, o, rules) for a, o in zip(book, outcomes[c], strict=True)] for c in combos}
     none, full = frozenset(), frozenset(paths)
+    outcomes: dict[frozenset, list[Outcome]] = {}
+    faults: dict[frozenset, list[dict[str, Fault]]] = {}
+    for c in combos:
+        plan = current | {p: proposed[p] for p in c}
+        got = [run(a, plan) for a in book]
+        faults[c] = [broken(a, o, rules) for a, o in zip(book, got, strict=True)]
+        # The invoices of all 64 combinations do not fit into the memory of a small server, and only these are shown.
+        if len(c) <= 1 or c == full:
+            outcomes[c] = got
 
     accounts = []
     for n, account in enumerate(book):
@@ -117,18 +160,22 @@ def review(current: Plan, proposed: Plan, book: list[Account], rules: HouseRules
                 "pays": account.habit_text,
                 "result": difference(outcomes[none][n], outcomes[full][n]),
                 "breaks": [
-                    {"rule": r, "text": t, "because": _smallest(combos, faults, n, r, paths)}
-                    for r, t in new.items()
-                    if r not in now
+                    {
+                        "rule": r,
+                        "text": new[r].text,
+                        "today": now[r].text if r in now else None,
+                        "because": _smallest(combos, faults, n, r, paths),
+                    }
+                    for r in harm(now, new)
                 ],
-                "repairs": [{"rule": r, "text": t} for r, t in now.items() if r not in new],
-                "already": [{"rule": r, "text": t} for r, t in new.items() if r in now],
+                "repairs": [{"rule": r, "text": f.text} for r, f in now.items() if r not in new],
+                "already": [{"rule": r, "text": f.text} for r, f in new.items() if r in now and r not in harm(now, new)],
                 "cancelled": {"now": outcomes[none][n].cancelled, "new": outcomes[full][n].cancelled},
             }
         )
 
     def new_faults(c):
-        return sum(len(faults[c][n].keys() - faults[none][n].keys()) for n in range(len(book)))
+        return sum(len(harm(faults[none][n], faults[c][n])) for n in range(len(book)))
 
     def repairs(c):
         return sum(len(faults[none][n].keys() - faults[c][n].keys()) for n in range(len(book)))
@@ -143,7 +190,7 @@ def review(current: Plan, proposed: Plan, book: list[Account], rules: HouseRules
         base = current | {q: proposed[q] for q in keep}
         step = 1 if current[p] > proposed[p] else -1
         for value in range(proposed[p] + step, current[p], step):
-            if not any(broken(a, run(a, base | {p: value}), rules).keys() - faults[none][n].keys() for n, a in enumerate(book)):
+            if not any(harm(faults[none][n], broken(a, run(a, base | {p: value}), rules)) for n, a in enumerate(book)):
                 return str(value)
         return None
 
@@ -177,6 +224,7 @@ def review(current: Plan, proposed: Plan, book: list[Account], rules: HouseRules
         "counts": {
             "policies": len(book),
             "breaks": len(breaking),
+            "worse": sum(any(b["today"] for b in a["breaks"]) for a in breaking),
             "repairs": sum(bool(a["repairs"]) for a in accounts),
             "already": sum(bool(a["already"]) for a in accounts),
             **{k: sum(a["result"] == k for a in accounts) for k in ("same", "cents", "changed")},
@@ -185,8 +233,8 @@ def review(current: Plan, proposed: Plan, book: list[Account], rules: HouseRules
 
 
 def _smallest(combos, faults, n: int, rule: str, paths: list[str]) -> list[str]:
-    """The fewest changes that break this rule for this policy. The combinations are in order of size."""
-    return sorted(next(c for c in combos if rule in faults[c][n]), key=paths.index)
+    """The fewest changes that break this rule for this policy, or break it worse than today. The combinations are in order of size."""
+    return sorted(next(c for c in combos if rule in harm(faults[frozenset()][n], faults[c][n])), key=paths.index)
 
 
 def compare(account: Account, current: Plan, proposed: Plan) -> dict:

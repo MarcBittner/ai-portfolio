@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from threading import Lock
 from typing import Annotated
 
 from fastapi import FastAPI, Request
@@ -17,6 +18,8 @@ from .plan import MAX_XML, InputError, changes, edit, raw, read_plan, title
 
 STATIC = Path(__file__).parent / "static"
 MAX_BODY = 200_000
+# One check at a time: they would share one processor anyway, and several large ones together run out of memory.
+CHECKING = Lock()
 
 app = FastAPI(title="Billing plan change check", docs_url=None, redoc_url=None)
 
@@ -70,16 +73,16 @@ async def wrong_input(_: Request, e: InputError):
 @app.exception_handler(RequestValidationError)
 async def wrong_request(_: Request, e: RequestValidationError):
     first = e.errors()[0]
-    names = {
-        "pay_days": "Days to pay",
-        "notice_days": "Days of notice",
-        "jump": "Largest jump",
-        "current": "Current plan",
-        "proposed": "New plan",
-        "book": "Policies",
+    limits = {
+        "pay_days": "Days to pay: enter a whole number from 1 to 60.",
+        "notice_days": "Days of notice: enter a whole number from 1 to 60.",
+        "jump": "Largest jump: enter a number from 1.1 to 20.",
+        "current": f"Plan in use: enter XML of at most {MAX_XML:,} characters.",
+        "proposed": f"New plan: enter XML of at most {MAX_XML:,} characters.",
+        "book": f"Policies: enter a list of at most {MAX_BOOK:,} characters.",
     }
-    where = next((names[p] for p in reversed(first["loc"]) if p in names), "The request")
-    return JSONResponse({"error": f"{where}: {first['msg']}."}, 422)
+    text = next((limits[p] for p in reversed(first["loc"]) if p in limits), "The request cannot be read.")
+    return JSONResponse({"error": text}, 422)
 
 
 @app.get("/health")
@@ -94,8 +97,10 @@ def get_sample():
 
 @app.post("/api/check")
 def post_check(c: Check):
-    current, proposed = read_plan(c.current, "Current plan"), read_plan(c.proposed, "New plan")
-    result = check.review(current, proposed, read_book(c.book), check.HouseRules(**c.rules.model_dump()))
+    current, proposed = read_plan(c.current, "Plan in use"), read_plan(c.proposed, "New plan")
+    book = read_book(c.book)
+    with CHECKING:
+        result = check.review(current, proposed, book, check.HouseRules(**c.rules.model_dump()))
     return result | {"title": title(c.proposed), "current_title": title(c.current), "rule_names": check.RULES}
 
 
@@ -104,12 +109,12 @@ def post_account(c: One):
     account = next((a for a in read_book(c.book) if a.number == c.account), None)
     if account is None:
         raise InputError("This policy is not in the list any more. Press Check again.")
-    return check.compare(account, read_plan(c.current, "Current plan"), read_plan(c.proposed, "New plan"))
+    return check.compare(account, read_plan(c.current, "Plan in use"), read_plan(c.proposed, "New plan"))
 
 
 @app.post("/api/edit")
 def post_edit(e: Edit):
-    changed = changes(read_plan(e.current, "Current plan"), read_plan(e.proposed, "New plan"))
+    changed = changes(read_plan(e.current, "Plan in use"), read_plan(e.proposed, "New plan"))
     back = {p: raw(e.current, p) for p in e.take_out if p in changed}
     return {"proposed": edit(e.proposed, back | e.use)}
 

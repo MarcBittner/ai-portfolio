@@ -66,6 +66,8 @@ def read_plan(xml: str, which: str) -> Plan:
             raise InputError(f"{which}: <{child.tag[:40]}> is not an element of a billing plan.")
         if len(root.findall(child.tag)) > 1:
             raise InputError(f"{which}: <{child.tag}> is there twice.")
+        if any(isinstance(inner.tag, str) for inner in child):
+            raise InputError(f"{which}: <{child.tag}> cannot hold other elements. Its settings are attributes.")
         for name in child.attrib:
             if f"{child.tag}/@{name}" not in SETTINGS:
                 raise InputError(f"{which}: <{child.tag}> has no setting {name[:40]}.")
@@ -115,7 +117,7 @@ def edit(xml: str, values: dict[str, str]) -> str:
 
 def raw(xml: str, path: str) -> str:
     tag, name = path.split("/@")
-    return _root(xml, "Current plan").find(tag).get(name)
+    return _root(xml, "Plan in use").find(tag).get(name)
 
 
 def title(xml: str) -> str:

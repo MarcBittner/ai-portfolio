@@ -23,7 +23,7 @@
 
   <section>
     <div class="row head"><h2>Policies</h2>
-      <label>Show <select id="filter"><option value="breaks">that break</option><option value="repairs">that are repaired</option><option value="already">already wrong today</option><option value="all">all</option></select></label></div>
+      <label>Show <select id="filter"><option value="breaks">that break</option><option value="repairs">that are repaired</option><option value="already">still wrong as today</option><option value="all">all</option></select></label></div>
     <div class="scroll"><table id="policies" class="stack"><thead><tr><th>Policy</th><th>Customer pays</th><th>What happens under the new plan</th><th>Because of</th></tr></thead><tbody></tbody></table></div>
   </section>
 
@@ -34,7 +34,7 @@
       <label>Plan in use (XML)<textarea id="current" spellcheck="false"></textarea></label>
       <label>New plan (XML)<textarea id="proposed" spellcheck="false"></textarea></label>
     </div>
-    <label>Policies (CSV). Pays can be: due date, invoice+12, invoice+12 short 3.00, stops after 4<textarea id="book" spellcheck="false"></textarea></label>
+    <label>Policies (CSV). Pays can be: due date, invoice+12, invoice+12 short 3.00, stops after 4. Endorsements: date and amount, with ; between two<textarea id="book" spellcheck="false"></textarea></label>
     <div class="row rules">
       <label>Days to pay, at least <input id="pay_days" type="number" min="1" max="60"></label>
       <label>Days from notice to cancellation, at least <input id="notice_days" type="number" min="1" max="60"></label>
