@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaver queue race desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231d2a44'/><path d='M3 5h7M3 11h4' stroke='%23fff' stroke-width='2'/><path d='M10 8l4 3-4 3z' fill='%23f0b429'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><strong>Leaver queue race desk</strong>
+  <nav><a href="#rollout">Rollout order</a><a href="#settings">Settings</a><a href="#log">Event log</a>
+  <button id="reset" type="button" class="ghost">Reset sample data</button></nav></header>
+<main>
+  <p class="eyebrow">For the engineer who owns aggregation and provisioning on a shared, multi-tenant identity platform</p>
+  <h1 id="headline">Replaying the morning</h1>
+  <p id="story" class="lead"></p>
+
+  <section id="guide" class="guide" aria-live="polite"></section>
+  <div id="error" class="error" role="alert" hidden></div>
+
+  <section>
+    <h2>Today's queue and your change</h2>
+    <div class="scroll"><table id="compare"></table></div>
+  </section>
+
+  <section>
+    <div class="between"><h2 id="chart-title">Every request, from asked to done</h2>
+      <label class="inline">Show <select id="view"><option value="today">Today's queue</option><option value="change">Your change</option></select></label></div>
+    <ul class="legend">
+      <li><i class="k page"></i>aggregation waiting and running</li>
+      <li><i class="k ok"></i>leaver or joiner on time</li>
+      <li><i class="k late"></i>late</li>
+      <li><i class="k back"></i>change written over by older data</li>
+    </ul>
+    <div id="chart"></div>
+    <p id="tip" class="tip" aria-hidden="true"></p>
+  </section>
+
+  <section id="undone"></section>
+
+  <section id="rollout">
+    <h2>Which part ships first</h2>
+    <p>The change has two parts: leavers go first, and the write guard. They reach the workers and tenants in stages. Both orders are replayed on the same log. A stage that is worse than today stops the rollout.</p>
+    <div class="row"><button id="plan" type="button" class="second">Plan the rollout</button></div>
+    <div id="orders"></div>
+  </section>
+
+  <section id="settings">
+    <h2>Settings</h2>
+    <form id="form">
+      <fieldset><legend>The queue</legend>
+        <label class="check"><input type="checkbox" name="people_first"> <span><b>Leavers go first.</b> Leavers and joiners pass waiting aggregation pages. Running pages finish.</span></label>
+        <label class="check"><input type="checkbox" name="fair_turns"> <span><b>Tenants take turns.</b> The next worker goes to the tenant with the fewest busy workers, not to the oldest request.</span></label>
+        <label class="num"><input type="number" name="tenant_cap" min="0" max="200"> <span><b>Limit for one tenant.</b> Most workers one tenant's pages may hold. 0 is no limit.</span></label>
+        <label class="num"><input type="number" name="reserved" min="0" max="199"> <span><b>Reserved workers.</b> Take leavers and joiners only.</span></label>
+        <label class="num"><input type="number" name="workers" min="1" max="200"> <span><b>Workers</b> in the shared pool.</span></label>
+      </fieldset>
+      <fieldset><legend>The write</legend>
+        <label class="check"><input type="checkbox" name="guard"> <span><b>Write guard.</b> A page may not overwrite an account that was changed after the page's data was read.</span></label>
+      </fieldset>
+      <fieldset><legend>Targets, in minutes</legend>
+        <label class="num"><input type="number" name="leaver_minutes" min="1" max="1440"> <span>A leaver's access is off</span></label>
+        <label class="num"><input type="number" name="joiner_minutes" min="1" max="1440"> <span>A joiner's access is on</span></label>
+        <label class="num"><input type="number" name="job_minutes" min="1" max="1440"> <span>An aggregation is finished</span></label>
+      </fieldset>
+      <div class="row"><button type="submit">Replay with these settings</button>
+        <button id="advise" type="button" class="second">Find the smallest change</button></div>
+    </form>
+    <div id="advice" aria-live="polite"></div>
+  </section>
+
+  <section id="log">
+    <h2>Event log</h2>
+    <p>Edit the morning, paste your own, or open a file. Each line is time, tenant, kind, number, and failed attempts if there were any. For <code>aggregate</code> the number is how many accounts are read. For <code>leaver</code> and <code>joiner</code> it is the account number.</p>
+    <textarea id="events" rows="12" spellcheck="false" wrap="off" aria-label="Event log"></textarea>
+    <div class="row"><button id="replay" type="button">Replay this log</button>
+      <label class="file">Open a file <input id="file" type="file" accept=".csv,.txt,text/plain,text/csv"></label></div>
+    <p class="small">One page is 500 accounts and takes a worker 90 seconds. A leaver or joiner takes 4 seconds. A failed attempt is tried again after 30 seconds, then after twice as long each time.</p>
+  </section>
+</main>
+<footer>All tenants, accounts and times are invented. The replay runs on the server, your log is not kept there.</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
