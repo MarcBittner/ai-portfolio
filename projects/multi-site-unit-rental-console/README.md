@@ -1,33 +1,90 @@
-# multi-site-unit-rental-console
+# Multi-Site Unit Rental Console
 
-Live demo: https://multi-site-unit-rental-console.demo.tanglement.ai
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://multi-site-unit-rental-console.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-A console for a chain of storage facilities. Renters search every available unit across 24 sites and rent one. Managers run a delinquency report. This demo uses it to show three jobs of a full-stack engineer on a production B2B SaaS product: ship a feature that scales, fix a slow report fast, and review a patch while holding a sprint commitment.
+A chain of storage facilities must not rent one unit to two people, and its managers need to
+know who is behind on rent without waiting. This app lets you rent units across 24 sites, find
+out why a report is slow, check the repair, and see whether the team's plan still holds.
 
-## Try it (three minutes)
+**Live demo: [multi-site-unit-rental-console.demo.tanglement.ai](https://multi-site-unit-rental-console.demo.tanglement.ai)**
 
-1. Open **1 · Find and rent units**. The list is every available unit of 50 sq ft or more across 24 sites, eight per page. The query plan under the table shows the composite index doing the work. Press **Next page**: the page key is the last unit id, so page 400 costs the same as page 1.
-2. Press **Two renters at once** on any unit. Both requests race; one gets `201`, the other `409 unit_taken`, and exactly one active lease exists. The unique index and a single guarded `UPDATE` do this, not the screen.
-3. Open **2 · Production incident**. Press **Run report: one query per lease**. About 840 queries and two to four seconds for one facility. The plan has no index on `payments.lease_id`.
-4. Press **Apply index**, run the same report again (milliseconds), then **Run report: single joined query**. The runs table shows the same 62 delinquent leases every time, so the fix changed speed and not the answer. **Roll back index** puts the incident back.
-5. Open **3 · Review and sprint**. Press **Review this patch** on the hotfix as first written: six findings on five rules (SQL built from strings, a query inside a loop, `SELECT *`, a debug log, no test), changes requested. Switch to the reviewed patch: approved.
-6. On the sprint board the commitment starts **at risk** (day 5 of 10, 21 points committed, 8 done). **Cut from sprint** unstarted items until 5 points are gone and it turns **on track**. **Add as 8 points** and it flips back, with the number of points to cut.
+All sites, renters, leases and payments are invented.
 
-## What it shows
+![Available storage units across the sites, with rent buttons and the query plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-site-unit-rental-console/docs/main.webp)
 
-| Need | Where |
+## Try it
+
+1. Open **1 · Find and rent units** and press **Two renters at once** on a unit. One request gets 201, the other 409, and the page says that 1 lease exists.
+2. Open **2 · Production incident**. If the index is shown as present, press **Roll back index** first. Then press **Run report: one query per lease**. The page shows more than 800 queries, the time they took, and 62 late leases.
+3. Press **Apply index** and run the same report again. The time drops sharply. Press **Run report: single joined query** to get the same 62 leases from one query.
+4. Open **3 · Review and sprint** and press **Review this patch**. The first version of the repair gets "changes requested" with six findings. Pick the button that starts with **The patch after review** and review again: it is approved.
+5. Below it, press **Cut from sprint** on the 5-point item. The plan turns from at risk to on track. Press **Add as 8 points** and it is at risk again. Other visitors share this board, so it may start changed.
+
+## What it does
+
+| Part | What it does |
 |---|---|
-| Features that scale on a relational database | `src/units.ts`: keyset paging, composite and partial indexes, one grouped query for the occupancy rollup |
-| React and TypeScript front end on top of it | `web/app.tsx` |
-| Fix production issues fast | `src/incident.ts`: both report versions, query plan, index as a reversible migration; `test/app.test.ts` proves they return the same rows |
-| Code review | `src/review.ts`: rules applied to the added lines of a unified diff, with file and line |
-| Delivering inside a sprint | `src/sprint.ts`: forecast from committed points, done points and days left |
+| Start here | Says what the three jobs are and links to each |
+| Find and rent units | Filters free units by site, size, rent and climate, rents one, and shows how full the first six sites are |
+| Production incident | Runs a late-rent report two ways, with or without an index, and lists the runs side by side |
+| Review and sprint | Checks a code patch line by line, and forecasts whether the sprint's points will be done |
+
+## Why it is built this way
+
+- **One unit gets one active lease.** Renting changes the unit only if it is still free, inside a transaction. A unique index on active leases backs that up in the database. The limit: it covers this one database, and the app has no step to end a lease.
+- **The report repair changes speed, not the answer.** Both versions of the report are kept, and a test compares their counts and first eight rows. The limit: the times are measured inside one process, and the network figure on the page is an estimate of 1 ms per query.
+- **The query plan on the page is the database's own.** The server asks the database to explain the query it just ran and prints the reply. It also shows the weak spot: a search over all sites still sorts the free units before it takes a page.
+- **The patch review is a fixed list of rules.** Six rules look at the added lines and at whether a test file changed. The limit: they match text. SQL split into pieces, or a query hidden in another function, passes.
+
+![A quick hotfix sent back by the review with six findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/multi-site-unit-rental-console/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] -->|JSON| H[Node HTTP server]
+  H --> U[Unit search and renting]
+  H --> I[Late-rent report and index switch]
+  H --> S[Sprint forecast]
+  H --> R[Patch rules]
+  U --> D[(SQLite in memory)]
+  I --> D
+  S --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | TypeScript, React 18, bundled with esbuild |
+| Server | Node's own HTTP server, which runs the TypeScript files directly |
+| Data | SQLite through `node:sqlite`, held in memory |
+| Tests | Node's test runner |
+
+## Run it
+
+Needs Node 22.20 or newer. No database to install.
+
+```bash
+npm install
+npm test
+npm run typecheck
+npm run build:web   # builds the page
+npm start           # http://localhost:8080
+```
 
 ## Technical details
 
-- Node 22.20 running TypeScript directly (type stripping, no build step for the server), `node:sqlite` as the SQL engine, React 18 bundled with esbuild. SQL is plain and portable (`CASE`, `GROUP BY`, `LEFT JOIN`, partial index); it was written to move to MySQL or PostgreSQL by changing the driver and the `EXPLAIN` call.
-- The data is seeded deterministically at start: 24 facilities, 24,000 units, about 20,000 leases, about 40,000 payments. A restart resets all state.
-- Timings are measured inside the process. The "1 ms round trip" figure is an estimate (`ms + queries`) for a database on another host; it is labelled as such on screen.
-- Rental concurrency: `BEGIN IMMEDIATE`, then `UPDATE units SET status='occupied' WHERE id=? AND status='available'`; zero changed rows means `unit_taken`. A unique partial index on active leases is the backstop.
-- Input is validated per parameter (400 with a code), bodies are capped at 32 KB, all SQL is parameterised.
-- `npm test` runs 7 tests against a small seed; `npm run typecheck` runs `tsc`. The Dockerfile runs both before it builds the image. Endpoints: `/health`, `/api/units`, `/api/facilities`, `/api/leases`, `/api/incident`, `/api/incident/index`, `/api/review`, `/api/sprint`.
+- **Data:** a fixed seed makes 24 sites with 1,000 units each, plus leases and payments. The app's date is fixed at 1 December 2026, so the late leases do not drift.
+- **Paging:** each page starts after the last unit id of the page before, so a unit rented in the meantime does not shift the next page.
+- **Late rent:** an active lease is late when its last payment is more than 30 days old.
+- **Forecast:** points done per day so far, carried on to day 10. The board stays on day 5.
+- **Privacy:** there is no login. Visitors share one set of data, including the index and the sprint board, and it resets when the server restarts.
+- **Limits:** request bodies over 32 KB are refused, and values out of range get an error with a code.
+- **Tests:** seven tests run against a smaller data set. They cover each part and bad input.
+- **Not included:** payments, move-out, user roles, and running the patches shown on the review screen.

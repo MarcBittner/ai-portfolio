@@ -1,47 +1,89 @@
-# interview-practice-api
+# Interview Practice API
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://interview-practice-api-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-![Question bank, measured bottleneck check, practice session and security checks](docs/screenshot.png)
+People who practise for job interviews need a large set of questions, a record of how they do, and
+answers that stay hidden until they try. This app is the service behind such a site, with a page
+that lets you press each part and see what comes back.
 
-A small backend for a technical-interview preparation product: REST APIs for interview content, practice sessions and learning progress over a relational question bank; measured improvements to database queries, caching and background processing; and owner-only access, strict input validation and redacted user data.
+**Live demo: [interview-practice-api-demo.tanglement.ai](https://interview-practice-api-demo.tanglement.ai)**
 
-**Live demo:** https://interview-practice-api-demo.tanglement.ai · synthetic question bank and synthetic users.
+All questions, learners, email addresses and answers are invented.
 
-## Try it in three minutes
+![A question search with its timing and cache state](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/interview-practice-api/docs/main.webp)
 
-1. **Question bank API.** Press *Search questions*. The response shows `cache: miss`, the server-side query time and the rows; answer keys are not in the response. Press it again and the response shows `cache: hit` with no database query. Change the topic or search term and the cache is bypassed for the new filter.
-2. **Measured bottlenecks.** Press *Run measurement*. The API times, on this request: the same filter-and-sort query against an unindexed copy of the bank and against the table with the composite index (both plans are shown; the row ids match); an uncached database read against a cache lookup; and an inline progress rollup over the learner's attempts against enqueueing the job. Numbers are measured live, not fixed in the page.
-3. **Practice session and progress.** Pick Maya, topic databases, press *Start practice session*. Each card shows choices without the answer key. Click an answer: the response records the attempt, reveals the correct choice and queues a progress rollup job. The job panel polls until the background worker finishes, then the progress table shows per-topic attempts, correct answers and recency-weighted mastery.
-4. **Access controls, validation and user data.** Press the buttons under section 3. Reading Maya's session with Devon's token is refused with 404; a learner or reviewer cannot add question content (403); the admin's valid question returns 201 and clears cached searches, while a malformed one returns 422 with the field reason; an out-of-range answer is 422; the audit log is admin/reviewer only, and the admin view shows emails masked (`m***@example.com`) with no tokens or answer text.
+## Try it
+
+1. Under **1 · Question bank API**, choose a topic and press **Search questions**, then press it again. The first press says "cache: miss" with a query time. The second says "cache: hit" and no database query.
+2. Press **Run measurement**. It times the same search with and without an index on the 8,000 questions, and shows both results.
+3. Under **2 · Practice sessions and learning progress**, press **Start practice session** and choose an answer. The page then says whether it is right, and a background job updates the progress table.
+4. Under the third heading, press the first button, where one learner tries to read the session of another. The reply is 404, "session not found".
+5. Press **Add a question as a learner**, which is refused with 403, and then **Read the audit log as admin**. The refusal is in the list, with the email address partly hidden.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Question bank API | Searches questions by topic, difficulty and word, and times the search |
+| Practice sessions and learning progress | Runs a practice round and shows progress by topic, with recent answers counting more |
+| Access controls | Offers nine sample requests, allowed and refused, and shows the reply to each |
 
 ## Why it is built this way
 
-- **Owner-only by construction.** Every session and progress query filters by the authenticated learner id. Another learner's id answers the same as an unknown id (404), so session ids cannot be enumerated. Content writes require the admin role; aggregate review access requires reviewer or admin and returns no learner identifiers. Tokens are stored as SHA-256 hashes and never written to logs.
-- **Validation at the boundary.** Request bodies are typed and constrained (topic in a known list, choice count and distinctness, `answer_index` in range, control characters rejected, length caps). Choices are checked against the stored question before scoring. All SQL uses bound parameters.
-- **Safe user data.** The API never returns raw emails; audit details are redacted with masked emails and redacted tokens. Answer keys are withheld from content and unanswered-session responses and revealed only after an answer is recorded.
-- **Measured, not asserted.** The bottleneck panel runs the legacy and indexed queries against two real tables and compares their `EXPLAIN QUERY PLAN` output and timings. The cache is a real TTL cache with hit/miss counters, invalidated on content writes. The progress rollup is a real background job in a durable `jobs` table with atomic claim, deduplication, attempts, backoff and a failure state.
-- **Small on purpose.** Python 3.11, FastAPI and SQLite in one process; the whole demo fits in 128 MB and rebuilds its synthetic state on start.
+- **Another learner's session looks as if it does not exist.** The reply is 404, so a curious user does not learn which numbers are in use. The demo passes are in the page source, so they show the rule and protect nothing real.
+- **The right answer is held back until the learner answers.** Search results and open sessions leave it out. The admin who adds a question gets it back in the reply.
+- **A second answer to the same item is refused.** The app looks up whether it was answered and replies with 409. The check and the save are two steps, so two answers sent at the same instant can both be counted.
+- **Progress is worked out in the background.** The answer returns without waiting for it, and a failed job is tried three times. A job that was running when the app stopped is not picked up again. The next answer then does not start a new one for that learner.
+- **Repeat searches come from memory for 30 seconds.** Adding a question clears the stored lists. Searches with a word skip this store, and each copy of the app would keep its own.
 
-## Run it locally
+![A search in the question bank answered from the cache](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/interview-practice-api/docs/after.webp)
 
-```bash
-cd projects/interview-practice-api
-pip install -e ".[dev]"
-PYTHONPATH=src uvicorn practice_api.api:app --port 8080
-pytest -q
-ruff check src tests
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> I[Pass and role check]
+  I --> C[Rules for questions and sessions]
+  C --> M[Short-term memory store]
+  C --> D[(SQLite)]
+  C -->|answer saved| J[Job table]
+  J --> W[Background worker]
+  W -->|progress| D
 ```
 
-Open http://127.0.0.1:8080 for the guided page (the deployed page is at the Live link above).
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI |
+| Page | One static HTML file |
+| Data | SQLite, in one file |
+| Jobs | A table in the same database and one worker thread |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer. No keys and no database server.
+
+```bash
+pip install -e ".[dev]"
+uvicorn practice_api.api:app --port 8080
+```
+
+Open port 8080 on your machine. Run the tests with `pytest -q`. Set `PRACTICE_DB_PATH` to choose where the database file goes.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, Pydantic v2, SQLite (`sqlite3`), one static page, `pytest`, `ruff`. Container: non-root user, `$PORT`, `GET /health`, 128 MB guidance in `oracle.conf`.
-- **Data model:** `learners` (role, SHA-256 token hash), `questions` (indexed `(topic, difficulty, created_at DESC, id DESC)`) plus a `questions_unindexed` copy for the before/after measurement, `sessions`, `session_items`, `attempts`, `progress_rollups` (per learner and topic), `jobs`, `audit_log`. Synthetic seed: 8,000 questions across 10 topics and 3 difficulties, 4 demo identities, 4,000 historical attempts for the heavy learner.
-- **APIs:** `GET /health`, `GET /api/meta`, `GET /api/questions` (topic, difficulty, `q`, limit/offset, TTL cache on browse), `GET /api/questions/{id}`, `POST /api/questions` (admin), `POST /api/sessions`, `GET /api/sessions/{id}` (owner), `POST /api/sessions/{id}/answers` (owner), `GET /api/progress` (learner, own), `GET /api/jobs/{id}` (owner or admin), `GET /api/review/summary` (reviewer/admin, aggregate only), `GET /api/audit` (reviewer/admin), `GET /api/bench/search` (live measurements), `GET /docs` (OpenAPI).
-- **Auth tokens (synthetic):** `maya`/`devon` learners, `reviewer`, `admin`; the page embeds the synthetic demo tokens for the buttons. Unknown or missing bearer tokens return 401 with `WWW-Authenticate: Bearer`.
-- **Background jobs:** `enqueue_job` deduplicates pending jobs per key (`rollup:<learner_id>`), the worker thread claims due jobs with a conditional `UPDATE`, records `attempts` and backoff `run_after`, and marks `done` or `failed`. Tests drive `drain_jobs(now=...)` with an injected clock; nothing sleeps.
-- **Mastery:** recency-weighted accuracy per topic; weight is `1 / (1 + days_old / 30)`, sums use `math.fsum`. This is a simple, explainable formula, not a validated learning-science model.
-- **Measurement honesty:** timings use `time.perf_counter()` over 60 alternating runs (10–200 via `?runs=`), after 5 warm-up runs; both query paths are checked to return the same row ids; the page shows the raw plans. The cache benchmark times a database read against an in-memory lookup. The background benchmark times a full inline rollup against `enqueue_job` returning.
-- **Limits:** SQLite file in `/tmp` with WAL for the demo; state resets on restart; no pagination totals; rate limiting and password login are out of scope; the seed data and mastery weights are synthetic.
+- **Roles:** learner, reviewer and admin. A reviewer sees totals per topic and the audit log. Only an admin adds questions.
+- **Privacy:** passes are stored as hashes, and email addresses are masked in the audit log. Visitors share the two sample learners, so your practice answers show up for others.
+- **Data:** 8,000 questions in 10 topics and 3 levels, made from templates. They are good for testing the service, not for real practice.
+- **Progress score:** an answer loses weight with age, by the formula 1 / (1 + days / 30).
+- **Limits:** a session has 1 to 20 questions. The store holds 512 lists. Measured times depend on the machine.
+- **Tests:** 16 tests cover search, access rules, input checks, sessions, jobs and progress. They pass.
+- **Not included:** a real login, sign-up, sending email, and real interview questions.
