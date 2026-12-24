@@ -54,8 +54,10 @@ export function change(r: Replay, policy: number): number {
   return meanOf(v, r.minutes - 5, r.minutes) / Math.max(1e-9, meanOf(v, 5, START)) - 1;
 }
 
+const BACK = -0.03; // within 3% of the quiet part counts as normal
+
 function compared(c: number): string {
-  if (c > -0.03) return "is back to normal";
+  if (c > BACK) return "is back to normal";
   return `still earns ${pct(-c)} less than before`;
 }
 
@@ -64,16 +66,19 @@ export function headline(r: Replay, s: Settings): string {
   const b = r.buyers[s.buyer] ?? r.buyers[0];
   if (s.now === 20) {
     const room = b.cap >= b.offered ? `can take all ${b.offered.toFixed(0)} requests a second we have for it` : `takes ${b.cap} of the ${b.offered.toFixed(0)} requests a second it could get`;
-    return `${b.name} ${room}. Choosing them by expected revenue earns ${usd(aware)} a minute over all buyers. Dropping at random earns ${usd(even)}.`;
+    return `${b.name} ${room}. Over the last five minutes, choosing by expected revenue earned ${usd(aware)} a minute from all three buyers. Choosing at random earned ${usd(even)}.`;
   }
   if (s.now === 40) {
     const lost = change(r, 2);
     const cause = s.incident === "sdk" ? "The new config went out 20 minutes ago." : "The buyer stopped its iOS campaigns 20 minutes ago.";
-    return `${cause} The exchange now earns ${pct(Math.max(0, -lost))} less, and both learners have moved the cap to other inventory.`;
+    if (lost > -0.01) return `${cause} The exchange earns about as much as before.`;
+    const moved = r.buyers[0].cut > 0; // both incidents hit the first buyer
+    return `${cause} The exchange now earns ${pct(-lost)} less, ${moved ? "and both learners have moved the cap to other inventory" : "and no other inventory can fill in, because all of it is sent already"}.`;
   }
   const undone = s.incident === "sdk" ? "The config was rolled back 20 minutes ago." : "The buyer came back 20 minutes ago.";
   const gap = aware - learner;
-  const tail = Math.abs(gap) * 60 < 5 ? "" : ` That is a gap of ${usd(gap * 60, 0)} an hour.`;
+  const bothBack = change(r, 1) > BACK && change(r, 2) > BACK;
+  const tail = bothBack || Math.abs(gap) * 60 < 5 ? "" : ` That is a gap of ${usd(gap * 60, 0)} an hour.`;
   return `${undone} The bid-rate learner ${compared(change(r, 1))}. The signal-aware shaper ${compared(change(r, 2))}.${tail}`;
 }
 
@@ -86,7 +91,7 @@ export function decisionText(d: Decision): string {
   if (!d.known) return "The replay has no traffic from this country, so there is no estimate.";
   const why = d.missing ? " It lacks the SKAdNetwork data this buyer needs." : "";
   if (d.cut === 0) return "Sent. The cap is not reached, so every request fits.";
-  const worth = `Requests like this earn ${usd(d.value)} per 1,000. The cap ends at ${usd(d.cut)}.`;
+  const worth = (d.guess ? `Too few requests like this were sent to know their worth. ${usd(d.value)} per 1,000 is a guess from the buyer's average.` : `Requests like this earn ${usd(d.value)} per 1,000.`) + ` The cap ends at ${usd(d.cut)}.`;
   if (d.chance >= 0.995) return `Sent. ${worth}${why}`;
   if (d.chance < 0.005) return `Dropped. ${worth}${why}`;
   return `Sent with a chance of ${pct(d.chance)}. ${worth}${why}`;

@@ -38,6 +38,28 @@ func TestTheSameRequestGetsTheAnswerOfTheMoment(t *testing.T) {
 	}
 }
 
+// Before the faulty config nobody has sent a request without the signal, so its worth is only a guess.
+func TestAnEstimateWithoutEvidenceIsMarkedAsAGuess(t *testing.T) {
+	guess := func(now string, sample int) bool {
+		m := call(t, New(), "check", `{"params":`+params+now+`},"request":`+quote(rtb.Samples()[sample].Body)+`}`)
+		return m["buyers"].([]any)[0].(map[string]any)["guess"] == true
+	}
+	if !guess("20", 1) {
+		t.Error("minute 20, broken request: not marked as a guess")
+	}
+	if guess("20", 0) || guess("40", 1) {
+		t.Error("an estimate with evidence is marked as a guess")
+	}
+}
+
+func TestTheNameOfTheSystemIsReadInAnyCase(t *testing.T) {
+	body := strings.Replace(rtb.Samples()[0].Body, `"iOS"`, `"IOS"`, 1)
+	m := call(t, New(), "check", `{"params":`+params+`20},"request":`+quote(body)+`}`)
+	if s := m["segment"].(string); !strings.Contains(s, "iOS without IDFA") {
+		t.Fatal(s)
+	}
+}
+
 func TestSamplesDoWhatTheirTitleSays(t *testing.T) {
 	want := []string{"", "SKAN_MISSING", "ATT_ID_LEAK", "", "SCHAIN_NODE_NOT_LISTED"}
 	list := rtb.Samples()

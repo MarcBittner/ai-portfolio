@@ -1,6 +1,10 @@
 package shaping
 
-import "inappqps/rtb"
+import (
+	"strings"
+
+	"inappqps/rtb"
+)
 
 type ID int
 
@@ -144,4 +148,4 @@ func Classify(r *rtb.Request, s *rtb.Supply) (id ID, f Format, g Geo, ok bool) {
 	return id, f, 0, false
 }
 
-func isIOS(r *rtb.Request) bool { return r.Device.OS == "iOS" || r.Device.OS == "ios" }
+func isIOS(r *rtb.Request) bool { return strings.EqualFold(r.Device.OS, "ios") }

@@ -9,8 +9,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 Ad buyers cap how many bid requests a second they take from an ad exchange, so the exchange drops
-most requests from mobile apps. This desk picks the ones to send. When bids stop, it also says
-whether the buyer left or the exchange's own SDK broke the request.
+most requests from mobile apps. This desk is for the people who run that traffic. It picks the
+requests to send. When bids stop, it also says whether the buyer left or the exchange's own SDK
+broke the request.
 
 **Live demo: [in-app-qps-shaper-demo.tanglement.dev](https://in-app-qps-shaper-demo.tanglement.dev)**
 
@@ -90,6 +91,7 @@ cd web && npm ci && npm test
 - **Shared use:** the settings live in the address of the page. Visitors do not affect each other. **Reset sample data** starts over.
 - **Market model:** the invented bid chances sit in `shaping/traffic.go`. The shaping code sees only requests, bids and wins.
 - **Comparison:** the bid-rate learner uses the same estimates, retests and caps. The one difference is that it does not look at the missing signal.
+- **Little evidence:** below 40 sends the request check calls the worth of a request a guess. It then leans on the buyer's average.
 - **Scale:** the replay has 240 requests a second and 96 segments a buyer. Finer segments would need more retests.
 - **Speed:** the footer shows how long the last replay took in your browser.
 - **Not included:** a live bidder, bid response checks, GPP decoding (treated as an opt-out), invalid traffic scoring beyond the clock and store checks, and user-level frequency.

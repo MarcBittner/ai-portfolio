@@ -145,6 +145,7 @@ type Decision struct {
 	Cut     float64 `json:"cut"`
 	Missing bool    `json:"missing"`
 	Known   bool    `json:"known"` // the replay has traffic like this
+	Guess   bool    `json:"guess"` // too few were sent to know: the value leans on the buyer's average
 }
 
 // Decide places a checked request into its segment and reads the plan of the moment.
@@ -168,6 +169,7 @@ func (r *Run) Decide(v rtb.Verdict, s *rtb.Supply) (string, []Decision) {
 				k += segments
 			}
 			d.Chance, d.Value = min(1, st.chance[b][k]), st.est[b][k].value(st.average(b))*1000
+			d.Guess = st.est[b][k].sent < enough
 		}
 		out = append(out, d)
 	}

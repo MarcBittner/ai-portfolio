@@ -6,7 +6,7 @@ import type { Advice, Diagnosis, Incident, Replay, Settings } from "./types";
 import { DRAWS, MAX_CAP, SHARES, defaults, fromHash, headline, incidentText, pct, toHash, usd, validCap, worstLoss } from "./view";
 
 const CAUSE: Record<Diagnosis["cause"], { title: string; todo: string }> = {
-  signal: { title: "Our own SDK broke the request", todo: "Have the SDK team roll the config back. The inventory is as good as before." },
+  signal: { title: "Our own SDK broke the request", todo: "Have the SDK team roll the config back. Do not write the inventory off: the bids stopped because of the request." },
   demand: { title: "The buyer bids less", todo: "Give the cap to other inventory, keep retesting, and ask the buyer." },
   blind: { title: "The buyer stopped bidding, and we stopped asking", todo: "Set a retest share above 0%, so that a few requests keep asking." },
 };
@@ -14,6 +14,7 @@ const CAUSE: Record<Diagnosis["cause"], { title: string; todo: string }> = {
 export function App() {
   const [s, setS] = useState<Settings>(() => fromHash(location.hash));
   const [r, setR] = useState<Replay | null>(null);
+  const [shownFor, setShownFor] = useState("");
   const [ms, setMs] = useState(0);
   const [error, setError] = useState("");
   const [advice, setAdvice] = useState<{ a: Advice; caps: string } | null>(null);
@@ -36,12 +37,14 @@ export function App() {
 
   const { caps, retest, incident, now } = s;
   const capKey = caps.join();
+  const runKey = [capKey, retest, incident, now].join("/");
   useEffect(() => {
     const mine = ++turn.current;
     call<Replay>("replay", { caps: capKey.split(",").map(Number), retest, incident, now })
       .then(({ data, ms: t }) => {
         if (mine !== turn.current) return;
         setR(data);
+        setShownFor([capKey, retest, incident, now].join("/"));
         if (t > 20) setMs(t);
         setError("");
       })
@@ -80,7 +83,7 @@ export function App() {
     change(defaults);
   }
 
-  const settled = r && r.minutes === now;
+  const settled = r && shownFor === runKey;
   const buyer = r?.buyers[s.buyer];
   const found = new Set(buyer?.diagnosis.map((d) => d.label));
   const rows = buyer ? [...buyer.rows.filter((x) => found.has(x.label)), ...buyer.rows.filter((x) => !found.has(x.label))] : [];
@@ -89,7 +92,7 @@ export function App() {
       <header>
         <div>
           <h1>In-app QPS shaper</h1>
-          <p className="lead">Each buyer caps the bid requests a second it takes, so an exchange drops most of its in-app requests. This desk picks which ones to send. It also tells you, when bids stop, whether the buyer left or your own SDK broke the request.</p>
+          <p className="lead">For the people who run in-app traffic at an ad exchange. Each buyer caps the bid requests a second it takes, so most requests are dropped. This desk picks the ones to send. When bids stop, it says whether the buyer left or your own SDK broke the request.</p>
         </div>
         <button onClick={reset}>Reset sample data</button>
       </header>
@@ -97,12 +100,13 @@ export function App() {
 
       <section className="now">
         <p className="clock">Minute {now} of 60</p>
-        <p className="headline" aria-live="polite">{r && settled ? headline(r, s) : "Replaying the traffic…"}</p>
+        <p className="headline" aria-live="polite">{r && settled ? headline(r, s) : error ? "" : "Replaying the traffic…"}</p>
         <div className="buttons">
           {now === 20 && <>
+            <span className="ask">Now stop the bids of one buyer, in one of two ways:</span>
             <button className="primary" onClick={() => change({ ...s, incident: "sdk", now: 40 })}>{incidentText.sdk.start}</button>
             <button onClick={() => change({ ...s, incident: "pause", now: 40 })}>{incidentText.pause.start}</button>
-            <span className="muted small">The config drops the SKAdNetwork data from iOS requests. Each button moves the clock on by 20 minutes.</span>
+            <span className="muted small">Config 84 is a faulty SDK config: iOS requests lose the SKAdNetwork data that install buyers need. Each button moves the clock on by 20 minutes.</span>
           </>}
           {now === 40 && <button className="primary" onClick={() => change({ ...s, now: 60 })}>{incidentText[incident].stop}</button>}
           {now === 60 && <button className="primary" disabled={step !== ""} onClick={() => void compare()}>{step || "Compare retest shares"}</button>}
@@ -120,12 +124,12 @@ export function App() {
             {advice.caps !== capKey && " You changed a cap since. Compare again."}
           </p>
           <div className="scroll">
-            <table>
+            <table className="advice">
               <thead><tr><th>Retest share</th><th>Quiet hour</th><th>SDK config 84</th><th>Buyer pause</th><th>Worst loss</th><th></th></tr></thead>
               <tbody>
                 {advice.a.revenue.map((row, i) => (
                   <tr key={i} className={i === advice.a.best ? "best" : ""}>
-                    <td>{pct(advice.a.shares[i])}</td>{row.map((v, c) => <td key={c}>{usd(v)}</td>)}<td>{usd(worstLoss(advice.a.revenue, i))}</td>
+                    <td>{pct(advice.a.shares[i])}</td>{row.map((v, c) => <td key={c} data-label={["Quiet hour", "SDK config 84", "Buyer pause"][c]}>{usd(v)}</td>)}<td data-label="Worst loss">{usd(worstLoss(advice.a.revenue, i))}</td>
                     <td>{advice.a.shares[i] === retest ? "in use" : <button className="small" onClick={() => change({ ...s, retest: advice.a.shares[i] })}>Use {pct(advice.a.shares[i])}</button>}</td>
                   </tr>
                 ))}
@@ -155,10 +159,10 @@ export function App() {
               <tbody>
                 {rows.slice(0, allRows ? undefined : 10).map((x) => (
                   <tr key={x.label}>
-                    <td>{x.label}</td><td>{x.offered.toFixed(1)}</td>
-                    <td className={x.aware > 1 && x.learner < x.aware / 4 ? "starved" : ""}>{x.learner.toFixed(1)}</td>
-                    <td><span className="bar" style={{ width: `${Math.round((x.aware / Math.max(x.offered, 0.1)) * 40)}px` }} />{x.aware.toFixed(1)}</td>
-                    <td>{x.bidRate < 0 ? "no data" : pct(x.bidRate)}</td><td>{usd(x.value)}</td><td>{x.reason}</td>
+                    <td>{x.label}</td><td data-label="Offered QPS">{x.offered.toFixed(1)}</td>
+                    <td data-label="Sent: learner" className={x.aware > 1 && x.learner < x.aware / 4 ? "starved" : ""}>{x.learner.toFixed(1)}</td>
+                    <td data-label="Sent: aware"><span className="bar" style={{ width: `${Math.round((x.aware / Math.max(x.offered, 0.1)) * 40)}px` }} />{x.aware.toFixed(1)}</td>
+                    <td data-label="Bid rate">{x.bidRate < 0 ? "no data" : pct(x.bidRate)}</td><td data-label="Worth/1,000">{usd(x.value)}</td><td data-label="Why">{x.reason}</td>
                   </tr>
                 ))}
               </tbody>

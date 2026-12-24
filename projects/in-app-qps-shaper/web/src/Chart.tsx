@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Replay, Settings } from "./types";
-import { END, START, incidentText, usd } from "./view";
+import { END, START, usd } from "./view";
 
 const COLORS = ["var(--even)", "var(--learner)", "var(--aware)"];
 
@@ -52,7 +52,8 @@ export function Chart({ r, s }: { r: Replay; s: Settings }) {
         </svg>
       </div>
       <p className="muted small">
-        Minutes of one hour. {s.incident === "none" ? "In a quiet hour both learners do the same, so the blue line lies on the orange one." : `Incident: ${incidentText[s.incident].name}.`}
+        Even throttle sends a random share. The bid-rate learner sends what earned most so far. The signal-aware shaper does the same, but it counts requests that lack a signal the buyer needs apart from complete ones.
+        {s.incident === "none" ? " Until something breaks, both do the same, so the blue line lies on the orange one." : ""}
       </p>
     </figure>
   );

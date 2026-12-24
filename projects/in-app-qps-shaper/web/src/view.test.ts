@@ -31,6 +31,21 @@ describe("headline", () => {
     const text = headline(after, { ...defaults, incident: "sdk", now: 60 });
     expect(text).toContain("still earns 13% less");
     expect(text).toContain("back to normal");
+    expect(text).toContain("a gap of $78 an hour");
+  });
+  it("says the cap moved only when it did", () => {
+    const at = (cut: number, now: number) => {
+      const r = replay(40, minutes([20, 10], [20, now]), minutes([20, 10], [20, now]));
+      r.buyers[0].cut = cut;
+      return headline(r, { ...defaults, incident: "sdk", now: 40 });
+    };
+    expect(at(1.5, 8)).toContain("moved the cap");
+    expect(at(0, 8)).not.toContain("moved the cap");
+    expect(at(1.5, 10)).toContain("about as much as before");
+  });
+  it("names no gap when both are back", () => {
+    const both = replay(60, minutes([20, 10], [20, 8], [20, 9.8]), minutes([20, 10], [20, 8], [20, 10]));
+    expect(headline(both, { ...defaults, incident: "sdk", now: 60 })).not.toContain("gap");
   });
 });
 
@@ -39,8 +54,10 @@ it("reports the worst loss of a retest share", () => {
 });
 
 it("explains a decision with the numbers it rests on", () => {
-  const d = { buyer: "B", refused: "", chance: 0, value: 0.1, cut: 1.5, missing: true, known: true };
+  const d = { buyer: "B", refused: "", chance: 0, value: 0.1, cut: 1.5, missing: true, known: true, guess: false };
   expect(decisionText(d)).toContain("Dropped");
   expect(decisionText({ ...d, chance: 1, value: 2.8, missing: false })).toContain("Sent");
+  expect(decisionText(d)).toContain("Requests like this earn");
+  expect(decisionText({ ...d, guess: true })).toContain("is a guess");
   expect(decisionText({ ...d, known: false })).toContain("no traffic");
 });

@@ -62,3 +62,21 @@ article ul { margin: 0; padding-left: 18px; } article p { margin-bottom: 4px; }
 dl { margin: 0 0 8px; } dl > div { padding: 6px 0; border-bottom: 1px solid var(--line); } dt { font-weight: 600; } dd { margin: 0; }
 .codes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .error { color: var(--bad); font-weight: 600; } .error.small { display: block; }
+.ask { flex-basis: 100%; font-weight: 600; }
+.findings li { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 640px) {
+  button.small, summary { min-height: 44px; }
+  .scroll { overflow-x: visible; }
+  thead { display: none; }
+  table, tbody { display: block; }
+  tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 10px; padding: 10px 6px; border-bottom: 1px solid var(--line); }
+  td, td:first-child, td:last-child { display: block; padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0; }
+  td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: 12.5px; font-weight: 400; color: var(--soft); }
+  .advice tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advice td:first-child { grid-column: 1; grid-row: 1; align-self: center; }
+  .advice td:first-child::before { content: "Retest share "; }
+  .advice td:last-child { grid-column: 2; grid-row: 1; align-self: center; }
+  td .bar { display: none; }
+  tr.best { background: #e9f2fd; }
+}

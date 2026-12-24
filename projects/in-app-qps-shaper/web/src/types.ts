@@ -12,6 +12,6 @@ export interface Replay {
 }
 export interface Advice { shares: number[]; revenue: number[][]; best: number }
 export interface Finding { code: string; path: string; action: "hold" | "repair" | "note"; owner: string; text: string }
-export interface Decision { buyer: string; refused: string; chance: number; value: number; cut: number; missing: boolean; known: boolean }
+export interface Decision { buyer: string; refused: string; chance: number; value: number; cut: number; missing: boolean; known: boolean; guess: boolean }
 export interface Check { hold: boolean; findings: Finding[]; outgoing: unknown; segment: string; buyers: Decision[]; app: string; appAds: string }
 export interface Sample { title: string; body: string }
