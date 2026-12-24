@@ -1,0 +1,1644 @@
+{
+ "controller": "v1.32.0",
+ "traces": [
+  {
+   "name": "defaults on 4",
+   "git_before": 4,
+   "git_after": 4,
+   "live": 4,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 4,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 4,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 2,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 3,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 4,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 4,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 4,
+      "available": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "defaults on 3 round to surge 1, unavailable 0",
+   "git_before": 3,
+   "git_after": 3,
+   "live": 3,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 3,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 3,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 1,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 2,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 3,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 3,
+      "available": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "defaults on 10",
+   "git_before": 10,
+   "git_after": 10,
+   "live": 10,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 10,
+     "old": {
+      "spec": 10,
+      "available": 10
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 10,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 5,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 7,
+      "available": 7
+     },
+     "new": {
+      "spec": 6,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 7,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 8,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 9,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 10,
+      "available": 5
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 10,
+      "available": 6
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 10,
+      "available": 7
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 10,
+      "available": 8
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 10,
+      "available": 9
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 10,
+      "available": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "surge only",
+   "git_before": 5,
+   "git_after": 5,
+   "live": 5,
+   "server_side": false,
+   "maxSurge": 1,
+   "maxUnavailable": 0,
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 5,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 5,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 1,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 5,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 2,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 5,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 3,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 5,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 4,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 5,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 5,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 5,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 5,
+      "available": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "surge 100%",
+   "git_before": 4,
+   "git_after": 4,
+   "live": 4,
+   "server_side": false,
+   "maxSurge": "100%",
+   "maxUnavailable": 0,
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 4,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 4,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 4,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 4,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 4,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 4,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 4,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 4,
+      "available": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "no surge",
+   "git_before": 6,
+   "git_after": 6,
+   "live": 6,
+   "server_side": false,
+   "maxSurge": 0,
+   "maxUnavailable": 2,
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 6,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 6,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 2,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 3,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 4,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 5,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 6,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 6,
+      "available": 5
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 6,
+      "available": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "both round to zero",
+   "git_before": 3,
+   "git_after": 3,
+   "live": 3,
+   "server_side": false,
+   "maxSurge": "0%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 3,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 3,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 1,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 2,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 3,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 3,
+      "available": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "autoscaled to 8, git says 3",
+   "git_before": 3,
+   "git_after": 3,
+   "live": 8,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 3,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 1,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 2,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 3,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 3,
+      "available": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "autoscaled to 8, replicas deleted from git",
+   "git_before": 3,
+   "git_after": null,
+   "live": 8,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 1,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 1,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 1,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 1,
+      "available": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "autoscaled to 8, git never had replicas",
+   "git_before": null,
+   "git_after": null,
+   "live": 8,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 8,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 4,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 5,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 6,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 7,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 8,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 8,
+      "available": 5
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 8,
+      "available": 6
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 8,
+      "available": 7
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 8,
+      "available": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "server-side apply, git says 3",
+   "git_before": 3,
+   "git_after": 3,
+   "live": 8,
+   "server_side": true,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 3,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 1,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 2,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 3,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 3,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 3,
+      "available": 3
+     }
+    }
+   ]
+  },
+  {
+   "name": "server-side apply, replicas deleted from git",
+   "git_before": 3,
+   "git_after": null,
+   "live": 8,
+   "server_side": true,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 8,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 4,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 5,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 6,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 7,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 8,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 8,
+      "available": 5
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 8,
+      "available": 6
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 8,
+      "available": 7
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 8,
+      "available": 8
+     }
+    }
+   ]
+  },
+  {
+   "name": "scaled up half way",
+   "git_before": 6,
+   "git_after": 6,
+   "live": 6,
+   "server_side": false,
+   "maxSurge": 2,
+   "maxUnavailable": 1,
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 6,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 6,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 3,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 4,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 3,
+      "available": 3
+     },
+     "new": {
+      "spec": 5,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 6,
+      "available": 3
+     }
+    },
+    {
+     "event": "scale 12",
+     "replicas": 12,
+     "old": {
+      "spec": 3,
+      "available": 2
+     },
+     "new": {
+      "spec": 11,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 3,
+      "available": 2
+     },
+     "new": {
+      "spec": 11,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 3,
+      "available": 2
+     },
+     "new": {
+      "spec": 11,
+      "available": 5
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 3,
+      "available": 2
+     },
+     "new": {
+      "spec": 11,
+      "available": 6
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 3,
+      "available": 2
+     },
+     "new": {
+      "spec": 11,
+      "available": 7
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 3,
+      "available": 2
+     },
+     "new": {
+      "spec": 11,
+      "available": 8
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 2,
+      "available": 2
+     },
+     "new": {
+      "spec": 12,
+      "available": 9
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 1,
+      "available": 1
+     },
+     "new": {
+      "spec": 12,
+      "available": 10
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 12,
+      "available": 11
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 12,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 12,
+      "available": 12
+     }
+    }
+   ]
+  },
+  {
+   "name": "scaled down half way",
+   "git_before": 10,
+   "git_after": 10,
+   "live": 10,
+   "server_side": false,
+   "maxSurge": 3,
+   "maxUnavailable": 2,
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 10,
+     "old": {
+      "spec": 10,
+      "available": 10
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 10,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 5,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 7,
+      "available": 7
+     },
+     "new": {
+      "spec": 6,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 7,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 8,
+      "available": 3
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 10,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 9,
+      "available": 4
+     }
+    },
+    {
+     "event": "scale 6",
+     "replicas": 6,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 6,
+      "available": 4
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 6,
+      "available": 5
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 6,
+     "old": {
+      "spec": 0,
+      "available": 0
+     },
+     "new": {
+      "spec": 6,
+      "available": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "new version never ready",
+   "git_before": 8,
+   "git_after": 8,
+   "live": 8,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 8,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 4,
+      "available": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "undo after two ready",
+   "git_before": 8,
+   "git_after": 8,
+   "live": 8,
+   "server_side": false,
+   "maxSurge": "25%",
+   "maxUnavailable": "25%",
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 8,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 4,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 5,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready new",
+     "replicas": 8,
+     "old": {
+      "spec": 4,
+      "available": 4
+     },
+     "new": {
+      "spec": 6,
+      "available": 2
+     }
+    },
+    {
+     "event": "undo",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 4
+     },
+     "new": {
+      "spec": 2,
+      "available": 2
+     }
+    },
+    {
+     "event": "ready old",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 5
+     },
+     "new": {
+      "spec": 1,
+      "available": 1
+     }
+    },
+    {
+     "event": "ready old",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 6
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready old",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 7
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready old",
+     "replicas": 8,
+     "old": {
+      "spec": 8,
+      "available": 8
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "undo with none ready",
+   "git_before": 6,
+   "git_after": 6,
+   "live": 6,
+   "server_side": false,
+   "maxSurge": 2,
+   "maxUnavailable": 1,
+   "steps": [
+    {
+     "event": "start",
+     "replicas": 6,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "apply",
+     "replicas": 6,
+     "old": {
+      "spec": 5,
+      "available": 5
+     },
+     "new": {
+      "spec": 3,
+      "available": 0
+     }
+    },
+    {
+     "event": "undo",
+     "replicas": 6,
+     "old": {
+      "spec": 6,
+      "available": 5
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    },
+    {
+     "event": "ready old",
+     "replicas": 6,
+     "old": {
+      "spec": 6,
+      "available": 6
+     },
+     "new": {
+      "spec": 0,
+      "available": 0
+     }
+    }
+   ]
+  }
+ ]
+}

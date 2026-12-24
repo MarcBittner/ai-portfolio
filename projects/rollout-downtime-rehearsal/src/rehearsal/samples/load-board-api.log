@@ -1,0 +1,8 @@
+2026-03-02T14:00:01.104Z INFO  main    Starting LoadBoardApplication using Java 21
+2026-03-02T14:00:09.871Z INFO  main    HikariPool-1 - Start completed
+2026-03-02T14:00:24.330Z INFO  main    Flyway: schema is up to date, no migration necessary
+2026-03-02T14:00:38.655Z INFO  main    Tomcat started on port 8080 (http)
+2026-03-02T14:00:39.012Z INFO  probe   GET /healthz 200
+2026-03-02T14:00:41.480Z WARN  http-3  GET /v1/loads 200 in 4180 ms
+2026-03-02T14:01:01.590Z INFO  warm    Lane price cache warmed: 41200 lanes
+2026-03-02T14:01:01.702Z INFO  probe   GET /readyz 200
