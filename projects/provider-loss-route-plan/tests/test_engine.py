@@ -71,6 +71,16 @@ def test_surviving_can_cost_money_and_accepting_a_loss_saves_it():
     assert run(w, safe, "A")["unserved"] == 0 and run(w, cheap, "A")["unserved"] > 0
 
 
+def test_a_move_must_save_more_than_one_percent():
+    # Everything is on A at $1. B at $0.985 saves 1.5%, so the route moves. At $0.995 it saves 0.5% and stays.
+    def weights(price, **more):
+        c = make({"A": 100, "B": 100}, {"r": (100, {"A": 100}, [])}, {"B": price})
+        return solve(World(c, {}), 0, 0, **more)["r"]["weights"]
+    assert weights(0.985) == {"B": 100}
+    assert weights(0.995) == {"A": 100}
+    assert weights(0.995, stay=0) == {"B": 100}
+
+
 def test_a_private_route_never_goes_to_a_provider_that_keeps_prompts():
     w = World(make({"A": 100, "B": 100}, {"r": (100, {"A": 100}, ["B"])}, {"B": 0.1}, private=True, keeps=["B"]), {})
     assert solve(w, 100, 0)["r"]["weights"] == {"A": 100}
@@ -143,3 +153,7 @@ def test_each_fault_is_found_alone(text, names):
 ])
 def test_a_stream_nobody_can_read_gets_no_traffic(text):
     assert not read(text)["chat"]
+
+
+def test_a_broken_stream_is_named_in_a_whole_sentence():
+    assert read("")["findings"][0]["text"] == "The closing [DONE] line is missing."

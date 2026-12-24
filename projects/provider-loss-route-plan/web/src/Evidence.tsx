@@ -49,7 +49,7 @@ export default function Evidence({ desk, provider, busy, onProvider, onUse }: Pr
       </div>
       <div className="probe">
         <button className="quiet" disabled={probing} onClick={live}>{probing ? "Waiting for the answer" : "Test the connected model"}</button>
-        <span className="dim">Sends one real request with a tool and reads the answer with the same five checks.</span>
+        <span className="dim">If a model is connected, this sends it one real request with a tool and checks the stream, the request ID and the tool call.</span>
         {probe && <div className="probed"><p role="status"><b>{probe.why}</b></p><Findings got={probe.result} /></div>}
       </div>
       {note && <p className="error" role="alert">{note}</p>}

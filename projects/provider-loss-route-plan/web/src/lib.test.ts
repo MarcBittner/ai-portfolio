@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { broken, Desk, FRESH, margin, nextStep, percent, restore, Route, Run, withDedicated } from "./lib";
+import { accepted, broken, Desk, FRESH, margin, nextStep, percent, restore, Route, Run, withDedicated } from "./lib";
 
 const run = (over: Partial<Run>) => ({ routes: {}, load: {}, refusing: [], unserved: 0, broken: 0, cost_day: 0, revenue_day: 0, ...over }) as Run;
 const route = (id: string, peak: number) => ({ id, peak_ktpm: peak }) as Route;
@@ -26,7 +26,7 @@ describe("numbers", () => {
       a: { shares: { X: 50 }, bad: { X: "tool calls break" }, unserved: 0, broken: 0, revenue_day: 0, cost_day: 0 },
       b: { shares: { X: 100 }, bad: { X: "tool calls break" }, unserved: 0, broken: 0, revenue_day: 0, cost_day: 0 } } });
     // 50 of 100 and 100 of 100 over 200 tokens: 75%
-    expect(broken(r, [route("a", 100), route("b", 100)])).toEqual(["75% get a tool call that breaks"]);
+    expect(broken(r, [route("a", 100), route("b", 100)])).toEqual(["75% of tokens get a tool call that breaks"]);
   });
   it("charges a dedicated endpoint to the routes that use it", () => {
     const d = { routes: [route("a", 100)], dedicated: [{ id: "own", cost_day: 30, used: 0, by_token: 0 }] } as unknown as Desk;
@@ -34,6 +34,15 @@ describe("numbers", () => {
     expect(margin(withDedicated(d, r, "a"))).toBe(25);
   });
   it("does not round a small loss to zero", () => expect(percent(0.4)).toBe("under 1%"));
+});
+
+describe("what is left of a loss", () => {
+  it("is accepted only when the setting allows it", () => {
+    expect(accepted(100, 3)).toBe(false);
+    expect(accepted(99, 3)).toBe(false);
+    expect(accepted(90, 10)).toBe(true);
+    expect(accepted(85, 14)).toBe(true);
+  });
 });
 
 describe("restore", () => {

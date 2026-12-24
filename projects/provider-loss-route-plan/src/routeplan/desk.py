@@ -79,7 +79,7 @@ def desk(state: State) -> dict:
     catalog = world.catalog
     table = solve(world, state.survive, state.spare)
     today, plan = table_view(world, None), table_view(world, table)
-    cheapest = run(world, solve(world, 0, state.spare))
+    cheapest = run(world, solve(world, 0, state.spare, stay=0))
     routes = []
     for r in catalog.routes:
         earn = revenue(r)
@@ -128,6 +128,6 @@ def order(state: State) -> list[dict]:
 
 
 def config(state: State) -> dict:
-    """The plan as the gateway reads it."""
+    """The plan as a file: normal weights, and where a lost provider's share goes."""
     world, _ = world_of(state)
     return {"routes": solve(world, state.survive, state.spare)}

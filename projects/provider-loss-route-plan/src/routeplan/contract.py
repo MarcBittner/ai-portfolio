@@ -96,7 +96,7 @@ def check(rec: Recording) -> dict:
         broken = "the closing [DONE] line is missing"
     if not broken and len(reasons) != 1:
         broken = f"there are {len(reasons)} finish reasons, a client expects one"
-    add("Stream", not broken, "Every line can be read, and it ends once.", f"{broken}." if broken else "", "no traffic")
+    add("Stream", not broken, "Every line can be read, and it ends once.", f"{broken[:1].upper()}{broken[1:]}." if broken else "", "no traffic")
     ids = {k.get("id") for _, k in chunks}
     traced = len(ids) == 1 and None not in ids and "" not in ids
     add("Request ID", traced, "One ID on every line.", "The ID is missing or changes, so a failed answer cannot be traced.", "note only")

@@ -75,8 +75,11 @@ async def live():
             if not cap.take():
                 raise probe.Unavailable
             got = await probe.record()
-            return {"live": True, "recording": got, "result": check(got),
-                    "why": "This is the connected model’s own answer, recorded just now. Its token count is not compared."}
+            result = check(got)
+            # Nobody counted the tokens that were sent, so the bill cannot be judged.
+            result["findings"] = [f for f in result["findings"] if f["name"] not in ("Token count", "Cache price")]
+            return {"live": True, "recording": got, "result": result,
+                    "why": "This is the connected model’s own answer, recorded just now. Its bill is not checked."}
         except probe.Unavailable:
             why = "The connected model did not answer"
     got = Recording(**catalog.recordings()["recorded"]["Corvid"])

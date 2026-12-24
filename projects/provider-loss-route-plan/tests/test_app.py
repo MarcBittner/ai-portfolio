@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from routeplan import catalog, main, probe
 from routeplan.contract import Recording, check
-from routeplan.desk import State, desk
+from routeplan.desk import State, desk, world_of
 from routeplan.plan import solve
 from routeplan.simulate import World, run
 
@@ -31,6 +31,13 @@ def test_the_story_of_the_sample():
     assert after["plan"]["worst_lost"] == 0
     assert after["plan"]["normal"]["cost_day"] < before["plan"]["normal"]["cost_day"] < before["today"]["normal"]["cost_day"]
     assert before["cheapest_day"] < before["plan"]["normal"]["cost_day"]
+
+
+def test_the_cheapest_table_is_the_cheapest():
+    # What the page calls the cheapest table carries no charge for moving a route.
+    state = State(**fixed())
+    w, _ = world_of(state)
+    assert desk(state)["cheapest_day"] == pytest.approx(run(w, solve(w, 0, 5, stay=0))["cost_day"], abs=0.1)
 
 
 def test_the_plan_is_run_through_the_same_simulation_and_breaks_no_rule():
@@ -123,3 +130,5 @@ def test_the_probe_reads_a_live_stream(client, monkeypatch):
     monkeypatch.setattr(probe.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **kw))
     got = client.post("/api/probe").json()
     assert got["live"] and got["result"]["tools"] and asked[0]["stream"] is True and asked[0]["tools"]
+    # Nobody counted the tokens that were sent, so the answer may not claim that they match the bill.
+    assert [f["name"] for f in got["result"]["findings"]] == ["Stream", "Request ID", "Tool call"]

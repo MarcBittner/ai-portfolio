@@ -8,7 +8,7 @@ from scipy.sparse import coo_matrix
 
 from .simulate import World, revenue
 
-STAY = 0.01  # a move must save more than 1% of the route's cost, or the table churns for cents
+STAY = 0.01  # a move must save more than 1% of the route's dearest allowed price, or the table churns for cents
 
 
 def whole(shares: dict[str, float], total: int = 100) -> dict[str, int]:
@@ -23,7 +23,7 @@ def whole(shares: dict[str, float], total: int = 100) -> dict[str, int]:
     return {t: n for t, n in out.items() if n}
 
 
-def solve(world: World, survive: float, spare: float) -> dict[str, dict]:
+def solve(world: World, survive: float, spare: float, stay: float = STAY) -> dict[str, dict]:
     """`survive`: percent of peak tokens that must be answered in the worst loss. `spare`: percent kept free."""
     catalog = world.catalog
     routes, targets = catalog.routes, catalog.targets()
@@ -69,7 +69,7 @@ def solve(world: World, survive: float, spare: float) -> dict[str, dict]:
         for t in mine:
             x, now = var("x", i, t), peak[i] * r.weights.get(t, 0) / 100
             cost[x] = per_day * world.cost(r, t)
-            cost[var("moved", i, t)] = STAY * per_day * max(prices)
+            cost[var("moved", i, t)] = stay / 2 * per_day * max(prices)  # a move counts where it leaves and where it lands
             row(le, [(x, 1), (var("moved", i, t), -1)], now)
             row(le, [(x, -1), (var("moved", i, t), -1)], -now)
             for s in losses:

@@ -24,6 +24,8 @@ export const FRESH: State = { catalog: null, recordings: {}, survive: 100, spare
 export const dollars = (x: number) => (x < 0 ? "−$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
 export const percent = (x: number) => (x > 0 && x < 1 ? "under 1%" : Math.round(x) + "%");
 export const tokens = (ktpm: number) => (ktpm / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 }) + "M";
+/** What the plan still loses was accepted only if the setting allows that much. The rest is rounding to whole percents. */
+export const accepted = (survive: number, worst: number) => worst <= 100 - survive + 0.3;
 export const lost = (r: Run) => r.unserved + r.broken;
 export const runOf = (desk: Desk, which: Which, down: string | null) => (down ? desk[which].losses[down] : desk[which].normal);
 export const margin = (r: RouteRun) => (r.revenue_day > 0 ? (100 * (r.revenue_day - r.cost_day)) / r.revenue_day : null);
@@ -45,7 +47,7 @@ export function broken(run: Run, routes: Route[]): string[] {
   for (const r of routes) for (const [t, reason] of Object.entries(run.routes[r.id].bad))
     why.set(reason, (why.get(reason) ?? 0) + (run.routes[r.id].shares[t] * r.peak_ktpm) / 100);
   const all = routes.reduce((s, r) => s + r.peak_ktpm, 0);
-  return [...why].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${percent((100 * v) / all)} ${SAYS[k] ?? k}`);
+  return [...why].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${percent((100 * v) / all)} of tokens ${SAYS[k] ?? k}`);
 }
 
 const SAYS: Record<string, string> = {

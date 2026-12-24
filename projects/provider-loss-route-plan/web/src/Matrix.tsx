@@ -4,6 +4,7 @@ export default function Matrix({ desk, which, down, chosen, onChoose }: { desk: 
   const run = runOf(desk, which, down);
   const targets = desk.targets;
   return (
+    <><p className="dim swipe">Swipe the table sideways for more providers, no answer and margin.</p>
     <div className="scroll" tabIndex={0} role="region" aria-label="Route table">
       <table className="matrix">
         <thead><tr><th scope="col">Route</th>
@@ -34,6 +35,6 @@ export default function Matrix({ desk, which, down, chosen, onChoose }: { desk: 
           })}
           <td>{percent(run.unserved)}</td><td>{dollars(run.revenue_day - run.cost_day)}<small>{down ? "a day, if it lasts one" : "a day"}</small></td></tr></tfoot>
       </table>
-    </div>
+    </div></>
   );
 }

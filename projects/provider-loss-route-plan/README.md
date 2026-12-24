@@ -12,7 +12,7 @@
 An AI service buys its answers from several model providers. Each route has a fallback, so a
 failure looks covered. But when a provider goes down, all its routes fall back in the same minute
 onto the same few limits. This app is for the person who owns that routing and its margin. It
-shows who would get no answer, and works out the cheapest route table that holds.
+shows who would get no answer, and works out the cheapest route table that loses as little as possible.
 
 **Live demo: [provider-loss-route-plan-demo.tanglement.dev](https://provider-loss-route-plan-demo.tanglement.dev)**
 
@@ -35,7 +35,7 @@ All providers, models, prices and recordings are invented.
 | Lose a provider | Today's loss and the plan's loss for each provider |
 | Route table | Where each route goes, what may not serve it and why, load and margin |
 | What each provider really sends back | Five checks on a recorded stream that you can edit or replace |
-| Test the connected model | Sends one live request and reads the answer with the same checks |
+| Test the connected model | Sends one live request and checks the stream, the request ID and the tool call |
 | Carry it out | The order of changes, and the route table as JSON |
 | Your own routes | The same work on your own providers, prices and traffic |
 
@@ -43,7 +43,7 @@ All providers, models, prices and recordings are invented.
 
 - **A provider is judged by its recorded answer, not its price list.** Code puts the tool call together piece by piece, as a client does, and parses it. It also compares billed with sent tokens and looks for the cache price. An overcount of more than 2% makes that provider dearer in the plan.
 - **Fallbacks are tested together.** The simulation lets a provider over its limit refuse the same share of old and new requests. The refused ones move on, which can hit a route that had nothing to do with the loss.
-- **The plan has to pass the same simulation.** A linear program picks the shares and the fallback shares. The rounded table then runs through the simulation that condemned today's table.
+- **The plan goes through the same simulation.** A linear program picks the shares and the fallback shares. The rounded table then runs through the simulation that condemned today's table.
 - **The page says who answered.** The test names the connected model's own answer, or says that it shows a sample recording because no model is there.
 
 ![The plan with the same provider down, after the repaired recording was loaded](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/provider-loss-route-plan/docs/detail.png)
@@ -92,8 +92,8 @@ Then open http://localhost:8080. `LLM_MODEL` and `LLM_API_KEY` are optional.
 ## Technical details
 
 - **Privacy:** the server keeps no routes and no recordings. The browser sends its state with each request, so a restart loses nothing.
-- **Rules of the plan:** healthy traffic stays where it is during a loss. A dedicated endpoint fails with its provider. A move must save more than 1% of the route's cost. Shares are whole percents.
-- **Limits of the model:** it looks at one lost provider at a time, at the peak minute, with limits in tokens a minute. Slow answers count only through the time to first token you enter. A broken answer still counts as revenue.
+- **Rules of the plan:** healthy traffic stays where it is during a loss. A dedicated endpoint fails with its provider. A move must save more than 1% of the dearest price that route may use. Shares are whole percents.
+- **Limits of the model:** it looks at one lost provider at a time, at the peak minute, with limits in tokens a minute. Slow answers count only through the time to first token you enter. A broken answer still counts as revenue. The bill for a day uses the shares of the peak minute all day. The setting caps the worst loss, so the other losses may be as large as that one.
 - **Contract:** one recording stands for all models of a provider. Without a recording a provider is trusted.
 - **Size:** 10 providers, 40 routes, 300 offers.
 - **Not included:** sign-in, live traffic data, writing to a gateway. The table is a download.

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { get, post, save } from "./api";
 import Evidence from "./Evidence";
-import { broken, Desk, dollars, FRESH, lost, nextStep, percent, Recording, restore, runOf, State, Which } from "./lib";
+import { accepted, broken, Desk, dollars, FRESH, lost, nextStep, percent, Recording, restore, runOf, State, Which } from "./lib";
 import Matrix from "./Matrix";
 
 const KEY = "provider-loss-route-plan";
 type OrderStep = { route: string; now: number; worst: number };
-const jump = (id: string) => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
+const jump = (id: string, block: ScrollLogicalPosition = "start") => setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block }), 40);
 const list = (o: Record<string, number>) => Object.entries(o).map(([t, n]) => `${t} ${n}%`).join(", ");
 
 export default function App() {
@@ -85,7 +85,7 @@ export default function App() {
     <main>
       <p className="kicker">For the person who owns inference routing, its uptime and its margin</p>
       <h1>If one provider goes down at peak, who still gets an answer?</h1>
-      <p className="lead">Every route has a fallback. But when a provider fails, all its routes fall back at the same minute, onto the same few limits. This desk loses each provider in turn and works out the cheapest route table that holds.</p>
+      <p className="lead">Every route has a fallback. But when a provider fails, all its routes fall back at the same minute, onto the same few limits. This page takes each provider away in turn and works out the cheapest route table that loses as little as possible. {desk.sample ? "All sample data is invented." : "These are your own routes."}</p>
 
       <div className="losses" role="group" aria-label="Lose a provider">
         {desk.providers.map((p) => {
@@ -107,19 +107,18 @@ export default function App() {
           <button aria-pressed={which === "today"} onClick={() => setWhich("today")}>Today’s route table</button>
           <button aria-pressed={which === "plan"} onClick={() => setWhich("plan")}>The plan</button>
         </div>
-        <label>Must survive any one loss, % of peak <input inputMode="decimal" value={survive} onChange={(e) => setSurvive(e.target.value)} onBlur={(e) => settle("survive", e.target.value, 100)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} /></label>
-        <label>Keep free at each provider, % <input inputMode="decimal" value={spare} onChange={(e) => setSpare(e.target.value)} onBlur={(e) => settle("spare", e.target.value, 50)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} /></label>
-      </div>
-
+        <div className="settings"><label>Must survive any one loss, % of peak <input inputMode="decimal" value={survive} onChange={(e) => setSurvive(e.target.value)} onBlur={(e) => settle("survive", e.target.value, 100)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} /></label>
+        <label>Keep free at each provider, % <input inputMode="decimal" value={spare} onChange={(e) => setSpare(e.target.value)} onBlur={(e) => settle("spare", e.target.value, 50)} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} /></label></div>
       <p className={lost(run) > 0.05 ? "verdict bad" : "verdict"}>
         <b>{which === "today" ? "Today’s table" : "The plan"}, {down ? `${down} down` : "all providers up"}:</b>{" "}
         {lost(run) <= 0.05 ? "every token at the busiest minute gets a whole answer." : <>{run.unserved > 0.05 && `${percent(run.unserved)} of tokens get no answer`}{run.unserved > 0.05 && why.length > 0 && ". "}{why.length > 0 && `${why.join(", ")}`}.</>}
         {run.refusing.length > 0 && ` ${run.refusing.join(" and ")} ${run.refusing.length > 1 ? "are" : "is"} over the limit and refuses requests of old and new routes alike.`}
       </p>
-      <Matrix desk={desk} which={which} down={down} chosen={route} onChoose={(id) => { setRoute(id === route ? null : id); }} />
-      <p className="dim">✕ may not serve this route. · could serve it. Margin counts each provider’s real bill, with overcounted tokens and missing cache prices. Under {desk.low_margin}% it is marked low.</p>
+      </div>
+      <Matrix desk={desk} which={which} down={down} chosen={route} onChoose={(id) => { setRoute(id === route ? null : id); if (id !== route) jump("route", "nearest"); }} />
+      <p className="dim">✕ may not serve this route. · could serve it. Margin counts each provider’s real bill, with overcounted tokens and missing cache prices. A broken answer still counts as sold. Under {desk.low_margin}% it is marked low.</p>
 
-      {picked && <section className="panel route">
+      {picked && <section className="panel route" id="route">
         <h2>{picked.id}</h2>
         <p>Earns ${picked.earns.toFixed(2)} for a million tokens. {desk.targets.filter((t) => picked.cells[t.id].cost !== null).map((t) => `${t.id} ${t.dedicated ? "is paid by the day" : `costs $${picked.cells[t.id].cost!.toFixed(2)}`}${picked.cells[t.id].why_not ? ` (${picked.cells[t.id].why_not})` : ""}`).join(", ")}.</p>
         <p><b>Today:</b> {list(picked.today.weights)}. Falls back to {picked.today.fallbacks.join(", then ") || "nothing"}.</p>
@@ -133,7 +132,7 @@ export default function App() {
         <div><span>Bill a day, today</span><b>{dollars(desk.today.normal.cost_day)}</b></div>
         <div><span>Bill a day, plan</span><b>{dollars(day)}</b></div>
         <div><span>Of that, for surviving a loss</span><b>{dollars(Math.max(0, extra))}</b></div>
-        <p>{table === desk.plan && desk.plan.worst_lost > 0.05 ? `Losing ${desk.plan.worst} still costs ${percent(desk.plan.worst_lost)}. ${state.survive < 100 ? "You accepted that with the share you set. " : "No table can do better with these limits, this free room and these recordings. "}` : ""}
+        <p>{table === desk.plan && desk.plan.worst_lost > 0.05 ? `Losing ${desk.plan.worst} still costs ${percent(desk.plan.worst_lost)}. ${accepted(state.survive, desk.plan.worst_lost) ? "You accepted that with the share you set. " : `You asked for ${state.survive}%. These limits, this free room and these recordings do not allow it while the other traffic stays where it is. `}` : ""}
           The cheapest table without any care for a loss would cost {dollars(desk.cheapest_day)}.
           {desk.dedicated.map((d) => ` ${d.id} is ${d.used}% used at ${dollars(d.cost_day)} a day. The same tokens bought by the token would cost ${dollars(d.by_token)}${d.by_token < d.cost_day ? " where there is room. Ask before you renew it" : ""}.`).join("")}</p>
       </section>
@@ -149,7 +148,7 @@ export default function App() {
         </div>
         {steps && <div className="scroll"><table className="order"><thead><tr><th>Step</th><th>Change this route</th><th>Broken or lost, all up</th><th>Worst single loss</th></tr></thead><tbody>
           <tr><td>0</td><td className="dim">Today</td><td>{percent(lost(desk.today.normal))}</td><td>{percent(desk.today.worst_lost)}</td></tr>
-          {steps.map((s, i) => <tr key={s.route}><td>{i + 1}</td><td><button className="link" onClick={() => { setRoute(s.route); setWhich("plan"); window.scrollTo({ top: 300, behavior: "smooth" }); }}>{s.route}</button></td><td>{percent(s.now)}</td><td>{percent(s.worst)}</td></tr>)}
+          {steps.map((s, i) => <tr key={s.route}><td>{i + 1}</td><td><button className="link" onClick={() => { setRoute(s.route); setWhich("plan"); jump("route", "center"); }}>{s.route}</button></td><td>{percent(s.now)}</td><td>{percent(s.worst)}</td></tr>)}
         </tbody></table></div>}
       </section>
 
