@@ -32,8 +32,11 @@ export async function buildApp(files?: string): Promise<FastifyInstance> {
   app.setErrorHandler((e: Error & { validation?: unknown; statusCode?: number }, _, reply) => {
     const status = e.validation ? 422 : (e.statusCode ?? 500);
     if (status >= 500) console.error(e);
-    return reply.code(status).send({ error: e.validation ? `This cannot be run: ${e.message}.` : status >= 500 ? "The rehearsal itself failed. Press Run again." : e.message });
+    return reply.code(status).send({ error: e.validation ? `This cannot be run: ${e.message}.` : status >= 500 ? "The rehearsal itself failed. Press Run again." : status === 413 ? "This message is too long. It may hold 2000 characters." : "The server could not read this request." });
   });
+
+  app.setNotFoundHandler((req, reply) =>
+    req.method === "GET" && req.headers.accept?.includes("text/html") ? reply.redirect("/") : reply.code(404).send({ error: "There is nothing at this address." }));
 
   app.get("/health", () => ({ ok: true }));
   app.get("/api/start", async (_, reply) => {

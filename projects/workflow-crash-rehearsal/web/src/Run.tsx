@@ -15,7 +15,7 @@ export function Run({ title, outcome: o, busy, decide }: Props) {
   return (
     <div className="run">
       <h3>{title}</h3>
-      <p className={isBad(o.verdict) ? "bad" : "good"}><b>{VERDICTS[o.verdict]}.</b> {o.why}</p>
+      <p className={isBad(o.verdict) ? "bad" : o.verdict === "asks" ? "ask" : "good"}><b>{VERDICTS[o.verdict]}.</b> {o.why}</p>
       <div className="scroll">
         <table>
           <tbody>
@@ -30,7 +30,7 @@ export function Run({ title, outcome: o, busy, decide }: Props) {
       </p>
       {o.verdict === "asks" && o.scenario?.step === "email" && (
         <div className="decide">
-          <p><b>You are the person.</b> The mail service's own count above says emails {emails}. What does the worker do?</p>
+          <p><b>You are the person.</b> The mail service's own count above says emails {emails}. What does the worker do? Your answer repeats this run from the start, with the same failure.</p>
           <button disabled={busy} onClick={() => decide("sent")}>It went out, close the run</button>
           <button disabled={busy} onClick={() => decide("send")}>It did not go out, send it</button>
         </div>

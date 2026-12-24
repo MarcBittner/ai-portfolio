@@ -35,17 +35,26 @@ function holds(text: string, value: string): boolean {
   return false;
 }
 
+/** Text right before a value that says it is the old one: "from X to Y", "our old number X", "instead of X". */
+const OLD = /\b(?:from|was|instead of|replaces?|old\b(?:(?!\b(?:to|new|now|with)\b)[^.,;]){0,20})\s*$/i;
+
 /** The rule-based reading, for when no model answers or its answer is refused. */
 export function readByRule(request: string): Changes {
   const text = request.replace(/\s+/g, " ");
-  const find = (rx: RegExp) => rx.exec(text)?.[1]?.trim().replace(/[.,;]$/, "");
+  const find = (rx: RegExp) => {
+    for (const m of text.matchAll(new RegExp(rx, rx.flags + "g"))) {
+      const before = text.slice(0, m.index + m[0].indexOf(m[1]!));
+      if (!OLD.test(before) && !before.endsWith("@")) return m[1]!.trim().replace(/[.,;]$/, "");
+    }
+    return undefined;
+  };
   const out: Changes = {};
   const phone = find(/((?:\(\d{3}\)|\b\d{3})[ .-]?\d{3}[ .-]\d{4})\b/) ?? find(/\b(\d{3}-\d{4})\b/);
   const website = find(/\b((?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|example|shop|biz)(?:\/[^\s,;]*)?)\b/i);
-  const hours = find(/\b(?:hours|open)\b[^.]*?\b((?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:\s*(?:-|to|through)\s*(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)?,?\s*)?\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:-|to)\s*\d{1,2}(?::\d{2})?\s*(?:am|pm))/i);
+  const hours = find(/\b(?:hours|open)\b[^.]*?\b((?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?:\s*(?:[-\u2013]|to|through)\s*(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)?,?\s*)?\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*(?:[-\u2013]|to)\s*(?:\d{1,2}(?::\d{2})?\s*(?:am|pm)|\d{1,2}:\d{2}))/i);
   const offer = find(/\boffer\b[^"“]*["“]([^"”]{3,160})["”]/i) ?? find(/["“]([^"”]{3,160})["”][^.]*\boffer\b/i);
   if (phone) out.phone = phone;
-  if (website && !/@/.test(text[text.indexOf(website) - 1] ?? "")) out.website = website;
+  if (website) out.website = website;
   if (hours) out.hours = hours;
   if (offer) out.offer = offer;
   return out;

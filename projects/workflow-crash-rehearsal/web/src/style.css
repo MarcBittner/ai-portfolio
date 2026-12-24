@@ -9,6 +9,7 @@ h2 span { font-weight: 400; color: var(--soft); font-size: 15px; }
 h3 { font-size: 16px; margin: 0 0 6px; }
 p { margin: 0 0 10px; }
 .lead { max-width: 88ch; color: var(--soft); }
+.next a { display: inline-block; padding: 10px 0; color: var(--accent); font-weight: 600; }
 .status { font-weight: 600; min-height: 1.5em; }
 button { font: inherit; min-height: 42px; padding: 8px 14px; border: 1px solid #8f8b9a; border-radius: 6px; background: #fff; color: inherit; cursor: pointer; }
 button:hover:not(:disabled) { border-color: var(--ink); }
@@ -27,6 +28,7 @@ blockquote { margin: 0 0 12px; padding: 0 0 0 14px; border-left: 3px solid var(-
 blockquote footer { color: var(--soft); font-size: 14px; margin-top: 6px; }
 .plain { font-size: 15px; }
 .good b:first-child, .plain.good b { color: var(--good); }
+.ask b:first-child { color: var(--ask); }
 .bad b:first-child, .plain.bad b { color: var(--bad); }
 ol { list-style: none; margin: 0; padding: 0; }
 li { border-top: 1px solid var(--line); padding: 10px 0; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 8px 14px; }

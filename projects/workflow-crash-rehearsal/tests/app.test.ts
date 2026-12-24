@@ -38,6 +38,19 @@ describe("a run", () => {
   });
 });
 
+describe("a wrong address or a broken request", () => {
+  it("leads a visitor back to the page", async () => {
+    const r = await app.inject({ url: "/nowhere", headers: { accept: "text/html" } });
+    expect([r.statusCode, r.headers.location]).toEqual([302, "/"]);
+  });
+  it("answers in plain words", async () => {
+    const send = (payload: string) => app.inject({ method: "POST", url: "/api/read", headers: { "content-type": "application/json" }, payload });
+    expect((await send("{bad")).json().error).toBe("The server could not read this request.");
+    expect((await send(`{"request":"${"x".repeat(40_000)}"}`)).json().error).toBe("This message is too long. It may hold 2000 characters.");
+    expect((await app.inject({ url: "/api/nowhere" })).json().error).toBe("There is nothing at this address.");
+  });
+});
+
 describe("the reading", () => {
   let gateway: Server | undefined;
   let sent: { url?: string; auth?: string; body: { model?: string } } | undefined;
@@ -77,6 +90,15 @@ describe("the reading", () => {
     process.env.LLM_GATEWAY_URL = "http://127.0.0.1:1";
     expect((await read()).body).toMatchObject({ by: "rule", why: "The model did not answer." });
   });
+  it("does not wait long for a model that hangs", async () => {
+    gateway = createServer(() => undefined);
+    await new Promise<void>((r) => gateway!.listen(0, "127.0.0.1", r));
+    process.env.LLM_GATEWAY_URL = `http://127.0.0.1:${(gateway.address() as AddressInfo).port}`;
+    const began = Date.now();
+    expect((await read()).body).toMatchObject({ by: "rule", why: "The model did not answer." });
+    expect(Date.now() - began).toBeLessThan(10_000);
+    gateway.closeAllConnections();
+  }, 30_000);
   it("says so when there is nothing to read", async () => {
     expect(await post("/api/read", { request: "Hello" })).toMatchObject({ status: 422, body: { error: expect.stringContaining("found none") } });
     expect((await post("/api/read", { request: "" })).status).toBe(422);

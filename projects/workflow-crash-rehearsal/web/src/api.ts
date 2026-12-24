@@ -17,13 +17,16 @@ export interface Job {
   reading: Reading;
 }
 
+const AWAY = "The server does not answer. It may be starting up. Try again in a few seconds.";
+
 async function call<T>(url: string, body?: unknown): Promise<T> {
   let r: Response;
   try {
     r = await fetch(url, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : undefined);
   } catch {
-    throw new Error("The server does not answer. It may be waking up. Try again in a few seconds.");
+    throw new Error(AWAY);
   }
+  if ([502, 503, 504].includes(r.status)) throw new Error(AWAY);
   const answer = (await r.json().catch(() => null)) as (T & { error?: string }) | null;
   if (!r.ok || !answer) throw new Error(answer?.error ?? `The server answered with ${r.status}. Try again.`);
   return answer;

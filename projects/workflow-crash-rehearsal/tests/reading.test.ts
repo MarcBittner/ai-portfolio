@@ -31,6 +31,13 @@ describe("the reading by rule", () => {
     ["New site: www.elmdental.example, call (262) 555-0190", { website: "www.elmdental.example", phone: "(262) 555-0190" }],
     ["Write to me at dana@corneroven.example please", {}],
     ["Hello there", {}],
+    ["Please change our phone from 414-555-0117 to 414-555-0142.", { phone: "414-555-0142" }],
+    ["Our old number 414-555-0117 is gone, call 414-555-0142.", { phone: "414-555-0142" }],
+    ["Use 414-555-0142 instead of 414-555-0117", { phone: "414-555-0142" }],
+    ["Our website moved from www.a.example to www.b.example", { website: "www.b.example" }],
+    ["Mail me at dana@x.com. Our site is now www.new.example", { website: "www.new.example" }],
+    ["Our hours are 9:00-17:00", { hours: "9:00-17:00" }],
+    ["We are open 9am\u20135pm", { hours: "9am\u20135pm" }],
   ])("reads %s", (text, want) => {
     expect(readByRule(text)).toEqual(want);
   });

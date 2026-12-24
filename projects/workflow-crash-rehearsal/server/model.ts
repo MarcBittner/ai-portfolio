@@ -7,7 +7,8 @@ export interface Reading {
   why: string;
 }
 
-const TIMEOUT = 20_000;
+/** A visitor waits this long at most before the rules take over. */
+const TIMEOUT = 8_000;
 
 async function ask(url: string, request: string): Promise<string> {
   const key = process.env.LLM_API_KEY;

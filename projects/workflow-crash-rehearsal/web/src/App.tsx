@@ -16,7 +16,7 @@ export function App() {
   const [open, setOpen] = useState<number | null>(null);
   const [draft, setDraft] = useState<{ request: string; listing: Listing } | null>(null);
   const [draftError, setDraftError] = useState("");
-  const [reading, setReading] = useState(false);
+  const [reading, setReading] = useState(true);
   const [deciding, setDeciding] = useState(false);
   const turn = useRef(0);
   const last = useRef<Outcome[] | null>(null);
@@ -54,6 +54,9 @@ export function App() {
     setError("");
     setDraftError("");
     setOpen(null);
+    setReading(true);
+    setOutcomes([]);
+    setPlain(null);
     try {
       const s = await start();
       const reading = await read(s.request);
@@ -68,6 +71,8 @@ export function App() {
       if (mine !== turn.current) return;
       setError((e as Error).message);
       setBusy(false);
+    } finally {
+      setReading(false);
     }
   }, [rehearse]);
   useEffect(() => void reset(), [reset]);
@@ -108,11 +113,11 @@ export function App() {
 
   const total = first?.scenarios.length ?? 22;
   const finished = outcomes.length === total;
-  const status = busy ? `Rehearsing ${outcomes.length} of ${total}. Each one is a real run.` : finished ? `${tally(outcomes)}. ${difference(before, outcomes)}` : "";
+  const status = reading ? "Reading the message." : busy ? `Rehearsing ${outcomes.length} of ${total}. Each one is a real run.` : finished ? `${tally(outcomes)}. ${difference(before, outcomes)}` : "";
   const on = GUARD_ORDER.filter((g) => guards[g]).length;
   const alert = error && (
     <p className="error" role="alert">
-      {error} <button onClick={() => (first && job ? again(guards) : void reset())}>Run again</button>
+      {error} <button disabled={reading} onClick={() => (first && job ? again(guards) : void reset())}>Run again</button>
     </p>
   );
 
@@ -120,20 +125,20 @@ export function App() {
     <>
       <header>
         <strong>AI workflow crash rehearsal</strong>
-        <button onClick={() => void reset()}>Reset sample data</button>
+        <button disabled={reading} onClick={() => void reset()}>Reset sample data</button>
       </header>
       <main>
         <h1 ref={top}>{headline(outcomes, total)}</h1>
         <p className="lead">
           For engineers who turn an AI prototype into software that can be trusted. A local business asks for a change. The workflow below makes it. This page runs it {total} times, each time with one
-          failure at one step: the worker process is killed, an answer is lost, the model invents a value. Then it counts what is left behind. The business is invented.
+          failure at one step: the worker process is killed, an answer is lost, the model invents a value. Then it counts what is left behind. The business and the outside services are invented.
         </p>
         <p className="status" aria-live="polite">
           {status}
         </p>
         {alert}
         <p className="next">
-          <b>{on ? "Try this:" : "Start here:"}</b> {on ? "switch one guard off and see which runs break." : <>press a red run to see what happened, then <b>Turn on all guards</b>.</>}
+          <b>{on ? "Try this:" : "Start here:"}</b> {on ? "switch one guard off and see which runs break." : <>press a red run to see what happened, then <a href="#guards">turn on the guards</a>.</>}
         </p>
 
         <div className="board">
@@ -172,17 +177,17 @@ export function App() {
             </ol>
           </section>
 
-          <aside aria-label="Guards">
+          <aside id="guards" aria-label="Guards">
             <h2>Guards <span>{on} of {GUARD_ORDER.length} on</span></h2>
             <p>The steps stay the same. Each guard is one piece of engineering that the prototype lacks.</p>
             <div className="both">
-              <button className="main" disabled={!job || on === GUARD_ORDER.length} onClick={() => again(allGuards(true))}>Turn on all guards</button>
-              <button disabled={!job || on === 0} onClick={() => again(allGuards(false))}>Back to the prototype</button>
+              <button className="main" disabled={!job || reading || on === GUARD_ORDER.length} onClick={() => again(allGuards(true))}>Turn on all guards</button>
+              <button disabled={!job || reading || on === 0} onClick={() => again(allGuards(false))}>Back to the prototype</button>
             </div>
             <p className="near" aria-hidden="true">{status}</p>
             {GUARD_ORDER.map((g) => (
               <label key={g}>
-                <input type="checkbox" checked={guards[g]} disabled={!job} onChange={(e) => again({ ...guards, [g]: e.target.checked })} />
+                <input type="checkbox" checked={guards[g]} disabled={!job || reading} onChange={(e) => again({ ...guards, [g]: e.target.checked })} />
                 <span><b>{GUARD_WORDS[g].title}</b>{GUARD_WORDS[g].about}</span>
               </label>
             ))}
@@ -192,7 +197,7 @@ export function App() {
         {draft && (
           <section className="own">
             <h2>Use your own message</h2>
-            <p>Write what a customer would write. It is read {first?.model ? "by the model, or by rule if its answer fails the check" : "by rule, because no model is connected here"}. Then all {total} runs start again. Nothing is kept.</p>
+            <p>Write what a customer would write. It is read {first?.model ? "by the model, or by rule if its answer fails the check" : "by rule, because no model is connected here"}. Then all {total} runs start again. The rules find one phone number, one web address, one line of hours and one offer in quotes.</p>
             <label>Message from the customer
               <textarea rows={4} maxLength={2000} value={draft.request} onChange={(e) => setDraft({ ...draft, request: e.target.value })} />
             </label>
