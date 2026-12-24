@@ -1,0 +1,11 @@
+contract_no,line,item,uom,price
+C-1007,1,Bearing kit,EA,12.40
+C-1007,2,Hydraulic hose,EA,34.50
+C-1012,1,Sodium hypochlorite,DR,210.00
+C-1019,1,Corrugated case,BX,8.25
+C-1019,2,Stretch wrap,BX,31.00
+C-1042,1,Pallet zone A,PL,95.00
+C-1042,2,Pallet zone B,PL,128.00
+C-1042,3,Liftgate service,EA,60.00
+C-1066,1,Rugged tablet,EA,1150.00
+C-1066,2,Vehicle dock,EA,240.00
