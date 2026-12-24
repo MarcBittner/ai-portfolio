@@ -13,10 +13,10 @@ import time
 
 ALLOWED = {"decimal", "collections", "itertools", "math", "typing", "dataclasses", "functools", "operator"}
 SAFE = ["abs", "all", "any", "bool", "dict", "enumerate", "filter", "float", "int", "isinstance", "len", "list", "map", "max", "min", "range", "reversed", "round", "set", "sorted", "str", "sum", "tuple", "zip", "Exception", "ValueError", "KeyError", "TypeError", "print", "__build_class__"]
-# read, write, brk, mmap, munmap, mremap, madvise, futex, exit, exit_group, rt_sigreturn, clock_gettime, getrandom
+# read, write, brk, mmap, munmap, mremap, madvise, exit, exit_group, rt_sigreturn, clock_gettime, getrandom
 CALLS = {
-    "x86_64": (0xC000003E, [0, 1, 12, 9, 11, 25, 28, 202, 60, 231, 15, 228, 318]),
-    "aarch64": (0xC00000B7, [63, 64, 214, 222, 215, 216, 233, 98, 93, 94, 139, 113, 278]),
+    "x86_64": (0xC000003E, [0, 1, 12, 9, 11, 25, 28, 60, 231, 15, 228, 318]),
+    "aarch64": (0xC00000B7, [63, 64, 214, 222, 215, 216, 233, 93, 94, 139, 113, 278]),
 }
 
 
@@ -35,7 +35,7 @@ def lock_down():
     rules += [op(0x06, 0, 0, 0x00050001), op(0x06, 0, 0, 0x7FFF0000)]  # refused with EPERM; allowed
     libc = ctypes.CDLL(None, use_errno=True)
     prog = Prog(len(rules), b"".join(rules))
-    if libc.prctl(38, 1, 0, 0, 0) or libc.prctl(22, 2, ctypes.byref(prog), 0, 0):
+    if libc.prctl(4, 0, 0, 0, 0) or libc.prctl(38, 1, 0, 0, 0) or libc.prctl(22, 2, ctypes.byref(prog), 0, 0):
         raise OSError(ctypes.get_errno(), "the sandbox could not be locked")
     try:
         os.close(os.open("/", os.O_RDONLY))
@@ -51,12 +51,13 @@ def guarded_import(name, *a, **k):
 
 
 def main():
-    resource.setrlimit(resource.RLIMIT_AS, (512 * 2**20, 512 * 2**20))
+    resource.setrlimit(resource.RLIMIT_AS, (256 * 2**20, 256 * 2**20))
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_CPU, (6, 6))
     job = json.load(sys.stdin)
     for name in [*sorted(ALLOWED), "collections.abc"]:
         __import__(name)  # nothing can be loaded from disk later
-    env = {"__builtins__": {**{n: getattr(builtins, n) for n in SAFE}, "__import__": guarded_import}, "__name__": "candidate"}
+    env = {"__builtins__": {**{n: getattr(builtins, n) for n in SAFE}, "__import__": guarded_import, "print": lambda *a, **k: None}, "__name__": "candidate"}
     out = {}
     try:
         lock_down()

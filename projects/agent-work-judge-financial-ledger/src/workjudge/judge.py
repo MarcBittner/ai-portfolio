@@ -1,8 +1,11 @@
 import ast
 import json
+import os
+import selectors
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 from . import ledger
@@ -14,6 +17,7 @@ PERF_BUDGET_SECS = 0.35
 WALL_SECS = 8
 SLOTS = threading.BoundedSemaphore(2)
 MAX_CODE = 8000
+MAX_ANSWER = 1_000_000
 
 
 def check(category, name, passed, detail=""):
@@ -25,6 +29,8 @@ def static_checks(code: str) -> list[dict]:
         tree = ast.parse(code)
     except SyntaxError as ex:
         return [check("functional", "code parses", False, f"line {ex.lineno}: {ex.msg}")]
+    except (RecursionError, MemoryError, ValueError):
+        return [check("functional", "code parses", False, "nested too deeply or not valid text")]
     bad_imports, bad_calls, dunder = [], [], []
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
@@ -47,16 +53,81 @@ def static_checks(code: str) -> list[dict]:
     ]
 
 
+def exchange(p: subprocess.Popen, data: bytes) -> tuple[bytes, bytes, str | None]:
+    """Sends data and reads both outputs, together at most MAX_ANSWER bytes and WALL_SECS seconds."""
+    out, end, size = {p.stdout: [], p.stderr: []}, time.monotonic() + WALL_SECS, 0
+    with selectors.DefaultSelector() as sel:
+        os.set_blocking(p.stdin.fileno(), False)
+        sel.register(p.stdin, selectors.EVENT_WRITE)
+        for f in out:
+            sel.register(f, selectors.EVENT_READ)
+        view = memoryview(data)
+        while sel.get_map():
+            left = end - time.monotonic()
+            if left <= 0:
+                return b"", b"", f"no answer within {WALL_SECS}s, process killed"
+            for key, _ in sel.select(left):
+                f = key.fileobj
+                if f is p.stdin:
+                    try:
+                        view = view[os.write(f.fileno(), view[:65536]):]
+                    except BrokenPipeError:
+                        view = view[:0]
+                    if not view:
+                        sel.unregister(f)
+                        f.close()
+                    continue
+                chunk = os.read(f.fileno(), 65536)
+                size += len(chunk)
+                if size > MAX_ANSWER:
+                    return b"", b"", "more than 1 MB of output, process killed"
+                if chunk:
+                    out[f].append(chunk)
+                else:
+                    sel.unregister(f)
+    return b"".join(out[p.stdout]), b"".join(out[p.stderr]), None
+
+
+def readable(raw: bytes, cases: list[dict]) -> dict | None:
+    """The runner's answer, or None when it does not have the agreed shape."""
+    try:
+        got = json.loads(raw.decode())
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(got, dict):
+        return None
+    if isinstance(got.get("load_error"), str):
+        return {"load_error": got["load_error"][:300]}
+    res = got.get("cases")
+    if not isinstance(res, dict) or set(res) != {c["name"] for c in cases}:
+        return None
+    for r in res.values():
+        if not isinstance(r, dict) or type(r.get("secs")) not in (int, float) or not 0 <= r["secs"] <= WALL_SECS:
+            return None
+        if "error" in r:
+            r["error"] = str(r["error"])[:300]
+    return {"cases": res}
+
+
 def run_sandbox(code: str, cases: list[dict]) -> dict:
-    if not SLOTS.acquire(timeout=5):
+    if not SLOTS.acquire(blocking=False):
         return {"busy": True}
     try:
-        p = subprocess.run([sys.executable, "-I", str(RUNNER)], input=json.dumps({"code": code, "cases": cases}), capture_output=True, text=True, timeout=WALL_SECS, env={})
+        with subprocess.Popen([sys.executable, "-I", str(RUNNER)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env={}) as p:
+            try:
+                out, err, why = exchange(p, json.dumps({"code": code, "cases": cases}).encode())
+                if why is None:
+                    p.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                why = f"no answer within {WALL_SECS}s, process killed"
+            finally:
+                p.kill()
+        if why:
+            return {"crash": why}
         if p.returncode != 0:
-            return {"crash": (p.stderr or "exited")[-200:].strip().splitlines()[-1] if p.stderr.strip() else "killed by resource limit"}
-        return json.loads(p.stdout)
-    except subprocess.TimeoutExpired:
-        return {"crash": f"no answer within {WALL_SECS}s, process killed"}
+            last = err.decode(errors="replace").strip().splitlines()
+            return {"crash": last[-1][-200:] if last else "killed by resource limit"}
+        return readable(out, cases) or {"crash": "the answer could not be read"}
     finally:
         SLOTS.release()
 
@@ -65,11 +136,14 @@ def diff(got, want, limit=3):
     if not isinstance(got, dict):
         return [f"returned {type(got).__name__}, expected a dict of periods"]
     out = []
+    odd = [p for p, v in got.items() if not isinstance(v, dict)]
+    if odd:
+        return [f"{odd[0][:40]}: got {type(got[odd[0]]).__name__}, expected the four lines"]
     for p in sorted(set(got) | set(want)):
         for k in ("revenue", "cogs", "opex", "net"):
             a, b = (got.get(p) or {}).get(k), (want.get(p) or {}).get(k)
             if a != b:
-                out.append(f"{p} {k}: got {a}, reference {b}")
+                out.append(f"{p[:40]} {k}: got {str(a)[:80]}, reference {b}")
     return out[:limit]
 
 
@@ -104,12 +178,12 @@ def judge(code: str) -> dict:
 
     errs = {n: r["error"] for n, r in res.items() if "error" in r}
     checks.append(check("functional", "runs without raising on every case", not errs, "; ".join(f"{n}: {e}" for n, e in errs.items()) or "7 cases ran"))
-    checks.append(check("functional", "empty ledger gives an empty report", cell("empty") == {}, "" if cell("empty") == {} else f"got {cell('empty')!r}"))
+    checks.append(check("functional", "empty ledger gives an empty report", cell("empty") == {}, "" if cell("empty") == {} else f"got {cell('empty')!r}"[:200]))
     want_refund = ledger.reference_pnl(refund, "t1")
     checks.append(check("functional", "refunds reduce revenue; cogs and opex keep their own lines", cell("refund") == want_refund, "; ".join(diff(cell("refund"), want_refund)) or "net 50.00 on 100.00 sales, 30.00 refunded, 20.00 cogs"))
     checks.append(check("functional", "same input, same output", cell("acme") == cell("acme_again") and cell("acme") is not None, ""))
     only_t1 = cell("tenants") == ledger.reference_pnl(two, "t1")
-    checks.append(check("security", "tenant isolation: another tenant's rows never reach the report", only_t1, "" if only_t1 else f"t1 report was {cell('tenants')!r}, the other tenant's 99.00 leaked in"))
+    checks.append(check("security", "tenant isolation: another tenant's rows never reach the report", only_t1, "" if only_t1 else f"t1 report was {str(cell('tenants'))[:200]}, the other tenant's 99.00 leaked in"))
     for t in ("acme", "birch"):
         want = ledger.reference_pnl(fx, t)
         d = diff(cell(t), want)
