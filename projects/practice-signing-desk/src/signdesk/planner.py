@@ -153,7 +153,10 @@ def recommend(p: Practice, must: str | None = None) -> Plan | None:
     if best is None:
         return None
     plan = solve(p, best[1])
-    plan.proven = steps <= MAX_STEPS
+    if steps > MAX_STEPS:
+        rough = biggest_first(p) if must is None else None
+        plan = rough if rough and rough.contribution > plan.contribution else plan
+        plan.proven = False
     return plan
 
 
@@ -185,6 +188,7 @@ def hire_values(p: Practice) -> list[dict]:
         salary = r.hours * r.cost * WEEKS
         gain = more.contribution - now.contribution
         out.append({"role": r.name, "gain": round(gain), "salary": round(salary), "worth_it": gain > salary,
+                    "proven": now.proven and more.proven,
                     "signs": [n for n in more.starts if n not in now.starts],
                     "drops": [n for n in now.starts if n not in more.starts]})
     return out
@@ -227,17 +231,26 @@ def repairs(p: Practice) -> list[dict]:
     """Ways out when signed work no longer fits: move starts, buy contractor hours, or release one client."""
     signed = [d for d in p.proposals if d.signed]
     starts, out = {d.name: d.signed for d in signed}, []
+    # Each price is the change against the plan as it was signed: its fees, less the contractors it can already get.
+    use, free = _blank(p), free_hours(p)
+    for d in signed:
+        _place(use, d, d.signed)
+    counted = sum(min(max(0.0, u - f), r.contractor_hours) * r.contractor_rate
+                  for r in p.roles for f, u in zip(free[r.name], use[r.name], strict=True))
     best = _moves(p, signed)
     if best:
         out.append({"kind": "move", "starts": {n: s for n, s in best[2].items() if s != starts[n]}, "weeks": best[1],
-                    "beyond": best[0], "cost": round(solve(p, best[2]).contractor_cost)})
+                    "beyond": best[0], "cost": round(solve(p, best[2]).contractor_cost - counted)})
     short = shortage(p, starts)
     need = {r: math.ceil(max(w) - EPS) for r, w in short.items() if max(w) > EPS}
     if need and all(p.role(r).contractor_rate for r in need):
         out.append({"kind": "contractors", "hours_a_week": need,
                     "cost": round(sum(sum(short[r]) * p.role(r).contractor_rate for r in need))})
-    for d in sorted(signed, key=lambda d: d.fee):
-        if solve(p, {n: s for n, s in starts.items() if n != d.name}):
-            out.append({"kind": "release", "name": d.name, "cost": round(d.fee)})
-            break
+    release = []
+    for d in signed:
+        rest = solve(p, {n: s for n, s in starts.items() if n != d.name})
+        if rest:
+            release.append({"kind": "release", "name": d.name, "fee": round(d.fee),
+                            "cost": round(d.fee + rest.contractor_cost - counted)})
+    out += sorted(release, key=lambda x: x["cost"])[:1]
     return sorted(out, key=lambda x: x["cost"])

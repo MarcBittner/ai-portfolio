@@ -1,6 +1,8 @@
 """The plan in words: what to do with each proposal, why, and what the other choices would cost."""
 from __future__ import annotations
 
+import math
+
 from .planner import (
     Plan,
     biggest_first,
@@ -39,7 +41,7 @@ def _why_this_week(p: Practice, d: Proposal, plan: Plan) -> str:
                 f"short in week {miss['week']}.")
     more = solve(p, early).contractor_cost - plan.contractor_cost
     return f"A start in week {d.earliest} would cost ${more:,.0f} more for contractors." if more > 0 else \
-        f"Week {d.earliest} would fit too and brings the same."
+        f"Week {d.earliest} would fit too{' and brings the same' if more == 0 else ''}."
 
 
 def _deal(p: Practice, d: Proposal, plan: Plan | None) -> dict:
@@ -52,8 +54,9 @@ def _deal(p: Practice, d: Proposal, plan: Plan | None) -> dict:
         return {**out, "decision": "sign", "start": plan.starts[d.name], "reason": _why_this_week(p, d, plan)}
     if not windows(p, d):
         if margin(p, d) * 100 < p.margin_floor:
-            return {**out, "decision": "reprice", "reason": f"Leaves {margin(p, d):.0%} at full cost, below the floor of "
-                    f"{p.margin_floor:.0f}%. It passes from a fee of ${out['price']:,}."}
+            left = math.floor(margin(p, d) * 1000) / 10
+            return {**out, "decision": "reprice", "reason": f"Leaves {left}% at full cost, below the floor of "
+                    f"{p.margin_floor:g}%. A fee of ${out['price']:,} would pass the floor."}
         return {**out, "decision": "hold", "reason": f"Cannot end inside the {WEEKS} weeks of this plan."}
     held = {x.name: x.signed for x in p.proposals if x.signed}
     misses = [_short(p, {**held, d.name: s}) for s in windows(p, d)]
@@ -61,7 +64,11 @@ def _deal(p: Practice, d: Proposal, plan: Plan | None) -> dict:
         m = min(misses, key=lambda m: m["hours"])
         return {**out, "decision": "hold", "reason": f"Does not fit beside the work you already have. At best the role "
                 f"{m['role']} is {m['hours']} hours short in week {m['week']}."}
-    return {**out, "decision": "hold", "reason": "Fits alone, but takes hours from deals that bring more together."}
+    alone = [solve(p, {**held, d.name: s}) for s in windows(p, d)]
+    spent = min(x.contractor_cost for x in alone if x) - solve(p, held).contractor_cost
+    if spent > d.fee:
+        return {**out, "decision": "hold", "reason": f"Needs contractors for ${spent:,.0f}, more than its fee."}
+    return {**out, "decision": "hold", "reason": "Fits on its own, but takes hours from deals that bring more together."}
 
 
 def advise(p: Practice) -> dict:
@@ -99,13 +106,18 @@ def alternatives(p: Practice) -> dict:
     plan = recommend(p)
     if plan is None:
         return {"anyway": {}, "hires": []}
+    if not plan.proven:
+        # A difference from a plan that may not be the best says nothing, so the long search for it is not started.
+        return {"anyway": {d.name: {"proven": False} for d in p.proposals if d.name not in plan.starts},
+                "hires": [{"role": r.name, "salary": round(r.hours * r.cost * WEEKS), "proven": False} for r in p.roles]}
     anyway = {}
     for d in p.proposals:
         if d.name in plan.starts:
             continue
         other = sign_anyway(p, d.name)
         anyway[d.name] = other and {
-            "start": other.starts[d.name], "change": round(other.contribution - plan.contribution),
+            "proven": plan.proven and other.proven, "start": other.starts[d.name],
+            "change": round(other.contribution - plan.contribution),
             "drops": [n for n in plan.starts if n not in other.starts],
             "adds": [n for n in other.starts if n not in plan.starts and n != d.name],
             "moves": [n for n, s in plan.starts.items() if n in other.starts and other.starts[n] != s]}

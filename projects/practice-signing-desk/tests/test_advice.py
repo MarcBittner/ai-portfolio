@@ -37,7 +37,7 @@ def test_sample_advice_leaves_out_the_biggest_deal():
 def test_low_margin_deal_names_its_price():
     loyalty = next(d for d in advise(sample_practice())["deals"] if d["name"] == "Loyalty app refresh")
     # 90 x 115 + 900 x 75 + 90 x 80 = 85,050. At 35% margin the fee is 85,050 / 0.65 = 130,846.
-    assert loyalty["decision"] == "reprice" and "$131,000" in loyalty["reason"] and "28%" in loyalty["reason"]
+    assert loyalty["decision"] == "reprice" and "$131,000" in loyalty["reason"] and "27.9%" in loyalty["reason"]
 
 
 def test_a_late_start_names_the_role_that_is_missing():
@@ -127,7 +127,8 @@ def test_note_when_nothing_fits(client):
 
 
 @pytest.mark.parametrize("path,value,why", [
-    (("roles", 0, "people"), -1, "people"), (("proposals", 0, "fee"), 0, "fee"), (("proposals", 0, "latest"), 1, "latest start"),
+    (("roles", 0, "people"), -1, "people"), (("proposals", 0, "fee"), 0, "fee"), (("roles", 0, "people"), 1.5, "whole number"),
+    (("proposals", 0, "latest"), 1, "latest start"),
     (("proposals", 1, "name"), "Omnichannel replatform", "called"), (("margin_floor",), "x", "margin floor"),
     (("proposals", 0, "hours"), {"Pilot": 4}, "Pilot"), (("proposals", 0, "name"), "\u200b", "visible"),
     (("proposals", 0, "name"), "\ud800", "proposals 1, name"),
@@ -147,6 +148,8 @@ def test_a_wrong_field_is_named_in_the_words_of_the_page(client):
     p = client.get("/api/sample").json()["practice"]
     p["proposals"][6]["weeks"] = -3
     assert client.post("/api/advise", json=p).json()["error"].startswith("Loyalty app refresh, weeks:")
+    p["proposals"][6].update(weeks=9, latest=0)
+    assert client.post("/api/advise", json=p).json()["error"].startswith("Loyalty app refresh, latest start: must be")
 
 
 def test_oversized_and_broken_requests(client):
@@ -158,3 +161,44 @@ def test_dead_model_address(client, monkeypatch):
     monkeypatch.setenv("LLM_GATEWAY_URL", "http://127.0.0.1:9")
     n = client.post("/api/note", json=sample_practice().model_dump()).json()
     assert n["source"] == "rules" and "did not answer" in n["note"]
+
+
+def test_a_signed_deal_that_would_run_past_the_plan_gets_a_sentence(client):
+    p = signed().model_dump()
+    p["proposals"][5]["weeks"] = 20
+    r = client.post("/api/advise", json=p)
+    assert r.status_code == 422
+    assert r.json()["error"] == "Agentic shopping pilot: signed for week 15, so it can run 12 weeks at most inside this plan."
+
+
+def test_an_empty_name_gets_plain_words(client):
+    p = sample_practice().model_dump()
+    p["proposals"][0]["name"] = ""
+    assert client.post("/api/advise", json=p).json()["error"] == "proposals 1, name: write a name."
+
+
+def test_repair_prices_are_all_measured_against_the_signed_plan():
+    # The plan counted on 60 contractor hours at $170 = $10,200. Moving the start makes them unnecessary, and so does releasing
+    # the $210,000 client. 20 architect hours in 3 weeks at $240 cost $14,400 on top.
+    p = signed()
+    p.running[1].weeks_left = 10
+    costs = {r["kind"]: r["cost"] for r in advise(p)["repairs"]}
+    assert costs == {"move": -10_200, "contractors": 14_400, "release": 199_800}
+
+
+def test_a_deal_whose_contractors_cost_more_than_its_fee_says_so():
+    p = sample_practice()
+    p.proposals = [p.proposals[4]]
+    p.roles[2].people, p.roles[2].contractor_hours, p.roles[2].contractor_rate = 2, 100, 2000
+    p.running[2].weeks_left = 26
+    d = advise(p)["deals"][0]
+    assert d["decision"] == "hold" and "more than its fee" in d["reason"]
+
+
+def test_a_search_that_stopped_early_is_not_used_for_comparisons(monkeypatch):
+    assert all(x["proven"] for x in alternatives(sample_practice())["hires"])
+    monkeypatch.setattr("signdesk.planner.MAX_STEPS", 12)
+    p = sample_practice()
+    a, other = advise(p), alternatives(p)
+    assert not a["proven"] and a["contribution"] >= a["biggest_first"]["contribution"]
+    assert not any(x["proven"] for x in other["hires"]) and not any(x["proven"] for x in other["anyway"].values() if x)

@@ -30,13 +30,20 @@ async def small_bodies_only(request: Request, call_next):
 @app.exception_handler(RequestValidationError)
 def invalid(_: Request, e: RequestValidationError) -> JSONResponse:
     first = e.errors()[0]
-    said = first["msg"].removeprefix("Value error, ")
+    said = first["msg"].removeprefix("Value error, ").replace("Input should be", "must be")
+    if first["type"] == "string_too_short":
+        said = "write a name"
+    elif first["type"] in ("int_from_float", "int_parsing"):
+        said = "must be a whole number"
     at, body = first["loc"], e.body if isinstance(e.body, dict) else {}
     if len(at) > 3 and isinstance(at[2], int):
         name = str(body[at[1]][at[2]].get("name", ""))[:80]
         name = name if name.strip() and name.isprintable() else f"{at[1]} {at[2] + 1}"
-        return JSONResponse({"error": f"{name}, {str(at[3]).replace('_', ' ')}: {said}."}, 422)
-    where = " ".join(str(x + 1) if isinstance(x, int) else str(x).replace("_", " ") for x in first["loc"][1:])
+        field = {"earliest": "earliest start", "latest": "latest start"}.get(at[3], str(at[3]).replace("_", " "))
+        return JSONResponse({"error": f"{name}, {field}: {said}."}, 422)
+    # These sentences already begin with the name of the entry.
+    parts = [] if first["type"] == "value_error" and len(at) == 3 else at[1:]
+    where = " ".join(str(x + 1) if isinstance(x, int) else str(x).replace("_", " ") for x in parts)
     return JSONResponse({"error": f"{where}: {said}." if where else f"{said[:1].upper()}{said[1:]}."}, 422)
 
 

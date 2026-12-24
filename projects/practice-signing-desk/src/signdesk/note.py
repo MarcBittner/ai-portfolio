@@ -1,4 +1,4 @@
-"""The Monday note to the sales lead. A model may word it; code holds it to the plan."""
+"""The note to the sales lead. A model may word it; code holds it to the plan."""
 from __future__ import annotations
 
 import json
@@ -60,7 +60,7 @@ def write_note(p: Practice, chat: Callable | None = None, visitor: str = "") -> 
     a = advise(p)
     plain = by_rules(a["deals"])
     if chat is None:
-        return {**plain, "source": "rules", "note": "No model address is set."}
+        return {**plain, "source": "rules", "note": "No language model is connected."}
     given = "\n".join(f"- {d['name']}: {d['decision']}"
                       + (f", start week {d['start']}, fee ${d['fee']:,.0f}" if d["start"] else "") + f". {d['reason']}"
                       for d in a["deals"])

@@ -50,6 +50,9 @@ class Proposal(Numbers):
     def _window(self) -> Proposal:
         if self.latest < self.earliest:
             raise ValueError(f"{self.name}: the latest start is before the earliest start")
+        if self.signed and self.signed + self.weeks - 1 > WEEKS:
+            raise ValueError(f"{self.name}: signed for week {self.signed}, so it can run {WEEKS + 1 - self.signed} weeks at most "
+                             "inside this plan")
         return self
 
 

@@ -19,11 +19,11 @@ The practice, its clients and its numbers are invented.
 
 ## Try it
 
-1. The desk says to sign 4 of 7 proposals. They bring $989,800. Under **If you sign it anyway**, see why the biggest one, Omnichannel replatform, would bring $299,800 less.
-2. Press "One solution architect joins". The advice changes: with one more architect the biggest proposal is worth signing. Press **Undo the last change**.
+1. The desk says to sign 4 of 7 proposals. They bring $989,800. Under **If you sign it anyway**, see that signing the biggest one, Omnichannel replatform, would bring $299,800 less.
+2. Press "One solution architect joins". The advice changes: with one more architect the biggest proposal belongs in the plan. Press **Undo the last change**.
 3. Press **Sign these** 4, then "Marketplace launch ends 4 weeks later". The signed work no longer fits: architects are 20 hours a week short from week 8 to 10.
-4. Three ways out appear with their price. Press **Use this repair** next to the first one, which moves one start to week 11.
-5. Open **Your numbers**, change a fee or press **Add a proposal**, and watch the advice change.
+4. Three ways out appear with their price. Press **Use this repair** next to the first one. It moves one start to week 11, which is 3 weeks later than the client agreed.
+5. Open **Your numbers**, change a fee or press **Add a proposal**. The desk works the plan out again. **Start again with the sample** brings the first screen back.
 
 ## What it does
 
@@ -37,8 +37,8 @@ The practice, its clients and its numbers are invented.
 
 ## How the AI is kept honest
 
-- **The plan is computed, not written.** `planner.py` searches the combinations of proposals and start weeks. No model takes part. When a search is too large it stops early, and the screen says that the plan is not a proven best.
-- **The model only words the note.** Code refuses it when a proposal is missing or on the wrong side, or when a start week or number differs from the plan. It does not judge tone or a wrongly told reason.
+- **The plan is computed, not written.** `planner.py` searches the combinations of proposals and start weeks. No model takes part. A very large search stops early. The screen then says that the plan is not a proven best, and it compares nothing with it.
+- **The model only words the note.** Code refuses it when a proposal is missing or on the wrong side, when a start week is wrong, or when a number is not in the plan. It does not notice a wrong reason, or a number from the plan in the wrong place.
 - **Without a model the note still comes.** A fixed form is used, and the screen says which of the two you read.
 
 ![Signed work that no longer fits, with three repairs](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/practice-signing-desk/docs/detail.png)
@@ -85,8 +85,8 @@ To let a model word the note, set `LLM_GATEWAY_URL` before the last command. `LL
 
 - **What is compared:** fees minus contractor cost over 26 weeks. Own salaries are left out, because they are paid whichever deals are signed. The margin floor uses the full cost of own hours.
 - **Hours:** running projects take theirs first. A proposal spreads its hours evenly over its weeks. Contractors fill a gap up to the weekly hours you enter.
-- **Repairs:** later starts with the fewest weeks beyond what a client agreed, more contractor hours, or releasing one client. They are listed by cost. A lost relationship has no price here.
+- **Repairs:** later starts with the fewest weeks beyond what a client agreed, more contractor hours, or releasing one client. Each price is the change against the plan as it was signed, and the cheapest comes first. A lost relationship has no price here.
 - **State:** the server keeps nothing between requests, so a restart loses nothing and visitors do not see each other. Each browser tab holds its own numbers.
-- **Limits:** 9 proposals, 12 running projects and 6 roles. All proposals are taken as ready to sign; the chance of winning is not modelled.
+- **Limits:** 9 proposals, 12 running projects and 6 roles. All proposals are taken as ready to sign; the chance of winning is not modelled. A large search for later starts also stops early, and may miss a gentler move.
 - **Tests:** small practices worked out by hand, and 25 random ones where the search must agree with trying each combination.
 - **Not included:** holidays, single people with their own skills, payment dates, and a link to a sales or time system.
