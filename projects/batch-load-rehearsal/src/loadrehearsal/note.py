@@ -15,6 +15,7 @@ SYSTEM = (
 )
 JUDGES = re.compile(r"\b(safe|unsafe|harmless|harmful|dangerous|recall|because|caused?|due to|guarantee\w*)\b", re.I)
 
+PASSED, WITHIN = re.compile(r"\bpass(ed|es)?\b", re.I), re.compile(r"\b(within|below|under)\b", re.I)
 OVER, NEGATED = re.compile(r"\b(over|above|exceed\w*)\b", re.I), re.compile(r"\b(not|never)\b|n't", re.I)
 
 
@@ -59,7 +60,7 @@ def plain(f: dict) -> list[dict]:
         say(f"It was filled on {r['date']}, with {r['value']} good.", [r])
     for r in by.get("lab test", []):
         say(
-            f"{r['detail']} was measured at {r['value']}, {'over' if r['over_limit'] else 'within'} the limit of "
+            f"The {r['detail'].lower()} test read {r['value']}, {'over' if r['over_limit'] else 'within'} the limit of "
             f"{r['limit']} (reported {r['date']}).",
             [r],
         )
@@ -99,6 +100,13 @@ def problem(sentences, f: dict) -> str:
             return f"the number {sorted(extra)[0]} is not in the records it names"
         if JUDGES.search(text):
             return f"it used the word '{JUDGES.search(text)[0]}', which the records cannot support"
+        over = [r["id"] for r in rows if r.get("over_limit")]
+        if OVER.search(text) and not NEGATED.search(text) and not over:
+            return "it said over the limit, and none of the records it names is"
+        if PASSED.search(text) and any(r.get("over_limit") for r in f["records"]):
+            return "it said passed, and this batch has a record over its limit"
+        if over and WITHIN.search(text) and not OVER.search(text):
+            return f"it said {over[0]} is within the limit, and it is over its limit"
         for r in rows:
             if r.get("over_limit") and OVER.search(text) and not NEGATED.search(text):
                 cited.add(r["id"])

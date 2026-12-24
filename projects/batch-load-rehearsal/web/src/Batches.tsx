@@ -62,7 +62,7 @@ export function Batches({ report, loaded, work, sql }: { report: Report; loaded:
           </table>
         </div>
         <div className="life" id="life">
-          <h3>{batch.batch_id}: {answer?.answer ?? "not in the table"}</h3>
+          <h3>{batch.batch_id}: {answer?.answer ?? (side === "after" && batch.before && !report.rule_error ? "gone, order deleted" : "not in the table")}</h3>
           <div className="row" role="group" aria-label="Which table">
             <button aria-pressed={side === "before"} onClick={() => setSide("before")}>{loaded ? "Before the load" : "In production now"}</button>
             <button aria-pressed={side === "after"} onClick={() => setSide("after")}>{loaded ? "In production now" : "After a normal run"}</button>
@@ -76,7 +76,7 @@ export function Batches({ report, loaded, work, sql }: { report: Report; loaded:
             {events.length === 0 && <li>No records.</li>}
           </ol>
           <button className="primary" disabled={!inProduction || state === "Writing…"} onClick={write}>Write the answer for the client</button>
-          <p><small>Uses only what production holds now. {inProduction ? "" : "It holds nothing about this batch yet."}</small></p>
+          <p><small>Uses only what production holds now. {inProduction ? "" : "It holds no order for this batch."}</small></p>
           {state && <p role="status">{state}</p>}
           {note && (
             <div className="note">

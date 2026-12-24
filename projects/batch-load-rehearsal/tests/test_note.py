@@ -23,11 +23,12 @@ def test_good_wording_is_shown(failed):
 @pytest.mark.parametrize(
     "text,records,why",
     [
-        ("All tests passed.", ["L-317-P"], "did not say that L-317-E is over"),
+        ("All tests passed.", ["L-317-P"], "it said passed"),
         ("Endotoxin was 0.92, over the limit of 0.05.", ["L-317-E"], "0.05"),
         ("Endotoxin was 0.92, over the limit.", ["L-999-E"], "does not have"),
         ("Endotoxin was over the limit, but the batch is safe.", ["L-317-E"], "safe"),
         ("Endotoxin was not over the limit.", ["L-317-E"], "did not say"),
+        ("Particles were over the limit.", ["L-317-P"], "none of the records it names"),
     ],
 )
 def test_wording_the_records_do_not_support_is_refused(failed, text, records, why):
@@ -57,3 +58,10 @@ def test_the_model_is_sent_no_patient_data(failed):
 def test_fixed_wording_passes_its_own_check(failed):
     lines = note.plain(failed)
     assert note.problem(lines[:6], failed) == ""
+
+
+@pytest.mark.parametrize("claim", ["The batch passed its tests.", "Endotoxin was within the limit."])
+def test_a_true_sentence_does_not_cover_for_a_false_one(failed, claim):
+    truth = ("Endotoxin was 0.92 EU/mL, over the limit of 0.5.", ["L-317-E"])
+    got = note.write(failed, chat=reply(truth, (claim, ["L-317-E"])))
+    assert got["by"] == "rules" and "over its limit" in got["why"]

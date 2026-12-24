@@ -252,19 +252,29 @@ def lifecycles(rows: list[dict]) -> dict:
 
 
 def gaps(answers: dict, findings: list[dict]) -> dict:
-    """A feed that sent nothing can hide a step, so the answers it could change say so."""
-    empty = {f["id"].split(":")[1] for f in findings if f["kind"] == "empty"}
-    touches = {
-        "filling": ("Planned",),
-        "lab": ("Filled, waiting for the lab", "Shipped, lab result missing"),
-        "coldstore": ("Tests passed, not shipped", "Hold, lab test failed"),
+    """A feed that sent nothing, or has rows held back, can hide a step. The answers it could change say so."""
+    why = {}
+    for f in findings:
+        feed, chosen = f["id"].split(":")[1], f["chosen"]
+        if f["kind"] == "empty":
+            why[feed] = "sent nothing tonight"
+        elif f["kind"] in ("rows", "conflict") or (
+            f["kind"] in ("renamed", "unmatched") and chosen in (None, "hold", "none")
+        ):
+            why[feed] = "has rows held back"
+    waiting, passed = ("Filled, waiting for the lab", "Shipped, lab result missing"), "Tests passed, not shipped"
+    effects = {
+        "filling": ("The filling line", ("Planned",), "it may be filled already"),
+        "lab": ("The lab", waiting, "a result may be missing"),
+        "coldstore": ("The cold-store logger", (passed, "Hold, lab test failed"), "it may have shipped already"),
     }
-    says = {
-        "filling": "The filling line sent nothing tonight, so it may be filled already.",
-        "lab": "The lab sent nothing tonight, so a result may be missing.",
-        "coldstore": "The cold-store logger sent nothing tonight, so it may have shipped already.",
+    if why.get("lab") == "has rows held back":
+        seen = (*waiting, passed, "Shipped, tests passed")
+        effects["lab"] = ("The lab", seen, "a result may be missing or out of date")
+    return {
+        b: [f"{who} {why[f]}, so {then}." for f, (who, hit, then) in effects.items() if f in why and a["answer"] in hit]
+        for b, a in answers.items()
     }
-    return {b: [says[f] for f, hit in touches.items() if f in empty and a["answer"] in hit] for b, a in answers.items()}
 
 
 def rehearse(files: list[dict], sql: str, decisions: dict, loaded: bool = False) -> dict:

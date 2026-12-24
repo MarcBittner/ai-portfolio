@@ -9,6 +9,14 @@ import { restore, verdict } from "./view";
 
 const KEY = "batch-load-rehearsal";
 
+function kept(): string | null {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null; /* A browser that blocks storage still gets the sample. */
+  }
+}
+
 function keep(w: Work) {
   try {
     localStorage.setItem(KEY, JSON.stringify(w));
@@ -49,7 +57,7 @@ export function App() {
     try {
       const s = await call<Sample>("/api/sample");
       setSample(s);
-      await rehearse(restore(localStorage.getItem(KEY)) ?? fresh(s));
+      await rehearse(restore(kept()) ?? fresh(s));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -101,10 +109,11 @@ export function App() {
         <h1>Can tonight's load go to production?</h1>
         <p className="lead">
           Five systems at an eye-drop maker feed one table that answers a client's question: what happened to this batch?
-          Before new files touch it, this page runs your load rule on them in a copy, six ways: retried, crashed, out of order,
-          backfilled. It then compares what is stored with what the sources sent. For the data engineer who owns the load. All data is invented.
+          For the data engineer who owns that load: this page runs your load rule on tonight's files in a copy, six ways, such as
+          a retry, a crash and a backfill. It then compares what is stored with what the sources sent. All data is invented.
         </p>
         {error && <p className="error" role="alert">{error} <button onClick={() => rehearse(work)}>Try again</button></p>}
+        {busy && <p className="busy" role="status">{busy}…</p>}
         {v && (
           <section className={`verdict ${v.tone}`} aria-live="polite" aria-busy={!!busy}>
             <div>
@@ -116,7 +125,7 @@ export function App() {
                 {v.next === "load" && <button className="primary" disabled={!!busy} onClick={load}>Load into production</button>}
                 {v.next === "again" && <button className="primary" disabled={!!busy || work.receipts.length > 4} onClick={load}>Run the same load again</button>}
                 {v.next === "again" && <button disabled={!!busy} onClick={undo}>Undo the load</button>}
-                {busy && <span className="busy">{busy}…</span>}
+                {v.next === "again" && work.receipts.length > 4 && <span>Five runs are enough. Undo the load to start over.</span>}
               </div>
             </div>
             {v.example.length > 0 && (

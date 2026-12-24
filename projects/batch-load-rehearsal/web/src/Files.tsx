@@ -33,14 +33,14 @@ export function Files({ sample, files, report, locked, onFiles }: Props) {
       <h2>4. Tonight's files, or your own</h2>
       <p>Edit a row, remove a file, or add one in the shape of any feed. Files stay in this browser. The server reads them for each run and keeps no copy.</p>
       <div className="scroll">
-        <table>
+        <table className="files">
           <thead><tr><th>File, in order of arrival</th><th>Feed</th><th>Rows</th><th>Ready to load</th><th></th></tr></thead>
           <tbody>
             {files.map((f, i) => {
               const s = report.files.find((x) => x.name === f.name);
               return (
                 <tr key={f.name}>
-                  <td>{f.name}</td><td>{sample.feeds.find((x) => x.id === f.feed)?.label}</td><td>{s?.rows ?? "…"}</td><td>{s?.ready ?? "…"}</td>
+                  <td>{f.name}</td><td>{sample.feeds.find((x) => x.id === f.feed)?.label}</td><td data-label="Rows: ">{s?.rows ?? "…"}</td><td data-label="Ready to load: ">{s?.ready ?? "…"}</td>
                   <td className="row">
                     <button disabled={locked} aria-label={`Edit ${f.name}`} onClick={() => { setProblem(""); setEdit({ at: i, file: { ...f } }); }}>Edit</button>
                     <button disabled={locked} aria-label={`Remove ${f.name}`} onClick={() => { setEdit(null); onFiles(files.filter((_, n) => n !== i)); }}>Remove</button>

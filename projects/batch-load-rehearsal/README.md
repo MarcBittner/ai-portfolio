@@ -24,7 +24,7 @@ The maker, its batches, its files and its patients are invented.
 2. Pick **Newest version wins, deletes remove the row**. Five runs are correct. **Backfill of old files** still brings back a complaint that was erased. Pick **Newest version wins, deletes leave a marker**, and the six runs are correct.
 3. Settle the questions: **Read good_units as units_good**, **Load without it and show the gap**, **It is EB-26-0317**.
 4. Press **Load into production**, then **Run the same load again**. The second run adds, changes and deletes 0 records.
-5. Press **Write the answer for the client**. The note names the failed test and the record behind each sentence.
+5. Press **Write the answer for the client**. It names the failed test and the record behind each sentence.
 
 ## What it does
 
@@ -33,15 +33,15 @@ The maker, its batches, its files and its patients are invented.
 | The load rule and its six runs | Runs your SQL on retries, a crash, another order, a backfill and a rebuild, and lists each wrong record |
 | Questions about tonight's files | Renamed or new columns, empty feeds, unknown batch numbers, unreadable rows, one version with two contents |
 | What the table says about each batch | The answer before and after, and the batch's life with file and line |
-| Tonight's files, or your own | Edit, remove, paste or read in files in the shape of the five feeds |
+| Tonight's files, or your own | Edit, remove, paste or read in files shaped like the five feeds |
 
 ## Why it is built this way
 
 - **The rule does not judge itself.** `agreement` in `engine.py` works out the right table in Python: highest source version wins, deleted means gone. Each run of the SQL is compared with it. Limit: it trusts the version numbers the sources send.
-- **Deletes need a marker.** A rule that removes the row passes five runs and fails the backfill, because the old copy has no newer version to lose to. The marker holds the id and version, and a marker that still holds details is reported.
-- **Unclear input becomes a question.** A likely match is shown with its evidence and is not applied until someone picks it. Until then its rows stay out and the server refuses the load with a 409.
+- **Deletes need a marker.** A rule that removes the row passes five runs and fails the backfill, because the old copy has no newer version to lose to. A marker that still holds details is reported. Limit: the id of an erased record stays.
+- **Unclear input becomes a question.** A likely match is shown with its evidence and waits until someone picks it. Until then its rows stay out and the server refuses the load with a 409. A batch that may miss held filling, lab or cold-store rows says so. Limit: a mistyped number that matches a real batch raises no question.
 - **Patient fields stop at the door.** Name, birth date and message are listed as dropped in `feeds.py`, so they reach no table and no model. Limit: a complaint's category is kept as typed.
-- **A model may word the note, code decides if it is shown.** A sentence with a number that is not in the records it cites, or a note that leaves out a failed limit, is refused. Limit: the check covers numbers, record ids, limits and a short list of words, not each shade of meaning.
+- **A model may word the note, code decides if it is shown.** A sentence with a number that is not in the records it cites, or a note that leaves out a failed limit or calls it passed, is refused. Limit: the check covers numbers, record ids, limits and a short list of words, not each shade of meaning.
 
 ![The batch after the load, with the failed lab test and the note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/batch-load-rehearsal/docs/detail.png)
 
@@ -82,7 +82,7 @@ uvicorn loadrehearsal.main:app --port 8080
 
 ## Technical details
 
-- **Privacy:** the server keeps no visitor file. The browser stores the work and sends it with each request, so visitors do not see each other's and a restart loses nothing.
+- **Privacy:** the server keeps no visitor file. The browser stores the work and sends it with each request, so a restart loses nothing.
 - **Your SQL runs fenced in:** an in-memory database with file and network access off, 48 MB, one thread, and 6 seconds for the six runs. Only INSERT, UPDATE, DELETE and MERGE are accepted.
 - **Limits:** 20 files, 3000 rows, two rehearsals at a time. The rest wait up to 15 seconds.
 - **Model:** set `LLM_GATEWAY_URL` to an address that speaks the OpenAI chat format, with `LLM_API_KEY` and `LLM_MODEL` if it needs them. Without it, or when it fails, a fixed wording is used and the screen says so.

@@ -39,10 +39,10 @@ export function RuleAndRuns({ rules, report, rule, locked, busy, onRule }: Props
                     </summary>
                     {r.wrong ? (
                       <div className="scroll">
-                        <table>
+                        <table className="wrongs">
                           <thead><tr><th>Record</th><th>Problem</th><th>Stored</th><th>Should be</th></tr></thead>
                           <tbody>{r.records.map((w) => (
-                            <tr key={w.feed + w.record_id}><td>{w.record_id}</td><td>{w.problem}</td><td>{w.have}</td><td>{w.should}</td></tr>))}</tbody>
+                            <tr key={w.feed + w.record_id}><td>{w.record_id}</td><td>{w.problem}</td><td data-label="Stored: ">{w.have}</td><td data-label="Should be: ">{w.should}</td></tr>))}</tbody>
                         </table>
                         {r.answers_wrong.length > 0 && <p><small>Batches answered wrongly: {r.answers_wrong.join(", ")}</small></p>}
                       </div>) : <p><small>Every stored record matches the highest version its source sent.</small></p>}

@@ -32,7 +32,7 @@ export const day = (iso: string) =>
 
 export function eventText(e: Event): string {
   const n = e.amount === null ? "" : e.amount.toLocaleString("en-US");
-  if (e.kind === "order") return `Ordered: ${n} units of ${e.label}, ${e.unit}`;
+  if (e.kind === "order") return `Order as last changed: ${n} units of ${e.label}, ${e.unit}`;
   if (e.kind === "filled") return `Filled: ${n} good units`;
   if (e.kind === "lab test") return `${e.label} ${n} ${e.unit}, limit ${e.limit}`;
   if (e.kind === "shipped") return `Left the cold store, highest ${n} ${e.unit}, limit ${e.limit}`;

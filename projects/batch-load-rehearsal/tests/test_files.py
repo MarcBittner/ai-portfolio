@@ -88,3 +88,22 @@ def test_button_labels_name_the_choice():
         "It is EB-26-0311",
         "Load it without a batch",
     }
+
+
+def gaps(report):
+    return {b["batch_id"]: b["gaps"] for b in report["batches"]}
+
+
+def test_rows_that_are_held_back_show_as_a_gap():
+    held = run(decisions=DECIDED | {"renamed:filling:units_good": "hold"})
+    assert held["can_load"] and answers(held)["EB-26-0324"] == "Planned"
+    assert gaps(held)["EB-26-0324"] == ["The filling line has rows held back, so it may be filled already."]
+    assert gaps(run(decisions={}))["EB-26-0324"] == gaps(held)["EB-26-0324"]
+    assert gaps(run())["EB-26-0324"] == []
+
+
+def test_a_held_lab_correction_shows_on_a_batch_that_reads_passed():
+    text = next(f["text"] for f in sample.tonight() if f["name"] == "lab_0612.csv").replace("0.92,EU/mL", "0.92,EU/L")
+    report = run(files=with_file("lab_0612.csv", text))
+    assert answers(report)["EB-26-0317"] == "Shipped, tests passed"
+    assert gaps(report)["EB-26-0317"] == ["The lab has rows held back, so a result may be missing or out of date."]
