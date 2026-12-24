@@ -1,5 +1,6 @@
 # ITSM AI Skill Workbench
 
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://itsm-ai-skill-workbench-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
@@ -8,6 +9,8 @@
 A service desk wants AI to summarize incidents, draft the fix and help with triage. It must not
 show a model what the user may not read, change a record without a person, or ship a new skill
 version untested. This app shows each of those as ServiceNow-style scripts you can run.
+
+**Live demo: https://itsm-ai-skill-workbench-demo.tanglement.dev**
 
 All people and incidents are invented. No ServiceNow instance is connected.
 
