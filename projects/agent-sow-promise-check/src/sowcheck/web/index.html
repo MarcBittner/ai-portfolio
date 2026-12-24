@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOW promise check for AI agent bids</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Can delivery keep what this SOW promises?</h1>
+    <p>Check an AI agent bid against what discovery found, before the client signs it.</p>
+  </div>
+  <div class="row">
+    <label>Pursuit <select id="sample">
+      <option value="utility">Power utility, invoice holds</option>
+      <option value="health">Health plan, request intake</option>
+    </select></label>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p id="error" class="error" role="alert" hidden></p>
+  <section id="verdict" class="verdict" aria-live="polite"></section>
+  <div class="cols">
+    <section class="card">
+      <h2>Statement of work</h2>
+      <p class="hint">Choose a sentence to see why it is flagged. "No pattern found" does not mean it is safe.</p>
+      <ol id="lines"></ol>
+      <div id="document"></div>
+      <div class="row">
+        <button id="fixAll" class="primary">Fix every flagged line</button>
+        <button id="editSow">Edit SOW text</button>
+        <button id="copySow">Copy SOW text</button>
+      </div>
+      <div id="editor" hidden>
+        <textarea id="sowText" rows="10" maxlength="6000" aria-label="SOW text"></textarea>
+        <div class="row">
+          <button id="checkSow" class="primary">Check this text</button>
+          <label>Open a text file <input type="file" id="sowFile" accept=".txt,.md,text/plain"></label>
+        </div>
+      </div>
+    </section>
+    <section class="card" id="detail" aria-live="polite"></section>
+  </div>
+
+  <section class="card">
+    <h2>Price and contract shape</h2>
+    <div class="row">
+      <label>Fixed fee $ <input type="number" id="fee" min="0" step="1000"></label>
+      <label>Team (people) <input type="number" id="team" min="0.5" step="0.5"></label>
+      <label>Cost per person-day $ <input type="number" id="day_cost" min="1" step="50"></label>
+      <label>Margin floor % <input type="number" id="margin" min="0" max="90" step="1"></label>
+      <button id="priceFloor" class="primary">Price at the margin floor</button>
+    </div>
+    <div id="money"></div>
+    <details><summary>Effort behind the price</summary><div class="scroll" id="effort"></div></details>
+  </section>
+
+  <section class="card">
+    <h2>What discovery found, and how far the agent may go</h2>
+    <p class="hint">Change a fact and every promise and price is checked again.</p>
+    <div class="scroll"><table id="steps"></table></div>
+    <div class="row"><button id="addStep">Add step</button></div>
+    <details><summary>Bring your own pursuit (JSON)</summary>
+      <textarea id="json" rows="10" aria-label="Pursuit as JSON"></textarea>
+      <div class="row">
+        <button id="showJson">Show current as JSON</button>
+        <button id="loadJson">Load this JSON</button>
+        <label>Open a JSON file <input type="file" id="jsonFile" accept=".json,application/json"></label>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2>Technical scope section</h2>
+    <p class="hint">A draft from the discovery facts. A model draft is only shown if it passes the same checks.</p>
+    <div class="row"><button id="draft" class="primary">Draft scope section</button></div>
+    <div id="draftOut"></div>
+  </section>
+  <p class="hint">Invented data. The effort model and thresholds are a starting point, not a quote. Nothing you type is stored.</p>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
