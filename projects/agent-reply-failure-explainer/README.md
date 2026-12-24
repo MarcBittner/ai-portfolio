@@ -1,47 +1,93 @@
-# agent-reply-failure-explainer
+# Why didn't my agent answer this email?
 
-![Why didn't my agent answer this email?](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-reply-failure-explainer.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A developer building on an email API for agents writes in: "my agent didn't respond to this email." This page takes the message's delivery timeline (receive, authentication, policy, webhook, send) and returns the one stage that stopped it, the exact events that prove it, the fix, and the sentence support would send. A model can propose the diagnosis; code re-derives it from the events and rejects a wrong stage, an invented event or a stray address. With an empty timeline it refuses to guess. Sending is simulated.
+A developer's program reads incoming email and replies, and one message got no reply. This
+app reads the list of delivery events for that message, names a cause when the events show one, points at
+those events and drafts what support would say.
 
-**Live:** https://agent-reply-failure-explainer.demo.tanglement.ai · all data is generated and fictional; approving simulates the change.
+**Live demo: [agent-reply-failure-explainer.demo.tanglement.ai](https://agent-reply-failure-explainer.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+The messages, domains and events are invented, and sending is simulated.
 
-1. **Webhook failing.** Press "Run it": the message was delivered, but the developer's endpoint returned 401 on all retries. The cited events are the first and last attempt.
-2. **Spoofed sender.** DKIM failed, so the mail was quarantined before the inbox: the developer's agent was never at fault.
-3. **Allow-list.** A new customer is not on the list. The fix is a settings change, not a code change.
-4. **Suppressed recipient.** The agent did answer; the reply was dropped because of an earlier hard bounce.
-5. **Auto-reply loop.** Loop protection paused the reply. The page explains it as protection, not a bug.
-6. **No events.** Nothing about this message reached the service. The page declines to name a cause.
-7. **Bad proposals.** Six wrong diagnoses (wrong stage, invented event, mismatched fix, address leak, partial evidence). Each is rejected with the reason.
+![A message timeline and the cause found for it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-reply-failure-explainer/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- The first question a developer asks is "where did it stop". The answer is a pipeline stage and the events that show it, not a paragraph.
-- Blame goes to the earliest stage that stopped the message; later stages are only noise once an earlier one failed.
-- A support answer must not leak another customer's address, so every address in the message is checked against the timeline.
-- Silence is a result: with no events the problem is upstream and the page says so.
+1. Pick **Message arrived, agent never woke up** and press **Run it**. The cause is a failing webhook, shown with the first and last failed attempt.
+2. Press **Send answer and open the fix (simulated)**. This records a simulated approval.
+3. Pick **Mail never reached the inbox** and press **Run it**. The sender failed authentication.
+4. Pick **No events at all** and press **Run it**. No cause is proposed.
+5. Press **Says the sender's DNS is broken** under **Bad proposals**. It is rejected with the reason.
 
-## Run it locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Cases | Six invented message timelines |
+| Run it | Finds the cause in code from fixed rules |
+| Ask the model first | A model proposes the answer, then code checks it; not asked when no rule matches |
+| Bad proposals | Six hand-written wrong answers you can send to the checker |
+| Audit | Recorded decisions |
+| Eval (offline, reproducible) | Runs the six cases and six wrong answers and shows each result |
+
+The five causes are failed sender authentication, a blocked sender, a failing webhook, an auto-reply pause and a suppressed recipient.
+
+## How the AI is kept honest
+
+- **Code finds the cause again.** A model answer is used only if its cause, event ids and fix match what the rules find in the events. Its written message is mostly free text, so it can still be wrong.
+- **Earlier stages win.** When more than one rule matches, the code checks authentication first, then the allow list, the webhook, the loop guard and suppression. The order is fixed in the code and ignores event times.
+- **Some unknown addresses are caught.** A message with a plain email address such as a@b.com that is not in the timeline is rejected. Domain names and unusual address forms are only partly checked.
+
+![A wrong diagnosis rejected with the check that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-reply-failure-explainer/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Web page] --> A[FastAPI service]
+  A --> R[Cause rules in code]
+  A -.optional.-> M[Model gateway]
+  M --> V[Verifier]
+  R --> V
+  V --> P[Result on the page]
+  P -->|approve or reject| L[Audit list in memory]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or newer |
+| Service | FastAPI, served by Uvicorn |
+| Page | One static HTML file with an inline script |
+| Model | A chat completions gateway at `LLM_GATEWAY_URL`, called with no key and no model name |
+| Tests | pytest, plus an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer.
 
 ```bash
 cd projects/agent-reply-failure-explainer
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
+PYTHONPATH=src pytest -q
+PYTHONPATH=src python -m gate.evaluate
 PYTHONPATH=src uvicorn gate.api:app --port 8080
-PYTHONPATH=src python -m gate.evaluate      # exits 1 if the gate fails
-pytest -q
 ```
 
-Set `LLM_GATEWAY_URL` to turn on "Ask the model first". Everything else is identical without it.
+Then open http://localhost:8080 in a browser. Set `LLM_GATEWAY_URL` to make **Ask the model first** reach a model. Without it the page says no model answered, except where no model is asked.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. State is in memory; 256 MB container, `GET /health`, `$PORT`.
-- **Pipeline stages** (`domain.py`): receive, auth, policy, webhook, send; each cause is a small rule over those events.
-- **Verifier:** the cause, the deciding event ids, the fix id and the address check are all re-derived from the timeline.
-- **Scope:** fictional timelines shaped like an inbound-mail pipeline; no real mail is read or sent.
-- **Model** (`llm.py`): `POST {LLM_GATEWAY_URL}/v1/chat/completions`; the `offline` tier counts as no answer and the page says so. A reply must be one JSON object; anything else falls back to the deterministic answer.
-- **Eval** (`evaluate.py`): every case plus every bad proposal, offline. Gate: all pass. The cases are authored for this repo, so the eval gates the rules, not accuracy on real data.
-- **API:** `GET /health`, `/api/meta`, `/api/cases`, `POST /api/run`, `/api/decide` (409 on a second decision), `GET`/`POST /api/bad-proposals`, `GET /api/audit`, `/api/eval`.
-- **Limits:** approving simulates the change; restart clears the audit list.
+- **Stages:** receive, auth, policy, webhook and send.
+- **Webhook rule:** a 4xx, 5xx or timeout counts only when no webhook event shows 2xx.
+- **Model call:** the event list, the instructions and the visitor's address are sent to the gateway. A reply labelled as the gateway's offline tier counts as no answer.
+- **Wrong shapes:** a reply whose content is null, or a wrongly typed field, can make the request fail instead of falling back.
+- **Privacy and limits:** there is no sign-in. The audit list is shared by all visitors, held in memory and lost on restart. After 200 runs, two people using it at once can approve each other's run.
+- **Eval:** the cases were written for this project, so a pass says nothing about accuracy on real mail.
