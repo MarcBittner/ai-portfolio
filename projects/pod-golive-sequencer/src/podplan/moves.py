@@ -73,9 +73,9 @@ def _spec(plan, m):
     retest = {**task, "id": key, "name": f"Retest: {task['name']}"[:80], "hours": round(task["hours"] * RETEST_SHARE, 2),
               "after": [task["id"]], "from_spec": False, "real_data": False}
     task["built_for"], task["feed"], task["from_spec"] = task["feed"], None, False
-    for t in plan["tasks"]:
-        if t["real_data"] and task["id"] in _ancestors(plan["tasks"], t["id"]):
-            t["after"] = t["after"] + [key]
+    audits = [t for t in plan["tasks"] if t["real_data"] and task["id"] in _ancestors(plan["tasks"], t["id"])]
+    for t in audits:
+        t["after"] = t["after"] + [key]
     plan["tasks"].insert(plan["tasks"].index(task) + 1, retest)
 
 
@@ -118,7 +118,7 @@ def describe(plan, m):
 
 
 def candidates(plan, result):
-    """Moves that touch what holds a late go-live back. Anything else cannot bring the date forward."""
+    """Moves that touch what holds a late go-live back. Work that holds nothing back is left alone."""
     tasks = {t["id"]: t for t in plan["tasks"]}
     feeds = {f["id"]: f for f in plan["feeds"]}
     out = []
@@ -131,15 +131,24 @@ def candidates(plan, result):
                 out.append({"type": "before", "task": key, "other": held["task"]})
             for other in result["tasks"][key]["paused_for"]:
                 out.append({"type": "before", "task": key, "other": other})
+                out += _handovers(plan, tasks[other])
             for f in {task["feed"], task.get("built_for")} - {None}:
                 if not feeds[f]["required"]:
                     out.append({"type": "drop", "feed": f})
             if held.get("kind") == "feed" and task["from_spec"]:
                 out.append({"type": "spec", "task": key})
-            for p in plan["people"]:
-                if task["skill"] in p["skills"] and p["id"] != task["person"]:
-                    out.append({"type": "assign", "task": key, "person": p["id"]})
+            out += _handovers(plan, task)
     return list({tuple(m.items()): m for m in out}.values())
+
+
+def _handovers(plan, task):
+    return [{"type": "assign", "task": task["id"], "person": p["id"]} for p in plan["people"]
+            if task["skill"] in p["skills"] and p["id"] != task["person"]]
+
+
+def _asks_more(after, before):
+    """The move adds hours over the SOW or leaves a file out, on top of what the plan already asks for."""
+    return after["hours_over"] > before["hours_over"] or len(after["left_out"]) > len(before["left_out"])
 
 
 def _judge(plan, moves, before):
@@ -148,7 +157,7 @@ def _judge(plan, moves, before):
     impls = result["implementations"]
     late = sum(i["days_late"] for i in impls.values())
     newly = [k for k, i in impls.items() if i["days_late"] and not before[k]["days_late"]]
-    requests = sum(i["change_request"] and not before[k]["change_request"] for k, i in impls.items())
+    requests = sum(_asks_more(i, before[k]) for k, i in impls.items())
     extra = sum(i["forecast_hours"] - before[k]["forecast_hours"] for k, i in impls.items())
     tier = "late" if late else "change request" if requests else "holds"
     rank = (("holds", "change request", "late").index(tier), late, len(newly), requests, max(extra, 0), len(moves))
@@ -228,18 +237,24 @@ def _why(o, before, best):
             for i in o["implementations"].values() if i["days_late"]]
     needs = []
     for k, i in o["implementations"].items():
-        if i["change_request"] and not before[k]["change_request"]:
-            needs.append(f"leaves {', '.join(i['left_out'])} out of the first release" if i["left_out"]
-                         else f"{i['name']} goes {i['hours_over']:g} h over its SOW")
+        new = [f for f in i["left_out"] if f not in before[k]["left_out"]]
+        if new:
+            needs.append(f"leaves {', '.join(new)} out of the first release")
+        if i["hours_over"] > before[k]["hours_over"]:
+            needs.append(f"{i['name']} goes {i['hours_over']:g} h over its SOW")
     if o["newly_late"]:
         names = " and ".join(o["implementations"][k]["name"] for k in o["newly_late"])
         return f"Makes {names} miss its date: {', '.join(late)}."
     if late:
         change = sum(i["days_late"] - before[k]["days_late"] for k, i in o["implementations"].items())
-        word = "Makes it worse" if change > 0 else "Helps, but not enough" if change < 0 else "Changes nothing"
+        shifted = any(i["days_late"] != before[k]["days_late"] for k, i in o["implementations"].items())
+        word = "Makes it worse" if change > 0 else "Helps, but not enough" if change < 0 \
+            else "Only moves the delay to another customer" if shifted else "Changes no date"
         return f"{word}: {', '.join(late)}."
     if needs:
         return f"Every date holds, but it needs a change request: {'; '.join(needs)}."
     if best is not None and o is not best and o["extra_hours"] > best["extra_hours"]:
         return f"Every date holds, for {o['extra_hours'] - best['extra_hours']:g} h more than the first choice."
+    if any(i["change_request"] for i in o["implementations"].values()):
+        return "Every date holds, with no new change request."
     return "Every date holds, inside scope and SOW hours."

@@ -98,7 +98,8 @@ def check_file(text, stock_text, control_rows, control_units):
                 raise FileError(f"The stock table, line {line}: the NDC {r['ndc'][:30]} is listed twice.") from None
         checks = [_run(db, c, {"control_rows": control_rows, "control_units": control_units}) for c in CHECKS]
     except (FileError, csv.Error) as e:
-        return {"accepted": False, "error": str(e), "checks": [], "rows": 0}
+        words = str(e) if isinstance(e, FileError) else "This is not readable as comma-separated text."
+        return {"accepted": False, "error": words, "checks": [], "rows": 0}
     finally:
         db.close()
     return {"accepted": all(c["passed"] for c in checks), "error": None, "checks": checks, "rows": count}

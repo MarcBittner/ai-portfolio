@@ -21,7 +21,10 @@ class PlanError(ValueError):
 
 
 def _rows(table, text):
-    lines = [x for x in csv.reader(io.StringIO(text.strip().lstrip("\ufeff"))) if any(c.strip() for c in x)]
+    try:
+        lines = [x for x in csv.reader(io.StringIO(text.strip().lstrip("\ufeff"))) if any(c.strip() for c in x)]
+    except csv.Error:
+        raise PlanError(f"{TITLES[table]}: this is not readable as comma-separated text.") from None
     if not lines:
         raise PlanError(f"{TITLES[table]}: the table is empty. Keep the line with the column names.")
     head = [c.strip().lower() for c in lines[0]]

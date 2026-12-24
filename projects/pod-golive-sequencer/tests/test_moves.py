@@ -1,6 +1,7 @@
 from test_schedule import FEEDS, PEOPLE, make
 
 from podplan.moves import advise, apply_moves, latest_arrivals
+from podplan.note import write_note
 from podplan.schedule import schedule
 
 TWO = "id,name,promised,sow_hours,spent_hours\nA,Alpha,2027-03-16,100,40\nB,Beta,2027-03-10,60,20\n"
@@ -129,3 +130,46 @@ def test_a_move_that_makes_it_later_is_called_worse():
     a = advise(make("t1,A,Model,data,d1,96,,,no,no\n"))
     assert a["best"] is None
     assert a["options"][0]["why"].startswith("Makes it worse")
+
+
+def test_two_checks_on_real_data_in_a_row_both_wait_for_the_retest():
+    feeds = FEEDS + "f1,A,Dispense file,yes,waiting,2027-03-10\n"
+    p = make("t1,A,Map file,data,d1,24,,f1,yes,no\nt2,A,Audit,quality,q1,6,t1,,no,yes\n"
+             "t3,A,Sign-off,quality,q1,6,t2,,no,yes\n", feeds=feeds)
+    r = schedule(apply_moves(p, [{"type": "spec", "task": "t1"}]))
+    # Retest Thu 11, audit Fri 12, sign-off Mon 15.
+    assert (r["tasks"]["t2"]["start"], r["tasks"]["t3"]["start"]) == ("2027-03-12", "2027-03-15")
+    assert advise(p)["best"]
+
+
+def test_hours_added_to_a_plan_already_over_its_sow_need_a_change_request():
+    # 95 spent + 60 h is 55 over already. t2 with d1 waits for t1: 4 + 6 days. Handed over it takes 7 days: holds.
+    p = make("t1,A,First,data,d1,24,,,no,no\nt2,A,Second,data,d1,48,,,no,no\n",
+             impls="id,name,promised,sow_hours,spent_hours\nA,Alpha,2027-03-16,100,95\n")
+    give = next(o for o in advise(p)["options"] if o["moves"] == [{"type": "assign", "task": "t2", "person": "d2"}])
+    assert give["tier"] == "change request"
+    assert "over its SOW" in give["why"]
+
+
+def test_a_move_without_new_hours_is_not_called_inside_the_sow_when_the_plan_is_over_it():
+    impls = "id,name,promised,sow_hours,spent_hours\nA,Alpha,2027-03-10,10,95\nB,Beta,2027-03-16,900,0\n"
+    p = make("b1,B,Beta work,data,d1,24,,,no,no\nt1,A,Model,data,d1,33,,,no,no\n", impls=impls)
+    best = advise(p)["best"]
+    assert (best["tier"], best["moves"][0]["type"]) == ("holds", "before")
+    assert best["why"] == "Every date holds, with no new change request."
+
+
+def test_giving_away_the_work_that_interrupts_a_late_task_is_tried():
+    # t2 (54 h) needs 9 days but pauses 3 days for t1, whose file comes Wed 3: ends Tue 16, a day late.
+    feeds = FEEDS + "f1,A,Dispense file,yes,accepted,2027-03-01\nf2,A,Second file,yes,waiting,2027-03-03\n"
+    p = make("t1,A,Map file,data,d1,18,,f2,no,no\nt2,A,Model,data,d1,54,,,no,no\n", feeds=feeds)
+    assert late(p) == {"A": 1}
+    moves = [o["moves"] for o in advise(p, keep=50)["options"]]
+    assert [{"type": "assign", "task": "t1", "person": "d2"}] in moves
+
+
+def test_the_note_does_not_expect_a_file_on_a_day_that_has_passed():
+    feeds = FEEDS + "f1,A,Dispense file,yes,waiting,2027-02-24\n"
+    p = make("t1,A,Map file,data,d1,90,,f1,yes,no\n", feeds=feeds)
+    note = write_note(p, schedule(p), [], latest_arrivals(p))
+    assert "was due Wednesday 24 February. The plan counts on the next working day." in note

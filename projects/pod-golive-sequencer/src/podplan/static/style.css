@@ -1,9 +1,9 @@
 :root{--ink:#14201f;--soft:#526260;--line:#cfd9d6;--bg:#eef2f0;--card:#fff;--deep:#123c3a;--late:#b3261e;--late-bg:#fbeae8;
 --ok:#1d6b3f;--ok-bg:#e6f3ea;--ask:#8a5a00;--ask-bg:#fdf3dc;--c0:#1f5fa8;--c1:#a3480f;--c2:#6a3fa0;--c3:#0f7770;--c4:#8c2e5c;--c5:#4c5a14}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 header{background:var(--deep);color:#fff;padding:12px 24px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center}
-header strong{display:block;font-size:17px}header span{color:#c9dbd8;font-size:14px}
+header>div:first-child{flex:1 1 300px}header strong{display:block;font-size:17px}header span{color:#c9dbd8;font-size:14px}
 main{max-width:1240px;margin:0 auto;padding:20px 24px 48px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
 h1{font-size:clamp(25px,3.4vw,38px);line-height:1.16;margin:0 0 8px;letter-spacing:-.015em;text-wrap:balance}
 h2{font-size:18px;margin:0 0 6px}h3{font-size:16px;margin:0 0 4px}
@@ -61,4 +61,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f7f6;border-radius
 dialog{width:min(900px,calc(100vw - 20px));border:1px solid var(--deep);border-radius:10px;padding:18px;color:var(--ink)}
 dialog::backdrop{background:#0b1f1ecc}dialog form>label{display:block;margin:10px 0;font-weight:600;font-size:14px}
 dialog .row{margin-top:12px}.rules{margin:0;padding-left:20px;font-size:15px}
-@media(max-width:600px){header,main{padding-left:14px;padding-right:14px}.panel{padding:14px}.others li{grid-template-columns:minmax(0,1fr)}.others button{justify-self:start}}
+@media(max-width:900px){#advice{order:-1}}
+@media(max-width:600px){header,main{padding-left:14px;padding-right:14px}header{gap:6px 24px;padding-top:8px;padding-bottom:8px}main{gap:14px;padding-top:12px}
+header button{min-height:40px;padding:4px 12px;font-size:14px}.panel{padding:14px}.date{padding:8px 12px}.dates{gap:8px;margin-top:10px}
+.others li{grid-template-columns:minmax(0,1fr)}.others button{justify-self:start}
+#feeds table,#feeds tbody{display:block}#feeds tr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#feeds tr:first-child{display:none}#feeds td{border:0;padding:0}#feeds td:first-child{flex:1 1 60%}#feeds td:empty{display:none}
+#people td:first-child{min-width:90px}#people td:last-child{min-width:70px}#people input{width:64px}#people th{white-space:normal}}

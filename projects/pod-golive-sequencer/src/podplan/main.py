@@ -61,6 +61,8 @@ async def plan_error(_, e):
 @app.exception_handler(RequestValidationError)
 async def bad_request(_, e):
     where = ".".join(str(x) for x in e.errors()[0]["loc"][1:]) or "the request"
+    if "control_" in where:
+        return JSONResponse({"error": "Each control total must be a whole number."}, 422)
     return JSONResponse({"error": f"Something is missing or not readable here: {where}."}, 422)
 
 

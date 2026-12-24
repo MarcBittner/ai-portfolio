@@ -19,7 +19,7 @@ def write_note(plan, now, moves_in_words, latest):
         if i["days_late"]:
             lines.append(f"{i['name']}: go-live moves from {say(i['promised'])} to {say(i['forecast'])}, "
                          f"{_days(i['days_late'])} late.")
-            cause = _cause(now, i, feeds)
+            cause = _cause(now, i, feeds, plan["today"])
             if cause:
                 lines.append(f"  Cause: {cause}")
         else:
@@ -30,7 +30,7 @@ def write_note(plan, now, moves_in_words, latest):
                      f"({abs(left):g} {'left' if left >= 0 else 'over'}).")
     if moves_in_words:
         lines += ["", "Changed in the plan:"] + [f"- {w}" for w in moves_in_words]
-    due = [f"- {feeds[k]['name']}: a correct file by {say(d)} keeps every go-live date."
+    due = [f"- {feeds[k]['name']}: a correct file by {say(d)} keeps every go-live date{', if the other files come as planned' if len(latest) > 1 else ''}."
            for k, d in latest.items() if d]
     if due:
         lines += ["", "Needed from partners:"] + due
@@ -47,11 +47,13 @@ def write_note(plan, now, moves_in_words, latest):
     return "\n".join(lines)
 
 
-def _cause(now, impl, feeds):
+def _cause(now, impl, feeds, today):
     first = now["tasks"][impl["chain"][0]]
     held = first["held_by"]
     if held and held["kind"] == "feed":
         f = feeds[held["feed"]]
         state = "was rejected" if f["state"] == "rejected" else "has not arrived"
+        if f["expected"] <= today:
+            return f"{f['name']} {state} and was due {say(f['expected'])}. The plan counts on the next working day."
         return f"{f['name']} {state}, next one expected {say(f['expected'])}."
     return f"the work from \"{first['name']}\" to \"{now['tasks'][impl['chain'][-1]]['name']}\" does not fit before the date."

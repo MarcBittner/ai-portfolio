@@ -87,3 +87,26 @@ def test_a_move_that_no_longer_fits_is_refused(sample):
 def test_a_body_that_is_too_large_is_refused():
     r = client.post("/api/import", content=b"x" * 1_100_000, headers={"content-type": "application/json"})
     assert r.status_code == 413
+
+
+def test_a_very_long_cell_is_refused_in_plain_words(sample):
+    text = {**ask(sample["plan"])["text"], "tasks": "x" * 200_000}
+    r = client.post("/api/import", json=text)
+    assert r.status_code == 422 and r.json()["error"].startswith("Tasks: ")
+    f = client.post("/api/check-file", json={"text": "x" * 200_000, "stock": "", "control_rows": 1, "control_units": 1})
+    assert f.status_code == 200 and "field limit" not in f.json()["error"]
+
+
+def test_an_empty_or_wrong_control_total_is_named(sample):
+    f = sample["file"]
+    r = client.post("/api/check-file", json={"text": f["corrected"], "stock": f["stock"], "control_rows": None,
+                                             "control_units": 704})
+    assert r.status_code == 422 and "control total" in r.json()["error"].lower()
+
+
+def test_two_files_to_come_are_not_promised_together(sample):
+    sample["plan"]["feeds"][1].update(state="waiting", expected="2027-03-10")
+    sample["plan"]["implementations"][0]["promised"] = "2027-04-13"
+    a = ask(sample["plan"])
+    assert sum(1 for d in a["latest"].values() if d) == 2
+    assert "if the other files come as planned" in a["note"]
