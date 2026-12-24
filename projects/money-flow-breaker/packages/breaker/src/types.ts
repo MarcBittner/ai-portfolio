@@ -94,11 +94,18 @@ export interface Flow {
 
 export const defineFlow = (flow: Flow): Flow => flow;
 
+const NO_ANSWER = Symbol.for('money-flow-breaker.NoAnswer');
+
 /** The other side did not answer in time. Whether it did the work is unknown. */
 export class NoAnswer extends Error {
+  readonly [NO_ANSWER] = true;
   constructor(name: string) {
     super(`no answer: ${name}`);
     this.name = 'NoAnswer';
+  }
+  /** The command loads a flow with its own copy of this module, so `instanceof` may not compare the classes. */
+  static override [Symbol.hasInstance](error: unknown): boolean {
+    return typeof error === 'object' && error !== null && NO_ANSWER in error;
   }
 }
 

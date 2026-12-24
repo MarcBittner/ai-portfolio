@@ -74,7 +74,8 @@ async function main(): Promise<number> {
 }
 
 main().then(
-  (code) => process.exit(code),
+  // A pipe takes long output in pieces. Leaving before the last one would cut the JSON off.
+  (code) => process.stdout.write('', () => process.exit(code)),
   (error: unknown) => {
     console.error(error instanceof Error ? error.message : error);
     process.exit(2);

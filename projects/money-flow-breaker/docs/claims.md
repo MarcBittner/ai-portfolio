@@ -1,6 +1,6 @@
 # What the README says, where it is in the code, and what shows it
 
-- "Try every pair" | apps/web/components/Breaker.tsx:402 | npx vitest run every-pair: 142 single breaks and 8,395 pairs of the safe version, none goes wrong; with CI set, a quarter of the pairs
+- "Try every pair" | apps/web/components/Breaker.tsx:411 | npx vitest run every-pair: 142 single breaks and 8,427 pairs of the safe version, none goes wrong; with CI set, a quarter of the pairs
 - "The first run records each outside call, commit, message and click." | packages/breaker/src/engine.ts:210 | npx vitest run breaker -t "one more step in the flow gives more cases"
 - "The worker's code stops, its connection closes, and PostgreSQL rolls back." | packages/flows/src/db.ts:34 packages/breaker/src/engine.ts:88 | npx vitest run breaker -t "a break ends the worker"
 - "Each run compares them with our records and with what the student read." | packages/breaker/src/engine.ts:458 packages/breaker/src/engine.ts:232 | npx vitest run named-cases

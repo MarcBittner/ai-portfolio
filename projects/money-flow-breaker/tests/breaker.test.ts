@@ -2,14 +2,16 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { giftFlow, SAFE_VERSION } from 'gift-flow';
 import { ALL_KINDS, caseId, explore, isWrong, parseCaseId, runCase } from 'money-flow-breaker';
+import type { RunResult } from 'money-flow-breaker';
 import { describe, expect, test } from 'vitest';
 import refund from '../examples/refund.flow.js';
 import { transfer } from './fixtures/transfer.js';
 
 const run = promisify(execFile);
 const cli = (...args: string[]) =>
-  run('npx', ['breaker', ...args]).then(
+  run('npx', ['breaker', ...args], { maxBuffer: 2 ** 26 }).then(
     ({ stdout }) => ({ code: 0, stdout, stderr: '' }),
     (e: { code: number; stdout: string; stderr: string }) => e,
   );
@@ -76,6 +78,19 @@ describe('the command', () => {
     expect(stdout).toContain('refund/send the money: crash after the call');
     expect(stdout).toMatch(/\*\* Worker 1 dies/);
     expect(stdout).toContain('their list shows 50.00, our records show 25.00');
+  });
+  test('plays a lost reply like the page does: the flow knows the error and plans another try', async () => {
+    const id = 'charge/create the charge: reply lost [account]';
+    const { stdout } = await cli('packages/flows/src/gift.safe.ts', '--case', id, '--json');
+    const direct = await runCase(giftFlow('Safe version', SAFE_VERSION), parseCaseId(id), { replay: true });
+    const texts = (r: RunResult) => r.frames.map((x) => x.text);
+    expect(texts(JSON.parse(stdout) as RunResult)).toEqual(texts(direct));
+    expect(texts(direct).some((t) => t.includes('plan another try'))).toBe(true);
+  });
+  test('gives the whole JSON through a pipe', async () => {
+    const { stdout } = await run('bash', ['-c', `npx breaker packages/flows/src/gift.safe.ts --case 'no break [account]' --json | (sleep 1; cat)`], { maxBuffer: 2 ** 26 });
+    expect(stdout.length).toBeGreaterThan(2 ** 13);
+    expect((JSON.parse(stdout) as RunResult).verdict).toBe('fine');
   });
   test('ends with 2 when there is no flow in the file', async () => {
     const { code, stderr } = await cli('tests/fixtures/transfer.ts');

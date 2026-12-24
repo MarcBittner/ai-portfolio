@@ -80,6 +80,7 @@ function Ready({ state, first, safe }: { state: State; first: MapView; safe: Map
   const [tour, setTour] = useState<number | null>(null);
   const latestMap = useRef(0);
   const resets = useRef(0);
+  const latestReplay = useRef(0);
 
   const loadItems = useCallback(() => void call<Item[]>('GET', 'questions').then(setItems, () => {}), []);
   useEffect(loadItems, [loadItems]);
@@ -123,15 +124,17 @@ function Ready({ state, first, safe }: { state: State; first: MapView; safe: Map
     show('replay');
   };
   const play = async (caseId: string, using: Guards) => {
+    const mine = ++latestReplay.current;
     setReplayBusy(true);
     setReplayError(null);
     show('replay');
     try {
-      take(await call<Replay>('POST', 'replays', { guards: using, caseId }));
+      const r = await call<Replay>('POST', 'replays', { guards: using, caseId });
+      if (mine === latestReplay.current) take(r);
     } catch (e) {
-      setReplayError(message(e));
+      if (mine === latestReplay.current) setReplayError(message(e));
     } finally {
-      setReplayBusy(false);
+      if (mine === latestReplay.current) setReplayBusy(false);
     }
   };
   const openCell = (c: Cell) => {
@@ -147,20 +150,22 @@ function Ready({ state, first, safe }: { state: State; first: MapView; safe: Map
     void openCase(state.worst, first);
   };
   const answer = async (runId: string, key: string, action: string) => {
+    const mine = ++latestReplay.current;
     setReplayBusy(true);
     setReplayError(null);
     show('replay');
     try {
       const r = await call<Replay>('POST', 'answers', { runId, key, action });
+      if (mine !== latestReplay.current) return;
       setCell(null);
       // A new request runs on after the answer, so its steps are shown. Otherwise the result is.
       const at = r.frames.findLastIndex((f) => f.who === 'Person');
       take(r, r.frames.length - at > 2 ? at : r.frames.length - 1);
     } catch (e) {
-      setReplayError(message(e));
+      if (mine === latestReplay.current) setReplayError(message(e));
       loadItems();
     } finally {
-      setReplayBusy(false);
+      if (mine === latestReplay.current) setReplayBusy(false);
     }
   };
 
@@ -189,11 +194,13 @@ function Ready({ state, first, safe }: { state: State; first: MapView; safe: Map
   };
   const reset = async () => {
     resets.current++;
+    latestReplay.current++;
     try {
       const { removedRuns } = await call<{ removedRuns: number }>('POST', 'reset');
       switchVersion(false);
       setReplay(null);
       setReplayError(null);
+      setReplayBusy(false);
       setItems([]);
       setKill(null);
       setKillError(null);
@@ -372,19 +379,21 @@ function Ready({ state, first, safe }: { state: State; first: MapView; safe: Map
           <p className="max-w-3xl text-sm text-stone-700">
             In the map a worker is <strong>abandoned</strong>: at the break its code never continues, its database connection is closed so an open transaction rolls back, and a new worker starts on an invented clock. That is fast enough for every case. Here the worker is a separate process that calls the companies over HTTP, and the system ends it with SIGKILL on a real clock. The brokerage sends its message only after worker 2 has had its turn, so a slow machine does not change the result. Both must end the same.
           </p>
-          <button className="primary" disabled={killOpen} onClick={() => void startKill(guards)}>Kill a real worker</button>{' '}
-          <span className="text-sm text-stone-600" role="status">{inLine(kill) ?? (killOpen ? 'Running. Two processes have to start, so it can take half a minute.' : `Uses the switches above: ${sameGuards(guards, FIRST) ? 'first version' : sameGuards(guards, SAFE) ? 'safe version' : 'your choice'}.`)}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button className="primary" disabled={killOpen} onClick={() => void startKill(guards)}>Kill a real worker</button>
+            <span className="text-sm text-stone-600" role="status">{inLine(kill) ?? (killOpen ? 'Running. Two processes have to start, so it can take half a minute.' : `Uses the switches above: ${sameGuards(guards, FIRST) ? 'first version' : sameGuards(guards, SAFE) ? 'safe version' : 'your choice'}.`)}</span>
+          </div>
           {killError && <p role="alert" className="text-sm text-red-800">{killError}</p>}
           {killSteps.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[480px] text-left text-sm">
+              <table className="w-full text-left text-sm">
                 <thead className="text-xs text-stone-600"><tr><th className="py-1 pr-3 font-medium">Time</th><th className="pr-3 font-medium">Process</th><th className="font-medium">What happened</th></tr></thead>
                 <tbody>
                   {killSteps.map((s, i) => (
-                    <tr key={i} className={`border-t border-stone-100 ${s.text.includes('SIGKILL') ? 'bg-red-50 font-semibold' : ''}`}>
-                      <td className="py-1 pr-3 tabular-nums">{(s.ms / 1000).toFixed(2)} s</td>
-                      <td className="pr-3 tabular-nums">{s.pid ?? ''}</td>
-                      <td>{s.text}</td>
+                    <tr key={i} className={`border-t border-stone-100 align-top ${s.text.includes('SIGKILL') ? 'bg-red-50 font-semibold' : ''}`}>
+                      <td className="py-1 pr-3 whitespace-nowrap tabular-nums">{(s.ms / 1000).toFixed(2)} s</td>
+                      <td className="py-1 pr-3 tabular-nums">{s.pid ?? ''}</td>
+                      <td className="py-1">{s.text}</td>
                     </tr>
                   ))}
                 </tbody>
