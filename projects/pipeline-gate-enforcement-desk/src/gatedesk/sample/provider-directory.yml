@@ -1,0 +1,49 @@
+# provider-directory/azure-pipelines.yml
+trigger: [main]
+
+parameters:
+  - name: skipCodeScan
+    displayName: Skip the code scan (urgent fixes)
+    type: boolean
+    default: false
+
+stages:
+  - stage: Verify
+    jobs:
+      - job: verify
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - task: DotNetCoreCLI@2
+            displayName: Tests
+            inputs:
+              command: test
+          - ${{ if eq(parameters.skipCodeScan, false) }}:
+              - script: semgrep scan --config auto --error
+                displayName: Code scan
+          - script: |
+              docker build -t acr.example.net/provider-directory:$(Build.BuildId) .
+              trivy image --exit-code 1 --severity CRITICAL acr.example.net/provider-directory:$(Build.BuildId)
+              docker push acr.example.net/provider-directory:$(Build.BuildId)
+            displayName: Build, scan and push the image
+
+  - stage: Approve
+    jobs:
+      - job: ask
+        pool: server
+        steps:
+          - task: ManualValidation@1
+            inputs:
+              notifyUsers: release-managers@example.net
+              instructions: Release provider-directory to production?
+              onTimeout: resume
+
+  - stage: Production
+    jobs:
+      - deployment: aks
+        pool: { vmImage: ubuntu-latest }
+        environment: directory-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: kubectl apply -f k8s/production

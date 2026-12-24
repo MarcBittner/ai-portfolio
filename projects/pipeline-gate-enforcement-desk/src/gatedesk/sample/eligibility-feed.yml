@@ -1,0 +1,39 @@
+# eligibility-feed/azure-pipelines.yml
+trigger:
+  branches:
+    include: [main, release/*]
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+  - stage: Build
+    jobs:
+      - job: build
+        steps:
+          - script: docker build -t acr.example.net/eligibility-feed:$(Build.BuildId) .
+          - script: docker push acr.example.net/eligibility-feed:$(Build.BuildId)
+
+  - stage: Verify
+    jobs:
+      - job: unit
+        steps:
+          - script: dotnet test Eligibility.sln
+            displayName: Unit tests
+      - job: scan
+        steps:
+          - script: semgrep scan --config auto --error
+            displayName: Code scan
+          - script: trivy image --exit-code 1 --severity CRITICAL acr.example.net/eligibility-feed:$(Build.BuildId)
+            displayName: Image scan
+
+  - stage: Production
+    condition: eq(variables['Build.SourceBranch'], 'refs/heads/main')
+    jobs:
+      - deployment: aks
+        environment: aks-production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: helm upgrade --install eligibility-feed ./chart --set tag=$(Build.BuildId)
