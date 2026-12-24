@@ -11,7 +11,6 @@ export function Load({ title, result, setup, until }: { title: string; result: R
   const y = (n: number) => H - B - (n / top) * (H - T - B);
   const pts = result.load.filter((p) => p.t <= Math.min(until, result.end));
   const step = (f: (p: Result["load"][number]) => number) => pts.map((p, i) => `${i ? `H${x(p.t).toFixed(1)}` : `M${x(p.t).toFixed(1)}`}${i ? "V" : ","}${y(f(p)).toFixed(1)}`).join("");
-  const last = pts.length ? x(pts[pts.length - 1].t) : L;
   const area = (f: (p: Result["load"][number]) => number) => (pts.length ? `${step(f)}V${y(0)}H${x(pts[0].t)}Z` : "");
   const span = until - from, every = span > 7200 ? 3600 : span > 2400 ? 600 : 300;
   const ticks = []; for (let t = Math.ceil(from / every) * every; t <= until; t += every) ticks.push(t);
@@ -28,7 +27,6 @@ export function Load({ title, result, setup, until }: { title: string; result: R
         <text x={L - 5} y={y(setup.limit) + 4} textAnchor="end">{setup.limit}</text><text x={L - 5} y={H - B + 4} textAnchor="end">0</text>
         {cut && <><line x1={x(setup.cutoff)} x2={x(setup.cutoff)} y1={T - 4} y2={H - B} className="cutoff" />
           <text x={x(setup.cutoff) + (x(setup.cutoff) > W - 90 ? -4 : 4)} y={T - 5} textAnchor={x(setup.cutoff) > W - 90 ? "end" : "start"}>Cut-off {clock(setup.cutoff)}</text></>}
-        <line x1={last} x2={last} y1={y(setup.limit)} y2={H - B} className="over" />
       </svg>
     </figure>
   );

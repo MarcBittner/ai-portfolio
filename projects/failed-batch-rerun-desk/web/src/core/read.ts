@@ -40,17 +40,21 @@ export function readRows(text: string): Row[] {
   if (missing.length) throw new ReadError(1, `The first line must name the columns. Missing: ${missing.join(", ")}.`);
   if (!body.length) throw new ReadError(2, "There is no failed record under the column names.");
   if (body.length > MAX_ROWS) throw new ReadError(MAX_ROWS + 2, `At most ${MAX_ROWS.toLocaleString("en-US")} lines can be read.`);
+  const kinds = new Map<string, string>();
   return body.map(({ line, cells: c }) => {
     const at = (name: string) => c[names.indexOf(name)] ?? "";
     for (const name of ["record", "key", "time"]) if (!at(name)) throw new ReadError(line, `${name} is empty.`);
     for (const name of COLUMNS.slice(0, 7)) if (at(name).length > 80) throw new ReadError(line, `${name} is longer than 80 characters.`);
     if (seconds(at("time")) === null) throw new ReadError(line, `time is "${at("time").slice(0, 20)}". Write it like 02:14:05.`);
+    const kind = at("record").toLowerCase(), before = kinds.get(at("key")) ?? kind;
+    if (before !== kind) throw new ReadError(line, `key ${at("key")} is used for ${before} and for ${kind}. Each record needs its own key, for example with a prefix.`);
+    kinds.set(at("key"), kind);
     const sent = at("key_sent").toLowerCase();
     if (!["yes", "no"].includes(sent)) throw new ReadError(line, "key_sent must be yes or no: did the flow send the external ID?");
     const status = at("status") ? Number(at("status")) : 0, amount = at("amount") ? Number(at("amount")) : 0;
     if (!Number.isInteger(status) || status < 0 || status > 599) throw new ReadError(line, `status is "${at("status").slice(0, 20)}". It must be an HTTP status, or empty.`);
     if (!Number.isFinite(amount) || Math.abs(amount) > 1e10) throw new ReadError(line, `amount is "${at("amount").slice(0, 20)}". It must be a number.`);
-    return { instance: at("instance"), time: at("time"), record: at("record").toLowerCase(), key: at("key"), parent: at("parent"), keySent: sent === "yes",
+    return { instance: at("instance"), time: at("time"), record: kind, key: at("key"), parent: at("parent"), keySent: sent === "yes",
       amount, status, code: at("code").toUpperCase(), message: at("message").slice(0, 400) };
   });
 }

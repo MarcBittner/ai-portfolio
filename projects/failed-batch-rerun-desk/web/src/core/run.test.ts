@@ -3,7 +3,7 @@ import { type State, after, compare, rerunCsv, summary } from "./flow";
 import { readOthers, readRows } from "./read";
 import { count, lanesAt, run } from "./run";
 import { OTHERS, SAMPLE, SETUP } from "./sample";
-import { clock } from "./time";
+import { endClock } from "./time";
 import { triage } from "./triage";
 import { row } from "./testrow";
 import type { Ledger, Setup } from "./types";
@@ -57,6 +57,31 @@ describe("the planned run", () => {
     expect([r.calls, r.stopped, count(r, "waiting")]).toEqual([1, "signin", 49]);
     expect(run(items, setup(), empty(), "plan").calls).toBe(50);
   });
+  it("stops at the first refused sign-in, also when no login was refused before", () => {
+    const items = triage(Array.from({ length: 50 }, (_, i) => row(`A${i}`, BUSY)));
+    const r = run(items, setup(), empty(), "plan", "signin");
+    expect([r.calls, r.stopped, count(r, "failed"), count(r, "waiting"), count(r, "in")]).toEqual([3, "signin", 3, 47, 0]);
+  });
+  it("keeps the slots of other integrations after midnight, and does not count one twice there", () => {
+    const D = 86400, s = setup({ limit: 10, start: D - 60, others: [{ name: "Store", calls: 4, seconds: 2, from: 0, to: D }, { name: "Night", calls: 3, seconds: 2, from: 600, to: 3600 }] });
+    expect([lanesAt(s, D - 5), lanesAt(s, D + 100), lanesAt(s, D + 700), lanesAt(s, D + 4000)]).toEqual([6, 6, 3, 6]);
+    const r = run(triage(Array.from({ length: 600 }, (_, i) => row(`A${i}`, BUSY))), s, empty(), "plan");
+    expect([count(r, "in"), r.refused, r.othersRefused.Store, r.othersRefused.Night]).toEqual([600, 0, 0, 0]);
+    expect(r.load.filter((l) => l.t > D + 10 && l.t < r.end - 5).every((l) => l.others >= 4)).toBe(true);
+  });
+  it("reads a cut-off early in the day as tomorrow when the run starts late in the evening", () => {
+    const at = (start: number) => compare({ rows: [row("A", BUSY)], found: [], asked: [], saved: null, start, closed: [] }, setup({ cutoff: 6 * 3600 })).at.cutoff;
+    expect([at(23 * 3600), at(5 * 3600), at(7 * 3600)]).toEqual([30 * 3600, 6 * 3600, 6 * 3600]);
+  });
+  it("does not book a record whose parent is missing, in either way of running", () => {
+    const c = compare({ rows: [row("X", "INVALID_KEY_OR_REF", { parent: "NOWHERE" })], found: [], asked: [], saved: null, start: T, closed: [] }, setup());
+    expect([c.all.outcome.get("X"), c.all.ledger.have.size, c.plan.calls]).toEqual(["failed", 0, 0]);
+  });
+  it("gives up at once when other integrations fill the account all day", () => {
+    const s = setup({ limit: 100, others: [{ name: "Store", calls: 100, seconds: 0.5, from: 0, to: 86400 }] }), from = performance.now();
+    expect(run(triage([row("A", BUSY)]), s, empty(), "plan").calls).toBe(0);
+    expect(performance.now() - from).toBeLessThan(200);
+  });
 });
 
 describe("a lost answer", () => {
@@ -84,10 +109,10 @@ describe("the sample night", () => {
   it("gives the numbers the page and the README show", () => {
     const c = compare(begin(), all), bulk = summary(c.items, c.all), s = look(begin()), d = compare(s, all), plan = summary(d.items, d.plan);
     expect([c.items.length, c.items.filter((i) => i.action === "lookup").length, s.found.length]).toEqual([1100, 52, 30]);
-    expect(bulk).toMatchObject({ twice: 13, twiceAmount: 17088.58, othersRefused: 1253, refused: 6510, calls: 8255 });
-    expect([c.all.rounds, clock(bulk.firstDone!), clock(bulk.end)]).toEqual([30, "06:45", "06:51"]);
+    expect(bulk).toMatchObject({ twice: 13, twiceAmount: 17088.58, othersRefused: 1258, refused: 6513, calls: 8258 });
+    expect([c.all.rounds, endClock(bulk.firstDone!), endClock(bulk.end)]).toEqual([30, "06:46", "06:52"]);
     expect(plan).toMatchObject({ in: 1047, twice: 0, othersRefused: 0, refused: 0, calls: 1047 });
-    expect([clock(plan.firstDone!), clock(plan.end)]).toEqual(["06:15", "06:26"]);
+    expect([endClock(plan.firstDone!), endClock(plan.end)]).toEqual(["06:16", "06:27"]);
   });
   it("books nothing twice and loses nothing, also when the line is cut and the run goes on", () => {
     let s = look(begin());
@@ -109,6 +134,7 @@ describe("the sample night", () => {
   it("misses the cut-off when the account allows only 12 calls", () => {
     const by = (limit: number) => compare(look(begin()), { ...all, limit }).plan.firstDone!;
     expect([by(15) <= all.cutoff, by(12) <= all.cutoff]).toEqual([true, false]);
+    expect(endClock(by(12))).toBe("06:26");   // the page shows a later minute than the cut-off
   });
   it("keeps every parent before its child in the rerun list", () => {
     const d = compare(look(begin()), all), lines = rerunCsv(d.items, d.at).trim().split("\n").slice(1).map((l) => l.split(","));

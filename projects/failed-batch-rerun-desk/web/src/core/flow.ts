@@ -9,7 +9,7 @@ export function ledgerFor(state: State, items: Item[]): Ledger {
   const have = new Map<string, number>();
   if (state.saved) for (const k of state.saved) have.set(k, (have.get(k) ?? 0) + 1);
   else for (const i of items) if (i.action === "done" || i.group === "lookup") have.set(i.key, 1);
-  return { have, bad: new Set(items.filter((i) => i.action === "person" && i.group !== "orphan").map((i) => i.key)) };
+  return { have, bad: new Set(items.filter((i) => i.action === "person").map((i) => i.key)) };
 }
 
 /** After a run: drops what is in, and gives the rest the code they came back with, so the same rules sort them again. */
@@ -27,11 +27,12 @@ export function after(state: State, items: Item[], r: Result): State {
   const saved = state.saved && [...r.ledger.have].flatMap(([k, n]) => Array.from({ length: n }, () => k));
   const lost = new Set(rows.filter((x) => x.code === "READ_TIMEOUT").map((x) => x.key));
   // A call that lost its answer in this run has to be asked for again. Ten minutes pass first, because it may still be at work.
-  return { rows, saved, closed, found: state.found.filter((k) => byKey.has(k) && !closed.includes(k)), asked: state.asked.filter((k) => !lost.has(k) || r.outcome.get(k) !== "unknown"), start: Math.ceil((r.end + (r.stopped === "cut" ? 600 : 0)) / 60) * 60 };
+  return { rows, saved, closed, found: state.found.filter((k) => byKey.has(k) && !closed.includes(k)), asked: state.asked.filter((k) => !lost.has(k) || r.outcome.get(k) !== "unknown"), start: (Math.ceil((r.end + (r.stopped === "cut" ? 600 : 0)) / 60) * 60) % 86400 };
 }
 
 const SETTLE = 10;   // a run starts with an empty account, so its first seconds are not drawn after a pause
-const PAUSE = 60, ROUNDS = 40;
+const PAUSE = 60;
+export const ROUNDS = 40;
 /** A bulk resubmit, pressed again a minute after each run for all that failed, until a run brings nothing more in. */
 export function bulk(items: Item[], setup: Setup, ledger: Ledger): Result & { rounds: number } {
   let left = items, start = setup.start, total: Result | null = null, rounds = 0;
@@ -66,8 +67,10 @@ export function summary(items: Item[], r: Result): Summary {
     unknown: count(r, "unknown"), waiting: items.filter((i) => i.action === "send" && r.outcome.get(i.key) === "waiting").length };
 }
 
+/** A cut-off more than twelve hours before the start is meant for the next day. */
+const cutoffFor = (cutoff: number, start: number) => (start - cutoff > 12 * 3600 ? cutoff + 86400 : cutoff);
 export function compare(state: State, setup: Setup, mishap: Mishap = "none") {
-  const items = triage(state.rows, new Set(state.found), new Set(state.asked)), at = { ...setup, start: state.start }, ledger = ledgerFor(state, items);
+  const items = triage(state.rows, new Set(state.found), new Set(state.asked)), at = { ...setup, start: state.start, cutoff: cutoffFor(setup.cutoff, state.start) }, ledger = ledgerFor(state, items);
   return { items, ledger, at, plan: run(items, at, ledger, "plan", mishap), all: bulk(items, at, ledger) };
 }
 

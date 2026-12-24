@@ -29,5 +29,5 @@ if (built := Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" /
 @app.get("/{path:path}")
 def elsewhere(path: str):
     if not path or path.startswith("assets/") or "." in path.rsplit("/", 1)[-1]:
-        return JSONResponse({"message": "There is nothing at this address."}, 404)
+        return JSONResponse({"message": "There is nothing at this address."}, 404, {"Cache-Control": "private, no-store"})
     return RedirectResponse("/")

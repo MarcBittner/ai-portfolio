@@ -45,7 +45,7 @@ th, td { text-align: left; vertical-align: top; padding: .5rem .9rem .5rem 0; bo
 .versus td small { font-weight: 400; font-size: .9rem; color: var(--soft); }
 .worse { color: var(--red); }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 1rem 2rem; }
-svg { width: 100%; height: auto; display: block; }
+svg { width: 100%; height: auto; display: block; overflow: visible; }
 svg text { font: 12px "IBM Plex Sans", sans-serif; fill: var(--soft); }
 figcaption { font-weight: 600; }
 path.ours { fill: #17878a; }
@@ -53,7 +53,6 @@ path.others { fill: #b9c4c8; }
 .axis { stroke: #8fa0a6; }
 line.limit { stroke: var(--ink); stroke-width: 1.5; }
 .cutoff { stroke: var(--red); stroke-dasharray: 4 3; }
-.over { stroke: none; }
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .95rem; }
 .legend li { display: flex; align-items: center; gap: .45rem; }
 .legend i { width: 1.1rem; height: .8rem; display: inline-block; }
@@ -82,4 +81,4 @@ i.ours { background: #17878a; } i.others { background: #b9c4c8; } i.limit { heig
 .plain li::before { content: ""; position: absolute; left: 0; top: .6em; width: .45rem; height: .45rem; background: var(--teal); }
 footer { color: var(--soft); border-top: 1px solid var(--line); padding-top: .8rem; font-size: .95rem; }
 @media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); } .step { border-left: 0; border-top: 1px solid var(--line); } .step:first-child { border-top: 0; } header .row { margin-left: 0; } }
-@media (max-width: 560px) { svg text { font-size: 18px; } .faults summary { grid-template-columns: 4.6rem minmax(0, 1fr); } .faults .n { text-align: left; } .what { grid-column: 1 / -1; } .versus th, .versus td { padding-right: .5rem; } .versus td { font-size: 1rem; } }
+@media (max-width: 560px) { header button { font-size: .9rem; padding: .5rem .6rem; } figure { margin-top: .4rem; } figcaption { margin-bottom: .5rem; } svg text { font-size: 18px; } .faults summary { grid-template-columns: 4.6rem minmax(0, 1fr); } .faults .n { text-align: left; } .what { grid-column: 1 / -1; } .versus th, .versus td { padding-right: .5rem; } .versus td { font-size: 1rem; } }

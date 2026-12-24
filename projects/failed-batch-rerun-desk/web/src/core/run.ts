@@ -11,7 +11,7 @@ type Event = { t: number; n: number; kind: "end" | "other" | "retry" | "refused"
 
 const WRITES_PARENT = new Set(["itemfulfillment", "invoice", "customerpayment"]);   // these calls change their order or invoice too
 const REFUSAL = 1;         // seconds until a refused call comes back, which keeps one of our workers busy
-const BACK_OFF = 5, SAMPLE = 5, LONGEST = 6 * 3600;
+const BACK_OFF = 5, LONGEST = 6 * 3600, DAY = 86400;
 
 class Queue {
   private heap: Event[] = [];
@@ -49,11 +49,20 @@ export const steady = (key: string) => {
   return (h >>> 0) / 4294967296;
 };
 export const secondsFor = (setup: Setup, record: string) => setup.seconds[record] ?? setup.seconds.other ?? 5;
-export const othersAt = (others: Other[], t: number) => others.reduce((n, o) => n + (t >= o.from && t < o.to ? o.calls : 0), 0);
+/** Whether an integration runs at a moment, or starts within `ahead` seconds. Its hours repeat each day. */
+const isOn = (o: Other, t: number, ahead = 0) => {
+  const today = Math.floor(t / DAY) * DAY;
+  return [today, today + DAY].some((d) => t + ahead >= o.from + d && t < o.to + d);
+};
+const nextOn = (o: Other, t: number) => {
+  const today = Math.floor(t / DAY) * DAY;
+  return t < o.to + today ? Math.max(t, o.from + today) : o.from + today + DAY;
+};
+export const othersAt = (others: Other[], t: number) => others.reduce((n, o) => n + (isOn(o, t) ? o.calls : 0), 0);
 /** Calls we may have open at a moment. An integration that starts within the longest call of ours already counts. */
 export function lanesAt(setup: Setup, t: number) {
   const ahead = Math.ceil(Math.max(...Object.values(setup.seconds)) * 1.2);
-  const busy = setup.others.reduce((n, o) => n + (t + ahead >= o.from && t < o.to ? o.calls : 0), 0);
+  const busy = setup.others.reduce((n, o) => n + (isOn(o, t, ahead) ? o.calls : 0), 0);
   return Math.max(0, setup.limit - busy - setup.spare);
 }
 
@@ -87,6 +96,10 @@ export function run(items: Item[], setup: Setup, before: Ledger, how: "plan" | "
     othersRefused: Object.fromEntries(setup.others.map((o) => [o.name, 0])), end: setup.start, firstDone: null, stopped: null, load: [],
     started: [], ledger: { have, bad: before.bad },
   };
+  // The free slots change only where another integration starts or ends. Without a free one at any of these moments nothing can be sent.
+  const turns = setup.others.flatMap((o) => [o.from, o.to].flatMap((t) => [t, t + DAY, t + 2 * DAY])).filter((t) => t > setup.start && t <= setup.start + LONGEST);
+  if (how === "plan" && [setup.start, ...turns].every((t) => lanesAt(setup, t) === 0)) return out;
+  const SAMPLE = items.length < 100 ? 1 : 5;   // a short run needs a finer picture
   let open = 0, ours = 0, inside = 0, probing = how === "plan" && send.some((i) => i.signIn), next = 0, nextSample = setup.start;
   const later = new Set<string>(), lanes: boolean[] = [], locked = new Set<string>(), version = new Map<string, number>();
   let firstLeft = send.filter((i) => i.record === setup.first && i.needs !== "person").length;
@@ -125,7 +138,7 @@ export function run(items: Item[], setup: Setup, before: Ledger, how: "plan" | "
       const item = waiting[i];
       if (later.has(item.key) || !there(item.parent) || locked.has(lockOf(item))) continue;
       waiting.splice(i, 1);
-      begin(item, t); i = -1;
+      begin(item, t); i--;   // a call that starts frees nothing, so the ones before it stay blocked
     }
   };
   const finish = (c: Call, t: number) => {
@@ -142,8 +155,8 @@ export function run(items: Item[], setup: Setup, before: Ledger, how: "plan" | "
     settle(item, had ? "twice" : "in");
   };
 
-  setup.others.forEach((o, i) => { for (let k = 0; k < o.calls; k++) q.push({ t: Math.max(setup.start, o.from) + (k * o.seconds) / o.calls, kind: "other", call: { item: null, other: i, loop: k, lane: 0, version: 0, parentThere: true } }); });
-  for (const t of new Set(setup.others.flatMap((o) => [o.from, o.to]))) if (t > setup.start) q.push({ t, kind: "pump" });
+  setup.others.forEach((o, i) => { for (let k = 0; k < o.calls; k++) q.push({ t: nextOn(o, setup.start) + (k * o.seconds) / o.calls, kind: "other", call: { item: null, other: i, loop: k, lane: 0, version: 0, parentThere: true } }); });
+  for (const t of new Set(turns)) q.push({ t, kind: "pump" });
   q.push({ t: setup.start + 1, kind: "pump" });
 
   let finished = 0;
@@ -154,7 +167,7 @@ export function run(items: Item[], setup: Setup, before: Ledger, how: "plan" | "
     while (nextSample <= e.t) { out.load.push({ t: nextSample, ours: inside, others: open - inside }); nextSample += SAMPLE; }
     if (e.kind === "other") {
       const o = setup.others[e.call!.other];
-      if (e.t >= o.to) continue;
+      if (!isOn(o, e.t)) { q.push({ ...e, t: nextOn(o, e.t) + (e.call!.loop * o.seconds) / o.calls }); continue; }
       if (open >= setup.limit) { out.othersRefused[o.name]++; q.push({ ...e, t: e.t + BACK_OFF }); } else { open++; q.push({ t: e.t + o.seconds, kind: "end", call: e.call }); }
       continue;
     }
@@ -166,7 +179,13 @@ export function run(items: Item[], setup: Setup, before: Ledger, how: "plan" | "
       else {
         ours--; inside--; finished++;
         finish(e.call!, e.t);
-        if (probing) { if (out.outcome.get(e.call!.item.key) === "failed" && mishap === "signin") out.stopped = "signin"; else probing = false; }
+        probing = false;
+        if (how === "plan" && mishap === "signin") {
+          // The first refused sign-in stops the run. Calls that are open at that moment carry the same token and are refused too.
+          out.stopped = "signin";
+          for (const s of out.started) if (out.outcome.get(s.key) === "waiting") settle(inBatch.get(s.key)!, "failed", "INVALID_LOGIN");
+          break;
+        }
         if (finished >= cutAt && !out.stopped) {
           out.stopped = "cut"; out.end = e.t;
           // The line drops with calls open. Some of them were saved, and no answer comes back for any.

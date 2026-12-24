@@ -41,6 +41,14 @@ describe("what to do with a fault", () => {
   it("gives a circle of parents to a person", () => {
     expect(groups([row("A", "INVALID_KEY_OR_REF", { parent: "B" }), row("B", "INVALID_KEY_OR_REF", { parent: "A" })])).toMatchObject({ A: "strange" });
   });
+  it("orders the tries by the clock, also when the hour has one digit", () => {
+    expect(triage([row("A", "USER_ERROR", { time: "10:05:00" }), row("A", "CONCURRENCY_LIMIT_EXCEEDED", { time: "9:50:00" })])[0].group).toBe("data");
+  });
+  it("gives a lost call to a person when the desk has no lookup for that kind of record", () => {
+    const [item] = triage([row("V-1", "READ_TIMEOUT", { record: "vendor" })]);
+    expect(item).toMatchObject({ action: "person", group: "strange" });
+    expect(item.reason).toContain("by hand");
+  });
   it("counts only lost calls without an external ID as a risk of booking twice", () => {
     expect(atRisk(triage([row("A", "READ_TIMEOUT"), row("B", "READ_TIMEOUT", { keySent: false })])).map((i) => i.key)).toEqual(["B"]);
   });
@@ -61,6 +69,11 @@ describe("the lookup", () => {
     const items = triage([row("SO-1", "READ_TIMEOUT"), row("SO-10", "READ_TIMEOUT"), row("SO-2", "USER_ERROR")]);
     expect([...foundIn('id,externalid\n88121,"SO-10"\n88122,SO-2', items)]).toEqual(["SO-10"]);
   });
+  it("finds a key that holds a comma or a space", () => {
+    const items = triage([row("A, 1", "READ_TIMEOUT"), row("B 2", "READ_TIMEOUT")]);
+    expect([...foundIn('id,externalid\n1,"A, 1"\n2,B 2', items)]).toEqual(["A, 1", "B 2"]);
+    expect([...foundIn("1\tA, 1\n2\tB 2", items)]).toEqual(["A, 1", "B 2"]);
+  });
 });
 
 describe("reading what somebody pastes", () => {
@@ -73,6 +86,7 @@ describe("reading what somebody pastes", () => {
     [`${head}1,02:00,salesorder,A,,maybe,,429,X,`, 2, "yes or no"], [`${head}1,02:00,salesorder,A,,yes,,9999,X,`, 2, "HTTP status"],
     [`${head}1,02:00,salesorder,,,yes,,429,X,`, 2, "key is empty"], [`${head}1,02:00,salesorder,A,,yes,ten,429,X,`, 2, "amount"],
     [`${head}1,02:00,"salesorder,A,,yes,,429,X,`, 2, "not closed"],
+    [`${head}1,02:00,salesorder,A,,yes,,429,X,\n2,02:00,invoice,A,,yes,,429,X,`, 3, "salesorder and for invoice"],
   ])("names the line that is wrong (%#)", (text, line, says) => {
     try { readRows(text); expect.unreachable(); } catch (e) {
       expect(e).toBeInstanceOf(ReadError);

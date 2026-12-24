@@ -9,6 +9,7 @@ export function Faults({ items }: { items: Item[] }) {
   return (
     <section>
       <h2>Why each record failed, and what to do</h2>
+      <p>Press a line to see its records.</p>
       <ul className="faults">{groups.map((g) => (
         <li key={g.id}><details>
           <summary>
