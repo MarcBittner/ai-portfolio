@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder platform: agent workflows for shipping changes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Agent workflows that ship changes safely</h1>
+  <p>A builder platform for engineers: an agent speeds up CI or releases a service. Steps retry, risky ones wait for you, failures go to a dead-letter queue. Sample data is invented.</p>
+</header>
+<main>
+  <div id="metrics" class="metrics"></div>
+  <form id="form">
+    <label>Workflow <select id="workflow"></select></label>
+    <label>Service <select id="service"></select></label>
+    <label>Inject a fault <select id="fault">
+      <option value="none">None</option>
+      <option value="flaky">Flaky dependency (times out twice)</option>
+      <option value="outage">Outage (keeps timing out)</option>
+      <option value="bad-change">Bad change (breaks checks)</option>
+    </select></label>
+    <label>Request key <input id="key" maxlength="60" required></label>
+    <button type="submit">Start run</button>
+    <button type="button" id="reset" class="secondary">Reset sample data</button>
+  </form>
+  <p id="goal" class="goal"></p>
+  <p id="message" role="status"></p>
+  <section class="columns">
+    <div>
+      <h2>Runs</h2>
+      <div class="scroll"><table><thead><tr><th>Run</th><th>Workflow</th><th>Service</th><th>State</th></tr></thead><tbody id="runs"></tbody></table></div>
+    </div>
+    <div id="detail"></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
