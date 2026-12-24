@@ -10,7 +10,7 @@ A therapy practice platform runs booking, notes, claims and payouts in one servi
 
 ## Try it
 
-1. Press **Break claims**. The Claims row fills from real requests. In every column fewer than half are answered in time, and the card beside the grid names the line that did it.
+1. If the line at the top says **4 slices**, another visitor has made the cut: press **Reset sample data** first. Press **Break claims**. The Claims row fills from real requests. In every column fewer than half are answered in time, and the card beside the grid names the line that did it.
 2. Open **Slice plan** and press **Cut into slices**. The paths move to new processes while the traffic goes on. The big number is the count of failed requests: 0.
 3. Press **Break claims** again. This time Claims is red and the other five boxes are green.
 4. Open **What the cut does not fix** and press **Run the migration**. Booking and Notes stop, and Find a therapist and Sign-in lose part of their requests. Press **Give the migration a time limit**, then **Run the migration** again: all six parts keep answering.

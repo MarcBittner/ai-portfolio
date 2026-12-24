@@ -7,10 +7,10 @@ export type Target = { tab?: Tab; top?: boolean };
 const STEPS: { title: string; text: (s: State, limited: boolean) => string; target: Target; press: string; done: (s: State) => boolean }[] = [
   {
     title: "Break claims", target: { top: true }, press: "claims",
-    text: (s) => s.layout === "slices" && !s.grids.one.claims
+    text: (s) => s.layout === "slices"
       ? "The service is cut already. Press Reset sample data first, then Break claims."
       : "Press Break claims. The insurer gets slow, and the Claims row turns red for Booking and Sign-in too. The card beside it names the line that did it.",
-    done: (s) => !!s.grids.one.claims,
+    done: (s) => s.layout === "one" && !!s.grids.one.claims,
   },
   {
     title: "Break notes", target: { top: true }, press: "",
