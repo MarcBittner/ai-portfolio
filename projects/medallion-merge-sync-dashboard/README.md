@@ -8,7 +8,7 @@
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 
 An agency's sales, advertising and time records sit in three systems, and the same export is often
-loaded twice. This app cleans the exports, combines them into one table per client and month, and
+loaded twice. This app cleans the exports, combines them into one table with a row for each client and month, and
 shows that loading a file again does not change the totals.
 
 **Live demo: [medallion-merge-sync-dashboard-demo.tanglement.dev](https://medallion-merge-sync-dashboard-demo.tanglement.dev)**

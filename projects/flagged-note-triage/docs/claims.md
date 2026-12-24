@@ -9,7 +9,7 @@ Each quoted sentence is in the README, with the code behind it and what was run 
 - "It must also be one short line that holds the right fact." | src/lib/server/rewrite.ts:47 | `npm test`, 8 tests passed; stand-in drafts
 - "The rule reads facts, not meaning: a stand-in model's "Stop metformin 1000 mg twice daily." was accepted, so a physician still has to read the note." | src/lib/server/rewrite.ts:55 | ran the desk with a stand-in model that answered this sentence: it was accepted and the note was filed
 - "The correction works without a model." | src/lib/server/rewrite.ts:78 | `npm test`, 8 tests passed; Apply fix with no model address set
-- "If the model fails or its draft is refused, code writes the sentence from the transcript, and the page names the source." | src/lib/server/rewrite.ts:78 | Apply fix with no model address set: page shows Rule correction (no model text used)
+- "If the model fails or its draft is refused, code corrects the sentence by a fixed rule for each kind of error, and the page names the source." | src/lib/server/rewrite.ts:78 | Apply fix with no model address set: page shows Rule correction (no model text used)
 - "This covers the same five kinds of error and no others." | src/lib/server/rewrite.ts:23 | read `ruleFix`; `npm test`, 8 tests passed
 - "A note with a known error is not sent." | src/lib/server/desk.ts:70 | `npm test`, 8 tests passed; sent the cough note while it still had the error
 - "The send step runs the five checks itself, whether or not the guards are on." | src/lib/server/desk.ts:70 | sent with the guards off: refused

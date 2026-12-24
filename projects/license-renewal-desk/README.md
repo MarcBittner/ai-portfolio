@@ -31,16 +31,16 @@ The licensees, license numbers and charges are invented.
 
 | Part | What it does |
 |---|---|
-| Renewal queue | Open renewals with their status, and buttons to check and to charge |
+| Renewal queue | Renewals not yet closed, with their status, and buttons to check and to charge |
 | Charges in the finance system | What finance recorded for each renewal, and a warning when someone was charged twice |
-| Calls to outside systems | Each attempt to reach the board or finance, and its answer |
+| Calls to outside systems | The last 12 calls to the board and finance, and the answer to each |
 | New renewal | A form that marks the fields that are wrong |
 | Slow queue investigation | The old and the new way to load the queue, timed side by side |
 
 ## Why it is built this way
 
 - **A retried payment is charged once.** Retries of a renewal carry the same key, and the finance side stores one charge per key. It holds only with the fixed handler and a finance system that honors the key: with the old handler the demo charges twice.
-- **A double click starts one payment.** The renewal is claimed in the database before finance is called. If the server stops in the middle of a payment, the renewal stays marked as charging until a person sorts it out.
+- **A double click starts one payment.** The renewal is claimed in the database before finance is called. There is no recovery for a server that stops in the middle of a payment: a restart brings the sample data back.
 - **No answer from finance means no approval.** After three attempts the renewal goes back to checked, and the page says so. If finance saved the charge and all three replies were lost, the page would still say nothing was approved, and a later retry would find the charge by its key.
 - **The queue loads with one statement.** The old way asked for the last note of each renewal separately. It still loads the whole list, with no paging, so a much longer list would need more work.
 

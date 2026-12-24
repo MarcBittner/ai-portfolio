@@ -19,7 +19,7 @@ The shops, orders, addresses and API keys are invented.
 
 ## Try it
 
-1. Press **Create endpoint**, then **Create delivery**. A delivery is made and a signed event reaches the customer side.
+1. Press **Create endpoint**, then **Create delivery**. A delivery is made, and a message with a signature that proves its sender reaches the customer side.
 2. Press **Send the same request again**: the first delivery comes back and no second one is made. Press **Same key, different body**: it is refused.
 3. Press **Verify a tampered body**: the signature does not match. Press **Advance 10m**, then **Verify genuine signature**: the message is now too old.
 4. Press **Take customer endpoint down (503)**, change **Idempotency-Key** to a new value and press **Create delivery**. Press **Advance 30s**, then **Advance 2m**. After three failed attempts the event is set aside.

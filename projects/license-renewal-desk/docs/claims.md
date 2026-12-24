@@ -7,7 +7,7 @@ Each quoted sentence is in the README, with the code behind it and what was run 
 - "It holds only with the fixed handler and a finance system that honors the key: with the old handler the demo charges twice." | src/integrations.ts:33 | approved with the old handler: two charges
 - "A double click starts one payment." | src/app.ts:95 | `npm test` against a local PostgreSQL, 12 tests passed, including two approvals at the same moment
 - "The renewal is claimed in the database before finance is called." | src/app.ts:96 | `npm test` against a local PostgreSQL, 12 tests passed
-- "If the server stops in the middle of a payment, the renewal stays marked as charging until a person sorts it out." | src/app.ts:102 | read the code: the status is put back only by the running request
+- "There is no recovery for a server that stops in the middle of a payment: a restart brings the sample data back." | src/main.ts:9 | stopped the server in the middle of a payment: after the restart the renewal was back at received
 - "No answer from finance means no approval." | src/app.ts:106 | `npm test` against a local PostgreSQL, 12 tests passed; approved with finance down: nothing approved
 - "After three attempts the renewal goes back to checked, and the page says so." | src/integrations.ts:7 | approved with finance down
 - "If finance saved the charge and all three replies were lost, the page would still say nothing was approved, and a later retry would find the charge by its key." | src/integrations.ts:49 | read the code; the demo loses only the first reply

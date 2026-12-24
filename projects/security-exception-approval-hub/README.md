@@ -31,7 +31,7 @@ The people, requests and systems are invented.
 | Screen | What it does |
 |---|---|
 | Requests | The form, the list you may see, and the approve and reject buttons |
-| Flow runs | Each run step by step, alerts for failed ones, and what was sent to the ticketing system |
+| Flow runs | The latest runs step by step, alerts for failed ones, and the latest messages to the ticketing system |
 | Dashboard | Open, late and expiring requests, time to decide, and requests by week |
 | Permissions | What each group may do with each list |
 

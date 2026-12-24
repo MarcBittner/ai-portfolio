@@ -28,7 +28,7 @@ The company, people, files and form answers are invented.
 
 | Screen | What it does |
 |---|---|
-| Permissions plan | Each folder with its old and new access, and a choice where people would gain access |
+| Permissions plan | The site and each folder with its own access list: old and new access, and a choice where people would gain access |
 | Move and verify | Runs the move in batches, lists what is missing or wrong, and shows the log |
 | Power Apps to Apps Script | The rebuilt purchase form, and its answers next to those of the old one |
 
@@ -36,7 +36,7 @@ The company, people, files and form answers are invented.
 
 - **A folder that would open up blocks the move.** The script compares the folder with the site and looks for outside guests. It looks at folders, not at access set on single files, and a folder that is both narrower and shared with a guest is only asked the first question.
 - **A batch can stop and carry on.** It saves its place after each item, and the copy carries the id of the original, so a second try skips it. This was run against a stand-in for the drive, not a real account.
-- **The check reads the drive, not the log.** It compares size, checksum and access, and lists what differs. A file changed at the source after it was copied, with its size unchanged, is missed, and an item marked as done by hand is not checked.
+- **The check reads the drive, not the log.** It compares size, checksum and access with the inventory, and lists what differs. A file changed at the source after the inventory was taken is missed until the inventory is taken again, and an item marked as done by hand is not checked.
 - **The new form answers as the old one did.** Recorded answers of the old form are run through the new rules on the page. It proves the 7 recorded cases, and a rule that none of them touches could still differ.
 
 ![The move after three batches, with the cleanup list](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/shared-drive-move-desk/docs/after.webp)

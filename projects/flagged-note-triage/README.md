@@ -39,7 +39,7 @@ All patients, physicians and visits are invented.
 
 - **Fixed rules find the errors.** They look for five kinds: wrong dose, wrong side, a symptom denied that the patient reported, an exam that was not done, and an order missing from the plan. They work from short word lists, so a drug or symptom outside the lists goes unseen.
 - **A model draft has to pass the same rule that caught the error.** It must also be one short line that holds the right fact. The rule reads facts, not meaning: a stand-in model's "Stop metformin 1000 mg twice daily." was accepted, so a physician still has to read the note.
-- **The correction works without a model.** If the model fails or its draft is refused, code writes the sentence from the transcript, and the page names the source. This covers the same five kinds of error and no others.
+- **The correction works without a model.** If the model fails or its draft is refused, code corrects the sentence by a fixed rule for each kind of error, and the page names the source. This covers the same five kinds of error and no others.
 - **A note with a known error is not sent.** The send step runs the five checks itself, whether or not the guards are on. It stops only what the word lists can see.
 - **Sending the same note again makes no second copy.** The document key is made from the note text. Changed text gets a new key and files as a new document, and a reset empties the store.
 

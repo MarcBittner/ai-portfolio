@@ -10,7 +10,7 @@ Each quoted sentence is in the README, with the code behind it and what was run 
 - "This was run against a stand-in for the drive, not a real account." | server/google.js:2 | read the code: the services are in memory
 - "The check reads the drive, not the log." | apps-script/Verify.gs:19 | `npm test`, 9 tests passed; ran the check after the move
 - "It compares size, checksum and access, and lists what differs." | apps-script/Verify.gs:43 | ran the check: 5 items listed, then 3 after two recopies
-- "A file changed at the source after it was copied, with its size unchanged, is missed, and an item marked as done by hand is not checked." | apps-script/Verify.gs:30 | read the code: the checksum is taken from the downloaded bytes; handled items are skipped
+- "A file changed at the source after the inventory was taken is missed until the inventory is taken again, and an item marked as done by hand is not checked." | apps-script/Verify.gs:40 | read the code: the check compares with the stored inventory; handled items are skipped
 - "The new form answers as the old one did." | apps-script/PurchaseRequest.gs:24 | `npm test`, 9 tests passed; opened the form tab: 7 of 7 cases match
 - "Recorded answers of the old form are run through the new rules on the page." | server/desk.js:78 | opened the form tab: the cases match
 - "It proves the 7 recorded cases, and a rule that none of them touches could still differ." | server/sample.js:43 | counted the cases
