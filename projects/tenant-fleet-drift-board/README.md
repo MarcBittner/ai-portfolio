@@ -1,34 +1,83 @@
-# tenant-fleet-drift-board
+# Customer fleet drift board
 
-![Fleet board with drift, SLA burn and an agent first look](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://tenant-fleet-drift-board.demo.tanglement.ai)
+[![Projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 
-When every customer runs their own instance, the on-call engineer has two questions: which instances are no longer what we think they are, and which ones are about to break their SLA. This board answers both, and gives each alert a first look before a person picks it up.
+Some software runs as a separate copy for each customer. This board shows which copies differ from the release they should run, and which are failing too often. For each alert it gives a first look before a person takes over.
 
-**Live:** https://tenant-fleet-drift-board.demo.tanglement.ai (all customers and data are made up; nothing real is changed)
+**Live demo: [tenant-fleet-drift-board.demo.tanglement.ai](https://tenant-fleet-drift-board.demo.tanglement.ai)**
 
-## Try it (about 3 minutes)
+All customers and data are invented, and nothing real is changed.
 
-1. Read the board. Instances that need a page are at the top. The drift column lists old versions, hand-set Helm values and infrastructure changed outside Terraform.
-2. Press **First look** on the top row. The agent names one cause, highlights the evidence behind it and proposes one command as a dry run.
-3. Press **Ask the model for a handover note**. The note is only shown if every line it cites exists and it suggests no commands; otherwise the page says why it was dropped.
-4. Open the other alerts. The one that already recovered closes without paging anyone.
+![The fleet table with drift and error budget for each customer](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-fleet-drift-board/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Code decides, the model only explains. Drift, error budget, cause and command are computed and tested.
-- A page needs both a long and a short window burning fast, so a spike that already ended stays quiet.
-- If two causes fit the evidence, the agent says so and hands off instead of guessing.
-- Nothing runs without a person approving it.
+1. Read the **Fleet** table. Rows marked Page come first. The **Drift** column shows old versions, hand-set values and a change made outside code.
+2. Press **First look** on the top row. You see one cause, the evidence lines behind it and a proposed command, labelled as a dry run.
+3. Press **Ask the model for a handover note**. With no model configured, a line says the note was not used.
+4. Press **Approve dry run**. A message says nothing was run against a real system.
+5. Press **First look** on the aurora-health row, then **Close alert**. The message says nobody was paged.
+
+## What it does
+
+| Part | What it shows |
+|---|---|
+| **Fleet** table | SLA, 30-day budget used, current state, drift and the **First look** button |
+| First look | Cause, next step, proposed command, evidence and the causes checked |
+| Handover note | A short note from a model, shown if it passes a check |
+| **Hand to a person** | A message that the alert went to on-call. It is simulated |
+
+## How the AI is kept honest
+
+- **Code decides and the model writes a note.** Drift, budget, cause and command come from Go code. The causes are four fixed text matches, so a problem worded differently is missed.
+- **A note must cite real evidence.** It needs an id such as E1, and a plain id that is not on the alert drops the note. The check does not test whether the sentence follows from the evidence.
+- **Some commands drop the note.** A note with `kubectl`, `helm`, `terraform`, `gcloud` or `rm -rf` written as plain words is not shown. Other commands and spellings pass this check.
+- **Approval runs nothing.** The app has no connection to a cluster or cloud account.
+
+![A first look with the evidence behind one cause highlighted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tenant-fleet-drift-board/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Page[Web page] --> API[Go HTTP server]
+  API --> Rules[Drift, burn and cause rules]
+  Rules --> Data[Invented fleet and evidence]
+  API --> Gateway[Optional model gateway]
+  Gateway --> Check[Note check]
+```
+
+## Stack
+
+| Part | Choice |
+|---|---|
+| Server | Go 1.22 standard library |
+| Page | One HTML file |
+| Model | The one behind `LLM_GATEWAY_URL` |
+| State | Data built into the program |
+
+## Run it
+
+You need Go 1.22 or later.
+
+```bash
+git clone https://github.com/MarcBittner/ai-portfolio
+cd ai-portfolio/projects/tenant-fleet-drift-board
+go test ./...
+go run ./cmd/fleetboard
+```
+
+Then open http://localhost:8080.
 
 ## Technical details
 
-Go standard library only, one static binary in a distroless container.
-
-```bash
-./run.sh serve   # http://127.0.0.1:8044
-./run.sh test
-```
-
-- `internal/fleet`: instances and alerts, drift comparison against the release ring, multiwindow burn-rate rule, cause checks.
-- `cmd/fleetboard`: HTTP API, embedded page, model call through a shared gateway (`LLM_GATEWAY_URL`) and the check on its output.
-- The fleet, telemetry and commands are fixtures. There is no connection to a cluster or cloud account.
+- **Privacy:** with a gateway set, pressing the note button sends the alert title, the finding and the evidence lines to it. An `x-visitor-id` header carries the first `x-forwarded-for` address.
+- **Model calls:** a busy reply (429) is retried twice, 10 seconds apart.
+- **Without a model:** the page says the note was not used and the finding stays.
+- **Data:** 8 customer instances and 3 alerts, written by hand.
+- **Paging rule:** a page needs a high error rate over a long and a short window. The pairs are one hour with five minutes, at about 14.4 times the allowed rate, or six hours with one hour, at about 6 times.
+- **Budget:** the SLA sets the minutes of downtime allowed in 30 days. When no page applies, a ticket is raised at about 75% of that, or at about the allowed error rate over six hours.
+- **Not included:** sign-in, a database, live telemetry and running any command.
