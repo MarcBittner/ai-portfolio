@@ -59,3 +59,9 @@ def test_the_page_can_ask_for_the_ab_test():
     r = web.post("/api/abtest", json={"run": "b"}).json()
     assert r["lift"]["high"] < 0 and r["endless"] < 0
     assert web.get("/health").json() == {"status": "ok"}
+
+
+def test_the_largest_slices_are_shown_and_the_rest_are_counted():
+    rows = "".join(f"p{i},0.5,1,1,1,1,s{i:02d}\n" for i in range(14)) + "ann,0.5,1,1,1,1,zz\nbob,0.5,1,1,1,1,zz\n"
+    r = own(HEAD + rows).json()
+    assert r["slices"][0]["name"] == "zz" and len(r["slices"]) == 12 and r["slices_left_out"] == 3

@@ -8,26 +8,26 @@ OUT, ID_DIM, TEMPERATURE, EVEN_DRAWS = 32, 16, 0.08, 512
 
 
 class Towers(nn.Module):
-    def __init__(self, pins: int, topics: int, content: int, use_id: bool, use_popularity: bool):
+    def __init__(self, posts: int, topics: int, content: int, use_id: bool, use_popularity: bool):
         super().__init__()
         self.use_id, self.use_popularity = use_id, use_popularity
-        self.pin_id = nn.Embedding(pins, ID_DIM)
-        nn.init.normal_(self.pin_id.weight, std=0.02)
+        self.post_id = nn.Embedding(posts, ID_DIM)
+        nn.init.normal_(self.post_id.weight, std=0.02)
         self.topic = nn.Embedding(topics, 8)
-        self.pin_net = nn.Sequential(nn.Linear(content + ID_DIM + 1, 64), nn.ReLU(), nn.Linear(64, OUT))
+        self.post_net = nn.Sequential(nn.Linear(content + ID_DIM + 1, 64), nn.ReLU(), nn.Linear(64, OUT))
         self.person_net = nn.Sequential(nn.Linear(content + 8 + 1, 64), nn.ReLU(), nn.Linear(64, OUT))
 
-    def pins(self, content, ids, popularity):
-        id_part = self.pin_id(ids) if self.use_id else torch.zeros(len(ids), ID_DIM)
+    def posts(self, content, ids, popularity):
+        id_part = self.post_id(ids) if self.use_id else torch.zeros(len(ids), ID_DIM)
         saves = torch.log1p(popularity)[:, None] * self.use_popularity
-        return F.normalize(self.pin_net(torch.cat([content, id_part, saves], 1)), dim=1)
+        return F.normalize(self.post_net(torch.cat([content, id_part, saves], 1)), dim=1)
 
     def people(self, history, count, follows):
         return F.normalize(self.person_net(torch.cat([history, torch.log1p(count), self.topic(follows).mean(1)], 1)), dim=1)
 
 
 def train(spec: dict, saves: np.ndarray, world, epochs: int = 12, seed: int = 0):
-    """`saves` are the rows of the training log. Returns pin vectors, person vectors and the loss per epoch."""
+    """`saves` are the rows of the training log. Returns post vectors, person vectors and the loss per epoch."""
     torch.manual_seed(seed)
     content = torch.tensor(world.content, dtype=torch.float32)
     follows = torch.tensor(world.follows)
@@ -46,12 +46,12 @@ def train(spec: dict, saves: np.ndarray, world, epochs: int = 12, seed: int = 0)
         order, losses = torch.randperm(len(who)), []
         for at in order.split(512):
             u, i = who[at], what[at]
-            # Without the row's own pin: otherwise the person vector contains the answer.
+            # Without the row's own post: otherwise the person vector contains the answer.
             history = (total[u] - content[i]) / (count[u] - 1).clamp(min=1)
-            user, pos = net.people(history, count[u] - 1, follows[u]), net.pins(content[i], i, popularity[i])
+            user, pos = net.people(history, count[u] - 1, follows[u]), net.posts(content[i], i, popularity[i])
             scores = []
             even = spec["negatives"] == "mixed"
-            # logQ: how often each pin is expected among the candidates of this step, from both kinds of draw.
+            # logQ: how often each post is expected among the candidates of this step, from both kinds of draw.
             expected = torch.log(share * len(i) + (EVEN_DRAWS / len(content) if even else 0) + 1e-6)
             if spec["negatives"] in ("batch", "mixed"):
                 s = user @ pos.T / TEMPERATURE
@@ -61,7 +61,7 @@ def train(spec: dict, saves: np.ndarray, world, epochs: int = 12, seed: int = 0)
                 scores.append(s.masked_fill(same, -1e9))
             if spec["negatives"] in ("even", "mixed"):
                 j = torch.randint(len(content), (EVEN_DRAWS,))
-                s = user @ net.pins(content[j], j, popularity[j]).T / TEMPERATURE
+                s = user @ net.posts(content[j], j, popularity[j]).T / TEMPERATURE
                 if spec["logq"]:
                     s = s - expected[j][None]
                 scores.append(s.masked_fill(i[:, None] == j[None], -1e9))
@@ -77,7 +77,7 @@ def train(spec: dict, saves: np.ndarray, world, epochs: int = 12, seed: int = 0)
             losses.append(loss.item())
         curve.append(round(float(np.mean(losses)), 4))
     with torch.no_grad():
-        p = net.pins(content, torch.arange(len(content)), popularity)
+        p = net.posts(content, torch.arange(len(content)), popularity)
         u = net.people(total / count.clamp(min=1), count, follows)
     return net, p.numpy(), u.numpy(), curve
 
@@ -93,14 +93,14 @@ class Ranker(nn.Module):
         return self.net(x)[:, 0]
 
 
-def ranker_inputs(taste, world, people, pins):
-    match = (taste[people] * world.content[pins]).sum(-1)
-    followed = (world.follows[people] == world.topic[pins][..., None]).any(-1)
-    return np.stack([match, followed, np.log1p(world.popularity[pins]) / 4, world.fresh[pins]], -1).astype(np.float32)
+def ranker_inputs(taste, world, people, posts):
+    match = (taste[people] * world.content[posts]).sum(-1)
+    followed = (world.follows[people] == world.topic[posts][..., None]).any(-1)
+    return np.stack([match, followed, np.log1p(world.popularity[posts]) / 4, world.fresh[posts]], -1).astype(np.float32)
 
 
 def train_ranker(saves, passed, taste, world, kept_one_in: int, weight_cap: float = 0, epochs: int = 6, seed: int = 0):
-    """Saves are about 2 in 100. Passed-over pins were sampled down, so each one kept counts for `kept_one_in`."""
+    """Saves are about 2 in 100. Passed-over posts were sampled down, so each one kept counts for `kept_one_in`."""
     torch.manual_seed(seed)
     who = np.concatenate([saves[:, 1].astype(int), passed[:, 0].astype(int)])
     what = np.concatenate([saves[:, 2].astype(int), passed[:, 1].astype(int)])

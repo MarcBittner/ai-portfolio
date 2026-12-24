@@ -1,6 +1,6 @@
 {
  "people": 3000,
- "pins": 5000,
+ "posts": 5000,
  "slots": 20,
  "explore": 0.05,
  "log_days": 28,
@@ -27,7 +27,7 @@
   {
    "key": "c",
    "name": "Run C",
-   "title": "Uniform negatives, pin ID embedding",
+   "title": "Uniform negatives, post ID embedding",
    "first_loss": 3.7285,
    "last_loss": 2.1935,
    "epochs": 12
@@ -35,7 +35,7 @@
   {
    "key": "d",
    "name": "Run D",
-   "title": "Mixed negatives, logQ, loss weighted up to 20, pin popularity as input",
+   "title": "Mixed negatives, logQ, loss weighted up to 20, post popularity as input",
    "first_loss": 5.5822,
    "last_loss": 3.8238,
    "epochs": 12

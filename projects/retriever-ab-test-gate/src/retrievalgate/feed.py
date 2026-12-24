@@ -7,11 +7,11 @@ import numpy as np
 
 DATA = Path(__file__).parent / "data"
 INFO = json.loads((DATA / "runs.json").read_text())
-B = dict(np.load(DATA / "board.npz"))
-SLOTS, PEOPLE, PINS = INFO["slots"], INFO["people"], INFO["pins"]
+B = dict(np.load(DATA / "feed.npz"))
+SLOTS, PEOPLE, POSTS = INFO["slots"], INFO["people"], INFO["posts"]
 RUNS = {r["key"]: r for r in INFO["runs"]}
 DEPTHS = (50, 100, 200)
-EVEN_CHANCE = INFO["explore"] * SLOTS / PINS
+EVEN_CHANCE = INFO["explore"] * SLOTS / POSTS
 
 
 def ranker(x: np.ndarray) -> np.ndarray:
@@ -20,10 +20,10 @@ def ranker(x: np.ndarray) -> np.ndarray:
     return (hidden @ B["ranker_2_weight"].T + B["ranker_2_bias"])[..., 0]
 
 
-def ranker_inputs(pins: np.ndarray) -> np.ndarray:
-    match = np.einsum("pd,pkd->pk", B["taste"], B["content"][pins])
-    followed = (B["follows"][:, None, :] == B["topic"][pins][..., None]).any(-1)
-    return np.stack([match, followed, np.log1p(B["popularity"][pins]) / 4, B["fresh"][pins]], -1).astype(np.float32)
+def ranker_inputs(posts: np.ndarray) -> np.ndarray:
+    match = np.einsum("pd,pkd->pk", B["taste"], B["content"][posts])
+    followed = (B["follows"][:, None, :] == B["topic"][posts][..., None]).any(-1)
+    return np.stack([match, followed, np.log1p(B["popularity"][posts]) / 4, B["fresh"][posts]], -1).astype(np.float32)
 
 
 @lru_cache(maxsize=40)
@@ -44,24 +44,30 @@ def serve(run: str, beside: bool, depth: int) -> tuple[np.ndarray, np.ndarray]:
 
 @lru_cache(maxsize=40)
 def flags(run: str, beside: bool, depth: int) -> tuple[np.ndarray, np.ndarray]:
-    """For each save in the log: was the pin among the candidates, and did it get a slot?"""
+    """For each save in the log: was the post among the candidates, and did it get a slot?"""
     found, slots = serve(run, beside, depth)
-    who, pin = B["log_person"], B["log_pin"][:, None]
-    return (found[who] == pin).any(1), (slots[who] == pin).any(1)
+    who, post = B["log_person"], B["log_post"][:, None]
+    return (found[who] == post).any(1), (slots[who] == post).any(1)
 
 
 @lru_cache(maxsize=40)
 def swapped(run: str, beside: bool, depth: int) -> float:
-    """Slots out of 20 that hold another pin than production's."""
+    """Slots out of 20 that hold another post than production's."""
     now, new = serve("production", False, depth)[1], serve(run, beside, depth)[1]
     return float(SLOTS - (now[:, :, None] == new[:, None, :]).any(-1).sum(1).mean())
 
 
+@lru_cache(maxsize=40)
+def fresh_slots(run: str, beside: bool, depth: int) -> float:
+    """Share of the slots that hold a fresh post."""
+    return float(B["fresh"][serve(run, beside, depth)[1]].mean())
+
+
 @lru_cache(maxsize=1)
 def slices() -> dict[str, np.ndarray]:
-    fresh = B["fresh"][B["log_pin"]]
+    fresh = B["fresh"][B["log_post"]]
     few = B["history"][B["log_person"]] < np.median(B["history"])
-    return {"Fresh pins, under a week old": fresh, "Older pins": ~fresh,
+    return {"Fresh posts, hardly any saves yet": fresh, "Older posts": ~fresh,
             "People with few past saves": few, "People with many past saves": ~few}
 
 

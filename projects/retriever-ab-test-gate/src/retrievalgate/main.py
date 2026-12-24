@@ -9,16 +9,16 @@ from fastapi.responses import JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import abtest, board, review, upload
+from . import abtest, feed, review, upload
 
 MOST_BYTES = 3_000_000
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
-COVERAGE = json.loads((board.DATA / "coverage.json").read_text())
+COVERAGE = json.loads((feed.DATA / "coverage.json").read_text())
 app = FastAPI(title="Retriever A/B test gate")
 
 Run = Literal["a", "b", "c", "d"]
 Depth = Literal[50, 100, 200]
-Days = Annotated[int, Field(ge=1, le=board.INFO["log_days"])]
+Days = Annotated[int, Field(ge=1, le=feed.INFO["log_days"])]
 Share = Annotated[float, Field(ge=0, le=0.5)]
 Smallest = Annotated[float, Field(ge=0.005, le=0.5)]
 Cap = Annotated[float | None, Field(ge=1, le=1_000_000)]
@@ -27,7 +27,7 @@ Cap = Annotated[float | None, Field(ge=1, le=1_000_000)]
 class Settings(BaseModel):
     beside: bool = False
     depth: Depth = 100
-    days: Days = board.INFO["log_days"]
+    days: Days = feed.INFO["log_days"]
     smallest: Smallest = 0.03
     harm: Share = 0.02
     cap: Cap = None
@@ -74,7 +74,7 @@ def health() -> dict:
 
 @app.get("/api/info")
 def info() -> dict:
-    return {**board.INFO, "coverage": COVERAGE}
+    return {**feed.INFO, "coverage": COVERAGE}
 
 
 @app.post("/api/review")
@@ -98,7 +98,7 @@ def own_log(o: OwnLog) -> dict:
 
 @app.get("/api/example-log")
 def example_log(run: Run = "d", beside: bool = False, depth: Depth = 100, few: bool = False) -> PlainTextResponse:
-    text = upload.example(run, beside, depth, board.INFO["log_days"], 60 if few else None)
+    text = upload.example(run, beside, depth, feed.INFO["log_days"], 60 if few else None)
     return PlainTextResponse(text, headers={"content-disposition": f'attachment; filename="run-{run}-log.csv"'})
 
 
