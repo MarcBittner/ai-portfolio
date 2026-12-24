@@ -31,7 +31,7 @@ The licensees, license numbers and charges are invented.
 
 | Part | What it does |
 |---|---|
-| Renewal queue | Renewals not yet closed, with their status, and buttons to check and to charge |
+| Renewal queue | The five current renewals with their status, and buttons to check and to charge |
 | Charges in the finance system | What finance recorded for each renewal, and a warning when someone was charged twice |
 | Calls to outside systems | The last 12 calls to the board and finance, and the answer to each |
 | New renewal | A form that marks the fields that are wrong |
