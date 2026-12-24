@@ -12,6 +12,7 @@ if not COBOL.exists():
     COBOL = Path(__file__).parents[2] / "cobol"
 JOURNAL_RECORD = 46
 CHECKPOINT_RECORD = 46
+MAX_BYTES = 20_000
 
 
 class Refused(Exception):
@@ -20,6 +21,10 @@ class Refused(Exception):
 
 def dollars(cents: int) -> str:
     return f"{'-' if cents < 0 else ''}{abs(cents) // 100:,}.{abs(cents) % 100:02}"
+
+
+def _many(n: int, one: str) -> str:
+    return f"{n} {one}{'' if n == 1 else 's'}"
 
 
 def _journal(data: bytes) -> set[int]:
@@ -47,7 +52,7 @@ def source(release: str) -> list[str]:
 
 
 def _step(step: job.Step) -> dict:
-    says = "stopped" if step.abend_line else step.sysout[-1].removeprefix("PAYPOST").strip().capitalize() if step.sysout else ""
+    says = "stopped" if step.abend_line else " ".join(step.sysout[-1].removeprefix("PAYPOST").split()).capitalize() if step.sysout else ""
     return {"program": step.program, "code": None if step.abend_line else step.code, "sysout": step.sysout, "says": says,
             "abend": f"PAYPOST.cbl line {step.abend_line}: {step.abend}" if step.abend_line else ""}
 
@@ -113,15 +118,18 @@ def restart(night: Night, every: int, program: str, start: str, accounts: str) -
         ran.append(_step(step))
         proof = _proof(night, balances(f.unload_accounts()), kept, second)
         suspense = [f.read("SUSPENSE")[at:at + RECORD] for at in range(0, len(f.read("SUSPENSE")), RECORD)]
-        rejects = f.read("REJECTS")
+        # A payment rejected between the checkpoint and the stop is written to REJECTS again by a restart from the checkpoint.
+        known = {f"{no:06}" for no, _, _ in ACCOUNTS}
+        rejects = [p.account for p in night.payments if p.cents is not None and p.account not in known]
+        written = len(f.read("REJECTS")) // RECORD
         numeric = sum(p.cents for p in night.payments if p.cents is not None)
         held = [{"account": r[1:7].decode(), "reference": r[20:32].decode().strip()} for r in suspense]
         stopped = step.abend_line is not None
         return {"program": program, "start": start, "accounts_file": accounts, "ran": ran, "stopped": stopped, "code": None if stopped else step.code,
                 "says": ran[-1]["says"], "read": len(night.payments) - (done if start == "checkpoint" else 0), **proof,
-                "safe": not stopped and step.code in (0, 4) and not proof["wrong"],
-                "suspense": held, "missing_amount": dollars(night.total - numeric) if held else "",
-                "rejects": [rejects[at + 1:at + 7].decode() for at in range(0, len(rejects), RECORD)]}
+                "safe": not stopped and step.code in (0, 4) and not (proof["wrong"] or proof["twice"] or proof["never"]),
+                "suspense": held, "missing_amount": dollars(night.total - numeric) if held and night.stated else "",
+                "rejects": rejects, "rejects_again": 0 if stopped else written - len(rejects)}
 
 
 def _edge_cases(first: int) -> list[Payment]:
@@ -163,18 +171,23 @@ def difference() -> list[dict]:
 def change_record(night: Night, every: int, program: str, start: str, accounts: str) -> str:
     plan = restart(night, every, program, start, accounts)
     if not plan["safe"]:
-        raise Refused("There is no change record for a restart that leaves accounts wrong.")
+        wrong = len(plan["wrong"])
+        why = ("stops again at the same record" if plan["stopped"] else f"leaves {_many(wrong, 'account')} wrong" if wrong
+               else "posts payments twice or not at all" if plan["twice"] or plan["never"] else "ends out of balance")
+        raise Refused(f"The restart chosen in part 2 {why}. Choose a safe one there, then write the change record.")
     check = compare(night, every)
     if not check["same"]:
         raise Refused("There is no change record while the two programs give different results on good payments.")
     now = tonight(night, every)
     fault = next(c for c in now["cells"] if c["name"] == "PAY-AMOUNT")
-    how = {"backed_out": f"Run BACKOUT: it takes back the {len(now['after_checkpoint'])} updates after record {now['checkpoint']}.",
+    how = {"backed_out": f"Run BACKOUT: it takes back {_many(len(now['after_checkpoint']), 'update')} after record {now['checkpoint']}.",
            "restored": "Restore the account file from the copy taken before the job.", "as_left": "Leave the account file as it is."}[accounts]
-    where = f"Restart PAYPOST after record {now['checkpoint']}." if start == "checkpoint" else "Run PAYPOST from the first record."
+    where = f"Restart PAYPOST after record {now['checkpoint']}." if start == "checkpoint" and now["checkpoint"] else "Run PAYPOST from the first record."
     held = [f"- Account {h['account']}, reference {h['reference'] or 'none'}" for h in plan["suspense"]]
-    guess = (f"The trailer total leaves {plan['missing_amount']} for {'it' if len(held) == 1 else 'them together'}. Confirm with the sender before posting."
-             if held else "Nothing is in suspense.")
+    guess = ("Nothing is in suspense." if not held else "The file has no trailer total to suggest the amount. Ask the sender." if not night.stated else
+             f"The trailer total leaves {plan['missing_amount']} for {'it' if len(held) == 1 else 'them together'}. Confirm with the sender before posting.")
+    again = plan["rejects_again"]
+    double = [f"- REJECTS holds {_many(again, 'payment')} twice, from before the stop and from the restart. Work each one once."] if again else []
     day = date(int(DATE[:4]), int(DATE[4:6]), int(DATE[6:]))
     return "\n".join([
         f"CHANGE RECORD: PAYPOST, payment file of {day:%d %B %Y}", "",
@@ -185,7 +198,7 @@ def change_record(night: Night, every: int, program: str, start: str, accounts: 
         "Evidence", f"Return code {plan['code']}. {plan['says']}.",
         f"All {plan['accounts']} account balances equal the opening balance less each good payment once.",
         f"On {check['payments']} good payments, {check['edge_cases']} of them edge cases, both programs wrote identical files.", "",
-        "Left to do", *held, guess, *(f"- Account {r} is not on the account file, see REJECTS" for r in plan["rejects"]), "",
+        "Left to do", *held, guess, *(f"- Account {r} is not on the account file, see REJECTS" for r in plan["rejects"]), *double, "",
         "Way back", "Restore the account file from the copy taken before the job and install the released PAYPOST again.",
     ])
 
@@ -204,6 +217,8 @@ def decode(copybook: str, text: str, ebcdic: bool, number: int, layout: str) -> 
     except ValueError:
         raise ValueError("The record must be hex digits, two for each byte.") from None
     rows = [data[at:at + size] for at in range(0, len(data), size)]
+    if len(data) == MAX_BYTES and len(rows) > 1 and len(rows[-1]) < size:
+        rows.pop()  # The page sends the first 20,000 bytes of a file, so the last record is cut off, not bad.
     if not 1 <= number <= len(rows):
         raise ValueError(f"There {'is 1 record' if len(rows) == 1 else f'are {len(rows)} records'} in these bytes, so choose from 1 to {len(rows)}.")
     faulty = [i for i, row in enumerate(rows, 1) if any(c.fault for c in cells(chosen, row, ebcdic))]

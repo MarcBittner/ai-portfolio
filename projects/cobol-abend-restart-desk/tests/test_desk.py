@@ -97,7 +97,7 @@ def test_the_comparison_can_fail(monkeypatch):
 
 def test_a_change_record_exists_only_for_a_safe_restart():
     text = desk.change_record(SAMPLE, 5, "changed", "checkpoint", "backed_out")
-    for part in ("record 13 of 24", "X'2020202020'", "takes back the 2 updates after record 10", "80.00", "All 12 account balances"):
+    for part in ("record 13 of 24", "X'2020202020'", "takes back 2 updates after record 10", "80.00", "All 12 account balances"):
         assert part in text
     with pytest.raises(desk.Refused):
         desk.change_record(SAMPLE, 5, "changed", "top", "as_left")
@@ -136,3 +136,53 @@ def test_two_readers_at_once_do_not_share_files():
     with ThreadPoolExecutor(8) as pool:
         jobs = [pool.submit(try_restart, "changed", "checkpoint", "as_left", n) for n in [SAMPLE, other] * 8]
         assert [j.result()["twice"] for j in jobs] == [2, 1] * 8
+
+
+@pytest.mark.parametrize("sign, stops", [("A", True), ("B", True), ("E", True), ("0", True), ("C", False), ("D", False), ("F", False)])
+def test_the_desk_and_the_compiled_program_agree_on_each_sign(sign, stops):
+    now = client.post("/api/tonight", json={"payments": f"100101, 5.00\n100102, X'000021000{sign}'\n100101, 1.00"})
+    assert now.status_code == 200 and now.json()["stopped"] is stops
+    if stops:
+        assert now.json()["record"] == 2 and next(c for c in now.json()["cells"] if c["name"] == "PAY-AMOUNT")["fault"]
+
+
+def test_a_payment_rejected_before_and_after_the_restart_is_named_once_with_a_warning():
+    file = night.read("100101, 1.00\n100999, 5.00\n100102, X'2020202020'\n100101, 2.00\nTRAILER, 4, 9.00")
+    plan = try_restart("changed", "checkpoint", "backed_out", file)
+    assert plan["safe"] and plan["rejects"] == ["100999"] and plan["rejects_again"] == 1
+    assert "REJECTS holds 1 payment twice" in desk.change_record(file, 5, "changed", "checkpoint", "backed_out")
+    assert try_restart("changed", "top", "restored", file)["rejects_again"] == 0
+
+
+def test_a_payment_and_its_reversal_posted_twice_are_not_safe():
+    file = night.read("100101, 5.00\n100101, -5.00\n100102, X'2020202020'")
+    plan = try_restart("changed", "checkpoint", "as_left", file)
+    assert plan["wrong"] == [] and plan["twice"] == 2 and not plan["safe"]
+
+
+def test_a_file_without_a_trailer_gives_no_guess_for_the_suspense_amount():
+    file = night.read("100101, 5.00\n100102, X'2020202020'")
+    assert try_restart("changed", "checkpoint", "backed_out", file)["missing_amount"] == ""
+    assert "no trailer total" in desk.change_record(file, 5, "changed", "checkpoint", "backed_out")
+
+
+@pytest.mark.parametrize("payments", ["100148, -9999999.99", "\n".join(["100999, 9999999.99"] * 200)])
+def test_payments_that_do_not_fit_the_balance_field_are_refused(payments):
+    answer = client.post("/api/compare", json={"payments": payments})
+    assert answer.status_code == 422 and "S9(7)V99" in answer.json()["message"]
+
+
+def test_a_refused_change_record_says_what_is_wrong_with_the_restart():
+    body = {"program": "released", "start": "top", "accounts": "as_left"}
+    assert "stops again" in client.post("/api/change-record", json=body).json()["message"]
+    assert "leaves 1 account wrong" in client.post("/api/change-record", json=body | {"program": "changed", "start": "checkpoint"}).json()["message"]
+
+
+def test_a_record_cut_off_by_the_20000_byte_limit_is_not_called_bad():
+    answer = desk.decode("01 R PIC X(300).", "41" * 20_000, False, 1, "")
+    assert (answer["records"], answer["faulty"]) == (66, [])
+
+
+def test_no_answer_of_the_server_may_be_stored():
+    assert client.get("/api/sample").headers["cache-control"] == "no-store"
+    assert client.post("/api/tonight", json={}).headers["cache-control"] == "no-store"

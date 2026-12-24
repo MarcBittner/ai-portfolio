@@ -63,8 +63,19 @@ def test_ebcdic_text_and_signed_zoned():
 @pytest.mark.parametrize("book, says", [
     ("", "No field"), ("HELLO WORLD.", "level number"), ("01 R.\n 05 A PIC X(3)", "no period"), ("01 R.\n 05 A PIC Z(3)9.", "not supported"),
     ("01 R.\n 05 A.", "no PIC"), ("01 R.\n 05 A PIC X OCCURS 1 TO 5 DEPENDING ON N.", "varying"), ("01 R.\n 05 A PIC X.\n  10 B PIC X.", "PIC of its own"),
-    ("01 R.\n 05 A PIC X(999999).", "longer"),
+    ("01 R.\n 05 A PIC X(999999).", "longer"), ("01 R.\n 05 A PIC 9(5) COMP-1.", "COMP-1"), ("01 R.\n 05 A PIC X.\n 05 B REDEFINES C PIC X.", "REDEFINES C"),
+    ("\u00b2 R PIC X.", "level number"), (". .", "No field"),
 ])
 def test_a_copybook_that_cannot_be_read_says_where(book, says):
     with pytest.raises(CopybookError, match=says):
         parse(book)
+
+
+def test_a_group_passes_its_usage_on():
+    got = one("01 R.\n 05 G COMP-3.\n  10 A PIC S9(3).\n  10 B PIC S9(3).", bytes.fromhex("123C456D"))
+    assert [(c.offset, c.length, c.value) for c in got.values()] == [(0, 2, "123"), (2, 2, "-456")]
+
+
+def test_a_sign_the_numeric_test_refuses_is_explained():
+    assert "still read it as -210.00" in unpack(bytes.fromhex("000021000B"), 2)[1]
+    assert unpack(bytes.fromhex("000021000B"), 2)[0] == ""

@@ -8,6 +8,7 @@ from .copybook import pack, unpack
 AMOUNT_BYTES = 5
 RECORD = 40
 MAX_PAYMENTS = 200
+MAX_BALANCE = 990_000_000
 DATE = "20270304"
 
 ACCOUNTS = [
@@ -69,6 +70,7 @@ class Night:
     payments: tuple[Payment, ...]
     count: int
     total: int
+    stated: bool = True  # False: the reader gave no trailer, so the desk added one that fits
 
     def file(self) -> bytes:
         head = b"H" + b"0" * 6 + DATE.encode() + pack(0, AMOUNT_BYTES) + b" " * 20
@@ -127,7 +129,12 @@ def read(text: str) -> Night:
     if not payments:
         raise InputError("There is no payment in the file.")
     count, total = trailer or (len(payments), sum(p.cents or 0 for p in payments))
-    return Night(tuple(payments), count, total)
+    opening = {f"{no:06}": cents for no, _, cents in ACCOUNTS}
+    for account in {p.account for p in payments}:
+        # Twice, because an unsafe restart posts a payment twice. PAYPOST has no ON SIZE ERROR and would drop the top digit.
+        if opening.get(account, 0) + 2 * sum(abs(p.cents or 0) for p in payments if p.account == account) > MAX_BALANCE:
+            raise InputError(f"The payments for account {account} are too large for a balance of PIC S9(7)V99. Use smaller amounts.")
+    return Night(tuple(payments), count, total, trailer is not None)
 
 
 def accounts_file() -> bytes:

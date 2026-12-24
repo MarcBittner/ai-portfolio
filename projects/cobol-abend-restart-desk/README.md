@@ -8,19 +8,19 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A nightly COBOL job stops halfway through a payment file. Finding the bad record is the easy part.
-A wrong restart then takes payments from customers twice, and the job reports nothing unusual. This desk finds the
+A wrong restart then posts payments to the loans twice, and the job reports nothing unusual. This desk finds the
 cause, runs a restart on a copy, and shows which accounts would come out wrong.
 
 **Live demo: [cobol-abend-restart-desk-demo.tanglement.dev](https://cobol-abend-restart-desk-demo.tanglement.dev)**
 
 The job, the accounts and the payments are invented.
 
-![The bad packed field on the left, and a restart that takes two payments twice on the right](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cobol-abend-restart-desk/docs/screenshot.png)
+![The bad packed field on the left, and a restart that posts two payments twice on the right](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cobol-abend-restart-desk/docs/screenshot.png)
 
 ## Try it
 
 1. Read **Why it stopped**: record 13 has spaces where a packed amount belongs. Press **Run this restart on a copy**. The released program stops at the same record again.
-2. Choose **Changed: a bad amount goes to suspense** and **After the last checkpoint**, then run it. The job ends normally, yet account 100148 is 500.00 short: payments 11 and 12 were taken twice.
+2. Choose **Changed: a bad amount goes to suspense** and **After the last checkpoint**, then run it. The job ends normally, yet account 100148 is 500.00 short: payments 11 and 12 were posted twice.
 3. Choose **Back out the updates after the checkpoint** and run it. The account balances are right.
 4. Press **Compare both programs**, then **Write the change record** for the restart you chose.
 5. Change a payment in **Run the job on your own payments** and run the job on it. **Reset sample data** starts again.
@@ -38,10 +38,10 @@ The job, the accounts and the payments are invented.
 
 ## Why it is built this way
 
-- **The COBOL is real.** Each button starts compiled GnuCOBOL programs on files. The stop, the checkpoints and the reports come from those runs.
-- **The job's own report is not taken as proof.** The changed program returns code 4 with the same message for a safe restart and for one that takes payments twice. The desk works out each balance separately, as the opening balance less each good payment once.
+- **The COBOL is real.** The job and the restarts are runs of compiled GnuCOBOL programs on files. The stop, the checkpoints and the reports come from those runs. The record reader, the balance check and the file comparison are Python.
+- **The job's own report is not taken as proof.** The changed program returns code 4 with the same message for a safe restart and for one that posts payments twice. The desk works out each balance separately, as the opening balance less each good payment once.
 - **The suspense amount stays open.** The trailer total suggests that the blank amount was 80.00. The desk says so and leaves the payment in suspense, because only the sender can confirm it.
-- **A change record needs a safe restart.** The desk refuses to write one when an account would be wrong, or when the two programs differ on good payments.
+- **A change record needs a safe restart.** The desk refuses to write one when an account would be wrong, when a payment is posted twice or missed, or when the two programs differ on good payments.
 
 ![A safe restart, the comparison of both programs and the change record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cobol-abend-restart-desk/docs/detail.png)
 
@@ -81,7 +81,7 @@ docker run --rm -p 8080:8080 restart-desk
 ## Technical details
 
 - **Checkpoints:** PAYPOST writes its record count and totals after a chosen number of payments. Before each account update it writes the old balance to a journal, and BACKOUT puts those balances back.
-- **The program change:** the changed PAYPOST tests `PAY-AMOUNT NUMERIC`. A payment that fails goes to a suspense file with its original bytes. The page shows the full source difference.
+- **The program change:** the changed PAYPOST tests `PAY-AMOUNT NUMERIC`. A payment that fails goes to a suspense file with its original bytes. The page shows the full source difference. The sample accounts and payments are small: PAYPOST has no `ON SIZE ERROR`, so the desk refuses payments too large for the balance field.
 - **Copybook reader:** handles groups, `OCCURS`, `REDEFINES`, `COMP`, `COMP-3`, zoned signs and implied decimals. It names what it cannot read, such as `OCCURS` with a varying count.
 - **Visitors:** the server keeps no state. Each request gets a temporary folder that is deleted when the answer is sent.
-- **Limits:** this copy runs on Linux, so a blank is X'20'. On z/OS it is X'40' and the step ends with abend S0C7. There is no JCL, VSAM, CICS or DB2 here: the account file is GnuCOBOL's own indexed format. A real restart must also check that no other job has changed the accounts since.
+- **Limits:** this copy runs on Linux, so a blank is X'20'. On z/OS it is X'40' and the step ends with abend S0C7. There is no JCL, VSAM, CICS or DB2 here: the account file is GnuCOBOL's own indexed format. A real restart must also check that no other job has changed the accounts since. The NUMERIC test refuses the sign half bytes A, B and E, which z/OS arithmetic accepts.

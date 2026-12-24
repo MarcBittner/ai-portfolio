@@ -23,7 +23,7 @@ async function ask(path, body, text = false) {
   try {
     response = await fetch(`api/${path}`, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
   } catch {
-    throw new Error("The desk did not answer. Check the connection and press the button again.");
+    throw new Error("The desk did not answer. Check the connection, then try again.");
   }
   if (response.ok) return text ? response.text() : response.json();
   const { message } = await response.json().catch(() => ({}));
@@ -52,28 +52,31 @@ function drawTonight() {
   const t = tonight;
   $("work").hidden = !t.stopped;
   $("release").hidden = !t.stopped;
+  $("jump").hidden = !t.stopped;
   if (!t.stopped) {
     $("title").textContent = `PAYPOST ran to the end: return code ${t.run.code}.`;
     $("lead").textContent = `${count(t.posted, "payment")} of ${t.payments} posted. The job says: ${t.run.says}. There is nothing to restart. Put a bad amount in the list below to see it stop.`;
     return;
   }
   $("title").textContent = `PAYPOST stopped at payment ${t.record} of ${t.payments}.`;
-  $("lead").textContent = `For the COBOL developer on call. ${count(t.posted, "payment is", "payments are")} in the accounts already, and ${t.after_checkpoint.length} of them came after the last checkpoint. A wrong restart takes those payments from customers twice. Choose a restart, run it on a copy, and see which accounts come out wrong.`;
+  $("lead").textContent = `For the COBOL developer on call. ${count(t.posted, "payment is", "payments are")} in the accounts already, and ${t.after_checkpoint.length || "none"} of them came after the last checkpoint. A wrong restart posts payments to the loans a second time. Choose a restart, run it on a copy, and see which accounts come out wrong.`;
   $("after-checkpoint").textContent = t.checkpoint ? `After the last checkpoint, record ${t.checkpoint}` : "At the checkpoint: none was written yet";
+  const checkpoint = t.checkpoint ? `The last checkpoint is after record ${t.checkpoint}.` : "The job stopped before its first checkpoint.";
   const bad = t.cells.find((c) => c.fault && c.name === "PAY-AMOUNT") ?? t.cells.find((c) => c.fault);
+  const indent = Math.min(...t.source.filter((l) => l.text.trim()).map((l) => l.text.search(/\S/)));
   $("why").replaceChildren(
     el("h2", { id: "why-title" }, "1. Why it stopped"),
-    note("bad", `${bad.name} in record ${t.record} is not a packed number`, bad.fault),
+    note("bad", `${bad.name} in record ${t.record} is not a valid amount`, bad.fault),
     el("p", {}, `Account ${t.account}. The field is ${bad.describe}, bytes ${bad.offset + 1} to ${bad.offset + bad.length} of the record.`),
     bytes(t.cells),
     t.also_bad.length > 0 ? el("p", {}, `${t.also_bad.length === 1 ? "Record" : "Records"} ${and(t.also_bad)} would stop the job as well.`) : "",
     el("h3", {}, "The statement"),
-    el("pre", {}, t.source.map((l) => el("span", { class: l.here ? "line here" : "line" }, `${String(l.no).padStart(4)}  ${l.text.slice(7)}`))),
+    el("pre", {}, t.source.map((l) => el("span", { class: l.here ? "line here" : "line" }, `${String(l.no).padStart(4)}  ${l.text.slice(indent)}`))),
     el("h3", {}, "What the job wrote"),
     el("pre", { class: "wrap" }, [...t.run.sysout, t.run.abend].join("\n")),
     el("p", {}, t.after_checkpoint.length
-      ? `Checkpoint after record ${t.checkpoint}. ${t.after_checkpoint.length === 1 ? "Record" : "Records"} ${and(t.after_checkpoint)} changed the accounts after that, and no checkpoint knows it.`
-      : `Checkpoint after record ${t.checkpoint}. No account changed after that.`));
+      ? `${checkpoint} ${t.after_checkpoint.length === 1 ? "Record" : "Records"} ${and(t.after_checkpoint)} changed the accounts, and no checkpoint covers that.`
+      : `${checkpoint} No account changed after that.`));
 }
 
 const words = {
@@ -84,20 +87,23 @@ const words = {
 function outcome(p) {
   if (p.stopped) return "Stopped again";
   if (p.safe) return "Safe";
-  const parts = [p.twice && `${p.twice} taken twice, ${p.twice_total}`, p.never && `${p.never} never posted, ${p.never_total}`].filter(Boolean);
+  const parts = [p.twice && `${p.twice} posted twice, ${p.twice_total}`, p.never && `${p.never} never posted, ${p.never_total}`].filter(Boolean);
   return parts.join("; ") || "Out of balance";
 }
 
 function drawResult(p) {
   const wrong = p.wrong.length;
   const box = p.stopped ? note("bad", "It stopped again at the same record.", "The bad amount is still in the file, and this program cannot get past it.")
-    : p.safe ? note("good", "Safe to restart this way.", `All ${p.accounts} account balances are right: opening balance less each good payment once. It reads ${count(p.read, "payment")}.`)
-      : note("bad", wrong ? `Do not restart this way. ${count(wrong, "account")} would be wrong.` : "Do not restart this way. The file is out of balance.",
-        p.twice > 0 && `${count(p.twice, "payment is", "payments are")} taken twice, ${p.twice_total} in total.`,
+    : p.safe ? note("good", "Safe to restart this way.", `All ${p.accounts} account balances are right: opening balance less each good payment once. This run handles ${count(p.read, "payment")}.`)
+      : note("bad", wrong ? `Do not restart this way. ${count(wrong, "account")} would be wrong.`
+        : p.twice || p.never ? "Do not restart this way. The balances agree only by chance." : "Do not restart this way. The job ends out of balance.",
+        p.twice > 0 && `${count(p.twice, "payment is", "payments are")} posted twice, ${p.twice_total} in total.`,
         p.never > 0 && `${count(p.never, "payment is", "payments are")} never posted, ${p.never_total} in total.`,
+        !wrong && !p.twice && !p.never && `The accounts are right, but the job says "${p.says}". Check the trailer with the sender first.`,
         wrong > 0 && p.code <= 4 && `The job cannot see this. It ends with return code ${p.code} and says "${p.says}".`);
   $("result").replaceChildren(box,
-    p.suspense.length > 0 && !p.stopped ? el("p", {}, `In suspense: ${and(p.suspense.map((s) => `account ${s.account}`))}. The trailer total leaves ${p.missing_amount} for ${p.suspense.length === 1 ? "it" : "them together"}. Ask the sender to confirm.`) : "",
+    p.suspense.length > 0 && !p.stopped ? el("p", {}, `In suspense: ${and(p.suspense.map((s) => `account ${s.account}`))}. ${p.missing_amount ? `The trailer total leaves ${p.missing_amount} for ${p.suspense.length === 1 ? "it" : "them together"}. Ask the sender to confirm.` : "The file has no trailer total to suggest the amount. Ask the sender."}`) : "",
+    p.rejects.length > 0 && !p.stopped ? el("p", {}, `Rejected, not on the account file: ${and(p.rejects)}.${p.rejects_again ? ` REJECTS holds ${count(p.rejects_again, "payment")} twice: from before the stop and from the restart.` : ""}`) : "",
     wrong > 0 && !p.stopped ? table(["Account", { n: "Should be" }, { n: "Would be" }, { n: "Off by" }, "Payments"], p.wrong.map((w) => el("tr", {},
       el("td", {}, w.account), el("td", { class: "n" }, w.should), el("td", { class: "n" }, w.is), el("td", { class: "n no" }, w.off),
       el("td", {}, [w.twice.length && `${and(w.twice)} twice`, w.never.length && `${and(w.never)} missing`].filter(Boolean).join("; "))))) : "",
@@ -118,9 +124,13 @@ async function run(payments, every) {
   night = { payments, every };
   tonight = answer;
   $("trouble").hidden = true;
+  $("own-trouble").replaceChildren();
   clearWork();
   drawTonight();
 }
+
+// A result and a change record belong to the restart they were made for.
+$("restart").addEventListener("change", () => { $("result").replaceChildren(); $("written").replaceChildren(); });
 
 const choice = () => Object.fromEntries(new FormData($("restart")));
 
@@ -154,10 +164,10 @@ $("record").addEventListener("click", () => work($("written"), async () => {
 
 $("own").addEventListener("submit", (event) => {
   event.preventDefault();
-  work($("trouble"), async () => {
+  work($("own-trouble"), async () => {
     await run($("payments").value, Number($("every").value));
     scrollTo({ top: 0, behavior: "smooth" });
-  }).then(() => { if (!$("trouble").hidden) scrollTo({ top: 0, behavior: "smooth" }); });
+  });
 });
 
 $("reset").addEventListener("click", () => work($("trouble"), start));
@@ -191,6 +201,7 @@ async function start() {
   $("every").value = sample.every;
   $("copybook").value = sample.copybook;
   $("layout").replaceChildren(el("option", { value: "" }, "First record"));
+  $("file").value = "";
   $("number").value = 1;
   $("ebcdic").checked = false;
   $("decoded").replaceChildren();
@@ -200,4 +211,6 @@ async function start() {
   $("hex").value = tonight.cells.map((c) => c.hex).join("");
 }
 
-work($("trouble"), start);
+work($("trouble"), start).then(() => {
+  if (!tonight) $("title").textContent = "The sample job has not run yet.";
+});

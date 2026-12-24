@@ -1,5 +1,5 @@
 :root { --ink: #17211f; --soft: #55645f; --line: #cfd9d5; --teal: #12504a; --bad: #9c2b1c; --badbg: #fcefeb; --good: #1b6a3a; --goodbg: #eaf5ec; --paper: #f3f6f4; --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
 header { background: #12403c; color: #fff; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; align-items: center; padding: .6rem 1.5rem; }
 header p { margin: 0; font-size: .92rem; } header strong { font-size: 1.05rem; margin-right: .5rem; }
@@ -28,5 +28,8 @@ pre .line { display: block; width: max-content; min-width: 100%; } pre .here { b
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } td.code { font-family: var(--mono); font-size: .84rem; } tr.fault td { background: var(--badbg); } .no { color: var(--bad); font-weight: 600; } .yes { color: var(--good); font-weight: 600; }
 summary { cursor: pointer; min-height: 34px; color: var(--teal); padding: .3rem 0; }
 footer { max-width: 1260px; margin: 0 auto; padding: 0 1.5rem 2rem; color: var(--soft); font-size: .87rem; }
-@media (max-width: 860px) { .columns, .pair { grid-template-columns: minmax(0, 1fr); } main { padding: .9rem .8rem; } header { padding: .6rem .8rem; } h1 { font-size: 1.4rem; } section { padding: .9rem; } footer { padding: 0 .8rem 1.5rem; } }
+input[type=file]::file-selector-button { min-height: 44px; margin-right: .6rem; font: inherit; }
+#jump { display: none; }
+@media (max-width: 860px) { #jump:not([hidden]) { display: block; } #jump a { display: inline-block; padding: .6rem 0; color: var(--teal); font-weight: 600; } summary { padding: .6rem 0; } .columns, .pair { grid-template-columns: minmax(0, 1fr); } main { padding: .9rem .8rem; } header { padding: .6rem .8rem; } h1 { font-size: 1.4rem; } section { padding: .9rem; } footer { padding: 0 .8rem 1.5rem; } }
 pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 480px) { table { font-size: .8rem; } th, td { padding-right: .4rem; } pre { font-size: .74rem; padding: .5rem; } #result th { white-space: normal; } }

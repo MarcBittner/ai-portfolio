@@ -101,7 +101,9 @@ def parse(text: str) -> list[Item]:
     count = 0
     for line, entry in _sentences(text):
         words = entry.split()
-        if not words[0].isdigit():
+        if not words:
+            continue
+        if not re.fullmatch(r"[0-9]{1,2}", words[0]):
             raise CopybookError(f"Line {line}: \"{entry[:30]}\" does not start with a level number.")
         level = int(words[0])
         if level == 88:
@@ -124,9 +126,9 @@ def parse(text: str) -> list[Item]:
             item.occurs = int(m[1])
             if not 1 <= item.occurs <= 1000:
                 raise CopybookError(f"Line {line}: OCCURS must be from 1 to 1000.")
-        for word, usage in USAGES.items():
-            if re.search(rf"\s{word}\s", rest):
-                item.usage = usage
+        if m := re.search(r"\s(COMP-[12]|COMPUTATIONAL-[12]|INDEX|POINTER|NATIONAL)\s", rest):
+            raise CopybookError(f"Line {line}: {m[1]} is not supported.")
+        named = [usage for word, usage in USAGES.items() if re.search(rf"\s{word}\s", rest)]
         if re.search(r"\s(SIGN|SYNC|SYNCHRONIZED)\s", rest):
             raise CopybookError(f"Line {line}: SIGN and SYNC clauses are not supported.")
         if item.numeric and item.usage != "display" and item.digits > 18:
@@ -135,6 +137,9 @@ def parse(text: str) -> list[Item]:
             stack.pop()
         if stack[-1].picture:
             raise CopybookError(f"Line {line}: {name} stands under {stack[-1].name}, which has a PIC of its own.")
+        if item.redefines and level > 1 and item.redefines not in [c.name for c in stack[-1].children]:
+            raise CopybookError(f"Line {line}: {name} REDEFINES {item.redefines}, which is not a field before it in the same group.")
+        item.usage = named[-1] if named else stack[-1].usage
         stack[-1].children.append(item)
         stack.append(item)
     if not top.children:
@@ -181,7 +186,8 @@ def _cell(item: Item, name: str, at: int, data: bytes, ebcdic: bool) -> Cell:
     raw = data[at:at + item.unit]
     value, fault = "", ""
     if len(raw) < item.unit:
-        fault = f"The record ends {item.unit - len(raw)} bytes too early for this field."
+        short = item.unit - len(raw)
+        fault = f"The record ends {short} byte{'' if short == 1 else 's'} too early for this field."
     elif not item.numeric:
         value = raw.decode("cp037" if ebcdic else "latin-1")
         value = "".join(c if c.isprintable() else "." for c in value)
@@ -200,7 +206,10 @@ def unpack(raw: bytes, scale: int, ebcdic: bool = False) -> tuple[str, str]:
     nibbles = raw.hex()
     if nibbles[:-1].isdigit() and nibbles[-1] in "abcdef":
         number = Decimal(int(nibbles[:-1])).scaleb(-scale)
-        return str(-number if nibbles[-1] in "bd" else number), ""
+        value = str(-number if nibbles[-1] in "bd" else number)
+        if nibbles[-1] in "cdf":
+            return value, ""
+        return "", f"The sign half byte is {nibbles[-1].upper()}. The NUMERIC test takes only C, D and F. Arithmetic on z/OS would still read it as {value}."
     return "", _why_not_packed(raw, ebcdic)
 
 
@@ -215,7 +224,7 @@ def _why_not_packed(raw: bytes, ebcdic: bool) -> str:
         return "These are readable digits, one to a byte. The sender wrote the amount as display, not as COMP-3."
     nibbles = raw.hex()
     if nibbles[-1].isdigit():
-        return f"The last half byte is {nibbles[-1].upper()}, not a sign from A to F. The fields may have moved by some bytes."
+        return f"The last half byte is {nibbles[-1].upper()}, not a sign such as C or D. The fields may have moved by some bytes."
     bad = next(n for n in nibbles[:-1] if not n.isdigit())
     return f"Half byte {bad.upper()} stands where a digit from 0 to 9 must be."
 
