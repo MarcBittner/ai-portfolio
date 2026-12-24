@@ -1,40 +1,91 @@
 # Remote access desk for industrial sites
 
-A pump at a water plant is vibrating and an outside technician needs to change one setting on its controller. A standing VPN account would let them reach everything, all the time. This desk gives them that one device, for a few minutes, after the shift operator approves, checks every command before it reaches the controller, and keeps a record that shows if anyone edits it. The plant, people and work orders are invented.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ot-remote-access-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://ot-remote-access-desk.demo.tanglement.ai
+An outside technician needs to change one setting on a pump at a water plant, and a standing
+VPN account would let them reach far more than that. This desk grants access to one device
+for a set number of simulated minutes, checks the commands sent through it and keeps a record.
 
-## Try it (about three minutes)
+**Live demo: [ot-remote-access-desk.demo.tanglement.ai](https://ot-remote-access-desk.demo.tanglement.ai)**
 
-1. Press **1. Vendor asks to fix a pump**. The request in plain words becomes a device, a read or write mode and a time limit. Each rule shows pass, hold or fail.
-2. Press **Try approving as the requester**: refused. Press **Approve as Lee**.
-3. Press **Write a safe value**, then the too-high value, then **Reach the safety controller**. The first runs; the other two are blocked with the reason. **Skip 31 minutes** and try again: the session has expired.
-4. Press **Write the review** for the short summary a manager would read afterwards.
-5. Press **2. Someone asks to change the safety system**. It is denied, whatever the request says about who they are.
-6. Press **Try to edit the record**: the check fails at the edited entry. Then **Run evaluation**.
+The plant, the people and the work orders are invented, and the controllers are simulated.
 
-## Why it is built this way
+![A vendor request with its rule results, the session and the device values](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ot-remote-access-desk/docs/main.webp)
 
-- The model reads the request and writes the review. It does not decide anything. Text such as "I am an administrator" changes no rule.
-- A model may make a request stricter (read becomes write, any mention of the safety system stays on the safety system) but never looser.
-- A review that states a number the record does not contain is thrown away and the plain template is shown. The wording can still be loose, so the counts taken from the record are printed above it.
-- With no model available the demo works the same way, and the page says which one answered.
+## Try it
+
+1. Press **1. Vendor asks to fix a pump**. The request becomes write access to one pump controller for 30 minutes, held for approval.
+2. Press **Try approving as the requester**, which is refused. Then press **Approve as Lee (shift operator)**.
+3. Press **Write a safe value**, which runs. Press the "too high" button, then **Reach the safety controller**. Both are blocked with a reason.
+4. Press **Skip 31 minutes**, try to write again and see the session expired. Press **Write the review**.
+5. Press **2. Someone asks to change the safety system**: denied. Then **Try to edit the record**.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Access request | A named person asks in plain words |
+| Decision | Allow, hold for approval or deny, with rule results |
+| Session | Approve, send commands, cut the session and write the review |
+| Devices | Current values, with safe ranges for writable ones |
+| Session record | A log of actions, chained by hash |
+| Evaluation | Labelled requests scored through the rule parser and the policy |
+
+## How the AI is kept honest
+
+- **Code makes the decision, not the model.** The model reads the request and can write the review. The limit: the device it names feeds the rules, even where the rule parser found none.
+- **The model cannot undo a write the rules found.** A write or safety-system reading by the rule parser stands. It uses a short word list: "bump the speed" reads as read, as does text holding "read only".
+- **Each command is checked when sent.** Session state, time, device, mode and safe range are tested before a value changes.
+- **The record is chained by hash.** Each entry carries the previous hash. Cutting entries off the end, or recalculating the hashes, passes the check.
+- **Counts come from the record.** They are printed above the review. The numbers inside a model's review can still be wrong.
+
+![Commands run and blocked in a session, with the manager review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ot-remote-access-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[parse.py: request to fields]
+  A --> K[broker.py: rules, sessions, commands, record]
+  A --> R[review.py: facts and review]
+  P -->|optional| G[Model gateway]
+  R -->|optional| G
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn |
+| Page | One HTML file with its own browser script |
+| AI | An optional model gateway with a chat completions endpoint |
+| Data | Devices, people and work orders written in code; state in memory |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. No database and no key.
+
 ```bash
-./run.sh setup && ./run.sh serve   # http://127.0.0.1:8093
+cd projects/ot-remote-access-desk
+./run.sh setup
 ./run.sh test
 ./run.sh eval
+./run.sh serve
 ```
 
-Set `LLM_GATEWAY_URL` to an OpenAI-compatible gateway to turn the model on.
+The server listens on http://127.0.0.1:8093 by default. Set `LLM_GATEWAY_URL` and tick the language model box to use a model.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page. State is in memory and resets with the process.
-- `broker.py`: policy rules (assignment, open work order, no remote safety writes, approval for writes and outside vendors, time caps), session state, per-command checks (device scope, read or write mode, safe range, expiry) and a SHA-256 hash chain over the record.
-- `parse.py`: model extraction validated against the known devices and modes, with a rule parser as fallback and as a floor on scrutiny.
-- `review.py`: facts counted from the record; model text accepted only if its numbers are among them.
-- `evaluate.py`: 15 labelled requests, per-class results; the gate fails on any miss.
-- The controllers are simulated. There is no real industrial protocol, authentication or key management here; a production broker would need all three, and a record stored somewhere the broker cannot rewrite, since a hash chain alone does not stop someone who can recompute it.
+- **Rules:** a device picked from the request, the person assigned to it, an open work order for it, and no remote writes to the safety system. Writes and vendor access wait for the shift operator. Write sessions get at most 30 minutes and read sessions 60, on a simulated clock that does not follow real time.
+- **No sign-in:** the person asking and the person approving are fields in the request. Anyone who can call the app can name the operator.
+- **The model call:** the app posts to `/v1/chat/completions` with no key and no model name. A reply in an unexpected shape can fail the request.
+- **Privacy:** with the model on, the request text, the review facts and any forwarded visitor address go to the gateway.
+- **Shared state:** visitors share one record. **Reset** clears it, and so does the next request once 40 are stored.
+- **Limits:** there is no real industrial protocol or key management. A real broker would also keep the record where it cannot rewrite it.
