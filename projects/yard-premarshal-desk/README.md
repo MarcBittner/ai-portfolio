@@ -1,37 +1,86 @@
-# yard-premarshal-desk
+# Yard Pre-Marshal Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://yard-premarshal-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://yard-premarshal-desk-demo.tanglement.dev
+At a container terminal, a truck waits while boxes stacked on top of its box are lifted
+off. This app shows the night shift planner which boxes to move before the gate opens,
+where to put them and what that changes in lifts at the gate.
 
-![tonight's moves and the yard block](docs/screenshot.png)
+**Live demo: [yard-premarshal-desk.demo.tanglement.ai](https://yard-premarshal-desk.demo.tanglement.ai)**
 
-At a container terminal, a truck arrives for one box and finds two others stacked on it. Each has to be lifted off while the truck waits. This tool shows the night shift planner which boxes to move before the gate opens, where to put them, and what that saves. It first cleans the messy data a terminal system sends. All containers, truckers and times are invented.
+All containers, truckers and times are invented.
+
+![Tonight's moves beside a top view of the yard block](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/yard-premarshal-desk/docs/main.webp)
 
 ## Try it
 
 1. Press **Reset shift**. The top row shows 15 truck pickups and 24 rehandles at the gate if nothing moves.
 2. On the first job press **Show in yard**. The stack to dig out is outlined in red and the stacks that receive boxes in dashed green.
-3. Press **Accept moves** on that job. **rehandles left with accepted moves** drops from 24. On the next job choose **No crane free tonight** and press **Skip**.
-4. Open **Terminal data** and press **Load rows**. The good row moves that truck to 06:10. The bad row appears under **Held back from the plan** with its reason.
-5. Open **Did it pay off**. It counts accepted and skipped jobs and the truck-minutes saved. Change **Minutes a truck waits per rehandle** to use your own figure.
+3. Press **Accept moves** on the first job, and the rehandles left fall from 24 to 20. On the next job choose **No crane free tonight** and press **Skip**.
+4. Open **Terminal data** and press **Load rows**. The box holds one good row and one bad row. The good one moves a truck to 06:10; the bad one appears under **Held back from the plan** with its reason.
+5. Open **Did it pay off** for the jobs accepted and skipped and the truck-minutes saved. Change **Minutes a truck waits per rehandle** to use your own figure, from 1 to 30.
+
+The demo is shared, so another visitor's clicks can change the numbers.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Tonight's moves | Jobs in pickup order, with the moves or a note to plan by hand, beside a top view of the block |
+| Terminal data | Loads appointment rows and lists the rows held back, with the SQL that cleans them |
+| Did it pay off | Planner decisions and the truck-minutes the accepted moves are estimated to save or cost |
 
 ## Why it is built this way
 
-- A box is only moved onto a stack where nothing leaves sooner, so tonight's fix cannot create tomorrow's problem.
-- Bad rows are held back with a reason, not guessed at. A mistyped container number fails its check digit (ISO 6346) in SQL.
-- The saving is measured by replaying tomorrow's pickups on the yard before and after. It is not a sum of the recommendations.
-- The planner decides. A skip needs a reason, so the reasons show where the data or the rules are wrong.
+- **A planned move does not bury an earlier pickup.** A box goes only onto a stack where each box with a pickup leaves no sooner than it does, and a box with no pickup goes only onto stacks with none. The limit: it knows only the appointments loaded, and it does not check their dates.
+- **Known kinds of bad row are held back with a reason.** A wrong ISO 6346 check digit, an unknown pickup time format, a box not in the yard and a replaced rebooking are listed. The limit: the date itself is checked poorly: 30 February fails the whole load with a server error, and day 00 is accepted as another date.
+- **The saving is replayed, not added up.** The loaded pickups are run in time order on the yard as loaded and again after the accepted moves. The limit: it is a model of the lifts, not a measurement, and the result can be worse than before.
+- **The planner decides.** A job is moved in the records only when accepted, and a skip records one of four reasons. The first reason is already selected.
+
+![Rows held back from the plan, each with its reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/yard-premarshal-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  E[Invented terminal extract] --> L[SQL cleaning]
+  A --> L
+  L --> D[(PostgreSQL)]
+  A --> R[Yard rules]
+  A --> D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python, FastAPI, Uvicorn, psycopg |
+| Data | PostgreSQL, with cleaning written in SQL |
+| Screen | HTML, CSS and JavaScript |
+| Planner | Rules that pick the nearest safe stack |
+| Tests | pytest for the yard rules, the data cleaning and the API |
+
+## Run it
+
+Needs Python 3.11 or newer and an empty PostgreSQL database. Starting the app drops and rebuilds its own tables there. It listens on port 8080.
+
+```bash
+export DATABASE_URL=postgresql://postgres@localhost/postgres
+pip install -e ".[dev]"
+pytest
+python -m yarddesk
+```
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/docs`), PostgreSQL 15 through psycopg with parameterised SQL. The screen is plain HTML and JavaScript.
-- Extracts land as text. `load_yard.sql` and `load_appointments.sql` normalise, validate and de-duplicate them; a rebooking replaces the earlier row.
-- `rules.py` is the planner: a greedy choice of the nearest safe stack. It does not search for the best possible set of moves.
-- One Docker image that starts its own PostgreSQL, or uses `DATABASE_URL` when set. Data resets on restart, and visitors share it.
-- Tests: pytest for the yard rules and, against a real PostgreSQL, for the data cleaning and the API. Both run in CI.
-- Not included: a live terminal system connection, crane travel planning, sign-in, more than one yard block.
-
-```sh
-docker build -t yard-premarshal-desk . && docker run -p 8080:8080 yard-premarshal-desk
-```
+- **Data:** raw rows land as text. SQL normalises and checks them, and a later rebooking replaces the earlier one. The sample extract is built from a fixed seed.
+- **Planner:** greedy, one job at a time, on an 8 by 4 block with stacks up to 4 high. It does not search for the best set of moves.
+- **Extra rows:** one load takes up to 20 rows and 2,000 characters of container, pickup time and trucker, and the demo keeps up to 200 raw appointment rows.
+- **Sharing:** the data resets when the app starts, and visitors share it. There is no sign-in.
+- **Not included:** a live terminal system, crane travel planning and more than one yard block.

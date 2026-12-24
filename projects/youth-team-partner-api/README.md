@@ -1,38 +1,95 @@
-# youth-team-partner-api
+# Youth Team Partner API
 
-An outside app wants a youth team's schedule, scores and roster, and the roster is children. This is the platform side of opening that up to partners: a GraphQL API that gives each app only what the team agreed to, a rate limit per install, a way to retire a field without breaking anyone, webhooks a partner can trust, an audit trail, and a way to turn partner requests into a roadmap.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://youth-team-partner-api.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://youth-team-partner-api.demo.tanglement.ai (fictional teams, players and apps)
+A youth sports team wants outside apps to use its schedule and roster, but the roster is
+children. This is a model of the platform side: apps are installed with chosen permissions,
+with a request limit and an audit log.
 
-## Try this (about 3 minutes)
+**Live demo: [youth-team-partner-api.demo.tanglement.ai](https://youth-team-partner-api.demo.tanglement.ai)**
 
-Leave **Game Day Texts** selected and press the eight buttons in order.
+All teams, players, apps and counts are invented.
 
-1. **Review what the app asks for.** A reminder app asks to postpone games and read fee payments. A model reads its description and picks what it needs; the extra boxes are unticked.
-2. **Install and query.** The query returns games with the lineup and guardian phones, for this team only.
-3. **Try to get more.** A query for fee payments is refused, naming the missing scope. Pick the other samples in the list: another team's game is "not found", and a nested query is rejected on cost before it runs.
-4. **Flood it.** Fifteen requests in a second and a half: the first ten are answered, the rest get 429 with a Retry-After.
-5. **Retire a field.** The old `Game.location` field still answers, but the response says it is deprecated, carries `Deprecation` and `Sunset` headers, and the platform lists every install still calling it.
-6. **Break the webhooks.** The receiver times out after doing the work, so retries apply events twice. Tick the box to ignore repeated event ids and deliver again.
-7. **Edit the audit log.** One row is changed behind the app's back; verification names the row.
-8. **Triage a partner request.** Plain English is matched to something already shipped or to a gap, and gaps are ranked by partners asking per week of work.
+![The guided steps and the app permission review](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/youth-team-partner-api/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **Scopes are checked on fields, not routes.** In GraphQL one request can reach anything, including through aliases and fragments, so the check sits where the data is resolved. Guardian contact details are their own scope, because a scoreboard has no reason to see a parent's phone number.
-- **Cost is computed before execution.** A short query can ask for 125,000 fields.
-- **The team is not a query argument.** Resolvers are only ever handed one team's data.
-- **Rate limits are per install, and every 429 says when to retry.** One partner's runaway loop cannot slow another team on game day.
-- **Fields are retired, not removed.** A deprecated field keeps working until its sunset date, every call is counted per install, and the people to contact are a query, not a guess.
-- **The model reads, code decides.** It can only choose from scopes and roadmap ids that exist. Anything else is rejected, rules answer instead, and the page says so.
-- **Delivery is at least once.** Duplicates are expected, so event ids are stable and the receiver deduplicates.
+Leave the app on Game Day Texts.
 
-## Technical details
+1. Untick **use the free model**, then press **1. Review what the app asks for**. It grants three of the five permissions asked for, and unticks fee payments and changing games.
+2. Press **2. Install and query**. The answer lists games with player first names and guardian phones for one team.
+3. Press **3. Try to get more**. The fee query is refused and names the missing permission. In the query list, pick the very expensive nested query and press **Run query**: it is refused on cost.
+4. Press **4. Flood it**, then **5. Retire a field**. Of 15 quick requests, ten are answered and five are refused with a wait time. The old location field still answers, marked as deprecated.
+5. Press **6. Break the webhooks**, which applies four events twice. Tick **receiver ignores repeated event ids** and press **Deliver 12 game updates**. Then press **7. Edit the audit log** to see the changed row found.
 
-Python 3.11, FastAPI, graphql-core. State is in memory, one workspace per visitor. The rate limit is a token bucket (burst of 10, then 30 a minute per install); the "Flood it" step runs it on a simulated clock so the result is the same every time, while `/graphql` uses the real clock. Deprecations come from the schema's `@deprecated` directive, read with a type-aware visitor so aliases and fragments are caught. Webhook delivery runs on a simulated clock so each fault produces the same log. The audit trail is a SHA-256 hash chain; it shows that a row was edited, and a real deployment would also store the head hash somewhere the writer cannot reach.
+**8. Triage a partner request** tries to match a plain request to a feature or a gap.
+
+## What it does
+
+| Part | What happens |
+|---|---|
+| App review | Reads an app's description and suggests which permissions it needs |
+| GraphQL API | Checks query cost, then checks permission as fields are resolved |
+| Rate limit | A bucket for each visitor, app and team: a burst of 10, then 30 a minute |
+| Retiring a field | Marks `Game.location` as deprecated, with a removal date |
+| Webhooks | Simulated signed delivery with retries and a list of failed events |
+| Audit trail | A chain of hashes over the log rows |
+| Partner requests | Matches a request and ranks gaps by partners asking per week of work |
+
+## How the AI is kept honest
+
+- **The model can only name permissions that exist.** A list with an unknown name is thrown out and word rules answer instead. The limit: it can still pick the wrong real ones.
+- **A review grants no more than the app asked for.** The grant is the overlap of what was asked and what was judged needed. The limit: a person can tick the boxes again, and the install accepts any of the permissions the app asked for.
+- **Sensitive fields are checked where data is read.** Renaming a field or using a fragment does not get around the check. The limit: the team, the schema and the plain fields of a game returned by postponing need no read permission.
+- **A changed result in the log is detected.** Each row is hashed with the one before it. The limit: the hash has no key, so someone who recomputes the hashes, or cuts rows from the end, is not noticed.
+
+![A query that asks for more than the app was granted](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/youth-team-partner-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI]
+  A --> R[App review and triage]
+  R -.-> M[Optional model gateway]
+  A --> L[Rate limit]
+  L --> G[GraphQL checks]
+  G --> D[(Teams in memory)]
+  A --> W[Webhook simulation]
+  A --> H[Audit chain]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python, FastAPI, Uvicorn, graphql-core |
+| Page | One HTML file with its own script |
+| Model | Optional, through a gateway set by `LLM_GATEWAY_URL` |
+| Data | In memory, one workspace for each visitor |
+| Tests | pytest, and Ruff for lint |
+
+## Run it
+
+Needs Python 3.11 or newer and a shell. The last command serves on port 8080 unless `PORT` is set.
 
 ```bash
 ./run.sh setup
 ./run.sh test
-./run.sh serve   # http://127.0.0.1:8080
+./run.sh serve
 ```
+
+Without a model gateway, word rules do the reading and each answer says so.
+
+## Technical details
+
+- **No partner sign-in:** the app and team are named in the request, so this shows permission rules, not identity.
+- **Visitors:** the page sends a random id, callers without one share a workspace, and the 200 most recent are kept.
+- **Flood step:** it runs on a simulated clock. The `/graphql` route uses the real one.
+- **Webhooks:** no request leaves the process. An event is tried up to four times and then set aside, and the receiver can get it twice.
+- **Model:** off unless the gateway address is set. The demo has a checkbox to turn it off.
+- **Not included:** a database, real partner keys and real webhook calls.
