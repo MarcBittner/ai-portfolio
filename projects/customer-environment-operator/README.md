@@ -6,9 +6,9 @@
 [![Go 1.22](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 ![HTML](https://img.shields.io/badge/HTML-E34F26?logo=html5&logoColor=white)
 
-Some software companies give every customer a separate copy of the product, with one large
-database underneath. This demo creates, repairs and removes those copies, plans a database
-change that does not stop the product, and shows where a deploy pipeline loses time.
+Some software companies give each customer a separate copy of the product, with its own
+database. This demo creates, repairs and removes those copies. It also plans changes to one
+very large example table without a long stop, and shows which steps make a release slow.
 
 **Live demo: [customer-environment-operator-demo.tanglement.dev](https://customer-environment-operator-demo.tanglement.dev)**
 
@@ -34,7 +34,7 @@ The cluster is simulated and all data is invented.
 
 ## Why it is built this way
 
-- **One loop does everything.** The same step function creates a customer, resizes it, repairs a deleted policy and moves pods off a lost node. Each pass does at most one thing per customer, so it is safe to run again.
+- **One loop does the work.** The same step function creates a customer, resizes it, repairs a deleted policy and moves pods off a lost node. Each step first looks at what the customer already has, so another pass over a settled customer changes nothing.
 - **Removal keeps the data.** It walks the creation order backwards, and takes a final database snapshot before it drops the database.
 - **A pod that does not fit says why.** The scheduler never books more CPU than a node has. It spreads one customer's pods over the nodes first.
 - **A short lock can still stop the product.** A lock request waits behind the longest running query, and all other traffic waits behind the request. The plan adds that wait to every blocking step, and the safe steps give up after 2 seconds.

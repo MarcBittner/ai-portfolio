@@ -8,8 +8,9 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 A company runs tablets, waiting room screens and check-in kiosks in many clinics. A bad
-update must not reach them all, and no update may interrupt a patient. This console sends a
-release out in rings, stops it when devices fail, and puts the old version back.
+update must not reach them all, and no update may interrupt a patient. This console updates
+six test devices first and then more clinics at each step. It stops when too many devices
+fail, and puts the old version back.
 
 **Live demo: [clinic-screen-rollout-demo.tanglement.dev](https://clinic-screen-rollout-demo.tanglement.dev)**
 
@@ -30,7 +31,7 @@ All 240 devices and 8 clinics are invented and simulated.
 | Part | What it does |
 |---|---|
 | Choose a release | Three releases, with how many devices are ready, short of storage or too old |
-| Rollout rings | Lab bench, pilot clinic, two more clinics, then everyone else, each behind an approval |
+| Rollout rings | Lab bench, pilot clinic, two more clinics, then everyone else. The lab bench starts at once, and each of the other three waits for an approval |
 | Support note | A short text for clinic support staff after a halt |
 | Fleet | One square per device, coloured by state, with a filter by clinic |
 | Device log | Each step a device took, such as an install held while a patient is in the room |
@@ -62,10 +63,10 @@ flowchart LR
 
 | Layer | Choice |
 |---|---|
-| Server | Kotlin 1.9 on JDK 21, using its own `HttpServer` |
+| Server | Kotlin 1.9 on JDK 21, with the `HttpServer` class that comes with the JDK |
 | JSON | Jackson |
 | Page | TypeScript, React 18, bundled with esbuild |
-| AI | any chat completions endpoint set in `LLM_GATEWAY_URL` |
+| AI | a chat completions endpoint set in `LLM_GATEWAY_URL`, one that needs no key and no model name |
 | Tests | `kotlin.test` on JUnit |
 
 ## Run it

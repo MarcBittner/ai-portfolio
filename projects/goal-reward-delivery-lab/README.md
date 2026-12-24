@@ -10,8 +10,9 @@
 [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://sqlite.org/)
 
 A football app owes every fan 10 coins when a goal is scored, and the goal must show in the
-feed and the chat at once. This lab runs the same goal through the code as it was found and
-through a repaired version, while you choose what breaks.
+feed and the chat at once. In this invented story, a developer takes over code that is half
+finished. The lab runs the same goal through that code and through a repaired version, while
+you choose what breaks.
 
 **Live demo: [goal-reward-delivery-lab-demo.tanglement.dev](https://goal-reward-delivery-lab-demo.tanglement.dev)**
 
@@ -22,7 +23,7 @@ All fans, coins and goals are invented.
 ## Try it
 
 1. Leave the three ticked faults on and press **Score a goal**. Under **As inherited**, 1 of 4 checks passes: one fan is paid twice and 13 are not paid. Under **After stabilizing**, all 4 pass.
-2. Open **Service log** in the right-hand column. Repeated payments get the answer "key already used, nothing moved", and the wallet consumer restarts with 13 rewards still to pay.
+2. Open **Service log** in the right-hand column. Repeated payments get the answer "key already used, nothing moved", and the wallet consumer restarts with 12 rewards still to pay. The log says 13, because one more was paid but not yet recorded.
 3. Untick those three, tick **Score provider sends the goal twice** and press **Score a goal**. The inherited code pays all 20 fans twice, 400 coins instead of 200.
 4. Untick everything and press **Score a goal**. Both versions pass all 4 checks. Without a fault, the difference does not show.
 
@@ -31,7 +32,7 @@ All fans, coins and goals are invented.
 | Part | What it does |
 |---|---|
 | Match night faults | Four things that can go wrong, in any combination |
-| As inherited | The result from the code as found: one task, one service after another |
+| As inherited | The result from the half-finished code: one task, one service after another |
 | After stabilizing | The result from the repaired code, with the same faults |
 | Fan wallets | Coins and notifications for each of the 20 fans, wrong ones in red |
 | Service log | What each service did, with the time in milliseconds |
@@ -43,7 +44,7 @@ All fans, coins and goals are invented.
 - **A crash cannot lose a reward.** The goal and all 42 deliveries it owes are saved together before any work starts. A restarted consumer picks up what is not marked as done.
 - **A slow service holds back only itself.** Each service has its own task and a queue of 4. Feed and chat no longer wait for notifications.
 - **The same goal counts once.** The provider's event id is unique in the database.
-- **The faults are real.** A lost reply runs into a 300 ms deadline on a real gRPC call. The crash stops a running task at the worst moment, after the payment and before it is recorded.
+- **The faults are staged.** The slow service and the lost reply are timed pauses, and the lost reply runs past the 300 ms deadline of a gRPC call. The crash stops a running task. In the repaired version it comes after a payment and before that payment is recorded. In the inherited one it comes before the next payment.
 
 ![The repaired code: retries that move nothing, in the service log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/goal-reward-delivery-lab/docs/after.webp)
 

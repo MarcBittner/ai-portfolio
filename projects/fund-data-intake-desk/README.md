@@ -32,7 +32,7 @@ All clients, funds, investors and amounts are invented.
 | Part | What it does |
 |---|---|
 | Administrator files | Each delivery with its result, row counts and the contract version used |
-| Fund performance | Paid in, distributed, NAV, DPI and TVPI for each fund |
+| Fund performance | For each fund: money paid in, money paid out, the value still held (NAV), paid out divided by paid in (DPI), and paid out plus NAV divided by paid in (TVPI) |
 | Quarantined rows | Rows that were not loaded, and why |
 | Client GraphQL API | A query box for the signed-in client |
 | Field usage | Which API fields each client calls, with replaced ones flagged |
@@ -45,7 +45,7 @@ All clients, funds, investors and amounts are invented.
 - **A resend is harmless.** Client and transaction id form the key. A changed value counts as a correction. A file identical to one already loaded is skipped, so an old resend cannot undo a later correction.
 - **A renamed column stops the whole file.** Loading the rest would publish figures with money missing. Accepting the new name makes a new contract version that still reads the old one.
 - **Bad rows wait with a reason.** An unknown investor, a negative amount or a missing exchange rate holds one row, not the file. A replay retries only those rows.
-- **Client separation is in the database.** Every table with client data has row-level security. Each client request runs in one transaction, under a limited role, for one client.
+- **Client separation is in the database.** Every table with client data has row-level security. A request for client data runs in one transaction, under a limited role, for one client. An agent call that fails uses a second one, to write the audit entry.
 - **The agent's limit is a column grant.** The agent role has no right to read investor names, so a mistake in a tool cannot show them.
 
 ![The database refusing an agent tool, and the audit log that records it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fund-data-intake-desk/docs/after.webp)

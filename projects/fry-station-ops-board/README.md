@@ -36,12 +36,12 @@ The stores, the shift and every reading are invented.
 | Station timeline | The whole shift for one store as running, fault or no signal |
 | Baskets by hour | Baskets cooked against the forecast |
 | Faults and what to do | Each fault with its time, its length and the action to take |
-| Shift report | A few sentences for the restaurant manager, written by a model and checked by code |
+| Shift report | A few sentences for the restaurant manager, drafted by a model. Some stores get a fixed text, because the draft failed the check |
 | Data pipeline | Readings stored, resends ignored, and the latest rejected readings with the reason |
 
 ## How the AI is kept honest
 
-- **Every number is checked.** The model gets the store's figures as text. A draft with a number that is not in that text is thrown away.
+- **Figures are compared with the data.** The model gets the store's figures as text. A draft is refused when a figure is not in that text, or when the check cannot match it to the words around it. A real figure in a wrong sentence can still pass. A claim with no figure, such as "none were late", is not checked.
 - **It may not claim a repair.** A draft that says fixed, resolved, repaired or solved is refused, because the data does not record that.
 - **Silence has to be mentioned.** If a store had minutes with no signal, a draft that leaves out the signal is refused.
 - **There is always a report.** When a draft fails or no model answers, a fixed template writes the report from the same figures, and the page says why.
@@ -70,7 +70,7 @@ flowchart LR
 | Page | TypeScript, React 18, built with Vite |
 | API | Python 3.11, FastAPI, Pydantic |
 | Data | PostgreSQL 15 through psycopg |
-| AI | any chat completions endpoint set in `LLM_GATEWAY_URL` |
+| AI | a chat completions endpoint set in `LLM_GATEWAY_URL`, one that needs no key and no model name |
 | Tests | pytest against a real PostgreSQL, Vitest for the fleet totals |
 
 ## Run it

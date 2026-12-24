@@ -6,6 +6,12 @@ For the reviewer: numbers that are computed or read from the running page, and w
 
 None. Every number in the README is written in the code or the tests.
 
+## Sentences
+
+- "paid out divided by paid in (DPI), and paid out plus NAV divided by paid in (TVPI)" | src/api.ts:43 | read the two ratios
+- "A request for client data runs in one transaction, under a limited role, for one client." | src/db.ts:73 | read each caller in api.ts, intake.ts, mcp.ts and server.ts
+- "An agent call that fails uses a second one, to write the audit entry." | src/mcp.ts:41 | read the catch block
+
 ## Not run
 
 - Every Try it step was run on the live address. Every command in Run it was run, with Node 22 and PostgreSQL 15.

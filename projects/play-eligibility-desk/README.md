@@ -39,7 +39,7 @@ All customers are invented, and no money moves.
 
 - **No answer is not a yes.** Each vendor call gets 250 ms and 3 tries. If it still has no answer, that rule is unknown and the bet is held. A known failure still blocks.
 - **Every rule runs.** The check does not stop at the first failure, so a support agent sees all the reasons at once.
-- **A repeat never reserves twice.** Each request carries an `Idempotency-Key`. The same key gives back the stored answer. The same key with a different bet is refused.
+- **A recent repeat does not reserve twice.** Each request carries an `Idempotency-Key`. While its decision is among the newest 200, the same key gives back the stored answer, and the same key with a different bet is refused. After that, a repeat is checked as a new bet and can reserve again.
 - **Parallel bets cannot pass the limit together.** The account row is locked while the bet is decided and the stake reserved. A test sends 8 bets of $10 at once to an account with $30 left, and exactly 3 are allowed.
 - **A slow vendor does not hold the lock.** Vendors are called before the row is locked, so other bets on the account are not stalled.
 

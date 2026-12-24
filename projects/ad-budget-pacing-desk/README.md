@@ -77,7 +77,7 @@ export PGHOST=localhost PGUSER=postgres
 bundle install
 bin/rails db:prepare
 bin/rails test
-# for the rollup button, in a second terminal: bundle exec sidekiq -q default
+# for the rollup button, open a second terminal here, repeat the export line, then: bundle exec sidekiq -q default
 bin/rails server   # opens on port 3000
 ```
 

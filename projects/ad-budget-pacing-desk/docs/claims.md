@@ -7,9 +7,13 @@ For the reviewer: numbers that are computed or read from the running page, and w
 - 01 | app/views/desk/show.html.erb, hours are printed as two digits from 0 to 23
 - 14:00 | desk_controller.rb, DEFAULT_HOUR is 14
 
+## Sentences
+
+- "for the rollup button, open a second terminal here, repeat the export line, then: bundle exec sidekiq -q default" | config/database.yml:4 | ran the worker both ways: without the exports 1 view stayed waiting, with them 0
+
 ## Not run
 
-- Every Try it step was run on the live address. Every command in Run it was run, with Ruby 3.3, Rails 8.1, PostgreSQL 15 and Redis, on a fresh database and on other ports than the defaults. The Sidekiq worker in the comment was run too.
+- Every Try it step was run on the live address. Every command in Run it was run, with Ruby 3.3, Rails 8.1, PostgreSQL 15 and Redis, on a fresh database and on other ports than the defaults. The Sidekiq worker in the comment was run too, with the export line repeated.
 - The container image was not built, and the README does not mention it.
 
 ## Pictures

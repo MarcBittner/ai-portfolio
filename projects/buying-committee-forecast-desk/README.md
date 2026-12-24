@@ -25,9 +25,11 @@ All accounts, people and activity are invented.
 4. Press the third account and look at **Threads to open next**. Two drafts quote a dated public signal. The third person gets no draft, because there is nothing recent to quote.
 5. Press **New logos** to see new accounts ranked by their signals. **Reset sample data** clears what you logged.
 
-## Screens
+## What it does
 
-| Screen | What it does |
+The app has two screens, **Open deals** and **New logos**. The other four parts appear when you open an account.
+
+| Part | What it does |
 |---|---|
 | Open deals | Every deal with the rep's stage, the evidence stage, and who is engaged, stale or missing |
 | Exit criteria | What each stage needs, marked met or missing |
@@ -42,7 +44,7 @@ All accounts, people and activity are invented.
 - **Old contact does not count.** A group with no activity in the last 30 days turns stale, and a stale group does not meet a criterion that asks for active people.
 - **One contact is a risk.** The page counts the deals that rest on fewer than two active groups.
 - **A draft needs something real to quote.** It is a fixed text around the newest signal for that person's group. No signal means no draft. No language model is used.
-- **Questions come from gaps.** An AI system with no test set, no decision log or no named owner produces the question a buyer will ask about it.
+- **Questions come from gaps.** An AI system with no decision log or no named owner gets a question about it, and so does one that sends personal data to the model. A missing test set counts only when the system affects people.
 
 ![Drafts that quote a signal, one person with nothing to quote, and the governance questions](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/buying-committee-forecast-desk/docs/after.webp)
 

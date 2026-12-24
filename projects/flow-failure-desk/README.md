@@ -7,9 +7,10 @@
 ![.NET 8](https://img.shields.io/badge/.NET-8-512BD4?logo=dotnet&logoColor=white)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-512BD4?logo=dotnet&logoColor=white)
 
-A support team looks after automated flows for several customers, and every call starts the
-same way: the flow stopped working. Pressing resubmit can make it worse. This desk shows why
-each run failed, tries the fix on a copy, and only then lets it go live.
+A support team looks after automated flows for several customers. A flow is a small program
+that passes work between systems, such as sending approved invoices to accounting. When one
+stops, pressing resubmit can make it worse. This desk shows why each run failed, tries the
+fix on a copy, and only then lets it go live.
 
 **Live demo: [flow-failure-desk.demo.tanglement.ai](https://flow-failure-desk.demo.tanglement.ai)**
 
@@ -42,7 +43,7 @@ All customers, flows and runs are invented, and the environments are simulated.
 - **A retry alone is not enough.** The invoice flow writes a row before the call that fails. The fix adds a retry, and also updates the row by invoice number instead of creating a second one. A test shows that the retry alone still duplicates.
 - **The server decides on promotion.** One blocking check, one failed replay or one duplicate row refuses it, with the reasons listed.
 - **Some causes are not in the flow.** An expired connection or a missing permission is fixed in the environment. The release note lists that as a manual step.
-- **The live copy is never touched.** Each fix is made on a copy of the flow and its environment. A test checks this.
+- **The fix is made on a copy.** The flow and its environment are copied before a fix is applied. A test checks that the live environment of one case stays as it was. It does not check the live flow.
 
 ![The changed lines of the flow, and the replay in which all three runs succeed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/flow-failure-desk/docs/after.webp)
 
@@ -64,7 +65,7 @@ flowchart LR
 | Layer | Choice |
 |---|---|
 | API | C# on .NET 8, ASP.NET Core minimal API |
-| Flow definitions | JSON, read with `System.Text.Json` |
+| Flow definitions | JSON objects built in C# with `System.Text.Json`, not read from files |
 | Page | one HTML file with no build step |
 | Tests | xUnit |
 

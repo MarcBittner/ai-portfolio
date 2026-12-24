@@ -6,6 +6,11 @@ For the reviewer: numbers that are computed or read from the running page, and w
 
 - 730K, 265K | tests/test_app.py, rep_commit 730_000 and evidence_commit 265_000
 
+## Sentences
+
+- "The app has two screens, Open deals and New logos. The other four parts appear when you open an account." | src/committee_desk/static/app.js:99 | read: the two tabs are in static/index.html, the four headings are drawn by detail()
+- "A missing test set counts only when the system affects people." | src/committee_desk/engine.py:125 | called governance_questions with no test set: no question when it does not affect people, Bias when it does
+
 ## Not run
 
 - Every Try it step was run on the live address. Every command in Run it was run, with Python 3.12.

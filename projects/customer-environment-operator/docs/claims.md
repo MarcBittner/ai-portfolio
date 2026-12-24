@@ -9,6 +9,12 @@ For the reviewer: numbers that are computed or read from the running page, and w
 - 13.8 | main_test.go, TestPipelineCriticalPath checks 13.79 to 13.81 minutes
 - 46 | main_test.go, the time before any change
 
+## Sentences
+
+- "Some software companies give each customer a separate copy of the product, with its own database." | cluster.go:23 | read: a database is one of the parts made for each customer
+- "It also plans changes to one very large example table without a long stop" | main_test.go:111 | ran the tests; the table is separate from the customers' databases
+- "Each step first looks at what the customer already has, so another pass over a settled customer changes nothing." | cluster.go:221 | ran one more pass on settled customers, with all nodes up and with one down: 0 changes, same state
+
 ## Not run
 
 - Every Try it step was run on the live address. Every command in Run it was run, with Go 1.24. Go 1.22 itself was not tried; it is the version in `go.mod`.

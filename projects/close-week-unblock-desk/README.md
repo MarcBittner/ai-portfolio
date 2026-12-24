@@ -31,20 +31,20 @@ The team, the firms and all numbers are invented.
 | Part | What it does |
 |---|---|
 | Who to unblock first | Open blockers, ranked by what an hour of the manager's time is worth |
-| Retry test | Reproduces the double-posting bug on a real database, with three guards |
+| Retry test | Reproduces the double-posting bug on a real database three ways: no guard, a lookup first, and a unique key |
 | Ship options | Two or three fixes per blocker, with days, risk and work owed later |
 | Close plan | Each fix and the work behind it, with the day it is done |
 | Decision log | What was chosen, why, and the test result |
 
 ## Why it is built this way
 
-- **The queue weighs cost, not waiting time.** The score is firms affected, times the work waiting behind, per hour of the manager's time. The blocker that has waited longest, 31 hours, ranks fourth.
+- **The queue weighs cost, not waiting time.** The score is firms affected, times one plus the days of work queued behind, divided by the hours it takes the manager. The blocker that has waited longest, 31 hours, ranks fourth.
 - **The bug is reproduced, not described.** Two transactions deliver the same batch at the same moment. A short pause between the lookup and the save stands in for a slow provider, so the race shows every time.
 - **The guard sits in the database.** A lookup seems safe until two deliveries both find nothing. A unique key with an insert that skips repeats lets only one of them save.
 - **A decision keeps its reason.** It needs at least 15 characters. For the bank feed bug, the server runs the test again and stores the result beside the reason.
 - **Work behind a fix waits for the fix.** The plan books every fix first, then the follow-on work, so nothing shows as done while its blocker is open.
 
-![The retry test: two guards save 12 duplicates, the unique key saves none](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/close-week-unblock-desk/docs/after.webp)
+![The retry test: no guard and a lookup first each save 12 duplicates, the unique key saves none](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/close-week-unblock-desk/docs/after.webp)
 
 ## Architecture
 
@@ -85,5 +85,5 @@ npm start   # opens on port 8080
 - **Checks:** the server refuses an unknown option, a short reason and a second decision on the same blocker.
 - **Data:** the blockers are fixed in `src/data.ts`. Only decisions are stored.
 - **Privacy:** there is no sign-in, and everyone shares one decision log. Do not type anything private. **Reset sample data** clears it.
-- **Tests:** they cover the ranking, the close plan, the three guards under a double delivery, and the refusals.
+- **Tests:** they cover the ranking, the close plan, a double delivery saved all three ways, and the refusals.
 - **Not included:** a real bank feed, schema migrations and separate sessions for visitors.
