@@ -2,7 +2,7 @@
 export type Kind = "date" | "time" | "money" | "phone" | "percent" | "web" | "case" | "number";
 export interface Fact { kind: Kind; /** More than one when a reader could take it in two ways. */ values: string[]; raw: string; line: number; at: number; unreal?: boolean }
 export type Status = "ok" | "look" | "bad";
-export interface Row { kind: Kind | "term" | "language" | "lines"; english: string; found: string; status: Status; note: string }
+export interface Row { kind: Kind | "words" | "term" | "language" | "lines"; english: string; found: string; status: Status; note: string }
 export interface Result { rows: Row[]; verdict: "match" | "look" | "block" }
 
 export const LANGUAGES = ["Spanish", "Vietnamese", "Chinese", "Haitian Creole"];
@@ -129,6 +129,10 @@ export const TERMS: { english: RegExp; name: string; forms: Record<string, strin
   { name: "food benefits", english: /food benefits/i, forms: { Spanish: ["beneficios de alimentos"], Vietnamese: ["trợ cấp thực phẩm"], Chinese: ["食品福利", "食品補助"] } },
 ];
 
+const COUNT = "two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand";
+/** Numbers, days and hours in words. "one" counts only before a length of time, because it is mostly a pronoun. */
+const IN_WORDS = new RegExp(String.raw`\b(?:(?:${COUNT})(?:[ -](?:one|${COUNT}))*|one (?:hour|day|week|month|year)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|noon|midnight|today|tomorrow)\b`, "gi");
+
 const words = (s: string) => s.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/).filter(Boolean);
 export const sentencesOf = (line: string): string[] => line.split(/(?<=[.!?。！？])\s+/).filter(Boolean);
 const sameButYear = (a: string, b: string) => a !== b && (a.startsWith("????") || b.startsWith("????")) && a.slice(4) === b.slice(4);
@@ -178,14 +182,16 @@ export function checkLetter(english: string, translation: string, language: stri
   }
   for (const t of free) if (!source.some((s) => !partner.has(s) && fits(s, t))) add(t.kind, "", t.raw, t.kind === "number" ? "look" : "bad", "This is not in the English letter.");
 
+  for (const w of new Set(from.flatMap((l) => l.match(IN_WORDS) ?? []))) add("words", w, "", "look", "The check reads digits, not words. Compare this one yourself.");
+
   for (const term of TERMS) {
     const forms = term.forms[language];
     if (!forms || !term.english.test(english)) continue;
     const hit = forms.find((f) => translation.normalize("NFKC").toLowerCase().includes(f.normalize("NFKC")));
-    add("term", term.name, hit ?? "", hit ? "ok" : "bad", hit ? "" : `The approved term is “${forms[0]}”.`);
+    add("term", term.name, hit ?? "", hit ? "ok" : "bad", hit ? "" : `The required term is “${forms[0]}”.`);
   }
 
-  if (!LANGUAGES.includes(language)) add("language", language, "", "look", "Month names and approved terms of this language are not known here. Facts written in digits are still compared.");
+  if (!LANGUAGES.includes(language)) add("language", language, "", "look", "Month names and required terms of this language are not known here. Facts written in digits are still compared.");
   const has = (re: RegExp) => re.test(translation);
   if ((language === "Chinese" && !has(/\p{Script=Han}/u)) || (language === "Vietnamese" && !has(/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i))) {
     add("language", language, "", "bad", `This text does not look like ${language}.`);

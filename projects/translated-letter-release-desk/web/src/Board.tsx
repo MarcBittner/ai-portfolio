@@ -25,7 +25,7 @@ function Language({ plan, state, act }: { plan: LanguagePlan; state: State; act:
         <div className="move">
           <p>Best step: translate the fixed text of <a href={streamLink(move.stream.id)}>{move.stream.letter}</a> once ({hours(move.cost)}). {move.stream.fixed}% of these letters then need no AI.
             From next week {move.waitingAfter ? `${num(move.waitingAfter)} wait instead of ${num(move.waitingNow)}` : "none wait"}.</p>
-          <button className="second" onClick={() => act(setTemplate(state, move.stream.id, "planned"), `${move.stream.letter}, ${language}: a fixed text is planned. It takes ${hours(move.cost)} this week and saves ${hours(move.saves)} each week after.`)}>
+          <button className="second" onClick={(e) => e.detail < 2 && act(setTemplate(state, move.stream.id, "planned"), `${move.stream.letter}, ${language}: a fixed text is planned. It takes ${hours(move.cost)} this week and saves ${hours(move.saves)} each week after.`)}>
             Plan the fixed text</button>
         </div>
       ) : (waiting > 0 || late > 0) && <p className="move">No fixed text would help here. Find {hours(Math.max(short, 0.1))} more, or the letters wait.</p>}
@@ -44,6 +44,7 @@ export function Board({ state, act }: { state: State; act: (s: State, said: stri
   const total = state.streams.reduce((sum, s) => sum + s.volume, 0);
   const rows = [...decisions].sort((a, b) => ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict)
     || (waits.get(b.stream.id) ?? 0) - (waits.get(a.stream.id) ?? 0));
+  const planned = plans.some((p) => bestMove(p.language, state));
   const { limits, stop } = state.settings;
   const set = (part: Partial<State["settings"]>) => act({ ...state, settings: { ...state.settings, ...part } }, "");
   return (
@@ -52,10 +53,11 @@ export function Board({ state, act }: { state: State; act: (s: State, said: stri
       <p className="lead">For the person who answers for AI in letters to residents. One wrong date can cost a family its benefits. This week:
         {" "}<b>{n("spot")}</b> of {decisions.length} kinds of letter may go out with a spot check, <b>{n("read")}</b> need a person to read each one, <b>{off}</b> must not use AI drafts.
         {waiting > 0 ? <> With the reviewer hours you have, <strong className="bad">{num(waiting)} of {num(total)} letters wait</strong>.</> : <> You have the reviewer hours for all {num(total)} letters.</>}</p>
+      <p className="lead"><b>Start here:</b> {planned ? <>press <b>Plan the fixed text</b> to shorten the wait from next week, or open a letter to see why it needs a reader.</> : <>open a letter to see why it needs a reader or not.</>}</p>
       <div className="desk">
         <section>
           <h2>Letters</h2>
-          <p className="note top">Open one to see its reads, report an error or log new reads. “At most” and “up to” hold with 95% confidence.</p>
+          <p className="note top">Open one to see its reads, report an error or log new reads. “At most”, “at least” and “up to” hold with 95% confidence for one look at the log.</p>
           <div className="scroll">
             <table className="stack">
               <thead><tr><th>Letter</th><th>This week</th><th>Why</th></tr></thead>

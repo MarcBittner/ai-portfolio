@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Board } from "./Board";
 import { DataPage } from "./DataPage";
 import { firstDraft, LetterPage, type Draft } from "./LetterPage";
@@ -44,7 +44,8 @@ export function App() {
   useEffect(() => { const box = storage(); setStored(!!box && save(box, state)); }, [state]);
 
   // The message belongs to the page where the step was taken.
-  useEffect(() => setSaid(null), [page, arg]);
+  const keep = useRef(false);
+  useEffect(() => { if (!keep.current) setSaid(null); keep.current = false; }, [page, arg]);
 
   function act(next: State, text: string) {
     if (text) setSaid({ text, before: state });
@@ -52,9 +53,10 @@ export function App() {
     else setSaid(null);
     setState(next);
   }
-  function replace(next: State) {
+  function replace(next: State, text: string) {
     setState(next);
-    setSaid(null);
+    setSaid({ text, before: state });
+    keep.current = page !== "letters" || arg !== "";
     setDraft(firstDraft(next));
     setVersion((v) => v + 1);
     go("#/letters");
@@ -67,7 +69,7 @@ export function App() {
   else if (page === "letter" && known) body = <StreamPage key={arg} state={state} id={arg} act={act} />;
   else if (page === "check") body = <LetterPage state={state} draft={draft} set={setDraft} />;
   else if (page === "record") body = <RecordPage state={state} />;
-  else if (page === "data") body = <DataPage state={state} use={(streams, reads) => replace(ownState(streams, reads, state.settings))} />;
+  else if (page === "data") body = <DataPage state={state} use={(streams, reads) => replace(ownState(streams, reads, state.settings), "Your tables are in use.")} />;
   else body = <><h1>There is no such page here</h1><p className="actions"><a className="button" href="#/letters">Go to the letters</a></p></>;
 
   return (
@@ -75,7 +77,7 @@ export function App() {
       <header>
         <a className="brand" href="#/letters">Translated Letter Release Desk</a>
         <nav aria-label="Pages">{TABS.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={tab === id ? "page" : undefined}>{label}</a>)}</nav>
-        <button className="second" onClick={() => replace(start())}>{state.own ? "Back to the sample" : "Reset sample data"}</button>
+        <button className="second" onClick={(e) => e.detail < 2 && replace(start(), "The sample is back as it was at the start.")}>{state.own ? "Back to the sample" : "Reset sample data"}</button>
       </header>
       <main key={version}>
         <p className="data-note">{state.own ? "You are looking at your own tables. They stay in this browser tab." : "Sample: three invented agencies and invented letters. Nobody else sees your changes."}

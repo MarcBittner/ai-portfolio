@@ -1,6 +1,6 @@
 import { fill, linesOf, maskLetter, sentencesOf } from "./letter";
 
-/** Sentences a translator approved once. {} stands for a fact, in the order of the English sentence. */
+/** Sample sentences stored for the demo, not reviewed by a certified translator. {} stands for a fact, in the order of the English sentence. */
 const PHRASES: { english: string; Spanish: string; Vietnamese: string; Chinese: string }[] = [
   { english: "Your interview for food benefits is on {} at {}.",
     Spanish: "Su entrevista para los beneficios de alimentos es el {} a las {}.",
@@ -40,7 +40,7 @@ const PHRASES: { english: string; Spanish: string; Vietnamese: string; Chinese: 
 const key = (s: string) => s.replace(/\{f?\d*\}/g, "{}").replace(/[.\s]+$/, "").toLowerCase();
 const known = new Map(PHRASES.map((p) => [key(p.english), p]));
 
-/** The draft without a model: approved sentences only. A sentence nobody approved stays in English, and the check blocks it. */
+/** The draft without a model: stored sentences only. An unknown sentence stays in English, and the check blocks it. */
 export function phraseDraft(english: string, language: string): { text: string; untranslated: number } {
   const { text, facts } = maskLetter(english);
   let untranslated = 0;

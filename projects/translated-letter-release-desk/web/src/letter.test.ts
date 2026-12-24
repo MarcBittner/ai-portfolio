@@ -58,7 +58,7 @@ describe("comparing a translation with the English letter", () => {
     expect(r.rows[0].status).toBe("bad");
     expect(r.rows[0].note).toContain("English");
   });
-  it("wants the approved term", () => {
+  it("wants the required term", () => {
     expect(status("You have the right to a fair hearing.", "Tiene derecho a una audiencia imparcial.")).toEqual([["term", "ok"]]);
     expect(status("You have the right to a fair hearing.", "Tiene derecho a una feria.")).toEqual([["term", "bad"]]);
   });
@@ -66,6 +66,12 @@ describe("comparing a translation with the English letter", () => {
     expect(checkLetter("Please bring proof of income.", "Please bring proof of income.", "Spanish").verdict).toBe("block");
     expect(checkLetter("One line here.\nAnother line here.", "Una línea aquí.", "Spanish").verdict).toBe("look");
     expect(checkLetter("Bring proof.", "Traiga prueba.", "Chinese").verdict).toBe("block");
+  });
+  it("never passes a deadline, a day or an hour written in words without a look", () => {
+    expect(checkLetter("You have ten days to appeal.", "Tiene treinta días para apelar.", "Spanish")).toMatchObject({ verdict: "look", rows: [{ kind: "words", english: "ten" }] });
+    expect(status("Come on Monday, 03/01/2027.", "Venga el martes 1 de marzo de 2027.")).toEqual([["date", "ok"], ["words", "look"]]);
+    expect(checkLetter("We close at noon. Reply within one week.", "Cerramos a medianoche. Responda en un mes.", "Spanish").rows.map((r) => r.english)).toEqual(["noon", "one week"]);
+    expect(checkLetter("This one is for you.", "Este es para usted.", "Spanish").rows).toEqual([]);
   });
   it("says when a language is not known to it", () => {
     expect(checkLetter("By 03/14/2027.", "x", "Arabic").rows.some((r) => r.kind === "language")).toBe(true);
@@ -83,7 +89,7 @@ describe("drafts", () => {
     expect(m.text).toBe("Come on {f1} at {f2}.\nCase {f3}.");
     expect(fill("Venga el {f1} a las {f2}.\nCaso {f3}.", m.facts, "Spanish")).toBe("Venga el 4 de marzo de 2027 a las 9:30 a. m.\nCaso SN-448210.");
   });
-  it.each(["Spanish", "Vietnamese", "Chinese"])("the approved sentences pass the check in %s", (lang) => {
+  it.each(["Spanish", "Vietnamese", "Chinese"])("the stored sentences pass the check in %s", (lang) => {
     for (const l of LETTERS) {
       const d = phraseDraft(l.english, lang);
       expect(d.untranslated).toBe(0);

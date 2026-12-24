@@ -29,7 +29,7 @@ export function DataPage({ state, use }: { state: State; use: (streams: Stream[]
       </section>
       <section>
         <h2><label htmlFor="reads">Reads</label></h2>
-        <p className="note top">One line for each batch somebody read. <b>qualified</b> is yes when the reader passed a language test. It may stay empty.</p>
+        <p className="note top">One line for each batch somebody read. <b>qualified</b> is yes when the reader passed a language test. This table may stay empty.</p>
         <textarea id="reads" rows={9} wrap="off" value={reads} maxLength={MAX_CHARS} onChange={(e) => setReads(e.target.value)} />
         <label className="file">Open a CSV file <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={open(setReads)} /></label>
       </section>

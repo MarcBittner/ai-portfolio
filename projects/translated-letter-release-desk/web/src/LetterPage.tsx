@@ -7,7 +7,7 @@ import { Chip } from "./parts";
 
 const NAMES: Record<Row["kind"], string> = {
   date: "Date", time: "Time", money: "Amount", phone: "Phone", percent: "Percent", web: "Web or mail address", case: "Case number", number: "Number",
-  term: "Approved term", language: "Language", lines: "Lines",
+  words: "Written in words", term: "Required term", language: "Language", lines: "Lines",
 };
 const MARKS = { ok: ["✓", "Same"], look: ["!", "Look"], bad: ["✕", "Wrong"] } as const;
 const MAX = 8000;
@@ -44,23 +44,23 @@ export function LetterPage({ state, draft, set }: { state: State; draft: Draft; 
     if (mine !== request.current) return;
     setBusy(false);
     if (answer.source === "model" && answer.text) {
-      set((old) => ({ ...old, translation: fill(answer.text!, facts, language), origin: { source: "model", text: "A model translated the words. It saw marks instead of dates, amounts and numbers, and code put those back in." } }));
+      set((old) => ({ ...old, translation: fill(answer.text!, facts, language), origin: { source: "model", text: "A model translated the words. It saw marks instead of dates, amounts and numbers written in digits, and code put those back in." } }));
       return;
     }
     const plain = phraseDraft(english, language);
-    const left = plain.untranslated ? ` ${plain.untranslated === 1 ? "One sentence has" : `${plain.untranslated} sentences have`} no approved translation and stayed in English.` : "";
-    set((old) => ({ ...old, translation: plain.text, origin: { source: "rules", text: `${answer.why} This draft is put together from approved sentences.${left}` } }));
+    const left = plain.untranslated ? ` ${plain.untranslated === 1 ? "One sentence has" : `${plain.untranslated} sentences have`} no stored translation and stayed in English.` : "";
+    set((old) => ({ ...old, translation: plain.text, origin: { source: "rules", text: `${answer.why} This draft is put together from sample sentences stored in the page. No certified translator has reviewed them.${left}` } }));
   }
 
   const sample = LETTERS.find((l) => l.english === english);
   const bad = result?.rows.filter((r) => r.status === "bad").length ?? 0;
   const look = result?.rows.filter((r) => r.status === "look").length ?? 0;
   const next = { stopped: "AI drafts of this letter are stopped. A translator has to write it.", hand: "AI drafts of this letter are off. A translator has to write it.",
-    read: "A qualified person still reads it before it is sent.", spot: "It may go out. A person reads a sample of these letters each week." }[d.verdict];
+    read: "A qualified person still reads it before it is sent.", spot: "Letters of this kind go out without a reader. A person reads a sample each week." }[d.verdict];
   return (
     <>
       <h1>Check one letter before it goes out</h1>
-      <p className="lead">Code compares the facts of the English letter with the translation, line by line. It reads facts, not meaning. Please paste no letter of a real person.</p>
+      <p className="lead">Code compares the facts of the English letter with the translation, line by line. It reads facts, not meaning. Please do not paste a real person’s letter.</p>
       <div className="bar">
         <div className="field"><label htmlFor="kind">Kind of letter</label>
           <select id="kind" value={d.stream.id} onChange={(e) => edit({ stream: e.target.value, translation: "", origin: null })}>
@@ -89,11 +89,11 @@ export function LetterPage({ state, draft, set }: { state: State; draft: Draft; 
       {origin && <p className={`source ${origin.source}`} role="status">{origin.text}</p>}
       {result && (
         <section className={`result ${result.verdict}`}>
-          <h2>{result.verdict === "block" ? `Do not send: ${bad} ${bad === 1 ? "thing is" : "things are"} wrong` : result.verdict === "look" ? `Look at ${look} ${look === 1 ? "thing" : "things"} before it goes on` : "The facts match"}</h2>
-          <p>{result.verdict === "block" ? "Someone has to correct the translation first. Edit it above and the check runs again." : <><Chip verdict={d.verdict} /> {next}</>}</p>
+          <h2>{result.verdict === "block" ? `Do not send: ${bad} ${bad === 1 ? "thing is" : "things are"} wrong` : result.verdict === "look" ? `Look at ${look} ${look === 1 ? "thing" : "things"} before it goes on` : result.rows.length ? "The facts match. The meaning is not checked." : "Nothing to compare"}</h2>
+          <p>{result.verdict === "block" ? "Someone has to correct the translation first. Edit it above and the check runs again." : <><Chip verdict={d.verdict} /> {result.verdict === "look" ? "Compare what is marked “Look” first. " : ""}{next}</>}</p>
           {result.rows.length ? <div className="scroll">
             <table className="stack">
-              <thead><tr><th>Result</th><th>Fact</th><th>English letter</th><th>Translation</th><th>What to do</th></tr></thead>
+              <thead><tr><th>Result</th><th>Fact</th><th>English letter</th><th>Translation</th><th>Note</th></tr></thead>
               <tbody>{result.rows.map((r, i) => (
                 <tr key={i}>
                   <td><span className={`chip ${r.status}`}><b aria-hidden="true">{MARKS[r.status][0]}</b> {MARKS[r.status][1]}</span></td>
@@ -101,7 +101,7 @@ export function LetterPage({ state, draft, set }: { state: State; draft: Draft; 
                 </tr>))}
               </tbody>
             </table>
-          </div> : <p>No dates, amounts or other facts were found in the English letter, so there is nothing to compare.</p>}
+          </div> : <p>The check found no dates, amounts or other facts in the English letter. It says nothing about this translation.</p>}
         </section>
       )}
     </>

@@ -129,13 +129,13 @@ export function StreamPage({ state, id, act }: { state: State; id: string; act: 
         <h2>Reads</h2>
         <p className="note top">{num(e.counted)} count. {e.oldVersion > 0 && `${num(e.oldVersion)} are of an earlier version. `}{e.unqualified > 0 && `${num(e.unqualified)} are by a reader without a language test. `}</p>
         <div className="scroll">
-          <table>
+          <table className="stack">
             <thead><tr><th>Date</th><th>Version</th><th>Reader</th><th className="n">Letters</th><th className="n">Serious errors</th><th>Counts?</th><th>What was wrong</th></tr></thead>
             <tbody>
               {reads.map((r) => (
                 <tr key={r.i} className={r.version === s.version && r.qualified ? "" : "off"}>
-                  <td className="nowrap">{r.date}</td><td>{r.version}</td><td>{r.reviewer || "–"}</td><td className="n">{num(r.letters)}</td><td className="n">{num(r.serious)}</td>
-                  <td>{r.version !== s.version ? "No, earlier version" : r.qualified ? "Yes" : r.serious ? "Only the errors, no language test" : "No, no language test"}</td><td>{r.note || "–"}</td>
+                  <td className="nowrap">{r.date}</td><td data-label="Version">{r.version}</td><td data-label="Reader">{r.reviewer || "–"}</td><td className="n" data-label="Letters">{num(r.letters)}</td><td className="n" data-label="Serious errors">{num(r.serious)}</td>
+                  <td data-label="Counts?">{r.version !== s.version ? "No, earlier version" : r.qualified ? "Yes" : r.serious ? "Only the errors, no language test" : "No, no language test"}</td><td data-label="What was wrong">{r.note || "–"}</td>
                 </tr>
               ))}
               {!reads.length && <tr><td colSpan={7}>No reads yet.</td></tr>}

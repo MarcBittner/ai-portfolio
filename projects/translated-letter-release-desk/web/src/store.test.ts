@@ -58,6 +58,8 @@ it("the record for a partner names every letter of that partner and no other", (
   expect(t).toContain("Interview appointment, Spanish (260 a week)");
   expect(t).not.toContain("Library news");
   expect(t).toContain("1.5%");
+  // The data says what readers found. It does not say that a letter was checked or corrected before it went out.
+  expect(t).not.toMatch(/corrected them|Sent after/);
 });
 
 describe("a reload", () => {

@@ -33,6 +33,32 @@ describe("how many errors could still hide", () => {
   it("spot check size", () => { expect(spotSample(260)).toBe(29); expect(spotSample(12)).toBe(12); });
 });
 
+describe("looking at the log again and again", () => {
+  /** Exact chance that a letter with the true error share p passes at least once when the log is checked each week. */
+  function everPasses(p: number, limit: number, perWeek: number, weeks: number): number {
+    const pick = Array.from({ length: perWeek + 1 }, (_, k) => {
+      let c = 1;
+      for (let i = 0; i < k; i++) c = (c * (perWeek - i)) / (i + 1);
+      return c * p ** k * (1 - p) ** (perWeek - k);
+    });
+    let open = [1];
+    let passed = 0;
+    for (let w = 1; w <= weeks; w++) {
+      const next = Array<number>(open.length + perWeek).fill(0);
+      open.forEach((a, e) => pick.forEach((b, k) => { next[e + k] += a * b; }));
+      for (let e = 0; e < next.length; e++) if (next[e] && upperBound(e, w * perWeek) <= limit) { passed += next[e]; next[e] = 0; }
+      while (next.length > 1 && next[next.length - 1] < 1e-12) next.pop();
+      open = next;
+    }
+    return passed;
+  }
+  it("one look lets a letter at the limit pass about 1 time in 20, a year of weekly looks about 18 in 100", () => {
+    expect(everPasses(0.02, 0.02, 149, 1)).toBeCloseTo(0.049, 3);
+    const year = everPasses(0.02, 0.02, 30, 52);
+    expect(year).toBeCloseTo(0.18, 3);
+  });
+});
+
 describe("which reads count", () => {
   it("drops reads of an earlier version and by people without a language test", () => {
     const e = evidenceOf(stream(), [read({ letters: 40 }), read({ letters: 200, version: "A" }), read({ letters: 80, qualified: false, serious: 0 })]);
@@ -61,7 +87,7 @@ describe("the decision", () => {
   it("a new version starts at zero", () => {
     expect(of({ version: "C" }, [{ letters: 400 }])).toMatchObject({ verdict: "read", missing: 149 });
   });
-  // 14 wrong in 60: at least 14.8% are wrong with 95% confidence, above the stop line of 10%. 6 in 60 is not proof.
+  // 14 wrong in 60: at least 14.7% are wrong with 95% confidence, above the stop line of 10%. 6 in 60 is not proof.
   it("stops drafts that are proven bad, for every kind of letter", () => {
     expect(of({ stakes: "rights" }, [{ letters: 60, serious: 14 }]).verdict).toBe("hand");
     expect(of({}, [{ letters: 60, serious: 6 }]).verdict).toBe("read");

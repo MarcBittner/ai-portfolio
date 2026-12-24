@@ -131,6 +131,7 @@ select { width: auto; }
   .stack td[data-label]::before { content: attr(data-label); display: block; font-size: .8125rem; color: var(--soft); }
   section, .bar, details { padding: .9rem; }
   header { justify-content: space-between; gap: .4rem .6rem; }
+  .brand { flex: 1 1 0; line-height: 1.25; }
   header button { font-size: .875rem; padding: .4rem .6rem; }
   nav { order: 3; flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; }
   nav a { padding: .6rem .5rem; }

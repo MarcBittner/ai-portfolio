@@ -73,21 +73,21 @@ export function recordText(s: State, partner: string): string {
     const { stream: x, evidence: e } = d;
     const template = s.templates[x.id];
     const what = { stopped: "AI drafts are off. A translator writes each letter.", hand: "AI drafts are off. A translator writes each letter.",
-      read: "A qualified person reads each AI draft before it is sent.", spot: `Sent after an automatic check of the facts. A qualified person reads ${d.sample} a week.` }[d.verdict];
+      read: "A qualified person reads each AI draft before it is sent.", spot: `Goes out without a person reading each one. A qualified person reads ${d.sample} a week, picked at random.` }[d.verdict];
     const waiting = ["spot", "read", "hand", "template"].reduce((n, k) => n + (waits.get(x.id + k) ?? 0), 0);
     return [`- ${x.letter}, ${x.language} (${x.volume.toLocaleString("en-US")} a week)`, `  ${what}`,
       ...(template ? [`  ${x.fixed}% have no free text and use one text that a translator wrote${template === "planned" ? ", once it is ready" : ""}.`] : []),
       `  Why: ${d.reason.replace("your limit", "our limit").replace("your stop line", "our stop line")}`,
       ...(d.verdict === "read" && x.stakes === "rights" && e.counted
-        ? [`  Readers found ${e.serious} serious error${e.serious === 1 ? "" : "s"} in ${e.counted.toLocaleString("en-US")} drafts of this version and corrected them before sending.`] : []),
+        ? [`  Readers found ${e.serious} serious error${e.serious === 1 ? "" : "s"} in ${e.counted.toLocaleString("en-US")} drafts of this version.`] : []),
       ...(waiting ? [`  Not enough reviewer hours this week: ${waiting.toLocaleString("en-US")} letters wait. Until then they can go out in English with your interpreter line.`] : [])].join("\n");
   };
   return [`How letters from ${partner} are translated`, "",
     "A serious error is one that could cost a resident money, a benefit, a right or a deadline.", "",
     ...mine.map(line), "",
     "When a serious error reaches a resident, AI drafts for that letter stop. The letters already sent are read again, and the log starts at zero for the corrected version.",
-    "“At most” and “up to” hold with 95% confidence.",
-    "The automatic check compares dates, times, amounts, phone and case numbers. It does not judge meaning."].join("\n");
+    "“At most”, “at least” and “up to” hold with 95% confidence for one look at the log.",
+    "A fact check is at hand for single letters. It compares dates, times, amounts, phone and case numbers written in digits. It does not judge meaning."].join("\n");
 }
 
 export function save(box: Pick<Storage, "setItem">, s: State): boolean {
