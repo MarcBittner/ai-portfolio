@@ -39,7 +39,7 @@ All the data is invented.
 
 ![The result for a screened note](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/trial-screening-ai-service/docs/after.webp)
 
-If the AI call returns an HTTP error, or the reply is plain text, the patterns take over and the page says so. A readable reply with none of the five fields also falls back to patterns, but the page still says AI model.
+If the reply is plain text, the patterns take over and the page says so. A readable reply with none of the five fields also falls back to patterns, but the page still says AI model.
 
 ## Architecture
 

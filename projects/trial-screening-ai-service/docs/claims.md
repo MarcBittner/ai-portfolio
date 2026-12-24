@@ -7,7 +7,7 @@
 - "A missing value is not a pass." | src/tsas/screen.py:6 | missing-lab note screened: HbA1c review, needs-review
 - "Enrolment is judged again on the server." | src/tsas/api.py:79 | confirm with blank name gave 403; kidney and missing-lab enrol gave 409
 - "five sample notes, or your own text from 10 to 4000 characters." | src/tsas/api.py:23 | counted NOTES; limits read from the request model
-- "If the AI call returns an HTTP error, or the reply is plain text, the patterns take over and the page says so." | src/tsas/extract.py:76 | stub gateway: HTTP 500 and prose reply both fell back
+- "If the reply is plain text, the patterns take over and the page says so." | src/tsas/extract.py:76 | stub gateway: HTTP 500 and prose reply both fell back
 - "A readable reply with none of the five fields also falls back to patterns, but the page still says AI model." | src/tsas/extract.py:78 | read in code, not run against a live model
 - "The list keeps the latest 200 and empties on restart." | src/tsas/api.py:87 | read in code
 - "Entries in the audit list are chained with SHA-256, shortened to 16 characters." | src/tsas/api.py:85 | two confirms in tests/test_api.py chain
