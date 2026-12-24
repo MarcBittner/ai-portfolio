@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stolen agent cut planner</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><strong>Stolen agent cut planner</strong><span>Invented company, roles and log</span>
+<button type="button" id="reset">Reset sample data</button></header>
+<main>
+<section>
+  <h1 id="question">Suppose an AI agent is hijacked tonight. How far does it get?</h1>
+  <p id="answer" aria-live="polite">Following every permission from the agents…</p>
+  <p id="compare"></p>
+  <ul id="errors" class="errors" role="alert" hidden></ul>
+  <div class="next" id="next" hidden></div>
+  <form id="limits">
+    <label>Days of log to go by <input type="number" id="window" min="1" max="1100" step="1" required></label>
+    <label>Engineer days this sprint <input type="number" id="days" min="0" max="1000" step="0.5" required></label>
+    <label>Approvals a week people will accept <input type="number" id="approvals" min="0" max="1000" step="0.5" required></label>
+  </form>
+  <details id="who"><summary id="whosum">Which agents are stolen</summary><div id="agents"></div></details>
+</section>
+
+<section>
+  <h2>Crown jewels</h2>
+  <p class="note">The shortest way from a stolen agent to each one. A struck step is one the plan takes away.</p>
+  <div class="scroll"><table id="jewels" class="cards"></table></div>
+</section>
+
+<section>
+  <h2>Changes this sprint</h2>
+  <p class="note" id="changenote"></p>
+  <div class="scroll"><table id="changes" class="cards"></table></div>
+  <div class="row"><button type="button" id="download" class="main">Download the handover</button>
+  <button type="button" id="showfiles">Show the changed files</button></div>
+  <div id="diffs" hidden></div>
+</section>
+
+<section>
+  <h2>Who still works afterwards</h2>
+  <p class="note" id="replaynote"></p>
+  <div class="scroll"><table id="replay" class="cards"></table></div>
+</section>
+
+<section>
+  <h2>Use your own files</h2>
+  <p class="note">The server reads them in memory and keeps no copy. This browser remembers them until you reset. Replace
+  real account numbers and names first if they are secret.</p>
+  <div class="two">
+    <label>IAM roles, JSON from <code>aws iam get-account-authorization-details --filter Role</code><textarea id="iam" rows="13" spellcheck="false"></textarea></label>
+    <label>Cluster files, YAML: workloads, accounts, roles, bindings<textarea id="cluster" rows="13" spellcheck="false"></textarea></label>
+    <label>Access log, CSV: one row for each day and use<textarea id="log" rows="13" spellcheck="false"></textarea></label>
+    <label>Inventory, YAML: crown jewels, and secrets that open a role<textarea id="inventory" rows="13" spellcheck="false"></textarea></label>
+  </div>
+  <ul id="ownerrors" class="errors" hidden></ul>
+  <button type="button" id="own" class="main">Check these files</button>
+</section>
+</main>
+</body>
+</html>
