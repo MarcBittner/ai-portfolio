@@ -9,7 +9,7 @@
 [![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
 A foundation's grant money passes through four services: awards, payments, finance and board
-reporting. Each one passes its own check, yet the four totals disagree. This app follows every
+reporting. Three of them check their own rows and pass, yet the four totals disagree. This app follows every
 grant across all four, names the point where the amount changed, and replays the year with the
 fix.
 
@@ -36,12 +36,12 @@ The foundation, the grants and the payments are invented.
 | Trace | One grant step by step, the cause in plain words, and every message about it |
 | Fix it at the boundary | Four fixes to switch on, each with a decision record: what, why and cost |
 | Messy delivery | The whole year replayed 200 times with out-of-order and repeated messages |
-| Own checks | What each service checks by itself, and the SQL query that compares all four |
+| Own checks | What three of the services check by themselves, and the SQL query that compares all four |
 
 ## Why it is built this way
 
-- **The comparison sits outside the services.** Each service's own check passes while the totals disagree. One SQL query lines up their rows by grant.
-- **Causes are read from the data.** The trace looks at what each service holds, such as a schedule built from an old award version or a payment posted twice. It is not a list of known answers.
+- **The comparison sits outside the services.** The checks in payments, finance and reporting all pass while the totals disagree, and awards has no check. One SQL query lines up the rows of all four by grant.
+- **Causes are read from the data.** The trace looks at what each service holds, such as a schedule built from an old award version or a payment posted twice. It knows four kinds of fault. A schedule that is wrong for any other reason would be put down to rounding.
 - **Each fix sits where the money changed.** A test turns on one fix at a time and checks that it closes its own grant and no other.
 - **A fix has to survive bad delivery.** Messages can arrive late or twice, so a single tidy run proves little. With any one fix removed, a test shows that some of the 200 replays fail.
 - **Money is whole cents.** Amounts are integers, and leftover cents from a split go to the first installments.

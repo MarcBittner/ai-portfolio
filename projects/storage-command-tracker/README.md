@@ -40,7 +40,7 @@ All sites, units and numbers are invented.
 ## How the AI is kept honest
 
 - **The model only words the note.** Statuses, retries and refusals are plain functions in `src/lib/fleet.ts`. No model output changes a command.
-- **It cannot claim a success nobody confirmed.** A note that says a unit is running, when the command is not applied, is thrown away.
+- **A note about an unconfirmed command may use only set sentences.** They say what was asked, and that the unit has not replied, refused it, did not confirm in time or got a newer order. Any other note is thrown away. For a confirmed command only the unit and the numbers are checked.
 - **Names and numbers must match the log.** A note that leaves out the unit, or uses a number that is not in the command's log, is thrown away too.
 - **The page says what happened.** If the note fails a check, or no model answers, a fixed sentence is shown with the reason.
 

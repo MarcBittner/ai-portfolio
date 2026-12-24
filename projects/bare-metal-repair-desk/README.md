@@ -18,7 +18,7 @@ The fleet, the alerts and the repairs are invented and simulated.
 
 ## Try it
 
-1. Press **Reset sample fleet**. The summary reads 96 servers and 11 faults. Each site shows how much of its 30 day error budget is used.
+1. Press **Reset sample fleet**. The summary reads 96 servers and 11 faults. Each site shows its "error budget used": the share of the downtime it is allowed in 30 days that is already gone.
 2. Press **Run safe repairs**. Five repairs run, and a sixth waits for a free slot at its site. One of the five fails its check and goes to an engineer.
 3. Select the row **sao-r2-07**. A customer rents this server, so it reads "Needs customer approval". Press **Record customer approval**, then **Run repair**. A trace lists each step and its minutes.
 4. Select **fra-r3-02**. Three servers in its rack share the fault, so it reads "Held: shared cause". Press **Open one rack incident** to page the network engineer once.
@@ -32,7 +32,7 @@ The fleet, the alerts and the repairs are invented and simulated.
 | Open alerts | Every fault with its server, customer, repair and decision |
 | Decision and reason | Why a repair may run, must wait, is held, or needs a person |
 | Timeline and trace | Who did what and when, and each repair step with its result |
-| Review and runbook | A draft review of the incident, and the written steps for that alert |
+| Review and runbook | A draft review of the incident, and the written steps for that kind of fault |
 
 ## Why it is built this way
 
@@ -81,7 +81,7 @@ go run .   # http://localhost:8080
 - **Metrics:** open faults, error budget used and repairs by outcome, in the Prometheus text format. The four alert rules cover a fault that interrupts a rented server, a rack with three alike, a budget over 80% used, and a failed repair. No Prometheus server is included.
 - **Error budget:** the target is 99.9% over 30 days for the rented servers at a site. The bar shows how much of the allowed lost time is gone. A silent management controller is not counted, because the customer's work keeps running.
 - **Time:** the clock is simulated. It moves by the longest repair in a batch.
-- **Runbooks:** one file per alert in `runbooks/`, served at `/runbooks/{name}`.
+- **Runbooks:** one file for each of the five kinds of fault, in `runbooks/`, served at `/runbooks/{name}`.
 - **Data:** kept in memory and shared by all visitors. **Reset sample fleet** or a restart brings it back. No personal data is asked for.
-- **Tests:** the approval rule, the rack hold, the failed check, the site limit, the HTTP routes, a runbook for every fault, and alert rules that use only metrics the app exports.
+- **Tests:** the approval rule, the rack hold, the failed check, the site limit, the HTTP routes, a runbook for each kind of fault, and alert rules that use only metrics the app exports.
 - **Not included:** real servers or management controllers, real paging, sign-in, and storage.

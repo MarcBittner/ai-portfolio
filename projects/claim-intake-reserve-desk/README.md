@@ -10,8 +10,8 @@
 
 A claims office gets loss reports by web form, email and phone. Someone retypes each one,
 checks the policy, sets money aside and picks an adjuster. This app does that when a report is
-clean, and hands it to a person with the reason when it is not. It then stops any payment that
-goes past the money set aside or past the payer's limit.
+clean, and hands it to a person with the reason when it is not. It then refuses a payment that
+goes past the money set aside, and holds a large one until a second person approves.
 
 **Live demo: [claim-intake-reserve-desk-demo.tanglement.dev](https://claim-intake-reserve-desk-demo.tanglement.dev)**
 
@@ -24,7 +24,7 @@ Every policy, person and report is invented.
 1. Press **Reset sample data**, then the button that reads "Process 12 new loss reports". **Claims opened** shows 8 and **Need a person** shows 4, each with its reason.
 2. In the first held report change `HO-10321` to `HO-10488` and press **Run intake again**. It opens a ninth claim.
 3. Under **Claims**, press the first claim number, then **Request payment**. The $12,000 is above the adjuster's own limit, so it reads "Awaiting approval".
-4. Press **Approve**. It is refused, because nobody can approve their own request. Set **Acting as** to the supervisor and press **Approve** again. It reads "Issued".
+4. Press **Approve**. It is refused, because nobody can approve their own request. Set **Acting as** to a supervisor and press **Approve** again. It reads "Issued".
 5. Press **Request payment** once more. It is refused, because only $5,400.00 of the reserve is left.
 
 ## What it does
@@ -35,13 +35,13 @@ Every policy, person and report is invented.
 | Loss reports | Each report as received, with its claim or the reason it is held, and a box to correct it |
 | Claims | Insured, adjuster, reserve, paid, and the next task with its date |
 | Payment | Who is acting, the amount and the payee, with their limit shown |
-| Diary and file history | Three dated tasks for each claim, and a line for everything that happened |
+| Diary and file history | Three dated tasks for each claim, and a line when the claim opens, a task is done, or a payment is asked for, approved or refused |
 
 ## Why it is built this way
 
-- **Nothing is guessed.** A missing field, an unreadable amount, an unknown policy, a lapsed term, an excluded cause or a likely duplicate holds the report. The screen says which one it was.
+- **A report that fails a check is held.** A missing field, an unreadable amount, an unknown policy, a lapsed term, an excluded cause or a likely duplicate holds the report. The screen says which one it was. The cause itself is a keyword match, and one keyword wins: "Hail broke the skylight and rain water came in" opens as a water claim.
 - **The reserve cannot be overdrawn.** Every payment is checked on the server against what is left, and payments waiting for approval already count. Database writes run one at a time, so two requests at once cannot spend the same money.
-- **Large payments need a second person.** Above the adjuster's limit, someone else with a high enough limit has to approve.
+- **Large payments need a second person.** The limit is the lower of two: that of the claim's adjuster and that of whoever is paying. Above it, someone else with a high enough limit has to approve. Each payment is checked alone, so two smaller ones are not added up.
 - **A double click pays once.** Each payment request carries a key. A repeat with the same key gets the first payment back, and the database holds each key only once.
 - **The list stays fast.** The board loads in the same number of queries for one claim or eight. A test fails if that changes.
 

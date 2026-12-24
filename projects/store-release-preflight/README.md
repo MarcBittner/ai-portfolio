@@ -30,7 +30,7 @@ The stores, devices, logs and tickets are invented.
 | Part | What it does |
 |---|---|
 | Verdict counts | How many devices will fail, are at risk, or are ready |
-| If this release ships tonight | What would break, on how many devices and in how many stores, with a button for each fix |
+| If this release ships tonight | What would break, on how many devices and in how many stores, with a button for each service upgrade and missing setting. Low disk space and an old Windows build have none |
 | Devices | Every device with its app, Windows version, verdict and reasons, and a filter |
 | Rollout plan and runbook | Services first, then the pilot, then the fleet, the devices held back, and when to roll back |
 | Support escalations | Three tickets, each with a diagnosis on request |
@@ -41,7 +41,7 @@ The stores, devices, logs and tickets are invented.
 - **Services go before devices.** A new app that meets an old service fails in front of a guest. Every plan lists the service upgrades first.
 - **A failing device never ships.** The plan leaves it out of every wave and says why. A test checks this.
 - **A diagnosis shows its evidence.** Fixed rules read the ticket's log and the device's current state, with no language model, so the same facts give the same answer. If no rule fits, it says so and asks for a memory dump.
-- **Old Windows is a warning, not a block.** The update would still install, so the decision stays with a person.
+- **Windows past its support date is a warning.** The device counts as at risk but still goes into the rollout plan, and the plan does not mark it. The reason is in the **Devices** list. A Windows build below the release's minimum does hold the device back.
 
 ![The rollout plan after the fixes: a pilot store, the fleet, and three devices held back](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/store-release-preflight/docs/after.webp)
 

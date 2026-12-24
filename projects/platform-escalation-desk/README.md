@@ -40,7 +40,7 @@ All services, alerts and incidents are invented.
 - **The model writes one paragraph.** It may word the incident summary. The impact, evidence, root cause, fix and runbook are copied from the record.
 - **That paragraph is checked.** Code rejects it if it does not name the service, uses a number that is not in the record, or runs past 80 words. A plain template takes its place, and the page gives the reason.
 - **The model has no say in the change.** Plain rules check the task size, log retention, backups, the task count, and whether the alert clears. The server refuses a change that fails, even if the button is bypassed.
-- **One file is the record.** The table, the checks and the change all read the same Terraform text, so the screen cannot drift from it.
+- **The table, the checks and the change read one Terraform text.** The evidence does not: it is fixed sample text, so after a fix it still shows the old value.
 
 ![The same fix refused at 768 MiB, with the two failing checks](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/platform-escalation-desk/docs/after.webp)
 
@@ -72,6 +72,8 @@ flowchart LR
 Needs Python 3.11 or newer. Run from this folder. Without `LLM_GATEWAY_URL` the summary comes from the template.
 
 ```bash
+python3 -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
 pytest
 uvicorn escalations.app:app --port 8080   # http://localhost:8080
@@ -81,7 +83,7 @@ uvicorn escalations.app:app --port 8080   # http://localhost:8080
 
 - **Nothing real is changed:** applying a fix edits the copy in memory. The app has no cloud credentials and never runs Terraform.
 - **Shared state:** all visitors see the same desk. **Reset sample data** or a restart brings the three alerts back.
-- **Checks:** log retention must be at least 90 days and a value CloudWatch accepts. Backups must be kept 7 to 35 days. Memory must cover the peak plus 25%.
+- **Checks:** log retention must be one of CloudWatch's values from 90 to 1827 days. CloudWatch also takes some longer ones, which the app refuses. Backups must be kept 7 to 35 days. Memory must cover the peak plus 25%.
 - **Cost:** compute only, from approximate on-demand rates written in `src/escalations/checks.py`.
 - **Privacy:** the page asks for no personal data. The visitor's network address is sent to the model endpoint as `x-visitor-id`.
 - **Tests:** a change touches only the named service, bad values are refused, all three alerts can be fixed and written up, and a summary with an invented number is replaced.

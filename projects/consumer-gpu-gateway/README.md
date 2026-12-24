@@ -10,8 +10,8 @@
 
 Imagine selling access to AI models that run on graphics cards in people's homes. Any of them
 can be unplugged, lose power halfway through an answer, or be busy with a game. This gateway
-sits in front of them. Callers see one steady service, weak machines are taken out, and
-nobody is billed for words that never arrived.
+sits in front of them. Callers use one address, and a request that gets no answer moves to
+another machine. A reply can still break off, and is then billed up to the last word that arrived.
 
 **Live demo: [consumer-gpu-gateway-demo.tanglement.dev](https://consumer-gpu-gateway-demo.tanglement.dev)**
 
@@ -40,9 +40,9 @@ The machines are simulated, and the customers and prices are invented. No AI mod
 
 - **A request moves only before its first token.** After that, a second try would repeat words the caller already has. The stream ends, and the bill stops at the last token that arrived.
 - **Full machines are never overfilled.** The gateway reserves memory on a machine before it sends a request. When all are full, the caller is told to try again shortly. Batch work waits up to 30 seconds instead.
-- **Routing goes by what it sees.** It scores failures, measured speed, free memory and price. It never reads the setting you use to break a machine.
-- **The bill and the trace are one record.** Each request writes one OpenTelemetry span, and the ledger is read back from those spans.
-- **A machine can come back.** One that fails too often, or gives too little for its price, is evicted. After three ticks it returns as a spare.
+- **Routing goes by what it sees.** It scores recent failures, requests in progress, free memory, price and speed. Speed is the card's rated speed until the measured speed drops below 60% of it. The setting you use to break a machine is not part of the score.
+- **The bill and the trace are one record.** Each model request with a readable body writes one OpenTelemetry span, and the ledger is read back from those spans. A body that is not JSON is refused and leaves no span.
+- **A machine can come back.** **Run fleet tick** evicts one that fails too often or gives too little for its price. After three more ticks it returns as a spare. There is no timer, so nothing is evicted until someone presses it.
 
 ![A reply that moved to a second machine, was cut off, and was billed only for what arrived](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/consumer-gpu-gateway/docs/after.webp)
 

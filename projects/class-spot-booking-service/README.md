@@ -39,9 +39,9 @@ All members, studios and classes are invented.
 ## Why it is built this way
 
 - **A class cannot be oversold.** Each change locks the class row first, so requests for one class are decided one at a time. A database rule also refuses more bookings than spots.
-- **A retry does not charge twice.** The request's `Idempotency-Key` is saved in the same transaction as the booking. A repeat gets the first answer back, and a key used for a different request is refused.
+- **A retry does not charge twice.** The request's `Idempotency-Key` is saved in the same transaction as the booking. A repeat makes no second booking or charge. It returns the same booking with its status now, which may have changed since the first answer. A key used for a different request is refused.
 - **Money and spots move together.** Credits, the spot and the waitlist change in one transaction. A waiting member who cannot pay is skipped, and the next one is booked.
-- **An outage delays updates, not bookings.** The update for the studio is stored with the booking and sent afterwards. If the studio is down, it is tried again until it arrives.
+- **An outage delays updates, not bookings.** The update for the studio is stored with the booking and sent afterwards. If the studio is down, it is tried again until it arrives. A restart or **Reset sample data** drops updates that are still waiting.
 
 ![The studio system is down, one update is waiting, and the page warns about it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/class-spot-booking-service/docs/after.webp)
 
@@ -77,9 +77,9 @@ gradle bootRun   # http://localhost:8080
 
 ## Technical details
 
-- **API:** `POST /api/bookings` answers 201 for a new booking and 200 for a repeat. `DELETE /api/bookings/{id}` cancels. `GET /api/state` and `GET /health` read. Errors carry a stable `code`.
+- **API:** `POST /api/bookings` answers 201 for a new booking and 200 for a repeat. `DELETE /api/bookings/{id}` cancels. `GET /api/state` and `GET /health` read. A refused booking or cancellation carries a `code`, such as `KEY_REUSED`. A body or id that cannot be read gets a 400 without one.
 - **Late cancels:** less than 12 hours before the class, no credits are returned.
-- **Retries to the studio:** the wait grows from 2 to 8 seconds. If the service stopped between sending an update and recording it, that update would be sent again, so a real receiver should ignore repeats.
+- **Retries to the studio:** the wait grows from 2 to 8 seconds. The list of waiting updates is in memory, so it does not survive a stop.
 - **Tracing:** each booking request gets an `X-Request-Id` and a log line. The health numbers cover the last 200 of them.
 - **Data:** H2 runs in PostgreSQL mode. All visitors share the data, and **Reset sample data** or a restart brings it back. No personal data is asked for.
 - **Tests:** seven requests at once for one spot, one key sent five times in parallel, refunds, the waitlist, late cancels, error codes, and recovery after a studio outage.
