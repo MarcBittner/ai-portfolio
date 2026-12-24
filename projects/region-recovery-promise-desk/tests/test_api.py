@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -121,7 +122,7 @@ def test_the_answer_does_not_depend_on_the_order_of_a_set():
             capture_output=True,
             text=True,
             check=True,
-            env={"PYTHONPATH": ":".join(p for p in sys.path if p), "PYTHONHASHSEED": str(seed)},
+            env={**os.environ, "PYTHONPATH": ":".join(p for p in sys.path if p), "PYTHONHASHSEED": str(seed)},
         ).stdout
         for seed in (1, 2, 3)
     }
