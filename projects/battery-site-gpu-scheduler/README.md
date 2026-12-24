@@ -1,5 +1,6 @@
 # GPU scheduler for battery-backed compute sites
 
+[![live demo](https://img.shields.io/badge/live-demo-brightgreen)](https://battery-site-gpu-scheduler-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
@@ -8,6 +9,8 @@ Some GPU sites sit behind a business and share the power that business already h
 GPU is no use if starting it would push the building over its limit later that day. This app
 places jobs against the power forecast, watches each site and brings new machines into
 service.
+
+**Live demo: https://battery-site-gpu-scheduler-demo.tanglement.dev**
 
 The sites, machines, tenants and readings are all invented.
 
