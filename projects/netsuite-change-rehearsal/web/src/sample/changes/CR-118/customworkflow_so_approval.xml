@@ -1,0 +1,42 @@
+<workflow scriptid="customworkflow_so_approval">
+  <initoncreate>T</initoncreate>
+  <initonvieworupdate>F</initonvieworupdate>
+  <inittriggertype>AFTERRECORDSUBMIT</inittriggertype>
+  <isinactive>F</isinactive>
+  <name>Sales order approval</name>
+  <recordtypes>SALESORDER</recordtypes>
+  <releasestatus>RELEASED</releasestatus>
+  <workflowstates>
+    <workflowstate scriptid="workflowstate_pending">
+      <name>Pending approval</name>
+      <workflowactions triggertype="ONENTRY">
+        <addbuttonaction scriptid="workflowaction_approve">
+          <label>Approve</label>
+        </addbuttonaction>
+      </workflowactions>
+      <workflowtransitions>
+        <workflowtransition scriptid="workflowtransition_auto">
+          <initcondition>
+            <formula><![CDATA[{customer.daysoverdue} = 0 AND {total} <= 5000]]></formula>
+            <type>FORMULA</type>
+          </initcondition>
+          <tostate>[scriptid=customworkflow_so_approval.workflowstate_approved]</tostate>
+        </workflowtransition>
+        <workflowtransition scriptid="workflowtransition_button">
+          <buttonaction>[scriptid=customworkflow_so_approval.workflowstate_pending.workflowaction_approve]</buttonaction>
+          <tostate>[scriptid=customworkflow_so_approval.workflowstate_approved]</tostate>
+        </workflowtransition>
+      </workflowtransitions>
+    </workflowstate>
+    <workflowstate scriptid="workflowstate_approved">
+      <name>Approved</name>
+      <workflowactions triggertype="ONENTRY">
+        <setfieldvalueaction scriptid="workflowaction_release">
+          <field>STDBODYORDERSTATUS</field>
+          <valueselect>B</valueselect>
+          <valuetype>STATIC</valuetype>
+        </setfieldvalueaction>
+      </workflowactions>
+    </workflowstate>
+  </workflowstates>
+</workflow>

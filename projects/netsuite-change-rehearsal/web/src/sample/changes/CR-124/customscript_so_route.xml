@@ -1,0 +1,14 @@
+<usereventscript scriptid="customscript_so_route">
+  <isinactive>F</isinactive>
+  <name>Route order to warehouse</name>
+  <scriptfile>[/SuiteScripts/so_route.js]</scriptfile>
+  <scriptdeployments>
+    <scriptdeployment scriptid="customdeploy_so_route">
+      <allroles>T</allroles>
+      <executioncontext>RESTWEBSERVICES|USERINTERFACE|WEBSERVICES</executioncontext>
+      <isdeployed>T</isdeployed>
+      <recordtype>SALESORDER</recordtype>
+      <status>RELEASED</status>
+    </scriptdeployment>
+  </scriptdeployments>
+</usereventscript>

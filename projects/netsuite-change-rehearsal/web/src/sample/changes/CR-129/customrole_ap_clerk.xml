@@ -1,0 +1,15 @@
+<customrole scriptid="customrole_ap_clerk">
+  <centertype>ACCOUNTCENTER</centertype>
+  <isinactive>F</isinactive>
+  <name>AP clerk</name>
+  <permissions>
+    <permission>
+      <permkey>LIST_VENDOR</permkey>
+      <permlevel>FULL</permlevel>
+    </permission>
+    <permission>
+      <permkey>TRAN_VENDPYMT</permkey>
+      <permlevel>EDIT</permlevel>
+    </permission>
+  </permissions>
+</customrole>
