@@ -76,8 +76,12 @@ for (const width of [1360, 390]) {
     await page.locator(`#v-${v.split('/')[0]}`).waitFor();
     if (v === 'review') {
       for (const [kind, said] of [['stale', 'Not proven ready'], ['names', 'Not proven ready'], ['encryption', 'Not ready']]) {
-        await page.locator(`[data-fool="${kind}"]`).click();
-        await page.locator('#foolresult .fooled strong', { hasText: said }).waitFor({ timeout: 30_000 });
+        // The server gives up after 20 s on a machine short of CPU and says so; a visitor would press again.
+        for (let left = 2; ; left--) {
+          await page.locator(`[data-fool="${kind}"]`).click();
+          try { await page.locator('#foolresult .fooled strong', { hasText: said }).waitFor({ timeout: 30_000 }); break; }
+          catch (e) { if (!left) throw new Error(`fool ${kind}: expected "${said}", the page says: ${await page.locator('#foolresult').innerText()}`); }
+        }
         await noSideScroll(page, `fool ${kind} at ${width}`);
       }
       await page.locator('#review').click();
