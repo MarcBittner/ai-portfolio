@@ -1,0 +1,43 @@
+store,item,opening_qty,opening_unit,closing_qty,closing_unit
+Harbor St,Ground beef,3,lb,25.5,lb
+Harbor St,Chicken wings,20.5,lb,40,lb
+Harbor St,Salmon,5.5,lb,6,lb
+Harbor St,Bacon,7,lb,6,lb
+Harbor St,Fries,19,lb,38.5,lb
+Harbor St,Mozzarella,5,lb,21,lb
+Harbor St,Avocado,10,each,22,each
+Elm Ave,Ground beef,5,lb,36.5,lb
+Elm Ave,Chicken wings,19,lb,2,lb
+Elm Ave,Salmon,5,lb,8.5,lb
+Elm Ave,Bacon,4,lb,6,lb
+Elm Ave,Fries,9,lb,27.5,lb
+Elm Ave,Mozzarella,21,lb,11.5,lb
+Elm Ave,Avocado,5,each,30,each
+Mill Rd,Ground beef,10,lb,38.5,lb
+Mill Rd,Chicken wings,52,lb,43,lb
+Mill Rd,Salmon,4,lb,6,lb
+Mill Rd,Bacon,8.5,lb,6,lb
+Mill Rd,Fries,39,lb,36,lb
+Mill Rd,Mozzarella,5,lb,12,lb
+Mill Rd,Avocado,36,each,17,each
+Airport,Ground beef,7.5,lb,31.5,lb
+Airport,Chicken wings,30.5,lb,34.5,lb
+Airport,Salmon,10.5,lb,6,lb
+Airport,Bacon,8,lb,6,lb
+Airport,Fries,36.5,lb,37,lb
+Airport,Mozzarella,16,lb,9.5,lb
+Airport,Avocado,67,each,3,each
+Lakeside,Ground beef,29,lb,30,lb
+Lakeside,Chicken wings,29,lb,26,lb
+Lakeside,Salmon,11.5,lb,10.5,lb
+Lakeside,Bacon,5,lb,8.5,lb
+Lakeside,Fries,38.5,lb,21,lb
+Lakeside,Mozzarella,5,lb,19,lb
+Lakeside,Avocado,18,each,24,each
+Union Sq,Ground beef,27,lb,42,lb
+Union Sq,Chicken wings,61,lb,36.5,lb
+Union Sq,Salmon,8.5,lb,6,lb
+Union Sq,Bacon,5,lb,11,lb
+Union Sq,Fries,60,lb,40.5,lb
+Union Sq,Mozzarella,5,lb,39.5,lb
+Union Sq,Avocado,26,each,26,each
