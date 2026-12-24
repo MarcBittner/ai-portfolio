@@ -1,0 +1,23 @@
+{
+  "pilots": [
+    {"name": "Prior authorization chart summary", "owner": "Nurse review", "annual_cases": 62000, "hourly_rate": 62, "yearly_cost": 125000},
+    {"name": "Level of care suggestion", "owner": "Physician review", "annual_cases": 48000, "hourly_rate": 62, "yearly_cost": 180000},
+    {"name": "Nursing facility review pre-fill", "owner": "Long-term care assessments", "annual_cases": 31000, "hourly_rate": 62, "yearly_cost": 70000},
+    {"name": "Fax intake sorter", "owner": "Intake center", "annual_cases": 210000, "hourly_rate": 29, "yearly_cost": 95000},
+    {"name": "Appeal letter drafts", "owner": "Appeals", "annual_cases": 9500, "hourly_rate": 58, "yearly_cost": 60000}
+  ],
+  "about": {
+    "Prior authorization chart summary": "Summarizes the chart so the nurse reads less before deciding.",
+    "Level of care suggestion": "Suggests inpatient, observation or skilled nursing from the chart, using adult criteria. The reviewer decides.",
+    "Nursing facility review pre-fill": "Fills in the assessment form from earlier records.",
+    "Fax intake sorter": "Reads each fax and puts it in the right work queue.",
+    "Appeal letter drafts": "Writes the first draft of the letter that answers an appeal."
+  },
+  "claims": {
+    "Prior authorization chart summary": "Nurses save 18 minutes a case, so reviews are 41% faster. That gives back 19,000 hours a year and saves $1.1 million a year. Quality is unchanged.",
+    "Level of care suggestion": "Reviewers save 9 minutes a case. Decisions are as good as before for every member group.",
+    "Nursing facility review pre-fill": "The form takes 7 minutes less. We expect to save 3,600 hours a year. No drop in quality.",
+    "Fax intake sorter": "Sorting time drops, saving 2.4 minutes a fax. The sorter is 98% accurate. It works for every member group.",
+    "Appeal letter drafts": "Writers save 18 minutes on every letter and we save 2,900 hours a year."
+  }
+}
