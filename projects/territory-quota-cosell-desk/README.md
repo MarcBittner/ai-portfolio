@@ -19,7 +19,7 @@ All customers, partners, prices and figures are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. The top row shows **Quarterly target** and **Still uncovered** at NT$3.82M.
+1. Press **Reset sample data**. The top row shows **Quarterly target** at NT$12.00M and **Still uncovered** at NT$3.82M.
 2. Click the account marked **Blocked** with the note "Fix the late go-live before asking for more", then press **Log recovery plan**. It changes to **Work now** and the forecast rises to NT$9.24M.
 3. Click the insurance account in the **Proof** stage and press **繁體中文**. The brief and the competitor note change to Traditional Chinese.
 4. Under **Delivery partner**, pick the first partner in the list. It is refused, because that partner has not delivered in insurance.
@@ -51,7 +51,7 @@ All customers, partners, prices and figures are invented.
 flowchart LR
   B[Browser page] --> A[FastAPI app]
   A --> R[Rules: plan, blocks, partner check]
-  A --> T[Brief templates in two languages]
+  R --> T[Brief templates in two languages]
   T --> C[Business case]
   R --> S[(Accounts in memory)]
 ```

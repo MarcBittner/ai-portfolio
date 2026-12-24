@@ -10,7 +10,7 @@ App: `uvicorn peopleops.api:app` on a local port, driven in Chromium. The model 
 - "Leadership sees totals, not people." | src/peopleops/mcp.py:16, src/peopleops/mcp.py:34 | as leadership: list_candidates and list_employees refused and audited, record_issues gives counts, okr_dashboard gives totals
 - "Limit: the role comes from the `x-role` header, which a caller can set freely." | src/peopleops/api.py:97 | curl with x-role hiring_manager returned rows without any sign-in; an unknown role was refused
 - "In the candidate list pick the one marked "(10y)", choose `screen-v1` and press Screen: advance is true." | src/peopleops/agents.py:110 | done in the page: 100 and true, then screen-v2: 65 and false with the flag
-- "One webhook creates the employee record, the onboarding plan and five simulated messages" | src/peopleops/agents.py:160 | pressed Send "offer accepted": five steps in the outbox, then the first two reminders
+- "One webhook creates the employee record, the onboarding plan, five simulated messages and the first two reminders" | src/peopleops/agents.py:160 | pressed Send "offer accepted": five steps in the outbox, then the first two reminders
 - "A new event id for the same candidate creates a second employee." | src/peopleops/agents.py:150 | pressed Send "offer accepted" twice: headcount went from 9 to 11
 - "An overlap with the person's own leave is not checked." | src/peopleops/agents.py:87 | sent the same approved request twice: approved twice
 - "When a gateway is set, the CV facts and the visitor's address are sent to it, without the candidate's name." | src/peopleops/agents.py:63, src/peopleops/llm.py:28 | read the request the stand-in gateway received
@@ -24,7 +24,7 @@ App: `uvicorn peopleops.api:app` on a local port, driven in Chromium. The model 
 
 ## Pictures
 
-Pending: docs/main.webp and docs/after.webp are added by a script.
+- `docs/main.webp` and `docs/after.webp`: taken from the live page on 2026-12-24.
 
 ## Unsure
 

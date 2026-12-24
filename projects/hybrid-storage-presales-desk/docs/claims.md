@@ -9,7 +9,7 @@ App: `uvicorn desk.api:app` on a local port, driven in Chromium. Extra cases wit
 - "A failed check blocks sign-off, even when it is accepted." | src/desk/signoff.py:15, tests/test_desk.py:38 | Link Gbps 0.1, both boxes ticked, Request sign-off: not signed off, failed: Replication meets RPO
 - "Read speed stays marked as open." | src/desk/poc.py:93 | open in the three samples that reach the checks; ticking its box was enough to sign off
 - "Under 3. Design and 3-year cost the hybrid design is recommended at $1,424,917." | src/desk/design.py:49 | read on the page
-- "The test table shows that restoring 300 TB over the network takes 190 hours, against a target of 48." | src/desk/design.py:21, src/desk/poc.py:86 | read on the page after pressing the backup sample
+- "The test table shows that restoring 300 TB over the network takes 190.5 hours, against a target of 48." | src/desk/design.py:21, src/desk/poc.py:86 | read on the page after pressing the backup sample
 - "Discovery is 29% complete, ten questions are listed, and no design is offered." | src/desk/qualify.py:37 | read on the page after pressing the analytics sample: 4 of 14 answers present
 
 ## Not run
@@ -19,7 +19,7 @@ App: `uvicorn desk.api:app` on a local port, driven in Chromium. Extra cases wit
 
 ## Pictures
 
-Pending: docs/main.webp and docs/after.webp are added by a script.
+- `docs/main.webp` and `docs/after.webp`: taken from the live page on 2026-12-24.
 
 ## Unsure
 

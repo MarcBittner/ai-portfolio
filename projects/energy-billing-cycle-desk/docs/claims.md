@@ -3,7 +3,7 @@
 App: started with `./run.sh serve` on a local port and driven in Chromium. API calls with curl.
 
 - "A second billing run does not create a second invoice." | src/cycle_desk/ledger/tasks.py:21, src/cycle_desk/ledger/models.py:50 | pressed 1 Run November cycle then 2 Run it again: 5 created, then 0 created and 5 skipped. Break: six runs sent at the same moment under gunicorn with 4 threads left 5 invoices; the log shows IntegrityError on one_invoice_per_period
-- "Limit: if two runs start at the same moment, the database stops the double, but the losing request ends in a server error." | src/cycle_desk/ledger/views.py:36 | same six parallel runs: status 500 for the losers, 5 invoices in GET /api/invoices
+- "Limit: if two runs start at the same moment, the database stops the double, but one or both requests can end in a server error." | src/cycle_desk/ledger/views.py:36 | same six parallel runs: status 500 for the losers, 5 invoices in GET /api/invoices
 - "A repeated payment event is not applied twice." | src/cycle_desk/ledger/models.py:65, src/cycle_desk/ledger/views.py:52 | six parallel posts of event x1: one applied, five answered duplicate; x1 again with another amount: duplicate
 - "The same payment sent under a new id is applied again." | src/cycle_desk/ledger/views.py:51 | event x2 with the same account and amount: applied, paid went from 500 to 1000 cents
 - "An invoiced month is closed to plan changes." | src/cycle_desk/ledger/views.py:68 | after the run, switches from 15 October, 20 November and 30 November were refused with 409; from 1 December accepted
@@ -24,7 +24,7 @@ App: started with `./run.sh serve` on a local port and driven in Chromium. API c
 
 ## Pictures
 
-Pending: docs/main.webp and docs/after.webp are added by a script.
+- `docs/main.webp` and `docs/after.webp`: taken from the live page on 2026-12-24.
 
 ## Unsure
 

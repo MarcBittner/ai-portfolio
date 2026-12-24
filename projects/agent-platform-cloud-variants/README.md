@@ -9,8 +9,8 @@
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)](https://kubernetes.io/)
 
 A team that runs AI agents inside its customers' clouds needs the same guarantees on each cloud:
-private clusters, no stored keys, pinned images. This project describes that platform for four
-clouds, and a gate reads the files and says which guarantee a change would remove.
+machines that cannot be reached from the internet, no stored keys that could leak, and software
+versions that cannot change unnoticed. This project describes that platform for four clouds, and a gate reads the files and says which guarantee a change would remove.
 
 **Live demo: [agent-cloud-variants-demo.tanglement.dev](https://agent-cloud-variants-demo.tanglement.dev)**
 

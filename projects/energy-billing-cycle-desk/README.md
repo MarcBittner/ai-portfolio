@@ -37,7 +37,7 @@ All accounts, plans and meter reads are invented. No money moves.
 
 ## Why it is built this way
 
-- **A second billing run does not create a second invoice.** The run skips accounts that already have one, and the database allows one invoice per customer and month. Limit: if two runs start at the same moment, the database stops the double, but the losing request ends in a server error.
+- **A second billing run does not create a second invoice.** The run skips accounts that already have one, and the database allows one invoice per customer and month. Limit: if two runs start at the same moment, the database stops the double, but one or both requests can end in a server error.
 - **A repeated payment event is not applied twice.** The event id is unique in the database, so the second insert fails and is answered as a duplicate. Limit: only the id is compared. The same payment sent under a new id is applied again.
 - **An invoiced month is closed to plan changes.** A switch that reaches into it is refused with status 409. Limit: before the invoice exists, the same switch is accepted.
 - **Missing meter reads are estimated, and the invoice says so.** Each missing day gets the average of the days that were read. Limit: with no reads in the whole month there is no invoice, and the account is listed as failed.

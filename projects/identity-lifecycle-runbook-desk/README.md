@@ -39,7 +39,7 @@ All people, accounts and applications are invented, and no real directory is tou
 - **Running a plan twice changes nothing more.** Steps come from the current difference between record and access, so a finished person has no steps left. Limit: tested in the simulation, not against a real directory.
 - **Admin rights unused for over 90 days are flagged.** The plan removes those rights and leaves the rest. Limit: a right with no last-used date is not treated as unused.
 
-![The generated plan and PowerShell runbook](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/identity-lifecycle-runbook-desk/docs/after.webp)
+![A person who left, after the plan ran: six steps applied, nothing left to do](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/identity-lifecycle-runbook-desk/docs/after.webp)
 
 ## Architecture
 

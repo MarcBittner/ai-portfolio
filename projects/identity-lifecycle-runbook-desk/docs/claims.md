@@ -21,7 +21,7 @@ App: `uvicorn idlife.api:app` on a local port, driven in Chromium. The extra cas
 
 ## Pictures
 
-Pending: docs/main.webp and docs/after.webp are added by a script.
+- `docs/main.webp` and `docs/after.webp`: taken from the live page on 2026-12-24.
 
 ## Unsure
 

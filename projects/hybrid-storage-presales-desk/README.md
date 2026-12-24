@@ -20,9 +20,9 @@ All customers are invented. The prices are round planning figures, not quotes.
 ## Try it
 
 1. Open the page. The first sample loads by itself. Under **3. Design and 3-year cost** the hybrid design is recommended at $1,424,917. The cloud-only design costs more and has a limit: three sites get no single namespace.
-2. Under **Pick an opportunity**, press the sample whose name ends in "backup archive". The test table shows that restoring 300 TB over the network takes 190 hours, against a target of 48.
+2. Under **Pick an opportunity**, press the sample whose name ends in "backup archive". The test table shows that restoring 300 TB over the network takes 190.5 hours, against a target of 48.
 3. Press **Request sign-off**. It is not signed off, and the two reasons are listed.
-4. Tick both boxes that start with **Customer accepts**, then press **Request sign-off** again. It is signed off, and a written brief appears.
+4. Tick both boxes that start with **Customer accepts**, then press **Request sign-off** again. The brief below changes from draft to signed off.
 5. Press the sample whose name ends in "analytics". Discovery is 29% complete, ten questions are listed, and no design is offered.
 
 ## What it does

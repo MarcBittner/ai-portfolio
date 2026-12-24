@@ -63,7 +63,7 @@ flowchart LR
 |---|---|
 | App | Python 3.11 in the container, FastAPI, Pydantic, Uvicorn |
 | Model | Optional, through a chat completions gateway; default name `claude-haiku-4-5` |
-| Scoring | `scoring.py`, with weights and a small logistic fit written in Python |
+| Scoring | `scoring.py` with the weights, `backtest.py` with a small logistic fit written in Python |
 | Page | One HTML file, no build step |
 | Tests | pytest and httpx |
 
@@ -87,6 +87,6 @@ To use a model, set `LLM_GATEWAY_URL`, `LLM_API_KEY` and, if needed, `LLM_MODEL`
 - **Claims by the salesperson:** they earn 0.35 of a point where a buyer quote earns 1.
 - **Bad records:** a broken record is left unscored and named on the page while the rest of the run goes on. A government deal in the sample is skipped.
 - **Audit log:** entries are linked by hashes, so an edited entry shows. Someone who rewrites the whole chain, or drops the last entry, is not detected.
-- **Privacy:** there is no sign-in. All visitors share one state in memory. With a model set, the buyer lines of each scored deal go to that gateway.
+- **Privacy:** there is no sign-in. All visitors share one state in memory. With a model set, the buyer lines of each deal go to that gateway, also of a record that is too broken to score. Only the government deal is kept back.
 - **Tests:** evidence rules, the quote check, model failure, refused writes, overrides, bad records, the audit chain and the backtest.
 - **Not included:** a real CRM, call recording, a scheduler for the nightly run and saved data.
