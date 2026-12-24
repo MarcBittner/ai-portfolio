@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -11,7 +11,7 @@ export const sample = (n: number, file: "OrderHistory" | "OrderHistoryTest" = "O
 
 /** The same PHP harness the browser runs, on the PHP of this machine. Faster, and a second opinion on the browser build. */
 async function job(code: string, payload: object, tests = "<?php") {
-  const dir = mkdtempSync(join(tmpdir(), "change-"));
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "change-"))); // PHP names a file by its real path
   try {
     writeFileSync(join(dir, "OrderHistory.php"), code);
     writeFileSync(join(dir, "OrderHistoryTest.php"), tests);
