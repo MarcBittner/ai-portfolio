@@ -18,7 +18,8 @@
   <p id="compare"></p>
   <p class="lead">For the platform lead whose release runs in the home cloud and must also install at customers on other
   clouds, on premises and without a network. A site opens only when <b>every</b> one of its blockers is gone, so the most
-  common blocker is often the wrong place to start.</p>
+  common blocker is often the wrong place to start. "Installs" means that none of the 13 kinds of
+  blocker checked here is left in the files. Nothing is started.</p>
   <ul id="errors" class="errors" role="alert" hidden></ul>
   <div class="next" id="next"></div>
   <form id="budget"><label for="days">Engineer days for this work</label>
@@ -32,14 +33,15 @@
   <div class="scroll"><table id="sites" class="cards"></table></div>
 </section>
 
-<section id="siteview" aria-live="polite"></section>
-
 <section id="patchview" hidden></section>
+
+<section id="siteview"></section>
 
 <section>
   <h2>Work</h2>
-  <p class="note">Each item is built once and then serves every site that needs it. The days are estimates. Change them and the
-  plan is made again.</p>
+  <p class="note">Each item is built once and then serves every site that needs it. The plan takes the work that
+  opens the most contract value, then the most sites, then the fewest days. The days are estimates. Change them and the plan is
+  made again.</p>
   <div class="scroll"><table id="work" class="cards"></table></div>
 </section>
 
@@ -53,7 +55,8 @@
 <section>
   <h2>Use your own release and sites</h2>
   <p class="note">Paste rendered manifests, for example the output of <code>helm template</code>, and describe your sites. The
-  server reads them in memory and keeps no copy. This browser remembers them until you reset.</p>
+  server reads them in memory and keeps no copy. This browser remembers them until you reset. If a
+  language model is connected, "Propose a patch" sends it the one resource and the site's settings.</p>
   <div class="two">
     <label>Release, Kubernetes YAML<textarea id="release" rows="16" spellcheck="false"></textarea></label>
     <label>Sites, YAML<textarea id="sitestext" rows="16" spellcheck="false"></textarea></label>

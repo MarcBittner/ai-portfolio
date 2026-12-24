@@ -14,7 +14,7 @@ from .checks import check
 from .guard import judge
 from .load import MAX_TEXT, BadInput, load_release, load_sites
 from .overlays import bundle, files, slug
-from .plan import DAYS, WORK, plan
+from .plan import DAYS, WORK, plan, with_approved
 
 HERE = Path(__file__).parent
 MAX_BODY = 1_000_000
@@ -85,12 +85,16 @@ def run(ask: Ask) -> dict:
 
 
 def public(got: dict) -> dict:
-    return {**got, "sites": [{k: v for k, v in s.items() if k != "_patches"} for s in got["sites"]]}
+    return {**got, "sites": [{k: v for k, v in s.items() if not k.startswith("_")} for s in got["sites"]]}
 
 
 def one(ask: One):
     docs = load_release(ask.release)
     site = next((s for s in load_sites(ask.sites) if s.name == ask.site), None)
+    if site:
+        # The patches run one after the other, so a new one is written and judged on top of the approved ones.
+        others = [a.model_dump() for a in ask.approvals if a.finding != ask.finding]
+        docs, _ = with_approved(docs, site, others, [])
     found = next((f for f in check(docs, site) if f.key == ask.finding), None) if site else None
     if not found:
         raise BadInput("This problem is no longer in the release. Reload the plan.")
@@ -127,7 +131,7 @@ def post_judge(ask: One):
 def post_overlays(ask: Ask):
     got = run(ask)
     stamp = datetime.now(UTC).isoformat(timespec="seconds")
-    parts = files(ask.release, got, [a.model_dump() for a in ask.approvals], stamp)
+    parts = files(ask.release, got, stamp)
     if not any(p.startswith("sites/") for p in parts):
         return JSONResponse({"errors": ["No site opens with these days, so there is no overlay."]}, 409)
     return Response(bundle(parts), media_type="application/zip",
@@ -137,7 +141,7 @@ def post_overlays(ask: Ask):
 @app.post("/api/overlay-text")
 def post_overlay_text(ask: OneSite):
     got = run(ask)
-    parts = files(ask.release, got, [], "")
+    parts = files(ask.release, got, "")
     text = parts.get(f"sites/{slug(ask.site)}/kustomization.yaml")
     if text is None:
         return JSONResponse({"errors": [f"{ask.site} does not open with these days, so it has no overlay yet."]}, 409)

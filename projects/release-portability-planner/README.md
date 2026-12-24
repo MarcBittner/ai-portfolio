@@ -8,8 +8,8 @@
 
 A platform team has one release that runs in its own cloud. It must also install at customers on other clouds, in their
 own data centres, and behind a wall with no internet. Each place breaks for several reasons at once. This app reads the
-real Kubernetes files, tells the team lead which work opens the most sites for the days they have, and writes the
-install files for them.
+real Kubernetes files, tells the team lead which work opens the most contract value for the days they have, and
+writes the install files for those sites.
 
 **Live demo: [release-portability-planner-demo.tanglement.dev](https://release-portability-planner-demo.tanglement.dev)**
 
@@ -30,19 +30,19 @@ The product and its customers are invented.
 | Part | What it does |
 |---|---|
 | Sites | Which site opens, and which blockers the plan clears or leaves |
-| Show site | Each problem with its resource, its place in the file and its fix. **Show this site's overlay** prints the patches |
+| Show site | Each problem with its place in the file, its fix and what a person must still confirm there. **Show this site's overlay** prints the patches |
 | Decision | A fix that changes what the software does: proposed, checked, approved by a person |
 | Work | Each item with its days, the sites it blocks and the sites that open with it |
-| Overlays for the sites that open | A zip with Kustomize overlays, Argo CD applications and a change record |
-| Use your own release and sites | Paste rendered manifests and a list of your sites |
+| Overlays for the sites that open | A zip with Kustomize overlays, Argo CD applications and a change record with the open points for each site |
+| Use your own release and sites | Paste rendered manifests and your sites |
 
 ## How the AI is kept honest
 
 - **A model may propose, only a person approves.** The server judges an approved patch again each time it plans or writes files. A patch that fails is left out, and the page says so.
 - **Eight checks judge a patch, whoever wrote it.** It must clear the problem and cause no new one. It must keep stored data, security settings, images and replicas, and touch nothing else. The checks do not start the software.
 - **Switches come from the release.** An annotation in the manifest says which setting can be turned off, and how. A patch that removes a setting without its switch is refused.
-- **No model, no gap.** Without `LLM_GATEWAY_URL`, or when the model fails or its patch is refused, a fixed recipe answers. The page says which one wrote the patch. A problem without a recipe is left to the reader.
-- **Open means checked again.** A site counts as open when the same checks find nothing after its patches. A test builds the nine sample overlays with real Kustomize and checks the result.
+- **No model, no gap.** Without `LLM_GATEWAY_URL`, or when the model fails or its patch is refused, a fixed recipe answers. The page says which one wrote the patch.
+- **Open means checked again.** A site counts as open when the same checks find nothing after its patches. The checks read files and start nothing. Where Kustomize is installed, a test builds the nine sample overlays with it and checks the result.
 
 ![A shortcut that would lose data is refused, with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/release-portability-planner/docs/detail.png)
 
@@ -86,5 +86,6 @@ export LLM_GATEWAY_URL=...   # optional
 - **The choice:** the planner compares the combinations of work that open whole sites, by contract value, then number of sites, then days.
 - **Limits:** 200 resources, 40 sites, 300 KB for each text. YAML aliases are refused.
 - **Model:** an OpenAI-compatible address, at most 300 calls a day (`AI_DAY_CAP`). `LLM_MODEL` and `LLM_API_KEY` are optional.
-- **Not checked:** settings in a ConfigMap, databases, network speed and the upgrade of data already at a site. Days are estimates by the reader.
-- **Not included:** sign-in, a connection to a cluster, and a check that a site's profile is true.
+- **Not checked:** settings in a ConfigMap, host ports and rarer pod security rules, databases, network speed and the upgrade of data already at a site. Days are estimates by the reader.
+- **To fill in:** the Git address and namespace of the Argo CD applications.
+- **Not included:** sign-in, so the change record holds the approved patch but no name; a connection to a cluster, and a check that a site's profile is true.

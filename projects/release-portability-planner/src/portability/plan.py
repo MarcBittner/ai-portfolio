@@ -2,7 +2,7 @@
 from collections import Counter
 
 from .checks import check
-from .fixes import recipe, repair, routine
+from .fixes import confirm, recipe, repair, routine
 from .guard import judge
 from .load import Site
 
@@ -25,7 +25,7 @@ DAYS = {"image": 2, "storage": 1, "shared": 3, "ingress": 0.5, "lb": 2, "crd": 0
         "region": 1, "api": 1, "sidecar": 2, "node": 0.5, "identity": 2}
 
 
-def _approved(docs, site: Site, approvals: list[dict], dropped: list[str]) -> tuple[list[dict], list[list[dict]]]:
+def with_approved(docs, site: Site, approvals: list[dict], dropped: list[str]) -> tuple[list[dict], list[dict]]:
     """Judge each approval again, on top of the ones before it. The browser's word is not enough."""
     out = []
     for a in approvals:
@@ -37,14 +37,14 @@ def _approved(docs, site: Site, approvals: list[dict], dropped: list[str]) -> tu
             why = next(c["says"] for c in got["checks"] if not c["ok"]) if got else "The problem is not there any more."
             dropped.append(f"{site.name}: an approved patch no longer counts. {why}")
             continue
-        out.append(a["patches"])
+        out.append(a)
         docs = repair(docs, site, set(), [a["patches"]])[0]
     return docs, out
 
 
 def _site(docs, site: Site, approvals, dropped) -> dict:
     found = check(docs, site)
-    now, approved = _approved(docs, site, approvals, dropped)
+    now, approved = with_approved(docs, site, approvals, dropped)
     kinds = {f.kind for f in found}
     _, patches, left = repair(now, site, kinds | set(WORK))
     left_keys = {f.key for f in left}
@@ -56,7 +56,7 @@ def _site(docs, site: Site, approvals, dropped) -> dict:
         if not open_question and routine(docs, site, f) is None:
             way = "approved"
         rows.append({"key": f.key, "kind": f.kind, "resource": f.resource, "subject": f.subject, "path": f.path,
-                     "says": f.says, "way": way})
+                     "says": f.says, "way": way, "confirm": confirm(docs, site, f) if way == "routine" else ""})
     if not found:
         state = "today"
     elif not left:
@@ -65,7 +65,7 @@ def _site(docs, site: Site, approvals, dropped) -> dict:
         state = "none" if any(r["way"] == "none" for r in rows) or not left_keys <= {r["key"] for r in rows} else "decision"
     return {"name": site.name, "platform": site.platform, "kubernetes": site.kubernetes, "value": site.value,
             "state": state, "kinds": sorted(kinds, key=list(WORK).index), "findings": rows,
-            "_patches": [p for a in approved for p in a] + patches, "left_after": len(left)}
+            "_patches": [p for a in approved for p in a["patches"]] + patches, "_approved": approved, "left_after": len(left)}
 
 
 def _total(sites, done: set[str]) -> tuple[float, list[str]]:

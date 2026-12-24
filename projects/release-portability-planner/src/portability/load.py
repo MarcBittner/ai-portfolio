@@ -57,6 +57,13 @@ def _need(ok: bool, name: str, says: str) -> None:
         raise BadInput(f"{name}: {says}.")
 
 
+def _present(node):
+    """Without the keys that have no value: Kubernetes reads those as absent, and Helm writes many of them."""
+    if isinstance(node, dict):
+        return {k: _present(v) for k, v in node.items() if v is not None}
+    return [_present(v) for v in node] if isinstance(node, list) else node
+
+
 def pod_spec(doc: dict) -> dict | None:
     at = POD_AT.get(doc.get("kind", ""))
     if not at:
@@ -70,6 +77,8 @@ def check_shape(doc: dict) -> None:
     """The parts the checks read have the types Kubernetes gives them."""
     name = f"{doc.get('kind')}/{doc['metadata']['name']}"
     _need(isinstance(doc.get("spec", {}), dict), name, "spec must be a map")
+    _need("spec" in doc or doc["kind"] not in ("StatefulSet", "PersistentVolumeClaim", "Ingress", "Service"), name,
+          "spec is missing")
     notes = doc["metadata"].get("annotations", {})
     _need(isinstance(notes, dict) and all(isinstance(v, str) for v in notes.values()), name,
           "annotations must be a map of texts")
@@ -77,6 +86,12 @@ def check_shape(doc: dict) -> None:
         pod = pod_spec(doc)
         _need(isinstance(pod, dict), name, "the pod template is missing")
         _need(isinstance(pod.get("containers"), list) and pod["containers"], name, "containers must be a list")
+        outer = doc
+        for key in POD_AT[doc["kind"]][:-1]:
+            outer = outer[key]
+        about = outer.get("metadata", {})
+        _need(isinstance(about, dict) and isinstance(about.get("labels", {}), dict), name,
+              "the metadata and labels of the pod template must be maps")
         for key in ("nodeSelector", "securityContext"):
             _need(isinstance(pod.get(key, {}), dict), name, f"{key} must be a map")
         for key in ("containers", "initContainers", "volumes"):
@@ -105,17 +120,19 @@ def check_shape(doc: dict) -> None:
     for c in claims:
         ok = isinstance(c, dict) and isinstance(c.get("spec"), dict) and isinstance(c.get("metadata"), dict)
         _need(ok and isinstance(c["metadata"].get("name"), str), name, "each claim needs metadata.name and spec")
-        _need(isinstance(c["spec"].get("accessModes", []), list), name, "accessModes must be a list")
+        modes = c["spec"].get("accessModes", [])
+        _need(isinstance(modes, list) and all(isinstance(m, str) for m in modes), name, "accessModes must be a list of texts")
     if doc["kind"] == "Ingress":
         rules = doc["spec"].get("rules", [])
-        _need(isinstance(rules, list) and all(isinstance(r, dict) for r in rules), name, "rules must be a list")
+        _need(isinstance(rules, list) and all(isinstance(r, dict) and isinstance(r.get("http", {}), dict) for r in rules),
+              name, "rules must be a list of maps")
     if doc["kind"] == "Service":
         ports = doc["spec"].get("ports", [])
         _need(isinstance(ports, list) and all(isinstance(p, dict) for p in ports), name, "ports must be a list")
 
 
 def load_release(text: str) -> list[dict]:
-    docs = _yaml(text, "release")
+    docs = [_present(d) for d in _yaml(text, "release")]
     if not docs:
         raise BadInput("The release is empty. Paste rendered Kubernetes manifests.")
     if len(docs) > MAX_DOCS:

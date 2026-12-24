@@ -18,11 +18,6 @@ from portability.main import app
 client = TestClient(app)
 
 
-@pytest.fixture
-def ask():
-    return client.get("/api/sample").json()
-
-
 def post(ask, path="plan", **change):
     return client.post(f"/api/{path}", json={**ask, **change})
 

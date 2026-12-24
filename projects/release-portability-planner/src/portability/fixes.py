@@ -118,9 +118,15 @@ def _set(path, value, op="replace"):
     return {"op": op, "path": path, "value": value}
 
 
+def _new_fields(kind: str, a: str, b: str) -> bool:
+    """These two changed their fields between versions, so a new apiVersion alone gives a broken resource."""
+    return kind == "Ingress" or (kind == "PriorityLevelConfiguration" and any(v.endswith("v1beta2") for v in (a, b)))
+
+
 def _api(docs, site, f, doc):
     for (version, kind), (first, last) in SERVED.items():
-        if kind == doc["kind"] and first <= site.minor <= (last or 99) and version != doc["apiVersion"]:
+        if kind == doc["kind"] and first <= site.minor <= (last or 99) and version != doc["apiVersion"] \
+                and not _new_fields(kind, version, doc["apiVersion"]):
             return [_patch(f.resource, _set("/apiVersion", version))]
     return None
 
@@ -220,10 +226,13 @@ def _identity(docs, site, f, doc):
         out, users = [], [doc]
     for d in users:
         if pod_labels(d).get(AZURE_LABEL) != "true":
-            meta = pointer(*POD_AT[d["kind"]][:-1], "metadata")
-            out.append(_patch(ref(d), _set(meta, {"labels": {**pod_labels(d), AZURE_LABEL: "true"}}, "add")
-                              if not pod_labels(d) else
-                              _set(f"{meta}/labels/{AZURE_LABEL.replace('/', '~1')}", "true", "add")))
+            at, outer = POD_AT[d["kind"]][:-1], d
+            for key in at:
+                outer = outer[key]
+            meta, label = pointer(*at, "metadata"), {AZURE_LABEL: "true"}
+            out.append(_patch(ref(d), _set(f"{meta}{pointer('labels', AZURE_LABEL)}", "true", "add") if pod_labels(d)
+                              else _set(f"{meta}/labels", label, "add") if outer.get("metadata")
+                              else _set(meta, {"labels": label}, "add")))
     return out
 
 
@@ -244,6 +253,27 @@ def routine(docs: list[dict], site: Site, f: Finding) -> list[dict] | None:
     """A patch that does not change what the software does, or None."""
     doc = next(d for d in docs if ref(d) == f.resource)
     return ROUTINE[f.kind](docs, site, f, doc) if f.kind in ROUTINE else None
+
+
+def confirm(docs: list[dict], site: Site, f: Finding) -> str:
+    """What a routine patch leaves for a person to do or test at the site. The checks read files and cannot see it."""
+    if f.kind == "egress":
+        doc = next(d for d in docs if ref(d) == f.resource)
+        local = site.replace_hosts.get(host(_env_at(doc, f.path)["value"]))
+        return f"Test that {local} answers the same calls." if local else \
+            "The setting is left out. The release says it can run without it."
+    if f.kind == "identity":
+        return "Cloud rights end here. Give the pods access another way if they need it." if site.identity.kind == "none" \
+            else "Give the site's own account the same rights."
+    return {
+        "image": "Copy the image to the site's registry first.",
+        "security": "Test that the image starts without root.",
+        "lb": "The service moves to its own path on the ingress. Clients need the new address.",
+        "crd": "The rule is left out here. Monitor this another way.",
+        "region": f"Check that the software accepts {', '.join(site.regions[:1])} as a region.",
+        "sidecar": "It no longer starts before the main container. Test the start.",
+        "node": "Check that a node here is large enough.",
+    }.get(f.kind, "")
 
 
 def switches(doc) -> dict:
