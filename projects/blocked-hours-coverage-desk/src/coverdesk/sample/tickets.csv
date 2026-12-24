@@ -1,0 +1,106 @@
+id,opened,site,what,kind,impact,people,minutes,donor_records,rating
+T101,2026-03-02 09:43,Portland,Asks for a reference manager,new app,slowed,1,20,no,5
+T102,2026-03-02 11:22,London,Video call has no sound,app,slowed,1,30,no,4
+T103,2026-03-02 12:37,Boston,Laptop slow after update,device,slowed,1,35,no,5
+T104,2026-03-02 14:26,Portland,Laptop slow after update,device,slowed,1,35,no,
+T105,2026-03-03 11:42,Berlin remote,Video call has no sound,app,slowed,1,20,no,4
+T106,2026-03-03 13:10,London,Locked out after password change,access,blocked,1,15,no,5
+T107,2026-03-04 09:52,Boston,Spreadsheet add-in crashes,app,slowed,1,45,no,5
+T108,2026-03-04 10:53,Boston,How do I book a room screen,app,waits,1,10,no,
+T109,2026-03-04 11:36,Boston,Laptop slow after update,device,slowed,1,35,no,
+T110,2026-03-04 11:46,Boston,No access to shared research folder,access,blocked,1,10,no,5
+T111,2026-03-04 11:55,Boston,Locked out after password change,access,blocked,1,10,no,5
+T112,2026-03-04 12:25,Portland,Locked out after password change,access,blocked,1,15,no,
+T113,2026-03-04 13:12,London,Locked out after password change,access,blocked,1,20,no,
+T114,2026-03-04 20:10,Boston,Sign-in down for the evening grant call,access,blocked,9,40,no,
+T115,2026-03-05 10:15,Boston,Asks for a mail tool for donor letters,new app,blocked,1,30,yes,2
+T116,2026-03-05 11:27,Portland,Question about the travel laptop,device,waits,1,10,no,5
+T117,2026-03-05 11:44,Portland,Second screen not found,device,slowed,1,25,no,4
+T118,2026-03-05 11:45,London,Locked out after password change,access,blocked,1,15,no,2
+T119,2026-03-05 13:29,London,Asks for a survey tool,new app,blocked,1,20,no,3
+T120,2026-03-05 14:35,Portland,No access to shared research folder,access,blocked,1,10,no,
+T121,2026-03-06 10:39,Boston,Video call has no sound,app,slowed,1,30,no,5
+T122,2026-03-06 11:02,Boston,Locked out after password change,access,blocked,1,25,no,4
+T123,2026-03-06 12:01,London,Asks for a survey tool,new app,blocked,1,20,no,
+T124,2026-03-06 15:04,Boston,Question about the travel laptop,device,waits,1,25,no,
+T125,2026-03-09 09:43,Boston,Second screen not found,device,slowed,1,15,no,
+T126,2026-03-09 12:32,London,"New phone, sign-in codes gone",access,blocked,1,20,no,
+T127,2026-03-09 12:38,Portland,Asks for a reference manager,new app,slowed,1,20,no,
+T128,2026-03-09 13:31,Boston,Second screen not found,device,slowed,1,25,no,5
+T129,2026-03-09 13:57,London,Asks for a reference manager,new app,slowed,1,15,no,
+T130,2026-03-09 15:11,Berlin remote,Question about the travel laptop,device,waits,1,15,no,
+T131,2026-03-10 10:25,London,Laptop will not start,device,blocked,1,50,no,
+T132,2026-03-10 11:31,Portland,Video call has no sound,app,slowed,1,15,no,5
+T133,2026-03-10 11:36,Boston,How do I book a room screen,app,waits,1,15,no,4
+T134,2026-03-10 12:28,Berlin remote,Locked out after password change,access,blocked,1,25,no,3
+T135,2026-03-10 14:46,Portland,Question about the travel laptop,device,waits,1,25,no,5
+T136,2026-03-10 15:09,Boston,No access to shared research folder,access,blocked,1,15,no,
+T137,2026-03-11 09:26,Portland,Video call has no sound,app,slowed,1,15,no,
+T138,2026-03-11 11:25,Portland,Laptop slow after update,device,slowed,1,40,no,5
+T139,2026-03-11 12:02,Portland,Statistics package will not install,app,blocked,1,55,no,
+T140,2026-03-11 12:09,Boston,Wants a new keyboard,device,waits,1,10,no,5
+T141,2026-03-11 12:57,London,Video call has no sound,app,slowed,1,20,no,
+T142,2026-03-11 13:07,Berlin remote,Wants a new keyboard,device,waits,1,25,no,5
+T143,2026-03-11 14:37,Berlin remote,Wants a new keyboard,device,waits,1,25,no,5
+T144,2026-03-11 17:22,Portland,Laptop will not start,device,blocked,1,45,no,3
+T145,2026-03-12 08:40,London,Shared drive offline,access,blocked,11,45,no,
+T146,2026-03-12 09:55,Portland,"New phone, sign-in codes gone",access,blocked,1,25,no,5
+T147,2026-03-12 11:31,London,Locked out after password change,access,blocked,1,20,no,
+T148,2026-03-13 09:54,Boston,Access to donor report,access,blocked,1,15,yes,4
+T149,2026-03-13 12:47,Boston,Laptop slow after update,device,slowed,1,50,no,4
+T150,2026-03-14 11:00,Boston,Video service down for a weekend workshop,app,blocked,8,30,no,
+T151,2026-03-16 10:03,London,Video call has no sound,app,slowed,1,20,no,4
+T152,2026-03-16 10:28,London,Asks for a transcription app,new app,slowed,1,20,no,
+T153,2026-03-16 10:47,Portland,Asks for a transcription app,new app,slowed,1,20,no,
+T154,2026-03-16 11:05,London,Asks for a survey tool,new app,blocked,1,25,no,1
+T155,2026-03-16 11:42,Boston,Asks for a survey tool,new app,blocked,1,20,no,
+T156,2026-03-16 12:04,Portland,Video call has no sound,app,slowed,1,20,no,
+T157,2026-03-16 12:11,Berlin remote,"New phone, sign-in codes gone",access,blocked,1,30,no,
+T158,2026-03-16 12:35,Portland,Laptop battery swelling,device,blocked,1,60,no,5
+T159,2026-03-16 12:59,Portland,Spreadsheet add-in crashes,app,slowed,1,45,no,
+T160,2026-03-16 14:47,Portland,Asks for a survey tool,new app,blocked,1,30,no,
+T161,2026-03-17 10:16,Berlin remote,Donor list export blocked,app,blocked,1,45,yes,2
+T162,2026-03-17 11:21,Portland,Statistics package will not install,app,blocked,1,55,no,5
+T163,2026-03-17 13:57,Boston,Statistics package will not install,app,blocked,1,55,no,4
+T164,2026-03-17 14:26,Boston,Laptop slow after update,device,slowed,1,45,no,4
+T165,2026-03-17 15:19,Boston,Statistics package will not install,app,blocked,1,45,no,4
+T166,2026-03-17 15:27,Berlin remote,Locked out after password change,access,blocked,1,10,no,
+T167,2026-03-18 12:00,London,"New phone, sign-in codes gone",access,blocked,1,30,no,4
+T168,2026-03-18 12:07,Berlin remote,How do I book a room screen,app,waits,1,10,no,5
+T169,2026-03-18 12:27,Boston,Laptop slow after update,device,slowed,1,40,no,5
+T170,2026-03-18 12:44,London,Asks for a transcription app,new app,slowed,1,25,no,
+T171,2026-03-18 13:42,Boston,Laptop will not start,device,blocked,1,55,no,5
+T172,2026-03-18 16:11,Boston,Locked out after password change,access,blocked,1,20,no,4
+T173,2026-03-18 21:30,Portland,Sign-in service down before a deadline,access,blocked,12,35,no,4
+T174,2026-03-19 13:25,London,Second screen not found,device,slowed,1,15,no,
+T175,2026-03-19 16:31,Berlin remote,Wants a new keyboard,device,waits,1,15,no,
+T176,2026-03-20 10:00,Portland,Question about the travel laptop,device,waits,1,15,no,5
+T177,2026-03-20 12:52,Boston,Laptop will not start,device,blocked,1,45,no,4
+T178,2026-03-20 15:53,Boston,Video call has no sound,app,slowed,1,15,no,
+T179,2026-03-20 15:55,Berlin remote,Laptop slow after update,device,slowed,1,40,no,
+T180,2026-03-23 08:50,Portland,Locked out after password change,access,blocked,1,10,no,
+T181,2026-03-23 11:24,Boston,Video call has no sound,app,slowed,1,30,no,
+T182,2026-03-23 12:23,Portland,No access to shared research folder,access,blocked,1,15,no,
+T183,2026-03-23 12:43,Boston,Donor list export blocked,app,blocked,1,35,yes,4
+T184,2026-03-23 13:14,Berlin remote,Wants a new keyboard,device,waits,1,20,no,
+T185,2026-03-23 15:37,London,Access to donor report,access,blocked,1,20,yes,4
+T186,2026-03-23 15:56,Boston,How do I book a room screen,app,waits,1,20,no,5
+T187,2026-03-24 09:20,London,Donor database refuses all sign-ins,access,blocked,5,50,yes,
+T188,2026-03-24 09:45,London,Question about the travel laptop,device,waits,1,15,no,5
+T189,2026-03-24 10:46,Portland,Asks for a transcription app,new app,slowed,1,30,no,4
+T190,2026-03-24 14:40,Berlin remote,"New phone, sign-in codes gone",access,blocked,1,15,no,5
+T191,2026-03-25 09:15,Boston,Locked out after password change,access,blocked,1,20,no,5
+T192,2026-03-25 11:02,Boston,Second screen not found,device,slowed,1,10,no,
+T193,2026-03-25 11:08,Boston,Wants a new keyboard,device,waits,1,25,no,5
+T194,2026-03-25 11:25,London,No access to shared research folder,access,blocked,1,15,no,5
+T195,2026-03-25 13:36,Boston,Laptop slow after update,device,slowed,1,40,no,
+T196,2026-03-25 13:52,Portland,No access to shared research folder,access,blocked,1,20,no,2
+T197,2026-03-26 11:12,London,Statistics package will not install,app,blocked,1,60,no,4
+T198,2026-03-26 15:30,Portland,Laptop slow after update,device,slowed,1,35,no,5
+T199,2026-03-27 09:26,Boston,Access to donor report,access,blocked,1,15,yes,5
+T200,2026-03-27 09:29,Berlin remote,Video call has no sound,app,slowed,1,20,no,4
+T201,2026-03-27 12:06,Portland,Spreadsheet add-in crashes,app,slowed,1,45,no,5
+T202,2026-03-27 13:19,London,Locked out after password change,access,blocked,1,20,no,5
+T203,2026-03-27 14:11,London,How do I book a room screen,app,waits,1,10,no,
+T204,2026-03-27 14:19,London,"New phone, sign-in codes gone",access,blocked,1,20,no,5
+T205,2026-03-27 15:04,Portland,Spreadsheet add-in crashes,app,slowed,1,55,no,5

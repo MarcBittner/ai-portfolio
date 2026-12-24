@@ -1,0 +1,5 @@
+site,zone,staff,day_start,day_end
+Portland,America/Los_Angeles,38,09:00,18:00
+Boston,America/New_York,46,09:00,18:00
+London,Europe/London,24,09:00,18:00
+Berlin remote,Europe/Berlin,14,09:00,18:00
