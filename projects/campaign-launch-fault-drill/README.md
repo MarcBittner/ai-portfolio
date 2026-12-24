@@ -40,11 +40,11 @@ The second sample, **Receipt reward**, has other teams and steps and goes throug
 
 ## Why it is built this way
 
-- **No answer is not a no.** After a lost reply the worker cannot know what happened. The app plays both cases, and the case where the call arrives after its own cancel.
-- **A model is not a database.** Asked twice, it can answer twice. If the answer is not saved, two services act on two decisions, and each of them did nothing wrong.
+- **No answer is not a no.** After a lost reply the worker cannot know what happened. The app plays both cases, and the case where the call arrives after its own cancel. Limit: a late cancel is not played.
+- **A model is not a database.** Asked twice, it can answer twice. If the answer is not saved, two services act on two decisions, and each of them did nothing wrong. Limit: the app calls no model. It plays the answers written in the file.
 - **What shoppers saw is not undone.** Before the placement is live, a failed launch goes back. After it, the launch has to be finished. Limit: a refusal that never ends needs a person, and the app does not model that.
 - **Other teams are asked last.** The app tries to drop each service change before each change in the worker. No change in the result can be left out, but another set of the same size may exist.
-- **The search is checked by something simpler.** The tests also run an ordinary worker against ordinary services with random faults. On both samples and on half-changed contracts it must break in exactly the ways the search lists.
+- **The search is checked by something simpler.** The tests also run an ordinary worker against ordinary services with random faults. On both samples and on half-changed contracts it must break in exactly the ways the search lists. Limit: these runs use one or two faults, not three.
 
 ![The changes that close everything, with the team that has to make each one](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/campaign-launch-fault-drill/docs/detail.png)
 
@@ -89,5 +89,5 @@ uvicorn drill.main:app --port 8080
 - **The search:** cheapest first, by faults and then by steps. Equal situations are joined, so the sample needs 561 of them for two faults.
 - **What a contract says:** idempotency key or not, cancel by id, by key or by amount, and whether a cancel that comes before its create is remembered.
 - **Not modeled:** two launches that compete for one budget, a late cancel, a key that expires, and steps that run at the same time. The app checks the design and not the code of the services.
-- **Privacy:** the server keeps no file. The browser stores the text and sends it with each request, so visitors share nothing.
-- **Limits:** 8 steps, 20,000 characters, 3 faults, 150,000 situations. A search stops after 6 processor seconds and the search for changes after 15.
+- **Privacy:** the server keeps no file. The browser stores the text and unchecked edits and sends the text with each request, so visitors share nothing.
+- **Limits:** 8 steps, 20,000 characters, 3 faults, 150,000 situations. A search stops after 6 processor seconds. The search for changes, with all its searches, stops after 15.

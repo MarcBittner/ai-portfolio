@@ -170,7 +170,7 @@ def proof(spec: Spec, f: Failure) -> str:
     s = spec.steps[spec.index(f.step)]
     return {
         "twice": f"exactly one {s.makes} for the {spec.one}", "left": f"no {s.makes} for a {spec.one} that was called off",
-        "over": f"the {s.makes} is given back once at most", "seen": f"a {spec.one} that shoppers may have seen is finished",
+        "over": f"the {s.makes} is given back no more often than it was made", "seen": f"a {spec.one} that shoppers may have seen is finished",
         "bare": f"no {s.makes} without the {' and the '.join(spec.steps[spec.index(n)].makes for n in s.needs)}",
         "mismatch": f"every team works with the same answer from {s.team}",
     }[f.rule]

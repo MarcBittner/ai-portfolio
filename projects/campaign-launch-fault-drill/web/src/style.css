@@ -1,6 +1,6 @@
 :root { --ink: #17242f; --soft: #566572; --line: #d5dde3; --back: #f1f4f5; --deep: #173f5f; --bad: #b3261e; --badback: #fdefec; --ok: #1c6b48; --okback: #e6f4ec; --late: #96590a; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--back); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+body { margin: 0; background: var(--back); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; overflow-wrap: anywhere; }
 main { max-width: 1320px; margin: 0 auto; padding: 24px 20px 48px; }
 header { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
 header > div { flex: 1 1 460px; min-width: 0; } header p { margin: 0; color: var(--soft); max-width: 82ch; }
@@ -22,7 +22,7 @@ textarea { width: 100%; height: 420px; font: .88rem/1.5 ui-monospace, "SF Mono",
 .list { padding: 18px 0 8px; } .list h2 { padding: 0 16px; } .list ul { list-style: none; margin: 0; padding: 0; }
 .list button { width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 9px 16px; line-height: 1.35; } .list button[aria-pressed="true"] { background: #e8eff4; box-shadow: inset 4px 0 var(--deep); font-weight: 600; }
 .scroll { overflow-x: auto; } .path { min-width: calc(var(--lanes) + 230px); }
-.names, .path li { display: grid; grid-template-columns: minmax(230px, 1fr) var(--lanes); gap: 0; } .names div { display: flex; } .names b { text-align: center; font-size: .82rem; line-height: 1.2; align-self: end; padding-bottom: 6px; }
+.names, .path li { display: grid; grid-template-columns: minmax(230px, 1fr) var(--lanes); gap: 0; } .names div { display: flex; } .names b { text-align: center; font-size: .78rem; line-height: 1.2; align-self: end; overflow-wrap: anywhere; padding: 0 2px 6px; }
 .path ol { list-style: none; margin: 0; padding: 0; } .path li { border-top: 1px solid var(--line); align-items: stretch; } .path li p { margin: 0; padding: 6px 12px 6px 8px; font-size: .93rem; line-height: 1.4; }
 .path .fault { background: var(--badback); } .path em { font-style: normal; font-weight: 700; font-size: .78rem; color: #fff; background: var(--bad); border-radius: 3px; padding: 1px 6px; margin-right: 6px; }
 code { display: block; color: var(--soft); font: .8rem/1.4 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; overflow-wrap: anywhere; }
@@ -31,10 +31,10 @@ code { display: block; color: var(--soft); font: .8rem/1.4 ui-monospace, "SF Mon
 .late path { stroke: var(--late); stroke-dasharray: 2 4; } .late .head { stroke-dasharray: none; } .cancel path { stroke: #6b7a86; }
 .arrows circle { fill: var(--deep); stroke: #fff; stroke-width: 2; } .arrows .many { fill: var(--bad); } .arrows text { fill: #fff; font-size: 13px; font-weight: 700; }
 .rest { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; border-top: 2px solid var(--ink); padding: 10px 8px; margin-bottom: 8px; font-size: .92rem; } .rest span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 8px; } .rest .bad { background: var(--badback); border-color: #e2a59f; color: var(--bad); font-weight: 600; }
-.offer { border: 2px solid var(--deep); border-radius: 6px; padding: 14px; margin-top: 12px; } .changes { list-style: none; margin: 0 0 8px; padding: 0; } .changes li { display: grid; grid-template-columns: 130px 1fr; gap: 0 12px; padding: 7px 0; border-top: 1px solid var(--line); } .changes small { grid-column: 2; }
+.offer { border: 2px solid var(--deep); border-radius: 6px; padding: 14px; margin: 12px 0; } .changes { list-style: none; margin: 0 0 8px; padding: 0; } .changes li { display: grid; grid-template-columns: 130px 1fr; gap: 0 12px; padding: 7px 0; border-top: 1px solid var(--line); } .changes small { grid-column: 2; }
 summary { cursor: pointer; padding: 6px 0; font-weight: 600; } pre { overflow-x: auto; background: #f1f4f5; padding: 10px; border-radius: 5px; font: .86rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; margin: 0 0 10px; } pre .new { color: var(--ok); font-weight: 600; } pre .old { color: var(--bad); }
 .team { margin-bottom: 12px; } .team ul { margin: 0; padding-left: 20px; } .team li { margin-bottom: 8px; }
 .error { background: var(--badback); color: var(--bad); border: 1px solid #e2a59f; border-radius: 5px; padding: 10px 14px; margin-top: 10px; overflow-wrap: anywhere; } footer { color: var(--soft); font-size: .9rem; }
-@media (max-width: 1000px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) { .columns { grid-template-columns: minmax(0, 1fr); } .shown { order: -1; } }
 @media (max-width: 600px) { main { padding: 16px 12px 40px; } section { padding: 14px 12px; } .list { padding: 14px 0 4px; } .bar label { margin-left: 0; } .changes li { grid-template-columns: 1fr; } .changes small { grid-column: 1; }
   .path { min-width: 0; } .names, .lanes, .wide { display: none; } .path li { grid-template-columns: 1fr; } }

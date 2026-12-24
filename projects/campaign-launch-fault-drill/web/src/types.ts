@@ -6,5 +6,5 @@ export type Checked = { workflow: string; one: string; faults: number; states: n
 export type Change = { owner: string; ours: boolean; ask: string; why: string; drill: string[]; proof: string };
 export type Solved = { changes: Change[]; text: string; left: number; states: number };
 export type Sample = { sets: { id: string; name: string; text: string }[] };
-/** What the browser keeps for each sample: the text, the text before any change, and the changes taken. */
-export type Work = { text: string; before: string; taken: Change[] };
+/** What the browser keeps for each sample: the text, the text before any change, the changes taken, and an edit not checked yet. */
+export type Work = { text: string; before: string; taken: Change[]; draft?: string };

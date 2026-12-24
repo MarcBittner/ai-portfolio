@@ -44,6 +44,9 @@ def test_solve_returns_the_new_text_and_a_reason_for_each_change():
     (flow(HOLD + ", idempotency_key: maybe"), "is yes or no"),
     (flow(HOLD + ", retries: 3"), "no setting called retries"),
     (flow(*[HOLD.replace("hold,", f"h{i},") for i in range(9)]), "up to 8 steps"),
+    ("? [a]\n: 1", "a setting is a single word"),
+    ('steps:\n  - {id: "\\ud800", team: a, call: b, makes: c}', "cannot be shown"),
+    ('"\\ud800": 1', "no setting called"),
     (flow("id: d, team: M, call: x, decision: [a]"), "No step makes anything"),
 ])
 def test_unusable_files_get_a_sentence(text, says):
@@ -51,7 +54,14 @@ def test_unusable_files_get_a_sentence(text, says):
     assert r.status_code == 422 and says in r.json()["detail"] and r.json()["detail"].endswith(".")
 
 
+def test_a_mistyped_address_leads_to_the_page():
+    r = client.get("/nowhere", headers={"accept": "text/html"}, follow_redirects=False)
+    assert (r.status_code, r.headers["location"]) == (307, "/")
+    assert client.get("/nowhere").json()["detail"] == "There is nothing at this address."
+
+
 def test_limits():
+    assert "up to 20,000 characters" in client.post("/api/check", json={"text": "x" * 20_001}).json()["detail"]
     assert client.post("/api/check", json={"text": "x" * 120_000}).status_code == 413
     assert client.post("/api/check", json={"text": LAUNCH, "faults": 9}).status_code == 422
     assert client.post("/api/solve", json={"text": LAUNCH, "failure": {"rule": "none", "step": "x"}}).json()["changes"] == []
@@ -61,8 +71,16 @@ def test_the_largest_workflow_is_played_or_refused_in_time(monkeypatch):
     monkeypatch.setattr(fix, "MAX_SECONDS", 2.0)
     monkeypatch.setattr(play, "MAX_SECONDS", 2.0)
     steps = [HOLD.replace("hold,", f"s{i},") + ", cancel: c, cancel_by: amount" for i in range(8)]
-    began = time.thread_time()
     for path in ("check", "solve"):
+        began = time.thread_time()
         r = client.post(f"/api/{path}", json={"text": flow(*steps), "faults": 3})
         assert r.status_code == 200 or "Allow fewer faults" in r.json()["detail"]
-    assert time.thread_time() - began < 12
+        assert time.thread_time() - began < 3
+
+
+def test_the_changes_for_seven_steps_come_while_a_visitor_waits():
+    steps = [HOLD.replace("hold,", f"s{i},") + ", uses: d, cancel: c, cancel_by: amount" for i in range(7)]
+    began = time.process_time()
+    r = client.post("/api/solve", json={"text": flow('id: d, team: M, call: x, decision: ["1", "2"], save_answer: no', *steps), "faults": 3})
+    assert r.status_code == 200 and r.json()["left"] == 0
+    assert time.process_time() - began < fix.MAX_SECONDS

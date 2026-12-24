@@ -6,7 +6,7 @@ export function verdict(c: Checked): { broken: boolean; title: string; detail: s
   const n = c.failures.length;
   const one = c.failures.filter((f) => f.faults === 1).length;
   const played = `Played every order of up to ${times(c.faults, "fault")}: ${times(c.states, "different situation")}.`;
-  if (!n) return { broken: false, title: `This ${c.one} holds. No order of ${times(c.faults, "fault")} breaks it.`, detail: played };
+  if (!n) return { broken: false, title: `This ${c.one} holds. No order of up to ${times(c.faults, "fault")} breaks it.`, detail: played };
   const cheap = one === n ? "each of them needs only one fault" : one ? `${one} of them ${one === 1 ? "needs" : "need"} only one fault` : `each needs ${c.failures[0].faults} faults or more`;
   return { broken: true, title: `This ${c.one} can break in ${times(n, "way")}.`, detail: n === 1 && one ? `It needs only one fault. ${played}` : `${cheap[0].toUpperCase()}${cheap.slice(1)}. ${played}` };
 }

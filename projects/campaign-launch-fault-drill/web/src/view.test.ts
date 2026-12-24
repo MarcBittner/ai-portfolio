@@ -14,7 +14,7 @@ describe("verdict", () => {
     expect(verdict(checked(2)).title).toBe("This launch can break in 1 way.");
   });
   it("holds only for the number of faults played", () => {
-    expect(verdict(checked())).toMatchObject({ broken: false, title: "This launch holds. No order of 2 faults breaks it." });
+    expect(verdict(checked())).toMatchObject({ broken: false, title: "This launch holds. No order of up to 2 faults breaks it." });
   });
 });
 

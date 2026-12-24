@@ -1,10 +1,11 @@
 """Stateless by design: the browser holds the workflow text and sends it with each request."""
 import os
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -20,7 +21,7 @@ WORST = ("mismatch", "twice", "seen", "over", "left", "bare")
 
 
 class Check(BaseModel):
-    text: str = Field(max_length=20_000)
+    text: str  # parse says how long it can be, in the reader's words
     faults: int = Field(default=2, ge=1, le=3)
 
 
@@ -54,7 +55,15 @@ async def invalid(_: Request, e: RequestValidationError):
 
 @app.exception_handler(InputError)
 async def unusable(_: Request, e: InputError):
-    return JSONResponse({"detail": f"{e}."}, 422)
+    return JSONResponse({"detail": f"{e}.".encode("utf-8", "replace").decode()}, 422)
+
+
+@app.exception_handler(404)
+async def lost(request: Request, _: Exception):
+    """A mistyped address in the browser leads to the page, not to a line of JSON."""
+    if "text/html" in request.headers.get("accept", "") and request.url.path != "/":
+        return RedirectResponse("/")
+    return JSONResponse({"detail": "There is nothing at this address."}, 404)
 
 
 @app.get("/health")
@@ -82,10 +91,11 @@ def check(body: Check) -> dict:
 @app.post("/api/solve")
 def solve(body: Solve) -> dict:
     target = Failure(body.failure.rule, body.failure.step) if body.failure else None
-    changes, after = fix.solve(body.text, body.faults, target)
-    out = []
+    deadline = time.thread_time() + fix.MAX_SECONDS
+    changes, after = fix.solve(body.text, body.faults, target, deadline)
+    before, out = parse(body.text), []
     for c in changes:
-        spec, f = fix.without(body.text, changes, c, body.faults, target)
+        spec, f = fix.without(before, changes, c, body.faults, target, deadline)
         out.append({"owner": c.owner, "ours": c.ours, "ask": c.ask, "why": words.headline(spec, f.failure, f.path[-1][2]),
                     "drill": words.drill(spec, f), "proof": words.proof(spec, f.failure)})
     return {"changes": out, "text": fix.changed(body.text, changes), "left": len(after.found), "states": after.states}

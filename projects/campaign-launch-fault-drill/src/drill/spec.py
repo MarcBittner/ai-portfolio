@@ -1,6 +1,6 @@
 """Read a workflow file, and write a change back into the same text so comments stay."""
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import yaml
 
@@ -77,7 +77,9 @@ def _tree(text: str) -> yaml.Node:
 def _pairs(node: yaml.MappingNode, known: set[str], where: str) -> dict[str, tuple[yaml.Node, yaml.Node]]:
     out = {}
     for k, v in node.value:
-        name = str(k.value)
+        if not isinstance(k, yaml.ScalarNode):
+            raise InputError(f"Line {k.start_mark.line + 1}: a setting is a single word before a colon")
+        name = k.value
         if name not in known:
             raise InputError(f"Line {k.start_mark.line + 1}: {where} has no setting called {name[:40]}")
         if name in out:
@@ -89,6 +91,8 @@ def _pairs(node: yaml.MappingNode, known: set[str], where: str) -> dict[str, tup
 def _text(name: str, node: yaml.Node, most: int = 80) -> str:
     if not isinstance(node, yaml.ScalarNode) or not node.value.strip() or len(node.value) > most:
         raise InputError(f"Line {node.start_mark.line + 1}: {name} needs a text of 1 to {most} characters")
+    if not node.value.isprintable():
+        raise InputError(f"Line {node.start_mark.line + 1}: {name} has a character that cannot be shown")
     return node.value.strip()
 
 
@@ -182,6 +186,23 @@ def apply(text: str, edits: list[Edit]) -> str:
     return text
 
 
+def edit(spec: Spec, edits: list[Edit]) -> Spec:
+    """The same as apply, but on the steps already read. The search for changes tries many sets."""
+    for e in edits:
+        if not e.step:
+            spec = replace(spec, **{e.name: e.value})
+            continue
+        step = spec.steps[spec.index(e.step)]
+        if e.name == "after":
+            rest = [s for s in spec.steps if s is not step]
+            rest.insert(next(i for i, s in enumerate(rest) if s.id == e.value) + 1, step)
+            spec = replace(spec, steps=tuple(rest))
+        else:
+            new = replace(step, **{e.name: e.value == "yes" if isinstance(getattr(step, e.name), bool) else e.value})
+            spec = replace(spec, steps=tuple(new if s is step else s for s in spec.steps))
+    return spec
+
+
 def _quote(value: str) -> str:
     return value if re.fullmatch(r"[A-Za-z$][\w $./{}-]*", value) else '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -216,7 +237,8 @@ def _move(text: str, e: Edit) -> str:
     if seq.flow_style:
         raise InputError("Write the steps one under the other, so a step can be moved")
     lines = text.rstrip("\n").split("\n")
-    starts = [n.start_mark.line for n in seq.value]
+    # The dash of a step can stand on a line of its own, above the first setting.
+    starts = [next(i for i in range(n.start_mark.line, -1, -1) if re.match(r"\s*-(\s|$)", lines[i])) for n in seq.value]
     # Anything that follows the list, such as a setting written below it, stays where it is.
     tail = next((i for i in range(starts[-1] + 1, len(lines)) if re.match(r"\w", lines[i])), len(lines))
     ends = [*starts[1:], tail]

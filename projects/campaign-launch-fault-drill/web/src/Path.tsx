@@ -1,6 +1,6 @@
 import type { Event, Failure } from "./types";
 
-const W = 86, H = 46;
+const W = 90, H = 46;
 const mid = (lane: number) => W * lane + W / 2;
 
 function Arrows({ e, lanes }: { e: Event; lanes: string[] }) {
