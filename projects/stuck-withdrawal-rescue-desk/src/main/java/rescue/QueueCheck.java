@@ -127,8 +127,11 @@ public final class QueueCheck {
         var warnings = new ArrayList<String>();
         for (var r : Rules.paidTwiceRisk(slots, chain)) {
             String nonces = r.nonces().stream().map(String::valueOf).reduce((a, b) -> a + " and " + b).orElseThrow();
+            boolean signed = slots.stream().anyMatch(s -> s.nonce() == r.cancelNonce() && s.last().kind() == Kind.CANCEL);
             warnings.add(r.withdrawal() + " can be paid twice: it holds payments on nonces " + nonces + ". "
-                    + (r.cancelNonce() < 0 ? "All of them are mined. Ask the customer for the money back."
+                    + (r.covered() ? "A cancel is out but not final. Free the queue, then check again until it is final."
+                            : r.cancelNonce() < 0 ? "All of them are mined. Ask the customer for the money back."
+                            : signed ? "Send the cancel for nonce " + r.cancelNonce() + " again before you free the queue."
                             : "Cancel nonce " + r.cancelNonce() + " before you free the queue."));
         }
         long expected = chain.minedNext();
@@ -146,8 +149,7 @@ public final class QueueCheck {
                 ? (open == 0 ? "Nothing in this list is waiting." : "Nothing in this list needs a new signature. " + open + " open, waiting for blocks.")
                 : plan.blocker() + " needs a move, and " + plan.waiting().size() + " wait behind it.";
         return new Result(headline, warnings, slots.stream().map(s -> new Row(s.withdrawal(), s.nonce(), describe(s, chain),
-                List.of(Rules.judge(Move.SEND_AGAIN, s, chain), Rules.judge(Move.SPEED_UP, s, chain),
-                        Rules.judge(Move.REBROADCAST, s, chain), Rules.judge(Move.CANCEL, s, chain)))).toList());
+                java.util.Arrays.stream(Move.values()).map(m -> Rules.judge(m, s, slots, chain)).toList())).toList());
     }
 
     /** One short line on where a nonce stands. Shared by the desk and the pasted queue. */

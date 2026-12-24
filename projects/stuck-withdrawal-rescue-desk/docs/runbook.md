@@ -25,7 +25,7 @@ Read the first line on the page, or `headline.blocker` in `GET /api/desk`. Work 
 
 ## 4. Two nonces for one withdrawal
 
-If somebody has already sent it again, paste the queue under **Check your own queue**. Cancel the higher nonce before you free the lower one.
+If somebody has already sent it again, paste the queue under **Check your own queue**. Cancel the higher nonce before you free the lower one. Until that cancel is out, the check marks every move that could set the queue moving as **Could pay twice**.
 
 ## 5. Close
 
@@ -36,4 +36,4 @@ If somebody has already sent it again, paste the queue under **Check your own qu
 - Logs are JSON lines. `traceId` joins the lines of one withdrawal.
 - Set `OTEL_EXPORTER_OTLP_ENDPOINT` to send the traces to a collector.
 - "events stay in the outbox" in the log means the broker is away. They go out by themselves when it is back.
-- 424 from the API means the Ethereum node did not answer.
+- 424 from the API means the Ethereum node did not answer. In this demo **Reset sample data** starts a new one.

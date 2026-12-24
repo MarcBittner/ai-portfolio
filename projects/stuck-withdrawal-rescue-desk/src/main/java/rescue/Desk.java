@@ -4,6 +4,7 @@ import static rescue.Rules.gwei;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -46,6 +48,7 @@ public class Desk {
     private static final Logger log = LoggerFactory.getLogger(Desk.class);
     static final long UNIT = 1_000_000L;
     private static final int MOST_WITHDRAWALS = 60;
+    static final Duration IDLE = Duration.ofMinutes(20);
 
     public enum Fault { NONE, ANSWER_LOST, WORKER_STOPS }
 
@@ -93,6 +96,7 @@ public class Desk {
     private final Events events;
     private final Tracing tracing;
     private final ReentrantLock turn = new ReentrantLock(true);
+    private final AtomicLong lastUse = new AtomicLong();
 
     public Desk(DataSource source, JdbcClient db, TransactionTemplate tx, Node node, Signer signer, Events events, Tracing tracing) {
         this.source = source;
@@ -107,6 +111,7 @@ public class Desk {
     // ---- sample data
 
     public void reset() {
+        lastUsed(Instant.now());
         inTurn(() -> {
             node.restart();
             String address = signer.newKey();
@@ -115,8 +120,8 @@ public class Desk {
                 new ResourceDatabasePopulator(new ClassPathResource("db/schema.sql"))
                         .populate(DataSourceUtils.getConnection(source));
                 String token = node.deployToken(address, 500_000 * UNIT);
-                db.sql("INSERT INTO wallet VALUES (1, ?, ?, ?, 0, ?, ?, 3, 1)")
-                        .params(UUID.randomUUID().toString(), address, token, 9 * Rules.GWEI, 100 * Rules.GWEI).update();
+                db.sql("INSERT INTO wallet VALUES (1, ?, ?, ?, 0, ?, ?, 3, ?)")
+                        .params(UUID.randomUUID().toString(), address, token, 9 * Rules.GWEI, 100 * Rules.GWEI, firstVersion()).update();
             });
             tracing.forget();
             node.mine(9 * Rules.GWEI);
@@ -150,6 +155,17 @@ public class Desk {
         db.sql("UPDATE wallet SET base_fee = ?").param(wei).update();
         node.setNextBaseFee(wei);
     }
+
+    /** Counts on from the clock, so a page from before a reset or a restart never holds a version that is valid again. */
+    private static long firstVersion() { return System.currentTimeMillis(); }
+
+    /** Gives the next visitor the sample instead of what an earlier one left, once nobody has used the desk for a while. */
+    public void openForVisitor() {
+        long now = System.currentTimeMillis();
+        if (now - lastUse.getAndSet(now) > IDLE.toMillis()) reset();
+    }
+
+    void lastUsed(Instant at) { lastUse.set(at.toEpochMilli()); }
 
     // ---- what a visitor can do
 
@@ -527,6 +543,7 @@ public class Desk {
 
     /** One change at a time, on the state the caller has seen, with a fresh look at the chain before and after. */
     private <T> T change(Long version, Supplier<T> work) {
+        lastUsed(Instant.now());
         T result = inTurn(() -> {
             if (version != null && version != wallet().version()) throw stale();
             observe();

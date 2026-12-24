@@ -64,5 +64,17 @@ describe('the first line on the page', () => {
     expect(advise(desk({})).title).toBe('Nobody is waiting');
     expect(advise(desk({}, { paidTwice: ['W-1'] })).tone).toBe('bad');
   });
+  it('does not call the work done while a cancelled or failed withdrawal is unpaid', () => {
+    const unpaid = (phase: string) => {
+      const d = desk({});
+      Object.assign(d.withdrawals[0], { phase, moves: [{ move: 'send-again', answer: 'GO', reason: 'The nonce is used up.', fee: null }] });
+      return advise(d);
+    };
+    expect(unpaid('CANCELLED').title).toBe('W-1 has not been paid');
+    expect(unpaid('CANCELLED').action?.path).toBe('/api/withdrawals/W-1/send-again');
+    expect(unpaid('REVERTED').title).toBe('W-1 has not been paid');
+    expect(unpaid('REVERTED').action).toBeUndefined();
+    expect(unpaid('PAID').title).toBe('Nobody is waiting');
+  });
   it('escapes what visitors type', () => expect(esc('<img onerror="x">')).not.toMatch(/[<>"]/));
 });

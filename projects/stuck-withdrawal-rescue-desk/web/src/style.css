@@ -63,5 +63,8 @@ footer p { color: var(--soft); font-size: 14px; }
 @media (max-width: 800px) {
   header, main, footer { padding: 12px; } header { flex-direction: column; gap: 10px; }
   .columns { grid-template-columns: minmax(0, 1fr); } #alarm h2 { font-size: 21px; } #queue { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stack, .stack tbody, .stack tr, .stack td { display: block; } .stack thead { display: none; }
+  .stack tr { border-bottom: 1px solid var(--line); padding: 8px 0; } .stack td { border: 0; padding: 3px 0 3px 118px; position: relative; overflow-wrap: anywhere; }
+  .stack td::before { content: attr(data-th); position: absolute; left: 0; width: 110px; color: var(--soft); font-weight: 600; font-size: 12.5px; }
   .moves li { grid-template-columns: minmax(0, 1fr); gap: 6px; } section { padding: 14px 12px; }
 }

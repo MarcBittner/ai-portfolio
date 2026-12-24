@@ -64,4 +64,40 @@ class QueueCheckTest {
         assertThatThrownBy(() -> check("A-1, 5, pay, 12, 1, pool\n".repeat(201), 5)).hasMessageContaining("200");
         assertThatThrownBy(() -> check("A-1, 5, pay, 12, 1, pool\nA-2, 5, pay, 12, 1, pool", 5)).hasMessageContaining("already belongs to A-1");
     }
+
+    static Answer answer(QueueCheck.Result r, long nonce, Rules.Move move) {
+        return r.rows().stream().filter(x -> x.nonce() == nonce).findFirst().orElseThrow().moves().stream()
+                .filter(v -> v.move() == move).findFirst().orElseThrow().answer();
+    }
+
+    @Test
+    void freeingTheQueueIsUnsafeWhileAWithdrawalHoldsTwoPayments() {
+        var r = check("A-1, 5, pay, 12, 1, missing\nA-2, 6, pay, 90, 2, pool\nA-1, 7, pay, 90, 2, pool", 5);
+        assertThat(answer(r, 5, Rules.Move.SPEED_UP)).isEqualTo(Answer.UNSAFE);
+        assertThat(answer(r, 7, Rules.Move.CANCEL)).isEqualTo(Answer.GO);
+        // The same holds for somebody else's nonce in front of both, and for cancelling that one.
+        var behind = check("A-0, 4, pay, 12, 1, missing\nA-1, 5, pay, 90, 2, pool\nA-1, 6, pay, 90, 2, missing", 4);
+        assertThat(answer(behind, 4, Rules.Move.SPEED_UP)).isEqualTo(Answer.UNSAFE);
+        assertThat(answer(behind, 4, Rules.Move.CANCEL)).isEqualTo(Answer.UNSAFE);
+        assertThat(answer(behind, 6, Rules.Move.REBROADCAST)).isEqualTo(Answer.UNSAFE);
+    }
+
+    @Test
+    void onceTheSecondPaymentIsCancelledTheQueueMayBeFreed() {
+        String queue = "A-1, 5, pay, 12, 1, missing\nA-1, 7, pay, 90, 2, missing\nA-1, 7, cancel, 99, 3, ";
+        var r = check(queue + "pool", 5);
+        assertThat(answer(r, 5, Rules.Move.SPEED_UP)).isEqualTo(Answer.GO);
+        assertThat(r.warnings().getFirst()).contains("not final").doesNotContain("Cancel nonce");
+        var lost = check(queue + "missing", 5);
+        assertThat(answer(lost, 5, Rules.Move.SPEED_UP)).isEqualTo(Answer.UNSAFE);
+        assertThat(answer(lost, 7, Rules.Move.REBROADCAST)).isEqualTo(Answer.GO);
+        assertThat(lost.warnings().getFirst()).contains("Send the cancel for nonce 7 again");
+    }
+
+    @Test
+    void aFinalCancelDoesNotOpenSendAgainWhenAnotherNonceStillPays() {
+        String cancelled = "A-1, 4, cancel, 62, 2, mined, 3";
+        assertThat(answer(check(cancelled, 5), 4, Rules.Move.SEND_AGAIN)).isEqualTo(Answer.GO);
+        assertThat(answer(check(cancelled + "\nA-1, 5, pay, 90, 2, pool", 5), 4, Rules.Move.SEND_AGAIN)).isEqualTo(Answer.UNSAFE);
+    }
 }

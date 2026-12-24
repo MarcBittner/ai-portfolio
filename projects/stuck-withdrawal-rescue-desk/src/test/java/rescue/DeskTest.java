@@ -35,6 +35,7 @@ class DeskTest {
     @Autowired Node node;
     @Autowired Events events;
     @Autowired Signer signer;
+    @Autowired Desk service;
 
     record Reply(int status, JsonNode body) {}
 
@@ -298,5 +299,42 @@ class DeskTest {
                 "/api/rebroadcast", "/api/chain/blocks", "/api/chain/reorg", "/api/settings", "/api/check", "/api/reset")) {
             assertThat(yaml).contains("\n  " + route + ":");
         }
+    }
+
+    @Test
+    void aPageFromBeforeAResetCannotPressAnything() throws Exception {
+        mine(1);
+        String old = "{\"version\":" + desk.get("version") + "}";
+        post("/api/reset", "{}");
+        mine(1);
+        var late = post("/api/withdrawals/W-2004/cancel", old);
+        assertThat(late.status()).isEqualTo(409);
+        assertThat(late.body().get("code").asText()).isEqualTo("stale");
+    }
+
+    @Test
+    void aDeskNobodyHasUsedForAWhileOpensWithTheSample() throws Exception {
+        mine(1);
+        long before = desk.get("chain").get("block").asLong();
+        assertThat(send("GET", "/api/desk", null).body().get("chain").get("block").asLong()).isEqualTo(before);
+        service.lastUsed(java.time.Instant.now().minus(Desk.IDLE).minusSeconds(1));
+        send("GET", "/api/desk", null);
+        assertThat(desk.get("chain").get("block").asLong()).isEqualTo(before - 1);
+    }
+
+    @Test
+    void aFractionOrAnEndlessRequestIsRefused() throws Exception {
+        String rest = ",\"baseFeeGwei\":30,\"ceilingGwei\":100,\"confirmations\":3}";
+        assertThat(post("/api/check", "{\"text\":\"A-1, 5, pay, 90, 2, pool\",\"nextNonce\":5" + rest).status()).isEqualTo(200);
+        assertThat(post("/api/check", "{\"text\":\"A-1, 5, pay, 90, 2, pool\",\"nextNonce\":5.7" + rest).status()).isEqualTo(422);
+        assertThat(post("/api/check", "{\"text\":\"" + "a".repeat(1_000_000) + "\"}").status()).isEqualTo(422);
+    }
+
+    @Test
+    void theApiDescriptionOpensInTheBrowserAndIsNotStored() throws Exception {
+        var answer = HTTP.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/openapi.yaml")).build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertThat(answer.headers().firstValue("Content-Type").orElseThrow()).startsWith("text/plain");
+        assertThat(answer.headers().firstValue("Cache-Control").orElseThrow()).contains("private").contains("no-store");
     }
 }

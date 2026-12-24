@@ -34,7 +34,7 @@ export function readBytes(s: Signature, w: Withdrawal, wallet: string): { ok: bo
 }
 
 export interface Advice {
-  tone: 'bad' | 'wait' | 'good'; title: string; text: string;
+  tone: 'bad' | 'wait' | 'good'; title: string; text: string; tempting?: string;
   action?: { label: string; path: string; body?: object; open?: string };
 }
 
@@ -61,6 +61,7 @@ export function advise(d: Desk): Advice {
     return {
       tone: 'bad', title: `${blocker} is stuck on nonce ${w.nonce}${waiting.length ? ` and blocks ${waiting.length} more` : ''}`,
       text: first.answer === 'GO' ? text : `${text} ${first.reason}`,
+      tempting: first.move === 'SPEED_UP' && !cancel ? blocker : undefined,
       action: first.answer === 'GO'
         ? { label: `${MOVES[moveKey(first.move)]}${first.move === 'REBROADCAST' ? ' for' : ''} ${blocker}`, path: `/api/withdrawals/${blocker}/${moveKey(first.move)}`, open: blocker }
         : undefined,
@@ -81,6 +82,15 @@ export function advise(d: Desk): Advice {
     };
   }
   const twice = d.books.paidTwice.length;
+  const unpaid = d.withdrawals.find((w) => ['CANCELLED', 'REVERTED', 'FOREIGN'].includes(w.phase));
+  if (unpaid && !twice) {
+    const again = unpaid.moves.find((m) => m.move === 'send-again')!;
+    return {
+      tone: 'wait', title: `${unpaid.id} has not been paid`, text: `${again.reason} ${unpaid.amount} is still owed.`,
+      action: unpaid.phase === 'CANCELLED' && again.answer === 'GO'
+        ? { label: `Send again ${unpaid.id}`, path: `/api/withdrawals/${unpaid.id}/send-again`, open: unpaid.id } : undefined,
+    };
+  }
   return {
     tone: twice ? 'bad' : 'good', title: twice ? `${count(twice, 'withdrawal was', 'withdrawals were')} paid twice` : 'Nobody is waiting',
     text: `${count(d.books.onChain, 'payment')} on chain, ${count(d.books.ledger, 'entry', 'entries')} in the ledger. Request a withdrawal below, or reset the sample data.`,

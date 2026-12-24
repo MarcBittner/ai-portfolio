@@ -37,6 +37,13 @@ const selected = (): Withdrawal | undefined => {
     ?? desk.withdrawals.find((w) => w.id === desk!.headline.blocker) ?? desk.withdrawals.at(-1);
 };
 
+/** The rehearsal plays one case: a first payment that is stuck because the base fee has passed its offer. */
+const canRehearse = () => {
+  const w = selected();
+  const first = w?.signatures.find((s) => s.nonce === w.nonce);
+  return w?.phase === 'OPEN' && !!first && parseFloat(first.maxFee) < Number(desk!.chain.baseFeeGwei);
+};
+
 function open(id: string) {
   if (location.hash.slice(1) !== id) history.pushState(null, '', `#${id}`);
 }
@@ -47,13 +54,14 @@ async function change(work: () => Promise<Desk | void>, done?: string) {
   busy = true;
   note = null;
   rehearsal = null;
+  $('create-note').textContent = '';
   document.body.classList.add('busy');
   try {
     desk = (await work()) ?? desk;
     if (done) note = { text: done, bad: false };
   } catch (e) {
     const r = e as Refused;
-    note = { text: r.message, bad: true, rehearse: r.code === 'unsafe' ? selected()?.id : undefined };
+    note = { text: r.message, bad: true, rehearse: r.code === 'unsafe' && canRehearse() ? selected()?.id : undefined };
     if (r.code === 'stale') desk = await call<Desk>('/api/desk').catch(() => desk);
   }
   busy = false;
@@ -83,7 +91,8 @@ function drawAlarm(d: Desk) {
   const a = advise(d);
   $('alarm').className = a.tone;
   $('alarm').innerHTML = `<h2>${esc(a.title)}</h2><p>${esc(a.text)}</p>
-    ${a.action ? `<button data-next><small>Next safe step</small> ${esc(a.action.label)}</button>` : ''}`;
+    <div class="row">${a.tempting ? `<button class="quiet" data-move="send-again" data-for="${a.tempting}">Send again</button>` : ''}
+    ${a.action ? `<button data-next><small>Next safe step</small> ${esc(a.action.label)}</button>` : ''}</div>`;
 }
 
 function drawQueue(d: Desk) {
@@ -103,8 +112,8 @@ function drawCase(d: Desk) {
     <div><span class="tag ${m.answer}">${TAG[m.answer]}${m.fee ? `, at ${esc(m.fee)}` : ''}</span> ${esc(m.reason)}</div></li>`).join('');
   const rows = w.signatures.map((s) => {
     const read = readBytes(s, w, d.wallet.address);
-    return `<tr><td>${s.nonce}</td><td>${s.kind === 'PAY' ? 'Payment' : 'Cancel'}</td><td title="${esc(s.hash)}"><code>${short(s.hash)}</code></td>
-      <td>${esc(s.maxFee)}</td><td>${esc(s.sent)}</td><td>${esc(s.seen)}</td><td class="${read.ok ? 'yes' : 'no'}">${read.ok ? '✓' : '✗'} ${esc(read.text)}</td></tr>`;
+    return `<tr><td data-th="Nonce">${s.nonce}</td><td data-th="Kind">${s.kind === 'PAY' ? 'Payment' : 'Cancel'}</td><td data-th="Transaction hash" title="${esc(s.hash)}"><code>${short(s.hash)}</code></td>
+      <td data-th="Max fee">${esc(s.maxFee)}</td><td data-th="Sending">${esc(s.sent)}</td><td data-th="Our node says">${esc(s.seen)}</td><td data-th="Read in your browser" class="${read.ok ? 'yes' : 'no'}">${read.ok ? '✓' : '✗'} ${esc(read.text)}</td></tr>`;
   }).join('');
   const trace = w.trace.map((t) => `<tr class="${t.failed ? 'no' : ''}"><td>${esc(t.at.slice(11, 23))}</td><td>${esc(t.name)}${t.failed ? ' (failed)' : ''}</td>
     <td>${t.ms} ms</td><td>${Object.entries(t.facts).map(([k, v]) => `${esc(k)} ${esc(v.startsWith('0x') ? short(v) : v)}`).join(', ')}</td></tr>`).join('');
@@ -115,7 +124,7 @@ function drawCase(d: Desk) {
     <h3>What you can do</h3><ul class="moves">${moves}</ul>
     <h3>Every signature made for it</h3>
     <p class="hint">Each of these can be mined until its nonce is used. The last column is your browser reading the signed bytes itself.</p>
-    <div class="scroll"><table><thead><tr><th>Nonce</th><th>Kind</th><th>Transaction hash</th><th>Max fee</th><th>Sending</th><th>Our node says</th><th>Read in your browser</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Nonce</th><th>Kind</th><th>Transaction hash</th><th>Max fee</th><th>Sending</th><th>Our node says</th><th>Read in your browser</th></tr></thead><tbody>${rows}</tbody></table></div>
     <details ${kept ? 'open' : ''}><summary>Trace ${esc(w.traceId.slice(0, 8))}, ${count(w.trace.length, 'step')}</summary>
     <div class="scroll"><table><thead><tr><th>Time (UTC)</th><th>Step</th><th>Took</th><th>Facts</th></tr></thead><tbody>${trace}</tbody></table></div></details>`;
 }
@@ -157,7 +166,7 @@ function drawChain(d: Desk) {
 }
 
 function drawEvents(d: Desk) {
-  $('events').innerHTML = `<h2>Events</h2><p class="hint">Written in the same database transaction as the change, then published to ${esc(d.bus)}. The ledger books a withdrawal on its first "paid" event.</p>
+  $('events').innerHTML = `<h2>Events</h2><p class="hint">Written in the same database transaction as the change they report, then published to ${esc(d.bus)}. The ledger books a withdrawal on its first "paid" event.</p>
     <div class="scroll tall"><table><thead><tr><th>Time (UTC)</th><th>Withdrawal</th><th>Event</th><th>Detail</th></tr></thead><tbody>
     ${d.events.map((e) => `<tr><td>${esc(e.at)}</td><td>${esc(e.withdrawal)}</td><td>${esc(e.type)}${e.published ? '' : ' (waiting)'}</td><td>${esc(e.detail)}</td></tr>`).join('')}
     </tbody></table></div>`;
@@ -192,8 +201,9 @@ document.addEventListener('click', (event) => {
     const key = a.path.split('/').at(-1)!;
     void act(a.path, a.body, DONE[key]);
   } else if (b.dataset.move && w) {
-    open(w.id);
-    void act(`/api/withdrawals/${w.id}/${b.dataset.move}`, {}, DONE[b.dataset.move]);
+    const id = b.dataset.for ?? w.id;
+    open(id);
+    void act(`/api/withdrawals/${id}/${b.dataset.move}`, {}, DONE[b.dataset.move]);
   } else if (b.dataset.mine) {
     void act('/api/chain/blocks', { blocks: Number(b.dataset.mine) });
   } else if ('reorg' in b.dataset) {
@@ -214,7 +224,6 @@ document.addEventListener('submit', (event) => {
     }), 'The numbers changed, and every verdict was worked out again.');
   } else if (form.id === 'create-form') {
     const out = $('create-note');
-    out.textContent = '';
     void change(async () => {
       try {
         const next = await call<Desk>('/api/withdrawals', 'POST', f, { 'Idempotency-Key': requestKey });
@@ -240,9 +249,9 @@ async function checkQueue(f: Record<string, string>) {
       text: f.text, nextNonce: numeric(f.nextNonce), baseFeeGwei: numeric(f.baseFeeGwei), ceilingGwei: numeric(f.ceilingGwei), confirmations: numeric(f.confirmations),
     });
     out.innerHTML = `<h3>${esc(r.headline)}</h3>${r.warnings.map((w) => `<p class="note-box bad">${esc(w)}</p>`).join('')}
-      <div class="scroll"><table><thead><tr><th>Nonce</th><th>Withdrawal</th><th>State</th>${r.rows[0].moves.map((m) => `<th>${MOVES[moveKey(m.move)]}</th>`).join('')}</tr></thead>
-      <tbody>${r.rows.map((row) => `<tr><td>${row.nonce}</td><td>${esc(row.withdrawal)}</td><td>${esc(row.state)}</td>
-      ${row.moves.map((m) => `<td><span class="tag ${m.answer}">${TAG[m.answer]}${m.fees ? `, at ${m.fees.max / 1e9} gwei` : ''}</span><br><small>${esc(m.reason)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+      <div class="scroll"><table class="stack"><thead><tr><th>Nonce</th><th>Withdrawal</th><th>State</th>${r.rows[0].moves.map((m) => `<th>${MOVES[moveKey(m.move)]}</th>`).join('')}</tr></thead>
+      <tbody>${r.rows.map((row) => `<tr><td data-th="Nonce">${row.nonce}</td><td data-th="Withdrawal">${esc(row.withdrawal)}</td><td data-th="State">${esc(row.state)}</td>
+      ${row.moves.map((m) => `<td data-th="${MOVES[moveKey(m.move)]}"><span class="tag ${m.answer}">${TAG[m.answer]}${m.fees ? `, at ${m.fees.max / 1e9} gwei` : ''}</span><br><small>${esc(m.reason)}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   } catch (e) {
     out.innerHTML = `<p class="note-box bad">${esc((e as Error).message)}</p>`;
   }

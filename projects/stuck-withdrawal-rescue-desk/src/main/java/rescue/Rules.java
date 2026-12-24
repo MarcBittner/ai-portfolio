@@ -45,7 +45,11 @@ public final class Rules {
 
     public record Plan(String blocker, List<String> waiting, List<Step> steps) {}
 
-    public record Risk(String withdrawal, List<Long> nonces, long cancelNonce) {}
+    /**
+     * One withdrawal with payments on several nonces. cancelNonce is the one to cancel first, or -1 when nothing can
+     * be cancelled. covered means that cancels are already out for all but one of them, though not final.
+     */
+    public record Risk(String withdrawal, List<Long> nonces, long cancelNonce, boolean covered) {}
 
     private record Offer(Fees fees, long least) {}
 
@@ -70,6 +74,29 @@ public final class Rules {
             case REBROADCAST -> rebroadcast(s, c);
             case CANCEL -> cancel(s, c);
         };
+    }
+
+    /** The verdict for a list in which a withdrawal may already hold payments on two nonces. */
+    public static Verdict judge(Move move, Slot s, List<Slot> all, Chain c) {
+        Verdict alone = judge(move, s, c);
+        if (alone.answer() != Answer.GO) return alone;
+        if (move == Move.SEND_AGAIN) {
+            return all.stream().filter(o -> o.nonce() != s.nonce() && o.withdrawal().equals(s.withdrawal()) && canPay(o, c)).findFirst()
+                    .map(o -> unsafe("Nonce " + s.nonce() + " is used up, but the payment on nonce " + o.nonce()
+                            + " can still be mined or already was.")).orElse(alone);
+        }
+        for (Risk r : paidTwiceRisk(all, c)) {
+            if (r.covered() || s.nonce() > r.cancelNonce()) continue;
+            boolean own = s.withdrawal().equals(r.withdrawal());
+            if (own && move == Move.CANCEL) {
+                return go(move, "Uses up nonce " + s.nonce() + " with a transfer of nothing to ourselves. "
+                        + "That leaves one payment fewer for " + s.withdrawal() + ".", alone.fees());
+            }
+            if (own && s.last().kind() == Kind.CANCEL) continue;
+            return new Verdict(move, Answer.UNSAFE, "This can set the queue moving, and then " + r.withdrawal()
+                    + " is paid more than once. Cancel nonce " + r.cancelNonce() + " first.", null);
+        }
+        return alone;
     }
 
     private static Verdict sendAgain(Slot s, Chain c) {
@@ -171,9 +198,17 @@ public final class Rules {
         slots.stream().sorted(Comparator.comparingLong(Slot::nonce)).filter(s -> canPay(s, c))
                 .forEach(s -> live.computeIfAbsent(s.withdrawal(), k -> new ArrayList<>()).add(s));
         return live.entrySet().stream().filter(e -> e.getValue().size() > 1).map(e -> {
-            long cancel = e.getValue().stream().filter(s -> state(s, c) == State.OPEN).mapToLong(Slot::nonce).max().orElse(-1);
-            return new Risk(e.getKey(), e.getValue().stream().map(Slot::nonce).toList(), cancel);
+            var loose = e.getValue().stream().filter(s -> !cancelIsOut(s)).toList();
+            long cancel = loose.stream().filter(s -> state(s, c) == State.OPEN).mapToLong(Slot::nonce).max().orElse(-1);
+            return new Risk(e.getKey(), e.getValue().stream().map(Slot::nonce).toList(), cancel, loose.size() < 2);
         }).toList();
+    }
+
+    /** A cancel that our node holds, or that is in a block. One that our node has lost must go out again first. */
+    private static boolean cancelIsOut(Slot s) {
+        Attempt mined = mined(s);
+        if (mined != null) return mined.kind() == Kind.CANCEL;
+        return s.last().kind() == Kind.CANCEL && s.last().seen() == Seen.POOL;
     }
 
     private static boolean canPay(Slot s, Chain c) {

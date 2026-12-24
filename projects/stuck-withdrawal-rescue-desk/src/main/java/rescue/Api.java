@@ -3,6 +3,7 @@ package rescue;
 import static rescue.Rules.gwei;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -16,6 +17,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -64,13 +66,20 @@ public class Api {
     @GetMapping("/health")
     public Map<String, Object> health() { return Map.of("status", "ok", "node", node.answers() ? "up" : "down"); }
 
-    @GetMapping(value = "/openapi.yaml", produces = "application/yaml")
+    /** Sent as plain text, so a browser shows it instead of saving a file. */
+    @GetMapping("/openapi.yaml")
     public ResponseEntity<Resource> openapi() {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore().cachePrivate()).body(new ClassPathResource("openapi.yaml"));
+        return ResponseEntity.ok().contentType(new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8))
+                .cacheControl(CacheControl.noStore().cachePrivate()).body(new ClassPathResource("openapi.yaml"));
     }
 
     @GetMapping("/api/desk")
-    public Map<String, Object> desk() { return desk.read(this::view); }
+    public Map<String, Object> open() {
+        desk.openForVisitor();
+        return desk();
+    }
+
+    private Map<String, Object> desk() { return desk.read(this::view); }
 
     @PostMapping("/api/withdrawals")
     public ResponseEntity<Map<String, Object>> create(@RequestHeader(value = "Idempotency-Key", required = false) String key,
@@ -278,7 +287,7 @@ public class Api {
         @Override
         protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException e,
                 org.springframework.http.HttpHeaders h, org.springframework.http.HttpStatusCode s, org.springframework.web.context.request.WebRequest r) {
-            return ResponseEntity.unprocessableEntity().body(detail(422, "invalid", "The request could not be read. Check the numbers you typed."));
+            return ResponseEntity.unprocessableEntity().body(detail(422, "invalid", "The request could not be read. Check the numbers you typed, or send less text."));
         }
 
         private static ProblemDetail detail(int status, String code, String message) {

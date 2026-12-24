@@ -137,7 +137,7 @@ class RulesTest {
     @Test
     void twoLiveNoncesForOneWithdrawalAreReportedAsAPaymentThatCanGoOutTwice() {
         var slots = List.of(slot("W-4", 3, pay(12, 1, Seen.MISSING, 0)), slot("W-4", 8, pay(90, 2, Seen.POOL, 0)));
-        assertThat(paidTwiceRisk(slots, chain(3, 3, 30, 100))).containsExactly(new Risk("W-4", List.of(3L, 8L), 8L));
+        assertThat(paidTwiceRisk(slots, chain(3, 3, 30, 100))).containsExactly(new Risk("W-4", List.of(3L, 8L), 8L, false));
         var cured = List.of(slot("W-4", 3, pay(12, 1, Seen.MISSING, 0)),
                 slot("W-4", 8, pay(90, 2, Seen.MISSING, 0), cancel(99, 3, Seen.INCLUDED, 3)));
         assertThat(paidTwiceRisk(cured, chain(9, 9, 30, 100))).isEmpty();

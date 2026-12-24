@@ -14,6 +14,6 @@ public class Problem extends RuntimeException {
     static Problem invalid(String message) { return new Problem(422, "invalid", message); }
 
     static Problem nodeSilent() {
-        return new Problem(424, "node-silent", "The Ethereum node did not answer. Look at the desk again before you press anything.");
+        return new Problem(424, "node-silent", "The Ethereum node did not answer. Load the page again. If it stays silent, Reset sample data starts a new node.");
     }
 }
