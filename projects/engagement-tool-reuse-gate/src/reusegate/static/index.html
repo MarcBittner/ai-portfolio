@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engagement tool reuse gate</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h9M8 4l4 4-4 4M14 2v12' fill='none' stroke='%23473a7a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <p class="for">For the person who turns project work into firm tools</p>
+  <h1>Can another client's team use this AI workflow?</h1>
+  <p class="lead">Five teams have built the same workflow, because nobody dares to share the first one. It still carries that client's
+    names, figures and interview quotes. Find them, turn them into inputs, and show the partner that it is safe.</p>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <section aria-labelledby="h-pick" class="wide first">
+    <h2 id="h-pick">Built in projects, wanted by other teams</h2>
+    <div id="pick" class="pick"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-text">
+    <div class="head"><h2 id="h-text">The workflow</h2>
+      <span><button id="undo" class="quiet" disabled>Undo</button> <button id="copy" class="quiet">Copy workflow</button></span></div>
+    <p class="muted">Edit it here. Marked words lead back to the client.</p>
+    <div class="editor"><pre id="marks" aria-hidden="true"></pre><textarea id="text" aria-label="Workflow text" spellcheck="false"></textarea></div>
+    <details id="sheetbox"><summary>Engagement sheet: what belongs to the client</summary>
+      <p class="muted">One line each: client, alias, code, person, fact, source, terms. Write a fact as <b>fact: revenue = $412.6m</b>. Terms are free, ask or never.</p>
+      <textarea id="sheet" aria-label="Engagement sheet" spellcheck="false" rows="12"></textarea></details>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section class="panel gate" aria-labelledby="h-gate">
+    <h2 id="h-gate" class="sr">May it leave the project?</h2>
+    <div id="verdict" aria-live="polite"><p class="muted">Reading the workflow.</p></div>
+    <div id="groups"></div>
+  </section>
+
+  <section class="panel wide" aria-labelledby="h-fill">
+    <h2 id="h-fill">Fill it in for another client</h2>
+    <p class="muted">This is the text the next team would run. It shows what the workflow still asks for and what of the first client is in it.</p>
+    <div class="fill"><div><div id="values"></div><button id="fill" class="main">Fill in</button></div>
+      <div><p id="filled-says" role="status"></p><pre id="filled" class="filled" hidden></pre></div></div>
+  </section>
+</main>
+<footer>All clients, people, figures and companies are invented. The server keeps no workflow and no sheet. The text you edit stays in this browser tab.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
