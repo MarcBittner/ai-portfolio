@@ -17,7 +17,9 @@ def test_types_come_from_the_values():
 
 
 @pytest.mark.parametrize("text", ["", "  \n", "site,open", "site,open\nA", "{bad", "[1]", '{"a":{"b":1}}',
-                                  "a,a\n1,2", 'x"; DROP\n1', "run\n1", "Site\n1", "a\n" + "1\n" * 2001])
+                                  "a,a\n1,2", 'x"; DROP\n1', "run\n1", "Site\n1", "a\n" + "1\n" * 2001,
+                                  '{"open":NaN}', '{"open":1e999}', '{"open":' + "9" * 400 + "}", "open\n" + "9" * 400 + ".5",
+                                  '{"site":"\\ud800"}', "{}"])
 def test_bad_batches_are_explained(text):
     with pytest.raises(LakeError):
         batch.read(text, T)

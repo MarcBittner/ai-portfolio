@@ -11,7 +11,7 @@ MAP = {"beds_available": "beds_available_staffed"}
 
 @pytest.fixture(scope="module")
 def web():
-    with TestClient(app) as c:
+    with TestClient(app, raise_server_exceptions=False) as c:
         yield c
 
 
@@ -73,3 +73,16 @@ def test_an_edit_that_breaks_a_query_is_not_called_right(web):
     tf = web.post("/api/view", json={}).json()["detail"]["terraform"]
     r = act(web, [], op="terraform", text=tf.replace('"beds_available"', '"beds_available_staffed"')).json()
     assert r["detail"]["status"]["kind"] == "loud" and "beds_available" in r["detail"]["status"]["text"]
+
+
+@pytest.mark.parametrize("op,says", [("batch", "Paste at least one record"), ("terraform", "Expected exactly one"),
+                                     ("repair", "Unknown repair")])
+def test_an_empty_step_is_explained(web, op, says):
+    r = act(web, [], op=op)
+    assert r.status_code == 422 and says in r.json()["error"]
+
+
+def test_only_the_runs_that_lost_the_column_are_counted(web):
+    # The last sample run only gained a column. The pasted run is the one that lost "people".
+    r = act(web, [], op="batch", table="shelter_checkins", text="shelter_id,county,headcount\nS01,Alder,120\n").json()
+    assert "people is gone from 1 of 9 runs" in r["detail"]["status"]["text"]

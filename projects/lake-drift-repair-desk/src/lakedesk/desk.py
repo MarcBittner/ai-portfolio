@@ -22,9 +22,9 @@ class Desk:
         return self.tables[name]
 
     def apply(self, step: dict) -> dict | None:
-        t, op = self.table(step["table"]), step["op"]
+        t, op, text = self.table(step["table"]), step["op"], step.get("text", "")
         if op == "repair":
-            return repair.start(t, step["option"], step.get("mapping") or {}, step.get("stop_during"),
+            return repair.start(t, step.get("option", ""), step.get("mapping") or {}, step.get("stop_during"),
                                 bool(step.get("allow_set_aside")))
         if op == "resume":
             return repair.resume(t)
@@ -33,10 +33,10 @@ class Desk:
         if t.journal():
             raise LakeError("A repair of this table is unfinished. Resume it first.")
         if op == "terraform":
-            if parse_terraform(step["text"]).name != step["table"]:
+            if parse_terraform(text).name != step["table"]:
                 raise LakeError(f"This changes the table {step['table']}, so keep the name {step['table']}.")
-            return t.write_tf(step["text"])
-        return t.land_rows(*batch.read(step["text"], t.definition().types()))
+            return t.write_tf(text)
+        return t.land_rows(*batch.read(text, t.definition().types()))
 
 
 @contextlib.contextmanager
@@ -51,6 +51,10 @@ def replay(steps: list[dict], lake: Path) -> Iterator[Desk]:
         yield desk
 
 
+def _is(names: list[str]) -> str:
+    return "is" if len(names) == 1 else "are"
+
+
 def status(t: Table) -> dict:
     """What the monitor says about the table, and beside it what its readers get."""
     d, drift, hours = t.definition(), t.drift(), t.hours_old()
@@ -61,23 +65,26 @@ def status(t: Table) -> dict:
     extra = sorted({c for r in drift["runs"].values() for c in r["extra"]})
     undo = t.root / "undo.json"
     held = undo.exists() and json.loads(undo.read_text())["option"] == "hold"
-    n, total = len(drift["runs"]), len(t.pointer())
+    total = len(t.pointer())
+
+    def runs_with(part):
+        return sum(bool(r[part]) for r in drift["runs"].values())
     if t.journal():
         done = sum(f["state"] == "done" for f in t.journal()["files"])
         kind = "unfinished"
         text = f"Repair stopped after {done} of {len(t.journal()['files'])} files. Readers still see the old files."
     elif kind == "silent":
-        text = f"No error, but {', '.join(lost)} is gone from {n} of {total} runs, so readers get empty values."
+        text = f"No error, but {', '.join(lost)} {_is(lost)} gone from {runs_with('missing')} of {total} runs, so readers get empty values."
     elif drift["unknown"]:
         kind, text = "loud", f"Queries read {', '.join(drift['unknown'])}, which the table does not have."
     elif kind == "loud":
-        text = f"{', '.join(clash)} changed type in {n} of {total} runs. Queries that read it stop."
+        text = f"{', '.join(clash)} changed type in {runs_with('clash')} of {total} runs. Queries that read it stop."
     elif held:
-        kind, text = "late", "Right, but old: the new runs are held back until the source is fixed."
+        kind, text = "late", "The drifted runs are held back until the source is fixed. Readers get the other runs."
     elif late:
-        kind, text = "late", "What arrived is right. The next run has not come. Nothing here to repair."
+        kind, text = "late", "What arrived fits the table. The next run has not come. Nothing here to repair."
     elif kind == "unseen":
-        text = f"Answers are right. {', '.join(extra)} is new and cannot be queried yet."
+        text = f"Queries still work. {', '.join(extra)} {_is(extra)} new and cannot be queried yet."
     else:
         text = "The files and the table agree."
     return {"name": d.name, "kind": kind, "text": text, "hours_old": round(hours, 1),
@@ -122,7 +129,7 @@ def detail(desk: Desk, name: str, lake: Path) -> dict:
                     for q, sql in t.queries.items()], "good_run": good and max(good.pointer()),
         "terraform": t.tf(), "rule": rule, "diff": diff, "missing": missing, "clash": clash, "extra": extra,
         "journal": j and {"files": [{k: f.get(k) for k in ("run", "to", "state", "rows")} for f in j["files"]]},
-        "set_aside": t.set_aside(), "can_undo": (t.root / "undo.json").exists() and not j,
+        "set_aside": t.set_aside(), "can_undo": repair.can_undo(t),
     }
 
 

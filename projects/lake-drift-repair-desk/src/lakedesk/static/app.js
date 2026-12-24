@@ -2,8 +2,9 @@
 const KEY = 'lake-desk-steps'
 const $ = id => document.getElementById(id)
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-const KIND = { silent: 'Wrong', loud: 'Fails', unfinished: 'Repair stopped', unseen: 'Column unseen', late: 'Late', none: 'Right' }
+const KIND = { silent: 'Wrong', loud: 'Fails', unfinished: 'Repair stopped', unseen: 'Column unseen', late: 'Late', none: 'No drift' }
 const STATE = { ok: '', missing: 'gone', clash: '', new: '', blank: 'not yet sent' }
+const DOES = { rerun: 'Loads the same source files once more. This job adds files, it does not replace them.', change_table: 'Edits only the Terraform definition.', rewrite: 'Writes the files again in the shape of the table, beside the old ones, and adds a landing rule for later runs.', hold: 'Takes the new runs out of the table until the source is fixed.' }
 const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`
 
 let steps = [], table = 'hospital_beds', data = null, busy = false
@@ -35,7 +36,9 @@ async function run(job) {
 }
 
 const fresh = () => { match = {}; found = null; trial = null; last = null }
-const open = name => run(async () => { const old = table; table = name; try { data = await post('view'); fresh() } catch (e) { table = old; throw e } setTimeout(() => $('case').scrollIntoView({ behavior: 'smooth' })) })
+const show = id => setTimeout(() => ($(id) || $('case')).scrollIntoView({ behavior: 'smooth' }))
+const target = () => $('match') ? 'match' : $('repair') ? 'repair' : 'case'
+const open = name => name === table && data ? show(target()) : run(async () => { const old = table; table = name; try { data = await post('view'); fresh() } catch (e) { table = old; throw e } setTimeout(() => $('case').scrollIntoView({ behavior: 'smooth' })) })
 
 const act = (step, after) => run(async () => {
   const r = await post('act', { step: { table, ...step } })
@@ -59,14 +62,16 @@ function queue() {
   const missed = wrong.filter(t => !t.late).length
   const head = wrong.length
     ? `${many(wrong.length, 'table')} ${wrong.length === 1 ? 'gives' : 'give'} wrong answers or none. The monitor ${missed === wrong.length ? 'reports ' + (wrong.length === 1 ? 'it' : 'them') + ' as fine' : 'misses ' + missed}${late.length && missed === wrong.length ? ` and raises its alarm for ${late.map(t => t.name).join(', ')} instead` : ''}.`
-    : 'Every table gives right answers.' + (late.length ? ` ${late.map(t => t.name).join(', ')} is only late.` : '')
-  $('queue').innerHTML = `<h2>${esc(head)}</h2><div class="queue">
+    : 'No table is broken by drift.' + (late.length ? ` ${late.map(t => t.name).join(', ')} is only late.` : '')
+  const w = wrong.find(t => t.name === table) || wrong[0]
+  const next = w ? `<p class="next">${w.name === table ? `Start with <code>${esc(w.name)}</code>: press <strong>Go to the repair</strong>.` : `Next: open <code>${esc(w.name)}</code>.`} <span class="muted">This monitor sees only whether the job ended well and how old the data is.</span></p>` : ''
+  $('queue').innerHTML = `<h2>${esc(head)}</h2>${next}<div class="queue">
     <div class="head small muted"><span>Table</span><span>What the monitor says</span><span>What readers get</span><span></span></div>
     ${q.map(t => `<div class="${t.name === table ? 'sel' : ''}"><strong><code>${esc(t.name)}</code></strong>
       <span class="${t.late ? '' : 'muted'}"><span class="lbl muted small">Monitor: </span>${esc(t.monitor)}</span>
-      <span><span class="tag t-${t.kind}">${KIND[t.kind]}</span>${esc(t.text)}</span>
-      <button class="${t.name === table ? '' : 'quiet'}" data-open="${esc(t.name)}">${t.name === table ? 'Open below' : 'Open'}</button></div>`).join('')}</div>
-    <div class="row"><button class="quiet" id="safe">Run the safe repairs</button><span class="small muted">Runs by itself only what passes every check and just adds a column to a table. Everything else waits for a person. Clock of this sample: ${esc(data.now)} UTC.</span></div>
+      <span><span class="tag t-${t.kind}">${t.held && t.kind === 'late' ? 'Held back' : KIND[t.kind]}</span>${esc(t.text)}</span>
+      <button class="${t.name === table ? '' : 'quiet'}" data-open="${esc(t.name)}">${t.name === table ? (['late', 'none'].includes(t.kind) ? 'Shown below' : 'Go to the repair') : 'Open'}</button></div>`).join('')}</div>
+    <div class="row"><button class="quiet" id="safe">Run the safe repairs</button><span class="small muted">Runs only what passes every check and just adds a column to a table. The rest waits for a person. Clock of this sample: ${esc(data.now)} UTC.</span></div>
     ${last?.safe ? `<p class="note">${esc(last.safe)}</p>` : ''}`
   document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => open(b.dataset.open) })
   $('safe').onclick = () => run(async () => {
@@ -79,7 +84,7 @@ function queue() {
 function matching(d) {
   if (!d.missing.length) return ''
   const names = Object.keys(d.extra)
-  return `<div class="panel"><h3><span class="step">1</span>Which new column carries the old one?</h3>
+  return `<div class="panel" id="match"><h3><span class="step">1</span>Which new column carries the old one?</h3>
     ${names.length ? `<p class="muted">Names can mislead. The desk compares each hospital or record with its own earlier values.</p>` : ''}
     ${d.missing.map(m => `<div class="row"><label><code>${esc(m)}</code> is now <select data-match="${esc(m)}"><option value="">not matched</option>${names.map(n => `<option ${match[m] === n ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>`).join('')}
     <div class="row"><button id="suggest">Suggest the match</button></div>
@@ -88,11 +93,11 @@ function matching(d) {
 }
 
 function option(o, best) {
-  const files = o.option === 'rewrite' ? ` Rewrites ${many(o.files_written, 'file')}.` : ' Rewrites no file.'
+  const files = DOES[o.option] + (o.option === 'rewrite' ? ` Rewrites ${many(o.files_written, 'file')}.` : ' Rewrites no file.')
   let go = ''
   if (o.passed || o.stopgap) {
     go = `<button class="${best ? '' : 'quiet'}" data-run="${o.option}">${o.passed ? 'Run it' : 'Hold them back for now'}</button>${o.option === 'rewrite' && o.files_written > 1 ? `<button class="quiet" data-stop="${o.files_written}">Run it, but crash halfway</button>` : ''}`
-  } else if (o.only_set_aside) go = `<button data-run="rewrite" data-aside="1">Run it, keep ${many(o.set_aside, 'row')} apart</button>`
+  } else if (o.only_set_aside) go = `<button class="${best ? '' : 'quiet'}" data-run="rewrite" data-aside="1">Run it, keep ${many(o.set_aside, 'row')} apart</button>`
   const bad = o.checks.filter(c => !c.ok).length
   return `<div class="option ${best ? 'best' : ''}"><h3>${esc(o.title)}</h3>
     <div><span class="tag ${bad ? 't-loud' : 't-none'}">${bad ? `${bad} of ${o.checks.length} checks fail` : 'Passes every check'}</span></div><span class="small muted">${files}</span>
@@ -115,7 +120,7 @@ function repairs(d) {
   if (trial) {
     const a = trial.advice, best = trial.options.find(o => o.option === a.option)
     const list = best ? [best, ...trial.options.filter(o => o !== best)] : trial.options
-    out += `<p class="note ${a.option && !a.stopgap ? '' : 'bad'}"><strong>${best ? (a.stopgap ? 'For now: ' : 'Take: ') + esc(best.title.toLowerCase()) + '.' : 'Do not repair this yet.'}</strong> ${esc(a.why)}${a.alone ? ' It only adds a column, so it may run without a person.' : ''}</p><div class="options">${list.map(o => option(o, o === best)).join('')}</div>`
+    out += `<p id="advice" class="note ${a.option && !a.stopgap ? '' : 'bad'}"><strong>${best ? (a.stopgap ? 'For now: ' : 'Take: ') + esc(best.title.toLowerCase()) + '.' : 'Do not repair this yet.'}</strong> ${esc(a.why)}${a.alone ? ' It only adds a column, so it may run without a person.' : ''}</p><div class="options">${list.map(o => option(o, o === best)).join('')}</div>`
   }
   return out + '</div>'
 }
@@ -128,16 +133,17 @@ function drawCase() {
   $('case').innerHTML = `<div class="panel"><h2><code>${esc(d.name)}</code> ${esc(d.title)}</h2>
     ${last?.text ? `<p class="note">${esc(last.text)}</p>` : ''}
     ${d.queries.map(q => `<h3>${esc(q.title)}</h3><div class="two">${before ? result(before[q.title], 'Before your last step', '') : ''}${result(q.result, 'What readers get now', hit.has(q.title) ? 'bad' : 'good')}${!before && q.last_good ? result(q.last_good, `What they got up to run ${d.good_run}`, '') : ''}</div><details><summary>The query</summary><pre>${esc(q.sql)}</pre></details>`).join('')}
-    <h3>What the files hold, run by run</h3><div class="scroll grid"><table><tr><th>Column (runs: month-day-hour)</th>${g.runs.map(r => `<th>${esc(r.slice(5))}</th>`).join('')}</tr>
+    <h3>What the files hold, run by run</h3><p class="small muted">Each run is named month-day-hour. The newest is on the right.</p><div class="scroll grid"><table><tr><th>Column</th>${g.runs.map(r => `<th>${esc(r.slice(5))}</th>`).join('')}</tr>
     ${g.columns.map(c => `<tr><td><code>${esc(c.name)}</code> <span class="muted">${esc(c.type || 'not in the table')}</span></td>${c.cells.map(x => `<td class="c"><span class="cell c-${x.state}">${esc(STATE[x.state] || x.type)}</span></td>`).join('')}</tr>`).join('')}</table></div>
     ${d.status.kind === 'late' && !d.status.held ? '<p class="note">The files that did arrive are fine. Running the job again would only read them twice. Call the team that sends this data.</p>' : ''}
     ${d.set_aside.length ? `<details open><summary>${many(d.set_aside.length, 'row')} kept apart for a person</summary>${d.set_aside.slice(0, 20).map(r => `<p class="small"><code>${esc(JSON.stringify(r.row))}</code><br>${esc(r.why)}</p>`).join('')}</details>` : ''}
     ${d.can_undo ? '<div class="row"><button class="quiet" id="undo">Undo the repair</button><span class="small muted">The original files were kept.</span></div>' : ''}</div>
     ${d.journal ? '' : matching(d)}${repairs(d)}
     ${d.diff ? `<div class="panel"><h3>The change to review</h3><p class="muted">${d.rule ? 'The landing rule accepts the old and the new name, so the same change can go to GovCloud before the new release does. No rows move between the two.' : 'The same change fits both accounts.'}</p><pre id="diff">${diffText(d.diff)}</pre><button class="quiet" id="copy">Copy the change</button></div>` : ''}`
+  const wide = document.querySelector('.grid'); wide.scrollLeft = wide.scrollWidth // the newest runs matter most
   document.querySelectorAll('[data-match]').forEach(s => { s.onchange = () => { if (s.value) match[s.dataset.match] = s.value; else delete match[s.dataset.match]; trial = null; draw() } })
   on('suggest', () => run(async () => { found = await post('suggest'); match = { ...found.mapping }; trial = null }))
-  on('try', () => run(async () => { trial = await post('trials', { mapping: match }) }))
+  on('try', () => run(async () => { trial = await post('trials', { mapping: match }); show('advice') }))
   on('resume', () => act({ op: 'resume' }, r => { found = null; last = { before: r.before, text: `Repair finished. Kept ${many(r.result.kept, 'file')} already written, wrote ${r.result.written}. Readers were switched in one step.` }; setTimeout(() => $('case').scrollIntoView({ behavior: 'smooth' })) }))
   on('undo', () => act({ op: 'undo' }, r => { last = { before: r.before, text: 'The repair is undone. Readers are back on the original files.' } }))
   on('copy', async () => { try { await navigator.clipboard.writeText(d.diff); $('copy').textContent = 'Copied' } catch { getSelection().selectAllChildren($('diff')) } })
@@ -165,10 +171,10 @@ function own() {
       <div class="row"><button id="apply">Compare with this table</button></div></div></div></div>`
   $('batch').oninput = e => { draft['b' + table] = e.target.value }
   $('tf').oninput = e => { draft['t' + table] = e.target.value }
-  const show = text => r => { fresh(); last = { before: r.before, text }; setTimeout(() => $('case').scrollIntoView({ behavior: 'smooth' })) }
+  const landed = text => r => { fresh(); last = { before: r.before, text }; setTimeout(() => $('case').scrollIntoView({ behavior: 'smooth' })) }
   $('example').onclick = () => { $('batch').value = draft['b' + table] = EXAMPLES[table] }
-  $('land').onclick = () => act({ op: 'batch', text: $('batch').value }, show('Your batch landed as the newest run.'))
-  $('apply').onclick = () => { const text = $('tf').value; act({ op: 'terraform', text }, r => { delete draft['t' + table]; show('Your table definition is in place.')(r) }) }
+  $('land').onclick = () => act({ op: 'batch', text: $('batch').value }, landed('Your batch landed as the newest run.'))
+  $('apply').onclick = () => { const text = $('tf').value; act({ op: 'terraform', text }, r => { delete draft['t' + table]; landed('Your table definition is in place.')(r) }) }
 }
 
 function draw() { if (data) { queue(); drawCase(); own() } $('reset').disabled = false }

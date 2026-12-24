@@ -6,7 +6,7 @@ from pathlib import Path
 
 import yaml
 
-from .lake import TYPES, LakeError, Table, connect, footer, parse_terraform, patch_terraform, readable, rows_in, sha
+from .lake import TYPES, LakeError, Table, connect, footer, patch_terraform, readable, rows_in, sha
 
 NEAR_SHARE = 0.8
 LEAD = 0.2
@@ -184,7 +184,7 @@ def _write_files(table: Table, journal: dict, stop_during: int | None = None) ->
 def _switch(table: Table, tf: str, rule: str | None, pointer: dict, aside: list[dict], option: str) -> None:
     """Definition first, readers last: until the pointer is replaced everybody still reads the old files."""
     old = table.pointer()
-    back = {"option": option, "tf": table.tf(), "rule": table.rule(), "aside": table.set_aside(),
+    back = {"option": option, "tf": table.tf(), "rule": table.rule(), "set_tf": tf, "added": aside,
             "runs": {r: old[r] for r in old if pointer.get(r) != old[r]}}
     (table.root / "undo.json").write_text(json.dumps(back))
     table.write_tf(tf)
@@ -300,6 +300,9 @@ def _checks(before: Table, after: Table, option: str, mapping: dict[str, str], a
             why = f"{want} rows arrived, {seen} can be read, {aside} would be set aside"
         elif seen != want:
             why = f"{want} rows arrived, readers would count {seen}"
+        elif option == "hold":
+            held = sum(rows_in(p) for paths in raw.values() for p in paths) - want
+            why = f"{seen} rows in the runs that stay, {held} rows held back"
         else:
             why = f"{seen} rows, as delivered"
         add("once", "Every delivered row is there once", seen == want and extra <= 0, why)
@@ -351,13 +354,13 @@ def _trial(table: Table, option: str, mapping: dict[str, str]) -> dict:
         copy = table.copy(Path(tmp) / "copy")
         done = _carry_out(copy, option, mapping)
         back = json.loads((copy.root / "undo.json").read_text())
-        aside = len(copy.set_aside()) - len(back["aside"])
+        aside = len(back["added"])
         checks = _checks(table, copy, option, mapping, aside)
         failed = {c["id"] for c in checks if c["ok"] is False}
         return {
             "option": option, "title": OPTIONS[option], "checks": checks, "passed": not failed,
             "files_written": done["written"], "set_aside": aside,
-            "set_aside_rows": copy.set_aside()[len(back["aside"]):][:5],
+            "set_aside_rows": back["added"][:5],
             "only_set_aside": failed == {"once"} and aside > 0,
             "stopgap": option == "hold" and not failed & {"queries", "filled", "once", "earlier"},
             "answers": {q: copy.query(q) for q in copy.queries},
@@ -372,21 +375,23 @@ def trials(table: Table, mapping: dict[str, str]) -> dict:
         return {"options": [], "advice": None}
     _check_mapping(table, mapping)
     options = [_trial(table, o, mapping) for o in OPTIONS if o != "rewrite" or missing or clash]
-    return {"options": options, "advice": _advise(table, options, missing, clash)}
+    return {"options": options, "advice": _advise(table, options, missing, clash, mapping)}
 
 
-def _advise(table: Table, options: list[dict], missing: list[str], clash: dict[str, str]) -> dict:
+def _advise(table: Table, options: list[dict], missing: list[str], clash: dict[str, str],
+            mapping: dict[str, str]) -> dict:
     by = {o["option"]: o for o in options}
     passed = sorted((o for o in options if o["passed"]), key=lambda o: o["files_written"])
     if passed:
         best = passed[0]
         alone = best["option"] == "change_table" and not missing and not clash
+        files = f"{best['files_written']} file{'' if best['files_written'] == 1 else 's'}"
         why = {
             "change_table": "It passes every check and rewrites no file.",
-            "rewrite": f"It is the only one that passes every check. It rewrites {best['files_written']} files.",
+            "rewrite": f"It is the only one that passes every check. It rewrites {files}.",
         }.get(best["option"], "It passes every check.")
         if best["option"] == "rewrite" and len(passed) > 1:
-            why = f"It passes every check and rewrites {best['files_written']} files."
+            why = f"It passes every check and rewrites {files}."
         if best["option"] == "change_table" and "rewrite" in by and by["rewrite"]["set_aside"]:
             why += f" Rewriting would lose {by['rewrite']['set_aside']} rows that do not fit the old type."
         return {"option": best["option"], "alone": alone, "stopgap": False, "set_aside": 0, "why": why}
@@ -398,6 +403,20 @@ def _advise(table: Table, options: list[dict], missing: list[str], clash: dict[s
             return {"option": "rewrite", "alone": False, "stopgap": False, "set_aside": rewrite["set_aside"],
                     "why": f"Everything passes except {rewrite['set_aside']} of {arrived} new rows, which are kept "
                            "apart for a person to correct."}
+    open_columns = [m for m in missing if m not in mapping]
+    if hold["stopgap"] and open_columns and shape(table)[2]:
+        return {"option": "hold", "alone": False, "stopgap": True, "set_aside": 0,
+                "why": f"{', '.join(open_columns)} has no match yet. If a new column carries it, match it in step 1 and "
+                       "try again. Until then, holding the new runs back gives readers old but right answers."}
+    wrong = []
+    for old, new in mapping.items():
+        near, of = _near(table, old, new)
+        if not of or near / of < NEAR_SHARE:
+            wrong.append(f"{new} does not carry the earlier values of {old}")
+    if hold["stopgap"] and wrong:
+        return {"option": "hold", "alone": False, "stopgap": True, "set_aside": 0,
+                "why": f"{'; '.join(wrong)}. Choose another match in step 1, or hold the new runs back while you ask "
+                       "the team that sends the data."}
     if hold["stopgap"]:
         return {"option": "hold", "alone": False, "stopgap": True, "set_aside": 0,
                 "why": "No repair passes. Holding the new runs back gives readers old but right answers "
@@ -431,6 +450,15 @@ def resume(table: Table) -> dict:
     return count
 
 
+def can_undo(table: Table) -> bool:
+    """Not while a repair is unfinished, and not when it would throw away a later edit of the definition."""
+    path = table.root / "undo.json"
+    if table.journal() or not path.exists():
+        return False
+    back = json.loads(path.read_text())
+    return table.tf() == back["set_tf"] or back["set_tf"] == back["tf"]
+
+
 def undo(table: Table) -> None:
     if table.journal():
         raise LakeError("This repair is unfinished. Resume it, then undo.")
@@ -438,9 +466,12 @@ def undo(table: Table) -> None:
     if not path.exists():
         raise LakeError("There is no repair to undo.")
     back = json.loads(path.read_text())
-    parse_terraform(back["tf"])
+    if not can_undo(table):
+        raise LakeError("You edited the table definition after this repair. Undoing it would lose your edit.")
+    aside = [r for r in table.set_aside() if r not in back["added"]]
     table.write_pointer(table.pointer() | back["runs"])
     table.write_rule(back["rule"])
-    table.write_set_aside(back["aside"])
-    table.write_tf(back["tf"])
+    table.write_set_aside(aside)
+    if table.tf() == back["set_tf"]:
+        table.write_tf(back["tf"])
     path.unlink()

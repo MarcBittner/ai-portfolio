@@ -132,6 +132,10 @@ def test_sample_beds_repair_by_hand(lake, tmp_path):
     t = Table.from_sample(tmp_path, lake, "hospital_beds")
     divert, regions = list(t.queries)
     assert t.query(divert)["rows"] == []
+    good = [r for r in t.pointer() if r not in t.drift()["runs"]]
+    assert max(good) == "2027-03-02-06" and len(repair.only_runs(t, good).query(divert)["rows"]) == 8
+    found = repair.suggest(t)["beds_available"]["candidates"]
+    assert [(c["near"], c["of"]) for c in found] == [(80, 80), (0, 80)]
     mapping = {"beds_available": repair.suggest(t)["beds_available"]["winner"]}
     assert mapping == {"beds_available": "beds_available_staffed"}
     assert repair.trials(t, mapping)["advice"]["option"] == "rewrite"
@@ -156,3 +160,44 @@ def test_originals_are_never_touched(renamed):
     first = {p: footer(p) for paths in renamed.pointer().values() for p in paths}
     repair.start(renamed, "rewrite", A)
     assert {p: footer(p) for p in first} == first
+
+
+ROWS = [("site", "string"), ("open_a", "string"), ("open_b", "int")], [("A", "7", 30), ("B", "full", 40)]
+
+
+def test_undo_keeps_what_came_after_the_repair(renamed):
+    repair.start(renamed, "rewrite", A)
+    renamed.land_rows(*ROWS)
+    assert [r["row"]["site"] for r in renamed.set_aside()] == ["B"]
+    repair.undo(renamed)
+    assert [r["row"]["site"] for r in renamed.set_aside()] == ["B"]
+
+
+def test_undo_does_not_throw_away_a_later_edit(renamed):
+    repair.start(renamed, "rewrite", A)
+    renamed.write_tf(renamed.tf().replace('"8"', '"5"'))
+    assert not repair.can_undo(renamed)
+    with pytest.raises(LakeError, match="edited"):
+        repair.undo(renamed)
+
+
+def test_undo_of_held_runs_keeps_a_later_edit(renamed):
+    repair.start(renamed, "hold", {})
+    renamed.write_tf(renamed.tf().replace('"8"', '"5"'))
+    repair.undo(renamed)
+    assert NEW in renamed.pointer() and renamed.definition().freshness_hours == 5
+
+
+def test_trying_before_matching_says_to_match_first(renamed):
+    advice = repair.trials(renamed, {})["advice"]
+    assert advice["option"] == "hold" and "match" in advice["why"]
+
+
+def test_held_rows_are_not_called_delivered(renamed):
+    once = next(c for c in by_option(renamed, A)["hold"]["checks"] if c["id"] == "once")
+    assert once["detail"] == "6 rows in the runs that stay, 3 rows held back"
+
+
+def test_a_wrong_match_is_named_in_the_advice(renamed):
+    advice = repair.trials(renamed, {"open": "open_b"})["advice"]
+    assert advice["option"] == "hold" and "open_b does not carry the earlier values of open" in advice["why"]
