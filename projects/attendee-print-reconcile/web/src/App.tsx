@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Pile } from "./Badges";
 import { markPrinted } from "./engine/plan";
 import { FILE_LABEL, toText } from "./engine/read";
@@ -7,7 +7,7 @@ import { runSheets, saveWorkbook } from "./excel";
 import { Files } from "./Files";
 import { Questions } from "./Questions";
 import { EXPORTS } from "./sample";
-import { compute, fresh, keep, restore, type Result, type SourceFile, type Work } from "./state";
+import { compute, fresh, keep, leftOver, restore, type Result, type SourceFile, type Work } from "./state";
 
 type Tab = "ask" | "new" | "reprint" | "pull" | "leave";
 const TABS: [Tab, string, string][] = [
@@ -45,9 +45,14 @@ export function App() {
     setTab("ask");
     setNote("The sample event is back as it was.");
   };
-  const lastGood = previous ?? fresh().files.registration;
+  const left = leftOver(work);
+  const lastGood = previous ?? (left.length ? null : fresh().files.registration);
+  // Buttons change places after a press. The second half of a double click must not press the one that moved there.
+  const once = (e: MouseEvent) => {
+    if (e.detail > 1 && (e.target as Element).closest("button")) e.stopPropagation();
+  };
   return (
-    <>
+    <div onClickCapture={once}>
       <header>
         <span className="brand">Badge run check</span>
         <button className="quiet" onClick={reset}>Reset sample data</button>
@@ -55,13 +60,19 @@ export function App() {
       <main>
         <Headline result={result} />
         <p className="intro">
-          For whoever runs the registration desk. The badges went to print, and people kept registering, cancelling and changing their details. This page compares the
-          registration export, the client's list and the print file, and tells you which badges to print, reprint and pull. The event and its guests are invented.
+          For the registration desk. Guests kept registering, cancelling and changing details after the badges went to print. This page compares the export,
+          the client's list and the print file, and says which badges to print, reprint and pull. The sample event is invented.
         </p>
+        {plan && !plan.incomplete && plan.questions.length > 0 && (
+          <p className="start"><b>Start here:</b> answer the {many(plan.questions.length, "question", "questions")} below, then press <b>Download the run for Excel</b>.</p>
+        )}
         <p className="using"><b>{work.files.registration.name}</b> against <b>{work.files.printed.name}</b>. <a href="#files">Use your own files</a></p>
         <p className="note" role="status">{note}</p>
+        {left.length > 0 && (
+          <p className="alert">Your own file is now compared with sample data. <b>{left.map((k) => FILE_LABEL[k]).join(" and ")}</b> still {left.length === 1 ? "holds" : "hold"} the sample. <a href="#files">Go to the files</a></p>
+        )}
         {result.problems.length > 0 && <Problems result={result} />}
-        {plan?.incomplete && <Incomplete plan={plan} goOn={() => answer(`complete:${result.reads.registration.rows.length}`, "yes")} lastGood={lastGood} back={() => change("registration", lastGood)} />}
+        {plan?.incomplete && <Incomplete plan={plan} goOn={() => answer(`complete:${result.reads.registration.rows.length}`, "yes")} lastGood={lastGood} back={() => lastGood && change("registration", lastGood)} />}
         {plan && !plan.incomplete && (
           <div className="desk">
             <section className="piles">
@@ -86,7 +97,7 @@ export function App() {
         <HouseRules rules={work.rules} set={(rules) => setWork((w) => ({ ...w, rules }))} />
         <Files work={work} result={result} change={change} />
       </main>
-    </>
+    </div>
   );
 }
 
@@ -99,7 +110,7 @@ function Headline({ result }: { result: Result }) {
   if (!wrong && !c.new && !plan.questions.length) return <h1>The badges on the table match the list.</h1>;
   return (
     <h1>
-      {many(badges, "badge is", "badges are")} printed. {wrong ? `${wrong} ${wrong === 1 ? "is" : "are"} now wrong` : "None is wrong"}, {many(c.new, "guest has", "guests have")} none
+      {many(badges, "badge is", "badges are")} printed. {wrong ? `${wrong} ${wrong === 1 ? "is" : "are"} now wrong` : "None is wrong"}, {c.new ? `${many(c.new, "guest has", "guests have")} none` : "no guest is without one"}
       {plan.questions.length ? `, and ${many(plan.questions.length, "question", "questions")} must be answered first` : ""}.
     </h1>
   );
@@ -114,13 +125,13 @@ function Problems({ result }: { result: Result }) {
   );
 }
 
-function Incomplete({ plan, goOn, back, lastGood }: { plan: Plan; lastGood: SourceFile; goOn: () => void; back: () => void }) {
+function Incomplete({ plan, goOn, back, lastGood }: { plan: Plan; lastGood: SourceFile | null; goOn: () => void; back: () => void }) {
   const { missing, printed, examples } = plan.incomplete!;
   return (
     <div className="alert big" role="alert">
       <p><b>{missing} of the {printed} printed badges have no row in this export</b>, not even a cancelled one: {examples.join(", ")}{missing > examples.length ? " and others" : ""}.</p>
-      <p>A report with a filter left on looks exactly like this. No badge is pulled. Run the report again with every status and every date.</p>
-      <div className="row"><button className="primary" onClick={back}>Go back to: {lastGood.name}</button><button onClick={goOn}>It is complete, go on</button></div>
+      <p>A report with a filter left on looks like this. No badge is pulled. Run the report again with every status and every date.</p>
+      <div className="row">{lastGood && <button className="primary" onClick={back}>Go back to: {lastGood.name}</button>}<button onClick={goOn}>It is complete, go on</button></div>
     </div>
   );
 }
@@ -169,7 +180,7 @@ function Run({ plan, work, setWork, setNote, setTab, change }: RunProps) {
       )}
       {work.before && (
         <>
-          {work.files.registration.text !== EXPORTS.tuesday.text && <button className={todo ? "" : "primary"} onClick={() => { change("registration", { name: EXPORTS.tuesday.label, text: EXPORTS.tuesday.text, mapping: {} }); setNote("Tuesday 06:30 export loaded. Only what changed overnight is left to do."); }}>Load the Tuesday 06:30 export</button>}
+          {work.files.registration.text === EXPORTS.monday.text && <button className={todo ? "" : "primary"} onClick={() => { change("registration", { name: EXPORTS.tuesday.label, text: EXPORTS.tuesday.text, mapping: {} }); setNote("Tuesday 06:30 export loaded, and compared with the badges now on the table."); }}>Load the Tuesday 06:30 export</button>}
           <button className="link" onClick={() => { setWork((w) => (w.before ? { ...w.before, before: null } : w)); setNote("The print run is taken back."); }}>Undo the print run</button>
         </>
       )}
@@ -178,17 +189,23 @@ function Run({ plan, work, setWork, setNote, setTab, change }: RunProps) {
 }
 
 function Lookup({ result }: { result: Result }) {
-  const { lookup, reads } = result;
+  const { lookup, lookupByNumber: number, reads, plan } = result;
   if (!reads.printed.rows.some((b) => b.email)) return null;
   return (
     <section className="lookup">
       <h2>The same job with VLOOKUP on email</h2>
       {lookup.length ? (
         <>
-          <p>A lookup between the export and the print file gets {many(lookup.length, "guest", "guests")} wrong, not counting the open questions:</p>
+          <p>A lookup between the export and the print file gets {many(lookup.length, "guest", "guests")} wrong{plan!.questions.length > 0 && ", not counting the open questions"}:</p>
           <ul>{lookup.slice(0, 8).map((l) => <li key={l.name + l.what}><b>{l.name}</b><span>{l.what}</span></li>)}</ul>
           {lookup.length > 8 && <p>and {lookup.length - 8} more.</p>}
           <p className="why">Assistants book several guests under one email, and guests register again under a private one.</p>
+          {reads.printed.rows.some((b) => b.conf) && (
+            <p className="why">
+              {number.length ? `A lookup on the confirmation number gets ${number.length} wrong: ${number.slice(0, 3).map((l) => `${l.name}, ${l.what}`).join("; ")}${number.length > 3 ? "; and others" : ""}. A second registration has a second number.`
+                : "A lookup on the confirmation number gets these right."}
+            </p>
+          )}
         </>
       ) : <p>On these files a plain lookup would give the same badges.</p>}
     </section>

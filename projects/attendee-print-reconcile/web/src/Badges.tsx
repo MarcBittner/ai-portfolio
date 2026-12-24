@@ -53,7 +53,7 @@ function LeaveTable({ people }: { people: Person[] }) {
   const noted = [...people].sort((a, b) => Number(b.reasons.length > 0) - Number(a.reasons.length > 0));
   return (
     <div className="scroll">
-      <table>
+      <table className="leave">
         <thead><tr><th>No.</th><th>Badge</th><th>Company</th><th>Type</th><th>Note</th></tr></thead>
         <tbody>
           {noted.map((p) => (

@@ -44,6 +44,18 @@ function listNumber(c: ClientRow): string {
   return `LIST-${h.toString(36).toUpperCase().padStart(4, "0")}`;
 }
 
+/** Rows by a key, so that a large file is not searched from top to bottom for each guest. */
+function indexBy<T>(rows: T[], keysOf: (row: T) => string[]): (key: string) => T[] {
+  const index = new Map<string, T[]>();
+  for (const r of rows)
+    for (const k of new Set(keysOf(r))) {
+      const at = index.get(k);
+      if (at) at.push(r);
+      else index.set(k, [r]);
+    }
+  return (key) => index.get(key) ?? [];
+}
+
 interface Group {
   regs: Reg[];
   client: ClientRow | null;
@@ -61,7 +73,12 @@ function groupRows(regs: Reg[], answers: Answers): { groups: Group[]; pairs: { a
   const index = new Map<string, number[]>();
   regs.forEach((r, i) => {
     const keys = [`e:${r.email.toLowerCase()}`, `l:${norm(r.last)}`, `c:${normCompany(r.company)}|${norm(r.last)[0] ?? ""}`, `i:${r.id}`];
-    for (const k of keys) if (k !== "e:") index.set(k, [...(index.get(k) ?? []), i]);
+    for (const k of keys)
+      if (k !== "e:") {
+        const at = index.get(k);
+        if (at) at.push(i);
+        else index.set(k, [i]);
+      }
   });
   const seen = new Set<number>(), same: [number, number, string][] = [], ask: [number, number, string][] = [];
   for (const list of index.values())
@@ -162,10 +179,15 @@ export function reconcile({ registration, client, printed, unreadable, answers, 
   const isLive = (g: Group) => g.regs.some((r) => r.state === "live" || r.state === "unknown");
   const listOnly: { c: ClientRow; badges: Badge[]; open: string[] }[] = [];
   const seenClient = new Set<string>();
+  // Two rows can only fit when the last name, the email or the company is equal.
+  const keysOf = (x: Identity) => [`l:${norm(x.last)}`, `e:${x.email.toLowerCase()}`, `c:${normCompany(x.company)}`].filter((k) => k.length > 2);
+  const groupsWith = indexBy(groups, (g) => g.regs.flatMap(keysOf));
+  const place = new Map(groups.map((g, i) => [g, i]));
+  const nearby = (c: ClientRow) => [...new Set(keysOf(c).flatMap(groupsWith))].sort((a, b) => place.get(a)! - place.get(b)!);
   for (const c of client) {
     if (seenClient.has(c.id)) continue;
     seenClient.add(c.id);
-    const fit = groups.map((g) => ({ g, how: fits(c, g) })).filter((x) => x.how !== "no");
+    const fit = nearby(c).map((g) => ({ g, how: fits(c, g) })).filter((x) => x.how !== "no");
     let sure = fit.filter((x) => x.how === "sure");
     if (sure.length > 1 && sure.filter((x) => isLive(x.g)).length === 1) sure = sure.filter((x) => isLive(x.g));
     if (sure.length === 0 && fit.length === 1 && !c.company && !c.email && norm(full(c)) === norm(full(fit[0].g.regs[0]))) sure = fit;
@@ -204,10 +226,11 @@ export function reconcile({ registration, client, printed, unreadable, answers, 
   const bestFit = (b: Badge): Reg | undefined => {
     const score = (r: Reg) =>
       (sameNameAs(b)(r) ? 16 : 0) + (r.state === "live" ? 8 : 0) + (norm(r.title) === norm(b.title) ? 4 : 0) + (r.conf === b.conf ? 2 : 0) + (groupOf(r).badges.length ? 0 : 1);
-    return registration.filter((r) => byName(b, r)).sort((x, y) => score(y) - score(x))[0];
+    return withLast(norm(parseName(b.name).last)).filter((r) => byName(b, r)).sort((x, y) => score(y) - score(x))[0];
   };
+  const withLast = indexBy(registration, (r) => [norm(r.last)]), withNumber = indexBy(registration, (r) => [r.conf]);
   for (const b of printed) {
-    const numbered = b.conf ? registration.filter((r) => r.conf === b.conf) : [];
+    const numbered = b.conf ? withNumber(b.conf) : [];
     const reg = numbered.length === 1 ? numbered[0] : (numbered.find(sameNameAs(b)) ?? bestFit(b));
     const walkIn = listOnly.find((x) => b.conf === listNumber(x.c));
     if (walkIn) walkIn.badges.push(b);
@@ -355,7 +378,7 @@ function compare(p: Person, badges: Badge[], onClientList: boolean, rules: Rules
     }
     return { must, may };
   };
-  if (!badges.length) return { ...p, action: "new", reasons: p.reasons.length ? p.reasons : ["Registered after the print run"] };
+  if (!badges.length) return { ...p, action: "new", reasons: p.reasons.length ? p.reasons : ["No badge for this guest in the print file"] };
   const keep = badges.find((b) => !differs(b).must.length);
   if (keep) {
     const pull = badges.filter((b) => b !== keep);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Question } from "./engine/types";
 import { clientMessage, effectOf, type Result, type Work } from "./state";
 
@@ -20,7 +20,7 @@ export function Questions({ result, work, answer }: { result: Result; work: Work
             {q.options.map((o) => (
               <button key={o.value} onClick={() => answer(q.id, o.value)}>
                 {o.label}
-                <small>{effectOf(result, work, q.id, o.value)}</small>
+                <Effect {...{ result, work }} id={q.id} value={o.value} />
               </button>
             ))}
           </div>
@@ -42,6 +42,19 @@ export function Questions({ result, work, answer }: { result: Result; work: Work
       )}
     </>
   );
+}
+
+/** With large files each effect is worked out on its own, so that the page stays quick to the touch. */
+function Effect({ result, work, id, value }: { result: Result; work: Work; id: string; value: string }) {
+  const small = result.reads.registration.rows.length <= 500;
+  const [later, setLater] = useState("");
+  useEffect(() => {
+    if (small) return;
+    setLater("");
+    const t = setTimeout(() => setLater(effectOf(result, work, id, value)), 50);
+    return () => clearTimeout(t);
+  }, [result, work, id, value, small]);
+  return <small>{small ? effectOf(result, work, id, value) : later || "\u2026"}</small>;
 }
 
 function Facts({ q }: { q: Question }) {

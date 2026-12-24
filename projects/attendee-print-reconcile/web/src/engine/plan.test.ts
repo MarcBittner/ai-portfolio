@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lookupByEmail } from "./lookup";
+import { lookupBy } from "./lookup";
 import { markPrinted, reconcile } from "./plan";
 import { readFile } from "./read";
 import type { Answers, Rules, Table } from "./types";
@@ -218,7 +218,7 @@ describe("a lookup on email, for comparison", () => {
     const r = reg(...rows);
     const b = printed(...rows.map((x): [string, string, string, string, string] => [x[0], `${x[1]} ${x[2]}`, x[3], x[4], x[5]]));
     const inputs = { registration: readFile("registration", r).rows, printed: readFile("printed", b).rows };
-    const wrong = lookupByEmail(inputs.registration, inputs.printed, plan(r, b));
+    const wrong = lookupBy("email", inputs.registration, inputs.printed, plan(r, b));
     // Helen's email finds Marcus's badge first: his is pulled, hers is printed a second time.
     expect(wrong.map((w) => [w.name, w.what])).toEqual([["Marcus Bell", "no badge"], ["Helen Stroud", "two badges"]]);
   });

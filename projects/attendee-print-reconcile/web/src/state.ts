@@ -1,4 +1,4 @@
-import { lookupByEmail, type LookupError } from "./engine/lookup";
+import { lookupBy, type LookupError } from "./engine/lookup";
 import { reconcile } from "./engine/plan";
 import { parseText, readFile, type FileRead } from "./engine/read";
 import type { Answers, FileKind, Mapping, Plan, Rules } from "./engine/types";
@@ -30,6 +30,15 @@ export const fresh = (): Work => ({
   before: null,
 });
 
+/** The files that still hold the sample while another one has been replaced: comparing those makes no sense. */
+export function leftOver(w: Work): FileKind[] {
+  const exports: string[] = Object.values(EXPORTS).map((x) => x.text);
+  const own = !exports.includes(w.files.registration.text) && !w.files.registration.name.endsWith("(edited)");
+  const ownPrint = w.files.printed.text !== SAMPLE.printed && !w.before && !w.files.printed.name.endsWith("(edited)");
+  if (!own && !ownPrint) return [];
+  return (["registration", "client", "printed"] as const).filter((k) => (k === "registration" ? !own : w.files[k].text === SAMPLE[k]));
+}
+
 const KEY = "badge-run";
 export function restore(): Work {
   try {
@@ -54,6 +63,8 @@ export interface Result {
   problems: Problem[];
   plan: Plan | null;
   lookup: LookupError[];
+  /** The same with the confirmation number as the key. */
+  lookupByNumber: LookupError[];
 }
 
 export function compute(w: Work): Result {
@@ -65,9 +76,10 @@ export function compute(w: Work): Result {
     if (reads[kind].problem && (kind === "registration" || w.files[kind].text.trim())) problems.push({ kind, text: reads[kind].problem });
     else if (reads[kind].rows.length > MAX_ROWS) problems.push({ kind, text: `${reads[kind].rows.length} rows. This page takes up to ${MAX_ROWS} in one file.` });
   }
-  if (problems.length) return { reads, problems, plan: null, lookup: [] };
+  if (problems.length) return { reads, problems, plan: null, lookup: [], lookupByNumber: [] };
   const plan = planOf(reads, w);
-  return { reads, problems, plan, lookup: lookupByEmail(reads.registration.rows, reads.printed.rows, plan) };
+  const by = (key: "email" | "conf") => lookupBy(key, reads.registration.rows, reads.printed.rows, plan);
+  return { reads, problems, plan, lookup: by("email"), lookupByNumber: by("conf") };
 }
 
 function planOf(reads: Result["reads"], w: Pick<Work, "answers" | "rules">): Plan {
@@ -88,7 +100,7 @@ export function effectOf(r: Result, w: Work, question: string, value: string): s
     if (d > 0) parts.push(`${d} ${words[k]}`);
   }
   if (after.questions.some((q) => !r.plan!.questions.some((x) => x.id === q.id))) parts.push("one more question");
-  return parts.join(", ") || "no badge";
+  return parts.join(", ") || "nothing to print or pull";
 }
 
 export function clientMessage(plan: Plan): string {

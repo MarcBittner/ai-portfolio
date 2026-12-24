@@ -46,6 +46,7 @@ function OneFile({ kind, work, result, change }: { kind: FileKind; work: Work; r
       <div className="row">
         <button onClick={() => input.current?.click()}>Choose a file</button>
         <button className="link" onClick={() => void saveWorkbook(`${kind}.xlsx`, [{ sheet: "Sheet1", rows: parseText(f.text) }]).catch(() => setError("The file could not be saved in this browser."))}>Save as Excel</button>
+        {kind !== "registration" && f.text && <button className="link" onClick={() => { setError(""); change(kind, { name: "No file", text: "", mapping: {} }); }}>Empty it</button>}
         <input ref={input} type="file" hidden accept=".xlsx,.csv,.txt,.tsv" aria-label={`${FILE_LABEL[kind]} file`} onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
       {kind === "registration" && (

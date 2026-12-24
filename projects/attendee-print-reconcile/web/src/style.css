@@ -10,6 +10,7 @@ h3 { font-size: 1.05rem; margin: 0 0 4px; }
 p { margin: 0 0 10px; }
 .intro { max-width: 62em; color: var(--soft); }
 .using { margin-bottom: 4px; }
+.start { margin: 0 0 8px; }
 .note { min-height: 1.5em; margin: 0 0 8px; color: var(--go); font-weight: 600; }
 button, select, textarea { font: inherit; color: inherit; max-width: 100%; }
 button { min-height: 42px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 6px; background: #fff; cursor: pointer; }
@@ -81,7 +82,7 @@ aside section { padding: 16px; }
 .run .link { justify-self: start; padding: 4px 0; }
 .sum b { font-size: 1.35rem; }
 .held { background: var(--warn); padding: 8px 10px; border-radius: 6px; font-size: .92rem; }
-.held .link { min-height: 0; padding: 0; }
+.held .link { padding: 4px 0; }
 .lookup li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 4px 0; border-bottom: 1px solid #e4e9ed; font-size: .92rem; }
 .lookup li span { color: var(--speaker); font-weight: 600; }
 .lookup p { font-size: .92rem; }
@@ -109,5 +110,7 @@ aside section { padding: 16px; }
   nav button:first-child, nav button:last-child { border-radius: 0; }
   nav button[aria-pressed="true"] { box-shadow: inset 0 -4px 0 var(--ink); }
   .body { padding: 12px; } .question { padding: 12px; }
+  .cards { flex: 1 1 100%; flex-wrap: nowrap; gap: 6px; } .cards .badge { width: auto; flex: 1 1 0; min-width: 0; max-width: 220px; padding: 0 8px 8px; } .badge .type { margin: 0 -8px 6px; padding: 3px 8px; }
+  .leave thead { display: none; } .leave tr { display: grid; grid-template-columns: 2.6em 1fr 1fr 4.6em; border-bottom: 1px solid #e4e9ed; } .leave td { border: 0; } .leave td:last-child { grid-column: 2 / -1; padding-top: 0; color: var(--soft); } .leave td:last-child:empty { display: none; }
   .options button { flex: 1 1 100%; } .facts { font-size: .84rem; } .facts tbody th { width: 5.2em; } .facts th, .facts td { padding-right: 6px; }
 }

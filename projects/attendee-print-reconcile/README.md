@@ -19,10 +19,10 @@ The event, its guests and their companies are invented.
 
 ## Try it
 
-1. Press **Reset sample data**. 67 badges are printed: 8 are now wrong, 4 guests have none, and 5 questions wait. The box on **VLOOKUP on email** shows who a plain lookup gets wrong. One is the chief executive, who would have no badge.
-2. Open **Reprint**. Each old badge stands beside the new one, with the reason. Then open **Ask first** and answer: **One person**, **One person**, **Print a badge**, **Coming**, **Not coming**. Each button says what it would do to the run.
+1. Press **Reset sample data**. 67 badges are printed: 8 are now wrong, 4 guests have none, and 5 questions wait. The box on **VLOOKUP on email** shows who a plain lookup gets wrong. One is the chief executive, who would have no badge. A lookup on the confirmation number does better and misses one, Dan Kim, who registered twice.
+2. Open **Reprint**. Each old badge stands beside the new one, with the reason. Then open **Ask first** and answer: **One person**, **One person**, **Print a badge**, **Coming**, **Not coming**.
 3. Press **Download the run for Excel**. The workbook has a sheet for the printer and one for the badges to take off the table.
-4. Press **Mark this run as printed**, then **Load the Tuesday 06:30 export**. Your answers still hold. Only the night's changes are left: 2 to print, 1 to reprint, 1 to pull.
+4. Press **Mark this run as printed**, then **Load the Tuesday 06:30 export**. Only the night's changes are left: 2 to print, 1 to reprint, 1 to pull.
 5. Press **Reset sample data** again. Under **Or take a sample export**, pick **Export with a date filter left on**. The page stops, because 65 printed badges have no row in it, and pulls nothing.
 
 ## What it does
@@ -34,14 +34,14 @@ The event, its guests and their companies are invented.
 | This print run | Saves the workbook, or marks the run as printed so that the next export is compared with it |
 | Every row is accounted for | Counts that add up to the rows of the export and to the printed badges |
 | House rules | Who gets a reprint for a new job title, and whose title counts |
-| The three files | Your own .xlsx, .csv or pasted rows, with a choice of columns |
+| The three files | Your own .xlsx, .csv or pasted rows, with a choice of columns. |
 
 ## Why it is built this way
 
 - **Two facts join two rows.** The name must match, or be a known short form such as Dan for Daniel. The email must match too, or both company and title. A near match becomes a question. Limit: the list of short forms is mostly English.
-- **A shared email does not join people.** An assistant who books three executives gives three badges. Limit: the same first name under one email is a question, because it can be a new surname.
-- **A late cancellation is a question.** Within a day of a second registration it counts as tidying up. Later it could mean the guest is not coming. Limit: an export without dates raises more questions.
-- **An answer belongs to its facts.** An answer about who is coming is kept with the statuses and dates it was given for. When those change, the page asks again.
+- **A shared email does not join people.** Limit: the same first name under one email is a question, because it can be a new surname.
+- **A late cancellation is a question.** Within a day of a second registration it counts as tidying up. Limit: an export without dates raises more questions.
+- **An answer belongs to its facts.** An answer about who is coming is kept with the statuses and dates it was given for. When those change, the page asks again. Limit: "One person" and "Two people" are kept by confirmation number and stay.
 - **A short export stops the run.** When more than 3 printed badges, and more than a tenth of them, are missing, nothing is pulled. Limit: a smaller gap is shown as single questions.
 
 ![Badges to reprint, old beside new, with the reasons](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/attendee-print-reconcile/docs/detail.png)
@@ -84,6 +84,6 @@ uvicorn badgerun.main:app --port 8080
 
 - **Privacy:** files are read in the browser tab. The server has no address that takes a file, and the page's security policy only lets it talk to its own server. The tab keeps the work in `sessionStorage` until it is closed.
 - **Reading:** headings may stand under a report title, in one of the first 15 rows. Slash dates are read month first. Accents broken by a wrong import are repaired, and a name typed in one case gets its capitals back.
-- **Limits:** 5000 rows and 5 MB a file. Only the first sheet of a workbook is read.
-- **Tests:** the piles for the sample event were listed by hand. Another test feeds 150 random mixes of rows through the rules and checks that each row lands in one place, and that a finished run leaves nothing to do.
+- **Limits:** 5000 rows and 5 MB a file. A test fails when three files that long take over 10 seconds. Only the first sheet of a workbook is read.
+- **Tests:** the piles for the sample event were listed by hand. Another feeds 150 random mixes of rows through the rules: each row lands in one place, and a finished run leaves nothing to print or pull unless it raises a new question.
 - **Not included:** a connection to a registration platform, badge layout and printing, session lists, and sign-in.

@@ -2,7 +2,20 @@ const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const DAY = 86_400_000;
 
-export const norm = (s: string): string =>
+/** Large files compare the same few thousand texts over and over. */
+function remembered(f: (s: string) => string): (s: string) => string {
+  const known = new Map<string, string>();
+  return (s) => {
+    let v = known.get(s);
+    if (v === undefined) {
+      if (known.size > 60_000) known.clear();
+      known.set(s, (v = f(s)));
+    }
+    return v;
+  };
+}
+
+export const norm = remembered((s) =>
   s
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
@@ -13,14 +26,15 @@ export const norm = (s: string): string =>
     .replace(/æ/g, "ae")
     .replace(/['’.]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
+    .trim(),
+);
 
 const SUFFIX = /\s(inc|incorporated|llc|llp|lp|ltd|limited|corp|corporation|co|company|plc|ag|gmbh|sa|nv|na)$/;
-export function normCompany(s: string): string {
+export const normCompany = remembered((s) => {
   let c = norm(s).replace(/^the\s/, "");
   while (SUFFIX.test(c)) c = c.replace(SUFFIX, "");
   return c;
-}
+});
 
 const SHORT_FORMS = [
   "daniel dan danny", "robert rob bob bobby", "william will bill billy liam", "richard rich rick dick", "james jim jimmy jamie", "john jack johnny", "jonathan jon",
