@@ -80,5 +80,6 @@ npm start   # then open http://localhost:8000
 
 - **Model calls:** the server posts to `/v1/chat/completions` at `LLM_GATEWAY_URL` with no key and no model name, so the gateway must accept that. Without it, the template notice is used.
 - **Privacy:** the gateway also receives an `x-visitor-id` header built from the visitor's request. The audit trail is in memory, keeps the last 200 entries and is shared by all visitors.
+- **Impact:** a type change to a request body field is reported, but no team is listed for it.
 - **Agent tools:** deletes are marked for a person; no tool is run.
 - **Not included:** nothing is published or deployed. Rollout error rates are made up. The evaluation is not a measure of accuracy.
