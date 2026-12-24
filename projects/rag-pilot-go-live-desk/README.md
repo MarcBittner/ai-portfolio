@@ -13,7 +13,7 @@ lets each team start.
 
 **Live demo: [rag-pilot-go-live-desk-demo.tanglement.dev](https://rag-pilot-go-live-desk-demo.tanglement.dev)**
 
-The customer, its documents and its teams are invented.
+The customer and its documents are invented.
 
 ![Agreed questions by pipeline step, with the step where each answer is lost](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rag-pilot-go-live-desk/docs/screenshot.png)
 
@@ -39,7 +39,7 @@ The customer, its documents and its teams are invented.
 - **The gate does not ask a model for its opinion.** An answer passes when one piece of the source holds the agreed facts, reaches the prompt, and has no restricted or replaced text beside it. How a model words the answer is not part of the gate.
 - **Plans come from running the settings, not from guessing.** The plan tries the 1,296 mixes of eight settings that keep the filter rule. It opens the most people within the days and the cost ceiling, with the fewest failures and the least work. The days are your estimates.
 - **Some questions are held back.** They do not steer the plan. They check it afterwards, and a team opens only when its own held-back questions pass too. The sample has only five.
-- **Restricted text is not sent to a model.** If the prompt holds a passage the asker may not read, **Answer this question** refuses and names the document. This relies on the readers ticked for each document.
+- **Restricted text is not sent to a model.** If the prompt holds a passage the asker may not read, **Answer this question** refuses and names the document. This relies on the readers ticked per document.
 - **Code checks the numbers in a model's answer.** They must be in the passages it names. A wrong sentence without a number can still get through. When the check fails, the best matching sentence is quoted, and the screen says so.
 
 ![Two plans with the reason for each change, and a question that the filter after search left with an empty prompt](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/rag-pilot-go-live-desk/docs/detail.png)
