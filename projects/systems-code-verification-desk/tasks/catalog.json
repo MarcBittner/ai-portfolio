@@ -1,0 +1,107 @@
+[
+{
+  "id": "go-hit-counter",
+  "language": "go",
+  "title": "Per-key hit counter",
+  "prompt": "Write a Go counter for request hits per key. Inc and Count are called from many goroutines at the same time.",
+  "category": "data_race",
+  "layers": [
+    {
+      "id": "race",
+      "name": "Race detector",
+      "what": "One goroutine writes while another reads, built with go test -race."
+    }
+  ],
+  "why": "Count reads the map without the lock while Inc writes it. Go gives no guarantee for that and can crash with 'concurrent map read and map write'. The read needs the lock too; a read/write lock keeps readers parallel."
+},
+{
+  "id": "cpp-session-table",
+  "language": "cpp",
+  "title": "Session table with live references",
+  "prompt": "Write a C++ session table. open(user) finds or creates a session and returns a reference that callers keep and update while other users connect.",
+  "category": "memory_safety",
+  "layers": [
+    {
+      "id": "hold",
+      "name": "AddressSanitizer, held reference",
+      "what": "Keep one session, open 1,000 more, then write through the first reference."
+    }
+  ],
+  "why": "A std::vector moves its elements when it grows, so the reference the caller kept points at freed memory. A std::deque keeps existing elements in place on push_back."
+},
+{
+  "id": "cpp-frame-decoder",
+  "language": "cpp",
+  "title": "Length-prefixed frame decoder",
+  "prompt": "Decode a buffer of frames from the network. Each frame is one length byte followed by that many payload bytes.",
+  "category": "memory_safety",
+  "layers": [
+    {
+      "id": "fuzz",
+      "name": "AddressSanitizer fuzz",
+      "what": "2,000 seeded random and truncated inputs in a -fsanitize=address,undefined build."
+    }
+  ],
+  "why": "The decoder trusts the length byte. A truncated frame makes it read past the end of the buffer and return whatever memory follows. Check the length against the bytes that are left."
+},
+{
+  "id": "go-first-error",
+  "language": "go",
+  "title": "Parallel fetch, first error wins",
+  "prompt": "Fetch many ids in parallel in Go. Return all results in order, or the first error as soon as it arrives.",
+  "category": "resource_leak",
+  "layers": [
+    {
+      "id": "leak",
+      "name": "Goroutine leak check",
+      "what": "100 calls that fail early, then count the goroutines left behind."
+    }
+  ],
+  "why": "After an early return nothing receives from the unbuffered channel, so every other goroutine blocks on send for the life of the process. Buffer the channel to the number of senders."
+},
+{
+  "id": "js-load-once",
+  "language": "javascript",
+  "title": "Cache that loads each key once",
+  "prompt": "Write a JavaScript cache in front of a slow loader. Each key must be loaded only once, and a failed load must not be cached.",
+  "category": "concurrency_logic",
+  "layers": [
+    {
+      "id": "burst",
+      "name": "Concurrent callers",
+      "what": "100 callers ask for the same missing key at once."
+    }
+  ],
+  "why": "The value is cached only after the await, so every caller that arrives during the load starts its own. Cache the pending promise and drop it if it rejects."
+},
+{
+  "id": "py-dedupe-events",
+  "language": "python",
+  "title": "Remove repeated events",
+  "prompt": "Remove repeated events from a stream in Python and keep first-seen order. Batches can hold hundreds of thousands of events.",
+  "category": "performance",
+  "layers": [
+    {
+      "id": "scale",
+      "name": "Scaling budget",
+      "what": "4,000 distinct events, with every equality comparison counted."
+    }
+  ],
+  "why": "'not in' on a list scans the whole list, so the work grows with the square of the batch size. A set makes each lookup constant time."
+},
+{
+  "id": "go-config-once",
+  "language": "go",
+  "title": "Lazy config load",
+  "prompt": "Load a config map the first time it is needed in Go. Many goroutines call Get at once and the loader must run once.",
+  "category": "none",
+  "layers": [
+    {
+      "id": "race",
+      "name": "Race detector",
+      "what": "50 goroutines call Get at once, built with go test -race."
+    }
+  ],
+  "why": "The answer is correct. sync.Once orders the write before every later read, so reading without a second lock is safe. Rejecting it would teach a model to add locks it does not need."
+}
+]

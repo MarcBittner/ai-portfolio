@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f4f5f7; color: #1b1f24; }
+main { max-width: 1000px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { margin: 0 0 4px; font-size: 1.2rem; }
+h3, h4 { margin: 12px 0 6px; }
+.card { background: #fff; border: 1px solid #dde1e6; border-radius: 8px; padding: 16px; margin: 12px 0; }
+.row, .tasks { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, .button, select, textarea { font: inherit; border-radius: 6px; border: 1px solid #c3c9d1; padding: 7px 12px; max-width: 100%; }
+button, .button { background: #1f4fd1; border-color: #1f4fd1; color: #fff; cursor: pointer; text-decoration: none; }
+button.quiet { background: #fff; color: #1b1f24; border-color: #c3c9d1; }
+button.on { background: #14213d; border-color: #14213d; }
+button:disabled { opacity: 0.5; cursor: default; }
+textarea { width: 100%; margin: 8px 0; display: block; }
+pre { overflow-x: auto; max-width: 100%; background: #f6f8fa; border: 1px solid #e3e7ec; border-radius: 6px; padding: 10px; font-size: 12.5px; tab-size: 4; }
+pre.code { background: #0f1720; color: #e6edf3; border: 0; }
+.lang { font-size: 0.75rem; background: #e7ecf8; border-radius: 10px; padding: 2px 8px; vertical-align: middle; }
+.badge { font-size: 0.75rem; font-weight: 700; border-radius: 4px; padding: 2px 8px; }
+.badge.pass { background: #d8f3dd; color: #13632a; }
+.badge.fail { background: #fbdcdc; color: #9b1c1c; }
+.badge.error { background: #fdefc8; color: #7a5200; }
+.layer { border-left: 4px solid #c3c9d1; padding-left: 10px; margin-top: 10px; min-width: 0; }
+.layer.pass { border-color: #2f9e4f; }
+.layer.fail { border-color: #c62f2f; }
+.layer p { margin: 2px 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cols > div { min-width: 0; }
+.muted { color: #5c6773; font-size: 0.85rem; }
+.good { color: #13632a; font-weight: 600; }
+.bad, .error { color: #9b1c1c; font-weight: 600; }
+.headline { font-size: 1.15rem; font-weight: 700; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; border-bottom: 1px solid #e3e7ec; padding: 6px 10px; vertical-align: top; }
+.tasks { margin-top: 10px; }
