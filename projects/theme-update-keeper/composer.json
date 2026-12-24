@@ -1,0 +1,10 @@
+{
+    "name": "demo/theme-update-keeper",
+    "description": "WordPress plugin that moves edits made straight in a theme into a child theme before the theme is updated",
+    "type": "wordpress-plugin",
+    "license": "proprietary",
+    "require": { "php": ">=8.2", "ext-tokenizer": "*" },
+    "require-dev": { "phpunit/phpunit": "^11.5" },
+    "autoload": { "psr-4": { "ThemeKeeper\\": "plugin/src/" } },
+    "config": { "platform": { "php": "8.2.0" }, "sort-packages": true }
+}
