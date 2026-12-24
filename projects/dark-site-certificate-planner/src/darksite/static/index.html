@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dark site certificate planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='2' fill='%2312343b'/%3E%3Cpath d='M2 6h12M2 10h7' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header><b>Dark site certificate planner</b><button id="reset">Reset sample data</button></header>
+<main>
+  <p class="what">For the engineer who keeps CSfC sites up: an outer and an inner tunnel, a CA for each, and a site that goes dark when one certificate, CA or CRL runs out.</p>
+  <h1 id="verdict">Reading the certificates</h1>
+  <p id="sum"></p>
+  <div id="notice" role="status" aria-live="polite"></div>
+
+  <div id="lanes" class="lanes" role="group" aria-label="What is done"></div>
+  <div id="chart"></div>
+  <div id="reasons"></div>
+
+  <section>
+    <div class="row head"><h2>Work orders of the plan</h2><div class="row"><button id="back" hidden>Back to the plan</button><button id="write">Write the work orders</button></div></div>
+    <div id="text"></div>
+    <div class="scroll"><table id="orders" class="stack"><thead><tr><th>Order</th><th>Day</th><th>Latest safe day</th><th>Work</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section id="tripsBox">
+    <h2>What would save trips</h2>
+    <div class="scroll"><table id="trips" class="stack"><thead><tr><th>If</th><th class="n">Trips</th><th>A stolen gateway is refused by the visited sites</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Wrong whatever the date</h2>
+    <ul id="findings"></ul>
+  </section>
+
+  <section>
+    <h2>Gateways</h2>
+    <p>Press a gateway to see or replace its certificates and CRLs.</p>
+    <div class="scroll"><table id="gateways" class="stack"><thead><tr><th>Gateway</th><th>Certificate says</th><th>Works until</th><th>Because of</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Sites and rules</h2>
+    <div class="scroll"><table id="sites" class="stack"><thead><tr><th>Site</th><th>How somebody gets to the gateways</th><th>Days to arrange a trip</th></tr></thead><tbody></tbody></table></div>
+    <div id="rules" class="rules"></div>
+    <div class="row"><button id="again" class="main">Plan again</button><button id="save">Save network file</button><button id="open">Open network file</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+    <div id="inputNotice" role="status"></div>
+  </section>
+  <p class="foot">Sites, gateways and house rules are invented. The certificates and CRLs are real X.509 files made for this page; no private key is needed or accepted. The server keeps nothing. This browser remembers your input until you press Reset sample data.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
