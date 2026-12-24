@@ -1,0 +1,28 @@
+week,team,part,fault,hours
+1,Billing,rights,Restricted page shown to the wrong reader,7
+1,Field Service,words,Technicians say unit for boiler,2
+2,Support,floor,Refused short questions,2
+2,Billing,words,Customers say credit for refund,2
+3,Contracts,rights,Restricted page shown to the wrong reader,8
+3,Field Service,floor,Fault codes alone were refused,2
+3,Support,words,Agents say login for password,2
+4,Procurement,versions,Answered from a replaced page,4
+4,Billing,floor,Answered a question it had no page for,3
+4,Contracts,words,Sales say cap for liability,2
+5,Billing,versions,Answered from a replaced page,5
+5,Field Service,words,Technicians say site for address,2
+5,Billing,passage,Right page but wrong paragraph,6
+6,Procurement,rights,Restricted page shown to the wrong reader,7
+6,Support,words,Agents say site for website,2
+7,Field Service,versions,Answered from a replaced page,4
+7,Contracts,floor,Guessed at a clause that does not exist,3
+7,Contracts,passage,Right page but wrong paragraph,6
+8,Billing,words,Customers say statement for invoice,2
+8,Contracts,words,Sales say cancel for terminate,2
+9,Field Service,words,Technicians say ticket for job,2
+9,Contracts,versions,Could not find the terms of an older contract,5
+10,Support,floor,Answered questions about other products,3
+10,Contracts,words,Statement means representation here,2
+11,Support,words,Agents say ticket for case,2
+12,Billing,words,Customers say card for payment method,2
+12,Field Service,floor,Long spoken questions were refused,2
