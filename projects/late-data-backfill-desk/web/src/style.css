@@ -3,7 +3,7 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 1240px; margin: 0 auto; padding: 18px 16px 48px; }
 header { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-header > div { flex: 1 1 320px; } header p { margin: 2px 0 0; max-width: 76ch; }
+header > div { flex: 1 1 320px; } header p { margin: 2px 0 0; max-width: 92ch; }
 h1 { font-size: 26px; line-height: 1.2; margin: 0; } h2 { font-size: 18px; margin: 0 0 8px; } h3 { font-size: 16px; margin: 14px 0 4px; }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 16px; margin-bottom: 14px; min-width: 0; }
 .layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
@@ -49,3 +49,14 @@ tr.best td { background: #e9f2fd; font-weight: 600; }
 .ledger { border-top: 1px solid var(--line); padding-top: 10px; } .ledger h3 { margin: 0 0 4px; } .ledger ul { list-style: none; margin: 0; padding: 0; }
 .ledger li { display: grid; grid-template-columns: 118px minmax(40px, 1fr) 92px; gap: 10px; align-items: center; font-size: 14px; }
 progress { width: 100%; height: 10px; accent-color: var(--built); }
+.only { display: none; }
+/* On a phone the question and its button come first, and a wide row becomes a short list. */
+@media (max-width: 860px) { .now { order: -1; } }
+@media (max-width: 600px) {
+  .grid { min-width: 1400px; } .grid td { height: 40px; } .grid td button { height: 38px; }
+  .ways th { white-space: normal; } .ways th, .ways td { padding: 7px 6px; }
+  .only { display: inline; }
+  .stack thead { display: none; } .stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .stack td { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border: 0; } .stack td:first-child { display: block; font-weight: 600; }
+  .stack td[data-name]::before { content: attr(data-name); color: var(--soft); }
+}

@@ -45,7 +45,9 @@ export function headline(s: Start, plan: Plan | null, stage: Stage, ask: string)
   if (!plan || stage.at === "file") return ask;
   const n = plan.steps.length;
   if (plan.check.held) return "The file is held. No row of it reaches the warehouse until the finding below is settled.";
-  if (n === 0) return `Nothing to rebuild. ${count(plan.check.known, "row")} ${plan.check.known === 1 ? "is" : "are"} in the warehouse already, and loading them again changes no number.`;
+  if (n === 0 && stage.at === "planned" && plan.check.changed > 0) return `${count(plan.check.changed, "corrected row")} ${plan.check.changed === 1 ? "changes" : "change"} no table of the report. Only the raw rows have to be replaced.`;
+  if (n === 0 && plan.check.changed === 0 && plan.check.known === 0) return "No row of this file can be loaded. The reasons are below, with the line numbers.";
+  if (n === 0 && plan.check.changed === 0) return `Nothing to rebuild. ${count(plan.check.known, "row")} ${plan.check.known === 1 ? "is" : "are"} in the warehouse already, and loading them again changes no number.`;
   switch (stage.at) {
     case "planned":
       return `${n} of ${s.full_steps} table days have to be rebuilt. The nightly job would rebuild its last ${s.habit.length} days instead.`;
@@ -55,9 +57,10 @@ export function headline(s: Start, plan: Plan | null, stage: Stage, ask: string)
       return `All ${n} steps are built in a copy. ${stage.skipped ? `This run did the ${stage.ran} that were missing and left the ${stage.skipped} finished ones alone. ` : ""}The report still shows the old numbers.`;
     case "proved":
       return stage.proof.plan.wrong_rows === 0
-        ? `The copy equals a full rebuild, row by row. The nightly habit would have left ${count(stage.proof.habit.wrong_rows, "wrong row")}.`
+        ? `The copy equals a full rebuild, row by row. The nightly job would have left ${count(stage.proof.habit.wrong_rows, "wrong row")}.`
         : `${count(stage.proof.plan.wrong_rows, "row")} differ from a full rebuild. Do not publish.`;
     case "published":
-      return `Published. ${count(stage.steps, "table day")} went live in one transaction. Tell the people who use the weeks below.`;
+      return stage.steps === 0 ? "Published. The corrected raw rows are in the warehouse, and the report stays as it was."
+        : `Published. ${count(stage.steps, "table day")} went live in one transaction. Tell the people who use the weeks below.`;
   }
 }

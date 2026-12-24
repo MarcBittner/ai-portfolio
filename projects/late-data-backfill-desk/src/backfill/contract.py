@@ -39,12 +39,17 @@ def read(kind: str, text: str, unit: str, usual: dict[str, list[float]]) -> tupl
         reader = csv.reader(io.StringIO(text.strip("\ufeff\n\r ")), strict=True)
         head = [h.strip().lower() for h in next(reader)]
         missing = [c for c in wanted if c not in head]
+        twice = [c for c in wanted if head.count(c) > 1]
         extra = [h for h in head if h not in wanted]
         if missing:
             findings.append({"code": "COLUMN_MISSING", "hold": True, "text": _missing(missing, extra)})
             return [], _report(findings, aside, repeated, 0)
+        if twice:
+            text_ = f"The header names {_list(twice)} more than once. Which column is right?"
+            findings.append({"code": "COLUMN_TWICE", "hold": True, "text": text_})
+            return [], _report(findings, aside, repeated, 0)
         if extra:
-            text_ = f"The contract does not have {_list(extra)}. The values are not loaded and not stored."
+            text_ = f"The contract does not have {_list(extra)}. The values are not loaded into the warehouse."
             findings.append({"code": "COLUMN_NOT_LOADED", "hold": False, "text": text_})
         at = [head.index(c) for c in wanted]
         conflicts = set()
@@ -73,7 +78,8 @@ def read(kind: str, text: str, unit: str, usual: dict[str, list[float]]) -> tupl
         raise DeskError("The file has a header and no rows.")
     if conflicts:
         example = " ".join(str(c) for c in min(conflicts))
-        text_ = f"{len(conflicts)} IDs come with two different contents, for example {example}. Which one is right?"
+        many = "1 ID comes" if len(conflicts) == 1 else f"{len(conflicts):,} IDs come"
+        text_ = f"{many} with two different contents, for example {example}. Which one is right?"
         findings.append({"code": "ID_CONFLICT", "hold": True, "text": text_})
     if kind == "ad_revenue":
         findings += _scale(rows.values(), usual)
@@ -98,7 +104,10 @@ def _list(names: list[str]) -> str:
 
 
 def _missing(missing: list[str], extra: list[str]) -> str:
-    text = f"The column {_list(missing)} is missing."
+    one = len(missing) == 1
+    text = f"The column{'' if one else 's'} {_list(missing)} {'is' if one else 'are'} missing."
+    if not one:
+        return text + " Is the right content chosen, and are the values separated by commas?"
     near = difflib.get_close_matches(missing[0], extra, 1, 0.3)
     return text + (f" Was it renamed to {near[0][:30]}? Ask the sender before you change the contract." if near else "")
 
@@ -114,10 +123,10 @@ def _row(kind: str, values: list[str], unit: str) -> tuple[tuple, tuple[str, str
             return (), ("ARTICLE_UNKNOWN", f"There is no article {article}.")
         try:
             moment = dt.datetime.fromisoformat(when)
-        except ValueError:
+            if moment.tzinfo:
+                moment = moment.astimezone(dt.UTC).replace(tzinfo=None)
+        except (ValueError, OverflowError):
             return (), ("TIME_UNREADABLE", f"{when} is not a time like 2026-09-18 21:04:00.")
-        if moment.tzinfo:
-            moment = moment.astimezone(dt.UTC).replace(tzinfo=None)
         moment = moment.replace(microsecond=0)
         if not data.FIRST <= moment.date() <= data.LAST:
             return (), ("OUTSIDE_WINDOW", f"The warehouse holds {data.FIRST} to {data.LAST}.")
@@ -152,7 +161,7 @@ def _scale(rows, usual: dict[str, list[float]]) -> list[dict]:
         if old > 0 and new / old > 20:
             text = (
                 f"{network} usually earns about ${old:,.0f} a day. This file says ${new:,.0f}, "
-                f"{new / old:.0f} times as much."
+                f"{new / old:,.0f} times as much."
             )
             cents = 60 < new / old < 170
             code = "LOOKS_LIKE_CENTS" if cents else "FAR_ABOVE_USUAL"

@@ -28,6 +28,7 @@ export function App() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const turn = useRef(0);
+  const now = useRef<HTMLElement>(null);
 
   useEffect(() => {
     fetch("/api/start").then((r) => (r.ok ? r.json() : Promise.reject())).then((s: Start) => {
@@ -64,6 +65,8 @@ export function App() {
     setPick(i);
     setFile(start!.samples[i] ? bare(start!.samples[i]) : { kind: "page_views", csv: start!.columns.page_views.join(",") + "\n", unit: "usd" });
     setPlan(null); setStage({ at: "file" }); setBusy(""); setError("");
+    // On a phone the files are below the question, so a press on one would seem to do nothing.
+    if (start!.samples[i] && now.current && now.current.getBoundingClientRect().top < 0) now.current.scrollIntoView();
   }
   function edit(change: Partial<Delivery>) {
     turn.current++;
@@ -102,12 +105,13 @@ export function App() {
   const cents = plan?.check.findings.some((f) => f.code === "LOOKS_LIKE_CENTS");
   const full = saved.history.length >= 6;
   const steps = plan?.steps.length ?? 0;
+  const rawOnly = steps === 0 && (plan?.check.changed ?? 0) > 0;
   return (
     <main>
       <header>
         <div>
           <h1>Late data desk</h1>
-          <p>A file came late, or a partner corrected old numbers. This desk finds the days of the report that are wrong now, rebuilds only those, and proves the result before anyone sees it.</p>
+          <p>For the data engineer of a news site. A file came late, or a partner corrected old numbers. This desk finds the days of the report that are wrong now, rebuilds only those, and checks the result before it is published.</p>
         </div>
         <button onClick={reset}>Reset sample data</button>
       </header>
@@ -146,9 +150,9 @@ export function App() {
           </details>
         </section>
 
-        <section className="now">
+        <section className="now" ref={now}>
           <p className="headline" aria-live="polite">{headline(start, plan, stage, sample?.ask ?? "Which days does your own file make wrong?")}</p>
-          {stage.at === "file" && <p className="muted">{sample?.note ?? "Paste it under “See or edit the file”, then plan the rebuild."} The nightly job rebuilds only the last {start.habit.length} days, {shortDay(start.habit[0])} to {shortDay(start.habit[2])}.</p>}
+          {stage.at === "file" && <p className="muted">{sample?.note ?? "Paste it into the field CSV, then press Plan the rebuild."} The nightly job rebuilds only the last {start.habit.length} days, {shortDay(start.habit[0])} to {shortDay(start.habit[2])}.</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <div className="buttons">
             {busy ? <button className="primary" disabled>{busy}</button> : <>
@@ -159,9 +163,9 @@ export function App() {
               </>}
               {stage.at === "planned" && cents && <button className="primary" onClick={() => { const d: Delivery = { ...file, unit: "cents" }; setFile(d); void makePlan(d); }}>Read the amounts as cents</button>}
               {stage.at === "crashed" && <button className="primary" onClick={() => void run(false)}>Resume</button>}
-              {stage.at === "built" && <button className="primary" onClick={() => void prove()}>Compare with a full rebuild</button>}
-              {stage.at === "proved" && <button className="primary" disabled={stage.proof.plan.wrong_rows > 0} onClick={() => void publish(stage.proof)}>Publish {count(steps, "table day")}</button>}
-              {(stage.at === "published" || (stage.at === "planned" && steps === 0 && !cents)) && <button className="primary" onClick={() => choose((pick + 1) % (start.samples.length + 1))}>Next file</button>}
+              {(stage.at === "built" || (stage.at === "planned" && rawOnly)) && <button className="primary" onClick={() => void prove()}>Compare with a full rebuild</button>}
+              {stage.at === "proved" && <button className="primary" disabled={stage.proof.plan.wrong_rows > 0} onClick={() => void publish(stage.proof)}>Publish {steps ? count(steps, "table day") : "the corrected rows"}</button>}
+              {(stage.at === "published" || (stage.at === "planned" && steps === 0 && !cents && !rawOnly)) && <button className="primary" onClick={() => choose((pick + 1) % (start.samples.length + 1))}>Next file</button>}
             </>}
           </div>
           {full && stage.at === "file" && <p className="small">Six files are published. Press Reset sample data to go on.</p>}
@@ -170,7 +174,7 @@ export function App() {
             <div className="ledger">
               <h3>Steps, in the order they run</h3>
               <ul>
-                {ledger(start, plan, stage).map((x) => <li key={x.model}><code>{x.model}</code><progress max={x.steps} value={x.done} aria-label={x.model} /><span>{x.done} of {x.steps} {x.model === "article_week" ? "weeks" : "days"}</span></li>)}
+                {ledger(start, plan, stage).map((x) => <li key={x.model}><code>{x.model}</code><progress max={x.steps} value={x.done} aria-label={x.model} /><span>{x.done} of {x.steps} {x.model === "article_week" ? "week" : "day"}{x.steps === 1 ? "" : "s"}</span></li>)}
               </ul>
             </div>
           )}
@@ -196,32 +200,32 @@ export function App() {
         <section>
           <h2>Is the result right?</h2>
           <div className="scroll">
-            <table>
+            <table className="ways">
               <thead><tr><th>Way to repair</th><th>Table days built</th><th>Wrong rows left</th></tr></thead>
               <tbody>
-                <tr><td>Nightly habit: the last {start.habit.length} days</td><td>{proof.habit.steps}</td><td className={proof.habit.wrong_rows ? "bad" : ""}>{proof.habit.wrong_rows.toLocaleString("en-US")}</td></tr>
+                <tr><td>Nightly job: the last {start.habit.length} days</td><td>{proof.habit.steps}</td><td className={proof.habit.wrong_rows ? "bad" : ""}>{proof.habit.wrong_rows.toLocaleString("en-US")}</td></tr>
                 <tr className="best"><td>This plan</td><td>{proof.plan.steps}</td><td>{proof.plan.wrong_rows.toLocaleString("en-US")}</td></tr>
                 <tr><td>Full rebuild</td><td>{proof.full.steps}</td><td>0</td></tr>
               </tbody>
             </table>
           </div>
-          <p className="small muted">All three were built just now from the same raw rows. The full rebuild is the measure: each row of the other two was compared with it. Ad revenue in the new report and in the network files differs by {usd(proof.revenue_gap)}.</p>
+          <p className="small muted">All three were built just now from the same raw rows. The full rebuild is the measure: each row of the other two was compared with it. All use the same SQL, so this finds missed days, not a wrong rule in the SQL. On a large warehouse, compare a sample. Ad revenue in the new report and in the network files differs by {usd(proof.revenue_gap)}.</p>
         </section>
       )}
       {proof && proof.changes.weeks.length > 0 && (
         <section>
           <h2>What readers of the weekly report will notice</h2>
           <div className="scroll">
-            <table>
+            <table className="stack">
               <thead><tr><th>Week from</th><th>Views</th><th>Sessions</th><th>Ad revenue</th><th>Signups with an article</th></tr></thead>
-              <tbody>{proof.changes.weeks.map((w) => <tr key={w.week}><td>{shortDay(w.week)}</td><Change v={w.views} /><Change v={w.sessions} /><Change v={w.ad_revenue} money /><Change v={w.signups} /></tr>)}</tbody>
+              <tbody>{proof.changes.weeks.map((w) => <tr key={w.week}><td><span className="only">Week from </span>{shortDay(w.week)}</td><Change name="Views" v={w.views} /><Change name="Sessions" v={w.sessions} /><Change name="Ad revenue" v={w.ad_revenue} money /><Change name="Signups with an article" v={w.signups} /></tr>)}</tbody>
             </table>
           </div>
           <h3>Articles that change most</h3>
           <div className="scroll">
-            <table>
+            <table className="stack">
               <thead><tr><th>Article</th><th>Week from</th><th>Views</th><th>Ad revenue</th><th>Signups</th></tr></thead>
-              <tbody>{proof.changes.articles.map((a) => <tr key={a.week + a.title}><td>{a.title}</td><td>{shortDay(a.week)}</td><Change v={a.views} /><Change v={a.ad_revenue} money /><Change v={a.signups} /></tr>)}</tbody>
+              <tbody>{proof.changes.articles.map((a) => <tr key={a.week + a.title}><td>{a.title}</td><td data-name="Week from">{shortDay(a.week)}</td><Change name="Views" v={a.views} /><Change name="Ad revenue" v={a.ad_revenue} money /><Change name="Signups" v={a.signups} /></tr>)}</tbody>
             </table>
           </div>
         </section>
@@ -231,10 +235,10 @@ export function App() {
   );
 }
 
-function Change({ v: [a, b], money }: { v: number[]; money?: boolean }) {
+function Change({ name, v: [a, b], money }: { name: string; v: number[]; money?: boolean }) {
   const show = (x: number) => (money ? usd(x) : x.toLocaleString("en-US"));
-  if (show(a) === show(b)) return <td className="muted">{show(a)}</td>;
-  return <td>{show(a)} → <b>{show(b)}</b></td>;
+  if (show(a) === show(b)) return <td data-name={name} className="muted">{show(a)}</td>;
+  return <td data-name={name}><span>{show(a)} → <b>{show(b)}</b></span></td>;
 }
 
 function CheckReport({ plan: { check } }: { plan: Plan }) {

@@ -24,7 +24,7 @@ export function Grid({ start, plan, stage }: { start: Start; plan: Plan | null; 
   return (
     <>
       <div className="key small">
-        <span><i className="k planned" /> to rebuild</span><span><i className="k built" /> rebuilt in the copy</span><span><i className="k habit" /> what the nightly job rebuilds</span>
+        <span><i className="k planned" /> to rebuild</span><span><i className="k built" /> {stage.at === "published" ? "rebuilt and published" : "rebuilt in the copy"}</span><span><i className="k habit" /> what the nightly job rebuilds</span>
         {"proof" in stage && <span><i className="k missed" /> stays wrong with the nightly job</span>}
       </div>
       <div className="scroll" ref={box}>

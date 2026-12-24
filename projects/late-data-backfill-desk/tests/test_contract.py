@@ -102,3 +102,20 @@ def test_values_are_data_and_not_sql(ws):
 def test_the_sample_warehouse_has_the_size_the_readme_names():
     raw = data.warehouse()
     assert (len(raw["page_views"]), len(raw["signups"])) == (40_575, 330)
+
+
+def test_a_time_before_the_calendar_is_set_aside(ws):
+    csv = "event_id,visitor_id,article_id,event_time\nx1,v1,a01,0001-01-01T00:00:00+14:00"
+    assert ws.plan(page(csv))["check"]["set_aside"][0]["code"] == "TIME_UNREADABLE"
+
+
+def test_findings_count_in_plain_words(ws):
+    csv = "event_id,visitor_id,article_id,event_time\nx1,v1,a01,2026-09-10 08:00:00\nx1,v2,a01,2026-09-10 08:00:00"
+    assert ws.plan(page(csv))["check"]["findings"][0]["text"].startswith("1 ID comes with")
+    assert "columns network, day are missing" in ws.plan(money("a,revenue\n1,2"))["check"]["findings"][0]["text"]
+
+
+def test_a_column_named_twice_is_held(ws):
+    csv = "event_id,event_id,visitor_id,article_id,event_time\nx1,x2,v1,a01,2026-09-10 08:00:00"
+    check = ws.plan(page(csv))["check"]
+    assert check["held"] and codes(check) == ["COLUMN_TWICE"]

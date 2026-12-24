@@ -8,31 +8,31 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
 
-A news site's weekly report is built from page views, signups and ad revenue. Some files come late,
-and partners correct old numbers. This desk finds the days that are wrong now, rebuilds only those,
-and proves the result before the report changes.
+For the data engineer of a news site. The weekly report is built from page views, signups and ad
+revenue. Some files come late, and partners correct old numbers. This desk finds the days that are
+wrong now, rebuilds only those, and checks the result before the report changes.
 
 **Live demo: [late-data-backfill-desk-demo.tanglement.dev](https://late-data-backfill-desk-demo.tanglement.dev)**
 
 The site, its articles, visitors and ad networks are invented.
 
-![The rebuilt days next to what the nightly job would leave wrong](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/late-data-backfill-desk/docs/screenshot.png)
+![The plan for a late file: 17 marked table days and the reason for one of them](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/late-data-backfill-desk/docs/screenshot.png)
 
 ## Try it
 
 1. Press **Plan the rebuild**. 404 page views came 17 days late. The grid marks 17 of 145 table days, up to six days after the views themselves. Press a marked cell for the reason and the SQL.
 2. Press **Run and crash halfway**. The job stops inside a step. That step is undone, and the report keeps its old numbers.
 3. Press **Resume**. Finished steps are left alone, so no row is counted twice.
-4. Press **Compare with a full rebuild**. The plan leaves 0 wrong rows. Rebuilding the last 3 days, a common habit, leaves 419.
+4. Press **Compare with a full rebuild**. The plan leaves 0 wrong rows. The nightly job of this example rebuilds the last 3 days and leaves 419.
 5. Press **Publish**, then choose **Ad revenue after an export change** and press **Plan the rebuild**. The file is held, because its amounts look like cents.
 
 ## What it does
 
 | Part | What it does |
 |---|---|
-| Files that came in today | Four sample files, or your own CSV of page views or ad revenue |
+| Files that came in today | Four sample files, or your own page views or ad revenue, pasted as CSV |
 | Which days of which table | A grid of the plan, with the reason and the SQL for each marked cell |
-| Is the result right? | Wrong rows left by the plan and by the nightly habit, against a full rebuild |
+| Is the result right? | Wrong rows left by the plan and by the nightly job, against a full rebuild |
 | What readers of the weekly report will notice | Old and new numbers by week and by article |
 
 ## Why it is built this way
@@ -40,10 +40,10 @@ The site, its articles, visitors and ad networks are invented.
 - **The plan comes from the data, not from a fixed window.** The desk builds sessions and signup credit for the affected visitors before and after the file, and takes the days that differ. So a session across midnight or a signup six days later is found. The later tables follow day by day and may include a day that ends up the same.
 - **A crash leaves no half day.** Deleting a day, writing it again and noting it in the ledger are one transaction. The tables live in memory, so a restart of the server means that the run starts over.
 - **Loading a file twice is safe.** Rows have a key. A known row changes nothing, and a changed row replaces the old one and marks both its old and its new day.
-- **Publishing needs the proof.** The desk builds the whole report a second time and compares it row by row. With one wrong row the publish step refuses. A real warehouse would run this check on a sample or at night.
-- **A valid file can still be wrong.** Amounts more than 20 times above or below a network's usual day are held. A smaller mistake in the amounts passes.
+- **Publishing needs the proof.** The desk builds the whole report a second time and compares it row by row. With one wrong row the publish step refuses. Both builds use the same SQL, so this finds a missed day and not a wrong rule. On a large warehouse, a full rebuild for each file costs too much: compare a sample.
+- **A valid file can still be wrong.** A file is held when its middle amount for a network is more than 20 times above or below the usual day. A smaller mistake passes, and so does one bad day among good ones.
 
-![The rebuild after a crash, before it is resumed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/late-data-backfill-desk/docs/detail.png)
+![The plan leaves 0 wrong rows, the nightly job 419, and the weekly numbers that change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/late-data-backfill-desk/docs/detail.png)
 
 ## Architecture
 
@@ -89,5 +89,5 @@ cd web && npm ci && npm test
 - **Privacy:** a column that the contract does not name, such as an email address, is not loaded. Files stay in memory and in your browser tab.
 - **Shared use:** the server keeps five warehouses at a time. The browser holds the list of published files, so a warehouse can be built again after a restart. **Reset sample data** starts over.
 - **Tests:** hand-made cases for midnight, the 7-day limit, restated revenue and crashes, and random files checked against a full rebuild.
-- **Limits:** a file may have 1 MB and 20,000 rows, and six files can be published before a reset.
+- **Limits:** a file may have 1 MB and 20,000 rows. Six files, 4 MB together, can be published before a reset.
 - **Not included:** a scheduler, a cloud warehouse, streaming loads, sign-in, and deleting rows by file.

@@ -181,3 +181,14 @@ def test_every_step_in_the_plan_was_needed(ws):
         if s["model"] in ("sessions", "signup_credit"):
             table = s["model"]
             assert ws.rows(f"stage.{table}", "*", s["day"]) != ws.rows(f"live.{table}", "*", s["day"]), s
+
+
+def test_a_correction_that_changes_no_table_can_still_be_published(shared):
+    # The view in the middle of a session moves by a minute. No table changes, but the raw row must.
+    w = tiny(shared, [(f"e{i}", "v1", "a01", f"2026-09-10 08:0{i}:00") for i in (1, 3, 5)])
+    plan = w.plan(views("e3,v1,a01,2026-09-10 08:04:00"))
+    assert plan["steps"] == [] and plan["check"]["changed"] == 1
+    w.run()
+    assert w.prove()["plan"]["wrong_rows"] == 0
+    assert w.publish() == {"published": 0}
+    assert ("e3", "2026-09-10 08:04:00") in w.rows("raw.page_views", "event_id, cast(event_time as varchar)")

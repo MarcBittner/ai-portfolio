@@ -35,6 +35,14 @@ describe("headline", () => {
   it("says that nothing is to do for a known file", () => {
     expect(headline(start, { check: { ...check, new: 0, known: 3 }, steps: [] }, { at: "planned" }, "note")).toContain("Nothing to rebuild");
   });
+  it("does not call unusable rows known", () => {
+    expect(headline(start, { check: { ...check, new: 0, known: 0 }, steps: [] }, { at: "planned" }, "note")).toContain("No row of this file can be loaded");
+  });
+  it("says that a correction can change only the raw rows", () => {
+    const quiet = { check: { ...check, new: 0, known: 0, changed: 1 }, steps: [] };
+    expect(headline(start, quiet, { at: "planned" }, "note")).toContain("1 corrected row changes no table");
+    expect(headline(start, quiet, { at: "published", steps: 0, proof }, "note")).toContain("Published");
+  });
   it("does not call a bad result good", () => {
     const bad = { ...proof, plan: { ...proof.plan, wrong_rows: 4 } };
     expect(headline(start, plan, { at: "proved", proof: bad }, "note")).toContain("Do not publish");

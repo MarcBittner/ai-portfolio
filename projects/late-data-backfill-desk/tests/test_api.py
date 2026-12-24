@@ -86,3 +86,31 @@ def test_sql_and_start(api):
     start = api.get("/api/start").json()
     assert len(start["samples"]) == 4 and len(start["days"]) == 35 and len(start["habit"]) == 3
     assert api.get("/health").json() == {"status": "ok"}
+
+
+def test_a_body_without_a_length_is_limited_too(api):
+    def parts():
+        for _ in range(main.MAX_BODY // 1_000_000 + 1):
+            yield b"x" * 1_000_000
+
+    r = api.post("/api/plan", content=parts())
+    assert r.status_code in (411, 413) and "error" in r.json()
+
+
+def test_an_unexpected_fault_is_a_plain_sentence(api, monkeypatch):
+    monkeypatch.setattr(main.contract, "read", lambda *a: 1 / 0)
+    r = TestClient(main.app, raise_server_exceptions=False).post(
+        "/api/plan", json={"client": "visitor-one", "delivery": bare(0)}
+    )
+    assert r.status_code == 500 and set(r.json()) == {"error"}
+
+
+def test_answers_are_not_kept_by_the_public_address(api):
+    for path in ("/api/start", "/api/sql/sessions/2026-09-18"):
+        assert api.get(path).headers["cache-control"] == "private, no-store"
+
+
+def test_a_file_over_the_limit_says_so(api):
+    late = {**bare(0), "csv": bare(0)["csv"] + "x" * 1_100_000}
+    r = api.post("/api/plan", json={"client": "visitor-one", "delivery": late})
+    assert r.status_code == 422 and "larger than 1 MB" in r.json()["error"]

@@ -3,6 +3,7 @@
 import hashlib
 import os
 import re
+import textwrap
 import threading
 from collections import OrderedDict
 from contextlib import contextmanager
@@ -27,7 +28,7 @@ WEB = Path(os.environ.get("WEB_DIST", Path(__file__).resolve().parents[2] / "web
 
 class Delivery(BaseModel):
     kind: Literal["page_views", "ad_revenue"]
-    csv: str = Field(max_length=contract.MAX_BYTES + 1)
+    csv: str = Field(max_length=MAX_BODY)
     unit: Literal["usd", "cents"] = "usd"
 
 
@@ -97,11 +98,38 @@ registry = Registry()
 app = FastAPI(title="Late data desk", docs_url=None, redoc_url=None, openapi_url=None)
 
 
+class BodyLimit:
+    """Reads the whole body first and stops at the limit. A body need not say how long it is."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] in ("GET", "HEAD"):
+            return await self.app(scope, receive, send)
+        body, more = bytearray(), True
+        while more:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            body += message.get("body", b"")
+            more = message.get("more_body", False)
+            if len(body) > MAX_BODY:
+                text = "This file and the published ones are too large together. Press Reset sample data, or send a smaller file."
+                return await JSONResponse({"error": text}, 413)(scope, receive, send)
+        whole = [{"type": "http.request", "body": bytes(body), "more_body": False}]
+
+        async def replay():
+            return whole.pop() if whole else await receive()
+
+        await self.app(scope, replay, send)
+
+
+app.add_middleware(BodyLimit)
+
+
 @app.middleware("http")
-async def limits(request: Request, call_next):
-    size = request.headers.get("content-length", "0")
-    if not size.isdigit() or int(size) > MAX_BODY:
-        return JSONResponse({"error": "The files are too large for one request."}, 413)
+async def headers(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"
@@ -124,6 +152,12 @@ async def bad_request(_: Request, __: RequestValidationError):
 @app.exception_handler(duckdb.OutOfMemoryException)
 async def full(_: Request, __: duckdb.OutOfMemoryException):
     return JSONResponse({"error": "The desk is short of memory. Try again in a moment."}, 503)
+
+
+@app.exception_handler(Exception)
+async def fault(_: Request, __: Exception):
+    text = "The desk could not do this. Try again, or press Reset sample data."
+    return JSONResponse({"error": text}, 500, {"Cache-Control": "private, no-store"})
 
 
 @app.get("/health")
@@ -149,8 +183,8 @@ def start():
 def sql(model: str, day: str):
     if model not in models.ORDER or day not in (WEEKS if model == "article_week" else DAYS):
         raise DeskError("There is no such table or day.")
-    lines = models.build(model, "warehouse", "stage", "_next", day).strip("\n").split("\n")
-    return {"sql": re.sub(r"\n\s*\n", "\n", "\n".join(lines))}
+    text = textwrap.dedent(models.build(model, "warehouse", "stage", "_next", day)).strip()
+    return {"sql": re.sub(r"\n\s*\n", "\n", text)}
 
 
 def planned(place: dict, ask: Ask) -> dict:
