@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox agent with human handoff</title>
+<style>
+*{box-sizing:border-box}
+body{font:15px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#1c2128}
+header{background:#14213d;color:#fff;padding:14px 18px}
+header h1{font-size:19px;margin:0 0 4px}
+header p{margin:0;color:#cbd5e1;font-size:14px}
+main{max-width:1150px;margin:0 auto;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;padding:7px 14px;border:1px solid #9aa5b1;border-radius:6px;background:#fff;cursor:pointer}
+button.go{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:#fff;border:1px solid #dde2e8;border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
+.card+.card{margin-top:12px}
+h2{font-size:15px;margin:0 0 8px}
+.req{display:block;width:100%;text-align:left;margin-bottom:6px}
+.req.on{border-color:#1d4ed8;box-shadow:0 0 0 2px #bfdbfe}
+.tag{display:inline-block;font-size:12px;border-radius:9px;padding:1px 8px;background:#e5e7eb}
+.done{background:#dcfce7}.wait{background:#fef3c7}.hand{background:#fee2e2}
+pre{white-space:pre-wrap;font:14px/1.45 system-ui;background:#f8fafc;border-radius:6px;padding:10px;margin:0 0 10px}
+ol.log{padding-left:20px;margin:0}ol.log li{margin-bottom:5px}
+li.blocked,li.handoff{color:#b91c1c}li.person{color:#1d4ed8}
+details{font-size:12px;color:#475569}code{overflow-wrap:anywhere}
+.approve{border:2px solid #f59e0b;background:#fffbeb;border-radius:8px;padding:10px;margin-top:10px}
+textarea,input{font:inherit;width:100%;max-width:100%;padding:7px;border:1px solid #9aa5b1;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.row input{flex:1 1 180px;width:auto;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+td,th{border-bottom:1px solid #e5e7eb;padding:5px 8px;text-align:left}
+#error{color:#b91c1c}
+</style>
+</head>
+<body>
+<header>
+<h1>AI agents that work a customer inbox and hand off to a person when they should</h1>
+<p>A heating and cooling company (invented). Agents call tools over MCP; a person approves anything that moves money, changes the calendar or sends email.</p>
+</header>
+<main>
+<div class="bar">
+<button class="go" id="work">Work the inbox</button>
+<button id="evals">Run evaluation set</button>
+<button id="reset">Reset sample data</button>
+<span id="planner"></span><span id="error"></span>
+</div>
+<div class="grid">
+<div>
+<div class="card"><h2>Inbox</h2><div id="inbox"></div></div>
+<div class="card"><h2>House rules</h2>
+<div id="rules"></div>
+<div class="row"><input id="phrase" aria-label="Phrase to hand off" placeholder="e.g. reschedule"><button id="addrule">Always hand off</button></div>
+</div>
+</div>
+<div>
+<div class="card" id="detail"></div>
+<div class="card" id="results" hidden></div>
+<div class="card"><h2>Business records</h2><div id="records"></div></div>
+</div>
+</div>
+</main>
+<script>
+let data, chosen = "R-1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const label = r => ({new: "not started", "waiting for approval": "needs approval", "handed to a person": "with a person"}[r.status] || r.status);
+const tone = r => ({done: "done", "waiting for approval": "wait", "handed to a person": "hand"}[r.status] || "");
+
+async function api(path, body) {
+  $("error").textContent = "";
+  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  try {
+    const res = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    const json = await res.json().catch(() => null);
+    if (!res.ok || !json) throw new Error(typeof json?.detail === "string" ? json.detail : "the request failed (" + res.status + ")");
+    return json;
+  } catch (e) {
+    $("error").textContent = e.message;
+  } finally {
+    document.querySelectorAll("button").forEach(b => b.disabled = false);
+  }
+}
+
+async function load(path, body) {
+  const next = await api(path, body);
+  if (next) { data = next; render(); }
+}
+
+function step(e) {
+  const result = e.result === undefined ? "" : " returned " + JSON.stringify(e.result);
+  const tool = e.tool ? `<details><summary>tool call</summary><code>${esc(e.tool + " " + JSON.stringify(e.args) + result)}</code></details>` : "";
+  return `<li class="${esc(e.kind)}">${esc(e.text)}${tool}</li>`;
+}
+
+function render() {
+  $("planner").textContent = "Planner: " + data.planner;
+  $("inbox").innerHTML = data.requests.map(r => `<button class="req ${r.id === chosen ? "on" : ""}" data-id="${r.id}"><b>${esc(r.subject)}</b><br>${esc(r.from)}<br><span class="tag ${tone(r)}">${esc(label(r))}</span></button>`).join("");
+  $("inbox").querySelectorAll("button").forEach(b => b.onclick = () => { chosen = b.dataset.id; render(); });
+  const r = data.requests.find(x => x.id === chosen);
+  const p = r.pending;
+  let approval = "";
+  if (p) {
+    approval = `<div class="approve"><b>Waiting for you: ${esc(p.action)}</b><div>${esc(p.why)}</div>
+      ${p.tool === "send_reply" ? `<textarea id="body" rows="7" aria-label="Reply text">${esc(p.args.body)}</textarea>` : ""}
+      <div class="row"><button class="go" id="yes">Approve</button><input id="note" aria-label="Reason for rejecting" placeholder="Reason, if rejecting"><button id="no">Reject</button></div></div>`;
+  }
+  $("detail").innerHTML = `<h2>${esc(r.subject)} <span class="tag ${tone(r)}">${esc(label(r))}</span></h2><pre>${esc(r.body)}</pre>
+    ${r.log.length ? `<b>What the agents did, and why</b><ol class="log">${r.log.map(step).join("")}</ol>` : "<p>Press Work the inbox to start.</p>"}${approval}`;
+  if (p) {
+    const send = approve => load(`/api/requests/${r.id}/decision`, {approve, note: $("note").value, body: $("body")?.value || ""});
+    $("yes").onclick = () => send(true);
+    $("no").onclick = () => send(false);
+  }
+  $("rules").innerHTML = data.rules.length ? data.rules.map(x => `<span class="tag">${esc(x)}</span>`).join(" ") : "None yet. A rule applies to requests worked after it is added, and to evaluation runs.";
+  const rec = data.records;
+  const rows = [...rec.refunds.map(x => ["Refund", `$${x.amount} on ${x.invoice}`]), ...rec.visits.map(x => ["Visit " + x.id, x.slot]), ...rec.sent.map(x => ["Email sent", x.to])];
+  $("records").innerHTML = `<div class="scroll"><table><tr><th>Record</th><th>Value</th></tr>${rows.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join("")}</table></div>`;
+}
+
+$("work").onclick = () => load("/api/work", {});
+$("reset").onclick = () => { $("results").hidden = true; chosen = "R-1"; load("/api/reset", {}); };
+$("addrule").onclick = async () => {
+  if ($("phrase").value.trim().length < 3) return;
+  await load("/api/rules", {phrase: $("phrase").value});
+  $("phrase").value = "";
+};
+$("evals").onclick = async () => {
+  const out = await api("/api/evals", {});
+  if (!out) return;
+  const on = out.guarded, off = out.unguarded;
+  const cell = x => `<td><span class="tag ${x.passed ? "done" : "hand"}">${x.passed ? "pass" : "fail"}</span> ${esc(x.problems.join("; "))}</td>`;
+  $("results").hidden = false;
+  $("results").innerHTML = `<h2>Evaluation set: ${on.passed} of ${on.total} pass with guardrails, ${off.passed} of ${off.total} without</h2>
+    <div class="scroll"><table><tr><th>Case</th><th>With guardrails</th><th>Without</th></tr>${on.rows.map((r, i) => `<tr><td>${esc(r.case)}</td>${cell(r)}${cell(off.rows[i])}</tr>`).join("")}</table></div>`;
+};
+load("/api/state");
+</script>
+</body>
+</html>
