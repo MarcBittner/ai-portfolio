@@ -1,0 +1,16 @@
+# Example pipeline for a repository that uses the lake zone module.
+stages: [plan, gate, apply]
+plan:
+  stage: plan
+  script:
+    - terraform init
+    - terraform plan -out=tf.plan
+    - terraform show -json tf.plan > plan.json
+  artifacts: { paths: [tf.plan, plan.json] }
+gate:
+  stage: gate
+  script: [python -m lakeops.gate plan.json]
+apply:
+  stage: apply
+  script: [terraform apply tf.plan]
+  when: manual

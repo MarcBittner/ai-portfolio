@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emergency data lake desk</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#16202c;--mute:#5b6776;--line:#d9dee5;--blue:#1d4ed8;--ok:#157f3b;--warn:#a15c00;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header,main{max-width:1100px;margin:0 auto;padding:12px 16px}h1{font-size:22px;margin:6px 0}h2{font-size:17px;margin:0 0 8px}
+p{margin:4px 0}.mute{color:var(--mute);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button,select{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;max-width:100%;cursor:pointer}
+button.primary,nav button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute);max-width:100%}
+label.check{flex-direction:row;align-items:center;color:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;background:#eef1f5}
+.current,.fixed,.closed{color:var(--ok)}.behind{color:var(--warn)}.stale,.held,.needs{color:var(--bad)}
+pre{background:#111827;color:#e5e7eb;padding:10px;border-radius:8px;overflow-x:auto;font-size:12px;margin:8px 0}
+.ai{border-left:3px solid var(--blue);padding-left:10px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>Emergency data lake desk</h1>
+<p>Are the bed, shelter, resource and incident tables current, correct and visible only to the right people? Break a feed and see what the pipeline fixes by itself and where it stops for you.</p>
+<p class="mute">Invented data. The AWS services (S3, Glue, Athena, Lake Formation, Secrets Manager) are simulated in the app.</p>
+<nav id="tabs">
+<button data-tab="pipelines" aria-selected="true">Pipelines</button>
+<button data-tab="incidents">Incidents</button>
+<button data-tab="query">Query and access</button>
+<button data-tab="gate">Change gate</button>
+</nav>
+</header>
+<main>
+<section id="pipelines">
+<div class="card row">
+<label>Feed<select id="feed"></select></label>
+<label>What happens to it<select id="fault"></select></label>
+<button class="primary" id="run">Run next batch</button>
+<button id="reset">Reset sample data</button>
+</div>
+<div class="card"><h2>Curated tables <span class="mute" id="clock"></span></h2>
+<div class="scroll"><table><thead><tr><th>Table</th><th>State</th><th>Age / limit</th><th>Rows</th><th>Quarantined</th><th>Quality</th><th>Schema</th><th>Job attempts</th></tr></thead><tbody id="status"></tbody></table></div>
+<p id="note" role="status"></p></div>
+</section>
+<section id="incidents" hidden><div id="list"></div></section>
+<section id="query" hidden>
+<div class="card">
+<div class="row">
+<label>Signed in as<select id="role"></select></label>
+<label>Table<select id="table"></select></label>
+<label class="check"><input type="checkbox" id="latest"> Latest batch only</label>
+<button class="primary" id="ask">Run query</button>
+</div>
+<div class="row" id="cols" style="margin-top:8px"></div>
+</div>
+<div class="card" id="result" hidden></div>
+</section>
+<section id="gate" hidden>
+<div class="card row"><label>Terraform plan<select id="plan"></select></label><button class="primary" id="check">Check plan</button></div>
+<div class="card" id="verdict" hidden></div>
+<div class="card"><h2>Reusable module: lake zone</h2><p class="mute">infra/modules/lake_zone/main.tf</p><pre id="module"></pre></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let meta,state,visitor;
+async function api(path,body){
+  const r=await fetch(path,{method:body===undefined?'GET':'POST',headers:{'content-type':'application/json','x-visitor':visitor||''},body:body===undefined?undefined:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({detail:'The server did not answer. Try again.'}));
+  if(!r.ok) throw new Error(typeof d.detail==='string'?d.detail:'Request refused.');
+  return d;
+}
+const options=(el,obj)=>el.innerHTML=Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+function render(){
+  $('clock').textContent=`batch ${state.batch}`;
+  $('status').innerHTML=state.feeds.map(f=>`<tr><td>${esc(f.title)}</td><td><span class="pill ${f.state}">${f.state}</span></td><td>${f.age_min} / ${f.sla_min} min</td><td>${f.rows}</td><td>${f.quarantined}</td><td>${f.quality}%</td><td>v${f.schema_version}</td><td>${f.attempts}</td></tr>`).join('');
+  const held=state.feeds.filter(f=>f.held);
+  $('list').innerHTML=state.incidents.length?state.incidents.map(i=>`<div class="card">
+    <h2>${esc(i.title)}: ${esc(meta.feeds[i.feed])} <span class="pill ${i.state.split(' ')[0]}">${esc(i.state)}</span></h2>
+    <p><b>Pipeline did:</b> ${esc(i.action)}</p><p><b>Next:</b> ${esc(i.next)}</p>
+    <pre>${esc(i.log.join('\n'))}</pre>
+    <div class="row">${i.state==='needs a person'&&held.some(f=>f.feed===i.feed)?`<button class="primary" data-approve="${esc(i.feed)}">Approve column mapping</button>`:''}<button data-explain="${esc(i.id)}">Ask AI</button></div>
+    <div id="x-${esc(i.id)}"></div></div>`).join(''):'<div class="card">No incidents yet. Go to Pipelines, pick what happens to a feed and run a batch.</div>';
+  document.querySelector('[data-tab=incidents]').textContent=`Incidents (${state.incidents.length})`;
+  columns();
+}
+function columns(){
+  const f=state.feeds.find(f=>f.feed===$('table').value);
+  const off=new Set([...document.querySelectorAll('#cols input:not(:checked)')].map(i=>i.value));
+  $('cols').innerHTML=f.columns.map(c=>`<label class="check"><input type="checkbox" value="${esc(c)}" ${off.has(c)?'':'checked'}> ${esc(c)}</label>`).join('');
+}
+async function act(path,body){
+  $('note').textContent='';
+  try{state=await api(path,body);render();}catch(e){$('note').textContent=e.message;}
+}
+$('tabs').onclick=e=>{const t=e.target.dataset.tab;if(!t)return;
+  for(const b of $('tabs').children) b.setAttribute('aria-selected',b.dataset.tab===t);
+  for(const s of document.querySelectorAll('main>section')) s.hidden=s.id!==t;};
+$('run').onclick=async()=>{await act('/api/run',{feed:$('feed').value,fault:$('fault').value});
+  const i=state.incidents[0];
+  $('note').textContent=i&&i.id===`INC-${state.batch}-${$('feed').value}`?`${i.action} See Incidents.`:'Batch published.';};
+$('reset').onclick=()=>act('/api/reset',{});
+$('list').onclick=async e=>{
+  const a=e.target.dataset.approve,x=e.target.dataset.explain;
+  if(a) await act('/api/approve/'+a,{});
+  if(x){const box=$('x-'+x);e.target.disabled=true;box.innerHTML='<p class="mute">Reading the run log…</p>';
+    try{const r=await api('/api/explain',{id:x});box.innerHTML=`<div class="ai"><p>${esc(r.text)}</p><p class="mute">${esc(r.label||r.tier)}</p></div>`;}
+    catch(err){box.textContent=err.message;}
+    e.target.disabled=false;}
+};
+$('table').onchange=()=>{$('cols').innerHTML='';columns();$('result').hidden=true;};
+$('ask').onclick=async()=>{
+  const box=$('result');box.hidden=false;
+  try{const r=await api('/api/query',{role:$('role').value,feed:$('table').value,latest_only:$('latest').checked,columns:[...document.querySelectorAll('#cols input:checked')].map(i=>i.value)});
+    box.innerHTML=`<h2>${r.scanned_gb} GB scanned, about $${r.cost_usd}</h2><p>${r.partitions} batch partition(s), ${r.row_count} rows.${r.withheld.length?` <b class="stale">Withheld for this role: ${esc(r.withheld.join(', '))}.</b>`:''}</p><pre>${esc(r.sql)}</pre>
+    <div class="scroll"><table><thead><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(x=>`<tr>${r.columns.map(c=>`<td>${esc(x[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }catch(e){box.innerHTML=`<h2 class="stale">Access denied</h2><p>${esc(e.message)}</p>`;}
+};
+$('check').onclick=async()=>{
+  const r=await api('/api/plan/'+$('plan').value),box=$('verdict');box.hidden=false;
+  box.innerHTML=r.findings.length?`<h2 class="stale">Blocked: ${r.findings.length} findings</h2><div class="scroll"><table><thead><tr><th>Rule</th><th>Resource</th><th>Problem</th></tr></thead><tbody>${r.findings.map(f=>`<tr><td>${esc(f.rule)}</td><td>${esc(f.address)}</td><td>${esc(f.message)}</td></tr>`).join('')}</tbody></table></div>`:'<h2 class="current">Passed: no findings. The pipeline may go on to apply.</h2>';
+};
+$('plan').onchange=()=>{$('verdict').hidden=true;};
+(async()=>{
+  meta=await api('/api/meta');
+  visitor=sessionStorage.getItem('v')||meta.visitor;sessionStorage.setItem('v',visitor);
+  options($('feed'),meta.feeds);options($('table'),meta.feeds);options($('fault'),meta.faults);options($('role'),meta.roles);options($('plan'),meta.plans);
+  $('fault').value='renamed_column';$('module').textContent=meta.module;
+  state=await api('/api/state');render();
+})().catch(e=>{$('note').textContent=e.message;});
+</script>
+</body>
+</html>
