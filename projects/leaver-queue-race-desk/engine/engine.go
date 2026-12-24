@@ -113,6 +113,7 @@ type replay struct {
 	source  map[key]bool // what the connected system says
 	records map[key]*record
 	seen    []map[int]bool // per job: what its read saw, for accounts that somebody changes
+	named   [][]int        // per tenant: the accounts that somebody changes, in order
 	left    []int
 	turn    int
 }
@@ -120,7 +121,7 @@ type replay struct {
 // Run replays the log. Time is virtual: the same log and policy give the same outcome.
 func Run(events []Event, p Policy) *Outcome {
 	r := &replay{
-		p: p, events: events, out: &Outcome{Start: events[0].At},
+		p: p, events: events, out: &Outcome{People: []Person{}, Jobs: []Job{}, Start: events[0].At},
 		idle: make([]bool, p.Workers), locked: map[key]bool{},
 		source: map[key]bool{}, records: map[key]*record{},
 	}
@@ -138,6 +139,10 @@ func Run(events []Event, p Policy) *Outcome {
 			accounts[k.tenant] = append(accounts[k.tenant], e.Account)
 		}
 	}
+	for _, list := range accounts {
+		sort.Ints(list)
+	}
+	r.named = accounts
 
 	next, seq := 0, 0
 	for next < len(events) || len(r.running) > 0 || len(r.retries) > 0 {
@@ -354,14 +359,11 @@ func (r *replay) waiting(job, account int) bool {
 func (r *replay) write(t *task, now int) {
 	job := r.out.Jobs[t.job]
 	seen := r.seen[t.job]
-	var mine []int
-	for a := range seen {
-		if (a-1)/PageSize+1 == t.page {
-			mine = append(mine, a)
+	named := r.named[t.tenant]
+	for _, a := range named[sort.SearchInts(named, (t.page-1)*PageSize+1):] {
+		if a > t.page*PageSize || a > job.Accounts {
+			break
 		}
-	}
-	sort.Ints(mine)
-	for _, a := range mine {
 		was := seen[a]
 		delete(seen, a)
 		rec := r.records[key{t.tenant, a}]

@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"sort"
 	"strconv"
 )
@@ -86,7 +87,8 @@ type Advice struct {
 }
 
 // Advise tries the combinations. Fewest changes win, then the shortest longest aggregation, then the fastest leaver.
-func Advise(events []Event, workers int, t Targets) Advice {
+// It gives up when ctx ends.
+func Advise(ctx context.Context, events []Event, workers int, t Targets) (Advice, error) {
 	caps, reserved := []int{0}, []int{0}
 	for _, n := range []int{workers / 4, workers / 2} {
 		if n > 0 {
@@ -104,6 +106,9 @@ func Advise(events []Event, workers int, t Targets) Advice {
 			for _, fair := range []bool{false, true} {
 				for _, c := range caps {
 					for _, res := range reserved {
+						if err := ctx.Err(); err != nil {
+							return a, err
+						}
 						p := Policy{Workers: workers, FairTurns: fair, PeopleFirst: people, TenantCap: c, Reserved: res, Guard: guard}
 						s := Judge(Run(events, p), t, workers)
 						a.Tried++
@@ -119,7 +124,7 @@ func Advise(events []Event, workers int, t Targets) Advice {
 			}
 		}
 	}
-	return a
+	return a, nil
 }
 
 func better(n int, s Score, a Advice) bool {
@@ -143,13 +148,16 @@ func changes(p Policy) int {
 }
 
 // WorkersNeeded is how many workers one plain queue needs before no leaver is late, in steps of 8. 0: more than limit.
-func WorkersNeeded(events []Event, from int, t Targets, limit int) int {
+func WorkersNeeded(ctx context.Context, events []Event, from int, t Targets, limit int) (int, error) {
 	for w := from; w <= limit; w += 8 {
+		if err := ctx.Err(); err != nil {
+			return 0, err
+		}
 		if Judge(Run(events, Policy{Workers: w}), t, w).LateLeavers == 0 {
-			return w
+			return w, nil
 		}
 	}
-	return 0
+	return 0, nil
 }
 
 // Stage is one step of a rollout, replayed on the same log.
@@ -161,9 +169,10 @@ type Stage struct {
 	Verdict string `json:"verdict"`
 }
 
-// Rollout replays the stages in one of two orders and stops at the first one that is worse than today.
+// Rollout replays the stages in one of two orders and stops at the first one with
+// more late leavers or more changes written over than today.
 // Both parts of the change ship to the same workers, but not at the same moment.
-func Rollout(events []Event, workers int, t Targets, guardFirst bool) []Stage {
+func Rollout(ctx context.Context, events []Event, workers int, t Targets, guardFirst bool) ([]Stage, error) {
 	today := Judge(Run(events, Policy{Workers: workers}), t, workers)
 	small := quietest(events)
 	type step struct {
@@ -195,6 +204,9 @@ func Rollout(events []Event, workers int, t Targets, guardFirst bool) []Stage {
 	var out []Stage
 	stopped := false
 	for _, st := range steps {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		if stopped {
 			out = append(out, Stage{Name: st.name, Verdict: "not reached"})
 			continue
@@ -220,7 +232,7 @@ func Rollout(events []Event, workers int, t Targets, guardFirst bool) []Stage {
 		}
 		out = append(out, Stage{st.name, s.LateLeavers, s.Undone, tested, v})
 	}
-	return out
+	return out, nil
 }
 
 // quietest lists tenants by how many accounts they aggregate, the way a careful team would pick a first canary.

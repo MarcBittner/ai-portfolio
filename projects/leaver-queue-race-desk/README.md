@@ -18,10 +18,10 @@ All tenants, accounts and times are invented.
 ## Try it
 
 1. Read the first screen. One tenant asked for 1,200,000 accounts to be read again, and 36 of 44 leavers kept access past the target.
-2. Press **Let leavers go first**. No leaver is late now. But 26 changes did not last, 10 more than today: pages with older data were written after them, and leavers read as active again.
+2. Press **Let leavers go first**. No leaver is late now. But 26 changes did not last, 10 more than today. Pages with older data were written after them, so the platform's record shows 18 leavers as active again.
 3. Press **Guard the writes**. The guard refuses the 26 old values, and the table shows 0 changes written over.
 4. Press **Plan the rollout**. Shipping the queue change first stops at its second stage. Shipping the guard first gets through.
-5. Under Settings, press **Find the smallest change**. It replays 96 combinations. It also says how many workers the old queue would need: 224 in place of 24.
+5. Under Settings, press **Find the smallest change**. It replays 96 combinations of settings. It also says how many workers the old queue would need before no leaver is late: 224 in place of 24, tried in steps of 8.
 
 ## What it does
 
@@ -38,10 +38,10 @@ All tenants, accounts and times are invented.
 
 - **The slow queue was hiding a race.** An aggregation reads its accounts when it is asked for and writes them page by page. A change made in between is overwritten. A faster lane for leavers puts more changes into that gap. The model assumes one read at the start, which is the worst case.
 - **The guard compares two times.** A page may not overwrite an account that changed after the page's data was read. It stops that one fault. It does not make anything faster.
-- **A stage can pass and prove nothing.** The first stage goes to the quietest tenant, where no change races older data. The desk counts the races in each stage and says so when there are none.
+- **A stage can pass and prove nothing.** The first stage goes to the quietest tenant, where no change races older data. The desk counts the races in each stage and says so when there are none. Its stop rule looks at late leavers and overwritten changes, not at aggregation time.
 - **The advice follows the targets.** It takes the fewest changes that meet them. Ask for one minute and it adds reserved workers, because a running page takes 90 seconds and is not interrupted. It tries a fixed set of limits, not every number.
 
-![The same morning with leavers first: on time, but older data writes over the changes](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/leaver-queue-race-desk/docs/detail.png)
+![Both rollout orders: the queue change first stops at its second stage, the write guard first gets through](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/leaver-queue-race-desk/docs/detail.png)
 
 ## Architecture
 
@@ -78,9 +78,10 @@ Then open port 8080. Set `PORT` for another one.
 
 ## Technical details
 
-- **Privacy:** the log and settings stay in your browser and are sent with each replay. The server computes the answer and keeps no copy. A restart loses nothing.
+- **Privacy:** the log and settings stay in your browser and are sent with each replay. The server computes the answer and keeps no copy. A restart of the server loses nothing.
 - **Order:** changes to one account run one at a time in the order asked, also when a failed attempt is retried after 30 seconds, then 60, and so on.
 - **Fixed figures:** a page is 500 accounts and 90 seconds, a leaver or joiner 4 seconds. They are assumptions of this demo, not measurements.
+- **Time limit:** a search or rollout plan is stopped after 20 seconds with a message. Very large logs can reach it.
 - **Limits:** 2,000 log lines, 40 tenants, 200 workers, 6,000,000 accounts in one log.
 - **Tests:** small logs worked out by hand, and 400 random logs that check order, completion and the guard.
 - **Not included:** a live queue, database or connector, sign-in, and the rate limits of target systems. It is a replay for a decision, not the worker itself.

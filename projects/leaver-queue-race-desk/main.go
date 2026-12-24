@@ -42,9 +42,16 @@ type refused struct {
 func (r refused) Error() string { return r.text }
 
 // Replays are pure computation, so a few at a time is as fast as many and keeps memory flat.
-var slots = make(chan struct{}, 2)
+// A search replays the log many times. It has its own slot, so it does not hold up single replays, and it ends in time.
+var (
+	replays    = make(chan struct{}, 2)
+	searches   = make(chan struct{}, 1)
+	searchTime = 20 * time.Second
+)
 
-func handle[T any](work func(request, []engine.Event) T) http.HandlerFunc {
+var errTooLong = refused{http.StatusServiceUnavailable, "This took too long and was stopped. Try again, or use a shorter log."}
+
+func handle[T any](slots chan struct{}, work func(context.Context, request, []engine.Event) (T, error)) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		req, events, err := read(w, r)
 		if err != nil {
@@ -56,13 +63,21 @@ func handle[T any](work func(request, []engine.Event) T) http.HandlerFunc {
 			reply(w, status, map[string]string{"error": err.Error()})
 			return
 		}
+		ctx, cancel := context.WithTimeout(r.Context(), searchTime)
+		defer cancel()
 		select {
 		case slots <- struct{}{}:
 			defer func() { <-slots }()
-		case <-r.Context().Done():
+		case <-ctx.Done():
+			reply(w, errTooLong.status, map[string]string{"error": errTooLong.text})
 			return
 		}
-		reply(w, http.StatusOK, work(req, events))
+		out, err := work(ctx, req, events)
+		if err != nil {
+			reply(w, errTooLong.status, map[string]string{"error": errTooLong.text})
+			return
+		}
+		reply(w, http.StatusOK, out)
 	}
 }
 
@@ -128,21 +143,25 @@ func routes() http.Handler {
 			log.Printf("sample: %v", err)
 		}
 	})
-	mux.Handle("POST /api/replay", handle(func(r request, ev []engine.Event) replayed {
+	mux.Handle("POST /api/replay", handle(replays, func(_ context.Context, r request, ev []engine.Event) (replayed, error) {
 		o := engine.Run(ev, r.Policy)
-		return replayed{o, engine.Judge(o, r.Targets, r.Policy.Workers)}
+		return replayed{o, engine.Judge(o, r.Targets, r.Policy.Workers)}, nil
 	}))
-	mux.Handle("POST /api/advice", handle(func(r request, ev []engine.Event) any {
-		return map[string]any{
-			"advice":         engine.Advise(ev, r.Policy.Workers, r.Targets),
-			"workers_needed": engine.WorkersNeeded(ev, r.Policy.Workers, r.Targets, 480),
+	mux.Handle("POST /api/advice", handle(searches, func(ctx context.Context, r request, ev []engine.Event) (map[string]any, error) {
+		advice, err := engine.Advise(ctx, ev, r.Policy.Workers, r.Targets)
+		if err != nil {
+			return nil, err
 		}
+		needed, err := engine.WorkersNeeded(ctx, ev, r.Policy.Workers, r.Targets, 480)
+		return map[string]any{"advice": advice, "workers_needed": needed}, err
 	}))
-	mux.Handle("POST /api/rollout", handle(func(r request, ev []engine.Event) any {
-		return map[string]any{
-			"queue_first": engine.Rollout(ev, r.Policy.Workers, r.Targets, false),
-			"guard_first": engine.Rollout(ev, r.Policy.Workers, r.Targets, true),
+	mux.Handle("POST /api/rollout", handle(searches, func(ctx context.Context, r request, ev []engine.Event) (map[string]any, error) {
+		queue, err := engine.Rollout(ctx, ev, r.Policy.Workers, r.Targets, false)
+		if err != nil {
+			return nil, err
 		}
+		guard, err := engine.Rollout(ctx, ev, r.Policy.Workers, r.Targets, true)
+		return map[string]any{"queue_first": queue, "guard_first": guard}, err
 	}))
 	static := http.FileServerFS(web)
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {

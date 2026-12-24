@@ -32,10 +32,10 @@ function h(tag, props = {}, ...kids) {
 
 class Refused extends Error {}
 
-async function ask(path, policy) {
+async function ask(path, policy, from = state) {
   let res
   try {
-    res = await fetch('/api/' + path, { method: 'POST', body: JSON.stringify({ log: state.log, policy, targets: state.targets }) })
+    res = await fetch('/api/' + path, { method: 'POST', body: JSON.stringify({ log: from.log, policy, targets: from.targets }), signal: AbortSignal.timeout(40_000) })
   } catch {
     throw new Refused('The server did not answer. Check the connection and try again.')
   }
@@ -48,7 +48,7 @@ async function ask(path, policy) {
 }
 
 const changed = (p) => p.fair_turns || p.people_first || p.tenant_cap > 0 || p.reserved > 0 || p.guard
-const plain = () => ({ ...START.policy, workers: state.policy.workers })
+const plain = (from = state) => ({ ...START.policy, workers: from.policy.workers })
 
 // Runs one action at a time and leaves the last good screen up when it fails.
 async function act(work) {
@@ -71,17 +71,10 @@ async function act(work) {
 
 function replay(next, after) {
   return act(async (current) => {
-    const before = state
-    state = next
-    let a, b
-    try {
-      a = await ask('replay', plain())
-      b = changed(state.policy) ? await ask('replay', state.policy) : null
-    } catch (e) {
-      if (current()) state = before
-      throw e
-    }
+    const a = await ask('replay', plain(next), next)
+    const b = changed(next.policy) ? await ask('replay', next.policy, next) : null
     if (!current()) return
+    state = next
     today = a
     change = b
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* private mode: lasts until reload */ }
@@ -99,11 +92,11 @@ const show = (id) => $(id).scrollIntoView({ block: 'start' })
 function draw() {
   const s = today.score
   const t = state.targets
-  $('headline').textContent = s.late_leavers ? `${num(s.late_leavers)} of ${some(s.leavers, 'leaver')} kept access past the ${t.leaver_minutes}-minute target`
-    : s.leavers ? `All ${num(s.leavers)} leavers lost access in time` : 'There is no leaver in this log'
+  $('headline').textContent = (change ? "Today's queue: " : '') + (s.late_leavers ? `${num(s.late_leavers)} of ${some(s.leavers, 'leaver')} kept access past the ${t.leaver_minutes}-minute target`
+    : s.leavers ? `${num(s.leavers)} of ${some(s.leavers, 'leaver')} lost access in time` : 'no leaver in this log')
   const big = today.jobs.reduce((a, b) => (b.accounts > (a?.accounts || 0) ? b : a), null)
   const tenants = new Set([...today.jobs, ...today.people].map((x) => x.tenant)).size
-  $('story').textContent = (big ? `At ${clock(big.asked).slice(0, 5)} ${big.tenant} asked for ${num(big.accounts)} accounts to be read again. Later requests waited behind it. ` : '')
+  $('story').textContent = (big ? `At ${clock(big.asked).slice(0, 5)} ${big.tenant} asked for ${num(big.accounts)} accounts to be read again. ${s.late_leavers ? 'Later requests waited behind it. ' : ''}` : '')
     + `${some(tenants, 'tenant shares', 'tenants share')} one queue and ${some(state.policy.workers, 'worker')}, oldest request first.`
     + (s.leavers ? ` The longest a leaver kept access was ${span(s.worst_leaver)}.` : '')
   drawGuide()
@@ -124,12 +117,18 @@ function drawGuide() {
   const b = change?.score
   const kids = []
   const button = (text, part) => h('button', { type: 'button', onclick: () => replay(withPolicy(part), () => $('guide').scrollIntoView({ block: 'center' })) }, text)
-  if (!b) {
-    kids.push(h('h2', {}, 'The obvious fix'), h('p', {}, 'Let leavers and joiners pass the waiting pages. Replay the same morning and see what it does.'),
+  if (!b && passes(a)) {
+    kids.push(h('h2', {}, "Today's queue meets every target"), h('p', {}, 'There is nothing to fix in this log. Set a shorter target under Settings, or load the sample morning with Reset sample data.'))
+  } else if (!b && !a.late_leavers && !a.late_joiners) {
+    kids.push(h('h2', {}, a.undone ? `People are on time, but ${some(a.undone, 'change')} did not last` : `${some(a.late_jobs, 'aggregation')} finished late`),
+      h('p', {}, 'Let the desk try the combinations of settings and name the smallest one that meets every target.'),
+      h('div', { class: 'row' }, h('button', { type: 'button', onclick: advise }, 'Try the combinations')))
+  } else if (!b) {
+    kids.push(h('h2', {}, 'The obvious fix'), h('p', {}, 'An aggregation is written in pages of 500 accounts. Let leavers and joiners pass the pages that wait, replay the same morning, and see what happens.'),
       h('div', { class: 'row' }, button('Let leavers go first', { people_first: true })))
   } else if (b.undone && !p.guard) {
     kids.push(h('h2', {}, `${b.late_leavers ? `${some(b.late_leavers, 'leaver')} late` : 'No leaver is late'}, but ${some(b.undone, 'change')} did not last`),
-      h('p', {}, `The pages still waiting hold data read before the change. When they are written, ${some(b.undone_leavers, 'leaver')} read as active again. Today that happens to ${some(a.undone, 'change')}.${b.undone > a.undone ? ' The faster queue makes it worse, because more changes now overtake older data.' : ''}`),
+      h('p', {}, `The waiting pages hold data that was read before the change. Once they are written, the platform's record is wrong again: it shows ${some(b.undone_leavers, 'leaver')} as active. With today's queue it is ${some(a.undone, 'change')}, ${some(a.undone_leavers, 'leaver')} among them.${b.undone > a.undone ? ' The faster queue makes it worse, because more changes now overtake older data.' : ''}`),
       h('div', { class: 'row' }, button('Guard the writes', { guard: true })))
   } else if (state.policy.guard && state.policy.people_first && passes(b)) {
     kids.push(h('h2', {}, 'Every target is met and no change is written over'),
@@ -174,7 +173,7 @@ function drawChart() {
   const names = [...new Set([...o.jobs, ...o.people].map((p) => p.tenant))]
   const size = (n) => o.jobs.filter((j) => j.tenant === n).reduce((a, j) => a + j.accounts, 0)
   names.sort((a, b) => size(b) - size(a))
-  const ROW = 9
+  const ROW = matchMedia('(max-width: 760px)').matches ? 24 : 9 // room for a finger
   const lanes = names.map((name) => {
     const jobs = o.jobs.filter((j) => j.tenant === name)
     const people = o.people.filter((p) => p.tenant === name)
@@ -191,7 +190,7 @@ function drawChart() {
       const late = p.done - p.asked > target
       const text = `${name}, ${p.kind}, account ${num(p.account)}: asked ${clock(p.asked)}, done ${clock(p.done)}, ${span(p.done - p.asked)}${late ? ', late' : ''}.`
         + (p.attempts > 1 ? ` ${p.attempts} attempts.` : '') + (p.undone ? ` Written over at ${clock(p.undone.written)} with data read at ${clock(p.undone.read)}.` : '')
-      const tell = () => { $('tip').textContent = text }
+      const tell = () => { $('tip').textContent = text; $('tip').className = 'tip on' }
       plot.append(h('button', { type: 'button', 'aria-label': text, onmouseenter: tell, onfocus: tell, onclick: tell,
         style: { left: x(p.asked), width: `calc(${x(p.done)} - ${x(p.asked)})`, top: `${top}px` } }, h('i', { class: late ? 'late' : 'ok' })))
       if (p.undone) plot.append(h('span', { class: 'mark back', style: { left: x(p.undone.written), top: `${top}px` } }))
@@ -204,6 +203,7 @@ function drawChart() {
   for (let s = Math.ceil(o.start / step) * step; s <= end; s += step) axis.append(h('span', { style: { left: x(s) } }, clock(s).slice(0, 5)))
   $('chart').replaceChildren(...lanes, h('div', { class: 'lane axis' }, h('b', {}), axis))
   $('chart-title').textContent = `Every request, from asked to done: ${o === today ? "today's queue" : 'your change'}`
+  $('tip').className = 'tip'
   $('tip').textContent = 'Point at a line, or tap it, to read one request.'
 }
 
@@ -211,13 +211,13 @@ function drawUndone() {
   const o = shown()
   const list = o.people.filter((p) => p.undone)
   const which = o === today ? "today's queue" : 'your change'
-  const table = (rows) => h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, ['Tenant and account', 'Data read', 'Change made', 'Old data written', 'Now reads'].map((x) => h('th', {}, x)))),
-    h('tbody', {}, rows.map((p) => h('tr', {}, h('td', {}, `${p.tenant} ${num(p.account)}`), h('td', {}, clock(p.undone.read)),
-      h('td', {}, `${clock(p.done)} ${p.kind === 'leaver' ? 'switched off' : 'switched on'}`),
-      h('td', {}, `${clock(p.undone.written)}, page ${num(p.undone.page)} of ${num(p.undone.pages)}`),
-      h('td', { class: 'fail' }, p.kind === 'leaver' ? 'active again' : 'not active'))))))
+  const table = (rows) => h('div', { class: 'scroll' }, h('table', { class: 'cards' }, h('thead', {}, h('tr', {}, ['Tenant and account', 'Data read', 'Change made', 'Old data written', 'Record says'].map((x) => h('th', {}, x)))),
+    h('tbody', {}, rows.map((p) => h('tr', {}, h('td', {}, `${p.tenant} ${num(p.account)}`), h('td', { 'data-name': 'Data read' }, clock(p.undone.read)),
+      h('td', { 'data-name': 'Change made' }, `${clock(p.done)} ${p.kind === 'leaver' ? 'switched off' : 'switched on'}`),
+      h('td', { 'data-name': 'Old data written' }, `${clock(p.undone.written)}, page ${num(p.undone.page)} of ${num(p.undone.pages)}`),
+      h('td', { class: 'fail', 'data-name': 'Record says' }, p.kind === 'leaver' ? 'active again' : 'not active'))))))
   $('undone').replaceChildren(h('h2', {}, `Changes that did not last: ${which}`),
-    list.length ? h('p', {}, 'Each account was switched, then a page with older data switched it back. The record stays wrong until a later aggregation reads the account again.') : h('p', {}, 'None. No page wrote over a newer change.'),
+    list.length ? h('p', {}, "The change was made in the connected system. Then a page with older data put the old value back into the platform's record. The record stays wrong until a later aggregation reads the account again.") : h('p', {}, 'None. No page wrote over a newer change.'),
     list.length ? table(list.slice(0, 6)) : '',
     list.length > 6 ? h('details', {}, h('summary', {}, `The other ${num(list.length - 6)}`), table(list.slice(6))) : '')
 }
@@ -235,8 +235,8 @@ function plan() {
         h('thead', {}, h('tr', {}, ['Stage', 'Late leavers', 'Written over', 'Races seen', 'Verdict'].map((x) => h('th', {}, x)))),
         h('tbody', {}, stages.map((s) => { const off = s.verdict === 'not reached'; return h('tr', {}, h('td', {}, s.name), h('td', {}, off ? '' : num(s.late_leavers)), h('td', {}, off ? '' : num(s.undone)), h('td', {}, off ? '' : num(s.tested)),
           h('td', { class: VERDICT[s.verdict][1] }, VERDICT[s.verdict][0])) })))),
-        h('p', {}, halt ? 'This order stops. The queue change goes back to off.' : 'Each stage is at least as good as today.',
-          empty ? ' The stage with 0 races passed only because none of its tenants changed an account while older data was waiting. A quiet tenant is a poor first test.' : ''))
+        h('p', {}, halt ? 'This order stops. The queue change is switched off again.' : 'No stage has more late leavers or more changes written over than today.',
+          empty ? ' A stage with 0 races passed only because none of its tenants changed an account while older data was waiting. A quiet tenant is a poor first test.' : ''))
     }
     const s = today.score
     $('orders').replaceChildren(h('p', { class: 'small' }, `Today: ${some(s.late_leavers, 'late leaver')}, ${some(s.undone, 'change')} written over. A race is a change made while older data for the same account was waiting, counted for the tenants in that stage. The rollout covers these two parts only, not other settings below.`),
@@ -256,10 +256,10 @@ function advise() {
     if (!a.found) box.append(h('h3', {}, 'No combination meets every target'), h('p', {}, `${num(a.tried)} combinations were replayed. Add workers or move a target.`))
     else if (!a.changes) box.append(h('h3', {}, "Today's queue already meets every target"))
     else box.append(h('h3', {}, `Smallest change: ${parts.join(' and ')}`),
-      h('p', {}, `${num(a.passed)} of ${num(a.tried)} combinations meet every target. This one has the fewest changes, then the shortest longest aggregation.`),
+      h('p', {}, `${num(a.passed)} of ${num(a.tried)} combinations meet every target. This one has the fewest changes, then the earliest finish of the slowest aggregation.`),
       h('div', { class: 'row' }, h('button', { type: 'button', class: 'second', onclick: () => replay({ ...state, policy: p }, () => $('guide').scrollIntoView({ block: 'center' })) }, 'Use this change')))
     if (today.score.late_leavers) box.append(h('p', {}, w ? `Without a change to the queue, no leaver is late only from ${num(w)} workers on, tried in steps of 8. Today there are ${num(state.policy.workers)}. More workers alone do not stop old data from being written.`
-      : 'Without a change to the queue, even 480 workers leave some leavers late.'))
+      : 'Without a change to the queue, some leavers are still late with the largest pool tried, up to 480 workers.'))
     $('advice').replaceChildren(box)
     $('advice').scrollIntoView({ block: 'center' })
   })
@@ -279,6 +279,7 @@ $('form').addEventListener('submit', (e) => {
   replay(readForm(), () => $('guide').scrollIntoView({ block: 'center' }))
 })
 $('advise').addEventListener('click', async () => {
+  if (!$('form').reportValidity()) return
   const next = readForm()
   await replay(next)
   if ($('error').hidden) advise()

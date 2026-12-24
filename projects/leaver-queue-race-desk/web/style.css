@@ -2,7 +2,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+body { overflow-wrap: anywhere; margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
 header { background: var(--navy); color: #fff; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 20px; padding: 10px max(16px, calc((100vw - 1140px) / 2)); }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
 header a { color: #fff; padding: 9px 0; text-decoration: none; }
@@ -26,7 +26,7 @@ button.ghost { background: transparent; border: 1px solid #ffffff80; font-weight
 button:disabled { opacity: .5; cursor: wait; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table { overflow-wrap: break-word; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { font-size: 14px; color: var(--soft); }
 #compare td, #compare thead th + th { text-align: right; white-space: nowrap; }
@@ -44,7 +44,7 @@ thead th { font-size: 14px; color: var(--soft); }
 .k.back { width: 11px; height: 11px; border-radius: 0; }
 .back { background: var(--gold); border: 2px solid var(--ink); transform: rotate(45deg); }
 .lane { display: grid; grid-template-columns: 150px minmax(0, 1fr); border-bottom: 1px solid var(--line); }
-.lane b { font-weight: 400; font-size: 14px; padding: 6px 8px 6px 0; }
+.lane b { min-width: 0; font-weight: 400; font-size: 14px; padding: 6px 8px 6px 0; }
 .plot { position: relative; min-height: 32px; margin-right: 10px; }
 .plot .bar { position: absolute; background: var(--grey); height: 10px; border-radius: 3px; min-width: 3px; }
 .plot .bar.queued { opacity: .45; border-radius: 3px 0 0 3px; }
@@ -55,9 +55,11 @@ thead th { font-size: 14px; color: var(--soft); }
 .axis .plot { min-height: 24px; font-size: 13px; color: var(--soft); }
 .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .axis span:first-child { transform: none; }
-.tip { min-height: 48px; margin: 10px 0 0; font-size: 15px; }
+.tip.on { position: sticky; bottom: 0; }
+.tip { min-height: 48px; max-width: none; margin: 10px 0 0; padding: 8px 0; font-size: 15px; background: var(--bg); border-top: 1px solid var(--line); }
 .orders { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .orders > div { min-width: 0; }
+.orders p { margin-top: 10px; }
 .orders td:not(:first-child), .orders th:not(:first-child) { text-align: right; }
 fieldset { border: 0; padding: 0; margin: 0 0 18px; min-width: 0; }
 legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
@@ -76,6 +78,15 @@ code { font: 14px ui-monospace, Menlo, Consolas, monospace; }
   .plot { margin-right: 6px; }
   th, td { padding-right: 10px; }
   .lead { font-size: 17px; }
+  .plot button::before { content: ""; position: absolute; inset: -8px; }
+  .cards thead { display: none; }
+  .cards tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .cards td { display: flex; gap: 12px; padding: 2px 0; border: 0; }
+  .cards td:first-child { font-weight: 700; }
+  .cards td[data-name]::before { content: attr(data-name); flex: 0 0 130px; color: var(--soft); font-weight: 400; }
+  .orders tr { display: grid; grid-template-columns: 1fr 1fr 1fr 1.7fr; border-bottom: 1px solid var(--line); }
+  .orders td, .orders th { border: 0; }
+  .orders td:first-child, .orders th:first-child { grid-column: 1 / -1; padding-bottom: 0; }
 }
 summary { cursor: pointer; padding: 11px 0; font-weight: 700; }
 .eyebrow { max-width: none; }

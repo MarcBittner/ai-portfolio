@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 	"math/rand"
 	"os"
@@ -174,21 +175,39 @@ func sampleLog(t *testing.T) []Event {
 	return log
 }
 
+func advise(t *testing.T, log []Event, workers int, want Targets) Advice {
+	t.Helper()
+	a, err := Advise(context.Background(), log, workers, want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+
+func rollout(t *testing.T, log []Event, workers int, want Targets, guardFirst bool) []Stage {
+	t.Helper()
+	s, err := Rollout(context.Background(), log, workers, want, guardFirst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
 func TestTheSampleMorning(t *testing.T) {
 	log := sampleLog(t)
 	today := Judge(Run(log, Policy{Workers: 24}), targets, 24)
-	if today.Leavers != 44 || today.LateLeavers != 36 || today.Undone != 16 {
+	if today.Leavers != 44 || today.LateLeavers != 36 || today.Undone != 16 || today.UndoneOff != 12 {
 		t.Errorf("today %+v", today)
 	}
 	lane := Judge(Run(log, Policy{Workers: 24, PeopleFirst: true}), targets, 24)
-	if lane.LateLeavers != 0 || lane.Undone != 26 {
+	if lane.LateLeavers != 0 || lane.Undone != 26 || lane.UndoneOff != 18 {
 		t.Errorf("leavers first %+v", lane)
 	}
-	a := Advise(log, 24, targets)
+	a := advise(t, log, 24, targets)
 	if !a.Found || a.Changes != 2 || !a.Policy.PeopleFirst || !a.Policy.Guard || a.Tried != 96 {
 		t.Errorf("advice %+v", a)
 	}
-	n := WorkersNeeded(log, 24, targets, 480)
+	n, _ := WorkersNeeded(context.Background(), log, 24, targets, 480)
 	if n != 224 || Judge(Run(log, Policy{Workers: n - 8}), targets, n-8).LateLeavers == 0 {
 		t.Errorf("workers needed %d", n)
 	}
@@ -196,10 +215,10 @@ func TestTheSampleMorning(t *testing.T) {
 
 func TestAdviceChangesWithTheTargets(t *testing.T) {
 	log := sampleLog(t)
-	if a := Advise(log, 24, Targets{1, 60, 240}); !a.Found || a.Policy.Reserved == 0 {
+	if a := advise(t, log, 24, Targets{1, 60, 240}); !a.Found || a.Policy.Reserved == 0 {
 		t.Errorf("a leaver target of one minute is shorter than a running page, so it needs reserved workers: %+v", a)
 	}
-	if a := Advise(log, 24, Targets{15, 60, 60}); a.Found {
+	if a := advise(t, log, 24, Targets{15, 60, 60}); a.Found {
 		t.Errorf("2,400 pages on 24 workers take 150 minutes, so 60 cannot be met: %+v", a)
 	}
 }
@@ -214,14 +233,14 @@ func verdicts(s []Stage) string {
 
 func TestRolloutOrder(t *testing.T) {
 	log := sampleLog(t)
-	if got := verdicts(Rollout(log, 24, targets, false)); got != "no evidence,stop,not reached,not reached,not reached" {
+	if got := verdicts(rollout(t, log, 24, targets, false)); got != "no evidence,stop,not reached,not reached,not reached" {
 		t.Errorf("queue first: %s", got)
 	}
-	if got := verdicts(Rollout(log, 24, targets, true)); got != "go on,go on,no evidence,go on,go on" {
+	if got := verdicts(rollout(t, log, 24, targets, true)); got != "go on,go on,no evidence,go on,go on" {
 		t.Errorf("guard first: %s", got)
 	}
 	one := []Event{who(0, "A", "leaver", 1)}
-	if got := Rollout(one, 1, targets, true); len(got) != 4 {
+	if got := rollout(t, one, 1, targets, true); len(got) != 4 {
 		t.Errorf("one tenant: %+v", got)
 	}
 }
