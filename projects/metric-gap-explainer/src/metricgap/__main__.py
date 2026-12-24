@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 from .desk import Desk
-from .sqlmodel import Unsupported, align, parse
+from .sqlmodel import Unsupported, align
 
 
 def main(args: list[str]) -> int:
@@ -13,9 +13,9 @@ def main(args: list[str]) -> int:
         return 2
     desk = Desk()
     try:
-        report, definition = (parse(Path(a).read_text(), desk.engine) for a in args)
+        report, definition = (desk.read(Path(a).read_text()) for a in args)
         found = desk._explained(definition, align(report, definition))
-    except (Unsupported, OSError) as e:
+    except (Unsupported, OSError, UnicodeDecodeError) as e:
         print(e)
         return 2
     print(f"definition {found['start']:.2f}%, report {found['end']:.2f}%")

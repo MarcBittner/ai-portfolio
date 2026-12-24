@@ -8,7 +8,12 @@ let opening = null;
 let view = null;
 let state = null;
 let built = null;
+let shown = null;
 let turn = 0;
+
+let checks = 0;
+
+const say = (text) => { $('alert').innerHTML = text && `<p class="box bad">${esc(text)}</p>`; };
 
 async function call(path, body) {
   let answer;
@@ -43,16 +48,33 @@ async function refresh() {
     const next = await call('/api/desk', state);
     if (mine !== turn) return;
     view = next;
+    shown = JSON.stringify(state);
+    say('');
     keep();
     draw();
   } catch (e) {
-    if (mine === turn) $('bridge').innerHTML = `<p class="box bad" role="alert">${esc(e.message)}</p>`;
+    if (mine !== turn) return;
+    // The page shows the last reply, so the answers go back to it as well.
+    state = JSON.parse(shown ?? JSON.stringify(state));
+    if (shown) draw();
+    say(e.message);
   } finally {
     if (mine === turn) document.body.classList.remove('busy');
   }
 }
 
+/** Drawing replaces the controls, so the one in use gets its focus back and opened texts stay open. */
 function draw() {
+  const used = document.activeElement;
+  const again = used?.type === 'radio' ? `input[name="${used.name}"]:checked` : used?.dataset?.notice ? `[data-notice="${used.dataset.notice}"]`
+    : used?.dataset?.explain ? `[data-explain="${used.dataset.explain}"]` : null;
+  const open = [...document.querySelectorAll('details[data-keep][open]')].map((x) => x.dataset.keep);
+  drawAll();
+  for (const x of document.querySelectorAll('details[data-keep]')) if (open.includes(x.dataset.keep)) x.open = true;
+  if (again) document.querySelector(again)?.focus({ preventScroll: true });
+}
+
+function drawAll() {
   drawReports();
   drawPickers();
   $('bridge').innerHTML = bridge(view.bridge);
@@ -64,10 +86,13 @@ function draw() {
 function drawReports() {
   const d = view.definition;
   const numbers = view.reports.map((r) => pct(r.value));
+  const left = view.questions.filter((q) => !q.answer).length;
   $('reports').innerHTML = `<h2 class="big">${d ? `${esc(view.metric)} in ${esc(view.month)} is ${pct(d.value)}`
     : `${esc(view.metric)} in ${esc(view.month)}: ${numbers.slice(0, -1).join(', ')} or ${numbers.at(-1)}?`}</h2>
     <p>${d ? `By the definition you settled. The reports still say ${numbers.join(', ')}.`
-      : 'Four reports, one metric, four numbers, and health plans read one of them.'} It means ${esc(view.meaning)}.</p>
+      : 'Four reports show this metric, and no two agree. The health plans get the first one.'} It means ${esc(view.meaning)}.</p>
+    <p class="next"><button data-go="${d ? 'golive' : 'settle'}">${d ? 'See if it can go live' : `Answer the ${left} open question${left === 1 ? '' : 's'}`}</button>
+      <span>${d ? 'Four checks, and what each health plan will see.' : 'Or first look at why two of them differ, below.'}</span></p>
     <div class="scroll"><table class="stack"><thead><tr><th>Report</th><th>Who reads it</th><th class="n">Says</th><th>${d ? 'Against the definition' : 'Counting'}</th><th></th></tr></thead><tbody>
     ${view.reports.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td data-l="Read by">${esc(r.readers)}</td><td class="n" data-l="Says"><b>${pct(r.value)}</b></td>
       <td>${r.repeats ? `<span class="tag bad">Counts ${r.repeats} rows twice</span>` : d ? '' : '<span class="tag">Each row once</span>'}
@@ -101,7 +126,7 @@ function bridge(b) {
       <div class="n">${points(s.points)}</div></div>`;
   }).join('');
   return `<div class="bridge" role="group" aria-label="From ${esc(b.left)} to ${esc(b.right)}">${total(b.left, b.start)}${steps || '<p class="hint">The two ask for the same thing. Nothing to explain.</p>'}${total(b.right, b.end)}</div>
-    ${b.steps.length > 1 ? `<p class="hint">Each mixture of the two queries was run on the data. A share is the average over all orders of switching, so it does not depend on what is looked at first. The shares add up to the gap.</p>` : ''}`;
+    ${b.steps.length > 1 ? `<p class="hint">In points of the metric. Differences affect each other, so the desk ran each mixture of the two queries. A share is the average over all orders of changing one query into the other.</p>` : ''}`;
 }
 
 function drawQuestions() {
@@ -124,8 +149,8 @@ function drawGoLive() {
     ${view.impact.map((p) => `<tr><td><b>${esc(p.name)}</b>${p.falls_below ? '<br><span class="tag bad">Falls below its guarantee</span>' : ''}</td>
       <td class="n" data-l="Before">${pct(p.before)}</td><td class="n" data-l="After">${pct(p.after)}</td><td class="n" data-l="Guaranteed">${pct(p.guaranteed, 0)}</td>
       <td>${p.notice ? `<label class="tick"><input type="checkbox" data-notice="${p.plan}" ${state.notices.includes(p.plan) ? 'checked' : ''}> Notice is ready</label>
-        <details><summary>Read the draft</summary><pre>${esc(p.text)}</pre></details>` : 'No notice needed'}</td></tr>`).join('')}</tbody></table></div>
-    <details><summary>The definition as SQL</summary><pre>${esc(d.sql)}</pre></details>` : ''}
+        <details data-keep="${p.plan}"><summary>Read the draft</summary><pre>${esc(p.text)}</pre></details>` : 'No notice needed'}</td></tr>`).join('')}</tbody></table></div>
+    <details data-keep="sql"><summary>The definition as SQL</summary><pre>${esc(d.sql)}</pre></details>` : ''}
     <button id="build" ${ready ? '' : 'class="quiet"'}>Build the dbt project</button><div id="build-note" role="status"></div>`;
 }
 
@@ -135,7 +160,7 @@ function drawProject() {
   const file = built.files.find((f) => f.path === built.open) ?? built.files[0];
   $('project').innerHTML = `<h2>The dbt project</h2>
     <p>${built.tests.filter((t) => t.ok).length} of ${built.tests.length} tests pass on the data here: ${built.tests.map((t) => `<span class="tag ${t.ok ? 'good' : 'bad'}">${esc(t.name)}</span>`).join(' ')}</p>
-    <p class="hint">The desk ran the tests as SQL in DuckDB. Download the project to run it with dbt on your own tables.</p>
+    <p class="hint">The desk ran the tests as SQL in DuckDB. The project comes with a DuckDB profile. Give it your own profile to run it on your warehouse. It has not been run on Databricks.</p>
     <div class="row"><button id="download">Download the project</button></div>
     <div class="files"><nav aria-label="Files">${built.files.map((f) => `<button class="file" data-file="${esc(f.path)}" aria-pressed="${f === file}">${esc(f.path)}</button>`).join('')}</nav><pre tabindex="0">${esc(file.text)}</pre></div>`;
 }
@@ -143,21 +168,32 @@ function drawProject() {
 const pack = () => ({ answers: state.answers, notices: state.notices });
 
 async function build() {
-  const note = $('build-note');
+  const asked = turn;
   try {
-    built = { ...(await call('/api/project', pack())), open: null };
+    const project = await call('/api/project', pack());
+    if (asked !== turn) return;
+    built = { ...project, open: null };
+    $('build-note').innerHTML = '';
     drawProject();
     $('project').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
-    note.innerHTML = `<p class="box bad"><b>Not yet.</b> ${esc(e.message)}</p>`;
+    if (asked === turn) $('build-note').innerHTML = `<p class="box bad"><b>Not yet.</b> ${esc(e.message)}</p>`;
   }
 }
 
 async function download() {
-  const answer = await fetch('/api/project/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pack()) });
-  if (!answer.ok) return;
+  let file;
+  try {
+    const answer = await fetch('/api/project/download', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pack()) });
+    if (!answer.ok) throw new Error();
+    file = await answer.blob();
+  } catch {
+    say('The project was not downloaded. Check your connection and press the button again.');
+    return;
+  }
+  say('');
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(await answer.blob());
+  link.href = URL.createObjectURL(file);
   link.download = 'benefit_use_dbt.zip';
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
@@ -170,15 +206,21 @@ async function check() {
     out.innerHTML = `<p class="box bad">There is no definition to check against yet. ${open} ${open === 1 ? 'question is' : 'questions are'} open above.</p>`;
     return;
   }
+  const asked = turn;
+  const mine = ++checks;
   out.innerHTML = '<p class="hint">Running the report.</p>';
   try {
     const r = await call('/api/check', { sql: $('sql').value, answers: state.answers });
+    if (asked !== turn || mine !== checks) return;
     const n = r.bridge.steps.length;
+    const places = `${n} ${n === 1 ? 'place' : 'places'}`;
+    const harmless = !r.same && r.same_numbers;
     out.innerHTML = (r.same ? '<p class="box good"><b>Same metric.</b> This report asks for what the definition says.</p>'
-      : `<p class="box bad"><b>This report redefines the metric in ${n} ${n === 1 ? 'place' : 'places'}.</b> It says ${pct(r.bridge.end)}, the definition says ${pct(r.bridge.start)}.
+      : harmless ? `<p class="box wait"><b>Same number, but the SQL differs in ${places}.</b> Every health plan gets the same number on this data. It may only be written another way. Read the SQL below to be sure.</p>`
+      : `<p class="box bad"><b>This report redefines the metric in ${places}.</b> It says ${pct(r.bridge.end)}, the definition says ${pct(r.bridge.start)}.
         ${r.repeats ? `It also counts ${r.repeats} rows twice. ` : ''}Point it at gold_benefit_use_plan instead.</p>`) + bridge(r.bridge);
   } catch (e) {
-    out.innerHTML = `<p class="box bad">${esc(e.message)}</p>`;
+    if (asked === turn && mine === checks) out.innerHTML = `<p class="box bad">${esc(e.message)}</p>`;
   }
 }
 
@@ -191,13 +233,21 @@ document.addEventListener('click', (event) => {
     $('sql').value = opening.check_sample;
     $('check-result').innerHTML = '';
     refresh();
+  } else if (b.dataset.go) {
+    $(b.dataset.go).scrollIntoView({ behavior: 'smooth' });
   } else if (b.dataset.explain) {
     if (view.definition) Object.assign(state, { left: b.dataset.explain, right: 'definition' });
     else Object.assign(state, { left: 'scorecard', right: b.dataset.explain });
-    refresh().then(() => $('bridge').scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    refresh().then(() => $('why').scrollIntoView({ behavior: 'smooth' }));
   } else if (b.id === 'build') build();
   else if (b.id === 'download') download();
-  else if (b.dataset.file) { built.open = b.dataset.file; drawProject(); }
+  else if (b.dataset.file) {
+    built.open = b.dataset.file;
+    drawProject();
+    $('project').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+    // On a phone the text is below the list.
+    $('project').querySelector('pre').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 });
 
 document.addEventListener('change', (event) => {
@@ -227,7 +277,8 @@ try {
   state = kept() ?? fresh();
   view = opening;
   await refresh();
-  if (view === opening) { state = fresh(); await refresh(); }
+  if (!shown) { state = fresh(); await refresh(); }
+  if (!shown) draw();
 } catch (e) {
   $('reports').innerHTML = `<h2>The reports did not load</h2><p>${esc(e.message)}</p>`;
 }

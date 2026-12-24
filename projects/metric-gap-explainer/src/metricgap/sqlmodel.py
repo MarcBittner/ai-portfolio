@@ -207,6 +207,8 @@ class _Reader:
             return self.conjuncts(low, scope) + self.conjuncts(high, scope)
         used: set[str] = set()
         text = self.text(_turn(tree), scope, used)
+        if tree["type"] == "CONJUNCTION_OR":
+            text = f"({text})"
         if len(used) == 1:
             relation, column = next(iter(used)).split(".")
             if self.columns(relation).get(column) == "DATE":

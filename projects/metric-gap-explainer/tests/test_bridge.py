@@ -89,6 +89,12 @@ def test_between_and_two_comparisons_are_the_same_filter(tiny):
     assert bridge.differences(read(tiny, report()), read(tiny, between)) == []
 
 
+def test_a_filter_with_or_keeps_its_brackets(tiny):
+    # Up to 9 March only member 1 bought: 50 of 300. Without brackets member 2's 30 dollars of 30 March come in.
+    sql = report(status="(p.amount > 10 OR p.status = 'NONE')").replace("2026-04-01", "2026-03-10")
+    assert value(tiny, sql) == pytest.approx(50 / 300 * 100)
+
+
 def test_a_date_window_moves_as_one_difference(tiny):
     found = bridge.differences(read(tiny, report()), read(tiny, report(date="posted_on")))
     assert [d.key for d in found] == ["spend.where.period"]

@@ -48,13 +48,17 @@ input[type=radio], input[type=checkbox] { width: 20px; height: 20px; flex: none;
 .gates li.waits { background: #edf0f5; } 
 .gates span { font-weight: 700; color: var(--bad); } .gates .waits span { color: var(--soft); } .gates .ok span { color: var(--good); }
 #build { margin-top: 14px; }
-.box { padding: 10px 14px; border-radius: 6px; margin: 12px 0 0; } .box.bad { background: var(--bad-bg); } .box.good { background: var(--good-bg); }
+.box { padding: 10px 14px; border-radius: 6px; margin: 12px 0 0; } .box.bad { background: var(--bad-bg); } .box.wait { background: var(--wait-bg); } .box.good { background: var(--good-bg); }
 .files { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px; margin-top: 12px; align-items: start; } .files nav { display: grid; gap: 2px; }
 .file { background: #fff; color: var(--ink); border: 0; text-align: left; font: 13px ui-monospace, Menlo, Consolas, monospace; min-height: 34px; padding: 5px 8px; overflow-wrap: anywhere; } .file[aria-pressed=true] { background: #dfe5ee; } .files pre { max-height: 480px; margin: 0; }
+#reset { white-space: nowrap; flex: none; }
+.next { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; color: var(--soft); }
+#alert { position: fixed; left: 12px; right: 12px; bottom: 12px; max-width: 700px; margin: 0 auto; z-index: 2; } #alert .box { border: 1px solid var(--bad); }
 footer p { color: var(--soft); font-size: 14px; }
 @media (max-width: 800px) {
   header, main, footer { padding: 12px; } header { flex-direction: column; gap: 10px; } section { padding: 14px 12px; } h2.big { font-size: 22px; }
   .step { grid-template-columns: minmax(0, 1fr) 72px; gap: 6px 10px; } .step > div:first-child { grid-column: 1 / -1; } .files { grid-template-columns: minmax(0, 1fr); }
+  button.small, .file, .tick { min-height: 44px; } summary { padding: 10px 0; }
   .stack thead { display: none; } .stack tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .stack td { display: block; border: 0; padding: 2px 0; text-align: left; } .stack td[data-l]::before { content: attr(data-l) ": "; color: var(--soft); font-weight: 400; }
 }

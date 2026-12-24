@@ -11,13 +11,13 @@
 <header>
   <div>
     <h1>Metric gap explainer</h1>
-    <p>For the team that owns the Gold layer. Several reports show the same metric and disagree. This desk prices every difference in their SQL, helps you settle one definition, and writes it as a dbt project.</p>
+    <p>For the team that owns the Gold layer. Your reports show one metric with different numbers. See which rule in their SQL causes how much of the gap, settle one definition, and get it as a dbt project.</p>
   </div>
   <button id="reset" class="quiet">Reset sample data</button>
 </header>
 <main>
   <section id="reports" aria-live="polite"><p>Loading the reports.</p></section>
-  <section>
+  <section id="why">
     <h2>Why two of them differ</h2>
     <div class="row pick">
       <label>From <select id="left"></select></label>
@@ -25,7 +25,7 @@
     </div>
     <div id="bridge"></div>
   </section>
-  <section>
+  <section id="settle">
     <h2>Settle the definition</h2>
     <p class="hint">These are the questions the reports answer differently. The percent beside an answer is the metric with that answer. An open question counts as the health plan scorecard has it.</p>
     <div id="questions"></div>
@@ -34,7 +34,7 @@
   <section id="project" hidden></section>
   <section id="check">
     <h2>Check another report against the definition</h2>
-    <p class="hint">Paste the SQL behind a dashboard. It must return plan_id and one number, and read <span id="tables"></span>. Joins, filters, CTEs and subqueries in FROM are read. The query runs here and is not stored.</p>
+    <p class="hint">Paste the SQL behind a dashboard. It must return plan_id and one number, and read <span id="tables"></span>. Joins, filters, CTEs and queries in FROM work. The query runs here and is not stored.</p>
     <form id="check-form">
       <label>Report SQL <textarea id="sql" rows="14" spellcheck="false" maxlength="20000"></textarea></label>
       <button>Check this report</button>
@@ -42,6 +42,7 @@
     <div id="check-result" role="status"></div>
   </section>
 </main>
+<div id="alert" role="alert"></div>
 <footer><p>The health plans, members, purchases and reports are invented. The queries run in DuckDB on this page's server.</p></footer>
 <script type="module" src="/static/app.js"></script>
 </body>

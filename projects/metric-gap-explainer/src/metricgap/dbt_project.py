@@ -40,6 +40,11 @@ def _plan_sql(parts: dict, relation: str = "member") -> str:
     return f"SELECT plan_id, count(*) AS members, {sums}, {parts['formula']} AS benefit_use_pct\nFROM {relation}\nGROUP BY plan_id"
 
 
+def _by_purchase_day(q: Query) -> bool:
+    """A purchase of late February can post in March, so by posting day a member may pass the month's allowance."""
+    return not any("posted_on" in c for node in q.ctes.values() for c in node.where.get("period", ()))
+
+
 def _run_tests(desk, q: Query, parts: dict, member: str, plan: str) -> list[dict]:
     spent, funded = (c for _, c in parts["sums"])
     expected = desk.engine.measure(q).plans
@@ -52,6 +57,8 @@ def _run_tests(desk, q: Query, parts: dict, member: str, plan: str) -> list[dict
         ("matches_settled_numbers", f"{both} SELECT count(*) FROM plan LEFT JOIN {_expected(expected)} USING (plan_id) "
                                     "WHERE expected IS NULL OR abs(benefit_use_pct - expected) > 0.0001"),
     ]
+    if not _by_purchase_day(q):
+        checks = [c for c in checks if c[0] != "spent_within_funded"]
     out = []
     for name, sql in checks:
         bad = desk.engine.rows(sql)[0][0]
@@ -85,7 +92,7 @@ def _files(desk, q, answers, parts, member, plan) -> dict[str, str]:
              "config": {"contract": {"enforced": True}},
              "columns": [
                  {"name": "member_id", "data_type": "integer", "data_tests": ["unique", "not_null"]},
-                 {"name": "plan_id", "data_type": "varchar", "data_tests": ["not_null", {"relationships": {"arguments": {
+                 {"name": "plan_id", "data_type": "string", "data_tests": ["not_null", {"relationships": {"arguments": {
                      "to": "source('silver', 'plans')", "field": "plan_id"}}}]},
                  {"name": spent, "data_type": "double"}, {"name": funded, "data_type": "double"},
                  {"name": "benefit_month", "data_type": "date"}]},
@@ -119,12 +126,13 @@ def _files(desk, q, answers, parts, member, plan) -> dict[str, str]:
         f"models/gold/{NAME}_plan.sql": "{{ config(materialized='table') }}\n\n" + _plan_sql(parts, f"{{{{ ref('{NAME}_member') }}}}") + "\n",
         "models/gold/_gold.yml": _yaml(schema),
         "models/semantic/_benefit_use.yml": _yaml(semantic),
-        "models/semantic/time_spine.sql": "{{ config(materialized='table') }}\n\nSELECT CAST(day AS DATE) AS date_day\n"
-                                          "FROM generate_series(DATE '2026-01-01', DATE '2026-12-31', INTERVAL 1 DAY) AS s(day)\n",
+        "models/semantic/time_spine.sql": "{{ config(materialized='table') }}\n\nSELECT CAST(date_day AS DATE) AS date_day\nFROM (\n"
+                                          "{{ dbt.date_spine('day', \"CAST('2026-01-01' AS DATE)\", \"CAST('2027-01-01' AS DATE)\") }}\n) AS days\n",
         "models/_exposures.yml": _yaml(exposures),
         "models/_sources.yml": _yaml({"version": 2, "sources": [{"name": "silver", "schema": "silver", "tables": [
             {"name": t} for t in desk.engine.schema]}]}),
-        "tests/spent_within_funded.sql": f"SELECT * FROM {{{{ ref('{NAME}_member') }}}} WHERE {spent} > {funded} + 0.005\n",
+        **({"tests/spent_within_funded.sql": f"SELECT * FROM {{{{ ref('{NAME}_member') }}}} WHERE {spent} > {funded} + 0.005\n"}
+           if _by_purchase_day(q) else {}),
         "tests/matches_settled_numbers.sql": "-- Compares with the numbers the reports were settled on. Holds for the settled month only.\n"
             f"{{{{ config(enabled=var('month_start') == '{VARS['month_start']}') }}}}\n"
             f"SELECT p.plan_id FROM {{{{ ref('{NAME}_plan') }}}} AS p\nLEFT JOIN {_expected(desk.engine.measure(q).plans)} ON e.plan_id = p.plan_id\n"

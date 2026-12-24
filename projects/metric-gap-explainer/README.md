@@ -40,7 +40,7 @@ All health plans, members, purchases and reports are invented.
 ## Why it is built this way
 
 - **The shares add up.** Differences affect each other, so changing them one by one gives a different answer in each order. The desk runs every mixture of the two queries and averages over all orders.
-- **It compares meaning, not text.** DuckDB parses each query. Names, order and layout are made equal first, so `BETWEEN` and two comparisons count as the same filter. Two queries can still mean the same in ways it does not see. It then shows a difference worth 0.
+- **It compares meaning, not text.** DuckDB parses each query. Names, order and layout are made equal first, so `BETWEEN` and two comparisons count as the same filter. A pasted query is also run as written, and refused if the parsed version gives other numbers. Two queries can still mean the same in ways it does not see. It then says that the number is the same but the SQL differs.
 - **Double counting is measured on the data.** The desk counts the rows before and after each join. A definition that repeats summed rows cannot be built.
 - **Customers are part of the change.** A plan whose number moves by 1 point or more, or falls below its guarantee, needs a notice first.
 - **The project is run by dbt itself.** A test in this folder builds the generated project with dbt and compares every plan's number. A second test shows that dbt stops the version that counts members twice.
@@ -96,5 +96,6 @@ python -m metricgap src/metricgap/reports/check_sample.sql src/metricgap/reports
 - The server keeps no answers and no pasted query. Your answers stay in your browser.
 - Pasted queries can read only the four sample tables. They reach no files and no network. One query may run for 4 seconds and one comparison for 12.
 - A query must return `plan_id` and one number. Window functions, `UNION` and reading one table twice in a `SELECT` are refused with a reason. Two queries may differ in at most 8 places.
-- The project also holds a Databricks metric view. It has not been run, because this demo has no Databricks.
+- The project comes with a DuckDB profile. It also holds a Databricks metric view. Neither the models nor the view have been run on Databricks, because this demo has none.
+- If purchases count by posting day, the project leaves out the test that a member spends no more than the month's allowance. A purchase of late February can post in March.
 - [docs/claims.md](docs/claims.md) lists what each claim here rests on.

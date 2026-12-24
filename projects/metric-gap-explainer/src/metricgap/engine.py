@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import threading
 from collections import OrderedDict
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
+from time import monotonic
 
 import duckdb
 
@@ -21,6 +25,28 @@ TABLES = {
                        "posted_on": "DATE", "amount": "DOUBLE", "status": "VARCHAR"},
 }
 SECONDS = 4.0
+_deadline: ContextVar[tuple[float, float] | None] = ContextVar("deadline", default=None)
+
+
+@contextmanager
+def within(seconds: float):
+    """One clock for all queries run inside, on top of the limit each query has."""
+    mine = (monotonic() + seconds, seconds)
+    outer = _deadline.get()
+    token = _deadline.set(min(outer, mine) if outer else mine)
+    try:
+        yield
+    finally:
+        _deadline.reset(token)
+
+
+def in_time() -> float:
+    """Seconds left on that clock."""
+    until, seconds = _deadline.get() or (float("inf"), 0)
+    left = until - monotonic()
+    if left <= 0:
+        raise Unsupported(f"Comparing the two takes longer than {seconds:g} seconds, so it was stopped.")
+    return left
 
 
 @dataclass(frozen=True)
@@ -76,8 +102,16 @@ class Engine:
 
     # ---- running
 
-    def rows(self, sql: str, limit: float = SECONDS) -> list[tuple]:
+    def as_written(self, sql: str) -> dict[str, float]:
+        """The number of each plan from the report's own text, past the parser."""
+        return {str(plan): _number(value) for plan, value in self.rows(sql, bare_names=True)}
+
+    def rows(self, sql: str, limit: float = SECONDS, bare_names: bool = False) -> list[tuple]:
+        left = in_time()
+        limit = min(limit, left)
         cursor = self.db.cursor()
+        if bare_names:
+            cursor.execute("USE silver")
         late = threading.Event()
 
         def stop():
@@ -90,6 +124,8 @@ class Engine:
             return cursor.execute(sql).fetchall()
         except duckdb.Error as e:
             if late.is_set():
+                if limit == left:
+                    in_time()
                 raise Unsupported(f"The query was stopped after {limit:g} seconds.") from None
             raise Unsupported(f"The query does not run: {str(e).splitlines()[0][:200]}") from None
         finally:
@@ -97,10 +133,11 @@ class Engine:
 
     def measure(self, q: Query, limit: float = SECONDS) -> Measure:
         sql = sqlmodel.render(q)
+        key = _key(sql)
         with self.lock:
-            if sql in self.cache:
-                self.cache.move_to_end(sql)
-                return self.cache[sql]
+            if key in self.cache:
+                self.cache.move_to_end(key)
+                return self.cache[key]
         plans = {}
         for plan, value in self.rows(sql, limit):
             plans[str(plan)] = _number(value)
@@ -109,14 +146,14 @@ class Engine:
         total = _number(self.rows(sqlmodel.render(q, total=True), limit)[0][0])
         found = Measure(total, dict(sorted(plans.items())))
         with self.lock:
-            self.cache[sql] = found
+            self.cache[key] = found
             if len(self.cache) > 2_000:
                 self.cache.popitem(last=False)
         return found
 
     def repeats(self, q: Query) -> list[Repeat]:
         """Finds joins that match one row on the left more than once while a sum reads that left row."""
-        key = sqlmodel.render(q)
+        key = _key(sqlmodel.render(q))
         with self.lock:
             if key in self.repeated:
                 return self.repeated[key]
@@ -142,6 +179,11 @@ class Engine:
     def _count(self, q: Query, node: Node, joins: list) -> int:
         probe = Query({n: c for n, c in q.ctes.items() if c is not node}, Node(node.base, joins, {}, {"n": "count(*)"}, ()), "n")
         return self.rows(sqlmodel.render(probe))[0][0]
+
+
+def _key(sql: str) -> str:
+    """Results are remembered by a hash, so no pasted query stays in memory."""
+    return hashlib.sha256(sql.encode()).hexdigest()
 
 
 def _number(value) -> float:

@@ -1,5 +1,6 @@
 import io
 import re
+import time
 import zipfile
 
 import pytest
@@ -144,3 +145,76 @@ def test_the_command_fails_a_build_when_a_report_redefines_the_metric(desk, tmp_
 def test_a_comparison_has_one_time_limit_for_all_its_mixtures(desk):
     with pytest.raises(Unsupported, match="longer than 0 seconds"):
         explain(desk.reports["scorecard"], desk.reports["engagement"], desk.engine, seconds=0)
+
+
+@pytest.mark.parametrize("old, new", [
+    ("silver.allowances AS allowances", "silver.allowances AS allowances TABLESAMPLE 10%"),
+    ("funded AS (", "funded(member_id, funded) AS ("),
+    ("silver.coverage AS coverage", "silver.coverage AS coverage(member_id, plan_id, tier, end_date, start_date)"),
+    ("100.0 *", "100.0 * (1 + random() / 10) *"),
+])
+def test_a_query_the_desk_reads_differently_than_it_runs_is_never_called_the_same(web, desk, old, new):
+    sql = desk.view(GOOD)["definition"]["sql"]
+    assert old in sql
+    answer = web.post("/api/check", json={"sql": sql.replace(old, new), "answers": GOOD})
+    assert answer.status_code == 200 and new.startswith("funded(") or answer.status_code == 422, answer.json()
+
+
+def test_a_query_may_leave_out_the_schema_name(web, desk):
+    sql = desk.view(GOOD)["definition"]["sql"].replace("silver.", "")
+    assert web.post("/api/check", json={"sql": sql, "answers": GOOD}).json()["same"] is True
+
+
+def test_the_explained_check_fails_when_a_report_was_read_wrongly():
+    own = Desk()
+    assert gate(own.view(GOOD), "explained")["ok"] is True
+    own.reports["finance"] = own.reports["renewal"]
+    assert gate(own.view(GOOD), "explained")["ok"] is False
+
+
+def test_each_definition_that_passes_the_checks_gives_a_project_whose_tests_pass(desk):
+    built = 0
+    for status in ("scorecard", "engagement"):
+        for buyers in ("scorecard", "engagement"):
+            for period in ("scorecard", "finance"):
+                for wallets in ("scorecard", "renewal"):
+                    answers = {**GOOD, "spend.where.status": status, "join.spend.kind": buyers,
+                               "spend.where.period": period, "funded.where.wallet": wallets}
+                    project = desk.project(answers, notices(desk, answers))
+                    assert all(t["ok"] for t in project["tests"]), (answers, project["tests"])
+                    built += 1
+    assert built == 16
+
+
+def test_one_check_ends_within_its_time_limit_even_when_each_query_is_slow(desk, monkeypatch):
+    monkeypatch.setattr("metricgap.desk.SECONDS", 1.0)
+    sql = """SELECT c.plan_id, count(*) AS v FROM silver.coverage c JOIN silver.allowances a ON 1 = 1
+             JOIN silver.card_purchases p ON p.amount > a.funded - 1000 GROUP BY c.plan_id"""
+    start = time.monotonic()
+    with pytest.raises(Unsupported, match="seconds"):
+        desk.check(sql, GOOD)
+    assert time.monotonic() - start < 3
+
+
+def test_another_way_to_write_the_same_number_is_not_called_a_new_definition(web, desk):
+    sql = desk.view(GOOD)["definition"]["sql"]
+    other = sql.replace("100.0 * sum(spend.spent)", "sum(spend.spent) * 100")
+    assert other != sql
+    answer = web.post("/api/check", json={"sql": other, "answers": GOOD}).json()
+    assert (answer["same"], answer["same_numbers"]) == (False, True)
+    assert web.post("/api/check", json={"sql": desk.sql["engagement"], "answers": GOOD}).json()["same_numbers"] is False
+
+
+def test_the_numbers_in_the_readme(web, desk):
+    opened = desk.compare("scorecard", "engagement", {})
+    assert (opened["start"], opened["end"], [s["points"] for s in opened["steps"]]) == (41.95, 59.0, [13.87, 4.67, -1.49])
+    assert [r["repeats"] for r in desk.view({})["reports"]] == [236, 0, 0, 0]
+    assert len(notices(desk)) == 3
+    sample = web.post("/api/check", json={"sql": web.get("/api/desk").json()["check_sample"], "answers": GOOD}).json()
+    assert [s["points"] for s in sample["bridge"]["steps"]] == [4.02, 1.96]
+
+
+def test_no_pasted_query_stays_in_memory(web):
+    sql = "SELECT plan_id, count(*) AS v FROM silver.coverage WHERE tier <> 'my secret' GROUP BY plan_id"
+    assert web.post("/api/check", json={"sql": sql, "answers": GOOD}).status_code == 200
+    assert "my secret" not in f"{main.desk.engine.cache} {main.desk.engine.repeated}"

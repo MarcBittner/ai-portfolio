@@ -10,9 +10,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from math import factorial
-from time import monotonic
 
-from .engine import Engine, Measure
+from .engine import Engine, Measure, in_time, within
 from .sqlmodel import Query, Unsupported, align
 
 MOST = 8
@@ -189,16 +188,15 @@ def explain(a: Query, b: Query, engine: Engine, seconds: float = SECONDS) -> Bri
         raise Unsupported(f"These two differ in {len(found)} places. This desk can price at most {MOST} at once.")
     b = align(b, a)
     n = len(found)
-    until = monotonic() + seconds
 
     def measured(q: Query) -> Measure:
-        if monotonic() > until:
-            raise Unsupported(f"Comparing the two takes longer than {seconds:g} seconds, so it was stopped.")
+        in_time()
         return engine.measure(q)
 
-    start, end = measured(a), measured(b)
-    values = [measured(mix(a, b, [d for i, d in enumerate(found) if mask >> i & 1])) if 0 < mask < 2**n - 1
-              else (end if mask else start) for mask in range(2**n)]
+    with within(seconds):
+        start, end = measured(a), measured(b)
+        values = [measured(mix(a, b, [d for i, d in enumerate(found) if mask >> i & 1])) if 0 < mask < 2**n - 1
+                  else (end if mask else start) for mask in range(2**n)]
     plans = [p for p in start.plans if all(p in v.plans for v in values)]
     steps = []
     for i, d in enumerate(found):

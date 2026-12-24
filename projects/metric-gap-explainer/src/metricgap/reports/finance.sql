@@ -17,5 +17,5 @@ FROM funded f
 INNER JOIN silver.coverage c
    ON f.member_id = c.member_id
   AND c.start_date <= DATE '2026-03-01' AND c.end_date >= DATE '2026-03-01'
-LEFT JOIN spend s USING (member_id)
+LEFT JOIN spend s ON s.member_id = f.member_id
 GROUP BY c.plan_id

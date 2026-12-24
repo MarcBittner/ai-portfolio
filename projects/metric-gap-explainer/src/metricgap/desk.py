@@ -11,8 +11,8 @@ from importlib.resources import files
 import yaml
 
 from . import bridge, dbt_project, sqlmodel
-from .bridge import Difference
-from .engine import Engine
+from .bridge import SECONDS, Difference
+from .engine import Engine, within
 from .sqlmodel import Query, Unsupported, align
 
 HERE = files("metricgap")
@@ -26,6 +26,7 @@ class Desk:
         self.first = self.catalog["sent_to_customers"]
         first = sqlmodel.parse(self.sql[self.first], self.engine)
         self.reports = {r: align(sqlmodel.parse(s, self.engine), first) for r, s in self.sql.items()}
+        self.written = {r: self.engine.as_written(s) for r, s in self.sql.items()}
         self.plans = {p: (n, g) for p, n, g in self.engine.rows("SELECT * FROM silver.plans ORDER BY plan_id")}
         self.questions = {q["key"]: q for q in self.catalog["questions"]}
         self.differences: dict[str, Difference] = {}
@@ -201,10 +202,9 @@ class Desk:
         out.append({"key": "repeats", "ok": not repeats, "name": "No row is counted twice", "text":
                     "Each member is matched to one coverage row." if not repeats else
                     " ".join(f"The join to {r.relation} repeats {r.rows} rows, and {' and '.join(r.repeated)} is summed after it." for r in repeats)})
-        rest = max(abs(b["end"] - b["start"] - sum(s["points"] for s in b["steps"]))
-                   for b in (self._explained(q, settled) for q in self.reports.values()))
+        rest = max(self._left_over(r, settled) for r in self.reports)
         out.append({"key": "explained", "ok": rest < 0.005, "name": "Every report is explained",
-                    "text": f"{len(self.reports)} reports traced to this definition, {rest:.2f} points left over."})
+                    "text": f"{len(self.reports)} reports run as written. The differences found leave {rest:.2f} points unexplained."})
         missing = [p["name"] for p in impact if p["notice"] and p["plan"] not in notices]
         told = sum(p["notice"] for p in impact)
         if missing:
@@ -216,6 +216,12 @@ class Desk:
         out.append({"key": "notices", "ok": not missing, "name": "Customers hear it from us first", "text": text})
         return out
 
+    def _left_over(self, report: str, settled: Query) -> float:
+        """The report's own SQL is run as it stands. What do the definition and the differences found not account for?"""
+        found = bridge.explain(settled, self.reports[report], self.engine)
+        return max(abs(value - found.start.plans[plan] - sum(s.plans[plan] for s in found.steps))
+                   for plan, value in self.written[report].items())
+
     def project(self, answers: dict[str, str], notices: list[str]) -> dict:
         view = self.view(answers, notices)
         failed = [g for g in view["gates"] if not g["ok"]]
@@ -225,10 +231,22 @@ class Desk:
 
     def check(self, sql: str, answers: dict[str, str]) -> dict:
         settled = self._query("definition", answers)
-        mine = align(sqlmodel.parse(sql, self.engine), settled)
-        found = self._explained(settled, mine)
-        return {"same": not found["steps"], "bridge": {"left": "Settled definition", "right": "Your report", **found},
-                "repeats": sum(r.rows for r in self.engine.repeats(mine))}
+        with within(SECONDS):
+            mine = align(self.read(sql), settled)
+            found = self._explained(settled, mine)
+            ours, theirs = self.engine.measure(settled).plans, self.engine.measure(mine).plans
+            level = ours.keys() == theirs.keys() and all(abs(ours[p] - v) < 0.005 for p, v in theirs.items())
+            return {"same": not found["steps"], "same_numbers": level, "bridge": {"left": "Settled definition", "right": "Your report", **found},
+                    "repeats": sum(r.rows for r in self.engine.repeats(mine))}
+
+    def read(self, sql: str) -> Query:
+        """Parses a report from outside and proves the reading: its own text must give the same numbers."""
+        q = sqlmodel.parse(sql, self.engine)
+        ours, theirs = self.engine.measure(q).plans, self.engine.as_written(sql)
+        if ours.keys() != theirs.keys() or any(abs(ours[p] - v) > 1e-6 * max(1, abs(v)) for p, v in theirs.items()):
+            raise Unsupported("This desk cannot read the query correctly: run as written, it gives other numbers. "
+                              "Samples, random values and renamed table columns cause this.")
+        return q
 
 
 class Refused(Exception):
