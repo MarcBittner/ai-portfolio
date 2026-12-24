@@ -1,0 +1,101 @@
+<header>
+  <h1>Catalog record feed desk</h1>
+  <p>Readers search the catalog. The cataloging system sends it every new and corrected record. Since its last release some records stopped arriving. Find the change, fix it, replay them, and write up what happens next.</p>
+  @if (status(); as s) {
+    <div class="banner" [class.bad]="s.parked > 1" role="status">
+      <span>Parked messages: <strong>{{ s.parked }}</strong></span>
+      <span>Searchable records: <strong>{{ s.searchable }}</strong></span>
+      <span>Replayed: <strong>{{ s.replayed }}</strong></span>
+      <button type="button" class="quiet" (click)="reset()" [disabled]="busy()">Reset demo</button>
+    </div>
+  }
+  <p class="error" role="alert">{{ message() }}</p>
+</header>
+<main>
+  <section aria-labelledby="h-search">
+    <h2 id="h-search">1. What readers see</h2>
+    <form (ngSubmit)="search()">
+      <label for="q">Search the catalog</label>
+      <span class="row"><input id="q" name="q" [(ngModel)]="query" maxlength="100" placeholder="flood marks" /><button>Search</button></span>
+    </form>
+    <p aria-live="polite">Records found: {{ records().length }}{{ searched() ? ' for "' + searched() + '"' : '' }}</p>
+    <div class="scroll" tabindex="0" role="region" aria-label="Search results">
+      <table>
+        <thead><tr><th>Record</th><th>Title</th><th>Contributor</th><th>Issued</th><th>Rev.</th></tr></thead>
+        <tbody>
+          @for (r of records(); track r.record_id) {
+            <tr><td>{{ r.record_id }}</td><td>{{ r.title }}</td><td>{{ r.contributor }}</td><td>{{ r.issued }}</td><td>{{ r.revision }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-parked">
+    <h2 id="h-parked">2. Parked messages, grouped by cause</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Parked messages">
+      <table>
+        <thead><tr><th>Cause</th><th>Count</th><th>First sent</th><th>Records</th><th>Sample</th></tr></thead>
+        <tbody>
+          @for (g of groups(); track g.cause) {
+            <tr>
+              <td>{{ g.cause }}</td><td>{{ g.count }}</td><td>{{ g.firstSent }}</td><td>{{ g.recordIds.join(', ') }}</td>
+              <td>
+                <details><summary>Show message</summary><pre>{{ pretty(g.sample) }}</pre></details>
+                <button type="button" class="quiet" (click)="saveCheck(g.recordIds[0])" [disabled]="busy()">Save as contract check</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5">Nothing is parked.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fix">
+    <h2 id="h-fix">3. Fix and replay</h2>
+    <fieldset>
+      <legend>Reading rules for the new record shape</legend>
+      <label><input type="checkbox" [(ngModel)]="dateRule" /> Read the year from <code>dateIssued</code></label>
+      <label><input type="checkbox" [(ngModel)]="subjectRule" /> Read each subject from its <code>term</code></label>
+    </fieldset>
+    <span class="row">
+      <button type="button" (click)="replay(false)" [disabled]="busy()">Preview replay</button>
+      <button type="button" (click)="replay(true)" [disabled]="busy()">Apply and replay</button>
+    </span>
+    @if (result(); as r) {
+      <div class="outcome" role="status">
+        <p><strong>{{ r.applied ? 'Replayed' : 'Preview, nothing changed' }}:</strong> {{ r.indexed }} {{ r.applied ? 'indexed' : 'would be indexed' }}, {{ r.skippedOlder }} skipped as older than what search holds, {{ r.stillParked.length }} still parked.</p>
+        @if (r.stillParked.length && r.stillParked.length < 4) {
+          <ul>@for (p of r.stillParked; track $index) {<li>{{ p.recordId }}: {{ p.problems.join('; ') }}</li>}</ul>
+        }
+      </div>
+    }
+  </section>
+
+  <section aria-labelledby="h-checks">
+    <h2 id="h-checks">4. Contract checks with the cataloging system</h2>
+    <p>Saved sample messages, read with the rules that are on now.</p>
+    <ul>
+      @for (c of checks(); track c.name) {
+        <li><span [class]="c.passes ? 'pass' : 'fail'">{{ c.passes ? 'Pass' : 'Fail' }}</span> {{ c.name }} {{ c.problems.join('; ') }}</li>
+      }
+    </ul>
+    <p><a href="swagger-ui.html">API reference (OpenAPI)</a></p>
+  </section>
+
+  <section aria-labelledby="h-review">
+    <h2 id="h-review">5. Incident review</h2>
+    <button type="button" (click)="writeReview()" [disabled]="busy()">Write incident review</button>
+    @if (review(); as v) {
+      <h3>What happened</h3><p>{{ v.happened }}</p>
+      <h3>Timeline</h3>
+      <ul>@for (t of status()?.timeline ?? []; track $index) {<li>{{ t.at }}: {{ t.what }}</li>}</ul>
+      <h3>Where it stands</h3><p>{{ v.now }}</p>
+      @if (v.stillOpen.length) {<ul>@for (o of v.stillOpen; track o) {<li>{{ o }}</li>}</ul>}
+      <h3>What changes so it does not repeat</h3>
+      <ul>@for (a of v.actions; track a) {<li>{{ a }}</li>}</ul>
+    }
+  </section>
+</main>
