@@ -1,0 +1,9 @@
+<transactionbodycustomfield scriptid="custbody_sales_channel">
+  <bodypurchase>F</bodypurchase>
+  <bodysale>T</bodysale>
+  <description>Channel for margin reporting. Optional.</description>
+  <fieldtype>TEXT</fieldtype>
+  <ismandatory>F</ismandatory>
+  <label>Sales channel</label>
+  <storevalue>T</storevalue>
+</transactionbodycustomfield>

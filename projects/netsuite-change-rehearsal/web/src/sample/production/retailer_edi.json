@@ -1,0 +1,15 @@
+{
+  "connector": "Retailer EDI",
+  "source": "EDI",
+  "context": "WEBSERVICES",
+  "mappings": [
+    { "extract": "tranid", "generate": "tranid" },
+    { "extract": "trandate", "generate": "trandate" },
+    { "extract": "entity", "generate": "entity" },
+    { "extract": "total", "generate": "total" },
+    { "extract": "shipstate", "generate": "shipstate" },
+    { "extract": "shipdate", "generate": "shipdate" },
+    { "extract": "custbody_order_kind", "generate": "custbody_order_kind" },
+    { "generate": "location", "hardCodedValue": "12" }
+  ]
+}
