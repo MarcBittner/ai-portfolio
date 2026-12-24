@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident update fact check</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <span>Incident update fact check</span>
+  <span><span id="clock"></span> <button id="reset" class="quiet">Reset sample data</button></span>
+</header>
+<main>
+  <h1 id="headline"></h1>
+  <nav id="queue" aria-label="Open incidents, most urgent first"></nav>
+  <div class="cols">
+    <section>
+      <h2 id="title"></h2>
+      <div id="correction" class="banner bad" hidden></div>
+      <label for="audience">Send to</label>
+      <select id="audience">
+        <option value="status_page">Status page</option>
+        <option value="customers">Customer email</option>
+        <option value="leadership">Leadership (internal)</option>
+      </select>
+      <label for="text">Update</label>
+      <textarea id="text" rows="7" maxlength="2000"></textarea>
+      <p id="origin" class="hint"></p>
+      <div class="row">
+        <button id="check">Check draft</button>
+        <button id="rewrite">Rewrite from confirmed facts</button>
+        <button id="publish" class="primary">Publish to status page</button>
+      </div>
+      <div id="result" aria-live="polite"></div>
+    </section>
+    <section>
+      <h2>What we know</h2>
+      <div class="scroll"><table id="facts"></table></div>
+      <p id="room" class="hint"></p>
+      <div class="row">
+        <button id="reading">Add new monitoring reading</button>
+        <button id="signoff">Record Legal sign-off</button>
+      </div>
+      <h2>Already sent</h2>
+      <ul id="sent"></ul>
+    </section>
+  </div>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
