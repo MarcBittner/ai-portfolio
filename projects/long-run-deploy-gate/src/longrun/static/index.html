@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long-run deploy gate</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect y='5' width='9' height='6' fill='%232a78d6'/><rect x='10' y='2' width='2' height='12' fill='%23dc3c3d'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <strong>Long-run deploy gate</strong>
+    <span id="job"></span>
+  </div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<main>
+  <p id="intro">For teams that deploy daily to GPU nodes where simulations run for hours. Before a merge to a Nomad job
+    ships, this page says which runs it would kill, and how to ship without losing their work. Press the blue button to
+    fix the sample merge step by step. The sample is invented.</p>
+  <section id="verdict" aria-live="polite"><h1>Reading the merge…</h1></section>
+
+  <section id="runs">
+    <h2>What happens to each running simulation</h2>
+    <div class="row" id="picker" role="group" aria-label="Way to ship"></div>
+    <p id="legend" class="legend">
+      <span><i class="k saved"></i>Solved and kept</span>
+      <span><i class="k lost"></i>Killed work, must run again</span>
+      <span><i class="k todo"></i>Still to solve</span>
+      <span><i class="k need"></i>Machine needs the result</span>
+    </p>
+    <div class="scroll" id="chart"></div>
+    <p class="hint">Press a simulation to see its stop, second by second. Press the lower strip to try another ship time.</p>
+    <div id="story"></div>
+  </section>
+
+  <section>
+    <h2>Ways to ship this merge</h2>
+    <form class="row" id="inputs">
+      <label>Solving time you accept running again <input id="accept" size="7" autocomplete="off"></label>
+      <label>Ship at <input id="shipat" type="datetime-local"></label>
+      <button type="submit">Compare again</button>
+    </form>
+    <p id="badinput" class="bad" role="alert"></p>
+    <div class="scroll"><table id="ways"></table></div>
+    <div id="plan"></div>
+  </section>
+
+  <section>
+    <h2>What the merge changes</h2>
+    <div class="scroll"><table id="changes"></table></div>
+    <ul id="notes"></ul>
+  </section>
+
+  <section>
+    <h2>The files behind this answer</h2>
+    <p>Paste your own jobspecs and list your own nodes and runs. The files are used for the answer and not kept.</p>
+    <div class="row" id="tabs" role="tablist">
+      <button type="button" role="tab" data-file="merged">Merged jobspec</button>
+      <button type="button" role="tab" data-file="running">Running jobspec</button>
+      <button type="button" role="tab" data-file="cluster">Cluster and runs</button>
+    </div>
+    <textarea id="editor" spellcheck="false" autocapitalize="off" aria-label="File text"></textarea>
+    <div class="row">
+      <button id="check" type="button" class="main">Check these files</button>
+      <span id="problem" role="alert"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Checked against a real Nomad server</h2>
+    <p id="proof"></p>
+    <details><summary>Show every recorded case</summary><div class="scroll"><table id="cases"></table></div></details>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
