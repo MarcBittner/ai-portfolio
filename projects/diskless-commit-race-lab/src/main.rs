@@ -200,6 +200,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/run", post(run))
         .route("/api/wire", post(wire))
         .route("/api/example/{kind}", get(example))
+        .fallback(async || {
+            let page = "<!doctype html><meta name=viewport content=\"width=device-width\"><title>No such page</title><p>There is no such page. <a href=\"/\">Find the race</a></p>";
+            (StatusCode::NOT_FOUND, file("text/html; charset=utf-8", page))
+        })
         .layer(DefaultBodyLimit::max(400 << 10))
         .layer(middleware::from_fn(guard))
         .with_state(app);

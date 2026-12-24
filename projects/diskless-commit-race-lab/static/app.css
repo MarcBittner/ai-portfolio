@@ -20,7 +20,7 @@ p { margin: 0 0 8px; max-width: 86ch; }
 button { font: inherit; font-weight: 600; border: 1px solid var(--main-2); background: var(--card); color: var(--main-2); border-radius: 6px; padding: 8px 14px; min-height: 44px; cursor: pointer; text-align: left; }
 button.main { background: var(--main-2); color: #fff; }
 button.quiet { background: transparent; color: #fff; border-color: #93a9d6; }
-button.link { border: 0; background: none; padding: 1px 6px; min-height: 0; font-size: .82rem; font-weight: 500; text-decoration: underline; }
+button.link { border: 0; background: none; color: inherit; padding: 5px 6px; margin: -4px 0; min-height: 0; font-size: .82rem; font-weight: 500; text-decoration: underline; }
 button:hover:not(:disabled) { filter: brightness(.94); }
 button:disabled { opacity: .55; cursor: default; }
 :focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
@@ -45,6 +45,7 @@ label { font-weight: 600; }
 .verdict .act { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 100%; }
 
 .sides { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 0 26px; align-items: start; }
+.old { opacity: .45; }
 .rules { display: flex; flex-direction: column; gap: 8px; }
 .rule { display: flex; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; cursor: pointer; }
 .rule.on { border-color: var(--main-2); background: #fafcff; }
@@ -53,6 +54,10 @@ label { font-weight: 600; }
 .rule .small { display: block; font-weight: 400; }
 details.traffic { margin-top: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
 details.traffic summary { padding: 10px 12px; cursor: pointer; font-weight: 600; }
+details.traffic summary .small { display: block; font-weight: 400; }
+.field { margin: 16px 0 10px; }
+.field label { display: block; margin-bottom: 4px; }
+.cards + p { margin-top: 10px; }
 .traffic .fields { padding: 0 12px 12px; display: grid; gap: 10px; }
 .traffic .fields label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 400; font-size: .92rem; }
 
@@ -101,6 +106,8 @@ footer.wrap { padding-top: 26px; padding-bottom: 40px; color: var(--soft); font-
 
 @media (max-width: 900px) {
   .sides { grid-template-columns: minmax(0, 1fr); }
+  /* The steps are the answer, so they come before the settings. */
+  .sides.steps > :last-child { order: -1; }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 14px; }
@@ -117,5 +124,7 @@ footer.wrap { padding-top: 26px; padding-bottom: 40px; color: var(--soft); font-
   .lanes td:not(:first-child) { flex: 1 1 200px; min-width: 0; }
   .lanes tr.broken td { flex: 1 1 100%; width: auto; }
   .lanes tr.broken { padding: 0; }
+  .ev { position: relative; padding-right: 78px; min-height: 44px; }
+  .ev .link { position: absolute; top: 0; right: 0; bottom: 0; width: 74px; text-align: center; }
   .ev::before { content: attr(data-who); display: block; font-size: .76rem; font-weight: 700; }
 }

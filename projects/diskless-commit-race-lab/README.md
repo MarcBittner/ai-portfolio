@@ -8,8 +8,9 @@
 [![Axum](https://img.shields.io/badge/Axum-web-2f56a8)](https://github.com/tokio-rs/axum)
 
 A message log for Kafka clients can live in object storage, with servers that keep nothing themselves.
-Then two servers can write at the same moment, and a message can get lost or stored twice. This tool tries
-the possible orders of events, shows the shortest one that does damage, and proves the repair on running servers.
+Then two servers can write at the same moment, and a message can get lost or stored twice. This tool
+searches for the shortest order of events that does damage, then tests the repair on running servers. It is for
+engineers who build such a log.
 
 **Live demo: [diskless-commit-race-lab-demo.tanglement.dev](https://diskless-commit-race-lab-demo.tanglement.dev)**
 
@@ -21,9 +22,9 @@ The traffic is invented, and the object storage is a simulation.
 
 1. The first screen shows a batch that is stored twice after 6 steps: the commit worked, but its answer got lost. Press **Turn on:** Check again after a lost answer.
 2. Now the cleaner deletes an upload while a slow engine still commits it. Press **Turn on:** Bar an upload before deleting it.
-3. Now a producer resends to engine B, which does not know what engine A wrote. Press **Turn on:** Check the sequence in the shared log. The search goes through 44,661 states and finds no broken promise.
+3. Now a producer resends to engine B, which does not know what engine A wrote. Press **Turn on:** Check the sequence in the shared log. The search goes through 44,661 states and no promise is broken.
 4. Press **Run real engines with these rules**. Three engines take 1,200 records over TCP while connections break and two engines are killed. A new engine reads the log back.
-5. Clear one of the **Commit rules** and press **Run the engines again**. Records get lost or are stored twice.
+5. Clear one of the **Commit rules** and press **Run the engines again**. Records get lost or are stored twice. If a run was lucky, the screen says so.
 
 ## Screens
 
@@ -31,15 +32,15 @@ The traffic is invented, and the object storage is a simulation.
 |---|---|
 | Find the race | Searches the orders of events for your rules and traffic, or lets you pick the order step by step |
 | Real engines | Puts load and faults on three engines, then compares the log with what the producers were told |
-| Wire bytes | Explains the bytes of a Kafka request that you paste, and shows how an engine answers them |
+| Wire bytes | Explains the bytes of a Kafka request that you paste, and shows the answer of an engine |
 
 ## Why it is built this way
 
-- **One commit code, two users.** The search and the engines drive the same state machine in `src/commit.rs`. The search replaces input and output with single steps, so a race found there points at code that runs. The network around it is covered by the load run only.
+- **One commit code, two users.** The search and the engines drive the same state machine in `src/commit.rs`. The search replaces input and output with single steps, so a race found there points at code that runs. Only the load run covers the network.
 - **The commit number is the lock.** A commit is an object with the next number in its name, created only if that name is free. The storage decides which engine wins, so the engines need no coordinator. The price: on a busy log the losers read and try again.
 - **A lost answer is a question for the log.** After a timeout the engine reads the log and looks for its own upload. A resend is recognised by the producer's sequence number. As in Kafka, the last five batches of a producer keep their offset.
-- **The cleaner has to ask, too.** An upload without a commit can be a leftover or just slow, and waiting longer does not settle that. The cleaner writes a bar into the same log first. An engine that finds its upload barred uploads it again.
-- **The search is complete only for small traffic.** The start setting has two producers with one batch each, one resend and one lost answer. A larger setting can reach the limit of 250,000 states, and the screen then says that the search is not complete. The tests go up to three batches in flight.
+- **The cleaner has to ask, too.** An upload without a commit can be a leftover or just slow, and waiting longer does not settle that. The cleaner writes a bar into the same log first. An engine that finds its upload barred uploads it again, which costs time.
+- **The search is complete only for small traffic.** The start setting has two producers with one batch each, one resend and one lost answer. Larger settings can reach the limit of 250,000 states, and the screen then says so. The tests go up to three batches in flight.
 
 ![1,200 records written to real engines under faults and read back without loss](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/diskless-commit-race-lab/docs/detail.png)
 
@@ -83,8 +84,8 @@ Open http://localhost:8080. `KAFKA_PORTS` also opens two engines for a client of
 ## Technical details
 
 - **Protocol:** Produce 3 to 7, Fetch 4 to 6, ListOffsets 1 to 3, Metadata 1 to 4, ApiVersions 0 to 3 and InitProducerId 0 to 1. Checked with librdkafka 2.16 and kafka-python 3.0.
-- **Hostile input:** a length in a request is compared with the bytes that are left before memory is reserved. A test feeds the parser requests with random damage.
+- **Hostile input:** a length in a request is compared with the bytes that are left before memory is reserved.
 - **Privacy:** settings stay in the browser. Pasted bytes are read in memory and not saved.
-- **Load:** searches and load runs take turns, one of each at a time.
-- **Data:** the simulated storage lives in memory and is gone after a restart. Its delays show the effect of faults, and not the speed of a product.
+- **Load:** one search and one load run at a time. The others wait.
+- **Data:** the simulated storage lives in memory and is gone after a restart.
 - **Not included:** a real object store, consumer groups, transactions, compaction, retention, checkpoints of the commit log, TLS and sign-in for clients.

@@ -4,6 +4,7 @@ use crate::commit::{Answer, Append, Batch, Entry, ObjectId, Rules, Step, View};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
+use std::sync::Arc;
 
 /// Above this the search stops and says that it is not complete.
 pub const MOST_STATES: usize = 250_000;
@@ -93,8 +94,9 @@ enum Cleaner {
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct World {
     rules: Rules,
-    log: Vec<Entry>,
-    jobs: Vec<Job>,
+    // Shared between states: one event changes one entry or one job, and a large search holds many states.
+    log: Vec<Arc<Entry>>,
+    jobs: Vec<Arc<Job>>,
     sent: [Vec<Sent>; 2],
     deleted: Vec<ObjectId>,
     retries: u8,
@@ -177,13 +179,13 @@ impl World {
     }
 
     fn in_log(&self, object: ObjectId) -> bool {
-        self.log.iter().any(|e| matches!(e, Entry::Add { object: o, .. } if *o == object))
+        self.log.iter().any(|e| matches!(&**e, Entry::Add { object: o, .. } if *o == object))
     }
 
     pub fn events(&self) -> Vec<Event> {
         // An upload can only make more things possible, and an answer that changes nothing cannot matter.
         // Doing them at once hides no race and saves many states.
-        let at_once = |j: &Job| match j.append.step {
+        let at_once = |j: &Arc<Job>| match j.append.step {
             Step::Upload => true,
             Step::Reply => !j.done && (self.sent[j.who][j.i].acked.is_some() || !matches!(j.append.answers[0], Some(Answer::At(_) | Answer::Repeated))),
             _ => false,
@@ -229,11 +231,11 @@ impl World {
     fn put(&mut self, number: u64, e: Entry) -> bool {
         let n = number as usize;
         if n == self.log.len() {
-            self.log.push(e);
+            self.log.push(Arc::new(e));
         } else if self.rules.free_number {
             return false;
         } else {
-            self.log[n] = e;
+            self.log[n] = Arc::new(e);
         }
         true
     }
@@ -252,12 +254,12 @@ impl World {
         s.times += 1;
         s.engine = engine;
         let object = object(who, i, s.times);
-        self.jobs.push(Job {
+        self.jobs.push(Arc::new(Job {
             who,
             i,
             append: Append::new(engine, object, vec![batch]),
             done: false,
-        });
+        }));
     }
 
     /// Does one event and says what happened. `None` if the event is not possible now.
@@ -342,7 +344,7 @@ impl World {
                 }
             }
             Step::Reply => {
-                let j = &mut self.jobs[job];
+                let j = Arc::make_mut(&mut self.jobs[job]);
                 j.done = true;
                 let s = &mut self.sent[j.who][j.i];
                 match a.answers[0] {
@@ -364,7 +366,7 @@ impl World {
             }
         };
         let lane = 1 + a.engine;
-        self.jobs[job].append = a;
+        Arc::make_mut(&mut self.jobs[job]).append = a;
         (lane, text)
     }
 
@@ -400,7 +402,7 @@ impl World {
         let mut seen: Vec<(i64, i32, i64)> = vec![];
         let mut readable = vec![];
         for e in &self.log {
-            let Entry::Add { object, placed, .. } = e else { continue };
+            let Entry::Add { object, placed, .. } = &**e else { continue };
             for p in placed {
                 seen.push((p.batch.producer, p.batch.seq, p.base));
                 if !self.deleted.contains(object) {
@@ -436,7 +438,7 @@ impl World {
     }
 
     pub fn cells(&self) -> Vec<Cell> {
-        let cell = |(number, e): (usize, &Entry)| match e {
+        let cell = |(number, e): (usize, &Arc<Entry>)| match &**e {
             Entry::Bar { object } => Cell {
                 number,
                 text: "bar".into(),
@@ -473,7 +475,7 @@ pub struct Found {
 /// Only what can still matter: a finished job keeps its upload and nothing else, and jobs are sorted.
 fn essence(w: &World, h: &mut DefaultHasher) {
     (&w.log, &w.sent, w.retries, w.lost, &w.cleaner).hash(h);
-    let mut jobs: Vec<&Job> = w.jobs.iter().collect();
+    let mut jobs: Vec<&Job> = w.jobs.iter().map(|j| &**j).collect();
     jobs.sort_by_key(|j| j.append.object);
     for j in jobs {
         (j.append.object, j.done, w.deleted.contains(&j.append.object)).hash(h);

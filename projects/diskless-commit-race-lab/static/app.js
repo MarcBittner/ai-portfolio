@@ -4,7 +4,7 @@ const RULES = [
   ["free_number", "Take a number only if it is free", "A commit is created with a conditional write. Off: it writes over whatever is there."],
   ["check_again", "Check again after a lost answer", "A taken number or a lost answer sends the engine back to the log. Off: it moves on to the next number."],
   ["bar_first", "Bar an upload before deleting it", "The cleaner writes into the same log that an upload is barred. Off: it deletes what looks unused."],
-  ["check_sequence", "Check the sequence in the shared log", "Off: an engine knows only the batches that it wrote itself."],
+  ["check_sequence", "Check the sequence in the shared log", "A resend is compared with what all engines wrote. Off: an engine knows only its own batches."],
 ];
 const RULE = Object.fromEntries(RULES.map((r) => [r[0], r[1]]));
 const LANES = ["Producers", "Engine A", "Engine B", "Cleaner"];
@@ -45,11 +45,14 @@ function h(tag, attrs, ...kids) {
 }
 async function call(path, body) {
   let res;
+  // The server gives up on a run after 65 seconds at the latest.
+  const signal = AbortSignal.timeout(70_000);
   try {
-    res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+    res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal } : { signal });
   } catch { throw new Error("The server did not answer. Your settings are safe in this browser."); }
   const out = await res.json().catch(() => null);
   if (res.ok && out) return out;
+  if (res.status === 413) throw new Error("This is too long. At most 65,536 bytes are read.");
   throw new Error(out?.problem || "The server is starting. Your settings are safe in this browser.");
 }
 function problem(e, again) {
@@ -60,7 +63,7 @@ function problem(e, again) {
   }
 }
 /* Only the newest question may change the screen: a slow answer to an older one is dropped. */
-async function ask(what, job, again) {
+async function ask(what, job, again, failed) {
   const mine = ++asked;
   busy = what;
   problem(null);
@@ -69,10 +72,17 @@ async function ask(what, job, again) {
     const done = await job();
     if (mine === asked) done();
   } catch (e) {
-    if (mine === asked) problem(e, again);
+    if (mine === asked) { failed?.(); problem(e, again); }
   } finally {
     if (mine === asked) { busy = ""; draw(); }
   }
+}
+
+/* The answer to an open question no longer fits the settings. */
+function forget() {
+  asked++;
+  busy = "";
+  problem(null);
 }
 
 /* ---------- find the race ---------- */
@@ -81,13 +91,13 @@ const search = () => ask("race", async () => {
   const found = await call("/api/explore", { rules, setup });
   const own = steps && await call("/api/walk", { rules, setup, steps });
   return () => { race = { ...found, own }; };
-}, search);
+}, search, () => { race = null; });
 function change(part, key, value) {
   state[part][key] = value;
   state.steps = null;
   report = null;
   save();
-  if (tab() === "run") { race = null; problem(null); draw(); } else search();
+  if (tab() === "run") { race = null; forget(); draw(); } else search();
 }
 function walkOwn(steps) {
   state.steps = steps;
@@ -96,7 +106,7 @@ function walkOwn(steps) {
   ask("walk", async () => {
     const own = await call("/api/walk", { rules: state.rules, setup: state.setup, steps });
     return () => { race.own = own; };
-  }, () => walkOwn(steps));
+  }, () => walkOwn(steps)).then(() => $("next")?.scrollIntoView({ block: "nearest" }));
 }
 const broken = (f) => ({
   lost: `The producer was told that batch ${f.batch} is stored, and it cannot be read`,
@@ -106,6 +116,7 @@ const broken = (f) => ({
 const TITLE = { lost: "An acknowledged batch is lost", twice: "A batch is stored twice", out_of_order: "Two batches changed places" };
 
 function raceVerdict() {
+  if (busy === "race") return h("section", { class: "verdict", "aria-live": "polite" }, h("div", { class: "say" }, h("h2", {}, "Trying orders of events…"), h("p", {}, "The search uses the rules and the traffic that are set now.")));
   const own = race.own, f = own ? own.fault : race.fault;
   let cls, title, text, act;
   if (own) {
@@ -141,7 +152,7 @@ function traffic() {
     const s = h("select", { id: `t-${k}`, onchange: (e) => change("setup", k, Number(e.target.value)) }, options.map((o) => h("option", { value: o, selected: o === state.setup[k] }, String(o))));
     return h("label", {}, label, s);
   };
-  const el = h("details", { class: "traffic", open: trafficOpen }, h("summary", {}, "Traffic"), h("div", { class: "fields" },
+  const el = h("details", { class: "traffic", open: trafficOpen }, h("summary", {}, "Traffic", h("span", { class: "small soft" }, `${many(state.setup.p + state.setup.q, "batch").replace("batchs", "batches")}, ${many(state.setup.retries, "resend")}, ${many(state.setup.lost, "lost answer")}, cleaner ${state.setup.cleaner ? "on" : "off"}`)), h("div", { class: "fields" },
     pick("p", "Batches of producer P", [1, 2, 3]), pick("q", "Batches of producer Q", [0, 1, 2]), pick("retries", "Resends to the other engine", [0, 1, 2]), pick("lost", "Lost answers to a commit", [0, 1, 2]),
     h("label", {}, "Cleaner", h("input", { type: "checkbox", id: "t-cleaner", checked: state.setup.cleaner, onchange: (e) => change("setup", "cleaner", e.target.checked) }))));
   el.addEventListener("toggle", () => { trafficOpen = el.open; });
@@ -161,19 +172,19 @@ function logCells(w) {
 }
 function viewRace() {
   const side = h("div", {}, h("h2", {}, "Commit rules"), ruleList(), traffic());
-  if (!race) return [h("p", { class: "soft" }, busy ? "Trying orders of events…" : ""), side];
+  if (!race) return [busy === "race" && raceVerdict(), h("div", { class: "sides" }, side)];
   const w = race.own || race.walk;
-  const right = h("div", {});
+  const right = h("div", { class: busy === "race" && "old" });
   if (w.rows.length) right.append(h("h2", {}, race.own ? "Your own order" : "The shortest way to break it"), timeline(w), h("h2", {}, "The commit log after these steps"), logCells(w));
   if (race.own) {
-    right.append(h("h2", {}, "What can happen next"), w.choices.length
+    right.append(h("div", { id: "next" }, h("h2", {}, "What can happen next"), w.choices.length
       ? h("div", { class: "choices" }, w.choices.map((c) => h("button", { class: `l${c.lane}`, onclick: () => walkOwn([...w.rows.map((r) => r.code), c.code]) }, h("span", { class: "who" }, LANES[c.lane]), c.text)))
-      : h("p", { class: "soft" }, "Nothing is left to happen."));
+      : h("p", { class: "soft" }, "Nothing is left to happen.")));
   } else if (!race.fault) {
     right.append(h("h2", {}, "Try to break it yourself"), h("p", {}, "Pick the order of events by hand: which engine goes first, which answer gets lost, when the cleaner wakes up."), h("button", { onclick: () => walkOwn([]) }, "Start an order by hand"),
       h("h2", {}, "The three promises"), h("ul", { class: "plain" }, ["An acknowledged batch can be read at the offset the producer was told.", "A batch is in the log once, however often it was sent.", "The batches of one producer keep their order."].map((x) => h("li", {}, x))));
   }
-  return [raceVerdict(), h("div", { class: "sides" }, side, right)];
+  return [raceVerdict(), h("div", { class: `sides ${w.rows.length ? "steps" : ""}` }, side, right)];
 }
 
 /* ---------- real engines ---------- */
@@ -235,11 +246,11 @@ function dump() {
   return out;
 }
 function viewWire() {
-  const area = h("textarea", { id: "hex", spellcheck: "false", placeholder: "00 00 00 2c 00 00 00 07 …", oninput: (e) => { hex = e.target.value; if (told) { told = null; $("told")?.remove(); } } });
+  const area = h("textarea", { id: "hex", spellcheck: "false", readonly: busy !== "", placeholder: "00 00 00 2c 00 00 00 07 …", oninput: (e) => { hex = e.target.value; if (told) { told = null; $("told")?.remove(); } } });
   area.value = hex;
   return [
     h("h2", {}, "Read the bytes of a Kafka request"),
-    h("p", { class: "soft" }, "Paste a request as hexadecimal digits, for example from a packet capture, with or without its size field. A real engine gets the same bytes and answers."),
+    h("p", { class: "soft" }, "Paste a request as hexadecimal digits, for example from a packet capture, with or without its size field. Leave out line numbers. A real engine gets the same bytes and answers."),
     h("div", { class: "row" }, KINDS.map(([k, name]) => h("button", { onclick: () => example(k) }, `Example: ${name}`))),
     h("div", { class: "field" }, h("label", { for: "hex" }, "Request bytes"), area),
     h("button", { class: "main", onclick: readBytes }, "Read the bytes"),
@@ -270,6 +281,6 @@ window.addEventListener("hashchange", open);
 $("reset").addEventListener("click", () => {
   state = structuredClone(START); race = report = told = null; hex = ""; trafficOpen = false;
   save();
-  if (tab() === "race") search(); else { asked++; busy = ""; problem(null); draw(); }
+  if (tab() === "race") search(); else { forget(); draw(); }
 });
 open();
