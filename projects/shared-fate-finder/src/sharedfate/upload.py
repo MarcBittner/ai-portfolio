@@ -15,7 +15,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-MEMORY = 220 * 2**20
+MEMORY = 128 * 2**20
 CPU_SECONDS = 10
 MAX_ENTRIES = 5000
 MAX_FILE = 400_000
