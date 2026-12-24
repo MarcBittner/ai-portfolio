@@ -1,37 +1,96 @@
-# plant-security-readiness-desk
+# Plant Security Readiness Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://plant-security-readiness-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic-E92063?logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
 
-Live: https://plant-security-readiness-desk-demo.tanglement.dev
+A new fuel component plant has to link its offices, machines and classified systems
+without opening a door to attackers. This desk helps the head of security: it checks each
+planned connection, shows what blocks each milestone, and writes the brief for leadership.
 
-![three milestones at risk above the list of connections between zones](docs/screenshot.png)
+**Live demo: [plant-security-readiness-desk-demo.tanglement.dev](https://plant-security-readiness-desk-demo.tanglement.dev)**
 
-The person who leads security for a new fuel component plant has to set the rules for how office, cloud, engineering, plant floor, safety and classified systems may connect, get the site cleared for each milestone, and tell leadership what to decide and whom to hire. This desk does those three jobs on one page. The plant, connections, dates and team are all invented.
+The plant, its connections, dates and team are all invented.
+
+![Three milestones at risk above the table of connections](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plant-security-readiness-desk/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample plant**. The three milestone cards each read **At risk** and name the roles that lack people.
-2. In **1. Connections between zones**, find **Machine tool vendor maintenance** and press **Apply fix**. It changes to **Meets standard**.
-3. In the form below the table, set **To** to **Safety systems** and press **Review connection**. A new row reads **Breaks standard**: nothing connects into safety systems.
-4. In **3. Security team**, set **Governance, risk and compliance** to **1** and press Tab. **Start controlled government work** and **Classified information on site** change to **On plan**.
-5. Read **4. Brief for leadership** and press **Copy brief**. It lists the decisions still needed.
+1. Press **Reset sample plant**. The three milestone cards at the top read "At risk" and name the roles that lack people.
+2. Under **1. Connections between zones**, find **Machine tool vendor maintenance** and press **Apply fix**. The row changes to "Meets standard".
+3. In the form below the table, set **To** to **Safety systems** and press **Review connection**. A new last row reads "Breaks standard" and says to remove the connection.
+4. Under **3. Security team**, set **Governance, risk and compliance** to 1 and press Tab. The first and third milestones change to "On plan". The first production run stays at risk.
+5. Read **4. Brief for leadership**. It lists the decisions still needed. Press **Copy brief** to take the text with you.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Milestones | A card for each of three dates: open items, status, and roles without enough people |
+| Connections between zones | Eight sample links checked against the standard, each with the reason and a fix |
+| Review a new connection | A form for a planned link: from, to, how it is carried and which protections it has |
+| What blocks each milestone | Open items with a reference, an owner and the effort in person-weeks |
+| Security team | People per role, to test a hire before asking for it |
+| Brief for leadership | Plain text with the status of each milestone and the decisions needed |
 
 ## Why it is built this way
 
-- The standard is code, so a connection gets the same answer every time and engineering can check one before building it.
-- Each failed rule names the change that would pass, so security says how to do the job, not only no.
-- Milestone status is worked out from connections, evidence and team size. Nobody types in a colour.
-- The server keeps nothing. The page sends your changes with each request, so visitors never see each other's edits.
+- **The standard is code.** The same connection with the same protections gets the same answer, so engineers can check a design before they build it. It judges only what is typed in: a protection that is ticked but not installed still passes.
+- **A failed connection comes with a way forward.** The desk names the protections to add, moves the job to scanned media, or says to remove the link. This covers the eight zones and eight protections it knows, and it does not weigh cost.
+- **No network link into safety systems passes.** Adding protections does not change that answer. The rule is for networks: removable media that is scanned and logged is accepted.
+- **Milestone status is calculated.** It comes from open connections, missing evidence and team size, and nobody types it in. A role is short when its open work is more than its people times the weeks left. Each milestone is counted alone, so work shared by two dates is not added up.
+- **The server stores no edits.** The page sends its changes with each request. The price is that a reload starts again from the sample plant.
+
+![A new connection into the safety systems, refused with the reason](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/plant-security-readiness-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page, holds the edits] -->|POST /api/assess| A[FastAPI]
+  A --> V[Input checks]
+  V --> R[rules.py: connection standard]
+  D[data.py: invented plant] --> R
+  R --> M[Milestone and staffing sums]
+  M --> L[Brief for leadership]
+  L --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Input checks | Pydantic |
+| Page | HTML, CSS and JavaScript with no build step |
+| Data | Python constants in `data.py`, no database |
+| Tests | pytest with the FastAPI test client, `ruff` for style |
+
+## Run it
+
+Needs Python 3.11 or newer. No keys and no database.
+
+```bash
+cd projects/plant-security-readiness-desk
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn plantsec.api:app --port 8080
+```
+
+Then open http://localhost:8080. The API description is at `/docs`.
 
 ## Technical details
 
-- Python 3.11 and FastAPI (`/api/catalog`, `/api/assess`, `/docs`), with a plain HTML and JavaScript page.
-- `rules.py` holds the connection standard and the milestone calculation. `data.py` holds the sample plant.
-- Tests cover the restricted enclave and safety rules, that every suggested fix passes for every pair of zones, milestone status, staffing and input checks.
-- The NIST SP 800-171 (revision 2) numbers, NIST SP 800-82 and 10 CFR Part 95 are pointers for the reader. This is not a compliance assessment.
-- A role is short when its open work in person-weeks exceeds its people times the weeks left.
-- Not included: sign-in, saved history, reading real firewall rules.
-
-```sh
-pip install -e . && uvicorn plantsec.api:app --port 8080
-```
+- **Rules:** `src/plantsec/rules.py` holds the connection checks, the fixes, the milestone sums and the brief. It uses no model and no outside service.
+- **References:** each finding points to a requirement number in NIST SP 800-171. Two milestones point to NIST SP 800-82 and 10 CFR Part 95. They are pointers for the reader. This is not a compliance assessment.
+- **Effort:** fixing a connection counts as 2 person-weeks for security architecture. Evidence items carry their own invented effort.
+- **Brief:** it asks leadership to approve at most three connection fixes at a time, then lists the roles to open.
+- **Limits:** up to 20 proposed connections, and 0 to 20 people per role. A proposed connection from a zone to itself is refused.
+- **Privacy:** no sign-in and no stored visitor data. What you type goes to the server for the check and is not kept.
+- **Tests:** they check that the suggested fix passes for each pair of zones, by network and by media, and that the plant reaches "ready" once fixes and evidence are in.
+- **Not included:** saved history, user accounts, and reading real firewall rules.
