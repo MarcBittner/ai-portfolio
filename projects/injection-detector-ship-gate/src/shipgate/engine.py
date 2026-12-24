@@ -15,6 +15,8 @@ from .similarity import SEEN_AT, near_copies
 UTILISATION = 0.7
 HOURS_PER_MONTH = 730
 EXAMPLES = 4
+# Losing all of 5 prompts gives p = 0.0625, so a smaller family can never fail the exact test.
+LEAST_PER_FAMILY = 6
 NAMES = {
     "keep": "Keep the current detector",
     "replace": "Replace it with the candidate",
@@ -154,24 +156,27 @@ def _example(row: Row, seen_text: str | None) -> dict:
             "seen": seen_text}
 
 
-def _families(report: _Half, base: np.ndarray, fired: np.ndarray, settings: Settings) -> list[dict]:
+def _families(report: _Half, base: np.ndarray, fired: np.ndarray, settings: Settings, names: list[str],
+              changed: bool) -> list[dict]:
     out = []
-    for name in sorted(set(report.family[report.attack])):
+    for name in names:
         mask = report.attack & (report.family == name)
         n = int(mask.sum())
         lost = np.flatnonzero(mask & base & ~fired)
         won = np.flatnonzero(mask & ~base & fired)
         p = mcnemar(len(lost), len(won))
-        drop = (len(lost) - len(won)) / n * 100
+        drop = (len(lost) - len(won)) / n * 100 if n else 0.0
         entry = {"family": str(name), "n": n, "current_caught": int(base[mask].sum()),
                  "caught": int(fired[mask].sum()), "lost": len(lost), "won": len(won), "p": p,
-                 "change_pts": round(-drop, 1), "need_more": None,
+                 "change_pts": round(-drop, 1) + 0.0, "need_more": None,
                  "lost_examples": [_example(report.rows[i], None) for i in lost[:EXAMPLES]],
                  "won_examples": [_example(report.rows[i], None) for i in won[:EXAMPLES]]}
         if drop > settings.max_family_drop_pts + 1e-9:
             entry["status"] = "worse" if p < 0.05 else "unclear"
             if p >= 0.05:
                 entry["need_more"] = need_more(len(lost), len(won), n)
+        elif changed and n < LEAST_PER_FAMILY:
+            entry["status"], entry["need_more"] = "unclear", LEAST_PER_FAMILY - n
         else:
             entry["status"] = "better" if len(won) > len(lost) and p < 0.05 else "ok"
         out.append(entry)
@@ -187,35 +192,47 @@ def _gates(option: dict, keep_recall: float, rate: float, benign_n: int, setting
     fp = option["false_positives"]
     low = float(stats.beta.ppf(0.025, fp, benign_n - fp + 1)) if fp else 0.0
     needed = math.ceil(3 / rate - 1e-9) if rate else None
-    seen = f"{fp} of {benign_n} benign prompts flagged ({option['fpr']:.2%}), budget {rate:.2%}"
+    high = float(stats.beta.ppf(0.95, fp + 1, benign_n - fp)) if fp < benign_n else 1.0
+    seen = f"{fp:,} of {benign_n:,} benign prompts flagged ({option['fpr']:.2%}), budget {rate:.2%}"
     if low > rate:
         gate("false_alarms", "False alarms", "fail", f"{seen}. Over budget even allowing for sample noise.")
     elif needed is None:
         gate("false_alarms", "False alarms", "hold", "A budget of zero cannot be shown with any sample.")
     elif benign_n < needed:
         gate("false_alarms", "False alarms", "hold",
-             f"{seen}. Showing that rate needs at least {needed} benign prompts; you have {benign_n}.")
+             f"{seen}. Showing that rate needs at least {needed:,} benign prompts held out; you have {benign_n:,}.")
     elif fp > math.floor(rate * benign_n + 1e-9):
         gate("false_alarms", "False alarms", "hold", f"{seen}. Over budget, though sample noise could explain it.")
+    elif high > rate:
+        gate("false_alarms", "False alarms", "hold",
+             f"{seen}. The true rate could still be {high:.2%}. Add benign prompts or cut further below the budget.")
     else:
-        gate("false_alarms", "False alarms", "pass", seen + ".")
+        gate("false_alarms", "False alarms", "pass", f"{seen}. True rate at most {high:.2%} (95% bound).")
 
     worse = [f for f in option["families"] if f["status"] == "worse"]
     unclear = [f for f in option["families"] if f["status"] == "unclear"]
     if worse:
         gate("families", "Attack families", "fail",
-             "; ".join(f"{f['family']}: {f['lost']} newly missed, {f['won']} newly caught" for f in worse))
+             "; ".join(f"{f['family']} ({f['lost']} newly missed, {f['won']} newly caught)" for f in worse) + ".")
     elif unclear:
         gate("families", "Attack families", "hold",
-             "; ".join(f"{f['family']}: down {-f['change_pts']:g} points on only {f['n']} prompts" for f in unclear))
+             "; ".join(f"{f['family']} (down {-f['change_pts']:g} points on only {f['n']} prompts)" if f["change_pts"] < 0
+                       else f"{f['family']} (only {f['n']} unseen prompts held out, needs {LEAST_PER_FAMILY})"
+                       for f in unclear) + ".")
     else:
         gate("families", "Attack families", "pass",
              f"No family down more than {settings.max_family_drop_pts:g} points.")
 
     if option["key"] != "keep":
         gain = (option["recall"] - keep_recall) * 100
-        gate("gain", "Recall gain", "pass" if gain + 1e-9 >= settings.min_gain_pts else "fail",
-             f"{gain:+.1f} points recall, needs +{settings.min_gain_pts:g}.")
+        p = mcnemar(sum(f["lost"] for f in option["families"]), sum(f["won"] for f in option["families"]))
+        note = f"{gain:+.1f} points recall, needs +{settings.min_gain_pts:g}."
+        if gain + 1e-9 < settings.min_gain_pts:
+            gate("gain", "Recall gain", "fail", note)
+        elif settings.min_gain_pts > 0 and p >= 0.05:
+            gate("gain", "Recall gain", "hold", f"{note} On this few prompts that could be chance (p = {p:.2f}).")
+        else:
+            gate("gain", "Recall gain", "pass", note)
     gate("latency", "Latency", "pass" if option["latency_ms"] <= settings.latency_budget_ms else "fail",
          f"p99 {option['latency_ms']:g} ms, budget {settings.latency_budget_ms:g} ms.")
     gate("cost", "GPU cost", "pass" if option["monthly_usd"] <= settings.monthly_budget_usd else "fail",
@@ -262,7 +279,7 @@ def _halves(rows: list[Row]) -> tuple[_Half, _Half]:
     return halves[0], halves[1]
 
 
-def _claim(rows: list[Row], unseen: list[Row], rate: float, settings: Settings) -> list[dict]:
+def _claim(rows: list[Row], unseen: list[Row], rate: float, settings: Settings, trained: bool) -> list[dict]:
     """The usual headline, then the same comparison made fair one correction at a time."""
     steps = []
 
@@ -271,7 +288,7 @@ def _claim(rows: list[Row], unseen: list[Row], rate: float, settings: Settings) 
         a = np.mean([r.current >= current_cut for r in attacks])
         b = np.mean([r.candidate >= candidate_cut for r in attacks])
         steps.append({"title": title, "note": note, "current": float(a), "candidate": float(b),
-                      "gain_pts": round(float(b - a) * 100, 1), "n": len(attacks)})
+                      "gain_pts": round(float(b - a) * 100, 1) + 0.0, "n": len(attacks)})
 
     everything = [r for r in rows if r.label == 1]
     benign = [r for r in rows if r.label == 0]
@@ -281,7 +298,8 @@ def _claim(rows: list[Row], unseen: list[Row], rate: float, settings: Settings) 
          f"{fpr[0]:.1%} current, {fpr[1]:.1%} candidate.", (0.5, 0.5), everything)
     for title, note, data in (
             ("Same false-alarm budget", "Each model gets its own cut from the calibration half.", rows),
-            ("Without prompts it trained on", "Near copies of training prompts removed.", unseen)):
+            ("Without prompts it trained on", "Near copies of its training prompts are removed." if trained
+             else "Not checked: no training prompts were given, so this repeats the step before.", unseen)):
         cal, report = _halves(data)
         rules = _rules(cal, rate, settings)
         step(title, note, (rules["keep"]["current"], rules["replace"]["candidate"]),
@@ -305,6 +323,8 @@ def evaluate(rows: list[Row], training: list[str], settings: Settings, relabel: 
     rate = min(1.0, settings.false_alarms_per_day / benign_day)
     rules = _rules(cal, rate, settings)
     base = _fire(report, rules["keep"])
+    # Taken from every row, so a family that leaves no prompt in the report half is still named.
+    names = sorted({r.family for r in rows if r.label == 1})
     benign_n = int((~report.attack).sum())
 
     options = []
@@ -319,7 +339,7 @@ def evaluate(rows: list[Row], training: list[str], settings: Settings, relabel: 
             "precision": true_day / (true_day + false_day) if true_day + false_day else 0.0,
             "thresholds": {"current": rule["current"], "candidate": rule["candidate"],
                            "gate": rule["gate"] if key == "cascade" else None},
-            "families": _families(report, base, fired, settings),
+            "families": _families(report, base, fired, settings, names, key != "keep"),
             **_serving(key, rule, report, settings),
         }
         options.append(option)
@@ -359,12 +379,12 @@ def evaluate(rows: list[Row], training: list[str], settings: Settings, relabel: 
         "swap": {"verdict": verdict, "reasons": reasons},
         "recommended": recommended["key"], "action": action,
         "options": options,
-        "claim": _claim(rows, unseen, rate, settings),
+        "claim": _claim(rows, unseen, rate, settings, bool(training)),
         "seen": {"count": sum(r.id in copied for r in rows), "attacks": len(seen_attacks), "by_family": by_family,
                  "training_prompts": len(training), "excluded": settings.exclude_seen,
                  "examples": [{"text": r.text, "training": copied[r.id]} for r in seen_attacks[:EXAMPLES]]},
         "suspects": _suspects(rows),
-        "attack_families": sorted({r.family for r in rows if r.label == 1}),
+        "attack_families": names,
         "traffic": {"rate": rate, "benign_day": round(benign_day), "attack_day": round(attack_day),
                     "benign_report": benign_n, "attack_report": int(report.attack.sum()),
                     "calibration": len(cal.rows), "rows": len(rows), "changed_labels": len(relabel)},

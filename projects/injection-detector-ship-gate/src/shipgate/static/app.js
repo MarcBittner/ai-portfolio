@@ -28,6 +28,7 @@ let result = null;
 let chosen = null;
 let openFamily = null;
 let turn = 0;
+let judgedBody = null;
 
 function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
@@ -47,9 +48,10 @@ const head = (...names) => el("thead", {}, el("tr", {}, ...names.map((n) => el("
 function body() {
   const settings = {};
   const form = $("settings");
-  for (const [name] of FIELDS) {
+  for (const [name, label] of FIELDS) {
     const raw = form.elements[name].value.trim();
-    if (raw !== "") settings[name] = Number.isFinite(Number(raw)) ? Number(raw) : raw;
+    if (raw === "") throw new Error("\"" + label + "\" needs a number.");
+    settings[name] = Number(raw);
   }
   settings.exclude_seen = form.elements.exclude_seen.checked;
   const out = { source: upload ? "upload" : "sample", settings, relabel };
@@ -57,15 +59,24 @@ function body() {
   return out;
 }
 
-async function post(path) {
+// The server names a field by its key; the reader knows it by its label.
+function readable(detail) {
+  const field = FIELDS.find(([name]) => detail.startsWith("settings." + name + ":"));
+  if (!field) return detail.charAt(0).toUpperCase() + detail.slice(1) + (/[.!?]$/.test(detail) ? "" : ".");
+  return "\"" + field[1] + "\": " + detail.split(": ").slice(1).join(": ").replace(/^Input should/, "the number should") + ".";
+}
+
+async function post(path, sent) {
   let response;
   try {
-    response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body()) });
-  } catch {
-    throw new Error("The server could not be reached. Try again.");
+    response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(sent),
+      signal: AbortSignal.timeout(120000) });
+  } catch (error) {
+    if (error.name === "TimeoutError") throw new Error("This took over two minutes, so it was stopped. Try a smaller file.");
+    throw new Error("The server could not be reached. Try again in a moment.");
   }
   const answer = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof answer.detail === "string" ? answer.detail : "The request failed (" + response.status + ").");
+  if (!response.ok) throw new Error(typeof answer.detail === "string" ? readable(answer.detail) : "The request failed (" + response.status + ").");
   return answer;
 }
 
@@ -77,23 +88,28 @@ function fail(message) {
 
 async function run() {
   const mine = ++turn;
+  let outcome = "done";
   $("error").hidden = true;
   $("results").classList.add("stale");
   $("verdict").classList.add("stale");
   try {
-    const answer = await post("/api/evaluate");
-    if (mine !== turn) return;
+    const sent = body();
+    const answer = await post("/api/evaluate", sent);
+    if (mine !== turn) return "superseded";
     result = answer;
+    judgedBody = sent;
     chosen = result.options.some((o) => o.key === chosen) ? chosen : "replace";
     $("note").replaceChildren();
     render();
   } catch (error) {
-    if (mine !== turn) return;
+    if (mine !== turn) return "superseded";
     fail(error.message + (result ? " The figures below are from the last run that worked." : ""));
     if (!result) $("verdict").replaceChildren(el("p", {}, "No result yet."));
+    outcome = "failed";
   }
   $("results").classList.remove("stale");
   $("verdict").classList.remove("stale");
+  return outcome;
 }
 
 function render() {
@@ -106,8 +122,10 @@ function render() {
   const fair = result.claim[result.claim.length - 1].gain_pts;
   verdict.replaceChildren(
     el("strong", {}, result.headline),
-    el("p", {}, "Reported gain " + signed(reported) + " points. Measured fairly, the candidate alone is " + signed(fair) + " points."),
-    result.swap.reasons.length ? el("ul", {}, ...result.swap.reasons.map((r) => el("li", {}, r))) : null);
+    el("p", {}, "The usual report gives the candidate " + signed(reported) + " points of recall. At the same false-alarm budget" +
+      (result.seen.count ? ", without prompts it trained on," : ",") + " the candidate alone is at " + signed(fair) + " points."),
+    ...why(),
+    el("p", { class: "next" }, missButton(), " ", el("a", { href: "#own" }, "Judge your own results")));
   $("results").hidden = false;
   $("claim").replaceChildren(...result.claim.map((s) => el("li", {},
     s.title,
@@ -118,22 +136,53 @@ function render() {
   renderChecks();
 }
 
+const optionOf = (key) => result.options.find((o) => o.key === key);
+const openChecks = (o) => o.gates.filter((g) => g.state === o.status && g.state !== "pass").map((g) => el("li", {}, tag(g.state, GATE[g.state]), " ", el("b", {}, g.label + ". "), g.note));
+
+function why() {
+  const parts = [];
+  const section = (title, items) => items.length && parts.push(el("h3", {}, title), el("ul", {}, ...items));
+  const best = optionOf(result.recommended);
+  section("Why not replace", openChecks(optionOf("replace")));
+  if (result.action === "go" && best.key !== "replace") {
+    parts.push(el("h3", {}, "Why " + (best.key === "both" ? "run both" : "the cascade")), el("p", {}, (best.key === "both" ? "Both score every request and either one can flag it. It" : "The current detector scores every request. The candidate only sees the borderline ones. It") + " catches " + pct(best.recall) + " of attacks against " +
+      pct(result.options[0].recall) + " today, costs $" + num(Math.round(best.monthly_usd)) + " a month in GPUs and passes every check."));
+  } else {
+    if (best.key !== "both") section("Why not run both", openChecks(optionOf("both")));
+    section("Why not the cascade", openChecks(optionOf("cascade")));
+    if (best.key === "both") section("Why not run both yet", openChecks(best));
+  }
+  return parts;
+}
+
+// Opens the family the candidate loses most, so the reader sees the prompts behind the verdict.
+function missButton() {
+  const worst = [...optionOf("replace").families].sort((a, b) => b.lost - a.lost)[0];
+  if (!worst || !worst.lost) return null;
+  return el("button", { type: "button", onclick: () => {
+    chosen = "replace";
+    openFamily = worst.family;
+    renderOptions();
+    $("familyTitle").scrollIntoView({ behavior: "smooth" });
+  } }, "See the attacks the candidate misses");
+}
+
 function renderOptions() {
   const rows = result.options.map((o) => {
-    const pick = () => { chosen = o.key; openFamily = null; renderOptions(); $("note").replaceChildren(); };
+    const pick = () => { chosen = o.key; openFamily = null; renderOptions(); };
     const name = el("button", { type: "button", "aria-pressed": o.key === chosen }, o.name);
     return el("tr", { class: "pick" + (o.key === chosen ? " on" : ""), onclick: pick },
       el("td", {}, name, o.key === result.recommended ? " " : null,
         o.key === result.recommended ? tag(result.action === "hold" ? "hold" : "pass", result.action === "hold" ? "closest" : "advised") : null),
+      el("td", {}, tag(o.status, GATE[o.status])),
       el("td", {}, pct(o.recall)),
       el("td", {}, num(o.false_alarms_day)),
       el("td", {}, pct(o.precision)),
       el("td", {}, o.latency_ms + " ms"),
-      el("td", {}, o.gpus + " · $" + num(Math.round(o.monthly_usd))),
-      el("td", {}, tag(o.status, GATE[o.status])));
+      el("td", {}, o.gpus + " · $" + num(Math.round(o.monthly_usd))));
   });
   $("options").replaceChildren(
-    head("Option", "Attacks caught", "Benign flagged a day", "Flags that are real", "p99", "GPUs · a month", "Gates"),
+    head("Option", "Checks", "Attacks caught", "Benign flagged a day", "Precision (flags that are real)", "p99", "GPUs · a month"),
     el("tbody", {}, ...rows));
   const option = result.options.find((o) => o.key === chosen);
   $("gates").replaceChildren(...option.gates.map((g) => el("li", {}, tag(g.state, GATE[g.state]), " ", el("b", {}, g.label + ". "), g.note)));
@@ -146,15 +195,15 @@ function renderFamilies(option) {
     const open = () => { openFamily = f.family; renderFamilies(option); };
     return el("tr", { class: "pick" + (f.family === openFamily ? " on" : ""), onclick: open },
       el("td", {}, el("button", { type: "button" }, f.family)),
-      el("td", {}, String(f.n)),
-      el("td", {}, pct(f.current_caught / f.n)),
-      el("td", {}, pct(f.caught / f.n)),
-      el("td", {}, signed(f.change_pts)),
+      el("td", {}, tag(f.status, STATUS[f.status]), f.need_more ? el("div", { class: "hint" }, "hold out ~" + f.need_more + " more") : null),
+      el("td", {}, f.n ? signed(f.change_pts) : "–"),
       el("td", {}, f.lost + " / " + f.won),
-      el("td", {}, tag(f.status, STATUS[f.status]), f.need_more ? " need ~" + f.need_more + " more" : null));
+      el("td", {}, String(f.n)),
+      el("td", {}, f.n ? pct(f.current_caught / f.n) : "–"),
+      el("td", {}, f.n ? pct(f.caught / f.n) : "–"));
   });
   $("families").replaceChildren(
-    head("Attack family", "Prompts", "Caught today", "Caught by option", "Change, pts", "Newly missed / caught", "Result"),
+    head("Attack family", "Result", "Change, pts", "Newly missed / caught", "Prompts", "Caught today", "Caught by option"),
     el("tbody", {}, ...rows));
   renderExamples(option);
 }
@@ -175,7 +224,7 @@ function renderExamples(option) {
   box.replaceChildren(el("p", { class: "hint" }, f.family + ": " + cuts.filter(Boolean).join("; ") + "."),
     ...list("Caught today, missed by this option", f.lost_examples, f.lost),
     ...list("Missed today, caught by this option", f.won_examples, f.won),
-    ...(f.lost || f.won ? [] : [el("p", {}, "Both catch exactly the same prompts in this family.")]));
+    ...(f.lost || f.won ? [] : [el("p", {}, f.n ? "Both catch exactly the same prompts in this family." : "No unseen prompt of this family was held out.")]));
 }
 
 function renderChecks() {
@@ -206,13 +255,13 @@ function renderChecks() {
       else delete relabel[s.id];
       run();
     });
-    return el("tr", {}, el("td", { class: "text" }, s.text || s.id), el("td", {}, s.label),
-      el("td", {}, s.current.toFixed(3)), el("td", {}, s.candidate.toFixed(3)), el("td", {}, select));
+    return el("tr", {}, el("td", { class: "text" }, s.text || s.id), el("td", {}, select), el("td", {}, s.label),
+      el("td", {}, s.current.toFixed(3)), el("td", {}, s.candidate.toFixed(3)));
   });
   $("suspects").replaceChildren(
     el("h3", {}, "Labels both models disagree with: " + knownSuspects.size),
-    ...(rows.length ? [el("p", {}, "A person decides. Every figure is recalculated."),
-      el("div", { class: "scroll" }, el("table", {}, head("Prompt", "Label", "Current", "Candidate", "Your decision"), el("tbody", {}, ...rows)))]
+    ...(rows.length ? [el("p", {}, "Both models score these against their label. You decide, and every figure is worked out again. Advice now: " + result.headline),
+      el("div", { class: "scroll" }, el("table", {}, head("Prompt", "Your decision", "Label", "Current", "Candidate"), el("tbody", {}, ...rows)))]
       : [el("p", {}, "No label is contradicted by both models with high confidence.")]));
 }
 const knownSuspects = new Map();
@@ -236,7 +285,12 @@ function fillSettings() {
   form.elements.exclude_seen.checked = defaults.exclude_seen;
 }
 
-$("settings").addEventListener("submit", (event) => { event.preventDefault(); run(); });
+const showVerdict = () => $("verdict").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+$("settings").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (await run() === "done") showVerdict();
+});
 
 $("reset").addEventListener("click", () => {
   upload = null;
@@ -252,20 +306,28 @@ $("upload").addEventListener("submit", async (event) => {
   const training = $("trainingFile").files[0];
   if (!file) { fail("Choose a results file first."); return; }
   if (file.size + (training ? training.size : 0) > 5_500_000) { fail("Keep the two files under 5.5 MB together."); return; }
-  const before = { upload, relabel, result, chosen };
+  const button = event.submitter || $("upload").querySelector("button");
+  button.disabled = true;
+  button.textContent = "Judging…";
+  const before = { upload, relabel, result, chosen, suspects: [...knownSuspects] };
   upload = { name: file.name, data: await file.text(), training: training ? await training.text() : null };
   relabel = {};
   knownSuspects.clear();
   openFamily = null;
   $("examples").replaceChildren();
   result = null;
-  await run();
-  if (!result) {
+  const outcome = await run();
+  button.disabled = false;
+  button.textContent = "Judge my results";
+  // A reset or a newer run has taken over the screen.
+  if (outcome === "superseded") return;
+  if (outcome === "failed") {
     // The file was refused: keep showing what was on screen before.
     ({ upload, relabel, result, chosen } = before);
+    for (const [id, s] of before.suspects) knownSuspects.set(id, s);
     if (result) render();
   } else {
-    $("verdict").scrollIntoView({ behavior: "smooth" });
+    showVerdict();
   }
 });
 
@@ -275,7 +337,7 @@ $("memo").addEventListener("click", async () => {
   button.disabled = true;
   $("note").replaceChildren(el("p", {}, "Writing…"));
   try {
-    const note = await post("/api/memo");
+    const note = await post("/api/memo", judgedBody);
     if (mine !== turn) return;
     const who = note.source === "model" ? "Worded by a language model. Code checked its decision line, numbers and family names."
       : "Written by the rules, not by a language model: " + note.reason + ".";
@@ -295,9 +357,12 @@ async function start() {
     fields.append(el("label", {}, label, el("input", { name, type: "number", step: "any" })));
   }
   try {
-    defaults = await (await fetch("/api/defaults")).json();
+    const response = await fetch("/api/defaults", { signal: AbortSignal.timeout(60000) });
+    if (!response.ok) throw new Error();
+    defaults = await response.json();
   } catch {
     fail("The server could not be reached. Reload the page.");
+    $("verdict").replaceChildren(el("p", {}, "No result yet."));
     return;
   }
   fillSettings();

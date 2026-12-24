@@ -49,6 +49,8 @@ def _score(value, column, line):
 
 
 def _records(text):
+    if text.lstrip().startswith("["):
+        raise DataError("a JSON list is not read; send one JSON object per line")
     if text.lstrip().startswith("{"):
         for line, raw in enumerate(text.splitlines(), 1):
             if not raw.strip():

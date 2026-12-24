@@ -57,5 +57,20 @@ label.check { margin: 0 0 10px; }
 #error { background: var(--badbg); color: var(--bad); padding: 10px 14px; border-radius: 6px; font-weight: 600; }
 #note pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--bg); padding: 12px; border-radius: 6px; }
 .stale { opacity: .45; }
-@media (max-width: 700px) { .claim { grid-template-columns: 1fr; } main { padding: 10px; }
-  th, td { padding: 6px; } th:first-child, td:first-child { white-space: normal; min-width: 9em; } td.text { min-width: 190px; } }
+#verdict h3 { margin: 10px 0 4px; }
+#verdict li { margin: 3px 0; }
+#verdict .next { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+td .hint { font-size: 12px; }
+th { vertical-align: bottom; }
+@media (max-width: 700px) {
+  .claim { grid-template-columns: 1fr; }
+  main { padding: 10px; }
+  th, td { padding: 6px; }
+  th, td:first-child { white-space: normal; }
+  th:first-child, td:first-child { min-width: 128px; }
+  td.text { min-width: 170px; }
+  td select { width: 150px; }
+  button, input, select, .next a { min-height: 44px; }
+  .next a { display: inline-flex; align-items: center; }
+  td button { width: 100%; }
+}

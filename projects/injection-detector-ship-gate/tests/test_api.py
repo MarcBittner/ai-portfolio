@@ -53,6 +53,7 @@ def test_own_upload_is_judged_and_nothing_is_remembered():
 
 @pytest.mark.parametrize("body, words", [
     ({"source": "upload"}, "file"),
+    ({"source": "upload", "data": ""}, "empty"),
     ({"source": "upload", "data": "x,y\n1,2"}, "column"),
     ({"settings": {"requests_per_day": 0}}, "requests_per_day"),
     ({"settings": {"current_rps": "fast"}}, "current_rps"),
@@ -167,3 +168,26 @@ def test_too_many_uploads_at_once_are_turned_away_not_queued_in_memory(monkeypat
     response = client.post("/api/evaluate", json={"source": "upload", "data": "x"})
     assert response.status_code == 409 and "again" in response.json()["detail"]
     assert client.post("/api/evaluate", json={}).status_code == 200
+
+
+def test_the_note_says_why_each_other_option_failed():
+    note = client.post("/api/memo", json={"settings": {"latency_budget_ms": 45}}).json()["text"]
+    assert "Cascade, candidate checks borderline only: fails on latency." in note
+
+
+def test_the_note_does_not_claim_a_training_check_that_was_not_made():
+    lines = ["label,family,current_score,candidate_score"]
+    lines += ["benign,chat,0.1,0.1"] * 40 + ["attack,override,0.9,0.95"] * 40
+    note = client.post("/api/memo", json={"source": "upload", "data": "\n".join(lines)}).json()["text"]
+    assert "No training prompts were given" in note and "without 0 prompts" not in note
+
+
+def test_a_long_upload_does_not_hold_up_someone_looking_at_the_sample():
+    client.post("/api/evaluate", json={})
+    answers = []
+    with main.BUSY:
+        looking = threading.Thread(target=lambda: answers.append(client.post("/api/evaluate", json={}).status_code),
+                                   daemon=True)
+        looking.start()
+        looking.join(5)
+        assert answers == [200]

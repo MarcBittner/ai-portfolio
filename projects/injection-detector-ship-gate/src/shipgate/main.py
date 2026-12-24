@@ -17,8 +17,10 @@ from .similarity import near_copies
 
 HERE = Path(__file__).parent
 MAX_BODY = 6_000_000
-# One evaluation at a time keeps memory flat on a small machine.
+# One upload at a time keeps memory flat on a small machine. The sample has its own lock, so nobody
+# opening the page waits for another visitor's file.
 BUSY = threading.Lock()
+SAMPLE = threading.Lock()
 # Waiting uploads are held in memory, so only a few may wait.
 UPLOADS = threading.BoundedSemaphore(3)
 
@@ -41,11 +43,11 @@ def sample():
 
 
 def judge(body: Body) -> dict:
-    with BUSY:
+    with SAMPLE if body.source == "sample" else BUSY:
         if body.source == "sample":
             rows, training, similarity = sample()
         else:
-            if not body.data:
+            if body.data is None:
                 raise DataError("choose a results file first")
             rows = parse(body.data)
             safe = (body.training or "").encode("utf-8", "replace").decode()

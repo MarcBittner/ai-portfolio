@@ -32,6 +32,11 @@ def _lost(result):
     return [f for f in result["options"][1]["families"] if f["status"] in ("worse", "unclear")]
 
 
+def _open(option, states):
+    labels = [g["label"] for g in option["gates"] if g["state"] in states]
+    return ", ".join(label if label.startswith("GPU") else label.lower() for label in labels)
+
+
 def template(result: dict) -> str:
     chosen = next(o for o in result["options"] if o["key"] == result["recommended"])
     keep = result["options"][0]
@@ -39,10 +44,15 @@ def template(result: dict) -> str:
     seen = result["seen"]["count"]
     lines = [f"Decision: {headline(result)}"]
     verb = "holds up" if fair["gain_pts"] >= reported["gain_pts"] - 1 else "does not hold"
+    without = f" and without {seen:,} prompts close to its training data" if seen else ""
     lines.append(f"The usual headline gain of {reported['gain_pts']:+.1f} points {verb}. At the same false-alarm "
-                 f"budget and without {seen} prompts close to its training data, the candidate alone is "
-                 f"{fair['gain_pts']:+.1f} points.")
+                 f"budget{without}, the candidate alone is {fair['gain_pts']:+.1f} points.")
+    if not result["seen"]["training_prompts"]:
+        lines.append("No training prompts were given, so prompts the candidate already saw may still flatter it.")
     for f in _lost(result):
+        if f["change_pts"] >= 0:
+            lines.append(f"{f['family']} is not proven: only {f['n']} unseen prompts were held out.")
+            continue
         sure = "" if f["status"] == "worse" else ", too few prompts to be sure"
         lines.append(f"Replacing would lose ground on {f['family']}: {f['lost']} newly missed and {f['won']} "
                      f"newly caught out of {f['n']}{sure}.")
@@ -50,12 +60,15 @@ def template(result: dict) -> str:
     lines.append(f"{chosen['name']}: catches {chosen['recall']:.1%} of attacks{against}, "
                  f"about {chosen['false_alarms_day']:,} benign requests flagged a day, p99 {chosen['latency_ms']:g} ms, "
                  f"${chosen['monthly_usd']:,.0f} a month in GPUs.")
-    failed = [g["label"].lower() for g in chosen["gates"] if g["state"] != "pass"]
+    if chosen is keep:
+        for o in result["options"][1:]:
+            lines.append(f"{o['name']}: fails on {_open(o, ('fail',))}.")
+    failed = _open(chosen, ("fail", "hold"))
     if failed:
-        lines.append(f"Open on that option: {', '.join(failed)}.")
+        lines.append(f"Still open for {chosen['name']}: {failed}.")
     wanted = [f for f in _lost(result) if f["need_more"]]
     if wanted:
-        lines.append("Next: " + " ".join(f"collect about {f['need_more']} more {f['family']} prompts."
+        lines.append("Next: " + " ".join(f"hold out about {f['need_more']} more {f['family']} prompts."
                                          for f in wanted))
     elif _lost(result):
         lines.append("Next: add training data for the lost families and run this check again.")
