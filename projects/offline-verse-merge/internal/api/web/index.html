@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline verse merge</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 2v4l5 4v4M13 2v4L8 10' fill='none' stroke='%231d5c8f' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <strong>Offline verse merge</strong>
+  <nav>
+    <button id="tab-desk" aria-pressed="true">Ruth 1</button>
+    <button id="tab-own" aria-pressed="false">Your own files</button>
+  </nav>
+  <button id="reset" class="quiet">Reset sample data</button>
+</header>
+<main>
+  <p id="notice" role="status" hidden></p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+  <section id="desk"></section>
+  <section id="own" hidden></section>
+</main>
+<footer>
+  <details><summary>Requests this page made</summary><ol id="wire"></ol></details>
+  <p>Invented project and wording. Your practice copy is your own and is deleted after six hours without a visit, or sooner when many people are here.</p>
+</footer>
+</body>
+</html>
