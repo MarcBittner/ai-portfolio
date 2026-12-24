@@ -1,0 +1,17 @@
+[
+ {"id":"ads","name":"Ad reporting","word":"booked","asks":"Did the caller book?","rule":"agreed_time and not cancelled",
+  "yes":"Sent to the ad account as a sale","no":"Not sent to the ad account","own_wrong":[3,9,18,12],
+  "price_in":2.5,"price_out":10,"prompt_tokens":700,"out_tokens":60},
+ {"id":"score","name":"Agent scoring","word":"booked","asks":"Did the agent book the caller?","rule":"agreed_time and fee_paid and not cancelled",
+  "yes":"The agent gets credit","no":"The agent gets no credit","own_wrong":[4,16,20],
+  "price_in":2.5,"price_out":10,"prompt_tokens":1400,"out_tokens":180},
+ {"id":"forecast","name":"Revenue forecast","word":"booked","asks":"Is there a booked job with a price?","rule":"agreed_time and price_given and not cancelled",
+  "yes":"Counted in this month’s revenue","no":"Not counted in revenue","own_wrong":[1,5,9,13],
+  "price_in":1.25,"price_out":5,"prompt_tokens":500,"out_tokens":40},
+ {"id":"followup","name":"Follow-up texts","word":"","asks":"Should we text this caller?","rule":"price_given and not agreed_time and not callback_wanted and not no_contact",
+  "yes":"The caller gets a text tomorrow","no":"No text","own_wrong":[2,17,23],"never":"no_contact","never_text":"texts a caller who asked for no more contact",
+  "price_in":1.25,"price_out":5,"prompt_tokens":900,"out_tokens":60},
+ {"id":"live","name":"Live routing","word":"","asks":"Is this an emergency?","rule":"emergency",
+  "yes":"Put through to the person on duty","no":"Stays in the normal queue","own_wrong":[18],"live":true,
+  "price_in":0.15,"price_out":0.6,"prompt_tokens":300,"out_tokens":10}
+]

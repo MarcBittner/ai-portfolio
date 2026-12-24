@@ -1,0 +1,18 @@
+{
+ "names": {"1":"Version 1","2":"Version 2, asked for by Follow-up texts","3":"Version 3, narrowed"},
+ "facts": [
+  {"name":"agreed_time","by":"agent","question":"The agent confirmed a day or time for a visit.","says":["you're all set for","you're booked for"],"unless":[]},
+  {"name":"fee_paid","by":"agent","question":"The caller paid the visit fee on this call.","says":["payment went through"],"unless":[]},
+  {"name":"price_given","by":"agent","question":"The agent named a price for the work. The visit fee is not a price for the work.","says":["dollars"],"unless":["visit fee is"]},
+  {"name":"cancelled","by":"caller","question":"The caller called off a visit on this call.","says":["cancel"],"unless":[]},
+  {"name":"callback_wanted","by":"caller","question":"The caller asked to be called back.","says":["call me back"],"unless":[]},
+  {"name":"no_contact","by":"caller","question":"The caller asked not to be called or texted.","says":["stop calling","do not call me","don't call me","stop texting"],"unless":[]},
+  {"name":"emergency","by":"caller","question":"There is gas, flooding or danger to a person.","says":["smell gas","pipe burst","water everywhere"],"unless":[]}
+ ],
+ "changes": {
+  "2": {"agreed_time":{"question":"The agent put the caller down for a day or time.","says":["you're all set for","you're booked for","put you down for","have you down for"]},
+        "no_contact":{"question":"The caller asked not to be called or texted, or to be taken off a list.","says":["stop calling","do not call me","don't call me","stop texting","off your list"]}},
+  "3": {"agreed_time":{"question":"The agent put the caller down for a visit on a day or time. A call back or a waiting list is not a visit.","says":["you're all set for","you're booked for","put you down for","have you down for"],"unless":["call back","waiting list"]},
+        "no_contact":{"question":"The caller asked not to be called or texted, or to be taken off a list.","says":["stop calling","do not call me","don't call me","stop texting","off your list"]}}
+ }
+}
