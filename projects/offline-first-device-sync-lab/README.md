@@ -1,37 +1,90 @@
-# offline-first-device-sync-lab
+# Offline Device Sync Lab
 
-A control plane for thousands of devices that are often offline. This lab simulates 120 of them in five regions on good, thin and flaky links. You queue commands in the cloud, cut a region off, bring it back, and watch what the platform does: queued commands drain in order when each link returns, device metadata recorded while offline is replayed, a command is never applied twice, and every failure is grouped by its root cause instead of listed one device at a time.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://offline-first-device-sync-lab.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-The fleet, links and failures are synthetic and seeded, so a run is repeatable.
+Devices in the field lose their connection, and commands sent to them arrive late, twice or not at
+all. This app simulates 120 such devices, so you can cut a region off, watch the waiting commands
+pile up, and see what happens when the link comes back.
 
-## What to try (about three minutes)
+**Live demo: [offline-first-device-sync-lab.demo.tanglement.ai](https://offline-first-device-sync-lab.demo.tanglement.ai)**
 
-1. Choose **set_capture_profile**, target **all**, and press **Queue command**. Press **Tick +5**: online devices acknowledge, the rest keep the command waiting.
-2. Press **Cut link** on `apac`, queue **rotate_access_policy** to `all` with **valid for 60 ticks**, and press **Tick +20**. The `apac` backlog grows and nothing is lost. (Leave the default 12 and the cut-off devices dead-letter it as `ttl_expired` instead.)
-3. Press **Restore link** on `apac`, then **Tick +20**. The backlog drains and "Metadata events replayed" rises as devices upload what they recorded while offline.
-4. Read **Failures grouped by root cause**: link drops after the device ran the command but before the ack arrived, expired credentials, firmware too old for the command, and commands that outlived their validity window.
-5. Untick **idempotent delivery**, repeat steps 1 and 4, and watch "Applied twice" go above zero on flaky links. With the box ticked it stays at zero and "Duplicates suppressed" counts the saves.
+All devices, regions, commands and failures are invented. It is a simulation, with no real hardware.
+
+![The fleet with one region cut off and commands waiting](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/offline-first-device-sync-lab/docs/main.webp)
+
+## Try it
+
+1. Press **Reset**, then **Queue command**, then **Tick +5**. 98 devices confirm the command, and the table under **5 · Failures grouped by root cause** shows why some others did not. Devices that have not been online yet are still waiting and have no row there.
+2. Press **Cut link** next to "apac", then **Queue command** and **Tick +5**. That region has no device online, and its commands wait.
+3. Press **Restore link** and **Tick +20**. The waiting commands go through or are turned down with a reason, and the number waiting returns to 0.
+4. Clear the box **idempotent delivery (dedupe by command id)**. This starts a new run. Press **Queue command** and **Tick +20**: "Applied twice" shows 8.
+5. Tick the box again and repeat. "Applied twice" stays at 0, and the same 8 repeats appear under "Duplicates suppressed".
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Time | Moves the simulation forward by 1, 5 or 20 steps |
+| Queue a command | Sends one of three commands to all devices or one region, with a time limit |
+| Regions | Shows who is online and what is waiting, and cuts or restores a link |
+| Fleet | Shows totals for confirmed, waiting, repeated and delayed work |
+| Failures grouped by root cause | Sorts failures into four causes, with the devices and regions they hit |
+| Commands | Shows how many devices confirmed, turned down or still wait for each command |
 
 ## Why it is built this way
 
-- **Cloud accepts, device pulls.** A command is durable the moment it is queued. Delivery happens when the device connects, batched to what the link can carry (20, 3 or 2 commands per session).
-- **At-least-once delivery, exactly-once effect.** A flaky link can drop after the device ran a command and before the ack. The cloud redelivers; the device recognises the command id and acknowledges without running it again.
-- **Commands expire.** A command that outlives its validity window is dead-lettered with a cause, never run late.
-- **Metadata sync is cursor based.** A device uploads only what it recorded since its last confirmed sync, so a reconnect after hours costs one catch-up, not a full copy.
-- **Failures are grouped, not listed.** Operators read four root causes with device and region counts.
+- **A command waits for the device.** Each device has its own queue, so a short cut in a link delays a command. A cut longer than the command's time limit expires it. The queue is in the server's memory, so a restart loses it.
+- **A repeated command is not run twice.** A device remembers the number of each command it ran. If the confirmation was lost and the command comes again, it only confirms. This holds while the box is ticked and the device keeps its memory.
+- **An old command is not run late.** Each has a time limit, checked before it runs. If a device ran a command and lost the confirmation, the limit can pass before it reconnects. The command is then listed as expired although it did run.
+- **Failures are grouped by cause.** The four causes are built into the simulation, so a real fleet would need its own.
+- **The same steps give the same run.** Chance comes from a fixed starting number, so you can compare two settings fairly. On a shared copy, another visitor's press changes the run.
+
+![Duplicate suppression switched off, with commands applied twice](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/offline-first-device-sync-lab/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> W[Simulated world]
+  W --> Q[Queue per device]
+  Q -->|link up| D[Device checks]
+  D --> K[Confirmed]
+  D --> F[Failure with its cause]
+  Q -->|link down| Q
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI |
+| Page | One static HTML file |
+| Data | In memory, no database |
+| Simulation | Python standard library |
+| Tests | pytest and ruff |
 
 ## Run it
 
-```
-docker build -t offline-first-device-sync-lab .
-docker run -p 8080:8080 -e PORT=8080 offline-first-device-sync-lab
+Needs Python 3.11 or newer. No keys and no devices.
+
+```bash
+pip install -e ".[dev]"
+uvicorn devsync.api:app --port 8080
 ```
 
-Without Docker: `pip install -e ".[dev]"`, then `uvicorn devsync.api:app` and `pytest -q`.
+Open port 8080 on your machine. Run the tests with `pytest -q`.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one static page, no database; state is in memory and resets on restart. Non-root container on `$PORT`, health at `GET /health`.
-- `sim.py` holds the whole model: a seeded `random.Random` drives link availability, drops and credential state, so the same seed gives the same run.
-- API: `GET /api/state`, `GET /api/options`, `POST /api/reset`, `/api/command`, `/api/tick`, `/api/partition`.
-- Tests in `tests/test_core.py` cover determinism, backlog then drain after a partition, dedupe on and off, grouped failures and metadata replay.
+- **Links:** a good link takes 20 commands per session, a thin one 3, and a flaky one 2. A flaky link loses the confirmation in 35% of sends.
+- **Causes:** the time limit passed, the device software is too old, its pass had expired, or the link dropped before the confirmation.
+- **Device data:** devices also collect small updates while offline and send them at the next contact.
+- **Privacy:** there is no login, and the app asks for no personal data. Visitors share one simulation, and **Reset** clears it for everyone.
+- **Limits:** a time limit can be 1 to 200 steps. Waiting commands are not saved to disk.
+- **Tests:** six tests cover repeatable runs, a cut region, repeated commands, causes, device updates and the web calls. They pass.
+- **Not included:** real devices, a message broker, user accounts and lasting storage.

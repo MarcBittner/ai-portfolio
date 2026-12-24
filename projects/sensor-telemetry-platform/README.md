@@ -1,39 +1,92 @@
-# Sensor telemetry platform
+# Sensor Telemetry Platform
 
-[![projects-ci](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://sensor-telemetry-platform-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live demo: https://sensor-telemetry-platform-demo.tanglement.ai
+Weather and soil stations in the field send readings over poor connections, so data arrives late,
+twice or broken. This app takes in such data, keeps the good readings apart from the bad, and shows
+who may see what. It also reviews changes to the cloud setup behind it.
 
-A working cloud platform for connected environmental field stations: CO₂, CH₄, N₂O, air temperature, soil moisture and PAR readings arrive from 24 simulated stations over ten days. The demo covers the three parts of a connected-product platform: event-driven ingestion into a time-series store with retries, deduplication, derived rollups, retention and a dead-letter path; a scoped backend API with a hash-chained audit log; and an AWS reference architecture as Terraform, where each change is checked for blast radius before it is applied and each CI/CD release plan is gated by policy.
+**Live demo: [sensor-telemetry-platform-demo.tanglement.ai](https://sensor-telemetry-platform-demo.tanglement.ai)**
 
-## What you see
+All stations, readings, partners and cloud settings are invented. Changes to the cloud setup are simulated.
 
-1. **Ingest a day of field traffic.** 5,781 events replay through the pipeline: 5,764 accepted (34,584 readings stored), 12 duplicate replays dropped by `(device_id, seq)` idempotency, and 5 quarantined to the dead-letter queue with reasons (schema invalid, value out of range, stale over 7 days, timestamp in the future). Four backlog messages from a cellular outage are accepted and flagged late. The SLOs and the error budget are computed from this traffic.
-2. **Query the time series.** Pick a station, metric and bucket (`raw`, `1h` hourly rollup, `1d` daily rollup). A chart and table show per-bucket count, min, max and average over the retention window in force.
-3. **Access, retention and audit.** Roles limit what the API returns: a partner gets pseudonymized station ids and daily aggregates only, and cannot export or change retention. Preview a retention change (raw 3 days, hourly 5 days, daily 30 days) to see how many rows each tier would expire. Applying as analyst is refused and recorded; applying as admin drops those rows and records the change. The audit log chains each entry's hash to the one before it; any edit breaks the chain.
-4. **Review the AWS platform.** The reference architecture (IoT certificates, Kinesis stream, Lambda consumer with an SQS dead-letter queue, Timestream with a customer-managed key, DynamoDB device registry, API Gateway, S3 archive, CloudWatch alarms) is generated as Terraform. Findings name the gaps. Opening "Enforce the API authorizer today" shows it is blocked: 3 partner integrations still send legacy keys. The safer path adds the authorizer in report-only mode at 50 rps first; after it is approved and applied, enforcing passes. Every apply re-checks the blast radius, needs a named approval and is logged.
-5. **Gate a release plan in CI/CD.** An unsafe release (tests skipped, image on `:latest`, wildcard IAM, no alarm, no retention limit) is blocked by policy with the line number and fix for each finding. The same release with the guardrails met passes.
+![Intake results for a fleet of field stations](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sensor-telemetry-platform/docs/main.webp)
 
-AI answers in this demo are backed by limited free models: a free hosted tier first, then a small CPU model on a shared demo server. When they are busy, the page shows its built-in answer instead. Code computes every number and verdict; a model reply is dropped if it states a figure the code did not compute.
+## Try it
 
-## Quick start
+1. Press **1. Ingest a day of field traffic**. The page takes in 5,781 events from 24 stations. It shows how many were accepted, dropped as repeats, or set aside with a reason.
+2. Press **2. Query the time series**. A chart shows ten days of one gas at one station, drawn at every third hour. Set **Role** to **partner** and press **Query**: the hourly view is refused.
+3. Press **3. Access, retention and audit**. The app tries to delete old readings as an analyst, which is refused, and then as an admin, which works. Both show in the audit log.
+4. Press **4. Review the AWS platform**. The most direct fix for the open data service is refused, because it would lock out three partners. A gentler version passes and is applied.
+5. Press **5. Gate a release plan in CI/CD**. One release is held, with the line and rule for each problem. The corrected release passes.
 
-    pip install -e ".[dev]"
-    pytest -q
-    ruff check src tests
-    PYTHONPATH=src uvicorn sensor_platform.api:app --port 8080
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Fleet telemetry ingestion | Checks events, drops repeats and sets bad ones aside with the reason |
+| Time-series query | Shows one measure at one station as raw, hourly or daily values |
+| Retention, access and audit | Previews and applies deletion of old data, and logs who asked for what |
+| Terraform | Lists weak points in an invented cloud setup, with a proposed change for each |
+| Release plan gate | Checks the text of a release plan against nine rules |
 
-- **Idempotent, event-driven ingestion.** Gateways deliver at least once, so the pipeline deduplicates on `(device_id, seq)`, retries transient handler failures up to three attempts, and sends exhausted or invalid records to a dead-letter queue with the reason. Hourly and daily aggregates are derived as readings arrive, so queries over long windows do not rescan raw data.
-- **Retention is a policy, not a query filter.** Applying a retention policy drops raw points, hourly buckets and daily buckets on their own cutoffs, and the preview shows exactly what would expire before anything is removed. Audit data is append-only and hash-chained.
-- **Architecture decisions are code.** The platform state drives both the findings and the generated Terraform, so an applied fix removes the finding and changes the infrastructure file in the same step. Each proposal carries a blast-radius check; blocked ones carry a smaller alternative.
-- **Policy as code for releases.** The plan reviewer works on Terraform plan text: stateful replaces, mutable image tags, skipped tests, wildcard IAM, plaintext secrets, missing retention and dropped alarms are held before apply.
+## How the AI is kept honest
+
+- **The model only explains.** Rules find the problems and decide what is blocked. The model gets the finished facts and rewrites them as a short note. The rules match text patterns, so a risky line they have no pattern for passes.
+- **A note with a number that is not in the facts is dropped.** The rule-based note takes its place, and the page says so. The check skips single digits and numbers written as words, so "9 dollars" gets through.
+- **A blocked change cannot be approved.** The server checks the effect again when someone approves, and once more when the change is applied. The effects are worked out from an invented setup, not measured on a real one.
+- **A repeated event is stored once.** Station and sequence number identify an event. If a station reuses a number for a new reading, that reading is dropped as a repeat.
+- **The app works without a model.** With none set, the checkbox is off and the notes come from the rules.
+
+![The audit log above the open findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/sensor-telemetry-platform/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Simulated stations] --> I[Event checks]
+  I --> S[(Readings in memory)]
+  I --> Q[Events set aside]
+  S --> A[Query by role]
+  P[Cloud setup and release plans] --> R[Rules]
+  R --> B[Browser page]
+  R -->|facts, optional| M[Model gateway]
+  M --> N[Number check] --> B
+  A --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI |
+| Page | One static HTML file |
+| Data | In memory, no database |
+| AI | A language model behind the address in `LLM_GATEWAY_URL` |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+pip install -e ".[dev]"
+export LLM_GATEWAY_URL=...   # optional, address of a model gateway
+uvicorn sensor_platform.api:app --port 8080
+```
+
+Open port 8080 on your machine. Run the tests with `pytest -q`.
 
 ## Technical details
 
-- Python 3.11, FastAPI, one container, no database; state is in memory per browser session and all data is synthetic and deterministic (seed 7).
-- `telemetry.py`: schema validation, ingest with retries and DLQ, raw/hourly/daily stores, query, retention preview/apply, SLOs (ingest success 99%, DLQ rate 1%, p95 lag 120 s, error budget) and the fleet traffic generator.
-- `platform_review.py`: AWS reference state, findings with diffs and blast-radius checks, simulated apply, generated Terraform, control summary.
-- `planreview.py`: release plan rules and sample plans. `audit.py`: hash-chained log. `explain.py` + `llm.py`: shared gateway client; model text is kept only if every number in it appears in the computed facts.
-- API: `POST /api/simulate`, `POST /api/ingest`, `GET /api/fleet`, `POST /api/timeseries`, `POST /api/export`, `POST /api/retention/preview`, `POST /api/retention/apply`, `GET /api/audit`, `GET/POST /api/platform*`, `GET /api/pipeline/samples`, `POST /api/pipeline/review`, `GET /health`.
+- **Roles are a demonstration:** the browser says which role it has, and there is no sign-in. A partner sees daily values under a made-up station code, but the fleet call gives out the list that links codes to stations.
+- **Privacy:** with a model set, the facts of a change or release plan and the visitor's network address go to the gateway.
+- **Storage:** each browser tab has its own data in memory. The server keeps 8 of these sets and drops the one unused for longest.
+- **Varying counts:** the simulated light sensor can read below zero near sunrise and sunset. Those events are set aside, so the number changes with the time of day.
+- **Tests:** there are 23. One expects exactly 5 events to be set aside, so it fails at some times of day. It failed when this page was written, and the other 22 passed.
+- **Limits:** a batch holds up to 6,000 events. Events more than 7 days older than the arrival time the sender gives, or more than 5 minutes ahead of it, are set aside. A failed delivery is tried 3 times, though only the tests can make one fail.
+- **Not included:** real stations, a real cloud account, user accounts and lasting storage.

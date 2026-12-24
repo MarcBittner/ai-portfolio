@@ -1,44 +1,91 @@
-# research-index-cost-planner
+# Research Index Cost Planner
 
-![plan comparison](docs/screenshot.png)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://research-index-cost-planner-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+People who search papers and patents want the best matches, and also want filters such as year and
+type to hold. This app runs the same question in three ways, and shows what each one finds,
+how long it takes and what it would cost.
 
-A small research-literature service: papers and patents are stored once in a relational table and once in a search index, and every query is answered by whichever storage path is cheapest and still correct. The page shows, for each query, which path ran, how long it took, how many rows or index entries it touched, and what that would cost per million queries. It also shows what happens around the data: bad records are quarantined at ingestion with a reason, and when the search index goes down the service keeps answering from the relational store, says so, and raises an alert with a runbook line.
+**Live demo: [research-index-cost-planner-demo.tanglement.ai](https://research-index-cost-planner-demo.tanglement.ai)**
 
-**Live:** https://research-index-cost-planner-demo.tanglement.ai. All data is synthetic: 6,000 generated records across aerospace, genomics, oncology, autonomous systems and battery materials. No language model is involved; ranking, planning and alerts are plain code.
+All papers, patents and organisations are invented. The prices are a model, not a bill.
 
-## Try it in three minutes
+![A filtered search with the chosen way and its cost](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/research-index-cost-planner/docs/main.webp)
 
-1. Press **1**. A search for "lithium dendrite" limited to patents from 2025 is planned. The card says why the planner chose filter-then-rank, and how many index entries it read.
-2. Press **2**. The same query runs three ways. Relational scans 417 rows and orders by citations. Search-then-filter ranks first and filters after, so it keeps 1 of the 8 right answers. Hybrid filters in the relational store, ranks only those rows, and is exact at the lowest cost.
-3. Press **3**. A batch of six records arrives; three are bad (impossible year, unknown kind, empty id). They go to quarantine with the reason, the other three load. Press it again: the good ones become updates, not duplicates.
-4. Press **4**. The search index goes down. The same query still answers, labelled as degraded, and the Operations card shows a critical alert, the degraded-answer count and a runbook line for each alert.
-5. Press **5** to bring the index back.
+## Try it
 
-The outage switch and the counters are shared by every visitor of the demo.
+1. Press **1 · Filtered search: planner picks**. Eight patents appear. Above them the page says which way it chose, why, and the modeled cost for a million such searches.
+2. Press **2 · Compare all three strategies**. Filtering first finds eight records. Ranking first and filtering after finds one of those eight. The plain database read finds seven and costs about four times as much.
+3. Press **3 · Load a batch with bad records**. Three of six records are accepted, and three are set aside with the reason. Press it again: the three good ones count as updates.
+4. Press **4 · Take the search index down**. The same search still answers, marked "Degraded answer", and a critical alert appears under **Operations** with what to do.
+5. Press **5 · Bring it back**. The search uses the index again and the critical alert goes away.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Search | Takes words, type, year and organisation, and shows results with the work done |
+| Compare strategies | Runs the three ways side by side, with time, cost and share of the best results found |
+| Ingestion | Checks a batch of records, adds or updates the good ones and sets the bad ones aside |
+| Operations | Shows alerts, what to do about them, and how fast each part of the app answers |
 
 ## Why it is built this way
 
-- One question per query: where is the work? Filtering by kind, year or organisation is a cheap indexed read in the relational store; ranking by relevance is cheap in the inverted index. Doing the filter first and ranking only the survivors is exact; ranking first and filtering after loses answers when the filter is tight. The planner's choice and its reason are always visible, and Compare shows the alternatives with measured recall.
-- Cost is modeled, not billed: one unit per row examined, a tenth per index entry read, one per document fetched, at an assumed $0.40 per million units. The point is the ratio between strategies, and the constants are in `store.py`.
-- Failure is part of the product. Validation, quarantine, idempotent upserts, structured error bodies with a request id, latency percentiles against a budget and degraded answers are all tested, because those are the parts that page someone at night.
-- The synthetic corpus keeps the demo honest about being a demo and fits in a 128 MB container.
+- **Filters are applied before ranking.** Ranking first looks at a short list of top matches, and the filter can then remove most of it. Filtering first avoids that. It costs a read of the matching record numbers, which grows when the filter is loose.
+- **The page says why it chose a way.** The rule is simple: with search words it filters first and ranks, without them it reads the database. It does not compare costs before it picks, so the comparison button is there to check the choice.
+- **A search outage gives a weaker answer.** The database answers instead and the page says so. It needs all the words to be present and sorts by citations, so the list can be shorter and in another order. **Compare strategies** still shows "search index is not answering" in two of its three rows.
+- **Sending a batch twice does not make copies.** A record with a known number is updated. This depends on the sender keeping the numbers stable, and the bad records are listed again each time.
+- **Cost is counted from the work done.** Rows and index entries read are multiplied by fixed prices in the code. That makes the three ways comparable, but it does not predict a real bill.
+
+![The three ways side by side](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/research-index-cost-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> P[Planner]
+  P -->|no words, or index down| D[(SQLite in memory)]
+  P -->|words| I[Word index in memory]
+  I -->|filter| D
+  R[Record batch] --> V[Checks] --> D
+  V --> I
+  V --> Q[Set aside]
+  A --> O[Alerts and timings]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11, FastAPI |
+| Page | One static HTML file |
+| Data | SQLite in memory |
+| Search | A BM25 word index written in Python |
+| Tests | pytest and ruff |
 
 ## Run it
 
+Needs Python 3.11 or newer. No keys and no search server.
+
+```bash
+pip install -e ".[dev]"
+uvicorn rdplan.api:app --port 8080
 ```
-pip install -e .[dev]
-ruff check src tests && pytest -q
-PYTHONPATH=src uvicorn rdplan.api:app --port 8080
-```
+
+Open port 8080 on your machine. Run the tests with `pytest -q`.
 
 ## Technical details
 
-- FastAPI, SQLite (in memory) with indexes on (kind, year) and organisation as the relational store, and a hand-written BM25 inverted index (k1 1.5, b 0.75) as the search store. A global lock guards both; documents are indexed on ingest and unindexed on update.
-- `store.py`: validation, upsert plus re-index, quarantine table, the three strategies. Hybrid reads `min(filtered ids, postings)` per term. Search-then-filter over-fetches three times the limit before filtering.
-- `planner.py`: strategy choice, timing, the outage fallback and the comparison against the exact (hybrid) ranking.
-- `metrics.py`: ring buffer of 500 latencies per route, p50 and p95, error counts, alert rules with runbook text.
-- API: `POST /api/search`, `POST /api/compare`, `GET /api/sample-batch`, `POST /api/ingest`, `GET /api/quarantine`, `POST /api/faults`, `GET /api/metrics`, `GET /api/stats`, `GET /health`.
-- Tests (`tests/`) cover validation, quarantine, idempotent re-index, exactness of hybrid against post-filter search, postings read, relational row cost, planner choice, outage degradation, alert rules, structured 500s and 422s.
-- Limits: the corpus is synthetic and in memory, a restart reloads it; relational matching is whole-word, not stemmed; the cost constants are an assumption.
+- **Data:** 6,000 records from a fixed starting number, so each start gives the same set.
+- **Prices:** a row read counts 1 unit, an index entry 0.1 a fetched record 1, and a matching number passed to the index 0.02. A million units cost $0.40 in the model.
+- **Alerts:** they cover an index outage, a 95th percentile above 150 ms for one address after five requests, a high error rate, records set aside, and weaker answers served. They show on the page and are not sent to anyone.
+- **Privacy:** there is no login. Records, counters and the outage switch are shared by visitors, so another visitor can take the index down while you look.
+- **Limits:** a search returns up to 50 records and a batch holds up to 2,000. Both the records and the counters are lost at a restart.
+- **Tests:** 18 tests cover the checks on records, the three ways, the outage, the alerts and the web calls. They pass.
+- **Not included:** a real search server, meaning-based search, user accounts and lasting storage.

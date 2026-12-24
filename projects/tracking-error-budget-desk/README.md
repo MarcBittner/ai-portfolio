@@ -1,37 +1,97 @@
-# tracking-error-budget-desk
+# Tracking Error Budget Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://tracking-error-budget-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Live: https://tracking-error-budget-desk-demo.tanglement.dev
+A marketing platform pays partners for the sales they bring, so a sale that is not recorded is
+money a partner does not get. This desk shows the engineers on duty which service is failing, what
+to do about it, and which teams can safely release new code.
 
-![error budget desk with a page firing](docs/screenshot.png)
+**Live demo: [tracking-error-budget-desk-demo.tanglement.dev](https://tracking-error-budget-desk-demo.tanglement.dev)**
 
-A partner marketing platform pays people for the sales they drive, so a click or a sale that is not recorded is money a partner does not get. This desk shows the engineers on call which service is failing its reliability target, what to do about it, and which teams can safely release new code. All the data is invented.
+The services, traffic, logs and the incident are all invented.
+
+![The red alert banner above the table of five services with their release answers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tracking-error-budget-desk/docs/main.webp)
 
 ## Try it
 
-1. The page opens on a red banner: **PAGE: Conversion tracking API is rejecting partner conversions**. In the table, press **HOLD** on that row to see why.
-2. Under **On call: choose what to do**, press **Restart the pods**. The clock moves 10 minutes and the page is still firing. **Add more pods** makes the errors worse.
-3. Read the log lines, then press **Roll back to v2.40**. The clock moves 35 minutes, the page clears, the row turns to **SHIP**, and the budget already spent stays spent.
+1. The page opens at 13:45 with a red banner: the conversion tracking service is rejecting partner conversions. Press **HOLD** in its row to see why releases stop.
+2. Press **Restart the pods**. The clock moves 10 minutes, and the alert is still firing. Press **Add more pods**, and the errors get worse.
+3. Press **Roll back to v2.40**. The clock moves 35 minutes, the alert clears, and the row turns to **SHIP**. The budget already spent stays spent.
 4. Press **Write incident record** for a draft with the start time, the rejected conversions and the follow-ups.
-5. Press **Start over** to reset. Press **HOLD** on **Partner reporting API** to see a release blocked with no outage at all.
+5. Press **Start over**, then press **HOLD** on **Partner reporting API**. That release is blocked with no outage, because its error budget is used up.
+
+## What it does
+
+| Part | What it shows |
+|---|---|
+| Banner | Whether a page alert of the conversion API is firing, and how fast its budget burns |
+| **Service level objectives and release gate** | Five services with their target, the budget left and a release answer |
+| Error chart | The share of failed requests over the last 90 minutes, with the log lines and the database connections behind the problem |
+| **On call: choose what to do** | Three actions to choose from |
+| Incident record | A plain text draft built from the actions you took |
 
 ## Why it is built this way
 
-- An alert needs both a long and a short time window to be burning too fast. A three minute blip does not wake anyone, and the alert clears soon after a real fix.
-- The release answer comes from the error budget, so a team and on call read the same rule instead of arguing case by case.
-- The Prometheus alert rules are generated from the same table the screen uses, and a test fails if the two drift apart.
-- Your actions are sent with each request and nothing is stored, so two visitors never change each other's run.
+- **An alert needs a long and a short window to agree.** A three-minute spike of 5% errors does not wake anyone. The price is time: on the conversion API, with its 99.9% target, 5% errors raise the alert after 18 minutes, and a total outage after one. Other targets give other times.
+- **The release answer comes from the error budget.** A page alert or a spent budget gives "HOLD". A ticket alert, or under a quarter left, gives "CAUTION". The limits are the same for all five services and are set in code.
+- **The alert file and the screen share one table.** The Prometheus rules in `deploy/slo-rules.yaml` are generated from the table the desk evaluates, and a test fails if they differ. The file has not been loaded into a running Prometheus.
+- **Your run is your own.** The page sends the actions you took with each request, and the server stores none. Two visitors do not change each other's run, but a reload starts yours again.
+
+![The desk after the rollback: no page, the row on SHIP, and the incident record](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/tracking-error-budget-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|actions taken so far| A[FastAPI]
+  C[Release pipeline: desk.gate] --> A
+  A --> S[scenario.py: the invented afternoon]
+  S --> L[slo.py: budgets, windows, release answer]
+  L --> R[rules.py]
+  R --> Y[deploy/slo-rules.yaml]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python 3.11 or newer, FastAPI, Uvicorn |
+| Page | One HTML file, no build step |
+| Data | Python constants, no database |
+| Alert rules | A YAML file generated by `src/desk/rules.py` |
+| Tests | pytest with the FastAPI test client, `ruff` for style |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/tracking-error-budget-desk
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+pytest -q
+uvicorn desk.api:app --port 8080
+```
+
+Then open http://localhost:8080. With the app running, a pipeline step can ask for the answer from a second terminal with the same virtual environment active:
+
+```bash
+python -m desk.gate http://localhost:8080 conversion-api
+```
+
+It exits with 0 to ship, 1 on "HOLD" and 2 if there is no answer. "CAUTION" also exits with 0.
 
 ## Technical details
 
-- Python 3.11 and FastAPI, one plain HTML page, one small Docker image. API docs at `/docs`.
-- `src/desk/slo.py` holds the services, the budget maths and the burn-rate rules; `scenario.py` holds the invented afternoon.
-- `deploy/slo-rules.yaml` is the Prometheus rule file, also served at `/api/rules.yaml`.
-- A pipeline can run `python -m desk.gate <url> conversion-api`: exit 0 to ship, 1 on HOLD, 2 if the desk cannot be reached.
-- Tests (pytest) cover the alert windows, each on-call action, the gate answers and the rule file.
-- Not included: a real Prometheus or cluster, sign-in, stored incident history. The traffic, logs and deploys are simulated.
-
-```sh
-docker build -t tracking-error-budget-desk . && docker run -p 8080:8080 tracking-error-budget-desk
-```
+- **Budget:** counted over 30 days. A burn rate of 1 spends exactly the whole budget in that time.
+- **Alerts:** two rules page a person (1 hour with 5 minutes, 6 hours with 30 minutes). Two open a ticket (1 day with 2 hours, 3 days with 6 hours). For five services that makes 20 rules in the file.
+- **The gate command:** it sees the opening state of the story, so it answers "HOLD" for `conversion-api` whatever you press in the page.
+- **The cause:** a release raised the database connections of each pod from 10 to 40. Six pods then wanted 240, over a limit of 200, which is why more pods made it worse.
+- **Privacy:** no sign-in, and the page asks for no personal data.
+- **Tests:** they cover the alert windows, the three actions, the release answers, the incident record and the rule file.
+- **Not included:** a real Prometheus or cluster, live traffic, sending alerts to a phone and stored incidents.

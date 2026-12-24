@@ -1,40 +1,86 @@
-# cloud-skills-coverage-planner
+# Cloud Skills Coverage Planner
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://cloud-skills-coverage-planner-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A planning tool for the manager of a cloud platform team. You give it the design of the platform (EKS, a database, a VPC, Terraform state, the release pipeline, monitoring, on-call) and the certifications each engineer holds or is studying for (AWS Solutions Architect, DevOps Engineer Professional, SysOps Administrator, Kubernetes CKA and CKAD, Terraform Associate, SRE Foundation). It shows which parts of the platform nobody is certified to run, which depend on one person, what is weak in the design itself, and the order in which to certify people to remove the most risk per week of study.
+A small team runs a cloud platform, and some parts of it are understood by one person or by nobody.
+This app compares what each part needs with the certifications the team holds, scores the gaps, and
+suggests who should study what next. It also points out weak spots in the platform's design.
 
-**Live:** https://cloud-skills-coverage-planner-demo.tanglement.ai (all data synthetic: a made-up order platform and five made-up engineers).
+**Live demo: [cloud-skills-coverage-planner-demo.tanglement.ai](https://cloud-skills-coverage-planner-demo.tanglement.ai)**
 
-## Try it in three minutes
+The platform and the team are invented. You can put in your own.
 
-1. Press **Analyze the sample platform**. The banner shows the coverage risk now and after the plan.
-2. On **Skill gaps**, the top rows are the incident-management skills of the on-call process: nobody holds them, and the process is critical.
-3. Open **Design review**: the order database sits in one zone and shares its datastore with another service; the VPC has no alarms; the release pipeline is not defined as code.
-4. Open **Certification plan**: each step names a person and a certification, with the risk before and after. A certification someone is already studying costs half the weeks.
-5. Press **Bring your own JSON**, drop one engineer's certifications, and run it again: the plan changes.
+![Skill gaps of the sample platform, highest risk first, with the risk before and after the plan](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-skills-coverage-planner/docs/main.webp)
+
+## Try it
+
+1. Press **Analyze the sample platform**. The risk is 42 now and 3 after the plan. Under **Skill gaps**, the top two rows are on-call skills that nobody is certified in.
+2. Open **Design review**. Six findings are listed. The first says the orders database holds state in a single zone.
+3. Open **Certification plan**. The first step is a two-week course that someone is already studying. It takes the risk from 42 to 30.
+4. Press **Bring your own JSON**. In the text, find `"cka"` under `certs`, delete it with its quotes and press **Analyze**. The risk is now 60, and 9 after the plan.
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Skill gaps | Lists each skill a component needs, who is certified in it, and the risk |
+| Design review | Flags single-zone data, missing alarms, parts not defined as code and shared datastores |
+| Certification plan | Up to six steps, each with a person, a certification, the weeks and the risk removed |
+| Team | Shows what each person holds and is studying |
 
 ## Why it is built this way
 
-- Plain functions decide everything; there is no model in the loop, so the same input always gives the same plan.
-- A plan is only shown with its re-check: the certifications are applied to the team and the same coverage rules are run again, and the "after" number comes from that run.
-- Certification domains are mapped to skill areas (for example CKA covers cluster operation, workloads, networking, storage and troubleshooting), so a component is covered by what people are certified in, not by job titles.
+- **One certified person is still a risk.** A skill nobody holds counts three times the importance of the component. A skill one person holds counts once, and two people clear it. Limit: a certification stands in for real skill, and two holders clear the risk even if both are away.
+- **The plan is checked by the scoring rule.** After the last step the whole platform is scored again with the planned certifications added. Limit: the check assumes that people pass, and that they stay.
+- **Quick wins come first.** Each step is the one that removes the most risk per week of study. Study already started counts as half the weeks. Limit: it looks one step ahead. In a test on random teams, some other sets did as well in fewer weeks.
+- **A misspelled skill is refused, not skipped.** An unknown skill or certification stops the analysis and is named in the message. Limit: two people with the same name are accepted and count as one person.
+
+![The certification plan with the risk before and after each step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cloud-skills-coverage-planner/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] -->|platform and team as JSON| F[FastAPI]
+  F --> V[Input checks]
+  V --> C[Risk score]
+  V --> D[Design rules]
+  C --> P[Study plan]
+  P -->|score again| C
+  C --> B
+  D --> B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| API | Python 3.11, FastAPI, Pydantic, Uvicorn |
+| Page | One HTML file, no framework |
+| Data | Certifications, skills and the sample are in the Python source, no database |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. No database and no key.
+
 ```bash
-cd projects/cloud-skills-coverage-planner
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn cscp.api:app --port 8030      # open http://127.0.0.1:8030
-pytest -q
+pytest
+uvicorn cscp.api:app --port 8080   # http://localhost:8080
 ```
 
 ## Technical details
 
-- **Input.** `components`: `name`, `kind`, `criticality` (1 to 3), `stateful`, `multi_az`, `iac`, `alarms`, `shared_with`, `skills`. `team`: `name`, `certs`, `studying`. Unknown skills, unknown certifications, duplicate names and a criticality outside 1 to 3 are refused with a 422.
-- **Coverage.** A skill is uncovered with zero certified holders and single-person with one. Risk is criticality times 3 (uncovered) or times 1 (single-person).
-- **Design rules.** `DS-HA-001` stateful in one zone, `DS-IAC-001` not defined as code, `DS-OBS-001` no alarms, `DS-BND-001` shared datastore.
-- **Plan.** Greedy: at each step the person and certification with the most risk removed per week of study, halved for a certification already in progress, at most six steps. `team_wide_minimum` is the exhaustive fewest-weeks set of certifications covering every gap skill.
-- **Endpoints.** `GET /health`, `GET /api/sample`, `GET /api/catalog`, `POST /api/analyze`.
-- **Stack.** Python 3.11, FastAPI, pydantic, one static page; container with a 128 MB budget.
+- **Your own input:** a list of components and a list of people, in the format of the sample. `POST /api/analyze` takes the same JSON, and `/api/catalog` lists the names it knows.
+- **What it knows:** 7 certifications and 21 skills. The weeks and the skills per certification are estimates written into the code, not figures from the exam providers.
+- **Smallest set:** the plan screen also names a set that would cover each missing skill once if one person took it all. By the app's own rule, a skill with one holder is still a gap. The code picks the fewest certifications first and compares weeks only among sets of that size.
+- **Design rules:** four fixed checks on what the input says. The app does not look at a real cloud account.
+- **Privacy:** there is no sign-in. The input is analyzed in memory and not stored.
+- **Tests:** scoring, each design rule, the plan and its second score, refused input, and one full request.
+- **Not included:** exam dates, cost, workload, and practical experience without a certificate.
