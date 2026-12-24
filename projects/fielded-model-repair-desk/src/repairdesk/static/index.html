@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fielded model repair desk</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Fielded model repair desk</h1>
+  <nav>
+    <button id="nav-feeds" type="button">Feeds</button>
+    <button id="nav-own" type="button">Set up a feed</button>
+    <button id="nav-data" type="button">Your own data</button>
+  </nav>
+  <div class="limits">
+    <label>Must be right <input id="floor" type="number" min="50" max="99" step="1"> %</label>
+    <label>May lose at home <input id="home" type="number" min="0" max="20" step="1"> points</label>
+    <button id="reset" type="button">Reset sample data</button>
+  </div>
+</header>
+<main id="main" aria-live="polite"></main>
+<footer>Feeds, vessels and pictures are invented. The pictures are drawn by code, and the model is trained on them when the app starts.</footer>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
