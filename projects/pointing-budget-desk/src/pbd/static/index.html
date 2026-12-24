@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pointing budget desk: tracking payload requirements and interfaces</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#0d1320;color:#e6ebf5}
+main{max-width:1320px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 8px}
+p{margin:4px 0;color:#aab4c8}
+.banner{margin:12px 0;padding:12px 14px;border-radius:8px;font-weight:600;border:1px solid}
+.bad{background:#3a1418;border-color:#e5656f;color:#ffd9dc}.good{background:#10301f;border-color:#4cc38a;color:#d4f7e4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px;margin-bottom:12px}
+section{background:#151d2e;border:1px solid #26324a;border-radius:8px;padding:14px;min-width:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #26324a;vertical-align:top}
+th{color:#8f9bb3;font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.PASS{color:#4cc38a;font-weight:700}.FAIL{color:#ff7b85;font-weight:700}
+input,select,button{font:inherit;color:inherit;background:#0d1320;border:1px solid #35456a;border-radius:6px;padding:5px 8px;max-width:100%}
+input[type=number]{width:84px}
+button{cursor:pointer;background:#2455c9;border-color:#2455c9}
+button.alt{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+label{display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:#8f9bb3;min-width:0}
+label.inline{flex-direction:row;align-items:center;gap:6px}
+.bar{height:8px;background:#5b8cff;border-radius:4px;min-width:2px}
+.changed{background:#3b3010}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;background:#0d1320;padding:10px;border-radius:6px}
+.big{font-size:20px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Pointing budget desk</h1>
+<p>Systems engineering for an optical tracking payload on a host spacecraft: requirements, pointing error budget, bus and GNC interfaces, verification. All values are invented.</p>
+<div id="banner" class="banner" role="status">Loading</div>
+<section style="margin-bottom:12px">
+  <div class="row">
+    <button id="propose">Load bus ICD revision B</button>
+    <button id="baseline" class="alt">Load baseline ICD</button>
+    <button id="hilbtn" class="alt">Load hardware-in-the-loop results</button>
+    <button id="reset" class="alt">Start over</button>
+    <label>Range to object (km)<input id="range" type="number" min="2" max="150" value="20"></label>
+    <label>Crossing speed (m/s)<input id="speed" type="number" min="0" max="1000" value="150"></label>
+  </div>
+  <div class="row" id="options"></div>
+  <p id="resources"></p>
+</section>
+<div class="grid">
+  <section><h2>Pointing error budget</h2><p class="big" id="total"></p>
+    <div class="scroll"><table><thead><tr><th>Contributor</th><th>Type</th><th>urad</th><th style="width:22%"></th><th>Driven by</th></tr></thead><tbody id="terms"></tbody></table></div>
+    <p>3 sigma total = sum of biases + 3 x root sum square of the random terms. Allowed = beam half angle + object half angle at this range.</p></section>
+  <section><h2>Requirements and verification</h2>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Requirement</th><th>Value / limit</th><th>Verify by</th><th>Status</th></tr></thead><tbody id="reqs"></tbody></table></div></section>
+  <section><h2>Interface control: payload to bus and GNC</h2>
+    <div class="scroll"><table><thead><tr><th>ID</th><th>Interface value</th><th>Owner</th><th>Baseline</th><th>Current</th></tr></thead><tbody id="icd"></tbody></table></div>
+    <p>Type a counter offer in Current to see what it does to the budget.</p></section>
+  <section><h2>Cue to fine track</h2><p id="acqtotal"></p>
+    <div class="scroll"><table><thead><tr><th>Step</th><th>s</th><th>Basis</th></tr></thead><tbody id="timeline"></tbody></table></div>
+    <div id="anom"></div></section>
+</div>
+<section><h2>Technical interchange note</h2>
+  <div class="row"><button id="note">Write the note</button></div>
+  <pre id="notetext" hidden></pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let cfg, icd, design, hil = false, seq = 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const body = () => JSON.stringify({icd, design, hil, range_km: +$('range').value, speed_ms: +$('speed').value});
+const post = url => fetch(url, {method: 'POST', headers: {'content-type': 'application/json'}, body: body()});
+
+function reset() {
+  icd = Object.fromEntries(cfg.icd.map(p => [p.key, p.proposed]));
+  design = Object.fromEntries(Object.entries(cfg.options).map(([k, o]) => [k, o.default]));
+  hil = false; $('range').value = 20; $('speed').value = 150;
+  draw(); run();
+}
+
+function draw() {
+  $('options').innerHTML = Object.entries(cfg.options).map(([k, o]) => `<label>${esc(o.label)}<select data-opt="${k}">` +
+    Object.entries(o.choices).map(([c, v]) => `<option value="${c}"${design[k] === c ? ' selected' : ''}>${esc(v.label)}</option>`).join('') +
+    '</select></label>').join('');
+  $('icd').innerHTML = cfg.icd.map(p => `<tr class="${icd[p.key] !== p.baseline ? 'changed' : ''}"><td style="white-space:nowrap">${p.id}</td><td>${esc(p.name)}</td><td>${p.owner}</td>` +
+    `<td class="n">${p.baseline} ${p.unit}</td><td class="n"><input type="number" aria-label="${p.id}" data-icd="${p.key}" min="${p.min}" max="${p.max}" value="${icd[p.key]}"></td></tr>`).join('');
+  $('hilbtn').textContent = hil ? 'Remove hardware-in-the-loop results' : 'Load hardware-in-the-loop results';
+}
+
+async function run() {
+  const mine = ++seq;
+  $('notetext').hidden = true;
+  const res = await post('/api/evaluate');
+  if (mine !== seq) return;
+  if (!res.ok) { $('banner').className = 'banner bad'; $('banner').textContent = 'A value is outside its allowed range. Correct it or press Start over.'; return; }
+  const d = await res.json();
+  const fails = d.requirements.filter(r => r.status === 'FAIL' && r.value !== undefined);
+  $('banner').className = 'banner ' + (fails.length ? 'bad' : 'good');
+  $('banner').textContent = fails.length ? `${fails.length} requirement${fails.length > 1 ? 's' : ''} failing: ${fails.map(f => f.id).join(', ')}`
+    : 'All requirements pass for this case';
+  if (cfg.icd.every(p => icd[p.key] === p.proposed)) $('banner').textContent = 'Bus ICD revision B received. ' + $('banner').textContent;
+  const b = d.budget, top = Math.max(...b.terms.map(t => t.urad), 1);
+  $('total').innerHTML = `<span class="${b.margin >= 0 ? 'PASS' : 'FAIL'}">${b.total_3s.toFixed(1)} urad</span> of ${b.allowed.toFixed(1)} urad allowed, margin ${b.margin.toFixed(1)}`;
+  $('terms').innerHTML = b.terms.map(t => `<tr><td>${esc(t.name)}</td><td>${t.kind === 'bias' ? 'bias' : 'random, 1 sigma'}</td><td class="n">${t.urad.toFixed(1)}</td>` +
+    `<td><div class="bar" style="width:${100 * t.urad / top}%"></div></td><td>${esc(t.source)}</td></tr>`).join('');
+  $('reqs').innerHTML = d.requirements.map(r => `<tr><td style="white-space:nowrap">${r.id}</td><td>${esc(r.text)}</td>` +
+    `<td class="n">${r.value === undefined ? 'from children' : `${r.value} / ${r.limit} ${r.unit}`}</td><td>${esc(r.method)}<br><small>${r.value === undefined ? '' : 'now: ' + r.source}</small></td><td class="${r.status}">${r.status}</td></tr>`).join('');
+  const total = d.timeline.reduce((a, s) => a + s.seconds, 0);
+  $('acqtotal').textContent = `${total.toFixed(1)} s from cue to fine track (limit 20 s). Detection reaches ${d.detection_range_km} km with this aperture.`;
+  $('timeline').innerHTML = d.timeline.map(s => `<tr><td>${esc(s.step)}</td><td class="n">${s.seconds}</td><td>${esc(s.note)}</td></tr>`).join('');
+  $('resources').textContent = `Payload mass ${d.resources.mass_kg} of ${icd.mass_kg} kg, power ${d.resources.power_w} of ${icd.power_w} W.`;
+  $('anom').innerHTML = d.anomalies.length ? '<h2 style="margin-top:12px">Test anomalies: measured against predicted</h2><div class="scroll"><table><thead><tr><th>Requirement</th><th>Predicted</th><th>Measured</th><th>Over</th></tr></thead><tbody>' +
+    d.anomalies.map(a => `<tr><td>${a.requirement} ${esc(a.name)}</td><td class="n">${a.predicted} ${a.unit}</td><td class="n">${a.measured} ${a.unit}</td><td class="n">${a.over_pct} %</td></tr>`).join('') + '</tbody></table></div>' : '';
+}
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.opt) design[t.dataset.opt] = t.value;
+  else if (t.dataset.icd) { icd[t.dataset.icd] = +t.value; draw(); }
+  run();
+});
+$('propose').onclick = () => { cfg.icd.forEach(p => icd[p.key] = p.proposed); draw(); run(); };
+$('hilbtn').onclick = () => { hil = !hil; draw(); run(); };
+$('reset').onclick = reset;
+$('baseline').onclick = () => { cfg.icd.forEach(p => icd[p.key] = p.baseline); draw(); run(); };
+$('note').onclick = async () => { const r = await post('/api/review-note'); $('notetext').textContent = r.ok ? await r.text() : 'Correct the values first.'; $('notetext').hidden = false; };
+fetch('/api/config').then(r => r.json()).then(c => { cfg = c; reset(); });
+</script>
+</body>
+</html>
