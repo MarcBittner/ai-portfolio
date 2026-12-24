@@ -1,0 +1,51 @@
+===============================================================================
+  Critical: mysql:8.4 security update
+===============================================================================
+  Update ID: RHSA-2026:5120
+       Type: security
+    Updated: 2026-06-04 07:40:11
+       CVEs: CVE-2026-40118
+Description: A remote user could crash the server or read other data.
+   Severity: Critical
+
+===============================================================================
+  Important: httpd security update
+===============================================================================
+  Update ID: RHSA-2026:4417
+       Type: security
+    Updated: 2026-05-19 06:12:44
+       CVEs: CVE-2026-31122
+           : CVE-2026-31123
+Description: Request smuggling through a crafted header.
+   Severity: Important
+
+===============================================================================
+  Important: kernel security update
+===============================================================================
+  Update ID: RHSA-2026:4603
+       Type: security
+    Updated: 2026-05-27 09:02:30
+       CVEs: CVE-2026-33871
+Description: A local user could gain root rights.
+   Severity: Important
+
+===============================================================================
+  Important: openssh security update
+===============================================================================
+  Update ID: RHSA-2026:4711
+       Type: security
+    Updated: 2026-05-28 11:25:02
+       CVEs: CVE-2026-34410
+Description: A login could be held open and use up all slots.
+   Severity: Important
+
+===============================================================================
+  Low: cups security update
+===============================================================================
+  Update ID: RHSA-2026:4099
+       Type: security
+    Updated: 2026-05-02 08:00:00
+       CVEs: CVE-2026-29007
+Description: The print service could stop.
+   Severity: Low
+
