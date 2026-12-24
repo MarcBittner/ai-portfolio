@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITSM AI skill workbench</title>
+<style>
+:root{--ink:#14202b;--mute:#5b6b7a;--line:#d7dee5;--bg:#f4f6f8;--brand:#1f6f5c;--bad:#a5322a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14303b;color:#fff;padding:14px 18px}header h1{font-size:20px;margin:0}header p{margin:4px 0 0;color:#c9d8dd;max-width:80ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px}main{padding:0 18px 30px;max-width:1340px}
+button,select,input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer}button.go{background:var(--brand);border-color:var(--brand);color:#fff}nav button[aria-current=true]{background:#14303b;color:#fff}
+.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;flex:1 1 340px;min-width:0;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 8px}#suggest h2{margin-top:14px;font-size:15px}.wide{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pick{cursor:pointer}tr.sel{background:#e3f1ec}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2f4;border-radius:6px;padding:10px;margin:8px 0;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.mute{color:var(--mute)}.bad{color:var(--bad);font-weight:600}.ok{color:var(--brand);font-weight:600}
+[aria-required=true]{border-color:var(--bad)}section{display:none}section.on{display:block}
+</style>
+</head>
+<body>
+<header>
+<h1>ITSM AI skill workbench</h1>
+<p>AI for incident work, built the way it has to run on a service platform: the model reads only what the user may read, a person approves each agent change, and a new skill version is tested on resolved tickets before release. Invented data.</p>
+</header>
+<nav id="nav"></nav>
+<main>
+<section id="desk">
+<div class="card"><h2>Open incidents</h2><div class="wide"><table id="list"></table></div></div>
+<div class="cols">
+<div class="card"><h2>AI skills (Now Assist style)</h2>
+<div class="row"><label>Run as <select id="role"><option value="agent">Service desk agent (itil)</option><option value="requester">Requester</option></select></label></div>
+<div class="row"><button class="go" data-skill="summary">Summarize incident</button><button class="go" data-skill="resolution_notes">Draft resolution notes</button><button class="go" data-skill="knowledge">Draft knowledge article</button></div>
+<div id="draft" class="mute">Pick an incident, then a skill.</div></div>
+<div class="card"><h2>Triage agent</h2><button class="go" id="triage">Run triage agent</button><div id="suggest"></div></div>
+<div class="card"><h2>Resolve (client script)</h2>
+<div class="row"><label>State <select id="state"><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label></div>
+<div class="row"><input id="close_code" placeholder="Close code" aria-label="Close code"><input id="close_notes" placeholder="Resolution notes" aria-label="Resolution notes"></div>
+<div id="mandatory" class="mute">Choose Resolved to see the fields become mandatory.</div></div>
+</div>
+</section>
+<section id="release">
+<div class="card"><h2>Release check: resolution notes skill</h2>
+<p>Each version drafts notes for eight resolved tickets. A draft passes when it names the recorded fix and no password or email address reached the model or the draft.</p>
+<div class="row"><button class="go" data-version="1.0">Test version 1.0</button><button class="go" data-version="1.1">Test version 1.1</button></div>
+<div id="verdict"></div><div class="wide"><table id="results"></table></div></div>
+</section>
+<section id="flow">
+<div class="card"><h2>Flow error: two alert tickets for one incident</h2>
+<p>A level 3 case. The monitoring system saved the ticket, the reply was lost, and the flow retried. Replay the run with each version of the script step.</p>
+<div class="row"><button class="go" data-flow="v1">Replay with the old step</button><button class="go" data-flow="v2">Replay with the fixed step</button></div>
+<div id="flowout"></div></div>
+</section>
+<section id="feedback"><div class="card"><h2>What service desk agents accept and override</h2><div id="fix"></div><div class="wide"><table id="fb"></table></div></div></section>
+<section id="scripts"><div class="card"><h2>The scripts that run</h2><p class="mute">These files run against a small stand-in for the platform APIs. No instance is connected.</p><div id="src"></div></div></section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let sid = sessionStorage.getItem('sid');
+if (!sid) { sid = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('sid', sid); }
+let current = 'INC0041201';
+async function api(path, body) {
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-session': sid, 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+const TABS = [['desk', 'Incident desk'], ['release', 'Release check'], ['flow', 'Flow errors'], ['feedback', 'Agent feedback'], ['scripts', 'Scripts']];
+function show(id) {
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === id));
+  if (id === 'feedback') loadFeedback();
+}
+$('#nav').innerHTML = TABS.map(([id, name]) => `<button data-tab="${id}">${name}</button>`).join('');
+$('#nav').onclick = (e) => e.target.dataset.tab && show(e.target.dataset.tab);
+async function loadList() {
+  const rows = await api('/api/incidents');
+  $('#list').innerHTML = '<tr><th>Number</th><th>Short description</th><th>Priority</th><th>Category</th><th>Assignment group</th></tr>' +
+    rows.map((i) => `<tr class="pick ${i.number === current ? 'sel' : ''}" data-n="${i.number}"><td><button>${i.number}</button></td><td>${esc(i.short_description)}</td><td>P${i.priority}</td><td>${esc(i.category)}</td><td>${esc(i.assignment_group)}</td></tr>`).join('');
+}
+$('#list').onclick = (e) => {
+  const tr = e.target.closest('tr[data-n]');
+  if (!tr) return;
+  current = tr.dataset.n;
+  $('#draft').textContent = 'Pick a skill.';
+  $('#suggest').innerHTML = '';
+  loadList();
+};
+document.querySelectorAll('[data-skill]').forEach((b) => (b.onclick = async () => {
+  try {
+    const r = await api('/api/draft', { number: current, skill: b.dataset.skill, role: $('#role').value });
+    $('#draft').innerHTML = `<pre>${esc(r.text)}</pre><div class="mute">Drafted by the ${esc(r.by)}. Nothing is written to the record.</div>` +
+      `<h2>Withheld from the model</h2><ul>${r.withheld.map((w) => `<li>${esc(w.field)}: ${esc(w.why)}</li>`).join('')}</ul>` +
+      `<details><summary>Exactly what was sent</summary><pre>${esc(JSON.stringify(r.sent, null, 2))}</pre></details>`;
+  } catch (e) { $('#draft').textContent = e.message; }
+}));
+const CHOICES = { category: ['network', 'software', 'access', 'hardware', 'security'], assignment_group: ['Service Desk', 'Network Operations', 'Business Applications', 'Identity and Access', 'Desktop Support', 'Security Operations'], urgency: ['1', '2', '3'] };
+$('#triage').onclick = async () => {
+  const r = await api('/api/triage', { number: current });
+  $('#suggest').innerHTML = r.suggestions.map((s) => `<div data-f="${s.field}"><h2>${s.field.replace('_', ' ')}: ${esc(s.value)}</h2><div class="mute">${esc(s.why)}</div>
+    <div class="row"><select class="d" aria-label="Decision for ${s.field}"><option value="">Decide</option><option value="yes">Approve</option><option value="no">Override</option></select>
+    ${CHOICES[s.field] ? `<select class="v" aria-label="New ${s.field}">${CHOICES[s.field].map((c) => `<option>${c}</option>`).join('')}</select>` : `<input class="v" placeholder="New next step" aria-label="New next step">`}
+    <input class="why" placeholder="Reason for override" aria-label="Reason for ${s.field}"></div></div>`).join('') +
+    '<button class="go" id="apply">Apply decisions</button><div id="applied"></div>';
+  $('#suggest').querySelectorAll('[data-f]').forEach((d) => {
+    const extra = [d.querySelector('.v'), d.querySelector('.why')];
+    extra.forEach((x) => (x.style.display = 'none'));
+    d.querySelector('.d').onchange = (e) => extra.forEach((x) => (x.style.display = e.target.value === 'no' ? '' : 'none'));
+  });
+  $('#apply').onclick = async () => {
+    const decisions = [...$('#suggest').querySelectorAll('[data-f]')].filter((d) => d.querySelector('.d').value).map((d) => ({
+      field: d.dataset.f, accept: d.querySelector('.d').value === 'yes', value: d.querySelector('.v').value, reason: d.querySelector('.why').value }));
+    try {
+      const out = await api('/api/decide', { number: current, decisions });
+      $('#applied').innerHTML = `<p class="ok">Saved. The business rule set priority P${out.priority}; group ${esc(out.assignment_group)}.</p>`;
+      loadList();
+    } catch (e) { $('#applied').innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
+  };
+};
+window.g_form = { setMandatory(name, on) {
+  document.getElementById(name).setAttribute('aria-required', on);
+  document.getElementById('mandatory').textContent = on ? 'Close code and resolution notes are mandatory.' : 'No fields are mandatory.';
+} };
+document.querySelectorAll('[data-version]').forEach((b) => (b.onclick = async () => {
+  const r = await api('/api/release?version=' + b.dataset.version);
+  $('#verdict').innerHTML = `<p class="${r.publish ? 'ok' : 'bad'}">Version ${r.version}: ${r.fixes} of ${r.total} name the recorded fix, ${r.leaks} leaked personal data or a secret. ${r.publish ? 'Ready to publish.' : 'Publish blocked.'}</p>`;
+  $('#results').innerHTML = '<tr><th>Ticket</th><th>Draft</th><th>Recorded fix</th><th>Result</th></tr>' + r.rows.map((x) =>
+    `<tr><td>${x.number}<br><span class="mute">${esc(x.short_description)}</span></td><td>${esc(x.draft)}</td><td>${esc(x.recorded)}</td><td class="${x.passed ? 'ok' : 'bad'}">${x.passed ? 'Pass' : x.leaked ? 'Leak' : 'Wrong fix'}</td></tr>`).join('');
+}));
+document.querySelectorAll('[data-flow]').forEach((b) => (b.onclick = async () => {
+  const r = await api('/api/flow?version=' + b.dataset.flow);
+  $('#flowout').innerHTML = `<p class="${r.duplicates ? 'bad' : 'ok'}">Alert tickets created: ${r.tickets.join(', ')}. ${r.duplicates ? 'One is a duplicate.' : 'No duplicate.'}</p>` +
+    `<div class="wide"><table><tr><th>Step</th><th>Status</th><th>Detail</th></tr>${r.log.map((l) => `<tr><td>${esc(l.step)}</td><td class="${l.status === 'ok' ? 'ok' : 'bad'}">${l.status}</td><td>${esc(l.detail)}</td></tr>`).join('')}</table></div><pre>${esc(r.source)}</pre>`;
+}));
+async function loadFeedback() {
+  const r = await api('/api/feedback');
+  $('#fix').innerHTML = `<p>Fix first: <b>${r.fix_first.replace('_', ' ')}</b>, the lowest acceptance rate.</p>`;
+  $('#fb').innerHTML = '<tr><th>Suggestion</th><th>Accepted</th><th>Override reasons</th></tr>' + r.fields.map((f) => `<tr><td>${f.field.replace('_', ' ')}</td><td>${f.accepted} of ${f.total}</td><td>${f.reasons.map(esc).join('<br>')}</td></tr>`).join('');
+}
+show('desk');
+loadList();
+api('/api/scripts').then((all) => ($('#src').innerHTML = all.map((s) => `<h2>${esc(s.file)}</h2><pre>${esc(s.source)}</pre>`).join('')));
+</script>
+<script src="/client-script"></script>
+<script>$('#state').onchange = (e) => onChange(e.target, '', e.target.value, false);</script>
+</body>
+</html>

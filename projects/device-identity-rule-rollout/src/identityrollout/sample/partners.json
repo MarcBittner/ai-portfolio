@@ -1,0 +1,8 @@
+[
+  {"name": "Cobalt Mobile", "notice_days": 5, "told_on": "2027-01-06", "ask_before_withdrawal": false, "agreed": false},
+  {"name": "Fern Refurb", "notice_days": 5, "told_on": "2027-01-05", "ask_before_withdrawal": true, "agreed": false},
+  {"name": "Harbor Takeback", "notice_days": 10, "told_on": "2027-01-04", "ask_before_withdrawal": false, "agreed": false},
+  {"name": "Juniper Protect", "notice_days": 10, "told_on": null, "ask_before_withdrawal": false, "agreed": false},
+  {"name": "Lark Wireless", "notice_days": 15, "told_on": null, "ask_before_withdrawal": true, "agreed": false},
+  {"name": "Northline Repair", "notice_days": 5, "told_on": "2027-01-04", "ask_before_withdrawal": false, "agreed": false}
+]

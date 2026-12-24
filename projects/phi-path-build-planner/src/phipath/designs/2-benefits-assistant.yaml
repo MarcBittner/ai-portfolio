@@ -1,0 +1,21 @@
+name: Benefits question assistant
+hours_returned_per_week: 60
+clients: 40
+data_stays_in: [us]
+components:
+  - {id: member, name: Member, kind: person, run_by: us, runs_in: [us], holds_patient_data: true}
+  - {id: assistant, name: Benefits assistant, kind: agent, run_by: us, runs_in: [us]}
+  - {id: claims, name: Claims store, kind: records, run_by: us, runs_in: [us], holds_patient_data: true}
+  - {id: loader, name: Nightly loader, kind: app, run_by: us, runs_in: [us]}
+  - {id: index, name: Plan and claims index, kind: index, run_by: us, runs_in: [us], split_by_client: by_request}
+  - {id: model, name: Cloud model service, kind: model, run_by: supplier, agreement: true, runs_in: [us]}
+  - {id: trace, name: Prompt trace log, kind: log, run_by: supplier, agreement: false, runs_in: [us]}
+flows:
+  - {from: member, to: assistant, fields: [question, client_id], auth: person}
+  - {from: claims, to: loader, fields: [claim_lines, member_id], auth: workload}
+  - {from: loader, to: index, fields: [document, embedding, client_id], auth: workload}
+  - {from: index, to: assistant, fields: [document], auth: workload}
+  - {from: assistant, to: model, fields: [prompt], auth: workload}
+  - {from: model, to: assistant, fields: [completion], auth: workload}
+  - {from: assistant, to: trace, fields: [prompt, completion, tokens], auth: workload, team_says: no patient data}
+  - {from: assistant, to: member, fields: [message], auth: person}

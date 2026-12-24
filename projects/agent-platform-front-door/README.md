@@ -1,43 +1,91 @@
-# agent-platform-front-door
+# One front door for a company's AI agents
 
-One front door for every AI agent in a company. Each request is checked for who the agent is, which tools it may use, which model may see the data those tools return, whether the team can pay for it, and whether the job got done.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-platform-front-door.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-**Live:** https://agent-platform-front-door.demo.tanglement.ai (a made-up family location app, synthetic data)
+When every team wires up its own agents, nobody can say what an agent may read, which model saw
+that data or what it cost. This demo sends each agent run through one place that decides those
+things, for a sample company with a family location app.
 
-## Try this (about 3 minutes)
+**Live demo: [agent-platform-front-door.demo.tanglement.ai](https://agent-platform-front-door.demo.tanglement.ai)**
 
-1. Press **Missed arrival alert**. The agent reads the alert history over MCP. The history holds a child's location, so the answer is routed to the in-house lane only. Open **exactly what the model received** to see names and coordinates removed.
-2. Press **Failing pull request**. The shared CI triage skill makes sure the diff is read as well as the log. No personal data, so the cheapest lane that passes the quality floor takes it.
-3. Press **Coding agent asks where a child is**. The tool call is refused: that agent has no grant for family data.
-4. Press **Team over budget**. Refused before any model is called.
-5. Take the **fast** lane down and run the pull request again: it fails over. Take **in-house** down and run the missed alert: it fails closed, and nothing is sent elsewhere.
-6. Propose each routing change. Two are blocked, with the cases that failed; one passes.
-7. Show the scorecard. The team with the most model calls finishes the least work.
+All data is invented. Lane prices, delays and outages are simulated.
 
-The page names the model that wrote each answer, and says so when the offline rules did instead.
+![A request traced step by step with the lane chosen for it](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-platform-front-door/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The platform decides, the model proposes.** Grants, routing and budgets are plain code, so a confused or manipulated model cannot widen them.
-- **Data class is re-read after every tool call.** A harmless question can pull back sensitive data; routing on the question alone would leak it.
-- **A routing change ships like code.** It runs the labelled cases first, including with each provider down, and a blocked change names what it breaks.
-- **Cost per finished task is the number.** Call counts reward noise.
+1. Untick **use a live free model**, so rules pick the tools. Press **Missed arrival alert**. The alert history holds a child's location, so the answer step is routed to the in-house lane. Open "exactly what the model received" to see names and coordinates replaced.
+2. Press **Coding agent asks where a child is**. The tool call is refused: that agent has no grant for family data.
+3. Press **Team over budget**. It is refused before a model is called.
+4. Press the button that takes **in-house** down, then **Missed arrival alert** again. It fails closed and the alert history goes to no model.
+5. Press **Send every request to the cheapest lane**. The gate blocks the change and lists the cases that failed.
 
-## Run locally
+## What it does
+
+| Part | What it does |
+|---|---|
+| Send a request through the platform | Checks identity and budget, picks a lane, calls tools, writes an answer |
+| Break a provider | Takes one of three model lanes down for your browser session |
+| Propose a routing change | Runs labelled cases against one of three proposed policies |
+| Report outcomes, not usage | Tasks finished and cost per finished task for three teams, from invented history |
+| Connect your own agent over MCP | The same tool grants for any MCP client |
+
+## How the AI is kept honest
+
+- **Code holds the grants.** The model names the tools it wants, and each call is checked against the agent's list. The limit: the demo tokens are public, so anyone can act as any sample agent.
+- **The data class is read again after tools run.** The sample alert question starts as member data and becomes restricted once the history shows a child, which narrows the lanes. The limit: classes come from patterns, so a place described in words is missed.
+- **Unseen numbers throw the answer out.** A model answer is replaced by a rule answer when a run of digits in it is missing from its prompt. The limit: commas split digits, and a wrong word, a number spelled out or a real number used wrongly passes.
+- **A routing change is tested first.** Privacy cases run with each lane down in turn, since a leak can show on failover. The limit: the gate gives a verdict on three fixed proposals and changes no live policy.
+
+![A routing change blocked by the gate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-platform-front-door/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  P[Web page] --> A[FastAPI app]
+  C[MCP client] --> A
+  A -->|MCP calls| T
+  A --> R[Agent runtime]
+  R --> K[Budget, data class, routing]
+  R --> T[Tool server with grants]
+  R -->|redacted prompt| M[Model gateway, optional]
+  A --> G[Change gate]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Language | Python 3.11 or later |
+| Web framework | FastAPI, served by uvicorn |
+| Protocol | JSON-RPC tool server at `/mcp` |
+| State | In memory, one session per browser cookie |
+| Model | Optional |
+
+## Run it
+
+You need Python 3.11 or later.
 
 ```bash
-cd projects/agent-platform-front-door
 ./run.sh setup
 ./run.sh serve     # http://127.0.0.1:8061
 ./run.sh test
 ./run.sh eval
 ```
 
+Without `LLM_GATEWAY_URL` rules pick the tools and write the answer.
+
 ## Technical details
 
-- `policy.py`: pattern-based data classes (internal, member PII, restricted), redaction, and routing as a pure function of (task, data class, lanes down).
-- `tools.py`: agent identities and an MCP server (JSON-RPC 2.0: `initialize`, `tools/list`, `tools/call`) at `POST /mcp`, with a bearer token per agent.
-- `runtime.py`: budget, route, plan, tool calls, route again, answer. An answer that states a number missing from its evidence is discarded.
-- Live text comes from the shared `llm-gateway` (`LLM_GATEWAY_URL`); without it the rules answer, and tests and eval run that way.
-- Simulated: lane prices, latency, outages, eval scores per lane, the 30-day history and all tool data. A real platform would measure the scores with its own eval sets.
-- Limits: pattern classification misses free-text descriptions of a place; demo tokens stand in for workload identity (OIDC); state is in memory, one session per browser cookie.
+- **Lanes:** frontier, fast and in-house are names with sample prices and scores. With a model on, each lane's text comes from the same model address.
+- **Privacy:** the prompt is redacted for simple email addresses, phone numbers written like 555-201-7788, coordinates with four or more decimals and two sample names spelled as in the data. Planning can reach a lane before tool results show the data is restricted.
+- **Skill:** in a page run, a request that fetches a test run also fetches the diff.
+- **MCP:** `initialize`, `tools/list` and `tools/call`. These get the tool grants and skip budget, routing and redaction.
+- **Budget:** checked before a page run starts, so one run can pass the limit.
+- **Tests:** they cover routing, grants, redaction, the number check and the gate.
+- **Limits:** tool data, history and lane scores are invented. A real platform would measure the scores with its own test sets and use real workload identity.

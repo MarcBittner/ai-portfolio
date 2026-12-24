@@ -7,6 +7,7 @@ from cad_agent import cad
 from cad_agent.auth import TOOL_SCOPE, Principal, allowed
 from cad_agent.cad import CadError
 
+MAX_TEXT = 64_000
 _NUM = {"type": "number"}
 _STR = {"type": "string"}
 _MAT = {"type": "string", "enum": sorted(cad.MATERIALS)}
@@ -67,6 +68,8 @@ def validate(name: str, args: object) -> str | None:
         if spec["type"] == "string":
             if not isinstance(v, str):
                 return f"{k} must be a string"
+            if len(v) > MAX_TEXT:
+                return f"{k} is over {MAX_TEXT} characters"
             if "enum" in spec and v not in spec["enum"]:
                 return f"{k} must be one of {spec['enum']}"
     return None
@@ -127,7 +130,7 @@ def _run(ws: Workspace, principal: Principal, name: str, a: dict) -> dict:
             part = cad.cylinder(a["radius"], a["thickness"], mat, a["name"])
         return {"part_id": ws.put(part, principal.name), **part.properties()}
     if name == "list_parts":
-        return {"parts": [{"part_id": k, **p.properties()} for k, p in ws.parts.items()][-20:]}
+        return {"parts": [{"part_id": k, **p.properties()} for k, p in list(ws.parts.items())][-20:]}
     part = ws.get(a["part_id"])
     if name == "add_hole":
         cad.add_hole(part, a["x"], a["y"], a["dia"])

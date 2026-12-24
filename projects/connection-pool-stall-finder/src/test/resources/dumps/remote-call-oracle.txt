@@ -1,0 +1,59 @@
+2027-01-11 09:14:02
+Full thread dump OpenJDK 64-Bit Server VM (17.0.9+9 mixed mode, sharing):
+
+"http-nio-8080-exec-1" #31 daemon prio=5 os_prio=0 cpu=12.1ms elapsed=91.02s tid=0x00007f1 nid=0x2f waiting on condition  [0x00007f2]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.poll(java.base@17.0.9/Native Method)
+	at sun.nio.ch.NioSocketImpl.park(java.base@17.0.9/NioSocketImpl.java:181)
+	at java.net.Socket$SocketInputStream.read(java.base@17.0.9/Socket.java:966)
+	at org.apache.hc.core5.http.impl.io.SessionInputBufferImpl.fillBuffer(SessionInputBufferImpl.java:149)
+	at org.springframework.web.client.RestTemplate.getForObject(RestTemplate.java:409)
+	at com.acme.billing.TaxClient.rateFor(TaxClient.java:38)
+	at com.acme.billing.InvoiceService.post(InvoiceService.java:77)
+	at java.lang.reflect.Method.invoke(java.base@17.0.9/Method.java:568)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:391)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:119)
+	at com.acme.billing.InvoiceService$$SpringCGLIB$$0.post(<generated>)
+	at com.acme.billing.InvoiceController.post(InvoiceController.java:22)
+
+"http-nio-8080-exec-2" #32 daemon prio=5 os_prio=0 tid=0x00007f3 nid=0x30 runnable  [0x00007f4]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.poll(java.base@17.0.9/Native Method)
+	at sun.nio.ch.NioSocketImpl.park(java.base@17.0.9/NioSocketImpl.java:181)
+	at org.springframework.web.client.RestTemplate.getForObject(RestTemplate.java:409)
+	at com.acme.billing.TaxClient.rateFor(TaxClient.java:38)
+	at com.acme.billing.InvoiceService.post(InvoiceService.java:77)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:391)
+
+"http-nio-8080-exec-3" #33 daemon prio=5 os_prio=0 tid=0x00007f5 nid=0x31 runnable  [0x00007f6]
+   java.lang.Thread.State: RUNNABLE
+	at sun.nio.ch.Net.poll(java.base@17.0.9/Native Method)
+	at oracle.net.nt.TimeoutSocketChannel.read(TimeoutSocketChannel.java:172)
+	at oracle.jdbc.driver.T4CPreparedStatement.executeForRows(T4CPreparedStatement.java:1000)
+	at com.zaxxer.hikari.pool.HikariProxyPreparedStatement.executeQuery(HikariProxyPreparedStatement.java)
+	at com.acme.billing.InvoiceRepository.open(InvoiceRepository.java:51)
+
+"http-nio-8080-exec-4" #34 daemon prio=5 os_prio=0 tid=0x00007f7 nid=0x32 waiting on condition  [0x00007f8]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.9/Native Method)
+	- parking to wait for  <0x00000000e1> (a java.util.concurrent.SynchronousQueue$TransferQueue)
+	at com.zaxxer.hikari.util.ConcurrentBag.borrow(ConcurrentBag.java:151)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:180)
+	at com.zaxxer.hikari.HikariDataSource.getConnection(HikariDataSource.java:128)
+	at org.springframework.jdbc.datasource.DataSourceTransactionManager.doBegin(DataSourceTransactionManager.java:265)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:379)
+	at com.acme.billing.InvoiceController.post(InvoiceController.java:22)
+
+"http-nio-8080-exec-5" #35 daemon prio=5 os_prio=0 tid=0x00007f9 nid=0x33 waiting on condition  [0x00007fa]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.9/Native Method)
+	at com.zaxxer.hikari.pool.HikariPool.getConnection(HikariPool.java:180)
+	at org.springframework.jdbc.datasource.DataSourceUtils.fetchConnection(DataSourceUtils.java:160)
+	at com.acme.billing.ReportRepository.totals(ReportRepository.java:19)
+
+"http-nio-8080-exec-6" #36 daemon prio=5 os_prio=0 tid=0x00007fb nid=0x34 waiting on condition  [0x00007fc]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@17.0.9/Native Method)
+	at java.util.concurrent.LinkedBlockingQueue.take(java.base@17.0.9/LinkedBlockingQueue.java:435)
+	at org.apache.tomcat.util.threads.TaskQueue.take(TaskQueue.java:115)
+	at java.lang.Thread.run(java.base@17.0.9/Thread.java:840)

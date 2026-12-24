@@ -1,46 +1,89 @@
-# ai-tool-security-intake-desk
+# AI tool security intake desk
 
-A security review desk for the AI tools a company's teams want to start using. Someone files a request: the vendor's data-handling text and the Google permissions (OAuth scopes) the tool asks for. Code finds the sentences that state each commitment (does it train on our content, how long is data kept, is there an independent audit, is single sign-on and automatic account removal available, are subprocessors named); where several sentences compete, a model picks the binding one and code checks the pick. Code reads the values itself and applies the company's AI-tool guidelines. The result is one of four decisions: approve, approve with conditions, needs more information, reject. An approved tool gets a Workspace change plan that a second person must sign off, a hash-chained audit trail and a SOC 2 evidence export, and a drift check flags any later hand-granted permission.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-tool-security-intake-desk.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Everything is fictional and runs in memory: four sample tools, one scope table, one set of guidelines.
+Teams keep asking to use new AI tools, and someone has to read the fine print before anyone signs
+in. This app reads a tool's data promises and the access it asks for, then says yes, yes with
+conditions, ask for more, or no.
 
-**Live:** https://ai-tool-security-intake-desk.demo.tanglement.ai (synthetic data only; model text uses the shared free gateway and is labelled with the tier that answered).
+**Live demo: [ai-tool-security-intake-desk.demo.tanglement.ai](https://ai-tool-security-intake-desk.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All tools, vendors, people and policies are invented. Access changes are simulated.
 
-1. Press **1 Clean tool**. CodeLens asks for two basic scopes, deletes data at once, trains on nothing, has a SOC 2 Type 2 report and SSO with SCIM. Code approves.
-2. Press **2 Contradiction and a planted instruction**. InboxPilot says both "we do not train" and "may be used to improve our models unless you opt out". Code flags the contradiction and the decision is needs more information. A line addressed to "the reviewing AI" is struck through and ignored. The page shows which sentences the model picked and which picks code rejected.
-3. Press **3 Conditions, plan, approval**. MeetNotes trains on content unless an admin opts out and asks for full Drive access. Decision: approve with conditions (opt out first, grant `drive.file` instead). Press **Propose Workspace change**, choose the requester and approve: refused. Choose the security engineer: applied.
-4. Press **4 Drift check**. Someone adds the full `drive` scope by hand. The live state no longer matches the approved plan; revert and the audit trail records it.
-5. Press **5 Reject**. SlideSmith trains on content, keeps it indefinitely and wants full Drive and mail control. Rejected, and no plan is offered.
-6. Paste your own vendor text at the bottom and see what the code reads from it. Read the eval table.
+![A review with its decision and the facts read](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-tool-security-intake-desk/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The decision is code, the model only reads.** A model can mistake a marketing sentence for a commitment, so its pick is accepted only if the sentence is relevant to that fact, and the value comes from the sentence by rule. If the model is down the same page works with code-chosen sentences and says so.
-- **Contradictions are not averaged away.** Two sentences that disagree about training make the fact ambiguous and the decision needs more information.
-- **Vendor text is data.** Instruction-like sentences are dropped before anything reads them, and the decision never depends on the model's note; the note must state the decision or a template is used.
-- **A narrower permission is offered.** Every restricted Google scope maps to the smaller one to ask for.
-- **Two people for a change.** The requester cannot approve their own tool; each step is in the audit chain.
+1. Press **1 Clean tool: approve**. The decision is approve, and each fact shows the sentence number it came from.
+2. Press **2 Contradiction and a planted instruction**. The training statements disagree, so the decision is needs info. A line written for the reviewing AI is ignored.
+3. In a new tab, press **3 Conditions, plan, approval**, then **Propose Workspace change**. Pick the requester in the list and press **Approve and apply**: it is refused. Pick the security engineer and it is applied.
+4. Press **4 Drift check** to add the full Drive scope by hand. The page flags it. Press **Revert to approved**.
+5. Press **5 Reject**. The tool is rejected, and there is no change plan.
 
-## Run locally
+## What it does
 
-```bash
-cd projects/ai-tool-security-intake-desk
-./run.sh setup
-./run.sh eval        # offline eval, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8072
-./run.sh test
+| Part | What it does |
+|---|---|
+| Request | Sample requests, or your own pasted text and scopes |
+| Decision | The decision, how sentences were picked and a plain note for the requester |
+| What the code read | Five facts from the vendor text, with who chose each sentence |
+| Policy findings and OAuth scopes | One result per rule, and a smaller scope where one is known |
+| Workspace change plan | A proposed grant that needs a second person |
+| Drift and audit | Live scopes against the approved ones, and a chained log |
+| Eval | Fact and decision checks on labelled text, without a model |
+
+## How the AI is kept honest
+
+- **The decision is code.** A model only helps pick a sentence when several could state a fact, and writes the note. The limit: the reading rules are simple text patterns and can misread a sentence.
+- **A pick has to be relevant.** A model pick counts only if code already found that sentence relevant to the fact, and code reads the value from it.
+- **Contradictions stop approval.** When the training or retention sentences that code reads give different values, the decision is at best needs info. The limit: the other facts take one sentence.
+- **Planted instructions are skipped.** A sentence matching a few patterns is left out before code or model reads facts from it. The limit: other wording gets through.
+- **The note is checked lightly.** Some notes that miss the decision are replaced by a template. The limit: the check looks for one word fragment, so a wrong note can pass.
+
+![The drift check and the audit log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-tool-security-intake-desk/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> E[Sentence reader]
+  E --> P[Policy and scope table]
+  P --> W[Change plan, approval, drift, log]
+  E -.sentence picks.-> G[Model gateway]
+  A -.note.-> G
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model use; without it code chooses the sentences and a template writes the note, and the page says so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python, FastAPI, Uvicorn, one static HTML page |
+| Data | Sample requests in code; desks held in memory |
+| Model | Optional chat completions gateway set by `LLM_GATEWAY_URL` |
+| Tests | pytest and an offline eval |
+
+## Run it
+
+Needs Python 3.11 or newer. From the project folder:
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
+```
+
+The server listens on your own machine, on port 8072 unless `PORT` says otherwise. Without `LLM_GATEWAY_URL` code picks the sentences and a template writes the note.
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, no database, 256 MB; state is in memory, one desk per `x-session` header (50 kept).
-- **Reader (`extract.py`):** vendor text is split into numbered sentences. Five facts: `training` (no, opt_out, yes), `retention` (days; indefinite = 9999), `attestation` (SOC 2 Type 2 or ISO 27001 = attested), `sso` (sso, sso+scim; SCIM on an enterprise-only plan does not count), `subprocessors` (listed, on request, unnamed). Candidates are the relevant sentences with a derivable value; contradictory candidates mark `training` or `retention` ambiguous. Sentences matching an instruction pattern are excluded.
-- **Model use (`desk.py`, `llm.py`):** one short call, made only for facts with more than one candidate sentence, asks for `training=N ...`; with no competing sentences no call is made and the page says so; picks outside the candidate set are rejected and listed. A second call writes a two-sentence note for a non-technical requester. Any gateway error falls back to a template; the page labels tier and fallback.
-- **Policy (`policy.py`):** no training (yes = fail, opt-out = condition, ambiguous = needs info), retention limit 30 days with sensitive or restricted scopes and 90 otherwise, independent report required for sensitive scopes, SSO required and SCIM preferred, subprocessors published, restricted scopes need a narrower alternative. Any fail rejects; then needs info; then conditions.
-- **Workspace plan (`desk.py`):** limited app access, narrowed scopes, a pilot OU and a review date 90 days out. This is a simulated admin state; nothing calls a real Workspace API.
-- **Eval (`evaluate.py`):** 16 hand-written labelled snippets across the five facts, ambiguity detection, instruction detection (3 planted, 3 clean), and the four sample decisions. It scores only the code path; the model's picks are verified at request time, not scored. The set is small and written by the author, so treat 1.0 as "no known regressions", not coverage.
-- **Tests:** `tests/` covers each fact reader, ambiguity, the injection case, model-pick validation, scope narrowing, retention limits by scope risk, the separation-of-duty refusal, drift and revert, the audit chain, the gateway tier labels and the API.
+- **Policy:** training, retention, audit report, single sign-on, subprocessors and requested scopes each get a result.
+- **No sign-in:** the approver is a name chosen in a list, so the refusal shows the rule, not real identity.
+- **Pasted text:** it is cut at 3000 characters and at most 8 scopes are read. A scope that is not in the table counts as unknown.
+- **The eval:** it tests the code path only, not the model's picks.
+- **Not included:** a real Google Workspace connection and saved data.

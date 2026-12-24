@@ -1,0 +1,21 @@
+name: Visit note drafts
+hours_returned_per_week: 95
+clients: 40
+data_stays_in: [us]
+components:
+  - {id: clinician, name: Clinician, kind: person, run_by: us, runs_in: [us]}
+  - {id: portal, name: Clinic portal, kind: app, run_by: us, runs_in: [us]}
+  - {id: drafter, name: Note drafter, kind: app, run_by: us, runs_in: [us]}
+  - {id: ehr, name: Health record, kind: records, run_by: us, runs_in: [us], holds_patient_data: true}
+  - {id: model, name: Cloud model service, kind: model, run_by: supplier, agreement: true, runs_in: [us]}
+  - {id: trace, name: Prompt trace log, kind: log, run_by: supplier, agreement: false, runs_in: [us]}
+flows:
+  - {from: clinician, to: portal, fields: [question], auth: person}
+  - {from: portal, to: drafter, fields: [question], auth: person}
+  - {from: ehr, to: drafter, fields: [note_text, lab_result, member_id], auth: person}
+  - {from: drafter, to: model, fields: [prompt], auth: workload}
+  - {from: model, to: drafter, fields: [completion], auth: workload}
+  - {from: drafter, to: trace, fields: [prompt, completion, latency], auth: workload, team_says: no patient data}
+  - {from: drafter, to: ehr, fields: [note_text], auth: person, approval: person}
+  - {from: drafter, to: portal, fields: [summary], auth: person}
+  - {from: portal, to: clinician, fields: [summary], auth: person}

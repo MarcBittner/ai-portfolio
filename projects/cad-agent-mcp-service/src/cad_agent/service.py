@@ -11,7 +11,8 @@ from cad_agent.audit import AuditLog
 from cad_agent.auth import Principal, TokenStore, allowed
 
 WORKERS = 2
-MAX_JOBS = 300
+MAX_JOBS = 60
+MAX_WAITING = 8  # over all tokens, because anyone can get a new one
 
 
 class Service:
@@ -26,7 +27,8 @@ class Service:
         for _ in range(WORKERS):
             threading.Thread(target=self._worker, daemon=True).start()
 
-    def submit(self, principal: Principal, tool: str, args: dict) -> dict:
+    def submit(self, principal: Principal, tool: str, args: dict, now: bool = False) -> dict:
+        """``now``: the caller waits for the result, so refuse instead of queueing behind others."""
         denial = self._precheck(principal, tool, args)
         if denial:
             rec = self.audit.append(principal.name, f"submit:{tool}", "denied", denial)
@@ -39,6 +41,12 @@ class Service:
                 rec = self.audit.append(principal.name, f"submit:{tool}", "denied",
                                         {"reason": reason, "control": "queue-quota"})
                 return {"status": "rejected", "error": reason, "audit_seq": rec["seq"]}
+            waiting = sum(1 for j in self.jobs.values() if j["status"] in ("queued", "running"))
+            if waiting >= (WORKERS if now else MAX_WAITING) or (now and not sandbox.has_free_slot()):
+                rec = self.audit.append(principal.name, f"submit:{tool}", "denied",
+                                        {"reason": sandbox.BUSY, "control": "busy"})
+                return {"status": "rejected", "error": sandbox.BUSY, "control": "busy",
+                        "audit_seq": rec["seq"]}
             jid = f"j{next(self.ids)}"
             job = {"id": jid, "actor": principal.name, "tool": tool, "args": args,
                    "status": "queued", "submitted": time.time()}
@@ -94,8 +102,8 @@ class Service:
             return tools.call(self.ws, principal, job["tool"], job["args"])
         code = job["args"]["code"]
         res = sandbox.run_script(code)
-        res["script_sha256"] = hashlib.sha256(code.encode()).hexdigest()
-        res["script_head"] = code[:160]
+        res["script_sha256"] = _sha256(code)
+        res["script_head"] = code[:160].encode(errors="replace").decode()
         if res.get("part") and res["status"] == "ok":
             part = cad.from_dict(res["part"])
             res["part_id"] = self.ws.put(part, principal.name)
@@ -120,9 +128,9 @@ class Service:
     def call_sync(self, principal: Principal, tool: str, args: dict) -> dict:
         """MCP path: run now (light tools) or via the queue (scripts); always audited."""
         if tool == "run_cad_script":
-            sub = self.submit(principal, tool, args)
+            sub = self.submit(principal, tool, args, now=True)
             if sub["status"] == "rejected":
-                raise tools.ToolError("denied", sub["error"])
+                raise tools.ToolError(sub.get("control", "denied"), sub["error"])
             done = self.wait(sub["id"])
             if done["status"] in ("failed",) and "result" not in done:
                 raise tools.ToolError(done.get("control", "error"), done.get("error", "failed"))
@@ -143,8 +151,12 @@ def _strip(res: dict) -> dict:
     return {k: v for k, v in res.items() if k not in ("part",)}
 
 
+def _sha256(code: str) -> str:
+    return hashlib.sha256(code.encode(errors="surrogatepass")).hexdigest()
+
+
 def _summ(tool: str, args: dict) -> dict:
     if tool == "run_cad_script":
         code = str(args.get("code", ""))
-        return {"code_sha256": hashlib.sha256(code.encode()).hexdigest()[:16], "bytes": len(code)}
+        return {"code_sha256": _sha256(code)[:16], "bytes": len(code)}
     return {k: v for k, v in args.items() if k != "svg"}

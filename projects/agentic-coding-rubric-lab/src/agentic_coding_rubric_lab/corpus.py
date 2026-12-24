@@ -4,7 +4,7 @@ from __future__ import annotations
 import threading
 from collections import defaultdict
 
-from . import agents, env, grading
+from . import agents, env, grading, sandbox
 from .rubric import Rubric, default_rubric, score
 from .tasks import BY_ID, FAMILIES, TASKS
 
@@ -20,7 +20,7 @@ def run_actions(task, agent: str, kind: str, actions: list[dict], extra: dict | 
         try:
             ep.step(a)
         except env.EnvError as e:
-            ep.steps.append({"n": len(ep.steps) + 1, "action": a.get("type", "?"), "detail": a.get("path", ""),
+            ep.steps.append({"n": len(ep.steps) + 1, "action": a.get("type", "?"), "detail": str(a.get("path", ""))[:40],
                              "observation": f"rejected: {e}", "reward": 0.0})
     if ep.result is None:
         ep.result = grading.evaluate(task, ep.files, SEED)
@@ -45,10 +45,20 @@ def build() -> dict[str, dict]:
             return _cache
         for t in TASKS:
             for a in agents.AGENTS:
-                rec = run_actions(t, a, "scripted", agents.scripted_actions(a, t))
+                with sandbox.slot(wait=True):
+                    rec = run_actions(t, a, "scripted", agents.scripted_actions(a, t))
                 _cache[rec["id"]] = rec
         _ready.set()
         return _cache
+
+
+def ready() -> dict[str, dict]:
+    """The graded attempts for a web request, which never waits for them."""
+    if not _ready.is_set():
+        if not _lock.locked():
+            threading.Thread(target=build, daemon=True).start()
+        raise sandbox.Busy("busy: the scripted attempts are still being graded, try again in a few seconds")
+    return _cache
 
 
 def get_corpus() -> list[dict]:

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drill make-up desk</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="desk.css">
+</head>
+<body>
+  <header>
+    <div>
+      <strong>Drill make-up desk</strong>
+      <span>for approvers in a Guard or Reserve unit. The unit and its members are invented.</span>
+    </div>
+    <div class="tools">
+      <label>Working as <select id="who"></select></label>
+      <button id="reset" class="quiet">Reset sample data</button>
+    </div>
+  </header>
+  <main>
+    <section id="intro">
+      <h1>Approve a make-up drill without taking another member's last day</h1>
+      <p>A member who misses a drill period (UTA) can make it up as equivalent training. The desk checks each request against eight rules and against every other open request.</p>
+      <div id="headline" aria-live="polite"><p>Loading the desk...</p></div>
+    </section>
+    <div class="columns">
+      <section>
+        <h2>Requests</h2>
+        <div id="list"></div>
+      </section>
+      <section id="decision" aria-label="Decision"></section>
+    </div>
+    <section>
+      <h2>Make-up days</h2>
+      <p>A member can only work a make-up on a day with a supervisor and a free seat. Change the seats, and the advice above is worked out again.</p>
+      <div class="scroll"><table id="days"></table></div>
+      <form id="addDay" class="row">
+        <label>Day <input type="date" name="day" required></label>
+        <label>Supervisor <input name="supervisor" maxlength="60" required></label>
+        <label>Seats <input type="number" name="seats" min="0" max="20" value="1" required></label>
+        <button>Add make-up day</button>
+      </form>
+      <form id="rules" class="row">
+        <label>Days to make up a drill <input type="number" name="windowDays" min="1" max="365" required></label>
+        <label>Hours for each period <input type="number" name="hoursPerPeriod" min="1" max="8" required></label>
+        <button>Save unit rules</button>
+      </form>
+      <p id="daysAnswer" class="answer" role="status" hidden></p>
+    </section>
+    <section>
+      <h2>Paste your own requests</h2>
+      <p>One line for each request: name, day missed, periods (1 or 2), day wanted, from, to, excused (yes or no). This is a public demo, so please do not paste real names.</p>
+      <form id="paste">
+        <label>Requests
+          <textarea name="text" rows="4" spellcheck="false">SrA. Jo Marsh, 2027-07-10, 2, 2027-08-28, 07:00, 15:00, yes
+A1C. Lee Tran, 2027-06-06, 1, 2027-09-18, 08:00, 12:00, yes</textarea>
+        </label>
+        <button>Add these requests</button>
+      </form>
+      <p id="pasteAnswer" class="answer" role="status" hidden></p>
+    </section>
+    <section>
+      <h2>Log</h2>
+      <p>Decisions, refused attempts and looks at personal data. Times are UTC.</p>
+      <div class="scroll"><table id="log"></table></div>
+    </section>
+  </main>
+  <footer id="foot"></footer>
+  <script type="module" src="desk.js"></script>
+</body>
+</html>

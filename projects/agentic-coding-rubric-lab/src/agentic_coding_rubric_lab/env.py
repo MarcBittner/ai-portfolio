@@ -15,7 +15,7 @@ from .tasks import BY_ID, Task
 
 MAX_STEPS = 8
 MAX_FILES = 4
-NAME_RE = re.compile(r"^[A-Za-z0-9_.]{1,40}$")
+NAME_RE = re.compile(r"[A-Za-z0-9_.]{1,40}")
 
 
 class EnvError(ValueError):
@@ -48,13 +48,17 @@ class Episode:
         if len(self.steps) >= MAX_STEPS:
             raise EnvError("step limit reached")
         kind = action.get("type")
-        reward, info, msg = 0.0, {}, ""
+        reward, info, msg, path = 0.0, {}, "", ""
         if kind == "write_file":
             path, content = str(action.get("path", "")), str(action.get("content", ""))
-            if not NAME_RE.match(path) or path.startswith("."):
+            if not NAME_RE.fullmatch(path) or path.startswith("."):
                 raise EnvError("path must be a plain file name")
             if len(content) > 8000:
                 raise EnvError("file larger than 8000 bytes")
+            try:
+                content.encode()
+            except UnicodeEncodeError as e:
+                raise EnvError("file is not valid text") from e
             if path not in self.files and len(self.files) >= MAX_FILES:
                 raise EnvError("too many files")
             self.files[path] = content
@@ -62,19 +66,19 @@ class Episode:
         elif kind == "run_tests":
             from . import sandbox
 
-            rc, out = sandbox.run_visible(self.files)
+            rc, out = sandbox.run_visible(dict(self.files))
             reward = 1.0 if rc == 0 else 0.0
             msg = f"tests_visible.py exit {rc}: {out.strip()[-160:] or '(no output)'}"
             info = {"exit_code": rc}
         elif kind == "submit":
-            self.result = grading.evaluate(self.task, self.files, self.seed)
+            self.result = grading.evaluate(self.task, dict(self.files), self.seed)
             reward = score(self.result["values"], self.rubric)
             self.done = True
             msg = f"submitted: rubric score {reward}"
             info = {"verdict": self.result["verdict"]}
         else:
             raise EnvError("unknown action type")
-        self.steps.append({"n": len(self.steps) + 1, "action": kind, "detail": action.get("path", ""),
+        self.steps.append({"n": len(self.steps) + 1, "action": kind, "detail": path,
                            "observation": msg, "reward": reward})
         return self.observation(msg), reward, self.done, info
 

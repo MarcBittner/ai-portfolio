@@ -1,0 +1,8 @@
+**/__pycache__
+**/node_modules
+.pytest_cache
+.ruff_cache
+tests
+docs
+*.egg-info
+src/stalecell/static

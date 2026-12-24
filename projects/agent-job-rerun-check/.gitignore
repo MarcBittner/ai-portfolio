@@ -1,0 +1,9 @@
+/vendor
+/storage/logs/*
+/storage/framework
+/storage/phpunit
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/public/app
+node_modules
+*.tsbuildinfo

@@ -1,52 +1,90 @@
-# agent-trace-eval-demo
+# From agent failures to tests that block bad releases
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-trace-eval-demo.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-![Failure patterns turned into eval cases, then a gate result](docs/screenshot.png)
+A team running a support agent needs to know which mistakes repeat and whether the next
+version brings them back. This app groups failed requests by cause, adds them to the test
+set, and blocks a version that gets one kind of request worse.
 
-A working demo of the loop an AI team runs on a production agent: look at its traces, find the failures that repeat, turn each pattern into a permanent test, fix the agent, and block any later change that makes one part of it worse.
+**Live demo: [agent-trace-eval-demo.demo.tanglement.ai](https://agent-trace-eval-demo.demo.tanglement.ai)**
 
-The agent is an invented customer-support agent that looks up orders, issues refunds, changes account details and hands angry customers to a human. It has 72 recorded requests, 19 of which went wrong. The same page also carries a short talk track, so it works as a script for explaining the idea to an engineering team.
+All customers and requests are invented, and the agent is scripted code rather than a model.
 
-**Live:** https://agent-trace-eval-demo.demo.tanglement.ai
+![Failing traces with the steps of one request and the check that failed](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-trace-eval-demo/docs/main.webp)
 
-All data is synthetic.
+## Try it
 
-## Try this (about 3 minutes)
+1. Under Production traces, click a failing row. You see each step, its time, and the check that failed with the reason.
+2. Under Failure patterns, press **Turn into eval case** on each group. The cases join the test set. If another visitor did this first, the buttons read In eval set.
+3. Under Eval and regression gate, pick v1-prod and press **Run eval**, then v2-fixed. The first passes fewer cases; the second passes them all.
+4. Pick v3-lite and press **Run eval**. It is cheaper and faster, and the gate blocks it because account_change fell from 100% to 0%.
+5. Pick length-judge in the Judge box and press **Run eval**. It is refused for agreeing too little with the labels.
 
-1. Open a failing trace. The span waterfall shows each model and tool call, and the scorer that caught the problem names the reason.
-2. In **Failure patterns**, the 19 failures sit in 4 groups. Press **Turn into eval case** on each. The cases are stored and join the eval set.
-3. In **Eval**, run **v1-prod**, the shipped agent. Its score drops from 100% to 63% because the eval now contains its own mistakes. Run **v2-fixed**: 100%, gate passed.
-4. Run **v3-lite**. It is cheaper and faster, and the overall score looks fine at 84%, but the gate blocks it: `account_change` fell from 100% to 0%, because it skipped the identity check. Open a failed case to see why.
-5. In **Judge audit**, pick `length-judge` and press Run eval. It is refused: it agrees with the human labels on 54% of traces, and the bar is 85%.
-6. **Explain with a model** on any pattern asks the shared LLM gateway for a one-line cause. The page shows which model tier answered. A small fallback model is labelled as one.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Production traces | Requests handled by the shipped agent, filtered by kind or failure |
+| Failure patterns | Failed requests grouped by cause, with a button to add them as tests |
+| Eval and regression gate | Scores a version, compares each kind of request, keeps a list of runs |
+| Judge audit | Shows how well a judge agrees with the labels |
+| Send your own traces | Example code only; the app does not take in traces |
 
-- **Code decides, a model explains.** Pass and fail come from four deterministic scorers (policy order, grounding, escalation, efficiency). A model never changes a score.
-- **Patterns, not single failures.** Failures are grouped by what went wrong, so one click covers every trace with the same cause.
-- **Slices, not averages.** The gate compares each slice with the baseline and names the one that fell, even when the overall score rose.
-- **The judge is audited first.** A judge scores only after matching 24 human-labelled traces at 85% agreement and kappa 0.70. The rule judge sits at 92% (two labels differ on purpose, so the audit is not trivially perfect).
-- **Reproducible.** Every run is stored with a dataset hash. **Re-run & compare** recomputes it and checks the stored result.
+## How the AI is kept honest
+
+- **Code decides pass or fail.** Four fixed checks read each trace: order of steps, facts backed by a tool result, hand-off to a person, and call and time budget. Limit: they cover only these kinds of mistake.
+- **A model only explains.** **Explain with a model** asks for a short cause, and labels a shown answer with its tier. Limit: the off-topic filter is crude, so a wrong explanation that reuses the right words is shown.
+- **The gate reads each kind of request.** A drop of more than five points in one kind blocks the version, even if the total rose. Limit: the baseline is v1-prod, not the last version you ran.
+- **A judge is checked before it scores.** It must reach 85% agreement and kappa 0.70 on 24 labelled traces. Limit: the labels are made in code to stand in for reviewers, with two flipped on purpose.
+- **A stored run can be replayed.** **Re-run & compare** runs the same cases again and compares the results. Limit: the agents are deterministic, so a real model would not repeat this closely.
+
+![A blocked run showing which kind of request fell](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-trace-eval-demo/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Scripted agent versions] --> T[Traces]
+  T --> S[Four checks]
+  S --> P[Failure patterns]
+  P --> R[(SQLite cases and runs)]
+  R --> G[Regression gate]
+  P -.->|on request| M[Model explanation]
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11+, FastAPI, Pydantic |
+| Store | SQLite |
+| Model | Optional, behind `LLM_GATEWAY_URL`, for explanations only |
+| Page | One static HTML file |
+| Tests | pytest |
 
 ## Run it
 
+Needs Python 3.11 or newer. The app is at http://localhost:8080. The `trace-eval` line exits with code 1 because the version is blocked.
+
 ```bash
+cd projects/agent-trace-eval-demo
+python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
-uvicorn trace_eval.api:app --port 8080     # http://localhost:8080
-trace-eval --candidate v3-lite             # exits 1 and names the blocked slice
 pytest -q
+trace-eval --candidate v3-lite
+uvicorn trace_eval.api:app --port 8080
 ```
 
 ## Technical details
 
-- Python 3.11, FastAPI, pydantic, SQLite (in memory, rebuilt on start), one static page with no build step.
-- `data.py` builds 72 requests across four slices; traits such as a leading-zero order id or a legal threat decide which agent bug a request triggers. `agents.py` simulates three agent versions deterministically and emits traces as spans (kind, name, args, result, ms, error) with token cost per model size.
-- `scorers.py`: `policy` (a refund needs a prior lookup, an account update a prior identity check), `grounded` (every fact the answer states must appear in a successful tool result), `escalation`, `efficiency` (at most 4 tool calls and 6 s).
-- `patterns.py` assigns each failing trace to a cause from its failed scorers and span errors, with count, slices, cost share and an example reason.
-- `judges.py` computes agreement, Cohen's kappa and the confusion matrix against the human labels; `registry.py` refuses an uncalibrated judge before any run is written.
-- `evaluate.py` runs a candidate over the eval set and gates it against `v1-prod`: any slice down more than 5 points, or the overall rate down more than 5 points, blocks.
-- `llm.py` calls `LLM_GATEWAY_URL/v1/chat/completions` with a short prompt and returns `x_tier` and `x_label` for display. Without a gateway the page says no model answered.
-- The two code snippets on the page are illustrative; the demo does not ingest outside traces.
-- Container: non-root, `$PORT`, `GET /health`, read-only root, 256 MB.
+- **Data:** 72 requests in four kinds: order status, refund, account change and escalation. Fixed rules decide which request triggers which agent bug.
+- **Versions:** v1-prod has four planted bugs, v2-fixed repairs them, and v3-lite repairs them but skips the identity check.
+- **Traces:** each step records its kind, name and time, and tool steps add arguments, result and error. Cost comes from a fixed rate for each model size.
+- **Shared state:** the test set and run list are one copy for all visitors and are rebuilt when the app starts.
+- **Command line:** `trace-eval` runs the gate and returns 1 when it blocks and 2 when the judge is refused, so a build can stop on it.
+- **Not included:** taking in real traces, sign-in, and a model as judge.

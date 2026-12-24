@@ -4,6 +4,7 @@ import hashlib
 from pathlib import Path
 
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
@@ -16,6 +17,37 @@ STATIC = Path(__file__).parent / "static"
 svc = Service()
 onboarding = Onboarding(svc)
 app = FastAPI(title="cad-agent-mcp-service", version=__version__)
+MAX_BODY = 256 * 1024
+
+
+class BodyLimit:
+    """Counts the bytes that arrive, because a chunked request states no length."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        body, more = b"", True
+        while more:
+            part = await receive()
+            if part["type"] != "http.request":
+                return
+            body += part.get("body", b"")
+            more = part.get("more_body", False)
+            if len(body) > MAX_BODY:
+                refusal = JSONResponse({"detail": "request over 256 KB"}, status_code=413)
+                return await refusal(scope, receive, send)
+        waiting = [{"type": "http.request", "body": body, "more_body": False}]
+
+        async def replay():
+            return waiting.pop() if waiting else await receive()
+
+        await self.app(scope, replay, send)
+
+
+app.add_middleware(BodyLimit)
 
 SAMPLE_JOBS = {
     "benign": {"title": "Benign: L-bracket plate with a hole", "code": (
@@ -49,16 +81,16 @@ def principal_for(authorization: str | None):
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok", "version": __version__, "tools": len(tools.TOOLS),
-            "audit_records": svc.audit.verify()["records"]}
+            "audit_records": svc.audit.count()}
 
 
 @app.post("/mcp")
 async def mcp_endpoint(request: Request, authorization: str | None = Header(default=None)):
     try:
         msg = await request.json()
-    except ValueError:
+    except (ValueError, RecursionError):
         return JSONResponse(mcp._err(None, -32700, "parse error"), status_code=400)
-    reply = mcp.handle(svc, principal_for(authorization), msg)
+    reply = await run_in_threadpool(mcp.handle, svc, principal_for(authorization), msg)
     if reply is None:
         return JSONResponse(None, status_code=202)
     return JSONResponse(reply)
@@ -116,7 +148,10 @@ def design(body: DesignIn, request: Request) -> dict:
 
 @app.post("/api/redteam")
 def run_redteam() -> dict:
-    return redteam.run(svc)
+    try:
+        return redteam.run(svc)
+    except sandbox.Busy as exc:
+        raise HTTPException(503, str(exc)) from exc
 
 
 @app.post("/api/eval")

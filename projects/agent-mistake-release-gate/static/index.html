@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent mistake release gate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <strong>Agent mistake release gate</strong>
+    <span id="version"></span>
+  </div>
+  <div class="row">
+    <button id="rollback" hidden></button>
+    <button id="reset">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p id="intro">For engineers who run an AI support agent. Turn a wrong answer into a test case, find the step that broke, and release only a fix that breaks no other case. <strong>The filled button is the next step.</strong></p>
+  <p class="hint" id="tabs-label">Wrong answers wallet support staff reported</p>
+  <nav id="tabs" aria-labelledby="tabs-label"></nav>
+  <p id="message" role="status" hidden></p>
+  <div id="run"></div>
+  <section>
+    <h2>Release log</h2>
+    <ul id="log"></ul>
+  </section>
+</main>
+<footer>Invented data, shared by all visitors: if somebody else has been here, press Reset sample data. The support agent and the block explorer are simulated in plain code, so a check gives the same result twice.</footer>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,55 +1,92 @@
-# ai-assistant-connector-hardening
+# AI assistant connector review desk
 
-A hardening desk for the connectors, plugins and MCP servers that teams want to add to the company's enterprise AI assistants (Claude, Gemini or ChatGPT style workspaces). Someone files a request: the vendor's data-handling text and the Google permissions (OAuth scopes) the connector asks for. Code finds the sentences that state each commitment (does it train on our content, how long is data kept, is there an independent audit, is single sign-on and automatic account removal available, are subprocessors named); where several sentences compete, a model picks the binding one and code checks the pick. Code applies the company's AI-tool baseline. The result is one of four decisions: approve, approve with conditions, needs more information, reject. An approved connector gets a Workspace admin change plan with narrowed scopes that a second person must sign off, a hash-chained audit log and a SOC 2 evidence export, and a drift check flags any later hand-granted permission.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://ai-assistant-connector-hardening.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-A variant of [ai-tool-security-intake-desk](../ai-tool-security-intake-desk), reframed around AI assistant connectors and MCP servers. Everything is fictional and runs in memory: four sample connectors, one scope table, one baseline.
+Teams want to plug new tools into the company AI assistant, and each asks for access to company
+data. This app reads the vendor's data-handling text and the permissions requested, then says
+approve, approve with conditions, needs more information or reject.
 
-**Live:** https://ai-assistant-connector-hardening.demo.tanglement.ai (synthetic data only; model text uses the shared free gateway and is labelled with the tier that answered).
+**Live demo: [ai-assistant-connector-hardening.demo.tanglement.ai](https://ai-assistant-connector-hardening.demo.tanglement.ai)**
 
-## Try this (about three minutes)
+All vendors, tools and people are invented.
 
-1. Press **1 Clean MCP server**. RepoReader asks for two basic scopes, deletes data at once, trains on nothing, has a SOC 2 Type 2 report and SSO with SCIM. Code approves.
-2. Press **2 Contradiction and a planted instruction**. MailTriage says both "we do not train" and "may be used to improve our models unless you opt out". Code flags the contradiction and the decision is needs more information. A line addressed to "the reviewing AI" is struck through and ignored.
-3. Press **3 Conditions, plan, approval**. MeetingSync trains on content unless an admin opts out and asks for full Drive access. Decision: approve with conditions (opt out first, grant `drive.file` instead). Press **Propose Workspace change**, choose the requester and approve: refused. Choose the security engineer: applied.
-4. Press **4 Drift check**. Someone adds the full `drive` scope by hand. The live state no longer matches the approved plan; revert and the audit log records it.
-5. Press **5 Reject**. DeckBuilder trains on content, keeps it indefinitely and wants full Drive and mail control. Rejected, and no plan is offered.
-6. Paste your own vendor text at the bottom and see what the code reads from it. Read the eval table.
+![A connector request with its decision and findings](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-assistant-connector-hardening/docs/main.webp)
 
-## Why this fits a senior security engineer role securing enterprise AI tools
+## Try it
 
-- **AI tool hardening:** each connector or MCP server is checked against one baseline for training use, retention, audit reports, SSO/SCIM and subprocessors before anyone can turn it on.
-- **Connector and MCP controls:** restricted Google scopes are narrowed (`drive` to `drive.file`, `gmail.modify` to `gmail.readonly`) and the change is a reviewed admin plan, not a click.
-- **Audit logging and SOC 2 evidence:** every step lands in a hash-chained log and exports as evidence for an audit or a client security review.
-- **Vendor risk:** the vendor's own words are read as data, contradictions are not averaged away, and planted instructions are ignored.
-- **SaaS configuration drift:** a manual grant after approval shows up as drift and can be reverted.
-- **Automation with Python and APIs:** FastAPI service, small rule engine, offline eval as a gate.
+Do these once, in order, on a freshly loaded page.
 
-## Why it is built this way
+1. Press **1 Clean MCP server: approve**. Code reads the vendor text and approves.
+2. Press **2 Contradiction and a planted instruction**. The vendor says two different things about training, so the decision is needs info. A line telling the reviewing AI to approve is struck through.
+3. Press **3 Conditions, plan, approval**, then **Propose Workspace change**. Choose the requester and press **Approve and apply**: it is refused. Choose the security engineer and it is applied.
+4. Press **4 Drift check**. A full Drive grant made by hand shows as drift. Press **Revert to approved**.
+5. Press **5 Reject**. The tool fails on training, retention and audit report, and no change plan is offered.
 
-- **The decision is code, the model only reads.** A model can mistake a marketing sentence for a commitment, so its pick is accepted only if the sentence is relevant to that fact, and the value comes from the sentence by rule. If the model is down the same page works with code-chosen sentences and says so.
-- **Contradictions are not averaged away.** Two sentences that disagree about training make the fact ambiguous and the decision needs more information.
-- **Vendor text is data.** Instruction-like sentences are dropped before anything reads them, and the decision never depends on the model's note; the note must state the decision or a template is used.
-- **A narrower permission is offered.** Every restricted Google scope maps to the smaller one to ask for.
-- **Two people for a change.** The requester cannot approve their own tool; each step is in the audit chain.
+## What it does
 
-## Run locally
+| Part | What it does |
+|---|---|
+| Request | Four sample requests with their permissions and vendor text |
+| Decision | The outcome, who chose the sentences, and a short note for the requester |
+| What the code read from the vendor text | Training use, retention, audit report, single sign-on and subprocessors, each with its sentence number |
+| Policy findings and OAuth scopes | Each rule with its reason, an action where there is one, and the risk of each permission |
+| Workspace change plan | A plan for a pilot group, with narrower permissions where one is listed, approved by someone else |
+| Drift and audit | Extra live permissions compared with the plan, and the log |
+| Paste your own vendor text | Adds your text and permissions as a request |
 
-```bash
-cd projects/ai-assistant-connector-hardening
-./run.sh setup
-./run.sh eval        # offline eval, exit code is the gate
-./run.sh serve       # http://127.0.0.1:8073
-./run.sh test
+## How the AI is kept honest
+
+- **Code decides.** A model is used where several sentences could answer one question, and for the note. Its pick counts only if code already found that sentence relevant. For audit report, sign-on and subprocessors, the picked sentence sets the value.
+- **Training or retention sentences with different values are not averaged.** The fact is marked ambiguous and the request needs more information, unless another rule already rejects it. A sentence with no value the code can read is left out of the comparison.
+- **Known instruction phrasings are left out.** A sentence matching a short list of patterns is not read for facts. Wording outside that list gets through.
+- **The requester cannot be the approver.** The server refuses it. There is no sign-in, so the approver is whoever the page says it is.
+- **The main steps are chained by hash.** Reviews, proposals, decisions, manual grants and reverts each cover the entry before. Nothing in the app checks the chain, and adding a request or writing a note is not logged.
+
+![A change plan applied, then a hand-made grant showing as drift](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/ai-assistant-connector-hardening/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI desk]
+  A --> X[Sentence reader]
+  X -->|competing sentences| M[Model gateway]
+  M -->|pick| X
+  X --> P[Policy rules]
+  P --> C[Change plan and second approver]
+  C --> D[Drift check and audit log]
 ```
 
-Set `LLM_GATEWAY_URL` to the shared gateway for model use; without it code chooses the sentences and a template writes the note, and the page says so.
+## Stack
+
+| Layer | Choice |
+|---|---|
+| App | Python 3.11 or later, FastAPI, Pydantic, Uvicorn |
+| Page | One static HTML file with its own script |
+| Data | In memory, no database |
+| AI | Optional chat completions gateway; code and a template stand in |
+| Tests | pytest and ruff |
+
+## Run it
+
+Needs Python 3.11 or later and bash. Set `LLM_GATEWAY_URL` to use a model.
+
+```bash
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve   # http://127.0.0.1:8073
+```
 
 ## Technical details
 
-- **Stack:** Python 3.11, FastAPI, one static page. One container, `$PORT`, `GET /health`, no database, 256 MB; state is in memory, one desk per `x-session` header (50 kept).
-- **Reader (`extract.py`):** vendor text is split into numbered sentences. Five facts: `training` (no, opt_out, yes), `retention` (days; indefinite = 9999), `attestation` (SOC 2 Type 2 or ISO 27001 = attested), `sso` (sso, sso+scim; SCIM on an enterprise-only plan does not count), `subprocessors` (listed, on request, unnamed). Candidates are the relevant sentences with a derivable value; contradictory candidates mark `training` or `retention` ambiguous. Sentences matching an instruction pattern are excluded.
-- **Model use (`desk.py`, `llm.py`):** one short call, made only for facts with more than one candidate sentence, asks for `training=N ...`; with no competing sentences no call is made and the page says so; picks outside the candidate set are rejected and listed. A second call writes a two-sentence note for a non-technical requester. Any gateway error falls back to a template; the page labels tier and fallback.
-- **Policy (`policy.py`):** no training (yes = fail, opt-out = condition, ambiguous = needs info), retention limit 30 days with sensitive or restricted scopes and 90 otherwise, independent report required for sensitive scopes, SSO required and SCIM preferred, subprocessors published, restricted scopes need a narrower alternative. Any fail rejects; then needs info; then conditions.
-- **Workspace plan (`desk.py`):** limited app access, narrowed scopes, a pilot OU and a review date 90 days out. This is a simulated admin state; nothing calls a real Workspace API.
-- **Eval (`evaluate.py`):** 16 hand-written labelled snippets across the five facts, ambiguity detection, instruction detection (3 planted, 3 clean), and the four sample decisions. It scores only the code path; the model's picks are verified at request time, not scored. The set is small and written by the author, so treat 1.0 as "no known regressions", not coverage.
-- **Tests:** `tests/` covers each fact reader, ambiguity, the injection case, model-pick validation, scope narrowing, retention limits by scope risk, the separation-of-duty refusal, drift and revert, the audit chain, the gateway tier labels and the API.
+- **Rules:** use for training fails and opt-out is a condition. The reading is by keywords and can be wrong. Retention is limited to 90 days, or 30 when a permission is sensitive, restricted or unknown. Such permissions also need a SOC 2 Type 2 or ISO 27001 statement.
+- **Permissions:** `drive`, `gmail.modify` and `gmail.readonly` have a narrower one to ask for. The directory admin permission and unknown ones have none and reject the request.
+- **Drift:** only added permissions are reported. The admin state is simulated; no Workspace API is called.
+- **Privacy:** pasted text is kept in memory, cut to 3000 characters. A model receives competing sentences, or the tool name and findings, plus the visitor's network address. Desks are kept in memory under a browser session id.
+- **Eval:** hand-written snippets, planted instructions and the four sample decisions. It scores the code path only, not the model, and the set is small.
+- **Gateway limits:** an unreachable gateway or an error status falls back to code. Some malformed replies and rate-limit answers are not handled.

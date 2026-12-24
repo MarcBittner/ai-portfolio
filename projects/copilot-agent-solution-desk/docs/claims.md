@@ -1,0 +1,2 @@
+- "A confidential source cannot be shared with the whole company." | src/core/engine.ts review() RBAC rule | npm test: confidential data shared with the whole company fails RBAC; promote() refuses any finding
+- "Privacy:** the server keeps nothing between requests." | src/server.ts | read: no module state, database or file write

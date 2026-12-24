@@ -1,0 +1,202 @@
+# Data catalog 5.2, written for the shared cloud on AWS. Invented product.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: catalog
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::000000000000:role/catalog
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-api
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: catalog-api}}
+  template:
+    metadata: {labels: {app: catalog-api}}
+    spec:
+      serviceAccountName: catalog
+      nodeSelector:
+        node.kubernetes.io/instance-type: m6i.xlarge
+      containers:
+        - name: api
+          image: registry.catalog.example/catalog/api:5.2.0
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: GRAPH_ADDR, value: "graph-store:7687"}
+            - {name: SEARCH_URL, value: "http://search:9200"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-enricher
+  annotations:
+    # What the software itself can do without. The planner reads these.
+    install.example/optional-env: TELEMETRY_URL
+    install.example/off-switch: SUGGESTIONS=off removes MODEL_URL
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: catalog-enricher}}
+  template:
+    metadata: {labels: {app: catalog-enricher}}
+    spec:
+      serviceAccountName: catalog
+      containers:
+        - name: enricher
+          image: registry.catalog.example/catalog/enricher:5.2.0
+          env:
+            - {name: SUGGESTIONS, value: "on"}
+            - {name: MODEL_URL, value: "https://models.catalog.example/v1"}
+            - {name: TELEMETRY_URL, value: "https://telemetry.catalog.example/v1/traces"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: export-worker
+  annotations:
+    install.example/object-store: EXPORT_STORE=objects with EXPORT_ENDPOINT
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: export-worker}}
+  template:
+    metadata: {labels: {app: export-worker}}
+    spec:
+      serviceAccountName: catalog
+      containers:
+        - name: export
+          image: registry.catalog.example/catalog/export:5.2.0
+          env:
+            - {name: EXPORT_STORE, value: files}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+          volumeMounts:
+            - {name: exports, mountPath: /exports}
+      volumes:
+        - name: exports
+          persistentVolumeClaim: {claimName: exports}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: exports
+spec:
+  accessModes: [ReadWriteMany]
+  storageClassName: efs-sc
+  resources: {requests: {storage: 200Gi}}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: graph-store
+spec:
+  serviceName: graph-store
+  replicas: 3
+  selector: {matchLabels: {app: graph-store}}
+  template:
+    metadata: {labels: {app: graph-store}}
+    spec:
+      serviceAccountName: catalog
+      initContainers:
+        - name: log-shipper
+          image: registry.catalog.example/tools/shipper:1.9.4
+          restartPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: graph
+          image: registry.catalog.example/catalog/graph:5.2.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}
+            seccompProfile: {type: RuntimeDefault}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: gp3
+        resources: {requests: {storage: 100Gi}}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: graph-backup
+spec:
+  schedule: "15 2 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          serviceAccountName: catalog
+          restartPolicy: OnFailure
+          containers:
+            - name: backup
+              image: registry.catalog.example/catalog/backup:5.2.0
+              env:
+                - {name: BACKUP_REGION, value: us-east-1}
+              securityContext:
+                allowPrivilegeEscalation: false
+                runAsNonRoot: true
+                capabilities: {drop: [ALL]}
+                seccompProfile: {type: RuntimeDefault}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-api
+spec:
+  type: LoadBalancer
+  selector: {app: catalog-api}
+  ports: [{port: 443, targetPort: 8080}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: graph-store
+spec:
+  clusterIP: None
+  selector: {app: graph-store}
+  ports: [{port: 7687}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: catalog
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: catalog-web, port: {number: 80}}}
+---
+apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+kind: FlowSchema
+metadata:
+  name: catalog-crawlers
+spec:
+  priorityLevelConfiguration: {name: workload-low}
+  matchingPrecedence: 9000
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: catalog-api
+spec:
+  selector: {matchLabels: {app: catalog-api}}
+  endpoints: [{port: metrics}]

@@ -1,0 +1,787 @@
+month,who,kind,runs,statement
+2025-11,Sales dashboard,reader,833,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2025-11,Sales dashboard,reader,367,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2025-11,Branch managers pack,reader,100,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2025-11,Stock planner app,reader,4533,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2025-11,Stock planner app,reader,647,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2025-11,Finance close,reader,13,SELECT * FROM mart.month_end WHERE region = @region
+2025-11,Delivery board,reader,7893,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2025-11,Pricing analysts,reader,72,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2025-11,Pricing analysts,reader,9,EXEC sp_executesql @sql
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2025-11,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2025-12,Sales dashboard,reader,862,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2025-12,Sales dashboard,reader,357,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2025-12,Branch managers pack,reader,84,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2025-12,Stock planner app,reader,5082,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2025-12,Stock planner app,reader,703,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2025-12,Finance close,reader,12,SELECT * FROM mart.month_end WHERE region = @region
+2025-12,Supplier review,reader,19,"SELECT name, late_share FROM mart.supplier_score ORDER BY late_share DESC"
+2025-12,Delivery board,reader,9448,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2025-12,Pricing analysts,reader,82,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2025-12,Pricing analysts,reader,11,EXEC sp_executesql @sql
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2025-12,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-01,Sales dashboard,reader,853,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-01,Sales dashboard,reader,469,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-01,Branch managers pack,reader,83,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-01,Stock planner app,reader,5759,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-01,Stock planner app,reader,600,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-01,Finance close,reader,13,SELECT * FROM mart.month_end WHERE region = @region
+2026-01,Finance close,reader,5,"SELECT supplier, amount FROM mart.year_end_accruals ORDER BY amount DESC"
+2026-01,Finance close,reader,3,"SELECT branch_id, SUM(qty_counted - qty_expected) FROM dw.fact_counts WHERE counted_on >= @from GROUP BY branch_id"
+2026-01,Rebate claims app,reader,4,EXEC dbo.build_rebate_claims
+2026-01,Rebate claims app,reader,34,"SELECT name, amount, claim FROM mart.rebate_claims WHERE supplier_id = @s"
+2026-01,Delivery board,reader,9323,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-01,Pricing analysts,reader,75,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-01,Pricing analysts,reader,11,EXEC sp_executesql @sql
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-01,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-02,Sales dashboard,reader,893,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-02,Sales dashboard,reader,356,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-02,Branch managers pack,reader,83,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-02,Stock planner app,reader,4741,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-02,Stock planner app,reader,675,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-02,Finance close,reader,14,SELECT * FROM mart.month_end WHERE region = @region
+2026-02,Finance close,reader,2,"SELECT region, sales_tax FROM mart.tax_pack WHERE tax_year = @year"
+2026-02,Delivery board,reader,9334,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-02,Pricing analysts,reader,71,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-02,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-02,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-03,Sales dashboard,reader,958,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-03,Sales dashboard,reader,434,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-03,Branch managers pack,reader,89,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-03,Stock planner app,reader,5316,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-03,Stock planner app,reader,645,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-03,Finance close,reader,16,SELECT * FROM mart.month_end WHERE region = @region
+2026-03,Supplier review,reader,22,"SELECT name, late_share FROM mart.supplier_score ORDER BY late_share DESC"
+2026-03,Delivery board,reader,8521,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-03,Pricing analysts,reader,82,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-03,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-03,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-04,Sales dashboard,reader,858,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-04,Sales dashboard,reader,442,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-04,Branch managers pack,reader,86,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-04,Stock planner app,reader,5183,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-04,Stock planner app,reader,552,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-04,Finance close,reader,15,SELECT * FROM mart.month_end WHERE region = @region
+2026-04,Rebate claims app,reader,4,EXEC dbo.build_rebate_claims
+2026-04,Rebate claims app,reader,39,"SELECT name, amount, claim FROM mart.rebate_claims WHERE supplier_id = @s"
+2026-04,Delivery board,reader,10125,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-04,Pricing analysts,reader,68,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-04,Pricing analysts,reader,12,EXEC sp_executesql @sql
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-04,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-05,Sales dashboard,reader,905,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-05,Sales dashboard,reader,420,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-05,Branch managers pack,reader,95,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-05,Stock planner app,reader,5730,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-05,Stock planner app,reader,725,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-05,Finance close,reader,14,SELECT * FROM mart.month_end WHERE region = @region
+2026-05,Delivery board,reader,9548,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-05,Pricing analysts,reader,63,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-05,Pricing analysts,reader,12,EXEC sp_executesql @sql
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-05,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-06,Sales dashboard,reader,919,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-06,Sales dashboard,reader,471,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-06,Branch managers pack,reader,105,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-06,Stock planner app,reader,4864,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-06,Stock planner app,reader,618,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-06,Finance close,reader,15,SELECT * FROM mart.month_end WHERE region = @region
+2026-06,Supplier review,reader,18,"SELECT name, late_share FROM mart.supplier_score ORDER BY late_share DESC"
+2026-06,Delivery board,reader,8995,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-06,Pricing analysts,reader,65,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-06,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-06,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-07,Sales dashboard,reader,764,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-07,Sales dashboard,reader,443,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-07,Branch managers pack,reader,85,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-07,Stock planner app,reader,4806,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-07,Stock planner app,reader,619,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-07,Finance close,reader,16,SELECT * FROM mart.month_end WHERE region = @region
+2026-07,Rebate claims app,reader,3,EXEC dbo.build_rebate_claims
+2026-07,Rebate claims app,reader,37,"SELECT name, amount, claim FROM mart.rebate_claims WHERE supplier_id = @s"
+2026-07,Delivery board,reader,9235,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-07,Pricing analysts,reader,80,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-07,Pricing analysts,reader,12,EXEC sp_executesql @sql
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-07,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-08,Sales dashboard,reader,976,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-08,Sales dashboard,reader,383,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-08,Branch managers pack,reader,94,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-08,Stock planner app,reader,4980,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-08,Stock planner app,reader,714,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-08,Finance close,reader,16,SELECT * FROM mart.month_end WHERE region = @region
+2026-08,Delivery board,reader,8147,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-08,Pricing analysts,reader,65,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-08,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-08,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-09,Sales dashboard,reader,810,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-09,Sales dashboard,reader,408,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-09,Branch managers pack,reader,99,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-09,Stock planner app,reader,4830,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-09,Stock planner app,reader,545,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-09,Finance close,reader,14,SELECT * FROM mart.month_end WHERE region = @region
+2026-09,Supplier review,reader,20,"SELECT name, late_share FROM mart.supplier_score ORDER BY late_share DESC"
+2026-09,Delivery board,reader,9281,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-09,Pricing analysts,reader,82,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-09,Pricing analysts,reader,12,EXEC sp_executesql @sql
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-09,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-10,Sales dashboard,reader,884,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-10,Sales dashboard,reader,424,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-10,Branch managers pack,reader,101,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-10,Stock planner app,reader,4504,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-10,Stock planner app,reader,717,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-10,Finance close,reader,15,SELECT * FROM mart.month_end WHERE region = @region
+2026-10,Rebate claims app,reader,4,EXEC dbo.build_rebate_claims
+2026-10,Rebate claims app,reader,41,"SELECT name, amount, claim FROM mart.rebate_claims WHERE supplier_id = @s"
+2026-10,Delivery board,reader,8806,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-10,Pricing analysts,reader,70,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-10,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-10,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-11,Sales dashboard,reader,915,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-11,Sales dashboard,reader,356,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-11,Branch managers pack,reader,84,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-11,Stock planner app,reader,4746,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-11,Stock planner app,reader,575,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-11,Finance close,reader,13,SELECT * FROM mart.month_end WHERE region = @region
+2026-11,Delivery board,reader,7879,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-11,Pricing analysts,reader,61,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-11,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-11,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test
+2026-12,Sales dashboard,reader,775,"SELECT week, branch, net_amount, customers FROM mart.v_sales_week WHERE week >= @from"
+2026-12,Sales dashboard,reader,393,"SELECT region, SUM(net_amount) FROM mart.sales_by_day WHERE order_date = @day GROUP BY region"
+2026-12,Branch managers pack,reader,82,"SELECT best_customer, net_amount FROM mart.branch_pack WHERE branch = @branch"
+2026-12,Stock planner app,reader,5784,"SELECT branch_id, name, qty_on_hand, days_cover FROM mart.v_stock_low"
+2026-12,Stock planner app,reader,662,"SELECT TOP 100 moved_on, qty_in, qty_out FROM dw.fact_stock WHERE product_id = @p ORDER BY moved_on DESC"
+2026-12,Finance close,reader,13,SELECT * FROM mart.month_end WHERE region = @region
+2026-12,Supplier review,reader,19,"SELECT name, late_share FROM mart.supplier_score ORDER BY late_share DESC"
+2026-12,Delivery board,reader,8683,"SELECT route_id, late, orders_late FROM mart.late_drops WHERE drop_date = CAST(GETDATE() AS date)"
+2026-12,Pricing analysts,reader,69,"SELECT name, net_amount, margin FROM mart.margin_by_product WHERE margin < 0"
+2026-12,Pricing analysts,reader,10,EXEC sp_executesql @sql
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.orders
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.order_lines
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.customers
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.products
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.branches
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.prices
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_customer
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_product
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_branch
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_date
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_sales
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_by_day
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.branch_pack
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.margin_by_product
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.sales_cube_2019
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.stock_moves
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.counts
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_stock
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.stock_snapshot_daily
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_counts
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.stock_cover
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.ledger
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_ledger
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.month_end
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.year_end_accruals
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.tax_pack
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.suppliers
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.purchase_orders
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.dim_supplier
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_purchases
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.supplier_score_v1
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.rebate_claims
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.routes
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.drops
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_deliveries
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.late_drops
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.fuel_by_route
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.web_events
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM dw.fact_web
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.web_funnel
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM stg.loyalty
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM mart.loyalty_tiers
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM work.tmp_sales_fix
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM work.customers_backup_2021
+2026-12,Row count monitor,system,30,SELECT COUNT(*) FROM work.price_test

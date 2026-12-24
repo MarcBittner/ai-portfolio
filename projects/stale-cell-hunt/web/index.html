@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stale cell hunt</title>
+    <meta name="description" content="Finds the smallest edit after which a spreadsheet's recalculation rule leaves an old value on the screen." />
+    <link rel="icon" href="/src/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <strong>Stale cell hunt</strong>
+        <span>For engineers who review changes to a spreadsheet's recalculation. All data and patches are invented.</span>
+      </div>
+      <div class="tools">
+        <label>Patch <select id="sample"></select></label>
+        <button id="reset" type="button">Reset sample data</button>
+      </div>
+    </header>
+    <main>
+      <section id="head" aria-live="polite">
+        <h1 id="title"></h1>
+        <p id="sub"></p>
+        <div id="action"></div>
+      </section>
+      <div class="columns">
+        <section id="result"></section>
+        <section id="source">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tab-rule" aria-controls="pane-rule">The rule</button>
+            <button type="button" role="tab" id="tab-tables" aria-controls="pane-tables">Tables and formulas</button>
+          </div>
+          <div id="pane-rule" role="tabpanel" aria-labelledby="tab-rule">
+            <p class="hint" id="rule-hint"></p>
+            <div class="editor">
+              <pre id="gutter" aria-hidden="true"></pre>
+              <textarea id="code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="The rule in TypeScript"></textarea>
+            </div>
+          </div>
+          <div id="pane-tables" role="tabpanel" aria-labelledby="tab-tables">
+            <p class="hint">Columns hold <code>number</code>, <code>text</code>, <code>-&gt; Table</code> or a formula with SUM, COUNT, FIRST and IF. The hunt fills the rows in.</p>
+            <div class="editor"><textarea id="tables" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Tables and formulas"></textarea></div>
+          </div>
+          <p id="problem" role="alert"></p>
+        </section>
+      </div>
+    </main>
+    <noscript><p>This page needs JavaScript, because the hunt runs in your browser.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

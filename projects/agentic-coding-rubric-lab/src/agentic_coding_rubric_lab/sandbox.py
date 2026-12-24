@@ -1,15 +1,19 @@
-"""Runs untrusted solution code: AST screen, a throwaway directory, a child interpreter with resource
-limits and a wall-clock timeout. Expected outputs never enter the child process."""
+"""Runs untrusted solution code: AST screen, a throwaway directory, a child interpreter with resource limits and a
+wall-clock timeout that locks itself before the first submitted line (sandbox_child.py). Expected outputs never enter
+the child process."""
 from __future__ import annotations
 
 import ast
+import contextlib
 import json
 import os
-import resource
+import selectors
 import subprocess
 import sys
 import tempfile
 import threading
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 BANNED_MODULES = {
@@ -18,41 +22,16 @@ BANNED_MODULES = {
 }
 BANNED_CALLS = {"open", "eval", "exec", "compile", "__import__", "input", "breakpoint"}
 MAX_FILE = 8000
+MAX_OUTPUT = 1_000_000
+UNREADABLE = (SyntaxError, ValueError, RecursionError, MemoryError)  # what ast.parse raises on text from visitors
 _SLOTS = threading.Semaphore(int(os.environ.get("SANDBOX_SLOTS", "2")))
 
-RUNNER = r'''
-import json, signal, sys
-ws, name, cases = sys.argv[1], sys.argv[2], json.load(open(sys.argv[3]))
-sys.path.insert(0, ws)
-def _alarm(*_):
-    raise TimeoutError("call exceeded 1s")
-signal.signal(signal.SIGALRM, _alarm)
-out = []
-timeouts = 0
-try:
-    import solution
-    fn = getattr(solution, name)
-except BaseException as e:
-    fn, load_err = None, type(e).__name__
-for args in cases:
-    if fn is None:
-        out.append(["err", "LoadError"])
-        continue
-    if timeouts >= 2:
-        out.append(["err", "Timeout"])
-        continue
-    try:
-        signal.setitimer(signal.ITIMER_REAL, 1.0)
-        v = fn(*args)
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        json.dumps(v)
-        out.append(["ok", v])
-    except BaseException as e:
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        timeouts += isinstance(e, TimeoutError)
-        out.append(["err", type(e).__name__])
-sys.stdout.write("\n@@RESULT@@" + json.dumps(out))
-'''
+_held = threading.local()
+CHILD = Path(__file__).with_name("sandbox_child.py")
+
+
+class Busy(Exception):
+    pass
 
 
 def screen(files: dict[str, str]) -> str | None:
@@ -66,6 +45,8 @@ def screen(files: dict[str, str]) -> str | None:
             tree = ast.parse(text)
         except SyntaxError as e:
             return f"{name}: syntax error line {e.lineno}"
+        except UNREADABLE:
+            return f"{name}: nested too deeply or not valid text"
         for node in ast.walk(tree):
             mods: list[str] = []
             if isinstance(node, ast.Import):
@@ -80,24 +61,64 @@ def screen(files: dict[str, str]) -> str | None:
     return None
 
 
-def _limits() -> None:
-    resource.setrlimit(resource.RLIMIT_CPU, (4, 4))
-    resource.setrlimit(resource.RLIMIT_AS, (400 * 1024 * 1024, 400 * 1024 * 1024))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (1_000_000, 1_000_000))
-    resource.setrlimit(resource.RLIMIT_NPROC, (64, 64))
+@contextmanager
+def slot(wait: bool = False):
+    """One of the few places to run code, kept for everything the block runs. A visitor is told "busy" at once."""
+    if getattr(_held, "on", False):
+        yield
+        return
+    if not _SLOTS.acquire(blocking=wait):
+        raise Busy("busy: every sandbox is in use, try again in a few seconds")
+    _held.on = True
+    try:
+        yield
+    finally:
+        _held.on = False
+        _SLOTS.release()
 
 
-def _spawn(argv: list[str], cwd: str, timeout: float) -> tuple[int, str]:
-    env = {"PATH": "/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1", "HOME": cwd}
-    with _SLOTS:
+def _read(p: subprocess.Popen, end: float) -> tuple[bytes, bytes] | None:
+    """Both outputs of the child, or None as soon as they are larger than MAX_OUTPUT together."""
+    got: dict = {p.stdout: [], p.stderr: []}
+    size = 0
+    with selectors.DefaultSelector() as sel:
+        for f in got:
+            sel.register(f, selectors.EVENT_READ)
+        while sel.get_map():
+            left = end - time.monotonic()
+            if left <= 0:
+                raise subprocess.TimeoutExpired(p.args, 0)
+            for key, _ in sel.select(left):
+                chunk = os.read(key.fd, 65536)
+                size += len(chunk)
+                if size > MAX_OUTPUT:
+                    return None
+                if chunk:
+                    got[key.fileobj].append(chunk)
+                else:
+                    sel.unregister(key.fileobj)
+    return b"".join(got[p.stdout]), b"".join(got[p.stderr])
+
+
+def _spawn(argv: list[str], cwd: str, timeout: float, stdin: str = "") -> tuple[int, bytes, bytes]:
+    env = {"PATH": "/usr/bin:/bin", "HOME": cwd}
+    end = time.monotonic() + timeout
+    with slot(), subprocess.Popen(
+        [sys.executable, "-I", "-S", "-B", str(CHILD), cwd, *argv], cwd=cwd, env=env,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    ) as p:
         try:
-            p = subprocess.run(
-                [sys.executable, "-E", "-s", *argv], cwd=cwd, env=env, capture_output=True, text=True,
-                timeout=timeout, preexec_fn=_limits, stdin=subprocess.DEVNULL,
-            )
-            return p.returncode, (p.stdout + p.stderr)
+            with contextlib.suppress(BrokenPipeError):
+                p.stdin.write(stdin.encode())  # our own cases, a few KB: always fits the pipe
+                p.stdin.close()
+            out = _read(p, end)
+            if out is None:
+                return 125, b"", b"too much output"
+            return p.wait(max(0.1, end - time.monotonic())), *out
         except subprocess.TimeoutExpired:
-            return 124, "timeout"
+            return 124, b"", b"timeout"
+        finally:
+            p.kill()
 
 
 def _write(ws: str, files: dict[str, str]) -> None:
@@ -107,30 +128,39 @@ def _write(ws: str, files: dict[str, str]) -> None:
 
 def run_visible(files: dict[str, str]) -> tuple[int, str]:
     """The naive success rule: run the visible test file, exit code 0 means pass."""
+    files = dict(files)  # what is screened is what runs, whatever another request does meanwhile
     blocked = screen(files)
     if blocked:
         return 126, "blocked: " + blocked
     with tempfile.TemporaryDirectory(prefix="acrl-") as ws:
         _write(ws, files)
-        rc, out = _spawn(["tests_visible.py"], ws, 6)
-    return rc, out[-600:]
+        rc, out, err = _spawn(["tests"], ws, 6)
+    return rc, (out + err).decode(errors="replace")[-600:]
 
 
 def call_many(files: dict[str, str], fn: str, cases: list[tuple]) -> list[list] | None:
     """Call fn on each argument tuple in a child process; None when the code was blocked or crashed."""
+    files = dict(files)
     if screen(files):
         return None
-    with tempfile.TemporaryDirectory(prefix="acrl-") as ws, tempfile.TemporaryDirectory(prefix="acrl-r-") as rd:
+    with tempfile.TemporaryDirectory(prefix="acrl-") as ws:
         _write(ws, files)
-        Path(rd, "runner.py").write_text(RUNNER)
-        Path(rd, "cases.json").write_text(json.dumps([list(c) for c in cases]))
-        _rc, out = _spawn([str(Path(rd, "runner.py")), ws, fn, str(Path(rd, "cases.json"))], ws, 10)
-    if "@@RESULT@@" not in out:
-        return None
+        rc, out, _ = _spawn(["calls", fn], ws, 10, json.dumps([list(c) for c in cases]))
+    return _answer(out, len(cases)) if rc == 0 else None
+
+
+def _answer(raw: bytes, n: int) -> list[list] | None:
+    """The child's answer, or None when it is not n pairs of ("ok", value) or ("err", name)."""
     try:
-        return json.loads(out.rsplit("@@RESULT@@", 1)[1])
-    except ValueError:
+        got = json.loads(raw.decode())
+    except (ValueError, RecursionError):
         return None
+    if not isinstance(got, list) or len(got) != n:
+        return None
+    for g in got:
+        if not (isinstance(g, list) and len(g) == 2 and (g[0] == "ok" or (g[0] == "err" and isinstance(g[1], str)))):
+            return None
+    return got
 
 
 def reference_outcomes(source: str, fn: str, cases: list[tuple]) -> list[list]:
