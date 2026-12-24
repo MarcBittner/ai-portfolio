@@ -8,8 +8,8 @@ The internal tool a small product team needs when it adds an AI assistant to a c
 
 ## Try it in three minutes
 
-1. **The app.** Leave the user as `user-3` and press *Check access*. The assistant card shows only for users inside the rollout (10% at start). Ask "What if it rains?". Then paste an email address or phone number into a question: the page shows what was removed and what the model actually saw.
-2. **Rollout console.** Set the rollout to 100% and apply. Press *Add 2 s model delay*, go back to the app and ask five questions. After the fifth, the feature halts itself: p95 latency is over the 1,500 ms budget. The audit log records the halt as made by the guardrail. Press *Kill switch* twice (on, then off) to clear it.
+1. **The app.** Leave the user as `user-1` and press *Check access*. The assistant card shows only for users inside the rollout (10% at start). Ask "What if it rains?". Then paste an email address or phone number into a question: the page shows what was removed and what the model actually saw.
+2. **Rollout console.** Set the rollout to 100% and apply. Press *Add 2 s model delay*, go back to the app and ask questions. At the fifth answer, counting those from step 1, the feature halts itself and the assistant card closes: p95 latency is over the 1,500 ms budget. The audit log records the halt as made by the guardrail. Press *Kill switch* once to clear the halt.
 3. **API contract.** Open the third tab and press *Check the change*. The proposed schema drops `Viewer.bucket`, retypes `Flag.percent` and adds a field. The check lists the first two as breaking and the third as safe.
 
 If a shared model is configured and busy, the page says so and shows the offline answer; every answer is labelled with where it came from. The 2 s delay is simulated: it is added to the measured time so the guardrail can be shown without waiting, and the page says so.

@@ -25,14 +25,14 @@ ol.try li{margin:3px 0}
 <nav id="nav"><button data-t="app" class="on">1 · The app</button><button data-t="con">2 · Rollout console</button><button data-t="api">3 · API contract</button></nav>
 <main>
 <div class="card"><b>Try it in three minutes</b>
-<ol class="try"><li><b>The app:</b> pick user <code>user-3</code>, ask a question. The assistant card only shows for users inside the rollout.</li>
-<li><b>Console:</b> move the rollout to 100%, press <i>Add 2 s model delay</i>, then ask five questions as different users. The guardrail halts the feature when p95 passes its budget, and the audit log records who did what.</li>
+<ol class="try"><li><b>The app:</b> keep user <code>user-1</code>, press <em>Check access</em>, ask a question. The assistant card only shows for users inside the rollout.</li>
+<li><b>Console:</b> move the rollout to 100%, press <i>Add 2 s model delay</i>, go back to the app and ask questions. At the fifth answer the guardrail halts the feature when p95 passes its budget, and the audit log records who did what.</li>
 <li><b>API contract:</b> press <i>Check the change</i>. The proposed schema removes a field a client reads, and the check names it before it ships.</li></ol>
 <button class="b alt" id="reset">Reset the demo</button> <span class="mut">The console is one shared instance; reset puts it back to 10%.</span></div>
 
 <section id="app" class="on"><div class="grid">
 <div class="card"><b>Pocket Weekends</b> <span class="mut">consumer app, user view</span>
-<div class="row" style="margin:10px 0"><label for="uid" class="mut">Signed in as</label><input id="uid" value="user-3" style="max-width:160px"><button class="b alt" id="who">Check access</button></div>
+<div class="row" style="margin:10px 0"><label for="uid" class="mut">Signed in as</label><input id="uid" value="user-1" style="max-width:160px"><button class="b alt" id="who">Check access</button></div>
 <div id="viewer" class="mut"></div>
 <div id="assist" style="display:none"><div class="chips row" style="margin:10px 0">
 <button>Plan a weekend in Austin</button><button>How do I keep the budget low?</button><button>What if it rains?</button></div>
