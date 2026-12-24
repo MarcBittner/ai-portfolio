@@ -1,0 +1,5 @@
+build/
+bin/
+.gradle/
+node_modules/
+dist/
