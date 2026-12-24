@@ -1,0 +1,5 @@
+- "The model reads the sentences no rule matched." | src/dealarch/assess.py model_read | tests/test_app.py::test_model_proposals_need_known_key_and_verbatim_quote
+- "An agent's write waits for a named person." | src/dealarch/agents.py TOOLS approval flags | tests/test_app.py::test_scopes_region_approval_and_chain
+- "Buying is ahead for the bank. Set Seller seats to 20000 and press Compare: building comes out ahead." | src/dealarch/tco.py compare | browser walk on the default inputs
+- "for up to 200 visitors" | src/dealarch/agents.py MAX_SESSIONS | read of the code
+- "Buying goes live in month 4." | src/dealarch/tco.py BUY_LIVE_MONTH | read of the code

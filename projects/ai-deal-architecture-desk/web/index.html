@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI deal architecture desk</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>AI deal architecture desk</h1>
+  <p>The CIO and security team want to know if revenue AI agents can run safely in their company, and why not build it themselves. Answer with evidence: requirements, risks, agent permissions, three-year cost.</p>
+  <nav id="tabs">
+    <button data-tab="discovery" class="on">1. Discovery and risk</button>
+    <button data-tab="agents">2. Agent permissions (MCP)</button>
+    <button data-tab="money">3. Build or buy</button>
+  </nav>
+</header>
+<main>
+<section id="discovery">
+  <div class="card">
+    <label>Account <select id="account"></select></label>
+    <label for="notes">Discovery notes, one speaker per line</label>
+    <textarea id="notes" rows="8" maxlength="6000"></textarea>
+    <div class="row">
+      <button id="assess" class="primary">Assess requirements</button>
+      <button id="model">Ask the model for missed requirements</button>
+      <button id="brief">Download architecture brief</button>
+    </div>
+    <p id="modelnote" class="muted"></p>
+  </div>
+  <div class="card">
+    <h2 id="verdict"></h2>
+    <div class="scroll"><table id="risks"></table></div>
+    <p id="silent" class="muted"></p>
+    <p id="unmatched" class="muted"></p>
+  </div>
+  <div class="card"><h2>Reference architecture</h2><div id="arch"></div><ul id="boundary"></ul></div>
+</section>
+<section id="agents" hidden>
+  <div class="card">
+    <p>The same tools an AI assistant would reach over MCP. Each call is checked against the agent's scopes before it runs.</p>
+    <div class="row">
+      <label>Agent <select id="agent"></select></label>
+      <label>Tool <select id="tool"></select></label>
+      <label>Account or deal <input id="target" value="Northbank renewal" maxlength="80"></label>
+      <label class="check"><input type="checkbox" id="eu" checked> EU data stays in the EU</label>
+    </div>
+    <div class="row"><button id="call" class="primary">Call tool</button><button id="reset">Reset log</button></div>
+    <p id="scopes" class="muted"></p>
+    <div id="result" class="result"></div>
+  </div>
+  <div class="card"><h2>Waiting for a person</h2>
+    <label>Approver <input id="approver" value="Account owner" maxlength="60"></label>
+    <div id="pending"></div>
+  </div>
+  <div class="card"><h2>Audit log <span id="chain"></span></h2><div class="scroll"><table id="log"></table></div></div>
+  <div class="card"><h2>Connect a client</h2>
+    <p>Point an MCP client at <code>/mcp</code> with the header <code>X-Agent: research</code>.</p>
+    <button id="list">Send tools/list</button><pre id="rpc"></pre>
+  </div>
+</section>
+<section id="money" hidden>
+  <div class="card">
+    <p class="muted">All prices are assumptions to replace with the customer's figures. None is a real quote.</p>
+    <div id="inputs" class="grid"></div>
+    <button id="compare" class="primary">Compare</button>
+  </div>
+  <div class="card">
+    <h2 id="rec"></h2>
+    <div class="scroll"><table id="costs"></table></div>
+    <h3>What would change the answer</h3>
+    <div class="scroll"><table id="sens"></table></div>
+    <p id="breakeven"></p>
+    <h3>Prove it in the pilot</h3><ul id="measures"></ul>
+  </div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
