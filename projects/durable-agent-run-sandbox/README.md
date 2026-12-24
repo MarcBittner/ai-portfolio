@@ -38,7 +38,7 @@ All data is invented.
 ## How the AI is kept honest
 
 - **A killed run carries on from saved steps.** Saved model replies and tool results are reused, and filing carries a key so a retry does not file again. The limit: the store is one database, and losing it loses the run.
-- **The kernel limits agent code.** A filter refuses network sockets, starting programs or new processes and the kill calls, with limits on memory and time. The limit: it shares the host kernel, and its file rules do not cover each kind of file operation.
+- **The kernel limits agent code.** Submitted code may only compute, print, and read its own folder and the library folders. Network, writing files, new programs, processes and threads, and signals are refused, with limits on memory and time. The limit: it shares the host kernel, and it can see whether a file exists and how large it is.
 - **Model output is checked before use.** A query runs under a read-only guard and a patch run with the tests has to exit without error. The limit: a clean exit does not prove the tests ran, and a report is not proven true.
 
 ![The sandbox refusing a hostile program](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/durable-agent-run-sandbox/docs/after.webp)
@@ -63,13 +63,13 @@ flowchart LR
 | Agents | Pydantic AI, with an MCP server for telemetry |
 | App | Python 3.11, FastAPI, one static HTML page |
 | State | SQLite by default, Postgres when `DATABASE_URL` names one |
-| Sandbox | seccomp, Landlock and resource limits |
+| Sandbox | A seccomp list of allowed calls, Landlock and resource limits |
 | Tracing | OpenTelemetry spans kept with the run |
 | Tests | pytest, plus an eval that exits with an error on a failed case |
 
 ## Run it
 
-Needs Python 3.11 or newer on Linux, on x86-64 or arm64, with Landlock in the kernel.
+Needs Python 3.11 or newer on Linux, on x86-64 or arm64, with Landlock version 3 in the kernel (Linux 6.2 or later).
 
 ```bash
 cd projects/durable-agent-run-sandbox
@@ -85,7 +85,8 @@ Set `LLM_GATEWAY_URL` to the base address of a chat completions gateway that nee
 ## Technical details
 
 - **Agents:** code fixes the order of tool calls. The model writes the query, the patch and the report text.
-- **Limits on agent code:** 2 s of processor time, 128 MB of address space and 20 s of clock time. Code typed into the page is refused when seccomp or Landlock is not available. A model's patch is run without that refusal.
+- **Limits on agent code:** 2 s of processor time, 128 MB of address space and 20 s of clock time. A program that prints more than 1 MB is ended.
+- **Kernel lock:** before the first line of submitted code runs, the process gives up every system call except those that computing, printing and reading need, and Landlock keeps file reading inside the run's folder and the library folders. Running submitted code needs Linux on x86-64 or arm64. Where the lock cannot be set nothing runs, a model's patch included, and the verdict says so. Threads do not work in submitted code.
 - **Queue:** 2 worker processes by default. Requests that arrive one at a time are turned away when 8 runs are queued or running. A tenant gets at most 2 running at once.
 - **Kubernetes:** the page renders a Job and a NetworkPolicy for each run. It does not apply them.
 - **Privacy:** there is no login. A run started from the page stores the visitor address the request reports, and sends it to the gateway.

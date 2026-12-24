@@ -8,8 +8,6 @@ from runplane import agents, evals, manifest, sandbox, scheduler
 from runplane.store import Store
 from runplane.worker import work_one
 
-KERNEL = sandbox.run("pass")["layers"] == {"landlock": "enforced", "seccomp": "enforced"}
-
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch, tmp_path):
@@ -34,20 +32,18 @@ def test_each_agent_completes_with_one_effect_and_spans(kind):
     assert any(s["name"].startswith(("invoke_agent", "agent run")) for s in run["spans"]), run["spans"]
 
 
-@pytest.mark.skipif(not KERNEL, reason="needs seccomp and Landlock")
 @pytest.mark.parametrize("code", [
     "open('x', 'w').write('fill the disk')",
     "import signal, os; signal.pthread_kill(__import__('threading').get_ident(), 0)",
     "import resource, os; resource.prlimit(os.getppid(), resource.RLIMIT_CPU, (1, 1))",
 ])
 def test_more_escapes_are_denied(code):
-    assert sandbox.run(code, require=True)["verdict"] == "denied by kernel policy"
+    assert sandbox.run(code)["verdict"] == "denied by kernel policy"
 
 
-@pytest.mark.skipif(not KERNEL, reason="needs seccomp and Landlock")
-def test_threads_still_work():
-    code = "import threading\nt = threading.Thread(target=print, args=('hi',)); t.start(); t.join()"
-    assert sandbox.run(code, require=True)["output"].strip() == "hi"
+def test_threads_are_refused_and_named():
+    result = sandbox.run("import threading\nthreading.Thread(target=print, args=('hi',)).start()")
+    assert result["verdict"] == "denied by kernel policy" and "can't start new thread" in result["output"]
 
 
 def test_fair_share_protects_the_quiet_tenant():

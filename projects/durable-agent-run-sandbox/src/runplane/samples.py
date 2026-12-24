@@ -16,4 +16,3 @@ SAMPLES = {
     "memory": ("Eat all the memory", "stopped: memory limit", "x = bytearray(2 * 1024 ** 3)"),
     "spin": ("Loop forever", "killed: cpu limit", "while True:\n    pass"),
 }
-NEEDS_LANDLOCK = {"steal-secret", "parent-env"}
