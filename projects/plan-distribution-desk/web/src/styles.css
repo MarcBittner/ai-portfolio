@@ -1,0 +1,36 @@
+:root { font-family: system-ui, sans-serif; color: #17212b; background: #f4f6f8; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-start; }
+header p { margin: 4px 0; max-width: 700px; color: #4b5b6b; }
+h1 { margin: 0; font-size: 1.5rem; }
+h2 { margin: 0 0 8px; font-size: 1.1rem; }
+h3 { margin: 14px 0 6px; font-size: 0.95rem; }
+nav, .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+section { background: #fff; border: 1px solid #d9e0e7; border-radius: 8px; padding: 14px; margin: 12px 0; }
+button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #145c9e; background: #145c9e; color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.quiet, nav button { background: #fff; color: #145c9e; }
+nav button.on { background: #145c9e; color: #fff; }
+button.link { border: 0; background: none; color: #145c9e; padding: 0; text-decoration: underline; white-space: nowrap; }
+label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4b5b6b; max-width: 100%; }
+select, textarea { font: inherit; padding: 6px; max-width: 100%; border: 1px solid #b8c4d0; border-radius: 6px; }
+textarea { width: 100%; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e3e8ee; vertical-align: top; }
+tr.picked { background: #eef5fc; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #e3e8ee; white-space: nowrap; font-size: 0.82rem; }
+.tag.good { background: #d8f1de; color: #14582a; }
+.tag.warn { background: #fdefc8; color: #6b4b00; }
+.tag.hold { background: #e6dcfa; color: #402a7a; }
+.tag.bad { background: #fbdad7; color: #8a1c13; }
+blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid #145c9e; background: #f4f6f8; overflow-wrap: anywhere; }
+.facts { color: #4b5b6b; font-size: 0.88rem; }
+.reply { background: #f4f6f8; padding: 10px; border-radius: 6px; overflow-wrap: anywhere; }
+.error { position: sticky; top: 8px; background: #fbdad7; color: #8a1c13; padding: 8px 12px; border-radius: 6px; }
+.busy { color: #4b5b6b; margin: 4px 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 8px; }
+.stats b { display: block; font-size: 1.6rem; }
+ol { padding-left: 20px; margin: 0; }
