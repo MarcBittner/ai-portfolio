@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared database surge check</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <p class="name">Shared database surge check</p>
+      <h1>One customer site wants more pods. Will its neighbours still get a database connection?</h1>
+      <p class="sub">For platform engineers who host many customer sites on one PostgreSQL server. All sites here are invented.</p>
+    </div>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main class="wrap">
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section aria-labelledby="h-request">
+    <h2 id="h-request">The request</h2>
+    <form id="request" class="request" novalidate>
+      <label class="wide">Site <select id="site"></select></label>
+      <label>maxReplicas <span id="now" class="hint"></span><input id="max_replicas" type="number" min="1" inputmode="numeric"></label>
+      <label>Learners online <input id="learners" type="number" min="1" inputmode="numeric"></label>
+      <label>Seconds between pages <input id="seconds_between_pages" type="number" min="1" inputmode="decimal"></label>
+      <label>Page time, ms <input id="page_ms" type="number" min="10" inputmode="decimal"></label>
+      <label>Database time, ms <input id="database_ms" type="number" min="1" inputmode="decimal"></label>
+    </form>
+  </section>
+
+  <section id="answer" class="answer" aria-live="polite">
+    <div id="verdict"></div>
+    <div id="meter"></div>
+    <div class="actions">
+      <button id="rehearse" class="primary">Rehearse the peak on a real database</button>
+      <button id="fix-site" class="primary" hidden>Fix config.php</button>
+      <span id="agree" class="hint"></span>
+    </div>
+    <details><summary>Show the count, site by site</summary><div id="count"></div></details>
+  </section>
+
+  <section id="rehearsal" hidden aria-live="polite" tabindex="-1"></section>
+
+  <section aria-labelledby="h-options">
+    <h2 id="h-options">Ways out</h2>
+    <p class="lead">Each one edits the files and runs the same check again.</p>
+    <div id="options" class="options"></div>
+  </section>
+
+  <section aria-labelledby="h-diff">
+    <h2 id="h-diff">The change to merge</h2>
+    <p class="lead" id="diff-lead"></p>
+    <pre id="diff" tabindex="0"></pre>
+    <div class="actions"><button id="copy">Copy patch</button><button id="save">Save patch file</button><span id="copied" class="hint" role="status"></span></div>
+  </section>
+
+  <section aria-labelledby="h-files">
+    <h2 id="h-files">Check your own files</h2>
+    <p class="lead">Paste over the sample or pick a file. Files are read for the answer and are not stored on the server.</p>
+    <div class="files">
+      <div><label for="f-sites">sites.yaml</label><p class="hint">Output of kubectl get deploy,hpa,cm,cronjob -o yaml. A site is a Deployment with DB_HOST and DB_NAME.</p><input type="file" data-for="f-sites" aria-label="Pick sites.yaml"><textarea id="f-sites" spellcheck="false"></textarea></div>
+      <div><label for="f-database">database.tf</label><p class="hint">The aws_db_instance and its parameter group.</p><input type="file" data-for="f-database" aria-label="Pick database.tf"><textarea id="f-database" spellcheck="false"></textarea></div>
+      <div><label for="f-pgbouncer">pgbouncer.ini</label><p class="hint">Leave empty if you have no pooler yet.</p><input type="file" data-for="f-pgbouncer" aria-label="Pick pgbouncer.ini"><textarea id="f-pgbouncer" spellcheck="false"></textarea></div>
+      <div><label for="f-config">config.php</label><p class="hint">Of the site in the request. Read for lock_factory, fetchbuffersize and the session handler.</p><input type="file" data-for="f-config" aria-label="Pick config.php"><textarea id="f-config" spellcheck="false"></textarea></div>
+    </div>
+    <div class="actions"><button id="check-files" class="primary">Check these files</button><span id="files-said" class="hint" role="status"></span></div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

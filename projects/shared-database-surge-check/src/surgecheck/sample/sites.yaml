@@ -1,0 +1,645 @@
+# kubectl get deploy,hpa,cm,cronjob -n sites -o yaml, trimmed
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgbouncer
+  namespace: sites
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: pgbouncer
+          image: registry.internal/pgbouncer:1.26
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: northbay-hospitals-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 20
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: northbay-hospitals
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: northbay_hospitals
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: northbay-hospitals-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: northbay-hospitals
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: northbay-hospitals
+  minReplicas: 2
+  maxReplicas: 4
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: northbay-hospitals-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: northbay_hospitals
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rimu-council-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 10
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rimu-council
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: rimu_council
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: rimu-council-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: rimu-council
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: rimu-council
+  minReplicas: 2
+  maxReplicas: 4
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rimu-council-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: rimu_council
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coastal-ferries-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 10
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coastal-ferries
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: coastal_ferries
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: coastal-ferries-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: coastal-ferries
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: coastal-ferries
+  minReplicas: 2
+  maxReplicas: 6
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: coastal-ferries-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: coastal_ferries
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fern-college-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 15
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fern-college
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: fern_college
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: fern-college-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fern-college
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: fern-college
+  minReplicas: 2
+  maxReplicas: 4
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: fern-college-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: fern_college
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: summit-insurance-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 12
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: summit-insurance
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: summit_insurance
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: summit-insurance-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: summit-insurance
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: summit-insurance
+  minReplicas: 2
+  maxReplicas: 4
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: summit-insurance-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: summit_insurance
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: delta-foods-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 8
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: delta-foods
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: delta_foods
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: delta-foods-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: delta-foods
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: delta-foods
+  minReplicas: 2
+  maxReplicas: 3
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: delta-foods-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: delta_foods
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: orchard-homes-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 10
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orchard-homes
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: shared-03.internal
+            - name: DB_NAME
+              value: orchard_homes
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: orchard-homes-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: orchard-homes
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: orchard-homes
+  minReplicas: 2
+  maxReplicas: 3
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: orchard-homes-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: shared-03.internal
+                - name: DB_NAME
+                  value: orchard_homes
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: paper-lane-retail-fpm
+  namespace: sites
+data:
+  www.conf: |
+    [www]
+    pm = dynamic
+    pm.max_children = 10
+    pm.start_servers = 4
+    pm.min_spare_servers = 2
+    pm.max_spare_servers = 6
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paper-lane-retail
+  namespace: sites
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+  template:
+    spec:
+      containers:
+        - name: php
+          image: registry.internal/learning-site:19.4
+          env:
+            - name: DB_HOST
+              value: pgbouncer.sites.svc
+            - name: DB_NAME
+              value: paper_lane_retail
+          volumeMounts:
+            - name: fpm
+              mountPath: /usr/local/etc/php-fpm.d
+      volumes:
+        - name: fpm
+          configMap:
+            name: paper-lane-retail-fpm
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: paper-lane-retail
+  namespace: sites
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: paper-lane-retail
+  minReplicas: 2
+  maxReplicas: 6
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: paper-lane-retail-cron
+  namespace: sites
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      parallelism: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cron
+              image: registry.internal/learning-site:19.4
+              command: ["php", "admin/cli/cron.php"]
+              env:
+                - name: DB_HOST
+                  value: pgbouncer.sites.svc
+                - name: DB_NAME
+                  value: paper_lane_retail
