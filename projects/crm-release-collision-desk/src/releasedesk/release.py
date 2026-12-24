@@ -5,9 +5,10 @@ import difflib
 import io
 import re
 import time
+from collections import Counter
 from itertools import combinations
 
-from .artefacts import NUMBERS, build, read
+from .artefacts import build, read
 from .formula import show
 from .simulate import Run, typed
 
@@ -91,8 +92,35 @@ class Workbench:
         self.records = [r for r in rows(ws["records"]) if r.get("Id")]
         self.events = {e["Id"]: e for e in rows(ws["events"]) if e.get("Id")}
         self.kept: dict = {}
+        self.money = next((n for n, f in build(ws["org"]).fields.items() if f["type"] == "Currency"), None)
         self.base = self._run(ws["org"], [])
+        self.week = self._week_problems()
         self.base_static = {(i["kind"], i["file"], i["key"]) for i in self._static(self.base["org"], ws["org"], [])}
+
+    def _week_problems(self) -> list[dict]:
+        """What in the two CSV files could not be run. A week that did not happen must not end in an all-clear."""
+        out, runs = [], self.base["runs"]
+        all_records, all_events = rows(self.ws["records"]), rows(self.ws["events"])
+        some = lambda ids: ", ".join(ids[:3]) + (f" and {len(ids) - 3} more" if len(ids) > 3 else "")  # noqa: E731
+        twice = lambda found: [i for i, n in Counter(r["Id"] for r in found if r.get("Id")).items() if n > 1]  # noqa: E731
+        for file, found in (("renewals.csv", all_records), ("events.csv", all_events)):
+            if no_id := sum(not r.get("Id") for r in found):
+                out.append({"file": file, "why": f"{no_id} {'line' if no_id == 1 else 'lines'} without an Id"})
+            if ids := twice(found):
+                out.append({"file": file, "why": f"{some(ids)} is there more than once, and only the last line is used"})
+        if not runs:
+            out.append({"file": "renewals.csv", "why": "it has no record to run"})
+        elif not self.events.keys() & runs.keys():
+            out.append({"file": "events.csv", "why": "it has no event for a record in renewals.csv, so no flow was run"})
+        elif ids := [i for i in self.events if i not in runs]:
+            out.append({"file": "events.csv", "why": f"{some(ids)} is not in renewals.csv"})
+        known = {p.path.rsplit("/", 1)[-1].split(".")[0] for p in self.base["org"].of("cloud flow") if p.body["on"] == "request"}
+        used = {e.get("By", "user") for i, e in self.events.items() if i in runs}
+        if odd := sorted(used - known - {"user"}):
+            out.append({"file": "events.csv", "why": f"there is no flow {some(odd)} that can start an event"})
+        if bad := [i for i, r in runs.items() if r.errors or not r.settled]:
+            out.append({"file": "events.csv", "why": f"the events of {some(bad)} already fail today, so there is nothing to compare"})
+        return out
 
     def _run(self, files: dict[str, str], replaces: list[dict]) -> dict:
         org = build(self._readable(files))
@@ -110,7 +138,7 @@ class Workbench:
                     as_new.get((e.get("Field", ""), e.get("Value", "")), e.get("Value", "")),
                 )
             runs[r["Id"]] = run
-        return {"org": org, "runs": runs, "measures": _measures(org, data), "as_new": as_new}
+        return {"org": org, "runs": runs, "records": records, "measures": _measures(org, data), "as_new": as_new}
 
     def _readable(self, files: dict[str, str]) -> dict[str, str]:
         """Runs an unreadable file in its production version, so that one typing slip does not look like a deleted field."""
@@ -198,7 +226,7 @@ class Workbench:
                 for r in c["replaces"]:
                     if (r["field"], r["from"]) == (ref.field, ref.literal):
                         after = _swap(files[path], r["from"], r["to"])
-                        title = f"Look for {r['to']} instead of {r['from']}"
+                        title = f'Change "{r["from"]}" to "{r["to"]}"'
                         return (
                             self._fix("value", path, ref.literal, files[path], after, c["owner"], title)
                             if after != files[path]
@@ -230,8 +258,7 @@ class Workbench:
         return self.kept[key]
 
     def _premium(self, ids) -> float:
-        name = next((n for n, f in self.base["org"].fields.items() if f["type"] in NUMBERS), None)
-        return sum(self.base["runs"][i].rec.get(name) or 0 for i in ids) if name else 0
+        return sum(self.base["runs"][i].rec.get(self.money) or 0 for i in ids) if self.money else 0
 
     def _issue(self, kind, file, loud, title, detail, records=(), **more) -> dict:
         return {"id": f"{kind}:{file}:{more.get('key', '')}", "kind": kind, "file": file, "loud": loud, "title": title, "detail": detail, "records": list(records),
@@ -282,7 +309,7 @@ class Workbench:
             ids = lost.pop(s["file"], []) if s["kind"] == "silent value" else []
             label = org.fields.get(s["field"], {}).get("label", s["field"])
             if s["kind"] == "missing field":
-                title = f"{s['name']}: the {'refresh' if s['part'] == 'report' else 'flow'} fails"
+                title = f"{s['name']} report: the refresh fails" if s["part"] == "report" else f"{s['name']}: the flow fails"
                 detail = f"It asks for {s['field']}, which this release removes." + (
                     " Salesforce does not know that a Power BI file uses the field, so it lets you delete it."
                     if s["part"] == "report"
@@ -294,21 +321,26 @@ class Workbench:
                     f"It sets {label} to {s['key']}, which is no longer on the list.",
                 )
             else:
-                title = (
-                    f"{s['name']} stops, and nothing reports it"
-                    if s["part"] != "report"
-                    else f"{s['name']} report shows a wrong number"
+                still = sum(r.get(s["field"]) == s["key"] for r in now["records"])
+                detail = f"It looks for {label} {s['key']}. " + (
+                    f"{still} {'record' if still == 1 else 'records'} still hold it, but nobody can choose it any more."
+                    if still
+                    else "No record has that value after this release, so the condition is just never true."
                 )
-                detail = f"It looks for {label} {s['key']}. No record has that value after this release, so the condition is just never true."
                 moved = [
                     (m, v, now["measures"].get(k))
                     for k, v in base["measures"].items()
                     for m in [k[1]]
                     if k[0] == s["file"] and now["measures"].get(k) != v
                 ]
+                title = f"{s['name']} stops, and nothing reports it"
+                if s["part"] == "report":
+                    title = f"{s['name']} report " + ("shows a wrong number" if moved else "looks for a value that is gone")
+                elif not ids:
+                    title = f"{s['name']} looks for a value that is gone"
                 if s["part"] == "report":
                     detail += "".join(
-                        f" {m} falls from {a:,.0f} to {b:,.0f}, with the same renewals." for m, a, b in moved if b is not None
+                        f" {m} goes from {a:,.0f} to {b:,.0f}, with the same renewals." for m, a, b in moved if b is not None
                     )
                 elif ids:
                     detail += f" {len(ids)} renewals next week get nothing from it."
@@ -351,12 +383,17 @@ class Workbench:
                     moves.setdefault(
                         f"{org.fields.get(k, {}).get('label', k)}: {old or 'blank'} becomes {new or 'blank'}", []
                     ).append(i)
-            more = [p for p, _ in b.emails if sum(q == p for q, _ in b.emails) > sum(q == p for q, _ in a.emails)]
-            for p in dict.fromkeys(more):
-                moves.setdefault(f"{names[p]}: sends an email it did not send before", []).append(i)
+            for x, y, more, less in (
+                (a.emails, b.emails, "sends an email it did not send before", "no longer sends an email it sent before"),
+                (a.tasks, b.tasks, "creates a task it did not create before", "no longer creates a task it created before"),
+            ):
+                was, will = Counter(p for p, _ in x), Counter(p for p, _ in y)
+                for p in was | will:
+                    if was[p] != will[p]:
+                        moves.setdefault(f"{names[p]}: {more if will[p] > was[p] else less}", []).append(i)
             if any(s == "user" for s, _ in b.errors) and not a.errors:
                 moves.setdefault("A user is asked to correct the record before saving", []).append(i)
-        return {**put, "now": now, "issues": issues, "moves": moves, "problems": org.problems}
+        return {**put, "now": now, "issues": issues, "moves": moves, "problems": [*org.problems, *self.week]}
 
     def hours(self, put: dict) -> dict[str, float]:
         used = dict.fromkeys(self.ws["admins"], 0.0)
@@ -391,7 +428,16 @@ def analyse(ws: dict, included: list[str], fixes: set[str]) -> dict:
         cure = []
         if i["kind"] == "loop":
             cure = [c for c in b.changes if c not in included and not any(map(same, b.evaluate([*included, c], fixes)["issues"]))]
-        issues.append({**i, "changes": by or included, "goes_away_with": cure})
+        # Some problems are only a result of another one: then the fix of that one is the way out.
+        fix = i["fix"] or next(
+            (
+                x["fix"]
+                for x in r["issues"]
+                if x["fix"] and not cure and not any(map(same, b.evaluate(included, fixes | {x["fix"]["id"]})["issues"]))
+            ),
+            None,
+        )
+        issues.append({**i, "fix": fix, "changes": by or included, "goes_away_with": cure})
     issues.sort(key=lambda i: (i["loud"], -i["premium"]))
     used = b.hours(r)
     hours = {n: {"used": used[n], "has": ws["admins"].get(n, 0)} for n in used}
@@ -407,7 +453,8 @@ def analyse(ws: dict, included: list[str], fixes: set[str]) -> dict:
         "traces": {i: {"name": name[i], "premium": b._premium([i]), "before": clip(base[i].steps), "after": clip(runs[i].steps)} for i in shown},
         "today": {"emails": sum(len(x.emails) for x in base.values()), "tasks": sum(len(x.tasks) for x in base.values())},
         "after": {"emails": sum(len(x.emails) for x in runs.values()), "tasks": sum(len(x.tasks) for x in runs.values())},
-        "saves": sum(c["saves"] for c in r["picked"]), "records": len(b.records),
+        "saves": sum(c["saves"] for c in r["picked"]), "records": len(b.events.keys() & base.keys()),
+        "money": b.base["org"].fields[b.money]["label"].lower() if b.money else "",
     }  # fmt: skip
 
 
@@ -447,4 +494,6 @@ def _why_not(b: Workbench, chosen: list[str], extra: str) -> str:
     over = [(n, h) for n, h in b.hours(r).items() if h > b.ws["admins"].get(n, 0)]
     if over:
         return f"{over[0][0]} would need {over[0][1]:g} hours and has {b.ws['admins'].get(over[0][0], 0):g}."
+    if not b.changes[extra]["saves"]:
+        return "It would add no saved hours."
     return "Another set saves more hours a week."

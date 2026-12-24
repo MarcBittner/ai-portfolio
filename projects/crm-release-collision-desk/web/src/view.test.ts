@@ -4,7 +4,7 @@ import { headline, placeFor, releaseNote } from "./view";
 
 const report = (x: Partial<Report>): Report => ({
   included: ["A"], issues: [], not_checked: [], fixes: [], hours: { Ines: { used: 2, has: 5 } }, over: [], verdict: "go", confirm: [], traces: {},
-  today: { emails: 0, tasks: 0 }, after: { emails: 0, tasks: 0 }, saves: 1, records: 1, ...x,
+  today: { emails: 0, tasks: 0 }, after: { emails: 0, tasks: 0 }, saves: 1, records: 1, money: "premium", ...x,
 });
 const issue = (loud: boolean) => ({ title: "X stops", detail: "Why.", loud }) as Issue;
 const w: Workspace = {
@@ -28,4 +28,8 @@ it("gives the reason for what is left out only when it belongs to this set", () 
 it("puts a file from disk where the org has it", () => {
   expect(placeFor("A__c.field-meta.xml", w)).toBe("salesforce/objects/Case__c/fields/A__c.field-meta.xml");
   expect(placeFor("New.validationRule-meta.xml", w)).toBe("salesforce/objects/Case__c/validationRules/New.validationRule-meta.xml");
+});
+
+it("survives a report that still names a change which is gone", () => {
+  expect(releaseNote(w, report({ included: ["A", "Z"] }), null)).toContain("- A Title A");
 });

@@ -167,3 +167,51 @@ def test_an_unreadable_field_file_is_not_reported_as_a_deleted_field(ws):
     assert [n["file"] for n in r["not_checked"]] == [path]
     assert not [i for i in r["issues"] if i["kind"] == "missing field"]
     assert r["verdict"] != "go"
+
+
+@pytest.mark.parametrize(
+    ("spoil", "word"),
+    [
+        (lambda w: w.update(events=""), "no event"),
+        (lambda w: w.update(records="Id\n"), "no record"),
+        (lambda w: w.update(events=w["events"].replace("RN-2003,", "RN-9999,")), "RN-9999"),
+        (lambda w: w.update(events=w["events"] + "RN-2003,user,Stage__c,Lost\n"), "more than once"),
+        (lambda w: w.update(events=w["events"].replace("Carrier_bind_feed", "Other_feed")), "Other_feed"),
+        (lambda w: w.update(events=w["events"].replace("Next_Step__c", "Typo__c")), "already fail today"),
+        (lambda w: w.update(records=w["records"].replace("RN-2002,", ",")), "without an Id"),
+    ],
+)
+def test_no_all_clear_when_the_week_cannot_be_run(ws, spoil, word):
+    spoil(ws)
+    r = check(ws, ["CR-103"])
+    assert r["verdict"] == "unsure"
+    assert any(word in n["why"] for n in r["not_checked"])
+
+
+def test_a_change_that_silences_its_own_flow_is_shown(ws):
+    ws["changes"][1]["files"] = {LETTER: ws["org"][LETTER].replace("'Quoted'", "'Lost'")}
+    texts = {c["text"]: c["records"] for c in check(ws, ["CR-102"])["confirm"]}
+    assert texts["Renewal letter to client: no longer sends an email it sent before"] == 20
+
+
+def test_records_that_keep_the_old_value_are_counted(ws):
+    ws["changes"][0]["replaces"] = []
+    r = check(ws, ["CR-101"])
+    letter = next(i for i in r["issues"] if i["file"] == LETTER)
+    assert "16 records still hold it" in letter["detail"]
+    # The premium in the report is the same, so it must not be called wrong.
+    assert not [i for i in r["issues"] if "wrong number" in i["title"]]
+
+
+def test_a_change_that_saves_nothing_gets_a_true_reason(ws):
+    ws["changes"][4]["saves"], ws["admins"]["Tobias"] = 0, 10
+    best = release.best(ws)
+    assert next(x for x in best["left_out"] if x["id"] == "CR-105")["why"].startswith("It would add no saved hours")
+
+
+def test_a_loop_names_the_fix_of_another_problem_that_ends_it(ws):
+    issues = check(ws, ALL)["issues"]
+    loop = next(i for i in issues if i["kind"] == "loop")
+    assert loop["fix"]["title"] == "Combine CR-103 and CR-104 into one file"
+    assert "loop" not in {i["kind"] for i in check(ws, ALL, {loop["fix"]["id"]})["issues"]}
+    assert next(i for i in issues if i["kind"] == "refused")["fix"] is None

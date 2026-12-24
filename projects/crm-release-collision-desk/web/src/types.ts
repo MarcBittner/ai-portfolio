@@ -15,7 +15,7 @@ export interface Report {
   included: string[]; issues: Issue[]; not_checked: { file: string; why: string }[]; fixes: Fix[];
   hours: Record<string, { used: number; has: number }>; over: string[]; verdict: "stop" | "unsure" | "go";
   confirm: { text: string; records: number }[]; traces: Record<string, Trace>;
-  today: { emails: number; tasks: number }; after: { emails: number; tasks: number }; saves: number; records: number;
+  today: { emails: number; tasks: number }; after: { emails: number; tasks: number }; saves: number; records: number; money: string;
 }
 export interface Best { included: string[]; fixes: string[]; saves: number; complete: boolean; left_out: { id: string; why: string }[] }
 export interface Work { workspace: Workspace; included: string[]; fixes: string[]; best: Best | null }

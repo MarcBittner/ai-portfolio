@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, model_validator
 
 from . import release, sample
+from .artefacts import read
 
 app = FastAPI(title="CRM release collision desk")
 WEB = Path(os.environ.get("WEB_DIST", Path(__file__).parents[2] / "web" / "dist"))
@@ -97,6 +98,7 @@ def run(work, *args):
     try:
         return work(*args)
     finally:
+        read.cache_clear()  # the files of a visitor do not outlive the request
         _slots.release()
 
 

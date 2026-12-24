@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "./api";
 import { Changes } from "./Changes";
 import { Files } from "./Files";
@@ -27,10 +27,14 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [again, setAgain] = useState(0);
+  const latest = useRef(work);
+  latest.current = work;
 
   const reset = useCallback(async () => {
     try {
-      setWork(await sampleWork());
+      const fresh = await sampleWork();
+      setReport(null); // it may name changes that the sample does not have
+      setWork(fresh);
       setError("");
       setNote("");
     } catch (e) {
@@ -72,9 +76,18 @@ export function App() {
     setBusy(true);
     try {
       const best = await call<Best>("/api/best", work);
-      setWork((w) => (w ? { ...w, included: best.included, fixes: best.fixes, best } : w));
-      setNote(!best.complete ? "There were too many combinations to try in time. Take some changes out of the list." : best.included.length ? "" : "No set of changes is safe within these hours.");
+      if (latest.current !== work) return; // edited while it was searching
+      if (!best.included.length) {
+        const why = !best.complete ? "There were too many combinations to try in time."
+          : report?.not_checked.length ? "No release can be cleared before the files under Not checked are read." : "No set of changes is safe within these hours.";
+        setNote(`${why} Your ticks are as they were.`);
+        setBusy(false);
+        return;
+      }
+      setWork({ ...work, included: best.included, fixes: best.fixes, best });
+      setNote("");
     } catch (e) {
+      if (latest.current !== work) return;
       setError((e as Error).message);
       setBusy(false);
     }
@@ -93,21 +106,23 @@ export function App() {
       <main aria-busy={busy}>
         <h1 data-verdict={report.issues.length ? "stop" : report.verdict === "go" && !report.over.length ? "go" : "unsure"}>{headline(report, ws.changes.length)}</h1>
         <p className="intro">
-          For the manager of a Salesforce and Power Platform team. Pick what goes out on Thursday. The desk puts the changed files together, runs next week's {report.records} renewals
-          through the flows, and shows what stops working in Salesforce, Power Automate and Power BI. The brokerage and its people are invented.
+          For the manager of a Salesforce and Power Platform team. Each admin tested alone. This desk puts their changes together, runs next week's {report.records} renewals
+          through the flows, and shows what would stop working in Salesforce, Power Automate and Power BI. Press the blue button to get the changes that can go on Thursday.
+          The brokerage and its data are invented.
         </p>
         {error && <p className="alert" role="alert">{error} <button onClick={() => setAgain((n) => n + 1)}>Try again</button></p>}
         <div className="row main-actions">
           <button className="primary" disabled={busy} onClick={() => void findBest()}>Find the best release that fits</button>
-          <button onClick={() => setWork({ ...work, included: all, fixes: [], best: null })}>Take all as asked</button>
+          <button onClick={() => setWork({ ...work, included: all, fixes: [], best: null })}>Tick all changes again</button>
+          <a className="jump" href="#result">{report.issues.length ? `See ${report.issues.length === 1 ? "the problem" : `the ${report.issues.length} problems`}` : "See the result"}</a>
           <span role="status">{note}</span>
         </div>
         <div className="desk">
           <Changes {...{ work, report, left, edit }} toggle={(id) => setWork({ ...work, included: work.included.includes(id) ? work.included.filter((x) => x !== id) : [...work.included, id] })} />
-          <section className="result">
+          <section className="result" id="result">
             {report.issues.length > 0 && <Issues report={report} apply={(id) => setWork({ ...work, fixes: [...work.fixes.filter((x) => x !== id), id] })} include={(id) => setWork({ ...work, included: [...work.included, id] })} />}
             {report.not_checked.length > 0 && (
-              <div className="card unsure"><h2>Not checked</h2><p>These files use something this desk does not read, so it will not call the release safe.</p>
+              <div className="card unsure"><h2>Not checked</h2><p>This desk could not read or run all of this, so it will not call the release safe.</p>
                 <ul>{report.not_checked.map((n) => <li key={n.file}><code>{n.file}</code><br />{n.why}</li>)}</ul></div>
             )}
             {report.fixes.length > 0 && (
@@ -125,7 +140,7 @@ export function App() {
           </section>
         </div>
         <Files ws={ws} edit={edit} notChecked={report.not_checked} />
-        <p className="quietline">Premium at stake is added up from the renewals file. {report.issues.length > 0 && `The largest single problem touches ${money(Math.max(...report.issues.map((i) => i.premium)))}.`}</p>
+        <p className="quietline">{report.money && `The ${report.money} shown with a problem is the sum over its renewals in renewals.csv. `}{report.issues.some((i) => i.premium > 0) && `The largest single problem touches ${money(Math.max(...report.issues.map((i) => i.premium)))}.`}</p>
       </main>
     </>
   );

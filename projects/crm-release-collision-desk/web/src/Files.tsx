@@ -72,9 +72,9 @@ function Extras({ ws, change, set }: { ws: Workspace; change: Change; set: (c: P
         <h3>Replaces a picklist value on all records</h3>
         {change.replaces.map((x, i) => <p key={i}>{x.field}: {x.from} becomes {x.to} <button className="link" onClick={() => set({ replaces: change.replaces.filter((_, n) => n !== i) })}>Take back</button></p>)}
         <div className="row">
-          <input placeholder="Field, such as Stage__c" aria-label="Field" value={r.field} onChange={(e) => setR({ ...r, field: e.target.value })} />
-          <input placeholder="Old value" aria-label="Old value" value={r.from} onChange={(e) => setR({ ...r, from: e.target.value })} />
-          <input placeholder="New value" aria-label="New value" value={r.to} onChange={(e) => setR({ ...r, to: e.target.value })} />
+          <input placeholder="Field, such as Stage__c" aria-label="Field" maxLength={80} value={r.field} onChange={(e) => setR({ ...r, field: e.target.value })} />
+          <input placeholder="Old value" aria-label="Old value" maxLength={200} value={r.from} onChange={(e) => setR({ ...r, from: e.target.value })} />
+          <input placeholder="New value" aria-label="New value" maxLength={200} value={r.to} onChange={(e) => setR({ ...r, to: e.target.value })} />
           <button disabled={!r.field || !r.from || !r.to} onClick={() => { set({ replaces: [...change.replaces, r] }); setR({ field: "", from: "", to: "" }); }}>Add</button>
         </div>
       </div>

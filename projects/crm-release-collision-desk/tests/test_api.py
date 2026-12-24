@@ -64,3 +64,11 @@ def test_too_large():
 def test_odd_records_do_not_break_it(ws, records):
     ws["records"] = records
     assert post("/api/check", ws, ["CR-101", "CR-105"]).status_code == 200
+
+
+def test_no_file_of_a_visitor_stays_in_memory(ws):
+    from releasedesk.artefacts import read
+
+    post("/api/check", ws, ["CR-101"])
+    post("/api/best", ws)
+    assert read.cache_info().currsize == 0

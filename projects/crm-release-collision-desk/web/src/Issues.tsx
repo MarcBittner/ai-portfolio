@@ -21,7 +21,7 @@ function One({ i, report, apply, include, open, toggle }: { i: Issue; report: Re
       <button className="head" aria-expanded={open} onClick={toggle}>
         <span className="tag">{i.loud ? "Fails with an error" : "No error shown"}</span>
         <strong>{i.title}</strong>
-        <small>{i.changes.join(" + ")}{i.records.length > 0 && `. ${many(i.records.length, "renewal")}, ${money(i.premium)} premium`}</small>
+        <small>{i.changes.join(" + ")}{i.records.length > 0 && `. ${many(i.records.length, "renewal")}${report.money && `, ${money(i.premium)} ${report.money}`}`}</small>
       </button>
       {open && (
         <div className="inside">
@@ -30,7 +30,7 @@ function One({ i, report, apply, include, open, toggle }: { i: Issue; report: Re
           {i.line_text && <pre>{i.line_text}</pre>}
           {trace && (
             <div className="trace">
-              <label>What happens to <select value={id} onChange={(e) => setRecord(e.target.value)}>{i.records.map((r) => <option key={r} value={r}>{report.traces[r].name}, {money(report.traces[r].premium)}</option>)}</select></label>
+              <label>What happens to <select value={id} onChange={(e) => setRecord(e.target.value)}>{i.records.map((r) => <option key={r} value={r}>{report.traces[r].name}{report.money && `, ${money(report.traces[r].premium)}`}</option>)}</select></label>
               <div className="sides">
                 <div><h4>Today</h4><ol>{trace.before.map((s, n) => <li key={n}>{s}</li>)}</ol></div>
                 <div><h4>After this release</h4><ol>{trace.after.map((s, n) => <li key={n}>{s}</li>)}</ol></div>

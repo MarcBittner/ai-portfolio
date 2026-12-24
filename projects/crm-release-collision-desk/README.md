@@ -21,7 +21,7 @@ The insurance brokerage, its admins, clients and renewals are invented.
 ## Try it
 
 1. Press **Reset sample data**. All six changes are ticked and the page says **do not release**. The first problem is open: renaming a stage stops the renewal letter for 20 clients, and no error is shown. **Today** and **After this release** list what happens to one renewal.
-2. Open the problem that ends in **never agree**. Two automations set the same priority back and forth.
+2. Open the problem that ends in **never agree**. Two automations set the same priority back and forth. **Combine CR-103 and CR-104 into one file** ends it: the second file had wiped out the new limit in the first.
 3. Press **Find the best release that fits**. Three changes stay in, with two small file fixes. Each change left out has its reason, such as "Tobias would need 5.5 hours and has 5."
 4. Under **Hours until Thursday**, give Tobias 6 hours and press the button again. A fourth change goes in, with the two versions of one flow combined.
 5. Untick **High priority from $40,000 instead of $50,000**. The loop is back. The button **Release it together with** CR-103 solves it.
@@ -30,19 +30,19 @@ The insurance brokerage, its admins, clients and renewals are invented.
 
 | Part | What it does |
 |---|---|
-| Requests for Thursday | Ticks changes in or out, with the hours left and the hours each one saves a week |
-| Hours until Thursday | Adds up the work and the fixes for each admin |
-| Problems | The file and line, the renewals and premium behind it, one renewal before and after, and a fix if there is one |
-| What users will notice next week | Differences that are not faults, to compare with the request |
-| Release note for the team | A text to copy, with the reasons for what waits |
-| The files behind it, or your own | Edit or add Salesforce, Power Automate and Power BI files, renewals and events |
+| Requests for Thursday | Ticks changes in or out, with the hours each one takes and saves a week |
+| Hours until Thursday | Adds up work and fixes per admin |
+| Problems | The file, the renewals behind it, one renewal before and after, and a fix if there is one |
+| What users will notice next week | Differences to compare with the request |
+| Release note for the team | A text to copy, with why the rest waits |
+| The files behind it, or your own | Edit or add files, renewals and events |
 
 ## Why it is built this way
 
-- **The flows are run, not guessed at.** `simulate.py` takes next week's events through before-save flows, validation rules, after-save flows and cloud flows. Then it compares the result with today's. Limit: it runs a subset of flow steps, on one object, for the events in the file.
-- **Quiet faults come first.** A condition that looks for a renamed value does not fail, it just stops being true. These problems are listed above the ones that raise an error. Limit: it finds values in conditions and filters, not in free text.
-- **An unread file blocks the all-clear.** A file with an unknown step is listed under "Not checked", and the release is not cleared.
-- **A fix is shown as a change in the file.** It swaps a renamed value, takes a deleted column out of a report, or combines two versions of a flow line by line. Limit: when both changed the same place, a person has to do it.
+- **The flows are run, not guessed at.** `simulate.py` takes next week's events through before-save flows, validation rules, after-save flows and cloud flows. Then it compares with today. Limit: it runs a subset of flow steps, on one object, for the events in the file.
+- **Quiet faults come first.** A condition that looks for a renamed value does not fail, it just stops being true. These come first. Limit: it finds values in conditions, not in free text.
+- **An unread file blocks the all-clear.** A file with an unknown step is listed under "Not checked", and the release is not cleared. The same goes for an empty week or an event that already fails today. Limit: it knows only the files it is given.
+- **A fix is shown as a change in the file.** It swaps a renamed value, drops a deleted column from a report, or combines two versions of a flow. Limit: when both changed the same place, a person has to do it.
 - **The best release is searched, not scored.** `best` tries the sets of changes, applies the fixes, and keeps the one that saves the most hours with nothing broken and nobody over their hours. Limit: the savings are the numbers you type in.
 
 ![The best release with its fixes, and what waits](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/crm-release-collision-desk/docs/detail.png)
@@ -83,10 +83,10 @@ uvicorn releasedesk.main:app --port 8080
 
 ## Technical details
 
-- **Privacy:** the browser tab holds the work in `sessionStorage` and sends it with each request. The server keeps no copy, so a restart loses nothing and visitors do not meet.
-- **What it reads:** custom fields, validation rules and record-triggered flows in Salesforce source format, Power Automate definitions as `.json`, and Power BI tables as `.tmdl`. XML with a DOCTYPE is refused.
-- **What it runs:** decisions, assignments, record updates, task creation and email in Salesforce. Conditions, email and record updates in Power Automate. A loop is called after 8 rounds.
+- **Privacy:** the browser tab holds the work in `sessionStorage` and sends it with each request. The server drops the files after each answer, so a restart loses nothing.
+- **What it reads:** custom fields, validation rules and record-triggered flows in Salesforce source format, Power Automate definitions as `.json`, and Power BI tables as `.tmdl`.
+- **What it runs:** decisions, assignments, record updates, task creation and email in Salesforce. Conditions, email and record updates in Power Automate. A loop is called after 8 rounds. Replacing a picklist value on all records starts no flow here, though a mass update can in a real org.
 - **Reports:** a measure is recalculated when it is a sum or a count with one filter. Others are only checked for missing fields and values.
-- **Limits:** 8 changes, 150 files and 300 records.
+- **Limits:** 8 changes, 150 files, 300 records and one event for each record.
 - **Tests:** the expected letters, premiums and loops were counted by hand from the sample files.
-- **Not included:** a connection to a real org, the deployment itself, permissions, Apex, and sign-in.
+- **Not included:** a connection to a real org, deployment, permissions, Apex, and sign-in.
