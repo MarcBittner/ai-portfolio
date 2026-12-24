@@ -38,9 +38,9 @@ The resort group, its projects, people and costs are invented.
 
 ## Why it is built this way
 
-- **People are not counted as equal.** Someone new to the code learns for four weeks, and each learner costs the team half a person-week a week. These are rules of thumb, not measurements, and you can change them on the page.
+- **People are not counted as equal.** Someone new to the code learns for four weeks, and each learner costs the team half a person-week a week. With nobody there to teach, learning takes twice as long. These are rules of thumb, not measurements, and you can change them on the page.
 - **A licence takes time.** On a project that needs a gaming licence, a person without one stays on the old project until it arrives. The wait is one number for each site.
-- **The donor project is part of the answer.** A borrowed person goes back when the late project is done and needs a week to settle. The weeks lost there are in the total.
+- **The donor project is part of the answer.** A borrowed person goes back when the late project is done and needs a week to settle. Each week it lands past its due date is in the total, and a slip inside the due date is named without a cost.
 - **The search does not sample.** It plays out the allowed plans of up to three moves. When there are more than 150,000 of them it tries fewer moves at a time and says so. Moves start now, so a chain of later moves is not found.
 - **Fixed dates come before money.** A plan that keeps more fixed dates wins at a higher cost. The page also shows how much more work the project can turn out to need before its date is lost.
 

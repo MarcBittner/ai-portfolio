@@ -9,12 +9,12 @@
 </head>
 <body>
 <header>
-  <p class="eyebrow">For whoever runs software development across several subsidiaries</p>
+  <p class="eyebrow">For whoever runs software development across several subsidiaries. The sample data is invented.</p>
   <h1>A project is late. Which developers do you move, and what slips because of it?</h1>
   <p id="situation" class="situation" aria-live="polite">Working out this week's landing dates...</p>
 </header>
 <main>
-  <p id="error" class="error" role="alert" hidden></p>
+  <div id="error" class="error" role="alert" hidden></div>
   <section id="changed" class="changed" hidden></section>
   <section aria-label="Choices"><div id="choices" class="choices"></div></section>
   <section id="ownbox" class="panel" hidden>
@@ -40,7 +40,7 @@
   </section>
   <section class="panel" id="candidatebox">
     <h2 id="candidatetitle"></h2>
-    <p class="hint">Each line moves only that person. Best first.</p>
+    <p class="hint">Each line moves only that person. Fewest missed fixed dates first, then lowest cost.</p>
     <div class="scroll"><table id="candidates"></table></div>
   </section>
   <section class="panel">
@@ -54,6 +54,7 @@
     <p class="hint">Each change is worked out again at once. The box at the top says what it did to the advice.</p>
     <h3>The request</h3>
     <div id="ask" class="row"></div>
+    <p class="hint swipe">Swipe the two tables sideways to see every column.</p>
     <h3>Projects</h3>
     <div class="scroll"><table id="projects"></table></div>
     <h3>People</h3>
@@ -63,7 +64,7 @@
   </section>
   <section class="panel">
     <h2>Use your own projects and people</h2>
-    <p class="hint">Edit the lines below, or paste from a spreadsheet. A line starts with <code>project</code> or <code>person</code>. Use <code>;</code> between several skills. Nothing you send is stored on the server.</p>
+    <p class="hint">Edit the lines below, or paste from a spreadsheet. A line starts with <code>project</code> or <code>person</code>. Use <code>;</code> between several skills. Capital letters do not matter in skills and licences. Nothing you send is stored on the server.</p>
     <textarea id="sheet" rows="12" spellcheck="false" aria-label="Projects and people as text"></textarea>
     <p id="sheeterror" class="error" role="alert" hidden></p>
     <button id="use" type="button">Use this data</button>

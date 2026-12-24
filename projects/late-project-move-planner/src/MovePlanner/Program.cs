@@ -2,9 +2,10 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using MovePlanner;
 
+const int MostBytes = 256 * 1024;
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls($"http://0.0.0.0:{Environment.GetEnvironmentVariable("PORT") ?? "8080"}");
-builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = 256 * 1024);
+builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = MostBytes);
 builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.RespectNullableAnnotations = true;
@@ -30,6 +31,8 @@ app.UseExceptionHandler(e => e.Run(async context =>
 app.Use((context, next) =>
 {
     context.Response.Headers.CacheControl = context.Request.Path.StartsWithSegments("/api") ? "private, no-store" : "no-cache";
+    // Kestrel alone would answer 413 with an empty body.
+    if (context.Request.ContentLength > MostBytes) throw new BadHttpRequestException("too large", 413);
     return next();
 });
 app.UseDefaultFiles();
@@ -46,6 +49,8 @@ app.MapPost("/api/plan", async (PlanRequest r, CancellationToken stop) =>
     try { return await Task.Run(() => new Planner(r.Portfolio).Solve(r, stop), stop); }
     finally { turns.Release(); }
 });
+// The first searches run several times slower until the code is compiled; do them before the first visitor.
+_ = Task.Run(() => { for (var i = 0; i < 4; i++) new Planner(Sample.Portfolio).Solve(new PlanRequest(Sample.Portfolio, Sample.Request)); });
 app.Run();
 
 public record SheetRequest(string Text, Rules? Rules = null);

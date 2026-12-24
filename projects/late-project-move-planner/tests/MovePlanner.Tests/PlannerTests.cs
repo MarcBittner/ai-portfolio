@@ -73,6 +73,14 @@ public class PlannerTests
     }
 
     [Fact]
+    public void Capital_letters_in_a_skill_or_a_known_project_do_not_matter()
+    {
+        var p = Small();
+        p = p with { People = [.. p.People.Select(d => d.Id == "c" ? d with { Skills = ["c#"], Knows = ["a"] } : d)] };
+        Assert.Equal([new Move("c", "A")], Solve(p).Best.Moves);
+    }
+
+    [Fact]
     public void The_margin_is_the_extra_work_the_date_survives()
     {
         // 2, 1.5, 3, 3, 3 = 12.5 by week 5 against 12.
@@ -92,9 +100,11 @@ public class PlannerTests
     public void Own_moves_that_break_a_rule_are_refused_with_the_reason()
     {
         var p = Of([Proj("A", 5, 5, skill: "Azure"), Proj("B", 5, 5)], [Dev("a", "A", skill: "Azure"), Dev("b", "B"), Dev("c", "B")]);
-        var e = Assert.Throws<InputException>(() => Solve(p, own: [new Move("b", "A")]));
-        Assert.Contains("does not have Azure", e.Message);
-        Assert.Throws<InputException>(() => Solve(p, own: [new Move("nobody", "A")]));
+        var r = Solve(p, own: [new Move("b", "A")]);
+        Assert.Contains("does not have Azure", r.OwnBlocked);
+        Assert.Null(r.Own);
+        Assert.NotNull(r.Best); // the rest of the page still gets its answer
+        Assert.Contains("not on the people list", Solve(p, own: [new Move("nobody", "A")]).OwnBlocked);
     }
 
     [Fact]

@@ -24,7 +24,7 @@ public class Planner(Portfolio p)
             if (p.Projects.Find(x => x.Id == m.Project) is not { } project) return $"{m.Project} is not on the project list.";
             if (person.Project == m.Project) return $"{m.Person} already works on {m.Project}.";
             if (person.Locked) return $"{m.Person} is marked as not to be moved.";
-            if (!person.Skills.Contains(project.Skill)) return $"{m.Person} does not have {project.Skill}, which {m.Project} needs.";
+            if (!Person.Has(person.Skills, project.Skill)) return $"{m.Person} does not have {project.Skill}, which {m.Project} needs.";
         }
         if (moves.Select(m => m.Person).Distinct().Count() < moves.Count) return "One person is moved twice.";
         foreach (var from in moves.Select(m => p.People.First(d => d.Id == m.Person).Project).Distinct())
@@ -43,18 +43,15 @@ public class Planner(Portfolio p)
         var (best, tried, depth) = Best(now, Math.Clamp(request.MaxMoves, 1, 3), stop);
         var (asked, note) = request.Ask is { Count: > 0 } ask ? Grant(ask, now) : (null, null);
         Outcome? own = null, earlier = null;
-        if (request.Own is { Count: > 0 } mine)
-        {
-            if (Blocked(mine) is { } why) throw new InputException(why);
-            own = sim.Run(mine);
-        }
+        var ownBlocked = request.Own is null ? null : Blocked(request.Own);
+        if (request.Own is { Count: > 0 } mine && ownBlocked is null) own = sim.Run(mine);
         var earlierBlocked = request.Earlier is null ? null : Blocked(request.Earlier);
         if (request.Earlier is not null && earlierBlocked is null) earlier = sim.Run(request.Earlier);
 
         var weeks = new Dictionary<string, Dictionary<string, List<WeekRow>>>();
         foreach (var (key, o) in new[] { ("now", now), ("asked", asked), ("best", best), ("own", own) })
             if (o is not null) weeks[key] = p.Projects.ToDictionary(x => x.Id, x => sim.Weeks(o.Moves, x.Id));
-        return new Answer(focus, now, asked, note, best, own, earlier, earlierBlocked, tried, depth,
+        return new Answer(focus, now, asked, note, best, own, ownBlocked, earlier, earlierBlocked, tried, depth,
             focus is null ? [] : Candidates(focus), Margins(best), weeks);
     }
 
@@ -67,7 +64,7 @@ public class Planner(Portfolio p)
     (Outcome Best, int Tried, int Depth) Best(Outcome now, int maxMoves, CancellationToken stop)
     {
         var single = p.People.Select(d => d.Locked ? [] : p.Projects
-            .Where(x => x.Id != d.Project && d.Skills.Contains(x.Skill)).Select(x => new Move(d.Id, x.Id)).ToList()).ToList();
+            .Where(x => x.Id != d.Project && Person.Has(d.Skills, x.Skill)).Select(x => new Move(d.Id, x.Id)).ToList()).ToList();
         var depth = maxMoves;
         while (depth > 1 && Count(single, depth) > MostPlans) depth--;
 
@@ -123,7 +120,7 @@ public class Planner(Portfolio p)
     List<Candidate> Candidates(string focus)
     {
         var skill = p.Projects.First(x => x.Id == focus).Skill;
-        return [.. p.People.Where(d => d.Project != focus && d.Skills.Contains(skill)).Select(d =>
+        return [.. p.People.Where(d => d.Project != focus && Person.Has(d.Skills, skill)).Select(d =>
         {
             Move[] move = [new Move(d.Id, focus)];
             var why = Blocked(move);

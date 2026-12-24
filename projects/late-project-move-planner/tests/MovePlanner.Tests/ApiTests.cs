@@ -100,6 +100,14 @@ public class ApiTests(WebApplicationFactory<Program> factory) : IClassFixture<We
     }
 
     [Fact]
+    public async Task A_sheet_that_is_too_large_gets_a_sentence()
+    {
+        var reply = await http.PostAsJsonAsync("/api/sheet", new { text = new string('x', 300_000) });
+        Assert.Equal(413, (int)reply.StatusCode);
+        Assert.Contains("256 KB", (await reply.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("error").GetString());
+    }
+
+    [Fact]
     public async Task Visitors_do_not_see_each_other()
     {
         var sample = Sample.Portfolio;

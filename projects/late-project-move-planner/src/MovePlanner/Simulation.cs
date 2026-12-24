@@ -23,8 +23,8 @@ public class Simulation
             for (var j = 0; j < p.Projects.Count; j++)
             {
                 var (person, project) = (p.People[i], p.Projects[j]);
-                knows[i, j] = home[i] == j || person.Knows.Contains(project.Id);
-                waits[i, j] = project.Licensed && !person.Licences.Contains(project.Site);
+                knows[i, j] = home[i] == j || Person.Has(person.Knows, project.Id);
+                waits[i, j] = project.Licensed && !Person.Has(person.Licences, project.Site);
             }
     }
 
@@ -44,6 +44,7 @@ public class Simulation
         var joins = new int[people];
         var at = new int[people];
         var ramp = new double[people];
+        var arrived = new bool[people];
         var productive = new int?[people];
         var left = new double[projects];
         var finish = new int?[projects];
@@ -70,6 +71,7 @@ public class Simulation
                 if (target[i] >= 0 && week == joins[i] && finish[target[i]] is null)
                 {
                     at[i] = target[i];
+                    arrived[i] = true;
                     ramp[i] = knows[i, target[i]] ? p.Rules.RampKnown : p.Rules.RampNew;
                 }
                 else if (at[i] >= 0 && at[i] != home[i] && finish[at[i]] is not null)
@@ -113,7 +115,7 @@ public class Simulation
         foreach (var m in moves)
         {
             int i = personAt[m.Person], j = projectAt[m.Project];
-            details.Add(new MoveDetail(m.Person, p.People[i].Project, m.Project, joins[i], productive[i], knows[i, j], waits[i, j]));
+            details.Add(new MoveDetail(m.Person, p.People[i].Project, m.Project, joins[i], productive[i], knows[i, j], waits[i, j], arrived[i]));
         }
         return new Outcome([.. moves], details, landings, hardMissed, hardWeeks, cost, moves.Count * p.Rules.MoveCost);
     }

@@ -54,6 +54,18 @@ public class SimulationTests
     }
 
     [Fact]
+    public void A_person_whose_licence_or_contract_comes_too_late_never_arrives()
+    {
+        // A is done in week 4 or 10, c could join in week 9.
+        Portfolio Case(double work, int? ends) => Of([Proj("A", work, 6, licensed: true), Proj("B", 90, 50)],
+            [Dev("a", "A", licence: true), Dev("b", "A", licence: true), Dev("c", "B", ends: ends), Dev("d", "B")]);
+        bool Arrives(Portfolio p) => new Simulation(p).Run([new Move("c", "A")]).Details[0].Arrives;
+        Assert.False(Arrives(Case(8, null)));
+        Assert.False(Arrives(Case(20, 6)));
+        Assert.True(Arrives(Case(20, null)));
+    }
+
+    [Fact]
     public void A_contract_end_takes_the_person_away()
     {
         // 2 a week to week 3 = 6, then 1 a week: 10 in week 7.
