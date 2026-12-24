@@ -53,6 +53,7 @@ dd.words { font-size: 18px; }
 .mark::before { content: ""; position: absolute; left: -1px; width: 2px; background: var(--ink); }
 .said { top: -6px; } .said::before { height: 32px; } .said span { bottom: 2px; }
 .ours { top: 0; } .ours::before { height: 28px; background: var(--bad); width: 3px; } .ours span { top: 49px; color: var(--bad); }
+@media (max-width: 480px) { .said span { transform: translateX(-72%); } }
 .ticks { position: relative; z-index: 2; height: 0; font-size: 12.5px; color: var(--soft); }
 .ticks i { position: absolute; font-style: normal; transform: translateX(-50%); top: 2px; background: var(--page); padding: 0 2px; }
 
