@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CJIS and SOC 2 readiness desk</title>
+<style>
+:root{--ink:#152033;--mut:#5b6779;--line:#dde3ec;--bg:#f4f6fa;--blue:#1f4e9c;--ok:#1c7a46;--bad:#b3261e;--warn:#96600a}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#13233f;color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:21px}
+header p{margin:4px 0 0;color:#c8d4ea;max-width:900px}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.card b{display:block;font-size:26px}
+.card span{color:var(--mut);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+button,.btn{font:inherit;font-size:13px;border:1px solid #b9c4d6;background:#fff;color:var(--ink);border-radius:6px;padding:5px 11px;cursor:pointer;text-decoration:none}
+nav button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px}
+.box h2{margin:0 0 4px;font-size:16px}
+.hint{color:var(--mut);margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td button{margin:0 4px 4px 0}
+.tag{display:inline-block;border-radius:20px;padding:0 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.ready{background:#e2f3e9;color:var(--ok)}.failing{background:#fbe5e3;color:var(--bad)}.stale{background:#fdf0d8;color:var(--warn)}
+.bad{color:var(--bad);font-weight:600}
+.req{border-top:1px solid var(--line);padding:10px 0}
+.answer{background:#f7f9fd;border-left:3px solid var(--blue);padding:8px 10px;margin-top:8px}
+.answer small{color:var(--mut)}
+.answer ul{margin:4px 0;padding-left:18px;font-size:13px}
+#msg{color:var(--bad);min-height:1.2em}
+footer{color:var(--mut);font-size:13px;padding:6px 16px 24px;max-width:1280px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+<h1>CJIS and SOC 2 readiness desk</h1>
+<p>Police agencies keep case evidence in your cloud service. This shows, today, which SOC 2, CJIS Security Policy and NIST SP 800-53 controls would pass, what is blocking the rest, and what you can tell the auditor. Invented company and data.</p>
+</header>
+<main>
+<div class="cards" id="cards"></div>
+<nav id="tabs" role="tablist"></nav>
+<div id="msg" role="alert"></div>
+<div id="view"></div>
+</main>
+<footer>Control texts and framework mappings are paraphrased for this demonstration and are not an assessor's opinion. CJIS numbers are policy areas of version 5.9. No real directory or compliance platform is connected.</footer>
+<script>
+const TABS=["Audit readiness","Identity and devices","CJIS roadmap","Auditor requests"];
+let S=null,tab=TABS[0];const answers={};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tag=s=>`<span class="tag ${s==="stale evidence"?"stale":s}">${s}</span>`;
+const btn=(a,t,l)=>`<button data-a="${a}" data-t="${t}">${l}</button>`;
+const table=(head,rows)=>`<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+const box=(h,p,body)=>`<section class="box"><h2>${h}</h2><p class="hint">${p}</p>${body}</section>`;
+
+function readiness(){
+  return box("Controls, mapped once across three frameworks",`${S.summary.evidence} pieces of evidence answer ${S.summary.mappings} framework references. Failing controls come first. <a class="btn" href="/api/packet">Download auditor packet</a>`,
+  table(["Control","Frameworks","Status","What is wrong","Evidence"],[...S.controls].sort((a,b)=>rank(a)-rank(b)).map(c=>`<tr>
+  <td><b>${c.id}</b> ${esc(c.title)}<br><small>${esc(c.owner)}</small></td><td>${esc(c.frameworks)}</td><td>${tag(c.status)}</td>
+  <td>${c.exceptions.map(esc).join("<br>")||(c.status==="ready"?"":"Evidence is older than its schedule")}</td>
+  <td>${c.evidence.map(e=>`${e.id} ${esc(e.title)}<br><small class="${e.stale?"bad":""}">${e.age} days old, due every ${e.cadence}</small> ${e.stale&&e.auto?btn("collect",e.id,"Collect now"):""}`).join("")}</td></tr>`)));
+}
+const rank=c=>({failing:0,"stale evidence":1,ready:2}[c.status]);
+
+function identity(){
+  const staff=S.users.map(u=>{
+    const left=u.left_days!==null, b=[];
+    if(left&&u.active)b.push(btn("disable",u.id,"Disable account"));
+    if(!left){
+      if(u.cji&&!u.mfa)b.push(btn("require_mfa",u.id,"Require MFA"));
+      if(u.cji&&!u.fingerprint)b.push(btn("review_remove_cji",u.id,"Remove CJI access"));
+      if(u.training_days>365)b.push(btn("train",u.id,"Record training"));
+      if(!u.reviewed)b.push(btn("review_keep",u.id,"Keep access"),u.cji&&u.fingerprint?btn("review_remove_cji",u.id,"Remove CJI access"):"");
+    }
+    return `<tr><td>${esc(u.name)}<br><small>${esc(u.role)}</small></td><td>${left?`<span class="bad">left ${u.left_days} days ago</span>`:"employed"}<br><small>account ${u.active?"active":"disabled"}</small></td>
+    <td>${u.cji?"yes":"no"}</td><td class="${u.cji&&!u.mfa?"bad":""}">${u.mfa?"on":"off"}</td><td class="${u.cji&&!u.fingerprint?"bad":""}">${u.fingerprint?"on file":"none"}</td>
+    <td class="${u.training_days>365?"bad":""}">${u.training_days} days ago</td><td>${u.reviewed?"done":"<span class=bad>due</span>"}</td><td>${b.join("")}</td></tr>`;});
+  const names=Object.fromEntries(S.users.map(u=>[u.id,u.name]));
+  const laptops=S.devices.map(d=>{const b=[];
+    if(!d.encrypted)b.push(btn("encrypt",d.id,"Turn on encryption"));
+    if(!d.edr)b.push(btn("fix_edr",d.id,"Restart protection"));
+    if(d.patch_days>30)b.push(btn("patch",d.id,"Push update"));
+    if(d.lock_minutes>30)b.push(btn("set_lock",d.id,"Set 15 min lock"));
+    return `<tr><td>${d.id}<br><small>${esc(names[d.owner])}</small></td><td>${d.os}</td><td class="${d.encrypted?"":"bad"}">${d.encrypted?"on":"off"}</td>
+    <td class="${d.edr?"":"bad"}">${d.edr?"running":"stopped"}</td><td class="${d.patch_days>30?"bad":""}">${d.patch_days} days ago</td><td class="${d.lock_minutes>30?"bad":""}">${d.lock_minutes} min</td><td>${b.join("")}</td></tr>`;});
+  return box("User access review","Onboarding, offboarding and access in one list. Each decision updates the controls above.",table(["Person","Employment","CJI access","MFA","Fingerprint check","Training","Review","Decide"],staff))
+   +box("Laptop standards","Encryption, endpoint protection, updates and screen lock for macOS and Windows.",table(["Laptop","OS","Encryption","Protection","Last update","Screen lock","Fix"],laptops));
+}
+
+function roadmap(){
+  return box("Prioritized gap roadmap","Every control that is not ready, ordered by severity for each week of effort. Failing controls count double. One owner has 13 weeks a quarter.",
+  S.roadmap.length?table(["When","Gap","Frameworks","Owner","Severity","Weeks","First action"],S.roadmap.map(g=>`<tr><td>${g.quarter}</td><td><b>${g.id}</b> ${esc(g.title)}<br>${tag(g.status)}</td><td>${esc(g.frameworks)}</td><td>${esc(g.owner)}</td><td>${g.severity} of 5</td><td>${g.weeks}</td><td>${esc(g.action)}</td></tr>`)):"<p>No open gaps.</p>");
+}
+
+function requests(){
+  return box("Auditor, agency and customer questions","A model drafts the answer from the linked controls. A check rejects a draft that claims more than the evidence shows.",
+  S.requests.map(r=>{const a=answers[r.id];return `<div class="req"><b>${r.id}</b> <small>${esc(r.from)} · controls ${r.controls.join(", ")}</small><br>${esc(r.question)}<br>
+  <button data-d="${r.id}">Draft answer</button>${a?(a.busy?`<div class="answer">Drafting…</div>`:`<div class="answer">${esc(a.text)}<br><small>${esc(a.source)}</small>
+  ${a.rejected.length?`<br><small class="bad">Rejected model draft: ${a.rejected.map(esc).join("; ")}</small><br><small>“${esc(a.model_text)}”</small>`:""}
+  <br><small>Facts the draft was allowed to use:</small><ul>${a.facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>`):""}</div>`}).join(""));
+}
+
+function render(){
+  const s=S.summary;
+  document.getElementById("cards").innerHTML=[[`${s.ready} of ${s.controls}`,"controls ready today"],[s.failing,"failing"],[s.stale,"with stale evidence"],[s.days_left,`days left in the SOC 2 Type II window (${s.window})`]]
+    .map(([v,l])=>`<div class="card"><b>${v}</b><span>${l}</span></div>`).join("");
+  document.getElementById("tabs").innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${t===tab}" data-tab="${t}">${t}</button>`).join("")+`<button data-reset>Reset sample data</button>`;
+  document.getElementById("view").innerHTML=[readiness,identity,roadmap,requests][TABS.indexOf(tab)]();
+}
+
+async function call(url,body){
+  const msg=document.getElementById("msg");msg.textContent="";
+  try{
+    const r=await fetch(url,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"The request was not accepted.");
+    return d;
+  }catch(e){msg.textContent=e instanceof SyntaxError?"The server did not answer. Try again.":e.message;return null;}
+}
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();return;}
+  if(b.dataset.a){const d=await call("/api/action",{action:b.dataset.a,target:b.dataset.t});if(d){S=d;for(const k in answers)delete answers[k];render();}}
+  else if("reset" in b.dataset){const d=await call("/api/reset",{});if(d){S=d;for(const k in answers)delete answers[k];render();}}
+  else if(b.dataset.d){const id=b.dataset.d;answers[id]={busy:true};render();const d=await call(`/api/draft/${id}`,{});if(d)answers[id]=d;else delete answers[id];render();}
+});
+call("/api/state").then(d=>{if(d){S=d;render();}});
+</script>
+</body>
+</html>
