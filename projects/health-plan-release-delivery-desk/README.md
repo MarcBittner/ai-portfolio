@@ -1,6 +1,6 @@
 # Health plan release and delivery desk
 
-[![live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://health-plan-delivery-demo.tanglement.dev)
+[![live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://health-plan-release-delivery-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![license](https://img.shields.io/badge/license-proprietary-lightgrey)](LICENSE)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-3776ab)
@@ -9,7 +9,7 @@
 
 A company sells health plans an agent that reminds members about refills, books screenings and arranges rides. Its engineering leader has two questions each week: will every plan get what it was promised, and is the next release safe to send to members. This app answers both, and drafts the note to the plan.
 
-Live: **https://health-plan-delivery-demo.tanglement.dev**
+Live: **https://health-plan-release-delivery-desk-demo.tanglement.dev**
 
 All plans, people, members and numbers are invented.
 
