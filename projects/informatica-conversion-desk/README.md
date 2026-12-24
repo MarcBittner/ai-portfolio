@@ -1,5 +1,6 @@
 # Informatica to Snowflake conversion desk
 
+[![live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://informatica-conversion-desk-demo.tanglement.dev)
 [![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB)
@@ -8,13 +9,15 @@
 
 A team moving a large estate of Informatica pipelines to Snowflake and Matillion needs two things: a few conversion patterns instead of 1,620 one-off rewrites, and proof that the new SQL gives the same rows as the old mapping. This desk sorts an estate into patterns, converts a mapping, tests it on sample rows and turns the result into a forecast and a client update.
 
+**Live demo: https://informatica-conversion-desk-demo.tanglement.dev**
+
 All data is invented.
 
 ![Estate by pattern and the conversion workbench](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/informatica-conversion-desk/docs/screen.webp)
 
 ## Try it
 
-1. Start the app (see **Run it**) and open `http://localhost:8080`. **Estate by pattern** shows 1,620 mappings, and the first one, `m_MEMBER_STAGING_0001`, is loaded in the **Conversion workbench**.
+1. Open https://informatica-conversion-desk-demo.tanglement.dev (the first load can take a minute). **Estate by pattern** shows 1,620 mappings, and the first one, `m_MEMBER_STAGING_0001`, is loaded in the **Conversion workbench**.
 2. Press **Run row test**. The rows differ: a missing middle name turns the whole full name into NULL.
 3. Tick **NULL inside ||** and press **Run row test** again. The rows match. Press **Sign off pattern** and the estate table shows the evidence code.
 4. In the pattern list above the mappings, pick **Function outside the library (model drafts it)**. Press **Ask the model for a draft**, or type `REPLACE(REPLACE(PHONE, '-', ''), ' ', '')`, then press **Run row test**.
