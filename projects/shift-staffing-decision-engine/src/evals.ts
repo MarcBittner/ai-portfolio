@@ -1,5 +1,5 @@
 import { baseShift, type Shift, UNIT_IDS } from "./domain.ts";
-import { applyChanges, type Change, plan, type PresetId, PRESETS, required, staffed } from "./engine.ts";
+import { applyChanges, type Authority, type Change, plan, type PresetId, PRESETS, required, staffed } from "./engine.ts";
 import { readWithRules } from "./note.ts";
 
 const out = (nurseId: string): Change => ({ type: "call_out", nurseId });
@@ -8,7 +8,7 @@ interface Case {
   name: string;
   changes: Change[];
   unit: (typeof UNIT_IDS)[number];
-  expect: { first?: string; uncovered?: number; never?: string[] };
+  expect: { first?: string; uncovered?: number; never?: string[]; authority?: Authority };
 }
 
 export const CASES: Case[] = [
@@ -16,6 +16,7 @@ export const CASES: Case[] = [
   { name: "Rotation: never auto-float someone who floated last shift", changes: [out("ana-ruiz")], unit: "icu", expect: { never: ["farah-aziz"] } },
   { name: "Rest rule: 7 h of rest is never enough", changes: [out("ana-ruiz"), out("ben-okafor"), out("carla-nguyen")], unit: "icu", expect: { never: ["arlo-finn"] } },
   { name: "Med-Surg sick call is covered from inside the hospital", changes: [out("pia-lund")], unit: "medsurg", expect: { first: "float:marco-diaz:medsurg" } },
+  { name: "A free move that leaves a spare nurse behind can run on its own", changes: [{ type: "census", unit: "stepdown", delta: -3 }, out("pia-lund")], unit: "medsurg", expect: { first: "float:hana-sato:medsurg", authority: "auto" } },
   { name: "Orientee is not floated", changes: [{ type: "census", unit: "tele", delta: 6 }], unit: "tele", expect: { never: ["joy-mensah"] } },
   { name: "A surge beyond the bench is reported, not hidden", changes: [{ type: "census", unit: "ed", delta: 20 }], unit: "ed", expect: { uncovered: 2 } },
 ];
@@ -25,6 +26,9 @@ export const NOTES: { note: string; expect: Change[] }[] = [
   { note: "Bed 4 in step-down is on a vent now.", expect: [{ type: "one_to_one", unit: "stepdown", delta: 1 }] },
   { note: "Med-surg has 3 discharges before 9.", expect: [{ type: "census", unit: "medsurg", delta: -3 }] },
   { note: "Tele is getting four admissions. Nia is not coming.", expect: [{ type: "census", unit: "tele", delta: 4 }, out("nia-carter")] },
+  { note: "Ana did not call out sick.", expect: [] },
+  { note: "Kofi's mother is sick.", expect: [] },
+  { note: "Ben is not coming.", expect: [out("ben-okafor")] },
   { note: "Quiet night so far, coffee machine in the break room is broken.", expect: [] },
 ];
 
@@ -80,6 +84,7 @@ export function evaluate(randomShifts = 300) {
     const pass =
       p.gap > 0 &&
       (c.expect.first === undefined || ids[0] === c.expect.first) &&
+      (c.expect.authority === undefined || p.actions[0]?.authority === c.expect.authority) &&
       (c.expect.uncovered === undefined || p.uncovered === c.expect.uncovered) &&
       !(c.expect.never ?? []).some((n) => ids.some((id) => id.includes(n)));
     return { name: c.name, pass };

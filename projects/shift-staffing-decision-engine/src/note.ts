@@ -1,5 +1,12 @@
-import { type Shift, UNIT_IDS, type UnitId } from "./domain.ts";
-import type { Change } from "./engine.ts";
+import { type Nurse, type Shift, UNIT_IDS, type UnitId } from "./domain.ts";
+import { type Change, isAgency } from "./engine.ts";
+
+export const SAMPLES = [
+  { label: "ICU sick call", note: "Ana called out sick for ICU tonight." },
+  { label: "Surge from the ED", note: "Two admits coming to ICU. Bed 3 in step-down is on a vent now. Ben is not coming." },
+  { label: "Bad flu night", note: "Med-surg has 5 admits. Tele is getting four admissions. Pia called out. Nia is sick." },
+  { label: "Move the engine can run", note: "Step-down has 3 discharges. Pia called out." },
+];
 
 const ALIASES: Record<UnitId, RegExp> = {
   icu: /\b(icu|intensive care)\b/i,
@@ -19,8 +26,24 @@ export interface Reading {
 
 const unitIn = (text: string): UnitId | undefined => UNIT_IDS.find((u) => ALIASES[u].test(text));
 
+/** "Kofi's mother" is not Kofi, but "Kofi's sick" is. */
 const mentions = (text: string, name: string): boolean =>
-  new RegExp(`\\b${name.split(" ")[0]}\\b`, "i").test(text);
+  new RegExp(`\\b${name.split(" ")[0]}\\b(?!['’]s\\s+(?=\\S)(?!sick\\b|out\\b|off\\b|call(?:ed|ing)\\b|not\\b))`, "i").test(text);
+
+const DENIAL = /\b(?:not|never|nobody|no one|no longer)\b|n['’]t\b/i;
+
+/** Drops each part of the text that says somebody is not out, so "not sick, but Ben called out" keeps Ben. */
+const withoutDenials = (text: string): string =>
+  text
+    .replace(/(?:\bnot|n['’]t) coming\b/gi, " called out")
+    .split(/[,;:.!?\n]|\b(?:but|and|because)\b/i)
+    .filter((part) => {
+      const denied = part.search(DENIAL);
+      return denied < 0 || denied > part.search(/\b(?:sick|out)\b/i);
+    })
+    .join(", ");
+
+const onShift = (shift: Shift): Nurse[] => shift.nurses.filter((n) => n.status === "on_shift" && !isAgency(n));
 
 /** Offline reader: works with no model, one sentence at a time. */
 export function readWithRules(note: string, shift: Shift): Reading {
@@ -28,9 +51,10 @@ export function readWithRules(note: string, shift: Shift): Reading {
   let unit: UnitId | undefined;
   for (const s of note.split(/(?<=[.!?;\n])\s+/)) {
     unit = unitIn(s) ?? unit;
-    if (/\b(sick|called out|calling out|calls out|not coming)\b/i.test(s)) {
-      for (const n of shift.nurses)
-        if (n.status === "on_shift" && mentions(s, n.name)) changes.push({ type: "call_out", nurseId: n.id });
+    const said = withoutDenials(s);
+    if (/\b(sick|called out|calling out|calls out)\b/i.test(said)) {
+      for (const n of onShift(shift))
+        if (mentions(said, n.name)) changes.push({ type: "call_out", nurseId: n.id });
     }
     if (!unit) continue;
     const admits = s.match(new RegExp(`\\b${N}\\s+(?:new\\s+)?(?:admits?|admissions?|patients? (?:coming|arriving|incoming))`, "i"));
@@ -68,9 +92,10 @@ export function checkModelAnswer(answer: string, note: string, shift: Shift): Re
     const [kind = "", a = "", b = ""] = line.split("|").map((x) => x.trim());
     const reject = (reason: string) => rejected.push({ line: line.slice(0, 80), reason });
     if (kind.toUpperCase() === "SICK") {
-      const n = shift.nurses.find((x) => x.status === "on_shift" && x.name.split(" ")[0].toLowerCase() === a.split(" ")[0].toLowerCase());
+      const n = onShift(shift).find((x) => x.name.split(" ")[0].toLowerCase() === a.split(" ")[0].toLowerCase());
       if (!n) reject("no nurse on shift has that name");
       else if (!mentions(note, n.name)) reject("the note does not mention this person");
+      else if (!mentions(withoutDenials(note), n.name)) reject("the note says this person is not out");
       else if (!seen.has(n.id)) { seen.add(n.id); changes.push({ type: "call_out", nurseId: n.id }); }
       continue;
     }

@@ -1,19 +1,12 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Nurse, UnitId } from "../src/domain.ts";
-import type { Action, Change, Option, PresetId, UnitPlan, Verdict } from "../src/engine.ts";
+import type { Action, Change, LogEntry, Option, PresetId, ShiftEvent, UnitPlan, Verdict } from "../src/engine.ts";
 import type { evaluate } from "../src/evals.ts";
-import type { Reading } from "../src/note.ts";
+import { type Reading, SAMPLES } from "../src/note.ts";
 
-interface View { label: string; units: UnitPlan[]; nurses: Nurse[]; presets: Record<PresetId, { label: string }> }
+interface View { label: string; units: UnitPlan[]; nurses: Nurse[]; presets: Record<PresetId, { label: string }>; log: LogEntry[] }
 type NoteResult = Reading & { source: string; message: string };
-interface Entry { unit: string; text: string; reason: string; override: boolean }
-
-const SAMPLES = [
-  { label: "ICU sick call", note: "Ana called out sick for ICU tonight." },
-  { label: "Surge from the ED", note: "Two admits coming to ICU. Bed 3 in step-down is on a vent now. Ben is not coming." },
-  { label: "Bad flu night", note: "Med-surg has 5 admits. Tele is getting four admissions. Pia called out. Nia is sick." },
-];
 
 async function api<T>(path: string, payload?: unknown): Promise<T> {
   const r = await fetch(path, payload ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) } : undefined);
@@ -26,18 +19,23 @@ const KIND = { float: "Float", call_in: "Call in", agency: "Book" };
 const AUTH = { auto: "Engine can run this", manager: "Needs charge nurse approval", director: "Needs director approval" };
 
 function App() {
-  const [changes, setChanges] = useState<Change[]>([]);
+  const [changes, setChanges] = useState<ShiftEvent[]>([]);
   const [preset, setPreset] = useState<PresetId>("balanced");
   const [view, setView] = useState<View>();
+  const [settled, setSettled] = useState(false);
   const [sel, setSel] = useState<UnitId>("icu");
   const [note, setNote] = useState(SAMPLES[0].note);
   const [reading, setReading] = useState<NoteResult>();
   const [busy, setBusy] = useState(false);
-  const [log, setLog] = useState<Entry[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api<View>("/api/plan", { changes, preset }).then(setView).catch((e) => setError(e.message));
+    let current = true;
+    setSettled(false);
+    api<View>("/api/plan", { changes, preset })
+      .then((v) => { if (current) { setView(v); setSettled(true); } })
+      .catch((e) => { if (current) setError(e.message); });
+    return () => { current = false; };
   }, [changes, preset]);
 
   const read = (useModel: boolean) => {
@@ -59,29 +57,40 @@ function App() {
     const next = [...changes, ...reading!.changes];
     setChanges(next);
     setReading(undefined);
-    setLog([]);
     api<View>("/api/plan", { changes: next, preset }).then((v) => {
       const worst = v.units.filter((u) => u.gap > 0).sort((a, b) => a.unit.ratio - b.unit.ratio)[0];
       if (worst) setSel(worst.unit.id);
-    });
+    }).catch((e) => setError(e.message));
   };
-  const reset = () => { setChanges([]); setReading(undefined); setLog([]); setSel("icu"); };
+  const reset = () => { setChanges([]); setReading(undefined); setError(""); setSel("icu"); };
+  const resetAll = () => { reset(); setPreset("balanced"); setNote(SAMPLES[0].note); };
+  const pick = (text: string) => {
+    setNote(text);
+    setPreset("balanced");
+    setReading(undefined);
+    setError("");
+    if (changes.length && changes[changes.length - 1].type !== "new_shift") setChanges([...changes, { type: "new_shift" }]);
+  };
 
   const current = view.units.find((u) => u.unit.id === sel)!;
+  const what = (o: Option) => `${KIND[o.kind]} ${o.kind === "agency" ? "agency nurse" : o.who}`;
+  const covered = view.log.filter((e) => !e.earlier && e.unit === sel).at(-1);
   const gaps = view.units.reduce((s, u) => s + u.gap, 0);
 
   return (
     <main>
       <h1>Shift staffing decision engine</h1>
       <p>A nurse calls out. Who should float, who should be called in, and why? Rules decide, every recommendation explains itself, and the charge nurse can overrule it.</p>
+      <p><b>Start here:</b> press <b>Read the note</b>, then <b>Confirm and recalculate</b>. You will see who should cover the gap, and you decide.</p>
       <p className="mute">Invented hospital and people. {view.label}.</p>
 
       <h2>1. What just changed?</h2>
       <div className="row">
         {SAMPLES.map((s) => (
-          <button key={s.label} className={note === s.note ? "on" : ""} onClick={() => { setNote(s.note); reset(); }}>{s.label}</button>
+          <button key={s.label} className={note === s.note ? "on" : ""} onClick={() => pick(s.note)}>{s.label}</button>
         ))}
       </div>
+      <p className="mute">Each sample starts the shift over: fully staffed, favoring Balanced.</p>
       <textarea id="note" rows={2} value={note} maxLength={600} onChange={(e) => { setNote(e.target.value); setReading(undefined); }} aria-label="Charge nurse note" />
       <div className="row">
         <button id="read" className="primary" disabled={busy || !note.trim()} onClick={() => read(false)}>Read the note</button>
@@ -103,7 +112,7 @@ function App() {
         {view.units.map((u) => (
           <button key={u.unit.id} className={`unit ${u.status} ${sel === u.unit.id ? "sel" : ""}`} onClick={() => setSel(u.unit.id)}>
             <b>{u.unit.name}</b>
-            <span className="big">{u.have} / {u.need}</span> nurses
+            <span className="big">{u.have} of {u.need}</span> needed{u.have > u.need ? `, ${u.have - u.need} spare` : ""}
             <span className="mute" style={{ display: "block" }}>{u.unit.census} patients, 1:{u.unit.ratio}{u.unit.oneToOne ? `, ${u.unit.oneToOne} one-to-one` : ""}</span>
           </button>
         ))}
@@ -113,27 +122,34 @@ function App() {
       <div className="row">
         <span className="mute">What to favor:</span>
         {(Object.keys(view.presets) as PresetId[]).map((p) => (
-          <button key={p} className={preset === p ? "on" : ""} onClick={() => { setPreset(p); setLog([]); }}>{view.presets[p].label}</button>
+          <button key={p} className={preset === p ? "on" : ""} onClick={() => setPreset(p)}>{view.presets[p].label}</button>
         ))}
       </div>
-      {!current.gap && <div className="card">{current.unit.name} meets its ratio. Pick a sample above, read the note and confirm it.</div>}
-      {current.actions.map((a) => <Recommendation key={a.option.id} a={a} unitName={unitName} onApprove={() => decideIt(a.option, "")} />)}
+      {!current.gap && (
+        <div className="card" id="covered">
+          {covered
+            ? `Gap filled: ${what(covered.option)}. ${current.unit.name} now has ${current.have} of ${current.need} nurses needed.`
+            : `${current.unit.name} meets its ratio. ${gaps ? "Pick a unit that is short to see its recommendation." : "Pick a sample above, read the note and confirm it."}`}
+        </div>
+      )}
+      {current.actions.map((a) => <Recommendation key={a.option.id} a={a} ready={settled} unitName={unitName} onApprove={() => decideIt(a.option, "")} />)}
       {current.uncovered > 0 && <div className="msg bad">{current.uncovered} gap(s) cannot be filled within the safety rules. Escalate to the house supervisor.</div>}
-      {current.gap > 0 && <Options key={`${sel}-${preset}-${changes.length}`} unit={current} unitName={unitName} onChoose={decideIt} />}
+      {current.gap > 0 && <Options key={`${sel}-${preset}-${changes.length}`} unit={current} ready={settled} unitName={unitName} onChoose={decideIt} />}
 
-      {log.length > 0 && (
+      {view.log.length > 0 && (
         <>
           <h2>Decision log</h2>
           <div className="card" id="log">
-            {log.map((e, i) => (
-              <p key={i}><span className={`tag ${e.override ? "policy" : "auto"}`}>{e.override ? "override" : "followed"}</span> {e.unit}: {e.text}{e.reason && <span className="mute"> ("{e.reason}")</span>}</p>
+            {view.log.map((e, i) => (
+              <p key={i} className={e.earlier ? "mute" : ""}><span className={`tag ${e.followedEngine ? "auto" : "policy"}`}>{e.followedEngine ? "followed" : "override"}</span> {unitName(e.unit)}: {what(e.option)}, {e.option.arrivesInMin} min to arrive{e.earlier && " (before the shift was started over)"}{e.reason && <span className="mute"> ("{e.reason}")</span>}</p>
             ))}
-            <p className="mute">Overrides with their reasons are the feedback that tunes the ranking.</p>
+            <p className="mute">Overrides with their reasons would be the feedback for tuning the ranking. Nothing tunes it in this demo.</p>
           </div>
         </>
       )}
 
       <Checks />
+      <div className="row"><button id="reset-all" onClick={resetAll}>Reset sample data</button></div>
       <p className="mute">
         <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/shift-staffing-decision-engine#technical-details">How it works (technical details)</a>
       </p>
@@ -141,15 +157,23 @@ function App() {
   );
 
   async function decideIt(o: Option, reason: string): Promise<Verdict> {
-    const v = await api<Verdict>("/api/decide", { changes, preset, unit: sel, optionId: o.id, reason });
-    if (v.ok)
-      setLog((l) => [...l, { unit: unitName(sel), text: `${KIND[o.kind]} ${o.kind === "agency" ? "agency nurse" : o.who}`, reason: v.followedEngine ? "" : reason, override: !v.followedEngine }]);
-    return v;
+    setSettled(false);
+    const choice = { preset, unit: sel, optionId: o.id, reason };
+    try {
+      const v = await api<Verdict>("/api/decide", { changes, ...choice });
+      if (v.ok) setChanges((now) => (now === changes ? [...now, { type: "decision", ...choice }] : now));
+      else setSettled(true);
+      return v;
+    } catch (e) {
+      setSettled(true);
+      const reason = e instanceof Error ? e.message : "The decision could not be sent.";
+      return { ok: false, reason, rules: [] };
+    }
   }
 }
 
-function Recommendation({ a, unitName, onApprove }: { a: Action; unitName: (id: UnitId) => string; onApprove: () => Promise<Verdict> }) {
-  const [done, setDone] = useState(false);
+function Recommendation({ a, ready, unitName, onApprove }: { a: Action; ready: boolean; unitName: (id: UnitId) => string; onApprove: () => Promise<Verdict> }) {
+  const [refused, setRefused] = useState("");
   const o = a.option;
   return (
     <div className="card rec">
@@ -160,12 +184,13 @@ function Recommendation({ a, unitName, onApprove }: { a: Action; unitName: (id: 
       <ul>{a.why.map((w) => <li key={w}>{w}</li>)}</ul>
       {a.insteadOf && <p className="mute">{a.insteadOf}</p>}
       <p className="mute">{a.authorityWhy}.</p>
-      <button className="primary approve" disabled={done} onClick={() => onApprove().then((v) => setDone(v.ok))}>{done ? "Approved" : "Approve"}</button>
+      <button className="primary approve" disabled={!ready} onClick={() => onApprove().then((v) => setRefused(v.ok ? "" : v.reason))}>Approve</button>
+      {refused && <div className="msg bad">{refused}</div>}
     </div>
   );
 }
 
-function Options({ unit, unitName, onChoose }: { unit: UnitPlan; unitName: (id: UnitId) => string; onChoose: (o: Option, reason: string) => Promise<Verdict> }) {
+function Options({ unit, ready, unitName, onChoose }: { unit: UnitPlan; ready: boolean; unitName: (id: UnitId) => string; onChoose: (o: Option, reason: string) => Promise<Verdict> }) {
   const [reason, setReason] = useState("");
   const [result, setResult] = useState<Verdict>();
   const [all, setAll] = useState(false);
@@ -180,26 +205,24 @@ function Options({ unit, unitName, onChoose }: { unit: UnitPlan; unitName: (id: 
     <div className="card" id="options">
       <h3>Overrule it: other options, and why they were not picked</h3>
       <input id="reason" placeholder="Reason for overriding (required)" value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
-      {result && (
-        <div id="verdict" className={`msg ${result.ok ? "" : "bad"}`}>
-          {result.ok ? `Override recorded: ${result.option.who}.` : `${result.reason} ${result.rules.map((r) => r.text).join(". ")}`}
-        </div>
+      {result && !result.ok && (
+        <div id="verdict" className="msg bad">{result.reason} {result.rules.map((r) => r.text).join(". ")}</div>
       )}
       <div className="scroll">
-        <table>
+        <table className="options">
           <thead><tr><th>Option</th><th>Extra cost</th><th>Arrives</th><th>Why not</th><th></th></tr></thead>
           <tbody>
             {shown.map((o) => (
               <tr key={o.id} data-option={o.id}>
                 <td>{KIND[o.kind]} {o.kind === "agency" ? "agency nurse" : o.who}{o.from ? <span className="mute"> from {unitName(o.from)}</span> : null}</td>
-                <td>{money(o.extraCost)}</td>
-                <td>{o.arrivesInMin} min</td>
+                <td data-label="Extra cost: ">{money(o.extraCost)}</td>
+                <td data-label="Arrives: ">{o.arrivesInMin} min</td>
                 <td>
                   {o.blocks.length
                     ? o.blocks.map((b) => <div key={b.rule}><span className={`tag ${b.level}`}>{b.level === "hard" ? "safety rule" : "policy"}</span> {b.text}</div>)
                     : <span className="mute">Allowed, ranked lower: {o.penalties.map((p) => `${p.label} ${p.points}`).join(", ")}</span>}
                 </td>
-                <td><button onClick={() => onChoose(o, reason).then(setResult)}>Choose</button></td>
+                <td><button disabled={!ready} onClick={() => onChoose(o, reason).then(setResult)}>Choose</button></td>
               </tr>
             ))}
           </tbody>
@@ -213,21 +236,29 @@ function Options({ unit, unitName, onChoose }: { unit: UnitPlan; unitName: (id: 
 function Checks() {
   const [r, setR] = useState<ReturnType<typeof evaluate>>();
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    return api<ReturnType<typeof evaluate>>("/api/eval").then(setR).catch(() => setFailed(true));
+  };
+  useEffect(() => { load(); }, []);
   return (
     <>
       <h2>4. Can it be trusted?</h2>
       <div className="row">
-        <button id="checks" disabled={busy} onClick={() => { setBusy(true); api<ReturnType<typeof evaluate>>("/api/eval").then(setR).finally(() => setBusy(false)); }}>
+        <button id="checks" disabled={busy} onClick={() => { setBusy(true); setOpen(true); load().finally(() => setBusy(false)); }}>
           {busy ? "Running..." : "Run the checks"}
         </button>
       </div>
+      {failed && <div className="msg bad">The checks could not be loaded. Press the button to try again.</div>}
       {r && (
         <div className="card" id="eval">
           <p><span className={r.safety.violations ? "fail" : "pass"}>{r.safety.violations} safety rule violations</span> in {r.safety.actions.toLocaleString("en-US")} recommended actions across {r.safety.shifts} randomly generated shifts and {r.safety.presets} priority settings.</p>
-          <div className="scroll"><table><tbody>
+          {open && <div className="scroll"><table><tbody>
             {r.cases.map((c) => <tr key={c.name}><td>Decision: {c.name}</td><td className={c.pass ? "pass" : "fail"}>{c.pass ? "pass" : "fail"}</td></tr>)}
             {r.notes.map((c) => <tr key={c.note}><td>Note reader: "{c.note}"</td><td className={c.pass ? "pass" : "fail"}>{c.pass ? "pass" : "fail"}</td></tr>)}
-          </tbody></table></div>
+          </tbody></table></div>}
           <p className="mute">These are regression checks on hand-written cases, run against the built-in rules. They do not score the live model.</p>
         </div>
       )}
