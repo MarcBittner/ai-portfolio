@@ -32,7 +32,7 @@ All providers, tickets and contracts are invented.
 |---|---|
 | Provider table | Reported and recounted result, credit by each, last day, decision |
 | Decision | Dispute, correct in their favour, too late to claim, or accept, with the reason |
-| Tickets | Every ticket where report and history disagree, with both clocks and the history rows |
+| Tickets | Tickets whose result differs between report and history, with both clocks and the history rows |
 | If they push back | The credit left after each lost ticket, and after each lost point of the contract |
 | Long waits that broke nobody's target | Tickets passed between teams while each kept its own time |
 | Use your own files | Paste, edit or open the three files |

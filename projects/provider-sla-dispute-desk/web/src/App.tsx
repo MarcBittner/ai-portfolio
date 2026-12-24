@@ -258,7 +258,7 @@ function Provider({ review: r, contract, today, givenUp, onGiveUp, scrollTo }: P
           </p>
         )}
         {r.tickets.length === 0 ? (
-          <p>None. Every ticket in the report has the result the history gives.</p>
+          <p>None. The tickets that could be judged have the same result in both.</p>
         ) : (
           <div className="scroll">
             <table className="tickets stack">
