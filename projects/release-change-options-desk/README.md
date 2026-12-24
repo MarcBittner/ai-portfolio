@@ -37,7 +37,7 @@ The client, the plan and all figures are invented.
 
 ## How the AI is kept honest
 
-- **The model writes only the opening of the note.** Code writes the dates and amounts below it. An opening that states a figure in digits is thrown away, and the page says so. A number spelled out in words, such as "nine weeks", still gets through.
+- **The model writes only the opening of the note.** Code writes the dates and amounts below it. An opening that states a figure in digits is thrown away, and the page says so. A number in words, such as "nine weeks", or joined to capital letters, such as "USD52000", still gets through.
 - **An opening that plays down a delay is rejected.** Phrases such as "no change" or "on track" are refused while a release is late. The check knows a short list of phrases, so other wording can pass.
 - **The note is checked again at approval.** A figure that is not in the plan, or a missing release date, blocks it. The check does not see a real figure used in the wrong place.
 - **Without a model, the note still works.** If no model is set up, or it fails, a fixed template is used and the page names the reason. The template reads less naturally.
@@ -83,7 +83,7 @@ uvicorn changedesk.app:app --port 8080   # http://localhost:8080
 
 - **Schedule:** each team has a fixed number of hours a week. Work waits for the items it depends on, and releases take the one test environment in turn. Dates move in whole weeks.
 - **Recommendation:** the option with the fewest release weeks late, then the higher profit. It does not weigh what the client values most.
-- **Model:** the gateway must accept a chat request at `/v1/chat/completions` without a key or model name. It receives the change, the option and the names of late releases, with the week counts removed.
+- **Model:** the gateway must accept a chat request at `/v1/chat/completions` without a key or model name. It receives the change, the option, its effect on users, the names of late releases and whether the client pays more. Week counts are removed.
 - **Privacy:** a hash of the visitor's address goes to the gateway as a visitor id. Nothing is stored, and the note is not sent to a client.
 - **Tests:** the schedule, the shared environment, the money, the note checks, readiness and the export.
 - **Not included:** sign-in, saving, a live Jira connection, and editing the backlog.

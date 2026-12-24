@@ -7,7 +7,7 @@ Run on a local copy with the printed commands (7 tests passed) and a Chromium wa
 - "Spare replicas are added until the target is met." | src/ledger/core.py:134 | 21 replicas plus 3 spares give 0.999909 against a target of 0.999; with 2 spares it is 0.9985
 - "The record repeats the numbers on the screen." | src/ledger/api.py:40 | Compared the table and the record text on the page: same scores, replicas and error budget
 - "The load goes from 21 replicas to 42, and the spares from 3 to 4." | src/ledger/core.py:121 | Page: "21 replicas ... plus 3 spare", then "42 replicas ... plus 4 spare"
-- "The sum overflows at very large fleets, at about 500 replicas with the default settings." | src/ledger/core.py:125 | Searched for the edge: 514 replicas worked, 515 raised an overflow error. On the page, 3000 requests a second gave no output
+- "the sum overflows at very large fleets, at about 500 replicas with the default settings." | src/ledger/core.py:125 | Searched for the edge: 514 replicas worked, 515 raised an overflow error. On the page, 3000 requests a second gave no output
 - "Move **Weight on long-term fit** down to 0.3 and press the button again." | src/ledger/ui.py:17 | At 0.3 the page recommended "Call vendor SDKs directly"; at 0.4 the gateway
 
 ## Not run
