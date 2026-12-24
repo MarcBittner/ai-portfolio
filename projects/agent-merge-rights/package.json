@@ -1,0 +1,33 @@
+{
+  "name": "agent-merge-rights",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.14" },
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "build": "node scripts/bundle.mjs && node dist/cli.js sample --out public/measured.json && vite build && node scripts/compress.mjs",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "compare": "node scripts/compare-with-stryker.ts",
+    "history": "node scripts/make-history.ts"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/expect": "5.1.2",
+    "@vitest/spy": "5.1.2",
+    "esbuild": "^0.28.2",
+    "gitlab-ci-local": "4.79.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "6.0.3",
+    "vite": "^8.4.5",
+    "vitest": "5.1.2"
+  }
+}
