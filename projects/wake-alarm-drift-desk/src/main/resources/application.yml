@@ -1,0 +1,21 @@
+server:
+  port: ${PORT:8080}
+  tomcat:
+    threads: {max: 12, min-spare: 2}
+    max-swallow-size: 256KB
+  compression: {enabled: true}
+spring:
+  main: {banner-mode: "off"}
+  datasource:
+    url: jdbc:h2:mem:${random.uuid};MODE=MySQL;DB_CLOSE_DELAY=-1
+    hikari: {maximum-pool-size: 6, minimum-idle: 1}
+  jpa:
+    open-in-view: false
+    hibernate: {ddl-auto: create}
+  jackson:
+    serialization: {write-dates-as-timestamps: false}
+logging.level: {root: WARN}
+desk:
+  mqtt-port: 18830
+  retry-millis: 700
+  max-tries: 4

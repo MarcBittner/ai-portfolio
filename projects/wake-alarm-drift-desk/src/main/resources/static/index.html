@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake Alarm Drift Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23e2a33b'/><path d='M8 4v4l3 2' stroke='%2314202b' stroke-width='1.6' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>Wake Alarm Drift Desk</h1>
+    <p id="clock">Reading the devices…</p>
+  </div>
+  <div class="actions">
+    <button id="repair-all" class="main">Repair all</button>
+    <button id="night">Run the night</button>
+    <button id="reset" class="quiet">Reset sample data</button>
+  </div>
+</header>
+<main>
+  <p id="message" role="status" hidden></p>
+  <section id="headline"></section>
+  <section id="morning" hidden></section>
+  <div class="split">
+    <section id="list" aria-label="Devices"></section>
+    <section id="detail" aria-label="Chosen device" hidden></section>
+  </div>
+  <section id="check">
+    <h2>Check your own device state</h2>
+    <p>Paste one state document, or a list of up to 200, with <code>desired</code> and <code>reported</code> side by side. Older firmware reports <code>utcOffsetMinutes</code>, newer firmware <code>zone</code>. <code>now</code> is optional. Nothing is stored.</p>
+    <label for="paste">Device state (JSON)</label>
+    <textarea id="paste" rows="14" spellcheck="false"></textarea>
+    <div class="actions"><button id="check-go">Check device state</button></div>
+    <div id="checked" aria-live="polite"></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
