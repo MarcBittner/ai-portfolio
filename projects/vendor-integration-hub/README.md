@@ -1,60 +1,88 @@
-# vendor-integration-hub
+# Vendor Integration Hub
 
-One versioned API in front of five outside identity and risk vendors: a business registry (KYB), an ID scan (KYC/IDV), sanctions screening (AML), device fraud and open-banking data. Each vendor has its own response shape and its own ways of failing. The hub maps every one of them to a single internal contract, so the product team never sees a vendor's format and a vendor can be swapped without touching callers.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://vendor-integration-hub-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 
-**Live demo:** https://vendor-integration-hub-demo.tanglement.ai
+Before a company accepts a new customer, it often asks several outside services: is the business registered,
+is the ID real, is the name on a sanctions list? Each service answers in its own format and fails in its own way.
+This app puts one API in front of five of them and keeps working when one breaks.
 
-## Try it (about 3 minutes)
+**Live demo: [vendor-integration-hub-demo.tanglement.ai](https://vendor-integration-hub-demo.tanglement.ai)**
 
-1. Choose **Acme Freight LLC** and press **Run check**. Five vendors answer through one contract; the table shows decision, score, band and the evidence each adapter kept.
-2. In the vendors panel set **sanctions-screen** to *down*, then run the check again. The event log shows retries with growing delays, the other four vendors still finish, and after four attempts the job lands in **Dead letters**. Set the vendor back to *ok* and press **Replay**: the check completes.
-3. Pick **Poison Pill Ltd** (unsupported jurisdiction). A permanent vendor error is not retried; it goes straight to the dead-letter queue.
-4. Press **Fire 60-check burst**. The bus accepts work up to its high watermark and refuses the rest with 503 and `Retry-After`; nothing already accepted is lost.
-5. Press **Hit free key 8x**: the first five calls pass, the rest are 429 with `Retry-After`. The pro key does not trip.
-6. Switch the version selector to **v1 (deprecated)** and run again: same result, older shape, `Deprecation` and `Link: rel="successor-version"` headers.
+All vendors, businesses and people are invented. No real check is made.
 
-## What is real and what is simulated
+![A completed check with five vendor answers, next to the vendor panel with its circuit breakers](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vendor-integration-hub/docs/main.webp)
 
-- Real: the TypeScript service (Node 22, no runtime dependencies), the REST API with `/api/v1` and `/api/v2`, bearer keys, token-bucket rate limiting, `Idempotency-Key`, RFC 9457 problem responses, an OpenAPI stub at `/openapi.json`, the typed SDK in `sdk/client.ts` (retries 429 and 503 using `Retry-After`), the retry, dead-letter, circuit-breaker, bulkhead and backpressure logic, and the tests.
-- Simulated: the five vendors. They are in-process functions that return a vendor-shaped payload and fail on demand; no real provider is called and no real person is checked.
-- Stand-ins: the partitioned log with committed offsets plays the part of Kafka, and the key-value store with expiry (idempotency keys, rate-limit buckets) plays the part of Redis. They sit behind small interfaces (`EventBus`, `KeyValueStore`) so a real client can replace them. The demo does not run Kafka, Redis or PostgreSQL, and the state is in memory and resets on restart.
+## Try it
+
+1. Keep **Acme Freight LLC** and press **Run check**. Five vendors answer, each with a decision and a score, and the check ends as **completed**.
+2. In **Vendors and circuit breakers**, set **sanctions-screen** to **down** and run the check again. Four vendors finish. The event log shows the retries, then a row appears under **Dead letters**. The check says **needs_attention**.
+3. Set **sanctions-screen** back to **ok** and press **Replay**. The same check becomes **completed**.
+4. Pick **Poison Pill Ltd** and press **Run check**. All five vendors refuse its country for good, so there are no retries and no replay button.
+5. Press **Fire 60-check burst**. With an empty queue, 20 checks are accepted and 40 are refused. Then press **Hit free key 8x**: the last three calls answer 429, too many requests.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Run a check | Sends one subject to the vendors and shows each decision, score and evidence |
+| Vendors and circuit breakers | Sets a vendor to ok, flaky or down, and shows its breaker |
+| Backpressure and rate limits | Shows the bus lag and what happens when too much work arrives |
+| Dead letters | Lists jobs that gave up, with Replay where a retry can help |
+| Event log | Shows attempts, retries, dead letters and rejections |
 
 ## Why it is built this way
 
-- Adapters translate; the contract is the product. `Verification` is the one internal shape, `toV1` and `toV2` are the only two public views of it, so a vendor change touches one adapter and a version change touches one function. The contract test runs every adapter on every sample subject.
-- Retries are non-blocking: a failed job is re-appended to its partition after an exponential, jittered delay, so one bad vendor does not hold up the jobs behind it.
-- Permanent errors skip retries; exhausted retries go to a dead-letter queue that can be replayed, which is how an outage is recovered without losing a check.
-- A breaker per vendor stops hammering a provider that is down; a bulkhead per vendor caps concurrent calls so one slow provider cannot use every worker.
-- Backpressure is explicit: when lag reaches the high watermark the API says 503 and when to come back, rather than queueing without bound.
+- **One contract hides five formats.** Each vendor has an adapter that turns its answer into the same shape, and the hub refuses an answer that does not fit. It checks the form only. A wrong score in the right form passes.
+- **A broken vendor does not hold up the others.** A failed job waits outside the queue and is tried again later, up to four attempts. If the outage lasts longer, the job stays under Dead letters until a person replays it.
+- **A failing vendor gets a pause.** After five retryable failures in a row the breaker opens for three seconds. Skipped calls still use up a job's attempts, so a job can give up without reaching the vendor.
+- **Too much work is refused, not hidden.** At 40 waiting jobs the API answers 503 with a time to come back. Accepted work lives in memory, so a restart loses it.
+- **A repeated request starts one check.** Send the same `Idempotency-Key` again and you get the first check back. This holds for ten minutes, and the hub does not notice if the second request has a different body.
 
-## Run locally
+![One vendor is down: four results, one dead letter with its Replay button, and the retries in the event log](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vendor-integration-hub/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  C[Page or SDK] --> A[REST API: keys, limits, v1 and v2]
+  A --> B[Job queue in three partitions]
+  B --> K[Circuit breaker per vendor]
+  K --> V[Five adapters and simulated vendors]
+  V --> S[(Checks in memory)]
+  B -->|gave up| D[Dead letters]
+  D -->|replay| B
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript run directly by Node 22, no runtime packages |
+| Screen | One page with plain browser code |
+| Data | In memory |
+| Tests | The Node test runner |
+
+## Run it
+
+Needs Node 22.18 or newer. There is no build step.
 
 ```bash
-cd projects/vendor-integration-hub
-npm install
+npm ci
 npm test
 npm start   # http://localhost:8080
 ```
 
-```ts
-import { VerificationClient } from "./sdk/client.ts";
-const api = new VerificationClient({ baseUrl: "http://localhost:8080", apiKey: "demo-key-pro" });
-const check = await api.createCheck({ name: "Acme Freight LLC", country: "US", type: "business" });
-console.log((await api.waitFor(check.id)).status);
-```
-
 ## Technical details
 
-| Part | File |
-|---|---|
-| Vendor simulators and adapters (5 kinds) | `src/vendors.ts` |
-| Internal contract, v1 and v2 views | `src/types.ts`, `src/contracts.ts` |
-| Partitioned log, retry with backoff, dead letters, high watermark | `src/bus.ts` |
-| Circuit breaker, bulkhead | `src/breaker.ts` |
-| Orchestration of one check across vendors | `src/engine.ts` |
-| Token bucket, key-value store with TTL | `src/kv.ts` |
-| REST routes, auth, idempotency, problem responses | `src/api.ts` |
-| Client SDK | `sdk/client.ts` |
-| Tests (adapter contract, versions, auth, rate limit, idempotency, retry and replay, permanent errors, breaker, backpressure, SDK) | `test/hub.test.ts` |
-
-Demo keys: `demo-key-free` (burst 5, 1 request/s) and `demo-key-pro` (burst 30, 10 requests/s). Container memory is capped at 128 MB.
+- **Versions:** `/api/v2/checks` adds a risk band and evidence. `/api/v1/checks` keeps the older shape and sends a deprecation header. The same check can be read through both.
+- **Keys:** `demo-key-free` allows 5 calls, then 1 per second. `demo-key-pro` allows 30, then 10 per second. They are public demo keys, not real sign-in.
+- **Client:** `sdk/client.ts` waits and tries again after a 429 or 503. The API is described in short form at `/openapi.json`.
+- **Errors:** a bad key gets 401 and a bad body gets 400, both as problem JSON.
+- **Privacy:** visitors share one state, and `/api/v2/state` needs no key. It shows the names in recent checks, so do not type real ones into the API.
+- **Limits:** a replay is accepted even when the queue is full. Checks are kept until the server restarts.
+- **Tests:** they cover the adapters, both versions, keys, rate limits, repeated requests, retries, replay, the breaker, refused work and the client.
+- **Not included:** real vendors, a database, a message broker, user accounts and alerts.
