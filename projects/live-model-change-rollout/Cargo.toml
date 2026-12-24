@@ -1,0 +1,28 @@
+[package]
+name = "live-model-change-rollout"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "rollout"
+path = "src/lib.rs"
+
+[[bin]]
+name = "live-model-change-rollout"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+oxc_allocator = "=0.115.0"
+oxc_ast = "=0.115.0"
+oxc_parser = "=0.115.0"
+oxc_span = "=0.115.0"
+reqwest = { version = "0.13", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "process", "signal", "sync", "time", "fs"] }
+tower-http = { version = "0.7", features = ["fs"] }
+
+[profile.release]
+strip = true
