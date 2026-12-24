@@ -261,12 +261,12 @@ func Review(in Input) Report {
 	switch {
 	case rep.Fails > 0:
 		rep.Overall = NotReady
+	case rep.Passes+rep.Warns == 0:
+		rep.Overall = "Nothing could be checked"
+	case rep.Incomplete > 0: // before the warnings: a known risk must not hide that something could not be checked
+		rep.Overall = NotProven
 	case rep.Warns > 0:
 		rep.Overall = WithRisks
-	case rep.Passes == 0:
-		rep.Overall = "Nothing could be checked"
-	case rep.Incomplete > 0:
-		rep.Overall = NotProven
 	case in.Snap == nil:
 		// Without the cluster itself, the absence of a failure is not readiness.
 		rep.Overall = FilesOnly
