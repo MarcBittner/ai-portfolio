@@ -1,28 +1,91 @@
-# fraud-signal-collector-repair-ts
+# Fraud signal collectors that get repaired
 
-**Live:** https://fraud-signal-collector-repair-ts.demo.tanglement.ai
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://fraud-signal-collector-repair-ts.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node 22](https://img.shields.io/badge/Node-22-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![PGlite](https://img.shields.io/badge/PGlite-4169E1?logo=postgresql&logoColor=white)](https://pglite.dev/)
 
-A fraud-detection pipeline starts with collectors: code that reads ads, look-alike shops, marketplace listings and official price feeds. Sources break constantly. The loud break is a collector that returns nothing. The quiet break is worse: the page still loads, rows still come back, and the numbers are wrong.
+A fraud team relies on programs that read ads, copycat shops and price feeds. When a website
+changes its layout, they break, sometimes without saying so. This app holds a bad batch,
+proposes a fix, and waits for a person to approve it.
 
-This is a small TypeScript and Node service that collects from four such sources and looks after its own extractors. A batch that fails its contract is held whole, with the raw page saved. An agent proposes a repaired extractor, the same contract judges it, a person approves it, and the held pages are replayed so nothing is lost and nothing wrong is stored.
+**Live demo: [fraud-signal-collector-repair-ts.demo.tanglement.ai](https://fraud-signal-collector-repair-ts.demo.tanglement.ai)**
 
-## Try it (about three minutes)
+All brands, shops, sellers and prices are invented. No real site is read.
 
-1. Open the live page. Four sources are healthy and have stored signals.
-2. On **Official brand price API**, press **Change source**, then **Collect**. The feed still returns four rows, but prices are now in cents. The contract holds the batch because the median price moved 100 times.
-3. Press **Investigate**. The agent compares the new values with the last good batch and proposes a scale factor of 0.01. Press **Approve repair** and the held page is replayed: signals go from 4 to 8, all in dollars.
-4. Repeat on **Ad library pages**, **Cloned brand shops** and **Counterfeit marketplace listings**. Each redesign breaks the old selectors in a different way (hashed class names and a decoy label, a table turned into a grid with a currency prefix, a seller name moved into a data attribute). The proposed selectors are shown before you approve.
-5. Read the audit log at the bottom. Every step is recorded and hash chained.
+![The price feed held after a unit change, with a proposed repair](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fraud-signal-collector-repair-ts/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- Nothing unchecked is stored. A collector that passes no contract does not write to `signals`.
-- The model never decides alone. It proposes selectors, and the contract plus a person decide. If the model's reply is unusable or fails the contract, a rule-based search matches last good values to elements on the new page, and the screen says which of the two produced the repair.
-- Replaying held pages is what makes a repair worth approving: the data lost overnight comes back.
+1. Open the page. The four sources are healthy and 18 signals are stored.
+2. On **Official brand price API**, press **Change source**, then **Collect**. Prices now arrive in cents. The batch is held because the median price moved from 410 to 41000.
+3. Press **Investigate**. It proposes to multiply the price by 0.01. Press **Approve repair**. The held page is replayed and the card shows 8 signals.
+4. Do the same on **Ad library pages**, **Cloned brand shops** and **Counterfeit marketplace listings**. The proposed selectors are shown before you approve.
+5. Scroll to **Audit log (hash chained)** and read what happened.
+
+## What it does
+
+| Part | What it does |
+|---|---|
+| Source card | Change the source, collect, investigate, approve or reject a repair |
+| Held by the contract | The reasons a batch failed and how many raw pages are saved |
+| Proposed repair | New selectors or a unit scale, who proposed it, and a preview of rows |
+| Audit log | Numbered entries, each hashed together with the one before |
+
+## How the AI is kept honest
+
+- **A batch that fails the contract is not stored.** The contract asks for at least three rows, no empty fields, web addresses that look like addresses, prices whose first number is above 0 and under 100,000, and a median price that has not moved more than five times either way. The limit: a price that triples, or a wrong word in a text field, passes and is stored. A minus sign on a price is ignored.
+- **A model's selectors must pass the same contract.** If they fail it, a rule-based search looks for the last good values on the new page. The limit: the contract does not compare text with the last good batch, and the search needs those values to still be on the page. An odd attribute name in a reply can end the request with an error instead.
+- **A repair waits for approval.** The limit: there is no login, so any visitor is the reviewer.
+- **The held page is replayed.** After approval it goes through the new extractor and the contract again. The limit: one raw page is kept for each layout version, and one that still fails is dropped.
+
+![A repaired selector proposal for a redesigned page](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/fraud-signal-collector-repair-ts/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[React page] --> S[Node server]
+  S --> C[Collector]
+  C --> K[Contract check]
+  K -->|pass| D[(PGlite)]
+  K -->|fail| H[Held raw page]
+  H --> P[Model or rule search]
+  P --> A[Person approves]
+  A --> C
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | TypeScript on Node 22, run directly |
+| Page | React 18, bundled with esbuild |
+| Database | PGlite, held in memory |
+| Parsing | A small HTML parser and selector engine in `src/html.ts` |
+| Model | An optional gateway set by `LLM_GATEWAY_URL` |
+| Tests | `node:test` |
+
+## Run it
+
+Needs Node 22.18 or later.
+
+```bash
+npm install
+npm run typecheck && npm test
+npm run build:web
+npm start   # then open http://localhost:8091
+```
 
 ## Technical details
 
-- TypeScript on Node 22 (type stripping, no build step for the server), Postgres through PGlite (tables `source_state`, `signals`, `audit_log`, per-session rows), React 18 bundled with esbuild.
-- `src/html.ts` is a small HTML parser and selector engine. `src/extract.ts` runs an extractor spec (row selector, field selectors, optional attribute and scale) over HTML or JSON. `src/contract.ts` holds the checks: minimum rows, non-empty fields, URL shape, plausible price, and median drift against the last good batch. `src/repair.ts` has the model call (via the shared gateway, labelled with the tier that answered) and the rule-based induction.
-- The page layouts are generated in process, so the demo scrapes no real site and needs no browser. The extractor interface takes a page string, so a Playwright-rendered page can be passed in unchanged.
-- Tests: `npm test` (node:test) covers the parser, the contract, repair of every source and the HTTP guided path. `npm run typecheck` runs tsc.
+- **Sources:** four page layouts built inside the program, each with an original and a changed version.
+- **Unit repair:** for the price feed there is no model call. The code looks for a factor of 100, 1000 or their inverses.
+- **Model calls:** `/v1/chat/completions` on the gateway, with no key and no model name. The prompt holds one stored record and the first 1400 characters of the new page.
+- **Privacy:** the gateway also receives an `x-visitor-id` header.
+- **Sessions:** each page load gets its own data. The server keeps the 50 most recent and drops older ones.
+- **Limits:** The action requests under `/api/` refuse a body over 4096 bytes.
+- **Not included:** no real scraping, no scheduler, no alerts and no accounts.

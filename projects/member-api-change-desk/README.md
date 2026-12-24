@@ -69,7 +69,7 @@ flowchart LR
 
 ## Run it
 
-Needs Node 22.18 or a later Node 22 release.
+Needs Node 22.18 or later.
 
 ```bash
 npm ci
