@@ -1,0 +1,32 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+main { max-width: 1060px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0 0 4px; font-size: 24px; }
+h2 { font-size: 19px; margin: 20px 0 8px; }
+section { min-width: 0; }
+.muted { color: #5b6573; font-size: 13px; }
+nav, .row, .ticks { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; }
+nav { gap: 6px; }
+button { font: inherit; padding: 6px 12px; border: 1px solid #c4cad4; border-radius: 6px; background: #fff; cursor: pointer; }
+nav button.on, button.primary { background: #2f4bd8; border-color: #2f4bd8; color: #fff; }
+button.link { border: 0; background: none; padding: 0; color: #2f4bd8; text-align: left; text-decoration: underline; }
+select, input:not([type]) { font: inherit; padding: 5px; max-width: 100%; }
+label.block { display: block; margin: 8px 0; }
+input:not([type]) { display: block; width: 100%; }
+.scroll { overflow-x: auto; background: #fff; border: 1px solid #e0e3e9; border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+.good { color: #17703a; }
+.bad { color: #b3261e; }
+.warn { color: #8a5300; }
+.verdict { font-size: 20px; font-weight: 700; }
+.verdict span { display: block; font-size: 14px; font-weight: 400; color: #1c2430; }
+.answer, .panel { background: #fff; border: 1px solid #e0e3e9; border-radius: 8px; padding: 10px 14px; }
+.panel { margin: 12px 0; min-width: 0; }
+.quotes { padding-left: 18px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.cards details { background: #fff; border: 1px solid #e0e3e9; border-radius: 8px; padding: 8px 12px; }
+.cards details.alert { border-color: #b3261e; }
+.cards summary span { display: block; font-size: 13px; }
+pre { background: #101723; color: #dfe6f3; padding: 10px; border-radius: 8px; overflow-x: auto; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+h3, p, li { overflow-wrap: anywhere; }
