@@ -12,7 +12,7 @@ day or a planned change, and says what would go wrong, how it knows, and how to 
 
 **Live demo: [cache-readiness-demo.tanglement.dev](https://cache-readiness-demo.tanglement.dev)**
 
-The cluster is real and under load. The business and its data are invented.
+The cluster is real and under load. Its business and data are invented.
 
 ![The review of a cluster that was made risky](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cache-readiness/docs/screenshot.png)
 
@@ -43,13 +43,13 @@ The **3-minute tour** button walks a similar path.
 
 ## Why it is built this way
 
-- **Missing input is never a pass.** A check without its data reads "not checked". The count stands above the results, and one press opens the list. **Try to fool it** lets you test this.
-- **The review can only read.** Its Redis user has a short list of single commands. A test confirms that `SET`, `GET`, `KEYS` and `CONFIG` are refused.
-- **Every limit shows its source.** Where no source exists, the page says the limit is ours.
-- **Each proof breaks something real.** A primary is killed with SIGKILL, slots move between servers, and keys are evicted. The summary quotes the numbers of that run.
-- **An old verdict does not stay green.** When the cluster changes after a review, the page greys the result and offers **Review again**.
+- **A missing input does not read as a pass.** A check without its data reads "not checked", and the count stands above the results. Tests cover known gaps; **Try to fool it** lets you look for more.
+- **The review can only read.** Its Redis user has a short list of single commands. A test confirms that `SET`, `GET`, `KEYS` and `CONFIG` are refused. The lab's buttons use a separate admin user.
+- **A verdict names the source of its limit.** Where no public source exists, the page says the limit is ours. Check ours against your load.
+- **The proofs run on real Redis servers.** A primary is killed with SIGKILL, slots move between servers, and keys are evicted. They share one host, so these are not AWS timings.
+- **A run on this page greys the old verdict.** The page then offers **Review again**. It does not notice a change made outside the page.
 
-![A proof, with its timeline and measured results](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cache-readiness/docs/detail.png)
+![A proof: what the run showed, and its charts](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/cache-readiness/docs/detail.png)
 
 ## Architecture
 
@@ -66,7 +66,7 @@ flowchart LR
   A -->|starts when opened| G[Grafana] --> P
 ```
 
-The Go server, load generator, lookup API and stand-in database are one process.
+The server, load generator, lookup API and stand-in database are one process.
 
 ## Stack
 
@@ -87,15 +87,15 @@ docker build -t cache-readiness .
 docker run -p 8080:8080 cache-readiness
 ```
 
-Then open `http://localhost:8080`. Set `PORT` to listen on another port.
+Open `http://localhost:8080`. Set `PORT` to listen on another port.
 
 ## Technical details
 
-- **Shared by design:** all visitors see one cluster, because a cluster for each would not fit. One run at a time holds a lock. **Reset sample data** restores the baseline, and a risky state repairs itself after 6 minutes.
-- **Privacy:** there is no sign-in. Uploaded files are read in memory, limited to 4 MiB in total, and dropped.
-- **Memory:** made to fit in 256 MB. Grafana starts when somebody opens it and pauses during runs.
-- **Latency:** the first screen shows the time in Redis apart from the whole lookup. About 2% of lookups wait 20 ms on the stand-in database.
-- **Data:** 40,000 invented devices. Nothing is kept across a restart.
-- **Tests:** each rule is tested for its verdicts, real `redis-server` processes run all five proofs, and a browser walks the tour at 1360 and 390 px.
-- **Limits:** all servers share one host, so this shows behaviour, not AWS timings. The Terraform module was never applied to AWS. ElastiCache Serverless and Memcached are not supported, and Valkey is not claimed.
+- **Shared by design:** visitors share one cluster; one each would not fit. One run at a time holds a lock. **Reset sample data** restores the baseline, and a risky state repairs itself after 6 minutes.
+- **Privacy:** no sign-in. Uploads are read in memory, 4 MiB at most, and dropped.
+- **Memory:** runs under a 256 MB limit, with little to spare in a proof. Grafana starts when opened and pauses during runs.
+- **Latency:** the first screen and the scaling proof show the time in Redis apart from the whole lookup. About 2% of lookups wait 20 ms on the stand-in database.
+- **Data:** 40,000 invented devices. A restart begins with fresh data.
+- **Tests:** each of the 14 rules has cases for its verdicts, real `redis-server` processes run the five proofs, and a browser walks the tour at 1360 and 390 px.
+- **Limits:** the lab shows behaviour, not AWS timings. The Terraform module was not applied to AWS. ElastiCache Serverless and Memcached are not supported, and Valkey is not claimed.
 - **More:** [design](docs/DESIGN.md), [runbook](docs/RUNBOOK.md), [incident review of a real run](docs/INCIDENT-REVIEW.md), [run it on your own cluster](docs/RUN-ON-YOURS.md).

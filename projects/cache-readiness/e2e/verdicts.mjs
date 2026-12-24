@@ -63,6 +63,39 @@ for (const width of [1360, 390]) {
     await page.locator('[name="peak_rps"]').fill('999999999999');
     await page.locator('#sizingout', { hasText: '500 nodes' }).waitFor({ timeout: 5000 });
   });
+  await step(`${width}px every page is in reach`, async () => {
+    const off = await page.locator('nav a').evaluateAll((as, w) => as.filter(a => a.getBoundingClientRect().right > w).map(a => a.textContent), width);
+    assert.deepEqual(off, []);
+  });
+  await step(`${width}px the verdict is on screen after Review`, async () => {
+    await page.goto(`${base}/#review`);
+    await page.locator('#verdict .verdict strong').waitFor({ timeout: 30_000 });
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#review').click();
+    await page.locator('#review:not([disabled])').waitFor({ timeout: 30_000 });
+    await page.waitForTimeout(800);
+    const box = await page.locator('#verdict .verdict strong').boundingBox();
+    assert.ok(box.y >= 0 && box.y + box.height <= 640, `verdict at y=${Math.round(box.y)}`);
+    await page.setViewportSize({ width, height: 844 });
+  });
+  await step(`${width}px a double press is not called another visitor`, async () => {
+    await page.locator('#labevents').waitFor({ state: 'attached' });
+    await page.evaluate(() => { const b = document.querySelector('.hero [data-action="risky"]'); b.click(); b.click(); });
+    await page.waitForTimeout(1500);
+    const said = (await page.locator('#toast:visible').allTextContents()).join('');
+    await page.locator('#labevents li', { hasText: 'Now run the review again' }).waitFor({ timeout: 60_000 });
+    await act('reset');
+    assert.doesNotMatch(said, /visitor/);
+  });
+  await step(`${width}px sizing shows its values`, async () => {
+    await page.goto(`${base}/#sizing`);
+    await page.reload();
+    const value = page.locator('#sizingout table').first().locator('tbody tr').first().locator('td', { hasText: 'GiB' }).last();
+    await value.waitFor();
+    const box = await value.boundingBox();
+    assert.ok(box.x + box.width <= width, `value ends at x=${Math.round(box.x + box.width)}`);
+  });
   await step(`${width}px footer links`, async () => {
     const hrefs = await page.locator('footer a').evaluateAll(as => as.map(a => a.href));
     for (const end of ['/projects/cache-readiness', '/docs/DESIGN.md', '/docs/INCIDENT-REVIEW.md']) assert.ok(hrefs.some(h => h.endsWith(end)), end);
