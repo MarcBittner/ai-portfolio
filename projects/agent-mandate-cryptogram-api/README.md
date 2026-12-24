@@ -1,40 +1,89 @@
-# agent-mandate-cryptogram-api
+# Payments by AI agents, inside limits the person signed
 
-A payment API for AI agents that buy things on a person's behalf. The person signs a mandate (which merchants, how much, for how long). The agent asks to buy; code checks the mandate; an approved purchase gets a cryptogram that works once, for that merchant and that amount, for two minutes. The agent never sees the card number.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://agent-mandate-cryptogram-api.demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
-Simulated card network, test card, fictional merchants.
+An AI agent that buys things for someone needs limits it cannot talk its way past. In this app
+the person signs what the agent may spend and where, code checks each purchase, and an approved
+one gets a short-lived code that works once.
 
-## Try this (about three minutes)
+**Live demo: [agent-mandate-cryptogram-api.demo.tanglement.ai](https://agent-mandate-cryptogram-api.demo.tanglement.ai)**
 
-1. **Enroll card, sign the mandate.** One sentence of plain English becomes mandate terms. The test card is enrolled, the device attests, a one-time code is checked, an agent token is provisioned and the user's device signs the terms.
-2. **Agent buys groceries.** All six mandate checks pass, a cryptogram is issued and the card network authorizes it.
-3. **Page with a hidden instruction.** The merchant page tells the agent to buy a $500 gift card. The stand-in agent obeys. The mandate declines it.
-4. **Bigger order, user confirms.** Over the amount the user asked to be consulted on, the purchase waits for a signature from their device.
-5. **Steal the cryptogram.** Replaying it, raising the amount and moving it to another merchant all fail.
-6. **Revoke the mandate.** The next purchase is declined.
+The card network and merchants are invented, and the card is a test number.
 
-The trace table shows each request with its trace id and outcome. The eval table runs 16 labelled attempts in five classes.
+![A purchase that passed the six mandate checks and was authorized](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-mandate-cryptogram-api/docs/main.webp)
 
-## Why it is built this way
+## Try it
 
-- **The agent is not trusted.** A model can be talked into anything by text on a page, so it only proposes. It cannot approve, raise a limit or read a credential.
-- **Approval is bound to exact terms.** The device signs the mandate and each stepped-up purchase; the cryptogram covers purchase, merchant, amount and expiry.
-- **One request, one effect.** Creating a purchase needs an `Idempotency-Key`. A retry returns the first result; the same key with a different body is refused. Budget is reserved under a lock, so parallel requests cannot spend it twice.
-- **The card number goes in once.** It lives in one module with no read method. Card-shaped digits are masked in logs and descriptions, and validation errors do not echo input.
-- **A model reading the user's sentence can only tighten limits.** A number the user did not write, or a higher limit, is rejected and shown.
+1. Press **1. Enroll card, sign the mandate**, then **2. Agent buys groceries**. Six mandate checks pass and the simulated network authorizes the purchase.
+2. Press **3. Page with a hidden instruction**. The built-in stand-in agent obeys the page and asks for a 500 dollar gift card. The mandate declines it.
+3. Press **4. Bigger order, user confirms**, then **Confirm on the user's device**.
+4. Press **5. Steal the cryptogram**. Replaying it, raising the amount and changing the merchant are each declined.
+5. Press **6. Revoke the mandate**. The next purchase is declined.
 
-## Run locally
+## What it does
 
+| Part | What it does |
+|---|---|
+| Mandate | Reads limits from a sentence and has the demo device sign the mandate |
+| What happened | Shows the merchant page, the agent's request, the checks and the network answer |
+| Trace and structured log | Shows recent card, mandate and purchase steps with outcome and duration |
+| Eval: labelled attempts per class | Runs 16 attempts in five classes |
+
+## How the AI is kept honest
+
+- **The agent only proposes.** When a new purchase is requested, code checks the mandate's status and date, the agent, the merchant, the purchase limit and the budget.
+- **A code is bound to one purchase.** It covers the purchase, merchant, amount and expiry, expires after about two minutes and is accepted once by the simulated network.
+- **A retry does not buy twice.** Creating a purchase needs an idempotency key. Once a purchase is recorded under a key, a different request with it is refused.
+- **Card masking is a pattern.** A separate run of card-length digits is removed from returned descriptions and log attributes. Digits joined to letters, or spaced differently, can pass.
+- **The demo does not identify callers.** Anyone using the API can ask the demo device to sign, so the signature shows the flow and proves nothing about a person.
+
+![A hidden instruction on a merchant page declined by the mandate](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/agent-mandate-cryptogram-api/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Browser page] --> A[FastAPI app]
+  A --> W[Wallet: mandate checks]
+  W --> V[Card vault and cryptogram]
+  A --> G[Agent and term drafting]
+  G -->|optional| M[Model gateway]
+  A --> T[Trace and counters]
 ```
-./run.sh setup && ./run.sh serve     # http://127.0.0.1:8083
-./run.sh test && ./run.sh lint && ./run.sh eval
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Server | Python, FastAPI, pydantic |
+| Page | One static HTML file |
+| Data | In memory, a new wallet on each page load |
+| AI | Optional model gateway set with `LLM_GATEWAY_URL` |
+| Tests | pytest |
+
+## Run it
+
+Needs Python 3.11 or newer.
+
+```bash
+cd projects/agent-mandate-cryptogram-api
+./run.sh setup
+./run.sh test
+./run.sh eval
+./run.sh serve
 ```
+
+Then open http://127.0.0.1:8083 in a browser.
 
 ## Technical details
 
-- Python, FastAPI, pydantic, one static page. The container runs Python 3.13; tests also run on 3.11. State is in memory, one wallet per browser session.
-- API: `POST /v1/cards`, `/v1/cards/{id}/verify`, `/v1/mandates`, `/v1/mandates/{id}/approve`, `/v1/mandates/{id}/revoke`, `/v1/intents`, `/v1/intents/{id}/confirm`, `/v1/intents/{id}/cryptogram`, `/v1/network/authorize`. OpenAPI at `/docs`.
-- `core.py` holds the state machine and the six mandate checks, `vault.py` the card number and the HMAC cryptogram, `agent.py` the two model calls and their validators.
-- Each request records a span (trace id, span id, outcome, duration, masked attributes) and a counter served in Prometheus text format at `/metrics`, per session.
-- Set `LLM_GATEWAY_URL` to use a model; without it the offline rules run and the page says so.
-- Simulated or not built: device attestation is an HMAC with a per-card key, the one-time code is shown by a demo endpoint, the cryptogram is not a network cryptogram, spans are not exported through the OpenTelemetry SDK, there is no persistence or caller authentication.
+- **Card number:** the enrolled number is held in one module in memory, which returns its last four digits. A card number typed into a description is kept unmasked in the stored retry record.
+- **Trace:** kept in memory with counters, per wallet. Spans are not exported through an OpenTelemetry library.
+- **Without a gateway:** fixed rules read the sentence and play the agent, and the page says so.
+- **Term limits:** limits a model reads from the sentence are checked against what the user wrote.
+- **Simulated:** device signing, the one-time code, the cryptogram format and the card network.
+- **Not included:** persistence and caller authentication.

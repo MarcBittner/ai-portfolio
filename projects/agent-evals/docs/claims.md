@@ -8,7 +8,6 @@
 - "In the recorded run it leaves six tasks unsolved." | src/agent_evals/data/findings.json:1 | local page findings list t10, t23, t25, t28, t29, t30
 
 ## Not run
-- ./run.sh setup: the same packages were installed with pip into a venv; ./run.sh test was run as pytest
 - no live demo, so Try it was run on a local server
 
 ## Pictures
