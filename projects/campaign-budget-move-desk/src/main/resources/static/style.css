@@ -1,0 +1,88 @@
+:root { color-scheme: light; --ink: #1b2230; --soft: #505a6b; --line: #d3d8e0; --paper: #f4f5f8; --deep: #23304a; --act: #234f9e; --good: #1c5c33; --warn: #7a4a00; --bad: #9b1c1c;
+  --c0: #257de0; --c1: #f47230; --c2: #00b894; --c3: #f2a600; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow-wrap: anywhere; font: 16px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+.wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+header { background: var(--deep); color: #fff; }
+.bar { display: flex; flex-wrap: wrap; gap: .1rem 1.25rem; align-items: baseline; padding-top: .6rem; padding-bottom: .6rem; }
+.bar span { font-size: .9rem; color: #d3daea; }
+h1 { font-size: 1.75rem; line-height: 1.2; margin: 1rem 0 .3rem; }
+h2 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 .5rem; }
+.try { margin: 1.6rem 0 .6rem; }
+p { margin: .3rem 0 .6rem; }
+.lead { max-width: 52rem; }
+.soft, footer { color: var(--soft); font-size: .92rem; }
+footer { padding-top: .5rem; padding-bottom: 2rem; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .9rem 1rem; margin: 0 0 1rem; }
+.step { border-left: 8px solid var(--act); margin-top: .8rem; }
+.step.warn { border-left-color: #c77700; } .step.good { border-left-color: var(--good); }
+.step h2 { font-size: 1.35rem; }
+.step h2:focus { outline: 0; }
+.step p { max-width: 54rem; }
+label { font-weight: 600; }
+input, select, textarea { font: inherit; font-weight: 400; color: var(--ink); background: #fff; border: 1px solid #757f8f; border-radius: 4px; padding: .5rem; max-width: 100%; }
+.fields { display: flex; flex-wrap: wrap; gap: .6rem 1rem; margin: .5rem 0; }
+.fields label { flex: 1 1 8rem; min-width: 0; } .fields .wide { flex: 2 1 16rem; }
+.fields input, .fields select, .short input, textarea { display: block; width: 100%; margin-top: .2rem; }
+.short { display: block; max-width: 16rem; }
+#paste select { display: block; margin-top: .2rem; }
+textarea { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+button { font: inherit; font-weight: 600; min-height: 2.75rem; padding: .45rem .9rem; border-radius: 4px; border: 1px solid var(--act); background: var(--act); color: #fff; cursor: pointer; max-width: 100%; }
+button:hover { filter: brightness(1.12); }
+button.plain { background: #fff; color: var(--act); }
+button[aria-disabled=true] { opacity: .6; cursor: progress; }
+:focus-visible { outline: 3px solid #c2571a; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin: .7rem 0 0; }
+.scroll { overflow-x: auto; }
+.legend li, .barhead > * { min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .5rem; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
+thead th { font-size: .88rem; color: var(--soft); }
+.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.why { min-width: 17rem; } tbody th { min-width: 8.6rem; }
+tfoot td, tfoot th { font-weight: 700; border-bottom: 0; }
+tr.waiting { background: #fdf4e3; }
+.swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .45rem; vertical-align: -1px; }
+.c0 { background: var(--c0); } .c1 { background: var(--c1); } .c2 { background: var(--c2); } .c3 { background: var(--c3); }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: 0 0 .5rem; padding: 0; list-style: none; font-size: .92rem; }
+.barline { margin: .7rem 0; }
+.barhead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: .95rem; }
+.barhead b { font-variant-numeric: tabular-nums; }
+.track { position: relative; display: flex; gap: 2px; height: 1.6rem; margin-top: .2rem; background: #eceff4; border-radius: 0 4px 4px 0; }
+.track i { display: block; min-width: 1px; }
+.track i:last-of-type { border-radius: 0 4px 4px 0; }
+.track em { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.scale { position: relative; height: 1.4rem; font-size: .88rem; color: var(--soft); }
+.scale span { position: absolute; right: 0; white-space: nowrap; }
+p.bad, b.bad { color: var(--bad); } p.good { color: var(--good); }
+#tip { position: absolute; z-index: 2; background: var(--ink); color: #fff; font-size: .88rem; padding: .3rem .55rem; border-radius: 4px; pointer-events: none; max-width: 16rem; }
+#notice > div { border-radius: 6px; padding: .7rem 1rem; margin: .8rem 0; border: 1px solid var(--bad); background: #fcefee; color: var(--ink); }
+#log { list-style: none; margin: 0; padding: 0; }
+#log li { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); padding: .35rem 0; border-top: 1px solid var(--line); }
+#log li:first-child { border-top: 0; }
+#log time { font-variant-numeric: tabular-nums; color: var(--soft); }
+#log .tone-warn span { color: var(--warn); } #log .tone-bad span { color: var(--bad); }
+summary { font-weight: 600; cursor: pointer; padding: .6rem 0; }
+details.panel { padding-top: .3rem; padding-bottom: .3rem; }
+details[open].panel { padding-bottom: .9rem; }
+details form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; justify-items: start; }
+details form > * { max-width: 100%; }
+details form > label:not(.short), details form > .scroll { width: 100%; }
+#setup table { min-width: 42rem; } #setup td input { width: 100%; }
+.answer:not(:empty) { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+.answer ul { margin: .3rem 0; padding-left: 1.2rem; }
+
+/* On a phone each channel is a block, so that no figure hides behind a sideways scroll. */
+@media (max-width: 44rem) {
+  .scroll thead { display: none; }
+  .scroll table, .scroll tbody, .scroll tfoot, .scroll tr, .scroll th, .scroll td { display: block; }
+  #setup table { min-width: 0; }
+  .scroll tr { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+  .scroll tfoot tr { border-bottom: 0; }
+  tr.waiting { margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+  .scroll th, .scroll td { padding: .15rem 0; border: 0; min-width: 0; }
+  .scroll td[data-label] { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .scroll td[data-label]::before { content: attr(data-label); font-weight: 400; color: var(--soft); text-align: left; white-space: normal; }
+  .scroll td.none { display: none; }
+  #setup .scroll td input { width: 9.5rem; flex: none; }
+}
