@@ -16,6 +16,9 @@ def read(text, store="Elm Ave"):
 @pytest.mark.parametrize("text, want", [
     ("Sent 2 cases of wings over to Mill Rd before dinner, they were out.", ("transfer", "Chicken wings", 2, "case", "Elm Ave", "Mill Rd")),
     ("Borrowed one case of fries from Harbor St.", ("transfer", "Fries", 1, "case", "Harbor St", "Elm Ave")),
+    ("Mill Rd sent us 2 cases of wings.", ("transfer", "Chicken wings", 2, "case", "Mill Rd", "Elm Ave")),
+    ("Mill Rd borrowed 2 cases of wings.", ("transfer", "Chicken wings", 2, "case", "Elm Ave", "Mill Rd")),
+    ("Mill Rd ran out so we sent 2 cases of wings.", ("transfer", "Chicken wings", 2, "case", "Elm Ave", "Mill Rd")),
     ("Dumped 10 lb of salmon, walk-in was warm", ("waste", "Salmon", 10, "lb", "", "")),
     ("Thursday truck dropped 3 cases of fries but the driver had no invoice.", ("delivery", "Fries", 3, "case", "", "")),
     ("Counted the avocados in cases this time.", ("count", "Avocado", 0, "case", "", "")),
@@ -36,6 +39,18 @@ def test_rules_read_what_happened(text, want):
 ])
 def test_rules_stay_silent_when_nothing_moved_or_no_amount_is_given(text):
     assert read(text) == []
+
+
+def test_two_items_in_one_sentence_keep_their_own_amounts():
+    got = read("Sent 2 cases of fries and 1 case of wings to Mill Rd.")
+    assert sorted((c.item, c.qty) for c in got) == [("Chicken wings", 1), ("Fries", 2)]
+
+
+def test_an_amount_of_another_item_or_two_stores_in_one_quote_is_refused():
+    text = "Sent 2 cases of fries and 1 case of wings to Mill Rd. Sent 2 cases of wings to Mill Rd and Airport."
+    note, two = Note(note="N1", store="Elm Ave", text=text), text.split(". ")
+    assert "number" in notes.fault(GOOD.model_copy(update={"quote": two[0]}), note, ITEMS, STORES)
+    assert "more than one store" in notes.fault(GOOD.model_copy(update={"quote": two[1]}), note, ITEMS, STORES)
 
 
 NOTE = Note(note="N1", store="Elm Ave", text="Sent 2 cases of wings over to Mill Rd. Harbor St wanted 5 cases of fries, told them no.")

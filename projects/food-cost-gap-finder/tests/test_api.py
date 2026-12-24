@@ -91,3 +91,15 @@ def test_too_much_is_refused_in_plain_words():
     assert r.status_code == 422 and "200 notes" in r.json()["detail"]
     r = client.post("/api/read-notes", json={"notes": 3})
     assert r.status_code == 422 and isinstance(r.json()["detail"], str)
+    long = {**BODY, "notes": [{**BODY["notes"][0], "text": "x" * 1001}]}
+    assert client.post("/api/read-notes", json=long).json()["detail"] == "Note 1: the text is longer than 1000 characters."
+
+
+def test_a_huge_request_is_refused_before_it_is_read():
+    r = client.post("/api/read-notes", content=b"x" * 2_000_001)
+    assert r.status_code == 413 and "too large" in r.json()["detail"]
+
+
+def test_a_wrong_address_shows_a_page_with_a_way_back():
+    r = client.get("/no-such-page")
+    assert r.status_code == 404 and 'href="/"' in r.text

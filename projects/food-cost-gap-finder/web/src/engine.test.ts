@@ -148,9 +148,27 @@ describe("when no paper settles it", () => {
     expect(f.portion).toEqual({ dish: "Burger", recipe: "8.0 oz", would: "8.8 oz", plausible: true });
     expect(f.ruledOut.length).toBeGreaterThan(0);
   });
+  it("works out the portion when the best seller only just got its recipe", () => {
+    const w = make({ sales: CLEAN.sales.replace("A,Burger,100", "A,Burger,40\nA,Burger Lunch Deal,60"), ...swap("counts", ["A,Beef,30,lb,20,lb", "A,Beef,30,lb,15,lb"]) });
+    expect(at(w, "A").portion).toMatchObject({ dish: "Burger Lunch Deal", would: "8.8 oz" });
+  });
   it("takes logged waste from a note and leaves the rest as real", () => {
     const f = at(make(swap("counts", ["A,Beef,30,lb,20,lb", "A,Beef,30,lb,5,lb"])), "A", [{ note: "N1", store: "A", kind: "waste", item: "Beef", qty: 6, unit: "lb", from_store: "", to_store: "", quote: "dumped 6 lb of beef" }]);
     expect([f.gap, f.remaining, f.verdict]).toEqual([15, 9, "real"]);
+  });
+  it("refuses a note about a delivery that the counts contradict", () => {
+    const claim: Claim = { note: "N1", store: "A", kind: "delivery", item: "Beef", qty: 1, unit: "case", from_store: "", to_store: "", quote: "1 case of beef, no invoice" };
+    const f = at(make({ orders: CLEAN.orders + "A,O1,2026-12-09,GB,1,\n" }), "A", [claim]);
+    expect([f.verdict, f.notes[0].accepted]).toEqual(["ok", false]);
+  });
+  it("refuses a small transfer that moves the counts the wrong way, also inside the limit", () => {
+    const claim: Claim = { note: "N1", store: "A", kind: "transfer", item: "Beef", qty: 1, unit: "lb", from_store: "A", to_store: "B", quote: "sent 1 lb of beef to B" };
+    expect(at(make(), "A", [claim]).notes[0].accepted).toBe(false);
+  });
+  it("does not count waste twice when the log already has it", () => {
+    const w = make({ ...swap("counts", ["A,Beef,30,lb,20,lb", "A,Beef,30,lb,5,lb"]), waste: CLEAN.waste + "A,2026-12-09,Beef,6,warm\n" });
+    const f = at(w, "A", [{ note: "N1", store: "A", kind: "waste", item: "Beef", qty: 6, unit: "lb", from_store: "", to_store: "", quote: "dumped 6 lb of beef" }]);
+    expect([f.gap, f.remaining, f.notes[0].accepted]).toEqual([9, 9, false]);
   });
   it("follows the limit the reader sets", () => {
     const w5 = make(swap("counts", ["A,Beef,30,lb,20,lb", "A,Beef,30,lb,15,lb"]));

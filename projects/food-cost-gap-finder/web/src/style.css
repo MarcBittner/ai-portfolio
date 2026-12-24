@@ -1,6 +1,7 @@
 :root { --ink: #17211c; --soft: #55635b; --line: #c9d2cc; --bg: #e8edea; --paper: #fff; --paperwork: #1c5a9c; --ask: #8f5b00; --real: #b3261e; --ok: #1f6b45; font: 16px/1.45 ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: var(--ink); background: var(--bg); }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-wrap: break-word; }
+.notes li, .made li, .right h3, .right h4, .right p, .right li, .visits li, .stop, .live { overflow-wrap: anywhere; }
 h1, h2, h3, h4, p, ul, ol { margin: 0; }
 ul, ol { padding-left: 1.2rem; }
 small, .small { font-size: .84rem; color: var(--soft); }
@@ -18,7 +19,7 @@ header p { color: #c4d0c9; font-size: .9rem; }
 nav { display: flex; flex-wrap: wrap; gap: .3rem; }
 nav button { background: transparent; color: #fff; border-color: transparent; }
 nav button:hover:not(:disabled) { background: #2c3b33; border-color: transparent; }
-nav button[aria-current] { background: #fff; color: var(--ink); font-weight: 600; }
+nav button[aria-current], nav button[aria-current]:hover:not(:disabled) { background: #fff; color: var(--ink); font-weight: 600; }
 nav .plain { border-color: #5e6f65; }
 main { max-width: 1440px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2.2rem) 2rem; }
 footer { padding: 1rem clamp(1rem, 3vw, 2.2rem) 2rem; max-width: 1440px; margin: 0 auto; font-size: .84rem; color: var(--soft); }
@@ -39,7 +40,8 @@ li.paperwork b { color: var(--paperwork); } li.ask b { color: var(--ask); } li.r
 .left, .right { min-width: 0; }
 .scroll { overflow-x: auto; }
 .grid { border-collapse: separate; border-spacing: 3px; width: 100%; min-width: 760px; }
-.grid caption { text-align: left; color: var(--soft); font-size: .9rem; padding: 0 0 .3rem 3px; }
+.caption { color: var(--soft); font-size: .9rem; padding: 0 0 .3rem 3px; } .narrow { display: none; }
+header .brand { flex: 1 1 18rem; max-width: 46rem; }
 .grid thead th { text-align: left; font-size: .92rem; padding: 0 .2rem .1rem; vertical-align: bottom; }
 .grid thead small { display: block; font-weight: 400; font-size: .74rem; }
 .grid tbody th { text-align: left; font-size: .92rem; padding-right: .4rem; }
@@ -99,5 +101,6 @@ textarea { width: 100%; font: .84rem/1.5 ui-monospace, Menlo, Consolas, monospac
 .names { display: flex; flex-wrap: wrap; gap: .3rem; } .names button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 .upload { display: inline-flex; align-items: center; min-height: 40px; padding: .4rem .9rem; border: 1px solid #8b988f; border-radius: 6px; background: #fff; cursor: pointer; position: relative; }
 .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; } .upload:focus-within { outline: 3px solid #e0a100; }
+@media (max-width: 800px) { .narrow { display: inline; } }
 @media (max-width: 999px) { .desk { grid-template-columns: minmax(0, 1fr); } .left { display: contents; } .right { order: 1; } .block { order: 2; } .left > * { min-width: 0; margin-top: 0; margin-bottom: 0; } .guide button { margin-left: 0; } }
 @media (max-width: 500px) { .right { padding: .9rem; } .grid { min-width: 700px; } .grid th:first-child { position: sticky; left: 0; background: var(--bg); z-index: 1; } .headline ul { flex-direction: column; } }

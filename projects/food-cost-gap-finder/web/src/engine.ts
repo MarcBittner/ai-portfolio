@@ -22,7 +22,7 @@ export type Claim = {
   note: string; store: string; kind: "transfer" | "waste" | "delivery" | "count"; item: string;
   qty: number; unit: string; from_store: string; to_store: string; quote: string;
 };
-export type Proof = { patch: Patch; title: string; evidence: string[]; basis: "paper" | "note"; note?: string };
+export type Proof = { patch: Patch; title: string; evidence: string[]; basis: "paper" | "note"; note?: string; claim?: string };
 export type Question = { patch: Patch; title: string; ask: string; remaining: number };
 export type NoteResult = { claim: Claim; accepted: boolean; why: string };
 export type Verdict = "ok" | "paperwork" | "ask" | "real";
@@ -33,8 +33,9 @@ export type Finding = {
 };
 
 export const tidy = (n: number) => { const r = Math.round(n * 10) / 10; return r === 0 ? 0 : r; };
-export const amount = (n: number, unit: string) => `${tidy(n).toLocaleString("en-US")} ${unit === "each" ? "each" : unit}`;
+export const amount = (n: number, unit: string) => tidy(n).toLocaleString("en-US") + (unit === "each" ? "" : ` ${unit}`);
 export const money = (n: number) => `${n < 0 ? "-" : ""}$${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+export const signed = (n: number, unit: string) => (tidy(n) === 0 ? "no gap" : `${amount(Math.abs(n), unit)} ${n > 0 ? "missing" : "too much"}`);
 const cents = (n: number) => `$${n.toFixed(2)}`;
 export const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -294,19 +295,20 @@ function noteProof(w: Week, c: Claim, s: Settings): { proof: Proof | null; why: 
   const it = itemOf(w, c.item);
   if (!it || !w.stores.some((x) => x.store === c.store)) return { proof: null, why: "The item or store is not in this week's files." };
   const qty = c.unit === "case" ? c.qty * it.case_size : c.qty;
-  const proof = (patch: Patch, title: string, more: string): Proof => ({ basis: "note", note: c.note, patch, title, evidence: [`${c.store} wrote: "${c.quote}"`, more] });
+  const off = (x: Week, st: string) => signed(ledger(x, st, c.item).gap, it.unit);
+  const proof = (patch: Patch, title: string, more: string): Proof => ({ basis: "note", note: c.note, claim: JSON.stringify(c), patch, title, evidence: [`${c.store} wrote: "${c.quote}"`, more] });
   if (c.kind === "transfer") {
     const patch: Patch = { kind: "add_transfer", from: c.from_store, to: c.to_store, item: c.item, qty };
     if (w.transfers.some((t) => t.item === c.item && t.from_store === c.from_store && t.to_store === c.to_store)) return { proof: null, why: "This transfer is already posted." };
     const after = apply(w, patch);
-    const off = [c.from_store, c.to_store].filter((st) => {
-      const a = fits(after, st, c.item, s);
-      return !a.ok && Math.abs(a.gap) >= Math.abs(ledger(w, st, c.item).gap);
+    const worse = [c.from_store, c.to_store].filter((st) => {
+      return Math.abs(ledger(after, st, c.item).gap) >= Math.abs(ledger(w, st, c.item).gap);
     });
-    if (off.length) return { proof: null, why: `The numbers do not agree: ${off.join(" and ")} would be further off with ${amount(qty, it.unit)} moved.` };
-    return { proof: proof(patch, `${amount(qty, it.unit)} moved from ${c.from_store} to ${c.to_store}`, "Both stores' gaps shrink by that amount, so the note and the counts agree."), why: "" };
+    if (worse.length) return { proof: null, why: `The numbers do not agree: ${worse.join(" and ")} would be further off with ${amount(qty, it.unit)} moved.` };
+    return { proof: proof(patch, `${amount(qty, it.unit)} moved from ${c.from_store} to ${c.to_store}`, `The counts agree: ${[c.from_store, c.to_store].map((st) => `${st} goes from ${off(w, st)} to ${off(after, st)}`).join(", and ")}.`), why: "" };
   }
   if (c.kind === "waste") {
+    if (w.waste.some((x) => x.store === c.store && x.item === c.item && tidy(x.qty) === tidy(qty))) return { proof: null, why: "The waste log already has that amount." };
     const before = ledger(w, c.store, c.item).gap;
     const patch: Patch = { kind: "add_waste", store: c.store, item: c.item, qty };
     const after = fits(apply(w, patch), c.store, c.item, s);
@@ -316,7 +318,9 @@ function noteProof(w: Week, c: Claim, s: Settings): { proof: Proof | null; why: 
   if (c.kind === "delivery") {
     const o = w.orders.find((x) => x.store === c.store && !x.invoice && w.packs.some((p) => p.code === x.code && p.item === c.item) && (c.unit !== "case" || x.cases === c.qty));
     if (!o) return { proof: null, why: "There is no open order for that amount." };
-    return { proof: proof({ kind: "accrue", store: c.store, order: o.order, code: o.code }, `Order ${o.order} arrived without an invoice`, `Order ${o.order} for ${o.cases} cases on ${day(o.date)} has no invoice, and the note says it came.`), why: "" };
+    const patch: Patch = { kind: "accrue", store: c.store, order: o.order, code: o.code }, after = apply(w, patch);
+    if (Math.abs(ledger(after, c.store, c.item).gap) >= Math.abs(ledger(w, c.store, c.item).gap)) return { proof: null, why: `The numbers do not agree: with that delivery the count would be ${off(after, c.store)}.` };
+    return { proof: proof(patch, `Order ${o.order} arrived without an invoice`, `Order ${o.order} for ${o.cases} cases on ${day(o.date)} has no invoice. With it, the count goes from ${off(w, c.store)} to ${off(after, c.store)}.`), why: "" };
   }
   const row = w.counts.find((x) => x.store === c.store && x.item === c.item);
   const patch: Patch = { kind: "count_unit", store: c.store, item: c.item, which: "closing", unit: "case" };
@@ -420,7 +424,7 @@ export function diagnose(w: Week, s: Settings, claims: Claim[]): Finding[] {
       store, item, unit, gap: raw.gap, dollars: raw.gap * cost, remaining: rest.gap, remainingDollars: rest.gap * cost, verdict,
       hidden: raw.ok && !settled, docs: mine, ...g,
       notes: notes.filter((n) => n.claim.item === item && [n.claim.store, n.claim.from_store, n.claim.to_store].includes(store)),
-      portion: verdict === "real" ? portionFor(rest, w, item, rest.gap) : null,
+      portion: verdict === "real" ? portionFor(rest, proven, item, rest.gap) : null,
     };
   }));
 }
@@ -475,7 +479,7 @@ export function visits(findings: Finding[]): Visit[] {
     const dollars = Math.abs(f.remainingDollars);
     const text = f.questions.length ? f.questions.map((q) => q.ask).join(" Or: ")
       : f.verdict === "real"
-        ? `${amount(f.remaining, f.unit)} is gone and no paper explains it.${portionText(f)}`
+        ? `${amount(f.remaining, f.unit)} is missing and no paper explains it.${portionText(f)}`
         : `Count ${f.item.toLowerCase()} again: the store shows ${amount(-f.remaining, f.unit)} less used than it sold.`;
     v.dollars += dollars;
     v.todo.push({ item: f.item, dollars, text });
