@@ -66,7 +66,7 @@ flowchart LR
 
 ## Run it
 
-Needs Python 3.12 and an empty PostgreSQL database.
+Needs Python 3.11 or newer and an empty PostgreSQL database.
 
 ```bash
 export DATABASE_URL=postgresql://user:password@localhost:5432/reportdesk
