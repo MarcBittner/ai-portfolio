@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { ChangePage } from './ChangePage'
 import { parseOrders } from './engine/csv'
-import { releaseNote } from './engine/note'
+import { edited, releaseNote } from './engine/note'
 import { MAX_CHANGES } from './engine/rehearse'
 import type { Change, Flow, Input, Report } from './engine/types'
 import { Files } from './Files'
@@ -102,6 +102,7 @@ function Release({ input, rehearsed, report, busy, setInput }: { input: Input; r
               : held.length ? 'No order would stop by mistake, but something else is wrong with the changes on hold.' : 'No order stops by mistake.'}
           </p>
         )}
+        {report.advice.asked > 0 && <p>{count(report.advice.asked, 'order')} that {report.advice.asked === 1 ? 'ships' : 'ship'} today would be held on purpose, as the requests ask.</p>}
         {first
           ? <a className="button main" href={`#${first.id}`}>See why {first.id} is on hold</a>
           : input.changes.length > 0 && <a className="button main" href="#note" onClick={(e) => { e.preventDefault(); document.getElementById('note')?.scrollIntoView({ behavior: 'smooth' }) }}>Go to the release note</a>}
@@ -119,7 +120,7 @@ function Release({ input, rehearsed, report, busy, setInput }: { input: Input; r
               <div>
                 <h3><a href={`#${c.id}`}>{c.id}: {c.title}</a></h3>
                 <p>{c.asks}</p>
-                {v && <p className="reason">{v.kind === 'release' ? 'No order stops by mistake, no control gets weaker.' : `${v.kind === 'wait' ? `Fine alone. Together with ${listed(v.clash)}: ` : ''}${v.findings[0]?.text ?? ''}`}</p>}
+                {v && <p className="reason">{v.kind === 'release' ? `${edited(c).length && !c.own ? 'With your edits, no' : 'No'} order stops by mistake, no control gets weaker.` : `${v.kind === 'wait' ? `Fine alone. Together with ${listed(v.clash)}: ` : ''}${v.findings[0]?.text ?? ''}`}</p>}
               </div>
               <div className="worth">Worth a month, $<NumberField label={`Worth a month of ${c.id} in dollars`} value={c.worth} max={9_999_999} onSave={(worth) => save({ ...c, worth })} /></div>
             </li>
@@ -242,12 +243,13 @@ export default function App() {
         {view === 'release' && !broken.length && (report ? <Release {...{ input, rehearsed, report, busy, setInput }} /> : <p role="status">Replaying the orders...</p>)}
         {change && (
           <ChangePage
-            key={change.id} {...{ change, input, busy, next }} report={broken.length ? null : report}
+            key={change.id} {...{ change, input, rehearsed, busy, next }} report={broken.length ? null : report}
             verdict={broken.length ? undefined : report?.verdicts.find((v) => v.id === change.id)}
             onChange={(c) => setInput({ ...input, changes: input.changes.map((x) => (x.id === c.id ? c : x)) })}
             onRemove={() => { setInput({ ...input, changes: input.changes.filter((c) => c.id !== change.id) }); location.hash = '' }}
           />
         )}
+        {busy && report && <p className="pending" role="status">Rehearsing your edit. The result on screen is the one before it.</p>}
         {view === 'orders' && <Orders input={input} onSave={(orders) => setInput({ ...input, orders })} />}
         {view === 'production' && (
           <>

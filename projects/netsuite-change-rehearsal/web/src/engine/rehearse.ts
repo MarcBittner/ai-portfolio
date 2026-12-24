@@ -28,7 +28,7 @@ const conflicts = (role: Role) =>
   DUTIES.filter(([a, b]) => WRITES.includes(role.permissions.get(a) ?? '') && WRITES.includes(role.permissions.get(b) ?? ''))
 
 export function rehearse(input: Input): Report {
-  const nothing: Flow = { arrived: 0, entered: 0, approved: 0, sent: 0, stopped: 0, stoppedValue: 0, uncertain: true }
+  const nothing: Flow = { arrived: 0, entered: 0, approved: 0, sent: 0, asked: 0, stopped: 0, stoppedValue: 0, uncertain: true }
   const failed = (problems: string[]): Report => ({
     release: [], releaseWorth: 0, today: nothing, all: nothing, advice: nothing, problems, tried: 0,
     verdicts: input.changes.map((c) => ({ id: c.id, kind: 'hold', findings: [], needs: [], clash: [] })),
@@ -120,6 +120,7 @@ export function rehearse(input: Input): Report {
       if (now.sent) flow.sent++
 
       const wanted = now.entered && met.some((t) => t.change.mayWait)
+      if (today[i].sent && !now.sent && wanted) flow.asked++
       if (today[i].sent && !now.sent && !wanted) {
         flow.stopped++
         flow.stoppedValue += Number(order.total)

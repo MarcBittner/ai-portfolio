@@ -63,6 +63,8 @@ export interface Flow {
   entered: number
   approved: number
   sent: number
+  /** Ship today and would not afterwards, because a request says so. */
+  asked: number
   stopped: number
   stoppedValue: number
   /** True when a file in this set could not be judged. */

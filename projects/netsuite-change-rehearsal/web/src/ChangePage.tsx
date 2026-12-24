@@ -5,12 +5,13 @@ import type { Change, Finding, Input, Report, Verdict } from './engine/types'
 import { Diff, Files } from './Files'
 import { count, listed, money } from './state'
 
-const STAGES = { enters: 'Enters NetSuite', approved: 'Approval', warehouse: 'Warehouse feed' }
+const STAGES = { enters: 'Entering NetSuite', approved: 'Approval', warehouse: 'Warehouse feed' }
 
 function Problem({ finding }: { finding: Finding }) {
   const [all, setAll] = useState(false)
   const { orders } = finding
   const shown = all ? orders : orders.slice(0, 6)
+  const reasons = [...new Set(orders.map((o) => o.why))]
   const late = orders[0]?.shipdate
   return (
     <section className="problem">
@@ -18,19 +19,19 @@ function Problem({ finding }: { finding: Finding }) {
       {orders.length > 0 && (
         <>
           <p>
-            {money(orders.reduce((s, o) => s + o.total, 0))} of orders. {orders[0].why}.
+            {money(orders.reduce((s, o) => s + o.total, 0))} of orders. {reasons.slice(0, 3).join('. ')}.{reasons.length > 3 && ` And ${count(reasons.length - 3, 'other reason')}.`}
           </p>
           <div className="scroll" tabIndex={0}>
-            <table>
+            <table className="stops">
               <thead>
                 <tr><th>Order</th><th>Channel</th><th>Customer</th><th className="n">Value</th>{late && <th>Ship by</th>}<th>Stops at</th></tr>
               </thead>
               <tbody>
                 {shown.map((o) => (
                   <tr key={o.id}>
-                    <td>{o.id}</td><td>{o.source}</td><td>{o.customer}</td><td className="n">{money(o.total)}</td>
-                    {late && <td>{o.shipdate}</td>}
-                    <td>{finding.kind === 'stopped' ? STAGES[o.stage] : 'Does not stop'}</td>
+                    <td>{o.id}</td><td>{o.source}</td><td className="who">{o.customer}</td><td className="n">{money(o.total)}</td>
+                    {late && <td data-label="Ship by">{o.shipdate}</td>}
+                    <td data-label="Stops at">{finding.kind === 'stopped' ? STAGES[o.stage] : 'Does not stop'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -80,6 +81,8 @@ function Acceptance({ change, onSave }: { change: Change; onSave: (c: Change) =>
 interface Props {
   change: Change
   input: Input
+  /** What the verdict on screen was worked out from; one step behind the input while a rehearsal runs. */
+  rehearsed: Input
   report: Report | null
   verdict?: Verdict
   busy: boolean
@@ -88,7 +91,7 @@ interface Props {
   onRemove: () => void
 }
 
-export function ChangePage({ change, input, report, verdict, busy, next, onChange, onRemove }: Props) {
+export function ChangePage({ change, input, rehearsed, report, verdict, busy, next, onChange, onRemove }: Props) {
   const production = mapOf(input.production)
   const [filesOpen, setFilesOpen] = useState(!change.files.length)
   const fix = verdict?.correction
@@ -96,7 +99,7 @@ export function ChangePage({ change, input, report, verdict, busy, next, onChang
   const edits = edited(change)
   const put = () => target && fix && onChange({ ...target, files: fix.files })
   const headline =
-    !verdict || !report ? 'Rehearsing' :
+    !verdict || !report ? (busy ? 'Rehearsing' : 'Not rehearsed') :
     verdict.kind === 'release' ? 'May go live tonight' :
     verdict.kind === 'wait' ? `Fine alone, but not together with ${listed(verdict.clash)}` :
     verdict.findings[0]?.kind === 'unreadable' ? 'Hold. It could not be judged' : 'Hold. Not safe tonight'
@@ -124,13 +127,13 @@ export function ChangePage({ change, input, report, verdict, busy, next, onChang
           {fix.changed.map((name) => (
             <div key={name}>
               <h4>{name}</h4>
-              <Diff before={mapOf(target.files).get(name) ?? production.get(name) ?? ''} after={mapOf(fix.files).get(name) ?? ''} />
+              <Diff before={mapOf(rehearsed.changes.find((c) => c.id === target.id)?.files ?? []).get(name) ?? production.get(name) ?? ''} after={mapOf(fix.files).get(name) ?? ''} />
             </div>
           ))}
-          <button type="button" className="main" disabled={busy} onClick={put}>Put in the correction</button>
+          <button type="button" className="main" disabled={busy} onClick={put}>{busy ? 'Rehearsing...' : 'Put in the correction'}</button>
         </section>
       )}
-      {verdict && verdict.kind !== 'release' && !fix && verdict.findings.length > 0 && (
+      {verdict && verdict.kind !== 'release' && !fix && change.files.length > 0 && verdict.findings.length > 0 && (
         <p>No correction could be worked out that passes. Edit the files or the acceptance test below, or send it back.</p>
       )}
       {edits.length > 0 && (

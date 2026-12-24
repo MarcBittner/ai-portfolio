@@ -193,6 +193,31 @@ describe('what it cannot judge is held, never passed', () => {
     expect(v.kind).toBe('hold')
     expect(v.findings.every((f) => f.kind === 'unreadable')).toBe(true)
   })
+  const wf = (edit: (t: string) => string) => verdict(rehearse(setFile(only(sample(), 'CR-118'), 'CR-118', WF, edit)), 'CR-118')
+  it.each([
+    ['a start condition from the visual builder', '<initoncreate>', '<initcondition><formula></formula><parameters><parameter/></parameters><type>VISUAL_BUILDER</type></initcondition><initoncreate>'],
+    ['a start condition from a saved search', '<initoncreate>', '<initsavedsearchcondition>[scriptid=customsearch_x]</initsavedsearchcondition><initoncreate>'],
+    ['a workflow that skips a channel', '<initoncreate>', '<initcontexts>USERINTERFACE</initcontexts><initoncreate>'],
+    ['a transition that waits for days', '<tostate>', '<waitdelay>2</waitdelay><waitunit>DAY</waitunit><tostate>'],
+    ['a transition with a saved search', '<tostate>', '<initsavedsearchcondition>[scriptid=customsearch_x]</initsavedsearchcondition><tostate>'],
+  ])('%s', (_label, at, text) => {
+    expect(wf((t) => t.replace(at, text)).findings.map((f) => f.kind)).toEqual(['unreadable'])
+  })
+  it('a script that runs for some roles only', () => {
+    const input = setFile(only(sample(), 'CR-124'), 'CR-124', 'customscript_so_route.xml', (t) => t.replace('<allroles>T', '<allroles>F'))
+    expect(verdict(rehearse(input), 'CR-124').findings[0].text).toMatch(/roles/)
+  })
+  it('a script deployed for edits only does not run on a new order', () => {
+    const input = setFile(only(sample(), 'CR-124'), 'CR-124', 'customscript_so_route.xml', (t) => t.replace('<isdeployed>', '<eventtype>EDIT</eventtype><isdeployed>'))
+    expect(verdict(rehearse(input), 'CR-124').findings[0].kind).toBe('missed')
+  })
+  it('a rule on a field the connector maps from a column the orders lack', () => {
+    const input = only(sample(), 'CR-126')
+    input.orders = input.orders.replace('custbody_order_kind', 'other')
+    input.changes[0].who = ''
+    input.changes[0].then = ''
+    expect(verdict(rehearse(input), 'CR-126').findings.map((f) => f.kind)).toEqual(['unreadable'])
+  })
   it('a script marked as not finishing', () => {
     const input = { ...only(sample(), 'CR-124'), hung: ['so_route.js'] }
     expect(verdict(rehearse(input), 'CR-124').findings[0].text).toMatch(/did not finish/)
@@ -275,6 +300,39 @@ describe('release note', () => {
     const note = releaseNote(input, rehearse(input))
     expect(note).toMatch(/CR-118.*\n.*Only with these edits/)
     expect(note).toContain('+             <formula><![CDATA[({total} <= 25000) AND NOT')
+  })
+})
+
+describe('release note, when changes share a file', () => {
+  const all = () => correct(sample(), 'CR-118', 'CR-121', 'CR-126', 'CR-129')
+  it('undoes CR-126 to the feed of CR-124, not to a feed without Reno', () => {
+    const input = all()
+    const note = releaseNote(input, rehearse(input))
+    expect(note).toMatch(/4\. CR-126[\s\S]*?To undo: put back CR-124's version of warehouse_feed\.sql\./)
+    expect(note).toMatch(/3\. CR-124.*\n   To undo: first undo CR-126, then .*put back today's version of warehouse_feed\.sql/)
+  })
+  it('shows a connector edit against the file of today, not as a new file', () => {
+    const input = all()
+    const note = releaseNote(input, rehearse(input))
+    expect(note).toContain('web_store.json (not in what you sent; edit the version of today)')
+    expect(note).toContain('custbody_sales_channel", "hardCodedValue": "Web store"')
+    expect(note).not.toContain('"connector": "Web store"')
+  })
+  it('names a change that must go along', () => {
+    const input = sample()
+    const west = input.changes[2]
+    const feed = west.files.filter((f) => f.name === 'warehouse_feed.sql')
+    west.files = west.files.filter((f) => f.name !== 'warehouse_feed.sql')
+    input.changes = [west, { ...west, id: 'CR-125', who: '', then: '', files: feed, received: feed, worth: 0 }]
+    expect(releaseNote(input, rehearse(input))).toContain('Only safe together with CR-125.')
+  })
+})
+
+describe('orders held on purpose', () => {
+  it('counts 7 once all five are corrected: 3 past due and 4 samples', () => {
+    const r = rehearse(correct(sample(), 'CR-118', 'CR-121', 'CR-126', 'CR-129'))
+    expect(r.advice).toMatchObject({ sent: 31, asked: 7, stopped: 0 })
+    expect(r.today.asked).toBe(0)
   })
 })
 

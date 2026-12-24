@@ -56,14 +56,19 @@ function condition(node: unknown): { when: Cond | null; text: string } {
   const text = str(child(node, 'formula')) || str((node as Node | undefined)?.formula)
   const type = str((node as Node | undefined)?.type)
   if (type === 'VISUAL_BUILDER' && (text || (node as Node).parameters))
-    throw new Unreadable('A transition uses the visual condition builder. Export it with type FORMULA.')
+    throw new Unreadable('The workflow uses the visual condition builder. Export it with type FORMULA.')
   return text ? { when: parseCondition(text), text } : { when: null, text: '' }
 }
+
+/** The channels orders come through; a workflow that starts in only some of them would need its own replay. */
+const CHANNELS = ['USERINTERFACE', 'WEBSERVICES', 'RESTWEBSERVICES']
 
 function readWorkflow(file: string, body: Node): Workflow | null {
   if (str(body.isinactive) === 'T' || str(body.releasestatus) !== 'RELEASED') return null
   if (!str(body.recordtypes).split('|').includes('SALESORDER') || str(body.initoncreate) === 'F') return null
-  if (str(child(body, 'initcondition').formula)) throw new Unreadable('The workflow has its own start condition, which is not simulated.')
+  if (condition(body.initcondition).when || str(body.initsavedsearchcondition)) throw new Unreadable('The workflow has its own start condition, which is not simulated.')
+  const contexts = str(body.initcontexts).split('|').filter(Boolean)
+  if (contexts.length && CHANNELS.some((c) => !contexts.includes(c))) throw new Unreadable('The workflow starts only for some channels, which is not simulated.')
   const states = list(child(body, 'workflowstates').workflowstate).map((s): State => {
     const state: State = { id: str(s['@scriptid']), name: str(s.name) || str(s['@scriptid']), status: null, error: null, transitions: [] }
     for (const group of list(s.workflowactions)) {
@@ -73,13 +78,15 @@ function readWorkflow(file: string, body: Node): Workflow | null {
         const known = tag === 'setfieldvalueaction' && !Array.isArray(action) && (trigger === 'ONENTRY' || !trigger)
         const a = action as Node
         const field = known ? lastId(str(a.field)).toUpperCase() : ''
-        if (!known || !field.endsWith('ORDERSTATUS') || str(child(a, 'initcondition').formula))
+        if (!known || !field.endsWith('ORDERSTATUS') || condition(a.initcondition).when || str(a.initsavedsearchcondition))
           throw new Unreadable(`State "${state.name}" has the action ${tag}, which is not simulated in this form.`)
         state.status = str(a.valueselect) || str(a.valuetext)
       }
     }
     for (const t of list(child(s, 'workflowtransitions').workflowtransition)) {
       if (str(t.buttonaction)) continue
+      if (str(t.waitdelay) || str(t.initsavedsearchcondition))
+        throw new Unreadable(`State "${state.name}" has a transition with a delay or a saved search, which is not simulated.`)
       state.transitions.push({ to: lastId(str(t.tostate)), ...condition(t.initcondition) })
     }
     return state
@@ -136,6 +143,8 @@ export function buildSetup(files: Map<string, string>, hung: string[]): Setup {
       if (str(body.isinactive) === 'T') return
       for (const d of list(child(body, 'scriptdeployments').scriptdeployment)) {
         if (str(d.isdeployed) !== 'T' || str(d.status) !== 'RELEASED' || !['SALESORDER', 'TRANSACTION'].includes(str(d.recordtype))) continue
+        if (str(d.eventtype) && str(d.eventtype) !== 'CREATE') continue
+        if (str(d.allroles) === 'F') throw new Unreadable('The script is deployed to some roles only, which is not simulated.')
         if (hung.includes(name)) return report(name)('The script did not finish, so it may never return.')
         try {
           watch.started(name)

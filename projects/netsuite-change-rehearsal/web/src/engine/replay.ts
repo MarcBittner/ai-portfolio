@@ -24,7 +24,12 @@ function arrive(order: Row, columns: string[], setup: Setup): { rec: Row; contex
   for (const c of columns) rec[c] = c.startsWith('customer.') || c === 'tranid' ? order[c] : ''
   const connector = setup.connectors.find((c) => c.source === order.source)
   if (connector)
-    for (const m of connector.mappings) rec[m.generate.toLowerCase()] = m.hardCodedValue ?? order[m.extract!.toLowerCase()] ?? ''
+    for (const m of connector.mappings) {
+      const value = m.hardCodedValue ?? order[m.extract!.toLowerCase()]
+      // A column the orders do not have is unknown, not blank, so a rule that reads it cannot be judged.
+      if (value === undefined) delete rec[m.generate.toLowerCase()]
+      else rec[m.generate.toLowerCase()] = value
+    }
   else for (const c of columns) rec[c] = order[c]
   Object.assign(rec, { type: 'SalesOrd', id: order.tranid, transaction: order.tranid, mainline: 'T', voided: 'F', orderstatus: 'A' })
   return { rec, context: connector?.context ?? 'USERINTERFACE', channel: connector?.name ?? 'A person' }
@@ -46,6 +51,10 @@ export function replay(order: Row, columns: string[], setup: Setup): Outcome {
 
   for (const f of setup.required) {
     if (rec[f.id]) continue
+    if (!Object.hasOwn(rec, f.id)) {
+      attempt(f.file, () => { throw new Error(`${channel} fills "${f.label}" from a column that the orders do not have.`) }, undefined)
+      continue
+    }
     // The entry form does not let a person save without it, so a typed order arrives filled in.
     if (context === 'USERINTERFACE') rec[f.id] = 'filled in on the form'
     else return stop('enters', `"${f.label}" is required and ${channel} does not send it`, f.file, true)

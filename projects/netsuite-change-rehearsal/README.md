@@ -23,7 +23,7 @@ All orders, customers and changes are invented.
 2. Press **See why** CR-118 is on hold. The partner's rule holds 8 orders that Finance did not ask to hold. Press **Put in the correction**. The change turns green.
 3. Press **Next on hold** for CR-121. Two connectors do not send a field that becomes required. Press **Put in the correction**.
 4. Press **Next on hold** for CR-126. It is fine alone, but its file undoes CR-124, so 10 western orders would sit unseen. Correct it, and do the same for CR-129.
-5. Press **Back to the release**, then **Copy the release note**. It lists the order, the edits the partner must make, and how to undo each change. **Reset sample data** starts over.
+5. Press **Back to the release**, then **Copy the release note**. It lists the order, the edits the partner must make, and how to undo each change without losing an earlier one. **Reset sample data** starts over.
 
 ## Screens
 
@@ -39,7 +39,7 @@ All orders, customers and changes are invented.
 
 - **Orders go through the real files.** The tool reads the workflow, field, role and script objects of a SuiteCloud project, and runs the script's `beforeSubmit`. It covers sales orders up to the warehouse feed, not shipping or billing.
 - **Combinations are tried, not only single changes.** Two changes can be safe apart and break orders together. The tool rehearses each combination of up to 7 changes and picks the safe one worth the most.
-- **What it cannot read is held.** A saved search export, an unknown field or a script that does not finish puts the change on hold with the reason. The replay is a model, so sandbox testing is still needed.
+- **What it cannot read is held.** A saved search export, an unknown field, a workflow for some channels only or a script that does not finish puts the change on hold with the reason. The replay is a model, so sandbox testing is still needed.
 - **A correction is shown only after it passed.** The tool drafts the edit from the request and from today's file, then rehearses it. If the draft fails, it says that no correction was found.
 - **Weaker controls count too.** A change is held if orders that Finance approves by hand would slip through, or if one role could set up a vendor and pay it. Three pairs of permissions are checked.
 

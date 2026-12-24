@@ -60,7 +60,13 @@ export function useRehearsal() {
 }
 
 export function useHash(): string {
-  const read = () => decodeURIComponent(location.hash.slice(1))
+  const read = () => {
+    try {
+      return decodeURIComponent(location.hash.slice(1))
+    } catch {
+      return ''
+    }
+  }
   const [hash, setHash] = useState(read)
   const first = useRef(true)
   useEffect(() => {

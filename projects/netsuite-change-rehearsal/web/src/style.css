@@ -96,6 +96,9 @@ details { background: var(--card); border: 1px solid var(--line); border-radius:
 details[open] { padding-bottom: 16px; }
 summary { font-weight: 600; cursor: pointer; padding: 12px 0; min-height: 44px; }
 .busy { opacity: .6; transition: opacity .1s .25s; }
+/* Most rehearsals finish before this shows; a script that hangs takes seconds. */
+.pending { position: fixed; left: 14px; right: 14px; bottom: 14px; margin: 0 auto; max-width: 520px; padding: 12px 16px; border-radius: 8px; background: var(--navy); color: #fff; animation: show 0s .4s both; }
+@keyframes show { from { visibility: hidden; } to { visibility: visible; } }
 
 @media (max-width: 720px) {
   main { padding: 18px 14px 48px; }
@@ -107,6 +110,15 @@ summary { font-weight: 600; cursor: pointer; padding: 12px 0; min-height: 44px; 
   .top strong { flex: 1; }
   .top a { padding: 9px 10px; }
   .diff, .note { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .stops, .stops tbody { display: block; }
+  .stops thead { display: none; }
+  .stops tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 0 12px; padding: 8px 14px; border-top: 1px solid var(--line); }
+  .stops tr:first-child { border-top: 0; }
+  .stops td { border: 0; padding: 1px 0; white-space: normal; }
+  .stops td:first-child { font-weight: 600; }
+  .stops .n { grid-column: 3; grid-row: 1; }
+  .stops .who, .stops td[data-label] { grid-column: 1 / -1; }
+  .stops td[data-label]::before { content: attr(data-label) ': '; color: var(--soft); }
   .flow, .flow caption, .flow tbody, .flow tr, .flow tbody th, .flow td { display: block; }
   .flow thead { display: none; }
   .flow tbody tr { border-top: 1px solid var(--line); padding: 8px 14px 10px; }
