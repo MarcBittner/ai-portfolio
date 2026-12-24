@@ -1,0 +1,30 @@
+{
+ "ibmi": {
+  "file": "SLS420R_P07P08.txt",
+  "rows": 168,
+  "qty": 20085,
+  "amount": 108576726,
+  "sha256": "0913783ee6d292c8aabe5fcfb725fc3daa4503b672ee3f31633c3046839b807c"
+ },
+ "sap": {
+  "file": "VBRK_VBRP_P07P08.txt",
+  "rows": 118,
+  "qty": 15626,
+  "amount": 69758986,
+  "sha256": "0bfd47d662c3b03b04c9caedb7327ee28ca6c31ddad2b0fade71bfa0ea4b884f"
+ },
+ "jde": {
+  "file": "F42119_FAMILY_P07P08.csv",
+  "rows": 33,
+  "qty": 129534,
+  "amount": 68770491,
+  "sha256": "cc7e30404d1582ba4a4dafa1cbb093a1ca34535a587bbda80c476db16c99f2ce"
+ },
+ "jde_mix": {
+  "file": "F42119_ITEM_P04P06.csv",
+  "rows": 41,
+  "qty": 203904,
+  "amount": 118027034,
+  "sha256": "0769cea1a23376a020c050d760086d01fd19cc644fb09c89b93e00fa36d9bd32"
+ }
+}

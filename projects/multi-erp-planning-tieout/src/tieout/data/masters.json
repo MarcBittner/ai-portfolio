@@ -1,0 +1,853 @@
+{
+ "products": [
+  {
+   "sku": "SPR-LEM-750",
+   "descr": "Lemon surface spray 750 ml",
+   "family": "Surface spray",
+   "case_pack": 12,
+   "price_cents": 342,
+   "gtin": "02000000410005"
+  },
+  {
+   "sku": "SPR-PIN-750",
+   "descr": "Pine surface spray 750 ml",
+   "family": "Surface spray",
+   "case_pack": 12,
+   "price_cents": 336,
+   "gtin": "02000000410708"
+  },
+  {
+   "sku": "SPR-LEM-5L",
+   "descr": "Lemon surface spray refill 5 l",
+   "family": "Surface spray",
+   "case_pack": 4,
+   "price_cents": 1490,
+   "gtin": "02000000411408"
+  },
+  {
+   "sku": "SPR-LEM-650",
+   "descr": "Lemon surface spray 650 ml",
+   "family": "Surface spray",
+   "case_pack": 12,
+   "price_cents": 318,
+   "gtin": "02000000412108"
+  },
+  {
+   "sku": "DSH-ORG-500",
+   "descr": "Orange dish liquid 500 ml",
+   "family": "Dish liquid",
+   "case_pack": 24,
+   "price_cents": 214,
+   "gtin": "02000000412801"
+  },
+  {
+   "sku": "DSH-CIT-500",
+   "descr": "Citrus dish liquid 500 ml",
+   "family": "Dish liquid",
+   "case_pack": 24,
+   "price_cents": 219,
+   "gtin": "02000000413501"
+  },
+  {
+   "sku": "DSH-ORG-1L",
+   "descr": "Orange dish liquid 1 l",
+   "family": "Dish liquid",
+   "case_pack": 12,
+   "price_cents": 389,
+   "gtin": "02000000414201"
+  },
+  {
+   "sku": "DSH-SEN-500",
+   "descr": "Sensitive dish liquid 500 ml",
+   "family": "Dish liquid",
+   "case_pack": 24,
+   "price_cents": 246,
+   "gtin": "02000000414904"
+  },
+  {
+   "sku": "FLR-WOD-1L",
+   "descr": "Wood floor cleaner 1 l",
+   "family": "Floor care",
+   "case_pack": 12,
+   "price_cents": 585,
+   "gtin": "02000000415604"
+  },
+  {
+   "sku": "FLR-TIL-1L",
+   "descr": "Tile floor cleaner 1 l",
+   "family": "Floor care",
+   "case_pack": 12,
+   "price_cents": 548,
+   "gtin": "02000000416304"
+  },
+  {
+   "sku": "FLR-WOD-5L",
+   "descr": "Wood floor cleaner 5 l",
+   "family": "Floor care",
+   "case_pack": 4,
+   "price_cents": 2260,
+   "gtin": "02000000417004"
+  },
+  {
+   "sku": "FLR-WAX-750",
+   "descr": "Floor wax 750 ml",
+   "family": "Floor care",
+   "case_pack": 12,
+   "price_cents": 912,
+   "gtin": "02000000417707"
+  },
+  {
+   "sku": "LND-FRS-2L",
+   "descr": "Fresh laundry liquid 2 l",
+   "family": "Laundry",
+   "case_pack": 6,
+   "price_cents": 798,
+   "gtin": "02000000418407"
+  },
+  {
+   "sku": "LND-SEN-2L",
+   "descr": "Sensitive laundry liquid 2 l",
+   "family": "Laundry",
+   "case_pack": 6,
+   "price_cents": 846,
+   "gtin": "02000000419107"
+  },
+  {
+   "sku": "LND-FRS-4L",
+   "descr": "Fresh laundry liquid 4 l",
+   "family": "Laundry",
+   "case_pack": 4,
+   "price_cents": 1435,
+   "gtin": "02000000419800"
+  },
+  {
+   "sku": "LND-SOF-2L",
+   "descr": "Fabric softener 2 l",
+   "family": "Laundry",
+   "case_pack": 6,
+   "price_cents": 612,
+   "gtin": "02000000420509"
+  }
+ ],
+ "customers": [
+  {
+   "key": "C-HAL",
+   "name": "Halvern Foods",
+   "channel": "Grocery"
+  },
+  {
+   "key": "C-BRO",
+   "name": "Brookmarket",
+   "channel": "Grocery"
+  },
+  {
+   "key": "C-TAL",
+   "name": "Tallow & Fen Stores",
+   "channel": "Grocery"
+  },
+  {
+   "key": "C-OSW",
+   "name": "Oswin Club",
+   "channel": "Club"
+  },
+  {
+   "key": "C-PEN",
+   "name": "Pennard Warehouse",
+   "channel": "Club"
+  },
+  {
+   "key": "C-DUN",
+   "name": "Dunmere Janitorial",
+   "channel": "Commercial"
+  },
+  {
+   "key": "C-KEL",
+   "name": "Kelbrook Facilities",
+   "channel": "Commercial"
+  },
+  {
+   "key": "C-RIV",
+   "name": "Rivane Online",
+   "channel": "Online"
+  }
+ ],
+ "families": [
+  {
+   "code": "SPR",
+   "family": "Surface spray"
+  },
+  {
+   "code": "DSH",
+   "family": "Dish liquid"
+  },
+  {
+   "code": "FLR",
+   "family": "Floor care"
+  },
+  {
+   "code": "LND",
+   "family": "Laundry"
+  }
+ ],
+ "item_master": [
+  {
+   "source": "ibmi",
+   "item": "CLN4410",
+   "descr": "SPRAY PINE 750ML 12CT",
+   "gtin": "02000000410708",
+   "unit": "CS",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4430",
+   "descr": "ORANGE DISH LIQUID 500 ML",
+   "gtin": "02000000412801",
+   "unit": "CS",
+   "eaches": 24,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4431",
+   "descr": "CITRUS DISH LIQUID 500 ML",
+   "gtin": "02000000413501",
+   "unit": "CS",
+   "eaches": 24,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4440",
+   "descr": "WOOD FLOOR CLEANER 1 L",
+   "gtin": "02000000415604",
+   "unit": "CS",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4441",
+   "descr": "TILE FLOOR CLEANER 1 L",
+   "gtin": "02000000416304",
+   "unit": "CS",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4460",
+   "descr": "FRESH LAUNDRY LIQUID 2 L",
+   "gtin": "02000000418407",
+   "unit": "CS",
+   "eaches": 6,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4461",
+   "descr": "SENSITIVE LAUNDRY LIQUID 2 L",
+   "gtin": "02000000419107",
+   "unit": "CS",
+   "eaches": 6,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4462",
+   "descr": "FRESH LAUNDRY LIQUID 4 L",
+   "gtin": "02000000419800",
+   "unit": "CS",
+   "eaches": 4,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4412",
+   "descr": "SPRAY LEMON REFILL 5L 4CT",
+   "gtin": "02000000411408",
+   "unit": "CS",
+   "eaches": 4,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4475",
+   "descr": "SPRAY LEMON 750ML 12CT",
+   "gtin": "02000000410005",
+   "unit": "CS",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "ibmi",
+   "item": "FRT-CHG",
+   "descr": "FREIGHT CHARGE",
+   "gtin": "",
+   "unit": "CS",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104410",
+   "descr": "Pine surface spray 750 ml",
+   "gtin": "02000000410708",
+   "unit": "KAR",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104410",
+   "descr": "Pine surface spray 750 ml",
+   "gtin": "02000000410708",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104420",
+   "descr": "Orange dish liquid 1 l",
+   "gtin": "02000000414201",
+   "unit": "KAR",
+   "eaches": 24,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104420",
+   "descr": "Orange dish liquid 1 l",
+   "gtin": "02000000414201",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104421",
+   "descr": "Sensitive dish liquid 500 ml",
+   "gtin": "02000000414904",
+   "unit": "KAR",
+   "eaches": 24,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104421",
+   "descr": "Sensitive dish liquid 500 ml",
+   "gtin": "02000000414904",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104440",
+   "descr": "Wood floor cleaner 1 l",
+   "gtin": "02000000415604",
+   "unit": "KAR",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104440",
+   "descr": "Wood floor cleaner 1 l",
+   "gtin": "02000000415604",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104442",
+   "descr": "Wood floor cleaner 5 l",
+   "gtin": "02000000417004",
+   "unit": "KAR",
+   "eaches": 4,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104442",
+   "descr": "Wood floor cleaner 5 l",
+   "gtin": "02000000417004",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104460",
+   "descr": "Fresh laundry liquid 2 l",
+   "gtin": "02000000418407",
+   "unit": "KAR",
+   "eaches": 6,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104460",
+   "descr": "Fresh laundry liquid 2 l",
+   "gtin": "02000000418407",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104463",
+   "descr": "Fabric softener 2 l",
+   "gtin": "02000000420509",
+   "unit": "KAR",
+   "eaches": 6,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104463",
+   "descr": "Fabric softener 2 l",
+   "gtin": "02000000420509",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104431",
+   "descr": "Lemon surface spray",
+   "gtin": "02000000412108",
+   "unit": "KAR",
+   "eaches": 12,
+   "family_code": null
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104431",
+   "descr": "Lemon surface spray",
+   "gtin": "02000000412108",
+   "unit": "ST",
+   "eaches": 1,
+   "family_code": null
+  },
+  {
+   "source": "jde",
+   "item": "W-SPR-01",
+   "descr": "Lemon surface spray 750 ml",
+   "gtin": "02000000410005",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "SPR"
+  },
+  {
+   "source": "jde",
+   "item": "W-SPR-02",
+   "descr": "Pine surface spray 750 ml",
+   "gtin": "02000000410708",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "SPR"
+  },
+  {
+   "source": "jde",
+   "item": "W-SPR-05",
+   "descr": "Lemon surface spray refill 5 l",
+   "gtin": "02000000411408",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "SPR"
+  },
+  {
+   "source": "jde",
+   "item": "W-DSH-01",
+   "descr": "Orange dish liquid 500 ml",
+   "gtin": "02000000412801",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "DSH"
+  },
+  {
+   "source": "jde",
+   "item": "W-DSH-02",
+   "descr": "Citrus dish liquid 500 ml",
+   "gtin": "02000000413501",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "DSH"
+  },
+  {
+   "source": "jde",
+   "item": "W-DSH-04",
+   "descr": "Sensitive dish liquid 500 ml",
+   "gtin": "02000000414904",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "DSH"
+  },
+  {
+   "source": "jde",
+   "item": "W-FLR-01",
+   "descr": "Wood floor cleaner 1 l",
+   "gtin": "02000000415604",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "FLR"
+  },
+  {
+   "source": "jde",
+   "item": "W-FLR-02",
+   "descr": "Tile floor cleaner 1 l",
+   "gtin": "02000000416304",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "FLR"
+  },
+  {
+   "source": "jde",
+   "item": "W-LND-01",
+   "descr": "Fresh laundry liquid 2 l",
+   "gtin": "02000000418407",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "LND"
+  },
+  {
+   "source": "jde",
+   "item": "W-LND-02",
+   "descr": "Sensitive laundry liquid 2 l",
+   "gtin": "02000000419107",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "LND"
+  },
+  {
+   "source": "jde",
+   "item": "W-LND-04",
+   "descr": "Fabric softener 2 l",
+   "gtin": "02000000420509",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "LND"
+  },
+  {
+   "source": "jde",
+   "item": "W-FLR-09",
+   "descr": "Wax, floor, 750 ml bottle",
+   "gtin": "02000000417707",
+   "unit": "EA",
+   "eaches": 1,
+   "family_code": "FLR"
+  }
+ ],
+ "item_crosswalk": [
+  {
+   "source": "ibmi",
+   "item": "CLN4410",
+   "sku": "SPR-PIN-750",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4430",
+   "sku": "DSH-ORG-500",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4431",
+   "sku": "DSH-CIT-500",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4440",
+   "sku": "FLR-WOD-1L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4441",
+   "sku": "FLR-TIL-1L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4460",
+   "sku": "LND-FRS-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4461",
+   "sku": "LND-SEN-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4462",
+   "sku": "LND-FRS-4L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "ibmi",
+   "item": "CLN4412",
+   "sku": "SPR-LEM-5L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104410",
+   "sku": "SPR-PIN-750",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104420",
+   "sku": "DSH-ORG-1L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104421",
+   "sku": "DSH-SEN-500",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104440",
+   "sku": "FLR-WOD-1L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104442",
+   "sku": "FLR-WOD-5L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104460",
+   "sku": "LND-FRS-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104463",
+   "sku": "LND-SOF-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104431",
+   "sku": "SPR-LEM-650",
+   "valid_from": "2026-07-13",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "sap",
+   "item": "000000000000104431",
+   "sku": "SPR-LEM-750",
+   "valid_from": "2020-01-01",
+   "valid_to": "2026-07-12"
+  },
+  {
+   "source": "jde",
+   "item": "W-SPR-01",
+   "sku": "SPR-LEM-750",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-SPR-02",
+   "sku": "SPR-PIN-750",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-SPR-05",
+   "sku": "SPR-LEM-5L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-DSH-01",
+   "sku": "DSH-ORG-500",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-DSH-02",
+   "sku": "DSH-CIT-500",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-DSH-04",
+   "sku": "DSH-SEN-500",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-FLR-01",
+   "sku": "FLR-WOD-1L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-FLR-02",
+   "sku": "FLR-TIL-1L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-LND-01",
+   "sku": "LND-FRS-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-LND-02",
+   "sku": "LND-SEN-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  },
+  {
+   "source": "jde",
+   "item": "W-LND-04",
+   "sku": "LND-SOF-2L",
+   "valid_from": "2020-01-01",
+   "valid_to": "9999-12-31"
+  }
+ ],
+ "customer_crosswalk": [
+  {
+   "source": "ibmi",
+   "customer": "0010423",
+   "key": "C-HAL",
+   "name": "HALVERN FOODS DC NORTH"
+  },
+  {
+   "source": "ibmi",
+   "customer": "0010424",
+   "key": "C-HAL",
+   "name": "HALVERN FOODS DC LAKE"
+  },
+  {
+   "source": "ibmi",
+   "customer": "0010511",
+   "key": "C-BRO",
+   "name": "Brookmarket"
+  },
+  {
+   "source": "ibmi",
+   "customer": "0010602",
+   "key": "C-OSW",
+   "name": "Oswin Club"
+  },
+  {
+   "source": "ibmi",
+   "customer": "0010733",
+   "key": "C-DUN",
+   "name": "Dunmere Janitorial"
+  },
+  {
+   "source": "sap",
+   "customer": "0000200110",
+   "key": "C-TAL",
+   "name": "Tallow & Fen Stores"
+  },
+  {
+   "source": "sap",
+   "customer": "0000200125",
+   "key": "C-HAL",
+   "name": "Halvern Foods Canada"
+  },
+  {
+   "source": "sap",
+   "customer": "0000200140",
+   "key": "C-PEN",
+   "name": "Pennard Warehouse"
+  },
+  {
+   "source": "sap",
+   "customer": "0000200171",
+   "key": "C-KEL",
+   "name": "Kelbrook Facilities"
+  },
+  {
+   "source": "jde",
+   "customer": "40110",
+   "key": "C-BRO",
+   "name": "Brookmarket"
+  },
+  {
+   "source": "jde",
+   "customer": "40122",
+   "key": "C-OSW",
+   "name": "Oswin Club"
+  },
+  {
+   "source": "jde",
+   "customer": "40135",
+   "key": "C-RIV",
+   "name": "Rivane Online"
+  },
+  {
+   "source": "jde",
+   "customer": "40160",
+   "key": "C-KEL",
+   "name": "Kelbrook Facilities"
+  },
+  {
+   "source": "jde",
+   "customer": "40177",
+   "key": "C-DUN",
+   "name": "Dunmere Janitorial"
+  }
+ ],
+ "unmapped_customer_names": [
+  {
+   "source": "sap",
+   "customer": "0000200198",
+   "name": "Rivane Online Canada"
+  }
+ ],
+ "fx": [
+  {
+   "currency": "USD",
+   "rate_e4": 10000
+  },
+  {
+   "currency": "CAD",
+   "rate_e4": 7300
+  }
+ ]
+}
