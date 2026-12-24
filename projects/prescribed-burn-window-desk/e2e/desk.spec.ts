@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("the map is drawn", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(async () => (await page.locator(".esri-view-root").boundingBox())?.height, { timeout: 30_000 }).toBeGreaterThan(200);
+});
+
 test("request and approve an ignition", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Request ignition" }).click();

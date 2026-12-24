@@ -3,7 +3,7 @@ import type { Assessment, Receptor, Unit, Weather } from "../../server/rules";
 export type UnitDay = Unit & Assessment & { weather: Weather; request: { id: string; status: "pending" | "approved" | "returned"; note: string } | null };
 export type Meta = { database: string; days: string[]; receptors: Receptor[] };
 export type Entry = { id: string; actor: string; action: string; detail: string; logged_at: string };
-export type Live = Assessment & { weather: Weather };
+export type Live = Assessment & { weather: Weather & { hour: number } };
 export type Role = "planner" | "officer" | "viewer";
 
 let visitor = "";

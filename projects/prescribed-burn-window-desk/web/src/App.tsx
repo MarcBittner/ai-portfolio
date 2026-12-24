@@ -154,7 +154,7 @@ export default function App() {
               {shownLive?.error && <Alert severity="error">{shownLive.error}. The sample forecast above is unchanged.</Alert>}
               {shownLive?.data && (
                 <>
-                  <Typography sx={{ mt: 1 }}>Live forecast for this point: <Chip size="small" color={VERDICT[shownLive.data.verdict].color} label={VERDICT[shownLive.data.verdict].label} /> (for comparison, not used for approval)</Typography>
+                  <Typography sx={{ mt: 1 }}>Live forecast for this point at {shownLive.data.weather.hour % 12 || 12} pm: <Chip size="small" color={VERDICT[shownLive.data.verdict].color} label={VERDICT[shownLive.data.verdict].label} /> (for comparison, not used for approval)</Typography>
                   <Checks checks={shownLive.data.checks} caption="Live forecast checks" />
                 </>
               )}

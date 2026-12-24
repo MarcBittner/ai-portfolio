@@ -88,6 +88,6 @@ The database must exist; the app creates its two tables. `npm run test:unit` the
 - **Data:** six units, four sensitive sites and a fixed seven-day sample forecast that starts today, in Mountain Time.
 - **Roles:** the role switch sends a header. It shows what each role may do and is not a sign-in.
 - **Visitors:** each browser gets a random id, so your requests stay separate from other people's. Rows older than a day are removed.
-- **Live forecast:** the 1 pm hour from api.weather.gov, cached for ten minutes. It is shown for comparison and is not used for approval. A slow or failed reply shows a message and leaves the sample forecast in place.
+- **Live forecast:** the 1 pm hour from api.weather.gov (the next hour once 1 pm has passed), cached for ten minutes. It is shown for comparison and is not used for approval. A slow or failed reply shows a message and leaves the sample forecast in place.
 - **Queries:** the same parameterised SQL runs on both databases; the schema is written once for each.
 - **Not included:** fuel moisture, spot weather forecasts, crew and equipment assignment, ArcGIS Online layers and real sign-in.

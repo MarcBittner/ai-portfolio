@@ -22,6 +22,7 @@ describe("prescription window", () => {
 
 describe("weather service reading", () => {
   const period = { startTime: "2027-03-02T13:00:00-07:00", temperature: 55, windSpeed: "5 to 10 mph", windDirection: "WNW", relativeHumidity: { value: 28 } };
-  it("takes the 1 pm hour and the upper wind speed", () => expect(pickAfternoon([period], "2027-03-02")).toEqual({ tempF: 55, rh: 28, windMph: 10, windDir: "NW" }));
-  it("says when the day is missing", () => expect(() => pickAfternoon([period], "2027-03-09")).toThrow(/no 1 pm hour/));
+  it("takes the 1 pm hour and the upper wind speed", () => expect(pickAfternoon([period], "2027-03-02")).toEqual({ hour: 13, tempF: 55, rh: 28, windMph: 10, windDir: "NW" }));
+  it("takes the next hour once 1 pm has passed", () => expect(pickAfternoon([{ ...period, startTime: "2027-03-02T15:00:00-07:00" }], "2027-03-02").hour).toBe(15));
+  it("says when the day is missing", () => expect(() => pickAfternoon([period], "2027-03-09")).toThrow(/no afternoon hour/));
 });

@@ -67,7 +67,7 @@ export default function FireMap({ units, receptors, selected, onSelect }: Props)
   return (
     <Box>
       {failed && <Alert severity="info">The map could not load. The table below has the same information.</Alert>}
-      <Box ref={box} role="region" aria-label="Map of burn units and smoke-sensitive sites" data-ready={ctx ? "true" : "false"} sx={{ height: { xs: 280, md: 420 }, display: failed ? "none" : "block" }} />
+      <Box ref={box} role="region" aria-label="Map of burn units and smoke-sensitive sites" data-ready={ctx ? "true" : "false"} sx={{ height: { xs: 280, md: 420 }, ...(failed && { display: "none" }) }} />
     </Box>
   );
 }

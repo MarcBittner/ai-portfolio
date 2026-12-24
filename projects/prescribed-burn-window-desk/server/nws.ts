@@ -11,10 +11,12 @@ const toCompass = (d: string): Compass => {
   return COMPASS[Math.round(deg / 45) % 8]!;
 };
 
-export function pickAfternoon(periods: Period[], date: string): Weather {
-  const p = periods.find((x) => x.startTime.startsWith(`${date}T13`));
-  if (!p || p.relativeHumidity?.value == null) throw new UpstreamError(`The forecast has no 1 pm hour for ${date}`);
+export function pickAfternoon(periods: Period[], date: string): Weather & { hour: number } {
+  // The hourly feed drops past hours, so after 1 pm the day starts at the current one.
+  const p = periods.find((x) => x.startTime.startsWith(date) && Number(x.startTime.slice(11, 13)) >= 13);
+  if (!p || p.relativeHumidity?.value == null) throw new UpstreamError(`The forecast has no afternoon hour for ${date}`);
   return {
+    hour: Number(p.startTime.slice(11, 13)),
     tempF: p.temperature, rh: p.relativeHumidity.value,
     windMph: Math.max(...(p.windSpeed.match(/\d+/g) ?? ["0"]).map(Number)),
     windDir: toCompass(p.windDirection),
@@ -29,7 +31,7 @@ async function getJson(url: string, fetcher: typeof fetch) {
   return (await res.json()) as { properties: Record<string, unknown> };
 }
 
-export async function liveWeather(unit: Unit, date: string, fetcher: typeof fetch = fetch): Promise<Weather> {
+export async function liveWeather(unit: Unit, date: string, fetcher: typeof fetch = fetch) {
   try {
     let hit = cache.get(unit.id);
     if (!hit || Date.now() - hit.at > 600_000) {
