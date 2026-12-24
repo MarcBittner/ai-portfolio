@@ -30,6 +30,7 @@ export interface CostQuestion extends QuestionBase {
   columns: Column[];
   examples: Record<string, string>[];
   saved: string;
+  singles: boolean;
 }
 export interface CartonQuestion extends QuestionBase {
   id: "carton";
@@ -143,6 +144,7 @@ export interface Vendor {
   name: string;
   version: number;
   skus: number;
+  loaded: string[];
   last_load: Load | null;
 }
 export interface SampleFile {

@@ -60,6 +60,17 @@ export function App() {
       .catch((e: Error) => setProblem(e.message));
   }, [refresh, round]);
 
+  // The browser's Back button goes to the file looked at before, not out of the desk.
+  useEffect(() => {
+    if (!desk) return;
+    const back = () => {
+      const to = location.hash.slice(1);
+      show(to === OWN || desk.files.some((f) => f.id === to) ? to : desk.files[0]!.id);
+    };
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [desk]);
+
   useEffect(() => {
     if (tab) store("sessionStorage", "desk", JSON.stringify({ tab, works }));
   }, [tab, works]);
@@ -82,7 +93,8 @@ export function App() {
   }, [work, tab, round]);
 
   const change = (part: Partial<Work>) => { setNotice(""); setWorks((w) => ({ ...w, [tab]: { ...w[tab]!, ...part } })); };
-  const go = (to: string) => { setTab(to); setNotice(""); setProblem(""); window.scrollTo({ top: 0 }); };
+  const go = (to: string) => { if (to !== tab) history.pushState(null, "", `#${to}`); show(to); };
+  const show = (to: string) => { setTab(to); setNotice(""); setProblem(""); window.scrollTo({ top: 0 }); };
 
   async function act(what: () => Promise<string>) {
     setBusy(true);
@@ -128,13 +140,14 @@ export function App() {
       <header>
         <div>
           <h1>Vendor price file desk</h1>
-          <p>Checks a manufacturer's monthly price file before it changes your store prices.</p>
+          <p>For whoever loads vendor price lists into a furniture store: see what changed in this month's file before it changes your prices.</p>
         </div>
         <button disabled={busy || !desk} onClick={() => act(async () => {
           await resetStore();
           store("localStorage", "versions", "{}");
           setWorks(Object.fromEntries(desk!.files.map((f) => [f.id, start(f)])));
           setTab(desk!.files[0]!.id);
+          history.replaceState(null, "", "/");
           return "The sample store is back to its first state.";
         })}>Reset sample data</button>
       </header>
@@ -161,7 +174,7 @@ export function App() {
         {!desk && !problem && <p className="notice">Opening the store...</p>}
         {data && work && vendor && (
           <div className={checking ? "stale" : ""}>
-            <Verdict data={data} work={work} vendor={vendor.name} last={vendor.last_load} busy={busy || checking}
+            <Verdict data={data} work={work} vendor={vendor.name} last={vendor.last_load} earlier={vendor.loaded.slice(0, -1).includes(work.file_name)} busy={busy || checking}
               onLoad={() => load(data)} onUndo={(l) => act(async () => { await undoLoad(l.vendor, l.id); return "Undone. Every product has the cost, MAP and price it had before."; })}
               onNext={work.file_id === "rugs-october" ? () => go("rugs-november") : undefined} />
             <Questions key={tab} check={data} work={work} busy={busy || checking} reading={reading} onAnswer={(answers) => change({ answers })} onEmail={email} />
@@ -181,8 +194,8 @@ export function App() {
   );
 }
 
-function Verdict({ data, work, vendor, last, busy, onLoad, onUndo, onNext }: {
-  data: Check; work: Work; vendor: string; last: Load | null; busy: boolean; onLoad: () => void; onUndo: (l: Load) => void; onNext?: () => void;
+function Verdict({ data, work, vendor, last, earlier, busy, onLoad, onUndo, onNext }: {
+  data: Check; work: Work; vendor: string; last: Load | null; earlier: boolean; busy: boolean; onLoad: () => void; onUndo: (l: Load) => void; onNext?: () => void;
 }) {
   const s = data.summary;
   const loaded = last && last.file_id === (work.file_id ?? "") && last.file_name === work.file_name && !s.writes ? last : null;
@@ -202,6 +215,9 @@ function Verdict({ data, work, vendor, last, busy, onLoad, onUndo, onNext }: {
         <p className="warn">You chose {against.answer}. The file points to {against.recommended}.
           {gap && Number(gap) !== 0 ? ` If that is right, 30 days of sales come out ${usd0(Math.abs(Number(gap)))} ${Number(gap) > 0 ? "too low" : "too high"}.` : ""}</p>
       )}
+      {earlier && !loaded && s.writes > 0 && (
+        <p className="warn">You loaded this file before, and a newer load came after it. Loading it again puts older costs back.</p>
+      )}
       {!loaded && (
         <dl>
           <div><dt>Prices up</dt><dd>{s.up}</dd></div>
@@ -218,10 +234,15 @@ function Verdict({ data, work, vendor, last, busy, onLoad, onUndo, onNext }: {
             <button disabled={busy} onClick={() => onUndo(loaded)}>Undo this load</button>
             {onNext && <button className="primary" onClick={onNext}>Check the November file</button>}
           </>
+        ) : data.ready ? (
+          <button className="primary" disabled={busy || !s.writes} onClick={onLoad}>Load {count(s.writes, "change")}</button>
         ) : (
-          <button className="primary" disabled={busy || !data.ready || !s.writes} onClick={onLoad}>
-            {data.ready ? `Load ${count(s.writes, "change")}` : "Load is locked until the questions are answered"}
-          </button>
+          <>
+            <button className="primary" onClick={() => document.querySelector(".question.current")?.scrollIntoView({ behavior: "smooth" })}>
+              Go to question {data.questions.findIndex((q) => q.open) + 1}
+            </button>
+            <span className="quiet">Nothing can be loaded until the questions are answered.</span>
+          </>
         )}
       </div>
       {!loaded && data.ready && s.writes > 0 && gain !== 0 && (
@@ -234,6 +255,7 @@ function Verdict({ data, work, vendor, last, busy, onLoad, onUndo, onNext }: {
 function Limits({ work, onChange }: { work: Work; onChange: (w: Partial<Work>) => void }) {
   return (
     <section className="card limits" aria-label="Limits">
+      <h2>Limits</h2>
       <NumberField label="Hold a cost that is this far from the file's usual change" min={1} max={500} value={work.move_limit} onValue={(move_limit) => onChange({ move_limit })} />
       <NumberField label="Hold a new price that leaves less margin than" min={0} max={95} value={work.margin_limit} onValue={(margin_limit) => onChange({ margin_limit })} />
     </section>

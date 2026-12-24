@@ -38,12 +38,12 @@ The vendors, products, prices and sales are invented.
 
 ## How the AI is kept honest
 
-- **Code does the numbers.** Columns, cartons and prices are worked out by fixed rules. A model, where one is set, only reads the vendor's email.
-- **A claim needs its sentence.** Code throws out a discontinued collection unless the quoted sentence is in the email, names that collection and says it ends. "Back-ordered, not discontinued" does not pass. The check looks for set words, so unusual wording is missed and those rugs stay on sale.
-- **The page says who read the email.** Without a model, or when it fails, fixed rules read it and a label says so.
-- **A person decides.** Nothing is loaded while a question is open. The server checks this again, not only the button.
+- **Code does the numbers.** Columns, cartons and prices are worked out by fixed rules. A model, where one is set, only reads the vendor's email. They need SKUs the store knows.
+- **A claim needs its sentence.** Code throws out a discontinued collection unless the quoted sentence is in the email, names that collection and plainly says it ends. "Back-ordered, not discontinued" does not pass. The check looks for set words, so unusual wording is missed and those rugs stay on sale.
+- **The page says who read the email.** Without a model, or when it fails, fixed rules read it and a label says so. The label is no proof, so the quoted sentence stands beside it.
+- **A person decides.** Nothing is loaded while a question is open. The server checks this again, not only the page. The app does not record who decided.
 
-![The carton question, with the evidence for cartons of 2 and of 6](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vendor-price-file-desk/docs/detail.png)
+![The answered file, ready to load, and one repaired cost with its price worked out step by step](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/vendor-price-file-desk/docs/detail.png)
 
 ## Architecture
 
@@ -86,11 +86,11 @@ pytest -q
 
 ## Technical details
 
-- **How a cost column is found:** costs that did not move identify a column better than a small average change. The saved column is tested the same way, so a header that keeps its name but changes its meaning is caught too.
-- **SKUs:** a spreadsheet turns `0043427` into `43427` and `20E03` into `2.00E+04`. The app repairs these when one SKU fits and holds the row when two do.
-- **Loads:** a load locks the vendor, checks the version the page was built from, and writes prices and history together. An old page gets a 409. The same button pressed twice loads once.
-- **Privacy:** the server does not store an uploaded file or an email. The browser sends the rows with each check. A set model receives the email text.
+- **How a cost column is found:** costs that did not move identify a column better than a small average change. The saved column is tested the same way, in case a header keeps its name but changes its meaning.
+- **SKUs:** a spreadsheet turns `0043427` into `43427` and `20E03` into `2.00E+04`. The app repairs these when one SKU fits and holds the row when two do. A SKU listed twice with different costs, cartons or MAPs is held too.
+- **Loads:** a load locks the vendor, checks the version the page was built from, and writes prices and history together. An old page gets a 409. A double press loads once.
+- **Privacy:** the server does not store an uploaded file or an email. A set model gets the email.
 - **Settings:** `LLM_GATEWAY_URL` is an OpenAI-compatible address. `LLM_MODEL` and `LLM_API_KEY` are optional.
 - **Data:** each browser has its own copy of the store. The 60 latest are kept, and a restart starts them afresh.
-- **Limits:** 5,000 rows, 40 columns and 3 MB a file. MAP is read as the price of one. Lost sales are counted at last month's volume, not forecast.
+- **Limits:** 5,000 rows, 40 columns and 3 MB a file. MAP is read as the price of one. Lost sales use last month's sales.
 - **Not included:** sign-in, prices that start on a later date, stock levels, new product records, and fetching files by SFTP.

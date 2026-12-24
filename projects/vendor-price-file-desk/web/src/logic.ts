@@ -21,9 +21,9 @@ export function verdict(c: Check, vendor: string): { title: string; text: string
     return {
       tone: "stop",
       title: "Do not load this file yet",
-      text: `The new price list from ${vendor} does not mean what last month's did. ${WORDS[open] ?? open} ${
+      text: `The new price list from ${vendor} does not read the way last month's did. ${WORDS[open] ?? open} ${
         open === 1 ? "answer decides" : "answers decide"
-      } what ${count(known, "row")} will do to your prices.`,
+      } what ${count(known, "SKU")} will do to your prices.`,
     };
   if (!s.writes)
     return { tone: "done", title: "Nothing to change", text: "Every price that can be loaded from this file is already in the store." };
@@ -88,4 +88,8 @@ export function filterRows(rows: Row[], f: Filter, text: string): Row[] {
       (!t || `${r.sku} ${r.file_sku} ${r.name}`.toLowerCase().includes(t)),
   );
 }
-export const FIXABLE = new Set(["cost_move", "no_cost", "two_costs", "no_carton"]);
+export const FIXABLE = new Set(["cost_move", "no_cost", "two_costs", "two_cartons", "no_carton"]);
+export const WHY: Record<string, string> = {
+  cost_move: "cost out of line", map_move: "MAP out of line", two_costs: "two costs", two_cartons: "two carton sizes", two_maps: "two MAPs",
+  no_cost: "no cost", no_carton: "carton unclear", sku_unclear: "SKU unclear", thin_margin: "thin margin",
+};

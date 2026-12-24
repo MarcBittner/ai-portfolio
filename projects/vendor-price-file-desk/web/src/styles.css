@@ -4,7 +4,7 @@
   color: var(--ink); background: var(--paper); font: 16px/1.5 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-wrap: anywhere; }
 header, nav, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 header { display: flex; gap: 16px; align-items: center; justify-content: space-between; padding-top: 18px; }
 h1, h2, h3, p { margin: 0; }
@@ -61,7 +61,7 @@ dd { margin: 0; font-size: 1.5rem; font-weight: 650; line-height: 1.2; font-vari
 .qbody { padding: 10px 0 0 42px; }
 .qbody > * + * { margin-top: 12px; }
 .choices { display: flex; flex-wrap: wrap; gap: 12px; }
-.choice { flex: 1 1 260px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.choice { flex: 1 1 260px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
 .choice p { margin-top: 8px; font-size: .95rem; }
 blockquote { margin: 0; padding: 6px 14px; border-left: 3px solid #c9a368; }
 cite { display: block; color: var(--quiet); font-size: .85rem; font-style: normal; }
@@ -73,9 +73,10 @@ cite { display: block; color: var(--quiet); font-size: .85rem; font-style: norma
 .email ul { padding-left: 18px; margin: 8px 0 0; }
 
 .scroll { position: relative; overflow-x: auto; max-width: 100%; }
-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+table { overflow-wrap: normal; border-collapse: collapse; width: 100%; font-size: .95rem; }
 th, td { padding: 7px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { color: var(--quiet); font-weight: 600; font-size: .86rem; vertical-align: bottom; }
+.wide { overflow-wrap: anywhere; }
 .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sku { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
 .wide { min-width: 200px; }
@@ -91,6 +92,7 @@ tfoot .match { color: var(--ink); }
 .choice .tag { margin-left: 6px; }
 
 .limits { display: flex; flex-wrap: wrap; gap: 12px 40px; }
+.limits h2 { flex-basis: 100%; }
 .limits label { flex: 1 1 280px; font-size: .95rem; }
 .limits span { display: block; margin-top: 4px; }
 .limits input { width: 90px; }
@@ -120,8 +122,9 @@ footer { color: var(--quiet); font-size: .88rem; padding: 24px 20px 40px; }
 
 @media (max-width: 640px) {
   header, nav, main, footer { padding-left: 12px; padding-right: 12px; }
-  header { align-items: flex-start; }
-  header button { flex: none; }
+  header { display: block; position: relative; }
+  header h1 { padding: 8px 170px 8px 0; }
+  header button { position: absolute; top: 14px; right: 12px; }
   .card { padding: 14px; }
   .verdict h2 { font-size: 1.5rem; }
   .qbody { padding-left: 0; }
@@ -130,10 +133,19 @@ footer { color: var(--quiet); font-size: .88rem; padding: 24px 20px 40px; }
   .email .found { grid-column: 1; grid-row: auto; }
   dl { gap: 8px 22px; }
   .choice button { width: 100%; }
-  .inside { max-width: calc(100vw - 86px); position: sticky; left: 18px; }
   th, td { padding: 7px 6px; }
   th.n { white-space: normal; }
   .far { display: none; }
+  /* Rows with many columns become small blocks, so no cost, price or choice hides beyond the edge. */
+  .rows, .cartons, .rows tbody, .cartons tbody, .rows tr, .cartons tr, .rows td, .cartons td { display: block; }
+  .rows thead, .cartons thead { display: none; }
+  .rows td, .cartons td { border: 0; padding: 2px 0; text-align: left; }
+  .rows tr, .cartons tr { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .rows td small { display: inline; margin-left: 6px; }
+  .rows .link { padding-left: 0; min-height: 40px; }
+  .rows [data-label]:not(:empty)::before, .cartons [data-label]::before { content: attr(data-label) ": "; color: var(--quiet); font-family: "Segoe UI", system-ui, sans-serif; }
+  .rows .detail { padding: 10px; background: var(--paper); }
+  .rows .item > td:empty { display: none; }
   .wide { min-width: 110px; }
   nav button { padding: 10px 9px; }
 }

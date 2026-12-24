@@ -58,6 +58,12 @@ def test_unknown_things_are_404(browser):
     assert browser.http.get("/api/files/nope/download").status_code == 404
 
 
+def test_a_wrong_address_leads_back_to_the_desk(browser):
+    for path in ("/nope", "/nope/deeper"):
+        r = browser.http.get(path)
+        assert r.status_code == 404 and '<a href="/">' in r.content.decode()
+
+
 def test_a_made_up_claim_does_not_stop_a_collection(browser):
     claims = [{"collection": "Oriel", "quote": "Oriel is back-ordered until December, not discontinued."}]
     d = browser.post("check", **browser.october(claims=claims)).json()

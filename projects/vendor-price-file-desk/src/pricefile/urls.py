@@ -22,6 +22,14 @@ def page(request: HttpRequest, name: str = "") -> HttpResponse | FileResponse:
     return r
 
 
+def not_found(request: HttpRequest, exception: Exception) -> HttpResponse:
+    return HttpResponse(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+        "<title>Vendor price file desk</title><body style=\"font:16px/1.5 system-ui;padding:24px\">"
+        '<p>There is no page at this address.</p><p><a href="/">Open the vendor price file desk</a></p>', status=404)
+
+
+handler404 = not_found
 urlpatterns = [
     path("health", health),
     path("api/", api.urls),

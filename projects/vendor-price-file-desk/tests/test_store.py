@@ -90,6 +90,18 @@ def test_answers_carry_to_november(browser):
     assert browser.load(file_id="rugs-november", answers={}, email="", version=2).status_code == 200
 
 
+def test_the_desk_names_every_load_that_stands(browser):
+    """The page warns before an older file is loaded over a newer one."""
+    def loaded():
+        return next(v["loaded"] for v in browser.get("desk").json()["vendors"] if v["key"] == "fennwick")
+
+    browser.load()
+    november = browser.load(file_id="rugs-november", answers={}, email="", version=2).json()
+    assert loaded() == ["Fennwick price list OCT.csv", "Fennwick price list NOV.csv"]
+    browser.post("undo", vendor="fennwick", load=november["id"])
+    assert loaded() == ["Fennwick price list OCT.csv"]
+
+
 def test_same_button_twice_loads_once(browser):
     key = str(uuid.uuid4())
     first, second = browser.load(key=key), browser.load(key=key)

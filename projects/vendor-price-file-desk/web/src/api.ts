@@ -40,12 +40,15 @@ if (!/^[0-9a-f-]{36}$/.test(workspace)) {
 async function call<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const form = body instanceof FormData;
   let r: Response;
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), 45000);
+  signal?.addEventListener("abort", () => stop.abort());
   try {
     r = await fetch(`/api/${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: { "X-Workspace": workspace, ...(body === undefined || form ? {} : { "content-type": "application/json" }) },
       body: body === undefined ? undefined : form ? body : JSON.stringify(body),
-      signal: signal ?? AbortSignal.timeout(45000),
+      signal: stop.signal,
     });
   } catch (e) {
     if (signal?.aborted) throw e;

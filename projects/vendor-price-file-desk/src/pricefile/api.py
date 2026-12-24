@@ -50,6 +50,7 @@ class VendorOut(Schema):
     name: str
     version: int
     skus: int
+    loaded: list[str]
     last_load: LoadOut | None
 
 
@@ -243,8 +244,10 @@ def desk(request: HttpRequest, space: Space) -> DeskOut:
     store.ensure(space)
     vendors = []
     for v in Vendor.objects.filter(workspace_id=space).annotate(skus=Count("products")).order_by("id"):
-        last = v.loads.filter(undone=False).select_related("vendor").order_by("-id").first()
+        loads = list(v.loads.filter(undone=False).select_related("vendor").order_by("id"))
+        last = loads[-1] if loads else None
         vendors.append(VendorOut(key=v.key, name=v.name, version=v.version, skus=v.skus,
+                                 loaded=[x.file_name for x in loads],
                                  last_load=_out(last) if last else None))
     files = [FileOut(id=f.id, vendor=f.vendor, label=f.label, file_name=f.file_name, lines=len(f.grid), email=f.email)
              for f in sample.files().values()]

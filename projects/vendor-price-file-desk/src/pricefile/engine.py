@@ -120,6 +120,7 @@ class Question:
     recommended: str | dict[str, str]
     columns: list[Column] = field(default_factory=list)
     examples: list[dict[str, str]] = field(default_factory=list)
+    singles: bool = False  # the cost columns were compared on the rows that are not in cartons
     cartons: list[CartonGroup] = field(default_factory=list)
     saved: str = ""
     collections: list[str] = field(default_factory=list)
@@ -303,8 +304,8 @@ class _File:
         return int(text) if re.fullmatch(r"[1-9]\d{0,2}", text) else None
 
     def cost_columns(self) -> list[Column]:
-        singles = [(ln, p) for ln, p in self.known if self.carton(ln) == 1]
-        pairs = singles if len(singles) >= 3 else self.known
+        self.singles = [(ln, p) for ln, p in self.known if self.carton(ln) == 1]
+        pairs = self.singles if len(self.singles) >= 3 else self.known
         out = []
         for i, name in enumerate(self.names):
             if i in (self.sku_at, self.carton_at, self.map_at):
@@ -424,6 +425,7 @@ def _priced(
         row.reason, row.note, row.price = reason, note, p.price
         return row
 
+    where = " and ".join(str(x.number) for x in lines)
     values = {money(x.cells[cost_at]) for x in lines}
     texts = ", ".join(x.cells[cost_at] or "blank" for x in lines)
     size = file.carton(ln)
@@ -431,14 +433,17 @@ def _priced(
         value, size = typed, 1
     else:
         if len(values) > 1:
-            where = " and ".join(str(x.number) for x in lines)
             return hold("two_costs", f"Lines {where} give this SKU different costs: {texts}.")
         found = values.pop()
         if found is None:
             return hold("no_cost", f'The cost cell reads "{texts}".')
+        if len({file.carton(x) for x in lines}) > 1:
+            return hold("two_cartons", f"Lines {where} give this SKU different carton quantities.")
         if size is None:
             return hold("no_carton", "The carton quantity cannot be read, so the cost of one is unknown.")
         value, size = found, size if basis.get(str(size)) == "carton" else 1
+    if file.map_at is not None and len({money(x.cells[file.map_at]) for x in lines}) > 1:
+        return hold("two_maps", f"Lines {where} give this SKU different MAPs.")
     floor = p.map
     if file.map_at is not None and (seen := money(ln.cells[file.map_at])):
         floor = seen
@@ -455,6 +460,11 @@ def _priced(
         off = abs(floor / p.map - 1) * 100
         if off > Decimal(str(limits.move)):
             return hold("map_move", f"MAP goes from {p.map} to {floor}, a change of {off:.0f}%.")
+    if floor and not p.map:
+        over = (floor / p.price - 1) * 100
+        if over > Decimal(str(limits.move)):
+            return hold("map_move", f"The file gives a MAP of {floor}. We had none, and this one is {over:.0f}% above "
+                                    f"today's price of {p.price}.")
     changed = (steps.cost, floor, steps.price) != (p.cost, p.map, p.price)
     if changed and steps.margin < Decimal(str(limits.margin)):
         return hold("thin_margin", f"The new price of {steps.price} leaves {steps.margin}% margin.")
@@ -485,7 +495,9 @@ def _ask_vendor(rows: list[Row], still_listed: list[str]) -> str:
     out = []
     say = {
         "cost_move": "the cost on line {line} is far from the rest of the list. Is it right?",
-        "map_move": "the MAP on line {line} is far from last month's. Is it right?",
+        "map_move": "the MAP on line {line} is out of line. Is it right?",
+        "two_maps": "the list has this SKU more than once with different MAPs. Which one holds?",
+        "two_cartons": "the list has this SKU more than once with different carton quantities. Which one holds?",
         "two_costs": "the list has this SKU more than once with different costs. Which one holds?",
         "no_cost": "the cost on line {line} is not an amount. What is it?",
         "no_carton": "the carton quantity on line {line} cannot be read. What is it?",
@@ -495,7 +507,7 @@ def _ask_vendor(rows: list[Row], still_listed: list[str]) -> str:
         if r.state == "hold" and r.reason in say:
             out.append(f"- {r.sku} {r.name}".rstrip() + ": " + say[r.reason].format(line=r.line))
     if still_listed:
-        out.append(f"- Your email ends this collection, but the list still prices {', '.join(still_listed)}. "
+        out.append(f"- Your email ends the collection, but the list still prices {', '.join(still_listed)}. "
                    "Are they still for sale?")
     gone: dict[str, list[str]] = defaultdict(list)
     for r in rows:
@@ -540,6 +552,7 @@ def check(
         c.down = sum(r.state == "change" and r.price < r.old_price for r in priced)
         c.sales30_gap = sum((r.units30 * (r.price - chosen[r.sku]) for r in priced), Decimal(0))
     cost_q.examples = _examples(file, columns)
+    cost_q.singles = file.carton_at is not None and len(file.singles) >= 3
 
     questions = [cost_q]
     if carton_q:

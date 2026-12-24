@@ -45,7 +45,7 @@ export function Questions({ check, work, busy, reading, onAnswer, onEmail }: Pro
             </div>
             {q.id === next && q.id === "cost" && <Cost q={q} busy={busy} onPick={(cost) => give({ cost })} />}
             {q.id === next && q.id === "carton" && (
-              <Carton q={q} column={check.carton_column} quote={check.email.carton_quote} busy={busy} onPick={(carton) => give({ carton })} />
+              <Carton q={q} column={check.carton_column} quote={(work.reading ?? check.email).carton_quote} busy={busy} onPick={(carton) => give({ carton })} />
             )}
             {q.id === next && q.id === "missing" && (
               <Missing q={q} check={check} work={work} busy={busy} reading={reading} onPick={(missing) => give({ missing })} onEmail={onEmail} />
@@ -101,7 +101,7 @@ function Cost({ q, busy, onPick }: { q: CostQuestion; busy: boolean; onPick: (na
           </tbody>
           <tfoot>
             <tr>
-              <td colSpan={2}>Same to the cent, of {shown[0]?.rows} rows</td>
+              <td colSpan={2}>Same to the cent, of {shown[0]?.rows} rows{q.singles ? " not in cartons" : ""}</td>
               {q.columns.map((c) => <td key={c.name} className={`n ${far(c)} ${c.same ? "match" : ""}`}>{c.same}</td>)}
             </tr>
             <tr>
@@ -144,13 +144,13 @@ function Carton({ q, column, quote, busy, onPick }: {
       </p>
       {quote && <blockquote>{quote} <cite>The vendor's email</cite></blockquote>}
       <div className="scroll">
-        <table>
+        <table className="cartons">
           <thead><tr><th>Carton of</th><th className="n">Rows</th><th>What the costs show</th><th>Read the cost as</th></tr></thead>
           <tbody>
             {q.cartons.map((g) => (
               <tr key={g.size}>
-                <td className="sku">{g.size}</td>
-                <td className="n">{g.rows}</td>
+                <td className="sku" data-label="Carton of">{g.size}</td>
+                <td className="n" data-label="Rows">{g.rows}</td>
                 <td className="wide">
                   {g.recommended === "carton"
                     ? `${g.per_carton} of ${g.rows} rows cost about ${g.size} times as much as last month.`

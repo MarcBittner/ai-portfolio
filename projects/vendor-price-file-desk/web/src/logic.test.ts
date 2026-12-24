@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { costReason, filterRows, percent, trace } from "./logic";
+import { costReason, filterRows, percent, trace, WHY } from "./logic";
 import type { CostQuestion, Row, Steps } from "./types";
 
 const steps: Steps = {
@@ -16,6 +16,11 @@ test("the trace says when MAP stops a sale", () => {
   expect(t.at(-1)).toEqual({ label: "MAP stops the sale, up to the next 9", value: "$119.00" });
 });
 
+test("each reason that holds a row has short words for the table", () => {
+  for (const r of ["cost_move", "map_move", "two_costs", "two_cartons", "two_maps", "no_cost", "no_carton", "sku_unclear", "thin_margin"])
+    expect(WHY[r]).toBeTruthy();
+});
+
 test("changes are written with their sign", () => {
   expect([percent("1.040"), percent("0.915"), percent("1.000")]).toEqual(["+4.0%", "-8.5%", "0.0%"]);
 });
@@ -23,7 +28,7 @@ test("changes are written with their sign", () => {
 test("the reason for a column names the exact matches and the lack of them", () => {
   const col = { rows: 89, sales30_gap: null, up: 0, down: 0 };
   const q = {
-    id: "cost", open: true, by: "", answer: "Drop Ship", recommended: "Drop Ship", saved: "Dealer Cost", examples: [],
+    id: "cost", open: true, by: "", answer: "Drop Ship", recommended: "Drop Ship", saved: "Dealer Cost", examples: [], singles: true,
     columns: [{ ...col, name: "Stocking", same: 0, median: "0.915" }, { ...col, name: "Drop Ship", same: 22, median: "1.040" }, { ...col, name: "MSRP", same: 0, median: "3.1" }],
   } satisfies CostQuestion;
   expect(costReason(q)).toBe("22 rows in Drop Ship repeat last month's cost to the cent. No row in Stocking does.");

@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useState } from "react";
-import { count, filterRows, FIXABLE, type Filter, isRepaired, trace, usd } from "./logic";
+import { count, filterRows, FIXABLE, type Filter, isRepaired, trace, usd, WHY } from "./logic";
 import type { Check, Row, State } from "./types";
 
 const LABEL: Record<State, string> = {
@@ -48,10 +48,10 @@ export function Rows({ check, typed, onType }: { check: Check; typed: Record<str
                         {isRepaired(r) && <small>in the file: {r.file_sku}</small>}
                       </td>
                       <td className="wide">{r.name}</td>
-                      <td><span className={`tag ${r.state}`}>{LABEL[r.state]}</span>{r.typed && <small>cost typed by you</small>}</td>
-                      <td className="n"><Move from={r.old_cost} to={r.cost} held={r.state === "hold"} /></td>
-                      <td className="n"><Move from={r.old_price} to={r.price} held={false} /></td>
-                      <td className="n">{r.collection ? r.units30 : ""}</td>
+                      <td><span className={`tag ${r.state}`}>{LABEL[r.state]}</span>{r.state === "hold" && <small>{WHY[r.reason]}</small>}{r.typed && <small>cost typed by you</small>}</td>
+                      <td className="n" data-label="Cost of one"><Move from={r.old_cost} to={r.cost} held={r.state === "hold"} /></td>
+                      <td className="n" data-label="Price"><Move from={r.old_price} to={r.price} held={false} /></td>
+                      <td className="n" data-label="Sold, 30 days">{r.collection ? r.units30 : ""}</td>
                     </tr>
                     {open === id && (
                       <tr className="detail"><td colSpan={6}><Detail key={`${id}${r.cost}`} row={r} typed={typed[r.sku]} onType={onType} /></td></tr>

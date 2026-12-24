@@ -209,6 +209,26 @@ def test_map_that_jumps_is_held():
     assert row(check(g, catalog, TERMS, SAVED, answers={"cost": "Drop Ship"}), "P1").reason == "map_move"
 
 
+def test_first_map_far_above_todays_price_is_held():
+    # R0 sells at 239 and never had a MAP. 299 is 25.1% above that, 298 is 24.7% above.
+    a = {"cost": "Drop Ship"}
+    g = grid({"R0": ["R0", "", "88", "100.00", "299.00", "1"]})
+    assert row(check(g, CATALOG, TERMS, SAVED, answers=a), "R0").reason == "map_move"
+    g = grid({"R0": ["R0", "", "88", "100.00", "298.00", "1"]})
+    assert row(check(g, CATALOG, TERMS, SAVED, answers=a), "R0").price == D(299)
+
+
+def test_same_cost_twice_with_another_carton_or_map_is_held():
+    a = {"cost": "Drop Ship", "carton": {"2": "carton"}}
+    g = [*grid(), ["R0", "", "88", "100.00", "", "2"], ["R1", "", "96.80", "110.00", "250.00", "1"]]
+    r = check(g, CATALOG, TERMS, SAVED, answers=a)
+    assert (row(r, "R0").reason, row(r, "R1").reason) == ("two_cartons", "two_maps")
+    assert "different carton quantities" in r.ask_vendor and "different MAPs" in r.ask_vendor
+    # Typing the cost of one settles the carton, not the MAP.
+    r = check(g, CATALOG, TERMS, SAVED, answers=a, typed={"R0": D(100), "R1": D(110)})
+    assert (row(r, "R0").state, row(r, "R1").reason) == ("same", "two_maps")
+
+
 def test_unknown_sku_is_listed_as_new_and_changes_nothing():
     g = grid({"Z": ["ZZ-9", "New rug", "88", "100.00", "", "1"]})
     r = check(g, CATALOG, TERMS, SAVED, answers={"cost": "Drop Ship"})

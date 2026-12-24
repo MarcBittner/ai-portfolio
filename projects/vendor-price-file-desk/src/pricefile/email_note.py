@@ -7,8 +7,17 @@ import urllib.request
 from dataclasses import dataclass, field
 
 MAX_EMAIL = 6_000
-ENDS = re.compile(r"(?i)\bdiscontinu|\bno longer (made|available|offered)|\bdropped\b|\bend of life\b|\bretired\b")
-NOT_ENDS = re.compile(r"(?i)\b(not|n't) (being |been )?(discontinu|dropped|retired)|n't (been )?discontinu|back-?order")
+ENDS = re.compile(
+    r"(?i)\bdiscontinu|\bno longer (made|available|offered)|\bdropped from (the|our|this)\b|\bend of life\b"
+    r"|\bretired\b")
+# Words that make the sentence unsure, turn it round, or limit it to a part of the collection. Such a sentence ends
+# nothing: a rug that stays on sale a month too long costs less than one taken down by mistake.
+NOT_ENDS = re.compile(
+    r"(?i)\?|n[’']t\b|\b(not|never|no longer discontinu\w*|may|might|could|if|unless|until|back-?order\w*|but|while"
+    r"|whereas|although|though|however|except|unlike|instead|other than|apart from|continues?|stays?|remains?|still"
+    r"|replac\w+|sizes?|colou?rs?|colou?rways?|skus?|items?|\d+['’]?\s*x\s*\d+)\b")
+# What may stand between two names of one list: "Marlow, Tessel and the Oriel collection".
+LISTED = re.compile(r"(?i)(\s|,|&|/|\band\b|\bthe\b|\bboth\b|\bcollections?\b)*")
 CARTON = re.compile(r"(?i)\b(per|by the|to a|a) (carton|case|box)\b|\b(carton|case) price")
 
 SYSTEM = (
@@ -51,10 +60,22 @@ def _names(sentence: str, collections: list[str]) -> list[str]:
     return [c for c in collections if re.search(rf"(?i)\b{re.escape(c)}\b", sentence)]
 
 
+def _says_it_ends(sentence: str, collections: list[str]) -> bool:
+    """Two names in one sentence count only as a plain list. "Tessel ends, Marlow goes up" proves neither."""
+    if not ENDS.search(sentence) or NOT_ENDS.search(sentence):
+        return False
+    names = _names(sentence, collections)
+    if len(names) < 2:
+        return True
+    gaps = re.split("|".join(rf"\b{re.escape(n)}\b" for n in names), sentence, flags=re.I)[1:-1]
+    return all(LISTED.fullmatch(g) for g in gaps)
+
+
 def verified(said: list[dict], text: str, collections: list[str]) -> tuple[list[Claim], list[str]]:
     """Keeps a claim only if its sentence is in the email, names the collection, and says that it ends."""
     good, thrown = [], []
     known = {c.lower(): c for c in collections}
+    sentences = _sentences(text)
     for item in said:
         name, quote = str(item.get("collection", ""))[:80], str(item.get("quote", ""))[:500]
         if name.lower() not in known:
@@ -63,8 +84,9 @@ def verified(said: list[dict], text: str, collections: list[str]) -> tuple[list[
             thrown.append(f"{name}: the quoted sentence is not in the email.")
         elif known[name.lower()] not in _names(quote, collections):
             thrown.append(f"{name}: the quoted sentence does not name it.")
-        elif not ENDS.search(quote) or NOT_ENDS.search(quote):
-            thrown.append(f"{name}: the quoted sentence does not say it is discontinued.")
+        elif not all(_says_it_ends(s, collections) for s in
+                     (quote, *(s for s in sentences if _flat(quote) in _flat(s)))):  # a quote may be cut short
+            thrown.append(f"{name}: the quoted sentence does not clearly say it is discontinued.")
         else:
             good.append(Claim(known[name.lower()], " ".join(quote.split())))
     return good, thrown

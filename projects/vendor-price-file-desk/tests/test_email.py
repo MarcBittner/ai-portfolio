@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from pricefile import email_note
 from pricefile.email_note import by_rules, read, verified
 
@@ -53,3 +55,34 @@ def test_no_model_set(monkeypatch):
     monkeypatch.delenv("LLM_GATEWAY_URL", raising=False)
     r = read(TEXT, NAMES)
     assert r.source == "rules" and "No model" in r.note
+
+
+@pytest.mark.parametrize("sentence", [
+    "Marlow will not be discontinued.",
+    "We never discontinued Marlow.",
+    "Marlow may be discontinued next year.",
+    "Is Marlow discontinued?",
+    "Prices on Marlow dropped 5%.",
+    "Only the 2' x 3' size of Marlow is discontinued.",
+    "Tessel is discontinued, Marlow goes up 4%.",
+    "Tessel is discontinued and Marlow is not.",
+    "Marlow replaces the discontinued Tessel.",
+    "Everything except Marlow is discontinued.",
+])
+def test_a_sentence_that_does_not_end_marlow_leaves_it_on_sale(sentence):
+    assert "Marlow" not in by_rules(sentence, NAMES).ended
+    assert not verified([{"collection": "Marlow", "quote": sentence}], sentence, NAMES)[0]
+
+
+@pytest.mark.parametrize("sentence", [
+    "Discontinued: Marlow, Tessel.", "Marlow & Tessel are no longer available.",
+    "We dropped from our line both the Marlow and the Tessel collections.",
+])
+def test_a_plain_list_ends_each_collection_in_it(sentence):
+    assert by_rules(sentence, NAMES).ended == ["Marlow", "Tessel"]
+
+
+def test_a_quote_cut_out_of_a_denial_is_thrown_out():
+    text = "It is not true that Marlow is discontinued."
+    good, thrown = verified([{"collection": "Marlow", "quote": "Marlow is discontinued"}], text, NAMES)
+    assert not good and len(thrown) == 1
