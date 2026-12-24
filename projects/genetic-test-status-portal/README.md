@@ -1,37 +1,98 @@
-# genetic-test-status-portal
+# Genetic Test Status Portal
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://genetic-test-status-portal-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 3.3.5](https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?logo=springboot&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
 
-Live: https://genetic-test-status-portal-demo.tanglement.dev
+People who wait for a genetic test want to know where the sample is and what to do next. This
+app shows them one status and one next step, and gives the care team the lab events behind it.
+It handles rejected tubes, repeated events and events that arrive late.
 
-![patient screen asking for a new blood sample](docs/screenshot.png)
+**Live demo: [genetic-test-status-portal-demo.tanglement.dev](https://genetic-test-status-portal-demo.tanglement.dev)**
 
-Someone waiting on a genetic test wants to know where it is and whether they have to do anything. This portal tells them in one sentence and lets them book the next step: a new blood draw, or a call with a genetic counselor. The care team sees the same order with its lab events, messages and record of who opened it. All people and clinics are invented.
+The patients, clinics and lab events are invented. This is not medical advice.
+
+![The patient view asking for a new blood sample, with three times to pick from](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/genetic-test-status-portal/docs/main.webp)
 
 ## Try it
 
-1. Press **Reset sample data**. **Maya Okafor** reads "Maya, we need a new blood sample". Pick a time and press **Book blood draw**. The screen confirms the time.
-2. Press **Care team view**, then **Send late results for the old tube**. The answer is **Results released: Out of date, ignored**.
-3. Press **Send "Sample received"**, then **Send the same event again**. The first is **Applied**, the second **Duplicate, ignored**.
-4. Press **Patient view**. Maya now reads "Maya, the lab has your sample", with a window for her results.
-5. Press **Priya Natarajan**, pick a time and press **Book counselor call**. The screen confirms the call.
+1. Press **Reset sample data**. **Patient view** opens on a patient whose tube the lab could not use. Pick a time and press **Book blood draw**. The page confirms the time, and the patient's tile changes to "Redraw booked".
+2. Open **Care team view** and press **Send late results for the old tube**. The answer is "Results released: Out of date, ignored", and the order stays on tube 2 at "Collection kit sent".
+3. Press the first button, which reads Send "Sample received". The order moves on. Now press **Send the same event again**. The answer is "Sample received: Duplicate, ignored".
+4. Read **Messages to the patient** and **Who opened this record**. The message says only that there is an update. The list shows each time you opened this record.
+5. Go back to **Patient view** and choose the tile marked "Counseling not booked". Pick a time and press **Book counselor call**. The tile changes to "Counseling booked".
+
+## Screens
+
+| Screen | What it does |
+|---|---|
+| Patient view | One headline, the next step, times to book, the expected date window and the five stages |
+| Care team view | Buttons that send lab events, the event history, the messages and the access list |
 
 ## Why it is built this way
 
-- The patient screen leads with what to do, not with a lab status code. A rejected tube is explained as something that says nothing about their health.
-- Every lab event names the tube it is about. Late news about a rejected tube cannot move the order.
-- Event ids are primary keys and an order only moves forward, so a system that sends twice does no harm.
-- A status change and its patient message are saved in one transaction. The message carries no health detail; it only asks the patient to sign in.
+- **A repeated lab event changes nothing.** The event id is the primary key of the event table and is checked first. Event ids must be unique across orders. When six copies of one event were sent at the same moment, one was applied. Some of the others got a server error, not the answer "duplicate".
+- **News about an old tube is ignored.** Each event names its tube, and a rejected sample raises the tube number. An event for the wrong tube is stored as out of date and moves nothing.
+- **Late events do not move an order back.** A stage can only go forward, except when the lab rejects a sample. An event may skip a stage. If results arrive while a new blood draw is still needed, the patient keeps seeing the request for a new sample.
+- **Messages carry no health detail.** The text is one fixed sentence that asks the patient to sign in. In this demo a timer marks it as sent, and no text or email leaves the service.
+- **Opening a record leaves a trace.** The server logs the read when it builds either view. The row of patient tiles, with names and stages, is not logged. The care team view shows the latest 8 entries.
+
+![The care team view after a late event and a repeated event were both ignored](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/genetic-test-status-portal/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  W[React page: patient and care team views] -->|JSON| C[ApiController]
+  C --> S[PortalService, one transaction per call]
+  S --> D[(PostgreSQL: orders, events, messages, access log)]
+  O[Outbox timer] -->|marks messages sent| D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | React 19, TypeScript, Sass, Vite 6 |
+| Service | Java 21, Spring Boot 3.3.5, Spring Data JPA |
+| Data | PostgreSQL |
+| Tests | JUnit against a real PostgreSQL, Vitest for the page's wording rules |
+
+## Run it
+
+Needs JDK 21, Gradle, Node 22 and a PostgreSQL server. Use an empty database, because the service creates its tables again at each start. Replace `user` and `password` with your own.
+
+```bash
+cd projects/genetic-test-status-portal
+createdb portal
+DATABASE_URL=postgres://user:password@localhost:5432/portal gradle bootRun
+```
+
+In a second terminal, start the page and open the address it prints:
+
+```bash
+cd projects/genetic-test-status-portal/web
+npm ci
+npm run dev
+```
+
+For the tests, stop the service and run this from the project folder:
+
+```bash
+cd projects/genetic-test-status-portal
+DATABASE_URL=postgres://user:password@localhost:5432/portal gradle test
+cd web && npm test
+```
 
 ## Technical details
 
-- Java 21, Spring Boot 3, Spring Data JPA with Hibernate, PostgreSQL 16. REST API under `/api`.
-- React 18, TypeScript and Sass, built with Vite and served by the same service. Works on a phone.
-- The message queue is an outbox table drained by a scheduled job. In production that job would publish to a queue such as AWS SQS or SNS.
-- One Docker image. It starts its own PostgreSQL, or uses `DATABASE_URL` (`postgres://user:password@host:port/db`) when set. Data resets on restart, and visitors share it.
-- Tests: JUnit against a real PostgreSQL (repeated and late events, rejected tubes, booking rules, message content, access log) and Vitest for date wording.
-- Not included: sign-in and roles (anyone can switch views), a real lab or messaging connection, schema migrations, HIPAA review.
-
-```sh
-docker build -t genetic-test-status-portal . && docker run -p 8080:8080 genetic-test-status-portal
-```
+- **Privacy:** there is no sign-in. A visitor can switch between both views and open each sample patient. A real portal would need accounts and roles before it held real records.
+- **Data:** four sample orders, written again at each start and by the reset button. Reset also empties the access log. Visitors to the live demo share the same orders.
+- **Booking:** the server accepts only a time it offered, and one booking per need. Offered times skip weekends and a short list of holidays.
+- **Dates:** the expected window starts at 8 to 11 days from the reset, and is set again when the lab receives a sample.
+- **Tests:** they cover repeated, late and old-tube events, booking, the message text and the access log.
+- **Not included:** the test results themselves, a real lab connection, and real text or email delivery.

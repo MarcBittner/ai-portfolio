@@ -1,37 +1,86 @@
-# reimbursement-ledger-core
+# Reimbursement Ledger Core
 
-The money core of an employer-funded reimbursement product: an employer deposits funds, members are reimbursed for their own insurance premiums, and every cent that moves is a balanced, append-only ledger transaction. Payments walk a fixed state machine, every write can be retried safely, and the day is reconciled against the bank statement.
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://reimbursement-ledger-core-demo.tanglement.ai)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 3.3.5](https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?logo=springboot&logoColor=white)
+![H2](https://img.shields.io/badge/H2-database-1021FF)
 
-**Live:** https://reimbursement-ledger-core-demo.tanglement.ai  (fictional money, in-memory database, no sign-in)
+An employer pays into an account, and members get money back for insurance they bought. The
+people who run this must be able to say where each cent is, even after a retry or a returned
+payment. This app keeps that record as balanced bookings and compares it with a bank statement.
 
-## Try this (about 3 minutes)
+**Live demo: [reimbursement-ledger-core-demo.tanglement.ai](https://reimbursement-ledger-core-demo.tanglement.ai)**
 
-1. **Load the sample day.** One 5,000.00 deposit, three reimbursements taken through approve and send, two settled and one returned by the bank. The balances, the reimbursement states and every ledger transaction appear; the trial balance is 0.00.
-2. **Retry safely.** Send the same deposit again with the same `Idempotency-Key`: the same answer comes back with `Idempotent-Replay: true` and no second deposit is posted. Same key with a different amount: a 422, because a key belongs to one request.
-3. **Walk a payment.** Create a reimbursement, try to settle it before it was sent (409, the allowed states are listed), then press *Take the next allowed step* through approve, send and settle. Each step posts its own balanced transaction.
-4. **Break the rules.** Approve 9,000.00 against the remaining funds (402, insufficient funds). *Edit an entry*: the database refuses. *Reverse the deposit*: refused while its funds are held; after cancellations it posts a reversing transaction, and a second reversal is refused.
-5. **Reconcile.** Match the ledger's settlements to a bank statement line by line. A clean statement has no breaks. Pick the statement that is 1.00 short, then run it again: the break is on file once.
+The employer, the members and the money are fictional.
+
+![The sample day with three reimbursements, the balances and the ledger](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reimbursement-ledger-core/docs/main.webp)
+
+## Try it
+
+1. Press **Load the sample day**. Two reimbursements are SETTLED and one is RETURNED. Below the balances the page says "Trial balance 0.00" and "consistent".
+2. Press **Send the same deposit again**. The first answer comes back with "Idempotent-Replay: true", and the ledger gets no new line. Press **Same key, different amount**. The answer is `KEY_REUSED`.
+3. Press **Create reimbursement**, then **Settle it now (illegal)**. The answer is `ILLEGAL_TRANSITION` and names the state that is needed. Press **Take the next allowed step** three times. The reimbursement goes through APPROVED and SENT to SETTLED.
+4. Press **Approve 9,000.00**. The answer is `INSUFFICIENT_FUNDS`. Press **Edit an entry**. The database blocks the change.
+5. Press **One line 1.00 short** twice. The same difference is found each time, and "breaksOnFileForRun" stays at 1.
+
+## What it does
+
+| Part of the page | What it does |
+|---|---|
+| Load a day | One deposit and three reimbursements, taken through the usual steps |
+| Walk a payment state | Creates a reimbursement and moves it one step at a time |
+| Reconcile the day | Matches settlements with a clean bank statement or one of four faulty ones |
+| Account balances | Balance per account and a consistency check |
+| Ledger transactions, newest first | The last 25 bookings with their entries |
 
 ## Why it is built this way
 
-- **Money is integer cents.** No floats anywhere on the ledger. A transaction whose entries do not sum to zero is rejected before it is written.
-- **The ledger only appends.** A database trigger refuses any update or delete of an entry. A correction is a new transaction that reverses the old one; a unique constraint on the reversed transaction means it can be reversed once, even under a race.
-- **State and ledger move together.** A payment state changes in the same database transaction as its ledger posting, with a compare-and-set on the old state, so there is no state without its posting. An invariant check counts any that are missing.
-- **Retries are safe.** Every money-moving call needs an `Idempotency-Key`. The first answer is stored with a fingerprint of the request; the same key returns it, a different request under the key is refused.
-- **Failure paths are part of the model.** A bank return puts the money back in the member's payable and allows a resend or a refund to the employer; a cancelled approval is reversed, not erased.
-- **Reconciliation reads the ledger, not the state column.** Expected settlements come from the entries that credited cash; breaks (amount difference, missing, duplicate, unknown line) are stored under a unique key per run.
+- **A booking that does not balance is refused.** The code adds up the entries before it writes them, and the sum must be zero. This check is in `Engine.java` and not in the database, so a program that writes to the tables directly could get around it.
+- **A retry does not pay twice.** A request that changes money needs an `Idempotency-Key`. The first successful answer is stored with it and sent back on a retry. A refused request is not stored, so its key can be used again.
+- **Entries are not edited.** A database trigger blocks a change or a delete of an entry, and a correction is a new booking in the other direction. The trigger protects the entries only. The reset button drops the whole database, because this is a sandbox.
+- **A payment cannot skip a step.** Each action lists the states it may start from. Money moves in the same database transaction as the state, so one does not change without the other. The app takes changes one at a time inside one process. A second copy of the service would need its own locking.
+- **A repeated bank check does not repeat its findings.** A difference is stored once per day, statement type, reference and kind. The statement is made from the ledger itself, with a fault added on purpose. It is not a real bank file.
 
-## Run locally
+![A bank statement that is 1.00 short, with the difference on file once](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/reimbursement-ledger-core/docs/after.webp)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B[Static page] -->|JSON and Idempotency-Key| A[Api]
+  A --> E[Engine: keys, states, bookings, bank check]
+  E --> D[(H2 in memory: accounts, transactions, entries)]
+  T[NoMutate trigger] -->|blocks edits of entries| D
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | One static HTML file |
+| Service | Java 21, Spring Boot 3.3.5, plain SQL through JdbcTemplate |
+| Data | H2 in memory, in its PostgreSQL mode |
+| Tests | JUnit |
+
+## Run it
+
+Needs JDK 21 and Gradle. No database server is needed. The first `gradle` line runs the tests and builds the file that the last line starts.
 
 ```bash
 cd projects/reimbursement-ledger-core
-gradle test bootJar && java -jar build/libs/app.jar   # JDK 21, port 8080
+gradle test bootJar
+java -jar build/libs/app.jar
 ```
+
+Then open port 8080 on your machine.
 
 ## Technical details
 
-- Java 21, Spring Boot 3.3 (web, JDBC), plain `JdbcTemplate`; one static page, no build step. Container: multi-stage (tests run during the image build), non-root, `-Xmx110m`, `GET /health`.
-- Schema (`schema.sql`): `account`, `txn`, `entry` (signed `amount_minor`, `CHECK <> 0`), `reimbursement`, `reimbursement_event` (state history with the ledger transaction), `idempotency`, `recon_break`. Debits are positive, credits negative; liabilities show as negative balances.
-- Postings: fund (cash against employer funds), approve (employer funds against member payable, needs available funds), send (member payable against in-flight), settle (in-flight against cash), return (in-flight back to member payable), refund (member payable back to employer funds).
-- The database is H2 in PostgreSQL mode. The DDL is PostgreSQL-compatible apart from the append-only trigger, which here is a Java trigger and on PostgreSQL would be a plpgsql function. The state is lost on restart.
-- The bank, the statement and the employer are simulated: the statement is generated from the ledger plus the chosen fault. There is no card network, no real bank integration and a single currency (USD).
+- **Money:** amounts are whole cents in US dollars, from 1 cent to 1,000,000.00 dollars per request.
+- **Data:** the database is in memory, so a restart clears it. Visitors to the live demo share one ledger, and one person's reset clears it for the others.
+- **API only:** cancelling a reimbursement, a bank return and sending a returned payment again have no button. They are actions of `POST /api/reimbursements/{id}/{action}`.
+- **Reverse the deposit:** after the sample day this button is refused, because part of the money is already held or paid out.
+- **Tests:** they cover balance, retries, missing keys, the order of steps, funds, reversals, the blocked edit and the bank check.
+- **Not included:** sign-in, a real bank connection, other currencies, and a run against a PostgreSQL server.
