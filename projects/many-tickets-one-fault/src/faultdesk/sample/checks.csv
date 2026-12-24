@@ -1,0 +1,14 @@
+check,from,to,protocol,port,expect
+Sign-in and names,workstation,SRV-DC1,udp,53,allow
+Shared drive,workstation,SRV-FILE1,tcp,445,allow
+Print queue,workstation,SRV-PRINT1,tcp,445,allow
+Internet,workstation,internet,tcp,443,allow
+Calls,phone,SRV-PBX1,udp,5060,allow
+Print jobs,SRV-PRINT1,printer,tcp,9100,allow
+Scan to folder,printer,SRV-FILE1,tcp,445,allow
+Internet,room-dock,internet,tcp,443,allow
+Signage,room-screen,internet,tcp,443,allow
+Rooms stay out of the file server,room-dock,SRV-FILE1,tcp,445,deny
+Rooms stay out of the domain controller,room-dock,SRV-DC1,tcp,3389,deny
+Printers stay out of the domain controller,printer,SRV-DC1,tcp,3389,deny
+Printers stay out of the internet,printer,internet,tcp,443,deny
