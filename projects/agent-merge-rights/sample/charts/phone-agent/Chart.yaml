@@ -1,0 +1,6 @@
+apiVersion: v2
+name: phone-agent
+description: Invented sample chart for the phone agent platform
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

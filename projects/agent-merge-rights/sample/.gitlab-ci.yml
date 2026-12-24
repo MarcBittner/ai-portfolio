@@ -1,0 +1,17 @@
+stages: [test, deploy]
+
+unit-tests:
+  stage: test
+  image: node:24-slim
+  script:
+    - npm ci
+    - npm test
+
+deploy:
+  stage: deploy
+  image: alpine/helm:3.19.0
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - helm upgrade --install phone-agent charts/phone-agent --set image.tag="$CI_COMMIT_SHA"
