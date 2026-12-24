@@ -1,0 +1,11 @@
+Display Name                                            Name                       Install State
+------------                                            ----                       -------------
+[X] Active Directory Domain Services                    AD-Domain-Services             Installed
+[X] DHCP Server                                         DHCP                           Installed
+[X] DNS Server                                          DNS                            Installed
+[X] File and Storage Services                           FileAndStorage-Services        Installed
+    [X] File and iSCSI Services                         File-Services                  Installed
+        [X] File Server                                 FS-FileServer                  Installed
+[X] Network Policy and Access Services                  NPAS                           Installed
+[X] Print and Document Services                         Print-Services                 Installed
+[X] Windows Server Update Services                      UpdateServices                 Installed
