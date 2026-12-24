@@ -1,0 +1,17 @@
+dates: actual
+files:
+  patients.csv:
+    rows: 212
+    sha256: 2b040e572524a1c5838d05d9d6fbe1932023149f4f70be2325419cd953d2c928
+  diagnoses.csv:
+    rows: 212
+    sha256: 85e14b350cff9426b373d68a16919497d9d8e8939c82edb20a4ba1a1e35675aa
+  treatments.csv:
+    rows: 195
+    sha256: b8aaf0287b09a0c82013e946b4baa9cc83bbfc9a46640a7f14b5c6f41dcdc8b8
+  labs.csv:
+    rows: 424
+    sha256: 5edc3aa3951803bfd54932120ce70ee38f246e7b7f0d5607f5422e4c939c660c
+  notes.csv:
+    rows: 269
+    sha256: 6e6c952ce0a530f996d43540e80ce304d68d1a2e36411564fd95a71ccca16ffe

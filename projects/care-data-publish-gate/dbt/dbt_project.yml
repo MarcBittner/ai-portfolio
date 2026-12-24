@@ -1,0 +1,8 @@
+name: care_feeds
+version: "1.0"
+profile: care_feeds
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  care_feeds:
+    +materialized: table

@@ -1,0 +1,55 @@
+{
+  "id": "reserve-multiply-g4",
+  "grade": 4,
+  "skill": "multiplying",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Look at six boxes with thirteen counters in each. Six times thirteen is seventy-eight.",
+      "show": "6 × 13 = 78"
+    },
+    {
+      "id": "b2",
+      "say": "Here is a fact to know by heart: nine times seven is sixty-three.",
+      "show": "9 × 7 = 63"
+    },
+    {
+      "id": "b3",
+      "say": "You can turn it round: thirteen times six is seventy-eight as well.",
+      "show": "13 × 6 = 78"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 9 boxes with 14 counters in each. How many counters are there altogether?",
+      "choices": [
+        "126",
+        "23",
+        "135",
+        "124"
+      ],
+      "answer": "126",
+      "calculation": "9 × 14",
+      "hint": "Think of 9 rows of 14 counters.",
+      "steps": [
+        "9 × 14 = 126"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 7 boxes with 21 counters in each. How many counters are there in total?",
+      "choices": [
+        "28",
+        "148",
+        "147"
+      ],
+      "answer": "147",
+      "calculation": "7 × 21",
+      "hint": "Think of 7 rows of 21 counters.",
+      "steps": [
+        "7 × 21 = 147"
+      ]
+    }
+  ]
+}

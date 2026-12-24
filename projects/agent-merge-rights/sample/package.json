@@ -1,0 +1,6 @@
+{
+  "name": "phone-agent-platform-sample",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run" }
+}

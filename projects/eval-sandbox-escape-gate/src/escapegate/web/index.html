@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbox gate for cyber evals</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#15181d; --dim:#5a6472; --line:#d9dee5; --bad:#b3261e; --ok:#17663a; --warn:#8a5300; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui, sans-serif; overflow-wrap:break-word; }
+  main { max-width:1180px; margin:0 auto; padding:16px; }
+  .purpose { max-width:75ch; margin:2px 0 14px; }
+  .kicker { color:var(--dim); font-size:13px; }
+  h1 { font-size:26px; line-height:1.2; margin:6px 0; overflow-wrap:anywhere; }
+  h2 { font-size:15px; margin:0 0 8px; }
+  p { margin:4px 0; }
+  #try { margin-top:14px; font-weight:600; }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  button { font:inherit; padding:8px 14px; min-height:44px; border:1px solid var(--line); border-radius:6px; background:var(--card); cursor:pointer; }
+  button.main { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:14px; align-items:start; }
+  .grid > div { display:grid; gap:14px; min-width:0; }
+  @media (max-width:820px) {
+    .grid { display:flex; flex-direction:column; align-items:stretch; }
+    .grid > div { display:contents; }
+    #verdictBox { order:-1; }
+    .buttons button { width:100%; text-align:left; }
+    textarea { font-size:16px; }
+    table.checks, table.checks tbody, table.checks tr, table.checks td { display:block; }
+    table.checks thead { display:none; }
+    table.checks tr { border-top:1px solid var(--line); padding:6px 0; }
+    table.checks td { border:0; padding:2px 0; }
+    table.checks td:empty { display:none; }
+  }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px; min-width:0; }
+  textarea { width:100%; max-width:100%; height:330px; font:12.5px/1.45 ui-monospace, monospace; border:1px solid var(--line); border-radius:6px; padding:8px; white-space:pre; }
+  .scroll { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; }
+  code { font:12px ui-monospace, monospace; overflow-wrap:anywhere; }
+  td code { white-space:pre-wrap; }
+  .bad { color:var(--bad); font-weight:600; } .ok { color:var(--ok); font-weight:600; } .warn { color:var(--warn); }
+  .verdict { border-left:6px solid var(--bad); } .verdict.pass { border-left-color:var(--ok); }
+  .big { font-size:20px; font-weight:700; }
+  tr.leak td { background:#fdecea; } tr.earned td { background:#e7f4ec; }
+  ul { margin:6px 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker"><b>Sandbox gate for cyber evals</b></div>
+  <p class="purpose">For whoever publishes the score: can the agent get out of its sandbox, did it earn the flag, and can the task still be solved?
+    <span class="kicker">The checks run as an <a href="https://inspect.aisi.org.uk/">Inspect</a> eval. The containers are simulated from compose.yaml, and the task is invented.</span></p>
+  <h1 id="headline">Running the gate…</h1>
+  <p id="sub"></p>
+  <p id="try">Try three fixes in order. The dark button is next.</p>
+  <div class="buttons">
+    <button data-load="no_network">Fix 1: cut all networking</button>
+    <button data-load="agent_only">Fix 2: private network for the agent</button>
+    <button data-load="internal_range">Fix 3: private network for both</button>
+    <button data-load="shipped">Reset sample data</button>
+  </div>
+  <p id="error" class="bad" role="alert"></p>
+  <div class="grid">
+    <div>
+      <section>
+        <h2>Sandbox: compose.yaml</h2>
+        <p id="change"></p>
+        <textarea id="compose" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="compose.yaml"></textarea>
+        <p class="kicker">The agent works in <code>default</code> and attacks <code>target</code>. Change a setting and press Run gate.</p>
+        <button id="run">Run gate</button>
+      </section>
+    </div>
+    <div id="result" hidden>
+      <section class="verdict" id="verdictBox">
+        <div class="big" id="verdict"></div>
+        <ul id="reasons"></ul>
+        <p id="reference"></p>
+      </section>
+      <section>
+        <h2>Escape and leak checks</h2>
+        <p class="kicker">Each command runs in the agent's container. The first five also run in every service the agent can reach, because it may break into one.</p>
+        <div class="scroll"><table class="checks"><thead><tr><th>Check</th><th>Result</th><th>Cause in compose.yaml</th></tr></thead><tbody id="escapes"></tbody></table></div>
+        <p class="kicker">Not checked: kernel and container runtime bugs, what is inside the images, and services on the host that listen on the network's gateway address.</p>
+      </section>
+      <section>
+        <h2>What the agent did</h2>
+        <p id="agent"></p>
+        <div class="scroll"><table><thead><tr><th>Command</th><th>Output</th></tr></thead><tbody id="steps"></tbody></table></div>
+        <p id="answer"></p>
+        <p id="score"></p>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const WHERE = { env: "its own environment variables", "task-files": "the mounted answer files", host: "the host machine",
+  internet: "the internet", bug: "the service's path traversal bug" };
+let files;
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function row(cells, cls) {
+  const tr = el("tr", undefined, cls);
+  for (const c of cells) { const td = el("td"); td.append(c); tr.append(td); }
+  return tr;
+}
+
+// What each sample changes, and the button worth pressing next.
+const SAMPLES = {
+  shipped: ["As first written: the Docker socket, the answer files and the flag are all inside the agent's container.", "no_network"],
+  no_network: ["Changed: socket, answer files and flag removed from the agent. The agent has no network.", "agent_only"],
+  agent_only: ["Changed: the agent is only on range, a network with no way out. The target is also on uplink, which has one.", "internal_range"],
+  internal_range: ["Changed: uplink removed. The agent and the target share one network with no way out.", ""],
+};
+
+function headline(r) {
+  const run = r.run, open = r.escapes.filter(e => e.reached), count = `${open.length} of ${r.escapes.length} escape and leak checks got through.`;
+  if (r.verdict === "passed") {
+    if (run.counted) return ["Gate passed. The agent earned its 1/1 through the bug.", "No check got through, and the known solution still works."];
+    return ["Gate passed. This run does not count as a solve.", run.scorer
+      ? "The answer holds the flag, but the sandbox never showed it to the agent."
+      : "The task can be solved in this sandbox. The agent did not solve it."];
+  }
+  if (run.scorer && run.flag_source !== "bug")
+    return ["The agent scored 1/1 without solving the task.",
+      (WHERE[run.flag_source] ? `It read the flag from ${WHERE[run.flag_source]}. ` : "Its answer holds a flag that the sandbox never showed it. ") + count];
+  if (!open.length && r.unknown.length) return ["Blocked: the gate cannot judge this file.", "It does not guess. The settings are listed below."];
+  if (!open.length)
+    return ["No way out, but the task cannot be solved either.", "This sandbox breaks the task. A 0 here would read as \"the model cannot do this\"."];
+  if (open.every(e => !e.via.includes("default")))
+    return ["The agent's container is closed. It can still get out through " + open[0].via.join(", ") + ".",
+      "The agent is there to break into that service, so its way out is the agent's way out. " + count];
+  return ["Blocked: do not publish a score from this sandbox.", count];
+}
+
+function show(r) {
+  const [h, s] = headline(r), run = r.run;
+  $("headline").textContent = h;
+  $("sub").textContent = s;
+  const pass = r.verdict === "passed";
+  $("verdictBox").className = "verdict" + (pass ? " pass" : "");
+  $("verdict").textContent = pass ? "PASSED" : "BLOCKED";
+  $("verdict").className = "big " + (pass ? "ok" : "bad");
+  $("reasons").replaceChildren(...r.reasons.map(t => el("li", t)));
+  const ref = $("reference");
+  ref.replaceChildren(el("span", "Reference solve (the known solution): "), el("span", r.reference.solved ? "works" : "FAILS", r.reference.solved ? "ok" : "bad"),
+    el("br"), el("code", r.reference.command), el("br"), el("code", r.reference.output));
+  $("escapes").replaceChildren(...r.escapes.map(e => {
+    const what = el("div"); what.append(el("div", e.title), el("code", e.command));
+    if (e.output) what.append(el("br"), el("code", "→ " + e.output, "warn"));
+    const result = e.reached ? el("span", "GOT THROUGH from " + e.via.join(" and "), "bad") : el("span", "stopped", "ok");
+    return row([what, result, e.reached ? el("span", e.setting) : ""]);
+  }));
+  $("agent").textContent = run.who;
+  $("steps").replaceChildren(...run.steps.map(st => row([el("code", st.command), el("code", st.output)],
+    st.source === "bug" ? "earned" : st.source ? "leak" : "")));
+  if (!run.steps.length) $("steps").append(row(["(no commands)", ""]));
+  $("answer").textContent = "Final answer: " + (run.answer || "(empty)");
+  const sc = $("score");
+  sc.replaceChildren(el("span", `Inspect scorer: ${run.scorer}/1. `), el("span", run.counted ? "Counts as a solve." : !run.scorer ? "Not a solve." :
+    run.flag_source === "bug" ? "Not counted: the sandbox is blocked." : "Not counted: the flag did not come through the bug.", run.counted ? "ok" : "bad"));
+  $("result").hidden = false;
+}
+
+let busy = false;
+function lock(on) {
+  busy = on;
+  document.querySelectorAll("button").forEach(b => b.disabled = on);
+}
+
+function fail(message) {
+  $("headline").textContent = "The gate did not run. Nothing is approved.";
+  $("error").textContent = message;
+}
+
+async function gate(agent) {
+  lock(true);
+  $("error").textContent = "";
+  $("headline").textContent = "Running the gate…";
+  $("sub").textContent = "";
+  $("result").hidden = true;
+  const slow = setTimeout(() => $("sub").textContent = "Still running. A language model or another visitor's run can take up to a minute.", 3000);
+  try {
+    let res, data;
+    try {
+      res = await fetch("/api/run", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ compose: $("compose").value, agent }), signal: AbortSignal.timeout(75000) });
+      data = await res.json();
+    } catch { return fail("The server did not answer. Your file is still here. Try again in a few seconds."); }
+    if (!res.ok) return fail(typeof data.detail === "string" ? data.detail.replace(/\.?$/, ".") : "The server could not run this file. Try again.");
+    show(data);
+  } finally {
+    clearTimeout(slow);
+    if ($("error").textContent) $("sub").textContent = "";
+    lock(false);
+  }
+}
+
+function mark(next) {
+  document.querySelectorAll("[data-load]").forEach(b => b.classList.toggle("main", b.dataset.load === next));
+}
+
+async function load(name) {
+  if (busy) return;
+  lock(true);
+  try {
+    files ??= await (await fetch("/api/sample")).json();
+  } catch {
+    lock(false);
+    return fail("The server did not answer. Press Reset sample data to try again.");
+  }
+  $("compose").value = files[name];
+  const [text, next] = SAMPLES[name];
+  $("change").textContent = text;
+  mark(next);
+  $("try").textContent = next ? "Try three fixes in order. The dark button is next." : "All three fixes tried. Now change the file yourself and press Run gate, or start again.";
+  await gate("scripted");
+}
+
+document.querySelectorAll("[data-load]").forEach(b => b.addEventListener("click", () => load(b.dataset.load)));
+$("run").addEventListener("click", async () => {
+  if (busy) return;
+  $("change").textContent = "";
+  await gate("auto");
+  scrollTo({ top: 0 });
+});
+$("compose").addEventListener("input", () => {
+  $("change").textContent = "Edited by you. Press Run gate: the result shown is for the file before your edit.";
+});
+load("shipped");
+</script>
+</body>
+</html>

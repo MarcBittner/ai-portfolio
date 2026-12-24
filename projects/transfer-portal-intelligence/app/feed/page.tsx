@@ -40,7 +40,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       <p className="lead">Portal entries, commitments, withdrawals and agent changes up to the current day. Follow a team or a smart list and switch to Following to see only what touches them. Advance the day to run the next day&apos;s feeds.</p>
       <div className="tabs">
         <Link href="/feed" className={mode === "all" ? "on" : ""}>Everything</Link>
-        <Link href="/feed?show=following" className={mode === "following" ? "on" : ""}>Following ({teams.length} teams, {lists.length} lists)</Link>
+        <Link href="/feed?show=following" className={mode === "following" ? "on" : ""}>Following ({teams.length} {teams.length === 1 ? "team" : "teams"}, {lists.length} {lists.length === 1 ? "list" : "lists"})</Link>
       </div>
       {teams.length ? <div className="chips">{teams.map((t) => <span className="chip" key={t.ref}>{t.name}</span>)}</div> : null}
       <div className="card">

@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { Finding, Limits, Risk } from "../limits.js";
-import type { Sizing } from "../llm.js";
-import type { RunResult, TenantStats } from "../load.js";
+import type { Deploy, Run } from "../api.js";
+import { LABELS, type Limits } from "../limits.js";
+import type { ShopLive, TenantStats } from "../load.js";
+import type { Live } from "../queue.js";
+import { noisySummary, verdict } from "../verdict.js";
 
-interface App { id: string; title: string; prompt: string; traffic: number; source: string }
-interface Deploy { refused: boolean; risk: Risk; findings: Finding[]; sizing?: Sizing }
-interface Run { limits: Limits; clamped: string[]; off: RunResult; on: RunResult }
+interface App { id: string; title: string; prompt: string; traffic: number; source: string; note?: string }
+interface State { app?: string; deploy?: Deploy; run?: Run; job?: string }
+interface Progress { state: "waiting" | "running" | "done" | "failed"; ahead?: number; live?: Live; result?: Run; error?: string }
 
-const LABELS: Record<keyof Limits, string> = {
-  memoryMb: "Memory (MB)", timeoutMs: "Time per request (ms)", concurrency: "Requests at once", rps: "Requests per second",
-};
-const OUTCOMES: Record<string, string> = {
-  ok: "served", error: "failed", timeout: "timed out", crashed: "lost in a crash",
-  rate_limited: "rate limited", queue_full: "turned away (queue full)", paused: "held while the app was paused",
+const PROBLEMS: Record<string, string> = {
+  forbidden: "Tries to leave its sandbox", memory: "Keeps growing in memory", cpu: "Can freeze on one request",
+  traffic: "Heavy work on every request", none: "Harmless (must pass)",
 };
 
 async function post<T>(path: string, body: unknown): Promise<T> {
@@ -23,39 +22,76 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   return data as T;
 }
 
-const summary = (s: TenantStats) =>
-  Object.entries(s.outcomes).map(([k, v]) => `${v} ${OUTCOMES[k]}`).join(", ") +
-  (s.restarts ? `; process restarted ${s.restarts}×` : "");
+const texts = (limits: Limits) => Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, String(v)]));
+
+/** Asks for the run's progress until it ends. One lost answer, common on a phone, does not end the wait. */
+async function follow(id: string, onProgress: (p: Progress) => void): Promise<Run> {
+  for (let misses = 0; ; ) {
+    const res = await fetch(`/api/run/${id}`).catch(() => undefined);
+    const p = (await res?.json().catch(() => undefined)) as Progress | undefined;
+    if (p?.error) throw new Error(p.error);
+    if (p?.state === "failed") throw new Error('The load test broke off. Press "Run the load test" again.');
+    if (p?.state === "done") return p.result!;
+    if (p) { misses = 0; onProgress(p); }
+    else if (++misses > 10) throw new Error("The server does not answer. Check your connection and reload the page.");
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+
+function Shop({ live }: { live: Live }) {
+  const rows: [string, ShopLive | undefined][] = [["Limits off", live.off], ["Limits on", live.on]];
+  return (
+    <>
+      {rows.map(([name, s]) => (
+        <div className="shop" key={name}>
+          <span>{name}: {s ? `shop served ${s.served}, failed ${s.failed} of ${s.total}` : "next"}</span>
+          <div className="bar" aria-hidden="true">
+            {s && <><i className="served" style={{ width: `${(s.served / s.total) * 100}%` }} /><i className="failed" style={{ width: `${(s.failed / s.total) * 100}%` }} /></>}
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+const counts = (s: TenantStats): ShopLive => ({ served: s.outcomes.ok ?? 0, failed: s.sent - (s.outcomes.ok ?? 0), total: s.sent });
 
 function Results({ run, app }: { run: Run; app: App }) {
   const tone = (s: TenantStats) => (s.okPct >= 99 && s.p95 < 250 ? "good" : "bad");
-  const rows: [string, RunResult][] = [["Limits off (one shared process)", run.off], ["Limits on (one process per tenant)", run.on]];
+  const rows: [string, Run["off"]][] = [["Limits off (one shared process)", run.off], ["Limits on (one process per tenant)", run.on]];
   return (
     <section id="results">
       <h2>3. What the neighbor felt</h2>
+      <p className="verdict">{verdict(run.off.neighbor, run.on.neighbor)}</p>
+      <Shop live={{ off: counts(run.off.neighbor), on: counts(run.on.neighbor) }} />
       <p className="mute">
         A well-behaved shop on the same host got 20 requests a second while “{app.title}” got {app.traffic} a second, for 4
-        seconds each way. Measured just now on this server.
+        seconds each way. Measured on this server when the button was pressed.
       </p>
       <div className="scroll">
         <table>
-          <thead><tr><th></th><th>Shop requests served</th><th>Shop slowest 5% (p95)</th><th>What happened to the noisy app</th></tr></thead>
+          <thead><tr><th></th><th>Shop requests served</th><th>Shop slowest 5% (p95)</th><th>Noisy app requests served</th><th>What happened to the noisy app</th></tr></thead>
           <tbody>
             {rows.map(([name, r]) => (
               <tr key={name}>
                 <td>{name}</td>
                 <td className={tone(r.neighbor)}>{r.neighbor.okPct}%</td>
                 <td className={tone(r.neighbor)}>{r.neighbor.p95} ms</td>
-                <td>{summary(r.noisy)}</td>
+                <td>{r.noisy.outcomes.ok ?? 0} of {r.noisy.sent}</td>
+                <td>{noisySummary(r.noisy)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {run.clamped.map((c) => <p key={c} className="bad">Over the plan ceiling. {c}.</p>)}
+      {run.clamped.map((c) => <p key={c} className="bad">{c}</p>)}
+      {app.note && <p>{app.note}</p>}
     </section>
   );
 }
+
+const ASKING = "Reading the code, then asking the AI model for limits. The first answer can take half a minute…";
+const TESTING = "Sending real traffic, limits off then on (about 10 seconds)…";
 
 function Page() {
   const [apps, setApps] = useState<App[]>([]);
@@ -64,12 +100,25 @@ function Page() {
   const [limits, setLimits] = useState<Record<string, string>>({});
   const [run, setRun] = useState<Run>();
   const [working, setWorking] = useState("");
+  const [progress, setProgress] = useState<Progress>();
   const [error, setError] = useState("");
   const [useModel, setUseModel] = useState(true);
   const [rules, setRules] = useState<Record<string, { right: number; total: number }>>();
 
   useEffect(() => {
-    fetch("/api/apps").then((r) => r.json()).then((d) => setApps(d.apps));
+    void Promise.all([
+      fetch("/api/apps").then((r) => r.json()),
+      fetch("/api/state").then((r) => r.json()).catch(() => ({})),
+    ]).then(([d, saved]: [{ apps: App[] }, State]) => {
+      setApps(d.apps);
+      if (!saved.deploy) return;
+      setId(saved.deploy.app);
+      setDeploy(saved.deploy);
+      setRun(saved.run);
+      const known = saved.run?.limits ?? saved.deploy.sizing?.limits;
+      if (known) setLimits(texts(known));
+      if (saved.job) void doing(TESTING, () => watch(saved.job!));
+    });
     fetch("/api/eval").then((r) => r.json()).then(setRules);
   }, []);
 
@@ -78,7 +127,12 @@ function Page() {
   const doing = async (label: string, job: () => Promise<void>) => {
     setWorking(label); setError("");
     try { await job(); } catch (e) { setError((e as Error).message); }
-    setWorking("");
+    setWorking(""); setProgress(undefined);
+  };
+  const watch = async (job: string) => {
+    const r = await follow(job, setProgress);
+    setRun(r);
+    setLimits(texts(r.limits));
   };
 
   return (
@@ -88,6 +142,7 @@ function Page() {
         AI app builders put code nobody reviewed next to everyone else’s. Pick a generated app, deploy it, and see whether
         its neighbor notices.
       </p>
+      <p className="start"><strong>Start here:</strong> press “Deploy”, then “Run the load test”. You will see how many of the shop’s customers one bad app hurts, with and without limits.</p>
 
       <section>
         <h2>1. Pick an app someone asked the AI to build</h2>
@@ -101,10 +156,10 @@ function Page() {
         {app && <pre>{app.source}</pre>}
         <p>
           <button className="go" id="deploy" disabled={!!working || !app}
-            onClick={() => doing("Reading the code and sizing limits…", async () => {
+            onClick={() => doing(useModel ? ASKING : "Reading the code…", async () => {
               const d = await post<Deploy>("/api/deploy", { app: id, useModel });
               setDeploy(d); setRun(undefined);
-              if (d.sizing) setLimits(Object.fromEntries(Object.entries(d.sizing.limits).map(([k, v]) => [k, String(v)])));
+              if (d.sizing) setLimits(texts(d.sizing.limits));
             })}>
             Deploy
           </button>{" "}
@@ -127,7 +182,8 @@ function Page() {
             ? deploy.findings.map((f, i) => <p key={i}><span className="bad">Line {f.line}:</span> {f.text}.</p>)
             : <p>No risky pattern found.</p>}
           {deploy.sizing?.why && <p>Model: “{deploy.sizing.why}”</p>}
-          <p className="mute" id="model-label">{deploy.sizing?.label.replace(/\.$/, "")}. The model can only make the rule limits stricter.</p>
+          <p className="mute" id="model-label">{deploy.sizing?.label}</p>
+          {deploy.sizing?.notes.map((n) => <p key={n}>{n}</p>)}
           <div className="limits">
             {(Object.keys(LABELS) as (keyof Limits)[]).map((k) => (
               <label key={k}>{LABELS[k]}
@@ -136,31 +192,49 @@ function Page() {
             ))}
           </div>
           <button className="go" id="load" disabled={!!working}
-            onClick={() => doing("Sending real traffic, limits off then on (about 10 seconds)…", async () => {
+            onClick={() => doing(TESTING, async () => {
               setRun(undefined);
-              const r = await post<Run>("/api/run", { app: id, limits });
-              setRun(r);
-              setLimits(Object.fromEntries(Object.entries(r.limits).map(([k, v]) => [k, String(v)])));
+              await watch((await post<{ id: string }>("/api/run", { app: id, limits })).id);
             })}>
             Run the load test
           </button>
         </section>
       )}
 
-      {working && <p role="status">{working}</p>}
+      {working && (
+        <section id="progress">
+          <p role="status">
+            {progress?.state === "waiting"
+              ? `Waiting for another run. ${progress.ahead} ahead of you, about 10 seconds each. Yours starts by itself.`
+              : working}
+          </p>
+          {progress?.state === "running" && <Shop live={progress.live ?? {}} />}
+        </section>
+      )}
       {error && <p className="bad" role="alert">{error}</p>}
       {run && app && <Results run={run} app={app} />}
 
       {rules && (
-        <section>
-          <h2>Deploy check, regression set</h2>
-          <table>
-            <thead><tr><th>Kind of problem</th><th>Snippets caught correctly</th></tr></thead>
-            <tbody>{Object.entries(rules).map(([k, v]) => <tr key={k}><td>{k === "none" ? "harmless (must pass)" : k}</td><td>{v.right} of {v.total}</td></tr>)}</tbody>
-          </table>
-          <p className="mute">Hand-written snippets that guard the rules against regressions. Not a measure of how well they catch unseen code.</p>
-        </section>
+        <details>
+          <summary>How the deploy check is tested</summary>
+          <p>Before an app runs, the deploy check reads its code for known problems. These hand-written snippets make sure the check still works.</p>
+          <div className="scroll">
+            <table>
+              <thead><tr><th>Kind of problem</th><th>Snippets judged correctly</th></tr></thead>
+              <tbody>{Object.entries(rules).map(([k, v]) => <tr key={k}><td>{PROBLEMS[k] ?? k}</td><td>{v.right} of {v.total}</td></tr>)}</tbody>
+            </table>
+          </div>
+          <p className="mute">This does not measure how well the check catches code it has not seen.</p>
+        </details>
       )}
+      <p>
+        <button id="reset" disabled={!!working} onClick={() => doing("Clearing your results…", async () => {
+          await post("/api/reset", {});
+          choose("report-export"); setLimits({}); setUseModel(true);
+        })}>
+          Reset sample data
+        </button>
+      </p>
       <p className="mute">
         All apps and data are made up. Isolation here is one OS process per tenant; a production platform would use
         containers or microVMs. <a href="https://github.com/MarcBittner/ai-portfolio/tree/main/projects/tenant-app-runner">Code and technical details</a>

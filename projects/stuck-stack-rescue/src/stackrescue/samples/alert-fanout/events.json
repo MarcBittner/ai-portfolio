@@ -1,0 +1,140 @@
+{
+  "StackEvents": [
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "36682541-b7da-42e0-9346-636a137dc2c2",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "alert-fanout-prod",
+      "PhysicalResourceId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "ResourceType": "AWS::CloudFormation::Stack",
+      "Timestamp": "2026-11-18T18:32:52.267000+00:00",
+      "ResourceStatus": "UPDATE_ROLLBACK_FAILED",
+      "ResourceStatusReason": "The following resource(s) failed to update: [AlertTable, FanoutFunction]. "
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "AlertTable-UPDATE_FAILED-85e59059-c04e-468f-a849-efa033d9d11b",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "AlertTable",
+      "PhysicalResourceId": "alert-fanout-prod-AlertTable-1QZ8",
+      "ResourceType": "AWS::DynamoDB::Table",
+      "Timestamp": "2026-11-18T18:32:48.124000+00:00",
+      "ResourceStatus": "UPDATE_FAILED",
+      "ResourceStatusReason": "Resource handler returned message: \"Subscriber limit exceeded: Provisioned throughput decreases are limited within a single UTC day. After the first 4 decreases, each subsequent decrease in the same UTC day can be performed at most once every 3600 seconds. (Service: DynamoDb, Status Code: 400, Request ID: 27ad0c8f-d336-436d-8644-d5ba54221063)\" (RequestToken: 0e4621f2-36d1-46ec-9703-98dc83a4fd9b, HandlerErrorCode: ServiceLimitExceeded)"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "FanoutFunction-UPDATE_FAILED-00e8c67c-a936-4b0a-b41b-2ea4a10c9475",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "FanoutFunction",
+      "PhysicalResourceId": "alert-fanout-prod-FanoutFunction-c0Vt",
+      "ResourceType": "AWS::Lambda::Function",
+      "Timestamp": "2026-11-18T18:32:47.758000+00:00",
+      "ResourceStatus": "UPDATE_FAILED",
+      "ResourceStatusReason": "Resource handler returned message: \"User: arn:aws:sts::111122223333:assumed-role/cfn-deploy/AWSCloudFormation is not authorized to perform: lambda:UpdateFunctionConfiguration on resource: arn:aws:lambda:us-east-1:111122223333:function:alert-fanout-prod-FanoutFunction-c0Vt because no identity-based policy allows the lambda:UpdateFunctionConfiguration action (Service: Lambda, Status Code: 403, Request ID: 7bffb089-6546-4b2a-a69e-e9b113dcd946)\" (RequestToken: b1e47bf7-5459-4c43-ac29-f5c38a5397ff, HandlerErrorCode: AccessDenied)"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "FanoutFunction-UPDATE_IN_PROGRESS-5313ac5b-3fc1-4fb4-b683-2e5d340d2a3a",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "FanoutFunction",
+      "PhysicalResourceId": "alert-fanout-prod-FanoutFunction-c0Vt",
+      "ResourceType": "AWS::Lambda::Function",
+      "Timestamp": "2026-11-18T18:32:45.353000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "AlertTable-UPDATE_IN_PROGRESS-81df2203-467f-4ddb-956c-7a18070b72ff",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "AlertTable",
+      "PhysicalResourceId": "alert-fanout-prod-AlertTable-1QZ8",
+      "ResourceType": "AWS::DynamoDB::Table",
+      "Timestamp": "2026-11-18T18:32:44.274000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "06462efe-8b82-4094-bb71-c272738c4ce3",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "alert-fanout-prod",
+      "PhysicalResourceId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "ResourceType": "AWS::CloudFormation::Stack",
+      "Timestamp": "2026-11-18T18:32:39.918000+00:00",
+      "ResourceStatus": "UPDATE_ROLLBACK_IN_PROGRESS",
+      "ResourceStatusReason": "The following resource(s) failed to update: [FanoutMapping]. "
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "FanoutMapping-UPDATE_FAILED-f7dc8889-c1fe-4fcb-b937-b0e0b8abb049",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "FanoutMapping",
+      "PhysicalResourceId": "5b0f1d2e-7c44-4c0e-9a51-2f6d8e90a7b3",
+      "ResourceType": "AWS::Lambda::EventSourceMapping",
+      "Timestamp": "2026-11-18T18:32:36.259000+00:00",
+      "ResourceStatus": "UPDATE_FAILED",
+      "ResourceStatusReason": "Resource handler returned message: \"Maximum batch window in seconds must be greater than 0 if maximum batch size is greater than 10 (Service: Lambda, Status Code: 400, Request ID: e4047649-fd79-41ee-8139-8d8adf9fb8d5)\" (RequestToken: 7e1799f6-a6a6-415e-b3ac-c1c1b0a76260, HandlerErrorCode: InvalidRequest)"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "FanoutMapping-UPDATE_IN_PROGRESS-daa73bf0-d5e3-433c-bddd-5196ea6767f0",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "FanoutMapping",
+      "PhysicalResourceId": "5b0f1d2e-7c44-4c0e-9a51-2f6d8e90a7b3",
+      "ResourceType": "AWS::Lambda::EventSourceMapping",
+      "Timestamp": "2026-11-18T18:32:34.339000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "FanoutFunction-UPDATE_COMPLETE-74bac0cd-817c-4f78-86a6-4ac5e9ae6ad4",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "FanoutFunction",
+      "PhysicalResourceId": "alert-fanout-prod-FanoutFunction-c0Vt",
+      "ResourceType": "AWS::Lambda::Function",
+      "Timestamp": "2026-11-18T18:32:31.936000+00:00",
+      "ResourceStatus": "UPDATE_COMPLETE"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "FanoutFunction-UPDATE_IN_PROGRESS-1bdadd8c-8d86-4ef4-99d9-45d76dd02e09",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "FanoutFunction",
+      "PhysicalResourceId": "alert-fanout-prod-FanoutFunction-c0Vt",
+      "ResourceType": "AWS::Lambda::Function",
+      "Timestamp": "2026-11-18T18:32:13.891000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "AlertTable-UPDATE_COMPLETE-2bd0aefa-d30d-4370-bff9-b79c97c3416d",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "AlertTable",
+      "PhysicalResourceId": "alert-fanout-prod-AlertTable-1QZ8",
+      "ResourceType": "AWS::DynamoDB::Table",
+      "Timestamp": "2026-11-18T18:32:10.651000+00:00",
+      "ResourceStatus": "UPDATE_COMPLETE"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "AlertTable-UPDATE_IN_PROGRESS-18f50440-c389-4c62-a45d-4a1763f89481",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "AlertTable",
+      "PhysicalResourceId": "alert-fanout-prod-AlertTable-1QZ8",
+      "ResourceType": "AWS::DynamoDB::Table",
+      "Timestamp": "2026-11-18T18:31:04.580000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS"
+    },
+    {
+      "StackId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "EventId": "cd19e77b-5c35-41b6-9348-5c14823d4c8f",
+      "StackName": "alert-fanout-prod",
+      "LogicalResourceId": "alert-fanout-prod",
+      "PhysicalResourceId": "arn:aws:cloudformation:us-east-1:111122223333:stack/alert-fanout-prod/b37d7ce7-a089-4378-b88e-eaee3662ca81",
+      "ResourceType": "AWS::CloudFormation::Stack",
+      "Timestamp": "2026-11-18T18:31:00.693000+00:00",
+      "ResourceStatus": "UPDATE_IN_PROGRESS",
+      "ResourceStatusReason": "User Initiated"
+    }
+  ]
+}

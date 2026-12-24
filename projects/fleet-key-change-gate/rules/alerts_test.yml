@@ -1,0 +1,123 @@
+rule_files: [alerts.yml]
+evaluation_interval: 2s
+# Without an order promtool takes the groups at random, and an alert may see the value of the step before.
+group_eval_order: [fleet-recording, fleet-alerts]
+
+tests:
+  - name: a silent sensor pages, its neighbour does not
+    interval: 2s
+    input_series:
+      - series: gateway_sensor_last_accepted_timestamp_seconds{sensor="harbor-07", customer="H"}
+        values: "0 2 4 6x30"
+      - series: gateway_sensor_last_accepted_timestamp_seconds{sensor="harbor-08", customer="H"}
+        values: "0+2x40"
+      - series: gateway_sensor_max_silence_seconds{sensor="harbor-07", customer="H"}
+        values: "7x40"
+      - series: gateway_sensor_max_silence_seconds{sensor="harbor-08", customer="H"}
+        values: "7x40"
+    alert_rule_test:
+      - {eval_time: 12s, alertname: SensorSilent, exp_alerts: []}
+      - eval_time: 20s
+        alertname: SensorSilent
+        exp_alerts:
+          - exp_labels: {severity: page, sensor: harbor-07, customer: H}
+            exp_annotations: {summary: "harbor-07 at H has sent nothing for 14s."}
+    promql_expr_test:
+      - expr: fleet:sensors_sending:count
+        eval_time: 20s
+        exp_samples: [{labels: "fleet:sensors_sending:count", value: 1}]
+
+  - name: a sensor that is allowed to sleep is not silent
+    interval: 2s
+    input_series:
+      - series: gateway_sensor_last_accepted_timestamp_seconds{sensor="tern-05", customer="T"}
+        values: "0x100"
+      - series: gateway_sensor_max_silence_seconds{sensor="tern-05", customer="T"}
+        values: "270x100"
+    alert_rule_test:
+      - {eval_time: 200s, alertname: SensorSilent, exp_alerts: []}
+
+  - name: an open gap pages after eight seconds and ends with the gap
+    interval: 2s
+    input_series:
+      - series: gateway_open_gaps{sensor="mesa-04", customer="M"}
+        values: "0 0 3x10 0x10"
+    alert_rule_test:
+      - {eval_time: 10s, alertname: EvidenceGapOpen, exp_alerts: []}
+      - eval_time: 14s
+        alertname: EvidenceGapOpen
+        exp_alerts:
+          - exp_labels: {severity: page, sensor: mesa-04, customer: M}
+            exp_annotations: {summary: "Evidence of mesa-04 at M is missing in 3 logs."}
+      - {eval_time: 30s, alertname: EvidenceGapOpen, exp_alerts: []}
+
+  - name: an old key that still signs two check-ins later is named
+    interval: 2s
+    input_series:
+      - series: gateway_key_superseded_timestamp_seconds{sensor="quill-03", customer="Q", key_id="OLD"}
+        values: "10x60"
+      - series: gateway_key_last_used_timestamp_seconds{sensor="quill-03", customer="Q", key_id="OLD"}
+        values: "0+2x60"
+      - series: gateway_key_last_used_timestamp_seconds{sensor="harbor-07", customer="H", key_id="OLD7"}
+        values: "0 2 4 6 8 10 12 14x50"
+      - series: gateway_key_superseded_timestamp_seconds{sensor="harbor-07", customer="H", key_id="OLD7"}
+        values: "10x60"
+      - series: gateway_key_last_used_timestamp_seconds{sensor="harbor-07", customer="H", key_id="NEW7"}
+        values: "0+2x60"
+      - series: gateway_sensor_check_in_seconds{sensor="quill-03", customer="Q"}
+        values: "8x60"
+      - series: gateway_sensor_check_in_seconds{sensor="harbor-07", customer="H"}
+        values: "8x60"
+    alert_rule_test:
+      - {eval_time: 24s, alertname: OldKeyStillUsed, exp_alerts: []}
+      - eval_time: 60s
+        alertname: OldKeyStillUsed
+        exp_alerts:
+          - exp_labels: {severity: ticket, sensor: quill-03, customer: Q, key_id: OLD}
+            exp_annotations: {summary: "quill-03 at Q still uses its old key OLD. Do not remove it."}
+
+  - name: the spool estimate goes on when the sensor cannot report
+    interval: 2s
+    input_series:
+      - series: gateway_sensor_last_accepted_timestamp_seconds{sensor="mesa-04", customer="M"}
+        values: "0x20"
+      - series: gateway_sensor_max_silence_seconds{sensor="mesa-04", customer="M"}
+        values: "7x20"
+      - series: gateway_sensor_spool_bytes{sensor="mesa-04", customer="M"}
+        values: "1000x20"
+      - series: gateway_sensor_spool_growth_bytes_per_second{sensor="mesa-04", customer="M"}
+        values: "300x20"
+      - series: gateway_sensor_spool_limit_bytes{sensor="mesa-04", customer="M"}
+        values: "5000x20"
+    alert_rule_test:
+      - {eval_time: 10s, alertname: SpoolNearlyFull, exp_alerts: []}
+      - eval_time: 12s
+        alertname: SpoolNearlyFull
+        exp_alerts:
+          - exp_labels: {severity: page, sensor: mesa-04, customer: M}
+            exp_annotations: {summary: "The spool of mesa-04 at M is about 92% full. After that evidence is lost."}
+
+  - name: a healthy fleet raises nothing
+    interval: 2s
+    input_series:
+      - series: gateway_sensor_last_accepted_timestamp_seconds{sensor="harbor-07", customer="H"}
+        values: "0+2x100"
+      - series: gateway_sensor_max_silence_seconds{sensor="harbor-07", customer="H"}
+        values: "7x100"
+      - series: gateway_open_gaps{sensor="harbor-07", customer="H"}
+        values: "0x100"
+      - series: gateway_key_last_used_timestamp_seconds{sensor="harbor-07", customer="H", key_id="K"}
+        values: "0+2x100"
+      - series: gateway_sensor_check_in_seconds{sensor="harbor-07", customer="H"}
+        values: "8x100"
+      - series: gateway_sensor_spool_bytes{sensor="harbor-07", customer="H"}
+        values: "900x100"
+      - series: gateway_sensor_spool_growth_bytes_per_second{sensor="harbor-07", customer="H"}
+        values: "300x100"
+      - series: gateway_sensor_spool_limit_bytes{sensor="harbor-07", customer="H"}
+        values: "262144x100"
+    alert_rule_test:
+      - {eval_time: 180s, alertname: SensorSilent, exp_alerts: []}
+      - {eval_time: 180s, alertname: EvidenceGapOpen, exp_alerts: []}
+      - {eval_time: 180s, alertname: OldKeyStillUsed, exp_alerts: []}
+      - {eval_time: 180s, alertname: SpoolNearlyFull, exp_alerts: []}

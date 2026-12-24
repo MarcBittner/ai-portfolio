@@ -351,8 +351,10 @@ func TestReviewAgainstARealCluster(t *testing.T) {
 		}
 		said := strings.Join(r.Summary, "\n")
 		for _, phase := range []string{"before, 3 shards", "scale out to 4", "after, 4 shards", "scale back in to 3"} {
-			if want := phase + " " + cell(t, r, "Each", phase, "p99 ms") + " ms"; !strings.Contains(said, want) {
-				t.Errorf("the summary does not say %q: %s", want, said)
+			for _, col := range []string{"Redis p99 ms", "lookup p99 ms"} {
+				if want := phase + " " + cell(t, r, "Each", phase, col) + " ms"; !strings.Contains(said, want) {
+					t.Errorf("the summary does not say %q: %s", want, said)
+				}
 			}
 		}
 		t.Log(said)

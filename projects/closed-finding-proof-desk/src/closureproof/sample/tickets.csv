@@ -1,0 +1,29 @@
+ticket,asset,vuln,title,severity,source_severity,check,opened,status,closed,reason,kev_listed
+VM-1001,pay-edge-01,CVE-2099-1001,Remote code execution in edge gateway,critical,critical,auth,2026-11-18,closed,2026-11-25,fixed,2026-11-20
+VM-1002,pay-api-01,CVE-2099-1002,Unsafe deserialization in Java library,critical,critical,auth,2026-11-02,closed,2026-11-10,fixed,
+VM-1003,pay-db-01,CVE-2099-1003,Database privilege escalation,critical,critical,auth,2026-11-05,closed,2026-11-18,fixed,
+VM-1004,web-store-01,CVE-2099-1004,Template injection in order emails,critical,critical,auth,2026-10-01,closed,2026-10-12,fixed,
+VM-1005,web-store-02,APP-9005,SQL injection in seat search (pen test),critical,critical,manual,2026-11-01,closed,2026-11-09,fixed,
+VM-1006,auth-01,APP-9006,Account takeover in password reset (bounty),critical,critical,manual,2026-10-20,closed,2026-10-28,fixed,
+VM-1007,sso-gw-01,CVE-2099-1007,Single sign-on authentication bypass,critical,critical,remote,2026-10-10,closed,2026-10-19,fixed,2026-10-09
+VM-1008,ci-runner-01,CVE-2099-1008,Build agent sandbox escape,high,critical,auth,2026-10-15,closed,2026-11-08,fixed,
+VM-1009,data-etl-01,CVE-2099-1009,Scheduler remote code execution,critical,critical,auth,2026-10-05,accepted,,,
+VM-1010,vpn-gw-01,CVE-2099-1010,VPN appliance memory disclosure,critical,critical,remote,2026-07-28,accepted,,,2026-07-30
+VM-1011,kiosk-ctl-01,CVE-2099-1011,Kiosk controller default service flaw,critical,critical,auth,2026-11-24,accepted,,,
+VM-1012,hr-file-01,CVE-2099-1012,File server SMB remote code execution,critical,critical,auth,2026-11-08,closed,2026-11-20,retired,
+VM-1013,legacy-box-07,CVE-2099-1013,Unsupported web server with known exploit,critical,critical,auth,2026-11-03,closed,2026-11-16,retired,
+VM-1014,web-cdn-01,CVE-2099-1014,Cache server request smuggling,critical,critical,auth,2026-11-12,closed,2026-11-19,false_positive,
+VM-1015,auth-02,CVE-2099-1015,Directory service relay attack,critical,critical,auth,2026-11-25,open,,,
+VM-1016,mob-api-01,APP-9016,Broken object level authorization (bounty),critical,critical,manual,2026-11-20,closed,2026-11-30,fixed,
+VM-1017,reg-01,CVE-2099-1017,Container registry path traversal,critical,critical,auth,2026-11-24,closed,2026-12-02,fixed,2026-11-26
+VM-1018,data-wh-01,CVE-2099-1018,Warehouse node kernel privilege flaw,critical,critical,auth,2026-10-02,closed,2026-10-11,fixed,
+VM-1019,web-store-01,CVE-2099-1004,Template injection in order emails,critical,critical,auth,2026-11-28,closed,2026-12-04,fixed,
+VM-1020,ci-runner-02,CVE-2099-1020,Artifact proxy request forgery,critical,critical,auth,2026-11-20,closed,2026-11-30,fixed,
+VM-1021,kiosk-ctl-02,CVE-2099-1021,Kiosk controller firmware flaw,critical,critical,auth,2026-12-12,open,,,
+VM-1022,pay-api-01,CVE-2099-1022,API gateway header injection,critical,critical,auth,2026-10-01,closed,2026-10-30,fixed,
+VM-1023,pay-api-01,CVE-2099-1023,Outdated TLS library,high,high,auth,2026-10-06,closed,2026-10-25,fixed,
+VM-1024,web-store-02,APP-9024,Stored script injection in reviews (pen test),high,high,manual,2026-10-15,closed,2026-11-05,fixed,
+VM-1025,auth-01,CVE-2099-1025,Session fixation in login service,high,high,auth,2026-10-20,closed,2026-11-12,fixed,
+VM-1026,data-wh-01,CVE-2099-1026,Weak cipher on warehouse listener,medium,medium,remote,2026-09-01,closed,2026-10-15,fixed,
+VM-1027,auth-02,CVE-2099-1027,Verbose error pages,low,low,remote,2026-09-10,open,,,
+VM-1028,mob-api-01,APP-9028,Missing rate limit on login (bounty),medium,medium,manual,2026-10-01,closed,2026-11-15,fixed,

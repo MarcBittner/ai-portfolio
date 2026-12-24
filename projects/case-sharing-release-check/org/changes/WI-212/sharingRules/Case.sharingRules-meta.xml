@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>New_Non_PII_to_Adjudicators</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>New cases without PII to Adjudicators</label>
+        <sharedTo>
+            <role>Adjudicator</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>Status</field>
+            <operation>equals</operation>
+            <value>New</value>
+        </criteriaItems>
+        <criteriaItems>
+            <field>Contains_PII__c</field>
+            <operation>equals</operation>
+            <value>false</value>
+        </criteriaItems>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Escalations_to_Adjudication</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Escalations to Adjudication</label>
+        <sharedTo>
+            <roleAndSubordinatesInternal>Adjudication_Supervisor</roleAndSubordinatesInternal>
+        </sharedTo>
+        <criteriaItems>
+            <field>Status</field>
+            <operation>equals</operation>
+            <value>Escalated</value>
+        </criteriaItems>
+    </sharingCriteriaRules>
+</SharingRules>

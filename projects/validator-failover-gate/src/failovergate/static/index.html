@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validator failover gate</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316211d'/%3E%3Cpath d='M4 3v10M12 3v10M4 8h8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div><h1>Validator failover gate</h1><p>For whoever is on call when a validator goes silent: may the standby sign with its key yet?</p></div>
+  <button id="reset" type="button">Reset sample data</button>
+</header>
+<div class="page">
+  <nav aria-label="Incidents"><h2>Incidents</h2><ul id="incidents"></ul></nav>
+  <main>
+    <p id="error" role="alert" hidden></p>
+    <section id="verdict" aria-live="polite"></section>
+    <section id="stakes" aria-label="What is at stake"></section>
+    <section id="todo"><h2>What you can do</h2><p class="hint">Nothing real is touched. Each command changes the evidence here the way it would for real.</p><ul id="steps"></ul></section>
+    <section><h2>What the evidence proves</h2><div id="checks"></div></section>
+    <section><h2>Rehearsal</h2><p class="hint" id="rehearsal-hint"></p><div id="rehearsal"></div><div id="example"></div></section>
+    <section id="takeover"><h2>Takeover script</h2><p class="hint">A shell script for a start the gate allows. It proves the fence again before it acts, and takes the standby down if no signature appears.</p>
+      <button id="script" type="button">Write the takeover script</button><div id="script-out"></div></section>
+    <section id="evidence"><h2>Evidence</h2>
+      <p class="hint">Paste your own output over the sample, one artefact at a time. The server reads it for the answer and does not store it.</p>
+      <div class="fields">
+        <label>Validator <input id="validator" autocomplete="off" spellcheck="false"></label>
+        <label>Clock (UTC) <input id="now" autocomplete="off" spellcheck="false"></label>
+        <label>Artefact <select id="which"></select></label>
+        <label>Read at <input id="captured" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <textarea id="text" aria-label="Artefact text" spellcheck="false" rows="16"></textarea>
+      <div class="row"><button id="apply" type="button" class="primary">Read this evidence</button>
+        <button id="download" type="button">Download all evidence</button>
+        <label class="file">Load evidence file <input id="load" type="file" accept=".json,application/json"></label></div>
+      <p id="applied" role="status"></p>
+    </section>
+  </main>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

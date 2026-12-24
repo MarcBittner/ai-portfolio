@@ -17,29 +17,29 @@ def gateway_url() -> str:
 def chat(system: str, prompt: str, fallback: str, visitor: str = "", max_tokens: int = 220) -> dict:
     base = gateway_url()
     if not base:
-        return {"text": fallback, "tier": "offline", "label": "deterministic template (no gateway configured)"}
-    req = urllib.request.Request(
-        base + "/v1/chat/completions",
-        data=json.dumps({"messages": [{"role": "system", "content": system},
-                                      {"role": "user", "content": prompt}],
-                         "max_tokens": max_tokens}).encode(),
-        headers={"content-type": "application/json", "x-visitor-id": visitor},
-    )
+        return {"text": fallback, "tier": "offline", "label": "built-in text, no model is set up"}
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 - operator-set URL
+        req = urllib.request.Request(
+            base + "/v1/chat/completions",
+            data=json.dumps({"messages": [{"role": "system", "content": system},
+                                          {"role": "user", "content": prompt}],
+                             "max_tokens": max_tokens}).encode(),
+            headers={"content-type": "application/json", "x-visitor-id": visitor},
+        )
+        with urllib.request.urlopen(req, timeout=20) as r:  # noqa: S310 - operator-set URL
             d = json.loads(r.read())
         text = d["choices"][0]["message"]["content"].strip()
         tier, label = d.get("x_tier", "?"), d.get("x_label", "")
     except urllib.error.HTTPError as e:
         why = "rate limit reached" if e.code == 429 else f"gateway HTTP {e.code}"
-        return {"text": fallback, "tier": "offline", "label": f"deterministic template ({why})"}
+        return {"text": fallback, "tier": "offline", "label": f"built-in text, the model did not answer ({why})"}
     except (OSError, KeyError, ValueError, IndexError):
-        return {"text": fallback, "tier": "offline", "label": "deterministic template (gateway unreachable)"}
+        return {"text": fallback, "tier": "offline", "label": "built-in text, the model did not answer"}
     text = re.sub(r"^#+\s*.*\n+", "", text).replace("**", "").strip()
     if text and text[-1] not in ".!?" and max(text.rfind(". "), text.rfind("? ")) > 0:
         text = text[: max(text.rfind(". "), text.rfind("? ")) + 1]
     if not text or len(text) > 1200:
-        return {"text": fallback, "tier": "offline", "label": "deterministic template (model reply rejected)"}
+        return {"text": fallback, "tier": "offline", "label": "built-in text, the model's reply was not usable"}
     if tier in ("fallback", "offline"):
         label = label or "answered by a small fallback model"
     return {"text": text, "tier": tier, "label": label}

@@ -73,6 +73,10 @@ secrets:
 copied_older_data:
   demohaul-edi-archive: done
 
+# Stores that the manifests do not show. An empty list says: this service has no store of its own.
+uses:
+  driver-gateway: []
+
 fixes:
   database_replica: {days: 1.5}
   database_log_copy: {days: 1}

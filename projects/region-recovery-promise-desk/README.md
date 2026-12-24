@@ -7,8 +7,8 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 
 A software company promises its customers how fast it will be back after losing a cloud region, and how
-much data may be lost. This app reads the real infrastructure files and says which of those promises
-would hold tonight. Then it works out which changes to fund first.
+much data may be lost. This app reads the infrastructure files and says which promises
+would hold tonight. Then it says which changes to fund first.
 
 **Live demo: [region-recovery-promise-desk-demo.tanglement.dev](https://region-recovery-promise-desk-demo.tanglement.dev)**
 
@@ -18,11 +18,11 @@ The container trucking platform, its contracts and its files are invented.
 
 ## Try it
 
-1. The headline reads **0 of 6 recovery promises hold**. Click **Proof of delivery**. Its bucket has a copy rule that looks healthy. The bucket is encrypted, the rule does not mention that, and so nothing is copied. The page shows the lines in `main.tf`.
-2. Press **Find the best plan**. With 4 engineer-days, four changes keep 3 of 6 promises, and nothing is gone for good. The column **Without it** says what each change is for.
-3. Set **Engineer-days** to `5` and press **Find the best plan** again. Now 6 of 6 hold. Open **7 changes not funded, and why**: **Keep a small cluster running in us-east-2** is among them, because it keeps no further promise.
-4. Press **Write these changes into the files**. You get a diff, and the changed files are read again from the start: 6 of 6, as planned.
-5. Open the **recovery.yaml** tab, set `back_within` of the Dispatch board to `2h`, and press **Read the files again**. 5 of 6 hold. Set **Engineer-days** to `5` and press **Find the best plan**: now that small cluster is the one change to fund.
+1. The headline says that 0 of 6 recovery promises hold. Open **Proof of delivery**. Its bucket has a copy rule that looks healthy. But the bucket is encrypted, the rule does not say so, and nothing is copied. The page shows the lines in `main.tf`.
+2. Press **See what to fund first**, then **Find the best plan**. With 4 engineer-days, four changes keep 3 of 6 promises, and no data is gone for good. The column **Without it** says what each change is for.
+3. Set **Engineer-days** to `5` and press **Find the best plan** again. Now 6 of 6 hold. Open the 7 changes not funded: the small cluster in us-east-2 is among them, because it keeps no further promise.
+4. Press **Write these changes into the files**. You get a diff, and the changed files are read again: 6 of 6, as planned.
+5. Open the **recovery.yaml** tab, set `back_within` of the Dispatch board to `2h`, and press **Read the files again**. 5 of 6 hold. Press **Find the best plan** again: now that small cluster is the one change to fund.
 
 ## What it does
 
@@ -36,11 +36,11 @@ The container trucking platform, its contracts and its files are invented.
 
 ## Why it is built this way
 
-- **It reads the code, not the recovery document.** Stores, keys, backups, secrets, images and the cluster come from the Terraform. What each service needs comes from the Kubernetes manifests.
-- **Doubt is never reported as safe.** A value the reader cannot work out makes the verdict **Cannot be told**. A time nobody measured in a drill is marked **never drilled**.
-- **People are part of the plan.** A step needs a person for its first minutes and then runs by itself. With few people on shift, work waits, and the tightest promise goes first.
-- **Saving data comes before contract value.** The plan first rescues what would be lost for good, then keeps the most contract value, then spends the least.
-- **A prediction is proven.** Each change exists as an effect on the model and as text in your files. The tests check that reading the changed files gives the facts that were predicted, for each change and each pair.
+- **It reads the code, not the recovery document, as far as the code goes.** Stores, keys, backups, secrets, images and the cluster come from the Terraform. What each service needs comes from the manifests. Promises, prices and measured times come from `recovery.yaml`.
+- **Doubt is not called safe, for the resources named under Technical details.** A copy behind a `count` nobody can read, a store address inside a secret, a called service that is not in the file: each blocks the verdict **Kept**. One gap: next to a visible store, a second one hidden in a secret goes unnoticed. Name it under `uses`.
+- **People are part of the plan, by a simple rule.** A step needs a person for its first 10 minutes, or throughout if it is handwork. With few people on shift, work waits, and the tightest promise goes first.
+- **Saving data comes before contract value, among the ready-made changes.** Then the plan keeps the most contract value, then it spends the least.
+- **A prediction is checked, on the sample files.** The tests write a change, read the files again and compare the facts, for each change and each pair that fits together. No test runs Terraform.
 
 ![A funded plan with the reason for each change](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/region-recovery-promise-desk/docs/detail.png)
 
@@ -68,23 +68,23 @@ flowchart LR
 
 ## Run it
 
-Needs Docker, or Python 3.11 for the tests.
+Needs Docker. The tests need Python 3.11.
 
 ```bash
 docker build -t region-recovery-promise-desk .
 docker run -p 8080:8080 region-recovery-promise-desk
 # tests
 pip install -e ".[dev]"
-ruff check src tests
+python -m ruff check src tests
 pytest -q
 ```
 
 ## Technical details
 
-- **Privacy:** the server stores no files. Each request carries its own, and your edits stay in your browser tab. Nothing is sent to a cloud account.
+- **Privacy:** the server reads your files and stores none. They stay in your browser tab.
 - **Judged:** RDS instances, S3 buckets, DynamoDB tables, AWS Backup plans, KMS keys, Secrets Manager, ECR, EKS, certificates and the S3 state backend.
 - **Not judged:** Aurora, ElastiCache, SQS, EFS and volumes in the cluster count as unknown when a service uses them. Modules are not opened, and `for_each` names are not read. The page lists both.
-- **Not checked:** IAM permissions, service quotas, free capacity in the recovery region, and the start window of backup jobs.
-- **Times and prices:** they come from `recovery.yaml`. Set them from your own drill and bill.
+- **Not checked:** IAM permissions, service quotas, free capacity in the recovery region, the start window of backup jobs, and the price of data transfer.
+- **Times and prices:** set them in `recovery.yaml` from your own drill and bill. A time that is left out is estimated and marked **never drilled**.
 - **Limits:** 150,000 characters in each file and 60 workloads. Small estates have every combination measured. Large ones use a search, and the page says so.
-- **Not included:** sign-in, saved plans, a live connection to AWS or a cluster.
+- **Not included:** sign-in, saved plans, a live link to a cloud.

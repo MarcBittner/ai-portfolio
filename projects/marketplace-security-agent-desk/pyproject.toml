@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "marketplace-security-agent-desk"
 version = "0.1.0"
-description = "A security agent for a consumer ticket marketplace: triages account takeover, bot, cloud, access and AI-agent alerts, contains within code-enforced limits, and opens tracked fixes"
+description = "A security agent for a consumer ticket marketplace: sorts invented alerts, acts within limits set in code, asks a person about the rest and tracks the fixes"
 readme = "README.md"
 license = "LicenseRef-Proprietary"
 requires-python = ">=3.11"

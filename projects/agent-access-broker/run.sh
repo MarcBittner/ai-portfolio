@@ -8,5 +8,5 @@ case "${1:-help}" in
   test)  .venv/bin/python -m pytest -q;;
   lint)  .venv/bin/ruff check src tests;;
   eval)  .venv/bin/python -m access_broker.evaluate;;
-  *) echo "usage: ./run.sh setup|serve|test|lint|eval|demo";;
+  *) echo "usage: ./run.sh setup|serve|test|lint|eval";;
 esac

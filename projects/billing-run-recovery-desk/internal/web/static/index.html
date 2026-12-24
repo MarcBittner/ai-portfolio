@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing run recovery desk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23113d32'/%3E%3Cpath d='M4 5h8M4 8h5M4 11h3' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <p class="name">Billing run recovery desk</p>
+  <div class="row">
+    <button type="button" id="own">Use your own files</button>
+    <button type="button" id="reset">Reset sample data</button>
+  </div>
+</header>
+
+<main id="main" aria-busy="true">
+  <p id="message" role="alert" hidden></p>
+  <p id="unkept" class="quiet" hidden>These files are too large for the browser to keep. The desk works, but reloading the page goes back to the sample.</p>
+
+  <section class="verdict" aria-labelledby="verdict">
+    <p class="for">For whoever is on call when a billing run stops half way: one safe step for each invoice, then a recovery that survives a crash. <b id="kind">Invented data, simulated card processor.</b></p>
+    <p id="facts" class="facts">Reading the run…</p>
+    <h1 id="verdict">Can we rerun the billing job?</h1>
+    <p id="why" class="lead"></p>
+  </section>
+
+  <section class="act" aria-label="Next step">
+    <div id="said"></div>
+    <div class="row" id="buttons"></div>
+  </section>
+
+  <section aria-label="The ways out compared">
+    <div class="scroll">
+      <table id="outcomes">
+        <thead><tr><th>Way out</th><th class="n">Merchants charged a second time</th><th class="n">Left overcharged</th><th class="n">Left uncharged</th><th>Money taken twice</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="basis" class="quiet"></p>
+  </section>
+
+  <section aria-labelledby="plan-title">
+    <div class="head">
+      <h2 id="plan-title">The plan, invoice by invoice</h2>
+      <div class="row">
+        <label class="find">Find <input id="search" type="search" placeholder="invoice or merchant" autocomplete="off"></label>
+        <button type="button" id="csv">Download plan (CSV)</button>
+      </div>
+    </div>
+    <div id="groups" class="groups" role="group" aria-label="What happens to each invoice"></div>
+    <div class="split">
+      <div>
+        <div class="scroll">
+          <table id="rows">
+            <thead><tr><th>Invoice</th><th>Merchant</th><th class="n">Due</th><th class="n">Taken</th><th class="n">This step</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="row pager"><button type="button" id="prev">Previous</button><span id="page" class="quiet"></span><button type="button" id="next">Next</button></div>
+      </div>
+      <article id="detail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <div class="pair">
+    <section aria-labelledby="keys-title">
+      <h2 id="keys-title">What each worker version sends as its key</h2>
+      <div class="scroll">
+        <table id="versions">
+          <thead><tr><th>Worker</th><th>First call</th><th>Idempotency key</th><th>On a retry</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <ul id="notes" class="quiet"></ul>
+    </section>
+    <section aria-labelledby="rules-title">
+      <h2 id="rules-title">Rules the plan depends on</h2>
+      <form id="rules">
+        <label>Time of the decision (UTC) <input name="now" type="datetime-local" step="1" required></label>
+        <label>Processor remembers a key for (hours) <input name="key_life_hours" type="number" min="1" max="1440" required></label>
+        <label>Export can be late by (minutes) <input name="export_lag_minutes" type="number" min="0" max="10080" required></label>
+        <label>Refunds above this need a person (whole units, any currency) <input name="refund_limit" type="number" min="0" max="1000000" required></label>
+        <button>Apply rules</button>
+      </form>
+      <div id="changes" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div class="pair">
+    <section aria-labelledby="update-title">
+      <div class="head"><h2 id="update-title">Update for finance and support</h2><button type="button" id="copy">Copy update</button></div>
+      <pre id="update"></pre>
+    </section>
+    <section aria-labelledby="journal-title">
+      <h2 id="journal-title">Recovery journal, last lines</h2>
+      <pre id="journal"></pre>
+    </section>
+  </div>
+</main>
+
+<dialog id="files" aria-labelledby="files-title">
+  <form id="own-form">
+    <h2 id="files-title">Use your own files</h2>
+    <p class="quiet">Paste or choose three files. The server reads them for the answer and does not store them. This browser tab keeps a copy. Leave out anything private. Amounts are whole numbers in the smallest unit, so 39.00 is 3900. The processor stays simulated: pending charges, and unanswered calls newer than the export, are taken as gone through.</p>
+    <label>Invoices (CSV) <input type="file" data-for="f-invoices" accept=".csv,text/*"></label>
+    <p class="quiet">Columns: <code>invoice_id, merchant, currency, status, billed_minor</code>. Status is open, paid, past_due or void. Leave out <code>plan</code> to take the billed amount as the amount due.</p>
+    <textarea id="f-invoices" rows="5" spellcheck="false" aria-label="Invoices as CSV"></textarea>
+    <label>Worker log (one JSON object per line) <input type="file" data-for="f-log" accept=".log,.json,.jsonl,.ndjson,text/*"></label>
+    <p class="quiet">Events <code>charge.request</code> and <code>charge.response</code>, joined by <code>call_id</code>. The sample files show every field.</p>
+    <textarea id="f-log" rows="5" spellcheck="false" aria-label="Worker log"></textarea>
+    <label>Processor export (CSV) <input type="file" data-for="f-export" accept=".csv,text/*"></label>
+    <p class="quiet">Columns: <code>charge_id, created_at, idempotency_key, invoice_id, amount_minor, currency, status, refunded_minor</code>. Status is succeeded, declined, pending or disputed.</p>
+    <textarea id="f-export" rows="5" spellcheck="false" aria-label="Processor export as CSV"></textarea>
+    <div class="two">
+      <label>Export runs to (UTC) <input id="f-through" type="datetime-local" step="1" required></label>
+      <label>Time of the decision (UTC) <input id="f-now" type="datetime-local" step="1" required></label>
+    </div>
+    <ul id="problems" role="alert"></ul>
+    <div class="row">
+      <button class="go">Open this run</button>
+      <button type="button" id="fill">Fill with the sample files</button>
+      <button type="button" id="close">Close</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

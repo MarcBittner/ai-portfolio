@@ -1,0 +1,21 @@
+pipeline {
+  agent { label 'linux' }
+  options { disableConcurrentBuilds() }
+  environment { PYTHONPATH = 'src' }
+  stages {
+    stage('fmt and validate') {
+      steps { dir('terraform') { sh 'terraform init -input=false && terraform fmt -check && terraform validate' } }
+    }
+    stage('plan') {
+      steps { dir('terraform') { sh 'terraform plan -input=false -out=tfplan && terraform show -json tfplan > plan.json' } }
+    }
+    stage('policy gate') {
+      steps { sh 'python3 -m changereview.gate terraform/plan.json' }
+    }
+    stage('principal review') {
+      when { branch 'main' }
+      input { message 'Apply this plan?' }
+      steps { dir('terraform') { sh 'terraform apply -input=false tfplan' } }
+    }
+  }
+}

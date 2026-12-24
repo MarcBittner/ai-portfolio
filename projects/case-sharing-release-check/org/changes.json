@@ -1,0 +1,5 @@
+[
+  {"id": "WI-219", "title": "Let state liaisons follow escalations", "ask": "State program staff want to see escalated complaints in the portal."},
+  {"id": "WI-224", "title": "Fix the monthly report that shows no cases", "ask": "The reporting analyst's export comes back empty."},
+  {"id": "WI-212", "title": "Let adjudicators pick up new intake", "ask": "Adjudicators should see new cases that carry no personal data."}
+]

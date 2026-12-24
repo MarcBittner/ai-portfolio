@@ -1,0 +1,51 @@
+=== sorter.py
+import logging
+import os
+
+from openai import OpenAI
+
+from store import db
+
+log = logging.getLogger("expenses")
+client = OpenAI(base_url="https://models.internal.example/v1", api_key=os.environ["MODEL_KEY"])
+
+ACCOUNTS = {"travel", "meals", "software", "training", "other"}
+
+
+def account_for(line):
+    answer = client.chat.completions.create(
+        model="small", messages=[{"role": "user", "content": f"One of {sorted(ACCOUNTS)} for: {line}"}])
+    return answer.choices[0].message.content.strip().lower()
+
+
+def run():
+    for row in db.execute("SELECT id, description FROM expenses WHERE account IS NULL").fetchall():
+        account = account_for(row["description"])
+        if account not in ACCOUNTS:
+            log.warning("expense %s left for a person: %s", row["id"], account)
+            continue
+        db.execute("UPDATE expenses SET account = ? WHERE id = ?", (account, row["id"]))
+        log.info("expense %s filed under %s", row["id"], account)
+    db.commit()
+
+
+if __name__ == "__main__":
+    run()
+=== store.py
+import sqlite3
+
+db = sqlite3.connect(r"C:\Users\fin-analyst\Desktop\expenses.db")
+db.row_factory = sqlite3.Row
+=== evals/lines.jsonl
+{"input": "Train to the client, 2nd class", "expected": "travel"}
+{"input": "Hotel, one night", "expected": "travel"}
+{"input": "Team lunch, 6 people", "expected": "meals"}
+{"input": "Coffee at the airport", "expected": "meals"}
+{"input": "Diagram tool, yearly plan", "expected": "software"}
+{"input": "Cloud storage, March", "expected": "software"}
+{"input": "First aid course", "expected": "training"}
+{"input": "Conference ticket", "expected": "training"}
+{"input": "Flowers for a colleague", "expected": "other"}
+{"input": "Receipt cannot be read", "expected": "other"}
+=== requirements.txt
+openai==1.59.6

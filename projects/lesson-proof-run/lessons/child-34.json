@@ -1,0 +1,59 @@
+{
+  "id": "child-34",
+  "grade": 3,
+  "skill": "two-step stories",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are four baskets with six buns in each. Four times six is twenty-four.",
+      "show": "4 × 6 = 24"
+    },
+    {
+      "id": "b2",
+      "say": "Then five more buns arrive. Twenty-four plus five is twenty-nine.",
+      "show": "24 + 5 = 29"
+    },
+    {
+      "id": "b3",
+      "say": "Write a new line for each step. Never put a second sum behind the first answer.",
+      "show": "4 × 6 + 5 = 29"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 4 baskets with 6 buns in each. Then 5 more buns arrive. How many buns are there now?",
+      "choices": [
+        "29",
+        "24",
+        "15",
+        "19"
+      ],
+      "answer": "29",
+      "calculation": "4 × 6 + 5",
+      "hint": "Find 4 × 6 = 24 first.",
+      "steps": [
+        "4 × 6 = 24",
+        "24 + 5 = 29"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 5 baskets with 9 buns in each. 7 buns are lost. How many buns are left?",
+      "choices": [
+        "45",
+        "38",
+        "52"
+      ],
+      "answer": "38",
+      "calculation": "5 × 9 − 7",
+      "hint": "Find 5 × 9 = 45 first.",
+      "steps": [
+        "5 × 9 = 45",
+        "45 − 7 = 38"
+      ]
+    }
+  ],
+  "child": 34,
+  "theme": "baking"
+}

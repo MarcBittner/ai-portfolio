@@ -1,0 +1,57 @@
+{
+  "id": "reserve-add-g2",
+  "grade": 2,
+  "skill": "adding",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "A box holds twenty-six counters. We put in fifteen more.",
+      "show": "26 + 15"
+    },
+    {
+      "id": "b2",
+      "say": "Twenty-six plus fifteen is forty-one.",
+      "show": "26 + 15 = 41"
+    },
+    {
+      "id": "b3",
+      "say": "Check it the other way round: forty-one take away fifteen is twenty-six.",
+      "show": "41 − 15 = 26"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 43 counters in the red box and 29 in the blue box. How many counters are there altogether?",
+      "choices": [
+        "72",
+        "62",
+        "73",
+        "19"
+      ],
+      "answer": "72",
+      "calculation": "43 + 29",
+      "hint": "Start at 43 and count on 29 counters.",
+      "steps": [
+        "43 + 20 = 63",
+        "63 + 9 = 72"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 36 + 48?",
+      "choices": [
+        "94",
+        "84",
+        "83"
+      ],
+      "answer": "84",
+      "calculation": "36 + 48",
+      "hint": "Begin with the 40 from 48.",
+      "steps": [
+        "36 + 40 = 76",
+        "76 + 8 = 84"
+      ]
+    }
+  ]
+}

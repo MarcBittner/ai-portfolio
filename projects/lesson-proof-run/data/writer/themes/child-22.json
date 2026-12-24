@@ -1,0 +1,9 @@
+{
+  "theme": "animals",
+  "lines": {
+    "b1.say": "The goat pen is seven metres long and five metres wide.",
+    "b3.say": "So the area of the goat pen is thirty-five square metres.",
+    "p1.question": "A goat pen is 4 metres long and 9 metres wide. What is its area?",
+    "p2.question": "A goat pen is 6 metres long and 3 metres wide. What is its area?"
+  }
+}

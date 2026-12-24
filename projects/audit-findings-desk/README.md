@@ -1,39 +1,95 @@
-# audit-findings-desk
+# Audit Findings Desk
 
-[![CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://audit-findings-desk-demo.tanglement.dev)
+[![projects CI](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml/badge.svg)](https://github.com/MarcBittner/ai-portfolio/actions/workflows/projects-ci.yml)
+[![License: Proprietary](https://img.shields.io/badge/license-proprietary-red.svg)](https://github.com/MarcBittner/ai-portfolio/blob/main/LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 18](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
+[![Fastify](https://img.shields.io/badge/Fastify-black?logo=fastify&logoColor=white)](https://fastify.dev/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 
-Live: https://audit-findings-desk-demo.tanglement.dev
+A smart contract audit starts as rough notes and has to end as a finding the client can fix.
+This desk drafts the finding from the notes, strips listed kinds of secrets first, and takes it
+through review, publication, the client's fix and a retest.
 
-![findings desk with a drafted finding](docs/screenshot.png)
+**Live demo: [audit-findings-desk-demo.tanglement.dev](https://audit-findings-desk-demo.tanglement.dev)**
 
-A smart contract audit team writes its findings by hand, and the client gets them as a document. This desk turns a researcher's rough notes into a structured finding, has a second person review it, shows the client only what was published to them, and keeps the finding open until a retest passes. The clients, contracts and findings are invented.
+All clients, contracts and findings are invented.
+
+![The findings table and a draft built from raw notes, with its four steps](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/audit-findings-desk/docs/main.webp)
 
 ## Try it
 
-1. Keep **Signed in as** on *Researcher*. Press **Load sample notes**, then **Draft finding**. Four steps appear: a test private key was removed, similar past findings were found, a draft was written, and it was checked against the notes.
-2. Press **Save as draft**, then **Send to review**. There is no publish button: the author cannot publish their own finding.
-3. Change **Signed in as** to *Lead reviewer*. Open the `withdraw()` finding that is *in review* and press **Publish to client**.
-4. Change to *Client: Tidewater Vaults*. You see only published findings, with no internal notes. Open the `withdraw()` finding, type `9f3c2a1` in **Fix commit** and press **Submit fix**.
-5. Change back to *Researcher*, open the same finding and press **Retest passed**. It reads *resolved* and lists who did each step.
+1. With **Signed in as** set to **Researcher**, press **Load sample notes** and **Draft finding**. The notes hold a test key. The four steps show it removed, and three similar past findings, one of them from this client.
+2. Press **Save as draft**, then **Send to review**. The page now waits for a reviewer who did not write the finding.
+3. Switch to **Lead reviewer**, open the new finding and press **Publish to client**.
+4. Switch to the first client, open the finding, type `9f3c2a1` in **Fix commit** and press **Submit fix**.
+5. Switch back to **Researcher**, open it and press **Retest passed**. The finding is resolved, and its history lists five actions.
 
-**Reset sample data** puts everything back.
+## What it does
 
-## Why it is built this way
+| Part | What it does |
+|---|---|
+| Findings | The findings of one audit, most severe first, with contract and status |
+| New finding from notes | Turns raw notes into a draft you can edit |
+| Similar past findings | Earlier findings on the same kind of problem |
+| Description and history | One finding with its next step and who did what |
+| Your published findings | The client's view of the same audit |
 
-- Secrets are removed before the notes are searched, sent to a model or saved. Audit notes often hold keys, and a report must not.
-- Only the same client's past findings go to the model. Other clients' findings are shown to the researcher for reference, so one client's details cannot be written into another's report.
-- The model's reply must match a schema and name a contract and function that are in the notes. If it does not, or no model answers, fixed rules write the draft and the screen says so. Severity is computed in code from impact and likelihood.
-- The server enforces every role and step. A client request for another client's finding, or for an unpublished one, returns "not found".
+## How the AI is kept honest
+
+- **Listed kinds of secrets are removed first.** Private keys in hex, web addresses of three node services with an API key, phrases labelled mnemonic or seed, and some API keys are cut before the search, the model and the saved text. The limit: these are four patterns. A password in plain words and a websocket address with a key got through in tests, and transaction hashes are cut too.
+- **One client's findings stay out of another client's draft.** The model is given past titles and fixes from the same client only. The limit: the researcher still sees other clients' titles, marked as reference only.
+- **A draft is checked against the notes.** Its contract and function names must occur in them. A reply about a `mint` function that was not in the notes was dropped, and fixed rules wrote the draft. The limit: part of a name is enough, so `draw` passes where the notes say `withdraw()`. The description is not checked.
+- **The author does not publish.** The server refuses it, and a reviewer has to do it. The limit: there is no sign-in, so one visitor can play both roles.
+- **Clients see published findings, without internal notes.** The server leaves out drafts, notes and other clients' findings. The limit: the demo trusts the role a visitor picks.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  N[Raw notes] --> R[Remove secrets]
+  R --> Q[Search past findings]
+  Q --> M[Language model]
+  Q --> F[Fixed rules]
+  M --> K{Names in the notes?}
+  K -->|yes| D[Draft to edit]
+  K -->|no| F
+  F --> D
+  D --> P[(PostgreSQL)]
+  P --> V[Review, publish, fix, retest]
+  V --> P
+```
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Page | React 18 and TypeScript, built with Vite |
+| Server | Fastify on Node, with zod checking the input |
+| Data | PostgreSQL through `pg`, with full-text search for past findings |
+| Model | A chat completions endpoint set by `LLM_GATEWAY_URL` |
+| Tests | Vitest, 10 tests |
+
+## Run it
+
+Needs Node 20 or newer and a PostgreSQL database. The tests reset the data in that database.
+
+```bash
+export DATABASE_URL=postgres://user:password@localhost:5432/dbname
+export LLM_GATEWAY_URL=...   # optional
+npm ci
+npm run build
+npm test
+npm start   # http://localhost:8080
+```
 
 ## Technical details
 
-- TypeScript throughout: Node.js 22 with Fastify and zod, React 18 built with Vite.
-- PostgreSQL 15 with parameterised SQL, full-text search for retrieval, and numbered SQL migrations in `migrations/`, each applied once.
-- One Docker image. It starts its own PostgreSQL, or uses `DATABASE_URL` when set. Data resets on restart, and visitors share it.
-- Tests (Vitest): severity and review rules, secret removal, model output checks, and the API against a real PostgreSQL.
-- `LLM_GATEWAY_URL` points at an OpenAI-compatible endpoint. Without it the rules write the draft.
-- Not included: sign-in. The **Signed in as** list stands in for it, so anyone can pick any role. File attachments and report export are also left out.
-
-```sh
-docker build -t audit-findings-desk . && docker run -p 8080:8080 audit-findings-desk
-```
+- **Severity:** code computes it from impact and likelihood. The model suggests those two, and the researcher can change them.
+- **Without a model:** fixed rules know four kinds of problem and need a contract file and a function in the notes. The page says why a model draft was not used.
+- **Two people at once:** a step is saved only if the finding still has the status you saw. Otherwise the server refuses it.
+- **Model call:** it sends no key and stops after 30 seconds.
+- **Tests:** without `DATABASE_URL`, the four API tests are skipped.
+- **Data:** visitors share one database. **Reset sample data** restores the five sample findings.
+- **Not included:** sign-in, file uploads and reading the contract code itself.

@@ -1,0 +1,47 @@
+version: 2
+models:
+  - name: stg_patients
+    description: One row per member. Names, birth dates and member ids stop here or are replaced by a key and an age band.
+    columns:
+      - name: patient_key
+        description: Salted hash of the member id, used to join every source.
+        data_tests: [unique, not_null]
+      - name: age_band
+        data_tests:
+          - accepted_values: {values: ['0-17', '18-44', '45-64', '65+']}
+  - name: stg_requests
+    description: Care requests with the patient key and market.
+    columns:
+      - name: request_id
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests: [not_null]
+  - name: stg_visits
+    description: Visits with the patient key. Optional rule removes a second copy of the same visit.
+    columns:
+      - name: visit_id
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests:
+          - not_null
+          - relationships: {to: ref('stg_patients'), field: patient_key}
+      - name: mode
+        data_tests:
+          - accepted_values: {values: ['virtual', 'clinic pod', 'home']}
+  - name: stg_claims
+    description: Claim lines with typed money and dates.
+    columns:
+      - name: claim_id
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values: {values: ['paid', 'denied', 'pending']}
+  - name: stg_wearable
+    description: Device readings, typed.
+    columns:
+      - name: reading_id
+        data_tests: [unique, not_null]
+      - name: patient_key
+        data_tests: [not_null]

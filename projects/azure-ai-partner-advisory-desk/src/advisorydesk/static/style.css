@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#1b1f27;background:#f4f6f9}
+header{background:#0b3a6e;color:#fff;padding:18px 24px 0}
+header h1{margin:0;font-size:22px}header p{margin:6px 0 14px;max-width:70ch}
+nav button{border:0;background:transparent;color:#cfe0f5;padding:9px 14px;font:inherit;cursor:pointer}
+nav button.on{background:#f4f6f9;color:#0b3a6e;border-radius:6px 6px 0 0;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.cases,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input{font:inherit;max-width:100%}
+button{border:1px solid #b9c4d4;background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer}
+button.on,button.go{background:#0b66c3;border-color:#0b66c3;color:#fff}
+nav button.on{background:#f4f6f9;color:#0b3a6e}
+.ask{background:#fff;border-left:4px solid #0b66c3;padding:10px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:10px 0}
+.grid label{display:flex;flex-direction:column;font-size:13px}
+.grid input,.grid select{width:100%;padding:5px}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.card{background:#fff;border-radius:8px;padding:12px 16px;box-shadow:0 1px 3px #0002;display:flex;flex-direction:column}
+.card strong{font-size:21px;line-height:1.3}.label{font-size:12px;color:#5b6575;text-transform:uppercase}
+.v-ok{color:#1c7a3d}.v-condition{color:#8a5a00}.v-stop{color:#b3261e}
+h2{font-size:17px;margin:22px 0 8px}
+#checks{list-style:none;padding:0;margin:0}
+#checks li{background:#fff;margin-bottom:6px;padding:8px 12px;border-radius:6px;border-left:5px solid #1c7a3d}
+#checks li.condition{border-color:#d99a00}#checks li.stop{border-color:#b3261e;background:#fdeeed}
+.scroll{overflow-x:auto;background:#fff;border-radius:8px}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e4e8ef;padding:7px 10px;text-align:left;vertical-align:top}
+tr.best{background:#e8f2fd}small{color:#5b6575;display:block}
+td input{width:110px}
+.slider{display:block;margin-bottom:8px}.slider input{display:block;width:300px}
+.draft{background:#fff;border-radius:8px;padding:12px 16px;margin-top:10px}
+pre{white-space:pre-wrap;background:#fff;padding:12px;border-radius:8px;font-size:13px}
+#askForm input{flex:1;min-width:220px;padding:8px}
+.foot{color:#5b6575;font-size:13px;margin-top:28px}

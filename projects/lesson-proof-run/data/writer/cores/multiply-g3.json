@@ -1,0 +1,55 @@
+{
+  "id": "multiply-g3",
+  "grade": 3,
+  "skill": "multiplying",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Look at four boxes with seven counters in each. Four times seven is twenty-eight.",
+      "show": "4 × 7 = 28"
+    },
+    {
+      "id": "b2",
+      "say": "Here is a fact to know by heart: three times nine is twenty-seven.",
+      "show": "3 × 9 = 27"
+    },
+    {
+      "id": "b3",
+      "say": "You can turn it round: seven times four is twenty-eight as well.",
+      "show": "7 × 4 = 28"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 6 boxes with 8 counters in each. How many counters are there altogether?",
+      "choices": [
+        "48",
+        "14",
+        "54",
+        "46"
+      ],
+      "answer": "48",
+      "calculation": "6 × 8",
+      "hint": "Think of 6 rows of 8 counters.",
+      "steps": [
+        "6 × 8 = 48"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 2 boxes with 14 counters in each. How many counters are there in total?",
+      "choices": [
+        "16",
+        "29",
+        "28"
+      ],
+      "answer": "28",
+      "calculation": "2 × 14",
+      "hint": "Think of 2 rows of 14 counters.",
+      "steps": [
+        "2 × 14 = 28"
+      ]
+    }
+  ]
+}

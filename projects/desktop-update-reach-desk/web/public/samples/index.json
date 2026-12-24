@@ -1,0 +1,36 @@
+{
+  "bridge": [
+    "Cuebird-Setup-1.8.5.exe",
+    "Cuebird-Setup-1.8.5.exe.blockmap",
+    "latest.yml",
+    "win-unpacked/resources/app-update.yml"
+  ],
+  "rebuilt": [
+    "Cuebird-Setup-1.9.0.exe",
+    "Cuebird-Setup-1.9.0.exe.blockmap",
+    "latest.yml",
+    "win-unpacked/resources/app-update.yml"
+  ],
+  "signed-by-hand": [
+    "Cuebird-1.9.0-arm64-mac.zip",
+    "Cuebird-1.9.0-arm64-mac.zip.blockmap",
+    "Cuebird-1.9.0-mac.zip",
+    "Cuebird-1.9.0-mac.zip.blockmap",
+    "Cuebird-Setup-1.9.0.exe",
+    "Cuebird-Setup-1.9.0.exe.blockmap",
+    "latest-mac.yml",
+    "latest.yml",
+    "win-unpacked/resources/app-update.yml"
+  ],
+  "two-mac-runners": [
+    "Cuebird-1.8.6-arm64-mac.zip",
+    "Cuebird-1.8.6-arm64-mac.zip.blockmap",
+    "Cuebird-1.8.6-mac.zip",
+    "Cuebird-1.8.6-mac.zip.blockmap",
+    "Cuebird-Setup-1.8.6.exe",
+    "Cuebird-Setup-1.8.6.exe.blockmap",
+    "latest-mac.yml",
+    "latest.yml",
+    "win-unpacked/resources/app-update.yml"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "case-sharing-release-check",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "rollup -c",
+    "start": "node src/server/server.js",
+    "test": "node --test test/engine.test.js test/server.test.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  },
+  "devDependencies": {
+    "@lwc/rollup-plugin": "^9.7.2",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "lwc": "^9.7.2",
+    "rollup": "^4.71.1"
+  }
+}

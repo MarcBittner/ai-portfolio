@@ -1,0 +1,1 @@
+- "A seeded generator builds 96 resting orders, 60 market orders, 200 positions, 60 price ticks with a three-tick wick on the last trade, and signed orders with some sent twice." | src/engine/scenario.ts:replayScenario | read the generator: 12 levels x 4 x 2 orders, array lengths 60, 200, 60

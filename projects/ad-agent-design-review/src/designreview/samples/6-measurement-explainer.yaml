@@ -1,0 +1,13 @@
+name: Measurement explainer
+goal: Explains reach and frequency results to a buyer
+asks: buyer
+data_region: eu
+runs_per_day: 800
+value_per_month: 45000
+steps:
+  - {id: question, read: user_request}
+  - {id: exposures, read: exposure_log}
+  - {id: explain, model: large-eu, fallback: large-global, from: [question, exposures], tokens: [6000, 600]}
+  - {id: answer, reply: caller, from: [explain]}
+limits: {p95_ms: 5000, monthly_usd: 4000, reviewer_hours_per_day: 0}
+controls: []

@@ -1,0 +1,28 @@
+=== app.py
+import streamlit as st
+
+from search import best_clauses
+
+st.title("Clause finder")
+question = st.text_input("What are you looking for?")
+if question:
+    for clause in best_clauses(question):
+        st.write(clause)
+=== search.py
+import json
+
+import requests
+
+MODEL = "https://models.internal.example/v1/chat/completions"
+
+with open("clauses.json") as f:
+    CLAUSES = json.load(f)
+
+
+def best_clauses(question):
+    answer = requests.post(MODEL, json={"messages": [{"role": "user", "content": f"{question}\n{CLAUSES}"}]}, timeout=30)
+    wanted = answer.json()["ids"]
+    return [c for c in CLAUSES if c["id"] in wanted]
+=== requirements.txt
+streamlit==1.41.1
+requests==2.32.3

@@ -17,7 +17,7 @@ AGENTS = {
 }
 
 HUMANS = {"dana": "platform engineer", "sam": "platform lead (approver)", "lee": "support lead",
-          "pat": "security and finance approver", "kim": "finance analyst"}
+          "pat": "security approver for support and finance, and for agents whose owner is the only approver", "kim": "finance analyst"}
 
 
 def by_name(name: str) -> str:

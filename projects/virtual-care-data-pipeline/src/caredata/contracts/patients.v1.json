@@ -1,0 +1,2 @@
+{"source": "patients", "version": 1, "key": "member_id", "fields": {
+ "member_id": {"type": "str"}, "full_name": {"type": "str"}, "birth_date": {"type": "date"}, "phone": {"type": "str"}, "market": {"type": "str"}}}

@@ -1,0 +1,36 @@
+<template>
+  <p>Production as it is today. Org-wide default on Case: {defaults}. Select a cell to see why.</p>
+  <section aria-live="polite" class="answer">
+    <p lwc:if={error} role="alert">{error}</p>
+    <template lwc:if={answer}>
+      <h2>{question}</h2>
+      <ul>
+        <template for:each={answer} for:item="reason"><li key={reason.key}>{reason.text}</li></template>
+      </ul>
+    </template>
+  </section>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Person and role</th>
+          <template for:each={cases} for:item="c">
+            <th scope="col" key={c.id}>{c.id}<span>{c.subject}</span><em lwc:if={c.pii}>personal data</em></th>
+          </template>
+        </tr>
+      </thead>
+      <tbody>
+        <template for:each={rows} for:item="row">
+          <tr key={row.id}>
+            <th scope="row">{row.name}<span>{row.role}</span></th>
+            <template for:each={row.cells} for:item="cell">
+              <td key={cell.key}>
+                <button type="button" class={cell.cls} data-user={cell.userId} data-record={cell.caseId} aria-label={cell.label} onclick={ask}>{cell.text}</button>
+              </td>
+            </template>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+</template>

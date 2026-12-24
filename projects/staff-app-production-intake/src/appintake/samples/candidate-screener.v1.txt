@@ -1,0 +1,30 @@
+=== screen.py
+import requests
+
+from store import db
+
+MODEL = "https://models.internal.example/v1/chat/completions"
+
+
+def score(candidate):
+    prompt = f"Score from 0 to 100: {candidate['cv_text']} {candidate['disability']}"
+    answer = requests.post(MODEL, json={"messages": [{"role": "user", "content": prompt}]}, timeout=60)
+    return int(answer.json()["score"])
+
+
+def run():
+    rows = db.execute("SELECT id, candidate_name, cv_text, disability FROM applications WHERE stage = 'new'").fetchall()
+    for candidate in rows:
+        points = score(candidate)
+        stage = "interview" if points > 70 else "rejected"
+        db.execute("UPDATE applications SET stage = ?, points = ? WHERE id = ?", (stage, points, candidate["id"]))
+    db.commit()
+
+
+run()
+=== store.py
+import sqlite3
+
+db = sqlite3.connect("hiring.db")
+=== requirements.txt
+requests==2.32.3

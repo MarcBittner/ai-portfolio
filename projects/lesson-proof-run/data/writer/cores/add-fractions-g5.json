@@ -1,0 +1,57 @@
+{
+  "id": "add-fractions-g5",
+  "grade": 5,
+  "skill": "adding fractions",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher fills one quarter of a box, then one eighth of it.",
+      "show": "1/4 + 1/8"
+    },
+    {
+      "id": "b2",
+      "say": "First we need equal parts. One quarter is two eighths.",
+      "show": "1/4 = 2/8"
+    },
+    {
+      "id": "b3",
+      "say": "Now add: two eighths plus one eighth is three eighths.",
+      "show": "2/8 + 1/8 = 3/8"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "What is 1/3 + 1/6?",
+      "choices": [
+        "1/2",
+        "2/9",
+        "2/4",
+        "1/9"
+      ],
+      "answer": "1/2",
+      "calculation": "1/3 + 1/6",
+      "hint": "Write 1/3 as 2/6 first.",
+      "steps": [
+        "1/3 = 2/6",
+        "2/6 + 1/6 = 3/6 = 1/2"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "The red box weighs 1/5 kg and the blue box weighs 1/10 kg. What is the total weight?",
+      "choices": [
+        "2/15 kg",
+        "3/10 kg",
+        "1/10 kg"
+      ],
+      "answer": "3/10 kg",
+      "calculation": "1/5 kg + 1/10 kg",
+      "hint": "Write 1/5 as 2/10 first.",
+      "steps": [
+        "1/5 = 2/10",
+        "2/10 + 1/10 = 3/10"
+      ]
+    }
+  ]
+}

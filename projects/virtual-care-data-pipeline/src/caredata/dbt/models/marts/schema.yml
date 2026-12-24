@@ -1,0 +1,31 @@
+version: 2
+models:
+  - name: fct_time_to_care
+    description: One row per care request, with the hours until the first visit for it.
+    columns:
+      - name: request_id
+        data_tests: [unique, not_null]
+      - name: hours_to_care
+        description: Hours from the request to the start of its first visit. Empty while the patient is waiting.
+      - name: within_48h
+        data_tests: [not_null]
+  - name: fct_daily_operations
+    description: Requests, median wait and share seen within 48 hours, per day and service line.
+  - name: fct_claims_by_patient
+    description: Paid amount and denied lines per patient key.
+    columns:
+      - name: patient_key
+        data_tests: [unique, not_null]
+  - name: ml_visit_features
+    description: Training and evaluation rows, one per visit, built as of the visit start.
+    columns:
+      - name: visit_id
+        data_tests: [unique, not_null]
+      - name: claims_known_then
+        description: Claim money that had arrived before the visit.
+      - name: claims_known_today
+        description: The same sum by service date, as a careless join would compute it. Never a model feature.
+      - name: followed_up_30d
+        description: Label. Another visit within 30 days.
+  - name: mart_model_scorecard
+    description: Predicted against actual follow-up rate by risk band.

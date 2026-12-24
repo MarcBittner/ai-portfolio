@@ -1,0 +1,57 @@
+{
+  "id": "two-step-g3",
+  "grade": 3,
+  "skill": "two-step stories",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are four boxes with six counters in each. Four times six is twenty-four.",
+      "show": "4 × 6 = 24"
+    },
+    {
+      "id": "b2",
+      "say": "Then five more counters arrive. Twenty-four plus five is twenty-nine.",
+      "show": "24 + 5 = 29"
+    },
+    {
+      "id": "b3",
+      "say": "Write a new line for each step. Never put a second sum behind the first answer.",
+      "show": "4 × 6 + 5 = 29"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 4 boxes with 6 counters in each. Then 5 more counters arrive. How many counters are there now?",
+      "choices": [
+        "29",
+        "24",
+        "15",
+        "19"
+      ],
+      "answer": "29",
+      "calculation": "4 × 6 + 5",
+      "hint": "Find 4 × 6 = 24 first.",
+      "steps": [
+        "4 × 6 = 24",
+        "24 + 5 = 29"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "There are 5 boxes with 9 counters in each. 7 counters are lost. How many counters are left?",
+      "choices": [
+        "45",
+        "38",
+        "52"
+      ],
+      "answer": "38",
+      "calculation": "5 × 9 − 7",
+      "hint": "Find 5 × 9 = 45 first.",
+      "steps": [
+        "5 × 9 = 45",
+        "45 − 7 = 38"
+      ]
+    }
+  ]
+}

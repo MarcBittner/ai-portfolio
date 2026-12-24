@@ -1,0 +1,19 @@
+=== digest.py
+import csv
+
+import requests
+
+MODEL = "https://models.internal.example/v1/chat/completions"
+
+
+def summary(path):
+    with open(path) as f:
+        rows = list(csv.DictReader(f))
+    answer = requests.post(MODEL, json={"messages": [{"role": "user", "content": f"Three lines on: {rows}"}]}, timeout=30)
+    return answer.json()["choices"][0]["message"]["content"]
+
+
+if __name__ == "__main__":
+    print(summary("kpis.csv"))
+=== requirements.txt
+requests==2.32.3

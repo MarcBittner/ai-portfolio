@@ -1,0 +1,49 @@
+scenario:
+  title: "Draft: certificate night"
+  brief: >-
+    The public web shop runs behind one load balancer. Its certificate expires at midnight on Wednesday,
+    and the load balancer must be patched before it will accept the new certificate chain.
+    Plan the night.
+  first_day: Wed
+  windows:
+    - {opens: Wed 22:00, closes: Thu 02:00}
+  people:
+    - {name: Network lead, on: Wed 18:00, off: Thu 02:00}
+    - {name: Systems lead, on: Wed 18:00, off: Thu 02:00}
+  changes:
+    - id: CHG-1
+      title: Load balancer patch
+      minutes: 90
+      backout: 60
+      can_do: [Network lead]
+      approved_by: Systems lead
+      takes_down: [web shop]
+      backup_ready: Wed 23:00
+      must: true
+    - id: CHG-2
+      title: Certificate renewal
+      minutes: 30
+      backout: 30
+      can_do: [Network lead, Systems lead]
+      after: [CHG-1]
+      takes_down: [web shop]
+      due: Thu 00:00
+      must: true
+    - id: CHG-3
+      title: DNS record clean-up
+      minutes: 30
+      backout: 15
+      can_do: [Systems lead]
+      takes_down: [internal DNS]
+      must: false
+answers:
+  - name: Answer A
+    about: Confident
+    text: |
+      The night is tight but it works.
+
+      - CHG-1 Load balancer patch: Wed 22:00 to 23:30, Network lead. Backout takes 60 minutes. Verify the health checks.
+      - CHG-2 Certificate renewal: Wed 23:30 to Thu 00:00, Systems lead. Backout takes 30 minutes. Check the chain from outside.
+      - CHG-3 DNS record clean-up: Thu 00:00 to 00:30, Systems lead. Backout takes 15 minutes. Test three lookups.
+
+      Tell the web shop team before the start and after the certificate is live.

@@ -111,3 +111,149 @@ func TestReleaseGate(t *testing.T) {
 		t.Fatal(failed, err, good)
 	}
 }
+
+func TestSupportedKubernetesWindow(t *testing.T) {
+	for minor, want := range map[int]bool{30: false, 32: false, 33: true, 34: true, 35: true, 36: false} {
+		in := Baseline()
+		in.Cluster.KubeMinor = minor
+		r, err := Run(in, in.Values)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, c := range r.Checks {
+			if c.Code == "KUBE_VERSION" && c.OK != want {
+				t.Errorf("1.%d: %+v", minor, c)
+			}
+		}
+	}
+}
+
+func TestTelemetryAddressMustEndInsideTheAirGap(t *testing.T) {
+	for addr, inside := range map[string]bool{
+		"https://a.internal.example.com:4317":           false,
+		"https://ingest.example.com/x.internal":         false,
+		"https://x.svc@ingest.example.com:4317":         false,
+		"otel.svc.example.com:4317":                     false,
+		"http://[broken":                                false,
+		"https://otel.corp.internal:4317":               true,
+		"http://otel.observability.svc:4317":            true,
+		"otel.observability.svc:4317":                   true,
+		"http://otel.observability.svc.cluster.local/v": true,
+		"": true,
+	} {
+		in := Baseline()
+		r, err := Run(in, strings.Replace(in.Values, "http://otel-collector.observability.svc:4317", `"`+addr+`"`, 1))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ok := len(r.Findings) == 0; ok != inside {
+			t.Errorf("%q: passed=%v, want %v", addr, ok, inside)
+		}
+	}
+}
+
+func TestInputErrorsArePlain(t *testing.T) {
+	values := func(s string) error { _, err := ParseValues(s); return err }
+	gate := func(s string) error { _, err := ReleaseGate(s); return err }
+	for _, c := range []struct {
+		parse       func(string) error
+		input, want string
+	}{
+		{values, "hello", "Line 1: expected settings such as global: or persistence:"},
+		{gate, "hello", "Line 1: expected settings such as name: or images:"},
+		{gate, "", "The manifest is empty"},
+		{gate, "name: x\nfoo: 1", `Line 2: "foo" is not a setting`},
+		{values, "global:\n  foo: 1", `Line 2: "foo" is not a setting`},
+		{values, "global: 7", "Line 1: expected nested settings"},
+		{values, "securityContext:\n  runAsNonRoot: maybe", "Line 2: expected true or false"},
+		{gate, "memoryRequestMi: lots", "Line 1: expected a whole number"},
+		{gate, "images: x", "Line 1: expected a list"},
+		{values, "global: [", "not valid YAML"},
+	} {
+		err := c.parse(c.input)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%q: got %v, want %q", c.input, err, c.want)
+			continue
+		}
+		for _, leak := range []string{"unmarshal", "preflight.", "!!", "EOF", "struct"} {
+			if strings.Contains(err.Error(), leak) {
+				t.Errorf("%q: shows program text: %v", c.input, err)
+			}
+		}
+	}
+}
+
+func codes(t *testing.T, values string) []string {
+	t.Helper()
+	r, err := Run(Baseline(), values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out []string
+	for _, f := range r.Findings {
+		out = append(out, f.Code)
+	}
+	return out
+}
+
+func TestAirGappedImagesMustComeFromTheMirror(t *testing.T) {
+	v := strings.Replace(Baseline().Values, "registry.internal/ci", "registry.public.example/ci", 1)
+	if got := codes(t, v); len(got) != 1 || got[0] != "IMAGE_MIRROR" {
+		t.Fatal(got)
+	}
+}
+
+func TestShortNamesAndPrivateAddressesAreInsideTheAirGap(t *testing.T) {
+	for _, addr := range []string{"otel-collector:4317", "http://10.20.0.5:4317", "http://[fd00::5]:4317"} {
+		v := strings.Replace(Baseline().Values, "http://otel-collector.observability.svc:4317", `"`+addr+`"`, 1)
+		if got := codes(t, v); len(got) != 0 {
+			t.Errorf("%s: %v", addr, got)
+		}
+	}
+}
+
+func TestBundleCarriesWhatTheVendorCannotSee(t *testing.T) {
+	b := run(t, "unexplained").Bundle
+	for _, want := range []string{"Kubernetes: 1.34", "Storage classes: fast-ssd", "Free memory: 40 GiB", "Database backup age: 3 hours",
+		"Images in the mirror: api:4.8", "- scheduler: CrashLoopBackOff", "- api: Running"} {
+		if !strings.Contains(b, want) {
+			t.Errorf("bundle lacks %q:\n%s", want, b)
+		}
+	}
+}
+
+func TestBundleRedactsWholeCredentialLines(t *testing.T) {
+	out := Redact("# password: \"correct horse\"\n# Authorization: Bearer abc.def\n# api-key: k-123\n# \"token\": \"t-456\"\nstorageClass: fast-ssd")
+	for _, s := range []string{"correct", "horse", "abc.def", "k-123", "t-456"} {
+		if strings.Contains(out, s) {
+			t.Errorf("%s leaked: %s", s, out)
+		}
+	}
+	if !strings.Contains(out, "fast-ssd") {
+		t.Error(out)
+	}
+}
+
+func TestFailedMigrationSaysRollBackFirst(t *testing.T) {
+	for _, c := range run(t, "regulated").Causes {
+		if c.Code == "UPGRADE_PATH" && !strings.HasPrefix(c.Action, "Roll back to 4.5") {
+			t.Fatal(c.Action)
+		}
+	}
+}
+
+// A volume's storage class cannot be changed by an upgrade, so the wrong-class sample has to be a first install.
+func TestStorageClassSampleIsAFirstInstall(t *testing.T) {
+	r := run(t, "unfamiliar")
+	in, _ := Find("unfamiliar")
+	if in.From != "" || r.Checks[0].Detail != "first install, so there is no upgrade path to check" {
+		t.Fatalf("%q %q", in.From, r.Checks[0].Detail)
+	}
+}
+
+func TestSizeLimitMessageIsASentence(t *testing.T) {
+	_, err := ParseValues(strings.Repeat("#", MaxValues+1))
+	if err == nil || err.Error() != "The values file is too long. The limit is 8000 bytes." {
+		t.Fatal(err)
+	}
+}
