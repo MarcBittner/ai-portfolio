@@ -3,7 +3,7 @@ import { post, Refused } from "./api";
 import type { Replay, Rules } from "./types";
 import { pct, RULES } from "./view";
 
-const HEAD = { release: "It may replace the win library", shadow: "Run it silently first", blocked: "Do not release", too_little: "Too few tests to tell" };
+const HEAD = { release: "It may replace the old habit", shadow: "Run it silently first", blocked: "Do not release", too_little: "Too few tests to tell" };
 const STATE = { pass: "Met", open: "Not proven", fail: "Failed" };
 
 export function ReleaseCheck({ csv, rules, onRules }: { csv: string; rules: Rules; onRules: (r: Rules) => void }) {
@@ -23,8 +23,9 @@ export function ReleaseCheck({ csv, rules, onRules }: { csv: string; rules: Rule
   return (
     <>
       <section className="gate">
-        <h2>May this learner replace the old habit?</h2>
-        <p>The ledger is replayed in date order. Each test is predicted from earlier tests only, then compared with what came back.</p>
+        <h2>May this desk replace averaging past winners?</h2>
+        <p>The ledger is replayed in date order. Each test is predicted from earlier tests only, then compared with what came back.
+          "This learner" is the method behind the desk's estimates.</p>
         {problems.length > 0 && <div className="alert" role="alert">{problems.join(" ")}</div>}
         {d && (
           <div className={`verdict ${d.verdict} ${busy ? "busy" : ""}`} role="status" aria-busy={busy}>
@@ -58,24 +59,26 @@ export function ReleaseCheck({ csv, rules, onRules }: { csv: string; rules: Rule
       {d && d.methods.length > 0 && (
         <section className={busy ? "busy" : ""}>
           <h2>How far off each method was</h2>
+          <p className="muted">The invented sample was picked because it passes. It is one of 40 random draws made the same way: 23 pass,
+            and 17 are told to run silently first.</p>
           <div className="scroll">
-            <table>
+            <table className="stack">
               <thead><tr><th>Method</th><th>Average miss, in points</th><th className="n">Promised minus delivered</th></tr></thead>
               <tbody>{d.methods.map((m, i) => (
-                <tr key={m.name} className={i === 0 ? "on" : ""}><td>{m.name}</td>
-                  <td className="miss"><i style={{ width: `${(m.miss / worst) * 45}%` }} />{m.miss.toFixed(2)}</td>
-                  <td className="n">{m.bias > 0 ? "+" : "−"}{Math.abs(m.bias).toFixed(2)}</td></tr>
+                <tr key={m.name} className={i === 0 ? "on" : ""}><td><b>{m.name}</b></td>
+                  <td className="miss" data-label="Average miss, in points"><i style={{ width: `${(m.miss / worst) * 45}%` }} />{m.miss.toFixed(2)}</td>
+                  <td className="n" data-label="Promised minus delivered">{m.bias > 0 ? "+" : "−"}{Math.abs(m.bias).toFixed(2)}</td></tr>
               ))}</tbody>
             </table>
           </div>
           <details>
             <summary>Show all {d.rows.length} predictions</summary>
             <div className="scroll tall">
-              <table>
-                <thead><tr><th>Test</th><th>Store</th><th>Change</th><th className="n">Win library</th><th className="n">This learner</th><th className="n">80% range</th><th className="n">Came back</th></tr></thead>
+              <table className="stack">
+                <thead><tr><th>Test</th><th>Store</th><th>Change</th><th className="n">Past winners</th><th className="n">This learner</th><th className="n">80% range</th><th className="n">Came back</th></tr></thead>
                 <tbody>{d.rows.map((r) => (
-                  <tr key={r.test_id} className={r.inside ? "" : "missed"}><td>{r.test_id}</td><td>{r.store}</td><td>{r.play}</td><td className="n">{pct(r.library)}</td>
-                    <td className="n">{pct(r.learner)}</td><td className="n">{pct(r.low)} to {pct(r.high)}</td><td className="n"><b>{pct(r.actual)}</b>{r.inside ? "" : " outside"}</td></tr>
+                  <tr key={r.test_id} className={r.inside ? "" : "missed"}><td><b>{r.test_id}</b></td><td data-label="Store">{r.store}</td><td data-label="Change">{r.play}</td><td className="n" data-label="Past winners">{pct(r.library)}</td>
+                    <td className="n" data-label="This learner">{pct(r.learner)}</td><td className="n" data-label="80% range">{pct(r.low)} to {pct(r.high)}</td><td className="n" data-label="Came back"><b>{pct(r.actual)}</b>{r.inside ? "" : " outside"}</td></tr>
                 ))}</tbody>
               </table>
             </div>

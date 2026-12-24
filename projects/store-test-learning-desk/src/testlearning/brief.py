@@ -15,7 +15,7 @@ PROMISE = re.compile(
     r"\b(guarantee\w*|definitely|certainly|proven to|sure to|(?:will|is going to) (?:\w+ )?"
     r"(?:increase|lift|raise|add|grow|boost|improve|deliver|bring|win|earn))\b", re.IGNORECASE)
 TEST_ID = re.compile(r"\bT\d{2,}\b")
-NUMBER = re.compile(r"(?<![\w.])[-+−]?\d[\d,]*(?:\.\d+)?(?: ?%)?")
+NUMBER = re.compile(r"(?<![\w.])[-+−]?\d[\d,]*(?:\.\d+)?(?: ?%| ?(?:percent|per cent|pct)\b)?", re.IGNORECASE)
 MAX_WORDS = 120
 
 
@@ -62,7 +62,7 @@ def check(text: str, row: dict, store: dict, store_names: list[str]) -> list[dic
         here = {_num(pct(evidence[i]["raw"])) for i in cited - set(unusable) if i in sentence}
         for known in sorted([*store_names, *cited, row["play"]], key=len, reverse=True):
             sentence = re.sub(rf"(?<!\w){re.escape(known)}(?!\w)", " ", sentence, flags=re.IGNORECASE)
-        numbers = [m.group().replace(",", "").replace("−", "-").replace(" ", "") for m in NUMBER.finditer(sentence)]
+        numbers = [_plain(m.group()) for m in NUMBER.finditer(sentence)]
         found += numbers
         # A number without a percent sign may be a bare range end ("1.1 to 7.7%") or a count.
         strange |= {n for n in numbers if not any(_same(n, a) for a in shares | here)
@@ -85,6 +85,12 @@ def check(text: str, row: dict, store: dict, store_names: list[str]) -> list[dic
          "detail": f"Says \"{promise.group()}\"" if promise else "No promise found"},
         {"name": "Names the change and stays short", "ok": row["play"].lower() in text.lower() and words <= MAX_WORDS,
          "detail": f"{words} words" if row["play"].lower() in text.lower() else f"Does not say \"{row['play']}\""}]
+
+
+def _plain(written: str) -> str:
+    """"1,200" is 1200 and "6 per cent" is 6%."""
+    s = re.sub(r"p(er)? ?c(en)?t$", "%", written.lower())
+    return s.replace(",", "").replace("−", "-").replace(" ", "")
 
 
 def _num(s: str) -> float:
@@ -128,7 +134,7 @@ def write(row: dict, store: dict, store_names: list[str], ask=ask_model) -> dict
             failed = [c for c in checks if not c["ok"]]
             rejected = {"text": text, "failed": failed}
             why = "Written by rule. The model's note was refused: " + "; ".join(c["detail"] for c in failed) + "."
-        except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError):
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError, KeyError, IndexError, TypeError, AttributeError):
             why = "Written by rule. The language model did not answer."
     else:
         why = "Written by rule. No language model is connected."

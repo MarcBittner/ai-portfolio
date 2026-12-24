@@ -1,9 +1,13 @@
 """Writes the invented ledger. True effects are drawn first, then every test is a random count of orders.
 
 Run from the project folder: python tools/make_sample.py
+Count how often other draws pass the release check: PYTHONPATH=src python tools/make_sample.py --seeds 40
 """
 import csv
 import json
+import sys
+import tempfile
+from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -27,8 +31,8 @@ PLAYS = {
 }
 
 
-def main():
-    rng = np.random.default_rng(SEED)
+def main(seed=SEED, out=OUT):
+    rng = np.random.default_rng(seed)
     stores = {}
     for v in VERTICALS:
         for i in range(1, 4):
@@ -76,18 +80,33 @@ def main():
                 rows.append([start + timedelta(days=int(rng.integers(10, 640))), s, stores[s]["vertical"], p,
                              "case_study", stores[s]["shared"], n, a, oa, b, ob])
     rows.sort(key=lambda r: (r[0], r[1], r[3]))
-    OUT.mkdir(exist_ok=True)
-    with open(OUT / "ledger.csv", "w", newline="") as f:
+    out.mkdir(exist_ok=True)
+    with open(out / "ledger.csv", "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow("test_id ended store vertical play source shared planned_visitors "
                    "visitors_a orders_a visitors_b orders_b".split())
         for i, r in enumerate(rows, 1):
             w.writerow([f"T{i:03}", r[0].isoformat(), *r[1:5], "yes" if r[5] else "no", *r[6:]])
-    (OUT / "stores.json").write_text(json.dumps({
+    (out / "stores.json").write_text(json.dumps({
         "stores": stores,
         "plays": {p: {"exposure": s[1], "build_days": s[2]} for p, s in PLAYS.items()}}, indent=1) + "\n")
     return effect
 
 
+def try_seeds(n):
+    from testlearning import gate
+    from testlearning.learn import Rules
+    from testlearning.ledger import parse
+    verdicts = Counter()
+    with tempfile.TemporaryDirectory() as d:
+        for seed in range(1, n + 1):
+            main(seed, Path(d))
+            verdicts[gate.decide(gate.replay(parse((Path(d) / "ledger.csv").read_text()), Rules()))["verdict"]] += 1
+    return dict(verdicts)
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--seeds"]:
+        print(try_seeds(int(sys.argv[2])))
+    else:
+        main()

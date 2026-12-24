@@ -31,15 +31,15 @@ export function Ledger({ csv, desk, onRead }: { csv: string; desk: Desk; onRead:
       <section>
         <h2>{desk.tests.length} tests, {out} of them left out for {desk.store.name}</h2>
         <div className="scroll tall">
-          <table>
-            <thead><tr><th>Test</th><th>Ended</th><th>Store</th><th>Change</th><th className="n">Visitors A / B</th><th className="n">Orders A / B</th>
+          <table className="stack">
+            <thead><tr><th>Test</th><th className="n">Ended</th><th>Store</th><th>Change</th><th className="n">Visitors A / B</th><th className="n">Orders A / B</th>
               <th className="n">Measured</th><th>Used?</th></tr></thead>
             <tbody>{desk.tests.map((t) => (
               <tr key={t.test_id} className={t.used ? "" : "off"}>
-                <td>{t.test_id}</td><td>{t.ended}</td><td>{t.store}{t.shared ? "" : " (private)"}</td><td>{t.play}</td>
-                <td className="n">{whole(t.visitors_a)} / {whole(t.visitors_b)}</td><td className="n">{whole(t.orders_a)} / {whole(t.orders_b)}</td>
-                <td className="n">{t.raw === null ? "no orders" : pct(t.raw)}</td>
-                <td className="why">{t.used ? (t.warning ? REASON[t.warning] : "Yes") : REASON[t.reason]}</td>
+                <td><b>{t.test_id}</b></td><td className="n" data-label="Ended">{t.ended}</td><td data-label="Store">{t.store}{t.shared ? "" : " (private)"}</td><td data-label="Change">{t.play}</td>
+                <td className="n" data-label="Visitors A / B">{whole(t.visitors_a)} / {whole(t.visitors_b)}</td><td className="n" data-label="Orders A / B">{whole(t.orders_a)} / {whole(t.orders_b)}</td>
+                <td className="n" data-label="Measured">{t.raw === null ? "no orders" : pct(t.raw)}</td>
+                <td className="why" data-label="Used?">{t.used ? (t.warning ? REASON[t.warning] : "Yes") : REASON[t.reason]}</td>
               </tr>
             ))}</tbody>
           </table>

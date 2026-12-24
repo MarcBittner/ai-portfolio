@@ -90,8 +90,8 @@ npm test
 
 - **Model of the effect:** the log of the conversion ratio is split into a part for the change, a part for the trade and a part for the store. The sizes of the three parts are averaged over a grid, weighted by how well they explain the usable tests.
 - **Worth:** the extra margin over 180 days from a 4-week test, if the change stays only when it looks better. Building costs $700 a day.
-- **Privacy:** the ledger lives in the visitor's browser and is sent with each request. The server keeps no copy, so visitors do not see each other's work. A private store's tests do not move another store's estimate, and a test covers this.
+- **Privacy:** the ledger lives in the visitor's browser and is sent with each request. If a model is connected, **Write the note** sends it the figures of that one change. The server keeps no copy. A private store's tests do not move another store's estimate, and a test covers this.
 - **Settings:** `LLM_GATEWAY_URL` connects a model. `LLM_MODEL` and `LLM_API_KEY` are optional.
-- **Data:** `tools/make_sample.py` draws true effects and then random orders. The seed was chosen so that the sample passes the release check. With other seeds the check often says to run the learner silently first.
+- **Data:** `tools/make_sample.py` draws true effects and then random orders. The seed was picked because its sample passes the release check. Of seeds 1 to 40, 23 pass and 17 are told to run silently first.
 - **Limits:** 200 tests in a ledger, the last 60 replayed. Conversion only, not order value or returns. Traffic is taken as planned 50/50. Tests stopped early are kept with a warning, because leaving them out would hide good results.
 - **Not included:** sign-in, a link to a testing tool, and the building of the change itself.

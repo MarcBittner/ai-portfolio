@@ -1,5 +1,6 @@
 """Replays the ledger in date order: predict each test from earlier ones only, then compare with what happened."""
 import math
+import re
 from dataclasses import dataclass
 
 import numpy as np
@@ -10,7 +11,7 @@ from .ledger import Test
 LAST = 60
 MIN_SCORED = 20
 MAX_BIAS = 1.5
-METHODS = {"learner": "This learner", "library": "Win library", "average": "Average of every test",
+METHODS = {"learner": "This learner", "library": "Average of past winners", "average": "Average of every test",
            "zero": "Always say 0%"}
 
 
@@ -61,22 +62,24 @@ def decide(scored: list[Scored]) -> dict:
     checks = [
         {"name": "Closer than the best simple method", "state": beats,
          "detail": f"{miss['learner'].mean():.2f} points off on average, against {miss[rival].mean():.2f} for "
-                   f"\"{name}\". The gap is {diff.mean():+.2f}, and could be {lo:+.2f} to {hi:+.2f}."},
+                   f"\"{name}\". The gap is {diff.mean():+.2f}, with a 90% range of {lo:+.2f} to {hi:+.2f}."},
         {"name": "Its 80% ranges hold", "state": "pass" if abs(inside - .8 * n) <= slack else "fail",
          "detail": f"{inside} of {n} results fell inside. {math.ceil(.8 * n - slack)} to "
                    f"{min(n, math.floor(.8 * n + slack))} is what an honest 80% range gives."},
         {"name": "It does not over-promise", "state": "pass" if bias["learner"] <= MAX_BIAS else "fail",
          "detail": f"Promised minus delivered is {bias['learner']:+.2f} points on average. "
-                   f"The limit is +{MAX_BIAS}. The win library is at {bias['library']:+.2f}."},
+                   f"The limit is +{MAX_BIAS}. Averaging past winners is at {bias['library']:+.2f}."},
         {"name": "No store's private test reached another store", "state": "pass" if not leaks else "fail",
          "detail": f"{leaks} of {n} predictions used a test whose store said no."},
     ]
+    for c in checks:
+        c["detail"] = re.sub(r"(?<!\w)-(?=\d)", "−", c["detail"])
     states = {c["state"] for c in checks}
     verdict = "blocked" if "fail" in states else "shadow" if "open" in states else "release"
     failed = [c["name"] for c in checks if c["state"] == "fail"]
     text = {"blocked": f"{len(failed)} of 4 checks failed: {'; '.join(failed)}.",
             "shadow": "Run it silently beside the old method. It looks better, but the gap could still be luck.",
-            "release": "It may replace the win library. All four checks are met."}[verdict]
+            "release": "All four checks are met."}[verdict]
     return {"verdict": verdict, "scored": n, "text": text, "checks": checks,
             "methods": [{"name": METHODS[m], "miss": float(miss[m].mean()), "bias": bias[m]} for m in METHODS],
             "rows": [{"test_id": s.test.test_id, "store": s.test.store, "play": s.test.play, "actual": s.actual,

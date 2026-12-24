@@ -1,5 +1,6 @@
 import csv
 import io
+import re
 
 import httpx
 import pytest
@@ -137,7 +138,8 @@ def test_a_count_cannot_pass_as_a_percentage():
     good = post("/api/brief", play="Delivery date on product page")["text"]
     # Six tests were used, so "6" is a fact and "6%" is not.
     assert note(good + " We read 6 tests.")["Every number is backed by the evidence"]
-    assert not note(good + " Expect 6%.")["Every number is backed by the evidence"]
+    for wrong in ("6%", "6 percent", "6 per cent", "6 pct"):
+        assert not note(good + f" Expect {wrong}.")["Every number is backed by the evidence"], wrong
 
 
 def test_one_tests_own_uplift_may_not_become_the_expectation():
@@ -160,6 +162,7 @@ def test_model_note_is_used_only_when_it_passes():
     lambda *a, **k: (_ for _ in ()).throw(httpx.ConnectError("down")),
     lambda *a, **k: httpx.Response(500, request=httpx.Request("POST", "http://x")),
     lambda *a, **k: httpx.Response(200, text="<html>", request=httpx.Request("POST", "http://x")),
+    lambda *a, **k: httpx.Response(200, json=["not an object"], request=httpx.Request("POST", "http://x")),
     lambda *a, **k: httpx.Response(200, json={"choices": []}, request=httpx.Request("POST", "http://x")),
 ])
 def test_a_dead_model_gives_the_rule_note_and_says_so(monkeypatch, answer):
@@ -167,6 +170,13 @@ def test_a_dead_model_gives_the_rule_note_and_says_so(monkeypatch, answer):
     monkeypatch.setattr(httpx, "post", answer)
     b = post("/api/brief", play="Delivery date on product page")
     assert b["source"] == "rule" and "did not answer" in b["why"]
+
+
+def test_the_release_check_uses_the_words_and_signs_of_the_page():
+    d = post("/api/replay")
+    assert [m["name"] for m in d["methods"]][1] == "Average of past winners"
+    said = d["text"] + " ".join(c["detail"] for c in d["checks"])
+    assert "win library" not in said.lower() and not re.search(r"(?<!\w)-\d", said)
 
 
 def test_wrong_input_is_answered_in_words():
