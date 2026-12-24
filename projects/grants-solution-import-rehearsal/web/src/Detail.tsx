@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { Component, Facts } from "./core/package";
 import { countQuery } from "./core/plan";
-import type { Decision, Finding, Input, Result } from "./core/rehearse";
-import { changeText, factName, headline, place, type Names } from "./core/words";
+import { fits, type Decision, type Finding, type Input, type Result } from "./core/rehearse";
+import { changeText, factName, headline, permissions, place, type Names } from "./core/words";
 
 type Props = {
   finding: Finding; input: Input; result: Result; names: Names;
@@ -20,7 +20,7 @@ function why(f: Finding, input: Input): string {
         ? `Forms merge section by section. Someone changed this section in production, so production's section stays on top.${input.overwrite ? " Overwrite customizations does not apply to forms." : ""}`
         : `A ${kind} is not merged. Production's unmanaged layer is on top, so the whole ${kind} stays as it is.`;
     case "kept": return "Production has its own change here. The release changes nothing it would hide, so it stays.";
-    case "privileges": return "Importing a custom security role replaces its privileges. A privilege that was added in production and is not in the release is removed, whichever solution action you choose.";
+    case "privileges": return "Importing a custom security role replaces its privileges. What production added is removed, and what production took away comes back, whichever solution action you choose.";
     case "clash": return "Test and production each took the next free number for a new option. Rows only store the number, so one of the two meanings will be wrong. No import setting repairs that.";
     case "options": return "The option is no longer defined after the import. Rows that store the number keep it, without a label.";
     case "delete": return kind === "column" || kind === "table"
@@ -28,8 +28,8 @@ function why(f: Finding, input: Input): string {
       : `It is in ${v} and not in the release, so the upgrade deletes it.`;
     case "leftover": return "Update never deletes. The release no longer has this component, so Test and production drift apart from here.";
     case "above": return `${f.above} was installed later and holds the same component. Its layer is above yours, and overwrite does not change that.`;
-    case "setting": return kind === "variable"
-      ? "The definition has no default and the deployment settings give it no value, so the flow that reads it has nothing to compare with."
+    case "setting": return f.value ? (f.status === "open" ? "The variable is of type Number. The deployment settings give it text." : "The value goes in with the deployment settings file.") : kind === "variable"
+      ? "The definition has no default and the deployment settings give it no value, so whatever reads it finds it empty."
       : "The deployment settings name no connection, so flows that use it stay off.";
   }
 }
@@ -107,14 +107,14 @@ function Layers({ f, input }: { f: Finding; input: Input }) {
 
 const LABEL: Record<Decision, (f: Finding) => [string, string]> = {
   carry: (f) => ["Keep production's change", f.kind === "clash" ? "Give the release's option a new number in Dev, then rebuild" : "Add it in Dev, then rebuild the package"],
-  release: (f) => ["Let the release win", f.kind === "privileges" ? "Accept that the privilege goes" : f.ifReleaseWins.length ? "Remove the layer and give up production's change" : "Remove the layer. Nothing is lost"],
+  release: (f) => ["Let the release win", f.kind === "privileges" ? (permissions(f).back ? "Give up production's changes to the role" : "Accept that the privilege goes") : f.ifReleaseWins.length ? "Remove the layer and give up production's change" : "Remove the layer. Nothing is lost"],
   nolayer: () => ["There is no unmanaged layer", "It is in the snapshot by mistake"],
   accept: (f) => ["Leave it", `${f.above} is meant to win`],
 };
 
 export function Detail(p: Props) {
   const { finding: f, input, result, names } = p, c = f.component;
-  const [value, setValue] = useState(""), [query, setQuery] = useState(false);
+  const [value, setValue] = useState(f.value ?? ""), [query, setQuery] = useState(false);
   const chosen = input.decisions[f.key];
   const compare = c.kind !== "variable" && c.kind !== "connection" && f.kind !== "delete" && f.kind !== "leftover";
   return <article className="detail" id="detail">
@@ -122,15 +122,15 @@ export function Detail(p: Props) {
     <h3>{c.name}</h3>
     <p className={`head ${f.status}`}>{headline(f)}</p>
     <p>{why(f, input)}</p>
-    {f.countKey && <div className="count">
-      <label>Rows in production {f.countKey.includes("=") ? <>with <code>{f.countKey}</code></> : <>with a value in <code>{f.countKey}</code></>}
-        <input type="number" min={0} max={999999999} inputMode="numeric" placeholder="not counted" value={input.counts[f.countKey] ?? ""} onChange={(e) => p.onCount(f.countKey!, e.target.value === "" ? null : Math.min(999999999, Math.max(0, Math.floor(Number(e.target.value)))))} /></label>
+    {f.countKeys && <div className="count">{f.countKeys.map((key) => <label key={key}>Rows in production {key.includes("=") ? <>with <code>{key}</code></> : key.includes(".") ? <>with a value in <code>{key}</code></> : <>of <code>{key}</code></>}
+        <input type="number" min={0} max={999999999} inputMode="numeric" placeholder="not counted" value={input.counts[key] ?? ""} onChange={(e) => p.onCount(key, e.target.value === "" ? null : Math.min(999999999, Math.max(0, Math.floor(Number(e.target.value)))))} /></label>)}
       <button className="link" onClick={() => setQuery(!query)}>{query ? "Hide the query" : "Show the query that counts them"}</button>
-      {query && <pre>{countQuery(f.countKey)}</pre>}
+      {query && f.countKeys.map((key) => <pre key={key}>{countQuery(key)}</pre>)}
     </div>}
-    {f.kind === "setting" && <form className="count" onSubmit={(e) => { e.preventDefault(); if (value.trim()) p.onSetting(c.text, value.trim()); }}>
+    {f.kind === "setting" && <form className="count" onSubmit={(e) => { e.preventDefault(); if (value.trim() && fits(c, value)) p.onSetting(c.text, value.trim()); }}>
       <label>{c.kind === "variable" ? "Value" : "Connection ID"} for production, <code>{c.text}</code><input value={value} maxLength={500} placeholder={c.text === "mg_SecondApprovalLimit" ? "25000" : ""} onChange={(e) => setValue(e.target.value)} /></label>
-      <button disabled={!value.trim()}>Save to deployment settings</button>
+      {!!value.trim() && !fits(c, value) && <p className="warn">This variable is a number. Type digits only, for example 25000.</p>}
+      <button disabled={!value.trim() || !fits(c, value)}>Save to deployment settings</button>
     </form>}
     {compare && <Compare c={c} input={input} result={result} names={names} />}
     {f.ifReleaseWins.length > 0 && f.kind !== "clash" && f.kind !== "privileges" && <div className="own"><h4>Only in production</h4><ul>{f.ifReleaseWins.slice(0, 8).map((x) => <li key={x.fact}>{changeText(x, names)}</li>)}{f.ifReleaseWins.length > 8 && <li>and {f.ifReleaseWins.length - 8} more</li>}</ul></div>}
@@ -139,7 +139,7 @@ export function Detail(p: Props) {
       const [name, note] = LABEL[d](f);
       return <button key={d} aria-pressed={chosen === d} onClick={() => p.onDecide(chosen === d ? null : d)}><b>{name}</b><span>{note}</span></button>;
     })}
-      {f.kind === "clash" && chosen === "release" && f.status === "open" && <p className="warn">Rows in production still use this number, so this stays open. Set the count to 0 once they are converted.</p>}
+      {(f.kind === "clash" || f.kind === "options") && chosen === "release" && f.status === "open" && <p className="warn">Rows in production still use the number, or have not been counted, so this stays open. Set the count to 0 once they are converted.</p>}
     </div>}
     {f.kind === "delete" && f.status === "open" && <p className="warn">Choose <b>Stage for upgrade</b> above to copy the values before the column goes.</p>}
   </article>;

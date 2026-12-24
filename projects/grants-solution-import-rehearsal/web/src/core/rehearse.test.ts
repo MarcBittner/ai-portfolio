@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { packZip, readPackage, readZip, type Files } from "./package";
-import { settleCarried, rehearse, suggest, type Input } from "./rehearse";
-import { plan, settingsFile } from "./plan";
+import { packZip, readPackage, readZip, xmlFault, type Files } from "./package";
+import { notCompared, settleCarried, rehearse, suggest, type Input } from "./rehearse";
+import { plan, readSettings, runbook, settingsFile } from "./plan";
+import { failure, headline } from "./words";
 import { IDS, SAMPLE } from "./sample";
 
 const read = (f: Files) => readPackage(f);
@@ -223,4 +224,88 @@ it("fills the settings file without losing what was in it", () => {
   const s = settingsFile(base().release, base().settings, { mg_SecondApprovalLimit: "25000" });
   expect(s.EnvironmentVariables).toEqual([{ SchemaName: "mg_SecondApprovalLimit", Value: "25000" }]);
   expect(s.ConnectionReferences[0].ConnectionId).toMatch(/^4c1e/);
+});
+
+describe("role changes in both directions", () => {
+  const taken = read(edit(SAMPLE.snapshot, /\s*<RolePrivilege name="prvAppendmsnfp_disbursement" level="Global" \/>\s*<RolePrivilege name="prvWritemsnfp_disbursement" level="Global" \/>/, ""));
+  it("a privilege production took away comes back, which is not a loss", () => {
+    const f = get(rehearse(base({ snapshot: taken })), ROLE);
+    expect(f.lost.map((c) => c.fact)).toEqual(["privilege|prvAppendmsnfp_disbursement"]);
+    expect(headline(f)).toBe("People get back a permission production took away");
+  });
+  it("a raised level is lost, a lowered one comes back, and both together are said as both", () => {
+    const level = (l: string) => read(edit(SAMPLE.snapshot, 'name="prvWritemsnfp_disbursement" level="Global"', `name="prvReadmsnfp_report" level="${l}"`));
+    const release = read(edit(SAMPLE.release, 'name="prvReadmsnfp_report" level="Global"', 'name="prvReadmsnfp_report" level="Local"'));
+    expect(headline(get(rehearse(base({ release, snapshot: level("Global") })), ROLE))).toBe("People lose a permission they have today");
+    expect(headline(get(rehearse(base({ release, snapshot: level("Basic") })), ROLE))).toBe("People get back a permission production took away");
+    const both = read(edit(SAMPLE.snapshot, 'name="prvAppendmsnfp_disbursement" level="Global"', 'name="prvAppendmsnfp_disbursement" level="Basic"'));
+    expect(headline(get(rehearse(base({ snapshot: both })), ROLE))).toBe("Production's own permission changes are undone");
+  });
+});
+
+it("asks for a count for each option value that is in doubt, so none stays unknown", () => {
+  const snapshot = read(edit(SAMPLE.snapshot, 'description="Failed"', 'description="Bounced"'));
+  const keys = ["msnfp_disbursement.mg_paymentstatus=913610003", "msnfp_disbursement.mg_paymentstatus=913610004"];
+  expect(get(rehearse(base({ snapshot })), STATUS).rows).toBeUndefined();
+  expect(get(rehearse(base({ snapshot })), STATUS).countKeys).toEqual(expect.arrayContaining(keys));
+  const f = get(rehearse(base({ snapshot, counts: { ...SAMPLE.counts, [keys[0]]: 5 } })), STATUS);
+  expect(f.rows).toBe(28);
+});
+
+describe("settings", () => {
+  const LIMIT = "variable:mg_SecondApprovalLimit";
+  const withValue = (v: string) => rehearse(base({ settings: settingsFile(base().release, base().settings, { mg_SecondApprovalLimit: v }) }));
+  it("a number variable with text in it stays open", () => {
+    for (const bad of ["abc", "25,000", " "]) expect(get(withValue(bad), LIMIT).status, bad).toBe("open");
+  });
+  it("a value that was typed in stays on the list, so it can be corrected", () => {
+    expect(get(withValue("25000"), LIMIT)).toMatchObject({ status: "planned", value: "25000" });
+  });
+  it("a settings file with broken entries is refused with a sentence", () => {
+    for (const bad of ['{"EnvironmentVariables":[null],"ConnectionReferences":[]}', '{"EnvironmentVariables":[],"ConnectionReferences":[3]}', '{"EnvironmentVariables":[{"SchemaName":"a","Value":5}],"ConnectionReferences":[]}', "null", "[]"])
+      expect(() => readSettings(bad), bad).toThrow(/deployment settings file/);
+  });
+});
+
+describe("what the files cannot tell", () => {
+  const need = read(edit(SAMPLE.release, "<MissingDependencies />",
+    '<MissingDependencies><MissingDependency><Required type="1" schemaName="x" displayName="Award" solution="GrantsBase (3.1.0.0)" /><Dependent type="26" displayName="Award view" /></MissingDependency></MissingDependencies>', "solution.xml"));
+  it("a required solution whose file cannot be exported can be confirmed by hand", () => {
+    const r = rehearse(base({ release: need }));
+    expect(r.blockers).toMatchObject([{ id: "requires", solution: "GrantsBase (3.1.0.0)" }]);
+    expect(rehearse(base({ release: need, present: ["GrantsBase (3.1.0.0)"] })).blockers).toEqual([]);
+  });
+  it("a clean result still names what was not compared, on the page and in the plan", () => {
+    const release = read(edit(SAMPLE.release, "<RootComponents>", '<RootComponents><RootComponent type="61" schemaName="mg_/award.js" behavior="0" />', "solution.xml"));
+    const input = base({ release, installed: null, snapshot: null, settings: settingsFile(release, null, { mg_SecondApprovalLimit: "1", mg_approvals: "abc" }) });
+    expect(rehearse(input).outcome).toBe("ready");
+    expect(notCompared(input)).toEqual(["Web resource (1)"]);
+    expect(runbook(input, rehearse(input))).toContain("Web resource (1)");
+  });
+  it("a form that another managed solution also changes is named as not compared", () => {
+    const top = read(edit(SAMPLE.installed, "<UniqueName>MemberGrants", "<UniqueName>GrantExtras", "solution.xml"));
+    expect(notCompared(base({ others: [top] }))).toEqual(['Form "Award: grants officer", also changed by Member Grants 2.3.0.0']);
+    expect(notCompared(base())).toEqual([]);
+  });
+});
+
+describe("a verdict that says no more than the files show", () => {
+  it("names the missing snapshot, because layers in production are then unknown", () => {
+    const input = base({ snapshot: null, action: "stage", settings: settingsFile(base().release, base().settings, { mg_SecondApprovalLimit: "25000" }) });
+    expect(rehearse(input).outcome).toBe("ready");
+    expect(notCompared(input)).toEqual(["changes made in production, because no snapshot is open"]);
+  });
+  it("tells a failed import from a staged one whose upgrade cannot be applied", () => {
+    const others = [read(SAMPLE.reporting)];
+    expect(failure(rehearse(base({ others })), "upgrade")).toBe("The import fails");
+    expect(failure(rehearse(base({ others, action: "stage" })), "stage")).toBe("The import goes in, but the upgrade cannot be applied");
+    expect(failure(rehearse(base({ others, action: "stage", release: read(SAMPLE.installed) })), "stage")).toBe("The import fails");
+  });
+  it("says where the XML is broken in one sentence", () => {
+    let said = "";
+    try { read(edit(SAMPLE.release, "</ImportExportXml>", "")); } catch (e) { said = (e as Error).message; }
+    expect(said).toMatch(/^customizations\.xml is not well-formed XML/);
+    expect(xmlFault("This page contains the following errors:error on line 7 at column 4: Premature end of data in tag a line 1 Below is a rendering of the page up to the first error."))
+      .toBe(" Line 7, column 4: Premature end of data in tag a line 1.");
+  });
 });

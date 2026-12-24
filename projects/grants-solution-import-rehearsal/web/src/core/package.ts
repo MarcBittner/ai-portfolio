@@ -14,6 +14,8 @@ export type Component = {
   /** Everything the component says, to find the columns it uses. */
   text: string;
   connector?: string;
+  /** An environment variable whose type is Number. */
+  isNumber?: boolean;
 };
 export type Requirement = { solution: string; component: string; neededBy: string };
 export type Package = {
@@ -62,10 +64,16 @@ export function readZip(bytes: Uint8Array): Files {
 
 export const packZip = (files: Files): Uint8Array => zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])));
 
+/** Chrome wraps the parser's sentence in text for a page of its own. */
+export function xmlFault(said: string): string {
+  const line = said.replace(/\s+/g, " ").match(/error on line (\d+) at column (\d+): (.*?)(?: Below is a rendering|$)/);
+  return line ? ` Line ${line[1]}, column ${line[2]}: ${line[3].trim().slice(0, 160).replace(/\.$/, "")}.` : "";
+}
+
 function parse(text: string, file: string): Document {
   const doc = new DOMParser().parseFromString(text.replace(/^\uFEFF/, ""), "text/xml");
   const bad = doc.getElementsByTagName("parsererror")[0];
-  if (bad) throw new Error(`${file} is not well-formed XML: ${(bad.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 160)}`);
+  if (bad) throw new Error(`${file} is not well-formed XML.${xmlFault(bad.textContent ?? "")}`);
   return doc;
 }
 
@@ -221,7 +229,7 @@ export function readPackage(input: Files): Package {
     const def = parse(content, path).documentElement, name = def.getAttribute("schemaname") ?? "";
     const label = kid(def, "displayname")?.getAttribute("default") || name;
     labels.set(name.toLowerCase(), label);
-    add({ key: `variable:${name}`, kind: "variable", name: label, table: "", text: name, facts: { "default|": text(kid(def, "defaultvalue")) } });
+    add({ key: `variable:${name}`, kind: "variable", name: label, table: "", text: name, facts: { "default|": text(kid(def, "defaultvalue")) }, isNumber: text(kid(def, "type")) === "100000001" });
   }
   for (const c of kids(kid(body, "connectionreferences"), "connectionreference")) {
     const name = c.getAttribute("connectionreferencelogicalname") ?? "";

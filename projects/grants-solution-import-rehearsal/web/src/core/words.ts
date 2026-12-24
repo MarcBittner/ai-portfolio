@@ -1,6 +1,6 @@
 import type { Component, Package } from "./package";
 import { kindLabel } from "./package";
-import type { Change, Finding } from "./rehearse";
+import type { Action, Change, Finding, Result } from "./rehearse";
 
 /** Column names turned into their display names where a package knows them. */
 export type Names = (logical: string) => string;
@@ -47,7 +47,19 @@ export function summary(list: Change[], names: Names, max = 4): string[] {
   return lines.length > max ? [...lines.slice(0, max), `and ${lines.length - max} more`] : lines;
 }
 
-export const title = (c: Component) => c.name;
+/** Staging installs the new version next to the old one. What still needs a deleted column stops only the step after it. */
+export const failure = (result: Result, action: Action) =>
+  action === "stage" && result.blockers.every((b) => b.id === "depends") ? "The import goes in, but the upgrade cannot be applied" : "The import fails";
+
+const LEVELS = ["Basic", "Local", "Deep", "Global"];
+/** The import takes a privilege away when production's level is above the release's, and gives it back when it is below. */
+export function permissions(f: Finding): { taken: number; back: number } {
+  const level = (v?: string) => LEVELS.indexOf(v ?? "");
+  const release = f.component.facts;
+  const taken = f.lost.filter((c) => level(c.after) > level(release[c.fact])).length;
+  return { taken, back: f.lost.length - taken };
+}
+
 export const place = (c: Component, names: Names) => `${kindLabel(c.kind)}${c.table && c.kind !== "table" ? ` on ${names(c.table)}` : ""}`;
 
 export function headline(f: Finding): string {
@@ -55,12 +67,18 @@ export function headline(f: Finding): string {
   switch (f.kind) {
     case "hidden": return f.hidden.length ? "The release does not reach users" : f.lost.length ? "Production's own change is dropped" : "The unmanaged layer is removed";
     case "kept": return "Production keeps its own change";
-    case "privileges": return "People lose a permission they have today";
-    case "clash": return `One option value, two meanings, ${rows}`;
+    case "privileges": {
+      const { taken, back } = permissions(f);
+      return taken && back ? "Production's own permission changes are undone" : taken ? "People lose a permission they have today" : "People get back a permission production took away";
+    }
+    case "clash": {
+      const n = f.ifReleaseWins.filter((c) => c.after !== undefined).length;
+      return `${n === 1 ? "One option value" : `${n} option values`}, two meanings${n === 1 ? "" : " each"}, ${rows}`;
+    }
     case "options": return `An option disappears that ${rows} may use`;
     case "delete": return f.component.kind === "column" || f.component.kind === "table" ? `Deleted with the values of ${rows}` : "Deleted from production";
     case "leftover": return "Stays in production, gone in Test";
     case "above": return `Hidden by ${f.above}`;
-    case "setting": return f.component.kind === "variable" ? "Has no value for production" : "Has no connection for production";
+    case "setting": return f.value ? (f.status === "open" ? `Needs a number, not "${short(f.value)}"` : `Set to ${short(f.value)} for production`) : f.component.kind === "variable" ? "Has no value for production" : "Has no connection for production";
   }
 }

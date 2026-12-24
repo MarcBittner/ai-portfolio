@@ -12,6 +12,8 @@ export type Input = {
   release: Package; installed: Package | null; snapshot: Package | null; others: Package[];
   settings: Settings | null; counts: Record<string, number>;
   action: Action; overwrite: boolean; decisions: Record<string, Decision>;
+  /** Required solutions that the user says production has, because their files cannot be exported. */
+  present?: string[];
 };
 export type Change = { fact: string; before?: string; after?: string };
 export type FindingKind = "hidden" | "kept" | "privileges" | "clash" | "options" | "delete" | "leftover" | "above" | "setting";
@@ -28,9 +30,13 @@ export type Finding = {
   options: Decision[];
   /** Production is byte for byte the installed version, so only the snapshot says that there is a layer. */
   silent?: boolean;
-  rows?: number; countKey?: string; above?: string;
+  /** All rows together, undefined while one of the counts is missing. */
+  rows?: number; countKeys?: string[]; above?: string;
+  /** What the deployment settings say for a variable or a connection. */
+  value?: string;
 };
-export type Blocker = { id: string; text: string; fix: string };
+/** `solution` is set when only the user can say whether production has it. */
+export type Blocker = { id: string; text: string; fix: string; solution?: string };
 export type Outcome = "fails" | "unsafe" | "rebuild" | "ready";
 export type Result = { outcome: Outcome; blockers: Blocker[]; findings: Finding[]; after: Map<string, Facts> };
 
@@ -79,10 +85,11 @@ export function rehearse(input: Input): Result {
   for (const r of release.requires) {
     const [, name = r.solution, version] = r.solution.match(/^(.*?)\s*\(([\d.]+)\)$/) ?? [];
     const there = [...others, ...(installed ? [installed] : [])].find((p) => p.uniqueName === name);
-    if (there && (!version || compareVersions(there.version, version) >= 0)) continue;
+    if (there ? !version || compareVersions(there.version, version) >= 0 : input.present?.includes(r.solution)) continue;
     blockers.push(name === "Active"
       ? { id: "requires", text: `${r.neededBy} needs ${r.component}, which exists only as an unmanaged component in Dev.`, fix: "Add that component to the solution and export again." }
-      : { id: "requires", text: `${r.neededBy} needs ${r.component} from ${r.solution || "another solution"}.`, fix: there ? `Production has ${there.version}. Update that solution first.` : "Install that solution first, or add its file under Other managed solutions if production has it." });
+      : { id: "requires", text: `${r.neededBy} needs ${r.component} from ${r.solution || "another solution"}.`, fix: there ? `Production has ${there.version}. Update that solution first.` : "Install that solution first. If production has it already, say so here or add its file under Other managed solutions.",
+        ...(!there && r.solution ? { solution: r.solution } : {}) });
   }
 
   for (const rc of release.components.values()) {
@@ -150,7 +157,7 @@ export function rehearse(input: Input): Result {
     const facts = [...clash, ...gone], known = facts.map((k) => counts[at(k)]);
     const rows = known.some((n) => n === undefined) ? undefined : known.reduce((a, b) => a + b, 0);
     const change = (k: string): Change => ({ fact: k, before: current[k], after: rc.facts[k] });
-    push({ key: rc.key, component: rc, kind: clash.length ? "clash" : "options", rows, countKey: at(facts[0]),
+    push({ key: rc.key, component: rc, kind: clash.length ? "clash" : "options", rows, countKeys: facts.map(at),
       hidden: removesLayer ? [] : clash.map((k) => ({ fact: k, before: base[k], after: rc.facts[k] })), lost: facts.filter((k) => result[k] !== current[k]).map(change),
       ifReleaseWins: facts.map(change), options: ["carry", "release"],
       status: decision === "carry" ? "rebuild" : rows === 0 && (decision === "release" || !clash.length) ? "planned" : "open" });
@@ -168,7 +175,7 @@ export function rehearse(input: Input): Result {
     if (c.kind === "choice" || inTable) continue;
     if (c.kind === "column" || c.kind === "table") {
       const countKey = c.kind === "table" ? c.table : `${c.table}.${c.text}`, rows = counts[countKey];
-      push({ key: c.key, component: c, kind: "delete", rows, countKey, status: rows === 0 ? "note" : action === "stage" ? "planned" : "open" });
+      push({ key: c.key, component: c, kind: "delete", rows, countKeys: [countKey], status: rows === 0 ? "note" : action === "stage" ? "planned" : "open" });
       const holder = holds(c);
       if (holder) blockers.push({ id: "depends", text: `${action === "stage" ? "Apply solution upgrade" : "The upgrade"} wants to delete ${c.kind === "table" ? c.table : `${c.table}.${c.text}`}, but ${holder.text} still uses it.`, fix: holder.fix });
     } else push({ key: c.key, component: c, kind: "delete", status: "note" });
@@ -194,14 +201,26 @@ export function rehearse(input: Input): Result {
 
   for (const c of release.components.values()) {
     if (installed?.components.has(c.key) || after.get(c.key) === undefined) continue;
-    const missing = c.kind === "variable" ? !c.facts["default|"] && !input.settings?.EnvironmentVariables.find((v) => v.SchemaName === c.text)?.Value
-      : c.kind === "connection" && !input.settings?.ConnectionReferences.find((r) => r.LogicalName === c.text)?.ConnectionId;
-    if (missing) push({ key: c.key, component: c, kind: "setting", status: "open" });
+    if (c.kind !== "variable" && c.kind !== "connection") continue;
+    const value = (c.kind === "variable" ? input.settings?.EnvironmentVariables.find((v) => v.SchemaName === c.text)?.Value
+      : input.settings?.ConnectionReferences.find((r) => r.LogicalName === c.text)?.ConnectionId)?.trim() ?? "";
+    if (!value && c.facts["default|"]) continue;
+    push({ key: c.key, component: c, kind: "setting", value, status: value && fits(c, value) ? "planned" : "open" });
   }
 
   const outcome: Outcome = blockers.length ? "fails" : findings.some((f) => f.status === "open") ? "unsafe"
     : findings.some((f) => f.status === "rebuild") ? "rebuild" : "ready";
   return { outcome, blockers, findings, after };
+}
+
+/** A number variable takes digits with a point, no thousands separator. */
+export const fits = (c: Component, value: string) => !c.isNumber || /^-?\d+(\.\d+)?$/.test(value.trim());
+
+/** Parts of the release this rehearsal says nothing about. */
+export function notCompared({ release, installed, snapshot, others }: Input): string[] {
+  const forms = [...release.components.values()].filter((c) => c.kind === "form").flatMap((c) =>
+    others.filter((o) => o.components.has(c.key)).map((o) => `Form "${c.name}", also changed by ${o.label} ${o.version}`));
+  return [...(installed && !snapshot ? ["changes made in production, because no snapshot is open"] : []), ...release.unread.map((u) => `${u.name} (${u.count})`), ...forms];
 }
 
 /** The choice that loses nothing on either side: production's own changes go into the next build, empty layers go, data is copied before it is deleted. */

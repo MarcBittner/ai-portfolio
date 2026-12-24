@@ -19,11 +19,11 @@ The grants solution, its row counts and its addresses are invented.
 
 ## Try it
 
-1. The page opens on version 2.4.0.0 going into production. It says **The import will succeed, and production will still be wrong**. In the form *Award: grants officer*, the second approver was tested but will not show.
+1. The page opens on version 2.4.0.0 going into production. It says **The import would go in, and production would still be wrong**. In the form *Award: grants officer*, the second approver was tested but will not show.
 2. Tick **Overwrite customizations**. The view and the flow now get through, but the form does not, and 23 returned payments would read *On hold*. Untick it.
 3. Press **Choose what loses nothing**. Production's own changes are marked for the next build. Type `25000` as the value for the second approval limit and press **Save to deployment settings**.
 4. The page now says **Do not import this package yet** and lists what to add in Dev. Press **Open the rebuilt sample 2.4.1.0**. It turns green, with a release plan in order.
-5. Tick **Grant Reporting 1.4 is installed too**. The import fails, because a view in that solution still uses the column the release deletes.
+5. Tick **Grant Reporting 1.4 is installed too**. The import goes in, but the upgrade cannot be applied: a view there still uses the column the release deletes.
 
 ## What it does
 
@@ -33,14 +33,14 @@ The grants solution, its row counts and its addresses are invented.
 | Findings | Hidden changes, lost permissions, option values with two meanings, deleted data and empty settings |
 | What you tested | The form, view or flow from the release, next to production after the import |
 | Your decision | Keep production's change for the next build, or let the release win |
-| Release plan | Ordered steps with the Power Platform CLI commands, as a Markdown download |
+| Release plan | Ordered steps with Power Platform CLI commands, to download |
 | Use your own solution | Open your own zips, or edit the sample's XML |
 
 ## Why it is built this way
 
-- **It reads the files a developer already has.** The new managed zip, the managed zip of the installed version, and an unmanaged export from production. Comparing the three shows who changed what. It does not connect to a live environment.
+- **It reads the files a developer already has.** The new managed zip, the managed zip of the installed version, and an unmanaged export from production. It does not connect to a live environment.
 - **Each kind of component follows its own documented rule.** Forms merge by section, custom security roles are replaced, choice options are added up, and for views, columns and flows the top layer wins. The rules are a model of the documented behaviour, not the platform itself.
-- **An option number with two meanings blocks the release while rows use it.** Test and production can both take the next free number for a new option. Rows store only the number, so the app asks for a new number in Dev.
+- **An option number with two meanings keeps the release plan closed while rows use it.** Test and production can both take the next free number for a new option. Rows store only the number, so the app asks for a new number in Dev. You type the row count in.
 - **A saved but unchanged flow counts as a finding.** Its unmanaged layer hides the new version even when nothing in it differs. This relies on the snapshot holding only components that have such a layer, and **There is no unmanaged layer** takes out one that was added by mistake.
 
 ![The release plan after the rebuilt package is opened](https://raw.githubusercontent.com/MarcBittner/ai-portfolio/main/projects/grants-solution-import-rehearsal/docs/detail.png)
@@ -87,6 +87,6 @@ python -m uvicorn rehearsal.main:app --port 8080
 - **Privacy:** solution files stay in the browser. The page is served with `connect-src 'none'`, so its scripts cannot send requests.
 - **Read and compared:** columns (type, length, limits and a few more properties), choice options, main form fields, saved views, custom roles, cloud flows, environment variables and connection references. Other component types are counted and named as not compared.
 - **Row counts:** a solution file has none, so they are typed in. The page shows the FetchXML query that counts them.
-- **Limits:** layout changes such as field order, translations, ribbons, site maps and patches are not compared. A form that belongs to another vendor's solution is exported as differences only, so some of its base fields can look like production's own.
-- **Data:** the sample is written in the layout of an exported solution and was not exported from a real environment.
-- **Tests:** the layering cases were worked out by hand first.
+- **Limits:** layout changes such as field order, translations, ribbons, site maps and patches are not compared. Forms of another vendor's solution are exported as differences only, so base fields can look like production's own.
+- **No snapshot open:** changes made in production are then unknown, and the result says so.
+- **Data:** the sample is written by hand in the layout of an exported solution.

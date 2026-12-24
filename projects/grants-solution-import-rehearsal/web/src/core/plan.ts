@@ -1,6 +1,6 @@
 import type { Package } from "./package";
 import { kindLabel } from "./package";
-import type { Input, Result, Settings } from "./rehearse";
+import { notCompared, type Input, type Result, type Settings } from "./rehearse";
 import { changeText, headline, namesOf, summary } from "./words";
 
 export type Step = { id: string; title: string; lines: string[]; command?: string };
@@ -64,6 +64,9 @@ export function readSettings(text: string): Settings {
   try { s = JSON.parse(text); } catch { throw new Error("The deployment settings file is not valid JSON."); }
   if (!Array.isArray(s?.EnvironmentVariables) || !Array.isArray(s?.ConnectionReferences))
     throw new Error("The deployment settings file needs EnvironmentVariables and ConnectionReferences. Create it with pac solution create-settings.");
+  const words = (o: Record<string, unknown> | null, ...keys: string[]) => keys.every((k) => typeof o?.[k] === "string");
+  if (!s.EnvironmentVariables.every((v: never) => words(v, "SchemaName", "Value")) || !s.ConnectionReferences.every((c: never) => words(c, "LogicalName", "ConnectionId")))
+    throw new Error("An entry in the deployment settings file has no name, or its value is not text in quotes.");
   return s;
 }
 
@@ -87,5 +90,7 @@ export function runbook(input: Input, result: Result): string {
     out.push("## Decisions", "");
     for (const f of decided) out.push(`- ${f.component.name} (${kindLabel(f.component.kind).toLowerCase()}): ${headline(f)}.${f.lost.length ? ` Production gives up: ${summary(f.lost, names, 10).join("; ")}.` : ""}`);
   }
+  const open = notCompared(input);
+  if (open.length) out.push("", "## Not compared, check by hand", "", ...open.map((l) => `- [ ] ${l}`));
   return out.join("\n") + "\n";
 }
