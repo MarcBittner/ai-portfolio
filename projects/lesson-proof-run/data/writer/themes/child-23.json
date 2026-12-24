@@ -1,0 +1,8 @@
+{
+  "theme": "football",
+  "lines": {
+    "b1.say": "Eighteen football cards are shared equally between three players.",
+    "p1.question": "25 football cards are shared equally between 6 players. How many football cards does each player get?",
+    "p1.hint": "How many groups of 6 are in 24 football cards?"
+  }
+}

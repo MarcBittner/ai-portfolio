@@ -1,0 +1,56 @@
+{
+  "id": "subtract-g2",
+  "grade": 2,
+  "skill": "subtracting",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher has thirty-five counters and gives away twelve.",
+      "show": "35 − 12"
+    },
+    {
+      "id": "b2",
+      "say": "Thirty-five take away twelve is twenty-three.",
+      "show": "35 − 12 = 23"
+    },
+    {
+      "id": "b3",
+      "say": "Check it with a sum: twenty-three plus twelve is thirty-five.",
+      "show": "23 + 12 = 35"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "The teacher has 46 counters and gives away 23. How many counters are left?",
+      "choices": [
+        "33",
+        "23",
+        "69",
+        "22"
+      ],
+      "answer": "23",
+      "calculation": "46 − 23",
+      "hint": "Start at 46 counters and take away 20 first.",
+      "steps": [
+        "46 − 20 = 26",
+        "26 − 3 = 23"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 14 − 18?",
+      "choices": [
+        "−4",
+        "6",
+        "32"
+      ],
+      "answer": "−4",
+      "calculation": "14 − 18",
+      "hint": "Find 14 on the number line and count back.",
+      "steps": [
+        "14 − 18 = −4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "percent-g6",
+  "grade": 6,
+  "skill": "percent of a number",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "There are sixty counters. Ten percent of sixty is six.",
+      "show": "10% of 60 = 6"
+    },
+    {
+      "id": "b2",
+      "say": "Five percent of sixty is three.",
+      "show": "5% of 60 = 3"
+    },
+    {
+      "id": "b3",
+      "say": "Fifteen percent is the first amount and the second amount together: six plus three is nine.",
+      "show": "15% of 60 = 6 + 3 = 9"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "There are 80 counters. 15% of them are red. How many counters are red?",
+      "choices": [
+        "12",
+        "8",
+        "14",
+        "15"
+      ],
+      "answer": "14",
+      "calculation": "15% of 80",
+      "hint": "Find 10% of 80 first.",
+      "steps": [
+        "10% of 80 = 8",
+        "5% of 80 = 4",
+        "8 + 4 = 12"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 25% of 48?",
+      "choices": [
+        "9.6",
+        "12",
+        "23"
+      ],
+      "answer": "12",
+      "calculation": "25% of 48",
+      "hint": "25% = 1/4",
+      "steps": [
+        "25% of 48 = 48 ÷ 4 = 12"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "theme": "music",
+  "lines": {
+    "b1.say": "The stage is six metres long and eight metres wide.",
+    "b3.say": "So the area of the stage is forty-eight square metres.",
+    "p1.question": "A stage is 9 metres long and 7 metres wide. What is its area?",
+    "p2.question": "A stage is 12 metres long and 5 metres wide. What is its area?"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "theme": "horses",
+  "lines": {
+    "b1.say": "A bucket holds seventeen apples. We put in nineteen more.",
+    "p1.question": "There are 34 apples in the red bucket and 28 in the blue bucket. How many apples are there altogether?",
+    "p1.hint": "Start at 34 and count on 28 apples."
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "id": "reserve-sharing-g3",
+  "grade": 3,
+  "skill": "sharing equally",
+  "limits": {
+    "division": "even"
+  },
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "Twenty counters are shared equally between four children.",
+      "show": "20 ÷ 4"
+    },
+    {
+      "id": "b2",
+      "say": "Twenty divided by four is five.",
+      "show": "20 ÷ 4 = 5"
+    },
+    {
+      "id": "b3",
+      "say": "Check it: four times five is twenty.",
+      "show": "4 × 5 = 20"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "27 counters are shared equally between 3 children. How many counters does each child get?",
+      "choices": [
+        "9",
+        "10",
+        "3",
+        "24"
+      ],
+      "answer": "9",
+      "calculation": "27 ÷ 3",
+      "hint": "How many groups of 3 are in 27 counters?",
+      "steps": [
+        "3 × 9 = 27",
+        "27 ÷ 3 = 9"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 42 ÷ 7?",
+      "choices": [
+        "5",
+        "6",
+        "8"
+      ],
+      "answer": "6",
+      "calculation": "42 ÷ 7",
+      "hint": "How many groups of 7 are in 42?",
+      "steps": [
+        "7 × 6 = 42",
+        "42 ÷ 7 = 6"
+      ]
+    }
+  ]
+}

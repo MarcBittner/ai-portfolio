@@ -1,0 +1,57 @@
+{
+  "id": "reserve-subtract-g3",
+  "grade": 3,
+  "skill": "subtracting",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher has one hundred and sixty-four counters and gives away twenty-eight.",
+      "show": "164 − 28"
+    },
+    {
+      "id": "b2",
+      "say": "One hundred and sixty-four take away twenty-eight is one hundred and thirty-six.",
+      "show": "164 − 28 = 136"
+    },
+    {
+      "id": "b3",
+      "say": "Check it with a sum: one hundred and thirty-six plus twenty-eight is one hundred and sixty-four.",
+      "show": "136 + 28 = 164"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "The teacher has 171 counters and gives away 36. How many counters are left?",
+      "choices": [
+        "145",
+        "135",
+        "207",
+        "134"
+      ],
+      "answer": "135",
+      "calculation": "171 − 36",
+      "hint": "Start at 171 counters and take away 30 first.",
+      "steps": [
+        "171 − 30 = 141",
+        "141 − 6 = 135"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "What is 250 − 74?",
+      "choices": [
+        "176",
+        "178",
+        "324"
+      ],
+      "answer": "176",
+      "calculation": "250 − 74",
+      "hint": "Find 250 on the number line and count back.",
+      "steps": [
+        "250 − 70 = 180",
+        "180 − 4 = 176"
+      ]
+    }
+  ]
+}

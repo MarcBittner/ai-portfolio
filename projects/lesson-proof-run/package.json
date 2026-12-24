@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "next build",
+    "build": "next build && bun run build:assets && bun run build:run",
     "dev": "bun src/run/supervisor.ts --dev",
     "start": "sh start.sh",
-    "test": "bun test tests",
+    "test": "bun test --parallel=4 tests",
     "eval": "bun src/cli/eval.ts",
     "samples": "bun scripts/make-samples.ts",
-    "lesson-proof": "bun src/cli/lesson-proof.ts"
+    "lesson-proof": "bun src/cli/lesson-proof.ts",
+    "build:assets": "rm -rf .next/standalone/.next/static && cp -r .next/static .next/standalone/.next/static",
+    "build:run": "bun build src/run/worker.ts src/run/supervisor.ts --target=bun --outdir=dist --external=pg-native"
   },
   "dependencies": {
     "@trigger.dev/sdk": "^4.9.10",

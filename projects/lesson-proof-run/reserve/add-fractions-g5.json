@@ -1,0 +1,57 @@
+{
+  "id": "reserve-add-fractions-g5",
+  "grade": 5,
+  "skill": "adding fractions",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The teacher fills one half of a box, then one quarter of it.",
+      "show": "1/2 + 1/4"
+    },
+    {
+      "id": "b2",
+      "say": "First we need equal parts. One half is two quarters.",
+      "show": "1/2 = 2/4"
+    },
+    {
+      "id": "b3",
+      "say": "Now add: two quarters plus one quarter is three quarters.",
+      "show": "2/4 + 1/4 = 3/4"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "What is 1/5 + 1/10?",
+      "choices": [
+        "3/10",
+        "2/15",
+        "3/4",
+        "1/15"
+      ],
+      "answer": "3/10",
+      "calculation": "1/5 + 1/10",
+      "hint": "Write 1/5 as 2/10 first.",
+      "steps": [
+        "1/5 = 2/10",
+        "2/10 + 1/10 = 3/10"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "The red box weighs 1/6 kg and the blue box weighs 1/12 kg. What is the total weight?",
+      "choices": [
+        "2/18 kg",
+        "1/4 kg",
+        "1/12 kg"
+      ],
+      "answer": "1/4 kg",
+      "calculation": "1/6 kg + 1/12 kg",
+      "hint": "Write 1/6 as 2/12 first.",
+      "steps": [
+        "1/6 = 2/12",
+        "2/12 + 1/12 = 3/12 = 1/4"
+      ]
+    }
+  ]
+}

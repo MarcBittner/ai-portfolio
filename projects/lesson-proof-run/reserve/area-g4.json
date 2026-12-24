@@ -1,0 +1,56 @@
+{
+  "id": "reserve-area-g4",
+  "grade": 4,
+  "skill": "area of rectangles",
+  "blocks": [
+    {
+      "id": "b1",
+      "say": "The rectangle is seven metres long and six metres wide.",
+      "show": "7 m × 6 m"
+    },
+    {
+      "id": "b2",
+      "say": "Multiply the length by the width. Seven times six is forty-two.",
+      "show": "7 × 6 = 42"
+    },
+    {
+      "id": "b3",
+      "say": "So the area of the rectangle is forty-two square metres.",
+      "show": "7 m × 6 m = 42 m²"
+    }
+  ],
+  "practice": [
+    {
+      "id": "p1",
+      "question": "A rectangle is 8 metres long and 9 metres wide. What is its area?",
+      "choices": [
+        "17 m²",
+        "72 m²",
+        "34 m²",
+        "80 m²"
+      ],
+      "answer": "72 m²",
+      "calculation": "8 m × 9 m",
+      "hint": "Think of 8 rows of 9 tiles.",
+      "steps": [
+        "8 × 9 = 72",
+        "8 m × 9 m = 72 m²"
+      ]
+    },
+    {
+      "id": "p2",
+      "question": "A rectangle is 11 metres long and 4 metres wide. What is its area?",
+      "choices": [
+        "44 m²",
+        "40 m²",
+        "15 m²"
+      ],
+      "answer": "44 m²",
+      "calculation": "11 m × 4 m",
+      "hint": "Think of 11 rows of 4 tiles.",
+      "steps": [
+        "11 m × 4 m = 44 m²"
+      ]
+    }
+  ]
+}
