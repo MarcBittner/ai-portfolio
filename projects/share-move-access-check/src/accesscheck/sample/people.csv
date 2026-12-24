@@ -1,0 +1,22 @@
+login,name,role,active,new_login
+a.lind,Astrid Lind,Managing director,yes,a.lind@example.com
+d.mercer,Dale Mercer,Director of survey,yes,d.mercer@example.com
+r.osei,Ruth Osei,Finance director,yes,r.osei@example.com
+n.varga,Nora Varga,HR manager,yes,n.varga@example.com
+p.quill,Petra Quill,HR adviser,yes,p.quill@example.com
+i.sato,Ivo Sato,Controller,yes,i.sato@example.com
+m.dunne,Maeve Dunne,Payroll clerk,yes,m.dunne@example.com
+o.brandt,Otto Brandt,Buyer,yes,o.brandt@example.com
+j.rowe,Jonah Rowe,Bridge engineer,yes,j.rowe@example.com
+s.akin,Selma Akin,Bridge engineer,yes,s.akin@example.com
+t.lowe,Tess Lowe,Road engineer,yes,t.lowe@example.com
+b.farrow,Ben Farrow,Drainage engineer,yes,b.farrow@example.com
+k.ness,Kari Ness,Project planner,yes,k.ness@example.com
+u.pratt,Uma Pratt,Document controller,yes,u.pratt@example.com
+c.vale,Cleo Vale,Service desk,yes,c.vale@example.com
+g.holt,Gus Holt,Systems administrator,yes,g.holt@example.com
+t.reyes,Tom Reyes,Contract surveyor,yes,t.reyes@example.com
+l.finch,Lena Finch,Contract surveyor,yes,l.finch@example.com
+w.abara,Wes Abara,Contract drafter,yes,w.abara@example.com
+y.moss,Yann Moss,Contract estimator,yes,y.moss@example.com
+e.crane,Ed Crane,Bridge engineer (left in May),no,e.crane@example.com

@@ -1,0 +1,67 @@
+S:\Archive CORP\Domain Users:(OI)(CI)(M)
+           BUILTIN\Administrators:(OI)(CI)(F)
+           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+S:\Archive\Closed Contracts CORP\Domain Users:(I)(OI)(CI)(M)
+                            BUILTIN\Administrators:(I)(OI)(CI)(F)
+                            NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\Finance CORP\GG-Finance:(OI)(CI)(M)
+           CORP\GG-Directors:(OI)(CI)(RX)
+           BUILTIN\Administrators:(OI)(CI)(F)
+           NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+S:\Finance\Budget 2027 CORP\GG-Finance:(I)(OI)(CI)(M)
+                       CORP\GG-Directors:(I)(OI)(CI)(RX)
+                       BUILTIN\Administrators:(I)(OI)(CI)(F)
+                       NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\Finance\Payroll Export CORP\GG-AllStaff:(CI)(RX)
+                          CORP\GG-Finance:(I)(OI)(CI)(M)
+                          CORP\GG-Directors:(I)(OI)(CI)(RX)
+                          BUILTIN\Administrators:(I)(OI)(CI)(F)
+                          NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\HR CORP\GG-HR:(OI)(CI)(M)
+      BUILTIN\Administrators:(OI)(CI)(F)
+      NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+S:\HR\Policies CORP\GG-AllStaff:(OI)(CI)(RX)
+               CORP\GG-HR:(I)(OI)(CI)(M)
+               BUILTIN\Administrators:(I)(OI)(CI)(F)
+               NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\HR\Reviews 2025 NT AUTHORITY\Authenticated Users:(OI)(CI)(RX)
+                   CORP\GG-HR:(I)(OI)(CI)(M)
+                   BUILTIN\Administrators:(I)(OI)(CI)(F)
+                   NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\HR\Survey Team Closure CORP\d.mercer:(OI)(CI)(DENY)(RX)
+                          CORP\GG-Directors:(OI)(CI)(RX)
+                          CORP\GG-HR:(I)(OI)(CI)(M)
+                          BUILTIN\Administrators:(I)(OI)(CI)(F)
+                          NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\Projects CORP\GG-Projects:(OI)(CI)(M)
+            CORP\GG-AllStaff:(OI)(CI)(RX)
+            BUILTIN\Administrators:(OI)(CI)(F)
+            NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+S:\Projects\Harbour Bridge CORP\GG-Projects:(I)(OI)(CI)(M)
+                           CORP\GG-AllStaff:(I)(OI)(CI)(RX)
+                           BUILTIN\Administrators:(I)(OI)(CI)(F)
+                           NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\Projects\Harbour Bridge\Bid Prices CORP\GG-Contractors:(OI)(CI)(DENY)(RX)
+                                      CORP\GG-Projects:(I)(OI)(CI)(M)
+                                      CORP\GG-AllStaff:(I)(OI)(CI)(RX)
+                                      BUILTIN\Administrators:(I)(OI)(CI)(F)
+                                      NT AUTHORITY\SYSTEM:(I)(OI)(CI)(F)
+
+S:\Projects\Survey Data FS01\Survey-Team:(OI)(CI)(M)
+                        S-1-5-21-1004336348-1177238915-682003330-1142:(OI)(CI)(M)
+                        CORP\GG-Projects:(OI)(CI)(M)
+                        BUILTIN\Administrators:(OI)(CI)(F)
+                        NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+
+Successfully processed 13 files; Failed processing 0 files

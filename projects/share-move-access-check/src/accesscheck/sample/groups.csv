@@ -1,0 +1,31 @@
+group,where,member
+GG-Directors,domain,a.lind
+GG-Directors,domain,d.mercer
+GG-Directors,domain,r.osei
+GG-HR,domain,n.varga
+GG-HR,domain,p.quill
+GG-Finance,domain,i.sato
+GG-Finance,domain,m.dunne
+GG-Finance,domain,o.brandt
+GG-Projects,domain,j.rowe
+GG-Projects,domain,s.akin
+GG-Projects,domain,t.lowe
+GG-Projects,domain,b.farrow
+GG-Projects,domain,k.ness
+GG-Projects,domain,u.pratt
+GG-Projects,domain,e.crane
+GG-IT,domain,c.vale
+GG-IT,domain,g.holt
+GG-Contractors,domain,t.reyes
+GG-Contractors,domain,l.finch
+GG-Contractors,domain,w.abara
+GG-Contractors,domain,y.moss
+GG-AllStaff,domain,GG-Directors
+GG-AllStaff,domain,GG-HR
+GG-AllStaff,domain,GG-Finance
+GG-AllStaff,domain,GG-Projects
+GG-AllStaff,domain,GG-IT
+GG-AllStaff,domain,GG-Contractors
+Survey-Team,server FS01,t.reyes
+Survey-Team,server FS01,l.finch
+Survey-Team,server FS01,u.pratt
