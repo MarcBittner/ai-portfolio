@@ -1,0 +1,31 @@
+# covers: the parts a test uses. every_build: a pass never moves to a new build.
+update-26.4:
+  {title: Update from 26.4, area: update, minutes: 90, covers: [updater], runs_on: [c3-heron, c2-kite], every_build: true, from: "26.4"}
+update-26.2:
+  {title: Update from 26.2, area: update, minutes: 150, covers: [updater], runs_on: [c3-heron, c2-kite], every_build: true, from: "26.2"}
+locked-pack:
+  {title: Locked pack refuses other software, area: update, minutes: 120, covers: [updater], runs_on: [c3-heron, c2-kite], every_build: true}
+factory-checkout:
+  {title: Factory checkout of a new unit, area: update, minutes: 60, covers: [updater, buttons], runs_on: [c3-heron, c2-kite], every_build: true}
+sanity:
+  {title: Sanity run, area: app, minutes: 30, covers: [flight-screen, sign-in], every_build: true}
+lost-link:
+  {title: "Lost link, return home", area: flight, minutes: 60, covers: [flight-screen], safety: true}
+pair-fly:
+  {title: "Pair, take off and land", area: flight, minutes: 45, covers: [flight-screen, live-video], safety: true}
+sticks:
+  {title: Stick response, area: flight, minutes: 30, covers: [flight-screen, buttons], runs_on: [c3-heron, c3-kite, c2-kite], safety: true}
+video:
+  {title: Live video and recording, area: app, minutes: 45, covers: [live-video, recorder]}
+maps:
+  {title: Offline maps, area: app, minutes: 45, covers: [map-tiles]}
+missions:
+  {title: Plan and send a mission, area: app, minutes: 60, covers: [mission-editor]}
+media:
+  {title: Media sync, area: app, minutes: 45, covers: [media-sync]}
+sign-in:
+  {title: Sign in and fleet settings, area: app, minutes: 30, covers: [sign-in]}
+buttons:
+  {title: "Buttons, screen and battery", area: app, minutes: 45, covers: [buttons], runs_on: [c3-heron, c2-kite]}
+soak:
+  {title: Two hour soak, area: app, minutes: 120, covers: [map-tiles, recorder], automated: true}

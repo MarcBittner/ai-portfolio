@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which test passes still count?</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23123c3a'/%3E%3Cpath d='M4 8.5l3 3 5-7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>The candidate was built again. Which passes still count?</h1>
+      <p>For the test lead of a drone's controllers and app. This page finds the test results that a new release candidate has made out of date, plans what to run again, and says whether the release is ready to sign. The release shown is an invented sample.</p>
+    </div>
+    <div class="tools">
+      <button type="button" id="undo" disabled>Undo</button>
+      <button type="button" id="reset">Reset sample data</button>
+    </div>
+  </header>
+  <main>
+    <p class="error" id="error" role="alert" hidden></p>
+    <section id="verdict" class="verdict" aria-live="polite"><p>Loading the release…</p></section>
+    <section id="post-box" hidden>
+      <div class="top"><h2>Status post</h2><button type="button" id="copy">Copy</button></div>
+      <pre id="post" tabindex="0"></pre>
+    </section>
+    <section id="matrix-box" hidden>
+      <h2 id="matrix-title"></h2>
+      <p class="lead">Press a cell to see why, or to enter a result.</p>
+      <div class="split">
+        <div class="scroll"><table id="matrix"><thead></thead><tbody></tbody></table></div>
+        <aside id="cell" aria-live="polite"></aside>
+      </div>
+    </section>
+    <section id="plan-box" hidden>
+      <h2>Test plan until the go/no-go</h2>
+      <p class="lead" id="plan-lead"></p>
+      <ul class="legend" id="legend"></ul>
+      <div id="chart" tabindex="0" role="img" aria-label="Which controller runs which test, hour by hour. The list below has the same plan."></div>
+      <div class="tip" id="tip" hidden></div>
+      <details><summary>Show the plan as a list per person</summary><div id="people"></div></details>
+    </section>
+    <section id="options-box" hidden>
+      <h2>What would clear the time problem?</h2>
+      <p class="lead">Each row is a full new plan with only that one step taken.</p>
+      <div class="scroll"><table id="options"><thead><tr><th>Step</th><th>By hand</th><th>Tests that do not fit</th><th>Last test ends</th><th>What it costs you</th><th></th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section id="files-box" hidden>
+      <h2>Use your own release</h2>
+      <p class="lead">Edit, paste or open the files, then check them. Results and issues are CSV files with the columns shown, so an export from your test and bug tools needs only its columns renamed. In results.csv a later line is the newer result. Files stay in this browser tab. The server does not store them.</p>
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-tab="release">release.yaml</button>
+        <button type="button" role="tab" data-tab="cases">cases.yaml</button>
+        <button type="button" role="tab" data-tab="results">results.csv</button>
+        <button type="button" role="tab" data-tab="issues">issues.csv</button>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label="File content"></textarea>
+      <div class="line">
+        <button type="button" class="main" id="check">Check these files</button>
+        <button type="button" id="open-file">Open a file</button>
+        <button type="button" id="copy-file">Copy this file</button>
+        <input type="file" id="picker" accept=".yaml,.yml,.csv,.txt" hidden>
+      </div>
+    </section>
+  </main>
+  <footer>Invented drones, people and results. The plan is a good one, not proven to be the shortest.</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
